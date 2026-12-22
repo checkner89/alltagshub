@@ -20,7 +20,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import Platform
 from homeassistant.core import Context,SupportsResponse
 from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
-from .calendar_read import clean_calendar_ids,calendar_events,CalendarReadSlots,MAX_CALENDAR_SOURCES
+from . import calendar_privacy as privacy
+from .calendar_read import clean_calendar_ids,clean_days,calendar_events,CalendarReadSlots,MAX_CALENDAR_SOURCES
 from . import calendar_planning as cp
 from .bridge_entity import DATA_SIGNAL
 import homeassistant.helpers.config_validation as cv
@@ -82,6 +83,7 @@ from . import platform_core as platform
 from .private_records import require
 from .wall import PinGuard,check_pin,clean_pin,hash_pin
 from .wall_identity import WallSessions, wall_options, redact_calendar, kiosk_pin, append_wall_audit
+from .wall_background import BackgroundError,WallBackgrounds,used as used_backgrounds
 from .wall_actions import action_key, action_lookup, clean_secret, action_response, prune_secrets
 from .importers import MAX_MEALIE,MAX_MEALIE_IMAGE,MAX_MEALIE_PHOTOS,add_recipes,clean_base_url,clean_token,mealie_image_path,mealie_recipe,shopping_rows
 from . import voice
@@ -253,7 +255,7 @@ async def async_setup(hass,config):
                 try:
                     async with asyncio.timeout(12):
                         response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':entity},blocking=True,return_response=True,context=call.context)
-                    rows.extend(calendar_events(response,entity))
+                        rows.extend(await shown_events(hass,rt,calendar_events(response,entity),entity,today,today+timedelta(days=7),tz,user))
                 except (HomeAssistantError,TimeoutError,ValueError,TypeError): failed+=1
         finally: rt['calendar_reads'].release(user.id)
         async with rt['lock']:
@@ -339,6 +341,7 @@ async def async_setup_entry(hass,entry):
     spritmonitor_store=Store(hass,1,DOMAIN+'_spritmonitor',private=True)
     spritmonitor_config=await spritmonitor_store.async_load() or {}
     mealie_config=await mealie_store.async_load() or {}
+    calendar_privacy_store=Store(hass,1,DOMAIN+'_calendar_privacy',private=True); calendar_rules=await calendar_privacy_store.async_load()
     journal_store=Store(hass,1,DOMAIN+'_cooking_journal')
     journals=await journal_store.async_load() or {}
     recovery_store=Store(hass,1,DOMAIN+'_settings_recovery',private=True)
@@ -354,7 +357,9 @@ async def async_setup_entry(hass,entry):
         _LOGGER.warning('Alltagshub personal layout history invalid; existing history preserved')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'spritmonitor_store':spritmonitor_store,'spritmonitor':spritmonitor_config if isinstance(spritmonitor_config,dict) else {},'spritmonitor_lock':asyncio.Lock(),'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'calendar_privacy_store':calendar_privacy_store,'calendar_privacy':calendar_rules if isinstance(calendar_rules,dict) and isinstance(calendar_rules.get('rules'),list) else privacy.initial(),'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'spritmonitor_store':spritmonitor_store,'spritmonitor':spritmonitor_config if isinstance(spritmonitor_config,dict) else {},'spritmonitor_lock':asyncio.Lock(),'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt['wall_background_lock']=asyncio.Lock()
+    rt['wall_backgrounds']=WallBackgrounds(hass.config.path('alltagshub_media','wall'))
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source,with_media=False,guard=None,*,in_executor=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -734,7 +739,7 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.87.2',require_admin=False)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.88.0',require_admin=False)
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -812,6 +817,20 @@ def linked_person(hass,data,user):
         return state.attributes.get('user_id') if state is not None else None
     return claim_person(data['people'],user.id,owner)
 
+
+async def identified_events(hass,entity,start,end,tz):
+    """The same events with their identity, which the calendar service does not return."""
+    component=hass.data.get(CALENDAR_COMPONENT); source=component.get_entity(entity) if component else None
+    if source is None: raise HomeAssistantError('Calendar unavailable')
+    rows=await source.async_get_events(hass,datetime.combine(start,time.min,tz),datetime.combine(end,time.min,tz))
+    return [row for e in rows if (row:=cp.event_row(e,entity)) is not None]
+
+async def shown_events(hass,rt,rows,entity,start,end,tz,user,wall=False):
+    """Drop what others hid from this account. Without rules nothing extra is read."""
+    state,person=rt['calendar_privacy'],linked_person(hass,rt['data'],user)
+    if not privacy.relevant(state,entity,user.id,person,wall): return rows
+    if privacy.calendar_hidden(state,entity,user.id,person,wall): return []
+    return privacy.project(state,rows,await identified_events(hass,entity,start,end,tz),user.id,person,wall)
 
 async def authorize(hass,rt,connection,msg,endpoint):
     # Re-resolve the HA identity on every call, including after revocation.
@@ -1153,6 +1172,9 @@ async def ws_change(hass,connection,msg):
         platform.record_audit(previous,data,action,connection.user.id,payload.get('id'),dt_util.now().astimezone(timezone.utc))
         await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
         if action in ('toggle','shopping_add','shopping_add_many','meal_shop','pantry_consume','pantry_discard'): fire_changes(hass,previous,data,'app')
+        if action=='reset':
+            await hass.async_add_executor_job(rt['wall_backgrounds'].clear)
+            rt['calendar_privacy']=privacy.tighten(rt['calendar_privacy']); await rt['calendar_privacy_store'].async_save(rt['calendar_privacy'])
         if action in recipe_actions or action=='reset': await hass.async_add_executor_job(rt['media'].collect,data.get('recipes',[]))
         connection.send_result(msg['id'],projected(rt,data,today,profile,linked_person(hass,data,connection.user),unlocked=unlocked))
     if action=='configure': hass.async_create_task(rt['calendar_sync'](dt_util.now()))
@@ -2391,7 +2413,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.87.2')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.88.0')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -2412,7 +2434,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.87.2','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.88.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -2458,7 +2480,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.87.2 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.88.0 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()
@@ -2529,6 +2551,7 @@ async def ws_calendar_read(hass,connection,msg):
             ids=clean_calendar_ids(msg['payload'].get('calendars'))
             today=dt_util.now().date()
             start=today if msg['payload'].get('rolling') is True else week_start(msg['payload'].get('week'),today)
+            days=clean_days(msg['payload'].get('days'))
         except (ValueError,TypeError) as err:
             connection.send_error(msg['id'],'invalid_input',str(err)); return
         user=await hass.auth.async_get_user(connection.user.id)
@@ -2540,14 +2563,15 @@ async def ws_calendar_read(hass,connection,msg):
             connection.send_error(msg['id'],'busy','Calendar request already running; retry shortly'); return
     try:
         tz=dt_util.get_default_time_zone()
-        args={'start_date_time':datetime.combine(start,time.min,tz).isoformat(),'end_date_time':datetime.combine(start+timedelta(days=7),time.min,tz).isoformat()}
+        args={'start_date_time':datetime.combine(start,time.min,tz).isoformat(),'end_date_time':datetime.combine(start+timedelta(days=days),time.min,tz).isoformat()}
         semaphore=asyncio.Semaphore(4)
         async def read(entity):
             try:
                 async with semaphore, asyncio.timeout(12):
                     response=await hass.services.async_call('calendar','get_events',args,target={'entity_id':entity},blocking=True,return_response=True,context=Context(user_id=connection.user.id))
-                return calendar_events(response,entity),None
-            except (HomeAssistantError,TimeoutError,ValueError,TypeError):
+                async with asyncio.timeout(12):
+                    return await shown_events(hass,rt,calendar_events(response,entity),entity,start,start+timedelta(days=days),tz,user,msg['payload'].get('wall_view') is True),None
+            except (HomeAssistantError,TimeoutError,ValueError,TypeError,AttributeError,OSError):
                 return [],entity
         results=await asyncio.gather(*(read(entity) for entity in ids))
     finally:
@@ -2582,6 +2606,31 @@ async def ws_calendar_plan(hass,connection,msg):
         if await authorize(hass,rt,connection,msg,'calendar_plan') is None: return
     p=msg['payload']; action=p.get('action'); uid=connection.user.id
     tz=dt_util.get_default_time_zone()
+    async def keep_rules(state):
+        await rt['calendar_privacy_store'].async_save(state); rt['calendar_privacy']=state
+    if action=='privacy':
+        # Own rules only. Administrators learn how many rules others have, never what they hide.
+        async with rt['lock']:
+            if await authorize(hass,rt,connection,msg,'calendar_plan') is None: return
+            user=await hass.auth.async_get_user(uid); state=rt['calendar_privacy']
+            try:
+                if p.get('op')=='set':
+                    rule=privacy.clean_rule(p,uid,rt['data']['people'])
+                    if not user.permissions.check_entity(rule['calendar'],POLICY_READ): raise PermissionError()
+                    await keep_rules(privacy.upsert(state,rule))
+                elif p.get('op')=='remove':
+                    await keep_rules({**state,'rules':[x for x in state['rules'] if x['owner']!=uid or x['id']!=p.get('id')]})
+                elif p.get('op')=='clear' and user.is_admin and isinstance(p.get('owner'),str):
+                    await keep_rules({**state,'rules':[x for x in state['rules'] if x['owner']!=p['owner']]})
+                elif p.get('op')!='list': raise ValueError('Unknown calendar plan action.')
+            except PermissionError: connection.send_error(msg['id'],'unauthorized','Calendar access denied'); return
+            except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+            state=rt['calendar_privacy']; others=[]
+            if user.is_admin:
+                for owner,count in privacy.counts(state,uid).items():
+                    account=await hass.auth.async_get_user(owner); others.append({'owner':owner,'name':account.name if account else '','count':count})
+            connection.send_result(msg['id'],{'rules':privacy.own_rules(state,uid),'others':others,'person':linked_person(hass,rt['data'],user)})
+        return
     slots=rt.setdefault('calendar_plan_slots',CalendarReadSlots(2))
     async def allowed(ids, *, write=False):
         if hass.data.get(DOMAIN) is not rt:
@@ -2637,7 +2686,7 @@ async def ws_calendar_plan(hass,connection,msg):
                 except (HomeAssistantError,TimeoutError,ValueError,TypeError,AttributeError,OSError):
                     return id,[],caps,True
             results=await asyncio.gather(*(read(id) for id in ids))
-            result={'events':[row for _,rows,_,_ in results for row in rows],
+            result={'events':privacy.visible(rt['calendar_privacy'],[row for _,rows,_,_ in results for row in rows],uid,linked_person(hass,rt['data'],user)),
                     'capabilities':{id:caps for id,_,caps,_ in results},'incomplete':[id for id,_,_,bad in results if bad],
                     'start':start.isoformat(),'end':end.isoformat()}
         elif action=='import':
@@ -2660,7 +2709,8 @@ async def ws_calendar_plan(hass,connection,msg):
                 async with asyncio.timeout(15):
                     rows=await entity.async_get_events(hass,datetime.combine(start,time.min,tz),datetime.combine(start+timedelta(days=1),time.min,tz))
                 if len(rows)>cp.MAX_EVENTS: raise ValueError('Too many events; reload.')
-                match=next((row for e in rows if (row:=cp.event_row(e,id)) and row.get('uid')==p.get('uid') and row.get('recurrence_id')==p.get('recurrence_id','') and row['start']==expected.get('start')),None)
+                seen=privacy.visible(rt['calendar_privacy'],[row for e in rows if (row:=cp.event_row(e,id))],uid,linked_person(hass,rt['data'],user))
+                match=next((row for row in seen if row.get('uid')==p.get('uid') and row.get('recurrence_id')==p.get('recurrence_id','') and row['start']==expected.get('start')),None)
                 if match is None or any(match.get(k)!=expected.get(k) for k in ('summary','start','end','description','location','rrule')):
                     connection.send_error(msg['id'],'conflict','Event changed. Reload before editing.'); return
                 identity=cp.mutation_identity(p,match)
@@ -2673,10 +2723,24 @@ async def ws_calendar_plan(hass,connection,msg):
                 if entity_for(id) is not entity or not capabilities(entity,user).get(action):
                     connection.send_error(msg['id'],'unsupported','Calendar changed'); return
             # Do not retry an uncertain mutating request or hold the household lock over provider I/O.
+            # Rules come first, so a hidden event is never visible in between, not even for a moment.
+            pending=[]
+            if event is not None:
+                async with rt['lock']:
+                    # Providers may change the event while saving it, so its day is noted before.
+                    title=event.get('summary',''); day=cp.event_date(event['dtstart'])[:10]
+                    pending=privacy.follow(rt['calendar_privacy'],id,match if action=='update' else None,title)
+                    if action=='create' and p.get('hide'): pending=[privacy.clean_rule({'calendar':id,'title':title,'hide':p['hide']},uid,rt['data']['people'])]
+                    if pending: await keep_rules({**rt['calendar_privacy'],'rules':[*rt['calendar_privacy']['rules'],*pending]})
             if action=='create': await entity.async_create_event(**event)
             elif action=='update': await entity.async_update_event(identity[0],event,**identity[1])
             else: await entity.async_delete_event(identity[0],**identity[1])
             result={'saved':True}
+            if pending:
+                try:
+                    async with asyncio.timeout(15): rows=await identified_events(hass,id,date.fromisoformat(day),date.fromisoformat(day)+timedelta(days=1),tz)
+                except (HomeAssistantError,TimeoutError,ValueError,TypeError,AttributeError,OSError): rows=[]
+                async with rt['lock']: await keep_rules(privacy.settle(rt['calendar_privacy'],pending,rows,day))
     except (ValueError,TypeError,OverflowError,UnicodeError,KeyError,OSError,TimeoutError,HomeAssistantError):
         connection.send_error(msg['id'],'calendar_error','Calendar request could not be completed. Refresh before retrying.'); return
     finally:
@@ -2864,6 +2928,24 @@ async def ws_wall(hass,connection,msg):
             connection.send_result(msg['id'],{'ok':True,**response}); return
         except PermissionError: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
         except (ValueError,TypeError,KeyError): connection.send_error(msg['id'],'invalid_input','Geschützte Aktion nicht verfügbar.'); return
+    if action in ('background_list','background_read','background_add','background_delete'):
+        store=rt['wall_backgrounds']
+        try:
+            if action=='background_read':
+                if not connection.user.is_admin and p.get('id') not in used_backgrounds(rt['data'].get('settings',{})): raise PermissionError()
+                result={'image':await hass.async_add_executor_job(store.read,p.get('id'))}
+            else:
+                if not connection.user.is_admin or not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError()
+                async with rt['wall_background_lock']:
+                    added=await hass.async_add_executor_job(store.add,p.get('image')) if action=='background_add' else ''
+                    if action=='background_delete':
+                        if p.get('id') in used_backgrounds(rt['data'].get('settings',{})): raise BackgroundError('image_in_use')
+                        await hass.async_add_executor_job(store.remove,p.get('id'))
+                    result={'items':await hass.async_add_executor_job(store.list),**({'id':added} if added else {})}
+            connection.send_result(msg['id'],result); return
+        except PermissionError: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+        except BackgroundError as err: connection.send_error(msg['id'],err.code,'Wall background unavailable'); return
+        except OSError: connection.send_error(msg['id'],'storage_full','Wall background unavailable'); return
     if action=='set':
         if not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen die PIN ändern.'); return
         try: pin=clean_pin(p.get('pin',''))

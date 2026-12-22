@@ -11,7 +11,7 @@ test('theme contrast for normal and accented text in light and dark mode',()=>{f
 import {DESIGN_CSS,parseUserDate,parseAppointmentText} from '../custom_components/haushalt_planer/static/design-system.js';
 import {PREMIUM_CSS, PREMIUM_VISUAL_CSS, UNSLOP_CSS} from '../custom_components/haushalt_planer/static/premium-design.js';
 test('default linen palette keeps WCAG normal text and accent contrast',()=>{
- for(const colors of [['#30291c','#6c624e','#eeebe3','#fffefa','#7f6029','#ffffff'],['#f1ede2','#b9b3a5','#222421','#2e302c','#d3b575','#2c2415']]){
+ for(const colors of [['#30291c','#6c624e','#eeebe3','#fffefa','#7f6029','#ffffff'],['#f1ede2','#cbc5b7','#222421','#2e302c','#d3b575','#2c2415']]){
   const [ink,muted,bg,surface,accent,onaccent]=colors;
   for(const [a,b] of [[ink,bg],[ink,surface],[muted,bg],[muted,surface],[accent,onaccent]])assert.ok(ratio(a,b)>=4.5,a+' on '+b);
  }
@@ -59,3 +59,10 @@ test('seasonal palettes are optional, distinct, bilingual and support all appear
 
 import {sceneMarkup} from '../custom_components/haushalt_planer/static/seasonal-scenes.js';
 test('R5 autumn and Halloween scenes honor decoration levels',()=>{for(const key of ['autumn','halloween']){assert.match(sceneMarkup(key,'subtle'),/scene-art/);assert.doesNotMatch(sceneMarkup(key,'subtle'),/scene-particle/);assert.match(sceneMarkup(key,'playful'),/scene-particle/);}assert.match(sceneMarkup('halloween','festive'),/scene-pumpkin/);});
+
+test('supermarket badges stay readable and never rely on the badge alone',async()=>{
+ const {STORE_BADGES,storeBadgeHTML}=await import('../custom_components/haushalt_planer/static/store-badges.js');
+ const entries=Object.entries(STORE_BADGES);assert.ok(entries.length>=20);
+ for(const [name,badge] of entries){const colors=JSON.stringify(badge).match(/#[0-9a-f]{6}/gi);assert.ok(colors?.length>=2,name);assert.ok(ratio(colors[0],colors[1])>=4.5,name+' '+ratio(colors[0],colors[1]).toFixed(2))}
+ assert.doesNotMatch(storeBadgeHTML('<img src=x onerror=alert(1)>'),/<img/);
+});

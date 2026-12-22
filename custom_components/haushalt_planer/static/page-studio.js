@@ -2,14 +2,14 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.87.2';
-import {studioHelpers} from './experience-ui.js?v=0.87.2';
-import {customNavIcons} from './design-system.js?v=0.87.2';
+import {renderStudioScope} from './dashboard-studio.js?v=0.88.0';
+import {studioHelpers} from './experience-ui.js?v=0.88.0';
+import {customNavIcons} from './design-system.js?v=0.88.0';
 
 export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
 export const CUSTOM_PAGES_MAX=12;
-const FIXED=':is(aside.workspace-sidebar,nav,.pageintro,.vehicle-switch,.notice,.error,.experience-offline,style,script,template,dialog,.device-tools,.device-settings,.studio-toolbar,.studio-grid,.org-popup)';
+const FIXED=':is(.workspace-sidebar,nav,.pageintro,.vehicle-switch,.notice,.error,.experience-offline,style,script,template,dialog,.device-tools,.device-settings,.studio-toolbar,.studio-grid,.org-popup)';
 const BLOCK=':is(section,div,details,article,form,ul,ol,table,aside,fieldset)';
 const {el,btn,record,permitted}=studioHelpers;
 function compactCustomize(button,t){

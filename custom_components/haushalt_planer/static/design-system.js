@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.87.2';
+import {PREMIUM_CSS} from './premium-design.js?v=0.88.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -91,8 +91,8 @@ export function navIconMarkup(key){return '<svg class="nav-icon" viewBox="0 0 24
 export function navIconSvg(doc,key){const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');for(const [a,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(a,v);path.setAttribute('d',navIconPath(key));svg.append(path);return svg}
 // Shared, trusted stylesheet for both localizations. Keep theme tokens here.
 export const DESIGN_CSS = `:host{--radius-control:12px;--radius-field:12px;--radius-card:20px;--radius-card-mobile:16px;--touch-target:44px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-20:20px;--checkbox-size:20px;--font-label:13px;--font-body:15px;--font-heading:18px;display:block;min-height:100%;font:400 var(--font-body)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--bg:#eeebe3;--surface:#fffefa;--soft:#eeebe3;--ink:#30291c;--muted:#6c624e;--line:#e4dfd3;--control:#8a806c;--accent:#7f6029;--onaccent:#ffffff;--accent-soft:#f3e8cd;--danger:#a42e38;--success:#176b46;--gold:#785414;--gold-soft:#f8f0db;--hero:#f3e8cd;--shadow:rgba(81,70,45,.055);color:var(--ink);background:var(--bg);color-scheme:light}
-:host([data-theme=dark]){--bg:#222421;--surface:#2e302c;--soft:#3b3e36;--ink:#f1ede2;--muted:#b9b3a5;--line:#42443b;--control:#9c9b8d;--accent:#d3b575;--onaccent:#2c2415;--accent-soft:#4c422f;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#3b382e;--shadow:rgba(0,0,0,.16);color-scheme:dark}
-@media(prefers-color-scheme:dark){:host(:not([data-theme])){--bg:#222421;--surface:#2e302c;--soft:#3b3e36;--ink:#f1ede2;--muted:#b9b3a5;--line:#42443b;--control:#9c9b8d;--accent:#d3b575;--onaccent:#2c2415;--accent-soft:#4c422f;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#3b382e;--shadow:rgba(0,0,0,.16);color-scheme:dark}}
+:host([data-theme=dark]){--bg:#222421;--surface:#2e302c;--soft:#3b3e36;--ink:#f1ede2;--muted:#cbc5b7;--line:#42443b;--control:#9c9b8d;--accent:#d3b575;--onaccent:#2c2415;--accent-soft:#4c422f;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#3b382e;--shadow:rgba(0,0,0,.16);color-scheme:dark}
+@media(prefers-color-scheme:dark){:host(:not([data-theme])){--bg:#222421;--surface:#2e302c;--soft:#3b3e36;--ink:#f1ede2;--muted:#cbc5b7;--line:#42443b;--control:#9c9b8d;--accent:#d3b575;--onaccent:#2c2415;--accent-soft:#4c422f;--danger:#ffb4ba;--success:#a0e4bd;--gold:#efd194;--gold-soft:#453a25;--hero:#3b382e;--shadow:rgba(0,0,0,.16);color-scheme:dark}}
 *{box-sizing:border-box}[hidden]{display:none!important}header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:12px clamp(14px,3vw,30px);background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink)}header h1{font-size:20px;letter-spacing:-.03em;flex:1;margin:0}header button{border:0;background:var(--soft);min-width:42px}
 main{max-width:1320px;margin:auto;padding:20px clamp(12px,3vw,32px) 48px}nav,.segmented{display:flex;gap:5px;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:16px;margin:0 0 22px;overflow-x:auto}nav button,.segmented button{flex:1 0 auto;white-space:nowrap;border:1px solid transparent;background:transparent;font-weight:650;color:var(--muted)}nav button.active,.segmented button.active{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:0 1px 3px #0001}
 button,input,select,textarea{font:inherit;color:var(--ink)}button{cursor:pointer;min-height:var(--touch-target);background:var(--surface);border:1px solid var(--control);border-radius:var(--radius-control);padding:9px 13px;font-weight:600;line-height:1.25}button.active{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}input:not([type=checkbox]),select,textarea{background:var(--surface);border:1px solid var(--control);border-radius:var(--radius-field);padding:10px;min-height:var(--touch-target);min-width:0}label>input:not([type=checkbox]),label>select,label>textarea{display:block;width:100%;margin-top:5px}textarea{resize:vertical;min-height:88px}label:not(.day):not(.taskcheck){display:block;font-size:13px;font-weight:600;color:var(--ink)}
@@ -106,6 +106,8 @@ button:disabled{filter:none;box-shadow:none}button:not(:disabled):active{filter:
 
 /* Mobile navigation: keep long menus within a scrollable touch-friendly surface. */
 .group-nav .nav-dropdown,header .header-more-menu{max-height:min(350px,48vh);max-height:min(350px,48dvh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* On small phones the open header menu leaves the first navigation entry reachable. */
+@media(max-width:360px){header .header-more-menu{width:212px}}
 .group-nav .nav-dropdown button{flex:none;min-height:var(--touch-target);gap:10px}
 .group-nav .nav-dropdown button span:first-child{min-width:0;overflow-wrap:anywhere}
 .group-nav .nav-dropdown button:focus-visible,header .header-more-menu :is(button,a):focus-visible{outline-offset:-3px}
@@ -629,15 +631,7 @@ main .private-management .private-actions{margin-block:0 12px}
 }
 
 nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
-/* On narrow screens keep the open header menu in flow, not over the navigation. */
-@media(max-width:600px){
- header:has(>.header-more[open]){position:relative;top:auto;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;grid-template-rows:auto auto}
- header:has(>.header-more[open]):not(:has(>.quick-create)){grid-template-columns:44px minmax(0,1fr) 44px}
- header>.header-more[open]{grid-column:1/-1;grid-row:2;position:static;min-width:0}
- header>.header-more[open]>summary{position:absolute;inset-block-start:8px;inset-inline-end:max(6px,env(safe-area-inset-right,0px))}
- header>.header-more[open]>.header-more-menu{position:static;width:100%;max-width:100%;margin:0}
- nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}
-}
+@media(max-width:600px){nav.group-nav summary,nav.group-nav button{scroll-margin-block:110px 16px}}
 main .alltagshub-ai details>summary[hidden]{display:none!important}
 #app-dialog-description{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42dvh;overflow-y:auto}
 main .org-related{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -778,28 +772,30 @@ export function progressSettings(cfg,t){
  const field=(key,label,min,max,value)=>`<label>${label}<input type="number" min="${min}" max="${max}" data-pref="${key}" value="${Number(cfg[key]??value)}"></label>`;
  const check=(key,label)=>`<label class="checkline"><input type="checkbox" data-pref="${key}" ${cfg[key]!==false?'checked':''}> ${label}</label>`;
  const mode=cfg.challenges_enabled?cfg.progress_mode||'motivation':'off';
+ // Rules most households never touch stay folded.
+ const part=(key,title,html)=>`<details class="settings-part" data-part="${key}"><summary>${title}</summary><div>${html}</div></details>`;
  return `<fieldset class="progress-settings"><legend>${t('Fortschritt','Progress')}</legend>
  <label>${t('Modus','Mode')}<select data-pref="progress_mode" data-progress-mode>
- ${[['off',t('Aus','Off')],['minimal','Minimal'],['motivation','Motivation'],['family','Family Game']].map(([key,title])=>`<option value="${key}" ${mode===key?'selected':''}>${title}</option>`).join('')}</select></label>
+ ${[['off',t('Aus','Off')],['minimal','Minimal'],['motivation','Motivation'],['family',t('Familienspiel','Family Game')]].map(([key,title])=>`<option value="${key}" ${mode===key?'selected':''}>${title}</option>`).join('')}</select></label>
  ${mode==='family'?`<label class="checkline"><input type="checkbox" data-pref="progress_ha" ${cfg.progress_ha?'checked':''}> ${t('Haushaltslevel und Hubits mit Home Assistant teilen. Im Verlauf sichtbar.','Share household level and Hubits with Home Assistant. Visible in history.')}</label>`:''}
- ${['motivation','family'].includes(mode)?field('level_step',t('Hubits für Stufe 2','Hubits for level 2'),10,10000,100)+field('level_growth',t('Zusätzliche Hubits je weiterer Stufe','Extra Hubits per subsequent level'),0,1000,0)+
- `<small>${t('0 = gleichbleibende Stufen. Die Kurve gilt für alle gespeicherten Hubits und kann die angezeigte Stufe verändern, ohne Hubits abzuziehen.','0 = constant level costs. The curve applies to all saved Hubits and may change the displayed level without deducting Hubits.')}</small>`+
- `<details><summary>${t('Stufentitel anpassen','Customise level titles')}</summary>${(cfg.level_titles||progressTitles).map(([at,de,en],i)=>`<label>${t('Alltagslevel','Everyday level')}<input type="number" min="${i===0?1:2}" max="1000000" ${i===0?'readonly':''} data-level-title="${i}" data-title-field="0" value="${at}"></label><label>Deutsch<input maxlength="60" required data-level-title="${i}" data-title-field="1" value="${progressEscape(de)}"></label><label>English<input maxlength="60" required data-level-title="${i}" data-title-field="2" value="${progressEscape(en)}"></label>`).join('')}</details>`+
- check('xp_weighted',t('1 Hubit je angefangene 5 Minuten statt fester Vergabe','1 Hubit per started 5 minutes instead of fixed scoring'))+
- field('xp_fixed',t('Hubits pro Aufgabe (feste Vergabe)','Hubits per task (fixed scoring)'),1,1000,1)+
- ['xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility'].map((k,i)=>`<label class="checkline"><input type="checkbox" data-pref="${k}" ${cfg[k]?'checked':''}>${[t('Zeit pro Person und Tag vor dem Runden bündeln','Combine time per person and day before rounding'),t('Bei hoher Priorität 25 % mehr Zeit anrechnen','Count 25% extra time for high priority'),t('Bei Vertretung 25 % mehr Zeit anrechnen','Count 25% extra time for substitutions'),t('Vereinbarte Schwierigkeit bei Aufgaben berücksichtigen','Include agreed task difficulty'),t('Vereinbarte Verantwortung bei Aufgaben berücksichtigen','Include agreed task responsibility')][i]}</label>`).join('')+
- `<small>${t('Diese Regeln gelten nur bei zeitbasierter Wertung. Zuschläge addieren sich.','These rules apply only to time-based scoring. Bonuses add up.')}</small>`+
- field('weekly_bonus',t('Hubits für ein erreichtes Wochenziel (0 = aus)','Hubits for reaching a weekly goal (0 = off)'),0,1000,0)+
- field('series_bonus',t('Hubits für eine Erfolgsserie (0 = aus)','Hubits for a streak milestone (0 = off)'),0,1000,0)+
- field('series_bonus_every',t('Erfolgreiche Zeiträume pro Serienbonus','Successful periods per streak bonus'),1,52,7)+
- `<small>${t('Boni zählen nur als Hubits. Pro Person und Kalenderwoche gibt es höchstens einen Wochenziel- und einen Serienbonus.','Bonuses count only as Hubits. Each person can earn at most one weekly-goal and one streak bonus per calendar week.')}</small>`+
- check('progress_badges',t('Erfolge und Abzeichen anzeigen','Show milestones and badges'))+
+ ${['motivation','family'].includes(mode)?check('progress_badges',t('Erfolge und Abzeichen anzeigen','Show milestones and badges'))+
  check('progress_missions',t('Missionen und Zielvorschläge aktivieren','Enable missions and goal suggestions'))+
  (mode==='family'?check('progress_seasons',t('Saisonale Vorschläge ermöglichen','Allow seasonal suggestions'))+
  `<details><summary>${t('Saisonale Ereignisse auswählen','Choose seasonal events')}</summary>${[['newyear',t('Jahresstart','New year')],['spring',t('Frühjahrsputz','Spring clean')],['easter',t('Ostern','Easter')],['summer',t('Sommer','Summer')],['autumn',t('Herbst','Autumn')],['halloween','Halloween'],['advent',t('Advent','Advent')],['christmas',t('Weihnachten','Christmas')],['yearend',t('Jahresabschluss','Year end')]].map(([key,title])=>`<label class="checkline"><input type="checkbox" data-season-id="${key}" ${!cfg.season_ids||cfg.season_ids.includes(key)?'checked':''}>${title}</label>`).join('')}</details>`:'')+
  check('progress_compare',t('Freiwilligen Vergleich unter Erwachsenen ermöglichen','Allow voluntary adult comparisons'))+
  check('streak_enabled',t('Erfolgsserien anzeigen','Show streaks'))+
- (cfg.streak_enabled!==false?`<label>${t('Häufigkeit','Frequency')}<select data-pref="streak_frequency">${seriesOptions(t).map(([k,label])=>`<option value="${k}" ${(cfg.streak_frequency||'weekly')===k?'selected':''}>${label}</option>`).join('')}</select></label>`+field('streak_target',t('Aufgaben je Zeitraum für die Serie','Tasks per period for a streak'),1,100,1):''):''}
+ (cfg.streak_enabled!==false?`<label>${t('Häufigkeit','Frequency')}<select data-pref="streak_frequency">${seriesOptions(t).map(([k,label])=>`<option value="${k}" ${(cfg.streak_frequency||'weekly')===k?'selected':''}>${label}</option>`).join('')}</select></label>`+field('streak_target',t('Aufgaben je Zeitraum für die Serie','Tasks per period for a streak'),1,100,1):'')+
+ part('levels',t('Stufen anpassen','Adjust levels'),field('level_step',t('Hubits für Stufe 2','Hubits for level 2'),10,10000,100)+field('level_growth',t('Zusätzliche Hubits je weiterer Stufe','Extra Hubits per subsequent level'),0,1000,0)+
+ `<small>${t('0 = gleichbleibende Stufen. Die Kurve gilt für alle gespeicherten Hubits und kann die angezeigte Stufe verändern, ohne Hubits abzuziehen.','0 = constant level costs. The curve applies to all saved Hubits and may change the displayed level without deducting Hubits.')}</small>`+
+ `<details><summary>${t('Stufentitel anpassen','Customise level titles')}</summary>${(cfg.level_titles||progressTitles).map(([at,de,en],i)=>`<label>${t('Alltagslevel','Everyday level')}<input type="number" min="${i===0?1:2}" max="1000000" ${i===0?'readonly':''} data-level-title="${i}" data-title-field="0" value="${at}"></label><label>Deutsch<input maxlength="60" required data-level-title="${i}" data-title-field="1" value="${progressEscape(de)}"></label><label>English<input maxlength="60" required data-level-title="${i}" data-title-field="2" value="${progressEscape(en)}"></label>`).join('')}</details>`)+
+ part('rules',t('Wie Hubits gezählt werden','How Hubits are counted'),check('xp_weighted',t('1 Hubit je angefangene 5 Minuten statt fester Vergabe','1 Hubit per started 5 minutes instead of fixed scoring'))+
+ field('xp_fixed',t('Hubits pro Aufgabe (feste Vergabe)','Hubits per task (fixed scoring)'),1,1000,1)+
+ ['xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility'].map((k,i)=>`<label class="checkline"><input type="checkbox" data-pref="${k}" ${cfg[k]?'checked':''}>${[t('Zeit pro Person und Tag vor dem Runden bündeln','Combine time per person and day before rounding'),t('Bei hoher Priorität 25 % mehr Zeit anrechnen','Count 25% extra time for high priority'),t('Bei Vertretung 25 % mehr Zeit anrechnen','Count 25% extra time for substitutions'),t('Vereinbarte Schwierigkeit bei Aufgaben berücksichtigen','Include agreed task difficulty'),t('Vereinbarte Verantwortung bei Aufgaben berücksichtigen','Include agreed task responsibility')][i]}</label>`).join('')+
+ `<small>${t('Diese Regeln gelten nur bei zeitbasierter Wertung. Zuschläge addieren sich.','These rules apply only to time-based scoring. Bonuses add up.')}</small>`)+
+ part('bonus',t('Bonus-Hubits','Bonus Hubits'),field('weekly_bonus',t('Hubits für ein erreichtes Wochenziel (0 = aus)','Hubits for reaching a weekly goal (0 = off)'),0,1000,0)+
+ field('series_bonus',t('Hubits für eine Erfolgsserie (0 = aus)','Hubits for a streak milestone (0 = off)'),0,1000,0)+
+ field('series_bonus_every',t('Erfolgreiche Zeiträume pro Serienbonus','Successful periods per streak bonus'),1,52,7)+
+ `<small>${t('Boni zählen nur als Hubits. Pro Person und Kalenderwoche gibt es höchstens einen Wochenziel- und einen Serienbonus.','Bonuses count only as Hubits. Each person can earn at most one weekly-goal and one streak bonus per calendar week.')}</small>`):''}
  </fieldset>`;
 }
 const profileIcons={
@@ -876,29 +872,33 @@ export function personalProgressSettings(panel,t){
  const options=panel.data.challenges?.profile?.options;
  if(!options||panel.demoActive||!panel.data.self_person)return '';
  const toggle=(key,title,on=true)=>`<label class="checkline"><input type="checkbox" data-progress-option="${key}" ${(options[key]??on)?'checked':''}>${title}</label>`;
- return `<details class="progress-detail" data-progress-settings><summary>${t('Mein Profil anpassen','Customise my profile')}</summary><div class="progress-settings">
+ return `<details class="progress-detail" data-progress-settings><summary>${t('Mein Profil anpassen','Customise my profile')}</summary><div class="progress-settings profile-groups">
+ <fieldset class="profile-group"><legend>${t('Mitmachen','Taking part')}</legend>
  ${toggle('participating',t('Für erledigte Aufgaben Hubits und Punkte sammeln','Earn Hubits and points from tasks'))}
  ${panel.data.challenges.mode!=='minimal'&&panel.data.challenges.features?.compare!==false?toggle('compare',t('Meinen Namen und Wochenziel in Prozent mit teilnehmenden Erwachsenen teilen','Share my name and weekly goal percentage with participating adults'),false):''}
  ${panel.data.challenges.mode!=='minimal'&&panel.data.challenges.features?.missions!==false?toggle('suggestions',t('Wochenziele aus offenen Aufgaben vorschlagen','Suggest weekly goals from open tasks'),false):''}
+ ${panel.data.challenges.mode==='family'&&panel.data.challenges.features?.seasons!==false&&panel.data.challenges.features?.missions!==false?toggle('seasonal',t('Saisonale Missionen vorschlagen','Suggest seasonal missions'),false)+toggle('celebrations',t('Ostern, Halloween, Advent und Weihnachten einbeziehen','Include Easter, Halloween, Advent and Christmas'),false):''}</fieldset>
+ <fieldset class="profile-group"><legend>${t('Meldungen','Notifications')}</legend>
  ${toggle('feedback',t('Meilensteine in der App melden','Show milestones in the app'),false)}
  ${toggle('success_push',t('Erfolge über meinen eingerichteten Erinnerungsdienst melden','Send achievements through my configured reminder service'),false)}
  ${toggle('weekly_only',t('Höchstens einmal pro Kalenderwoche und Sitzung','At most once per calendar week and session'),false)}
  ${toggle('feedback_quiet',t('Erfolgsmeldungen in der Ruhezeit ausblenden','Hide milestone feedback during quiet hours'),false)}
- <label>${t('Ruhezeit ab','Quiet hours from')}<input type="time" required data-progress-option="feedback_start" value="${options.feedback_start||'22:00'}"></label>
- <label>${t('Ruhezeit bis','Quiet hours until')}<input type="time" required data-progress-option="feedback_end" value="${options.feedback_end||'07:00'}"></label>
  ${panel.data.challenges.mode==='family'&&panel.data.preferences?.progress_ha?toggle('automation_events',t('Ereignisse ohne Namen in Home Assistant auslösen. Zeitpunkt und Art sind für andere sichtbar.','Send unnamed events to Home Assistant. Others can see the time and type.'),false):''}
- ${panel.data.challenges.profile.icons?.length?`<label>${t('Freigeschaltete Profilbilder','Unlocked avatars')}<select data-progress-option="icon"><option value="photo">${t('Mein Foto','My photo')}</option>${panel.data.challenges.profile.icons.filter(k=>Object.hasOwn(profileIcons,k)).map(k=>`<option value="${k}" ${options.icon===k?'selected':''}>${t(...profileIcons[k])}</option>`).join('')}</select></label>`:''}
- ${toggle('picture',t('Mein Profilbild zeigen','Show my profile photo'))}
- ${panel.data.challenges.profile.catalog?.some(b=>b.unlocked)?`<label>${t('Erfolg im Profil hervorheben','Feature an achievement')}<select data-progress-option="featured"><option value="">${t('Keinen','None')}</option>${panel.data.challenges.profile.catalog.filter(b=>b.unlocked).map(b=>`<option value="${b.id}" ${options.featured===b.id?'selected':''}>${badgeTitle(b,t)}</option>`).join('')}</select></label>`:''}
- ${panel.data.challenges.features?.badges!==false?toggle('badges',t('Aufgabenabzeichen anzeigen','Show task badges')):''}
+ <div class="profile-group-fields"><label>${t('Ruhezeit ab','Quiet hours from')}<input type="time" required data-progress-option="feedback_start" value="${options.feedback_start||'22:00'}"></label>
+ <label>${t('Ruhezeit bis','Quiet hours until')}<input type="time" required data-progress-option="feedback_end" value="${options.feedback_end||'07:00'}"></label></div></fieldset>
+ <fieldset class="profile-group"><legend>${t('Meine Serie','My streak')}</legend>
  ${toggle('show_series',t('Meine Serie anzeigen','Show my streak'))}
- <label>${t('Häufigkeit meiner Serie','My streak frequency')}<select data-progress-option="series_frequency">${[['inherit',t('Haushaltseinstellung','Household default')],...seriesOptions(t)].map(([key,title])=>`<option value="${key}" ${key===(options.series_frequency||'inherit')?'selected':''}>${title}</option>`).join('')}</select></label>
- <label>${t('Meine Aufgaben je Zeitraum (0 übernimmt den Haushaltswert)','My tasks per period (0 uses the household default)')}<input type="number" min="0" max="100" required data-progress-option="weekly_target" value="${Number(options.weekly_target||0)}"></label>
  ${toggle('grace',t('Nach vier erfolgreichen Zeiträumen eine Lücke überbrücken','Allow one gap after four successful periods'),false)}
- ${panel.data.challenges.mode==='family'&&panel.data.challenges.features?.seasons!==false&&panel.data.challenges.features?.missions!==false?toggle('seasonal',t('Saisonale Missionen vorschlagen','Suggest seasonal missions'),false)+toggle('celebrations',t('Ostern, Halloween, Advent und Weihnachten einbeziehen','Include Easter, Halloween, Advent and Christmas'),false):''}
  ${toggle('pause_week',t('Diese Woche für die Serie pausieren','Pause my streak this week'),false)}
- <label>${t('Profilrahmen','Profile frame')}<select data-progress-option="frame">${[['none',t('Ohne','None')],['sage',t('Salbei','Sage')],['blue',t('Blau','Blue')],['gold','Gold'],['berry',t('Beere','Berry')],...(panel.data.challenges.profile.frames?.includes('aurora')?[['aurora',t('Polarlicht','Aurora')]]:[])].map(([key,title])=>`<option value="${key}" ${key===options.frame?'selected':''}>${title}</option>`).join('')}</select></label>
- </div><div class="form-action-row"><button data-action="progress-mission" data-op="discard">${t('Verwerfen','Discard')}</button><button data-action="progress-mission" data-op="profile">${t('Speichern','Save')}</button></div><p role="status" data-profile-message></p></details>`;
+ <div class="profile-group-fields"><label>${t('Häufigkeit meiner Serie','My streak frequency')}<select data-progress-option="series_frequency">${[['inherit',t('Haushaltseinstellung','Household default')],...seriesOptions(t)].map(([key,title])=>`<option value="${key}" ${key===(options.series_frequency||'inherit')?'selected':''}>${title}</option>`).join('')}</select></label>
+ <label>${t('Meine Aufgaben je Zeitraum (0 übernimmt den Haushaltswert)','My tasks per period (0 uses the household default)')}<input type="number" min="0" max="100" required data-progress-option="weekly_target" value="${Number(options.weekly_target||0)}"></label></div></fieldset>
+ <fieldset class="profile-group"><legend>${t('Aussehen','Appearance')}</legend>
+ ${toggle('picture',t('Mein Profilbild zeigen','Show my profile photo'))}
+ ${panel.data.challenges.features?.badges!==false?toggle('badges',t('Aufgabenabzeichen anzeigen','Show task badges')):''}
+ <div class="profile-group-fields">${panel.data.challenges.profile.icons?.length?`<label>${t('Freigeschaltete Profilbilder','Unlocked avatars')}<select data-progress-option="icon"><option value="photo">${t('Mein Foto','My photo')}</option>${panel.data.challenges.profile.icons.filter(k=>Object.hasOwn(profileIcons,k)).map(k=>`<option value="${k}" ${options.icon===k?'selected':''}>${t(...profileIcons[k])}</option>`).join('')}</select></label>`:''}
+ ${panel.data.challenges.profile.catalog?.some(b=>b.unlocked)?`<label>${t('Erfolg im Profil hervorheben','Feature an achievement')}<select data-progress-option="featured"><option value="">${t('Keinen','None')}</option>${panel.data.challenges.profile.catalog.filter(b=>b.unlocked).map(b=>`<option value="${b.id}" ${options.featured===b.id?'selected':''}>${badgeTitle(b,t)}</option>`).join('')}</select></label>`:''}
+ <label>${t('Profilrahmen','Profile frame')}<select data-progress-option="frame">${[['none',t('Ohne','None')],['sage',t('Salbei','Sage')],['blue',t('Blau','Blue')],['gold','Gold'],['berry',t('Beere','Berry')],...(panel.data.challenges.profile.frames?.includes('aurora')?[['aurora',t('Polarlicht','Aurora')]]:[])].map(([key,title])=>`<option value="${key}" ${key===options.frame?'selected':''}>${title}</option>`).join('')}</select></label></div></fieldset>
+ </div><div class="form-action-row"><button data-action="progress-mission" data-op="discard">${t('Verwerfen','Discard')}</button><button data-action="progress-mission" data-op="profile" class="active">${t('Speichern','Save')}</button></div><p role="status" data-profile-message></p></details>`;
 }
 export function missionPanel(panel,t,esc,format){
  const d=panel.data;
@@ -1071,7 +1071,7 @@ export function settingInfo(target,title,body,t){
  const doc=target.ownerDocument,box=doc.createElement('div'),button=doc.createElement('button'),text=doc.createElement('p');
  box.className='setting-info';
  button.type='button';
- button.textContent='i';
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.1"/></svg>';
  button.setAttribute('aria-label',t('Hilfe zu ','Help for ')+title);
  button.setAttribute('aria-expanded','false');
  text.hidden=true;

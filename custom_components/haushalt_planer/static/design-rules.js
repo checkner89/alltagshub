@@ -272,10 +272,6 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) .task-options.task-overdue>summary:not(#x):not(#y){min-width:0;min-height:36px;padding:0 12px;font-size:var(--fs-label,13px);font-weight:600;line-height:1.2;white-space:nowrap;width:auto}
 :host :is(main,dialog) .task-options.task-overdue[open]>summary:not(#x):not(#y){width:auto;margin-inline-start:0}
 /* Tasks pages: one action row, secondary actions left, primary last. */
-:host main>.pageintro>.head:has(>.hp-entry-inline):not(#x):not(#y){display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;gap:6px;grid-template-columns:none!important;width:100%}
-:host main>.pageintro>.head>.hp-entry-inline{display:contents}
-:host main>.pageintro>.head:has(>.hp-entry-inline) :is(button):not(#x):not(#y){width:auto!important;flex:0 0 auto!important;min-height:40px!important;padding:8px 10px!important;font-size:var(--fs-label,13px)!important;white-space:nowrap}
-:host main>.pageintro>.head:has(>.hp-entry-inline)>button.active:not(#x):not(#y){margin-inline-start:auto}
 /* Progress settings inside Modules: a titled block, no browser fieldset frame. */
 :host main fieldset.progress-settings:not(#x){min-width:0;margin:12px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--line);display:grid;gap:12px}
 :host main fieldset.progress-settings>legend:not(#x){float:left;width:100%;margin:0 0 4px;padding:0;font-size:var(--fs-title,17px);font-weight:650;color:var(--ink)}
@@ -307,10 +303,6 @@ export const RULES_CSS = String.raw`
 :host main .calendar-more-menu>summary::before,:host main .calendar-more-menu>summary::after{content:none!important;display:none!important}
 :host main .calendar-more-menu>summary svg{width:20px;height:20px}
 :host main .calendar-more-menu>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-:host main .calendar-more-list:not(#x){position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;min-width:220px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.14)}
-:host main .calendar-more-list>button:not(#x):not(#y){display:flex!important;height:auto!important;width:100%!important;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0!important;border-radius:10px;background:transparent!important;color:var(--ink);font-size:var(--fs-body,15px);font-weight:500;text-align:left;justify-content:flex-start}
-:host main .calendar-more-list>button:hover:not(#x):not(#y){background:var(--tonal)!important}
-:host main .calendar-more-list>button svg{width:20px;height:20px;flex:none}
 :host main .calendar-more-views:not(#x){display:grid;gap:8px;margin:4px 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}
 :host main .calendar-more-views>strong:not(#x){font-size:var(--fs-label,13px);font-weight:600;color:var(--muted)}
 :host main .calendar-more-row:not(#x){display:flex;flex-wrap:wrap;gap:8px}
@@ -559,37 +551,20 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .member-avatar-controls input{max-width:100%;min-width:0}
 :host .member-avatar-controls small{flex:1 0 100%;overflow-wrap:anywhere}
 :host .wall-avatar-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-:host .wall-body:not(.wall-single)[data-wall-size=tasks]{grid-template-columns:minmax(0,1fr) minmax(200px,24%)}
-:host .wall-body:not(.wall-single)[data-wall-size=widgets]{grid-template-columns:minmax(0,1fr) minmax(240px,45%)}
-:host .wall-body:not(.wall-single):not([data-wall-size=stacked]){grid-template-columns:minmax(0,1fr) minmax(200px,var(--wall-widget-width,30%))}
 :host .wall-body[data-wall-density=compact] :is(.wall-card,.wall-person){padding:12px;gap:8px}
 :host .wall-body[data-wall-density=spacious] :is(.wall-card,.wall-person){padding:24px;gap:16px}
 :host .wall-card[data-wall-card-size=compact]{padding:12px}
 :host .wall-card[data-wall-card-size=large]{min-height:180px;padding:24px}
-:host .wall-body[data-wall-size=stacked]{grid-template-columns:minmax(0,1fr);overflow:auto;align-content:start}
-:host .wall-body[data-wall-size=stacked] :is(.wall-people,.wall-side){overflow:visible}
+:host .wall-body[data-wall-size=stacked]{overflow:auto;align-content:start}
+:host .wall-body[data-wall-size=stacked] :is(.wall-main,.wall-side){overflow:visible}
 :host .wall-forecast{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 :host .wall-forecast-day{display:grid;gap:4px;text-align:center;min-width:0;font-size:var(--fs-caption,13px)}
 :host .wall-forecast-day strong{font-size:var(--fs-title,17px)}
 :host .wall-forecast-day small{overflow-wrap:anywhere;color:var(--muted)}
 :host .wall-profile-editor{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-control,12px);min-width:0}
 :host .wall-profile-editor input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
-:host .wall-body:not(.wall-single)[data-wall-size=tasks]{grid-template-columns:minmax(0,1fr) minmax(200px,var(--wall-widget-width,24%))}
-:host .wall-body:not(.wall-single)[data-wall-size=widgets]{grid-template-columns:minmax(0,1fr) minmax(200px,var(--wall-widget-width,45%))}
 :host .wall-profile-order{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,100px) auto auto;gap:8px;align-items:center}
 :host .wall-profile-order select{min-width:0;width:100%}
-:host .wall-profile-preview{border:1px solid var(--line);border-radius:var(--radius-control,12px);padding:12px;background:var(--bg);min-width:0}
-:host .wall-preview-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,var(--wall-widget-width,30%));gap:8px}
-:host .wall-profile-preview[data-wall-size=tasks] .wall-preview-body{grid-template-columns:minmax(0,1fr) minmax(70px,var(--wall-widget-width,24%))}
-:host .wall-profile-preview[data-wall-size=widgets] .wall-preview-body{grid-template-columns:minmax(0,1fr) minmax(70px,var(--wall-widget-width,45%))}
-:host .wall-profile-preview[data-wall-size=stacked] .wall-preview-body,:host .wall-preview-body.wall-preview-single{grid-template-columns:minmax(0,1fr)}
-:host .wall-preview-tasks,:host .wall-preview-widgets{display:grid;align-content:start;gap:4px;min-width:0}
-:host .wall-preview-tasks{grid-template-columns:repeat(auto-fit,minmax(min(100%,65px),1fr))}
-:host .wall-preview-tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;min-height:36px;font-size:12px;overflow-wrap:anywhere}
-:host .wall-preview-tile[data-wall-card-size=compact]{padding:4px;min-height:24px}
-:host .wall-preview-tile[data-wall-card-size=large]{min-height:68px}
-:host .wall-profile-preview[data-wall-density=compact] .wall-preview-body{gap:4px}
-:host .wall-profile-preview[data-wall-density=spacious] .wall-preview-body{gap:12px}
 @media(max-width:420px){:host .wall-profile-order{grid-template-columns:minmax(0,1fr) auto auto}:host .wall-profile-order select{grid-row:2;grid-column:1/-1;max-width:100%}}
 
 :host .wall-profile-order button{min-width:44px}
@@ -646,6 +621,9 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall[data-wall-background=calm]{background:color-mix(in srgb,var(--bg) 80%,var(--accent) 20%)}
 :host .wall[data-wall-background=gradient]{background:linear-gradient(145deg,var(--bg),color-mix(in srgb,var(--bg) 75%,var(--accent) 25%))}
 :host .wall[data-wall-background=plain]{background:var(--surface)}
+:host .wall[data-wall-picture=true]{background:linear-gradient(color-mix(in srgb,var(--bg) var(--wall-picture-dim,30%),transparent) 0 0),var(--wall-picture) center/cover no-repeat,var(--bg)}
+:host .wall[data-wall-picture=true]>.wall-top>:is(.wall-when,.wall-season){padding:16px 20px;border-radius:24px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
+:host .wall[data-wall-picture=true] .wall-empty{padding:16px 20px;border-radius:24px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
 :host .wall :is(.wall-card,.wall-person){background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,100%),transparent)}
 :host .wall[data-wall-font=sans]{font-family:Arial,Verdana,sans-serif}
 :host .wall[data-wall-font=serif]{font-family:Georgia,serif}
@@ -805,7 +783,7 @@ export const RELEASE077_CSS=String.raw`
 :host main .calendar-event-views{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 :host main .calendar-event-views button:not(#x){flex:1;min-width:0;min-height:44px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;font-size:13px}
 :host main .calendar-event-views button[aria-pressed=true]:not(#x){box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
-:host .appearance-choice span{overflow-wrap:normal;word-break:normal;hyphens:auto}
+:host .appearance-choice span{overflow-wrap:normal;word-break:normal;hyphens:auto;hyphenate-limit-chars:9 4 4}
 :host .appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
 
 /* 0.81.1: fit native month inputs and show integration imports without nested cards. */
@@ -1089,15 +1067,6 @@ export const KITCHEN081_CSS = `
 :host main .absence-periods p{margin:0;color:var(--muted)}
 :host main .absence-period{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center}
 :host main .absence-period-date:not(#x){border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:start;white-space:normal;min-height:44px}
-:host dialog .date-range-picker{display:grid;gap:8px;min-width:0;width:100%}
-:host dialog .date-range-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;text-align:center}
-:host dialog .date-range-controls button{padding:0;min-width:44px;height:44px}
-:host dialog .date-range-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
-:host dialog .date-range-weekday{font-size:var(--fs-micro);color:var(--muted);padding:4px 0}
-:host dialog .date-range-day:not(#x){padding:0;min-width:0;width:100%;height:44px;min-height:44px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:var(--fs-label);font-variant-numeric:tabular-nums}
-:host dialog .date-range-day.in-range:not(#x){background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}
-:host dialog .date-range-day.range-endpoint:not(#x){background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
-:host dialog .date-range-status{margin:0;min-height:24px;color:var(--muted);font-size:var(--fs-caption)}
 `;
 
 // Native calendar planning: month grid, person columns and confirmed drafts.
@@ -1135,8 +1104,6 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 :host main .calendar .calendar-view-toolbar>.calendar-planner-tabs>button[aria-pressed=true]:not(#x){border-color:var(--accent);background:var(--soft);border-radius:8px 8px 0 0}
 :host main .calendar .calendar-view-toolbar>.calendar-planner-tabs>button:focus-visible:not(#x){outline:2px solid currentColor;outline-offset:-3px}
 :host main .calendar .calendar-planner-tabs>button svg{width:20px;height:20px;flex:none}
-:host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open]){flex:0 1 auto;margin-inline-start:auto}
-:host main .calendar .calendar-view-toolbar .calendar-family-menu>summary{background:none}
 :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:44px}
 :host main .calendar .calendar-event-list:not(#x),:host main .calendar .calendar-event-list-group:not(#x){background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
 :host main .calendar :is(.calendar-event-list-group,.calendar-task-list-group):not(#x){border-top:1px solid var(--line);padding-top:10px}
@@ -1166,9 +1133,7 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 @media(max-width:760px){
  :host main .calendar .calendar-view-toolbar>.calendar-planner-tabs>button:not(#x){flex:1 1 0;min-width:38px;padding:0 3px}
  :host main .calendar .calendar-planner-tabs>button span{display:none}
- :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary{font-size:0;padding:0 6px;min-width:40px;gap:0}
 
- :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary::after{display:none}
  :host main .calendar .calendar-view-toolbar>.calendar-planner-tabs:not(#x){flex-basis:190px}
  :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){padding-inline:6px}
  :host main .calendar .calendar-planner-actions h2{font-size:16px}
@@ -1183,30 +1148,20 @@ export const CALENDAR_PLANNER_CSS=String.raw`
  :host main .calendar .calendar-view-toolbar:not(#x){display:flex!important;gap:4px!important;align-items:center!important}
  :host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x){flex:1 1 184px!important;gap:0!important;align-items:center!important}
  :host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x){flex:1 1 0!important;min-width:34px!important;padding:0!important}
- :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open]){flex:0 0 40px!important;margin:0!important}
- :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary{font-size:0!important;padding:0!important;gap:0!important}
- :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary::before{display:block!important;width:21px!important;height:21px!important;background:currentColor!important;transform:none!important}
  :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open]){flex:0 0 auto!important}
  :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){padding:0 5px!important;min-height:44px!important}
  :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary::after{display:none!important}
  :host main .calendar .calendar-plan-day>button:first-child:not(#x){min-width:0!important;padding:0!important;max-width:100%!important}
 }
-:host main .calendar .calendar-family-menu>summary svg,:host main .calendar .month-action svg{width:20px;height:20px;flex:none}
-:host main .calendar .calendar-family-menu>summary svg{display:none}
+:host main .calendar .month-action svg{width:20px;height:20px;flex:none}
 :host main .calendar .month-action{display:inline-flex;align-items:center;gap:6px;justify-content:center}
 :host main .calendar .month-task{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
 :host main .calendar .month-task-count{font-size:12px;text-align:center;color:var(--muted)}
 @container(max-width:760px){
  :host main .calendar .month-task-count{display:none}
- :host main .calendar .calendar-planner-content>.calendar-planner-actions:first-child{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:4px}
  :host main .calendar .month-action span{display:none}
- :host main .calendar .calendar-planner-content>.calendar-planner-actions:first-child>.month-action{padding:0!important;width:44px;min-width:44px}
- :host main .calendar .calendar-planner-content>.calendar-planner-actions:first-child>h2{text-align:center}
 }
 @media(max-width:760px){
- :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary::before{display:none!important}
- :host main .calendar .calendar-family-menu:not([open])>summary svg{display:block;color:var(--ink)}
- :host main .calendar .calendar-family-menu:not([open])>summary span{display:none}
 }
 :host main .calendar-title-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 :host main .calendar-title-actions .hp-entry{margin:0;padding:0}
@@ -1226,22 +1181,18 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 
 :host main .calendar .calendar-label-short{display:none}
 @media(max-width:760px){
- :host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x),
- :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open])>summary:not(#x){
+ :host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x){
   flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;min-height:48px!important;
  }
  :host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x){min-width:40px!important}
- :host main .calendar .calendar-view-toolbar .calendar-family-menu:not([open]){flex:0 0 44px!important}
- :host main .calendar .calendar-view-toolbar :is(.calendar-event-views>button,.calendar-family-menu:not([open])>summary) .calendar-label-full{display:none!important}
- :host main .calendar .calendar-view-toolbar :is(.calendar-event-views>button,.calendar-family-menu:not([open])>summary) .calendar-label-short{
+ :host main .calendar .calendar-view-toolbar .calendar-event-views>button .calendar-label-full{display:none!important}
+ :host main .calendar .calendar-view-toolbar .calendar-event-views>button .calendar-label-short{
   display:block!important;font-size:10px!important;line-height:1.15!important;white-space:nowrap;color:inherit
  }
  :host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x){flex-basis:204px!important}
  :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:48px!important}
 }
 /* One calendar heading, one date row, one content surface. */
-:host main .calendar-family-menu>div>.hp-entry:not(#x){flex:1 1 100px;min-width:0;margin:0;padding:0}
-:host main .calendar-family-menu>div>.hp-entry .hp-primary:not(#x){width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;margin:0;padding:0 6px}
 :host main .calendar-with-title-tools .calendar-title-actions:not(#x){display:flex;align-items:center;gap:4px;justify-content:space-between;flex-wrap:wrap;width:100%}
 :host main .calendar-with-title-tools .calendar-title-actions h2:not(#x){margin:0;flex:1 1 auto}
 :host main .calendar-title-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
@@ -1265,17 +1216,6 @@ export const CALENDAR_PLANNER_CSS=String.raw`
  :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open]):not(#x){margin:0!important;padding-block:0!important}
 }
 
-/* Family planning opens as its own full-width row with single-line chips. */
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]:not(#x){flex:1 1 100%!important;order:50;margin:6px 0 0!important;min-width:0}
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]>summary:not(#x){justify-content:flex-start!important;gap:8px!important;padding:0 12px!important;min-height:44px;font-size:var(--fs-label,13px)!important;font-weight:650;border-radius:12px;background:var(--soft)!important;color:var(--ink)}
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]>summary svg:not(#x){display:block!important;width:18px;height:18px}
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]>summary .calendar-label-full:not(#x){display:inline!important}
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]>summary .calendar-label-short:not(#x){display:none!important}
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div:not(#x){display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding:8px 0 2px!important}
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div>button:not(#x),
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div>.hp-entry .hp-primary:not(#x){flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:40px!important;padding:0 14px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;border-radius:999px!important;font-size:var(--fs-label,13px)!important;color:var(--ink)!important;background:var(--tonal,var(--soft))!important}
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div>button[aria-pressed=true]:not(#x){background:var(--accent)!important;color:var(--onaccent,#fff)!important}
-:host main .calendar .calendar-event-views>.calendar-family-menu[open]>div>.hp-entry:not(#x){flex:0 0 auto!important;width:auto!important;margin:0!important;padding:0!important}
 :host main .calendar .calendar-view-toolbar:not(#x){align-items:flex-start!important}
 `;
 
@@ -1347,8 +1287,6 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-face p{font-size:17px;color:inherit}
 @media(max-width:500px){.hp-dialog{padding:10px}.hp-dialog .hp-bar>button{flex:1 1 auto}.hp-dialog .hp-body{gap:8px}}
 /* Extra tools sit under the page title as a calm tonal action, never above it. */
-:host main>.pageintro+.hp-entry{margin:-4px 0 12px}
-:host main>.pageintro+.hp-entry .hp-primary{border-color:transparent;background:var(--tonal);font-size:var(--fs-label,13px);min-height:40px;padding:8px 14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .hp-dialog .hp-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px;padding:4px;border-radius:999px;background:var(--tonal);flex-shrink:0}
 .hp-dialog .hp-tabs::-webkit-scrollbar{display:none}
 .hp-dialog .hp-tabs>button{flex:0 0 auto!important;width:auto!important;max-width:none!important;min-height:40px;padding:8px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;font-size:13px!important;white-space:nowrap!important;overflow-wrap:normal!important}
@@ -1360,17 +1298,12 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.87.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.88.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
 @media(min-width:601px){:host nav.group-nav>:is(.nav-group,.nav-single):not(#x){flex:1 1 auto}:host nav.group-nav .nav-label:not(#x):not(#y){white-space:nowrap;overflow-wrap:normal;word-break:normal}}
 @media(min-width:601px) and (max-width:759px){:host nav.group-nav>:is(.nav-group,.nav-single)>summary>.nav-icon:not(#x),:host nav.group-nav>.nav-single>.nav-icon:not(#x){display:none}}
-:host main .pageintro:has(>:is(.task-workspace-actions,.head.hp-entry-row)):has(>.page-studio-actions):not(#x):not(#y){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 10px}
-:host main .pageintro:has(>:is(.task-workspace-actions,.head.hp-entry-row)):has(>.page-studio-actions)>:first-child:not(#x){grid-row:1;grid-column:1;min-width:0}
-:host main .pageintro:has(>:is(.task-workspace-actions,.head.hp-entry-row))>.page-studio-actions:not(#x){grid-row:1;grid-column:2;align-self:start;margin:0}
-:host main .pageintro:has(>.page-studio-actions)>:is(.task-workspace-actions,.head.hp-entry-row):not(#x){grid-column:1/-1;grid-row:2}
-:host main .organization-view>.pageintro+.hp-entry{margin:-4px 0 0}
 :host main .organization-view>:is(.pageintro,.hp-entry,.studio-toolbar)+.org-grid{margin-top:16px}
 :host main .finance-secondary-add:not(#x):not(#y){background:transparent!important;border:1px solid var(--btn-line,var(--line))!important;color:var(--ink)!important}
 :host main .task:has(.task-options[open]):not(#x){flex-wrap:nowrap}
@@ -1521,4 +1454,586 @@ export const SETTINGS_CSS = String.raw`
  :host main .shopping-workspace>.shopping-workspace-side{grid-column:2;grid-row:1}
  :host main .shopping-workspace:has(>.shopping-workspace-side[hidden]) .shopping-workspace-side{display:none!important}
 }
+`;
+
+// 0.88.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+export const POLISH088_CSS=String.raw`
+/* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
+:host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
+ width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:block;font-size:0;color:var(--muted);border:4px solid transparent!important;border-radius:999px;box-sizing:border-box;
+ background:radial-gradient(circle,currentColor 1.8px,transparent 2.3px) calc(50% - 7px) 50%/6px 6px no-repeat,radial-gradient(circle,currentColor 1.8px,transparent 2.3px) 50% 50%/6px 6px no-repeat,radial-gradient(circle,currentColor 1.8px,transparent 2.3px) calc(50% + 7px) 50%/6px 6px no-repeat!important}
+:host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:is(:hover,:active):not(#x#y#z),:host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)[open]>summary:not(#x#y#z){color:var(--ink);background-color:var(--tonal)!important;background-clip:padding-box!important}
+:host main .calendar-more-menu>summary:not(#x#y#z){border:4px solid transparent;background:var(--tonal);background-clip:padding-box;box-sizing:border-box}
+:host :is(main,dialog) .setting-info>button:not(#x#y#z){width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border:0!important;background:none!important;box-shadow:none!important;color:var(--muted)}
+:host :is(main,dialog) .setting-info>button:not(#x#y#z):is(:hover,[aria-expanded=true]){color:var(--accent)}
+:host :is(main,dialog) .setting-info>button>svg{width:20px;height:20px;display:block}
+
+/* Supermarket badges */
+:host .store-badge{display:inline-grid;place-items:center;align-content:center;flex:none;box-sizing:border-box;width:64px;height:38px;padding:0 4px;border-radius:10px;background:var(--store-bg,var(--tonal));color:var(--store-fg,var(--muted));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);font-size:13px;line-height:1.05;letter-spacing:-.02em;overflow:hidden;white-space:nowrap}
+:host .store-badge b{font-weight:800}
+:host .store-badge i{font-style:normal;font-size:12px;font-weight:600}
+:host .store-badge[data-long]{font-size:12px;letter-spacing:-.045em}
+:host .store-badge svg{width:20px;height:20px}
+:host .store-badge-none{color:var(--muted)}
+@media(forced-colors:active){:host .store-badge{border:1px solid CanvasText}}
+
+/* One card per supermarket */
+:host main.kitchen-shopping-page .shopping-group-stack:has(>[data-market]):not(#x#y){display:grid;gap:12px;padding:0;border:0;background:none;border-radius:0}
+:host main.kitchen-shopping-page .shopping-group-stack>.shopping-category-group[data-market]:not(#x#y){border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 12px 6px}
+:host main.kitchen-shopping-page .shopping-category-group>.market-head:not(#x#y){display:flex;align-items:center;gap:12px;margin:0 -12px 4px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--tonal);border-radius:15px 15px 0 0}
+:host main.kitchen-shopping-page .shopping-category-group>.market-head h2:not(#x#y){flex:1;min-width:0;margin:0;font-size:var(--fs-title);font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+:host main.kitchen-shopping-page .shopping-category-group>.market-head .count:not(#x#y){font-size:var(--fs-label);font-weight:600;color:var(--ink)}
+:host main .shopping-category-group.market-target:not(#x#y#z),:host main .market-drop.market-target{outline:3px solid var(--accent);outline-offset:-1px}
+:host main.kitchen-shopping-page .shopping-category-group .shopping-row :is(button,summary):is([data-action=shopping-edit],[data-action=shopping-delete],.market-grip):not(#x#y#z){width:44px;min-width:44px;height:44px;min-height:44px;flex:none;display:grid;place-items:center;padding:4px;border:0!important;background:transparent!important;background-clip:content-box!important;box-shadow:none;color:var(--muted)}
+:host main.kitchen-shopping-page .shopping-category-group .shopping-row :is([data-action=shopping-edit],.market-grip):not(#x#y#z):hover{background-color:var(--tonal)!important;color:var(--ink)}
+:host main.kitchen-shopping-page .shopping-category-group .shopping-row [data-action=shopping-delete]:not(#x#y#z):is(:hover,:focus-visible){background-color:var(--danger-soft)!important;color:var(--danger)}
+:host main .shopping-row .market-grip:not(#x#y){touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:host main .shopping-row .market-grip svg{width:20px;height:20px;pointer-events:none}
+:host main .market-dock{position:fixed;z-index:1200;inset:auto 0 calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:46dvh;overflow:auto;padding:12px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(0,0,0,.2)}
+:host main .market-drop{display:grid;justify-items:center;align-content:center;gap:6px;min-height:76px;padding:8px 4px;border-radius:12px;background:var(--tonal);color:var(--ink);font-size:var(--fs-micro);font-weight:600;text-align:center;overflow-wrap:anywhere}
+@media(min-width:900px){:host main .market-dock{inset:auto 24px 24px auto;width:min(420px,calc(100vw - 48px));border:1px solid var(--line);border-radius:16px}}
+
+/* Supermarket sheet */
+:host dialog.store-sheet{width:min(560px,100vw);max-width:100vw;max-height:min(86dvh,760px);margin:auto;padding:0;border:0;border-radius:20px;background:var(--surface);color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 64px rgba(0,0,0,.32)}
+:host dialog.store-sheet::backdrop{background:rgba(10,16,14,.5)}
+@media(max-width:600px){:host dialog.store-sheet{width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+:host dialog.store-sheet .store-sheet-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 8px 8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+:host dialog.store-sheet .store-sheet-head h2{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+:host dialog.store-sheet .store-sheet-close:not(#x#y){width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;border:4px solid transparent!important;border-radius:999px;background:var(--tonal)!important;background-clip:padding-box!important;color:var(--ink)}
+:host dialog.store-sheet .store-sheet-close svg{width:18px;height:18px}
+:host dialog.store-sheet h3{margin:16px 16px 8px;font-size:var(--fs-label);font-weight:600;color:var(--muted)}
+:host dialog.store-sheet .store-sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;padding:0 16px 8px}
+:host dialog.store-sheet .store-choice:not(#x#y){display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px 6px 8px;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;color:var(--ink);font-size:var(--fs-label);font-weight:600;line-height:1.25;text-align:start;overflow-wrap:anywhere;cursor:pointer}
+:host dialog.store-sheet .store-choice:not(#x#y):hover{background:var(--tonal)!important}
+:host dialog.store-sheet .store-choice[aria-pressed=true]:not(#x#y){border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)}
+:host dialog.store-sheet .store-choice[aria-pressed=true]::after{content:'✓';margin-inline-start:auto;color:var(--accent);font-weight:800}
+
+/* Receipt, scanner and prices: three equal tiles */
+:host main .hp-entry.shopping-tools:not(#x#y){display:grid;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px;margin:0 0 12px;padding:0;border:0;background:none;box-shadow:none}
+:host main .hp-entry.shopping-tools>button:not(#x#y#z){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:72px;margin:0;padding:10px 6px;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--surface)!important;color:var(--ink);font-size:var(--fs-label);font-weight:600;line-height:1.2;text-align:center;overflow-wrap:break-word;box-shadow:none}
+:host main .hp-entry.shopping-tools>button:not(#x#y#z):hover{background:var(--tonal)!important}
+:host main .hp-entry.shopping-tools>button svg{width:24px;height:24px;color:var(--accent);flex:none}
+
+/* Shopping mode */
+:host main .experience-shopping-mode:not(#x#y){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+:host main .experience-shopping-mode svg{width:20px;height:20px;flex:none}
+:host main:not(.experience-shopping-focus) .experience-shopping-mode:not(#x#y#z){background:var(--accent)!important;color:var(--onaccent)!important}
+:host main .shopping-mode-bar[hidden]{display:none!important}
+:host main .shopping-mode-bar:not(#x#y){position:sticky;top:var(--mode-top,8px);z-index:6;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--accent);color:var(--onaccent);box-shadow:0 8px 24px -10px rgba(0,0,0,.45);scroll-margin-top:72px}
+:host main .shopping-mode-icon{display:grid;place-items:center}
+:host main .shopping-mode-icon svg{width:28px;height:28px}
+:host main .shopping-mode-text{display:grid;gap:2px;min-width:0}
+:host main .shopping-mode-text strong{font-size:var(--fs-title);line-height:1.2;color:inherit}
+:host main .shopping-mode-text span{font-size:var(--fs-label);color:inherit;font-variant-numeric:tabular-nums}
+:host main .shopping-mode-bar>.experience-shopping-mode:not(#x#y#z){background:var(--onaccent)!important;color:var(--accent)!important;border:0!important;margin:0;padding:0 16px;font-weight:700}
+:host main .shopping-mode-bar progress{grid-column:1/-1;width:100%;height:6px;margin:0;appearance:none;-webkit-appearance:none;border:0;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--onaccent) 32%,transparent)}
+:host main .shopping-mode-bar progress::-webkit-progress-bar{background:color-mix(in srgb,var(--onaccent) 32%,transparent)}
+:host main .shopping-mode-bar progress::-webkit-progress-value{background:var(--onaccent)}
+:host main .shopping-mode-bar progress::-moz-progress-bar{background:var(--onaccent)}
+:host main.experience-shopping-focus :is(.hp-entry,.pageintro,.shopping-workflow-toolbar,.kitchen-budget,.shopping-workflow-hint):not(#x#y#z){display:none!important}
+:host main.experience-shopping-focus .shopping-quick:not([data-editing]) .experience-shopping-tools:not(#x#y#z){display:none!important}
+:host main.experience-shopping-focus>.shopping-quick:not(#x#y):not([data-editing]){padding:10px 12px;border-radius:16px;overflow:visible;max-height:none}
+:host main.experience-shopping-focus .shopping-category-group .shopping-row .taskcheck input[type=checkbox]:not(#x#y#z){width:28px!important;height:28px!important;min-width:28px;min-height:28px!important;flex:0 0 28px}
+
+/* Meal plan */
+:host main .meal-view-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+:host main .meal-week .meal-view-tools>button:not(#x#y#z){display:inline-flex;align-items:center;gap:6px;width:auto;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--btn-line,var(--line-strong))!important;border-radius:999px;background:transparent!important;color:var(--ink);font-size:var(--fs-label);font-weight:600;line-height:1.2;white-space:nowrap}
+:host main .meal-week .meal-view-tools>button:not(#x#y#z):hover{background:var(--tonal)!important}
+:host main .meal-week .meal-view-tools>button[aria-pressed=true]:not(#x#y#z){background:var(--accent-soft)!important;border-color:var(--accent)!important}
+:host main .meal-week .meal-view-tools>button[aria-pressed]:not(#x#y#z)::before{content:none!important;display:none!important}
+:host main .meal-week .meal-view-tools>button[aria-pressed=true]:not(#x#y#z)::before{content:'✓'!important;display:inline!important;width:auto;height:auto;margin:0;border:0;transform:none;font-weight:800}
+:host main .meal-list .meal-day .meal-entry:not(#x#y#z){position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-content:center;align-items:center;gap:0 4px;min-height:64px;padding:6px 4px 6px 6px;border-radius:12px}
+:host main .meal-list .meal-day .meal-entry:has(.week-meal-picture):not(#x#y#z){grid-template-columns:52px minmax(0,1fr) 44px}
+:host main .meal-list .meal-entry .week-meal-picture:not(#x#y){width:52px;height:52px;margin:0;border-radius:10px;grid-row:1;align-self:start}
+:host main .meal-list .meal-day .meal-entry .meal-entry-main:not(#x#y#z){grid-row:1;padding:4px 6px!important;min-height:48px;gap:2px}
+:host main .meal-list .meal-day .meal-entry .meal-entry-main strong:not(#x#y){line-height:1.3;overflow-wrap:break-word;word-break:normal}
+:host main .meal-list .meal-day .meal-entry>.meal-options:not(#x#y#z){grid-row:1;grid-column:-2;margin:0;align-self:start}
+:host main .meal-list .meal-day .meal-entry>.meal-actions:not(#x#y#z){grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:8px;width:auto;padding:4px 0 2px;justify-content:flex-start}
+:host main .meal-list .meal-day .meal-entry:has(.week-meal-picture)>.meal-actions:not(#x#y#z){grid-column:2/-1;padding-inline-start:6px}
+:host main .meal-list .meal-day .meal-entry>.meal-actions:empty{display:none!important}
+:host main .meal-list .meal-actions>button:not(#x#y#z){display:inline-flex;align-items:center;gap:6px;width:auto;min-height:44px;padding:0 14px!important;border:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink);font-size:var(--fs-label);font-weight:600}
+:host main .meal-list .meal-actions>.meal-recipe-link span:not(#x#y#z){display:inline}
+:host main .meal-list .meal-day-slots:not(#x#y){align-items:start}
+:host main .meal-list .meal-slot-add:not(#x#y){min-height:44px;align-self:start}
+@container kitchen-wide (max-width:560px){:host main .meal-list .meal-day-slots:not(#x#y){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){:host main .meal-list .meal-day-slots:not(#x#y){grid-template-columns:minmax(0,1fr)}}
+@media(min-width:601px){
+ :host main .meal-list .meal-day-slots:not(#x#y){grid-auto-flow:dense}
+ @container kitchen-wide (min-width:561px){
+  :host main .meal-list .meal-day-slots>:is([data-meal-drop-slot=breakfast],[data-meal-drop-slot=lunch],:has(>[data-meal-drop-slot=breakfast]),:has(>[data-meal-drop-slot=lunch])):not(#x#y){grid-column:1}
+  :host main .meal-list .meal-day-slots>:is([data-meal-drop-slot=dinner],[data-meal-drop-slot=snack],:has(>[data-meal-drop-slot=dinner]),:has(>[data-meal-drop-slot=snack])):not(#x#y){grid-column:2}
+ }
+}
+:host main .meal-list .meal-day-past:not(#x#y){opacity:1}
+:host main.kitchen-meal-page>.weekly-suggestions{margin-top:16px;scroll-margin-top:72px}
+:host main .hp-entry>button:not(#x#y){border-radius:999px;min-height:44px}
+@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% -12px auto;height:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 8px);background:var(--bg);pointer-events:none}}
+
+/* Progress hub */
+:host main.progress-page>.challenge-profile.has-ring:not(#x#y){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px}
+:host main .level-ring{grid-row:1/span 3;width:112px;height:112px}
+:host main .level-ring circle{fill:none;stroke-width:9}
+:host main .level-ring-track{stroke:color-mix(in srgb,var(--ink) 14%,transparent)}
+:host main .level-ring-value{stroke:var(--accent);stroke-linecap:round}
+:host main .level-ring text{fill:var(--ink);font-size:36px;font-weight:760;font-variant-numeric:tabular-nums}
+:host main .has-ring>.head:not(#x#y){grid-column:2;display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;justify-content:flex-start;margin:0}
+:host main .has-ring>.head+.xp-total:not(#x#y){grid-column:3;grid-row:1;display:grid;justify-items:end;margin:0}
+:host main .has-ring>.xp-total strong:not(#x#y){font-size:var(--fs-display);line-height:1.1}
+:host main .has-ring>.xp-total+.head:not(#x#y){grid-column:2/-1;justify-content:space-between}
+:host main .has-ring>progress:not(#x#y){grid-column:2/-1;margin:4px 0}
+:host main .has-ring>p:not(#x#y){grid-column:2/-1;margin:0;font-size:var(--fs-label);color:var(--muted)}
+:host main .progress-goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-block:12px}
+:host main .progress-goals>.week-goal:not(#x#y){margin:0;padding:16px}
+:host main .week-goal>.head:not(#x#y){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:0 0 8px}
+:host main .week-goal>.head h2:not(#x#y){font-size:var(--fs-title);margin:0}
+:host main .week-goal>.head strong:not(#x#y){margin-inline-start:auto;font-size:var(--fs-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+:host main .week-goal>p:not(#x#y){margin:8px 0 0;font-size:var(--fs-label);color:var(--muted)}
+:host main .progress-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start;margin-block:12px}
+:host main .progress-columns>section:not(#x#y){margin:0;padding:16px}
+:host main .progress-columns>section>h2:not(#x#y){margin:0}
+:host main .progress-columns>section>p:not(#x#y){margin:0;color:var(--muted);font-size:var(--fs-body)}
+:host main .progress-columns [data-mission-editor]>summary:not(#x#y){min-height:44px;display:flex;align-items:center;font-size:var(--fs-body);font-weight:600}
+:host main .progress-milestones .pd-list>details:last-child:not(#x#y){border-bottom:0}
+:host main .achievement-chip:not(#x#y){display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-size:var(--fs-label);font-weight:600}
+:host main .milestone-grid:not(#x#y){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin:0;padding:0;list-style:none}
+:host main .milestone-grid>li:not(#x#y){display:flex;align-items:center;gap:12px;min-width:0;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+:host main .milestone-grid>li>div{display:grid;gap:2px;min-width:0}
+:host main .milestone-mark:not(#x#y){display:grid;place-items:center;flex:none;width:36px;height:36px;border:2px dashed var(--line-strong);border-radius:999px;background:transparent;color:var(--onaccent);font-weight:800}
+:host main .milestone-mark[data-earned=true]:not(#x#y){border:0;background:var(--accent)}
+:host main .progress-history:not(#x#y){display:grid;gap:12px;padding:16px}
+:host main .progress-history-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+:host main .progress-history-head h2{margin:0}
+:host main .progress-history-head .segmented:not(#x#y){margin:0;width:auto;flex:0 1 320px}
+:host main .progress-history .challenge-analysis:not(#x#y){margin:0;padding:0;border:0;background:none;box-shadow:none;gap:0}
+:host main .progress-history .challenge-analysis[hidden]{display:none!important}
+:host main .progress-history .challenge-goal:not(#x#y){display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) auto;align-items:center;gap:2px 16px;padding:12px 0;border-radius:0}
+:host main .progress-history .challenge-goal>.head:not(#x#y){display:contents}
+:host main .progress-history .challenge-goal>.head strong:not(#x#y){grid-column:1;grid-row:1;font-size:var(--fs-body)}
+:host main .progress-history .challenge-goal>.head small:not(#x#y){grid-column:3;grid-row:1;text-align:end;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+:host main .progress-history .challenge-goal>progress:not(#x#y){grid-column:2;grid-row:1;width:100%;margin:0}
+:host main .progress-history .challenge-goal>small:not(#x#y){grid-column:1/-1;color:var(--muted)}
+@media(max-width:600px){
+ :host main .progress-history .challenge-goal:not(#x#y){grid-template-columns:minmax(0,1fr) auto}
+ :host main .progress-history .challenge-goal>.head small:not(#x#y){grid-column:2}
+ :host main .progress-history .challenge-goal>progress:not(#x#y){grid-column:1/-1;grid-row:2;margin:4px 0}
+ :host main .progress-history-head .segmented:not(#x#y){flex:1 1 100%}
+ :host main.progress-page>.challenge-profile.has-ring:not(#x#y){grid-template-columns:auto minmax(0,1fr);gap:4px 16px;padding:16px}
+ :host main .level-ring{width:88px;height:88px;grid-row:1/span 2}
+ :host main .has-ring>.head+.xp-total:not(#x#y){grid-column:2;grid-row:2;justify-items:start}
+ :host main .has-ring>:is(.xp-total+.head,progress,p):not(#x#y){grid-column:1/-1}
+}
+/* Profile settings: four named groups, switches first, then fields */
+:host main .profile-groups:not(#x#y){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start;margin:0 0 16px;padding:0}
+:host main .profile-group:not(#x#y){display:grid;gap:4px;min-width:0;margin:0;padding:12px 16px 16px;border:1px solid var(--line);border-radius:16px}
+:host main .profile-group>legend:not(#x#y){float:left;width:100%;margin:0 0 4px;padding:0;font-size:var(--fs-title);font-weight:650;color:var(--ink)}
+:host main .profile-group .checkline:not(#x#y){display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-size:var(--fs-body);font-weight:500;line-height:1.35}
+:host main .profile-group .checkline input:not(#x#y){flex:none;margin:0}
+:host main .profile-group-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:8px;align-items:end}
+:host main .profile-group-fields label:not(#x#y){display:grid;gap:6px;margin:0}
+:host main .profile-group-fields :is(input,select):not(#x#y){width:100%;min-width:0;box-sizing:border-box}
+:host main .reward-adjust .fields:not(#x){margin-bottom:12px}
+
+/* Rows keep their full height and scroll. They never shrink underneath each other. */
+:host :is(.wall-main,.wall-side),:host .wall-body[data-wall-size=stacked],:host .wall-stage[data-device=portrait] .wall-body{grid-auto-rows:max-content}
+@media(max-width:820px) and (orientation:portrait),(max-width:560px){:host .wall-body{grid-auto-rows:max-content}}
+
+/* Wall display: goal widgets. */
+:host .wall-goals{display:grid;gap:12px}
+:host .wall-meter+.wall-goals{margin-top:16px}
+:host .wall-goal{display:grid;gap:6px}
+:host .wall-goal-head{display:flex;justify-content:space-between;gap:12px;font-size:calc(17px*var(--wall-text-scale,1))}
+:host .wall-goal-head span{min-width:0;overflow-wrap:anywhere}
+:host .wall-goal-head strong{flex:none;font-variant-numeric:tabular-nums}
+:host .wall-goal-total{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;color:var(--muted);font-size:calc(17px*var(--wall-text-scale,1))}
+:host .wall-goal-total strong{font-size:calc(40px*var(--wall-text-scale,1));line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+:host .wall-goal-done{margin-top:8px;font-weight:600;color:var(--success);font-size:calc(17px*var(--wall-text-scale,1))}
+:host .wall-meter{height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+:host .wall-meter span{display:block;height:100%;border-radius:999px;background:var(--accent)}
+:host .wall-card[data-wall-card-size=compact] :is(.wall-row:nth-child(n+4),.wall-goal:nth-child(n+4)){display:none}
+
+/* The scaled wall: a picture in the settings, the work surface in the live editor. */
+:host .wall-stage{position:relative;overflow:hidden;width:100%;border-radius:var(--radius-control,12px);background:var(--bg);border:1px solid var(--line);box-sizing:border-box}
+:host .wall-stage-scale{position:absolute;inset:0;overflow:hidden}
+:host .wall-stage .wall:not(#x){position:absolute;inset:auto;left:0;top:0;z-index:0;width:var(--wall-stage-width);height:var(--wall-stage-height);box-sizing:border-box;transform:scale(var(--wall-stage-scale));transform-origin:0 0;transition:none}
+:host .wall-stage[data-device=landscape] .wall-body:not(.wall-single):not(#x){grid-template-columns:var(--wall-columns)}
+:host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]):not(#x){overflow:visible}
+:host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]) :is(.wall-main,.wall-side):not(#x){overflow:auto}
+:host .wall-stage[data-device=landscape] .wall-people:not(#x){grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+:host .wall-stage[data-device=portrait] .wall-body:not(#x){grid-template-columns:minmax(0,1fr);overflow:auto}
+:host .wall-stage[data-device=portrait] :is(.wall-main,.wall-side):not(#x){overflow:visible}
+:host main .wall-profile-preview{position:relative;max-width:560px}
+:host main .wall-preview-open:not(#x#y){position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:var(--radius-control,12px);background:transparent;cursor:pointer}
+:host main .wall-preview-open:not(#x#y):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:host main .wall-live-actions{display:flex;flex-wrap:wrap;gap:8px}
+:host main .wall-settings [data-wall-profiles]:not(#x#y){border:0;padding-top:0}
+:host main .wall-settings .wall-profiles-head label:not(#x#y){display:grid;gap:8px}
+
+:host .wall-editor{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--surface);color:var(--ink);overflow:hidden}
+:host .wall-editor[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+:host .wall-editor::backdrop{background:var(--bg)}
+:host .wall-editor-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:12px 20px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+:host .wall-editor-title h2:not(#x){margin:0;font-size:20px;line-height:1.25;outline:0}
+:host .wall-editor-title small{color:var(--muted);font-size:13px}
+:host .wall-editor-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
+:host .wall-editor .segmented:not(#x){display:flex;margin:0;width:auto}
+:host .wall-editor .segmented>button:not(#x){flex:1 1 auto;white-space:nowrap}
+:host .wall-editor-work{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+:host .wall-editor-canvas{display:grid;align-content:start;justify-items:center;gap:12px;padding:20px;min-width:0;min-height:0;overflow:auto;background:var(--bg)}
+:host .wall-editor .wall-stage{width:min(100%,calc((100dvh - 210px)*var(--wall-stage-ratio,1.6)))}
+:host .wall-editor-canvas p:not(#x){margin:0;max-width:64ch;font-size:13px;color:var(--muted);text-align:center}
+:host .wall-editor-canvas .wall-editor-note:not(#x){color:var(--ink);font-weight:600}
+:host .wall-editor-panel{overflow:auto;padding:20px;border-left:1px solid var(--line);display:grid;align-content:start;grid-auto-rows:max-content;gap:24px;min-width:0}
+:host .wall-editor-panel>section:not(#x#y){display:grid;gap:8px;margin:0;padding:0;border:0;box-shadow:none;background:none;border-radius:0;min-width:0}
+:host .wall-editor-panel h3:not(#x){margin:0;font-size:17px}
+:host .wall-editor-panel p:not(#x){margin:0;color:var(--muted)}
+:host .wall-editor-panel small{color:var(--muted);font-size:13px}
+:host .wall-editor-selected:not(#x#y){min-height:44px}
+:host .wall-editor-row{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+:host .wall-editor-panel .setting-switch:not(#x#y){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0;padding:0;border:0}
+:host .wall-editor-panel .settings-field{display:grid;gap:6px}
+:host .wall-editor-panel select{width:100%;min-width:0;box-sizing:border-box}
+:host .wall-editor-actions{display:flex;flex-wrap:wrap;gap:8px}
+:host .wall-editor-status:not(#x){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:host .wall-editor-canvas{-webkit-user-select:none;user-select:none}
+:host .wall-card[data-wall-widget=meals] .wall-meta{min-width:92px}
+:host .is-editing [data-wall-item]{cursor:grab;touch-action:none;position:relative;border-radius:24px}
+:host .is-editing [data-wall-item]>*{pointer-events:none}
+:host .is-editing [data-wall-item]:is([aria-pressed=true],:focus-visible):not(#x){outline:calc(3px/var(--wall-stage-scale,1)) solid var(--accent);outline-offset:calc(-3px/var(--wall-stage-scale,1))}
+:host .is-editing [data-wall-item]:hover{box-shadow:0 0 0 calc(2px/var(--wall-stage-scale,1)) color-mix(in srgb,var(--accent) 45%,transparent)}
+:host .is-editing .is-dragged:not(#x){cursor:grabbing;z-index:5;opacity:.9;pointer-events:none;box-shadow:0 18px 48px rgba(0,0,0,.24)}
+:host .is-editing .is-drop-target{outline:calc(2px/var(--wall-stage-scale,1)) dashed var(--accent);outline-offset:4px;border-radius:24px}
+:host .is-editing .wall-main-widgets{min-height:120px}
+:host .wall-drop-hint{display:grid;place-items:center;min-height:120px;border:calc(1.5px/var(--wall-stage-scale,1)) dashed var(--muted);border-radius:24px;color:var(--muted);font-size:clamp(20px,calc(12px/var(--wall-stage-scale,1)),40px);text-align:center;pointer-events:none}
+:host .wall-main-widgets>.wall-drop-marker{align-self:start}
+:host .wall-drop-marker{min-height:calc(4px/var(--wall-stage-scale,1));align-self:stretch;border-radius:999px;background:var(--accent)}
+:host .wall-edit-divider{position:absolute;z-index:4;width:calc(28px/var(--wall-stage-scale,1));transform:translateX(-50%);cursor:col-resize;touch-action:none;display:grid;place-items:center}
+:host .wall-edit-divider[hidden]{display:none}
+:host .wall-edit-divider::after{content:"";width:calc(5px/var(--wall-stage-scale,1));height:calc(48px/var(--wall-stage-scale,1));border-radius:999px;background:var(--accent)}
+:host .wall-edit-divider:focus-visible{outline:calc(3px/var(--wall-stage-scale,1)) solid var(--accent);border-radius:12px}
+@media(max-width:899px){
+ :host .wall-editor-work{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ :host .wall-editor-canvas{padding:12px;overflow:visible}
+ :host .wall-editor .wall-stage{width:min(100%,calc(42dvh*var(--wall-stage-ratio,1.6)))}
+ :host .wall-editor-canvas .wall-editor-help{display:none}
+ :host .wall-editor-panel{border-left:0;border-top:1px solid var(--line);padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+ :host .wall-editor-head{padding:12px 16px}
+ :host .wall-editor-title{flex:1 1 0;min-width:0}
+ :host .wall-editor-tools{order:3;flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto}
+}
+
+/* Settings rows: text stays centred next to the switch, also when it wraps. */
+:host main label.setting-switch:not(#x#y){align-items:center;padding-block:8px;min-height:48px;box-sizing:border-box}
+:host main label.setting-switch>span:not(#x#y){min-height:0;padding:0;margin:0;line-height:1.35}
+:host main .module-settings:not(#x#y){margin-top:0;padding-top:0}
+
+/* Insights: name, bar and value share fixed columns, so bars start and end together. */
+:host main .insight-card h3:not(#x#y){margin:0 0 4px}
+:host main .insight-card>button:not(#x#y){justify-self:start;width:auto}
+:host main .insight-row:not(#x){grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}
+:host main .insight-row:has(progress):not(#x){grid-template-columns:minmax(96px,180px) minmax(0,1fr) minmax(72px,auto)}
+:host main .insight-row>small{text-align:end;font-variant-numeric:tabular-nums}
+@media(min-width:601px){:host main .insight-people .insight-row:not(#x){grid-template-columns:minmax(96px,180px) minmax(0,1fr) 260px}}
+@media(max-width:600px){
+ :host main .insight-row:has(progress):not(#x){grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+ :host main .insight-row>progress{grid-column:1/-1;grid-row:2}
+}
+
+/* Finance: the filter is a plain row, and buttons share the pill shape. */
+:host main .finance-filter-disclosure:not(#x#y){border:0;border-radius:0;padding:0;margin-block:4px 12px}
+:host main .finance-secondary-add:not(#x#y#z){border-radius:999px!important;font-weight:600}
+
+/* Progress hub and profile */
+:host main .week-goal>.head h2:not(#x#y){flex:1 1 auto}
+:host main .week-goal>.head strong:not(#x#y){flex:0 0 auto}
+:host main .reward-adjust:not(#x#y){max-width:720px}
+:host main .profile-groups:not(#x#y){grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+:host main .progress-side{display:grid;gap:12px;align-content:start;min-width:0}
+:host main .progress-side .challenge-grid:not(#x#y){grid-template-columns:minmax(0,1fr)}
+:host main .challenge-profile.has-ring .level-pill:not(#x#y){padding:0;margin:0}
+:host main .progress-side>*:not(#x#y){margin:0}
+:host .mobile-dock [data-mobile-more] svg path{stroke-width:3}
+
+/* Shopping list on phones: one line for the list picker, narrower row actions on the smallest screens. */
+@media(max-width:600px){
+ :host main .shopping-workflow-toolbar .experience-shopping-source>summary:not(#x#y){display:block;position:relative;padding:0 12px 0 14px;line-height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :host main .shopping-workflow-toolbar .experience-shopping-source>summary:not(#x#y)::before{display:inline-block;margin:0 10px 0 0;vertical-align:1px}
+ :host main .shopping-row .focused-row-actions:not([open])>.focused-row-menu:not(#x#y){display:none}
+}
+@media(max-width:359px){
+ :host main.kitchen-shopping-page .shopping-category-group .shopping-row :is([data-action=shopping-edit],[data-action=shopping-delete],.market-grip):not(#x#y#z#w){width:36px;min-width:36px;padding:4px 0}
+ :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x#y#z){padding-inline:16px}
+ :host main .shopping-workflow-toolbar>.experience-shopping-mode svg{display:none}
+ :host main .hp-entry.shopping-tools>button:not(#x#y#z){padding-inline:2px;font-size:var(--fs-caption,12px)}
+}
+
+/* 12px is the smallest text size, also for counters, weekdays and the phone bar. */
+:host .mobile-dock button>span:not(#x#y#z){font-size:12px;letter-spacing:-.015em}
+@media(max-width:359px){:host .mobile-dock button>span:not(#x#y#z){font-size:11px}}
+:host main :is(.experience-today-counts small,.metrics section>b>span,.mini-days>span,.calendar-date>span,.calendar-label-short):not(#x#y#z){font-size:12px}
+
+/* Calendar views use the same segmented switch as everywhere else. */
+:host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x#y#z){background:var(--tonal);border-radius:16px;padding:4px;gap:4px!important}
+:host main .calendar .calendar-view-toolbar .calendar-event-views>button:not(#x#y#z){border-radius:12px!important;color:var(--muted)}
+:host main .calendar .calendar-view-toolbar .calendar-event-views>button[aria-pressed=true]:not(#x#y#z){background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 12%,transparent)!important}
+:host main .calendar .calendar-view-toolbar:not(#x#y#z){align-items:center!important;gap:8px!important;margin-bottom:12px!important}
+:host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x#y#z){border-radius:999px!important;padding-inline:14px!important}
+
+/* Closed disclosures are exactly one row high, without a leftover gap below the title. */
+:host main :is(.smart-week-outlook,.shopping-budget,.bank-rules,.kitchen-week-rules,.kitchen-recipe-filters):not([open]):not(#x#y){display:block;padding-block:0}
+:host main .pageintro :is(.studio-customize,.wall-launch):not(#x#y#z){font-size:var(--fs-body);font-weight:600}
+/* In shopping mode the message sits above the add form instead of covering it. */
+@media(max-width:899px){:host main.experience-shopping-focus~.notice:not(#x#y),:host main.experience-shopping-focus .notice:not(#x#y){bottom:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 116px)!important}}
+:host main .vehicle-sm>summary:not(#x#y){min-height:44px;display:flex;align-items:center}
+
+/* Calendar: one switcher, one date header, one kind of row in every view. */
+:host main .calendar .calendar-view-toolbar:not(#x#y#z){display:flex!important;justify-content:space-between!important;flex-wrap:wrap!important}
+:host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x#y#z){flex:0 1 auto!important}
+:host main .calendar .calendar-family-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+:host main .calendar .calendar-family-row button:not(#x#y){min-height:44px;width:auto;margin:0;padding:0 14px;border:1px solid var(--btn-line);border-radius:999px;background:transparent!important;color:var(--ink)!important;font-size:var(--fs-label,13px);font-weight:600;box-shadow:none}
+:host main .calendar .calendar-family-row button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;border-color:var(--accent)}
+:host main .calendar .calendar-family-row .hp-entry:not(#x#y){margin:0;padding:0;border:0}
+:host main .calendar .calendar-planner-content>.calendar-planner-head:not(#x#y){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;margin:0 0 8px}
+:host main .calendar .calendar-planner-head>h2:not(#x#y){flex:1 1 auto;min-width:0;margin:0;font-size:20px;line-height:1.2;text-align:start}
+:host main .calendar .calendar-planner-steps{display:flex;gap:4px;flex:none}
+:host main .calendar .calendar-planner-steps>button:not(#x#y){min-height:44px;margin:0}
+:host main .calendar .calendar-planner-steps>button:has(svg):not(#x#y){display:grid;place-items:center;width:44px;min-width:44px;padding:0}
+:host main .calendar .week-controls>button:has(svg):not(#x#y){display:grid;place-items:center;width:44px;min-width:44px;padding:0}
+:host main .calendar :is(.calendar-planner-steps,.week-controls) svg{width:20px;height:20px}
+:host main .calendar .calendar-top:not(#x#y){margin-bottom:12px}
+:host main .calendar-more-menu>summary:not(#x#y#z){border:1px solid var(--btn-line);background:var(--surface);background-clip:border-box}
+/* Month: plain numbers, today in the accent colour, the chosen day with a ring. */
+:host main .calendar .calendar-plan-day>button:first-child:not(#x#y){border:0!important;border-radius:999px;box-shadow:none!important;background:none!important;color:var(--ink)!important;font-size:15px;width:40px;height:40px;min-height:40px;min-width:0!important;font-weight:600}
+:host main .calendar .outside-month>button:first-child:not(#x#y){color:var(--muted)!important;font-weight:400}
+:host main .calendar .calendar-plan-day>button:first-child:hover:not(#x#y){background:var(--tonal)!important}
+:host main .calendar .calendar-plan-day>button:first-child[aria-current=date]:not(#x#y){background:var(--accent)!important;color:var(--onaccent,#fff)!important}
+:host main .calendar .calendar-plan-day>button:first-child[aria-pressed=true]:not(#x#y){box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)!important}
+:host main .calendar .calendar-plan-day>button[data-has-events]:not([aria-current=date]):not(#x#y)::after{background:var(--accent)}
+:host main .calendar .calendar-plan-day:not(#x#y){padding:6px 3px;gap:4px}
+:host main .calendar .calendar-plan-day>.calendar-plan-event:not(#x#y){background:var(--soft);border:0;border-radius:8px;min-height:40px;padding:4px 8px}
+:host main .calendar .calendar-plan-day>.calendar-plan-event strong:not(#x#y){font-weight:600}
+:host main .calendar .calendar-plan-day>.month-more:not(#x#y){min-height:28px;padding:0 8px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--accent);font-size:12px;font-weight:600}
+/* Events and tasks look the same in the week, the list, the day details and per person. */
+:host main .calendar :is(.month-agenda>.calendar-plan-event,.calendar-plan-person>.calendar-plan-event,.calendar-plan-import-row>.calendar-plan-event,.month-task,.calendar-event-list-row,.calendar-task-list-row):not(#x#y){display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 12px;align-items:start;min-height:44px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);text-align:start;box-shadow:none}
+:host main .calendar :is(.month-agenda,.calendar-plan-person,.calendar-plan-import-row)>.calendar-plan-event>:not(:first-child):not(#x#y){grid-column:2}
+:host main .calendar :is(.calendar-plan-event,.month-task,.calendar-event-list-row,.calendar-task-list-row) strong:not(#x#y){font-weight:600;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+:host main .calendar .calendar-plan-day>.calendar-plan-event strong:not(#x#y){font-size:13px;line-height:1.3}
+:host main .calendar :is(.calendar-plan-event,.month-task,.calendar-event-list-row,.calendar-task-list-row) small:not(#x#y),:host main .calendar .calendar-list-time:not(#x#y){font-size:13px;line-height:1.6;margin:0;color:var(--muted)}
+:host main .calendar .calendar-plan-day>.calendar-plan-event small:not(#x#y){font-size:12px;line-height:1.3}
+:host main .calendar :is(.month-task,.calendar-task-list-row).is-done strong:not(#x#y){color:var(--muted);text-decoration:line-through}
+:host main .calendar .calendar-event-list:not(#x#y){gap:16px}
+:host main .calendar .calendar-event-list-group:not(#x#y){border:0;padding:0;gap:6px}
+:host main .calendar .calendar-event-list-group h3:not(#x#y){margin:0 0 2px;font-size:16px}
+:host main .calendar .month-agenda:not(#x#y){gap:6px;margin-top:8px;padding-top:16px}
+:host main .calendar .month-agenda-heading:not(#x#y){border:0;padding:0;margin:0 0 2px}
+:host main .calendar .calendar-plan-person:not(#x#y){border-radius:16px;padding:14px}
+:host main .calendar :is(.calendar-plan-availability,.calendar-plan-transport,.calendar-plan-import):not(#x#y){border-radius:16px;padding:16px;gap:12px}
+:host main .calendar :is(.calendar-plan-availability,.calendar-plan-transport,.calendar-plan-import)>:is(h3,p):not(#x#y){margin:0}
+:host main .calendar :is(.calendar-plan-availability,.calendar-plan-transport)>p:not(#x#y){font-size:15px;color:var(--muted)}
+:host main .calendar .calendar-plan-availability>.calendar-planner-actions:not(#x#y){display:flex;flex-wrap:wrap;gap:4px 16px}
+:host main .calendar .calendar-plan-availability .calendar-planner-actions>label:has(select):not(#x#y){flex:1 1 100%;max-width:240px}
+:host main .calendar .calendar-plan-assign:not([open]):not(#x#y){display:block;padding-block:0}
+:host main .calendar .calendar-plan-assign>summary:not(#x#y){display:flex;align-items:center;gap:6px;min-height:44px;padding-block:0}
+@media(max-width:760px){
+ :host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x#y#z){flex:1 1 204px!important}
+ :host main .calendar .calendar-plan-day:not(#x#y){padding:3px 0}
+}
+/* One three-dot menu everywhere: same trigger, same surface, same rows. Behaviour lives in menu-ui.js. */
+:host :is(header,main,dialog) :is(.calendar-more-menu,.recipe-tools,.row-more,.focused-row-actions):not(#x#y){position:relative;flex:none;width:auto;margin:0;padding:0;border:0;background:none}
+:host main .shopping-row .focused-row-actions[open]:not(#x#y){display:block}
+:host :is(header,main,dialog) :is(.header-more-menu,.calendar-more-list,.task-options>.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list):not(#x#y#z){position:absolute;inset-inline:auto 0;top:calc(100% + 6px);bottom:auto;z-index:40;display:grid;gap:0;box-sizing:border-box;width:max-content;min-width:220px;max-width:min(320px,calc(100vw - 32px));max-height:min(480px,calc(100dvh - 150px));margin:0;padding:6px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.14)}
+:host details:not([open])>:is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list):not(#x#y#z){display:none}
+:host .ah-menu-up>:is(.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list):not(#x#y#z#w){top:auto;bottom:calc(100% + 6px)}
+:host .ah-menu-start>:is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list):not(#x#y#z#w){inset-inline:0 auto}
+:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(button,a):not(#x#y#z#w){display:flex!important;align-items:center;justify-content:flex-start;gap:10px;box-sizing:border-box;width:100%!important;min-width:0;height:auto!important;min-height:44px;margin:0;padding:8px 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none;color:var(--ink);font-size:var(--fs-body,15px);font-weight:500;line-height:1.3;text-align:start;text-decoration:none;white-space:normal}
+:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(button,a):hover:not(#x#y#z#w){background:var(--tonal)!important}
+:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(button,a)>svg:not(#x#y#z){flex:none;width:20px;height:20px;margin:0;color:var(--muted)}
+:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(.danger,.danger-button,.meal-delete,[data-action$="-delete"],[data-menu-danger]):not(#x#y#z#w){color:var(--danger)}
+:host :is(.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(.danger,.danger-button,.meal-delete,[data-action$="-delete"],[data-menu-danger])>svg:not(#x#y#z#w){color:inherit}
+:host .header-more-menu>:is(small,.header-version-row):not(#x#y){padding-inline:12px}
+/* Fields inside a menu keep their label above and line up with the entries. */
+:host .task-options>.task-menu:not(#x#y#z):has(label){min-width:260px;padding:12px;gap:10px}
+:host .task-options>.task-menu:has(label)>button:not(#x#y#z#w#v){padding-inline:0!important}
+:host .task-options>.task-menu:has(label)>button:not(#x#y#z#w#v):hover{padding-inline:8px!important;margin-inline:-8px;width:calc(100% + 16px)}
+/* The trigger: a 44px target that paints a calm circle, the same in every header and row. */
+:host :is(main,dialog) :is(.recipe-tools,.row-more)>summary:not(#x#y#z){box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;border:4px solid transparent!important;border-radius:999px;background:transparent;background-clip:padding-box!important;color:var(--muted);font-size:0;list-style:none;cursor:pointer}
+:host :is(main,dialog) .row-more>summary:not(#x#y#z){display:block;background:radial-gradient(circle,currentColor 1.8px,transparent 2.3px) calc(50% - 7px) 50%/6px 6px no-repeat,radial-gradient(circle,currentColor 1.8px,transparent 2.3px) 50% 50%/6px 6px no-repeat,radial-gradient(circle,currentColor 1.8px,transparent 2.3px) calc(50% + 7px) 50%/6px 6px no-repeat!important}
+:host :is(main,dialog) :is(.recipe-tools,.row-more)>summary::-webkit-details-marker{display:none}
+:host :is(main,dialog) :is(.recipe-tools,.row-more)>summary:is(:hover,:active):not(#x#y#z),:host :is(main,dialog) :is(.recipe-tools,.row-more)[open]>summary:not(#x#y#z){color:var(--ink);background-color:var(--tonal)!important;background-clip:padding-box!important}
+:host main .shopping-row .focused-row-menu>button:not(#x#y#z#w){font-size:var(--fs-body,15px)}
+/* One page head everywhere (page-head.js): title and gear in the first line, actions behind the title or, on phones, below it. */
+:host main .pageintro:not(.settings-pageintro,.calendar-pageintro,.custom-page-hero,.private-focus-intro,[data-season-stage]):not(#x#y){display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 10px;min-height:44px;padding:8px 4px 4px!important}
+:host main .pageintro:not(.settings-pageintro,.custom-page-hero,.private-focus-intro) h2:not(#x#y){font-size:clamp(26px,2.4vw,30px);line-height:1.2;letter-spacing:-.01em;margin:0}
+:host main .pageintro:has(>.page-actions)>:first-child:not(#x#y),:host main .pageintro:not(.settings-pageintro,.calendar-pageintro,.custom-page-hero):has(>.page-studio-actions)>:first-child:not(#x#y){flex:1 1 0;min-width:min-content;order:0}
+:host main .pageintro>.page-actions:not(#x#y){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;order:1;flex:0 1 auto;min-width:0;max-width:100%;margin:0}
+:host main .pageintro:not(.calendar-pageintro)>.page-studio-actions:not(#x#y){order:2;margin:0;align-self:center}
+:host main .page-actions :is(.head,.task-workspace-actions,.org-actions,.hp-entry):not(#x#y){display:contents}
+:host main .page-actions button:not(#x#y#z){order:1;flex:0 1 auto;width:auto!important;min-width:0;min-height:44px!important;margin:0;padding:8px 16px!important;border-radius:999px!important;font-size:14px;font-weight:600;line-height:1.25;white-space:normal}
+:host main .page-actions button:not(.active,.primary):not(#x#y#z){background:var(--surface)!important;border:1px solid var(--btn-line)!important;color:var(--ink)}
+:host main .page-actions button:is(.active,.primary):not(#x#y#z){order:2}
+:host main .page-actions+*:not(#x#y){margin-block-start:0}
+:host main>.pageintro+section.segmented:not(#x#y){margin:0 0 12px}
+@media(max-width:760px){
+ :host main .pageintro>.page-actions:not(#x#y){order:3;flex:1 1 100%;justify-content:flex-start}
+ :host main .pageintro>.page-actions:not(#x#y){gap:8px 6px}
+ :host main .page-actions button:not(#x#y#z){padding-inline:10px!important;font-size:13px}
+ :host main .page-actions button:is(.active,.primary):not(#x#y#z){margin-inline-start:auto;padding-inline:14px!important}
+}
+/* The recipe library: import and templates are two quiet lines, the new recipe sits in the page head. */
+:host main .recipe-library-actions:not(#x#y){display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+:host main .recipe-library-actions>:is(.recipe-import-card,.kitchen-starters):not(#x#y){margin:0;padding:0;border:0;border-radius:0;background:none}
+:host main .recipe-library-actions>:is(.recipe-import-card,.kitchen-starters)+:is(.recipe-import-card,.kitchen-starters):not(#x#y){border-top:1px solid var(--line)}
+:host main .recipe-library-actions>.recipe-import-card>summary:not(#x#y#z){justify-content:flex-start;border:0!important;background:none!important;padding-inline:0}
+/* Lists with a row menu: everyday action first, the dots at the end of the same line. */
+:host main .has-row-menu:not(#x#y){display:flex!important;flex-flow:row wrap;align-items:center;gap:8px;width:100%}
+:host main .has-row-menu>.row-more:not(#x#y){margin-inline-start:auto}
+:host main .has-row-menu>button:not(#x#y){flex:0 1 auto;width:auto}
+:host main .project-card>.head:not(#x#y){display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+:host main .project-card>.head>strong:not(#x#y){flex:none;margin-inline-start:auto;font-size:var(--fs-body,15px);color:var(--muted);font-variant-numeric:tabular-nums}
+@media(min-width:761px){:host main .catalog-row>.has-row-menu:not(#x#y){width:auto;flex:none;flex-wrap:nowrap;margin-inline-start:auto}}
+:host :is(main,dialog) .row-more>summary::before,:host :is(main,dialog) .row-more>summary::after{content:none!important;display:none!important}
+/* Two kinds of disclosure: a card of its own on the page, a quiet box inside a card. Closed, both are exactly one row high. */
+:host main>:is(.shared-family-plan,.org-family-timers,.experience-disclosure,.shopping-budget):not(#x#y){margin:0 0 12px;padding:0 16px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+:host main>:is(.shared-family-plan,.org-family-timers,.experience-disclosure,.shopping-budget)>summary:not(#x#y){display:flex;align-items:center;gap:8px;min-height:52px;padding:0;font-size:16px;font-weight:600}
+:host main>:is(.shared-family-plan,.org-family-timers,.experience-disclosure,.shopping-budget)[open]:not(#x#y){padding-bottom:16px}
+:host main section :is(.smart-stock-review,.points-help,.kitchen-starters,.pantry-advanced,.private-management):not(#x#y){margin:12px 0;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:none}
+:host main section :is(.smart-stock-review,.points-help,.kitchen-starters,.pantry-advanced,.private-management)[open]:not(#x#y){padding-bottom:12px}
+:host main section :is(.smart-stock-review,.points-help,.kitchen-starters,.pantry-advanced,.private-management)>summary:not(#x#y){display:flex;align-items:center;gap:8px;min-height:44px;padding:0;font-size:var(--fs-label,13px);font-weight:600}
+:host main section .recipe-library-actions+.kitchen-starters:not(#x#y){margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0}
+:host main .recipe-library-actions>.recipe-import-card>summary>svg:not(#x#y){width:18px;height:18px;color:var(--accent)}
+:host main .pantry-history:not(#x#y){padding:0 16px}
+:host main .pantry-history>.experience-disclosure:not(#x#y){margin:0;padding:0;border:0;background:none}
+:host main .pantry-history>.experience-disclosure[open]:not(#x#y){padding-bottom:16px}
+:host main .pantry-history>.experience-disclosure>summary:not(#x#y){min-height:52px;font-size:16px;font-weight:600}
+:host main .pantry-inventory>h2+.smart-stock-review:not(#x#y){margin-top:0}
+:host .header-more-menu [data-device-settings]:not(#x#y)::after{content:none!important;display:none!important}
+:host main .metrics.three>section>small:not(#x#y){hyphens:auto;overflow-wrap:anywhere}
+:host main .has-row-menu:not(#x#y){justify-content:flex-start}
+:host .notice[role=status]:not(#x#y){box-sizing:border-box;width:auto;max-width:min(560px,calc(100% - 32px))}
+@media(max-width:600px){:host .notice[role=status]:not(#x#y){inset-inline:16px;max-width:none}}
+/* Small phones: the header menu leaves the first navigation entry reachable. */
+@media(max-width:360px){:host header .header-more-menu:not(#x#y#z#w){min-width:0;max-width:216px}}
+/* Background picker: in the settings and in the live editor. */
+:host .wall-background-picker,:host .wall-background-own{display:grid;gap:12px;min-width:0}
+:host .wall-background-own>button:not(#x){justify-self:start}
+:host .wall-background-picker select:not(#x){width:100%;min-width:0;box-sizing:border-box}
+:host .wall-background-picker small{color:var(--muted);font-size:13px}
+:host .wall-background-status:not(#x#y){margin:0;font-size:14px;color:var(--ink)}
+:host .wall-background-status:empty{display:none}
+:host .wall-background-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+:host .wall-background-item{display:grid;gap:4px;min-width:0}
+:host .wall-background-item>.wall-background-thumb:not(#x#y){width:100%;min-height:0;aspect-ratio:16/10;padding:0;overflow:hidden;border:2px solid var(--line);border-radius:var(--radius-control,12px);background:var(--bg);box-shadow:none}
+:host .wall-background-item>.wall-background-thumb[aria-pressed=true]:not(#x#y){border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+:host .wall-background-item>.secondary:not(#x#y){min-height:44px;padding:0 8px;border:0;background:none;box-shadow:none;color:var(--ink);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+:host :is(.wall-background-picker,.wall-editor) input[type=range]{accent-color:var(--accent);width:100%}
+:host .wall-background-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+/* Numbered instructions inside a form. */
+:host .step-help{display:grid;gap:8px;margin:0;padding-inline-start:22px;line-height:1.5}
+:host .step-help>li:not(#x){padding-inline-start:4px}
+:host .step-help a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* Settings: search, one sentence per group, rare rules folded. */
+:host main .settings-group>summary>span:first-child:not(#x#y){display:grid;gap:2px;font-size:16px;font-weight:600;line-height:1.35}
+:host main .settings-group>summary>span>small:not(#x#y){font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
+:host main .settings-group>summary:not(#x#y){padding-block:10px}
+:host main .settings-search{display:grid;gap:8px;margin-block:0 16px}
+:host main .settings-search label:not(#x#y){display:grid;gap:6px;font-size:14px;font-weight:600}
+:host main .settings-search input:not(#x#y){width:100%;box-sizing:border-box;min-height:48px;font-size:16px}
+:host main .settings-search p:not(#x#y){margin:0;color:var(--muted)}
+:host main .settings-results{display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-control,12px);background:var(--surface)}
+:host main :is(.settings-results,.settings-result,.settings-search p)[hidden]:not(#x#y){display:none}
+:host main .settings-result:not(#x#y){display:grid;gap:2px;justify-items:start;text-align:start;min-height:48px;padding:8px 12px;border:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--ink)}
+:host main .settings-result:is(:hover,:focus-visible):not(#x#y){background:var(--bg)}
+:host main .settings-result small{color:var(--muted);font-size:13px;font-weight:400}
+:host main .settings-part:not(#x#y){border:1px solid var(--line);border-radius:var(--radius-control,12px);padding:0 12px;min-width:0;margin-block:8px;gap:0}
+:host main .settings-part[open]:not(#x#y){padding-bottom:12px}
+:host main .settings-part>summary:not(#x#y){min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+:host main .settings-part>div:not(#x#y){display:grid;gap:12px;min-width:0}
+:host main .settings-times{margin-top:16px}
+:host main :is(.settings-times h3,.wall-part-title,[data-sources] h3):not(#x#y){margin:16px 0 4px;font-size:16px}
+:host main [data-settings-jump]:not(#x#y){margin-bottom:12px}
+:host main .is-found:not(#x#y){outline:3px solid var(--accent);outline-offset:4px;border-radius:12px}
+/* Wall display as a calendar. Colour always comes with a name or a tick. */
+:host .wall.is-calendar .wall-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+:host .wall.is-calendar .wall-top .wall-clock:not(#x#y){font-size:clamp(32px,4vw,52px);line-height:1}
+:host .wall.is-calendar .wall-top{align-items:center}
+:host .wall-calendar .sr-only{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:host .wall-calendar-body:not(#x#y){grid-template-rows:minmax(0,1fr);overflow:hidden}
+:host .wall-calendar{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;padding:clamp(12px,1.6vw,24px);border-radius:24px;background:var(--surface);color:var(--ink)}
+:host .wall-cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+:host .wall-cal-bar>*:not(#x#y){margin:0}
+:host .wall-cal-bar h2:not(#x#y){margin:0;flex:1 1 200px;font-size:clamp(20px,2vw,28px);line-height:1.2}
+:host .wall-cal-steps{display:flex;gap:8px}
+:host .wall-calendar button:not(#x#y){min-height:48px;touch-action:manipulation}
+:host .wall-cal-steps button:not(#x#y){border-radius:999px;border:1px solid var(--line)}
+:host .wall-cal-step:not(#x#y){min-width:48px;padding:0;font-size:24px;line-height:1}
+:host .wall-cal-people{display:flex;flex-wrap:wrap;gap:8px}
+:host .wall-cal-person:not(#x#y){display:inline-flex;align-items:center;gap:8px;padding:4px 16px 4px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);box-shadow:none;font-weight:600}
+:host .wall-cal-person[aria-pressed=false]:not(#x#y){color:var(--muted);text-decoration:line-through}
+:host .wall-cal-check{display:inline-grid;place-items:center;flex:none;inline-size:20px;block-size:20px;border-radius:50%;border:2px solid var(--wall-event);font-size:12px;font-weight:700;line-height:1;text-decoration:none}
+:host .wall-cal-person[aria-pressed=true] .wall-cal-check{background:var(--wall-event);color:var(--surface)}
+:host .wall-cal-note:not(#x#y){margin:0;color:var(--muted)}
+:host .wall-cal-event{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;align-content:flex-start;min-width:0;padding:4px 8px;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--wall-event) 18%,var(--surface));color:var(--ink);font-size:clamp(13px,1.15vw,16px);line-height:1.3;text-align:start;hyphens:auto}
+:host .wall-cal-event .wall-cal-name{overflow-wrap:break-word;min-width:0}
+:host .wall-cal-event .wall-cal-time{font-weight:700;font-variant-numeric:tabular-nums}
+:host .wall-cal-event.is-task{flex-wrap:nowrap;align-items:flex-start;background:transparent;border:1px solid var(--line)}
+:host .wall-cal-event.is-task .wall-cal-check{inline-size:16px;block-size:16px;font-size:10px}
+:host .wall-cal-event.is-done .wall-cal-name{text-decoration:line-through;color:var(--muted)}
+:host .wall-cal-owner{display:flex;align-items:center;gap:8px;min-width:0;font-size:clamp(14px,1.3vw,18px)}
+:host .wall-cal-owner strong{overflow:hidden;text-overflow:ellipsis}
+:host .wall-cal-owner .wall-avatar{--wall-tone:var(--wall-event);--wall-soft:color-mix(in srgb,var(--wall-event) 18%,var(--surface));flex:none}
+:host .wall-cal-day{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:clamp(13px,1.2vw,17px)}
+:host .wall-cal-day strong{color:var(--ink);font-size:clamp(16px,1.6vw,22px)}
+:host .wall-cal-day.is-today strong,:host .wall-cal-cell.is-today strong{display:inline-grid;place-items:center;min-inline-size:1.6em;block-size:1.6em;border-radius:50%;background:var(--accent);color:var(--on-accent,var(--surface))}
+:host .wall-cal-matrix,:host .wall-cal-time-grid{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+:host .wall-cal-line{display:grid;grid-template-columns:minmax(80px,1fr) repeat(7,minmax(92px,1.4fr));flex:1 0 auto;min-width:724px;border-top:1px solid var(--line)}
+:host .wall-cal-line:first-child{flex:none;border-top:0;position:sticky;top:0;background:var(--surface);z-index:2}
+:host .wall-cal-line>*{padding:8px;min-width:0}
+:host .wall-cal-line>:first-child{position:sticky;left:0;background:var(--surface);z-index:1;flex-wrap:wrap;align-content:start;overflow-wrap:anywhere}
+:host .wall-cal-slot{display:grid;gap:6px;align-content:start;border-inline-start:1px solid var(--line)}
+:host :is(.wall-cal-slot,.wall-cal-column).is-today{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+:host :is(.wall-cal-heads,.wall-cal-whole,.wall-cal-hours){display:grid;grid-template-columns:64px repeat(var(--wall-columns-count),minmax(104px,1fr));min-width:calc(64px + var(--wall-columns-count) * 104px);gap:0}
+:host .wall-cal-heads{position:sticky;top:0;z-index:3;background:var(--surface);padding-bottom:8px}
+:host :is(.wall-cal-heads,.wall-cal-whole)>*{padding-inline:6px;min-width:0}
+:host .wall-cal-whole{padding-bottom:8px;max-height:26vh;flex:none;overflow-y:auto}
+:host .wall-cal-whole>div{display:grid;gap:4px;align-content:start}
+:host .wall-cal-hour-name{font-size:12px;color:var(--muted)}
+:host .wall-cal-hours{flex:1 1 0;min-height:200px;overflow-y:auto;scrollbar-width:none;border-top:1px solid var(--line)}
+:host .wall-cal-hours>*{min-height:calc(var(--wall-hours) * 44px)}
+:host .wall-cal-event.is-short{flex-wrap:nowrap}
+:host .wall-cal-event.is-short .wall-cal-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:host .wall-cal-axis{position:relative;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+:host .wall-cal-axis span{position:absolute;inset-inline-start:0}
+:host .wall-cal-column{position:relative;border-inline-start:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px calc(100% / var(--wall-hours) * 2))}
+:host .wall-cal-column>.wall-cal-event{position:absolute;box-sizing:border-box;border:2px solid var(--surface);border-radius:10px;padding:2px 8px}
+:host .wall-cal-now{position:absolute;inset-inline:0;height:2px;background:var(--accent);z-index:1}
+:host .wall-cal-month{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));grid-template-rows:max-content repeat(var(--wall-weeks),minmax(64px,1fr));gap:4px}
+:host .wall-cal-weekday{color:var(--muted);font-size:14px;font-weight:600;padding:0 8px}
+:host .wall-cal-cell:not(#x#y){display:grid;grid-auto-rows:max-content;gap:3px;align-content:start;justify-items:stretch;min-width:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:transparent;box-shadow:none;color:var(--ink);overflow:hidden;text-align:start;font-weight:400}
+:host .wall-cal-cell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+:host .wall-cal-cell-head strong{font-size:16px}
+:host .wall-cal-cell.is-outside strong{color:var(--muted);font-weight:400}
+:host .wall-cal-cell .wall-cal-event{flex-wrap:nowrap;padding:1px 6px;font-size:13px}
+:host .wall-cal-cell .wall-cal-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
+:host .wall-calendar .segmented:not(#x#y),:host .wall-calendar .segmented button:not(#x#y){border-radius:999px}
+:host .wall-display-pick:not(#x#y){flex:0 1 auto;min-width:0;margin:0;inline-size:auto;max-inline-size:min(260px,60vw);min-height:48px;border-radius:999px;padding-block:0;padding-inline-start:18px;background-color:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:16px;font-weight:600;text-overflow:ellipsis}
+:host .wall-cal-more{white-space:nowrap;font-size:13px;color:var(--muted)}
+@media(max-width:560px){:host .wall-cal-cell .wall-cal-event{block-size:8px;padding:0;background:var(--wall-event)}:host .wall-cal-cell .wall-cal-name,:host .wall-cal-more{display:none}:host .wall-calendar{padding:12px}}
+/* Hidden appointments */
+:host main .calendar-hidden-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:8px;border-top:1px solid var(--line)}
+:host main .calendar-hidden-row>div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+:host main .calendar-visibility p:not(#x#y){margin:0}
+:host .calendar-hidden-mark:not(#x#y){font-weight:600}
+/* One distance between a label and its field: 6 px, whatever the label box is. */
+:host label:not(.checkline):has(>:is(select,textarea,input:not([type=checkbox],[type=radio],[type=hidden]))):not(#x#y){row-gap:0}
+:host label:not(.checkline)>:is(select,textarea,input:not([type=checkbox],[type=radio],[type=hidden])):not(#x#y){margin-block:6px 0}
+:host label:not(.checkline)>:is(select,textarea,input:not([type=checkbox],[type=radio]))~small:not(#x#y){margin-top:6px}
+/* Browsers ignore the grid gap inside an open disclosure, so the distance is set on the parts. */
+:host main :is(.kitchen-week-rules,.kitchen-recipe-filters)>:not(summary)+*:not(#x#y){margin-top:12px}
+:host main :is(details,.shopping-editor)>label+:is(button,details):not(#x#y){margin-top:12px}
+:host main label:has(select)+small:not(#x#y){display:block;margin-top:6px}
+:host .wall-editor-panel>section:not(#x#y){display:grid;gap:16px}
+:host .wall-editor-panel>section>*:not(#x#y){margin-block:0}
+:host .wall-editor-panel>section>:not(:first-child):is(h3):not(#x#y){margin-top:12px}
+:host main .calendar-planner-editor>h3:not(#x#y){margin-bottom:12px}
+:host main .calendar-planner-actions:not(#x#y){gap:8px}
+:host main .calendar-visibility [data-calendar-hide-save]:not(#x#y){justify-self:start;width:auto}
 `;

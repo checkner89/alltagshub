@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.87.2-115e55" alt="Version 0.87.2">
+<img src="https://img.shields.io/badge/Version-0.88.0-115e55" alt="Version 0.88.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -103,7 +103,7 @@ Plan tasks with weather and sensor readings. Shopping tools include household an
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
 - **Every page your way:** rearrange the start page and every other page with "Customize page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter and Summer, subtle, festive or playful with small animations.
-- **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list. Photo frame from your Home Assistant media folder, dimmer at night, child lock with a PIN.
+- **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list, plus Hubits, missions, pantry, maintenance and projects if you like. Arrange everything live by dragging. Photo frame from your Home Assistant media folder, dimmer at night, child lock with a PIN.
 - **Fair chores:** schedule tasks every other day or every other week and preview upcoming dates or periods. Recurring tasks are shared by availability, absences and a weekly time budget. Plan absences for one person or the whole household, preview rescheduling and decide what happens to overdue recurring tasks. Tasks like changing a filter can repeat a set time after they were last done.
 - **From recipe to shopping list:** plan the week or let it be suggested from your own recipes, no AI needed, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie, optionally with Mealie recipe photos.
 - **One calendar:** your HA calendars, meal plan, tasks, and school holidays and public holidays for all 16 German states and 16 more countries. Filter appointments by calendar or title, as a week plan, a list or by calendar.

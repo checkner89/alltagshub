@@ -1,0 +1,171 @@
+// First steps after the setup assistant and the short explanation of a page.
+// Both follow the enabled modules. Progress lives in this browser; nothing here writes household data.
+const on=(p,...keys)=>keys.some(k=>p.data?.preferences?.[k]===true||p.data?.preferences?.[k]!==false&&['shopping_enabled','meals_enabled','recipes_enabled','pantry_enabled','maintenance_enabled','projects_enabled'].includes(k));
+const some=key=>d=>(d?.[key]||[]).length>0;
+// id, route, enabled, recommended, title de/en, reason de/en, done from data (null = done once opened), what to focus
+export const FIRST_STEPS=[
+ ['availability','people-view',()=>true,true,'Zeitbudget je Person festlegen','Set a time budget per person','So verteilt Alltagshub die Aufgaben fair.','This is how Alltagshub shares tasks fairly.',d=>(d.people||[]).some(x=>x.budget>0),'[data-action="edit-people"],.page-actions button'],
+ ['tasks','catalog',()=>true,true,'Aufgaben und Rhythmus prüfen','Check tasks and their rhythm','Passe Tage, Dauer und Zuständigkeit an euren Alltag an.','Adjust days, duration and who is responsible.',null,'.catalog-row button,.page-actions .active'],
+ ['homepage','dashboard',()=>true,false,'Startseite anpassen','Customize the home page','Zeig nur die Karten, die du täglich brauchst.','Show only the cards you need every day.',null,'[data-action="studio-edit"],[data-action="dashboard-edit"],[data-action="page-customize"]'],
+ ['reminders','notifications',()=>true,false,'Erinnerungen einrichten','Set up reminders','Zum Beispiel für die Mülltonne am Vorabend.','For example for the bin the evening before.',null,'.page-actions .active'],
+ ['shop-item','shopping',p=>on(p,'shopping_enabled'),true,'Erste Artikel auf die Liste setzen','Put the first items on the list','Alle sehen die Liste sofort auf ihrem Handy.','Everyone sees the list on their phone right away.',some('shopping'),'.shopping-quick input'],
+ ['shop-store','shopping',p=>on(p,'shopping_enabled'),false,'Artikel einem Supermarkt zuordnen','Assign items to a supermarket','Im Laden siehst du dann nur, was du dort brauchst.','In the store you then see only what you need there.',d=>(d.shopping||[]).some(x=>x.store),'.shopping-extra>summary'],
+ ['meal','meals',p=>on(p,'meals_enabled'),true,'Erstes Essen für die Woche planen','Plan the first meal of the week','Fehlende Zutaten landen auf Wunsch auf der Einkaufsliste.','Missing ingredients can go straight to the shopping list.',some('meals'),'.meal-week button'],
+ ['recipe','recipes',p=>on(p,'recipes_enabled'),true,'Lieblingsrezept anlegen oder importieren','Add or import a favourite recipe','Mit eigenen Rezepten schlägt Alltagshub eine ganze Woche vor.','With your own recipes Alltagshub can suggest a whole week.',d=>(d.recipes||[]).length>0||null,'[data-action="recipe-new"]'],
+ ['pantry','pantry',p=>on(p,'pantry_enabled'),true,'Vorräte mit Einkaufsgrenze anlegen','Add stock with a reorder threshold','Wird es knapp, erinnert dich Alltagshub ans Nachkaufen.','Alltagshub reminds you to restock when it runs low.',some('pantry'),'[data-pantry-field="name"]'],
+ ['maintenance','maintenance',p=>on(p,'maintenance_enabled'),true,'Erste Wartung eintragen','Add the first maintenance entry','Zum Beispiel Rauchmelder, Heizung oder Filter.','For example smoke alarms, heating or filters.',some('maintenance'),'[data-action="maintenance-new"]'],
+ ['inventory','inventory',p=>on(p,'maintenance_enabled'),false,'Geräte mit Garantie erfassen','Record devices and warranties','Belege und Fristen sind dann schnell zur Hand.','Receipts and deadlines are then close at hand.',null,'.page-actions .active'],
+ ['family','family',p=>on(p,'family_enabled'),true,'Profil für ein Familienmitglied anlegen','Create a profile for a family member','Schule, Termine und Notizen liegen dann an einem Ort.','School, appointments and notes are then in one place.',null,'.org-actions button,.private-focus button,.pageintro~section .active'],
+ ['child','settings',p=>on(p,'family_enabled','challenges_enabled')&&p.hass?.user?.is_admin,false,'Kinderansicht freigeben','Give a child their own view','Kinder sehen nur ihre Aufgaben, mit eigenem Design.','Children only see their tasks, in their own design.',null,''],
+ ['mission','challenges',p=>on(p,'challenges_enabled'),true,'Erste Mission starten','Start the first mission','Ein gemeinsames Ziel für diese Woche reicht.','One shared goal for this week is enough.',null,'main button.active'],
+ ['reward','rewards',p=>on(p,'rewards_enabled'),true,'Belohnung festlegen','Set a reward','Zum Beispiel ein Filmabend oder das Lieblingsessen.','For example a movie night or a favourite meal.',some('rewards'),'[data-action="reward-new"]'],
+ ['project','projects',p=>on(p,'projects_enabled'),false,'Größeres Vorhaben als Projekt anlegen','Set up a bigger plan as a project','Zerlege es in kleine Aufgaben und sieh den Fortschritt.','Split it into small tasks and see the progress.',some('projects'),'[data-action="project-create"]'],
+ ['finance','finance',p=>on(p,'finance_enabled'),true,'Erste Buchung im Finanzbuch eintragen','Add the first entry to the finance book','Danach siehst du Einnahmen, Ausgaben und Saldo.','You then see income, expenses and balance.',null,'[data-action="private-new-entry"]'],
+ ['budget','finance',p=>on(p,'finance_enabled'),false,'Monatsbudget und Fixkosten hinterlegen','Add a monthly budget and fixed costs','So merkst du früh, wenn es eng wird.','So you notice early when money gets tight.',null,''],
+ ['vehicle','vehicles',p=>on(p,'vehicles_enabled'),true,'Fahrzeug anlegen','Add a vehicle','Danach kannst du Tankungen und Wartung eintragen.','After that you can record fuel ups and maintenance.',some('vehicles'),'.page-actions button']
+].map(([id,route,enabled,must,de,en,dde,den,done,focus])=>({id,route,enabled,must,de,en,dde,den,done,focus}));
+
+// What is this page for, and the three things worth knowing.
+export const PAGE_HELP={
+ dashboard:['Hier siehst du auf einen Blick, was heute wichtig ist.','See at a glance what matters today.',['Tippe auf eine Karte, um den Bereich zu öffnen.','Tap a card to open that area.'],['Mit dem Plus oben fügst du von überall etwas hinzu.','Use the plus at the top to add something from anywhere.'],['Welche Karten du siehst, änderst du über den Knopf mit dem Zahnrad.','Use the button with the gear to change which cards you see.']],
+ 'my-tasks':['Das sind die Aufgaben, die dir zugeteilt sind.','These are the tasks assigned to you.',['Hake ab, was erledigt ist.','Check off what is done.'],['Über die drei Punkte verschiebst, tauschst oder überspringst du eine Aufgabe.','Use the three dots to move, swap or skip a task.'],['Die Reiter zeigen nur heute, die Woche oder Überfälliges.','The tabs show only today, the week or what is overdue.']],
+ catalog:['Hier liegen alle Aufgaben eures Haushalts mit ihrem Rhythmus.','All tasks of your household and their rhythm.',['Lege fest, wie oft und wie lange eine Aufgabe dauert.','Set how often a task is due and how long it takes.'],['Ohne feste Person verteilt Alltagshub sie automatisch.','Without a fixed person, Alltagshub assigns it automatically.'],['Änderungen gelten ab der nächsten Planung.','Changes apply from the next plan on.']],
+ week:['Aufgaben, Termine und Essen in einem Kalender.','Tasks, events and meals in one calendar.',['Oben wechselst du zwischen Woche, Monat und Liste.','Switch between week, month and list at the top.'],['Tippe auf einen Tag, um ihn genauer zu sehen.','Tap a day to see its details.'],['Welche Kalender erscheinen, wählst du über die drei Punkte.','Choose which calendars appear with the three dots.']],
+ shopping:['Eure gemeinsame Einkaufsliste, sortiert nach Laden und Kategorie.','Your shared shopping list, sorted by store and category.',['Tippe einen Artikel ein und füge ihn hinzu.','Type an item and add it.'],['Im Laden hilft dir „Einkauf starten“ mit einer großen, ruhigen Ansicht.','In the store, "Start shopping" gives you a large, calm view.'],['Ziehe Artikel am Griff in einen anderen Supermarkt.','Drag items by the handle to another supermarket.']],
+ meals:['Hier plant ihr, was es wann zu essen gibt.','Plan here what you eat and when.',['Tippe auf ein freies Feld, um ein Gericht einzutragen.','Tap an empty slot to add a dish.'],['„Woche vorschlagen“ füllt die Woche aus euren Rezepten.','"Suggest week" fills the week from your recipes.'],['Fehlende Zutaten setzt du mit einem Tipp auf die Einkaufsliste.','Put missing ingredients on the shopping list with one tap.']],
+ recipes:['Eure Rezeptsammlung mit Zutaten und Portionen.','Your recipe collection with ingredients and servings.',['Lege Rezepte an oder importiere sie aus Datei, Text oder Website.','Add recipes or import them from a file, text or website.'],['Im Rezept passt du die Portionen an, die Mengen rechnen mit.','Adjust the servings in a recipe and the amounts follow.'],['Der Stern merkt sich deine Favoriten.','The star remembers your favourites.']],
+ pantry:['Behalte im Blick, was noch da ist und was bald abläuft.','Keep an eye on what is left and what expires soon.',['Trage Bestand und Einkaufsgrenze ein.','Enter the stock and a reorder threshold.'],['„Verbrauch“ zieht ab, was du genommen hast.','"Consume" subtracts what you used.'],['Weitere Aktionen findest du hinter den drei Punkten.','More actions are behind the three dots.']],
+ maintenance:['Wiederkehrende Wartungen und Fristen rund ums Zuhause.','Recurring maintenance and deadlines around the home.',['Lege eine Wartung mit Abstand und nächstem Termin an.','Add an entry with its interval and next date.'],['Nach „Erledigt“ rechnet Alltagshub den nächsten Termin aus.','After "Complete", Alltagshub works out the next date.'],['Die Historie zeigt, wann zuletzt etwas gemacht wurde.','The history shows when something was last done.']],
+ inventory:['Geräte, Möbel und Belege mit ihren Garantien.','Devices, furniture and receipts with their warranties.',['Lege Gegenstände mit Kaufdatum und Garantie an.','Add items with purchase date and warranty.'],['Verknüpfe eine Wartung, wenn ein Gerät Pflege braucht.','Link maintenance when a device needs care.']],
+ projects:['Größere Vorhaben, aufgeteilt in kleine Aufgaben.','Bigger plans, split into small tasks.',['Lege ein Projekt mit seiner ersten Aufgabe an.','Create a project with its first task.'],['Der Balken zeigt, wie weit ihr seid.','The bar shows how far you are.']],
+ vehicles:['Tankungen, Verbrauch und Wartung für eure Fahrzeuge.','Fuel ups, consumption and maintenance for your vehicles.',['Lege zuerst ein Fahrzeug an.','Add a vehicle first.'],['Trage jede Tankung ein, dann stimmt der Verbrauch.','Record every fuel up so the consumption is right.'],['Alltagshub erinnert dich an fällige Wartungen.','Alltagshub reminds you when maintenance is due.']],
+ finance:['Einnahmen, Ausgaben und Ziele in eurem Finanzbuch.','Income, expenses and goals in your finance book.',['Trage Buchungen einzeln ein oder importiere einen Kontoauszug.','Add entries one by one or import a bank statement.'],['Budgets und Fixkosten zeigen, was am Monatsende bleibt.','Budgets and fixed costs show what is left at the end of the month.'],['Nur berechtigte Personen sehen ein Buch.','Only authorized people can see a book.']],
+ family:['Schule, Termine und Notizen für jedes Familienmitglied.','School, appointments and notes for every family member.',['Lege für jede Person ein Profil an.','Create a profile for each person.'],['Du entscheidest, wer ein Profil sehen darf.','You decide who can see a profile.'],['Gemeinsame Ziele und Aktivitäten stehen ganz oben.','Shared goals and activities are at the top.']],
+ 'people-view':['Wer wohnt hier, und wie viel Zeit hat jede Person?','Who lives here, and how much time does each person have?',['Der Balken zeigt, wie viel diese Woche geplant ist.','The bar shows how much is planned this week.'],['Tage und Zeitbudget steuern die faire Verteilung.','Days and time budget control the fair distribution.']],
+ challenges:['Euer Fortschritt und eure gemeinsamen Missionen.','Your progress and your shared missions.',['Erledigte Aufgaben bringen Hubits und damit dein Alltagslevel.','Completed tasks earn Hubits and raise your everyday level.'],['Eine Mission ist ein Ziel für einen Zeitraum, allein oder zusammen.','A mission is a goal for a period, alone or together.']],
+ rewards:['Hier tauscht ihr Punkte gegen eure eigenen Belohnungen.','Exchange points for your own rewards here.',['Lege eine Belohnung mit Punktepreis an.','Add a reward with its price in points.'],['Erwachsene bestätigen, wenn ein Kind etwas einlösen möchte.','Adults confirm when a child wants to redeem something.']],
+ stats:['Wie viel Zeit steckt im Haushalt, und wer macht was?','How much time goes into the household, and who does what?',['Wähle oben den Zeitraum.','Choose the period at the top.'],['Ist-Zeiten erscheinen, wenn ihr sie beim Abhaken eintragt.','Actual times appear when you enter them on completion.']],
+ search:['Finde Aufgaben, Rezepte, Artikel und mehr an einem Ort.','Find tasks, recipes, items and more in one place.',['Gib mindestens zwei Zeichen ein.','Enter at least two characters.'],['Mit „Bereich“ grenzt du die Treffer ein.','Use "Area" to narrow the results.']],
+ notifications:['Hinweise, Erinnerungen und gemeinsame Timer.','Notices, reminders and shared timers.',['Lege eine Erinnerung mit Datum und Wiederholung an.','Add a reminder with date and repeat.'],['Der Filter zeigt nur einen Bereich.','The filter shows one area only.']],
+ settings:['Hier stellst du ein, was euer Haushalt nutzt und wer was darf.','Set what your household uses and who can do what.',['Unter „Allgemein“ schaltest du Bereiche ein und aus.','Turn areas on and off under "General".'],['Änderungen gelten erst nach dem Speichern.','Changes apply only after saving.'],['Unter „Zugriff“ legst du fest, wer welche Bereiche sieht.','Under "Access" you set who sees which area.']]
+};
+
+const key=p=>'alltagshub:first-steps:v1:'+(p.hass?.user?.id||'');
+function read(p){try{const v=JSON.parse(p.ownerDocument.defaultView.localStorage.getItem(key(p))||'null');return v&&typeof v==='object'?v:{}}catch{return {}}}
+function write(p,change){const next={...read(p),...change};try{p.ownerDocument.defaultView.localStorage.setItem(key(p),JSON.stringify(next))}catch{}return next}
+export function startFirstSteps(p){write(p,{on:true,open:true})}
+export function firstSteps(p){
+ const seen=read(p).seen||{};
+ return FIRST_STEPS.filter(x=>x.enabled(p)).map(x=>({...x,ready:!!seen[x.id]||(typeof x.done==='function'&&!!x.done(p.data||{}))}));
+}
+export const firstStepsActive=p=>read(p).on===true;
+
+function el(p,tag,text,cls){const n=p.ownerDocument.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function button(p,text,fn,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn(b)});return b}
+function openStep(p,step){
+ if(p.busy||p.activeDialog)return;
+ // Steps the data can prove stay open until the entry really exists.
+ if(typeof step.done!=='function'||step.done(p.data||{})===null)write(p,{seen:{...(read(p).seen||{}),[step.id]:true}});
+ const nav=[...p.shadowRoot.querySelectorAll('nav [data-action],.header-more-menu [data-action]')].find(b=>b.dataset.action===step.route&&!b.disabled);
+ if(step.route!==p.tab){if(nav)nav.click();else return}else p.render();
+ let tries=0;const find=()=>{
+  if(p.tab!==step.route||!step.focus)return;
+  const target=[...p.shadowRoot.querySelectorAll(step.focus)].find(x=>x.getClientRects().length&&!x.disabled);
+  if(!target||p.busy){if(tries++<20)p.ownerDocument.defaultView.setTimeout(find,100);return}
+  target.scrollIntoView({block:'center',behavior:'instant'});target.focus({preventScroll:true});target.classList.add('first-step-target');
+ };find();
+}
+function stepRow(p,t,step){
+ const b=button(p,'',()=>openStep(p,step),'first-step');b.dataset.firstStep=step.id;b.dataset.ready=String(step.ready);
+ const mark=el(p,'span',step.ready?'✓':'','first-step-mark');mark.setAttribute('aria-hidden','true');
+ const copy=el(p,'span',null,'first-step-copy');copy.append(el(p,'strong',t(step.de,step.en)),el(p,'small',t(step.dde,step.den)));
+ b.append(mark,copy);
+ if(step.ready){const done=el(p,'span',t('Erledigt','Completed'),'visually-hidden');b.append(done)}
+ else if(!step.must)b.append(el(p,'span',t('Optional','Optional'),'first-step-tag'));
+ return b;
+}
+function firstStepsCard(p,t){
+ const main=p.shadowRoot.querySelector('main');if(!main||main.querySelector('.first-steps'))return;
+ const steps=firstSteps(p),must=steps.filter(x=>x.must),done=must.filter(x=>x.ready).length,next=must.filter(x=>!x.ready),optional=steps.filter(x=>!x.must),state=read(p);
+ const card=el(p,'section',null,'first-steps');
+ const head=el(p,'div',null,'first-steps-head');
+ head.append(el(p,'h2',next.length?t('Deine ersten Schritte','Your first steps'):t('Alles Wichtige ist eingerichtet','Everything important is set up')),el(p,'small',done+' / '+must.length));
+ const bar=el(p,'progress');bar.max=Math.max(1,must.length);bar.value=done;bar.setAttribute('aria-label',t('Fortschritt der Einrichtung','Setup progress'));
+ card.append(head,bar,el(p,'p',next.length?t('Passend zu den Bereichen, die ihr nutzt. Fang mit dem ersten an, der Rest hat Zeit.','Matched to the areas you use. Start with the first one, the rest can wait.'):t('Ab jetzt läuft euer Haushalt mit Alltagshub. Diese Dinge kannst du noch einstellen, wenn du magst.','Your household now runs with Alltagshub. You can still set these up if you like.')));
+ const list=el(p,'div',null,'first-steps-list');for(const step of next.length?next.slice(0,3):optional.filter(x=>!x.ready).slice(0,3))list.append(stepRow(p,t,step));card.append(list);
+ const all=el(p,'details');all.className='first-steps-all';all.open=state.all===true;all.append(el(p,'summary',t('Alle Schritte ansehen','See all steps')));
+ all.addEventListener('toggle',()=>{if(all.isConnected&&read(p).all!==all.open)write(p,{all:all.open})});
+ for(const [title,items] of [[t('Empfohlen','Recommended'),must],[t('Optional, wenn du magst','Optional, if you like'),optional]]){if(!items.length)continue;all.append(el(p,'h3',title));for(const step of items)all.append(stepRow(p,t,step))}
+ card.append(all);
+ const foot=el(p,'div',null,'first-steps-foot');
+ if(p.openAlltagshubTour)foot.append(button(p,t('Rundgang starten','Start the tour'),()=>p.openAlltagshubTour()));
+ const hide=button(p,next.length?t('Ausblenden','Hide'):t('Fertig','Done'),()=>{write(p,{on:false});p.render();p.shadowRoot.querySelector('.header-more>summary')?.focus({preventScroll:true})},next.length?'first-steps-quiet':'active');hide.dataset.firstStepsHide='';foot.append(hide);
+ card.append(foot);
+ const anchor=main.querySelector('.workspace-greeting,.pageintro');if(anchor)(anchor.parentElement===main?anchor:anchor.closest('main>*')||anchor).after(card);else main.prepend(card);
+}
+
+export function pageHelpFor(tab){return PAGE_HELP[tab]||null}
+export function openPageHelp(p,t,{title='',tour=null}={}){
+ const help=pageHelpFor(p.tab);if(!help||p.activeDialog)return;
+ p.shadowRoot.querySelector('.page-help')?.remove();
+ const back=p.shadowRoot.activeElement,d=el(p,'dialog',null,'page-help'),[de,en,...points]=help;
+ d.setAttribute('aria-labelledby','page-help-title');
+ const h=el(p,'h2',title||t('Diese Seite','This page'));h.id='page-help-title';h.tabIndex=-1;
+ const list=el(p,'ul');for(const point of points)list.append(el(p,'li',t(...point)));
+ const foot=el(p,'div',null,'page-help-foot');
+ const close=()=>{if(d.open)d.close();d.remove();(back?.isConnected?back:p.shadowRoot.querySelector('.header-more>summary'))?.focus({preventScroll:true})};
+ foot.append(button(p,t('Verstanden','Got it'),close,'active'));
+ if(tour)foot.append(button(p,t('Mit Rundgang üben','Practice with a tour'),()=>{close();tour()},'page-help-quiet'));
+ const style=el(p,'style',CSS);
+ d.append(style,el(p,'small',t('Kurz erklärt','In short'),'page-help-eyebrow'),h,el(p,'p',t(de,en)),list,foot);
+ d.addEventListener('cancel',e=>{e.preventDefault();close()});d.addEventListener('keydown',e=>e.stopPropagation());d.addEventListener('click',e=>{if(e.target===d)close();e.stopPropagation()});
+ p.shadowRoot.append(d);d.showModal();h.focus({preventScroll:true});
+}
+const CSS=`
+:host main .first-steps:not(#x#y){display:grid;gap:12px;margin:0 0 16px;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+:host main .first-steps-head:not(#x#y){display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+:host main .first-steps h2:not(#x#y){margin:0;font-size:20px;line-height:1.25}
+:host main .first-steps-head>small:not(#x#y){flex:none;font-size:15px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+:host main .first-steps>p:not(#x#y){margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+:host main .first-steps progress:not(#x#y){width:100%;height:8px}
+:host main .first-steps-list:not(#x#y){display:grid;gap:8px}
+:host main .first-step:not(#x#y#z){display:grid!important;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;height:auto;padding:10px 14px!important;border:1px solid var(--line)!important;border-radius:14px!important;background:var(--surface)!important;color:var(--ink)!important;text-align:start;white-space:normal;font:inherit}
+:host main .first-step:hover:not(#x#y#z){background:var(--tonal)!important}
+:host main .first-step-mark:not(#x#y){display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--btn-line);border-radius:50%;font-size:14px;font-weight:700}
+:host main .first-step[data-ready="true"] .first-step-mark:not(#x#y){border-color:var(--accent);background:var(--accent);color:var(--onaccent,#fff)}
+:host main .first-step-copy:not(#x#y){display:grid;gap:2px;min-width:0}
+:host main .first-step-copy strong:not(#x#y){font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+:host main .first-step-copy small:not(#x#y){font-size:13px;line-height:1.4;color:var(--muted)}
+:host main .first-step-tag:not(#x#y){font-size:12px;font-weight:600;color:var(--muted)}
+:host main .first-steps-all:not(#x#y){margin:0;padding:0;border:0;background:none}
+:host main .first-steps-all>summary:not(#x#y){min-height:44px;font-size:14px;font-weight:600}
+:host main .first-steps-all>h3:not(#x#y){margin:10px 0 8px;font-size:15px}
+:host main .first-steps-all>.first-step:not(#x#y#z){margin-bottom:8px}
+:host main .first-steps-foot:not(#x#y){display:flex;flex-wrap:wrap;gap:8px}
+:host main .first-steps-foot button:not(#x#y){min-height:44px;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600}
+:host main .first-steps-quiet:not(#x#y#z){border-color:transparent!important;background:none!important;color:var(--muted)!important}
+:host .visually-hidden:not(#x){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page-help{box-sizing:border-box;width:min(440px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);margin:auto;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);font:inherit;overflow:auto;box-shadow:0 16px 48px #0004}
+.page-help::backdrop{background:rgba(12,21,30,.5)}
+.page-help-eyebrow{color:var(--muted);font-weight:600;font-size:13px}
+.page-help h2{margin:2px 0 8px;font-size:22px;line-height:1.25}.page-help h2:focus{outline:none!important}
+.page-help p{margin:0;font-size:16px;line-height:1.5}
+.page-help ul{display:grid;gap:10px;margin:16px 0 20px;padding:0;list-style:none}
+.page-help li{position:relative;padding-inline-start:26px;font-size:15px;line-height:1.45}
+.page-help li::before{content:"";position:absolute;inset-inline-start:4px;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.page-help-foot{display:grid;gap:8px}
+:host .page-help-foot button:not(#x#y#z){min-height:48px;border-radius:999px!important;font-size:16px;font-weight:600}
+:host .page-help-quiet:not(#x#y#z){border-color:transparent!important;background:none!important;color:var(--muted)!important}
+@media(max-width:600px){.page-help{margin:auto auto 0;width:100%;border-radius:22px 22px 0 0;border-width:1px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
+`;
+export function installFirstSteps(Panel,lang){
+ const t=(de,en)=>lang==='de'?de:en,render=Panel.prototype.render;
+ Panel.prototype.render=function(...args){
+  this.shadowRoot?.querySelector('.page-help')?.remove();
+  const out=render.apply(this,args);
+  if(this.tab!=='dashboard'||!this.data||this.demoActive||this.wallMode||this.activeDialog||this.accessGate||this.data.access?.restricted||!this.hass?.user?.is_admin||!firstStepsActive(this))return out;
+  firstStepsCard(this,t);
+  if(this.shadowRoot.querySelector('.first-steps')&&!this.shadowRoot.querySelector('style[data-first-steps]')){const s=el(this,'style',CSS);s.dataset.firstSteps='';this.shadowRoot.append(s)}
+  return out;
+ };
+}

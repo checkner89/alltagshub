@@ -30,6 +30,8 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - **Secondary** (default): tonal background (ink at 6 %), no border.
 - **Danger** (`button.danger`, delete/remove actions): tonal red background, red text.
 - Icon buttons: 44 × 44 px.
+- Help (`.setting-info`): a 20 px muted outline icon in a 44 px hit area, without fill or border. Help never competes with the action beside it.
+- A **⋯** menu shows three centred dots of equal size, drawn as shapes and not as text.
 - Text stays on one line where possible. Long labels wrap balanced, never with hyphens. Action rows wrap so each button keeps its full label.
 - **Segmented switch** (`.segmented`): tonal track, the selected option is a white pill with ink text. Use it to switch between sources of the same thing, for example **My recipes / With AI** in Suggest week (`suggestModeSwitch` in design-rules.js). An option that is not available yet stays visible but disabled, with one short hint below.
 - Icon-only buttons always carry an `aria-label` that names the object, for example “Remove room: Kitchen”.
@@ -67,7 +69,24 @@ One format, made by `displayDate`, `displayMonth`, `displayDateTime` and `format
 
 ## Page header
 
-Title left, page settings (gear) top right on the title row. When a page has a row of actions under the title (My tasks, All tasks), that row spans the full width below, primary action last.
+Every page uses the same header, built by `page-head.js`: title and one sentence left, then secondary actions, the page settings (gear) and the primary action last on the right. On phones the actions form one row below the title.
+
+- One primary action per page. Its label is a plus and the thing it creates, for example **+ Recipe** or **+ Reminder**.
+- Page switches such as Progress and Rewards sit below the header, never inside it.
+- Do not style page headers per module.
+
+## Menus
+
+One menu for the whole app, built by `menu-ui.js` and first used in the calendar.
+
+- The trigger is a 44 px **⋯** button with an accessible name. The menu is a rounded surface with a soft shadow.
+- Every entry has an icon, a label on one line and a 44 px row. Deleting comes last, in red and after a line.
+- In lists the most common action stays visible as a button. Everything else moves behind **⋯**.
+- Escape and a tap outside close it, focus returns to the trigger. No chevrons inside or beside it.
+
+## Disclosures
+
+A disclosure on the page is a card with a 52 px header row. Inside a card it is a quiet box with a 44 px row. Both show the chevron on the right.
 
 ## App frame (desktop)
 
@@ -77,6 +96,8 @@ The brand sits at the top of the sidebar: logo and name on the sidebar surface, 
 
 One row per day with fixed places for lunch and dinner (breakfast and snack only when planned). An empty place is a dashed button "+ Lunch". A planned meal is one tonal tile: tapping it edits, "Recipe" opens the recipe, a bin button deletes. On phones the day label sits above the places.
 
+The week header has one row for moving between weeks and one row of equal buttons for the view. Everything used less than weekly (templates, import, export, budget) belongs in the ⋯ menu. All controls in a row share the 44 px height.
+
 ## Accessibility
 
 - Keyboard focus: a solid 3 px accent outline with 2 px offset on every control, never only a shadow. Search fields show it on the wrapper.
@@ -84,11 +105,28 @@ One row per day with fixed places for lunch and dinner (breakfast and snack only
 - Motion: with “reduce motion” switched on in the system, animations and transitions are off.
 - Every icon-only button has an `aria-label` that names its object.
 
+## Spacing of fields
+
+- Label to field: 6 px, whatever box surrounds them. Never add a grid gap and a margin together.
+- Field to the next field, button or folded section: 12 px. Help text below a field: 6 px.
+- Neighbours in one row: at least 8 px.
+- Browsers ignore the gap of a grid inside an open `details`. Set the distance on its parts.
+- `0.88 spacing` in the browser tests measures this on the main pages.
+
+## Settings
+
+- The search field comes first. Every new group and every setting people look for gets an entry in `settings-guide.js` with everyday words in German and English.
+- Each group title has one short sentence that names its contents.
+- The most common choices come first. Rare ones sit in a folded part (`details.settings-part` with `data-part`), which stays open while editing.
+- Steps outside Alltagshub, such as creating a token, are a short numbered list (`ol.step-help`) with a link.
+
 ## Progress
 
-8 px pill bar, tonal track, accent fill.
+8 px pill bar, tonal track, accent fill. Rows with a bar use fixed columns for name, bar and value, so all bars in a card start and end at the same place. On phones the name and value share one line and the bar sits below.
 
-## Start page studio (0.63.0)
+The progress hub shows the level ring first, then the two weekly goals side by side, then milestones next to missions, then the history. Personal options are grouped in four labelled sets.
+
+## Start page studio
 
 - Normal mode is calm: plain cards with icon, title and an open button, no dashed borders, no handles. The only entry is "Customize start page" next to the start options.
 - Edit mode: one sticky bar with title, device chip, Widget, Templates, Undo, More, then Cancel and Done. One panel at a time opens below it. On phones the four tools sit in a row of equal tiles with icon and label.
@@ -102,7 +140,13 @@ One row per day with fixed places for lunch and dinner (breakfast and snack only
 
 ## Child dashboards
 
-Own playful layer (`KIDS_CSS`): gradient hero per mode (Adventure orange/pink, Explorer teal/blue, Teens violet), big rounded cards, emoji per task, 52 px pill buttons, gold star trail, a "done" state with a green check, and a celebration line when everything is done. Teens keep the colours but use the normal type and 44 px buttons. Motion respects "reduce motion".
+Own playful layer (`KIDS_CSS` and `kids-themes.js`): big rounded cards, an emoji per task, 52 px pill buttons, a "done" state with a green check and a celebration line when everything is done. Teens use the normal type and 44 px buttons. Motion respects "reduce motion".
+
+- Children choose their design themselves. Seven designs for Adventure and Explorer, four calmer ones for Teens. Each defines its palette in `KIDS_THEMES`.
+- Text and buttons need at least 4.5:1 in every design. A browser test checks it.
+- Pictures and companions are our own inline drawings. No licensed characters, no copied brands.
+- The picture grows with each finished task and never shrinks. No streaks, no loss, no countdown, no comparison with siblings.
+- The choice is stored per child and device and is never sent to the server.
 
 - Fullscreen wall display: keep underlying controls inert while the wall is active, contain keyboard focus within the visible wall/PIN/screensaver surface, restore focus on cancel, and use scrollable PIN dialogs with 44px minimum targets in short landscape viewports. Respect reduced motion.
 
@@ -116,33 +160,33 @@ Narrow calendar filter rows use a single column below 420 px. Dashboard editor t
 
 Quick task creation exposes one title input and a visible one-time scheduling explanation. The full editor retains all draft fields. Project cards preview at most five tasks and link to the complete library. Search and status filters remain above the card grid. Actions wrap on phones and use the shared button treatments.
 
-### Project previews (0.72.0)
+### Project previews
 
 Show five matching tasks initially; reveal five more at a time and collapse back to five. Keep focus on the named project control after rendering. Search and status filters must not display unrelated matching tasks. Expansion state stays local to the current account and filter.
 
-### Project urgency sorting (0.73.0)
+### Project urgency sorting
 
 Sort only the visible task projection, not saved tasks. Default preserves the original order; due and priority sorts place completed tasks last. Keep the sort control focused and collapse expanded previews when sort changes.
 
 Expanded project previews always offer a collapse action, even before the full list is visible. After revealing the final batch, focus moves to Collapse; after collapsing, focus returns to Show more. Status filters retain focus across render.
 
-### Project deadlines (0.74.0)
+### Project deadlines
 
 Deadline filters and indicators use the household date from the current authorized snapshot. Count only unfinished scheduled tasks with a due date; labels convey status without relying on color. Project totals describe the full project, while the preview respects the active query and filter.
 
-### Quick task dates (0.75.0)
+### Quick task dates
 
 Today remains the default. Offer optional Today and Tomorrow buttons with explicit pressed state and show the actual due date. Date selection changes only the existing draft, preserves title/project/assignment and retains keyboard focus. Use the household date and calendar-safe arithmetic.
 
-### Seasonal themes (0.76.0)
+### Seasonal themes
 
 Christmas, New Year's Eve and Winter are optional device-local palettes, selectable independently of light/dark/system mode. Preserve the existing eight palettes, typography, geometry and semantic status colours. No automatic date switching, animation or external images. Use accessible contrast and a restrained dashboard hero accent; verify actual desktop and phone layouts in both languages and both modes.
 
-### Seasonal scenes (0.77.0)
+### Seasonal scenes
 
 Replaces the "no animation" rule of 0.76.0 for seasonal themes only. Christmas, New Year's Eve, Winter, Easter and Summer may decorate the start page greeting and add a thin accent line below the header. Scenes are original inline illustrations, never external images. Three device-local levels: Subtle (colours and one small motif), Festive (motif, framed greeting, few particles), Playful (more motifs and particles plus a thin header line). The artwork owns a reserved column on the right of the greeting; text and actions sit in their own row and never run under it. Below 560 px greeting width (measured on the greeting, not the window) a smaller motif moves to the top right. Decoration is `aria-hidden`, has `pointer-events:none`, sits behind text and actions and never covers amounts or calendar numbers. Motion is a separate device switch, stays off with `prefers-reduced-motion:reduce`, uses no flashes and slow cycles (at least 2 s). Infinite motion continues across re-renders through a shared negative `animation-delay` clock; one-shot effects such as fireworks play once per theme and session. Theme previews show each theme's own motif and mark the active choice with text, not colour alone. Styles live in `seasonal-scenes.js`; `SEASONAL_CSS` stays animation free.
 
-### Page studio and field errors (0.77.0)
+### Page studio and field errors
 
 Every module page offers "Customize page" in its heading, with the same edit bar, sizes and widgets as the start page. Native sections are listed as dashed cards with move and show/hide controls; the page keeps its natural order while a form is open, and blocks holding focus are never moved. Field validation errors sit directly below the field (`.field-error`, `aria-invalid`, `aria-describedby`), focus moves to the first invalid field and the message disappears once the value is valid. Styling for both lives in `RELEASE077_CSS` in design-rules.js.
 
@@ -151,11 +195,15 @@ Every module page offers "Customize page" in its heading, with the same edit bar
 Keep the page customization control adjacent to the title with a 44 px target and an accessible name. On narrow screens use compact settings navigation, two-column task actions and a filter disclosure with explicit Apply and Reset. Keep long task labels readable, share metric label/value baselines, and avoid arbitrary word breaking in seasonal theme tiles. Verify each rule at 320–430 px, tablet and desktop in both languages and themes before release.
 
 
-### Mobile refinement (0.78.1)
+### Mobile refinement
 
 Keep the light/dark switch visible in the header, with a 44 px target and an accessible name. The calendar uses a single filter form with separate task and event fields. The event view uses one compact segmented control. Metric cards share the same label, value and optional progress tracks within a row, including when a progress bar is missing. Meal plan past-day visibility uses a quiet text control below the date navigation. Verify in both languages and themes at narrow phone widths.
 
-### Guided learning (0.79.0)
+### Guided learning
+
+- **First steps** (`first-steps.js`): one card on the start page with the next three steps for the areas in use. Required and optional steps stay apart, finished steps are detected from real data. The card can be hidden and brought back.
+- **Explain this page**: always a short explanation with two or three points, never a tour with a single step.
+- **Tour**: short and with a visible position such as "Step 3 / 7". Single topics are separate. No counter for a single step.
 
 Use the existing theme tokens and 44 px interaction targets. The spotlight highlights a real, authorized page without enabling interactions behind the modal. Exercises use isolated local state, never the HA write APIs. Position the card inside the current viewport, allow scrolling at short heights, use a native modal for keyboard focus and Escape, and avoid animation when reduced motion is requested. Preserve progress per account and role in browser storage, and hide tours for inaccessible modules. Never overlay a wall PIN, access gate, open draft or setup wizard.
 
@@ -168,11 +216,11 @@ The FAQ uses the existing modal tour surface and shared field, typography and fo
 Monthly planning uses a seven-column grid on larger screens and a single-column day list at 700 px and below. Day buttons and expandable kitchen details use the shared minimum 44 px target; long titles wrap inside their cells.
 
 
-### Mobile navigation (0.80.13)
+### Mobile navigation
 Phone and touch-tablet dock labels use the shared 12 px micro size, wrap rather than truncate, and remain within their own shortcut. The dock reserves 84 px plus the safe area in portrait/tablet mode; the compact landscape layout remains unchanged. Visible keyboard focus uses a 3 px outline.
 
 
-### Compact dashboard and pantry (0.80.13)
+### Compact dashboard and pantry
 Use a native horizontal progress bar for daily task completion, not a second circular graphic. Show open counts once in the metric row. Keep four core pantry fields; storage type and conditional freezer date belong in the storage disclosure. Dashboard disclosure targets are at least 44 px.
 
 
@@ -200,7 +248,7 @@ FAQ answers use short, numbered instructions where appropriate and offer a relat
 Finance overview: keep the booked balance visually distinct from projected balance, place booking filters in a labelled disclosure, and retain the top booking action as primary. Keep original input controls, book scope and permissions. Active filters remain visible when the view is rendered.
 
 
-### Family calendar planning (development)
+### Family calendar planning
 
 Keep the existing Week, List and By calendar modes. Month uses a seven-column Monday-to-Sunday grid on wide screens, a two-column day list on tablets and a single column on narrow phones. Each day is explicitly labelled; buttons open the corresponding day or an unsaved draft. An overfull day offers the full day view instead of truncating appointments silently. People uses responsive columns, with individual absences and unassigned sources visible. Never imply free time for missing or incomplete calendars. Read-only calendar sources must not expose write actions. Dragging opens the same draft as keyboard editing and never saves directly. Use the existing confirmation dialog for deletion; imports remain local reviewable drafts. All controls use 44 px targets and shared theme and focus tokens. Keep calendar content out of browser storage. The production fixture capture covers both languages.
 
@@ -214,7 +262,7 @@ Use HOUSEHOLD_PLANNING_CSS for both modal workspaces. Keep a visible close actio
 
 ## Calendar and progress
 
-Keep Monday through Sunday in seven columns on phones. Show selected-day details below the grid. A date button announces the full date and counts. Use an outline for today and a filled control for selection. Keep the four views together and give icon controls accessible names. Keep the calendar heading actions in one horizontal group on phones. Empty non-current days retain their labels and day targets but use a compact, transparent row rather than another prominent card. Use the existing theme tokens for selection, focus and progress. Profile options, dates and optional mission details belong in disclosures. Never display another person's transaction history.
+Keep Monday through Sunday in seven columns on phones. Show selected-day details below the grid. A date button announces the full date and counts. Fill today with the accent colour and mark the selected day with a ring; other days are plain numbers. Week, month, list and people share one date header (period left, previous / today / next right) and one row style (time or status left, title and source right). Refresh, import and calendar settings live in the ellipsis menu; only New event stays visible. Keep the four views together and give icon controls accessible names. Keep the calendar heading actions in one horizontal group on phones. Empty non-current days retain their labels and day targets but use a compact, transparent row rather than another prominent card. Use the existing theme tokens for selection, focus and progress. Profile options, dates and optional mission details belong in disclosures. Never display another person's transaction history.
 
 ## Settings
 
@@ -224,11 +272,19 @@ Use the same period card for household and individual absences. Keep the name an
 
 ## Wall profiles and page controls
 
-Show one wall profile at a time. Group its content, layout, screensaver and privacy controls at one level. Keep the active person and exit button in one row with a 12 px gap. Page editor icons and widget order arrows use fixed 44 px square hit areas and circular borders. Let lists span the full row below shopping tools and omit the unused inventory column when there is no stock.
+Show one wall profile at a time. Group its content, layout, screensaver and privacy controls at one level. Show the wall itself as the preview, never a schematic drawing. Arrange it in the live editor, where every pointer action also has a keyboard and a button equivalent. Editor changes go to the settings draft only. Keep the active person and exit button in one row with a 12 px gap. Page editor icons and widget order arrows use fixed 44 px square hit areas and circular borders. Let lists span the full row below shopping tools and omit the unused inventory column when there is no stock.
+
+The calendar-only view uses the person colours, a mark besides the colour and the same range buttons as the calendar page. An own background picture is always softened and never replaces the solid card surface. High contrast and e-ink show none. The profile choice sits in one row with the exit button.
+
+Hidden events are filtered on the server. If the reading fails or an account has no person, the event stays hidden. Say plainly where hiding does not apply.
 
 ### Task scheduling
 
 Leave 12 px after a checklist before the next task. Keep recurrence feedback on its own line below the fields. In bulk planning, pair each input with its action, align their bottom edges and stack the pair on phones.
+
+### Supermarket badges
+
+Stores are shown as coloured short names from `store-badges.js`, not as copied brand logos. Text and background need at least 4.5:1. Unknown stores get a neutral badge with their initials. The badge is decorative, the store name always stands beside it.
 
 ### Shopping and vehicle profiles
 

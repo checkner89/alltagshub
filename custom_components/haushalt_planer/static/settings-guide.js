@@ -1,0 +1,150 @@
+// Makes the settings easy to find and to read: a search across all pages, one sentence below each
+// group title and related switches in one place. Fields are moved, never copied, so their handlers
+// and permissions stay the same.
+const GROUPS=[
+ // key, page, German, English, what is inside
+ ['modules','general','Module & Zeiterfassung','Modules & time tracking','Bereiche ein- und ausschalten, Zeiten eintragen','Turn areas on and off, enter times'],
+ ['rooms','general','Räume & HA-Bereiche','Rooms & HA areas','Räume anlegen und mit Home Assistant verbinden','Add rooms and connect them to Home Assistant'],
+ ['shopping','general','Einkauf','Shopping','Supermärkte und die Reihenfolge der Regale','Supermarkets and the order of the shelves'],
+ ['progress','general','Fortschritt & Hubits','Progress & Hubits','Stufen, Punkte, Missionen und Erfolgsserien','Levels, points, missions and streaks'],
+ ['sources','general','Produktdaten & Warnungen','Product data & warnings','Barcodes, Kassenbons, Rückrufe, Wetter und Unwetter','Barcodes, receipts, recalls, weather and severe weather'],
+ ['vacations','general','Urlaub & Abwesenheit','Vacation & absence','Freie Zeiten eintragen und Erinnerungen pausieren','Enter time off and pause reminders'],
+ ['calendar','general','Kalender','Calendar','Ferien, Feiertage, Essenskalender und Müllabfuhr','School breaks, holidays, meal calendar and waste collection'],
+ ['notifications','general','Benachrichtigungen','Notifications','Wer wann eine Nachricht aufs Handy bekommt','Who gets a message on their phone and when'],
+ ['access','general','Benutzer & Geräte','Users & devices','Rollen, Kinderkonten und wer was sehen darf','Roles, child accounts and who can see what'],
+ ['wall','general','Wanddisplay','Wall display','Anzeige für das Tablet im Flur oder in der Küche','Display for the tablet in the hallway or kitchen'],
+ ['backup','general','Datensicherung','Backup & restore','Daten herunterladen und wiederherstellen','Download and restore your data'],
+ ['import','general','Daten übernehmen','Import data','Einkaufslisten und Rezepte aus anderen Apps','Shopping lists and recipes from other apps'],
+ ['security','general','Passwort & Sicherheit','Password & security','Einstellungen mit einem Passwort schützen','Protect the settings with a password'],
+ ['help','general','Einrichtung & Demo','Setup & demo','Assistent noch einmal starten oder mit Beispielen üben','Run the assistant again or practise with examples'],
+ ['support','general','Alltagshub unterstützen','Support Alltagshub','Freiwillig, alle Funktionen bleiben kostenlos','Voluntary, all features stay free'],
+ ['danger','general','Daten löschen','Delete data','Alles entfernen und neu beginnen','Remove everything and start again'],
+ ['integration','ai','Home-Assistant-Integration','Home Assistant integration','Listen und Kalender in Home Assistant, Diagnose','Lists and calendars in Home Assistant, diagnostics'],
+ ['calendar-link','ai','Kalender aus Home Assistant','Home Assistant calendars','Welche Kalender Alltagshub anzeigt','Which calendars Alltagshub shows'],
+ ['automations','ai','Automations-Vorlagen','Automation recipes','Fertige Vorlagen für Home Assistant','Ready-made templates for Home Assistant'],
+ ['ai','ai','KI-Assistent','AI assistant','Optional: Anbieter für Text und Bilder wählen','Optional: choose services for text and images'],
+ ['external-imports','ai','Import aus Tandoor & Grocy','Import from Tandoor & Grocy','Rezepte und Vorräte einmalig übernehmen','Import recipes and pantry items once']
+];
+// Single settings people look for. [group, field, German, English, other words, module that has to be on]
+const ENTRIES=[
+ ['modules','[data-pref="planned_time"]','Geplante Zeit eingeben','Enter planned time','dauer minuten schätzung duration'],
+ ['modules','[data-pref="actual_time"]','Tatsächliche Zeit erfassen','Track actual time','dauer stoppuhr duration'],
+ ['shopping','','Supermarkt hinzufügen','Add a supermarket','laden markt geschäft rewe edeka aldi lidl dm store shop',"shopping_enabled"],
+ ['progress','[data-progress-mode]','Modus der Erfolgswelt','Progress mode','spiel gamification motivation family game','challenges_enabled'],
+ ['progress','[data-pref="level_step"]','Hubits für die nächste Stufe','Hubits for the next level','level punkte points','challenges_enabled'],
+ ['progress','[data-pref="xp_weighted"]','Wie Hubits gezählt werden','How Hubits are counted','punkte xp regeln points rules','challenges_enabled'],
+ ['progress','[data-pref="streak_enabled"]','Erfolgsserien','Streaks','serie streak','challenges_enabled'],
+ ['progress','[data-reward-adjust],[data-action="reward-reload"]','Guthaben korrigieren','Correct the balance','punkte ändern abziehen zurücksetzen konto points','challenges_enabled'],
+ ['sources','[data-pref="facts_enabled"]','Produktdaten beim Scannen','Product data when scanning','barcode open food facts ean'],
+ ['sources','[data-pref="receipt_ai"]','Kassenbon mit KI lesen','Read receipts with AI','bon beleg foto receipt'],
+ ['sources','[data-pref="recalls_enabled"]','Rückrufe und Lebensmittelwarnungen','Recalls and food warnings','lebensmittelwarnung recall'],
+ ['sources','[data-pref="forecast_entity"]','Wetter für Aufgaben','Weather for tasks','regen vorhersage forecast'],
+ ['sources','[data-warnings]','Unwetterwarnungen','Severe weather warnings','nina dwd warnung sturm'],
+ ['vacations','[data-pref="vacation_mode"]','Erinnerungen im Urlaub pausieren','Pause reminders on vacation','urlaubsmodus push vacation mode'],
+ ['calendar','[data-pref="holiday_region"]','Schulferien und Feiertage','School breaks and public holidays','bundesland region ferien'],
+ ['calendar','.collection-settings,[data-collection-settings]','Müllabfuhr','Waste collection','müll tonne abholung abfall trash bin'],
+ ['notifications','','Push-Nachrichten','Push notifications','handy erinnerung briefing phone reminder'],
+ ['access','','Kinderkonto und Kinderansicht','Child account and child view','kind rolle rechte gast design kids role guest'],
+ ['progress','[data-part="bonus"]','Bonus-Hubits','Bonus Hubits','wochenziel serie weekly goal','challenges_enabled'],
+ ['wall','[data-wall-background-editor]','Hintergrundbild für das Wanddisplay','Wall display background picture','foto bild hintergrund wandtablet photo wallpaper'],
+ ['wall','[data-wall-live]','Wanddisplay live anpassen','Arrange the wall display live','widgets karten verschieben wandtablet wandmodus tablet'],
+ ['wall','[data-wall-live]','Wanddisplay nur als Kalender','Wall display as calendar only','familienkalender tag woche monat personen day week month people'],
+ ['wall','[data-pref="wall_idle"]','Bildschirmschoner','Screensaver','fotorahmen fotos video photo frame'],
+ ['wall','[data-wall-pin]','Kindersperre (PIN)','Child lock (PIN)','sperre kiosk lock'],
+ ['backup','','Sicherung herunterladen','Download a backup','export wiederherstellen restore'],
+ ['import','','Rezepte aus Mealie','Recipes from Mealie','import bring einkaufsliste todo'],
+ ['calendar-link','','Eigene Kalender anzeigen','Show your own calendars','google apple outlook termine appointments'],
+ ['calendar-link','[data-calendar-privacy]','Termine ausblenden','Hide events','privat datenschutz geheim verbergen kinder überraschung private secret surprise children'],
+ ['integration','[data-pref="ha_lists"]','Einkaufsliste in Home Assistant','Shopping list in Home Assistant','todo entität entity sensor'],
+ ['ai','','KI-Anbieter wählen','Choose an AI service','chatgpt openai gemini claude künstliche intelligenz artificial'],
+ ['','.local-appearance','Design und Farben','Design and colours','dunkelmodus dark mode theme schrift farbe color hell'],
+ ['@vehicles','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel','vehicles_enabled'],
+ ['@people','','Haushaltsmitglieder','Household members','person familie hinzufügen avatar profilbild add'],
+ ['@tasks','','Aufgaben bearbeiten','Edit tasks','bibliothek vorlage library'],
+ ['@planning','','Wiederholung und Zuständigkeit','Repeats and assignment','plan rhythmus wöchentlich schedule weekly']
+];
+const PAGES={general:['Allgemein','General'],ai:['Integrationen','Integrations'],people:['Mitglieder','Members'],tasks:['Aufgaben','Tasks'],planning:['Planung','Scheduling']};
+const OTHER={vehicles:['Fahrzeuge','Vehicles']};
+const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+
+function open(p,page,group,field){
+ const input=p.shadowRoot.querySelector('[data-settings-search]');p.settingsQuery='';if(input){input.value='';input.dispatchEvent(new Event('input'))}
+ if(PAGES[page]===undefined){[...p.shadowRoot.querySelectorAll('nav [data-action],.header-more-menu [data-action]')].find(b=>b.dataset.action===page&&!b.disabled)?.click();return}
+ if(group)p.settingOpen=[...new Set([...(p.settingOpen||[]),group])];
+ if(p.editTab!==page)p.openSettings('edit-'+page);
+ const find=()=>{
+  const root=p.shadowRoot,box=group?root.querySelector('[data-settings-group="'+group+'"]'):null;
+  return {box,target:(field&&(box||root).querySelector(field))||box||root.querySelector('main form>section:not([hidden])')||root.querySelector('main')};
+ };
+ const {box,target}=find();if(!target)return;
+ for(let n=target;n&&n!==p.shadowRoot;n=n.parentElement)if(n.localName==='details')n.open=true;
+ const row=target.closest('label')||target;
+ const control=target.matches('input,select,button,textarea')?target:target.querySelector(':scope>summary')||target.querySelector('h2,h3');
+ if(control&&!control.matches('input,select,button,textarea,summary'))control.tabIndex=-1;
+ control?.focus?.({preventScroll:true});
+ const show=()=>{if(row.isConnected)(group||field?row:p.shadowRoot.querySelector('main')).scrollIntoView?.({block:group||field?row===box?'start':'center':'start'})};
+ show();p.ownerDocument.defaultView?.requestAnimationFrame?.(()=>requestAnimationFrame(show));
+ if(group||field){row.classList.add('is-found');setTimeout(()=>row.classList.remove('is-found'),2600)}
+}
+function search(p,t,anchor){
+ const doc=p.ownerDocument,el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
+ const box=el('div','settings-search'),label=el('label','',t('Einstellung suchen','Find a setting')),input=el('input'),list=el('div','settings-results'),empty=el('p','',t('Nichts gefunden. Versuche ein anderes Wort.','Nothing found. Try another word.'));
+ input.type='search';input.autocomplete='off';input.placeholder=t('Zum Beispiel Ferien oder PIN','For example holidays or PIN');input.value=p.settingsQuery||'';input.dataset.settingsSearch='';label.append(input);
+ list.setAttribute('role','group');list.setAttribute('aria-label',t('Gefundene Einstellungen','Settings found'));empty.setAttribute('role','status');
+ const prefs=p.data?.preferences||{},off=key=>key==='shopping'&&prefs.shopping_enabled===false||key==='progress'&&prefs.challenges_enabled!==true;
+ const add=(page,group,title,path,words,field)=>{
+  const b=el('button','settings-result');b.type='button';b.append(el('strong','',title),el('small','',path));b.dataset.words=plain(words);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!p.busy)open(p,page,group,field)});list.append(b);
+ };
+ for(const [group,field,de,en,words,needs] of ENTRIES){
+  if(needs&&prefs[needs]!==true&&!(needs==='shopping_enabled'&&prefs[needs]!==false))continue;
+  if(group[0]==='@'){add(group.slice(1),'',t(de,en),t(...(PAGES[group.slice(1)]||OTHER[group.slice(1)])),de+' '+en+' '+words,'');continue}
+  const g=GROUPS.find(x=>x[0]===group);add(g?g[1]:'general',group,t(de,en),g?t(g[2],g[3]):t(...PAGES.general),de+' '+en+' '+words,field);
+ }
+ for(const [key,page,de,en,hintDe,hintEn] of GROUPS)if(!off(key))add(page,key,t(de,en),t(hintDe,hintEn),de+' '+en,'');
+ const filter=()=>{
+  p.settingsQuery=input.value;const terms=plain(input.value).split(/\s+/).filter(Boolean);let shown=0;
+  // The visible text is searched as well, so it works in every interface language.
+  for(const b of list.children){const text=' '+(plain(b.textContent)+' '+b.dataset.words).replace(/[^\p{L}\p{N}]+/gu,' '),hit=terms.length>0&&shown<8&&terms.every(x=>text.includes((x.length<4?' ':'')+x));b.hidden=!hit;if(hit)shown++}
+  list.hidden=!shown;empty.hidden=!terms.length||shown>0;
+ };
+ input.addEventListener('input',e=>{e.stopPropagation();filter()});input.addEventListener('change',e=>e.stopPropagation());
+ input.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();list.querySelector('button:not([hidden])')?.click()}
+  else if(e.key==='Escape'&&input.value){e.preventDefault();e.stopPropagation();input.value='';filter()}
+ });
+ box.append(label,list,empty);anchor.after(box);filter();
+}
+function arrange(p,t){
+ const root=p.shadowRoot;
+ const doc=p.ownerDocument;
+ for(const [key,,,,de,en] of GROUPS){const title=root.querySelector('[data-settings-group="'+key+'"]>summary>span');if(title&&!title.querySelector('small')){const hint=doc.createElement('small');hint.textContent=t(de,en);title.append(hint)}}
+ const look=root.querySelector('.local-appearance>summary');
+ if(look&&!look.querySelector('small')){const title=doc.createElement('span'),hint=doc.createElement('small');title.textContent=look.textContent;hint.textContent=t('Hell oder dunkel, Farben und Schriftgröße','Light or dark, colours and text size');title.append(hint);look.replaceChildren(title)}
+ // The switch belongs to vacations, not to the list of modules.
+ const pause=root.querySelector('[data-settings-group="modules"] [data-pref="vacation_mode"]')?.closest('label'),vacations=root.querySelector('[data-settings-group="vacations"] .settings-content');
+ if(pause&&vacations)vacations.append(pause);
+ const modules=root.querySelector('[data-settings-group="modules"] .module-settings'),content=modules?.closest('.settings-content');
+ if(modules&&content&&!content.querySelector('.settings-times')){
+  // What people change most often comes first.
+  const times=[...content.children].filter(n=>n.querySelector?.('[data-pref="planned_time"],[data-pref="actual_time"]')||n.matches?.('[data-pref]'));
+  if(times.length){const part=doc.createElement('div'),head=doc.createElement('h3');part.className='settings-times';head.textContent=t('Zeiterfassung','Time tracking');part.append(head,...times);content.append(part)}
+ }
+ const calendar=root.querySelector('[data-settings-group="calendar"] .settings-content');
+ if(calendar&&!calendar.querySelector('[data-settings-jump]')){
+  const jump=doc.createElement('button');jump.type='button';jump.className='secondary';jump.dataset.settingsJump='calendar-link';jump.textContent=t('Eigene Kalender aus Home Assistant wählen','Choose your Home Assistant calendars');
+  jump.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!p.busy)open(p,'ai','calendar-link','')});calendar.prepend(jump);
+ }
+ // Remember which inner sections are open, so a change never folds them away.
+ const parts=p.settingParts||(p.settingParts=new Set());
+ for(const part of root.querySelectorAll('details[data-part]')){part.open=parts.has(part.dataset.part);part.addEventListener('toggle',()=>{if(!part.isConnected)return;if(part.open)parts.add(part.dataset.part);else parts.delete(part.dataset.part)})}
+}
+export function installSettingsGuide(Panel,locale){
+ const t=(de,en)=>locale==='de'?de:en,render=Panel.prototype.render;
+ Panel.prototype.render=function(...args){
+  const out=render.apply(this,args);
+  if(this.tab!=='settings'||this.wizard||!this.draft||!this.hass?.user?.is_admin)return out;
+  const root=this.shadowRoot,nav=root?.querySelector('.r5-settings-nav')||root?.querySelector('.settings-tabs');
+  if(nav){arrange(this,t);if(!root.querySelector('.settings-search'))search(this,t,nav)}
+  return out;
+ };
+}

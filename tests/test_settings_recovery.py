@@ -46,6 +46,25 @@ class SettingsRecoveryTests(unittest.TestCase):
         bad["checksum"]=recovery.digest({k:v for k,v in bad.items() if k!="checksum"})
         with self.assertRaises(ValueError):recovery.validate(bad)
 
+    def test_snapshot_normalised_by_an_older_version_is_migrated_not_dropped(self):
+        history,_=recovery.capture(None,{"shopping_enabled":False,"wall_profiles":[{"id":"kitchen","name":"Kitchen"}]},datetime.now(timezone.utc))
+        row=history["snapshots"][0]
+        # Older releases stored fewer profile keys. The checksum still matches what they wrote.
+        old=deepcopy(row);old["settings"]["wall_profiles"][0].pop("density")
+        old["checksum"]=recovery.digest({k:v for k,v in old.items() if k!="checksum"})
+        loaded=recovery.state({"retention":14,"snapshots":[old]})
+        self.assertEqual(loaded["snapshots"][0]["settings"]["wall_profiles"][0]["density"],"normal")
+        self.assertEqual(recovery.state(loaded),loaded)
+        tampered=deepcopy(old);tampered["settings"]["shopping_enabled"]=True
+        with self.assertRaises(ValueError): recovery.state({"retention":14,"snapshots":[tampered]})
+        invalid=deepcopy(old);invalid["settings"]["wall_profiles"][0]["size"]="huge"
+        invalid["checksum"]=recovery.digest({k:v for k,v in invalid.items() if k!="checksum"})
+        with self.assertRaises(ValueError): recovery.state({"retention":14,"snapshots":[invalid]})
+    def test_wall_layout_is_part_of_the_settings_history(self):
+        layout={"order":["progress","calendar"],"zones":{"progress":"main"}}
+        history,_=recovery.capture(None,{"wall_layout":layout,"wall_progress":True},datetime.now(timezone.utc))
+        restored=recovery.restored({"wall_layout":{},"wall_progress":False},history["snapshots"][0])
+        self.assertEqual((restored["wall_layout"],restored["wall_progress"]),(layout,True))
     def test_layout_owner_and_checksum(self):
         from household_test.dashboard import default_layout
         doc=recovery.layout_document(default_layout(),"alice",[])

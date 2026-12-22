@@ -2,17 +2,17 @@
 // guided routine mode that shows one step at a time. Both only reuse the
 // existing child actions (checklist_toggle, toggle); nothing new is stored on
 // the server. The picture setting is kept per device and account.
-import {childTaskIcon} from './experience-ui.js?v=0.87.2';
+import {childTaskIcon} from './experience-ui.js?v=0.88.0';
+import {readKids,writeKids} from './kids-themes.js?v=0.88.0';
 const installed=new WeakSet();
 const routines=new WeakMap();
 
-function storageKey(p){return 'alltagshub:kids:v1:'+(p.hass?.user?.id||'')}
 export function pictureMode(p,mode){
- let saved=null;try{saved=JSON.parse(p.ownerDocument.defaultView.localStorage.getItem(storageKey(p))||'null')}catch{}
- if(typeof saved?.pictures==='boolean')return saved.pictures;
+ const saved=readKids(p);
+ if(typeof saved.pictures==='boolean')return saved.pictures;
  return mode==='adventure';
 }
-function savePictureMode(p,value){try{p.ownerDocument.defaultView.localStorage.setItem(storageKey(p),JSON.stringify({pictures:value}))}catch{}}
+function savePictureMode(p,value){writeKids(p,{pictures:value})}
 
 function el(p,tag,text,cls){const e=p.ownerDocument.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
@@ -66,7 +66,7 @@ function decorate(p,t){
   const toggle=el(p,'button',t('🖼️ Große Bilder','🖼️ Big pictures'),'kid-picture-toggle');
   toggle.type='button';toggle.dataset.kidPictures='';toggle.setAttribute('aria-pressed',String(pictures));
   toggle.addEventListener('click',e=>{e.stopPropagation();savePictureMode(p,!pictures);p.render()});
-  hero.append(toggle);
+  (hero.querySelector('.kid-tools')||hero).append(toggle);
  }
  const tasks=p.data?.tasks||[];
  for(const card of main.querySelectorAll('.child-task-card')){

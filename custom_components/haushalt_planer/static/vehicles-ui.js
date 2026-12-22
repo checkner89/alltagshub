@@ -1,6 +1,6 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.87.2';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.88.0';
 const installed=new WeakSet();
 const records=new WeakMap();
 const TEMPLATES=[['oil','Ölwechsel','Oil change',12,15000],['inspection','Inspektion','Service inspection',24,30000],['mot','Hauptuntersuchung (TÜV)','Roadworthiness test',24,0],['tyres','Reifenwechsel','Tyre change',6,0],['brake_fluid','Bremsflüssigkeit','Brake fluid',24,0]];
@@ -33,6 +33,8 @@ async function send(p,t,payload,notice){
  catch(e){r.error=e.message||String(e);return false}
  finally{p.busy=false;p.render()}
 }
+// Address confirmed by the public documentation of other Spritmonitor connections.
+const TOKEN_PAGE='https://www.spritmonitor.de/en/my_account/change_password.html';
 async function sm(p,payload){return p.request('spritmonitor',payload)}
 
 async function imageData(p,file,size,square=false){
@@ -257,9 +259,13 @@ function spritmonitorPanel(p,t,r,box,v){
   const token=input(p,'password',r.pendingToken||'',{autocomplete:'off',maxlength:'500'}),app=input(p,'text','',{autocomplete:'off',maxlength:'200'});
   token.addEventListener('input',()=>{r.pendingToken=token.value});
   const consent=input(p,'checkbox','');const consentLabel=el(p,'label',null,'checkline');consentLabel.append(consent,p.ownerDocument.createTextNode(' '+t('Token dauerhaft in Home Assistant speichern','Store the token in Home Assistant')));
-  body.append(field(p,t('Persönlicher Token (Spritmonitor → Passwort)','Personal token (Spritmonitor → Password)'),token));
+  // The vehicle ID is never typed in: with the token Alltagshub lists the vehicles itself.
+  const steps=el(p,'ol',null,'step-help'),first=el(p,'li',t('Öffne bei Spritmonitor die Seite Passwort ändern und melde dich an: ','Open the change password page at Spritmonitor and sign in: ')),link=el(p,'a',t('Seite öffnen','Open page'));
+  link.href=TOKEN_PAGE;link.target='_blank';link.rel='noopener noreferrer';link.dataset.smTokenPage='';first.append(link);
+  steps.append(first,el(p,'li',t('Erstelle dort einen persönlichen Token (auch Bearer Token genannt) und kopiere ihn. Dein Passwort musst du dafür nicht ändern.','Create a personal token there (also called bearer token) and copy it. You do not have to change your password.')),el(p,'li',t('Füge den Token hier ein und tippe auf Verbinden.','Paste the token here and tap Connect.')),el(p,'li',t('Wähle danach dein Auto aus der Liste. Eine Fahrzeug-ID musst du nicht suchen.','Then pick your car from the list. You do not need to look up a vehicle ID.')));
+  body.append(el(p,'strong',t('So verbindest du dein Fahrzeug','How to connect your vehicle')),steps,field(p,t('Persönlicher Token','Personal token'),token));
   if(!s.app_id_builtin)body.append(field(p,t('App-ID','Application ID'),app));
-  body.append(consentLabel,button(p,t('Verbinden','Connect'),async()=>{if(p.busy)return;p.busy=true;try{r.sm=await sm(p,{action:'configure',token:token.value,app_id:app.value,confirmed:consent.checked,token_unlock:p.token});delete r.pendingToken;r.error=''}catch(e){r.error=e.message||String(e)}finally{p.busy=false;p.render()}},'active'));
+  body.append(consentLabel,button(p,t('Verbinden','Connect'),async()=>{if(p.busy)return;p.busy=true;try{r.sm=await sm(p,{action:'configure',token:token.value,app_id:app.value,confirmed:consent.checked,token_unlock:p.token});delete r.pendingToken;r.error='';if(!v.spritmonitor?.vehicle)r.remote=(await sm(p,{action:'vehicles'})).vehicles||[]}catch(e){r.error=e.message||String(e)}finally{p.busy=false;p.render()}},'active'));
   return;
  }
  const link=v.spritmonitor||{};

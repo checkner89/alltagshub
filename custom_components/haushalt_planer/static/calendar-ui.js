@@ -1,7 +1,8 @@
-import {holidayRegions} from './holiday-regions.js?v=0.87.2';
-import {displayDate} from './design-system.js?v=0.87.2';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.87.2';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.87.2';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.88.0';
+import {holidayRegions} from './holiday-regions.js?v=0.88.0';
+import {displayDate} from './design-system.js?v=0.88.0';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.88.0';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.88.0';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -260,7 +261,7 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
  let remaining=s.visible;
  function appendTasks(group,items,withDate=false){
   for(const row of items){
-   const item=el(p,'div');item.className='calendar-task-list-row';
+   const item=el(p,'div');item.className='calendar-task-list-row'+(row.done||row.skipped?' is-done':'');
    const status=row.skipped?t('Ausgesetzt','Skipped'):row.done?t('Erledigt','Completed'):t('Offen','Open');
    const when=el(p,'span',(withDate?displayDate(row.date)+' · ':'')+status);when.className='calendar-list-time';
    const copy=el(p,'div');copy.append(el(p,'strong',String(row.name||t('Aufgabe','Task'))));copy.append(el(p,'small',t('Aufgabe','Task')));
@@ -278,7 +279,7 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
   for(const {row,day} of items.slice(0,Math.max(0,remaining))){
    const item=el(p,'div');item.className='calendar-event-list-row';item.style.setProperty('--calendar-source',sourceColors[Math.max(0,s.ids.indexOf(row.calendar))%sourceColors.length]);
    const when=el(p,'span',(view==='sources'?displayDate(day)+' · ':'')+timeLabel(row,day,zone,locale,t));when.className='calendar-list-time';
-   const copy=el(p,'div');copy.append(el(p,'strong',String(row.summary||t('Termin','Event'))));if(view==='agenda'&&s.ids.length>1)copy.append(el(p,'small',name(row.calendar)));
+   const copy=el(p,'div');copy.append(el(p,'strong',String(row.summary||t('Termin','Event'))));if(view==='agenda'&&s.ids.length>1)copy.append(el(p,'small',name(row.calendar)));if(row.hide?.length){const mark=el(p,'small',hiddenLabel(p,t,row.hide));mark.className='calendar-hidden-mark';copy.append(mark)}
    if(view==='sources'){const last=eventAgendaDays(row,days,zone).at(-1);if(last&&last!==day)copy.append(el(p,'small',t('Bis ','Through ')+displayDate(last)))}
    item.append(when,copy);group.append(item);remaining--;
   }
@@ -317,6 +318,7 @@ function renderCalendarManagement(p,s,t,anchor){
  }
 
  const hint=el(p,'p',t('Die Auswahl gilt für dein persönliches Konto. Kalender werden in der Kalenderansicht aktualisiert.','The selection applies to your personal account. Calendars refresh in the calendar view.'));details.append(hint);
+ if(!p.demoActive)details.append(privacyManager(p,t));
  if(!p.hass?.user?.is_admin)renderRegionalSetup(p,t,details);
  anchor.append(details)
 }
@@ -368,6 +370,11 @@ function renderCalendar(p,s,t){
    for(const b of extra){b.querySelector('.calendar-label-short')?.remove();b.querySelector('svg')?.remove();b.removeAttribute('title');row.append(b)}
    if(fam&&!famActive){for(const b of fam.querySelectorAll(':scope>div>button'))row.append(b);fam.remove()}
    more.append(row);filterBox.querySelector(':scope>summary')?.after(more);
+  }
+  // An open family planning view shows its sibling views as one row below the switcher.
+  if(famActive){
+   const row=el(p,'div');row.className='calendar-family-row';row.setAttribute('role','group');row.setAttribute('aria-label',t('Familienplanung','Family planning'));
+   row.append(...fam.querySelectorAll(':scope>div>button'));fam.remove();toolbar.after(row);
   }
  }
  // One heading and one view switch position in every calendar mode.

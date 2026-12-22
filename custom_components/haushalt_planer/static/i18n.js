@@ -35,6 +35,11 @@ export function compile(raw){
  const exact=core=>{
   if(strings.has(core))return strings.get(core);
   const plus=core.match(/^([+\-−]\s*)(.+)$/);if(plus&&strings.has(plus[2]))return plus[1]+strings.get(plus[2]);
+  const tick=core.match(/^(✓\s+)(.+)$/);if(tick){const v=exact(tick[2])??piece(tick[2],true);if(v!=null)return tick[1]+v}
+  // "Help for tasks", "Type of entry": a fixed start with a known word behind it.
+  const lead=core.match(/^(Help for|Type of|Hidden from) (.+)$/);if(lead&&strings.has(lead[1]))return strings.get(lead[1])+' '+(exact(lead[2])??lead[2]);
+  // Greeting with a name: only the greeting is ours.
+  const hello=core.match(/^(Good (?:morning|afternoon|evening|night)|Hello|Hi), (.+)$/);if(hello&&strings.has(hello[1]))return strings.get(hello[1])+', '+hello[2];
   const stripped=core.replace(/[\s:·…]+$/,'');if(stripped!==core&&strings.has(stripped))return strings.get(stripped)+core.slice(stripped.length);
   const lower=core.charAt(0).toLowerCase()+core.slice(1),upper=core.charAt(0).toUpperCase()+core.slice(1);
   if(lower!==core&&strings.has(lower)){const v=strings.get(lower);return v.charAt(0).toUpperCase()+v.slice(1)}

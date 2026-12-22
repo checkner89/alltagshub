@@ -85,7 +85,7 @@ import {tourText,tourCopyKeys} from '../custom_components/haushalt_planer/static
 test('guided tours filter disabled modules and isolate child profiles',()=>{
  const allowed=new Set(['dashboard','my-tasks','catalog','people-view','week','shopping','recipes','meals','challenges','rewards','pantry','maintenance','inventory','projects','notifications','family','finance','edit-ai']);
  assert.deepEqual(eligibleTourSteps('core',allowed),TOUR_GROUPS.core);
- assert.deepEqual(eligibleTourSteps('core',new Set(['dashboard'])),['welcome','today','personalize','theme']);
+ assert.deepEqual(eligibleTourSteps('core',new Set(['dashboard'])),['welcome','today','personalize']);
  assert.deepEqual(eligibleTourSteps('finance',allowed,{finance:false}),[]);
  assert.deepEqual(eligibleTourSteps('family',new Set(['family']),{family:false}),[]);
  assert.deepEqual(eligibleTourSteps('ai',allowed,{ai:false}),[]);

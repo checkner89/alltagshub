@@ -2,6 +2,65 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.88.0
+
+Gestalte dein Wanddisplay live, lass die Kinder ihr eigenes Design aussuchen und starte Schritt für Schritt. Einstellungen lassen sich durchsuchen, Termine vor anderen verbergen, und alle Seiten haben dieselben Kopfzeilen und Menüs.
+
+### Neu
+
+- **Wanddisplay:** Gestalte das echte Display in den Einstellungen. Ziehe Karten mit Finger oder Maus, ändere Größen und Spaltenbreite und prüfe Quer- und Hochformat vor dem Speichern.
+- **Wanddisplay:** Zeige Hubits und Wochenziel, Missionen, überfällige Aufgaben, freie Aufgaben, niedrige Vorräte, Hauswartung und Projekte.
+- **Wanddisplay:** Zeige auf Wunsch nur einen Kalender, als Tag, Woche oder Monat und nach Personen oder gemeinsam. Du legst fest, wem welcher Kalender gehört.
+- **Wanddisplay:** Lade eigene Hintergrundbilder hoch. Sie bleiben in deinem Home Assistant, ohne Ortsangaben.
+- **Wanddisplay:** Wechsle das Display-Profil direkt neben dem Ausgang. Zeigt ein Profil mehr, fragt das Display nach der PIN.
+- **Kalender:** Verbirg einzelne Termine oder ganze Kalender vor Personen im Haushalt. Der Server schickt sie gar nicht erst, auch das Wanddisplay lässt sie weg. In Home Assistant und anderen Kalender-Apps bleibt der Termin sichtbar.
+- **Einstellungen:** Suche nach einem Wort wie Ferien, PIN oder Hintergrund und springe direkt an die richtige Stelle.
+- **Einkaufsliste:** Tippe auf den Griff eines Artikels und wähle einen anderen Markt. Beim Ziehen erscheinen alle deine Märkte als Ziel. Das klappt auch am Smartphone.
+- **Einkaufsliste:** Jeder Supermarkt hat ein eigenes farbiges Kürzel.
+- **Kinderdashboard:** Kinder suchen sich ihr Design selbst aus. Für Jüngere gibt es sieben, etwa Weltall, Unterwasser und Dinos & Dschungel, für Teens vier ruhigere. Ein Bild wächst mit jeder erledigten Aufgabe.
+- **Erste Schritte:** Nach der Einrichtung führt dich eine Karte auf der Startseite durch das, was für eure Bereiche wichtig ist. Erledigtes wird automatisch abgehakt.
+- **Hilfe:** Diese Seite erklären zeigt auf jeder Seite eine kurze Erklärung.
+
+### Verbessert
+
+- **Einkaufsmodus:** Ein farbiges Band zeigt, dass der Modus läuft und wie viele Artikel im Einkaufswagen sind.
+- **Einkaufsliste:** Bon scannen, Barcode scannen und Preise sind oben drei gleich große Kacheln.
+- **Essensplan:** Schaltflächen haben dieselbe Höhe, seltene Aktionen stehen in einem Menü.
+- **Erfolgswelt:** Stufe, Wochenziele, Meilensteine und Missionen haben eine klare Reihenfolge. Die Profiloptionen sind gruppiert.
+- **Einstellungen:** Dein Punkteguthaben korrigierst du unter Fortschritt & Hubits statt in der Belohnungswelt.
+- **Einstellungen:** Hilfe-Schaltflächen sind kleiner und ruhiger, Schalter stehen auf einer Höhe mit ihrem Text.
+- **Einstellungen:** Ein Satz unter jedem Bereich erklärt, was darin steht. Selten Gebrauchtes ist eingeklappt, und Barcodes, Kassenbons, Rückrufe und Wetter haben einen eigenen Bereich.
+- **Fahrzeuge:** Eine Anleitung zeigt Schritt für Schritt, wo du den Token von Spritmonitor findest. Danach erscheinen deine Autos von selbst, ohne Suche nach einer Fahrzeug-ID.
+- **Statistiken:** Alle Balken einer Karte beginnen und enden an derselben Stelle.
+- **Kalender:** Woche, Monat, Liste und Personen haben dieselbe Kopfzeile und dieselben Zeilen für Termine und Aufgaben. Erledigte Aufgaben sind durchgestrichen.
+- **Kalender:** Der Monat zeigt schlichte Tageszahlen. Heute ist gefüllt, der gewählte Tag hat einen Ring.
+- **Kalender:** Aktualisieren und Importieren sind im Menü neben dem Titel. Die Familienansichten haben eine eigene Reihe.
+- **Alle Seiten:** Titel, Einstellungen und die wichtigste Aktion stehen überall an derselben Stelle.
+- **Menüs:** Alle Drei-Punkte-Menüs sehen gleich aus und haben ein Symbol je Aktion. In Vorräten, Wartung und Projekten bleibt nur die häufigste Aktion als Knopf sichtbar.
+- **Rundgang:** Der Rundgang ist kürzer und zeigt, bei welchem Schritt du bist. Einzelne Themen haben einen eigenen Bereich.
+- **Einrichtung:** Der Assistent erklärt, was als Nächstes kommt, und führt direkt zu deinen ersten Schritten.
+- **Sprachen:** Rund 95 ältere Texte, die noch auf Englisch erschienen, sind jetzt in alle sieben weiteren Sprachen übersetzt.
+- **Lesbarkeit:** Kleine Texte sind am Smartphone größer, Nebentexte im dunklen Leinen-Design heller.
+- **Abstände:** Beschriftungen, Felder, Auswahllisten und Knöpfe haben überall denselben Abstand.
+
+### Behoben
+
+- **Kalender:** Aktualisieren steht nicht mehr doppelt im Menü.
+- **Einkaufsmodus:** Das Eingabefeld am unteren Rand wird am Smartphone nicht mehr abgeschnitten.
+- **Meldungen:** Kurze Meldungen werden am Smartphone links nicht mehr abgeschnitten.
+- **Kinderdashboard:** Knöpfe und Texte haben jetzt genug Kontrast.
+- **Aufgaben:** Die Angabe für hohe Priorität ist im Dunkelmodus lesbar.
+- **Finanzen:** Filter und Buchung-Schaltfläche passen zum Rest der Seite.
+- **Wanddisplay:** Termine richten sich nach der Zeitzone von Home Assistant, auch wenn das Tablet anders eingestellt ist.
+- **Einstellungssicherung:** Der automatische Verlauf lädt wieder, wenn ein Update das gespeicherte Format geändert hat. Beschädigte Sicherungen werden weiterhin abgelehnt.
+
+### Technisches
+
+- Neue Module für Wandeditor, Wandinhalte, Markt-Kürzel, Erfolgswelt, Menüs, Kopfzeilen, Kinder-Designs, erste Schritte, Suche in den Einstellungen, Wandkalender, Hintergrundbilder und verborgene Termine.
+- Veraltete Planungsdokumente, eine ungenutzte Testseite und eine ungenutzte Datumsauswahl sind entfernt. Die Android-Notizen sind jetzt eine Seite.
+- Neue Tests für den Live-Editor mit Maus, Touch und Tastatur, die Guthabenkorrektur, den Kontrast von Kürzeln und Kinder-Designs, die Seitenhilfe, die ersten Schritte, die Übernahme alter Sicherungen, verborgene Termine in allen Rollen, den Wandkalender, Hintergrundbilder und Abstände.
+- Neue Texte gibt es in allen neun Sprachen.
+
 ## 0.87.2
 
 Plane Aufgaben mit Wetterdaten und prüfe beim Einkauf Bonpositionen und mögliche Rückrufe.

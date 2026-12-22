@@ -68,6 +68,7 @@ from enum import IntFlag
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from calendar_plan_tests.calendar_read import CalendarReadSlots
+from calendar_plan_tests import calendar_privacy
 
 class Feature(IntFlag):
     CREATE_EVENT=1
@@ -77,15 +78,15 @@ class Feature(IntFlag):
 class CalendarEndpoint(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         src=Path(__file__).resolve().parents[1]/'custom_components'/'haushalt_planer'/'__init__.py'
-        fn=next(x for x in ast.parse(src.read_text()).body if isinstance(x,ast.AsyncFunctionDef) and x.name=='ws_calendar_plan')
-        fn.decorator_list=[]
+        body=[x for x in ast.parse(src.read_text()).body if isinstance(x,ast.AsyncFunctionDef) and x.name in ('identified_events','ws_calendar_plan')]
+        for fn in body: fn.decorator_list=[]
         self.tz=ZoneInfo('Europe/Berlin')
         self.event=SimpleNamespace(start=datetime(2027,1,8,9,tzinfo=self.tz),end=datetime(2027,1,8,10,tzinfo=self.tz),summary='School',description='',location='',uid='uid',rrule='FREQ=WEEKLY',recurrence_id='20270108T090000')
         self.entity=SimpleNamespace(entity_id='calendar.test',available=True,supported_features=Feature.CREATE_EVENT|Feature.UPDATE_EVENT|Feature.DELETE_EVENT,async_get_events=AsyncMock(return_value=[self.event]),async_update_event=AsyncMock(),async_create_event=AsyncMock(),async_delete_event=AsyncMock())
         self.permitted={'read':True,'control':True}
         self.user=SimpleNamespace(id='user',is_active=True,system_generated=False,permissions=SimpleNamespace(check_entity=lambda id,perm:self.permitted.get(perm,False)))
         self.component=SimpleNamespace(get_entity=Mock(return_value=self.entity))
-        self.runtime={'lock':asyncio.Lock()}
+        self.runtime={'lock':asyncio.Lock(),'person':'alex','data':{'people':[{'id':'alex'},{'id':'mia'},{'id':'leo'}]},'calendar_privacy':calendar_privacy.initial(),'calendar_privacy_store':SimpleNamespace(async_save=AsyncMock())}
         async def executor(fn,*args): return fn(*args)
         self.hass=SimpleNamespace(data={'haushalt_planer':self.runtime,'calendar':self.component},auth=SimpleNamespace(async_get_user=AsyncMock(return_value=self.user)),async_add_executor_job=executor)
         self.connection=SimpleNamespace(user=self.user,send_error=Mock(),send_result=Mock())
@@ -96,8 +97,8 @@ class CalendarEndpoint(unittest.IsolatedAsyncioTestCase):
         from calendar_plan_tests import access_policy
         ns={'cp':cp,'asyncio':asyncio,'DOMAIN':'haushalt_planer','CalendarEntityFeature':Feature,'CALENDAR_COMPONENT':'calendar','CalendarReadSlots':CalendarReadSlots,
             'dt_util':SimpleNamespace(get_default_time_zone=lambda:self.tz),'authorize':authorize,'policy':access_policy,'POLICY_READ':'read','POLICY_CONTROL':'control','date':date,'datetime':datetime,'time':__import__('datetime').time,'timedelta':__import__('datetime').timedelta,
-            'clean_calendar_ids':clean_calendar_ids,'HomeAssistantError':RuntimeError}
-        exec(compile(ast.Module(body=[fn],type_ignores=[]),'<actual calendar endpoint>','exec'),ns);self.handler=ns['ws_calendar_plan']
+            'clean_calendar_ids':clean_calendar_ids,'HomeAssistantError':RuntimeError,'privacy':calendar_privacy,'linked_person':lambda hass,data,user:self.runtime['person']}
+        exec(compile(ast.Module(body=body,type_ignores=[]),'<actual calendar endpoint>','exec'),ns);self.handler=ns['ws_calendar_plan']
     async def send(self,payload):
         self.connection.send_error.reset_mock();self.connection.send_result.reset_mock()
         await self.handler(self.hass,self.connection,{'id':1,'payload':payload})

@@ -1,6 +1,7 @@
 // The planning surface shares the native calendar selection; content stays in memory.
-import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.87.2';
-import {eventAgendaDays,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.87.2';
+import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.88.0';
+import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.88.0';
+import {eventAgendaDays,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.88.0';
 const records=new WeakMap(), DATE=/^\d{4}-\d{2}-\d{2}$/, TTL=5*60*1000;
 const dayAt=(d,n)=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+n);return a.toISOString().slice(0,10)};
 const monthStart=d=>d.slice(0,7)+'-01';
@@ -96,7 +97,7 @@ async function mutate(p,s,r,ids,action,t){
  if(action==='delete'&&!await p.confirmDialog(t('Diesen Termin wirklich löschen?','Delete this event?')+(d.scope==='series'?t(' Die gesamte Serie wird gelöscht.',' The entire series will be deleted.'):d.scope==='future'?t(' Auch alle zukünftigen Termine der Serie werden gelöscht.',' Future occurrences will also be deleted.'):'')))return;
  if(!live(p,r,s)||r.draft!==d||!p.platformClient.isOnline())return;
  const start=original&&d.start===localDateTime(original.start,p.platformClient.timeZone())?original.start:d.start,end=original&&d.end===localDateTime(original.end,p.platformClient.timeZone())?original.end:d.end;
- const payload={action,calendar:d.calendar,...(original?{uid:original.uid,recurrence_id:original.recurrence_id||'',scope:d.scope,expected:original}:{}),...(action!=='delete'?{event:{summary:d.summary,start,end,description:d.description||'',location:d.location||'',rrule:d.rrule||''}}:{})};
+ const payload={action,calendar:d.calendar,...(original?{uid:original.uid,recurrence_id:original.recurrence_id||'',scope:d.scope,expected:original}:{}),...(action!=='delete'?{event:{summary:d.summary,start,end,description:d.description||'',location:d.location||'',rrule:d.rrule||''}}:{}),...(action==='create'&&d.hide?.length?{hide:d.hide}:{})};
  r.busy=true;r.status='';p.render();
  try{const response=await p.request('calendar_plan',payload);if(!live(p,r,s))return;if(response?.saved!==true)throw Error('Failed');if(Number.isInteger(d.importIndex))r.importDrafts=r.importDrafts.filter((_,i)=>i!==d.importIndex);r.draft=null;r.shownDraft=null;r.status=action==='delete'?t('Termin gelöscht.','Event deleted.'):t('Termin gespeichert.','Event saved.');}
  catch(e){if(live(p,r,s)){r.status=e?.code==='conflict'?t('Der Termin wurde zwischenzeitlich geändert. Bitte neu laden.','The event changed. Please reload.'):t('Änderung nicht bestätigt. Bitte aktualisieren, bevor du es erneut versuchst.','Change not confirmed. Refresh before trying again.');r.draft=null}}
@@ -105,7 +106,7 @@ async function mutate(p,s,r,ids,action,t){
 function renderEditor(p,s,r,ids,name,t,zone,box){
  const d=r.draft;if(!d)return;
  const form=node(p,'form',undefined,'calendar-planner-editor');form.dataset.calendarPlannerEditor='true';
- form.append(node(p,'h3',d.original?t('Termin bearbeiten','Edit event'):t('Neuer Termin','New event')));
+ form.append(node(p,'h3',d.original?t('Termin bearbeiten','Edit event'):t('Termin','Event')));
  const inputs=node(p,'div',undefined,'calendar-planner-fields');
  const bind=(key)=>(v)=>{d[key]=v};
  const writable=ids.filter(id=>r.caps[id]?.create&&!r.incomplete.includes(id));
@@ -123,7 +124,7 @@ function renderEditor(p,s,r,ids,name,t,zone,box){
  inputs.append(field(p,t('Titel','Title'),'input',d.summary,bind('summary'),{required:true,maxLength:250})[0]);
  const dayLabel=node(p,'label',t('Ganztägig','All day')),check=node(p,'input');check.type='checkbox';check.checked=d.allDay;
  check.addEventListener('change',()=>{d.allDay=check.checked;d.start=d.allDay?d.start.slice(0,10):d.start+'T09:00';d.end=d.allDay?d.end.slice(0,10):d.end+'T10:00';if(d.end<=d.start)d.end=d.allDay?dayAt(d.start,1):d.start.slice(0,10)+'T10:00';p.render()});dayLabel.prepend(check);inputs.append(dayLabel);
- inputs.append(field(p,t('Beginn','Start'),'input',d.start,bind('start'),{type:d.allDay?'date':'datetime-local',required:true})[0],field(p,d.allDay?t('Ende (exklusiv)','End (exclusive)'):t('Ende','End'),'input',d.end,bind('end'),{type:d.allDay?'date':'datetime-local',required:true})[0],field(p,t('Ort','Location'),'input',d.location,bind('location'),{maxLength:500})[0],field(p,t('Notizen','Notes'),'textarea',d.description,bind('description'),{maxLength:8000})[0]);
+ inputs.append(field(p,t('Beginn','Starts'),'input',d.start,bind('start'),{type:d.allDay?'date':'datetime-local',required:true})[0],field(p,d.allDay?t('Ende (exklusiv)','End (exclusive)'):t('Ende','Ends'),'input',d.end,bind('end'),{type:d.allDay?'date':'datetime-local',required:true})[0],field(p,t('Ort','Location'),'input',d.location,bind('location'),{maxLength:500})[0],field(p,t('Notizen','Notes'),'textarea',d.description,bind('description'),{maxLength:8000})[0]);
  if(d.original&&(d.original.recurrence_id||d.original.rrule)){
   inputs.append(field(p,t('Serienänderung','Recurring event scope'),'select',d.scope,v=>{d.scope=v;p.render()},{choices:[...(d.original.recurrence_id?[['single',t('Nur diesen Termin','This occurrence only')],['future',t('Diesen und zukünftige Termine','This and future occurrences')]]:[]),['series',t('Ganze Serie löschen','Delete entire series')]]})[0]);
  }
@@ -134,7 +135,6 @@ function renderEditor(p,s,r,ids,name,t,zone,box){
   if(d.rrule)inputs.append(field(p,t('Wiederholungsregel (optional anpassen)','Recurrence rule (optional edit)'),'input',d.rrule,bind('rrule'),{maxLength:500})[0]);
  }
  if(readOnly||r.busy)for(const n of inputs.querySelectorAll('input,textarea,select'))if(!n.closest('label')?.textContent.includes(t('Serienänderung','Recurring event scope'))||r.busy)n.disabled=true;
- form.append(inputs);
  if(d.kind!=='event'&&!d.original&&d.driver){
   const person=(p.data.people||[]).find(x=>x.id===d.driver),mapped=planMapping(p,s)[d.driver]||[],day=(d.start||'').slice(0,10),a=d.allDay?NaN:timeInZone(d.start,zone),b=d.allDay?NaN:timeInZone(d.end,zone);
   const known=mapped.length&&mapped.every(id=>!r.incomplete.includes(id)&&ids.includes(id))&&Number.isFinite(a)&&Number.isFinite(b)&&eventAgendaDays({start:d.start,end:d.end},range(r).days,zone).length;
@@ -142,6 +142,7 @@ function renderEditor(p,s,r,ids,name,t,zone,box){
   if(clash||!known)form.append(node(p,'p',clash?t('Die fahrende Person ist möglicherweise verhindert. Prüfe den Termin.','Driver may be unavailable. Review this appointment.'):t('Verfügbarkeit der fahrenden Person nicht bestätigt.','Driver availability is not confirmed.')));
  }
  if(d.warnings?.length)form.append(node(p,'p',t('Prüfe alle Angaben mit dem Original. Ausnahmen, unklare Daten und Einladungsantworten werden nicht automatisch übernommen.','Review all fields against the original. Exceptions, unclear dates and invitation responses are not imported automatically.')));
+ const visibility=visibilityEditor(p,t,d,{busy:r.busy,saved:()=>{r.expires=0}});form.append(inputs,visibility);
  const actions=node(p,'div',undefined,'calendar-planner-actions'),save=node(p,'button',t('Speichern','Save'));save.type='submit';save.className='active';save.dataset.calendarPlanSave='';
  save.disabled=r.busy||readOnly||d.scope==='series'||!r.loaded||!r.caps[d.calendar]?.[d.original?'update':'create'];
  form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(d.kind!=='event'&&!d.original&&(!d.child||!d.driver||d.child===d.driver)){r.status=t('Wähle ein Kind und eine andere Person für den Fahrdienst.','Choose a child and a different driver.');p.render();return}if(!save.disabled)mutate(p,s,r,ids,d.original?'update':'create',t)});
@@ -153,6 +154,7 @@ function renderEditor(p,s,r,ids,name,t,zone,box){
 function eventButton(p,r,row,day,name,t,zone){
  const b=button(p,'',()=>{if(r.busy||r.draft||!r.loaded)return;editDraft(r,row,zone);p.render()},'data-calendar-plan-event');
  b.className='calendar-plan-event';b.append(node(p,'small',clock(row.start,zone)||t('Ganztägig','All day')),node(p,'strong',row.summary||t('Termin','Event')),node(p,'small',name(row.calendar)));
+ if(row.hide?.length)b.append(node(p,'small',hiddenLabel(p,t,row.hide),'calendar-hidden-mark'));
  if(row.rrule||row.recurrence_id)b.append(node(p,'small',t('Wiederholt','Repeats')));
  b.disabled=!!r.draft||r.busy||!r.loaded;
  b.draggable=!r.draft&&permittedRow(r,row,'update');
@@ -181,6 +183,7 @@ function renderMonth(p,s,r,ids,rows,name,t,locale,zone,box){
    r.monthSelection=day;
    selectDay(day);
   },'data-calendar-plan-open-day');
+  head.className='calendar-plan-date';
   head.setAttribute('aria-label',dateLabel(day,locale)+' · '+t('Termine','Events')+' '+items.length+' · '+t('Aufgaben','Tasks')+' '+saved.get(day).length);
   head.setAttribute('aria-pressed','false');
   if(day===p.data.today)head.setAttribute('aria-current','date');
@@ -218,7 +221,8 @@ function renderMonth(p,s,r,ids,rows,name,t,locale,zone,box){
   const tasks=saved.get(day);
   for(const task of tasks){
    const state=task.skipped?t('Ausgesetzt','Skipped'):task.done?t('Erledigt','Completed'):t('Offen','Open');
-   detail.append(node(p,'div',state+' · '+task.name,'month-task'));
+   const entry=node(p,'div',undefined,'month-task');entry.append(node(p,'small',state),node(p,'strong',task.name));
+   if(task.done||task.skipped)entry.classList.add('is-done');detail.append(entry);
   }
   if(!items.length&&!tasks.length&&r.loaded&&!r.incomplete.length)detail.append(node(p,'small',t('Keine passenden Einträge','No matching entries')));
   if(s.eventFilter?.kind!=='events')detail.append(node(p,'small',t('Nur gespeicherte Aufgaben im Wochenplan.','Only saved tasks from the weekly planner.')));
@@ -255,7 +259,7 @@ function renderPeople(p,s,r,ids,rows,name,t,locale,zone,box){
   const items=selectedRows.filter(x=>sources.includes(x.calendar));
   for(const row of items)col.append(eventButton(p,r,row,r.day,name,t,zone));
   if(sources.length&&!items.length&&r.loaded)col.append(node(p,'small',t('Keine Termine','No events')));
-  const add=button(p,t('Termin hinzufügen','Add event'),()=>{const id=sources.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(id){newDraft(r,r.day,id);p.render()}});add.disabled=r.busy||!!r.draft||!r.loaded||!sources.some(x=>r.caps[x]?.create&&!r.incomplete.includes(x));col.append(add);grid.append(col)
+  const add=button(p,t('Termin hinzufügen','Add event'),()=>{const id=sources.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(id){newDraft(r,r.day,id);p.render()}});add.disabled=r.busy||!!r.draft||!r.loaded||!sources.some(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(sources.length)col.append(add);grid.append(col)
  }box.append(grid);
 }
 function renderTransport(p,s,r,ids,rows,name,t,zone,box){
@@ -334,16 +338,18 @@ export function renderCalendarPlanner(p,s,t,calendar,legacyGrid,ids,name){
  tabbar.append(family);calendar.append(style,tabbar);
  if(r.mode==='week')return false;
  calendar.dataset.calendarPlannerActive='true';if(legacyGrid)legacyGrid.hidden=true;
- const legacyRefresh=calendar.querySelector('[data-calendar-load]');if(legacyRefresh)legacyRefresh.hidden=true;
+ const legacyRefresh=calendar.querySelector('[data-calendar-load]');legacyRefresh?.remove();
  const quickTools=calendar.querySelector('.calendar-quick-tools');
  for(const el of calendar.querySelectorAll('.calendar-top,.calendar-dates,.calendar-strip,.calendar-week-strip,.day-strip'))el.hidden=true;
  const box=node(p,'div',undefined,'calendar-planner-content'),locale=t('de-DE','en-GB'),zone=p.platformClient.timeZone();
- const bar=node(p,'div',undefined,'calendar-planner-actions'),prev=button(p,'‹',()=>{r.day=r.mode==='month'?monthMove(r.day,-1):dayAt(r.day,-1);resetRange(r);p.render()}),next=button(p,'›',()=>{r.day=r.mode==='month'?monthMove(r.day,1):dayAt(r.day,1);resetRange(r);p.render()});
+ const bar=node(p,'div',undefined,'calendar-planner-actions'),prev=button(p,'',()=>{r.day=r.mode==='month'?monthMove(r.day,-1):dayAt(r.day,-1);resetRange(r);p.render()}),next=button(p,'',()=>{r.day=r.mode==='month'?monthMove(r.day,1):dayAt(r.day,1);resetRange(r);p.render()});
  prev.setAttribute('aria-label',r.mode==='month'?t('Vorheriger Monat','Previous month'):t('Vorheriger Tag','Previous day'));next.setAttribute('aria-label',r.mode==='month'?t('Nächster Monat','Next month'):t('Nächster Tag','Next day'));
  prev.disabled=next.disabled=r.busy||!!r.draft;const today=button(p,t('Heute','Today'),()=>{r.day=p.data.today;resetRange(r);p.render()});today.disabled=r.busy||!!r.draft;
- bar.append(prev,node(p,'h2',r.mode==='month'?new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(r.day+'T12:00:00Z')):dateLabel(r.day,locale)),next,today);
+ for(const [control,path] of [[prev,'m15 5-7 7 7 7'],[next,'m9 5 7 7-7 7']])control.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+ const steps=node(p,'div',undefined,'calendar-planner-steps');steps.append(prev,today,next);
+ bar.classList.add('calendar-planner-head');bar.append(node(p,'h2',r.mode==='month'?new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(r.day+'T12:00:00Z')):dateLabel(r.day,locale)),steps);
  const refresh=button(p,t('Aktualisieren','Refresh'),()=>load(p,s,r,ids,true));refresh.disabled=r.busy||(!ids.length&&r.mode!=='month')||!p.platformClient.isOnline();bar.append(refresh);
- const add=button(p,t('Neuer Termin','New event'),()=>{const id=ids.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(id){newDraft(r,r.mode==='month'&&r.monthSelection||r.day,id);p.render()}});add.className='active';add.disabled=r.busy||!!r.draft||!r.loaded||!ids.some(id=>r.caps[id]?.create&&!r.incomplete.includes(id));if(!p.readOnlySample)bar.append(add);
+ const add=button(p,t('Termin','Event'),()=>{const id=ids.find(x=>r.caps[x]?.create&&!r.incomplete.includes(x));if(id){newDraft(r,r.mode==='month'&&r.monthSelection||r.day,id);p.render()}});add.className='active';add.disabled=r.busy||!!r.draft||!r.loaded||!ids.some(id=>r.caps[id]?.create&&!r.incomplete.includes(id));if(!p.readOnlySample)bar.append(add);
  const imp=button(p,t('Importieren','Import'),()=>{r.importOpen=!r.importOpen;p.render()});imp.disabled=r.busy||!!r.draft;if(!p.readOnlySample)bar.append(imp);
  for(const [control,path] of [[refresh,'M20 11a8 8 0 1 0-2 6 M20 4v7h-7'],[imp,'M12 3v12 M6 9l6 6 6-6 M4 15v5h16v-5'],[add,'M12 4v16 M4 12h16']]){
   control.title=control.textContent;control.setAttribute('aria-label',control.title);
@@ -351,8 +357,13 @@ export function renderCalendarPlanner(p,s,t,calendar,legacyGrid,ids,name){
   control.append(node(p,'span',control.title));control.classList.add('month-action');
  }
  const actions=node(p,'div',undefined,'month-tools');
+ // Only the main action stays visible. Refresh and import join the ellipsis menu, as in the week view.
+ const menuList=quickTools?.querySelector('.calendar-more-list');
+ for(const control of [add,imp,refresh])if(control.parentNode===bar){
+  if(menuList&&control!==add){control.className='calendar-refresh-icon';control.removeAttribute('title');menuList.prepend(control)}
+  else actions.append(control);
+ }
  if(quickTools)actions.append(quickTools);
- for(const control of [refresh,imp,add])if(control.parentNode===bar)actions.append(control);
  bar.append(actions);box.append(bar);
  const status=node(p,'p',r.busy?t('Kalender wird geladen …','Loading calendar …'):r.status||(!p.platformClient.isOnline()?t('Offline. Keine Kalenderänderungen möglich.','Offline. Calendar changes are unavailable.'):r.error?t('Kalenderdaten nicht verfügbar. Aktualisiere die Ansicht.','Calendar data unavailable. Refresh the view.'):r.incomplete.length?t('Unvollständige Kalender: ','Incomplete calendars: ')+r.incomplete.map(name).join(', '):!ids.length&&r.mode!=='month'?t('Verbinde zuerst Home-Assistant-Kalender.','Connect Home Assistant calendars first.'):''));status.setAttribute('role','status');if(status.textContent)box.append(status);
  if(!p.platformClient.isOnline()){r.loaded=false;r.rows=[];r.tasks=[];r.caps={};r.draft=null;r.shownDraft=null;r.importDrafts=[];r.importText='';r.error='';r.range=null}
