@@ -2,9 +2,9 @@
     android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:padding="10dp" android:background="@drawable/widget_background">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/app_name" android:textColor="#172B46" android:textSize="16sp" android:textStyle="bold"/>
+        android:text="@string/app_name" android:textColor="@color/ink" android:textSize="16sp" android:textStyle="bold"/>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/widget_hint" android:textColor="#43546B" android:textSize="12sp"/>
+        android:text="@string/widget_hint" android:textColor="@color/muted" android:textSize="12sp"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
         <Button android:id="@+id/widget_tasks" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:minHeight="48dp" android:minWidth="0dp" android:text="@string/widget_tasks"

@@ -3,18 +3,41 @@ android {
     namespace 'org.alltagshub.connect'
     compileSdk 36
     defaultConfig {
-        applicationId 'org.alltagshub.connect.prototype'
+        applicationId 'org.alltagshub.connect'
         minSdk 26
         targetSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         versionCode 8901
         versionName '0.89.1-connect-beta'
     }
+    // Signing data only ever comes from the environment. Without it the release stays unsigned.
+    def keystore = System.getenv('ALLTAGSHUB_KEYSTORE')
+    if (keystore) {
+        signingConfigs {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('ALLTAGSHUB_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ALLTAGSHUB_KEY_ALIAS')
+                keyPassword System.getenv('ALLTAGSHUB_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        // Test builds install next to the real app and never share its data.
+        debug { applicationIdSuffix '.debug' }
+        release { if (keystore) signingConfig signingConfigs.release }
+    }
+    testOptions { unitTests { includeAndroidResources = true } }
+    // One made-up Home Assistant for plain tests and for tests on a device.
+    sourceSets { test.java.srcDir 'src/sharedTest/java'; androidTest.java.srcDir 'src/sharedTest/java' }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
     implementation 'androidx.browser:browser:1.8.0'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'androidx.core:core:1.13.1'
     implementation 'com.google.zxing:core:3.5.3'
     implementation 'androidx.activity:activity:1.10.1'
@@ -23,26 +46,12 @@ dependencies {
     implementation 'androidx.camera:camera-lifecycle:1.4.2'
     implementation 'androidx.camera:camera-view:1.4.2'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    testImplementation 'com.squareup.okhttp3:okhttp-tls:4.12.0'
+    androidTestImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    androidTestImplementation 'com.squareup.okhttp3:okhttp-tls:4.12.0'
     androidTestImplementation 'androidx.test:core:1.6.1'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
 }
-
-// Bundle the version-matched production assets for feasibility/build checks only.
-// The debug launcher still does not execute them or expose a WebView bridge.
-def sharedAssets = rootProject.file('../custom_components/haushalt_planer/static')
-def bundledAssets = layout.buildDirectory.dir('generated/connectAssets')
-tasks.register('bundleSharedPanel', Sync) {
-    from(sharedAssets) { include '*.js'; into 'alltagshub' }
-    into bundledAssets
-    doLast {
-        ['panel.js','panel_de.js','panel_en.js','design-system.js','premium-design.js','platform-client.js','connect-session.js'].each { name ->
-            def copy = new File(destinationDir, "alltagshub/" + name)
-            if (!copy.isFile() || !java.util.Arrays.equals(copy.bytes, new File(sharedAssets, name).bytes)) {
-                throw new GradleException("Missing or divergent shared asset: " + name)
-            }
-        }
-    }
-}
-android.sourceSets.main.assets.srcDir(bundledAssets)
-tasks.named('preBuild').configure { dependsOn tasks.named('bundleSharedPanel') }

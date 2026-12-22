@@ -24,6 +24,18 @@ public final class Endpoint {
             return new URI("https", null, value.getHost().toLowerCase(Locale.ROOT), port == 443 ? -1 : port, null, null, null);
         } catch (URISyntaxException ex) { throw new IllegalArgumentException("Invalid endpoint", ex); }
     }
+    /**
+     * What people type or paste: without https://, or with the path of the page they had open.
+     * An explicit http:// stays an error, because password and household data would travel unprotected.
+     */
+    static URI typed(String input) {
+        String text = input == null ? "" : input.trim();
+        if (text.isEmpty() || text.length() > 2048) throw new IllegalArgumentException("Invalid endpoint");
+        if (!text.contains("://")) text = "https://" + text;
+        int start = text.indexOf("://") + 3, end = text.length();
+        for (char stop : new char[]{'/', '?', '#'}) { int at = text.indexOf(stop, start); if (at >= 0) end = Math.min(end, at); }
+        return origin(text.substring(0, end));
+    }
     public static URI panel(String input) {
         return origin(input).resolve("/haushalt_planer");
     }
@@ -35,7 +47,24 @@ public final class Endpoint {
         if (!VIEWS.contains(view)) throw new IllegalArgumentException("Invalid module");
         return origin(input).resolve("/haushalt_planer?alltagshub_view="+view);
     }
-    /** Future HA API adapter endpoint. The launcher does not open this socket. */
+    /**
+     * Home Assistant accepts a redirect on the same host as the client id without fetching anything.
+     * The app is therefore a client of the household's own server, and no third party is involved.
+     */
+    static URI client(URI server) { return origin(server.toASCIIString()).resolve("/"); }
+    /** Never loaded. The sign-in view stops here and reads the one-time code. */
+    static URI callback(URI server) { return origin(server.toASCIIString()).resolve("/alltagshub-connect/signed-in"); }
+    /** True only for pages of this exact server. */
+    static boolean same(URI server, String url) {
+        if (server == null || url == null) return false;
+        try {
+            URI value = new URI(url);
+            if (!"https".equalsIgnoreCase(value.getScheme()) || value.getHost() == null || value.getRawUserInfo() != null) return false;
+            return origin(server.toASCIIString()).equals(new URI("https", null, value.getHost().toLowerCase(Locale.ROOT),
+                value.getPort() == 443 ? -1 : value.getPort(), null, null, null));
+        } catch (URISyntaxException | IllegalArgumentException ex) { return false; }
+    }
+    /** WebSocket API of the household's own Home Assistant. */
     public static URI webSocket(String input) {
         URI base = origin(input);
         try {

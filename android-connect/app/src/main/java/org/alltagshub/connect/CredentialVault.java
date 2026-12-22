@@ -10,9 +10,9 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** Keystore experiment. No app storage or production token integration. */
+/** Encrypts the session and the small offline copy with a key that never leaves the device keystore. */
 public final class CredentialVault {
-    private static final String ALIAS="alltagshub.connect.prototype.v1";
+    private static final String ALIAS="alltagshub.connect.v1";
     private static final int MAX_BYTES=16384;
     private static final int IV_BYTES=12;
     private KeyStore keyStore() throws Exception {
@@ -33,9 +33,17 @@ public final class CredentialVault {
             throw new IllegalArgumentException("Invalid scope");
         return (Endpoint.origin(origin).toASCIIString()+"\u0000"+account).getBytes(StandardCharsets.UTF_8);
     }
-    public synchronized byte[] seal(String origin,String account,byte[] secret) throws Exception {
-        byte[] aad=scope(origin,account);
-        if(secret==null||secret.length==0||secret.length>MAX_BYTES)throw new IllegalArgumentException("Invalid credential");
+    private static byte[] purpose(String name){
+        if(name==null||!name.matches("[a-z-]{1,40}"))throw new IllegalArgumentException("Invalid purpose");
+        return ("alltagshub-local:"+name).getBytes(StandardCharsets.UTF_8);
+    }
+    /** For app files whose content already names server and account. */
+    byte[] seal(String purpose,byte[] secret,int limit) throws Exception { return encrypt(purpose(purpose),secret,limit); }
+    byte[] open(String purpose,byte[] envelope,int limit) throws Exception { return decrypt(purpose(purpose),envelope,limit); }
+    public byte[] seal(String origin,String account,byte[] secret) throws Exception { return encrypt(scope(origin,account),secret,MAX_BYTES); }
+    public byte[] open(String origin,String account,byte[] envelope) throws Exception { return decrypt(scope(origin,account),envelope,MAX_BYTES); }
+    private synchronized byte[] encrypt(byte[] aad,byte[] secret,int limit) throws Exception {
+        if(secret==null||secret.length==0||secret.length>limit)throw new IllegalArgumentException("Invalid credential");
         Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.ENCRYPT_MODE,key(true));cipher.updateAAD(aad);
         byte[] iv=cipher.getIV();
@@ -45,14 +53,13 @@ public final class CredentialVault {
         System.arraycopy(encrypted,0,envelope,1+IV_BYTES,encrypted.length);
         return envelope;
     }
-    public synchronized byte[] open(String origin,String account,byte[] envelope) throws Exception {
-        byte[] aad=scope(origin,account);
-        if(envelope==null||envelope.length<1+IV_BYTES+17||envelope.length>1+IV_BYTES+16+MAX_BYTES||envelope[0]!=1)
+    private synchronized byte[] decrypt(byte[] aad,byte[] envelope,int limit) throws Exception {
+        if(envelope==null||envelope.length<1+IV_BYTES+17||envelope.length>1+IV_BYTES+16+limit||envelope[0]!=1)
             throw new IllegalArgumentException("Invalid credential envelope");
         Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,Arrays.copyOfRange(envelope,1,1+IV_BYTES)));
         cipher.updateAAD(aad);return cipher.doFinal(envelope,1+IV_BYTES,envelope.length-1-IV_BYTES);
     }
-    /** Prototype logout invalidates every envelope created using this app key. */
+    /** Signing out invalidates every envelope created using this app key. */
     public synchronized void clear() throws Exception { keyStore().deleteEntry(ALIAS); }
 }
