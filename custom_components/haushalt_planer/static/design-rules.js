@@ -2173,11 +2173,11 @@ export const HOME089_CSS=String.raw`
 :host .home-devices-actions{display:flex;flex-wrap:wrap;gap:8px}
 :host .home-devices-actions button:not(#x#y){width:auto;min-height:44px;margin:0}
 :host .device-task-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 16px;min-width:0;align-items:end}
-:host .device-task-dialog>form{display:grid;gap:16px;min-width:0}
+:host .device-task-dialog>form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 :host .device-task-dialog>form>*:not(#x#y){margin:0;min-width:0}
-:host .device-task-dialog .settings-field{display:grid;gap:6px;min-width:0;margin:0}
-:host .device-task-part{display:grid;gap:8px;min-width:0}
-:host .device-task-dialog :is(input,select):not([type=checkbox]):not(#x#y){width:100%;min-width:0;margin:0}
+:host .device-task-dialog .settings-field{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;margin:0}
+:host .device-task-part{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+:host .device-task-dialog :is(input,select):not([type=checkbox]):not(#x#y){box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0}
 :host .device-task-dialog small:not(#x#y){margin:0;font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
 :host .device-task-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 :host .device-task-kinds>button:not(#x#y){display:grid;justify-items:center;gap:4px;min-height:76px;margin:0;padding:10px 8px;border:1px solid var(--line);border-radius:16px;font-weight:600;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.25;overflow-wrap:anywhere}
