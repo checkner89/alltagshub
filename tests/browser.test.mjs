@@ -2833,6 +2833,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   const picture=async(name,scale='device')=>{await page.evaluate(()=>window.scrollTo(0,0));await settledNavigation(page);await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-'+name+'.png',folder).pathname,animations:'disabled',scale})}};
   try{
    const calendar=(id,name)=>['calendar.'+id,{entity_id:'calendar.'+id,state:'off',attributes:{friendly_name:name}}];
+   await noon(page);
    await openSettingsPanel(page,lang,{},Object.fromEntries([calendar('family',tr('Familie','Family')),calendar('school',tr('Schule','School'))]));
    await page.evaluate(({events})=>{
     const p=window.panel,old=p._hass.callWS,can={create:true,update:true,delete:true};
