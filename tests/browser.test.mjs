@@ -357,7 +357,7 @@ try{
      try{
        await open(extra,lang,false);
        await route(extra,'stats');await noOverflow(extra);await extra.screenshot({path:new URL(lang+'-stats-mobile.png',folder).pathname,animations:'disabled'});
-       await extra.evaluate(()=>{window.panel.wizard=true;window.panel.openSettings('edit-general')});await extra.locator('.setup-progress').waitFor();await noOverflow(extra);await extra.screenshot({path:new URL(lang+'-setup-mobile.png',folder).pathname,animations:'disabled'});
+       await extra.evaluate(()=>{window.panel.wizard=true;window.panel.openSettings('edit-general')});await extra.locator('.setup-progress').waitFor();await noOverflow(extra);
        await openAI(extra,lang,'dashboard');
        await extra.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);const today='2026-12-06',tr=(a,b)=>lang==='de'?a:b;p._hass.user={id:'docs-child-fixture',is_admin:false};p.data={today,revision:1,access:{role:'child',restricted:true,managed:false,others:false,person_id:'p',display_name:'Mila',actions:['toggle','checklist_toggle','shopping_add','shopping_toggle'],child_dashboard:'adventure'},preferences:{shopping_enabled:true},tasks:[{id:'one',name:tr('Zähne putzen','Brush teeth'),date:today,done:false,checklist:[tr('Putzen','Brush'),tr('Spülen','Rinse')],checklist_done:[tr('Putzen','Brush')]},{id:'two',name:tr('Bett machen','Make bed'),date:today,done:true}],shopping:[{id:'milk',name:tr('Milch','Milk'),quantity:'1 l',done:false}],personal_week:{done:3,total:7}};p.render()},lang);
        for(const mode of ['adventure','explorer','teen']){await extra.evaluate(mode=>{window.panel.data.access.child_dashboard=mode;window.panel.render()},mode);assert.equal(await extra.locator('.child-dashboard').getAttribute('data-child-dashboard'),mode);await noOverflow(extra);await extra.screenshot({path:new URL(lang+'-child-'+mode+'-mobile.png',folder).pathname,animations:'disabled'})}
@@ -2356,6 +2356,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  await page.locator('.setup-next').click();await shot('1-people');
  await page.locator('.setup-add input').fill('Mia');await page.locator('.setup-add button').click();await shot('1b-people');
  await page.locator('.setup-next').click();await shot('2-modules');
+ if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await page.screenshot({path:new URL(lang+'-setup-mobile.png',folder).pathname,scale:'css',animations:'disabled'});await page.setViewportSize({width:390,height:844})}
  await page.locator('.setup-next').click();await shot('3-tasks');
  await page.locator('.setup-chip').nth(7).click();await shot('3b-tasks');
  await page.locator('.setup-next').click();await page.locator('.setup-field select').selectOption('DE-NW');await page.locator('.setup-toggle input').first().check();await shot('4-calendar');
@@ -2388,8 +2389,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   await page.evaluate(async({fixture,lang,extra,states})=>{
    await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');
    const day=fixture.today,data={...structuredClone(fixture),people:[{id:'a',name:'Alex',days:[0,1,2,3,4,5,6]},{id:'s',name:'Sam',days:[0,1,2,3,4,5,6]}],self_person:'a',
-    rows:[{id:'w1',name:'Dishes',date:day,person:'a',minutes:5,done:false},{id:'w2',name:'Laundry',date:day,person:'s',minutes:10,done:false}],
-    shopping:[{id:'x1',name:'Milk',quantity:'2 l',done:false,list_id:''}],today_meals:{items:[{id:'m',title:'Soup',slot:'lunch'}],total:1},
+    rows:[{id:'w1',name:lang==='de'?'Küche aufräumen':'Tidy the kitchen',date:day,person:'a',minutes:5,done:false},{id:'w2',name:lang==='de'?'Wäsche aufhängen':'Hang up the laundry',date:day,person:'s',minutes:10,done:false}],
+    shopping:[{id:'x1',name:lang==='de'?'Milch':'Milk',quantity:'2 l',done:false,list_id:''}],today_meals:{items:[{id:'m',title:lang==='de'?'Kürbissuppe':'Pumpkin soup',slot:'lunch'}],total:1},
     preferences:{...fixture.preferences,guide_done:true,challenges_enabled:true,rewards_enabled:true,shopping_enabled:true,meals_enabled:true,...extra},
     access:{role:'admin',managed:false,restricted:false,others:true,person_id:'a',actions:['configure','toggle']}};
    let points=3;window.calls=[];
@@ -2503,7 +2504,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     window.pictures=[];window.reads=[];const old=p._hass.callWS;
     const shot=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9cc4d8');g.addColorStop(.55,'#dfe9e2');g.addColorStop(1,'#7f9c74');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#5f7f62';x.beginPath();x.moveTo(0,h*.75);x.quadraticCurveTo(w*.3,h*.5,w*.6,h*.72);x.quadraticCurveTo(w*.8,h*.85,w,h*.6);x.lineTo(w,h);x.lineTo(0,h);x.fill();return c.toDataURL('image/jpeg').split(',')[1]};
     const at=(day,time)=>'2026-11-'+day+'T'+time+':00+01:00';
-    const events=[{calendar:'calendar.alex',summary:tr('Zahnarzt','Dentist'),start:at(29,'11:00'),end:at(29,'12:00')},{calendar:'calendar.sam',summary:tr('Fußball','Football'),start:at(29,'15:00'),end:at(29,'16:30')},{calendar:'calendar.family',summary:tr('Adventskaffee','Advent coffee'),start:at(29,'14:00'),end:at(29,'16:00')},{calendar:'calendar.family',summary:'Secret gift',start:at(29,'18:00'),end:at(29,'19:00'),hide:['everyone']},{calendar:'calendar.sam',summary:tr('Schulausflug','School trip'),start:'2026-11-27',end:'2026-11-28'}];
+    const events=[{calendar:'calendar.alex',summary:tr('Zahnarzt','Dentist'),start:at(29,'11:00'),end:at(29,'12:00')},{calendar:'calendar.sam',summary:tr('Fußball','Football'),start:at(29,'15:00'),end:at(29,'16:30')},{calendar:'calendar.family',summary:tr('Adventskaffee','Advent coffee'),start:at(29,'14:00'),end:at(29,'16:00')},{calendar:'calendar.family',summary:'Secret gift',start:at(29,'18:00'),end:at(29,'19:00'),hide:['everyone']},{calendar:'calendar.sam',summary:tr('Schulausflug','School trip'),start:'2026-11-27',end:'2026-11-28'},{calendar:'calendar.sam',summary:tr('Musikschule','Music lesson'),start:at(23,'16:00'),end:at(23,'17:00')},{calendar:'calendar.alex',summary:tr('Yoga','Yoga'),start:at(24,'18:30'),end:at(24,'19:30')},{calendar:'calendar.family',summary:tr('Essen bei Oma','Dinner at Grandma’s'),start:at(25,'17:30'),end:at(25,'19:30')},{calendar:'calendar.alex',summary:tr('Elternabend','Parents’ evening'),start:at(26,'19:30'),end:at(26,'21:00')},{calendar:'calendar.family',summary:tr('Plätzchen backen','Baking cookies'),start:at(28,'10:00'),end:at(28,'12:00')}];
     const hass={...p._hass,states:{'calendar.alex':cal('calendar.alex','Alex'),'calendar.sam':cal('calendar.sam','Sam'),'calendar.family':cal('calendar.family',tr('Familie','Family'))},callWS:async v=>{
      const x=v.payload||{};
      if(v.type.endsWith('/calendar_read')){window.reads.push(structuredClone(x));return {events:events.filter(e=>x.calendars.includes(e.calendar)&&!(x.wall_view&&e.hide)),failed:[]}}
@@ -3214,7 +3215,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  });
 
  for(const lang of ['de','en'])await test(lang+' 0.88 page explanation: one short card without step counter on every page',async()=>{
-  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   try{
    await openHost077(page,lang,{data:{preferences:{meals_enabled:true,recipes_enabled:true,shopping_enabled:true,pantry_enabled:true}}});
    for(const tab of ['dashboard','shopping','week','pantry','stats']){

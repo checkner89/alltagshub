@@ -129,7 +129,7 @@ export function wallCalendar(p,t,ctx){
  }
  if(win.range==='week'&&byPerson){
   const grid=el(p,'div',null,'wall-cal-matrix');grid.setAttribute('role','table');grid.setAttribute('aria-label',t('Woche nach Personen','Week by person'));
-  const head=el(p,'div',null,'wall-cal-line');head.setAttribute('role','row');const corner=el(p,'div',null,'wall-cal-corner');corner.setAttribute('role','columnheader');corner.setAttribute('aria-label',t('Person','Person'));head.append(corner,...win.days.map(dayHead));grid.append(head);
+  const head=el(p,'div',null,'wall-cal-line');head.setAttribute('role','row');const corner=el(p,'div',null,'wall-cal-corner');corner.setAttribute('role','columnheader');corner.append(el(p,'span',t('Person','Person'),'sr-only'));head.append(corner,...win.days.map(dayHead));grid.append(head);
   for(const person of columns){
    const line=el(p,'div',null,'wall-cal-line'),name=personHead(person);line.setAttribute('role','row');name.setAttribute('role','rowheader');line.append(name);
    for(const day of win.days){const cell=el(p,'div',null,'wall-cal-slot'+(day===today?' is-today':''));cell.setAttribute('role','cell');for(const x of entries.filter(e=>e.day===day&&e.person===person.id))cell.append(chip(x));line.append(cell)}

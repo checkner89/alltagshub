@@ -13,14 +13,18 @@ const img=async name=>'data:image/png;base64,'+(await readFile(new URL(name,shot
 const COPY={
  today:{de:['Der ganze Haushalt auf einen Blick','Aufgaben, Termine, Essen und Einkauf auf einer Seite. Abhaken direkt auf der Startseite.',['Heute','Fair verteilt']],
         en:['Your whole household at a glance','Tasks, appointments, meals and shopping on one page. Tick things off right on the start page.',['Today','Shared fairly']]},
- wall:{de:['Das Familien-Display, das du schon hast','Ein altes Tablet an der Wand: Aufgaben pro Person, Termine, Essen und ein Fotorahmen. Ohne Abo.',['Wandmodus','Fotorahmen','Kindersperre']],
-       en:['The family display you already own','An old tablet on the wall: chores per person, appointments, meals and a photo frame. No subscription.',['Wall mode','Photo frame','Child lock']]},
+ start:{de:['Leicht anfangen, gut weiterkommen','Die ersten Schritte richten sich nach euren Bereichen. Und jede Seite erklärt sich auf Wunsch selbst.',['Erste Schritte','Seitenhilfe','Eigenes Tempo']],
+        en:['Easy to start, easy to continue','First steps follow the areas you chose. And every page explains itself when you ask.',['First steps','Page help','Your own pace']]},
+ kids:{de:['Kinder suchen sich ihr Design aus','Sieben Welten für Jüngere, vier ruhigere für Teens. Ein Bild wächst mit jeder erledigten Aufgabe.',['11 Designs','Wächst mit','Ohne Druck']],
+       en:['Kids pick their own design','Seven worlds for younger children, four calmer ones for teens. A picture grows with every finished task.',['11 designs','Grows along','No pressure']]},
+ wall:{de:['Das Familien-Display, das du schon hast','Ein altes Tablet an der Wand: Aufgaben pro Person oder nur der Kalender, auch mit eigenem Hintergrundbild. Ohne Abo.',['Live gestalten','Nur Kalender','Kindersperre']],
+       en:['The family display you already own','An old tablet on the wall: chores per person or just the calendar, with your own background picture. No subscription.',['Arrange live','Calendar only','Child lock']]},
  kitchen:{de:['Vom Rezept auf die Einkaufsliste','Woche planen, Portionen umrechnen und fehlende Zutaten mit einem Tipp auf die gemeinsame Liste.',['Essensplan','Rezepte','Einkauf']],
           en:['From recipe to shopping list','Plan the week, scale servings and send missing ingredients to the shared list with one tap.',['Meal plan','Recipes','Shopping']]},
  calendar:{de:['Ein Kalender für die ganze Familie','Eure HA-Kalender, Essensplan und Aufgaben, dazu Schulferien und Feiertage für alle 16 Bundesländer.',['Termine','Ferien','Feiertage']],
            en:['One calendar for the whole family','Your HA calendars, meal plan and tasks in one week view, plus school holidays and public holidays.',['Appointments','Holidays','Meals']]},
- family:{de:['Kinder machen mit','Eigene Ansichten für Kinder und Teens, mit kleinen Schritten, Punkten und Zielen.',['Abenteuer','Teen','Belohnungen']],
-         en:['Kids join in','Views for children and teens, with small steps, points and goals.',['Adventure','Teen','Rewards']]},
+ family:{de:['Kinder machen mit','Eigene Ansichten für Kinder und Teens, mit kleinen Schritten, Punkten und Zielen.',['Bildroutinen','Für Teens','Belohnungen']],
+         en:['Kids join in','Views for children and teens, with small steps, points and goals.',['Picture routines','For teens','Rewards']]},
  studio:{de:['Deine Startseite, dein Aufbau','Widgets in vier Größen, je Gerät ein eigenes Layout. Bearbeiten nur, wenn du willst.',['Widgets','Vorlagen','Je Gerät']],
          en:['Your start page, your layout','Widgets in four sizes, a layout per device. Editing only when you want it.',['Widgets','Templates','Per device']]},
  shopping:{de:['Einkaufen ohne Zettel','Eine gemeinsame Liste nach Gängen sortiert, mit Einkaufsmodus für den Laden, offline nutzbar und mit Vorräten im Blick.',['Einkaufsliste','Vorräte','Offline']],
@@ -33,8 +37,8 @@ const COPY={
           en:['Household money in view','Budgets, fixed costs and bank statements as CSV or CAMT. Private per person, no bank logins in the app.',['Budget','Statements','Private']]},
  design:{de:['Sieht aus, wie ihr wollt','Farben, Schrift und Hell oder Dunkel einstellen. Neun Sprachen, passend zu deinem Home Assistant.',['Design','Dunkelmodus','9 Sprachen']],
          en:['Looks the way you like','Pick colours, type and light or dark. Nine languages, following your Home Assistant.',['Design','Dark mode','9 languages']]},
- seasons:{de:['Feiert mit eurem Zuhause','Weihnachten, Silvester, Winter, Ostern und Sommer. Dezent, festlich oder verspielt, mit kleinen Animationen, die bei reduzierter Bewegung ruhig bleiben.',['5 Saisondesigns','Hell & Dunkel','Animation optional']],
-          en:['Celebrate with your home','Christmas, New Year’s Eve, Winter, Easter and Summer. Subtle, festive or playful, with small animations that stay still with reduced motion.',['5 seasonal themes','Light & dark','Optional motion']]},
+ seasons:{de:['Feiert mit eurem Zuhause','Weihnachten, Silvester, Winter, Ostern, Sommer, Herbst und Halloween. Dezent, festlich oder verspielt, mit kleinen Animationen, die bei reduzierter Bewegung ruhig bleiben.',['7 Saisondesigns','Hell & Dunkel','Animation optional']],
+          en:['Celebrate with your home','Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween. Subtle, festive or playful, with small animations that stay still with reduced motion.',['7 seasonal themes','Light & dark','Optional motion']]},
  tour:{de:['Einfach loslegen, Schritt für Schritt','Ein Rundgang zeigt dir die echte Oberfläche. Du übst mit einer Testaufgabe, eure Daten bleiben unverändert.',['Guided Tour','Üben ohne Risiko','Kindermission']],
        en:['Get started, one step at a time','A guided tour shows you the real interface. Practice with a test task while your household data stays untouched.',['Guided tour','Safe practice','Kids mission']]},
  ha:{de:['Gemacht für Home Assistant','Native To-do-Listen und Kalender, Aktionen, Ereignisse und Sprachbefehle über Assist.',['Assist','NFC','Automationen']],
@@ -45,11 +49,11 @@ const CSS=`
 *{box-sizing:border-box;margin:0}
 body{width:1280px;height:720px;overflow:hidden;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#f2efe8;color:#2b2620}
 .slide{position:relative;width:1280px;height:720px;display:grid;grid-template-columns:470px 1fr;align-items:center;padding:0 0 0 72px}
-.copy{display:grid;gap:22px;z-index:2}
+.copy{display:grid;gap:22px;z-index:2;padding-inline-end:28px}
 .logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;color:#5d4a2c}
 .logo i{width:40px;height:40px;border-radius:11px;background:#155e52;display:grid;place-items:center}
 .logo svg{width:26px;height:26px}
-h1{font-size:50px;line-height:1.06;letter-spacing:-.02em;font-weight:800}
+h1{text-wrap:balance;font-size:48px;line-height:1.06;letter-spacing:-.02em;font-weight:800}
 p{font-size:21px;line-height:1.45;color:#6b6157}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips span{padding:9px 18px;border-radius:999px;border:1.5px solid #ddd5c6;background:#fbf9f4;color:#7a5a1e;font-weight:700;font-size:17px}
@@ -84,16 +88,20 @@ const tablet=(src,x,y,w,r=0)=>`<div class="tablet" style="left:${x}px;top:${y}px
 async function stage(key,lang){
  const L=lang;
  if(key==='today')return laptop(await img(L+'-today-overview-desktop.png'),0,130,600,440)+phone(await img(L+'-today-overview-mobile.png'),450,110,0,0,0.96);
- if(key==='wall')return tablet(await img(L+'-wall-photo.png'),350,110,320,5)+tablet(await img(L+'-wall.png'),0,200,580,-2);
+ if(key==='wall')return tablet(await img(L+'-wall-calendar.png'),150,50,540,2)+tablet(await img(L+'-wall-background.png'),30,330,540,-2);
  if(key==='kitchen')return phone(await img(L+'-meal-plan-mobile.png'),10,120,-5)+phone(await img(L+'-shopping-mobile.png'),450,120,5)+phone(await img(L+'-recipe-mobile.png'),230,90,0,138);
  if(key==='calendar')return laptop(await img(L+'-calendar-live.png'),0,130,600,440)+phone(await img(L+'-calendar-agenda-mobile.png'),450,110,0,0,0.96);
- if(key==='family')return phone(await img(L+'-child-teen-mobile.png'),10,120,-5)+phone(await img(L+'-child-adventure-mobile.png'),230,90,0)+phone(await img(L+'-child-explorer-mobile.png'),450,120,5);
+ if(key==='family')return phone(await img(L+'-child-teen-mobile.png'),10,120,-5)+phone(await img(L+'-child-picture-mode.png'),450,120,5,170)+phone(await img(L+'-child-routine-step.png'),230,90,0);
  if(key==='studio')return laptop(await img(L+'-studio-desktop-light.png'),0,130,600,440)+phone(await img(L+'-studio-mobile-edit-light.png'),450,110,0,0,0.96);
  if(key==='shopping')return laptop(await img(L+'-shopping-desktop.png'),0,130,600,440)+phone(await img(L+'-shopping-focus-mobile.png'),450,110,0,0,0.96);
  if(key==='progress')return laptop(await img(L+'-progress-studio.png'),0,130,600,440)+phone(await img(L+'-progress-mobile.png'),450,110,0,0,0.96);
  if(key==='home')return laptopFull(await img(L+'-projects.png'),150,70,560,330)+laptopFull(await img(L+'-maintenance.png'),0,260,620,420);
  if(key==='finance'){const de=lang==='de';const rows=de?[['Kontoauszug','CSV · CAMT'],['Doppelte','werden erkannt'],['Bankabruf','optional, nur lesend']]:[['Statement','CSV · CAMT'],['Duplicates','are skipped'],['Bank sync','optional, read only']];
   return laptopFull(await img(L+'-finance.png'),0,110,640,470)+`<div class="card entities" style="left:430px;top:430px;width:290px">${rows.map(([a,b])=>`<span><b>${a}</b> · ${b}</span>`).join('')}</div>`;}
+ if(key==='start')return phone(await img(L+'-setup-mobile.png'),10,120,-5)+phone(await img(L+'-page-help.png'),450,120,5)+phone(await img(L+'-first-steps.png'),230,90,0);
+ if(key==='kids'){const order=[['space',0,-5,5,150],['ocean',136,-2.5,4,124],['jungle',272,0,3,104],['forest',408,2.5,2,124],['retro',544,5,1,150]];let html='';
+  for(const [design,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-child-design-'+design+'.png')}"></div></div>`;
+  return html;}
  if(key==='seasons'){
   // Five phones side by side; each covers only the greeting text of its right neighbour, so every scene stays visible.
   const order=[['christmas',0,-5,5,150],['newyear',136,-2.5,4,124],['winter',272,0,3,104],['easter',408,2.5,2,124],['summer',544,5,1,150]];let html='';
