@@ -3,7 +3,7 @@
 export function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
 export function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
 
-import {personStack} from './person-photo.js?v=0.90.0';
+import {personStack} from './person-photo.js?v=0.89.2';
 
 // id, German, English, shown by default, module that must be switched on
 const WIDGETS=[

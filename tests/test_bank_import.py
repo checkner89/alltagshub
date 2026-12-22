@@ -64,9 +64,6 @@ class EnableBankingTests(unittest.TestCase):
         self.assertIsNone(eb.take_pending(store,'other',now))
         self.assertEqual(eb.take_pending(store,state,now)['book'],'book')
         self.assertIsNone(eb.take_pending(store,state,now))
-        # Started in the app: the answer of the bank leads back there.
-        self.assertNotIn('app',eb.take_pending(store,eb.new_pending(store,'u','book',now),now))
-        self.assertTrue(eb.take_pending(store,eb.new_pending(store,'u','book',now,True),now)['app'])
         late=eb.new_pending(store,'u','book',now)
         self.assertIsNone(eb.take_pending(store,late,now+timedelta(minutes=16)))
         session={'session_id':'s1','aspsp':{'name':'Sparkasse','country':'DE'},'access':{'valid_until':'2027-03-13T12:00:00+00:00'},'accounts':[{'uid':'a1','account_id':{'iban':'DE89370400440532013000'},'name':'Girokonto'},{'uid':'a1'}]}

@@ -4,7 +4,7 @@ import java.net.URI;
 import java.util.Objects;
 
 /** A single in-memory session generation. Callbacks are accepted only for the current
- * server/account and refresh attempt. The access token never leaves memory. */
+ * server/account and refresh attempt. No production transport or storage is wired. */
 final class TokenSession {
     private URI origin;
     private String account,access,refresh;
@@ -18,16 +18,6 @@ final class TokenSession {
         clear();origin=next;account=verifiedAccount;access=accessToken;refresh=refreshToken;expires=deadline;
         return epoch;
     }
-    /** After an app start only the stored refresh token exists; the first use fetches an access token. */
-    synchronized long restore(String server,String verifiedAccount,String refreshToken){
-        URI next=Endpoint.origin(server);
-        if(verifiedAccount==null||verifiedAccount.trim().isEmpty()||verifiedAccount.length()>256)throw new IllegalArgumentException("Invalid account");
-        validate(refreshToken);
-        clear();origin=next;account=verifiedAccount;refresh=refreshToken;
-        return epoch;
-    }
-    /** Seconds the current access token stays valid, or 0. */
-    synchronized long remaining(long now){return access==null||now<0||now>=expires?0:(expires-now)/1000L;}
     private static void validate(String value){
         if(value==null||value.trim().isEmpty()||value.length()>16384||value.codePoints().anyMatch(Character::isISOControl))
             throw new IllegalArgumentException("Invalid token");

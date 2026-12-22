@@ -37,9 +37,4 @@ class FrontendFilesTests(unittest.TestCase):
         self.assertEqual(set(files.files),{'a.js','b.js','c.js'})
         for name in ('../secret.py','/etc/passwd','a.js/../../secret.py',''): self.assertNotIn(name,files.files)
 
-    def test_preload_names_what_is_needed_at_once(self):
-        _,files=self.folder(); self.assertEqual(files.imports('a.js','missing.js'),['a.js','b.js'])
-        real=module.FrontendFiles(PACKAGE/'static','0'); names=real.imports('app-shell.js','panel.js','panel_de.js')
-        self.assertIn('design-rules.js',names); self.assertNotIn('panel_en.js',names); self.assertEqual(len(names),len(set(names)))
-
 if __name__=='__main__': unittest.main()

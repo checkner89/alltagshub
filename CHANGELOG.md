@@ -2,33 +2,6 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## 0.90.0
-
-The Android app is now all of Alltagshub. Connect it once with your Home Assistant, then everything happens in the app. It is still a test build and not in the Play Store.
-
-### Action needed
-
-- **Android app:** Remove the old test app. The new version has a new app ID and does not replace it. It also needs Alltagshub 0.90.0 on your Home Assistant. Everyone who does not use the Android test app has nothing to do.
-
-### New
-
-- **Android app:** Enter the address of your Home Assistant once and sign in. After that the app opens straight into Alltagshub with every area, its own navigation and no menu or button that leads to Home Assistant.
-- **Android app:** Without a connection you still see today's tasks and meals and can keep using the shopping list. Changes are sent later, and Alltagshub opens again by itself.
-- **Android app:** Get one notification a day with your tasks and dinner if you like, and put a widget with tasks and shopping on your home screen.
-- **Android app:** Share a note from another app and choose which lines go on the shopping list.
-- **Android app:** Find start area, daily overview, tools and sign out under "App settings" in the menu of Alltagshub.
-
-### Improved
-
-- **Android app:** New design in the Alltagshub colours, in light and dark. The back gesture closes what is open and then leads to the home page.
-- **Finance:** If you connect a bank account from the app, the browser leads you back to the app afterwards.
-
-### Under the hood
-
-- Alltagshub has its own start page for the app. It contains no data, runs only its own scripts and is the only page that can talk to the app.
-- The app never sees your password and keeps only an encrypted session.
-- The Android app is tested against a made-up Home Assistant over an encrypted connection, on a plain computer and in the Android emulator.
-
 ## 0.89.2
 
 Alltagshub opens faster and switches pages faster. Receipt photos are read on your device, and ticking off shopping items works at once even with poor reception.
