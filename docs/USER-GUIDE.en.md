@@ -971,7 +971,7 @@ Alltagshub provides four native entities. Switch them off under **Settings → I
 
 **Dashboards:** For wall tablets and dashboards use Home Assistant's built-in cards, such as the to-do list card with `todo.alltagshub_einkaufsliste` or the calendar card with both calendars.
 
-**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work. Questions such as “What's for dinner today?” work without setup, see [Voice questions with Assist](#voice-questions-with-assist-from-0540).
+**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work. Questions such as “What's for dinner today?” work without setup, see [Voice questions with Assist](#voice-questions-with-assist).
 
 **Actions for automations:**
 

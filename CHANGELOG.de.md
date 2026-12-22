@@ -20,8 +20,16 @@ Die Android-App ist jetzt der ganze Alltagshub. Du verbindest sie einmal mit dei
 
 ### Verbessert
 
+- **Belohnungen:** Nach dem Anzeigen des WLAN-Zugangs bleiben Tastatur und Screenreader an der richtigen Stelle.
+- **Handy:** Auf sehr schmalen Handys brechen die Beschriftungen der unteren Leiste nicht mehr mitten im Wort um.
 - **Android-App:** Neue Gestaltung in den Farben von Alltagshub, hell und dunkel. Die Zurück-Geste schließt, was offen ist, und führt dann zur Startseite.
 - **Finanzen:** Wenn du ein Bankkonto aus der App heraus verbindest, führt dich der Browser danach zurück zur App.
+
+### Behoben
+
+- **Kassenbon:** Antwortet die optionale KI mit Preisen in Euro statt in Cent, bleiben alle Artikel erhalten.
+- **Sprachen:** Texte mit einem Namen oder Datum, zum Beispiel wer eine Aufgabe erledigt hat oder wann sie wieder fällig ist, sind jetzt auch auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch übersetzt.
+- **Level:** Der Text zu einem neuen Haushaltslevel ist sprachlich korrigiert.
 
 ### Technisches
 

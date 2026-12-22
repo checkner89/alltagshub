@@ -101,6 +101,16 @@ class Integration(unittest.TestCase):
         for bad in ([],[dict(name='X',cents='?')]):
             with self.assertRaises(ValueError):s.receipt_result({'data':dict(total='1',lines=bad)})
 
+    def test_receipt_answer_in_euros(self):
+        rows=[dict(name='Milch',cents=1.29),dict(name='Brot',cents=2.0),dict(name='Käse',cents=3),dict(name='Apfel',cents='2,19')]
+        result=s.receipt_result({'data':dict(lines=rows,total=8.48)})
+        self.assertEqual([x['cents'] for x in result['lines']],[129,200,300,219])
+        self.assertEqual(result['total'],848)
+        self.assertEqual(s.receipt_result({'data':dict(lines=[dict(name='Milch',cents=129.0)],total=129)})['total'],129)
+        for bad in (float('nan'),float('inf'),-1.5):
+            result=s.receipt_result({'data':dict(lines=[dict(name='Milch',cents=1.29),dict(name='X',cents=bad)],total=1.29)})
+            self.assertEqual([x['cents'] for x in result['lines']],[129])
+
     def test_weather_late_reminder(self):
         data=planner.initial()
         data['people']=[person('A',reminder=dict(enabled=True,service='mobile_app_example',time='07:00',quiet=True))]

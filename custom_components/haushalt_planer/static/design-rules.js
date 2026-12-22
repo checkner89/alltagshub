@@ -1771,7 +1771,8 @@ export const POLISH088_CSS=String.raw`
 
 /* 12px is the smallest text size, also for counters, weekdays and the phone bar. */
 :host .mobile-dock button>span:not(#x#y#z){font-size:12px;letter-spacing:-.015em}
-@media(max-width:359px){:host .mobile-dock button>span:not(#x#y#z){font-size:11px}}
+/* On very narrow phones long words such as Boodschappen stay on one line. */
+@media(max-width:359px){:host .mobile-dock:not(#x#y#z){grid-template-columns:repeat(var(--mobile-columns,5),minmax(max-content,1fr));padding-inline:4px}:host .mobile-dock button svg:not(#x#y#z){padding-inline:11px}:host .mobile-dock button:not(#x#y#z){padding-inline:1px}:host .mobile-dock button>span:not(#x#y#z){font-size:11px;letter-spacing:-.02em;white-space:nowrap}}
 :host main :is(.experience-today-counts small,.metrics section>b>span,.mini-days>span,.calendar-date>span,.calendar-label-short):not(#x#y#z){font-size:12px}
 
 /* Calendar views use the same segmented switch as everywhere else. */

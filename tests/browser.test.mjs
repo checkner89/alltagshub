@@ -2742,14 +2742,14 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     p.request=async(t,v)=>{if(v.action==='wifi_read'){window.wifiCalls.push(v);if(window.over)throw {code:'unauthorized'};return {ssid:de?'Beispiel Gast':'Example guest',password:'fictional-pass',qr}}return {available:40,rewards:[],requests:[],revision:1,sessions:[{id:'w',title:de?'1 Stunde Gäste-WLAN':'1 hour of guest Wi-Fi',minutes:60,until:window.until,wifi:true},{id:'tv',title:de?'30 Minuten Fernsehen':'30 minutes of TV',minutes:30,until:window.until}]}};p.render()},[lang,GUEST_QR]);
    const panel=page.locator('.child-reward-panel');await panel.locator('summary').first().click();await panel.getByRole('button',{name:de?'Belohnungen laden':'Load rewards',exact:true}).click();
    const box=panel.locator('[data-reward-wifi]');await box.waitFor();assert.equal(await box.count(),1,'only the reward with a network');assert.equal(await page.evaluate(()=>window.wifiCalls.length),0,'nothing is loaded before the tap');
-   await box.locator('[data-reward-wifi-show]').click();const code=box.locator('img');await code.waitFor();assert.ok(await code.evaluate(async n=>{await n.decode();return n.naturalWidth>100}));const size=await code.boundingBox();assert.ok(size.width>=180&&Math.abs(size.width-size.height)<2);
+   await box.locator('[data-reward-wifi-show]').click();const code=box.locator('img');await code.waitFor();assert.ok(await box.locator('[data-reward-wifi-hide]').evaluate(n=>n===n.getRootNode().activeElement),'keyboard and screen reader stay at the shown access');assert.ok(await code.evaluate(async n=>{await n.decode();return n.naturalWidth>100}));const size=await code.boundingBox();assert.ok(size.width>=180&&Math.abs(size.width-size.height)<2);
    assert.match(await box.innerText(),/fictional-pass/);assert.deepEqual(await page.evaluate(()=>window.wifiCalls),[{action:'wifi_read',id:'w'}]);await noOverflow(page);
    for(const b of await box.locator('button').all())assert.ok((await b.boundingBox()).height>=44);
    assert.equal(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}).includes('fictional-pass')),false);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){await box.evaluate(n=>n.scrollIntoView({block:'center'}));await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-reward-wifi.png',import.meta.url).pathname,animations:'disabled'})}
    // A redraw keeps it, hiding removes it, another account never inherits it.
    await page.evaluate(()=>window.panel.render());await code.waitFor();await box.locator('[data-reward-wifi-hide]').click();assert.equal(await code.count(),0);assert.doesNotMatch(await box.innerText(),/fictional/);
-   await page.evaluate(()=>{window.over=true});await box.locator('[data-reward-wifi-show]').click();await box.getByRole('alert').waitFor();assert.equal(await code.count(),0);
+   await page.evaluate(()=>{window.over=true});await box.locator('[data-reward-wifi-show]').click();await box.getByRole('alert').waitFor();assert.equal(await code.count(),0);assert.ok(await box.locator('[data-reward-wifi-show]').evaluate(n=>n===n.getRootNode().activeElement),'the button can be used again after a failure');
    // When the time is up it disappears by itself.
    await page.evaluate(()=>{window.over=false;window.until=new Date(Date.now()+2500).toISOString()});await panel.getByRole('button',{name:de?'Aktualisieren':'Refresh',exact:true}).click();await box.locator('[data-reward-wifi-show]').click();await code.waitFor();await box.waitFor({state:'detached',timeout:8000});
    assert.deepEqual(errors,[]);
@@ -2874,6 +2874,12 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     const box=await list.evaluate(n=>{const r=n.getBoundingClientRect();return [r.left,r.right,document.documentElement.scrollWidth]});
     assert.ok(box[0]>=0&&box[1]<=width&&box[2]<=width,JSON.stringify([width,box]));
     await page.keyboard.press('Escape');
+   }
+   // Long words of other languages stay on one line and inside their button in the bottom bar.
+   await page.setViewportSize({width:320,height:844});
+   for(const word of ['Boodschappen','Calendario','Aufgaben']){
+    const fit=await page.locator('.mobile-dock button>span').nth(2).evaluate((n,word)=>{n.textContent=word;const range=document.createRange();range.selectNodeContents(n);const r=range.getBoundingClientRect(),b=n.parentElement.getBoundingClientRect();return [range.getClientRects().length,r.left-b.left,b.right-r.right,parseFloat(getComputedStyle(n).fontSize),n.closest('.mobile-dock').scrollWidth-n.closest('.mobile-dock').clientWidth]},word);
+    assert.ok(fit[0]===1&&fit[1]>=0&&fit[2]>=0&&fit[3]>=11&&fit[4]<=0,word+' '+JSON.stringify(fit));
    }
    await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{window.panel.tab='shopping';window.panel.render()});
    const source=page.locator('.shopping-workflow-toolbar>.experience-shopping-source');await source.locator(':scope>summary').click();await settledNavigation(page);

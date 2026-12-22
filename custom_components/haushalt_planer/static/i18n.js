@@ -27,6 +27,9 @@ const ATTRS=['placeholder','title','aria-label'];
 
 export function compile(raw){
  const strings=new Map(Object.entries(raw.strings||{}));
+ // "Label: value" is split at the colon, so the label alone has to be known as well.
+ for(const [k,v] of [...strings]){const m=k.match(/^(.*[^\s:]):\s*$/);if(m&&!strings.has(m[1]))strings.set(m[1],v.replace(/\s*:\s*$/,''))}
+ const start=k=>strings.get(k+' ')??(strings.has(k)?strings.get(k)+' ':null);
  const words=raw.words||{};
  const plurals=raw.plurals||{};
  // Polish: 1 → one, 2-4 (not 12-14) → few, else many.
@@ -38,6 +41,10 @@ export function compile(raw){
   const tick=core.match(/^(✓\s+)(.+)$/);if(tick){const v=exact(tick[2])??piece(tick[2],true);if(v!=null)return tick[1]+v}
   // "Help for tasks", "Type of entry": a fixed start with a known word behind it.
   const lead=core.match(/^(Help for|Type of|Hidden from) (.+)$/);if(lead&&strings.has(lead[1]))return strings.get(lead[1])+' '+(exact(lead[2])??lead[2]);
+  // "Done by Alex": the name stays as it is. "Move to Tue 5 Jan": only in front of a date, never in front of other words.
+  const who=core.match(/^(Done by|Linked to vehicle|Done today\?) (.+)$/);if(who&&start(who[1])!==null)return start(who[1])+who[2];
+  const when=core.match(/^(until|from|Through|Cancel by|Suggested|Move to|Expenses compared with) ((?:\p{L}{2,12}\.?,? )?\d.{0,24})$/u)||core.match(/^(Expenses compared with) (\p{L}{3,12}\.? \d{4})$/u);if(when&&start(when[1])!==null)return start(when[1])+(piece(when[2],true)??when[2]);
+  const next=core.match(/^(.+\.) Next due on (.+)\.$/);if(next&&start('Next due on')!==null)return (exact(next[1])??next[1])+' '+start('Next due on')+(piece(next[2],true)??next[2])+(next[2].endsWith('.')?'':'.');
   // Greeting with a name: only the greeting is ours.
   const hello=core.match(/^(Good (?:morning|afternoon|evening|night)|Hello|Hi), (.+)$/);if(hello&&strings.has(hello[1]))return strings.get(hello[1])+', '+hello[2];
   const stripped=core.replace(/[\s:·…]+$/,'');if(stripped!==core&&strings.has(stripped))return strings.get(stripped)+core.slice(stripped.length);

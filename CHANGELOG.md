@@ -20,8 +20,15 @@ The Android app is now all of Alltagshub. Connect it once with your Home Assista
 
 ### Improved
 
+- **Rewards:** After showing the guest Wi-Fi access, keyboard and screen reader stay at the right place.
+- **Phones:** On very narrow phones the labels in the bottom bar no longer break inside a word.
 - **Android app:** New design in the Alltagshub colours, in light and dark. The back gesture closes what is open and then leads to the home page.
 - **Finance:** If you connect a bank account from the app, the browser leads you back to the app afterwards.
+
+### Fixed
+
+- **Receipts:** If the optional AI answers with prices in euros instead of cents, all items are kept.
+- **Languages:** Texts with a name or a date, such as who completed a task or when it is due next, are now translated in French, Dutch, Polish, Danish, Spanish, Italian and Swedish too.
 
 ### Under the hood
 

@@ -171,9 +171,17 @@ def receipt_args(entity,media_id):
 
 RECEIPT_UNITS={**{x:x for x in ('g','kg','ml','l','piece','pack')},'liter':'l','litre':'l','gramm':'g','gram':'g','packung':'pack','package':'pack','pkg':'pack'}
 
-def receipt_cents(value):
+def receipt_in_euros(d):
+    """Cents were asked for, but some models answer 1.29. One such number means that all of them are euros."""
+    amounts=[d.get('total')]+[x.get('cents') for x in d['lines'][:80] if isinstance(x,dict)]
+    return any(isinstance(x,float) and not x.is_integer() for x in amounts)
+
+def receipt_cents(value,euros=False):
     """Whole cents as asked for. Models sometimes answer "1,29", "1.29 EUR" or 129.0 instead."""
     if isinstance(value,bool) or not isinstance(value,(int,float,str)):raise ValueError('Amount')
+    if euros and isinstance(value,(int,float)):
+        if not 0<=value<=100000:raise ValueError('Amount')
+        return round(value*100)
     raw=str(value).replace('€','').replace('EUR','').strip()
     euro=isinstance(value,str) and re.fullmatch(r'(\d{1,5})[.,](\d{2})',raw)
     if euro:return int(euro[1])*100+int(euro[2])
@@ -188,15 +196,15 @@ def receipt_quantity(value):
 def receipt_result(response):
     d=response['data']
     from .household_tools import receipt_lines
-    lines=[]
+    lines=[];euros=receipt_in_euros(d)
     # One odd line must not cost the whole receipt. People check the draft before anything is saved.
     for x in d['lines'][:80]:
         try:
             lines+=receipt_lines([dict(name=str(x['name']).strip()[:120],quantity=receipt_quantity(x.get('quantity')),
                                        unit=RECEIPT_UNITS.get(str(x.get('unit') or '').strip().casefold().rstrip('.'),'piece'),
-                                       cents=receipt_cents(x['cents']))])
+                                       cents=receipt_cents(x['cents'],euros))])
         except (ValueError,TypeError,KeyError,AttributeError):continue
-    try:total=receipt_cents(d.get('total'))
+    try:total=receipt_cents(d.get('total'),euros)
     except ValueError:total=sum(x['cents'] for x in lines)
     if not lines or not 0<total<=10000000:raise ValueError('Receipt')
     result=dict(lines=lines,total=total,store=str(d.get('store') or '')[:80])

@@ -971,7 +971,7 @@ Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter 
 
 **Dashboard:** Für Wandtablet und Dashboards nimmst du die eingebauten Karten von Home Assistant, etwa die To-do-Listen-Karte mit `todo.alltagshub_einkaufsliste` oder die Kalenderkarte mit beiden Kalendern. Sie sind schneller und schöner als jede eigene Karte.
 
-**Sprache (Assist):** Gib der Einkaufsliste in den Entitätseinstellungen einen Alias wie „Einkaufsliste“ und stelle sie für Assist bereit. Dann funktionieren die eingebauten Sätze wie „Setze Milch auf die Einkaufsliste“ oder „Was steht auf der Einkaufsliste?“. Fragen wie „Was gibt es heute zu essen?“ funktionieren ohne Einrichtung, siehe [Sprachfragen mit Assist](#sprachfragen-mit-assist-ab-0540).
+**Sprache (Assist):** Gib der Einkaufsliste in den Entitätseinstellungen einen Alias wie „Einkaufsliste“ und stelle sie für Assist bereit. Dann funktionieren die eingebauten Sätze wie „Setze Milch auf die Einkaufsliste“ oder „Was steht auf der Einkaufsliste?“. Fragen wie „Was gibt es heute zu essen?“ funktionieren ohne Einrichtung, siehe [Sprachfragen mit Assist](#sprachfragen-mit-assist).
 
 **Aktionen für Automationen:**
 
