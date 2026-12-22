@@ -1298,7 +1298,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.88.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.89.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1456,7 +1456,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.88.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.89.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2087,7 +2087,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.88.1: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.89.0: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2121,6 +2121,10 @@ export const REWARD089_CSS=String.raw`:host .reward-device-fields{display:grid;g
 :host .reward-running>div>div{display:grid;gap:2px;min-width:0}
 :host .reward-running small:not(#x#y){margin:0;color:inherit}`;
 export const HOME089_CSS=String.raw`
+:host main .studio-start-options label.studio-evening{display:flex;align-items:center;gap:10px;min-height:44px}
+:host main .studio-start-options label.studio-evening input{flex:none;width:20px;height:20px;margin:0}
+:host .tomorrow-other:not(#x){min-height:44px;padding:0 16px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:transparent;color:var(--ink);font-size:var(--fs-label,13px);font-weight:600}
+
 /* Tomorrow at a glance: one card on the start page, in the studio and on the wall. */
 :host .tomorrow-card:not(#x#y){display:grid;gap:12px;min-width:0;margin:0;padding:16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--page-card-radius,20px);background:var(--surface);color:var(--ink)}
 :host main .tomorrow-card:not(#x#y):not(.is-wall){margin-block-end:16px}

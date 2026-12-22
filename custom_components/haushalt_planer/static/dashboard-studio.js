@@ -1,11 +1,11 @@
-import {paintAvatar} from './person-photo.js?v=0.88.1';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.88.1';
-import {renderDailyBrief} from './ai-ui.js?v=0.88.1';
+import {paintAvatar} from './person-photo.js?v=0.89.0';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.89.0';
+import {renderDailyBrief} from './ai-ui.js?v=0.89.0';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.88.1';
+import {navIconSvg} from './design-system.js?v=0.89.0';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -167,7 +167,8 @@ function dashboardScope(p,t,main,h,grid,hero){
    (hero.querySelector('.today-hero-actions')||hero).append(button);
   },
   placeToolbar(entry){(main.querySelector('.today-card-settings')||hero).after(entry)},
-  moreExtras(panel){const fields=h.homeLayoutFields?.(p,t);if(!fields)return;const box=h.el(p,'div');box.className='studio-start-options';box.dataset.studioStartOptions='true';box.append(h.el(p,'h4',t('Startansicht','Start view')),fields);panel.append(box)},
+  moreExtras(panel){const fields=h.homeLayoutFields?.(p,t);if(!fields)return;const box=h.el(p,'div');box.className='studio-start-options';box.dataset.studioStartOptions='true';box.append(h.el(p,'h4',t('Startansicht','Start view')),fields);
+   const evening=h.el(p,'label'),tick=h.el(p,'input');evening.className='studio-evening';tick.type='checkbox';tick.dataset.studioEvening='true';tick.checked=h.todayCards(p).tomorrow;tick.disabled=p.busy||p.demoActive;tick.addEventListener('change',()=>h.setTodayCard(p,'tomorrow',tick.checked));evening.append(tick,h.el(p,'span',t('Abends Morgen im Blick zeigen','Show tomorrow at a glance in the evening')));fields.append(evening);panel.append(box)},
   beforeMount(){
    const legacySettings=main.querySelector('.today-card-settings');
    for(const input of legacySettings?.querySelectorAll('[data-today-card-toggle]')||[])input.closest('label').hidden=true;

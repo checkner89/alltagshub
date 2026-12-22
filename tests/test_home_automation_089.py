@@ -228,6 +228,7 @@ class Tomorrow(unittest.TestCase):
         data=kitchen(); seen=[]
         while (v:=t.tomorrow_view(data,START,skip=seen))['suggestion']: seen.append(v['suggestion']['recipe_id'])
         self.assertEqual(sorted(seen),['fast','other','slow'])
+        self.assertTrue(t.tomorrow_view(data,START)['more']); self.assertFalse(t.tomorrow_view(data,START,skip=seen[:2])['more'])
         for bad in ('x',[1],['']*2,['a']*51):
             with self.assertRaises(ValueError): t.tomorrow_view(data,START,skip=bad)
     def test_one_tap_plans_everything_once(self):

@@ -1,19 +1,19 @@
-import {paintAvatar,personStack} from './person-photo.js?v=0.88.1';
-import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.88.1';
-import {marketChoices} from './kitchen-studio.js?v=0.88.1';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.88.1';
-import {progressLayout} from './progress-ui.js?v=0.88.1';
-import {SETTINGS_CSS} from './design-rules.js?v=0.88.1';
-import {installTaskWorkspace} from './task-workspace.js?v=0.88.1';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.88.1';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.88.1';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.88.1';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.88.1';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS} from './design-rules.js?v=0.88.1';
-import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.88.1';
-import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.88.1';
-import {phoneViewport} from './mobile-ui.js?v=0.88.1';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.88.1';
+import {paintAvatar,personStack} from './person-photo.js?v=0.89.0';
+import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.89.0';
+import {marketChoices} from './kitchen-studio.js?v=0.89.0';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.89.0';
+import {progressLayout} from './progress-ui.js?v=0.89.0';
+import {SETTINGS_CSS} from './design-rules.js?v=0.89.0';
+import {installTaskWorkspace} from './task-workspace.js?v=0.89.0';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.89.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.89.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.89.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.89.0';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS} from './design-rules.js?v=0.89.0';
+import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.89.0';
+import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.89.0';
+import {phoneViewport} from './mobile-ui.js?v=0.89.0';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.89.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -1137,7 +1137,14 @@ function studioCards(p){
 }
 // Reminder rows for studio widgets outside the start page.
 function hintsBox(p,t){const box=el(p,'div');box.className='today-attention';const available=new Map(p.navigationGroups().flatMap(g=>g[3])),external=available.has('meals')?externalTodayMeals(p,p.data):{ready:true,items:[]};intelligentToday(p,t,box,available,external.ready?external.items.length:1);return box}
-export const studioHelpers={el,btn,go,record,permitted,todayCards,phoneViewport,updateWallClock,homeLayoutFields,hintsBox,externalTodayMeals};
+// The evening card steps back for its own widget and never adds itself to an arranged wall tablet.
+function eveningCard(p){
+ const device=studioDevice(p),own=p.dashboardLayout?.studio?.[device];
+ if(!todayCards(p).tomorrow||record(p).studioDraft||!isEvening(p))return false;
+ return !Array.isArray(own)||(!['tablet','kiosk'].includes(device)&&!own.some(x=>x.id==='tomorrow'));
+}
+function setTodayCard(p,key,value){const next=cleanTodayCards({...todayCards(p),[key]:value});record(p).todayCards=next;try{localStorage.setItem('alltagshub:today-cards:v1:'+p.hass.user.id,JSON.stringify(next))}catch{}}
+export const studioHelpers={setTodayCard,el,btn,go,record,permitted,todayCards,phoneViewport,updateWallClock,homeLayoutFields,hintsBox,externalTodayMeals};
 function dashboardStudio(p,t,main){renderStudio(p,t,main,studioHelpers)}
 
 function dashboard(p,t,main){
@@ -1168,7 +1175,7 @@ function dashboard(p,t,main){
  const primary=el(p,'div'),secondary=el(p,'div');primary.className='today-primary';secondary.className='today-secondary';for(const child of [...grid.children])if(child!==tasks)secondary.append(child);primary.append(tasks);grid.append(primary,secondary);
  const actions=el(p,'div');actions.className='experience-quick';const choices=p.quickOptions?.()||[];
  for(const [key,name] of choices){const b=btn(p,'+ '+name,()=>{if(permitted(p)&&!p.hasActiveEditor()&&!p.busy&&!p.activeDialog)p.quickCreate(key)});b.dataset.experienceQuick=key;b.disabled=p.busy;actions.append(b)}if(cards.quick&&actions.children.length){const quick=el(p,'div');quick.className='experience-today-quick';const toggle=el(p,'details');toggle.append(el(p,'summary',t('Schnell erfassen','Quick add')));const quickTitle=el(p,'h3',t('Schnell erfassen','Quick add'));quickTitle.className='today-quick-title';quick.append(quickTitle,toggle,actions);primary.append(quick);toggle.open=record(p).quickOpen??false;toggle.addEventListener('toggle',()=>{if(toggle.isConnected)record(p).quickOpen=toggle.open});}
- if(cards.hints){const attention=el(p,'div');attention.className='today-attention';intelligentToday(p,t,attention,available,externalMeals.ready?externalMeals.items.length:1);if(attention.children.length)grid.before(attention)}if(cards.tomorrow&&!record(p).studioDraft&&isEvening(p)&&!Array.isArray(p.dashboardLayout?.studio?.[studioDevice(p)]))grid.before(tomorrowCard(p,t,{calendars:p.calendarSelection?.()||[]}));secondary.hidden=!secondary.children.length;grid.dataset.hasSecondary=String(!secondary.hidden);const dashboardGrid=main.querySelector('.dashboard-grid');if(dashboardGrid&&!dashboardGrid.querySelector('.dashboard-card'))dashboardGrid.hidden=true;const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section);return summary
+ if(cards.hints){const attention=el(p,'div');attention.className='today-attention';intelligentToday(p,t,attention,available,externalMeals.ready?externalMeals.items.length:1);if(attention.children.length)grid.before(attention)}if(eveningCard(p))grid.before(tomorrowCard(p,t,{calendars:p.calendarSelection?.()||[]}));secondary.hidden=!secondary.children.length;grid.dataset.hasSecondary=String(!secondary.hidden);const dashboardGrid=main.querySelector('.dashboard-grid');if(dashboardGrid&&!dashboardGrid.querySelector('.dashboard-card'))dashboardGrid.hidden=true;const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section);return summary
 }
 export function shoppingBatch(text,listId=''){
  if(typeof text!=='string'||text.length>12000)throw Error('Invalid text');

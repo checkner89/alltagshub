@@ -103,6 +103,7 @@ The week header has one row for moving between weeks and one row of equal button
 - Keyboard focus: a solid 3 px accent outline with 2 px offset on every control, never only a shadow. Search fields show it on the wrapper.
 - Contrast: text, muted text and accent text reach 4.5:1 on background, surface and accent-soft in every palette, light and dark; field borders reach 3:1. `tests/theme.test.mjs` checks this.
 - Motion: with “reduce motion” switched on in the system, animations and transitions are off.
+- Calm display: with `data-effects="light"` on the panel (chosen under Device settings, or automatic on slow devices) animations, transitions and background blur are off. Never hide information behind motion or blur, and keep surfaces readable without `backdrop-filter`.
 - Every icon-only button has an `aria-label` that names its object.
 
 ## Spacing of fields

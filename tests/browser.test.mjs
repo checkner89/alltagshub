@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -1298,7 +1298,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.locator('.meal-workspace .meal-grid .meal-day').count(),7);assert.equal(await page.locator('.meal-workspace').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),2);
    assert.ok(await page.locator('.meal-workspace-side .meal-templates').isVisible());assert.ok(await page.locator('.meal-workspace-side .ai-main').isVisible());assert.equal(await page.locator('.pageintro .ai-context-trigger').count(),0);
    for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:950});await noOverflow(page)}
-   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['modules','rooms','shopping','sources','vacations','calendar','notifications','access','wall','backup','import','security','help','support','danger']);
+   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['home','modules','rooms','shopping','sources','vacations','calendar','notifications','access','wall','backup','import','security','help','support','danger']);
    const draft=await page.evaluate(()=>window.panel.draftFingerprint(window.panel.draft));
    await route(page,'edit-ai');assert.equal(await page.evaluate(()=>window.panel.editTab),'ai');assert.equal(await page.locator('nav [data-action="edit-ai"][aria-current="page"]').count(),1);
    assert.equal(await page.locator('[data-settings-group="modules"]').count(),0);assert.ok(await page.locator('[data-settings-group="ai"]').isVisible());assert.ok(await page.locator('[data-settings-group="integration"]').isVisible());
@@ -2400,9 +2400,9 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     access:{role:'admin',managed:false,restricted:false,others:true,person_id:'a',actions:['configure','toggle']}};
    let points=3;window.calls=[];
    h.hass={user:{id:'live-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states,services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{
-    window.calls.push(structuredClone(v));const p=v.payload||{};
+    window.calls.push(structuredClone(v));const p=v.payload||{};const own=window.answer?.(v,data);if(own!==undefined)return own;
     if(v.type.endsWith('/get'))return structuredClone(data);
-    if(v.type.endsWith('/change')&&p.action==='configure'){Object.assign(data.preferences,p.preferences);data.revision++;return structuredClone(data)}
+    if(v.type.endsWith('/change')&&p.action==='configure'){Object.assign(data.preferences,p.preferences);if(window.answer&&p.tasks)data.tasks=structuredClone(p.tasks);data.revision++;return structuredClone(data)}
     if(v.type.endsWith('/reward')){if(p.action==='adjust'){points+=p.amount;data.revision++}return {revision:data.revision,available:points,earned:points,spent:0,rewards:[],redemptions:[],adjustments:[]}}
     if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',...(Object.keys(states).length?{calendars:{ids:Object.keys(states),kinds:{},dashboard:true,people:{}}}:{})};
     if(v.type.endsWith('/wall'))return {pin:false,wait:0};
@@ -2566,6 +2566,137 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  });
 
  // Drawn scenes, the captioned layout choice, pictures for diners and equal distances.
+ // 0.89: appointments, dinner, shopping and chores for tomorrow on one card, planned with one tap.
+ for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.89 tomorrow at a glance '+(phone?'phone':'desktop'),async()=>{
+  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:900},hasTouch:phone,isMobile:phone,timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await page.clock.install({time:new Date('2026-11-29T16:20:00+01:00')});
+   await openSettingsPanel(page,lang,{pantry_enabled:true,recipes_enabled:true},{'calendar.family':{state:'off',attributes:{friendly_name:de?'Familie':'Family'}}});
+   await page.evaluate(de=>{
+    let busy=2,planned=false;window.tomorrowCalls=[];
+    window.answer=(v,data)=>{const p=v.payload||{};data.access.actions=['configure','toggle','meal_add','shopping_add'];
+     if(v.type.endsWith('/calendar_read')&&p.rolling){if(busy-->0)throw {code:'busy',message:'Calendar request already running'};return {events:[{calendar:'calendar.family',summary:de?'Training':'Football practice',start:'2026-11-30T17:00:00+01:00',end:'2026-11-30T18:00:00+01:00'},{calendar:'calendar.family',summary:'Later',start:'2026-12-02T17:00:00+01:00',end:'2026-12-02T18:00:00+01:00'}],failed:[]}}
+     if(!v.type.endsWith('/home'))return;
+     window.tomorrowCalls.push(p);
+     if(p.action==='tomorrow_plan'){planned=true;data.revision++;return {planned:true,added:1}}
+     const other=p.skip?.includes('r1'),dish=other?{recipe_id:'r2',title:de?'Kürbissuppe':'Pumpkin soup',minutes:35,servings:2,quick:false}:{recipe_id:'r1',title:de?'Spinatnudeln':'Spinach pasta',minutes:20,servings:2,quick:p.quick};
+     return {date:'2026-11-30',revision:data.revision,vacation:false,meals:planned?[{id:'m9',slot:'dinner',title:dish.title,recipe_id:'r1',minutes:20}]:[],suggestion:planned?null:dish,more:!other,missing:[{name:de?'Sahne':'Cream',quantity:'200',unit:'ml',on_list:planned}],check:0,expiring:[{name:de?'Spinat':'Spinach',expiry:'2026-11-30',used:true}],tasks:[{id:'t1',name:de?'Müll rausbringen':'Take out the bins',person:'a',person_name:'Alex',minutes:5},{id:'t2',name:de?'Bad putzen':'Clean the bathroom',person:'',person_name:'',minutes:20}],open_today:1,away_tasks:0}};
+    const p=window.panel;p.draft=null;p.tab='dashboard';p.load(true)},de);
+   await page.waitForFunction(()=>!window.panel.busy);assert.equal(await page.locator('[data-tomorrow]').count(),0,'not before the evening');
+   await page.clock.setFixedTime(new Date('2026-11-29T18:20:00+01:00'));await page.evaluate(()=>window.panel.render());
+   const card=page.locator('main [data-tomorrow]');await card.waitFor();
+   for(let i=0;i<14&&!await card.locator('[data-tomorrow-idea]').count();i++)await page.clock.runFor(500);
+   await card.locator('[data-tomorrow-idea]').waitFor();
+   const text=await card.innerText();for(const word of de?['Morgen im Blick','Training','17:00','Spinatnudeln','Sahne','Spinat','Müll rausbringen','Noch offen, wer es macht','Abends steht etwas an']:['Tomorrow at a glance','Football practice','17:00','Spinach pasta','Cream','Spinach','Take out the bins','Not assigned yet','Something is on in the evening'])assert.ok(text.includes(word),word);
+   assert.ok(!text.includes('Later'));assert.equal(await page.evaluate(()=>window.tomorrowCalls.at(-1).quick),true,'an early evening appointment asks for a quick dish');
+   assert.ok(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/calendar_read')&&v.payload.rolling).length)>=3,'a busy calendar is asked again');
+   await noOverflow(page);await card.evaluate(n=>n.scrollIntoView({block:'center'}));
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-tomorrow'+(phone?'-phone':'')+'.png',import.meta.url).pathname,animations:'disabled'});
+   await card.getByRole('button',{name:de?'Anderer Vorschlag':'Another suggestion'}).click();
+   for(let i=0;i<8&&await card.locator('[data-tomorrow-idea="r2"]').count()===0;i++)await page.clock.runFor(400);
+   assert.equal(await card.locator('[data-tomorrow-idea]').getAttribute('data-tomorrow-idea'),'r2');
+   const go=card.locator('[data-tomorrow-go]');assert.equal(await go.innerText(),de?'Alles übernehmen':'Plan it all');assert.ok((await go.boundingBox()).height>=44);await go.click();
+   for(let i=0;i<8&&await card.locator('.tomorrow-message').count()===0;i++)await page.clock.runFor(400);
+   const sent=await page.evaluate(()=>window.tomorrowCalls.find(p=>p.action==='tomorrow_plan'));assert.equal(sent.recipe_id,'r2');assert.equal(sent.shop,true);assert.equal(sent.date,'2026-11-30');
+   assert.match(await card.innerText(),de?/Eingeplant, der Einkauf steht auf der Liste/:/Planned, the shopping is on the list/);
+   // An own arrangement keeps the evening card, unless it is switched off or the widget is placed.
+   const shown=layout=>page.evaluate(layout=>{const p=window.panel,d=innerWidth<900?'mobile':'desktop';p.dashboardLayout={...(p.dashboardLayout||{order:[],visible:[],person:'',start:'dashboard'}),studio:{[d]:layout}};p.render();return p.shadowRoot.querySelectorAll('main [data-tomorrow]').length},layout);
+   assert.equal(await shown([{id:'tasks',size:'l'}]),1);assert.equal(await shown([{id:'tasks',size:'l'},{id:'tomorrow',size:'l'}]),1,'never twice');await shown([{id:'tasks',size:'l'}]);
+   page.setDefaultTimeout(5000);await page.getByRole('button',{name:de?'Startseite anpassen':'Customize start page'}).filter({visible:true}).first().click();
+   await page.locator('[data-studio-focus=panel-more]').click();const evening=page.locator('[data-studio-evening]');assert.equal(await evening.isChecked(),true);await evening.uncheck();
+   await page.getByRole('button',{name:de?'Abbrechen':'Cancel',exact:true}).filter({visible:true}).first().click();await page.clock.runFor(300);assert.equal(await page.locator('main [data-tomorrow]').count(),0,'switched off');
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' 0.89 tomorrow on the wall keeps private titles out',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:800},timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await page.clock.install({time:new Date('2026-11-29T18:20:00+01:00')});await openSettingsPanel(page,lang,{wall_tomorrow:true,wall_idle:0},{'calendar.family':{state:'off',attributes:{}}});
+   await page.evaluate(()=>{Element.prototype.requestFullscreen=async()=>{};window.answer=(v,data)=>{const p=v.payload||{};data.access.actions=['configure','toggle','meal_add','shopping_add'];if(v.type.endsWith('/calendar_read'))return {events:[{calendar:'calendar.family',summary:'Secret party',start:'2026-11-30T12:00:00+01:00',end:'2026-11-30T13:00:00+01:00'}],failed:[]};if(v.type.endsWith('/home'))return {date:'2026-11-30',revision:data.revision,vacation:false,meals:[{id:'m',slot:'dinner',title:'Soup',recipe_id:'r',minutes:20}],suggestion:null,missing:[{name:'Cream',quantity:'1',unit:'',on_list:false}],check:0,expiring:[],tasks:[],open_today:0,away_tasks:0}};const p=window.panel;p.draft=null;p.tab='dashboard';p.data.access.actions=['configure','toggle','meal_add','shopping_add'];p.render();p.shadowRoot.querySelector('.wall-launch').click()});
+   const card=page.locator('.wall [data-wall-widget=tomorrow]');await card.waitFor();for(let i=0;i<8&&!/Soup/.test(await card.innerText());i++)await page.clock.runFor(400);
+   assert.match(await card.innerText(),/Secret party/);assert.equal(await card.locator('[data-tomorrow-go]').count(),1);
+   // One more redraw of the page keeps the display standing and draws only the wall.
+   const kept=await page.evaluate(()=>{const p=window.panel,sr=p.shadowRoot,main=sr.querySelector('main');main.dataset.kept='1';p.render();return [sr.querySelector('main')?.dataset.kept,!!sr.querySelector('.wall [data-wall-widget]'),sr.querySelectorAll('style[data-wall-mode]').length]});assert.deepEqual(kept,['1',true,1]);
+   // Discreet mode keeps the time and hides what it is about, and nothing can be planned from there.
+   await page.evaluate(()=>{const p=window.panel;p.data.preferences={...p.data.preferences,wall_accessibility:{...p.data.preferences.wall_accessibility,privacy:'discreet'}};p.render()});
+   for(let i=0;i<8&&!/12:00/.test(await card.innerText());i++)await page.clock.runFor(400);
+   assert.doesNotMatch(await card.innerText(),/Secret/);assert.match(await card.innerText(),/12:00/);assert.equal(await card.locator('[data-tomorrow-go]').count(),0);
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ // 0.89: devices, lights and rewards in everyday words.
+ const homeStates=de=>({'sensor.washer_status':{state:'running',attributes:{friendly_name:de?'Waschmaschine Status':'Washing machine status',options:['running','finished']}},'sensor.dryer_power':{state:'640',attributes:{friendly_name:de?'Trockner Leistung':'Dryer power',unit_of_measurement:'W',device_class:'power'}},'light.living':{state:'on',attributes:{friendly_name:de?'Wohnzimmer':'Living room'}},'light.hall':{state:'off',attributes:{friendly_name:de?'Flur':'Hallway'}},'media_player.kitchen':{state:'idle',attributes:{friendly_name:de?'Küche':'Kitchen'}},'tts.local':{state:'unknown',attributes:{friendly_name:'Piper'}},'switch.tv':{state:'off',attributes:{friendly_name:de?'Fernseher':'TV'}}});
+ for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.89 devices, lights and voice '+(phone?'phone':'desktop'),async()=>{
+  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:1000},hasTouch:phone,isMobile:phone}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  const capture=name=>process.env.ALLTAGSHUB_CAPTURE==='1'&&!phone?page.screenshot({path:new URL('../assets/screenshots/'+lang+'-'+name+'.png',import.meta.url).pathname,animations:'disabled'}):null;
+  try{
+   await openSettingsPanel(page,lang,{},homeStates(de));await page.evaluate(()=>{window.answer=v=>v.type.endsWith('/home')?{started:true}:undefined;window.panel.hass={...window.panel.hass,themes:{darkMode:false}}});
+   // Found by an everyday word.
+   await page.locator('[data-settings-search]').fill(de?'Waschmaschine':'washing machine');await page.locator('.settings-result:not([hidden])').first().click();
+   const group=page.locator('[data-settings-group=home]');await group.locator('[data-device-task-add]').waitFor();await group.locator('[data-device-task-add]').click();
+   const dialog=page.locator('.device-task-dialog');await dialog.waitFor();const field=k=>dialog.locator('[data-device-task="'+k+'"]');
+   assert.equal(await field('entity').inputValue(),'sensor.washer_status','the likeliest device is chosen');assert.equal(await field('to').inputValue(),'finished');assert.equal(await field('name').inputValue(),de?'Wäsche aufhängen':'Hang up the laundry');assert.equal(await field('who').inputValue(),'@home');
+   assert.ok(await dialog.evaluate(n=>n.scrollWidth<=n.clientWidth+1));for(const b of await dialog.locator('[data-device-kind]').all())assert.ok(await b.evaluate(n=>n.scrollWidth<=n.clientWidth+1&&n.getBoundingClientRect().height>=44));await capture('device-task');
+   // A power reading asks for a limit in place of a state.
+   await dialog.locator('[data-device-kind=dryer]').click();assert.equal(await field('entity').inputValue(),'sensor.dryer_power');assert.equal(await field('name').inputValue(),de?'Wäsche zusammenlegen':'Fold the laundry');
+   await field('hold').fill('0');await dialog.locator('button[type=submit]').click();assert.match(await dialog.locator('[role=alert]').innerText(),/120/);await field('hold').fill('4');await field('below').fill('5');await field('who').selectOption('s');await dialog.locator('button[type=submit]').click();await dialog.waitFor({state:'detached'});
+   await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='configure'));const saved=await page.evaluate(()=>window.calls.findLast(v=>v.payload?.action==='configure').payload.tasks.at(-1));
+   assert.deepEqual(saved.create_trigger,{kind:'below',entity:'sensor.dryer_power',below:5,hold:4});assert.equal(saved.event_only,true);assert.equal(saved.planned,true);assert.equal(saved.fixed,'s');assert.equal(saved.event_repeat,true);assert.equal(saved.event_notify,true);
+   await page.waitForFunction(()=>!window.panel.busy);const done=page.locator('dialog.app-dialog button');if(await done.count())await done.last().click();
+   await group.locator('[data-device-task-row]').waitFor();
+   // Celebrations: off by default, names off by default.
+   await group.locator('[data-celebration=enabled]').click();assert.equal(await group.locator('[data-celebration=names]').isChecked(),false);
+   await group.locator('details[data-part="celebration-lights"]>summary').click();await group.locator('[data-celebration="lights:light.living"]').click();await group.locator('[data-celebration=tts]').selectOption('tts.local');await group.locator('details[data-part="celebration-speakers"]>summary').click();await group.locator('[data-celebration="speakers:media_player.kitchen"]').click();
+   const c=await page.evaluate(()=>window.panel.draft.preferences.celebrations);assert.deepEqual([c.enabled,c.lights,c.tts,c.speakers,c.names,c.occasions],[true,['light.living'],'tts.local',['media_player.kitchen'],false,['day','reward']]);
+   assert.equal(await page.locator('[data-settings-savebar]').isVisible(),true);await group.locator('[data-celebration-test]').click();assert.match(await group.locator('[data-home-devices=celebrations] [role=status]').innerText(),de?/zuerst speichern/:/save first/);
+   await group.locator('[data-home-devices=celebrations]').evaluate(n=>n.scrollIntoView({block:'start'}));await capture('celebrations');await noOverflow(page);
+   assert.equal(await group.locator('[data-pref=reward_events]').isChecked(),false,'names never leave Alltagshub without a choice');assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' 0.89 a reward unlocks a device for a while',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang,{child_rewards_enabled:true},homeStates(de));
+   await page.evaluate(()=>{const shop={available:80,rewards:[],archived:[],requests:[],sessions:[],revision:1};window.rewardCalls=[];
+    window.answer=v=>{if(!v.type.endsWith('/reward'))return;const p=v.payload;window.rewardCalls.push(p);if(p.action==='child_admin_add')shop.rewards=[{id:'r',title:p.title,cost:p.cost,kind:p.kind,device:p.device,device_minutes:p.device.minutes}],shop.sessions=[{id:'x',title:p.title,minutes:p.device.minutes,until:new Date(Date.now()+18*60000).toISOString()}];if(p.action==='child_admin_stop')shop.sessions=[];return structuredClone(shop)};
+    const p=window.panel;p.draft=null;p.accessAdmin={revision:1,profiles:[{id:'live-fixture',name:'Alex',role:'admin',person_id:'a',modules:[]},{id:'kid',name:'Mia',role:'child',child_dashboard:'explorer',person_id:'s',modules:[]}],devices:[],people:[],modules:[]};p.render()});
+   const panel=page.locator('[data-access-user=kid] .child-reward-panel');await panel.evaluate(n=>{for(let d=n;d;d=d.parentElement)if(d.localName==='details')d.open=true});await panel.getByRole('button',{name:de?'Belohnungen laden':'Load rewards'}).click();
+   await panel.locator('input[maxlength="120"]').first().fill(de?'30 Minuten Fernsehen':'30 minutes of TV');const minutes=panel.locator('[data-reward-minutes]').first();assert.equal(await minutes.isVisible(),false);
+   await panel.locator('[data-reward-device]').first().selectOption('switch.tv');assert.equal(await minutes.isVisible(),true);await minutes.fill('0');const add=panel.getByRole('button',{name:de?'Belohnung hinzufügen':'Add reward'});await add.click();assert.equal(await page.evaluate(()=>window.rewardCalls.some(p=>p.action==='child_admin_add')),false,'0 minutes are not accepted');
+   await minutes.fill('30');await add.click();await panel.locator('.reward-running').waitFor();
+   assert.deepEqual(await page.evaluate(()=>window.rewardCalls.find(p=>p.action==='child_admin_add').device),{entity:'switch.tv',minutes:30});assert.match(await panel.locator('.reward-running').innerText(),/18/);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await panel.locator('.reward-running').evaluate(n=>n.scrollIntoView({block:'center'}));await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-reward-device.png',import.meta.url).pathname,animations:'disabled'})}
+   await panel.locator('[data-reward-stop]').click();await page.waitForFunction(()=>window.rewardCalls.some(p=>p.action==='child_admin_stop'&&p.id==='x'));await panel.locator('.reward-running').waitFor({state:'detached'});assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' 0.89 calm display for slow tablets',async()=>{
+  const page=await browser.newPage({viewport:{width:1024,height:768}});const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang);await page.evaluate(()=>{const p=window.panel;p.draft=null;p.tab='dashboard';p.render()});
+   const effects=()=>page.evaluate(()=>window.panel.getAttribute('data-effects')||'full');
+   assert.equal(await effects(),'full');
+   // Measured as slow: automatic turns calm, and the settings say so.
+   await page.evaluate(()=>{localStorage.setItem('alltagshub:speed:v1',JSON.stringify([400,420,390,410,405,400]));window.panel.render()});
+   if(await effects()!=='light'){await page.reload();await openSettingsPanel(page,lang);await page.evaluate(()=>{const p=window.panel;p.draft=null;p.tab='dashboard';p.render()})}
+   assert.equal(await effects(),'light');
+   await page.evaluate(()=>window.panel.openDeviceSettings());const note=page.locator('[data-effects-note]');await note.waitFor();assert.match(await note.innerText(),de?/gerade aus/:/off on this device/);
+   await page.locator('.device-settings select:has(option[value=light]):has(option[value=full])').selectOption('full');assert.equal(await effects(),'full','the own choice wins');
+   const {slowDevice}=await page.evaluate(async()=>{const m=await import('/device-ui.js');return {slowDevice:[m.slowDevice([400,410,420,390,400]),m.slowDevice([400,410]),m.slowDevice([40,60,50,900,45])]}});assert.deepEqual(slowDevice,[true,false,false]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' 0.89 task editor: gap between repetitions and whoever is home',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang);await page.waitForFunction(()=>window.panel.draft&&!window.panel.busy);await page.evaluate(()=>{const p=window.panel;p.data.tasks=[{id:'t',name:'Vacuum',description:'',planned:true,priority:'normal',checklist:[],days:[0,1,2,3,4,5,6],count:1,minutes:10,mode:'weekly',every:1,fixed:''}];p.draft=null;p.tab='my-tasks';p.render()});await page.evaluate(()=>window.panel.openTaskEditor('t'));await page.waitForFunction(()=>window.panel.draft&&window.panel.taskFocusId==='t');
+   await page.evaluate(()=>window.panel.shadowRoot.querySelectorAll('main details').forEach(d=>d.open=true));
+   const gap=page.locator('[data-field=min_gap_days][data-id=t]');await gap.fill('3');assert.equal(await page.evaluate(()=>window.panel.draft.tasks[0].min_gap_days),3);
+   const mode=page.locator('main select:has(option[value=home])');await mode.selectOption('home');assert.equal(await page.evaluate(()=>window.panel.draft.tasks[0].allocation),'home');assert.match(await mode.innerText(),de?/Wer gerade zu Hause ist/:/Whoever is home/);
+   await page.evaluate(()=>{const p=window.panel;p.draft=null;p.taskFocusId=null;p.tab='my-tasks';p.openSettings('edit-people')});await page.waitForFunction(()=>window.panel.draft&&window.panel.editTab==='people');await page.evaluate(()=>{const p=window.panel;p.shadowRoot.querySelectorAll('main details').forEach(d=>d.open=true)});
+   const tick=page.locator('[data-reminder-tomorrow]').first();await tick.click();assert.equal(await page.evaluate(()=>window.panel.draft.people[0].reminder.tomorrow),true);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
  for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.88.1 wall scenes and faces '+(phone?'phone':'desktop'),async()=>{
   const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:800},hasTouch:phone,isMobile:phone,timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
   const capture=name=>process.env.ALLTAGSHUB_CAPTURE==='1'&&!phone?page.screenshot({path:new URL('../assets/screenshots/'+lang+'-'+name+'.png',import.meta.url).pathname,animations:'disabled'}):null;

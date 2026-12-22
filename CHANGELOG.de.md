@@ -2,6 +2,35 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.89.0
+
+Morgen im Blick, Geräte legen Aufgaben an, und aus einer Belohnung wird echte Fernsehzeit. Langsame Wandtablets laufen flüssiger.
+
+### Neu
+
+- **Startseite:** Ab 17 Uhr zeigt „Morgen im Blick“ Termine, Abendessen, fehlende Zutaten, Vorräte, die bald weg müssen, und Aufgaben. Ist noch kein Abendessen geplant, kommt ein Vorschlag aus euren eigenen Rezepten. Ein Tipp plant alles und füllt die Einkaufsliste. Berechnet wird das in eurem Home Assistant, ohne KI.
+- **Wanddisplay:** Dieselbe Übersicht gibt es als Widget. In der diskreten Ansicht fehlen die Titel.
+- **Erinnerungen:** Abends kommt die Vorschau auf morgen auf Wunsch aufs Handy.
+- **Geräte, Licht & Ansagen:** Die Waschmaschine ist fertig, und „Wäsche aufhängen“ steht bei jemandem auf der Liste, der zu Hause ist. Einrichten kannst du das in den Einstellungen, ohne YAML. Es klappt auch mit einem Strommesser.
+- **Geräte, Licht & Ansagen:** Feiert geschaffte Tage und eingelöste Belohnungen mit Lampen und einer Ansage. Danach ist das Licht wie vorher. Zunächst ausgeschaltet.
+- **Belohnungen:** Verbinde eine Belohnung mit einem Gerät, zum Beispiel 30 Minuten Fernsehen. Nach deiner Freigabe geht es an und nach der Zeit von selbst wieder aus.
+- **Aufgaben:** Lege fest, wie viele Tage nach dem Erledigen frei bleiben, bevor eine Aufgabe wiederkommt.
+- **Aufgaben:** Neu bei der Verteilung ist „Wer gerade zu Hause ist“.
+- **Home Assistant:** Die Aktionen `add_task`, `add_recipe` und `plan_meal` legen aus euren Automationen Aufgaben, Rezepte und Mahlzeiten an. Das neue Ereignis `alltagshub_reward_granted` sagt, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann.
+
+### Verbessert
+
+- **Wanddisplay:** Seiten werden in einem Zug gezeichnet und nur dort, wo etwas zu sehen ist. Langsame Tablets reagieren dadurch schneller.
+- **Geräteeinstellungen:** Neu ist die Auswahl Effekte mit Automatisch, Alle und Ruhig und schnell. Automatisch schaltet Bewegung und Unschärfe ab, wenn ein Gerät deutlich zu langsam ist.
+- **Sprachen:** Ältere Texte, die noch englisch waren, erscheinen jetzt auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch.
+
+### Technisches
+
+- Gemessen mit sechsfach gebremstem Prozessor: Das Wanddisplay ist in rund 80 statt 355 Millisekunden neu gezeichnet, Startseite, Kalender und Einkaufsliste in etwa 170 bis 230 statt 290 bis 430.
+- Eine laufende Belohnung übersteht einen Neustart, und das Gerät geht trotzdem pünktlich aus.
+- Backups behalten laufende Belohnungen, stellen aber nie die Verknüpfung zu einem Gerät wieder her.
+- Neue Tests prüfen Geräteaufgaben, Belohnungen, das Feiern, Morgen im Blick und die ruhige Anzeige.
+
 ## 0.88.1
 
 Fertige Landschaften für das Wanddisplay, Profilbilder beim Essen und saubere Abstände auf mehreren Seiten.

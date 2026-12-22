@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.88.1-115e55" alt="Version 0.88.1">
+<img src="https://img.shields.io/badge/Version-0.89.0-115e55" alt="Version 0.89.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="100%" alt="Today page with tasks, appointments, meals and shopping"></p>
 
-**Today.** The start page sums up your day in one line: open tasks, appointments and what is for dinner. Tick off your chores right there and see what is still missing in the kitchen. Everyone sees their own tasks first. Recurring chores are shared fairly, with rotations, substitutes and a voluntary task pool if you like.
+**Today.** The start page sums up your day in one line: open tasks, appointments and what is for dinner. Tick off your chores right there and see what is still missing in the kitchen. Everyone sees their own tasks first. In the evening, "Tomorrow at a glance" shows appointments, dinner and what is still missing, and one tap plans it all. Recurring chores are shared fairly, with rotations, substitutes and a voluntary task pool if you like.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-en.jpg" width="100%" alt="Three phones with the setup assistant, the first steps and the short page help"></p>
 
@@ -97,12 +97,14 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 | Hardware | any tablet, phone or browser | their own device | your phone |
 | Price | free | device plus subscription for extras | often a subscription |
 | Your data | stays in your Home Assistant | vendor cloud | vendor cloud |
-| Smart home | robot vacuum, washer or NFC tag tick chores off | no | no |
+| Smart home | the washer creates the task, the robot vacuum ticks it off, a reward turns on the TV | no | no |
 
 ## What you get
 
 - **Your start page:** put it together from the available widgets including weather, waste collection, notes and a tile back to your Home Assistant dashboards in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
+- **Tomorrow at a glance:** appointments, dinner, missing ingredients and tasks for tomorrow in the evening, with a suggestion from your own recipes. One tap plans it. Without AI, on the start page, the wall display and as a reminder.
+- **Devices that join in:** the washing machine is done and someone at home gets the task, no YAML needed. A reward such as 30 minutes of TV turns the device on and off again. Celebrate finished days with lights and an announcement if you like.
 - **Every page your way:** rearrange the start page and every other page with "Customize page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween, subtle, festive or playful with small animations.
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list, plus Hubits, missions, pantry, maintenance and projects if you like. Arrange everything live by dragging. Or show only the calendar, by person or together. Six drawn landscapes or your own background pictures, photo frame, dimmer at night, child lock with a PIN.
@@ -123,7 +125,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 - `todo.alltagshub_einkaufsliste` and `todo.alltagshub_aufgaben`: shopping list and this week's chores as native to-do lists, for the built-in to-do card and Assist.
 - `calendar.alltagshub_haushaltsplan` and `calendar.alltagshub_essensplan` for any calendar card.
 - **Assist answers out of the box:** “What's for dinner today?”, “What does Mia have to do today?”, “What's on the shopping list?”, “Take out the trash is done”. In German too.
-- Actions `haushalt_planer.complete_task` and `haushalt_planer.add_shopping_item` (direct user calls require unrestricted shared access; system automations remain supported), events `haushalt_planer_task_completed` and `haushalt_planer_shopping_item_added`: NFC tag on the bin, a button at the door, “robot vacuum finished”.
+- Actions `haushalt_planer.complete_task`, `add_task`, `add_shopping_item`, `add_recipe` and `plan_meal` (direct user calls require unrestricted shared access; system automations remain supported), events `haushalt_planer_task_completed` and `haushalt_planer_shopping_item_added`: NFC tag on the bin, a button at the door, “robot vacuum finished”.
 - Uses your HA users, persons, calendars, areas and media, sensors for your dashboards, reminders through the Companion App.
 
 ```yaml

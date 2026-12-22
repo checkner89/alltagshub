@@ -1,6 +1,6 @@
-import {navIconSvg,displayDate} from './design-system.js?v=0.88.1';
-import {calendarLocalDate} from './calendar-ui.js?v=0.88.1';
-import {eventClock} from './wall-calendar.js?v=0.88.1';
+import {navIconSvg,displayDate} from './design-system.js?v=0.89.0';
+import {calendarLocalDate} from './calendar-ui.js?v=0.89.0';
+import {eventClock} from './wall-calendar.js?v=0.89.0';
 // Tomorrow at a glance: appointments, dinner, what is missing, what has to be used up and who has
 // what to do. Everything but the appointments comes from the server's household rules. Appointments
 // are read with the rights of this account and only decide here whether the evening needs a quick
