@@ -106,16 +106,22 @@ def clean_wall_accessibility(value):
         if type(result[key]) is not int or not lo<=result[key]<=hi: raise ValueError('Ungültiger Anzeigewert.')
     return result
 
+# Drawn scenes that ship with the frontend (static/wall-scenes.js).
+WALL_SCENES=('hills','mountains','sea','forest','sunset','winter')
+
 def clean_wall_background(value):
     """What is shown behind the wall cards. Empty means the default. Pictures are only named, never embedded."""
-    if not isinstance(value,dict) or set(value)-{'mode','image','dim'}: raise ValueError('Ungültiger Hintergrund.')
+    if not isinstance(value,dict) or set(value)-{'mode','image','scene','dim'}: raise ValueError('Ungültiger Hintergrund.')
     if not value: return {}
     mode=value.get('mode')
-    if mode not in ('theme','calm','gradient','plain','image'): raise ValueError('Ungültiger Hintergrund.')
-    if mode!='image': return {'mode':mode}
-    image,dim=value.get('image',''),value.get('dim',30)
-    if not isinstance(image,str) or not re.fullmatch(r'(?:[0-9a-f]{64})?',image): raise ValueError('Ungültiges Hintergrundbild.')
+    if mode not in ('theme','calm','gradient','plain','image','scene'): raise ValueError('Ungültiger Hintergrund.')
+    if mode not in ('image','scene'): return {'mode':mode}
+    image,dim=value.get('image',''),value.get('dim',30 if mode=='image' else 0)
     if type(dim) is not int or not 0<=dim<=80: raise ValueError('Ungültiger Anzeigewert.')
+    if mode=='scene':
+        if value.get('scene') not in WALL_SCENES: raise ValueError('Ungültiger Hintergrund.')
+        return {'mode':mode,'scene':value['scene'],'dim':dim}
+    if not isinstance(image,str) or not re.fullmatch(r'(?:[0-9a-f]{64})?',image): raise ValueError('Ungültiges Hintergrundbild.')
     return {'mode':mode,'image':image,'dim':dim}
 
 def clean_wall_calendar(value):

@@ -1298,7 +1298,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.88.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.88.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1456,7 +1456,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.88.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.88.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2014,7 +2014,6 @@ export const POLISH088_CSS=String.raw`
 :host .wall-cal-cell .wall-cal-event{flex-wrap:nowrap;padding:1px 6px;font-size:13px}
 :host .wall-cal-cell .wall-cal-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
 :host .wall-calendar .segmented:not(#x#y),:host .wall-calendar .segmented button:not(#x#y){border-radius:999px}
-:host .wall-display-pick:not(#x#y){flex:0 1 auto;min-width:0;margin:0;inline-size:auto;max-inline-size:min(260px,60vw);min-height:48px;border-radius:999px;padding-block:0;padding-inline-start:18px;background-color:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:16px;font-weight:600;text-overflow:ellipsis}
 :host .wall-cal-more{white-space:nowrap;font-size:13px;color:var(--muted)}
 @media(max-width:560px){:host .wall-cal-cell .wall-cal-event{block-size:8px;padding:0;background:var(--wall-event)}:host .wall-cal-cell .wall-cal-name,:host .wall-cal-more{display:none}:host .wall-calendar{padding:12px}}
 /* Hidden appointments */
@@ -2050,5 +2049,66 @@ export const POLISH088_CSS=String.raw`
  :host main .pageintro h2:not(#x#y){font-size:21px;overflow-wrap:normal}
  :host main .private-actions>button:not(#x#y){hyphens:auto;padding-inline:8px}
  :host main .calendar-filter-actions>button:not(#x#y){padding-inline:10px;overflow-wrap:normal}
+}
+/* Shopping: every card on the page keeps 12 px to the next one, in shopping mode too. */
+:host main.kitchen-shopping-page>.shopping-workspace+.shopping-budget:not(#x#y){margin-top:12px}
+:host main.experience-shopping-focus>.shopping-quick:not(#x#y){margin-block:12px}
+/* Household members as small pictures in place of long names. */
+:host .person-stack{display:inline-flex;align-items:center;flex:none;padding-inline-start:6px;vertical-align:middle}
+:host .person-face{position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:26px;height:26px;flex:none;margin-inline-start:-6px;overflow:hidden;border-radius:50%;background:var(--wall-soft,var(--accent-soft));color:var(--wall-tone,var(--accent));box-shadow:0 0 0 2px var(--surface);font-size:13px;font-weight:700;line-height:1}
+:host .person-face-more{background:var(--line);color:var(--ink);font-size:12px}
+:host .meal-people{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px;color:var(--muted);font-size:13px;font-weight:400}
+:host .meal-people-part{display:inline-flex;align-items:center;gap:6px}
+:host .today-meal-copy>.person-stack{justify-self:start;align-self:flex-start;margin-top:4px}
+:host .wall .wall-row:has(>.person-stack){align-items:center}
+:host .wall .wall-row-text{flex:1 1 auto;min-width:0}
+:host .wall .person-face{width:calc(32px*var(--wall-text-scale,1));height:calc(32px*var(--wall-text-scale,1));margin-inline-start:-5px;font-size:calc(15px*var(--wall-text-scale,1))}
+:host .wall[data-wall-eink=true] .person-face{background:#fff;color:#000;border:1px solid #000;box-shadow:none}
+/* Which layout the display shows: symbol, caption and choice in one pill. */
+:host .wall-display-choice:not(#x#y){position:relative;display:inline-flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0;max-inline-size:min(260px,60vw);min-height:52px;box-sizing:border-box;margin:0;padding:4px 14px 4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+:host .wall-display-choice:has(select:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+:host .wall-display-icon{display:grid;flex:none;width:24px;height:24px;color:var(--muted)}
+:host .wall-display-field{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+:host .wall-display-caption{color:var(--muted);font-size:13px;line-height:1.2;font-weight:400}
+/* A select keeps 4 px inside itself, so it starts 4 px earlier to line up with the caption. */
+:host .wall-display-choice>.wall-display-field>.wall-display-pick:not(#x#y){inline-size:max-content;max-inline-size:calc(100% + 4px);min-inline-size:0;height:22px;min-height:22px;margin:0;margin-inline-start:-4px;padding:0 24px 0 0;border:0;border-radius:0;background-color:transparent;background-position:right center;outline:0;box-shadow:none;color:var(--ink);font-size:16px;font-weight:600;line-height:1.2;text-indent:0;text-overflow:ellipsis}
+/* The wall itself takes the focus at the start. Nothing on it is marked before someone presses Tab. */
+:host .wall:focus:not(#x#y){outline:0}
+/* Drawn wall scenes */
+:host .wall-background-name{color:var(--ink);font-size:14px;text-align:center}
+/* The week range above already names the week. Without a second title both columns start on one line. */
+:host main .meal-workspace-title:not(#x#y){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Wall settings: the same distance between all folded groups. */
+:host main .wall-settings :is(.wall-experience-editor,.settings-part):not(#x#y){margin-block:8px}
+:host main .wall-settings>[data-wall-profiles]:not(#x#y){padding-bottom:0;margin-bottom:0}
+/* One corner size for every card that lies directly on the page: 20 px, on phones 16 px. */
+:host main:not(#x){--page-card-radius:20px}
+@media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
+:host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
+:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
+:host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
+/* Results of the audit for 0.88.1: even gaps, nothing glued together, controls of a row on one line. */
+:host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
+:host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
+:host main .project-grid:not(#x#y){margin-bottom:12px}
+:host main .project-grid>.project-card:not(#x#y),:host main .people-settings>.person-editor-card:not(#x#y){margin:0}
+:host main .organization-view>.org-grid:not(#x#y){margin-top:0}
+:host main .vehicles-view>.studio-toolbar[hidden]:not(#x#y){display:none!important}
+:host main .vehicles-view>.pageintro:not(#x#y){margin-bottom:0}
+:host main .person-editor-card :is(.member-avatar-controls,.allocation-fields):not(#x#y){margin-top:0}
+:host main .person-editor-card label+small:not(#x#y),:host main .shopping-budget>button+small:not(#x#y){display:block;margin-top:6px}
+:host main :is(.challenge-goal,.stat-person)>progress+small:not(#x#y){display:block;margin-top:6px}
+:host main .smart-stock-review:not([open])>summary:not(#x#y){margin-bottom:0}
+:host main .bank-setup>summary:not(#x#y){display:flex;align-items:center;gap:6px}
+:host main>.progress-detail:not(#x#y){margin:0 0 12px;padding:0 16px;border:1px solid var(--line);background:var(--surface)}
+:host main .experience-next .workspace-row-copy>small:not(#x#y){max-width:none}
+:host .today-meal-card>.today-meal-copy>.person-stack:not(#x#y){margin-bottom:8px}
+@media(min-width:601px){
+ :host main .day-card .task>:is(.draghandle,.task-options,.claim-button):not(#x#y){align-self:flex-start}
+ :host main .day-card .task>.draghandle:not(#x#y){min-height:44px;display:inline-grid;place-items:center}
+}
+@media(max-width:430px){
+ :host main .shopping-workflow-toolbar .experience-shopping-source>summary:not(#x#y){padding:0 2px}
+ :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x#y){padding-inline:12px}
 }
 `;

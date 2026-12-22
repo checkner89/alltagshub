@@ -1,16 +1,17 @@
-import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.88.0';
-import {marketChoices} from './kitchen-studio.js?v=0.88.0';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.88.0';
-import {progressLayout} from './progress-ui.js?v=0.88.0';
-import {SETTINGS_CSS} from './design-rules.js?v=0.88.0';
-import {installTaskWorkspace} from './task-workspace.js?v=0.88.0';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.88.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.88.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.88.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.88.0';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS} from './design-rules.js?v=0.88.0';
-import {phoneViewport} from './mobile-ui.js?v=0.88.0';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.88.0';
+import {paintAvatar,personStack} from './person-photo.js?v=0.88.1';
+import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.88.1';
+import {marketChoices} from './kitchen-studio.js?v=0.88.1';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.88.1';
+import {progressLayout} from './progress-ui.js?v=0.88.1';
+import {SETTINGS_CSS} from './design-rules.js?v=0.88.1';
+import {installTaskWorkspace} from './task-workspace.js?v=0.88.1';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.88.1';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.88.1';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.88.1';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.88.1';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS} from './design-rules.js?v=0.88.1';
+import {phoneViewport} from './mobile-ui.js?v=0.88.1';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.88.1';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -981,8 +982,8 @@ function mealDashboard(p,t,grid,data,available,external=[]){
  for(const item of items.slice(0,4)){
   const row=el(p,'article');row.className='today-meal-card'+(items.length===1?' today-meal-featured':'');
   const picture=mealPicture(p),copy=el(p,'div');copy.className='today-meal-copy';copy.append(el(p,'small',p.mealSlots?.().find(x=>x[0]===item.slot)?.[1]||''),el(p,'strong',String(item.title||'')));
-  const portions=item.servings?(p.portionLabel?.(item.servings)||String(item.servings))+' '+t('Portionen','servings'):'',diners=(data.people||[]).filter(person=>item.diners?.includes(person.id)).map(person=>person.name).join(', ');
-  const meta=el(p,'small',[portions,diners].filter(Boolean).join(' · '));copy.append(meta);row.append(picture,copy);meals.append(row);cards.push({item,row,picture,meta,portions});
+  const portions=item.servings?(p.portionLabel?.(item.servings)||String(item.servings))+' '+t('Portionen','servings'):'',diners=personStack(p,item.diners,t('Isst mit','Eating'));
+  const meta=el(p,'small',portions);copy.append(meta);if(diners)copy.append(diners);row.append(picture,copy);meals.append(row);cards.push({item,row,picture,meta,portions});
   if(canRecipe&&item.recipe_available&&item.recipe_id){
    const actions=el(p,'div');actions.className='today-meal-actions';
    const open=async cook=>{if(!permitted(p)||p.tab!=='dashboard'||p.busy||p.activeDialog||p.hasActiveEditor?.()||!p.navigationGroups().flatMap(g=>g[3]).some(([key])=>key==='recipes'))return;
@@ -1106,7 +1107,7 @@ function workspaceDashboard(p,t,main,summary){
  const quick=primary.querySelector('.experience-today-quick');if(quick){const actions=quick.querySelector('.experience-quick');for(const b of actions?.children||[]){const key=b.dataset.experienceQuick;const title=b.textContent.replace(/^\+\s*/,'');b.replaceChildren(workspaceIcon(p,key==='task'?'my-tasks':key),el(p,'span',title))}const old=quick.querySelector('.today-quick-title');const h=workspaceHead(p,'plus',t('Schnell erfassen','Quick add'),'');if(old)old.replaceWith(h);primary.append(quick)}
  if(cards.family&&(available.has('family')||available.has('people-view'))){
   const family=el(p,'div');family.className='workspace-family';const target=available.has('family')?'family':'people-view';const title=t('Familie','Family');family.append(workspaceHead(p,'family',title,'',workspaceArrow(p,title,()=>go(p,target))));
-  const openByPerson=new Map();for(const task of data.rows||[])if(task.date===data.today&&!task.done&&!task.skipped)openByPerson.set(task.person,(openByPerson.get(task.person)||0)+1);const people=(data.people||[]).filter(x=>!data.self_person||x.id===data.self_person||data.access?.others===true).slice(0,4);for(const person of people){const row=el(p,'div'),avatar=el(p,'span',String(person.name||'?').slice(0,1).toUpperCase()),body=el(p,'div');row.className='workspace-family-row';avatar.className='workspace-avatar';body.className='workspace-row-copy';body.append(el(p,'strong',person.name||''));const open=openByPerson.get(person.id)||0;body.append(el(p,'small',String(open)+' '+(open===1?t('offene Aufgabe heute','open task today'):t('offene Aufgaben heute','open tasks today'))));row.append(avatar,body);family.append(row)}
+  const openByPerson=new Map();for(const task of data.rows||[])if(task.date===data.today&&!task.done&&!task.skipped)openByPerson.set(task.person,(openByPerson.get(task.person)||0)+1);const people=(data.people||[]).filter(x=>!data.self_person||x.id===data.self_person||data.access?.others===true).slice(0,4);for(const person of people){const row=el(p,'div'),avatar=el(p,'span',String(person.name||'?').slice(0,1).toUpperCase()),body=el(p,'div');row.className='workspace-family-row';avatar.className='workspace-avatar';paintAvatar(p,avatar,person);body.className='workspace-row-copy';body.append(el(p,'strong',person.name||''));const open=openByPerson.get(person.id)||0;body.append(el(p,'small',String(open)+' '+(open===1?t('offene Aufgabe heute','open task today'):t('offene Aufgaben heute','open tasks today'))));row.append(avatar,body);family.append(row)}
   const familyPlan=main.querySelector('.family-plan-shortcut');if(familyPlan)family.append(familyPlan);if(people.length||familyPlan)column.append(family)
  }
  const familyPlan=main.querySelector(':scope > .family-plan-shortcut');if(familyPlan){if(cards.family)column.append(familyPlan);else familyPlan.remove()}
@@ -1450,7 +1451,7 @@ function shoppingFocus(p,t,main){
  const meter=el(p,'progress');meter.max=Math.max(1,items.length);meter.value=cart;meter.setAttribute('aria-label',t('Im Einkaufswagen','In cart'));
  const icon=el(p,'span');icon.className='shopping-mode-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=CART_ICON;
  banner.append(icon,label);main.prepend(banner);
- const sync=()=>{main.classList.toggle('experience-shopping-focus',state.on);banner.hidden=!state.on;editor.toggleAttribute('data-editing',!!p.shoppingDraft?.id);const focused=p.shadowRoot.activeElement,focus=focused&&editor.contains(focused)?p.captureFocus?.():null;if(state.on){if(!tools.size)decorate();if(editor!==main.lastElementChild)main.append(editor)}else{if(tools.size)restore();if(marker.nextSibling!==editor)marker.after(editor)}if(focus)p.restoreFocus?.(focus);toggle.setAttribute('aria-pressed',String(state.on));toggle.innerHTML=state.on?'':CART_ICON;toggle.append(el(p,'span',state.on?t('Beenden','Finish'):t('Einkauf starten','Start shopping')));if(state.on)banner.append(toggle,meter);else (main.querySelector('.shopping-workflow-toolbar')||intro).append(toggle);toggle.setAttribute('aria-label',state.on?t('Einkaufsmodus beenden','Exit shopping mode'):t('Einkaufsmodus starten','Start shopping mode'))};
+ const sync=()=>{main.classList.toggle('experience-shopping-focus',state.on);banner.hidden=!state.on;editor.toggleAttribute('data-editing',!!p.shoppingDraft?.id);const focused=p.shadowRoot.activeElement,focus=focused&&editor.contains(focused)?p.captureFocus?.():null;if(state.on){if(!tools.size)decorate();const budget=main.querySelector(':scope>.shopping-budget');if(budget){if(budget.previousElementSibling!==editor)budget.before(editor)}else if(editor!==main.lastElementChild)main.append(editor)}else{if(tools.size)restore();if(marker.nextSibling!==editor)marker.after(editor)}if(focus)p.restoreFocus?.(focus);toggle.setAttribute('aria-pressed',String(state.on));toggle.innerHTML=state.on?'':CART_ICON;toggle.append(el(p,'span',state.on?t('Beenden','Finish'):t('Einkauf starten','Start shopping')));if(state.on)banner.append(toggle,meter);else (main.querySelector('.shopping-workflow-toolbar')||intro).append(toggle);toggle.setAttribute('aria-label',state.on?t('Einkaufsmodus beenden','Exit shopping mode'):t('Einkaufsmodus starten','Start shopping mode'))};
  toggle.disabled=p.busy||!!p.kitchenProductDraft;sync();
 }
 
@@ -1574,6 +1575,13 @@ function kitchenWideLayout(p,t,main){
   const layout=el(p,'div'),primary=el(p,'div'),side=el(p,'aside');layout.className='meal-workspace';primary.className='meal-workspace-main';side.className='meal-workspace-side';side.setAttribute('aria-label',t('Planungshilfen','Planning tools'));
   grid.before(layout);layout.append(primary,side);
   const title=el(p,'h2',t('Deine Woche','Your week'));title.className='meal-workspace-title';primary.append(title,grid);
+  for(const slot of grid.querySelectorAll('[data-meal-people]')){
+   const ids=key=>(slot.dataset[key]||'').split(',').filter(Boolean);
+   for(const [key,text] of [['mealCook',t('Kocht','Cooking')],['mealPeople',t('Isst mit','Eating')]]){
+    const stack=personStack(p,ids(key),text);if(!stack)continue;
+    const part=el(p,'span'),caption=el(p,'span',text);part.className='meal-people-part';caption.setAttribute('aria-hidden','true');part.append(caption,stack);slot.append(part);
+   }
+  }
   if(ingredients)side.append(ingredients);if(templates)side.append(templates);
   prepareAI(t('Essensideen mit KI','Meal ideas with AI'),t('Hole dir Vorschläge für Mahlzeiten. Prüfe die Ergebnisse, bevor du sie einplanst.','Get meal suggestions. Review the results before planning them.'));
   if(ai)side.append(ai);if(!side.children.length)side.hidden=true;

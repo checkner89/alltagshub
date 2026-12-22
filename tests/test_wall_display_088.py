@@ -1,5 +1,5 @@
 """Wall display: own background pictures and the calendar view."""
-import base64,io,tempfile,unittest
+import base64,io,re,tempfile,unittest
 from pathlib import Path
 from PIL import Image
 from test_planner import planner
@@ -31,6 +31,12 @@ class Backgrounds(unittest.TestCase):
         self.assertEqual(planner.clean_wall_background({}),{}); self.assertEqual(planner.clean_wall_background({'mode':'calm','dim':9}),{'mode':'calm'}); self.assertEqual(planner.clean_wall_background({'mode':'image','image':ref}),{'mode':'image','image':ref,'dim':30})
         for bad in ({'mode':'x'},{'mode':'image','image':'/etc'},{'mode':'image','image':ref,'dim':81},{'mode':'image','image':ref,'dim':True},{'url':'http://x'},[]):
             with self.assertRaises(ValueError): planner.clean_wall_background(bad)
+        self.assertEqual(planner.clean_wall_background({'mode':'scene','scene':'hills'}),{'mode':'scene','scene':'hills','dim':0}); self.assertEqual(planner.clean_wall_background({'mode':'scene','scene':'sea','dim':20,'image':ref}),{'mode':'scene','scene':'sea','dim':20})
+        for bad in ({'mode':'scene'},{'mode':'scene','scene':'x'},{'mode':'scene','scene':['hills']},{'mode':'scene','scene':'hills','dim':81},{'mode':'scene','scene':'hills','dim':'1'}):
+            with self.assertRaises(ValueError): planner.clean_wall_background(bad)
+        shipped=(Path(planner.__file__).parent/'static'/'wall-scenes.js').read_text(encoding='utf-8')
+        self.assertEqual(tuple(re.findall(r'^ (\w+):\{name:',shipped,re.M)),planner.WALL_SCENES)
+        self.assertEqual(wb.used(planner.clean_preferences({'wall_background':{'mode':'scene','scene':'winter'}})),set())
         prefs=planner.clean_preferences({'wall_background':{'mode':'image','image':ref},'wall_profiles':[{'id':'kids','name':'Kids','background':{'mode':'image','image':other}},{'id':'hall','name':'Hall'}]})
         self.assertEqual(set(wb.used(prefs)),{ref,other}); self.assertNotIn('background',prefs['wall_profiles'][1])
 

@@ -1,9 +1,10 @@
-import {renderDailyBrief} from './ai-ui.js?v=0.88.0';
+import {paintAvatar} from './person-photo.js?v=0.88.1';
+import {renderDailyBrief} from './ai-ui.js?v=0.88.1';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.88.0';
+import {navIconSvg} from './design-system.js?v=0.88.1';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -399,7 +400,7 @@ export function renderStudioScope(p,t,main,h,scope){
    if(size==='s'){body.append(metric([...counts.values()].reduce((a,b)=>a+b,0),t('offen in der Familie','open in the family')));return}
    if(!people.length){body.append(empty(t('Keine Personen verfügbar.','No people available.')));return}
    const ul=list();ul.classList.add('studio-people');
-   for(const person of people.slice(0,size==='m'?4:12)){const li=el(p,'li');li.className='studio-row studio-person';const avatar=el(p,'span',String(person.name||'?').trim().charAt(0).toLocaleUpperCase());avatar.className='studio-avatar';const n=counts.get(person.id)||0;const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(person.name||'')),el(p,'small',n?n+' '+t('offen heute','open today'):t('Heute nichts mehr offen','Nothing else due today')));li.append(avatar,copy);ul.append(li)}
+   for(const person of people.slice(0,size==='m'?4:12)){const li=el(p,'li');li.className='studio-row studio-person';const avatar=el(p,'span',String(person.name||'?').trim().charAt(0).toLocaleUpperCase());avatar.className='studio-avatar';paintAvatar(p,avatar,person);const n=counts.get(person.id)||0;const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(person.name||'')),el(p,'small',n?n+' '+t('offen heute','open today'):t('Heute nichts mehr offen','Nothing else due today')));li.append(avatar,copy);ul.append(li)}
    body.append(ul);
   },
   projects(size,s,body){

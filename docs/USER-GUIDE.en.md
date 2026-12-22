@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.88.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.88.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -57,7 +57,7 @@ Under **Tyres, driving style and fuel details**, add road types, extras, distanc
 
 Choose the day you will eat the meal. Under **Leftovers / batch cooking**, select **Meal Prep**, **Thaw only** or **Thaw and cook a side** and set the preparation date. For the last option, enter a step such as “Cook pasta”. Saving creates a one-time preparation task and, if needed, a second task on the meal day. Edit those tasks separately if plans change. Ingredient matching stays the same.
 
-Use **+ Another dish** for a second dish at the same time. Select diners and servings for each dish. Ask Home Assistant Assist “Who is eating what today?”.
+Use **+ Another dish** for a second dish at the same time. Select diners and servings for each dish. Ask Home Assistant Assist “Who is eating what today?”. Small profile pictures in the meal plan, on the start page and on the wall display show who cooks and who eats.
 
 ![Thawing and cooking a side in the meal plan](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meal-prep.png)
 
@@ -806,9 +806,13 @@ The display can also show nothing but a family calendar, for example in the hall
 
 Every profile can have its own view: cards in the kitchen, only the calendar in the hallway.
 
-**Your own background picture**
+**Background: a scene or your own picture**
 
-Under **Settings → General → Wall display → Background** choose **Own picture** and upload a photo. **Soften picture** makes it calmer so the cards stay easy to read. A profile can have its own picture or follow the default.
+Under **Settings → General → Wall display → Background**, **Alltagshub scene** offers six ready-made landscapes: hills, mountains, sea, forest, sunset and winter. There is nothing to upload. With the dark theme, the display shows the scene at night.
+
+![Scenes for the wall display](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-scenes.png)
+
+For a photo, choose **Own picture** and upload it. **Soften picture** makes it calmer so the cards stay easy to read. A profile can have its own picture or follow the default.
 
 ![Own background picture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-background.png)
 
@@ -817,7 +821,7 @@ Under **Settings → General → Wall display → Background** choose **Own pict
 - High contrast and e-ink show no picture.
 - Pictures are not part of the Alltagshub backup. A Home Assistant backup contains them.
 
-**Switch profiles on the display:** With several profiles, the choice sits at the top right, directly next to the exit button. If the new profile shows more than the current one, for example normal instead of discreet, the display asks for the wall PIN if one is set. Turn the choice off under **Settings → Wall display → Switch profiles on the display**.
+**Switch profiles on the display:** With several profiles, the **Layout** choice sits at the top right, directly next to the exit button. It decides which layout this display shows. **Default** is the layout without a profile of its own. It has nothing to do with the person next to it. If the new profile shows more than the current one, for example normal instead of discreet, the display asks for the wall PIN if one is set. Turn the choice off under **Settings → Wall display → Switch profiles on the display**.
 
 **Screensaver & quick actions:** In the regular settings under Wall display, choose photos, a video from HA media, a camera, a sandboxed HTTPS website or clock-only mode. Cameras use the native HA player when loaded, or a local MJPEG stream, with still-image fallback on errors or reduced motion. Choose media size, fit, one of nine overlay positions and visible overlay widgets. A display profile may override the shared options. External sites must permit framing; a blank frame can always be dismissed by tapping. Add up to eight named quick buttons for public household information, emergency contacts, babysitter notes, HTTPS links, an existing HA `image.*` guest Wi-Fi QR image, a locally generated QR code or a protected note. With an active child lock, external links are view-only. Settings are never shown on the wall surface itself.
 
