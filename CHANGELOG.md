@@ -29,6 +29,29 @@ The Android app is now all of Alltagshub. Connect it once with your Home Assista
 - The app never sees your password and keeps only an encrypted session.
 - The Android app is tested against a made-up Home Assistant over an encrypted connection, on a plain computer and in the Android emulator.
 
+## 0.89.2
+
+Receipt photos are read on your device, and ticking off shopping items works at once even with poor reception.
+
+### Improved
+
+- **Shopping list:** Ticks show at once and are sent in the background. You can keep tapping without waiting, and much less data is transferred.
+- **Shopping list:** The note about waiting changes only appears when sending really takes longer.
+- **Receipts:** Choosing a photo is enough to start reading. You then land directly at the items found and see a clear message if nothing was found or the prices do not match the total.
+
+### Fixed
+
+- **Receipts:** Scanning found nothing on most systems, because it needed a program that Home Assistant OS does not include. Your device now reads the photo itself, and the picture does not leave it.
+- **Receipts:** Quantity lines, deposits, article numbers and subtotals of common shops are understood correctly.
+- **Receipts:** If the optional AI answers in an unusual format, the usable items are kept. If it fails, your device reads the photo and tells you so.
+- **Vehicles, Recipes and Calendar:** Photos of fuel receipts, recipes and invitations are read on your device too.
+
+### Under the hood
+
+- Tesseract.js and the German language data are included (Apache License 2.0) and only loaded when you read a photo.
+- Sending gives up after 20 seconds without an answer and tries again without counting a change twice.
+- New tests cover slow and dead connections and read a real receipt picture in the browser.
+
 ## 0.89.1
 
 The wall display opens right away in Safari, and Home Assistant stays responsive while you save a vehicle with a photo.

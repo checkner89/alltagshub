@@ -1,5 +1,6 @@
 import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.90.0';
 import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.90.0';
+import {photoUpload,readPhoto} from './photo-text.js?v=0.90.0';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -15,25 +16,63 @@ export function receiptMatch(name,market,products,aliases=[]){
  const suggestion=products.filter(x=>normalized(x.name).length>=3&&key.includes(normalized(x.name))).sort((a,b)=>b.name.length-a.name.length)[0];
  return {suggestion}
 }
+const AMOUNT='-?\\s?\\d{1,5}\\s?[.,:]\\s?\\d{2}(?!\\d)';
+// "1,79 B", "0,25 A *", "-1,50 AW", "3.50 2": the price at the end of a line and its tax marks.
+const PRICED=new RegExp('^(.{1,140}?)\\s+(?:€|EUR)?\\s*('+AMOUNT+')(\\s?-)?\\s*(?:€|EUR)?(?:\\s*[*#+])*(?:\\s+[A-Z0-9]{1,2}|[A-D])?(?:\\s*[*#+])*$','i');
+// "2 Stk x 1,19", "0,898 kg x 1,99 EUR/kg", "3 x 0,95": belongs to the item above or below.
+const TIMES=new RegExp('^(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(kg|g|l|ml|stk\\.?|st\\.?|stück|pcs?)?\\s*[x×*]\\s*('+AMOUNT+')\\s*(?:€|EUR)?(?:\\s*/\\s*(?:kg|g|l|ml|stk\\.?|st\\.?))?$','i');
+const TOTAL=/^(?:gesamt(?!rabatt)(?:betrag|summe)?|summe|total|zu zahlen|endbetrag|zahlbetrag)(?![a-zäöüß])/i;
+const OTHER=/^(?:mwst|ust|netto(?!\s+\D{3})|brutto|rabatt gesamt|geg(?:eben|\.)|visa|mastercard|maestro|girocard|paypal|rückgeld|bar(?:zahlung)?(?![a-zäöüß])|karte(?:nzahlung)?(?![a-zäöüß])|ec[- ]|zahlung|zwischen|steuer|change|cash|subtotal|tax|vat|card|[a-d]\s*[=:])/i;
+const unitOf=u=>['g','kg','l','ml'].includes(u)?u:'piece';
 export function parseReceipt(raw){
- const lines=[];let total=null,adjustment=0;
- for(const line of raw.split(/\r?\n/)){
-  const m=line.trim().match(/^(.{1,140}?)\s+(-?\d{1,6}[.,]\d{2})(-?)\s*(?:€|EUR)?\s*[A-D]?$/i);
-  if(!m)continue;
-  const price=cents(m[2])*(m[3]?-1:1);
-  let name=m[1].trim(),quantity=1,unit='piece';
-  if(/^(?:gesamt(?:betrag)?|summe|total|zu zahlen|endbetrag)\b/i.test(name)){total=price;continue}
-  if(total!=null||/^(?:mwst|ust|netto|brutto|rabatt gesamt|gegeben|visa|rückgeld|bar|karte|ec[- ]|zahlung|zwischen|steuer|change|cash|tax|card)\b/i.test(name))continue;
-  if(price<0){adjustment+=price;continue}
-  const q=name.match(/^(\d+(?:[.,]\d+)?)\s*([x×]{1,2}|kg|g|l|ml|stk\.?)\s+(.+)$/i)||name.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*([x×]{1,2}|kg|g|l|ml|stk\.?)(?:\s+[\d,.]+)?$/i);
-  if(q){
-   const first=/^\d+(?:[.,]\d+)?$/.test(q[1]);
-   quantity=Number(q[first?1:2].replace(',','.'));name=q[first?3:1];
-   const u=q[first?2:3].toLowerCase();unit=['g','kg','l','ml'].includes(u)?u:'piece';
+ const lines=[],unclear=[];let total=null,adjustment=0,waiting=null;
+ const amount=s=>cents(s.replace(/\s/g,'').replace(':',',')),count=s=>Number(s.replace(',','.'));
+ // Only when the sum is right: a misread line must never change the wrong item.
+ const fits=(line,x)=>Math.abs(line.cents-x.quantity*x.price)<=1.5;
+ for(const part of String(raw||'').split(/\r?\n/)){
+  const text=part.trim().replace(/\s+/g,' '),times=text.match(TIMES);
+  if(times){
+   const x={quantity:count(times[1]),unit:unitOf((times[2]||'').toLowerCase()),price:amount(times[3])},last=lines.at(-1);
+   if(last&&last.quantity===1&&last.unit==='piece'&&fits(last,x)){last.quantity=x.quantity;last.unit=x.unit}else{waiting=x;const open=unclear.at(-1);if(open?.at===lines.length&&fits(open.line,x))Object.assign(open.line,{quantity:x.quantity,unit:x.unit})}
+   continue;
   }
-  if(price>0&&name&&lines.length<80)lines.push({name,quantity,unit,cents:price});
+  const m=text.match(PRICED);
+  if(!m){
+   // The comma got lost: "2,85" was read as "285". Kept aside until the sum proves it.
+   const bare=total==null&&text.match(/^(\D*[a-zäöüß]{3}.*?|\d{4,14}\s+\D.*?)\s+(\d{3,5})(?:\s+[a-z0-9]{1,2})?$/i);
+   if(bare&&!OTHER.test(bare[1])&&!TOTAL.test(bare[1]))unclear.push({at:lines.length,line:{name:bare[1].replace(/^\d{4,14}\s+(?=\D)/,''),quantity:1,unit:'piece',cents:Number(bare[2])}});
+   continue;
+  }
+  const price=amount(m[2])*(m[3]?-1:1);
+  let name=m[1].trim(),quantity=1,unit='piece';
+  if(TOTAL.test(name)){total=price;continue}
+  if(total!=null||OTHER.test(name))continue;
+  if(price<0||/^(?:leergut|pfandrück|rabatt|nachlass|coupon|gutschein)/i.test(name)){adjustment-=Math.abs(price);continue}
+  // An article number in front, as printed by some shops.
+  name=name.replace(/^\d{4,14}\s+(?=\D)/,'');
+  const each=name.match(new RegExp('^(.+?)\\s+('+AMOUNT+')\\s*[x×*]\\s*(\\d{1,3})$','i'));
+  const q=!each&&(name.match(/^(\d+(?:[.,]\d+)?)\s*([x×]{1,2}|kg|g|l|ml|stk\.?)\s+(.+)$/i)||name.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*([x×]{1,2}|kg|g|l|ml|stk\.?)(?:\s+[\d,.]+)?$/i));
+  if(each){name=each[1];quantity=Number(each[3])||1}
+  else if(q){
+   const first=/^\d+(?:[.,]\d+)?$/.test(q[1]);
+   quantity=count(q[first?1:2]);name=q[first?3:1];unit=unitOf(q[first?2:3].toLowerCase());
+  }
+  if(price>0&&/[a-zäöüß]{2}/i.test(name)&&lines.length<80){
+   const line={name,quantity:quantity>0?quantity:1,unit,cents:price};
+   if(waiting&&quantity===1&&unit==='piece'&&fits(line,waiting)){line.quantity=waiting.quantity;line.unit=waiting.unit}
+   lines.push(line);
+  }
+  waiting=null;
  }
+ const missing=total==null?0:total-adjustment-lines.reduce((sum,x)=>sum+x.cents,0),proven=unclear.filter(x=>x.line.cents===missing);
+ if(missing>0&&proven.length===1)lines.splice(proven[0].at,0,proven[0].line);
  return {lines,adjustment,total};
+}
+/** 1 when the items add up to the printed total, less when something is missing. */
+export function receiptQuality(text){
+ const {lines,adjustment,total}=parseReceipt(text);
+ if(!lines.length)return total==null?0:.1;
+ return total==null?.4:lines.reduce((sum,x)=>sum+x.cents,adjustment)===total?1:.6;
 }
 export function schemaRecipe(r){
  const parts=s=>(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -158,7 +197,7 @@ function openTools(panel,t,area,title,lang,initial=0){
  async function run(fn){
   if(busy||!active())return;
   busy=true;body.inert=true;status.textContent=t('Wird geladen …','Loading …');
-  try{const msg=await fn();if(active())status.textContent=typeof msg==='string'?msg:''}
+  try{const msg=await fn();if(active())status.replaceChildren(...(Array.isArray(msg)?msg:[typeof msg==='string'?msg:'']))}
   catch(e){
    if(e?.code==='unauthorized'||e?.code==='session_required'){close();return}
    if(active())status.textContent=e?.display?e.message:e.message==='file'?t('JPG, PNG oder PDF bis 512 KiB auswählen.','Choose JPG, PNG or PDF up to 512 KiB.'):t('Eingaben prüfen und bei Änderungen die Ansicht neu öffnen.','Check your entries and reopen to refresh.');
@@ -207,39 +246,51 @@ function openTools(panel,t,area,title,lang,initial=0){
    for(const item of entry.items)node(x,'p',[item.name,item.quantity,item.cents==null?'?':money(item.cents)].filter(Boolean).join(' · '));
   }
   const receipt=group(t('Kassenbon übernehmen','Import receipt'),1);
-  node(receipt,'small',t('Lokale Texterkennung mit Tesseract. Alle bestätigten Positionen sind im Haushalt sichtbar.','Local Tesseract OCR. The photo is discarded. Confirmed items are shared with household members.'));
+  node(receipt,'small',t('Lege den Bon glatt hin und fotografiere ihn von oben. Er wird auf deinem Gerät gelesen, das Foto wird nicht gespeichert. Bestätigte Artikel sieht der ganze Haushalt.','Lay the receipt flat and take the photo from above. It is read on your device and the photo is not stored. The whole household sees confirmed items.'));
   const photo=field(receipt,t('Bon fotografieren oder auswählen','Take or choose receipt photo'),'file');photo.accept='image/jpeg,image/png';
   const raw=field(receipt,t('Bontext oder manuelle Eingabe','Receipt text or manual entry'),'textarea');
-  const draft=node(receipt,'div');
+  const draft=node(receipt,'div');draft.className='hp-draft';
   const provider=prefs.ai_text_entity;
   const ai=prefs.receipt_ai&&prefs.ai_enabled&&provider&&((panel.hass.states?.[provider]?.attributes?.supported_features||0)&3)===3?field(receipt,t('Foto einmalig an KI senden','Send photo once to AI')+' · '+provider,'checkbox'):null;
-  act(receipt,ai?t('Foto auswerten','Read photo'):t('Foto lokal lesen','Read photo locally'),async()=>{
-   const f=photo.files[0];if(!f||f.size>18*1024*1024)throw Error('file');
-   const bitmap=await createImageBitmap(f),canvas=dialog.ownerDocument.createElement('canvas');
-   const scale=Math.min(1,2100/Math.max(bitmap.width,bitmap.height));
-   canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
-   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-   let data=canvas.toDataURL('image/jpeg',.84).split(',')[1];
-   if(data.length>2097152)data=canvas.toDataURL('image/jpeg',.6).split(',')[1];
-   try{
-    const consent=!!ai?.checked;if(ai)ai.checked=false;
-    const result=await ask('recipe_document',{kind:'image',file:data,receipt:true,language:lang,consent:true,...(consent?{ai_consent:true,entity:provider}:{})});
-    check();photo.value='';raw.value=result.text||'';review(result.receipt);return
+  const scan=async()=>{
+   const f=photo.files[0];if(!f)fail(t('Wähle zuerst ein Foto.','Choose a photo first.'));
+   const page=dialog.ownerDocument,consent=!!ai?.checked;if(ai)ai.checked=false;
+   status.textContent=t('Der Bon wird gelesen …','Reading the receipt …');
+   let found=null,text='',aiFailed=false;
+   if(consent)try{
+    const result=await ask('recipe_document',{kind:'image',file:await photoUpload(page,f),receipt:true,language:lang,consent:true,ai_consent:true,entity:provider});
+    found=result.receipt||null;text=result.text||'';aiFailed=!found;
+   }catch(e){if(['unauthorized','session_required'].includes(e?.code))throw e;aiFailed=true}
+   check();
+   if(!found&&!text)try{
+    text=await readPhoto(page,f,{server:file=>ask('recipe_document',{kind:'image',file,receipt:true,language:lang,consent:true}),rate:receiptQuality,
+     progress:part=>{if(active())status.textContent=t('Der Bon wird gelesen …','Reading the receipt …')+' '+Math.round(part*100)+' %'}});
+   }catch(e){
+    if(['unauthorized','session_required'].includes(e?.code))throw e;
+    fail(e?.code==='photo_unreadable'?t('Dieses Foto lässt sich nicht öffnen. Nimm ein JPG oder PNG.','This photo cannot be opened. Use a JPG or PNG.'):t('Dieses Gerät kann das Foto nicht lesen. Füge den Bontext ein oder trage die Artikel von Hand ein.','This device cannot read the photo. Paste the receipt text or enter the items by hand.'));
    }
-   catch(e){if(e.code==='unauthorized')throw e;fail(t('Foto nicht lesbar oder OCR fehlt. Bitte Bontext eingeben.','Photo unreadable or OCR unavailable. Enter receipt text.'))}
-  });
+   check();photo.value='';raw.value=text;
+   const {count,gap}=review(found);if(count)draft.scrollIntoView?.({block:'start'});
+   // Separate pieces, so that every language can translate each of them.
+   return [...(aiFailed?[t('Die KI konnte den Bon nicht auswerten. Er wurde auf deinem Gerät gelesen.','The AI could not read the receipt. It was read on your device.'),' ']:[]),
+    ...(count?[count+' '+t('Artikel erkannt. Bitte prüfen.','items found. Please check them.')]:[t('Keine Artikel erkannt. Fotografiere den Bon noch einmal, glatt, hell und möglichst groß im Bild.','No items found. Take the photo again with the receipt flat, well lit and filling the picture.')]),
+    ...(count&&gap?[' ',t('Die Preise passen nicht ganz zum Bonbetrag. Abweichung:','The prices do not quite match the receipt total. Difference:'),' '+money(Math.abs(gap))]:[])];
+  };
+  act(receipt,ai?t('Foto auswerten','Read photo'):t('Foto lesen','Read photo'),scan);
+  // Without a choice to make, picking the photo is enough.
+  if(!ai)photo.addEventListener('change',()=>{if(photo.files.length)void run(scan)});
   button(receipt,t('Entwurf aus Text erstellen','Make draft from text'),()=>review());
   receipt.append(draft);
   function review(aiDraft){
    draft.replaceChildren();
    const parsed=aiDraft||parseReceipt(raw.value),choice=bar(draft),store=picker(choice,t('Supermarkt','Store'),d.stores,t('Ohne Profil','No profile'));
    const date=field(choice,t('Kaufdatum','Purchase date'),'date',d.today);
-   const stamp=raw.value.match(/\b(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})\b/);
+   const stamp=raw.value.match(/\b(\d{1,2})[./ ] ?(\d{1,2})[./] ?(20\d{2}|\d{2})\b/);
    if(parsed.date)date.value=parsed.date;
    else if(stamp)date.value=stamp[3].padStart(4,'20')+'-'+stamp[2].padStart(2,'0')+'-'+stamp[1].padStart(2,'0');
    const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
    store.value=d.stores.find(s=>normalized(parsed.store||raw.value.slice(0,200)).includes(normalized(s.name)))?.id||'';
-   const items=node(draft,'div'),lines=[];
+   const items=node(draft,'div'),lines=[];items.className='hp-draft';
    const refresh=()=>lines.forEach(x=>x.match());store.onchange=market.onchange=refresh;
    function add(item={}){
     const row=node(items,'article'),name=field(row,t('Artikel','Item'),'text',item.name||''),line=bar(row),
@@ -295,6 +346,9 @@ function openTools(panel,t,area,title,lang,initial=0){
     }
     await refresh();return message;
    },true);
+   // A misread price must not disappear silently in the adjustment.
+   const gap=parsed.total==null||parsed.adjustment==null?0:parsed.total-parsed.adjustment-parsed.lines.reduce((sum,x)=>sum+x.cents,0);
+   return {count:parsed.lines.length,gap};
   }
   scanner(group(t('Mehrere Produkte scannen','Scan multiple products'),2));
   const history=group(t('Letzte Einkäufe','Recent purchases'),3);

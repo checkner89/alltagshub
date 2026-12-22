@@ -125,6 +125,17 @@ for(const lang of ['de','en']){
   test(lang+' shopping view and escaped content',()=>{const p=make();p.data.shopping=[{id:'m',name:'<Milch>',quantity:'2 l',note:'',category:'dairy',done:false}];p.tab='shopping';p.render();assert.ok(p.shadowRoot.innerHTML.includes('&lt;Milch&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('2 l'));p.data.preferences.shopping_enabled=false;assert.equal(p.shoppingNav(),'');});
   test(lang+' local shopping save',async()=>{const p=make();p.tab='shopping';let payload;p.request=async(_,v)=>{payload=v;return {...p.data,shopping:[{id:'m',name:v.name,quantity:v.quantity,category:v.category,done:false}]}};p.shoppingDraft={id:'',name:'Milch',quantity:'2 l',category:'dairy',note:''};assert.equal(await p.shoppingWrite('shopping_add',p.shoppingDraft),true);assert.equal(payload.name,'Milch');assert.equal(p.shoppingDraft.name,'');});
   test(lang+' native list selected explicitly',async()=>{const p=make();p._hass.states={'todo.test':{entity_id:'todo.test',state:'1',attributes:{friendly_name:'Test'}}};const calls=[];p._hass.callWS=async v=>{calls.push(v);return {response:{'todo.test':{items:[{uid:'x',summary:'Milk',status:'needs_action'}]}}}};p.shoppingSource='todo.test';await p.refreshNativeShopping();assert.equal(p.shoppingNative[0].name,'Milk');assert.equal(calls[0].service,'get_items');await p.shoppingWrite('shopping_toggle',{id:'x',done:true});assert.equal(calls[1].service,'update_item');assert.equal(calls[1].target.entity_id,'todo.test');assert.equal(calls[1].service_data.status,'completed');});
+  test(lang+' native list ticks show at once, are sent in order and jump back when refused',async()=>{
+   const p=make(),state={x:'needs_action',y:'needs_action'},calls=[],open=[];
+   p._hass.states={'todo.test':{entity_id:'todo.test',state:'2',attributes:{friendly_name:'Test'}}};
+   p._hass.callWS=v=>{calls.push(v);if(v.service==='get_items')return Promise.resolve({response:{'todo.test':{items:Object.entries(state).map(([uid,status])=>({uid,summary:uid,status}))}}});return new Promise((yes,no)=>open.push([()=>{state[v.service_data.item]=v.service_data.status;yes({})},no]))};
+   const wait=()=>new Promise(r=>setTimeout(r,5));p.tab='shopping';p.shoppingSource='todo.test';await p.refreshNativeShopping();
+   assert.equal(await p.shoppingWrite('shopping_toggle',{id:'x',done:true}),true);await p.shoppingWrite('shopping_toggle',{id:'y',done:true});
+   assert.deepEqual(p.shoppingNative.map(x=>x.done),[true,true]);await wait();assert.equal(open.length,1);
+   await p.fetchNativeShopping();assert.deepEqual(p.shoppingNative.map(x=>x.done),[true,true]);
+   open[0][0]();await wait();open[1][1](Error('No'));await wait();
+   assert.deepEqual(p.shoppingNative.map(x=>x.done),[true,false]);assert.equal(p.error,'No');assert.equal(p.busy,false);
+  });
   test(lang+' pantry rendering and module toggle',()=>{const p=make();p.tab='pantry';p.data.pantry=[{id:'p',name:'<Reis>',quantity:1,minimum:2,unit:'kg',category:'pantry',location:'Küche',expiry:p.data.today}];p.render();assert.ok(p.shadowRoot.innerHTML.includes('&lt;Reis&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('data-action="pantry-restock"'));p.data.preferences.pantry_enabled=false;assert.equal(p.pantryNav(),'');});
   test(lang+' pantry write',async()=>{const p=make();p.tab='pantry';let payload;p.request=async(_,v)=>{payload=v;return p.data};p.pantryDraft={...p.pantryBlank(),name:'Reis',quantity:'1',minimum:'2',unit:'kg'};assert.ok(await p.pantryWrite('pantry_add',p.pantryDraft));assert.equal(payload.unit,'kg');assert.equal(p.pantryDraft.name,'');});
   test(lang+' recipe view and support',()=>{const p=make();p.tab='recipes';p.recipeItems=[{...p.recipeBlank(),id:'x',title:'<Pasta>',yield:'2',ingredients:'250 g Nudeln'}];p.recipeTotal=1;p.render();assert.ok(p.shadowRoot.innerHTML.includes('&lt;Pasta&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('support-link'));assert.equal(p.recipeScaled('250 g Nudeln',2,4),'500 g Nudeln');p.data.preferences.recipes_enabled=false;assert.equal(p.recipeNav(),'');});
@@ -809,6 +820,30 @@ test('receipt review separates totals, quantities, discounts and payment',async(
  const recipe=schemaRecipe({title:'Rice',ingredients:'Rice\nWater',instructions:'Wash\nCook',totalTime:'15 min',link:'javascript:bad'});
  assert.equal(recipe['@type'],'Recipe');assert.equal(recipe.totalTime,'PT15M');
  assert.equal(recipe.url,undefined);assert.equal(recipe.recipeInstructions[1].text,'Cook');
+});
+
+test('receipts of common shops: amounts below the item, deposits, subtotals and article numbers',async()=>{
+ const {parseReceipt}=await import('../custom_components/haushalt_planer/static/household-tools.js');
+ const first=parseReceipt('MARKT\nBIO BANANEN              1,79 B\n0,898 kg x   1,99 EUR/kg\nVOLLMILCH 3,5%           2,38 B\n2 Stk x    1,19\nPFAND 0,25 EURO          0,25 A *\nLEERGUT                -1,50 A *\nSUMME            EUR     2,92\nGeg. Mastercard EUR     2,92\nA= 19,0% -0,25   -0,05 -0,30');
+ assert.deepEqual(first.lines,[{name:'BIO BANANEN',quantity:.898,unit:'kg',cents:179},{name:'VOLLMILCH 3,5%',quantity:2,unit:'piece',cents:238},{name:'PFAND 0,25 EURO',quantity:1,unit:'piece',cents:25}]);
+ assert.equal(first.adjustment,-150);assert.equal(first.total,292);
+ const second=parseReceipt('800123 Tomaten    1,99 A\n800456 Haferdrink       285 0A\n3 x 0,95\nWasser 0,49 x 6   2,94 A\nZwischensumme          7,78\nSumme                 7,78\nKartenzahlung EUR 7,78');
+ assert.deepEqual(second.lines,[{name:'Tomaten',quantity:1,unit:'piece',cents:199},{name:'Haferdrink',quantity:3,unit:'piece',cents:285},{name:'Wasser',quantity:6,unit:'piece',cents:294}]);
+ // A lost comma is only repaired when the sum of the receipt proves it.
+ assert.equal(parseReceipt('Tomaten 1,99 A\nHaferdrink 285\nSumme 9,99').lines.length,1);
+ // A quantity in front of its item, and one that fits nothing.
+ assert.deepEqual(parseReceipt('2 x 1,45\nSeife 2,90\n7 x 3,33\nReis 1,00').lines,[{name:'Seife',quantity:2,unit:'piece',cents:290},{name:'Reis',quantity:1,unit:'piece',cents:100}]);
+ assert.deepEqual(parseReceipt('').lines,[]);
+});
+test('a receipt that does not add up is worth a second look',async()=>{
+ const {receiptQuality:q}=await import('../custom_components/haushalt_planer/static/household-tools.js');
+ assert.equal(q('Milch 2,38 B\nBrot 2,49 B\nLEERGUT -0,50\nSumme 4,37'),1);
+ assert.ok(q('Milch 2,38 B\nSumme 4,87')<1);assert.ok(q('Milch 2,38 B')<q('Milch 2,38 B\nSumme 4,87'));assert.equal(q('nichts'),0);
+});
+test('photos for reading keep small print but fit into the memory of a phone',async()=>{
+ const {readingSize}=await import('../custom_components/haushalt_planer/static/photo-text.js');
+ assert.deepEqual(readingSize(1000,2000),[1000,2000]);
+ const [w,h]=readingSize(4000,12000);assert.ok(w*h<=6_010_000&&w>1400);assert.ok(Math.abs(h/w-3)<.01);
 });
 
 import {readEanLine} from '../custom_components/haushalt_planer/static/household-tools.js';

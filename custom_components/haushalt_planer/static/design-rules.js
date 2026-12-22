@@ -1256,6 +1256,9 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog *{box-sizing:border-box;min-width:0;max-width:100%}
 .hp-dialog .hp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hp-dialog>.hp-bar{justify-content:space-between}
+.hp-dialog .hp-draft{display:grid;gap:12px}
+.hp-dialog .hp-draft>button{justify-self:start}
+.hp-dialog .hp-draft>:is(:empty,[hidden]){display:none}
 .hp-dialog .hp-bulk{display:grid;gap:12px}
 .hp-dialog .hp-bulk .hp-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,30%);align-items:end;gap:12px}
 .hp-dialog .hp-bulk .hp-pair label{margin:0}

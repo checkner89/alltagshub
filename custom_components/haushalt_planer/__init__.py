@@ -1141,6 +1141,9 @@ async def ws_change(hass,connection,msg):
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive','maintenance_delete')
     budget_actions=('shopping_budget_set','shopping_spend_add','shopping_spend_delete')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
+    # Phones with little reception tick off without receiving the whole household each time.
+    brief=action in ('shopping_add','shopping_toggle') and payload.get('brief') is True
+    payload={k:v for k,v in payload.items() if k!='brief'}
     if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add',*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions,*vehicle_member_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
@@ -1163,6 +1166,7 @@ async def ws_change(hass,connection,msg):
         today=dt_util.now().date(); rid=payload.get('request_id') if action in ('shopping_add','shopping_toggle','toggle') else None
         try:
             if platform.receipt(previous,connection.user.id,rid,payload):
+                if brief: connection.send_result(msg['id'],{'revision':previous['revision']}); return
                 unlocked=rt['access'].allowed(connection.user,payload.get('token'),bool(previous.get('settings',{}).get('password_hash')))
                 connection.send_result(msg['id'],projected(rt,previous,today,profile,person,unlocked=unlocked)); return
             if offline_conflict(previous,payload):
@@ -1384,7 +1388,7 @@ async def ws_change(hass,connection,msg):
             await hass.async_add_executor_job(rt['wall_backgrounds'].clear)
             rt['calendar_privacy']=privacy.tighten(rt['calendar_privacy']); await rt['calendar_privacy_store'].async_save(rt['calendar_privacy'])
         if action in recipe_actions or action=='reset': await hass.async_add_executor_job(rt['media'].collect,data.get('recipes',[]))
-        connection.send_result(msg['id'],projected(rt,data,today,profile,linked_person(hass,data,connection.user),unlocked=unlocked))
+        connection.send_result(msg['id'],{'revision':data['revision']} if brief else projected(rt,data,today,profile,linked_person(hass,data,connection.user),unlocked=unlocked))
     if action=='configure': hass.async_create_task(rt['calendar_sync'](dt_util.now()))
     if action=='collection_config': hass.async_create_task(rt['collection_sync'](dt_util.now()))
 
@@ -1571,7 +1575,9 @@ async def ws_recipe_document(hass,connection,msg):
                 try:
                     structured=await sources.ai_receipt(hass,entity,raw,Context(user_id=user.id))
                     rt.setdefault('source_dates',{})['ai']=dt_util.now().isoformat()
-                except Exception:
+                except Exception as err:
+                    # Without the reason nobody can tell why a receipt was not read. Never log its content.
+                    _LOGGER.warning('Alltagshub receipt could not be read by %s (%s)',entity,type(err).__name__)
                     structured=None
         result='' if structured else await extract_document(p['kind'],raw,p.get('language'))
     except (ValueError,OSError,asyncio.TimeoutError) as err:

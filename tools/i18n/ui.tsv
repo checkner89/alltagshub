@@ -5078,3 +5078,17 @@ Shared reward (optional)	Récompense commune (facultatif)	Gezamenlijke beloning 
 Achievement description (optional)	Description du succès (facultatif)	Beschrijving van het succes (optioneel)
 Show tomorrow at a glance in the evening	Afficher Demain en un coup d’œil le soir	Morgen in één oogopslag 's avonds tonen
 App settings	Réglages de l’application	App-instellingen
+items found. Please check them.	articles reconnus. Vérifie-les.	artikelen herkend. Controleer ze.
+The photo cannot be read. Paste the receipt text.	La photo est illisible. Colle le texte du ticket.	De foto is niet leesbaar. Plak de tekst van de bon.
+The photo cannot be read. Try a sharper picture or paste the text.	La photo est illisible. Essaie une image plus nette ou colle le texte.	De foto is niet leesbaar. Probeer een scherpere foto of plak de tekst.
+The receipt is read on your device. The photo is not stored.	Le ticket est lu sur ton appareil. La photo n’est pas enregistrée.	De bon wordt op je apparaat gelezen. De foto wordt niet opgeslagen.
+Reading the receipt …	Lecture du ticket …	De bon wordt gelezen …
+The AI could not read the receipt. It was read on your device.	L’IA n’a pas pu lire le ticket. Il a été lu sur ton appareil.	De AI kon de bon niet lezen. Hij is op je apparaat gelezen.
+The prices do not quite match the receipt total. Difference:	Les prix ne correspondent pas tout à fait au total du ticket. Écart :	De prijzen kloppen niet helemaal met het totaal van de bon. Verschil:
+This photo cannot be opened. Use a JPG or PNG.	Impossible d’ouvrir cette photo. Utilise un JPG ou un PNG.	Deze foto kan niet worden geopend. Gebruik een JPG of PNG.
+This device cannot read the photo. Paste the receipt text or enter the items by hand.	Cet appareil ne peut pas lire la photo. Colle le texte du ticket ou saisis les articles à la main.	Dit apparaat kan de foto niet lezen. Plak de tekst van de bon of voer de artikelen met de hand in.
+Import unavailable. Check file type and size or paste the text.	Importation impossible. Vérifie le type et la taille du fichier ou colle le texte.	Importeren niet mogelijk. Controleer bestandstype en grootte of plak de tekst.
+No items found. Take the photo again with the receipt flat, well lit and filling the picture.	Aucun article reconnu. Reprends la photo : ticket à plat, bien éclairé et aussi grand que possible.	Geen artikelen herkend. Maak de foto opnieuw: bon plat, goed verlicht en zo groot mogelijk in beeld.
+Lay the receipt flat and take the photo from above. It is read on your device and the photo is not stored. The whole household sees confirmed items.	Pose le ticket à plat et prends la photo d’en haut. Il est lu sur ton appareil et la photo n’est pas enregistrée. Tout le foyer voit les articles confirmés.	Leg de bon plat neer en maak de foto van boven. Hij wordt op je apparaat gelezen en de foto wordt niet opgeslagen. Het hele huishouden ziet bevestigde artikelen.
+Choose a PDF up to 1.5 MiB, a JPEG or a PNG.	Choisis un PDF de 1,5 Mio maximum, un JPEG ou un PNG.	Kies een pdf tot 1,5 MiB, een JPEG of een PNG.
+Choose a photo first.	Choisis d’abord une photo.	Kies eerst een foto.

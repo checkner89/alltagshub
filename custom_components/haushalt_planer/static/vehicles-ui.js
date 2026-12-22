@@ -1,5 +1,6 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
+import {readPhoto} from './photo-text.js?v=0.90.0';
 import {displayDate,formatVisibleDates} from './design-system.js?v=0.90.0';
 const installed=new WeakSet();
 const records=new WeakMap();
@@ -115,7 +116,7 @@ export function parseFuelReceipt(text){
 }
 function fuelReceipt(p,t,r,box,fields){
  const details=el(p,'details'),photo=input(p,'file','',{accept:'image/jpeg,image/png',capture:'environment'}),raw=el(p,'textarea'),status=el(p,'p');
- details.append(el(p,'summary',t('Tankbeleg scannen','Scan fuel receipt')),el(p,'small',t('Lokale Texterkennung in Home Assistant mit Tesseract. Das Foto wird nicht gespeichert.','Local OCR in Home Assistant with Tesseract. The photo is not stored.')),field(p,t('Foto aufnehmen','Take photo'),photo));
+ details.append(el(p,'summary',t('Tankbeleg scannen','Scan fuel receipt')),el(p,'small',t('Der Beleg wird auf deinem Gerät gelesen. Das Foto wird nicht gespeichert.','The receipt is read on your device. The photo is not stored.')),field(p,t('Foto aufnehmen','Take photo'),photo));
  const draft=r.draft;
  function apply(){
   const values=parseFuelReceipt(raw.value);
@@ -125,19 +126,18 @@ function fuelReceipt(p,t,r,box,fields){
   status.textContent=Object.keys(values).length?t('Bitte alle Angaben vor dem Speichern prüfen.','Review all fields before saving.'):t('Keine Werte erkannt. Bitte ergänzen.','No values detected. Enter them manually.')
  }
  fields.date.addEventListener('input',()=>{draft.receiptDateEdited=true});
- const scan=button(p,t('Foto lokal lesen','Read photo locally'),async()=>{
+ const scan=button(p,t('Foto lesen','Read photo'),async()=>{
   if(!photo.files.length||scan.disabled)return;
   scan.disabled=true;status.textContent=t('Lese Beleg …','Reading receipt…');
   const current=()=>records.get(p)===r&&r.draft===draft&&p.tab==='vehicles'&&enabled(p);
   try{
-   const file=await imageData(p,photo.files[0],1800);
+   const text=await readPhoto(p.ownerDocument,photo.files[0],{server:file=>p.request('recipe_document',{kind:'image',file,fuel_receipt:true,consent:true,language:t('de','en')})});
    if(!current())return;
-   const result=await p.request('recipe_document',{kind:'image',file,fuel_receipt:true,consent:true,language:t('de','en')});
-   if(!current())return;
-   raw.value=result.text;apply()
-  }catch{status.textContent=t('Foto nicht lesbar oder Tesseract fehlt. Bontext einfügen.','Image unreadable or Tesseract unavailable. Paste receipt text.')}
+   raw.value=text;apply()
+  }catch{status.textContent=t('Das Foto lässt sich nicht lesen. Füge den Bontext ein.','The photo cannot be read. Paste the receipt text.')}
   finally{scan.disabled=false}
  });
+ photo.addEventListener('change',()=>{if(photo.files.length)scan.click()});
  details.append(scan,field(p,t('Bontext','Receipt text'),raw),button(p,t('Werte übernehmen','Apply values'),apply),status);box.append(details)
 }
 function fuelOptions(p,t,d,box,v,fill){

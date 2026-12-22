@@ -29,6 +29,29 @@ Die Android-App ist jetzt der ganze Alltagshub. Du verbindest sie einmal mit dei
 - Die App sieht dein Passwort nie und behält nur eine verschlüsselte Sitzung.
 - Die Android-App wird gegen ein erfundenes Home Assistant über eine verschlüsselte Verbindung getestet, am Rechner und im Android-Emulator.
 
+## 0.89.2
+
+Bonfotos liest jetzt dein Gerät, und das Abhaken auf der Einkaufsliste klappt auch bei schlechtem Empfang sofort.
+
+### Verbessert
+
+- **Einkaufsliste:** Haken sitzen sofort und werden im Hintergrund gesendet. Du kannst ohne Warten weitertippen, und es werden viel weniger Daten übertragen.
+- **Einkaufsliste:** Der Hinweis auf wartende Änderungen erscheint nur noch, wenn das Senden wirklich länger dauert.
+- **Kassenbon:** Foto auswählen genügt, dann wird gelesen. Du landest direkt bei den erkannten Artikeln und bekommst eine klare Meldung, wenn nichts erkannt wurde oder die Preise nicht zum Bonbetrag passen.
+
+### Behoben
+
+- **Kassenbon:** Der Scan erkannte auf den meisten Systemen nichts, weil er ein Programm brauchte, das in Home Assistant OS fehlt. Jetzt liest dein Gerät das Foto selbst, und das Bild verlässt es nicht.
+- **Kassenbon:** Mengenzeilen, Pfand, Artikelnummern und Zwischensummen gängiger Märkte werden richtig verstanden.
+- **Kassenbon:** Antwortet die optionale KI in einem ungewohnten Format, bleiben die brauchbaren Artikel erhalten. Fällt sie aus, liest dein Gerät das Foto und sagt dir das.
+- **Fahrzeuge, Rezepte und Kalender:** Auch Fotos von Tankbelegen, Rezepten und Einladungen liest jetzt dein Gerät.
+
+### Technisches
+
+- Tesseract.js und die deutschen Sprachdaten sind enthalten (Apache License 2.0) und werden nur geladen, wenn du ein Foto liest.
+- Das Senden gibt nach 20 Sekunden ohne Antwort auf und versucht es erneut, ohne eine Änderung doppelt zu zählen.
+- Neue Tests decken langsame und tote Verbindungen ab und lesen ein echtes Bonbild im Browser.
+
 ## 0.89.1
 
 Das Wanddisplay öffnet sich in Safari sofort, und Home Assistant reagiert weiter flüssig, während du ein Fahrzeug mit Foto speicherst.

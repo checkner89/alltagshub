@@ -428,7 +428,7 @@ export function renderStudioScope(p,t,main,h,scope){
    if(size==='s'){body.append(metric(open.length,t('Artikel offen','items open')));return}
    if(!open.length){body.append(empty(t('Keine offenen Artikel.','No open items.')));return}
    const limit=size==='m'?4:s.limit||8,ul=list();
-   for(const item of open.slice(0,limit)){const li=el(p,'li');li.className='studio-row';const label=el(p,'label');label.className='workspace-row-check';const check=el(p,'input');check.type='checkbox';check.dataset.shoppingToggle=item.id;check.disabled=!!edit||p.busy;check.setAttribute('aria-label',String(item.name||''));label.append(check);const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(item.name||'')));if(item.quantity)copy.append(el(p,'small',String(item.quantity)));li.append(label,copy);ul.append(li)}
+   for(const item of open.slice(0,limit)){const li=el(p,'li');li.className='studio-row';const label=el(p,'label');label.className='workspace-row-check';const check=el(p,'input');check.type='checkbox';check.dataset.shoppingToggle=item.id;check.disabled=!!edit;check.setAttribute('aria-label',String(item.name||''));label.append(check);const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(item.name||'')));if(item.quantity)copy.append(el(p,'small',String(item.quantity)));li.append(label,copy);ul.append(li)}
    body.append(ul);if(open.length>limit)body.append(more(open.length-limit,'shopping'));
   },
   pantry(size,s,body){
