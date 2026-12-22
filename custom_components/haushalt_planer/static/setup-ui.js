@@ -1,4 +1,5 @@
-import {holidayRegions} from './holiday-regions.js?v=0.87.2';
+import {holidayRegions} from './holiday-regions.js?v=0.88.0';
+import {startFirstSteps} from './first-steps.js?v=0.88.0';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".
@@ -86,6 +87,7 @@ function toggleRow(p,{title,subtitle,checked,onChange,disabled=false}){
 function stepWelcome(p,t,s,box){
  box.append(header(p,t,s,t('Willkommen bei Alltagshub','Welcome to Alltagshub')));
  box.append(el(p,'p',t('In zwei Minuten steht euer Haushaltsplan: wer hier wohnt, was ihr nutzen wollt, die ersten Aufgaben und eure Kalender.','Your household plan is ready in two minutes: who lives here, what you want to use, the first tasks and your calendars.'),'setup-lead'));
+ const plan=el(p,'ol',null,'setup-plan');for(const line of [t('Wer wohnt bei euch?','Who lives with you?'),t('Was wollt ihr nutzen?','What do you want to use?'),t('Womit fangt ihr an?','What do you start with?'),t('Kalender & Ferien','Calendars & holidays')])plan.append(el(p,'li',line));box.append(plan);
  const choices=el(p,'div',null,'setup-actions');
  choices.append(button(p,t('Einrichten','Set up'),()=>{s.step=1;p.render()},'active setup-next'));
  if(typeof p.startDemo==='function')choices.append(button(p,t('Erst die Demo ansehen','Try the demo first'),()=>{p.setupState=null;p.guideOffered=true;p.startDemo()},'setup-demo-button'));
@@ -105,7 +107,7 @@ function stepPeople(p,t,s,box){
 }
 function stepModules(p,t,s,box){
  box.append(header(p,t,s,t('Was wollt ihr nutzen?','What do you want to use?')));
- box.append(el(p,'p',t('Aufgaben und Kalender sind immer dabei. Alles andere lässt sich später in den Einstellungen ändern.','Tasks and calendar are always included. You can change everything else later in Settings.'),'setup-lead'));
+ box.append(el(p,'p',t('Aufgaben und Kalender sind immer dabei. Wähle nur, was ihr wirklich braucht. Danach zeigen wir dir zu jedem Bereich die wichtigsten Schritte.','Tasks and calendar are always included. Choose only what you really need. Afterwards we show you the most important steps for each area.'),'setup-lead'));
  const list=el(p,'div',null,'setup-list');
  for(const [key,,de,en,sde,sen] of MODULES)list.append(toggleRow(p,{title:t(de,en),subtitle:t(sde,sen),checked:s.modules[key],onChange:v=>{s.modules[key]=v}}));
  box.append(list,footer(p,t,s,{next:()=>{s.step=3;p.render()}}));
@@ -173,7 +175,8 @@ async function finish(p,t,s){
   p.data=await p.request('change',{action:'configure',...payload});
   if(s.calendars.length&&typeof p.setCalendarSelection==='function')p.setCalendarSelection(s.selected,s.selected.length>0);
   try{globalThis.localStorage.removeItem(laterKey(p))}catch{}p.setupState=null;p.guideOffered=true;p.draft=null;p.wizard=false;p.tab='dashboard';
-  p.notice=t('Euer Haushalt ist eingerichtet.','Your household is set up.');
+  startFirstSteps(p);
+  p.notice=t('Euer Haushalt ist eingerichtet. Hier sind deine nächsten Schritte.','Your household is set up. Here are your next steps.');
   p.render();
  }catch(e){s.busy=false;s.error=String(e?.message||e||t('Speichern fehlgeschlagen','Saving failed'));p.render()}
 }
@@ -201,6 +204,9 @@ const SETUP_CSS=`
 :host main .setup-head h2{font-size:26px;line-height:1.2;margin:14px 0 0}
 :host main .setup-lead{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
 :host main .setup-actions{display:grid;gap:10px}
+:host main .setup-plan{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:plan}
+:host main .setup-plan li{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;counter-increment:plan}
+:host main .setup-plan li::before{content:counter(plan);display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:14px}
 :host main .setup-actions button,:host main .setup-foot button{min-height:48px;border-radius:999px;font-size:16px;font-weight:600}
 :host main .setup-list{display:grid;border-top:1px solid var(--tile-hairline,var(--line))}
 :host main .setup-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--tile-hairline,var(--line));cursor:pointer}
@@ -226,11 +232,7 @@ const SETUP_CSS=`
 :host main .setup-foot{display:flex;gap:10px;justify-content:flex-end;padding-top:4px}
 :host main .setup-foot .setup-next{flex:1 1 auto;max-width:280px}
 :host main .setup-foot .setup-back{flex:0 0 auto;padding:0 20px}
-@media (max-width:480px){:host main .setup-resume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--accent)}
-:host main .setup-resume>div{display:grid;gap:2px;min-width:0}
-:host main .setup-resume small{color:var(--muted)}
-:host main .setup-resume button{flex:none;min-height:44px;border-radius:999px;padding:0 18px}
-:host main .setup-assistant{padding:16px;border-radius:20px;margin-top:0}:host main .setup-head h2{font-size:24px}}
+@media (max-width:480px){:host main .setup-assistant{padding:16px;border-radius:20px;margin-top:0}:host main .setup-head h2{font-size:24px}}
 `;
 
 export function installSetupUI(Panel,locale){

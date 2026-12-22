@@ -25,7 +25,7 @@ const COPY={
   wall:['Fair verteilt. Gut sichtbar.','Das Wandtablet zeigt, wer heute was macht.'],
   kitchen:['Vom Essensplan in den Einkauf.','Was fürs Rezept fehlt, landet auf der gemeinsamen Liste.'],
   progress:['Jede kleine Aufgabe zählt.','Hubits, Wochenziele und Belohnungen. Wenn ihr mögt.'],
-  kids:['Eigene Ansichten für Kinder und Teens.','Kleine Schritte, große Freude.'],
+  kids:['Kinder suchen sich ihr Design aus.','Kleine Schritte, große Freude.'],
   values:['Privat. Lokal. Kostenlos.',['Home Assistant','9 Sprachen','Open Source']],
   outro:['Kostenlos für Home Assistant','Ein Zuhause. Ein Plan.'],
   voice:['Alltagshub. Ein Zuhause, ein Plan.','Fünf Apps. Zettel am Kühlschrank. Und wer war dran?','Mit Alltagshub sieht jeder, was heute ansteht. Aufgaben, Termine und Essen.','Aufgaben werden fair verteilt, und das Wandtablet zeigt, wer was macht.','Der Essensplan füllt die Einkaufsliste von selbst.','Jede erledigte Aufgabe bringt Hubits. Wenn ihr mögt, mit Belohnungen.','Kinder und Teens bekommen ihre eigene Ansicht.','Privat, lokal und kostenlos.','Alltagshub. Kostenlos für Home Assistant.'],
@@ -37,7 +37,7 @@ const COPY={
   wall:['Shared fairly. Easy to see.','The wall tablet shows who does what today.'],
   kitchen:['From meal plan to shopping list.','What the recipe needs lands on the shared list.'],
   progress:['Every little task counts.','Hubits, weekly goals and rewards. If you like.'],
-  kids:['Views made for kids and teens.','Small steps, big smiles.'],
+  kids:['Kids pick their own design.','Small steps, big smiles.'],
   values:['Private. Local. Free.',['Home Assistant','9 languages','Open source']],
   outro:['Free for Home Assistant','One home. One plan.'],
   voice:['Alltagshub. One home, one plan.','Five apps. Notes on the fridge. And whose turn was it?','With Alltagshub, everyone sees what is due today. Tasks, appointments and meals.','Chores are shared fairly, and the wall tablet shows who does what.','The meal plan fills the shopping list by itself.','Every finished task earns Hubits. With rewards, if you like.','Kids and teens get a view of their own.','Private, local and free.','Alltagshub. Free for Home Assistant.'],
@@ -48,10 +48,10 @@ const SCENES=[
  ['intro',3.5,'card'],
  ['problem',3.5,'card'],
  ['today',6.5,'phone',['today-overview-mobile','calendar-week-phone']],
- ['wall',6.5,'tablet',['wall']],
+ ['wall',6.5,'tablet',['wall','wall-calendar']],
  ['kitchen',6.5,'phone',['meal-plan-mobile','shopping-mobile']],
  ['progress',6.5,'laptop+phone',['progress-studio','progress-mobile']],
- ['kids',4,'phones',['child-adventure-mobile','child-teen-mobile']],
+ ['kids',4,'phones',['child-design-space','child-design-retro']],
  ['values',3.5,'card'],
  ['outro',4.5,'card'],
 ];
@@ -64,6 +64,7 @@ const html=(lang,images,logo)=>`<!doctype html><html><head><meta charset="utf-8"
 .copy{position:absolute;left:120px;top:300px;width:640px}
 .copy h1{margin:0 0 28px;font-size:72px;line-height:1.04;font-weight:800;letter-spacing:-.02em}
 .copy p{margin:0;font-size:32px;line-height:1.4;color:#6b6157}
+.tablet-scene .copy{width:560px}.tablet-scene .copy h1{font-size:62px}
 .stage{position:absolute;inset:0}
 .device{position:absolute;background:#24201b;box-shadow:0 40px 90px rgba(60,45,25,.28),0 8px 24px rgba(60,45,25,.18)}
 .screen{position:absolute;overflow:hidden;background:#fbf9f4}
@@ -95,10 +96,10 @@ ${SCENES.map(([key,,layout,screens],i)=>{
  const strip=list=>`<div class="screen"><div class="strip">${list.map(n=>`<img src="${images[n]}">`).join('')}</div></div>`;
  let devices='';
  if(layout==='phone')devices=`<div class="device phone" style="left:1160px;top:64px">${strip(screens)}</div>`;
- if(layout==='tablet')devices=`<div class="device tablet" style="left:720px;top:180px">${strip(screens)}</div>`;
+ if(layout==='tablet')devices=`<div class="device tablet" style="left:760px;top:180px">${strip(screens)}</div>`;
  if(layout==='laptop+phone')devices=`<div class="device laptop" style="left:780px;top:250px">${strip([screens[0]])}</div><div class="device phone" style="left:1400px;top:150px;transform:scale(.86);transform-origin:top left">${strip([screens[1]])}</div>`;
  if(layout==='phones')devices=`<div class="device phone" style="left:880px;top:90px;transform:rotate(-3deg) scale(.92)">${strip([screens[0]])}</div><div class="device phone" style="left:1340px;top:120px;transform:rotate(3deg) scale(.92)">${strip([screens[1]])}</div>`;
- return `<section class="scene" data-i="${i}"><div class="brand a1"><img src="${logo}">Alltagshub</div><div class="copy"><h1 class="a1">${c[0]}</h1><p class="a2">${c[1]}</p></div><div class="stage">${devices}</div></section>`;
+ return `<section class="scene ${layout}-scene" data-i="${i}"><div class="brand a1"><img src="${logo}">Alltagshub</div><div class="copy"><h1 class="a1">${c[0]}</h1><p class="a2">${c[1]}</p></div><div class="stage">${devices}</div></section>`;
 }).join('')}
 <script>
 const ease=t=>t<0?0:t>1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;

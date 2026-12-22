@@ -1,4 +1,4 @@
-import {RULES_CSS,SETTINGS_CSS} from './design-rules.js?v=0.87.2';
+import {RULES_CSS,SETTINGS_CSS} from './design-rules.js?v=0.88.0';
 /* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
    https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
    Existing routes, palette values, permission checks and native controls are retained. */
@@ -59,6 +59,7 @@ export const UNSLOP_CSS = `
 :host main label.taskcheck input{accent-color:var(--accent)}
 :host main .task-badges{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 8px;line-height:1.35}
 :host main .task-badges :is(.task-priority,.room-tag,.project-tag){font-size:12px;font-weight:500;background:transparent;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
+:host main .task-badges .priority-high{color:var(--danger)}
 :host main .task-editor-card{gap:16px;padding:16px}
 :host main .task-editor-card .fields{gap:12px}
 :host main .task-checklist{box-shadow:none}
@@ -322,8 +323,8 @@ export const TILE_CSS = `
 :host main .segmented button{border-radius:var(--tile-pill)}
 :host main .segmented button.active{background:var(--surface);border-color:transparent;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 12%,transparent)}
 /* Switches show their state through the accent track. */
-:host main label.setting-switch:not(.day):not(.recipe-favorite-filter)>input[type=checkbox][role=switch]:checked{background:var(--accent);border-color:var(--accent)}
-:host main label.setting-switch:not(.day):not(.recipe-favorite-filter)>input[type=checkbox][role=switch]:checked::after{background:var(--onaccent);border-color:transparent}
+:host :is(main,dialog) label.setting-switch:not(.day):not(.recipe-favorite-filter)>input[type=checkbox][role=switch]:checked{background:var(--accent);border-color:var(--accent)}
+:host :is(main,dialog) label.setting-switch:not(.day):not(.recipe-favorite-filter)>input[type=checkbox][role=switch]:checked::after{background:var(--onaccent);border-color:transparent}
 /* Empty states as calm dashed tiles with a round icon. */
 :host main .module-empty{border:1.5px dashed var(--tile-hairline);border-radius:var(--tile-radius);background:transparent;padding:32px 16px}
 :host main .module-empty .empty-mark{width:48px;height:48px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent-soft);color:var(--accent)}

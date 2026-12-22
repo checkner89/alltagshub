@@ -4,6 +4,7 @@ Requests carry the personal bearer token and the application id. Spritmonitor
 answers HTTP 200 even when it rejects an entry, so every answer is checked.
 """
 import asyncio
+import re
 
 API='https://api.spritmonitor.de/v1'
 ALLTAGSHUB_APP_ID='54c5c41eab2c89353fdc3fd7e47cff31'
@@ -26,6 +27,7 @@ def public_status(cfg):
 
 def clean_config(payload,owner):
     token=payload.get('token'); custom=payload.get('app_id','')
+    if isinstance(token,str): token=re.sub(r'^\s*bearer\s+','',token,flags=re.I)  # copied together with the prefix
     if not isinstance(token,str) or not 20<=len(token.strip())<=500: raise ValueError('Bitte den persönlichen Spritmonitor-Token eintragen.')
     if not isinstance(custom,str) or len(custom)>200: raise ValueError('Ungültige App-ID.')
     if not ALLTAGSHUB_APP_ID and not custom.strip(): raise ValueError('Bitte die Spritmonitor-App-ID eintragen.')

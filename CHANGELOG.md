@@ -2,6 +2,69 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.88.0
+
+Arrange your wall display live, let children pick their own design and get started step by step. Settings can be searched, events can be hidden from others, and all pages share the same headers and menus.
+
+### New
+
+- **Wall display:** Arrange the real display in the settings. Drag cards with a finger or the mouse, change sizes and column width, and check landscape and portrait before you save.
+- **Wall display:** Show Hubits and the weekly goal, missions, overdue tasks, unassigned tasks, low stock, home maintenance and projects.
+- **Wall display:** Show only a calendar if you like, as day, week or month and by person or together. Decide which calendar belongs to whom.
+- **Wall display:** Upload your own background pictures. They stay in your Home Assistant, without location data.
+- **Wall display:** Switch between display profiles right next to the exit button. A profile that shows more asks for the PIN.
+- **Calendar:** Hide single events or whole calendars from people in your household. The server never sends them, and the wall display leaves them out as well. The event stays visible in Home Assistant and other calendar apps.
+- **Settings:** Search for a word such as holidays, PIN or background and jump straight to the right place.
+- **Shopping list:** Tap the handle of an item to pick another store. While you drag, all your stores appear as targets. This also works on phones.
+- **Shopping list:** Every supermarket has its own coloured short name.
+- **Child dashboard:** Children choose their own design. There are seven for younger children, such as Space, Under the sea and Dinos & jungle, and four calmer ones for teens. A picture grows with every finished task.
+- **First steps:** After setup, a card on the start page guides you through what matters for the areas you chose. Finished steps are ticked off automatically.
+- **Help:** Explain this page gives a short explanation on every page.
+
+### Improved
+
+- **Shopping mode:** A coloured banner shows that the mode is on and how many items are in the cart.
+- **Shopping list:** Scan receipt, scan barcode and prices are three equal tiles at the top.
+- **Meal plan:** Buttons share one height and rarely used actions moved into a menu.
+- **Progress hub:** Level, weekly goals, milestones and missions have a clear order. Profile options are grouped.
+- **Settings:** Correct your own point balance under Progress & Hubits instead of on the rewards page.
+- **Settings:** Help buttons are smaller and quieter, and switches line up with their text.
+- **Settings:** One sentence below each group explains what is inside. Rarely used options are folded, and barcodes, receipts, recalls and weather have their own group.
+- **Vehicles:** Step by step instructions show where to find the Spritmonitor token. Your cars then appear by themselves, without looking up a vehicle ID.
+- **Statistics:** All bars in a card start and end at the same place.
+- **Calendar:** Week, month, list and people share one date header and the same rows for events and tasks. Done tasks are crossed out.
+- **Calendar:** The month shows plain day numbers. Today is filled and the selected day has a ring.
+- **Calendar:** Refresh and import moved into the menu next to the title. The family views have their own row.
+- **All pages:** Title, settings and the main action are in the same place everywhere.
+- **Menus:** All three-dot menus look and work the same, with an icon for each action. Pantry, maintenance and projects keep only the most common action as a button.
+- **Tour:** The tour is shorter and shows which step you are on. Tours for single topics have their own section.
+- **Setup:** The assistant explains what comes next and leads straight to your first steps.
+- **Languages:** About 95 older texts that still appeared in English are now translated into all seven additional languages.
+- **Readability:** Small texts are larger on phones and secondary text is brighter in the dark linen theme.
+- **Spacing:** Labels, fields, dropdowns and buttons keep the same distance everywhere.
+
+### Fixed
+
+- **Tasks:** on a phone the three-dot menu stays on screen next to Release and Take over.
+- **Shopping list:** the opened list choice uses the full width on a phone.
+- **Small phones:** names in the statistics, room labels and the quick buttons for family profiles no longer break in the middle of a word.
+- **English and other languages:** the statistics, the task form and tasks without a person no longer show German text.
+- **Calendar:** Refresh no longer appears twice in the menu.
+- **Shopping mode:** The input field at the bottom is no longer cut off on phones.
+- **Messages:** Short messages are no longer cut off on the left on phones.
+- **Child dashboard:** Buttons and texts now have enough contrast.
+- **Tasks:** The high priority label is readable in dark mode.
+- **Finances:** The filter and the add button match the rest of the page.
+- **Wall display:** Appointments use the time zone of Home Assistant, even if the tablet is set differently.
+- **Settings backup:** The automatic history loads again after an update changed the stored format. Damaged backups are still rejected.
+
+### Under the hood
+
+- New modules for the wall editor, wall widgets, store badges, progress hub, menus, page headers, child designs, first steps, settings search, wall calendar, wall backgrounds and hidden events.
+- Removed outdated planning documents, an unused test page and an unused date picker. The Android notes are now one page.
+- New tests for the live editor with mouse, touch and keyboard, the balance correction, badge and child design contrast, page help, first steps, backup migration, hidden events with all roles, the wall calendar, background pictures and spacing.
+- New texts are available in all nine languages.
+
 ## 0.87.2
 
 Plan tasks around forecasts and check receipt items and possible recalls when shopping.

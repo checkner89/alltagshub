@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.87.2';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.87.2';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.88.0';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.88.0';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);
@@ -394,7 +394,7 @@ export function installHouseholdPlanning(Panel,lang){
   const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .organization-view > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
   const calendarTitle=this.tab==='week'&&main.querySelector('.calendar-pageintro h2');
   if(calendarTitle){
-   const familyMenu=main.querySelector('.calendar-more-row,.calendar-family-menu>div');
+   const familyMenu=main.querySelector('.calendar-family-row')||main.querySelector('.calendar-more-row,.calendar-family-menu>div');
    if(familyMenu)familyMenu.append(entry);
    else{calendarTitle.parentElement.classList.add('calendar-title-actions');calendarTitle.after(entry)}
   }else if(!family&&main.querySelector(':scope > .pageintro .head')){

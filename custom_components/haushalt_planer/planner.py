@@ -28,13 +28,15 @@ SEASON_IDS=('newyear','spring','easter','summer','autumn','halloween','advent','
 
 LEVEL_TITLES=[[1,'Alltagsstarter','Getting started'],[3,'Routinenprofi','Routine pro'],[6,'Organisationstalent','Organiser'],[10,'Haushaltsheld','Household hero'],[20,'Alltagsmeister','Everyday expert'],[50,'Haushaltslegende','Household legend']]
 
+# The first four widgets shipped first. Layouts saved before the others existed stay valid.
+WALL_WIDGETS=('calendar','meals','shopping','weather','progress','missions','overdue','unassigned','pantry','maintenance','projects')
+WALL_EXTRA_SWITCHES=tuple('wall_'+k for k in WALL_WIDGETS[4:])
+WALL_SWITCHES=('wall_season','wall_clock','wall_date','wall_tasks','wall_empty_people','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast',*WALL_EXTRA_SWITCHES)
+
 def preferences(data):
-    return {'facts_enabled':True,'recall_recipient':'','receipt_ai':False,'recalls_enabled':False,'recall_region':'','warning_entities':[],'forecast_entity':'','progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('facts_enabled','recall_recipient','receipt_ai','recalls_enabled','recall_region','warning_entities','forecast_entity','progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_profiles','wall_experience','wall_accessibility')}}
+    return {'facts_enabled':True,'recall_recipient':'','receipt_ai':False,'recalls_enabled':False,'recall_region':'','warning_entities':[],'forecast_entity':'','progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,**{k:False for k in WALL_EXTRA_SWITCHES},'wall_layout':{},'wall_background':{},'wall_profile_switch':True,'wall_calendar_view':{},'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('facts_enabled','recall_recipient','receipt_ai','recalls_enabled','recall_region','warning_entities','forecast_entity','progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_layout','wall_background','wall_profile_switch','wall_calendar_view',*WALL_EXTRA_SWITCHES,'wall_profiles','wall_experience','wall_accessibility')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
-WALL_WIDGETS=('calendar','meals','shopping','weather')
-WALL_SWITCHES=('wall_season','wall_clock','wall_date','wall_tasks','wall_empty_people','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast')
-
 def clean_avatar(value):
     """Small, metadata-free local profile photo; never retain an original upload."""
     if value=='': return ''
@@ -104,6 +106,60 @@ def clean_wall_accessibility(value):
         if type(result[key]) is not int or not lo<=result[key]<=hi: raise ValueError('Ungültiger Anzeigewert.')
     return result
 
+def clean_wall_background(value):
+    """What is shown behind the wall cards. Empty means the default. Pictures are only named, never embedded."""
+    if not isinstance(value,dict) or set(value)-{'mode','image','dim'}: raise ValueError('Ungültiger Hintergrund.')
+    if not value: return {}
+    mode=value.get('mode')
+    if mode not in ('theme','calm','gradient','plain','image'): raise ValueError('Ungültiger Hintergrund.')
+    if mode!='image': return {'mode':mode}
+    image,dim=value.get('image',''),value.get('dim',30)
+    if not isinstance(image,str) or not re.fullmatch(r'(?:[0-9a-f]{64})?',image): raise ValueError('Ungültiges Hintergrundbild.')
+    if type(dim) is not int or not 0<=dim<=80: raise ValueError('Ungültiger Anzeigewert.')
+    return {'mode':mode,'image':image,'dim':dim}
+
+def clean_wall_calendar(value):
+    """Cards or a calendar over the whole wall. Display only: HA still checks every calendar on reading."""
+    if not isinstance(value,dict) or set(value)-{'mode','range','group','tasks','calendars'}: raise ValueError('Ungültige Kalenderansicht.')
+    out={}
+    for key,allowed in (('mode',('cards','calendar')),('range',('day','week','month')),('group',('person','together'))):
+        if key in value:
+            if value[key] not in allowed: raise ValueError('Ungültige Kalenderansicht.')
+            out[key]=value[key]
+    if 'tasks' in value:
+        if type(value['tasks']) is not bool: raise ValueError('Ungültige Kalenderansicht.')
+        out['tasks']=value['tasks']
+    if 'calendars' in value:
+        rows=value['calendars']
+        if not isinstance(rows,dict) or len(rows)>20 or any(not isinstance(k,str) or not re.fullmatch(r'calendar\.[a-z0-9_]{1,150}',k) or not isinstance(v,str) or len(v)>100 for k,v in rows.items()): raise ValueError('Ungültige Kalenderauswahl.')
+        out['calendars']=dict(rows)
+    return out
+
+WALL_LAYOUT_KEYS=('order','size','width_percent','card_sizes','density','zones','side')
+
+def clean_wall_layout(value):
+    """Placement of wall widgets. Only the given keys are returned; missing ones use the defaults."""
+    if not isinstance(value,dict) or set(value)-set(WALL_LAYOUT_KEYS): raise ValueError('Ungültige Wandanordnung.')
+    out={}
+    if 'order' in value:
+        order=value['order']
+        if not isinstance(order,list) or any(not isinstance(x,str) or x not in WALL_WIDGETS for x in order) or len(set(order))!=len(order): raise ValueError('Ungültige Widget-Reihenfolge.')
+        out['order']=list(order)
+    for key,allowed,error in (('size',('balanced','tasks','widgets','stacked'),'Ungültige Wandprofil-Größe.'),('density',('compact','normal','spacious'),'Ungültige Anzeigedichte.'),('side',('left','right'),'Ungültige Spaltenseite.')):
+        if key in value:
+            if value[key] not in allowed: raise ValueError(error)
+            out[key]=value[key]
+    if 'width_percent' in value:
+        width=value['width_percent']
+        if width is not None and (type(width) is not int or not 24<=width<=60): raise ValueError('Ungültige Spaltenbreite.')
+        out['width_percent']=width
+    for key,allowed,error in (('card_sizes',('compact','normal','large'),'Ungültige Kartengröße.'),('zones',('main','side'),'Ungültiger Widget-Bereich.')):
+        if key in value:
+            rows=value[key]
+            if not isinstance(rows,dict) or set(rows)-set(WALL_WIDGETS) or any(v not in allowed for v in rows.values()): raise ValueError(error)
+            out[key]=dict(rows)
+    return out
+
 def clean_wall_profiles(value):
     """Display-only overrides. Profiles never grant entity or user permissions."""
     if not isinstance(value,list) or len(value)>12: raise ValueError('Ungültige Wandprofile.')
@@ -119,22 +175,15 @@ def clean_wall_profiles(value):
             if k=='wall_weather_entity':
                 if not isinstance(v,str) or (v and not re.fullmatch(r'weather\.[a-z0-9_]{1,150}',v)): raise ValueError('Ungültige Wetterentität.')
             elif type(v) is not bool: raise ValueError('Ungültige Wandprofil-Einstellungen.')
-        order=profile.get('order',list(WALL_WIDGETS))
-        if not isinstance(order,list) or len(order)!=len(WALL_WIDGETS) or any(not isinstance(x,str) or x not in WALL_WIDGETS for x in order) or len(set(order))!=len(WALL_WIDGETS): raise ValueError('Ungültige Widget-Reihenfolge.')
-        size=profile.get('size','balanced')
-        if size not in ('balanced','tasks','widgets','stacked'): raise ValueError('Ungültige Wandprofil-Größe.')
-        widths=profile.get('width_percent')
-        if widths is not None and (type(widths) is not int or not 24<=widths<=60): raise ValueError('Ungültige Spaltenbreite.')
-        card_sizes=profile.get('card_sizes',{})
-        if not isinstance(card_sizes,dict) or set(card_sizes)-set(WALL_WIDGETS) or any(v not in ('compact','normal','large') for v in card_sizes.values()): raise ValueError('Ungültige Kartengröße.')
-        density=profile.get('density','normal')
-        if density not in ('compact','normal','spacious'): raise ValueError('Ungültige Anzeigedichte.')
+        layout=clean_wall_layout({k:profile[k] for k in WALL_LAYOUT_KEYS if k in profile})
         people=profile.get('people'); calendars=profile.get('calendars')
         if people is not None and (not isinstance(people,list) or len(people)>100 or any(not isinstance(x,str) or not x or len(x)>100 for x in people) or len(set(people))!=len(people)): raise ValueError('Ungültige Personenauswahl.')
         if calendars is not None and (not isinstance(calendars,list) or len(calendars)>20 or any(not isinstance(x,str) or not re.fullmatch(r'calendar\.[a-z0-9_]{1,150}',x) for x in calendars) or len(set(calendars))!=len(calendars)): raise ValueError('Ungültige Kalenderauswahl.')
         experience=clean_wall_experience(profile['experience']) if 'experience' in profile else None
         access=clean_wall_accessibility(profile['accessibility']) if 'accessibility' in profile else None
-        out.append({**({'accessibility':access} if access is not None else {}),**({'experience':experience} if experience is not None else {}),'id':pid,'name':name.strip(),'settings':dict(settings),'order':list(order),'size':size,'width_percent':widths,'card_sizes':dict(card_sizes),'density':density,'people':None if people is None else list(people),'calendars':None if calendars is None else list(calendars)})
+        background=clean_wall_background(profile.get('background') or {})
+        calendar_view=clean_wall_calendar(profile.get('calendar_view') or {})
+        out.append({**({'calendar_view':calendar_view} if calendar_view else {}),**({'background':background} if background else {}),**({'accessibility':access} if access is not None else {}),**({'experience':experience} if experience is not None else {}),'id':pid,'name':name.strip(),'settings':dict(settings),'order':list(WALL_WIDGETS[:4]),'size':'balanced','width_percent':None,'card_sizes':{},'density':'normal',**layout,'people':None if people is None else list(people),'calendars':None if calendars is None else list(calendars)})
     return out
 
 def clean_preferences(value):
@@ -178,6 +227,9 @@ def clean_preferences(value):
         elif k=='wall_idle':
             if isinstance(v,str) and v.isdigit(): v=result[k]=int(v)
             if type(v) is not int or v not in WALL_IDLE: raise ValueError('Ungültige Einstellungen.')
+        elif k=='wall_layout': result[k]=clean_wall_layout(v)
+        elif k=='wall_background': result[k]=clean_wall_background(v)
+        elif k=='wall_calendar_view': result[k]=clean_wall_calendar(v)
         elif k=='wall_profiles': result[k]=clean_wall_profiles(v)
         elif k=='wall_experience': result[k]=clean_wall_experience(v)
         elif k=='wall_accessibility': result[k]=clean_wall_accessibility(v)

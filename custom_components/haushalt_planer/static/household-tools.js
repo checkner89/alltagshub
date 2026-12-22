@@ -1,5 +1,5 @@
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.87.2';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.87.2';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.88.0';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.88.0';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -628,6 +628,10 @@ function openTools(panel,t,area,title,lang,initial=0){
  }
  void run(refresh);
 }
+const tile=(button,label,path)=>{
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+ const text=button.ownerDocument.createElement('span');text.textContent=label;button.append(text);
+};
 const installed=new WeakSet();
 export function installHouseholdTools(Panel,lang){
  if(installed.has(Panel))return;installed.add(Panel);
@@ -643,9 +647,14 @@ export function installHouseholdTools(Panel,lang){
   node(root,'style',HOUSEHOLD_PLANNING_CSS);
   const entry=node(main,'div',null,'hp-entry'),b=button(entry,names[area],e=>{e.stopPropagation();openTools(this,t,area,names[area],lang)},true);
   b.dataset.householdTools=area;
-  if(area==='shopping')for(const [index,label] of [[1,t('Bon scannen','Scan receipt')],[2,t('Barcode scannen','Scan barcode')]]){
-   const shortcut=button(entry,label,e=>{e.stopPropagation();openTools(this,t,area,names[area],lang,index)});
-   shortcut.dataset.scanSection=String(index);
+  if(area==='shopping'){
+   // Three equal tiles: the two scanners first, everything else behind the last one.
+   entry.classList.add('shopping-tools');b.textContent='';b.setAttribute('aria-label',names.shopping);
+   tile(b,t('Preise & mehr','Prices & more'),'<path d="M4 12.5V5a1 1 0 0 1 1-1h7.5L20 11.500a1.500 1.500 0 0 1 0 2L13.500 20a1.500 1.500 0 0 1-2 0z"/><circle cx="8.500" cy="8.500" r="1.300"/>');
+   for(const [index,label,path] of [[1,t('Bon scannen','Scan receipt'),'<path d="M6 3.500v17l2-1.300 2 1.300 2-1.300 2 1.300 2-1.300 2 1.300v-17l-2 1.300-2-1.300-2 1.300-2-1.300-2 1.300z"/><path d="M9 9h6M9 13h6"/>'],[2,t('Barcode scannen','Scan barcode'),'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M16.500 8v8"/>']]){
+    const shortcut=button(entry,'',e=>{e.stopPropagation();openTools(this,t,area,names[area],lang,index)});
+    tile(shortcut,label,path);shortcut.dataset.scanSection=String(index);b.before(shortcut);
+   }
   }
   const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .organization-view > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
   if(anchor)anchor.after(entry);else main.prepend(entry);

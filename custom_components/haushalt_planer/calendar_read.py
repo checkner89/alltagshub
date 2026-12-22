@@ -13,6 +13,12 @@ def clean_calendar_ids(value):
         raise ValueError("Invalid calendar selection.")
     return ids
 
+def clean_days(value):
+    """How many days to read. A week unless the wall calendar asks for up to six."""
+    if value is None: return 7
+    if type(value) is not int or not 1<=value<=42: raise ValueError("Choose one to 42 days.")
+    return value
+
 def event_date(value):
     if isinstance(value,dict):
         value=value.get("dateTime") or value.get("date")

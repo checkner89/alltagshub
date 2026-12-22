@@ -1,5 +1,5 @@
-import {settingInfo} from './design-system.js?v=0.87.2';
-import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.87.2';
+import {settingInfo} from './design-system.js?v=0.88.0';
+import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.88.0';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','finance','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:'',decor:'festive',motion:true});
@@ -28,7 +28,7 @@ function renderPreferences(p,r,t,main,locale){
  const refresh=()=>{store(r);p.render()};
  const select=(title,key,options)=>{const label=el(p,'label',title),s=el(p,'select');s.dataset.device=key;for(const [v,caption] of options){const o=el(p,'option',caption);o.value=String(v);s.append(o)}s.value=String(r.pref[key]);s.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,[key]:key==='size'?Number(s.value):s.value});refresh()});label.append(s);section.append(label)};
  const mode=el(p,'div');mode.className='device-mode-help';
- settingInfo(mode,t('Gerätemodus','Device mode'),t('Tablet und Kiosk zeigen eure Schnellnavigation mit größeren Tasten. Welche Inhalte sichtbar sind, bestimmt ihr unter Allgemein im Bereich Wandtablet.','Tablet and kiosk show shortcuts with larger buttons. Choose shared content under General in Wall tablet.'),t);
+ settingInfo(mode,t('Gerätemodus','Device mode'),t('Tablet und Kiosk zeigen eure Schnellnavigation mit größeren Tasten. Welche Inhalte sichtbar sind, bestimmt ihr unter Allgemein im Bereich Wanddisplay.','Tablet and kiosk show shortcuts with larger buttons. Choose shared content under General in Wall display.'),t);
  mode.append(el(p,'p',t('Diese Auswahl gilt nur in diesem Browser. Eure Zugriffsrechte bleiben gleich.','These choices apply only in this browser. Access rights stay the same.')));
  section.append(mode);
  select(t('Gerätemodus','Device mode'),'mode',[['standard',t('Standard','Standard')],['tablet','Tablet'],['kiosk','Kiosk']]);
@@ -79,7 +79,7 @@ export function installDeviceUI(Panel,locale){
   }}
   if(!eligible(this)){r.open=false;return}
   if(!main||!more)return;
-  const toggle=button(this,t('Geräteeinstellungen','Device settings'),()=>{r.open=!r.open;r.openTab=this.tab;this.render()});toggle.dataset.deviceSettings='true';toggle.setAttribute('aria-expanded',String(r.open));more.prepend(toggle);
+  const toggle=button(this,t('Geräteeinstellungen','Device settings'),()=>{r.open=!r.open;r.openTab=this.tab;this.render()});toggle.dataset.deviceSettings='true';toggle.dataset.menuIcon='device';toggle.setAttribute('aria-expanded',String(r.open));more.prepend(toggle);
   if(r.pref.mode!=='standard'){const bar=el(this,'div');bar.className='device-tools';bar.setAttribute('aria-label',t('Schnellnavigation','Quick navigation'));const a=allowed(this);for(const key of r.pref.shortcuts.filter(x=>a.has(x))){const b=button(this,t(...names[key]),()=>navAction(this,key));b.disabled=this.busy;if(this.tab===key)b.setAttribute('aria-current','page');bar.append(b)}bar.append(button(this,t('Ansicht','View'),()=>{r.open=!r.open;r.openTab=this.tab;this.render()}));if(this.ownerDocument.fullscreenElement===this)bar.append(button(this,t('Vollbild verlassen','Exit fullscreen'),()=>this.ownerDocument.exitFullscreen().catch(()=>{})));main.prepend(bar)}
   if(r.open&&r.openTab!==this.tab)r.open=false;
   if(r.open)renderPreferences(this,r,t,main,locale);

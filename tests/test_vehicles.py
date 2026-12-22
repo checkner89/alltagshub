@@ -27,6 +27,11 @@ class Vehicles(unittest.TestCase):
         self.assertEqual(view['fuelings'][0]['per_100'],3.5)
         self.assertEqual(view['unit'],'l')
 
+    def test_spritmonitor_token_may_be_pasted_with_its_prefix(self):
+        from vehicle_tests import spritmonitor
+        for text in ('Bearer '+'a'*32,'  bearer   '+'a'*32,'a'*32): self.assertEqual(spritmonitor.clean_config({'token':text,'confirmed':True},'u')['token'],'a'*32)
+        with self.assertRaises(ValueError): spritmonitor.clean_config({'token':'Bearer x','confirmed':True},'u')
+
     def test_validation(self):
         for bad in ({'odometer':-1},{'quantity':0},{'date':'2027-05-01'},{'fill':'half'},{'price_cents':1.5}):
             payload={'action':'fuel_add','vehicle':self.car,'date':'2026-12-01','odometer':1,'quantity':1,'price_cents':100,'fill':'full',**bad}

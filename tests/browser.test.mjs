@@ -5,14 +5,22 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
 async function demoRoute(page,key){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const routeKey=key==='calendar'?'week':key,direct=dock.locator('[data-mobile-nav="'+routeKey+'"]');if(await direct.isVisible())await direct.click();else{await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+routeKey+'"]').click()}assert.equal(await page.evaluate(()=>window.panel.demoPage),key);return}const sidebar=page.locator('.workspace-sidebar');if(await sidebar.isVisible()){const target=sidebar.locator('[data-workspace-route="'+key+'"]');if(await target.count()){if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click();return}}const button=page.locator('.demo-nav [data-action="demo-page"][data-id="'+key+'"]');if(!await button.isVisible())await page.locator('.demo-nav details').filter({has:page.locator('[data-action="demo-page"][data-id="'+key+'"]')}).locator('summary').click();await button.click()}
 async function open(page,lang,dark,withMobile=false){await page.goto(url);await page.evaluate(async({fixture,lang,dark,withMobile})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');if(withMobile){const {installMobileUI}=await import('/mobile-ui.js');installMobileUI(HaushaltPanel,lang);fixture={...fixture,access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]}}}customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];p.data=structuredClone(fixture);p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:withMobile?{id:'responsive-fixture',is_admin:true}:{is_admin:true},states:{},services:{notify:{}},themes:{darkMode:dark},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(fixture);if(v.type.endsWith('/dashboard'))return p.dashboardDefault();if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/change'))return structuredClone(fixture);throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p)}, {fixture,lang,dark,withMobile})}
 // Browser resize delivery and ResizeObserver callbacks may arrive after setViewportSize.
+// Phone pictures need the phone navigation, which the light fixtures do not load on their own.
+async function phonePicture(page,lang){
+ await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.data.access??={role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]};if(p._hass)p._hass={...p._hass,user:{id:'picture-fixture',...p._hass.user,is_admin:true}};p.render()},lang);
+ await page.evaluate(()=>window.scrollTo(0,0));await settledNavigation(page);
+}
 async function settledNavigation(page){
+ // A resize reaches innerWidth before the layout. Measuring in between mixes both sizes.
+ const size=page.viewportSize();
+ if(size)await page.waitForFunction(w=>innerWidth===w&&document.documentElement.clientWidth<=w,size.width);
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  await page.waitForFunction(async()=>{
   const p=window.panel,root=p?.shadowRoot,dock=root?.querySelector('.mobile-dock');
@@ -77,7 +85,7 @@ try{
    await page.locator('[data-project-status]').selectOption('done');assert.equal(await page.locator('.project-card').count(),1);assert.ok(await page.locator('.project-card').getByText('Garden',{exact:true}).isVisible());
    await page.locator('[data-action="project-reset"]').click();
    const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-tasks-projects-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'});
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await phonePicture(page,lang);await page.screenshot({path:new URL(lang+'-tasks-projects-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'})};
    await page.locator('[data-action="project-quick-task"][data-id="Kitchen"]').click();
    const form=page.locator('.quick-task-editor');await form.waitFor();assert.equal(await form.locator('input:not([type=checkbox])').count(),2);
    await form.locator('.task-room-picker>summary').click();await form.locator('[data-task-room="r"]').check();await form.locator('[data-task-room="r2"]').check();await form.locator('.task-room-picker>summary').click();
@@ -90,7 +98,7 @@ try{
    const assignee=form.locator('[data-field="fixed"]');assert.ok(await assignee.isVisible());assert.equal(await assignee.inputValue(),'p');await assignee.selectOption('');assert.equal(await page.evaluate(()=>window.panel.draft.tasks.find(x=>x.id===window.panel.taskFocusId).fixed),'');await assignee.selectOption('p');
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
    await page.setViewportSize({width:390,height:844});
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL(lang+'-tasks-quick-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'});
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await phonePicture(page,lang);await page.screenshot({path:new URL(lang+'-tasks-quick-'+(dark?'dark':'light')+'.png',folder).pathname,animations:'disabled'})};
    await name.press('Enter');await page.waitForFunction(()=>!!window.savedQuick);
    const payload=await page.evaluate(()=>window.savedQuick),task=payload.tasks.at(-1);
    assert.equal(payload.tasks.length,100);assert.equal(task.name,'Clean worktop');assert.equal(task.project,'Kitchen');assert.equal(task.mode,'once');assert.equal(task.due_date,dark?'2026-12-20':'2026-12-14');assert.equal(task.fixed,'p');assert.equal(task.minutes,15);assert.deepEqual(task.room_ids,['r','r2']);
@@ -284,7 +292,7 @@ try{
      const page=await browser.newPage({viewport:{width:1280,height:920},deviceScaleFactor:1,colorScheme:'light'});
      try{await open(page,lang,false);await page.evaluate(()=>window.panel.startDemo());
        for(const key of ['dashboard','calendar','tasks','shopping','pantry','meals','maintenance','projects','challenges','rewards','family','finance']){await demoRoute(page,key);await page.screenshot({path:new URL(lang+'-'+key+'.png',folder).pathname,animations:'disabled'});}
-       await page.setViewportSize({width:430,height:1000});await page.evaluate(async lang=>{const p=window.panel;p.endDemo();const {installExperienceUI}=await import('/experience-ui.js');const {installPrivateBackupUI}=await import('/private-backup-ui.js');installExperienceUI(p.constructor,lang);installPrivateBackupUI(p.constructor,lang);p.hass.user.id='docs-family-fixture';p.data.access={role:'admin',managed:false,restricted:false,actions:[]};p.tab='family';p.data.preferences.family_enabled=true;const local=lang==='de',tr=(a,b)=>local?a:b,when='2026-12-01T10:00:00+01:00';const event=(id,kind,fields)=>({id,kind,start:when,end:when,note:'',...fields});p.privateId='school';p.privateItems=[{id:'school',name:'Leo',profile_type:'child'},{id:'parent',name:'Erika',profile_type:'senior'},{id:'personal',name:tr('Meine Aufgaben','My tasks'),profile_type:'personal'}];const grade=event('g1','grade',{subject:tr('Mathematik','Mathematics'),title:tr('Klassenarbeit','Exam'),grade:local?'2+':'B+'}),todo=event('t1','homework',{title:tr('Lesetagebuch fertigstellen','Finish reading journal'),subject:tr('Deutsch','English'),done:false}),meeting=event('e1','parent_meeting',{title:tr('Elternabend','Parent meeting'),occurrence:'2026-12-03T19:00:00+01:00'});p.privateRecord={id:'school',name:'Leo',profile_type:'child',can_manage:true,revision:0,organization:{open_count:1,overdue_count:0,open_todos:[todo],recent_grades:[grade],grade_count:1,homework_plan:{total:1,overdue:0,planned_minutes:25,items:[{...todo,due_day:'2026-12-01',study_day:'2026-11-30',study_minutes:25}]}},rows:[grade,todo,meeting],upcoming:[meeting],page:0,page_size:40,total:3};p.render()},lang);await page.screenshot({path:new URL(lang+'-family-school-mobile.png',folder).pathname,animations:'disabled',fullPage:false});
+       await page.setViewportSize({width:430,height:1000});await page.evaluate(async lang=>{const p=window.panel;p.endDemo();const {installExperienceUI}=await import('/experience-ui.js');const {installPrivateBackupUI}=await import('/private-backup-ui.js');installExperienceUI(p.constructor,lang);installPrivateBackupUI(p.constructor,lang);p.hass.user.id='docs-family-fixture';p.data.access={role:'admin',managed:false,restricted:false,actions:[]};p.tab='family';p.data.preferences.family_enabled=true;const local=lang==='de',tr=(a,b)=>local?a:b,when='2026-12-01T10:00:00+01:00';const event=(id,kind,fields)=>({id,kind,start:when,end:when,note:'',...fields});p.privateId='school';p.privateItems=[{id:'school',name:'Leo',profile_type:'child'},{id:'parent',name:'Erika',profile_type:'senior'},{id:'personal',name:tr('Meine Aufgaben','My tasks'),profile_type:'personal'}];const grade=event('g1','grade',{subject:tr('Mathematik','Mathematics'),title:tr('Klassenarbeit','Exam'),grade:local?'2+':'B+'}),todo=event('t1','homework',{title:tr('Lesetagebuch fertigstellen','Finish reading journal'),subject:tr('Deutsch','English'),done:false}),meeting=event('e1','parent_meeting',{title:tr('Elternabend','Parent meeting'),occurrence:'2026-12-03T19:00:00+01:00'});p.privateRecord={id:'school',name:'Leo',profile_type:'child',can_manage:true,revision:0,organization:{open_count:1,overdue_count:0,open_todos:[todo],recent_grades:[grade],grade_count:1,homework_plan:{total:1,overdue:0,planned_minutes:25,items:[{...todo,due_day:'2026-12-01',study_day:'2026-11-30',study_minutes:25}]}},rows:[grade,todo,meeting],upcoming:[meeting],page:0,page_size:40,total:3};p.render()},lang);await phonePicture(page,lang);await page.screenshot({path:new URL(lang+'-family-school-mobile.png',folder).pathname,animations:'disabled',fullPage:false});
        await page.evaluate(lang=>{const p=window.panel;p.privateClear();p.tab='recipes';p.recipeSelected='sample';p.recipeDetail={...p.recipeBlank(),id:'sample',title:lang==='de'?'Pasta mit Tomaten':'Tomato pasta',yield:'2',totalTime:'25 min',categories:['Pasta'],ingredients:lang==='de'?'600 g Pasta\n2 Tomaten\n1 EL Olivenöl':'600 g pasta\n2 tomatoes\n1 tbsp olive oil',instructions:lang==='de'?'Pasta kochen.\nMit Tomaten und Olivenöl vermengen.':'Cook the pasta.\nMix with tomatoes and olive oil.'};p.recipeServings=7/3;p.render()},lang);await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:new URL(lang+'-recipe-mobile.png',folder).pathname,animations:'disabled',fullPage:false});await page.locator('.recipe-step-list').scrollIntoViewIfNeeded();await page.screenshot({path:new URL(lang+'-recipe-steps-mobile.png',folder).pathname,animations:'disabled',fullPage:false});
      }finally{await page.close()}
      const live=await browser.newPage({viewport:{width:1280,height:920},deviceScaleFactor:1,colorScheme:'light'});
@@ -323,9 +331,9 @@ try{
        await shot('settings-notifications','[data-settings-group="notifications"]');
        await shot('settings-security','[data-settings-group="security"]');
        await shot('settings-backup','[data-settings-group="backup"]');
+       const sources=live.locator('[data-settings-group="sources"]');await sources.locator(':scope>summary').click();await shot('data-sources','[data-settings-group="sources"]');await sources.locator(':scope>summary').click();
        const wall=live.locator('[data-settings-group="wall"]');
        await wall.locator(':scope>summary').click();
-       await wall.locator("[data-sources]>summary").click();await shot("data-sources","[data-sources]");await wall.locator("[data-sources]>summary").click();
        await wall.locator('.wall-profiles-head button').click();
        await wall.locator('.wall-profile-editor input[type=text]').fill(lang==='de'?'Küche':'Kitchen');
        await shot('wall-editor','[data-settings-group="wall"]');
@@ -345,7 +353,7 @@ try{
        await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();
        assert.equal(await live.evaluate(()=>window.panel.getAttribute('data-device-mode')),'standard');
        assert.equal(await live.locator('.experience-tablet,.device-tools').count(),0);
-       await live.setViewportSize({width:430,height:1000});await route(live,'shopping');await live.locator('.shopping-row').first().waitFor();await shot('shopping-mobile');await live.setViewportSize({width:1280,height:920});await shot('shopping-desktop');await route(live,'pantry');await live.locator('.pantry-workspace').waitFor();await shot('pantry-desktop','.pantry-workspace');await live.setViewportSize({width:430,height:1000});await shot('pantry-mobile','.pantry-workspace');await route(live,'shopping');await live.locator('[data-shopping-focus]').click();await shot('shopping-focus-mobile');await live.locator('[data-shopping-focus]').click();await route(live,'dashboard');await live.locator('.intelligent-today').waitFor();await shot('intelligent-mobile','.intelligent-today');await shot('today-overview-mobile','.experience-today');await shot('designstudio-mobile');await live.locator('[data-studio-edit]').click();await live.locator('[data-studio-panel="more"]').click();await shot('today-card-settings-mobile','.studio-panel');await live.locator('[data-studio-cancel]').click();await live.setViewportSize({width:1280,height:920});await shot('today-overview-desktop','.experience-today');await shot('designstudio-desktop');await live.locator('[data-sidebar-toggle]').click();await shot('sidebar-compact-desktop');await live.locator('[data-sidebar-toggle]').click();await live.locator('.calendar-setup-action').click();await live.locator('.dashboard-calendar-setup').waitFor();await shot('calendar-setup-desktop','.dashboard-calendar-setup');await live.locator('.dashboard-calendar-setup').getByRole('button',{name:lang==='de'?'Abbrechen':'Cancel',exact:true}).click();await live.locator('.header-more summary').click();await live.locator('[data-device-settings]').click();await live.locator('[data-device="theme"]').selectOption('dark');await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();assert.equal(await live.evaluate(()=>window.panel.getAttribute('data-theme')),'dark');await shot('designstudio-dark-desktop');await live.setViewportSize({width:430,height:1000});await shot('designstudio-dark-mobile');await live.locator('.header-more summary').click();await live.locator('[data-device-settings]').click();await live.locator('[data-device="theme"]').selectOption('light');await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();await live.setViewportSize({width:900,height:1000});await shot('today-overview-tablet','.experience-today');await live.setViewportSize({width:430,height:1000});await route(live,'shopping');await live.locator('.header-more summary').click();await live.locator('[data-device-settings]').click();await live.locator('[data-experience-settings="phone"]>summary').click();await live.locator('[data-mobile-slot="0"]').waitFor();await shot('shortcuts-mobile','[data-experience-settings="phone"]');await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();await route(live,'recipes');await live.locator('.recipe-open-row').first().waitFor();await live.locator('.mobile-dock').waitFor();await shot('recipe-list-mobile');await live.locator('[data-mobile-more]').click();await shot('navigation-mobile');await live.locator('[data-mobile-close]').click();await live.locator('.recipe-import-card summary').click();await shot('recipe-import-mobile');await live.keyboard.press('Escape');await live.locator('.experience-import-dialog').waitFor({state:'detached'});await live.setViewportSize({width:1280,height:920});await live.locator('.recipe-open-row').first().click();await live.locator('.recipe-detail').waitFor();await shot('recipe-detail-desktop');await route(live,'meals');await live.locator('.meal-workspace').waitFor();await shot('meal-plan-desktop');await live.setViewportSize({width:430,height:1000});await shot('meal-plan-mobile');await live.evaluate(()=>{const f=n=>{for(const e of n.querySelectorAll('*')){if(e.mealView)return e;if(e.shadowRoot){const x=f(e.shadowRoot);if(x)return x}}};const p=f(document),d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);p.mealWeek=d.toISOString().slice(0,10);p.render()});await live.locator('[data-action="meal-add-slot"]').first().click();await live.locator('.meal-editor').waitFor();await live.locator('[data-meal-field="title"]').fill(lang==='de'?'Gemüsereis':'Vegetable rice');await shot('meal-editor-mobile','.meal-editor');await live.setViewportSize({width:1280,height:920});await shot('meal-editor-desktop','.meal-editor');await live.locator('[data-action="meal-cancel"]').click();await live.locator('[data-dialog-confirm]').click();await live.locator('.meal-editor').waitFor({state:'detached'});await route(live,'edit-general');await live.locator('.settings-tabs [data-action="edit-people"]').click();await live.locator('.food-profile').first().waitFor();await shot('food-profiles','.food-profile');await live.setViewportSize({width:430,height:1000});
+       await live.setViewportSize({width:430,height:1000});await route(live,'shopping');await live.locator('.shopping-row').first().waitFor();await shot('shopping-mobile');await live.setViewportSize({width:1280,height:920});await shot('shopping-desktop');await route(live,'pantry');await live.locator('.pantry-workspace').waitFor();await shot('pantry-desktop','.pantry-workspace');await live.setViewportSize({width:430,height:1000});await shot('pantry-mobile','.pantry-workspace');await route(live,'shopping');await live.locator('[data-shopping-focus]').click();await shot('shopping-focus-mobile');await live.locator('[data-shopping-focus]').click();await route(live,'dashboard');await live.locator('.intelligent-today').waitFor();await shot('intelligent-mobile','.intelligent-today');await shot('today-overview-mobile','.experience-today');await shot('designstudio-mobile');await live.locator('[data-studio-edit]').click();await live.locator('[data-studio-panel="more"]').click();await shot('today-card-settings-mobile','.studio-panel');await live.locator('[data-studio-cancel]').click();await live.setViewportSize({width:1280,height:920});await shot('today-overview-desktop','.experience-today');await shot('designstudio-desktop');await live.locator('[data-sidebar-toggle]').click();await shot('sidebar-compact-desktop');await live.locator('[data-sidebar-toggle]').click();await live.locator('.calendar-setup-action').click();await live.locator('.dashboard-calendar-setup').waitFor();await shot('calendar-setup-desktop','.dashboard-calendar-setup');await live.locator('.dashboard-calendar-setup').getByRole('button',{name:lang==='de'?'Abbrechen':'Cancel',exact:true}).click();await live.locator('.header-more summary').click();await live.locator('[data-device-settings]').click();await live.locator('[data-device="theme"]').selectOption('dark');await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();assert.equal(await live.evaluate(()=>window.panel.getAttribute('data-theme')),'dark');await shot('designstudio-dark-desktop');await live.setViewportSize({width:430,height:1000});await shot('designstudio-dark-mobile');await live.locator('.header-more summary').click();await live.locator('[data-device-settings]').click();await live.locator('[data-device="theme"]').selectOption('light');await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();await live.setViewportSize({width:900,height:1000});await shot('today-overview-tablet','.experience-today');await live.setViewportSize({width:430,height:1000});await route(live,'shopping');await live.locator('.header-more summary').click();await live.locator('[data-device-settings]').click();await live.locator('[data-experience-settings="phone"]>summary').click();await live.locator('[data-mobile-slot="0"]').waitFor();await shot('shortcuts-mobile','[data-experience-settings="phone"]');await live.locator('.device-settings').getByRole('button',{name:lang==='de'?'Schließen':'Close',exact:true}).click();await route(live,'recipes');await live.locator('.recipe-open-row').first().waitFor();await live.locator('.mobile-dock').waitFor();await shot('recipe-list-mobile');await live.locator('[data-mobile-more]').click();await shot('navigation-mobile');await live.locator('[data-mobile-close]').click();await live.locator('.recipe-import-card summary').click();await shot('recipe-import-mobile');await live.keyboard.press('Escape');await live.locator('.experience-import-dialog').waitFor({state:'detached'});await live.setViewportSize({width:1280,height:920});await live.locator('.recipe-open-row').first().click();await live.locator('.recipe-detail').waitFor();await shot('recipe-detail-desktop');await route(live,'meals');await live.locator('.meal-workspace').waitFor();await live.evaluate(names=>{const f=n=>{for(const e of n.querySelectorAll('*')){if(e.mealView)return e;if(e.shadowRoot){const x=f(e.shadowRoot);if(x)return x}}},p=f(document),week=p.mealWeek||p.mealDefaultWeek(),day=i=>{const d=new Date(week+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)};p.mealPicture={rows:p.mealRows,today:p.data.today};p.mealRows=names.map((title,i)=>({id:'picture-meal-'+i,date:day(i),title,slot:'dinner',servings:4}));p.data.today=week;p.render()},lang==='de'?['Gemüsesuppe','Spaghetti mit Tomatensoße','Ofenkartoffeln mit Quark','Linsencurry','Selbst gemachte Pizza','Pfannkuchen','Lasagne']:['Vegetable soup','Spaghetti with tomato sauce','Baked potatoes with dip','Lentil curry','Homemade pizza','Pancakes','Lasagne']);await live.getByText('Lasagne',{exact:true}).first().waitFor();await shot('meal-plan-desktop');await live.setViewportSize({width:430,height:1000});await shot('meal-plan-mobile');await live.evaluate(()=>{const f=n=>{for(const e of n.querySelectorAll('*')){if(e.mealView)return e;if(e.shadowRoot){const x=f(e.shadowRoot);if(x)return x}}},p=f(document);p.mealRows=p.mealPicture.rows;p.data.today=p.mealPicture.today;delete p.mealPicture;p.render()});await live.evaluate(()=>{const f=n=>{for(const e of n.querySelectorAll('*')){if(e.mealView)return e;if(e.shadowRoot){const x=f(e.shadowRoot);if(x)return x}}};const p=f(document),d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);p.mealWeek=d.toISOString().slice(0,10);p.render()});await live.locator('[data-action="meal-add-slot"]').first().click();await live.locator('.meal-editor').waitFor();await live.locator('[data-meal-field="title"]').fill(lang==='de'?'Gemüsereis':'Vegetable rice');await shot('meal-editor-mobile','.meal-editor');await live.setViewportSize({width:1280,height:920});await shot('meal-editor-desktop','.meal-editor');await live.locator('[data-action="meal-cancel"]').click();await live.locator('[data-dialog-confirm]').click();await live.locator('.meal-editor').waitFor({state:'detached'});await route(live,'edit-general');await live.locator('.settings-tabs [data-action="edit-people"]').click();await live.locator('.food-profile').first().waitFor();await shot('food-profiles','.food-profile');await live.setViewportSize({width:430,height:1000});
        await openFamilyCalendar(live,lang);await live.locator('.family-calendar-selection>summary').click();await live.locator('[data-family-calendar="calendar.school"]').check();await live.locator('.family-calendar-row').first().waitFor();await shot('family-calendar-mobile','.family-calendar-row');
        await openAI(live,lang);await generateAI(live,lang==='de'?'Pasta für 2 Personen, 200 g Pasta, 2 Tomaten. Pasta kochen und Tomaten hinzufügen.':'Pasta for 2, 200 g pasta, 2 tomatoes. Cook pasta and add tomatoes.');await shot('ai-recipe-mobile','.ai-result');
      }finally{await live.close()}
@@ -353,8 +361,8 @@ try{
      const extra=await browser.newPage({viewport:{width:430,height:1000},deviceScaleFactor:1,colorScheme:'light'});
      try{
        await open(extra,lang,false);
-       await route(extra,'stats');await noOverflow(extra);await extra.screenshot({path:new URL(lang+'-stats-mobile.png',folder).pathname,animations:'disabled'});
-       await extra.evaluate(()=>{window.panel.wizard=true;window.panel.openSettings('edit-general')});await extra.locator('.setup-progress').waitFor();await noOverflow(extra);await extra.screenshot({path:new URL(lang+'-setup-mobile.png',folder).pathname,animations:'disabled'});
+       await route(extra,'stats');await noOverflow(extra);
+       await extra.evaluate(()=>{window.panel.wizard=true;window.panel.openSettings('edit-general')});await extra.locator('.setup-progress').waitFor();await noOverflow(extra);
        await openAI(extra,lang,'dashboard');
        await extra.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);const today='2026-12-06',tr=(a,b)=>lang==='de'?a:b;p._hass.user={id:'docs-child-fixture',is_admin:false};p.data={today,revision:1,access:{role:'child',restricted:true,managed:false,others:false,person_id:'p',display_name:'Mila',actions:['toggle','checklist_toggle','shopping_add','shopping_toggle'],child_dashboard:'adventure'},preferences:{shopping_enabled:true},tasks:[{id:'one',name:tr('Zähne putzen','Brush teeth'),date:today,done:false,checklist:[tr('Putzen','Brush'),tr('Spülen','Rinse')],checklist_done:[tr('Putzen','Brush')]},{id:'two',name:tr('Bett machen','Make bed'),date:today,done:true}],shopping:[{id:'milk',name:tr('Milch','Milk'),quantity:'1 l',done:false}],personal_week:{done:3,total:7}};p.render()},lang);
        for(const mode of ['adventure','explorer','teen']){await extra.evaluate(mode=>{window.panel.data.access.child_dashboard=mode;window.panel.render()},mode);assert.equal(await extra.locator('.child-dashboard').getAttribute('data-child-dashboard'),mode);await noOverflow(extra);await extra.screenshot({path:new URL(lang+'-child-'+mode+'-mobile.png',folder).pathname,animations:'disabled'})}
@@ -394,7 +402,7 @@ try{
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' Chromium interaction and isolation',async()=>{const page=await browser.newPage({viewport:{width:390,height:844}});try{await open(page,lang,false);await route(page,'edit-general');const rooms=page.locator('[data-settings-group="rooms"]');await rooms.locator('summary').click();await page.locator('[data-action="room-add"]').click();assert.ok(await rooms.getAttribute('open')!==null);const name=page.locator('[data-room-name]').last();await name.fill('Office');await page.locator('[data-pref="planned_time"]').evaluate(el=>el.click());assert.equal(await page.locator('[data-room-name]').last().inputValue(),'Office');await page.locator('[data-room-name]').last().fill('');await page.locator('[data-action="save"]').click();assert.ok(await rooms.getAttribute('open')!==null);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.roomName),'');await name.fill('Office');await page.evaluate(()=>window.panel.startDemo());const before=await page.evaluate(()=>JSON.stringify(window.panel.data));await demoRoute(page,'shopping');await page.locator('[data-demo-field="newItem"]').fill('Demo item');await page.locator('[data-action="demo-shop-add"]').click();assert.ok(await page.getByText('Demo item · 1',{exact:false}).isVisible());await demoRoute(page,'meals');await page.locator('[data-action="demo-ingredients"]').click();await page.locator('[data-action="demo-ingredients-shop"]').click();await page.locator('[data-action="demo-exit"]').click();assert.equal(await page.evaluate(()=>JSON.stringify(window.panel.data)),before);assert.equal(await page.locator('[data-room-name]').last().inputValue(),'Office');assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0)}finally{await page.close()}})
- for(const lang of ['de','en'])await test(lang+' Chromium settings tabs and actual dirty state on mobile',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);let prompts=0;page.on('dialog',async d=>{prompts++;await d.dismiss()});await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.hass.user.id='r5-settings-fixture';p.data.access={role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['configure','toggle','actual','move','reassign','swap','skip','checklist_toggle']};p.render()},lang);await route(page,'edit-general');const tabs=page.locator('.r5-settings-choices');await page.locator('.r5-settings-switcher summary').click();if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await settledNavigation(page);if(await page.locator('.r5-settings-switcher').getAttribute('open')===null)await page.locator('.r5-settings-switcher summary').click();await noOverflow(page);await page.screenshot({path:new URL(lang+'-settings-section-mobile.png',folder).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});await settledNavigation(page);if(await page.locator('.r5-settings-switcher').getAttribute('open')===null)await page.locator('.r5-settings-switcher summary').click()}const save=page.locator('[data-action="save"]');assert.equal(await tabs.locator('button').count(),5);assert.deepEqual(await tabs.locator('button').evaluateAll(nodes=>nodes.map(n=>n.dataset.action)),['edit-general','edit-ai','edit-tasks','edit-planning','edit-people']);assert.equal(await tabs.evaluate(el=>el.scrollWidth-el.clientWidth<=2),true);for(const b of await tabs.locator('button').all()){assert.ok(await b.isVisible());assert.ok(await b.evaluate(el=>{const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return b.left>=p.left&&b.right<=p.right&&b.height>=44}))}assert.equal(await save.isVisible(),false);await route(page,'recipes');assert.equal(prompts,0);await route(page,'edit-general');await page.locator('[data-settings-group="rooms"] summary').click();const name=page.locator('[data-room-name]').first();await name.fill('Office');assert.equal(await save.isVisible(),true);await name.fill('Kitchen');assert.equal(await save.isVisible(),false);await page.locator('[data-action="cancel"]').click();assert.equal(prompts,0);await route(page,'edit-general');await page.locator('[data-settings-group="rooms"]').evaluate(el=>el.open=true);await name.fill('Changed');await route(page,'recipes');const modal=page.locator('dialog.app-dialog');assert.ok(await modal.isVisible());assert.equal(prompts,0);await modal.locator('[data-dialog-cancel]').click();assert.equal(await page.evaluate(()=>window.panel.tab),'settings');const discard=page.locator('[data-action="discard-settings"]');assert.equal(await discard.isVisible(),true);await discard.click();await modal.locator('[data-dialog-cancel]').click();assert.equal(await name.inputValue(),'Changed');await discard.click();await modal.locator('[data-dialog-confirm]').click();assert.equal(await page.evaluate(()=>window.panel.tab),'settings');assert.equal(await name.inputValue(),'Kitchen');assert.equal(await save.isVisible(),false);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0)}finally{await page.close()}})
+ for(const lang of ['de','en'])await test(lang+' Chromium settings tabs and actual dirty state on mobile',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);let prompts=0;page.on('dialog',async d=>{prompts++;await d.dismiss()});await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.hass.user.id='r5-settings-fixture';p.data.access={role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['configure','toggle','actual','move','reassign','swap','skip','checklist_toggle']};p.render()},lang);await route(page,'edit-general');const tabs=page.locator('.r5-settings-choices');await page.locator('.r5-settings-switcher summary').click();if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await settledNavigation(page);await phonePicture(page,lang);if(await page.locator('.r5-settings-switcher').getAttribute('open')===null)await page.locator('.r5-settings-switcher summary').click();await noOverflow(page);await page.screenshot({path:new URL(lang+'-settings-section-mobile.png',folder).pathname,animations:'disabled'});await page.setViewportSize({width:320,height:844});await settledNavigation(page);if(await page.locator('.r5-settings-switcher').getAttribute('open')===null)await page.locator('.r5-settings-switcher summary').click()}const save=page.locator('[data-action="save"]');assert.equal(await tabs.locator('button').count(),5);assert.deepEqual(await tabs.locator('button').evaluateAll(nodes=>nodes.map(n=>n.dataset.action)),['edit-general','edit-ai','edit-tasks','edit-planning','edit-people']);assert.equal(await tabs.evaluate(el=>el.scrollWidth-el.clientWidth<=2),true);for(const b of await tabs.locator('button').all()){assert.ok(await b.isVisible());assert.ok(await b.evaluate(el=>{const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return b.left>=p.left&&b.right<=p.right&&b.height>=44}))}assert.equal(await save.isVisible(),false);await route(page,'recipes');assert.equal(prompts,0);await route(page,'edit-general');await page.locator('[data-settings-group="rooms"] summary').click();const name=page.locator('[data-room-name]').first();await name.fill('Office');assert.equal(await save.isVisible(),true);await name.fill('Kitchen');assert.equal(await save.isVisible(),false);await page.locator('[data-action="cancel"]').click();assert.equal(prompts,0);await route(page,'edit-general');await page.locator('[data-settings-group="rooms"]').evaluate(el=>el.open=true);await name.fill('Changed');await route(page,'recipes');const modal=page.locator('dialog.app-dialog');assert.ok(await modal.isVisible());assert.equal(prompts,0);await modal.locator('[data-dialog-cancel]').click();assert.equal(await page.evaluate(()=>window.panel.tab),'settings');const discard=page.locator('[data-action="discard-settings"]');assert.equal(await discard.isVisible(),true);await discard.click();await modal.locator('[data-dialog-cancel]').click();assert.equal(await name.inputValue(),'Changed');await discard.click();await modal.locator('[data-dialog-confirm]').click();assert.equal(await page.evaluate(()=>window.panel.tab),'settings');assert.equal(await name.inputValue(),'Kitchen');assert.equal(await save.isVisible(),false);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0)}finally{await page.close()}})
 
  for(const lang of ['de','en'])await test(lang+' Chromium themed dialog confirmation, cancellation and typed safety checks',async()=>{const page=await browser.newPage({viewport:{width:320,height:700},isMobile:true,hasTouch:true,colorScheme:'dark'});const errors=[];let native=0;page.on('pageerror',e=>errors.push(e.message));page.on('dialog',async d=>{native++;await d.dismiss()});try{await open(page,lang,true);await route(page,'edit-general');await page.locator('[data-settings-group="rooms"]').evaluate(el=>el.open=true);await page.locator('[data-room-name]').first().fill('Unsaved');await route(page,'recipes');const modal=page.locator('dialog.app-dialog');assert.ok(await modal.isVisible());assert.equal(await modal.getAttribute('aria-labelledby'),'app-dialog-title');assert.equal(await modal.evaluate(el=>el.getBoundingClientRect().width<=window.innerWidth-20),true);assert.equal(await modal.locator('[data-dialog-cancel]').evaluate(el=>el.getRootNode().activeElement===el||el.getRootNode().activeElement===el.closest('dialog')),true);await page.keyboard.press('Escape');await modal.waitFor({state:'detached'});assert.equal(await page.evaluate(()=>window.panel.tab),'settings');assert.equal(await page.locator('[data-room-name]').first().inputValue(),'Unsaved');await route(page,'recipes');await modal.locator('[data-dialog-confirm]').click();await page.waitForFunction(()=>window.panel.tab==='recipes'&&!window.panel.busy);assert.equal(await page.evaluate(()=>window.panel.draft),null);await page.evaluate(()=>{window.answer=undefined;window.panel.promptDialog('Type RESET','',{required:'RESET',danger:true}).then(v=>window.answer=v)});assert.ok(await modal.isVisible());const field=modal.locator('[data-dialog-input]'),ok=modal.locator('[data-dialog-confirm]');assert.equal(await ok.isDisabled(),true);await field.fill('reset');assert.equal(await ok.isDisabled(),true);await field.fill('RESET');assert.equal(await ok.isEnabled(),true);await ok.click();await page.waitForFunction(()=>window.answer==='RESET');await page.evaluate(()=>{window.answer=undefined;window.panel.promptDialog('Minutes','12',{number:true}).then(v=>window.answer=v)});await modal.locator('[data-dialog-input]').fill('45');await modal.locator('[data-dialog-confirm]').click();await page.waitForFunction(()=>window.answer==='45');assert.equal(native,0);assert.deepEqual(errors,[])}finally{await page.close()}});
  for(const lang of ['de','en'])await test(lang+' audit fixes: one click edits a searched task, untouched editor closes silently, new recipe title',async()=>{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);await page.evaluate(()=>{window.panel.data.tasks=[{id:'t',name:'Vacuum',description:'Floor',planned:false},{id:'u',name:'Mirror',description:'Glass',planned:false}]});await route(page,'catalog');
@@ -472,6 +480,7 @@ try{
    await page.evaluate(()=>{const p=window.panel;p.mealRows[0].title='Pasta mit Tomatensauce';p.render()});
    const card=page.locator('.meal-entry').first();
    assert.ok(await card.evaluate(n=>n.querySelector('.meal-entry-main').offsetWidth>n.offsetWidth*0.75));
+   await card.locator('.meal-options>summary').click();
    await card.locator('[data-action="meal-add-slot"]').click();
    assert.equal(await page.evaluate(()=>window.panel.mealDraft.slot),'dinner');
    await page.locator('[data-meal-field="prep_kind"]').selectOption('side');
@@ -567,6 +576,7 @@ try{
    await page.evaluate(()=>{const p=window.panel;p.recipeEditing=false;p.recipeDraft=p.recipeBlank();p.tab='meals';p.mealWeek=p.data.week;p.mealRows=[{...p.mealBlank(p.mealWeek),id:'copy-fixture',title:'Rice',slot:'dinner',recipe_available:false}];p.mealDraft=null;p.render()});
    await page.locator('[data-action="meal-toggle-extras"]').click();
    assert.ok(await page.locator('[data-meal-drop-slot="breakfast"]').count()>0);
+   await page.locator('.meal-entry .meal-options>summary').click();
    await page.locator('[data-action="meal-copy"][data-id="copy-fixture"]').click();
    assert.equal(await page.evaluate(()=>window.panel.mealDraft.id),'');
    assert.equal(await page.evaluate(()=>window.panel.mealDraft.title),'Rice');
@@ -584,13 +594,13 @@ try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{
    await openAI(page,lang,'meals');
-   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.tab='meals';p.mealDraft=null;p.mealWeek=p.data.week;const original=p.request.bind(p);p.request=async(type,payload)=>{if(type==='meal_read'&&!payload.action)return {items:[{id:'m'+payload.week,date:payload.week,title:'Fixture meal',slot:'dinner'}]};return original(type,payload)};p.render()},lang);
+   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.tab='meals';p.mealDraft=null;p.mealWeek=p.data.week;const original=p.request.bind(p);p.request=async(type,payload)=>{if(type==='meal_read'&&!payload.action)return {items:[{id:'m'+payload.week,date:payload.week,title:lang==='de'?'Kürbissuppe':'Pumpkin soup',slot:'dinner'}]};return original(type,payload)};p.render()},lang);
    await page.locator('[data-action="meal-month-open"]').click();
    await page.locator('.meal-month-grid').waitFor();
    assert.ok(await page.locator('.meal-month-day').count()>=28);
    assert.ok(await page.locator('.meal-month-entry').count()>=3);
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
-   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await settledNavigation(page);await page.screenshot({path:new URL(lang+'-meal-month-mobile.png',folder).pathname,animations:'disabled'})}
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await phonePicture(page,lang);await page.screenshot({path:new URL(lang+'-meal-month-mobile.png',folder).pathname,animations:'disabled'})}
    await page.locator('[data-action="meal-month-next"]').click();await page.locator('.meal-month-grid').waitFor();await page.locator('[data-action="meal-month-week"]:not([disabled])').first().click();await page.locator('[data-action="meal-month-open"]').waitFor();assert.equal(await page.locator('.meal-month-grid').count(),0);
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
   }finally{await page.close()}
@@ -961,7 +971,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{
    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
    p.data.settings_unlocked=true;p.data.preferences.family_enabled=true;
-   const today=p.data.today;window.life={revision:1,goals:[{id:'family-goal',title:'Fixture family goal',target:60,current:60,unit:'minutes',reward:'Game night'}],activities:[],notices:[{id:'notice',title:'Fixture family notice',message:'Bring lunch',pinned:true,child_visible:true,expires:today}],milestones:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:'2000-11-29',next:today}],trips:[{id:'t',title:'Fixture trip',start:today,end:today,packing:[{id:'i',template:'water',done:false}]}],week:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:today},{id:'t',title:'Fixture trip',kind:'trip',date:today}]};
+   const today=p.data.today;window.life={revision:1,goals:[{id:'family-goal',title:(lang==='de'?'Zusammen eine Stunde lesen':'Read together for an hour'),target:60,current:60,unit:'minutes',reward:lang==='de'?'Spieleabend':'Game night'}],activities:[],notices:[{id:'notice',title:'Fixture family notice',message:'Bring lunch',pinned:true,child_visible:true,expires:today}],milestones:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:'2000-11-29',next:today}],trips:[{id:'t',title:'Fixture trip',start:today,end:today,packing:[{id:'i',template:'water',done:false}]}],week:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:today},{id:'t',title:'Fixture trip',kind:'trip',date:today}]};
    const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='platform'&&v.action.startsWith('family_')){window.calls.push({type:'platform',payload:v});if(v.action==='family_trip_pack_toggle'){window.life.trips[0].packing[0].done=v.done;window.life.revision++}if(v.action==='family_trip_pack_add'){window.life.trips[0].packing.push({id:'j',title:v.title,done:false});window.life.revision++}if(v.action==='family_goal_reward'){window.life.goals[0].rewarded_on=today;window.life.revision++}return structuredClone(window.life)}return original(t,v)};p.render();
   },lang);
   const shortcut=page.locator('.family-plan-shortcut');assert.ok(await shortcut.isVisible());assert.equal(await page.locator('.shared-family-plan').count(),0);await shortcut.locator('[data-family-plan-open]').click();await page.waitForFunction(()=>window.panel.tab==='family');const plan=page.locator('.shared-family-plan');await plan.waitFor();
@@ -976,7 +986,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   await trip.getByRole('button',{name:lang==='de'?'Hinzufügen':'Add',exact:true}).click();await trip.getByText('Custom fixture item',{exact:true}).waitFor();
   const writes=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action?.startsWith('family_trip_pack_')).map(v=>({action:v.payload.action,revision:v.payload.revision})));
   assert.deepEqual(writes,[{action:'family_trip_pack_toggle',revision:1},{action:'family_trip_pack_add',revision:2}]);
-  const goal=plan.locator('.child-reward-row').filter({hasText:'Fixture family goal'});await goal.getByRole('button',{name:lang==='de'?'Belohnung bestätigen':'Confirm reward',exact:true}).click();
+  const goal=plan.locator('.child-reward-row').filter({hasText:(lang==='de'?'Zusammen eine Stunde lesen':'Read together for an hour')});await goal.getByRole('button',{name:lang==='de'?'Belohnung bestätigen':'Confirm reward',exact:true}).click();
   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='family_goal_reward').length),0);
   await goal.getByRole('button',{name:lang==='de'?'Bestätigen':'Confirm',exact:true}).click();await page.waitForFunction(()=>!!window.life.goals[0].rewarded_on);
   assert.equal(await goal.getByRole('button',{name:lang==='de'?'Belohnung bestätigen':'Confirm reward',exact:true}).count(),0);
@@ -1034,7 +1044,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
     const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='change'){window.calls.push({type:'haushalt_planer/change',payload:v});const next=structuredClone(p.data);next.revision++;const row=next.tasks.find(x=>x.id===v.id);if(v.action==='checklist_toggle'){if(v.done)row.checklist_done.push(v.item);else row.checklist_done=row.checklist_done.filter(x=>x!==v.item)}if(v.action==='toggle')row.done=v.done;return next}return original(t,v)};p.render();
    },lang);
    assert.equal(await page.locator('.child-dashboard').getAttribute('data-child-dashboard'),'adventure');
-   assert.equal(await page.locator('.child-task-card').count(),2);assert.equal(await page.locator('.child-star-trail span').count(),2);
+   assert.equal(await page.locator('.child-task-card').count(),2);assert.equal(await page.locator('[data-kid-item]').count(),2);
    assert.match(await page.locator('.child-progress').innerText(),/1 \/ 2/);assert.match(await page.locator('.child-week-card').innerText(),/3 \/ 7/);
    assert.equal(await page.locator('[data-action="finance"],[data-action="settings"],.alltagshub-ai,.family-progress,.reward-balance').count(),0);
    assert.equal(await page.locator('.child-shopping').getAttribute('open'),null);
@@ -1288,7 +1298,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.locator('.meal-workspace .meal-grid .meal-day').count(),7);assert.equal(await page.locator('.meal-workspace').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),2);
    assert.ok(await page.locator('.meal-workspace-side .meal-templates').isVisible());assert.ok(await page.locator('.meal-workspace-side .ai-main').isVisible());assert.equal(await page.locator('.pageintro .ai-context-trigger').count(),0);
    for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:950});await noOverflow(page)}
-   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['modules','rooms','shopping','vacations','calendar','notifications','access','wall','backup','import','security','help','support','danger']);
+   await route(page,'edit-general');assert.equal(await page.locator('[data-settings-group="ai"]').count(),0);assert.ok(await page.locator('[data-settings-group="modules"]').isVisible());assert.deepEqual(await page.locator('[data-settings-hierarchy] > [data-settings-group]').evaluateAll(nodes=>nodes.map(e=>e.dataset.settingsGroup)),['modules','rooms','shopping','sources','vacations','calendar','notifications','access','wall','backup','import','security','help','support','danger']);
    const draft=await page.evaluate(()=>window.panel.draftFingerprint(window.panel.draft));
    await route(page,'edit-ai');assert.equal(await page.evaluate(()=>window.panel.editTab),'ai');assert.equal(await page.locator('nav [data-action="edit-ai"][aria-current="page"]').count(),1);
    assert.equal(await page.locator('[data-settings-group="modules"]').count(),0);assert.ok(await page.locator('[data-settings-group="ai"]').isVisible());assert.ok(await page.locator('[data-settings-group="integration"]').isVisible());
@@ -1646,7 +1656,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
 
 }finally{for(const lang of ['de','en'])for(const width of [320,390,768,1440])await test(lang+' private demo responsive '+width,async()=>{const page=await browser.newPage({viewport:{width,height:844},colorScheme:width<600?'dark':'light'});try{await open(page,lang,width<600);await page.evaluate(()=>window.panel.startDemo());await demoRoute(page,'family');assert.ok(await page.getByText('Mila',{exact:false}).first().isVisible());await page.locator('[data-action="demo-private-diaper"]').click();await noOverflow(page);await demoRoute(page,'finance');await page.locator('[data-action="demo-private-expense"]').click();await noOverflow(page);assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/private')).length),0)}finally{await page.close()}});
 for(const lang of ['de','en'])await test(lang+' managed kiosk registration, approval, lock and responsive access',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},colorScheme:'dark'});try{await open(page,lang,true);await page.evaluate(async()=>{const p=window.panel;p._hass.user={id:'kiosk',is_admin:false};p.data=null;p.dashboardLoaded=false;window.approved=false;window.sessionValid=false;window.reg=false;const access={role:'kiosk',managed:true,restricted:true,others:false,person_id:'',actions:['shopping_add','shopping_toggle']};let shopping=[{id:'s',name:'Milk',quantity:'1',done:false}];p._hass.callWS=async v=>{window.calls.push(v);const a=v.payload?.action;if(v.type.endsWith('/access')){if(a==='status')return {...access,session_valid:window.sessionValid,has_password:true};if(a==='register'){window.reg=true;return {id:'device',credential:'x'.repeat(43),status:'pending'}}if(a==='device_status')return {status:window.approved?'approved':'pending'};if(a==='open'){if(!window.approved||v.payload.password!=='test-password')throw {code:'unauthorized'};window.sessionValid=true;return {session:'s'.repeat(43)}}if(a==='lock'){window.sessionValid=false;return {locked:true}}if(a==='touch')return {session_valid:window.sessionValid}}if(!window.sessionValid||!v.session)throw {code:'session_required',message:'Personal session required'};if(v.type.endsWith('/change')&&a==='shopping_toggle')shopping=shopping.map(x=>({...x,done:!x.done}));return {version:'0.9.3',today:'2026-12-01',access,revision:1,preferences:{shopping_enabled:true},tasks:[{id:'t',name:'Shared chore',date:'2026-12-01',done:false}],shopping}};await p.load()});await page.locator('[data-access-name]').fill('Kitchen tablet');await page.locator('[data-action="access-register"]').click();await page.waitForFunction(()=>window.panel.accessDeviceState==='pending'&&!window.panel.accessWorking);await page.evaluate(()=>window.approved=true);await page.locator('[data-action="access-check"]').click();await page.locator('[data-access-password]').fill('test-password');await page.locator('[data-action="access-open"]').click();await page.waitForFunction(()=>window.panel.data?.access?.role==='kiosk'&&!window.panel.accessWorking);assert.ok(await page.getByText('Shared chore').isVisible());assert.equal(await page.locator('[data-action="finance"]').count(),0);await noOverflow(page);await page.setViewportSize({width:1024,height:768});await noOverflow(page);await page.locator('[data-action="access-shop-toggle"]').click();await page.waitForFunction(()=>window.panel.data.shopping[0].done);await page.locator('[data-action="access-lock"]').click();await page.locator('[data-access-password]').waitFor();assert.equal(await page.getByText('Shared chore').count(),0);assert.equal(await page.evaluate(()=>window.panel.accessSession),'')}finally{await page.close()}});
-for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories and product editor on mobile',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});try{await open(page,lang,true);await route(page,'shopping');await page.evaluate(()=>{const p=window.panel;p.data.shopping_lists=[{id:'store',name:'Local store',order:p.shoppingCategories().map(x=>x[0])}];p.data.shopping.push({id:'b',name:'Store bread',category:'bakery',custom_category:'Breakfast section',list_id:'store',done:false});p.data.shopping_products=[];p.render()});await page.locator('[data-kitchen-list]').selectOption('store');assert.ok(await page.getByText('Store bread',{exact:true}).isVisible());assert.equal(await page.getByText('Milk',{exact:true}).count(),0);await page.locator('[data-shopping-management="products"]>summary').click();await page.locator('[data-action="kitchen-product-new"]').click();await page.locator('[data-kitchen-product="name"]').fill('New product');await page.locator('[data-kitchen-product="barcode"]').fill('3017620422003');await noOverflow(page);assert.equal(await page.evaluate(()=>window.panel.kitchenProductDraft.barcode),'3017620422003');await page.locator('[data-action="kitchen-product-cancel"]').click();await page.evaluate(()=>{const p=window.panel;p.data.shopping_products=[{id:'priced',name:'Price fixture',quantity:'1 l',category:'drinks',favorite:true,price_cents:139,price_history:[{date:'2026-12-01',price_cents:125,quantity:'1 l',list_name:'Fixture store'}]}];p.shoppingManagementProducts=true;p.render()});await page.locator('[data-action="kitchen-product-edit"]').click();await page.locator('[data-product-price-history]').getByText(/1 l · Fixture store$/).waitFor({state:'visible'});await noOverflow(page);await page.locator('[data-action="kitchen-product-cancel"]').click();await noOverflow(page);await route(page,'pantry');assert.equal(await page.locator('[data-pantry-field="auto_restock"]').count(),1);await page.evaluate(()=>{const p=window.panel;p.data.pantry=[{id:'lot1',name:'Fixture rice',unit:'kg',category:'pantry',quantity:0.5,minimum:1,stock_quantity:1.2}];p.render()});assert.ok(await page.locator('[data-pantry-total]').isVisible());assert.equal(await page.locator('[data-action="pantry-restock"][data-id="lot1"]').count(),0);await page.evaluate(()=>{const p=window.panel;p.data.pantry.push({id:'frozen-lot',name:'Frozen fixture peas',unit:'g',category:'frozen',quantity:250,minimum:0,storage:'freezer',frozen_on:'2026-12-01'});p.render()});await page.locator('[data-pantry-filter]').selectOption('freezer');assert.ok(await page.getByText('Frozen fixture peas',{exact:true}).isVisible());assert.equal(await page.getByText('Fixture rice',{exact:true}).count(),0);await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-pantry-freezer.png',import.meta.url).pathname,animations:'disabled'})
+for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories and product editor on mobile',async()=>{const page=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});try{await open(page,lang,true);await route(page,'shopping');await page.evaluate(()=>{const p=window.panel;p.data.shopping_lists=[{id:'store',name:'Local store',order:p.shoppingCategories().map(x=>x[0])}];p.data.shopping.push({id:'b',name:'Store bread',category:'bakery',custom_category:'Breakfast section',list_id:'store',done:false});p.data.shopping_products=[];p.render()});await page.locator('[data-kitchen-list]').selectOption('store');assert.ok(await page.getByText('Store bread',{exact:true}).isVisible());assert.equal(await page.getByText('Milk',{exact:true}).count(),0);await page.locator('[data-shopping-management="products"]>summary').click();await page.locator('[data-action="kitchen-product-new"]').click();await page.locator('[data-kitchen-product="name"]').fill('New product');await page.locator('[data-kitchen-product="barcode"]').fill('3017620422003');await noOverflow(page);assert.equal(await page.evaluate(()=>window.panel.kitchenProductDraft.barcode),'3017620422003');await page.locator('[data-action="kitchen-product-cancel"]').click();await page.evaluate(()=>{const p=window.panel;p.data.shopping_products=[{id:'priced',name:'Price fixture',quantity:'1 l',category:'drinks',favorite:true,price_cents:139,price_history:[{date:'2026-12-01',price_cents:125,quantity:'1 l',list_name:'Fixture store'}]}];p.shoppingManagementProducts=true;p.render()});await page.locator('[data-action="kitchen-product-edit"]').click();await page.locator('[data-product-price-history]').getByText(/1 l · Fixture store$/).waitFor({state:'visible'});await noOverflow(page);await page.locator('[data-action="kitchen-product-cancel"]').click();await noOverflow(page);await route(page,'pantry');assert.equal(await page.locator('[data-pantry-field="auto_restock"]').count(),1);await page.evaluate(()=>{const p=window.panel;p.data.pantry=[{id:'lot1',name:'Fixture rice',unit:'kg',category:'pantry',quantity:0.5,minimum:1,stock_quantity:1.2}];p.render()});assert.ok(await page.locator('[data-pantry-total]').isVisible());assert.equal(await page.locator('[data-action="pantry-restock"][data-id="lot1"]').count(),0);await page.evaluate(()=>{const p=window.panel;p.data.pantry.push({id:'frozen-lot',name:'Frozen fixture peas',unit:'g',category:'frozen',quantity:250,minimum:0,storage:'freezer',frozen_on:'2026-12-01'});p.render()});await page.locator('[data-pantry-filter]').selectOption('freezer');assert.ok(await page.getByText('Frozen fixture peas',{exact:true}).isVisible());assert.equal(await page.getByText('Fixture rice',{exact:true}).count(),0);await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1'){await phonePicture(page,lang);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-pantry-freezer.png',import.meta.url).pathname,animations:'disabled'})}
 
 }finally{await page.close()}});
 
@@ -1723,7 +1733,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  await page.locator('.calendar-event-filter>summary').click();await route(page,'dashboard');await route(page,'week');assert.equal(await page.locator('.calendar-event').count(),37);assert.equal(await page.locator('.calendar-settings').count(),0);await page.evaluate(()=>{const p=window.panel;p.hass={...p.hass,states:{'calendar.home':p.hass.states['calendar.home']}};p.render()});await page.waitForFunction(()=>window.calendarCalls.at(-1)?.payload.calendars.length===1);await page.getByText('<Home event>',{exact:true}).waitFor();assert.equal(await page.getByText('Work event',{exact:true}).count(),0);assert.equal(await page.locator('.calendar-event').count(),1);await openCalendarManagement(page);assert.equal(await page.locator('[data-native-calendar="calendar.work"]').count(),1);await closeCalendarManagement(page);assert.deepEqual(await page.evaluate(()=>window.calendarCalls[0].payload.calendars),['calendar.home','calendar.work']);assert.deepEqual(await page.evaluate(()=>window.calendarCalls.at(-1).payload.calendars),['calendar.home']);await page.evaluate(()=>window.host.innerPanel.accessPurge({role:'blocked'}));assert.equal(await page.getByText('<Home event>',{exact:true}).count(),0);assert.equal(await page.locator('.native-calendar-overlay').count(),0)}finally{await page.close()}});
 
 
- await test('inventory and notification centre with authorized snapshot and exact reminders',async()=>{const page=await browser.newPage({viewport:{width:390,height:844}});try{await page.goto(url);await page.evaluate(async ({fixture})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');const data={...fixture,inventory:[],household_reminders:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done']}};window.orgCalls=[];h.hass={user:{id:'org-test',is_admin:true},locale:{language:'en'},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/change')){const p=v.payload;window.orgCalls.push(p);if(p.action==='inventory_add')data.inventory.push({...p,id:'item',version:1,room_name:'Kitchen'});if(p.action==='reminder_add')data.household_reminders.push({...p,id:'reminder',version:1});data.revision++;return structuredClone(data)};throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(h);window.host=h},{fixture});await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});await page.evaluate(()=>window.panel=window.host.innerPanel);await route(page,'inventory');const search=page.locator('.org-inventory-search input');assert.equal(await search.count(),0,'an empty inventory shows no search');assert.ok(await page.locator('.org-inventory-empty').isVisible());assert.ok(await page.locator('.org-inventory-empty').evaluate(e=>e.getBoundingClientRect().top-e.parentElement.previousElementSibling.getBoundingClientRect().bottom>=12));assert.ok(await page.locator('[data-household-tools="maintenance"]').evaluate(b=>b.getBoundingClientRect().top>b.getRootNode().querySelector('.organization-view>.pageintro h2').getBoundingClientRect().bottom),'tool entry sits below the title');await noOverflow(page);await page.getByRole('button',{name:'Add item',exact:true}).click();await page.locator('[data-org-field="name"]').fill('Coffee machine');await page.locator('[data-org-field="room_id"]').selectOption('r');await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByRole('heading',{name:'Coffee machine'}).waitFor();assert.ok(await search.evaluate(e=>Math.abs(e.getBoundingClientRect().width-(e.parentElement.clientWidth-24))<3));await search.fill('missing');await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await search.inputValue(),'');await page.getByRole('heading',{name:'Coffee machine'}).waitFor();await route(page,'notifications');await page.getByRole('button',{name:'New reminder',exact:true}).click();await page.locator('[data-org-field="title"]').fill('Pickup');await page.locator('[data-org-field="time"]').fill('08:30');await page.locator('[data-org-field="repeat"]').selectOption('weekly');await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByText('Pickup',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.orgCalls.at(-1).time),'08:30');assert.equal(await page.evaluate(()=>window.orgCalls.at(-1).repeat),'weekly');await page.locator('[data-notification-kind]').selectOption('reminder');assert.ok(await page.getByText('Pickup',{exact:true}).isVisible());for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});await noOverflow(page)}await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await page.locator('.organization-view').count(),0)}finally{await page.close()}});
+ await test('inventory and notification centre with authorized snapshot and exact reminders',async()=>{const page=await browser.newPage({viewport:{width:390,height:844}});try{await page.goto(url);await page.evaluate(async ({fixture})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');const data={...fixture,inventory:[],household_reminders:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done']}};window.orgCalls=[];h.hass={user:{id:'org-test',is_admin:true},locale:{language:'en'},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/change')){const p=v.payload;window.orgCalls.push(p);if(p.action==='inventory_add')data.inventory.push({...p,id:'item',version:1,room_name:'Kitchen'});if(p.action==='reminder_add')data.household_reminders.push({...p,id:'reminder',version:1});data.revision++;return structuredClone(data)};throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(h);window.host=h},{fixture});await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});await page.evaluate(()=>window.panel=window.host.innerPanel);await route(page,'inventory');const search=page.locator('.org-inventory-search input');assert.equal(await search.count(),0,'an empty inventory shows no search');assert.ok(await page.locator('.org-inventory-empty').isVisible());assert.ok(await page.locator('.org-inventory-empty').evaluate(e=>e.getBoundingClientRect().top-e.parentElement.previousElementSibling.getBoundingClientRect().bottom>=12));assert.ok(await page.locator('[data-household-tools="maintenance"]').evaluate(b=>b.getBoundingClientRect().top>b.getRootNode().querySelector('.organization-view>.pageintro h2').getBoundingClientRect().bottom),'tool entry sits below the title');await noOverflow(page);await page.getByRole('button',{name:'+ Item',exact:true}).click();await page.locator('[data-org-field="name"]').fill('Coffee machine');await page.locator('[data-org-field="room_id"]').selectOption('r');await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByRole('heading',{name:'Coffee machine'}).waitFor();assert.ok(await search.evaluate(e=>Math.abs(e.getBoundingClientRect().width-(e.parentElement.clientWidth-24))<3));await search.fill('missing');await page.getByRole('button',{name:'Clear search',exact:true}).click();assert.equal(await search.inputValue(),'');await page.getByRole('heading',{name:'Coffee machine'}).waitFor();await route(page,'notifications');await page.getByRole('button',{name:'+ Reminder',exact:true}).click();await page.locator('[data-org-field="title"]').fill('Pickup');await page.locator('[data-org-field="time"]').fill('08:30');await page.locator('[data-org-field="repeat"]').selectOption('weekly');await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByText('Pickup',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.orgCalls.at(-1).time),'08:30');assert.equal(await page.evaluate(()=>window.orgCalls.at(-1).repeat),'weekly');await page.locator('[data-notification-kind]').selectOption('reminder');assert.ok(await page.getByText('Pickup',{exact:true}).isVisible());for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});await noOverflow(page)}await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await page.locator('.organization-view').count(),0)}finally{await page.close()}});
 
 
  await test('private finance templates and annual overview use only scoped finance writes',async()=>{const page=await browser.newPage({viewport:{width:768,height:900}});try{await page.goto(url);await page.evaluate(async ({fixture})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');const book={id:'a'.repeat(32),name:'Finance book',owner:'fin-test',can_manage:true,revision:0,month:'2026-11',rows:[],total:0,page:0,page_size:40,history:[],categories:[],totals:{booked:{income:0,expense:0,balance:0},planned:{income:0,expense:0,balance:0}},budgets:[],contracts:[],goals:[],templates:[],annual:{year:2026,months:[],booked_income:0,booked_expense:0,planned_income:0,planned_expense:0}};const data={...fixture,preferences:{...fixture.preferences,finance_enabled:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]}};window.finCalls=[];h.hass={user:{id:'fin-test',is_admin:true},locale:{language:'en'},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/private')){const p=v.payload;if(p.action==='list')return [{id:book.id,name:book.name,revision:book.revision,can_manage:true}];if(p.action==='detail')return structuredClone(book);window.finCalls.push(p);if(p.area==='template'&&p.action==='add'){book.templates.push({...p});book.revision++;return {id:book.id,changed:true}}};throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(h);window.host=h},{fixture});await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});await page.evaluate(()=>window.panel=window.host.innerPanel);await route(page,'finance');await page.getByRole('heading',{name:'Annual overview · 2026'}).waitFor();await page.locator('[data-action="private-fin-new"]').click();await page.locator('[data-private-field="title"]').fill('Internet');await page.locator('[data-private-field="amount"]').fill('29.99');await page.locator('[data-private-field="category"]').fill('Utilities');await page.locator('[data-private-field="frequency"]').selectOption('monthly');await page.locator('[data-private-field="automatic"]').selectOption('yes');await page.locator('[data-action="private-save"]').click();await page.getByText('Internet',{exact:true}).waitFor();const payload=await page.evaluate(()=>window.finCalls[0]);assert.equal(payload.module,'finance');assert.equal(payload.amount,2999);assert.equal(payload.automatic,true);assert.equal(payload.area,'template');await page.evaluate(()=>window.panel.accessPurge({role:'blocked'}));assert.equal(await page.getByText('Internet',{exact:true}).count(),0)}finally{await page.close()}});
@@ -1834,7 +1844,6 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await aldi.locator('h3').count(),2);
    assert.deepEqual(await aldi.locator('.shopping-row strong').allTextContents(),['Item2','Item3','Item1']);
    await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-shopping-markets.png',import.meta.url).pathname,fullPage:true});
    await aldi.locator('.shopping-row').last().dragTo(page.locator('[data-market="REWE"] h2'));
    await page.locator('[data-market="REWE"] [data-shopping-toggle="item1"]').waitFor({timeout:3500});
    assert.deepEqual(await page.locator('[data-market="REWE"] h3').allTextContents(),lang==='de'?['Milchprodukte & Eier','Tiefkühl']:['Dairy & eggs','Frozen']);
@@ -1849,8 +1858,9 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
     await cdp.detach();
    }
    await aldi.locator('.market-grip').first().click();
-   await page.locator('.market-picker').selectOption('Hofladen');
+   await page.locator('.store-sheet [data-market-choice="Hofladen"]').click();
    await page.waitForFunction(()=>window.calls.some(x=>x.payload?.market_only&&x.payload.supermarket==='Hofladen'&&x.payload.id==='item2'));
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await page.evaluate(names=>{const p=window.panel;p.data.shopping.forEach((x,i)=>{x.name=names[i%names.length]});p.message=''},lang==='de'?['Milch','Beeren','Äpfel','Salat']:['Milk','Berries','Apples','Salad']);await phonePicture(page,lang);await page.locator('[role="status"] button:visible').first().click({timeout:1500}).catch(()=>{});await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-shopping-markets.png',import.meta.url).pathname,animations:'disabled'})}
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' product flow: shopping first, import dialog, contextual AI and profile privacy',async()=>{
@@ -2329,21 +2339,21 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
   }finally{await page.close()}
  });
 
- await test('setup assistant turns an empty household into a plan in five steps',async()=>{
+ for(const lang of ['de','en'])await test(lang+' setup assistant turns an empty household into a plan in five steps',async()=>{
 const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto(url);
- await page.evaluate(async({fixture})=>{
+ await page.evaluate(async({fixture,lang})=>{
   await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');
   const data={...structuredClone(fixture),people:[],tasks:[],rows:[],calendar_rows:[],overdue:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle','actual','move','reassign','swap','skip']},preferences:{...fixture.preferences,guide_done:false}};
   window.calls=[];
-  h.hass={user:{id:'setup-fixture',is_admin:true},locale:{language:'de'},themes:{darkMode:false},states:{'person.alex':{entity_id:'person.alex',state:'home',attributes:{friendly_name:'Alex'}},'person.sam':{entity_id:'person.sam',state:'home',attributes:{friendly_name:'Sam'}},'calendar.familie':{entity_id:'calendar.familie',state:'off',attributes:{friendly_name:'Familie'}},'calendar.arbeit':{entity_id:'calendar.arbeit',state:'off',attributes:{friendly_name:'Arbeit'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);
+  h.hass={user:{id:'setup-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'person.alex':{entity_id:'person.alex',state:'home',attributes:{friendly_name:'Alex'}},'person.sam':{entity_id:'person.sam',state:'home',attributes:{friendly_name:'Sam'}},'calendar.familie':{entity_id:'calendar.familie',state:'off',attributes:{friendly_name:'Familie'}},'calendar.arbeit':{entity_id:'calendar.arbeit',state:'off',attributes:{friendly_name:'Arbeit'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);
    if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return v.payload?.action==='save'?v.payload.layout:{start:'dashboard',order:[],visible:[],person:''};
    if(v.type.endsWith('/change')&&v.payload.action==='configure'){Object.assign(data,{people:v.payload.people,tasks:v.payload.tasks,preferences:v.payload.preferences,revision:(data.revision||0)+1});return structuredClone(data)}
    if(v.type.endsWith('/calendar_read'))return {events:[],failed:[]};
    return {items:[],total:0}}};
   document.getElementById('mount').append(h);window.host=h;
- },{fixture});
+ },{fixture,lang});
  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});
  await page.waitForTimeout(600);
  const shot=async n=>{await noOverflow(page);assert.equal(await page.evaluate(()=>window.host.innerPanel.tab),n==='5-done'?'dashboard':'setup',n)};
@@ -2351,15 +2361,320 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  await page.locator('.setup-next').click();await shot('1-people');
  await page.locator('.setup-add input').fill('Mia');await page.locator('.setup-add button').click();await shot('1b-people');
  await page.locator('.setup-next').click();await shot('2-modules');
+ if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await page.screenshot({path:new URL(lang+'-setup-mobile.png',folder).pathname,scale:'css',animations:'disabled'});await page.setViewportSize({width:390,height:844})}
  await page.locator('.setup-next').click();await shot('3-tasks');
  await page.locator('.setup-chip').nth(7).click();await shot('3b-tasks');
  await page.locator('.setup-next').click();await page.locator('.setup-field select').selectOption('DE-NW');await page.locator('.setup-toggle input').first().check();await shot('4-calendar');
  await page.locator('.setup-next').click();await page.waitForTimeout(800);await shot('5-done');
  const cfg=await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='configure').map(c=>({people:c.payload.people.map(p=>p.name+'|'+p.entity),tasks:c.payload.tasks.map(t=>t.name+'|'+t.count+'/'+t.every),prefs:Object.fromEntries(Object.entries(c.payload.preferences).filter(([k])=>/enabled|holiday|guide/.test(k)))})));
- assert.equal(cfg.length,1);assert.deepEqual(cfg[0].people,['Alex|person.alex','Sam|person.sam','Mia|']);assert.equal(cfg[0].tasks.length,7);assert.ok(cfg[0].tasks.includes('Küche aufräumen|7/1'));assert.equal(cfg[0].prefs.guide_done,true);assert.equal(cfg[0].prefs.holiday_region,'DE-NW');assert.equal(cfg[0].prefs.pantry_enabled,false);
+ assert.equal(cfg.length,1);assert.deepEqual(cfg[0].people,['Alex|person.alex','Sam|person.sam','Mia|']);assert.equal(cfg[0].tasks.length,7);assert.ok(cfg[0].tasks.includes((lang==='de'?'Küche aufräumen':'Tidy the kitchen')+'|7/1'));assert.equal(cfg[0].prefs.guide_done,true);assert.equal(cfg[0].prefs.holiday_region,'DE-NW');assert.equal(cfg[0].prefs.pantry_enabled,false);
  assert.deepEqual(await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='save').map(c=>c.payload.layout.calendars?.ids).pop()),['calendar.arbeit']);
+ // The first steps follow the chosen modules: shopping and meals are on, pantry and finance are off.
+ const first=page.locator('.first-steps');await first.waitFor();
+ assert.equal(await first.locator('.first-steps-list .first-step').count(),3,'only the next three steps are shown');
+ await first.locator('.first-steps-all>summary').click();
+ const ids=await first.locator('.first-steps-all .first-step').evaluateAll(x=>x.map(n=>n.dataset.firstStep));
+ for(const id of ['availability','tasks','shop-item','meal','recipe'])assert.ok(ids.includes(id),id);
+ for(const id of ['pantry','finance','vehicle','family','mission'])assert.equal(ids.includes(id),false,id);
+ await noOverflow(page);
+ if(process.env.ALLTAGSHUB_CAPTURE==='1'){await first.locator('.first-steps-all>summary').click();await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-first-steps.png',import.meta.url).pathname});await first.locator('.first-steps-all>summary').click()}
+ await first.locator('.first-steps-all [data-first-step="shop-item"]').click();
+ await page.waitForFunction(()=>window.host.innerPanel.tab==='shopping'&&window.host.innerPanel.shadowRoot.activeElement?.closest('.shopping-quick'));
+ await page.evaluate(()=>{const p=window.host.innerPanel;p.data.shopping=[{id:'milk',name:'Milch',quantity:1,unit:'pcs',category:'dairy',done:false}];p.tab='dashboard';p.render()});
+ assert.equal(await page.locator('.first-steps-all [data-first-step="shop-item"]').getAttribute('data-ready'),'true','a real entry completes the step');
+ await page.locator('[data-first-steps-hide]').click();assert.equal(await page.locator('.first-steps').count(),0);
+ assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='configure').length),1,'first steps never write');
  assert.deepEqual(errors,[]);
   await page.close();
+ });
+
+ // 0.88: the live wall editor works on the settings draft and offers the same actions by pointer, touch and keyboard.
+ async function openSettingsPanel(page,lang,extra={},states={}){
+  await page.goto(url);
+  await page.evaluate(async({fixture,lang,extra,states})=>{
+   await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');
+   const day=fixture.today,data={...structuredClone(fixture),people:[{id:'a',name:'Alex',days:[0,1,2,3,4,5,6]},{id:'s',name:'Sam',days:[0,1,2,3,4,5,6]}],self_person:'a',
+    rows:[{id:'w1',name:lang==='de'?'Küche aufräumen':'Tidy the kitchen',date:day,person:'a',minutes:5,done:false},{id:'w2',name:lang==='de'?'Wäsche aufhängen':'Hang up the laundry',date:day,person:'s',minutes:10,done:false}],
+    shopping:[{id:'x1',name:lang==='de'?'Milch':'Milk',quantity:'2 l',done:false,list_id:''}],today_meals:{items:[{id:'m',title:lang==='de'?'Kürbissuppe':'Pumpkin soup',slot:'lunch'}],total:1},
+    preferences:{...fixture.preferences,guide_done:true,challenges_enabled:true,rewards_enabled:true,shopping_enabled:true,meals_enabled:true,...extra},
+    access:{role:'admin',managed:false,restricted:false,others:true,person_id:'a',actions:['configure','toggle']}};
+   let points=3;window.calls=[];
+   h.hass={user:{id:'live-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states,services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{
+    window.calls.push(structuredClone(v));const p=v.payload||{};
+    if(v.type.endsWith('/get'))return structuredClone(data);
+    if(v.type.endsWith('/change')&&p.action==='configure'){Object.assign(data.preferences,p.preferences);data.revision++;return structuredClone(data)}
+    if(v.type.endsWith('/reward')){if(p.action==='adjust'){points+=p.amount;data.revision++}return {revision:data.revision,available:points,earned:points,spent:0,rewards:[],redemptions:[],adjustments:[]}}
+    if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:'',...(Object.keys(states).length?{calendars:{ids:Object.keys(states),kinds:{},dashboard:true,people:{}}}:{})};
+    if(v.type.endsWith('/wall'))return {pin:false,wait:0};
+    return {items:[],total:0}}};
+   document.getElementById('mount').append(h);window.host=h},{fixture,lang,extra,states});
+  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);
+  await page.evaluate(()=>{window.panel=window.host.innerPanel;window.panel.openSettings('edit-general')})
+ }
+ const openGroup=async(page,key)=>{const group=page.locator('[data-settings-group="'+key+'"]');if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();return group};
+ for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.88 live wall editor '+(phone?'phone':'desktop'),async()=>{
+  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:900},hasTouch:phone,isMobile:phone});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  try{
+   await openSettingsPanel(page,lang);
+   const wall=await openGroup(page,'wall');
+   await wall.locator('.wall-profile-preview [data-wall-item], .wall-profile-preview .wall-card').first().waitFor({state:'attached'});
+   await wall.locator('[data-wall-live]').click();
+   const editor=page.locator('dialog.wall-editor');await editor.waitFor();
+   const layout=()=>page.evaluate(()=>window.panel.draft.preferences.wall_layout||{});
+   const card=id=>editor.locator('[data-wall-item="'+id+'"]');
+   assert.equal(await card('progress').count(),0);
+   await editor.locator('[data-wall-show="wall_progress"]').check();await card('progress').waitFor();
+   assert.equal(await page.evaluate(()=>window.panel.draft.preferences.wall_progress),true);
+   const place=async id=>card(id).evaluate(n=>n.closest('.wall-side')?'side':'main');
+   const from=await place('shopping'),target=from==='side'?'.wall-main':'.wall-side';
+   // Pointer: drag a card into the other area. Phones use real touch events.
+   await card('shopping').scrollIntoViewIfNeeded();
+   const a=await card('shopping').boundingBox(),b=await editor.locator('.wall-stage '+target+', '+target).first().boundingBox();
+   const start=[a.x+a.width/2,a.y+a.height/2],end=[b.x+b.width/2,Math.min(b.y+b.height-6,b.y+b.height*.8)];
+   if(phone){
+    const cdp=await page.context().newCDPSession(page),touch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p[0],y:p[1]}]:[]});
+    await touch('touchStart',start);await touch('touchMove',[(start[0]+end[0])/2,(start[1]+end[1])/2]);await touch('touchMove',end);await touch('touchEnd');await cdp.detach();
+   }else{await page.mouse.move(...start);await page.mouse.down();await page.mouse.move((start[0]+end[0])/2,(start[1]+end[1])/2,{steps:4});await page.mouse.move(...end,{steps:4});await page.mouse.up()}
+   await page.waitForFunction(from=>{const n=window.panel.shadowRoot.querySelector('dialog.wall-editor [data-wall-item="shopping"]');return n&&(n.closest('.wall-side')?'side':'main')!==from},from);
+   assert.equal((await layout()).zones.shopping,from==='side'?'main':'side');
+   await editor.locator('[data-wall-undo]').click();assert.equal(await place('shopping'),from);
+   // Keyboard: size and hide work without a pointer.
+   await card('shopping').focus();await page.keyboard.press('+');
+   assert.equal((await layout()).card_sizes?.shopping,'large');
+   await card('shopping').focus();await page.keyboard.press('Delete');
+   assert.equal(await card('shopping').count(),0);assert.equal(await page.evaluate(()=>window.panel.draft.preferences.wall_shopping),false);
+   await editor.locator('[data-wall-undo]').click();await card('shopping').waitFor();
+   // Tasks on the wall picture are never ticked off from the editor.
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-live-editor'+(phone?'-mobile':'')+'.png',import.meta.url).pathname,animations:'disabled'});
+   await editor.locator('[data-wall-done]').click();await editor.waitFor({state:'detached'});
+   assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),true);
+   await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-action="save"]').click());
+   await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='configure'));
+   const saved=await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='configure').payload.preferences);
+   assert.equal(saved.wall_progress,true);assert.equal(saved.wall_layout.card_sizes.shopping,'large');
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ // 0.88: every setting can be found by an everyday word and is reached with one click.
+ for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.88 settings search '+(phone?'phone':'desktop'),async()=>{
+  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:900},hasTouch:phone,isMobile:phone}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang,{vehicles_enabled:true});
+   const field=page.locator('[data-settings-search]'),results=page.locator('.settings-result:visible');await field.waitFor();
+   assert.equal(await results.count(),0);
+   assert.deepEqual(await page.locator('[data-settings-group]').evaluateAll(nodes=>nodes.filter(n=>!n.querySelector(':scope>summary small')?.textContent.trim()).map(n=>n.dataset.settingsGroup)),[],'every group explains itself in one sentence');
+   const find=async(word,selector)=>{await field.fill(word);await results.first().waitFor();assert.ok(await results.count()<=8);await results.first().click();await page.waitForFunction(s=>{const n=window.panel.shadowRoot.querySelector(s);if(!n?.checkVisibility())return false;const r=n.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight},selector);assert.equal(await results.count(),0)};
+   await find('pin','[data-wall-pin], .wall-pin-row, input[data-pin]');
+   await find(de?'ferien':'school holidays','[data-pref="holiday_region"]');
+   await find(de?'bildschirmschoner':'screensaver','[data-pref="wall_idle"]');
+   await find(de?'bonus':'bonus','details[data-part="bonus"][open]');
+   await field.fill('zzzz');assert.equal(await results.count(),0);assert.ok(await page.locator('.settings-search').getByText(de?'Nichts gefunden':'Nothing found').isVisible());
+   await page.evaluate(()=>window.panel.render());assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),false,'searching changes nothing');
+   await field.fill(de?'kalender':'calendar');await results.first().waitFor();await field.scrollIntoViewIfNeeded();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'&&!phone){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-settings-search.png',import.meta.url).pathname,animations:'disabled'})}
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ // Fields and their labels keep the same distance everywhere, open disclosures included.
+ for(const lang of ['de','en'])await test(lang+' 0.88 spacing between labels, fields and dropdowns',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  try{
+   await openSettingsPanel(page,lang);
+   for(const tab of ['settings','meals','recipes','shopping','task']){
+    if(tab!=='settings')await page.evaluate(tab=>{const p=window.panel;p.draft=null;p.tab=tab;p.render()},tab);
+    await page.waitForFunction(()=>!window.panel.busy);await page.evaluate(()=>{for(const d of window.panel.shadowRoot.querySelectorAll('main details'))d.open=true});
+    const wrong=await page.evaluate(()=>{const out=[];for(const c of window.panel.shadowRoot.querySelectorAll('main label>select,main label>textarea,main label>input:not([type=checkbox],[type=radio],[type=hidden],[type=file],[type=color],[type=range])')){
+      if(!c.checkVisibility())continue;const label=c.parentElement,text=[...label.childNodes].find(n=>n!==c&&n.textContent.trim()&&(n.compareDocumentPosition(c)&4));if(!text)continue;
+      const r=document.createRange();r.selectNodeContents(text);const a=r.getBoundingClientRect(),b=c.getBoundingClientRect();if(!a.width||a.bottom>b.top+8)continue;const gap=b.top-a.bottom;if(gap<3||gap>12)out.push([label.textContent.trim().slice(0,30),Math.round(gap)]);
+      const next=label.nextElementSibling;if(next?.checkVisibility()&&/^(LABEL|SELECT|BUTTON|DETAILS)$/.test(next.tagName)){const n=next.getBoundingClientRect(),l=label.getBoundingClientRect();if(n.top>=b.bottom-1&&n.top-l.bottom<4&&n.top-b.bottom<8)out.push([label.textContent.trim().slice(0,30),'next',Math.round(n.top-b.bottom)])}}
+     return out});
+    assert.deepEqual(wrong,[],tab);
+   }
+  }finally{await page.close()}
+ });
+
+ // Wall display: own picture, calendar-only view, profile choice next to Exit.
+ for(const lang of ['de','en'])await test(lang+' 0.88 wall background, calendar view and profile choice',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:800},timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await page.clock.install({time:new Date('2026-11-29T10:20:00')});
+   await openSettingsPanel(page,lang,{wall_calendar:true,wall_idle:0});
+   await page.evaluate(async({de})=>{
+    const p=window.panel,tr=(a,b)=>de?a:b,cal=(id,name)=>({entity_id:id,state:'off',attributes:{friendly_name:name}});
+    window.pictures=[];window.reads=[];const old=p._hass.callWS;
+    const shot=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9cc4d8');g.addColorStop(.55,'#dfe9e2');g.addColorStop(1,'#7f9c74');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#5f7f62';x.beginPath();x.moveTo(0,h*.75);x.quadraticCurveTo(w*.3,h*.5,w*.6,h*.72);x.quadraticCurveTo(w*.8,h*.85,w,h*.6);x.lineTo(w,h);x.lineTo(0,h);x.fill();return c.toDataURL('image/jpeg').split(',')[1]};
+    const at=(day,time)=>'2026-11-'+day+'T'+time+':00+01:00';
+    const events=[{calendar:'calendar.alex',summary:tr('Zahnarzt','Dentist'),start:at(29,'11:00'),end:at(29,'12:00')},{calendar:'calendar.sam',summary:tr('Fußball','Football'),start:at(29,'15:00'),end:at(29,'16:30')},{calendar:'calendar.family',summary:tr('Adventskaffee','Advent coffee'),start:at(29,'14:00'),end:at(29,'16:00')},{calendar:'calendar.family',summary:'Secret gift',start:at(29,'18:00'),end:at(29,'19:00'),hide:['everyone']},{calendar:'calendar.sam',summary:tr('Schulausflug','School trip'),start:'2026-11-27',end:'2026-11-28'},{calendar:'calendar.sam',summary:tr('Musikschule','Music lesson'),start:at(23,'16:00'),end:at(23,'17:00')},{calendar:'calendar.alex',summary:tr('Yoga','Yoga'),start:at(24,'18:30'),end:at(24,'19:30')},{calendar:'calendar.family',summary:tr('Essen bei Oma','Dinner at Grandma’s'),start:at(25,'17:30'),end:at(25,'19:30')},{calendar:'calendar.alex',summary:tr('Elternabend','Parents’ evening'),start:at(26,'19:30'),end:at(26,'21:00')},{calendar:'calendar.family',summary:tr('Plätzchen backen','Baking cookies'),start:at(28,'10:00'),end:at(28,'12:00')}];
+    const hass={...p._hass,states:{'calendar.alex':cal('calendar.alex','Alex'),'calendar.sam':cal('calendar.sam','Sam'),'calendar.family':cal('calendar.family',tr('Familie','Family'))},callWS:async v=>{
+     const x=v.payload||{};
+     if(v.type.endsWith('/calendar_read')){window.reads.push(structuredClone(x));return {events:events.filter(e=>x.calendars.includes(e.calendar)&&!(x.wall_view&&e.hide)),failed:[]}}
+     if(v.type.endsWith('/wall')){
+      const list=()=>({items:window.pictures.map(id=>({id,thumb:shot(160,100)}))});
+      if(x.action==='background_list')return list();
+      if(x.action==='background_add'){window.uploaded=x.image;window.pictures.push('a'.repeat(64));return {...list(),id:'a'.repeat(64)}}
+      if(x.action==='background_read')return {image:shot(1280,800)};
+      if(x.action==='verify')return {ok:x.pin==='2468',wait:0};
+      if(x.action==='status')return {pin:true,wait:0};
+     }
+     return old(v)}};window.host.hass=hass;
+    p.dashboardLayout={...p.dashboardDefault(),calendars:{ids:Object.keys(hass.states),kinds:{},dashboard:true,people:{}}};
+   },{de});
+   const wall=await openGroup(page,'wall');
+   // Upload: the browser shrinks the picture, the settings only keep its name.
+   const picker=wall.locator('.wall-background-picker').first();await wall.locator('details').filter({has:page.locator('.wall-background-picker')}).last().locator(':scope>summary').click();await picker.locator('[data-wall-background-mode]').selectOption('image');
+   const png=Buffer.from((await page.evaluate(()=>{const c=document.createElement('canvas');c.width=3200;c.height=2000;c.getContext('2d').fillRect(0,0,9,9);return c.toDataURL('image/png').split(',')[1]})),'base64');
+   await picker.locator('[data-wall-background-upload]').setInputFiles({name:'holiday.png',mimeType:'image/png',buffer:png});
+   await picker.locator('[data-wall-background-image][aria-pressed=true]').waitFor();
+   assert.equal(await page.evaluate(async()=>{const i=new Image();i.src='data:image/jpeg;base64,'+window.uploaded;await i.decode();return i.naturalWidth}),2560);
+   assert.deepEqual(await page.evaluate(()=>window.panel.draft.preferences.wall_background),{mode:'image',image:'a'.repeat(64),dim:30});
+   // Calendar only, chosen in the live editor.
+   await wall.locator('[data-wall-live]').click();const editor=page.locator('dialog.wall-editor');await editor.waitFor();
+   await editor.locator('[data-wall-choice="calendar"]').click();await editor.locator('.wall-calendar').waitFor();
+   await editor.locator('[data-wall-calendar-owner="calendar.alex"]').selectOption('a');await editor.locator('[data-wall-calendar-owner="calendar.sam"]').selectOption('s');
+   const view=await page.evaluate(()=>window.panel.draft.preferences.wall_calendar_view);assert.equal(view.mode,'calendar');assert.equal(view.calendars['calendar.alex'],'a');assert.equal(view.calendars['calendar.sam'],'s');
+   await editor.locator('.wall-cal-event').filter({hasText:de?'Zahnarzt':'Dentist'}).first().waitFor();assert.equal(await editor.getByText('Secret gift').count(),0,'the preview shows what the wall will show');
+   await editor.locator('[data-wall-done]').click();await editor.waitFor({state:'detached'});
+   await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-action="save"]').click());await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='configure'));await page.waitForFunction(()=>!window.panel.busy);
+   // The running display.
+   await page.evaluate(()=>{const p=window.panel;Element.prototype.requestFullscreen=async()=>{};p.shadowRoot.querySelector('dialog[open] [data-dialog-confirm]')?.click();p.draft=null;p.data.preferences.wall_profiles=[{id:'kids',name:'Kids',accessibility:{privacy:'discreet'}},{id:'hall',name:'Hall',accessibility:{}}];p.tab='dashboard';p.render()});
+   await page.locator('.wall-launch').click();const live=page.locator('.wall');await live.locator('.wall-calendar').waitFor();
+   const press=selector=>page.evaluate(s=>window.panel.shadowRoot.querySelector('.wall '+s).click(),selector),range=()=>live.locator('.wall-calendar').getAttribute('data-wall-calendar');
+   await live.locator('.wall-cal-event').filter({hasText:de?'Zahnarzt':'Dentist'}).first().waitFor();await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.wall[data-wall-picture=true]'));
+   assert.equal(await live.locator('.wall-cal-person').count(),3,'two people and everyone');assert.equal(await live.locator('.wall-person').count(),0,'no cards in the calendar view');
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-calendar.png',import.meta.url).pathname,animations:'disabled'});
+   await press('[data-wall-focus="cal-day"]');assert.equal(await range(),'day');
+   await live.locator('.wall-cal-event').filter({hasText:de?'Fußball':'Football'}).waitFor();if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-calendar-day.png',import.meta.url).pathname,animations:'disabled'});
+   await page.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('.wall .wall-cal-person')].find(n=>n.textContent.includes('Sam')).click());assert.equal(await live.locator('.wall-cal-event').filter({hasText:de?'Fußball':'Football'}).count(),0);assert.ok(await live.locator('.wall-cal-event').filter({hasText:de?'Zahnarzt':'Dentist'}).count());
+   await press('[data-wall-focus="cal-month"]');assert.equal(await range(),'month');assert.ok(await page.evaluate(()=>window.reads.every(x=>(x.days??7)<=42)&&window.reads.at(-1).wall_view===true));
+   // The profile choice sits in one row with Exit. Showing more needs the PIN, showing less does not.
+   const pick=live.locator('.wall-session .wall-display-pick'),value=()=>page.evaluate(()=>window.panel.wallProfileId||'');
+   const place=await live.locator('.wall-session').evaluate(n=>{const a=n.querySelector('.wall-display-pick').getBoundingClientRect(),b=n.querySelector('.wall-exit').getBoundingClientRect();return {middle:Math.abs(a.top+a.height/2-b.top-b.height/2),gap:Math.max(b.left-a.right,a.left-b.right)}});assert.ok(place.middle<=2&&place.gap>=6&&place.gap<=24,JSON.stringify(place));
+   await pick.selectOption('kids');assert.equal(await value(),'kids');
+   await pick.selectOption('hall');await live.locator('.wall-pin').waitFor();assert.equal(await value(),'kids');
+   for(const digit of '2468')await page.evaluate(d=>[...window.panel.shadowRoot.querySelectorAll('.wall-pin-keys button')].find(b=>b.textContent.trim()===d).click(),digit);await page.evaluate(()=>window.panel.shadowRoot.querySelector('.wall-pin-keys button:last-child').click());await page.waitForFunction(()=>window.panel.wallProfileId==='hall');assert.equal(await page.evaluate(()=>window.panel.wallMode),true,'the wall keeps running');
+   await page.evaluate(()=>{window.panel.data.preferences.wall_profile_switch=false;window.panel.render()});assert.equal(await pick.count(),0);assert.ok(await live.locator('.wall-exit').count());
+   // Cards on the same own picture.
+   await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_calendar_view={mode:'cards'};p.render()});await live.locator('.wall-person').first().waitFor();
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-background.png',import.meta.url).pathname,animations:'disabled'});
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ // Small phones: an open menu stays on screen, nothing is wider than the page and words stay whole.
+ for(const lang of ['de','en'])await test(lang+' 0.88 small phones keep menus and words on screen',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},timezoneId:'Europe/Berlin',hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang);
+   await page.evaluate(({de})=>{const p=window.panel;p.draft=null;p.data.preferences.assignment_mode='claim';p.data.rows=p.data.rows.map((x,i)=>({...x,person:i?'':'a',claimed_by:i?'':'a',claimable:true,room:de?'Badezimmer':'Bathroom'}));p.data.calendar_rows=p.data.rows;p.tab='assigned';p.render()},{de});
+   for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});await settledNavigation(page);
+    const menus=page.locator('main .task-options:visible');assert.ok(await menus.count());
+    // Worst case: the button beside the dots leaves neither edge enough room.
+    await menus.first().evaluate(n=>{const row=n.parentElement;if(!row.querySelector('.claim-button')){const b=document.createElement('button');b.className='claim-button';b.textContent='Freigeben';row.append(b)}});
+    await menus.first().locator('summary').click();const list=menus.first().locator('.task-menu');await list.waitFor();await page.waitForTimeout(250);
+    const box=await list.evaluate(n=>{const r=n.getBoundingClientRect();return [r.left,r.right,document.documentElement.scrollWidth]});
+    assert.ok(box[0]>=0&&box[1]<=width&&box[2]<=width,JSON.stringify([width,box]));
+    await page.keyboard.press('Escape');
+   }
+   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{window.panel.tab='shopping';window.panel.render()});
+   const source=page.locator('.shopping-workflow-toolbar>.experience-shopping-source');await source.locator(':scope>summary').click();await settledNavigation(page);
+   assert.ok(await source.evaluate(n=>n.offsetWidth>=n.parentElement.clientWidth-8),'the open list choice uses the whole row');
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ // The calendar views in the real panel, with a believable month.
+ for(const lang of ['de','en'])await test(lang+' 0.88 calendar views in the real panel',async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852},timezoneId:'Europe/Berlin',deviceScaleFactor:2}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de',tr=(a,b)=>de?a:b;
+  const picture=async(name,scale='device')=>{await page.evaluate(()=>window.scrollTo(0,0));await settledNavigation(page);await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-'+name+'.png',folder).pathname,animations:'disabled',scale})}};
+  try{
+   const calendar=(id,name)=>['calendar.'+id,{entity_id:'calendar.'+id,state:'off',attributes:{friendly_name:name}}];
+   await openSettingsPanel(page,lang,{},Object.fromEntries([calendar('family',tr('Familie','Family')),calendar('school',tr('Schule','School'))]));
+   await page.evaluate(({events})=>{
+    const p=window.panel,old=p._hass.callWS,can={create:true,update:true,delete:true};
+    p.dashboardLayout={...p.dashboardLayout,calendars:{ids:['calendar.family','calendar.school'],kinds:{},dashboard:false,people:{a:['calendar.family'],s:['calendar.school']}}};
+    window.host.hass={...p._hass,callWS:async v=>{const x=v.payload||{};
+     if(v.type.endsWith('/calendar_read'))return {events:structuredClone(events),failed:[]};
+     if(v.type.endsWith('/calendar_plan'))return {start:x.start,end:x.end,events:events.filter(e=>e.end.slice(0,10)>=x.start&&e.start.slice(0,10)<x.end),tasks:[],incomplete:[],capabilities:{'calendar.family':can,'calendar.school':can}};
+     return old(v)}};
+    p.draft=null;p.tab='week';p.render();
+   },{events:[['03','16:00','17:00','school',tr('Fußball','Football')],['05','18:30','20:00','family',tr('Yoga','Yoga')],['11','17:00','18:00','school',tr('Laternenumzug','Lantern walk')],['14','15:00','18:00','family',tr('Besuch bei Oma','Visit grandma')],['18','19:00','20:30','school',tr('Elternabend','Parent evening')],['20','09:30','10:00','family',tr('Zahnarzt','Dentist')],['24','16:00','17:00','school',tr('Fußball','Football')],['26','18:30','20:00','family',tr('Yoga','Yoga')],['27','15:00','17:00','school',tr('Plätzchen backen','Baking cookies')],['29','09:00','10:00','family',tr('Familienfrühstück','Family breakfast')],['29','15:00','16:30','school',tr('Schwimmen','Swimming')]].map(([d,a,b,c,summary],i)=>({calendar:'calendar.'+c,uid:'e'+i,recurrence_id:'',rrule:'',summary,start:`2026-11-${d}T${a}:00+01:00`,end:`2026-11-${d}T${b}:00+01:00`,description:'',location:''}))});
+   await page.locator('.week-grid>.day-card').first().waitFor();await page.locator('.calendar-title-tools .calendar-more-menu>summary').click();await page.locator('.calendar-title-tools').getByRole('button',{name:tr('Aktualisieren','Refresh'),exact:true}).click();await page.getByText(tr('Familienfrühstück','Family breakfast')).first().waitFor();await picture('calendar-week-phone');
+   await page.locator('[data-calendar-plan-mode="month"]').click();await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-open-day]').click();
+   await page.locator('.month-agenda').getByText(tr('Schwimmen','Swimming')).first().waitFor();await picture('month-phone');
+   await page.setViewportSize({width:1280,height:900});await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').first().waitFor();await picture('calendar-planner-month');
+   await openMoreViews(page);await page.locator('[data-calendar-plan-mode="people"]').click();await page.locator('.calendar-plan-person').first().getByText(tr('Familienfrühstück','Family breakfast')).waitFor();
+   assert.ok(await page.locator('.calendar-plan-person').nth(1).getByText(tr('Schwimmen','Swimming')).isVisible());await picture('calendar-planner-people');
+   await page.setViewportSize({width:393,height:852});
+   await page.evaluate(({de})=>{const p=window.panel,row=(id,name,planned,actual,done,open)=>({id,name,planned,actual,recorded:done,done,open,skipped:0}),people=[row('a','Alex',210,190,9,2),row('s','Sam',165,175,7,3)],total=row('','',375,365,16,5);
+    p.data.statistics=Object.fromEntries(['1','4','12'].map(k=>[k,{start:'2026-11-23',end:'2026-11-29',weeks_recorded:4,total,people,history:[],history_total:0}]));
+    p.data.insights={household:{months:[['2026-08',31,6],['2026-09',38,5],['2026-10',42,4],['2026-11',45,5]].map(([month,done,open])=>({...row('','',done*18,done*17,done,open),month,matched_planned:done*18})),people}};p.tab='stats';p.render()},{de});
+   await page.locator('.insight-row').first().waitFor();await page.setViewportSize({width:430,height:1000});await picture('stats-mobile','css');
+   if(!de)assert.doesNotMatch(await page.locator('main').last().innerText(),/erledigt|Ist-Zeit/);
+   await page.evaluate(({de})=>{const p=window.panel,v={points:14,target:20,possible:25,completed:3,goal_met:false};
+    p.data.challenges={mode:'family',household:{...v,points:31,target:45,completed:7},personal:{...v,achievements:['first']},
+     profile:{name:'Alex',xp:148,earned_points:212,level:2,level_xp:48,next_level_xp:100,completed:31,series:{current:3,best:5,target:3},bonuses:[],history:[{week:'2026-11-23',points:14,xp:8,level:2}]},
+     shared:{level:4,xp:376,level_xp:76,next_level_xp:100},team:[],goals:[],missions:[{id:'m',title:de?'Küche organisieren':'Organise the kitchen',current:3,target:5,start:'2026-11-23',end:'2026-11-29',status:'active'}]};p.tab='challenges';p.render()},{de});
+   await page.locator('.challenge-profile').getByText(/148/).first().waitFor();await picture('progress-mobile','css');
+   // Tasks without a person carry one fixed text from the server; it is shown in the user's language.
+   await page.evaluate(()=>{const p=window.panel;p.data.rows=p.data.rows.map(x=>({...x,person:'',person_name:'Nicht zugeteilt'}));p.tab='dashboard';p.render()});
+   await page.getByText(tr('Nicht zugeteilt','Unassigned')).first().waitFor();if(!de)assert.doesNotMatch(await page.locator('main').last().innerText(),/Nicht zugeteilt/);
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ // Hidden events in the real panel: the editor, the label and the list in the settings.
+ for(const lang of ['de','en'])await test(lang+' 0.88 hidden events for one person',async()=>{
+  const page=await browser.newPage({viewport:{width:900,height:900},timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang,{},{'calendar.family':{entity_id:'calendar.family',state:'off',attributes:{friendly_name:de?'Familie':'Family'}}});
+   await page.evaluate(({de})=>{
+    const p=window.panel,old=p._hass.callWS,tr=(a,b)=>de?a:b;let rules=[];window.privacy=[];
+    const event={calendar:'calendar.family',uid:'gift',recurrence_id:'',rrule:'',summary:tr('Geschenk abholen','Pick up the present'),start:'2026-11-30T16:00:00+01:00',end:'2026-11-30T17:00:00+01:00',description:'',location:''};
+    const hass={...p._hass,callWS:async v=>{
+     const x=v.payload||{},events=()=>[{...event,...(rules[0]?{hide:rules[0].hide,hide_scope:'event'}:{})}];
+     if(v.type.endsWith('/calendar_read'))return {events:events(),failed:[]};
+     if(v.type.endsWith('/calendar_plan')){
+      if(x.action==='privacy'){window.privacy.push(structuredClone(x));if(x.op==='set')rules=[{id:'r1',scope:x.scope,calendar:x.calendar,title:x.title,hide:x.hide}];if(x.op==='remove')rules=[];return {rules:structuredClone(rules),others:[{owner:'other',name:'Sam',count:2}]}}
+      return {start:x.start,end:x.end,events:events(),tasks:[],incomplete:[],capabilities:{'calendar.family':{create:true,update:true,delete:true}}}}
+     return old(v)}};window.host.hass=hass;p.draft=null;p.tab='week';p.render()},{de});
+   await page.locator('[data-calendar-plan-mode="month"]').click();await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-event]').click();
+   const box=page.locator('.calendar-planner-editor .calendar-visibility');await box.locator('summary').click();await box.locator('[data-calendar-hide="s"]').check();
+   const gaps=await box.evaluate(n=>{const rows=[...n.querySelector(':scope>div').children].filter(x=>x.checkVisibility()&&x.getBoundingClientRect().height).map(x=>x.getBoundingClientRect());return rows.slice(1).map((r,i)=>Math.round(r.top-rows[i].bottom))});assert.ok(gaps.every(g=>g>=6),JSON.stringify(gaps));
+   const below=await page.locator('.calendar-planner-editor').evaluate(n=>n.querySelector('.calendar-planner-actions').getBoundingClientRect().top-n.querySelector('.calendar-visibility').getBoundingClientRect().bottom);assert.ok(below>=10,String(below));
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.locator('.calendar-planner-editor').screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-visibility.png',import.meta.url).pathname,animations:'disabled'});
+   await box.locator('[data-calendar-hide-save]').click();await page.waitForFunction(()=>window.privacy.some(x=>x.op==='set'));await page.locator('[data-calendar-plan-cancel]').click();
+   await page.evaluate(()=>{const p=window.panel;p.openSettings('edit-ai')});await page.locator('[data-settings-search]').fill(de?'termine ausblenden':'hide events');await page.locator('.settings-result:visible').first().click();
+   const list=page.locator('[data-calendar-privacy]');await list.waitFor();if(!await list.evaluate(n=>n.open))await list.locator(':scope>summary').click();
+   await list.locator('.calendar-hidden-row').getByText(de?'Geschenk abholen':'Pick up the present').waitFor();assert.ok(!(await list.innerText()).includes('undefined'));
+   await list.locator('.calendar-hidden-row button').first().click();await page.waitForFunction(()=>window.privacy.some(x=>x.op==='remove'&&x.id==='r1'));
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ for(const lang of ['de','en'])await test(lang+' 0.88 balance correction lives in the settings and needs a clean draft',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  try{
+   await openSettingsPanel(page,lang);
+   const group=await openGroup(page,'progress');
+   await group.locator('[data-action="reward-reload"]').click();
+   await group.locator('[data-points-amount]').fill('2');await group.locator('[data-points-reason]').fill('Fixture');
+   await group.locator('[data-action="reward-adjust"]').click();
+   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='adjust').length),0);
+   await page.locator('[data-dialog-confirm]').click();
+   await page.waitForFunction(()=>window.panel.rewardData?.available===5&&!window.panel.busy);
+   assert.equal(await page.evaluate(()=>window.panel.settingsDirty()),false);
+   await group.locator('.setting-switch').first().click();
+   assert.equal(await group.locator('[data-action="reward-adjust"]').isDisabled(),true);
+   await page.evaluate(()=>{const p=window.panel;p.draft=null;p.tab='rewards';p.render()});
+   assert.equal(await page.locator('[data-action="reward-adjust"]').count(),0);
+   await noOverflow(page);
+  }finally{await page.close()}
  });
 
  for(const lang of ['de','en'])await test(lang+' wall display: people columns, photo frame and child lock',async()=>{
@@ -2883,7 +3198,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   try{
    await openHost077(page,lang);
    await route(page,'edit-general');
-   await page.evaluate(()=>{const p=window.panel,m=document.getElementById('mount');Object.assign(m.style,{height:'560px',overflow:'auto'});p.settingOpen=['modules','vacations','calendar','wall','rooms','notifications'];p.render();});
+   await page.evaluate(()=>{const p=window.panel,m=document.getElementById('mount');Object.assign(m.style,{height:'560px',overflow:'auto'});p.settingOpen=['modules','vacations','calendar','wall','rooms','notifications'];p.settingParts=new Set(['wall-content']);p.render();});
    const field=page.locator('[data-settings-group="wall"] input[data-pref="wall_tasks"]');
    await field.scrollIntoViewIfNeeded();
    // WebKit can scroll an outer viewport instead of the nested mount. Set the intended scroll container explicitly.
@@ -2944,7 +3259,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await search.fill('zzzz-no-faq-match');assert.equal(await faq.locator('details').count(),0);await search.fill('');await faq.locator('select').selectOption('kitchen');assert.ok(await faq.locator('details').count()>0);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-faq-mobile.png',folder).pathname,animations:'disabled'})}
    await dialog.getByRole('button',{name:lang==='de'?'Zurück zu Tutorials':'Back to tutorials'}).click();
-   await dialog.getByRole('button',{name:lang==='de'?'Geführter Einstieg  ›':'Guided introduction  ›'}).click();
+   await dialog.getByRole('button',{name:lang==='de'?/^Geführter Einstieg/:/^Guided introduction/}).click();
    await dialog.getByRole('heading',{name:lang==='de'?'Willkommen in Alltagshub':'Welcome to Alltagshub'}).waitFor();assert.equal(await dialog.locator('h2').evaluate(e=>e.getRootNode().activeElement===e),true);assert.equal(await dialog.locator('h2').evaluate(e=>getComputedStyle(e).outlineStyle),'none');
    const next=()=>dialog.getByRole('button',{name:lang==='de'?'Weiter':'Next',exact:true});
    await next().click();await next().click();
@@ -2967,16 +3282,34 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   }finally{await page.close()}
  });
 
+ for(const lang of ['de','en'])await test(lang+' 0.88 page explanation: one short card without step counter on every page',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  try{
+   await openHost077(page,lang,{data:{preferences:{meals_enabled:true,recipes_enabled:true,shopping_enabled:true,pantry_enabled:true}}});
+   for(const tab of ['dashboard','shopping','week','pantry','stats']){
+    await route(page,tab);await page.locator('.header-more>summary').click();await page.locator('[data-ah-tour-context]').click();
+    const help=page.locator('.page-help');await help.waitFor();
+    assert.ok(await help.locator('li').count()>=2,tab);assert.equal(/\d+ \/ \d+/.test(await help.innerText()),false,'no step counter');
+    assert.equal(await help.locator('h2').evaluate(e=>e.getRootNode().activeElement===e),true);
+    if(tab==='shopping'&&process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-page-help.png',folder).pathname,animations:'disabled'})}
+    if(tab==='week')await page.keyboard.press('Escape');else await help.getByRole('button',{name:lang==='de'?'Verstanden':'Got it',exact:true}).click();
+    await help.waitFor({state:'detached'});
+   }
+   assert.equal(await page.evaluate(()=>window.calls.some(x=>x.type.endsWith('/change')||x.type==='call_service')),false);
+   assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
+
  for(const lang of ['de','en'])await test(lang+' 0.79 guided tour: complete walkthrough and optional module availability',async()=>{
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   try{
    await openHost077(page,lang,{data:{preferences:{shopping_enabled:false,recipes_enabled:false,meals_enabled:false,pantry_enabled:false,finance_enabled:false,ai_enabled:false,challenges_enabled:false,rewards_enabled:false}}});
    await page.locator('[data-ah-tour-open]').click();const dialog=page.locator('.ah-tour-dialog');await dialog.waitFor();
-   assert.equal(await dialog.getByRole('button',{name:lang==='de'?'Küche & Einkauf  ›':'Kitchen & shopping  ›'}).count(),0);
-   assert.equal(await dialog.getByRole('button',{name:lang==='de'?'Finanzen  ›':'Finances  ›'}).count(),0);
-   assert.equal(await dialog.getByRole('button',{name:lang==='de'?'KI-Assistent  ›':'AI assistant  ›'}).count(),0);
-   await dialog.getByRole('button',{name:lang==='de'?'Geführter Einstieg  ›':'Guided introduction  ›'}).click();
-   let done=false;for(let i=0;i<20;i++){await dialog.waitFor();const finished=dialog.getByRole('button',{name:lang==='de'?'Fertig':'Done',exact:true});if(await finished.isVisible()){await finished.click();done=true;break}const skip=dialog.getByRole('button',{name:lang==='de'?'Überspringen':'Skip',exact:true});await skip.click()}
+   assert.equal(await dialog.getByRole('button',{name:lang==='de'?/^Küche & Einkauf/:/^Kitchen & shopping/}).count(),0);
+   assert.equal(await dialog.getByRole('button',{name:lang==='de'?/^Finanzen/:/^Finances/}).count(),0);
+   assert.equal(await dialog.getByRole('button',{name:lang==='de'?/^KI-Assistent/:/^AI assistant/}).count(),0);
+   await dialog.getByRole('button',{name:lang==='de'?/^Geführter Einstieg/:/^Guided introduction/}).click();
+   let done=false;for(let i=0;i<20;i++){await dialog.waitFor();const finished=dialog.getByRole('button',{name:lang==='de'?'Fertig':'Done',exact:true});if(await finished.isVisible()){await finished.click();done=true;break}const forward=dialog.getByRole('button',{name:lang==='de'?/^(Weiter|Abschließen)$/:/^(Next|Finish)$/});await forward.click()}
    assert.ok(done);assert.equal(await dialog.count(),0);assert.equal(await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('alltagshub:tour:v1:'));return JSON.parse(localStorage.getItem(key)).achievement}),true);
    assert.equal(await page.evaluate(()=>window.calls.some(x=>x.type.endsWith('/change')||x.type==='call_service')),false);
    assert.deepEqual(page.pageErrors077,[]);
@@ -2994,8 +3327,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     p.render();
    },lang);
    const open=page.locator('[data-ah-tour-open]');await open.click();const d=page.locator('.ah-tour-dialog');await d.waitFor();
-   assert.equal(await d.getByRole('button',{name:lang==='de'?'Geführter Einstieg  ›':'Guided introduction  ›'}).count(),0);
-   await d.getByRole('button',{name:lang==='de'?'Kinder-Mission  ›':'Kids mission  ›'}).click();await d.getByRole('heading',{name:lang==='de'?'Deine Mission':'Your mission'}).waitFor();
+   assert.equal(await d.getByRole('button',{name:lang==='de'?/^Geführter Einstieg/:/^Guided introduction/}).count(),0);
+   await d.getByRole('button',{name:lang==='de'?/^Kinder-Mission/:/^Kids mission/}).click();await d.getByRole('heading',{name:lang==='de'?'Deine Mission':'Your mission'}).waitFor();
    assert.ok(await d.evaluate(x=>x.classList.contains('ah-tour-child')));
    await d.getByRole('button',{name:lang==='de'?'✓ Mission erledigt':'✓ Mission complete'}).click();assert.match(await d.locator('output').textContent(),/★/);
    assert.equal(await page.evaluate(()=>window.panel.data.tasks[0].done),false);
@@ -3214,6 +3547,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
      if(v.type.endsWith('/calendar_plan')){
       const x=v.payload;window.calendarPlanCalls.push(structuredClone(x));
       if(x.action==='read')return {start:x.start,end:x.end,events:events.filter(e=>e.end.slice(0,10)>=x.start&&e.start.slice(0,10)<x.end),incomplete:[],capabilities:{'calendar.home':{create:true,update:true,delete:true},'calendar.school':{create:false,update:false,delete:false}}};
+      if(x.action==='privacy'){events=events.map(e=>e.uid===x.uid?{...e,hide:x.hide,hide_scope:'event'}:e);return {rules:[],others:[]}}
       if(x.action==='import')return {text:x.text,drafts:[{summary:'Imported meeting',start:'2026-11-29T13:00',end:'2026-11-29T14:00',warnings:['review_extracted_text']}]};
       if(x.action==='create'){events=[...events,{...x.event,start:x.event.start.length===16?x.event.start+'+01:00':x.event.start,end:x.event.end.length===16?x.event.end+'+01:00':x.event.end,calendar:x.calendar,uid:'new-event',recurrence_id:'',rrule:x.event.rrule||''}];return {saved:true}}
       if(x.action==='update'){events=events.map(e=>e.uid===x.uid?{...e,...x.event,start:x.event.start.length===16?x.event.start+'+01:00':x.event.start,end:x.event.end.length===16?x.event.end+'+01:00':x.event.end}:e);return {saved:true}}
@@ -3234,18 +3568,26 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    const emptyDays=page.locator('.week-grid>.day-card.day-card-empty:not(.current-day)');
    assert.ok(await emptyDays.count()>0);
    assert.ok((await emptyDays.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height))).every(h=>h<=38),'Empty dates remain visible but compact');
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-week-phone.png',import.meta.url).pathname});
    await page.setViewportSize({width:1280,height:950});
    await page.locator('[data-calendar-plan-mode="month"]').click();await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').waitFor();
    assert.equal(await page.locator('[data-calendar-plan-day]').count(),42);
+   // 0.88: hide an event from someone. The choice is stored on its own and labels the event.
+   await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').click();const hide=page.locator('.calendar-planner-editor .calendar-visibility');await hide.locator('summary').click();
+   await hide.locator('[data-calendar-hide="q"]').check();assert.ok(await hide.locator('[data-calendar-hide="wall"]').isChecked());assert.ok(await hide.locator('[data-calendar-hide="wall"]').isDisabled(),'the shared wall never shows what one person must not see');
+   await hide.locator('[data-calendar-hide-save]').click();await page.waitForFunction(()=>window.calendarPlanCalls.some(x=>x.action==='privacy'));
+   assert.deepEqual(await page.evaluate(()=>{const x=window.calendarPlanCalls.find(x=>x.action==='privacy');return [x.op,x.scope,x.calendar,x.uid,[...x.hide].sort()]}),['set','event','calendar.home','event-1',['q','wall']]);
+   await page.locator('[data-calendar-plan-cancel]').click();
    await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-event]').click();assert.ok(await page.locator('[data-calendar-plan-save]').isDisabled());assert.equal(await page.locator('[data-calendar-plan-delete]').count(),0);await page.locator('[data-calendar-plan-cancel]').click();await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(150);await page.screenshot({path:new URL(lang+'-calendar-planner-month.png',folder).pathname,fullPage:true})}
    await page.setViewportSize({width:393,height:852});
    await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.render()},lang);
    await auditProgressAndCalendar(page);
    const titleTools=page.locator('.calendar-title-tools');assert.ok(await titleTools.isVisible());
-   assert.equal(await titleTools.getByRole('button',{name:lang==='de'?'Aktualisieren':'Refresh',exact:true}).count(),1);
    assert.ok(await titleTools.locator('.calendar-more-menu>summary svg').isVisible());
+   // 0.88: refresh, import and calendar settings share the menu, each exactly once.
+   await titleTools.locator('.calendar-more-menu>summary').click();
+   assert.deepEqual((await titleTools.locator('.calendar-more-list button').allInnerTexts()).map(x=>x.trim()),lang==='de'?['Aktualisieren','Importieren','Kalender verwalten']:['Refresh','Import','Calendar settings']);
+   assert.equal(await titleTools.getByRole('button',{name:lang==='de'?'Aktualisieren':'Refresh',exact:true}).count(),1);
+   await titleTools.locator('.calendar-more-menu>summary').click();
    for(const width of [320,393,768,1024]){await page.setViewportSize({width,height:852});await noOverflow(page)}
    await page.setViewportSize({width:393,height:852});
    const firstWeek=await page.locator('[data-calendar-plan-day]').evaluateAll(nodes=>nodes.slice(0,7).map(n=>n.getBoundingClientRect().top));
@@ -3253,10 +3595,6 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-open-day]').click();
    await page.locator('.month-agenda').getByText(/Schulfest|School/).first().waitFor({timeout:3000});
    await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1'){
-    await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(150);
-    await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-month-phone.png',import.meta.url).pathname});
-   }
    await page.setViewportSize({width:1280,height:900});
    await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').click();
    const form=page.locator('[data-calendar-planner-editor]');await form.locator('input[maxlength="250"]').fill('Updated breakfast');
@@ -3266,9 +3604,10 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-calendar-planner-editor]').waitFor();assert.match(await page.locator('[data-calendar-planner-editor] input[type="datetime-local"]').first().inputValue(),/^2026-11-28T09:00/);await page.locator('[data-calendar-plan-cancel]').click();
 
    if(!await page.locator('[data-calendar-plan-mode="people"]').isVisible())await openMoreViews(page);await openMoreViews(page);await page.locator('[data-calendar-plan-mode="people"]').click();await page.locator('.calendar-plan-person').first().getByText('Updated breakfast',{exact:true}).waitFor();assert.equal(await page.locator('.calendar-plan-person').count(),3);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-planner-people.png',import.meta.url).pathname,fullPage:true});
    await openMoreViews(page);await page.locator('[data-calendar-plan-mode="availability"]').click();await page.locator('.calendar-plan-availability input[type=checkbox]').first().check();await page.locator('.calendar-plan-availability input[type=checkbox]').nth(1).check();
    await page.locator('.calendar-plan-availability button').first().click();await page.locator('[data-calendar-plan-cancel]').click();
+   assert.deepEqual(await page.locator('.calendar-family-row [data-calendar-plan-mode]').evaluateAll(n=>n.map(b=>b.getAttribute('aria-pressed'))),['false','true','false'],'Sibling family views stay one tap away');
+   await page.locator('.calendar-more-menu>summary').click();
    await page.getByRole('button',{name:lang==='de'?'Importieren':'Import',exact:true}).click();
    await page.locator('.calendar-plan-import textarea').fill('Meeting 29.11.2026 13:00 - 14:00');await page.locator('.calendar-plan-import button[type=submit]').click();await page.getByText('Imported meeting',{exact:true}).waitFor();
    assert.equal(await page.evaluate(()=>window.calendarPlanCalls.filter(x=>x.action==='create').length),0);
@@ -3403,7 +3742,6 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.match(await page.locator('.challenge-profile').innerText(),/148 Hubits/);
    assert.match(await page.locator('.progress-detail').nth(1).innerText(),/376 Hubits/);
    await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-progress-mobile.png',import.meta.url).pathname,animations:'disabled'});
    await page.locator('[data-mission-editor] summary').click();
    await page.setViewportSize({width:320,height:844});await noOverflow(page);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){
@@ -3426,14 +3764,17 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-progress-mode]').selectOption('motivation');
    assert.equal(await page.evaluate(()=>window.panel.draft.preferences.progress_mode),'motivation');
    assert.equal(await page.evaluate(()=>window.panel.data.preferences.progress_mode),'family');
+   // Mode and switches come first, the details stay folded until someone needs them.
+   assert.equal(await page.locator('[data-pref="level_growth"]').isVisible(),false);
+   const unfold=()=>page.evaluate(()=>{for(const d of window.panel.shadowRoot.querySelectorAll('[data-settings-group="progress"] details[data-part]'))d.open=true});await unfold();
    await page.locator('[data-pref="level_growth"]').fill('25');await page.locator('[data-pref="level_growth"]').blur();
    assert.equal(await page.evaluate(()=>Number(window.panel.draft.preferences.level_growth)),25);
-   await page.locator('[data-pref="xp_difficulty"]').check();
-   await page.locator('[data-pref="xp_responsibility"]').check();
-   await page.locator('[data-pref="weekly_bonus"]').fill('250');await page.locator('[data-pref="weekly_bonus"]').blur();
-   await page.locator('[data-pref="series_bonus"]').fill('100');await page.locator('[data-pref="series_bonus"]').blur();
-   await page.locator('[data-pref="streak_frequency"]').selectOption('daily');
-   await page.locator('details').filter({has:page.locator('[data-level-title]')}).last().locator('summary').first().click();
+   await unfold();await page.locator('[data-pref="xp_difficulty"]').check();
+   await unfold();await page.locator('[data-pref="xp_responsibility"]').check();
+   await unfold();await page.locator('[data-pref="weekly_bonus"]').fill('250');await page.locator('[data-pref="weekly_bonus"]').blur();
+   await unfold();await page.locator('[data-pref="series_bonus"]').fill('100');await page.locator('[data-pref="series_bonus"]').blur();
+   await unfold();await page.locator('[data-pref="streak_frequency"]').selectOption('daily');
+   await unfold();await page.locator('details').filter({has:page.locator('[data-level-title]')}).last().locator('summary').first().click();
    await page.locator('[data-level-title="0"][data-title-field="1"]').fill('Alltagsprofi');
    assert.equal(await page.evaluate(()=>window.panel.draft.preferences.level_titles[0][1]),'Alltagsprofi');
    assert.equal(await page.evaluate(()=>Number(window.panel.draft.preferences.weekly_bonus)),250);
@@ -3755,6 +4096,68 @@ await test('0.84 child dashboards: big pictures, routine mode, photo proof and s
 });
 
 
+await test('0.88 child designs: choose a design per child, growing picture, readable colours',async()=>{
+ for(const [lang,width] of [['de',390],['en',820]]){
+  const page=await browser.newPage({viewport:{width,height:900},hasTouch:true,deviceScaleFactor:2});
+  // Guide pictures are always taken at phone width.
+  const shot=async name=>{if(process.env.ALLTAGSHUB_CAPTURE!=='1')return;await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(120);await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-child-design-'+name+'.png',import.meta.url).pathname,animations:'disabled'});await page.setViewportSize({width,height:900})};
+  try{
+   await page.goto(url);
+   await page.evaluate(async ({lang})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049'),de=lang==='de';
+    const names=de?['Zähne putzen','Bett machen','Tisch decken','Blumen gießen','Hausaufgaben']:['Brush teeth','Make the bed','Set the table','Water the flowers','Homework'];
+    const data={today:'2026-12-14',revision:1,access:{role:'child',restricted:true,managed:true,others:false,person_id:'kid',display_name:'Mila',actions:['toggle'],child_dashboard:'adventure'},preferences:{shopping_enabled:false},shopping:[],personal_week:{done:9,total:21},
+     tasks:names.map((name,i)=>({id:'t'+i,name,date:'2026-12-14',done:i<3,checklist:[],checklist_done:[]}))};
+    window.kidData=data;
+    h.hass={user:{id:'kid-designs',is_admin:false},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>v.type.endsWith('/dashboard')?{start:'dashboard',order:[],visible:[],person:''}:structuredClone(window.kidData)};
+    document.getElementById('mount').append(h);window.host=h},{lang});
+   await page.waitForFunction(()=>window.host.innerPanel?.data?.access&&!window.host.innerPanel.busy);
+   await page.evaluate(()=>window.panel=window.host.innerPanel);
+   const main=page.locator('main.child-dashboard'),de=lang==='de';await main.waitFor();
+   assert.equal(await main.getAttribute('data-kid-theme'),'classic');
+   assert.equal(await page.locator('[data-kid-item="done"]').count(),3,'one picture per finished task');
+   assert.equal(await page.locator('[data-kid-item="open"]').count(),2);
+   await page.locator('[data-kid-pictures]').click();
+   await page.locator('[data-kid-design]').click();
+   const ids=await page.locator('[data-kid-design-id]').evaluateAll(x=>x.map(n=>n.dataset.kidDesignId));
+   assert.deepEqual(ids,['classic','space','ocean','jungle','forest','rainbow','sport']);
+   await shot('picker');
+   for(const box of await page.locator('[data-kid-design-id]').all())assert.ok((await box.boundingBox()).height>=100,'design tiles are easy to hit');
+   for(const id of ids){
+    await page.locator('[data-kid-design-id="'+id+'"]').click();
+    assert.equal(await main.getAttribute('data-kid-theme'),id);
+    assert.equal(await page.locator('[data-kid-design-id="'+id+'"]').getAttribute('aria-pressed'),'true');
+    await noOverflow(page);
+    await page.locator('[data-kid-design]').click();
+    await shot(id);
+    await page.locator('[data-kid-design]').click();
+   }
+   // The choice survives a new render and stays next to the picture setting.
+   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('alltagshub:kids:v1:kid-designs'))),{pictures:false,design:'sport'});
+   await page.evaluate(()=>{for(const x of window.kidData.tasks)x.done=true;window.panel.data=structuredClone(window.kidData);window.panel.render()});
+   assert.equal(await page.locator('.kid-buddy').getAttribute('data-mood'),'2');
+   // Teenagers get their own, calmer set without a companion.
+   await page.evaluate(()=>{window.panel.data.access.child_dashboard='teen';window.panel.render()});
+   assert.equal(await main.getAttribute('data-kid-theme'),'calm');
+   assert.deepEqual(await page.locator('[data-kid-design-id]').evaluateAll(x=>x.map(n=>n.dataset.kidDesignId)),['calm','retro','night','nature']);
+   assert.equal(await page.locator('.kid-buddy,.kid-scene').count(),0);
+   for(const id of ['retro','night','nature']){await page.locator('[data-kid-design-id="'+id+'"]').click();assert.equal(await main.getAttribute('data-kid-theme'),id);await shot(id)}
+   await noOverflow(page);
+  }finally{await page.close()}
+ }
+});
+
+await test('0.88 child designs keep text and buttons readable',async()=>{
+ const {KIDS_THEMES}=await import('data:text/javascript;base64,'+Buffer.from(await readFile(new URL('../custom_components/haushalt_planer/static/kids-themes.js',import.meta.url))).toString('base64'));
+ const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+ const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05)};
+ for(const [id,k] of Object.entries(KIDS_THEMES)){
+  for(const c of [k.a,k.b])assert.ok(ratio('#ffffff',c)>=4.5,id+' button '+c);
+  for(const c of [k.card,k.paper,...k.bg]){assert.ok(ratio(k.ink,c)>=7,id+' text on '+c);assert.ok(ratio(k.muted,c)>=4.5,id+' small text on '+c)}
+  assert.ok(ratio(k.strong||k.b,k.card)>=4.5,id+' highlight');
+ }
+});
+
+
 await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
  for(const [lang,width] of [['de',1100],['en',390]]){
   const page=await browser.newPage({viewport:{width,height:900}});
@@ -3811,7 +4214,7 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
    });
    assert.equal(await smInputs.first().inputValue(),'t'.repeat(40));await smInputs.nth(1).check();
    await smBox.getByRole('button',{name:de?'Verbinden':'Connect',exact:true}).click();
-   await smBox.getByRole('button',{name:de?'Spritmonitor-Fahrzeuge laden':'Load Spritmonitor vehicles',exact:true}).click();
+   // The vehicle list loads by itself after connecting.
    await smBox.locator('select').selectOption('5:1');await smBox.getByRole('button',{name:de?'Verknüpfen':'Link',exact:true}).click();
    await smBox.getByRole('button',{name:de?'Jetzt abgleichen':'Sync now',exact:true}).click();
    await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.vehicle-sm')?.innerText.includes('3'));

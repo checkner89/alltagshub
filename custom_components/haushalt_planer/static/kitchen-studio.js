@@ -1,3 +1,4 @@
+import {storeBadgeHTML} from './store-badges.js?v=0.88.0';
 // Optional structured recipe editor, compatible with the legacy text representation.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -542,9 +543,14 @@ export function videoRecipeText(source){
 const storeSelections=new WeakMap();
 export const SUPERMARKETS=["Aldi Nord", "Aldi Süd", "Alnatura", "Bio Company", "Budni", "Denns BioMarkt", "dm", "EDEKA", "E center", "famila", "Globus", "Hit", "Kaufland", "Lidl", "Marktkauf", "Müller", "Netto", "Netto Marken-Discount", "Norma", "Penny", "REWE", "Rossmann", "tegut…", "Trinkgut", "V-Markt"];
 const marketKey=name=>(name||'').trim().toLowerCase();
-export function marketOptions(p,current,t){
+function marketNames(p){
  const names=new Map(SUPERMARKETS.map(n=>[marketKey(n),n]));
  for(const {name} of p.data.shopping_stores||[])names.set(marketKey(name),name);
+ return names
+}
+export const marketChoices=p=>[...marketNames(p).values()].sort((a,b)=>a.localeCompare(b,'de'));
+export function marketOptions(p,current,t){
+ const names=marketNames(p);
  // Legacy free-text assignments belong only to the item being edited.
  if(current&&!names.has(marketKey(current)))names.set(marketKey(current),current);
  const choices=[...names.values()].sort((a,b)=>a.localeCompare(b,'de')).map(n=>[n,n]);
@@ -566,7 +572,7 @@ export function marketSections(p,items,cats,rows,t){
   const custom=[...new Set(group.map(x=>x.custom_category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   for(const name of custom)categories.push([name,group.filter(x=>x.custom_category===name)]);
   const content=categories.filter(([,list])=>list.length).map(([name,list])=>'<h3 class="market-category">'+e(name)+'</h3>'+rows(list)).join('');
-  return '<section data-market="'+e(title)+'"><div class="head"><h2>'+e(title||t('Ohne Supermarkt','No supermarket'))+'</h2><span class="count">'+group.length+'</span></div>'+content+'</section>'
+  return '<section data-market="'+e(title)+'"><div class="head market-head">'+storeBadgeHTML(title)+'<h2>'+e(title||t('Ohne Supermarkt','No supermarket'))+'</h2><span class="count">'+group.length+'</span></div>'+content+'</section>'
  }).join('')
 }
 export function selectedStore(p){const scope=p.platformClient?.requestScope?.(),s=storeSelections.get(p);return s&&s.scope===scope?(p.data?.shopping_stores||[]).find(x=>x.id===s.ids[p.kitchenListId()]):null}

@@ -5,10 +5,10 @@ import json
 from datetime import datetime,timedelta,timezone
 from copy import deepcopy
 from uuid import uuid4
-from .planner import clean_preferences
+from .planner import WALL_EXTRA_SWITCHES,clean_preferences
 
-KEYS=("progress_mode","progress_ha","progress_missions","progress_badges","progress_seasons","season_ids","progress_compare","level_step","level_growth","xp_weighted","xp_pool","xp_priority","xp_substitute","xp_difficulty","xp_responsibility","streak_enabled","streak_target","streak_frequency","weekly_bonus","series_bonus","series_bonus_every","level_titles","planned_time","actual_time","guide_done","vacation_mode","vacations","shopping_enabled","pantry_enabled","recipes_enabled","meals_enabled","maintenance_enabled","challenges_enabled","projects_enabled","rewards_enabled","holiday_region","holiday_school","holiday_public","ha_lists","wall_idle","wall_night","wall_tasks","wall_calendar","wall_meals","wall_shopping","wall_weather","wall_forecast","wall_clock","wall_date","wall_season","wall_empty_people")
-WALL_KEYS=("wall_profiles","wall_accessibility")
+KEYS=("progress_mode","progress_ha","progress_missions","progress_badges","progress_seasons","season_ids","progress_compare","level_step","level_growth","xp_weighted","xp_pool","xp_priority","xp_substitute","xp_difficulty","xp_responsibility","streak_enabled","streak_target","streak_frequency","weekly_bonus","series_bonus","series_bonus_every","level_titles","planned_time","actual_time","guide_done","vacation_mode","vacations","shopping_enabled","pantry_enabled","recipes_enabled","meals_enabled","maintenance_enabled","challenges_enabled","projects_enabled","rewards_enabled","holiday_region","holiday_school","holiday_public","ha_lists","wall_idle","wall_night","wall_tasks","wall_calendar","wall_meals","wall_shopping","wall_weather","wall_forecast","wall_clock","wall_date","wall_season","wall_empty_people","wall_profile_switch",*WALL_EXTRA_SWITCHES)
+WALL_KEYS=("wall_layout","wall_background","wall_calendar_view","wall_profiles","wall_accessibility")
 DEFAULT_RETENTION=14
 MAX_BYTES=128*1024
 
@@ -27,6 +27,8 @@ def select_settings(settings):
                 safe["experience"]={**row["experience"],"mode":"clock","source":"","actions":[]}
             profiles.append(safe)
         result["wall_profiles"]=profiles
+    for key in ("wall_layout","wall_background","wall_calendar_view"):
+        if key in settings: result[key]=checked[key]
     if "wall_accessibility" in settings: result["wall_accessibility"]=checked["wall_accessibility"]
     return result
 
@@ -42,9 +44,15 @@ def validate(record):
     created=datetime.fromisoformat(record["created"])
     if created.tzinfo is None: raise ValueError("Invalid snapshot date")
     values=record["settings"]
-    if not isinstance(values,dict) or not set(values)<=set(KEYS+WALL_KEYS) or {k:v for k,v in select_settings(values).items() if k in values}!=values: raise ValueError("Invalid settings fields")
+    if not isinstance(values,dict) or not set(values)<=set(KEYS+WALL_KEYS): raise ValueError("Invalid settings fields")
     if not isinstance(record["checksum"],str) or not hmac.compare_digest(digest({k:v for k,v in record.items() if k!="checksum"}),record["checksum"]): raise ValueError("Snapshot checksum mismatch")
-    return deepcopy(record)
+    # An older version may have stored a value in a form that is normalised differently today.
+    # The checksum above proves the snapshot is untouched, so migrate it instead of dropping the whole history.
+    current={k:v for k,v in select_settings(values).items() if k in values}
+    if current==values: return deepcopy(record)
+    migrated={**deepcopy(record),"settings":current}
+    migrated["checksum"]=digest({k:v for k,v in migrated.items() if k!="checksum"})
+    return migrated
 
 def state(raw):
     if raw is None: return {"retention":DEFAULT_RETENTION,"snapshots":[]}

@@ -228,6 +228,23 @@ class WallPinTests(unittest.TestCase):
                     [{**profile,'order':['weather']*4}],[{**profile,'size':'huge'}],[{**profile,'width_percent':True}],[{**profile,'width_percent':90}],[{**profile,'card_sizes':{'unknown':'large'}}],[{**profile,'density':'huge'}], [None]):
             with self.assertRaises(ValueError): planner.clean_preferences({'wall_profiles':bad})
 
+    def test_wall_layout_accepts_every_widget_and_stays_backward_compatible(self):
+        widgets=list(planner.WALL_WIDGETS)
+        for name in ('progress','missions','overdue','unassigned','pantry','maintenance','projects'): self.assertIn(name,widgets)
+        defaults=planner.clean_preferences({})
+        self.assertEqual(defaults['wall_layout'],{})
+        self.assertFalse(any(defaults['wall_'+name] for name in widgets[4:]))
+        layout={'order':['progress',*[w for w in widgets if w!='progress']],'zones':{'progress':'main','pantry':'side'},'side':'left','card_sizes':{'progress':'large'},'width_percent':40,'size':'balanced','density':'compact'}
+        self.assertEqual(planner.clean_preferences({'wall_layout':layout})['wall_layout'],layout)
+        profile=planner.clean_preferences({'wall_profiles':[{'id':'hall','name':'Hall','settings':{'wall_progress':True},**layout}]})['wall_profiles'][0]
+        self.assertEqual((profile['zones'],profile['side'],profile['settings']),(layout['zones'],'left',{'wall_progress':True}))
+        # Profiles saved before the new widgets existed only list the first four.
+        old={'id':'old','name':'Old','settings':{},'order':['weather','calendar','meals','shopping'],'size':'balanced','width_percent':None,'card_sizes':{},'density':'normal','people':None,'calendars':None}
+        self.assertEqual(planner.clean_preferences({'wall_profiles':[old]})['wall_profiles'],[old])
+        for bad in ({'zones':{'finance':'main'}},{'zones':{'progress':'middle'}},{'side':'top'},{'order':['progress','progress']},{'order':'progress'},{'card_sizes':{'progress':'huge'}},{'width_percent':90},{'html':'<b>'},[]):
+            with self.assertRaises(ValueError): planner.clean_preferences({'wall_layout':bad})
+        with self.assertRaises(ValueError): planner.clean_preferences({'wall_progress':'yes'})
+
     def test_restricted_tablet_roles_may_only_check_the_pin(self):
         kiosk={'role':'kiosk','others':False}
         self.assertTrue(can_endpoint(kiosk,'wall',{'action':'verify'}))

@@ -1,9 +1,9 @@
-import {renderDailyBrief} from './ai-ui.js?v=0.87.2';
+import {renderDailyBrief} from './ai-ui.js?v=0.88.0';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.87.2';
+import {navIconSvg} from './design-system.js?v=0.88.0';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -356,7 +356,7 @@ export function renderStudioScope(p,t,main,h,scope){
  const resolvePerson=s=>{const v=s?.person;if(v==='all')return '';if(v&&v!=='self')return (data.people||[]).some(x=>x.id===v)?v:'';const own=data.access?.others===true?(p.dashboardLayout?.person||data.self_person||''):data.self_person||'';return own};
  const metric=(value,caption)=>{const box=el(p,'div');box.className='studio-metric';box.append(el(p,'strong',String(value)),el(p,'small',caption));return box};
  const list=()=>{const ul=el(p,'ul');ul.className='studio-list';return ul};
- const taskItem=row=>{const li=el(p,'li');li.className='studio-row studio-task'+(row.done?' done':'');const label=el(p,'label');label.className='workspace-row-check';const check=el(p,'input');check.type='checkbox';check.dataset.toggle=row.id;check.checked=!!row.done;check.disabled=!!edit||p.busy||!p.accessAllowed?.('toggle',row);check.setAttribute('aria-label',String(row.name||''));label.append(check);const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(row.name||'')),el(p,'small',[row.date<data.today?t('Überfällig','Overdue'):row.date===data.today?t('Heute','Today'):row.date,row.room_name,row.person_name||personName(row.person)].filter(Boolean).join(' · ')));li.append(label,copy);return li};
+ const taskItem=row=>{const li=el(p,'li');li.className='studio-row studio-task'+(row.done?' done':'');const label=el(p,'label');label.className='workspace-row-check';const check=el(p,'input');check.type='checkbox';check.dataset.toggle=row.id;check.checked=!!row.done;check.disabled=!!edit||p.busy||!p.accessAllowed?.('toggle',row);check.setAttribute('aria-label',String(row.name||''));label.append(check);const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(row.name||'')),el(p,'small',[row.date<data.today?t('Überfällig','Overdue'):row.date===data.today?t('Heute','Today'):row.date,row.room_name,p.rowPerson?.(row)||personName(row.person)].filter(Boolean).join(' · ')));li.append(label,copy);return li};
  const more=(n,route)=>{const b=btn(p,'+ '+n+' '+t('weitere','more'),()=>route&&go(p,route),'studio-more');b.disabled=!!edit;return b};
  const textRow=(main_,sub)=>{const li=el(p,'li');li.className='studio-row';const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(main_)));if(sub)copy.append(el(p,'small',String(sub)));li.append(copy);return li};
  const bar=(done,total)=>{const b=el(p,'progress');b.max=Math.max(1,total);b.value=Math.min(done,total);b.className='studio-progress';return b};
