@@ -17,6 +17,16 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="materialButtonStyle">@style/Widget.Material3.Button.OutlinedButton</item>
+        <item name="materialButtonStyle">@style/AlltagshubButton</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+    </style>
+    <!-- The same shape as in the rest of Alltagshub. -->
+    <style name="AlltagshubButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">12dp</item>
+        <item name="shapeAppearance">@null</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="strokeColor">@color/control</item>
     </style>
 </resources>

@@ -97,8 +97,10 @@ public class HouseholdScreensTest {
             assertFalse("Tasks of others only on request",main(()->shows(host.today.rows(),"Pflanzen gießen")));
             assertTrue(main(()->shows(host.today.rows(),"Fenster putzen")));assertTrue(main(()->shows(host.today.rows(),"Pfannkuchen")));
             picture("today");
-            View row=main(()->named(host.today.view(),"Bad putzen, Badezimmer · "+context.getString(R.string.minutes_short,30)));
-            assertNotNull(row);assertTrue(row.isClickable());assertTrue(row.getHeight()>=Math.round(48*context.getResources().getDisplayMetrics().density));
+            String label="Bad putzen, Badezimmer · "+context.getString(R.string.minutes_short,30);
+            until("drawn",()->named(host.today.view(),label)!=null&&named(host.today.view(),label).getHeight()>0);
+            View row=main(()->named(host.today.view(),label));
+            assertTrue(row.isClickable());assertTrue(row.getHeight()>=Math.round(48*context.getResources().getDisplayMetrics().density));
             main(row::performClick);
             until("ticked",()->shows(host.today.rows(),"bath:1|Bad putzen|Badezimmer · "+context.getString(R.string.minutes_short,30)+"|true"));
             assertTrue(fake.rows.get(0).getBoolean("done"));

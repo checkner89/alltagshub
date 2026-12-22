@@ -50,6 +50,8 @@ final class RowList extends RecyclerView.Adapter<RowList.Holder> {
             Row row=next.get(i);boolean grouped=row.type==CHECK||row.type==ITEM;
             row.first=!grouped||i==0||next.get(i-1).type!=row.type;row.last=!grouped||i==next.size()-1||next.get(i+1).type!=row.type;
         }
+        // Whoever is at the top wants to see a new notice above, not half of it.
+        boolean top=!view.canScrollVertically(-1);
         List<Row> old=rows;rows=next;
         DiffUtil.calculateDiff(new DiffUtil.Callback(){
             @Override public int getOldListSize(){return old.size();}
@@ -58,6 +60,7 @@ final class RowList extends RecyclerView.Adapter<RowList.Holder> {
             @Override public boolean areContentsTheSame(int a,int b){return old.get(a).state().equals(next.get(b).state());}
             @Override public Object getChangePayload(int a,int b){return Boolean.TRUE;}
         }).dispatchUpdatesTo(this);
+        if(top)view.scrollToPosition(0);
     }
     @Override public int getItemCount(){return rows.size();}
     @Override public int getItemViewType(int position){return rows.get(position).type;}

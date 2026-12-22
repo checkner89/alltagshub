@@ -56,7 +56,7 @@ public final class MainActivity extends ComponentActivity {
         today=new TodayScreen(this);shopping=new ShoppingScreen(this);more=new MoreScreen(this);panel=new PanelScreen(this);
         body=ui.frame();for(View screen:screens()){screen.setVisibility(View.GONE);body.addView(screen,new FrameLayout.LayoutParams(-1,-1));}
         root.addView(body,new LinearLayout.LayoutParams(-1,0,1));root.addView(nav=nav(),Ui.wide());setContentView(root);
-        for(View wide:new View[]{today.view(),shopping.view(),more.view()})ui.limitWidth(wide,0);
+        ui.limitWidth(top,20);ui.limitWidth(today.view(),16);ui.limitWidth(shopping.view(),0);ui.limitWidth(more.view(),16);
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
             @Override public void handleOnBackPressed(){
                 if(AppPrefs.PANEL.equals(tab)&&panel.back())return;

@@ -70,15 +70,15 @@ final class PanelBridge {
         String clean=type==null?"":type.toLowerCase(Locale.ROOT).split(";",2)[0].trim();
         return clean.matches("[a-z0-9.+-]+/[a-z0-9.+-]+")?clean:"application/octet-stream";
     }
-    /** Runs before the page: saves files and keeps the screen on, both of which a web view does not offer. */
+    /** Runs before the page: saves files and keeps the screen on. A web view has a wake lock too, but refuses every request. */
     static final String SCRIPT="(()=>{const app=window."+APP+";if(!app)return;const post=m=>app.postMessage(JSON.stringify(m));"
         +"const save=a=>{const name=a.download;fetch(a.href).then(r=>r.blob()).then(b=>{if(b.size>"+FILE_LIMIT+"){post({type:'too_big'});return}"
         +"const f=new FileReader();f.onload=()=>post({type:'file',name,mime:b.type,data:String(f.result).split(',')[1]||''});f.readAsDataURL(b)}).catch(()=>{})};"
         +"const own=a=>a&&a.hasAttribute&&a.hasAttribute('download')&&/^(blob|data):/.test(a.href);"
         +"const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(own(this))save(this);else click.call(this)};"
         +"document.addEventListener('click',e=>{const a=e.isTrusted&&e.composedPath().find(own);if(a){e.preventDefault();save(a)}},true);"
-        +"if(!navigator.wakeLock){const held=new Set(),tell=()=>post({type:'awake',on:held.size>0});"
+        +"const held=new Set(),tell=()=>post({type:'awake',on:held.size>0});"
         +"Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{const l=new EventTarget();l.type='screen';l.released=false;"
         +"l.release=async()=>{if(l.released)return;l.released=true;held.delete(l);tell();l.dispatchEvent(new Event('release'))};held.add(l);tell();return l}}});"
-        +"document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const l of [...held])l.release()})}})()";
+        +"document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const l of [...held])l.release()})})()";
 }

@@ -29,11 +29,18 @@ final class ShoppingScreen {
         name=field(R.string.shopping_add_hint,120);name.setId(R.id.shopping_name);name.setImeOptions(EditorInfo.IME_ACTION_DONE);
         quantity=field(R.string.shopping_quantity_hint,60);quantity.setId(R.id.shopping_quantity);quantity.setImeOptions(EditorInfo.IME_ACTION_DONE);
         for(EditText field:new EditText[]{name,quantity})field.setOnEditorActionListener((v,action,event)->{if(action==EditorInfo.IME_ACTION_DONE){add();return true;}return false;});
-        line.addView(name,new LinearLayout.LayoutParams(0,-2,2));
-        LinearLayout.LayoutParams narrow=new LinearLayout.LayoutParams(0,-2,1);narrow.setMarginStart(ui.dp(8));line.addView(quantity,narrow);
-        MaterialButton add=ui.icon(R.drawable.ic_add,R.string.shopping_add,this::add);add.setId(R.id.shopping_add);line.addView(add);
-        line.addView(ui.icon(R.drawable.ic_scan,R.string.live_scan_open,host::scan));
-        form.addView(line,Ui.wide());box.addView(form,Ui.wide());box.addView(list.view,new LinearLayout.LayoutParams(-1,0,1));
+        MaterialButton add=ui.icon(R.drawable.ic_add,R.string.shopping_add,this::add),scan=ui.icon(R.drawable.ic_scan,R.string.live_scan_open,host::scan);add.setId(R.id.shopping_add);
+        android.content.res.Configuration screen=host.getResources().getConfiguration();
+        // With large text or on a small phone both fields get their own line, so nothing is cut off.
+        if(screen.smallestScreenWidthDp/screen.fontScale<340){
+            LinearLayout second=ui.line();line.addView(name,Ui.grow());line.addView(scan);second.addView(quantity,Ui.grow());second.addView(add);
+            form.addView(line,Ui.wide());form.addView(second,Ui.wide());
+        }else{
+            line.addView(name,new LinearLayout.LayoutParams(0,-2,2));
+            LinearLayout.LayoutParams narrow=new LinearLayout.LayoutParams(0,-2,1);narrow.setMarginStart(ui.dp(8));line.addView(quantity,narrow);
+            line.addView(add);line.addView(scan);form.addView(line,Ui.wide());
+        }
+        box.addView(form,Ui.wide());box.addView(list.view,new LinearLayout.LayoutParams(-1,0,1));
     }
     private EditText field(int hint,int max){
         EditText field=new EditText(host);field.setHint(hint);field.setTextSize(Ui.BODY);field.setSingleLine(true);field.setMinHeight(ui.dp(48));
