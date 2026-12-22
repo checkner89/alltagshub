@@ -18,7 +18,12 @@ export function classifyMobileLayout(width,height,touch,screenShort){
  }
  return 'wide';
 }
+// Reading a size while the page is being rebuilt forces the browser to lay everything out on
+// the spot. One render therefore measures once, before it changes anything (see render-pass.js).
 function viewportGeometry(p){
+ return p.renderPass?.geometry||measureViewport(p);
+}
+export function measureViewport(p){
  const w=p.ownerDocument?.defaultView;
  if(!w)return {mode:'wide',left:0,right:0,height:0,width:0};
  const vv=w.visualViewport,doc=p.ownerDocument.documentElement;

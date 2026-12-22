@@ -2112,3 +2112,73 @@ export const POLISH088_CSS=String.raw`
  :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x#y){padding-inline:12px}
 }
 `;
+
+// Rewards that switch a device. The view for users & devices loads it on its own.
+export const REWARD089_CSS=String.raw`:host .reward-device-fields{display:grid;gap:10px;min-width:0;grid-column:1/-1}
+:host .reward-device-fields>small:not(#x#y){margin:0;color:var(--muted)}
+:host .reward-running{display:grid;gap:8px;margin-block:12px}
+:host .reward-running>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 16px;border-radius:16px;background:var(--accent-soft);color:var(--ink)}
+:host .reward-running>div>div{display:grid;gap:2px;min-width:0}
+:host .reward-running small:not(#x#y){margin:0;color:inherit}`;
+export const HOME089_CSS=String.raw`
+/* Tomorrow at a glance: one card on the start page, in the studio and on the wall. */
+:host .tomorrow-card:not(#x#y){display:grid;gap:12px;min-width:0;margin:0;padding:16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--page-card-radius,20px);background:var(--surface);color:var(--ink)}
+:host main .tomorrow-card:not(#x#y):not(.is-wall){margin-block-end:16px}
+:host .tomorrow-card.is-wall:not(#x#y){padding:0;border:0;border-radius:0;background:transparent}
+:host .tomorrow-head{display:flex;align-items:center;gap:12px;min-width:0}
+:host .tomorrow-head>.workspace-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent-soft)}
+:host .tomorrow-head svg{width:18px;height:18px}
+:host .tomorrow-head>div{display:grid;gap:2px;min-width:0}
+:host .tomorrow-head h3:not(#x#y){margin:0;font-size:var(--fs-title,17px);line-height:1.3}
+:host .tomorrow-head small:not(#x#y){margin:0}
+:host .tomorrow-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px 24px;margin:0;min-width:0}
+:host .is-wall>.tomorrow-list{grid-template-columns:minmax(0,1fr);gap:14px}
+:host .tomorrow-row{display:grid;align-content:start;gap:6px;min-width:0}
+:host .tomorrow-row>dt{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+:host .tomorrow-row>dd{display:grid;gap:6px;margin:0;min-width:0}
+:host .tomorrow-line{display:grid;gap:1px;min-width:0;font-size:var(--fs-body,15px);line-height:1.35;overflow-wrap:anywhere}
+:host .tomorrow-line>span{font-weight:600}
+:host .tomorrow-card small:not(#x#y){display:block;margin:0;font-size:13px;line-height:1.35;color:var(--muted)}
+:host .tomorrow-line>em{justify-self:start;font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+:host .tomorrow-card button:not(#x#y){width:auto;min-height:44px;margin:0;justify-self:start}
+:host .tomorrow-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+:host .tomorrow-actions>small:not(#x#y){flex:1 1 200px}
+:host .tomorrow-card p:not(#x#y){margin:0}
+:host .tomorrow-empty{color:var(--muted)}
+:host .wall .tomorrow-line{font-size:clamp(17px,1.4vw,20px)}
+:host .wall .tomorrow-card :is(small,dt):not(#x#y){font-size:15px}
+:host .wall .tomorrow-card button:not(#x#y){min-height:52px;font-size:17px;border-radius:999px;padding-inline:20px}
+/* Devices, lights and voice: settings, the guided form and running rewards. */
+:host .home-devices:not(#x#y){display:grid;gap:28px;min-width:0}
+:host .home-devices-part{display:grid;gap:12px;min-width:0;justify-items:start}
+:host .home-devices-part+.home-devices-part{padding-block-start:24px;border-block-start:1px solid var(--line)}
+:host .home-devices-part>*{min-width:0;max-width:100%}
+:host .home-devices-part>:is(label,details,fieldset,ul,.device-task-pair):not(#x#y){width:100%;margin:0}
+:host .home-devices-part>:is(h3,p,small):not(#x#y){margin:0}
+:host .home-devices-part>p{max-width:62ch;color:var(--muted)}
+:host .home-devices-part>button:not(#x#y){width:auto;min-height:44px;margin:0}
+:host .home-devices-set:not(#x#y){display:grid;gap:4px;min-width:0;margin:0;padding:0;border:0}
+:host .home-devices-part .checkline:not(.setting-switch):not(#x#y){margin:0;padding:0;min-height:44px}
+:host .home-devices-part .settings-field small:not(#x#y){margin:0;font-size:13px;font-weight:400}
+:host .home-devices-set>legend:not(#x#y){padding:0;margin-block-end:4px;font-size:15px;font-weight:600}
+:host .home-devices-part .settings-field{display:grid;gap:6px}
+:host .home-devices-list:not(#x#y){display:grid;gap:0;margin:0;padding:0;list-style:none}
+:host .home-devices-list>li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:12px;border-block-end:1px solid var(--line)}
+:host .home-devices-list>li>div:first-child{display:grid;gap:2px;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+:host .home-devices-list small:not(#x#y){margin:0;color:var(--muted)}
+:host .home-devices-actions{display:flex;flex-wrap:wrap;gap:8px}
+:host .home-devices-actions button:not(#x#y){width:auto;min-height:44px;margin:0}
+:host .device-task-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 16px;min-width:0;align-items:end}
+:host .device-task-dialog>form{display:grid;gap:16px;min-width:0}
+:host .device-task-dialog>form>*:not(#x#y){margin:0;min-width:0}
+:host .device-task-dialog .settings-field{display:grid;gap:6px;min-width:0;margin:0}
+:host .device-task-part{display:grid;gap:8px;min-width:0}
+:host .device-task-dialog :is(input,select):not([type=checkbox]):not(#x#y){width:100%;min-width:0;margin:0}
+:host .device-task-dialog small:not(#x#y){margin:0;font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
+:host .device-task-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:host .device-task-kinds>button:not(#x#y){display:grid;justify-items:center;gap:4px;min-height:76px;margin:0;padding:10px 8px;border:1px solid var(--line);border-radius:16px;font-weight:600;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+:host .device-task-kinds>button>span:first-child{font-size:24px;line-height:1.2}
+:host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+:host .device-task-dialog .dialog-error:empty{display:none}
+${REWARD089_CSS}
+`;

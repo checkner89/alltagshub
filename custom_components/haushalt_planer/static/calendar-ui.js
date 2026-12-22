@@ -555,6 +555,7 @@ function renderRegionalSetup(p,t,details){
 
 export function installCalendarUI(Panel,locale){
  const baseEditor=Panel.prototype.hasActiveEditor;Panel.prototype.hasActiveEditor=function(){return calendarPlannerHasDraft(this)||baseEditor.call(this)};
+ Panel.prototype.calendarSelection=function(){return safeScope(this)?calendarSources(record(this).ids,this.platformClient.entityStates('calendar')):[]};
  Panel.prototype.calendarTodayPreview=function(){return dashboardPreview(this)};
  Panel.prototype.setCalendarSelection=function(ids,dashboard){const s=record(this);s.ids=cleanSelection(ids);s.kinds=cleanCalendarKinds(s.kinds,s.ids);s.dashboard=dashboard===true;clear(s);s.week=null;persist(s)};
  Panel.prototype.renderRegionalSetup=function(details){renderRegionalSetup(this,(de,en)=>locale==='de'?de:en,details)};

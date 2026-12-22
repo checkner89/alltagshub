@@ -2102,6 +2102,9 @@ async def ws_home(hass,connection,msg):
                 reviews=None
                 if all(preferences(data)[k] for k in ('meals_enabled','recipes_enabled','pantry_enabled')): reviews=await hass.async_add_executor_job(filtered_recipes,data,[x['id'] for x in data['people'] if x.get('food')])
                 result=await hass.async_add_executor_job(lambda:tomorrow_view(data,today,quick=p.get('quick',False),skip=p.get('skip'),reviews=reviews))
+                if not profile['others']:
+                    mine=linked_person(hass,data,connection.user)
+                    result['tasks']=[r for r in result['tasks'] if not r['person'] or r['person']==mine]; result.pop('away_tasks',None)
             elif action=='tomorrow_plan':
                 if type(p.get('revision')) is not int or p['revision']!=data['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 if p.get('recipe_id') and not policy.can_change(profile,'meal_add') or p.get('shop') is True and not policy.can_change(profile,'shopping_add'): raise PermissionError()

@@ -86,7 +86,7 @@ export function installPagesUI(Panel,locale){
   const pages=customPages(this);if(pages.length>=CUSTOM_PAGES_MAX){this.notice=t('Höchstens zwölf eigene Seiten.','At most twelve own pages.');this.render();return}
   const title=cleanPageTitle(await this.askDialog(t('Wie soll die Seite heißen?','What should the page be called?'),{title:t('Neue Seite','New page'),input:true,inputLabel:t('Seitenname','Page name'),label:t('Anlegen','Create')}));
   if(!title||!eligible(this))return;
-  const device=studioHelpers.phoneViewport(this)?'mobile':this.getAttribute('data-device-mode')==='kiosk'?'kiosk':this.getBoundingClientRect().width<1000?'tablet':'desktop';
+  const device=studioHelpers.phoneViewport(this)?'mobile':this.getAttribute('data-device-mode')==='kiosk'?'kiosk':(this.renderPass?.width??this.getBoundingClientRect().width)<1000?'tablet':'desktop';
   const page={id:newPageId(),title,icon:'star',studio:{[device]:[]}};
   const base=baseLayout(this);
   if(await saveLayout(this,{...base,custom_pages:[...customPages(this),page]},t)){this.notice=t('Seite angelegt. Füge jetzt Widgets hinzu.','Page created. Now add widgets.');await this.openCustomPage(page.id,true);const library=this.shadowRoot.querySelector('[data-studio-panel="library"]');if(library?.getAttribute('aria-pressed')!=='true')library?.click()}

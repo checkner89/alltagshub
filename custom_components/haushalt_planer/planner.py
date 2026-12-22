@@ -32,7 +32,7 @@ SEASON_IDS=('newyear','spring','easter','summer','autumn','halloween','advent','
 LEVEL_TITLES=[[1,'Alltagsstarter','Getting started'],[3,'Routinenprofi','Routine pro'],[6,'Organisationstalent','Organiser'],[10,'Haushaltsheld','Household hero'],[20,'Alltagsmeister','Everyday expert'],[50,'Haushaltslegende','Household legend']]
 
 # The first four widgets shipped first. Layouts saved before the others existed stay valid.
-WALL_WIDGETS=('calendar','meals','shopping','weather','progress','missions','overdue','unassigned','pantry','maintenance','projects')
+WALL_WIDGETS=('calendar','meals','shopping','weather','tomorrow','progress','missions','overdue','unassigned','pantry','maintenance','projects')
 WALL_EXTRA_SWITCHES=tuple('wall_'+k for k in WALL_WIDGETS[4:])
 WALL_SWITCHES=('wall_season','wall_clock','wall_date','wall_tasks','wall_empty_people','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast',*WALL_EXTRA_SWITCHES)
 

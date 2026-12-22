@@ -23,6 +23,8 @@ import {installPageHead} from './page-head.js?v=0.88.1';
 import {installSettingsGuide} from './settings-guide.js?v=0.88.1';
 import {installMenuUI} from './menu-ui.js?v=0.88.1';
 import {installVehiclesUI} from './vehicles-ui.js?v=0.88.1';
+import {installRenderPass} from './render-pass.js?v=0.88.1';
+import {installHomeDevices} from './home-devices.js?v=0.88.1';
 import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.88.1';
 import {setDateLanguage} from './design-system.js?v=0.88.1';
 // Load only the requested language; share in-flight imports across hosts.
@@ -35,7 +37,7 @@ const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
 function ensureLanguage(locale){
     if(!pendingModules.has(locale)){
         pendingModules.set(locale,loaders[locale]().then(({HaushaltPanel})=>{
-            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);installCalendarUI(HaushaltPanel,locale);installCollectionUI(HaushaltPanel,locale);installOrganizationUI(HaushaltPanel,locale);installPagesUI(HaushaltPanel,locale);installFinanceUI(HaushaltPanel,locale);installMobileUI(HaushaltPanel,locale);installFamilyCalendarUI(HaushaltPanel,locale);installAIUI(HaushaltPanel,locale);installExperienceUI(HaushaltPanel,locale);installPrivateBackupUI(HaushaltPanel,locale);installSetupUI(HaushaltPanel,locale);installWallUI(HaushaltPanel,locale);installVehiclesUI(HaushaltPanel,locale);installPageLayoutUI(HaushaltPanel,locale);installSeasonalScenes(HaushaltPanel,locale);installGuidedTour(HaushaltPanel,locale);installHouseholdPlanning(HaushaltPanel,locale);installHouseholdTools(HaushaltPanel,locale);installStarHint(HaushaltPanel,locale);installPhotoProof(HaushaltPanel,locale);installKidsPlus(HaushaltPanel,locale);installFirstSteps(HaushaltPanel,locale);installPageHead(HaushaltPanel);installSettingsGuide(HaushaltPanel,locale);installMenuUI(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
+            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);installCalendarUI(HaushaltPanel,locale);installCollectionUI(HaushaltPanel,locale);installOrganizationUI(HaushaltPanel,locale);installPagesUI(HaushaltPanel,locale);installFinanceUI(HaushaltPanel,locale);installMobileUI(HaushaltPanel,locale);installFamilyCalendarUI(HaushaltPanel,locale);installAIUI(HaushaltPanel,locale);installExperienceUI(HaushaltPanel,locale);installPrivateBackupUI(HaushaltPanel,locale);installSetupUI(HaushaltPanel,locale);installWallUI(HaushaltPanel,locale);installVehiclesUI(HaushaltPanel,locale);installPageLayoutUI(HaushaltPanel,locale);installSeasonalScenes(HaushaltPanel,locale);installGuidedTour(HaushaltPanel,locale);installHouseholdPlanning(HaushaltPanel,locale);installHouseholdTools(HaushaltPanel,locale);installStarHint(HaushaltPanel,locale);installPhotoProof(HaushaltPanel,locale);installKidsPlus(HaushaltPanel,locale);installFirstSteps(HaushaltPanel,locale);installPageHead(HaushaltPanel);installSettingsGuide(HaushaltPanel,locale);installMenuUI(HaushaltPanel,locale);installHomeDevices(HaushaltPanel,locale);installRenderPass(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
         }).finally(()=>pendingModules.delete(locale)));
     }
     return pendingModules.get(locale);

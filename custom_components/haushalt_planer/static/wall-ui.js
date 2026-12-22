@@ -4,6 +4,7 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
+import {tomorrowCard} from './tomorrow-ui.js?v=0.88.1';
 import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.88.1';
 import {WALL_ACCESS_CSS} from './design-rules.js?v=0.88.1';
 import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.88.1';
@@ -33,7 +34,7 @@ function clearWall(p){
  if(old?.escapeListener)p.ownerDocument?.removeEventListener('keydown',old.escapeListener,true);
  try{old?.wake?.release?.()?.catch?.(()=>{})}catch{}
  if(was&&p.ownerDocument?.fullscreenElement===p)try{p.ownerDocument.exitFullscreen()?.catch?.(()=>{})}catch{}
- p.shadowRoot?.querySelector('.wall')?.remove();
+ p.shadowRoot?.querySelector('.wall')?.remove();p.shadowRoot?.querySelector('style[data-wall-mode]')?.remove();
  for(const node of p.shadowRoot?.querySelectorAll('[data-wall-inert]')||[]){node.inert=false;delete node.dataset.wallInert}
 }
 function state(p){
@@ -456,6 +457,12 @@ function seasonStrip(p){
 function wallWidget(p,t,id){
  if(id==='calendar')return calendarIds(p).length?calendarCard(p,t,state(p)):null;
  if(id==='weather')return weatherCard(p,t);
+ if(id==='tomorrow'){
+  const access=wallAccess(p),chosen=activeProfile(p)?.people,card=sideCard(p,t('Morgen im Blick','Tomorrow at a glance'),[],'');card.lastElementChild.remove();
+  // A display that asks who is there, or that hides details, only shows and never plans.
+  card.append(tomorrowCard(p,t,{calendars:calendarIds(p),extra:wallRequest(p,state(p)),wall:true,readOnly:!!preview(p)||access.kiosk===true||access.privacy!=='off',discreet:access.privacy==='discreet',people:Array.isArray(chosen)?chosen:null,redraw:()=>redraw(p)}));
+  return card;
+ }
  const people=activeProfile(p)?.people;return dataWidget(p,t,id,Array.isArray(people)?people:null);
 }
 // Task columns and main widgets on one side, the widget column on the other.
@@ -507,7 +514,6 @@ function renderWall(p,t,locale){
  const actions=lockKind?[]:experience(p).actions||[],activeAction=actions.find(a=>a.id===s.actionId);if(!activeAction)clearAction(s);
  sr.querySelector('.wall')?.remove();
  const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));root.tabIndex=-1;decorateWall(p,root);
- const style=el(p,'style');style.textContent=WALL_STYLE;root.append(style);
  const top=el(p,'div',null,'wall-top');const when=wallWhen(p,locale,lockKind);
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
  const controls=el(p,'div',null,'wall-session');top.append(when);
@@ -537,6 +543,7 @@ function renderWall(p,t,locale){
  for(const node of [...sr.children]){if(node.tagName==='STYLE')continue;if(lockKind){node.remove();continue}if(node.inert)continue;node.inert=true;node.dataset.wallInert='true'}
  if(s.saver||s.pinOpen||activeAction){top.inert=true;body.inert=true}if(s.pinOpen&&lockKind)root.querySelector('.wall-identity-lock').inert=true;
  if(s.pinOpen){const saver=root.querySelector('.wall-saver');if(saver)saver.inert=true}
+ if(!sr.querySelector('style[data-wall-mode]')){const style=el(p,'style');style.dataset.wallMode='';style.textContent=WALL_STYLE;sr.append(style)}
  sr.append(root);refreshWarnings(p,t,root);
  // A column that scrolls but holds nothing to press is otherwise out of reach for the keyboard.
  for(const [selector,name] of [['.wall-main',t('Aufgaben','Tasks')],['.wall-side',t('Weitere Inhalte','More content')]]){const n=root.querySelector(selector);if(n&&n.scrollHeight>n.clientHeight+1&&!n.querySelector('button,a[href],input,select')){n.tabIndex=0;n.dataset.wallFocus=selector.slice(1);n.setAttribute('role','group');n.setAttribute('aria-label',name)}}
@@ -925,7 +932,7 @@ export function installWallUI(Panel,locale){
   try{
    if(this.wallState&&(this.wallState.scope!==wallScope(this)||!canWall(this)))clearWall(this);
    if(canWall(this)&&!this.wallAutoChecked){this.wallAutoChecked=true;if(wantedByUrl()){this.wallMode=true;const s=state(this);keepAwake(this);loadPinStatus(this).then(()=>{if(current(this,s)&&this.wallMode)this.render()})}}
-   if(this.wallMode&&canWall(this))renderWall(this,t,locale);
+   if(this.wallMode&&canWall(this)){renderWall(this,t,locale);if(this.wallState)this.wallState.standing=true}
    else{
     this.shadowRoot?.querySelector('.wall')?.remove();
     const main=this.shadowRoot?.querySelector('main');if(main&&!main.querySelector('style[data-wall-style]')){const st=el(this,'style');st.dataset.wallStyle='';st.textContent=WALL_STYLE;main.append(st)}
@@ -938,6 +945,14 @@ export function installWallUI(Panel,locale){
   return result;
  };
  Panel.prototype.startWall=function(){return startWall(this)};
+}
+// The page behind a standing wall is covered and inert. Rebuilding it with every tick made old
+// tablets stutter, so only the wall itself is drawn. Leaving the wall, a different account or
+// changed rights take the full path again.
+export function wallStands(p){const s=p.wallState;return !!(p.wallMode&&s?.standing&&!p.activeDialog&&canWall(p)&&s.scope===wallScope(p)&&p.shadowRoot?.querySelector('.wall'))}
+export function redrawWall(p,locale){
+ const active=p.shadowRoot.activeElement;if(active?.dataset?.wallFocus)p.wallState.lastFocus=active.dataset.wallFocus;
+ try{renderWall(p,(de,en)=>locale==='de'?de:en,locale);return true}catch(e){console.error('Alltagshub wall',e);return false}
 }
 
 const WALL_CSS=`

@@ -11,6 +11,7 @@ const WIDGETS=[
  ['meals','Essensplan','Meal plan',true,'meals_enabled'],
  ['shopping','Einkaufsliste','Shopping list',true,'shopping_enabled'],
  ['weather','Wetter','Weather',false,''],
+ ['tomorrow','Morgen im Blick','Tomorrow at a glance',false,''],
  ['progress','Hubits','Hubits',false,'challenges_enabled'],
  ['missions','Missionen','Missions',false,'challenges_enabled'],
  ['overdue','Überfällige Aufgaben','Overdue tasks',false,''],

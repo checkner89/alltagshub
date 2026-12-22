@@ -8,7 +8,7 @@ WIDGETS=(*PREVIOUS_WIDGETS,'challenges')
 
 # Optional studio layouts are independent of legacy dashboard preferences.
 PROGRESS_WIDGETS=('my-level', 'my-xp', 'weekly-goal', 'my-mission', 'household-level', 'my-badges', 'reward-balance', 'shared-mission', 'my-streak')
-STUDIO_WIDGETS=(*PROGRESS_WIDGETS,'tasks','calendar','family','overdue','projects','meals','shopping','pantry','maintenance','hints','challenges','quick','weather','waste','budget','notes','ai-brief','ha-link')
+STUDIO_WIDGETS=(*PROGRESS_WIDGETS,'tasks','calendar','tomorrow','family','overdue','projects','meals','shopping','pantry','maintenance','hints','challenges','quick','weather','waste','budget','notes','ai-brief','ha-link')
 STUDIO_MULTI=('tasks','notes','ha-link')
 STUDIO_DEVICES=('desktop','tablet','mobile','kiosk')
 STUDIO_SIZES=('s','m','l','xl')

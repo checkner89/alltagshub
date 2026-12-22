@@ -81,7 +81,7 @@ def tomorrow_view(data,today,*,quick=False,skip=None,reviews=None):
             if found:
                 result['suggestion']={k:found[k] for k in ('recipe_id','title','servings','covered','missing','quick','uses_expiring')}
                 result['suggestion']['minutes']=recipe_minutes(recipes[found['recipe_id']])
-                result['more']=len(recipes)>len(skip)+1
+                result['more']=len(skip)<50 and suggestion(data,today,day,quick,[*skip,found['recipe_id']],reviews) is not None
                 planned=with_meal(data,today,day,found['recipe_id'],found['servings'])
         result['missing'],result['check']=missing_items(planned,day)
     soon=expiring(data,today,day)
