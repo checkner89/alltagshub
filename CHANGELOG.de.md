@@ -37,6 +37,10 @@ Alltagshub öffnet schneller und wechselt schneller zwischen Seiten. Bonfotos li
 
 - **Startseite:** Die Abendkarte „Morgen im Blick“ ist jetzt aus, bis du sie unter **Startseite anpassen → Mehr** einschaltest. Widget, Wanddisplay und Erinnerung bleiben, wie du sie eingestellt hast.
 
+### Neu
+
+- **Belohnungen:** Eine Belohnung kann euer Gäste-WLAN freischalten. Solange sie läuft, sieht die Person einen QR-Code und das Passwort, danach geht das WLAN wieder aus.
+
 ### Verbessert
 
 - **Tempo:** Der erste Start überträgt weniger als ein Drittel der Daten, und der Seitenwechsel dauert auf dem Handy etwa halb so lang.
@@ -57,6 +61,7 @@ Alltagshub öffnet schneller und wechselt schneller zwischen Seiten. Bonfotos li
 
 ### Technisches
 
+- Zugangsdaten für das Gäste-WLAN liegen beim Schalter, fehlen in Exporten und gehen nur an die Person, deren Belohnung gerade läuft.
 - Die Dateien der Oberfläche werden komprimiert gesendet, und Browser behalten sie bis zur nächsten Version.
 - Beim Seitenwechsel misst der Browser die halbfertige Seite nicht mehr aus, die Gestaltung wird nicht jedes Mal neu gelesen, und der Lebensmittelkatalog wird erst bei der ersten Suche vorbereitet.
 - Tesseract.js und die deutschen Sprachdaten sind enthalten (Apache License 2.0) und werden nur geladen, wenn du ein Foto liest.

@@ -3,7 +3,7 @@ from datetime import date
 from uuid import uuid4
 from .planner import preferences
 from .challenges import challenge_summary
-from .reward_devices import clean_reward_device,queue,session_view
+from .reward_devices import clean_reward_device,network_names,queue,session_view
 
 MAX_REWARDS=100
 MAX_REDEMPTIONS=2000
@@ -113,7 +113,7 @@ def reward_summary(data,today,person,admin=False):
     return {'earned':profile['earned_points'],'spent':spent,'available':max(0,balance),'deficit':max(0,-balance),
             'adjustments':[{k:x[k] for k in ('date','reason','amount')} for x in reversed(changes)],
             'archived':[shown_reward(x,admin) for x in shop['rewards'] if x.get('archived')],
-            'sessions':session_view(data,person),
+            'sessions':session_view(data,person),**({'networks':network_names(data)} if admin else {}),
             'rewards':[{**shown_reward(x,admin),**({} if available_on(x,today) and (not x.get('cosmetic') or not any(r.get('cosmetic')==x['cosmetic'] for r in shop['redemptions'])) else {'unavailable':True})} for x in shop['rewards'] if not x.get('archived')],
             'redemptions':[dict(x) for x in reversed(shop['redemptions'])],'revision':data['revision']}
 
@@ -259,7 +259,7 @@ def adult_reward_summary(data,today,account,person,admin=False):
     # never the person's unrelated shop, points balance or point history.
     return {'rewards':[x for x in shop['rewards'] if x.get('managed')],
             'archived':[x for x in shop['archived'] if x.get('managed')],
-            'sessions':shop['sessions'],
+            'sessions':shop['sessions'],'networks':shop['networks'],
             'requests':[{**x,'can_approve':x['cost']<=shop['available']} for x in requests],
             'revision':shop['revision']}
 

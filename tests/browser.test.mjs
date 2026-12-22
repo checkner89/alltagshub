@@ -2709,6 +2709,52 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await panel.locator('[data-reward-stop]').click();await page.waitForFunction(()=>window.rewardCalls.some(p=>p.action==='child_admin_stop'&&p.id==='x'));await panel.locator('.reward-running').waitFor({state:'detached'});assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
+ // A guest network behind a reward: parents store it with the switch, the child gets it while the time runs.
+ const GUEST_QR='iVBORw0KGgoAAAANSUhEUgAAAPYAAAD2AQAAAADNaUdlAAAB5UlEQVR4nO2ZwY7iMBBEX7YjcWz+YD7F/Nn8WvNHneNIjWoPToC9sGhGWmItVoQi6uCyqa4um0k8GpdfD2F44298ZBypV0ArKJqyWaIEMKleze8Z3CQlB4UpLkfKNdPWde2B31/xZZrhMn2ynEwxHc/ANJ12w+8p3BI4z8tUy+kV8/8U/zqe5/W11Qvm/wHuKjDF15GizR6AFLvh92hc/cfy/oEx/AdtA5oUlkhh25dD8DdJ2aBBM4WSohUMwz8xxbVm+4uNs//lUq4FWy6T6gq9mt+T/Wv6WDsvywnOswvabvg9GpJ62gHKozy0lcAo/lM0SVJwE1IbyH+UWN6WAK08BvIfaOXCA5etqxiJv20teJNQK5cpBuJvinL1w4tJtSaiMfhDs8SSTfZR0LW0e/79/BV4XD7ikHQtHRS1THvh93D0/KlsWxBCSXl0R9r9/m/6kfDeCFYJ4TGCfnr9BlAeaxB1SSofx39WzqHE1k8N5P+9W9kaJKL/HIP4zx/nL1OUR28B/RmCP9CbrxTl6ubDOPrpZVseReux2dZD2SD8E8tWNMB6OTOS/jt/5Zale/4cw/9v+OUIPTMsJ5bP+V/P/z38Tv/bnYMl23XQ/vf/7v5NKg88LMFjkPw/vf+/e+P/Mf4bhzILsgIo6pkAAAAASUVORK5CYII=';
+ for(const lang of ['de','en'])await test(lang+' 0.89.2 parents connect the guest Wi-Fi to a reward',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang,{child_rewards_enabled:true},{...homeStates(de),'switch.guest_wifi':{state:'off',attributes:{friendly_name:de?'Gäste-WLAN':'Guest Wi-Fi'}}});
+   await page.evaluate(()=>{const shop={available:80,rewards:[],archived:[],requests:[],sessions:[],networks:{},revision:1};window.rewardCalls=[];
+    window.answer=v=>{if(!v.type.endsWith('/reward'))return;const p=v.payload;window.rewardCalls.push(p);if(p.action==='child_admin_add')shop.rewards=[{id:'r',title:p.title,cost:p.cost,kind:p.kind,device:p.device,device_minutes:p.device.minutes}];if('network' in p)shop.networks=p.network.ssid?{[p.device.entity]:p.network.ssid}:{};return structuredClone(shop)};
+    const p=window.panel;p.draft=null;p.accessAdmin={revision:1,profiles:[{id:'live-fixture',name:'Alex',role:'admin',person_id:'a',modules:[]},{id:'kid',name:'Mia',role:'child',child_dashboard:'explorer',person_id:'s',modules:[]}],devices:[],people:[],modules:[]};p.render()});
+   const panel=page.locator('[data-access-user=kid] .child-reward-panel');await panel.evaluate(n=>{for(let d=n;d;d=d.parentElement)if(d.localName==='details')d.open=true});await panel.getByRole('button',{name:de?'Belohnungen laden':'Load rewards'}).click();
+   await panel.locator('input[maxlength="120"]').first().fill(de?'1 Stunde Gäste-WLAN':'1 hour of guest Wi-Fi');const wifi=panel.locator('[data-reward-network]').first();assert.equal(await wifi.isVisible(),false);
+   await panel.locator('[data-reward-device]').first().selectOption('light.hall');assert.equal(await wifi.isVisible(),false,'a lamp is no network');await panel.locator('[data-reward-device]').first().selectOption('switch.guest_wifi');assert.equal(await wifi.isVisible(),true);await panel.locator('[data-reward-minutes]').first().fill('60');
+   await wifi.locator('summary').click();assert.equal(await wifi.locator('[data-network-remove]').isVisible(),false);await wifi.locator('[data-network=ssid]').fill(de?'Beispiel Gast':'Example guest');await wifi.locator('[data-network=password]').fill('short');
+   const add=panel.getByRole('button',{name:de?'Belohnung hinzufügen':'Add reward'}),sent=()=>page.evaluate(()=>window.rewardCalls.filter(p=>p.action==='child_admin_add'));await add.click();assert.equal((await sent()).length,0,'a password needs 8 characters');
+   await wifi.locator('[data-network=password]').fill('fictional-pass');
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await wifi.evaluate(n=>n.scrollIntoView({block:'center'}));await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-reward-wifi-setup.png',import.meta.url).pathname,animations:'disabled'})}
+   await add.click();await page.waitForFunction(()=>window.rewardCalls.some(p=>p.action==='child_admin_add'));assert.deepEqual((await sent())[0].network,{ssid:de?'Beispiel Gast':'Example guest',password:'fictional-pass',auth:'WPA',hidden:false});
+   // Editing shows the stored name, never the password, and sends nothing new unless something was typed.
+   await panel.getByRole('button',{name:de?'Bearbeiten':'Edit',exact:true}).click();const edit=panel.locator('.child-reward-confirm'),stored=edit.locator('[data-reward-network]');assert.match(await stored.innerText(),de?/Hinterlegt: Beispiel Gast/:/Stored: Example guest/);assert.equal(await stored.locator('[data-network=password]').inputValue(),'');
+   await edit.getByRole('button',{name:de?'Speichern':'Save',exact:true}).click();await page.waitForFunction(()=>window.rewardCalls.some(p=>p.action==='child_admin_edit'));assert.equal(await page.evaluate(()=>'network' in window.rewardCalls.find(p=>p.action==='child_admin_edit')),false);
+   await panel.getByRole('button',{name:de?'Bearbeiten':'Edit',exact:true}).click();await stored.locator('[data-network-remove]').check();assert.equal(await stored.locator('[data-network=ssid]').isVisible(),false);await edit.getByRole('button',{name:de?'Speichern':'Save',exact:true}).click();
+   await page.waitForFunction(()=>window.rewardCalls.filter(p=>p.action==='child_admin_edit').length===2);assert.deepEqual(await page.evaluate(()=>window.rewardCalls.at(-1).network),{});await noOverflow(page);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' 0.89.2 a child sees the guest Wi-Fi only while its reward runs',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async([lang,qr])=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);const de=lang==='de';p._hass.user={id:'child-wifi-fixture',is_admin:false};
+    p.data={today:'2026-12-06',revision:1,access:{role:'child',restricted:true,managed:false,person_id:'p',display_name:'Mila',actions:[],child_dashboard:'explorer'},preferences:{shopping_enabled:false,child_rewards_enabled:true},tasks:[],shopping:[],personal_week:{done:0,total:0}};
+    window.wifiCalls=[];window.until=new Date(Date.now()+3600000).toISOString();
+    p.request=async(t,v)=>{if(v.action==='wifi_read'){window.wifiCalls.push(v);if(window.over)throw {code:'unauthorized'};return {ssid:de?'Beispiel Gast':'Example guest',password:'fictional-pass',qr}}return {available:40,rewards:[],requests:[],revision:1,sessions:[{id:'w',title:de?'1 Stunde Gäste-WLAN':'1 hour of guest Wi-Fi',minutes:60,until:window.until,wifi:true},{id:'tv',title:de?'30 Minuten Fernsehen':'30 minutes of TV',minutes:30,until:window.until}]}};p.render()},[lang,GUEST_QR]);
+   const panel=page.locator('.child-reward-panel');await panel.locator('summary').first().click();await panel.getByRole('button',{name:de?'Belohnungen laden':'Load rewards',exact:true}).click();
+   const box=panel.locator('[data-reward-wifi]');await box.waitFor();assert.equal(await box.count(),1,'only the reward with a network');assert.equal(await page.evaluate(()=>window.wifiCalls.length),0,'nothing is loaded before the tap');
+   await box.locator('[data-reward-wifi-show]').click();const code=box.locator('img');await code.waitFor();assert.ok(await code.evaluate(async n=>{await n.decode();return n.naturalWidth>100}));const size=await code.boundingBox();assert.ok(size.width>=180&&Math.abs(size.width-size.height)<2);
+   assert.match(await box.innerText(),/fictional-pass/);assert.deepEqual(await page.evaluate(()=>window.wifiCalls),[{action:'wifi_read',id:'w'}]);await noOverflow(page);
+   for(const b of await box.locator('button').all())assert.ok((await b.boundingBox()).height>=44);
+   assert.equal(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}).includes('fictional-pass')),false);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await box.evaluate(n=>n.scrollIntoView({block:'center'}));await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-reward-wifi.png',import.meta.url).pathname,animations:'disabled'})}
+   // A redraw keeps it, hiding removes it, another account never inherits it.
+   await page.evaluate(()=>window.panel.render());await code.waitFor();await box.locator('[data-reward-wifi-hide]').click();assert.equal(await code.count(),0);assert.doesNotMatch(await box.innerText(),/fictional/);
+   await page.evaluate(()=>{window.over=true});await box.locator('[data-reward-wifi-show]').click();await box.getByRole('alert').waitFor();assert.equal(await code.count(),0);
+   // When the time is up it disappears by itself.
+   await page.evaluate(()=>{window.over=false;window.until=new Date(Date.now()+2500).toISOString()});await panel.getByRole('button',{name:de?'Aktualisieren':'Refresh',exact:true}).click();await box.locator('[data-reward-wifi-show]').click();await code.waitFor();await box.waitFor({state:'detached',timeout:8000});
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' 0.89 calm display for slow tablets',async()=>{
   const page=await browser.newPage({viewport:{width:1024,height:768}});const de=lang==='de';
   try{

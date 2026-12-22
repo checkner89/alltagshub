@@ -631,6 +631,17 @@ In **Settings**, open **Modules** and turn on **Progress and missions**. Switchi
 
 ![A running reward in the administration](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-reward-device.png)
 
+**Guest Wi-Fi as a reward.** Many routers, for example the FRITZ!Box, show their guest Wi-Fi as a switch in Home Assistant. Choose it for the reward under **Unlocks a device**, enter the minutes, open **Is this your guest Wi-Fi?** and store its name and password. When you approve the reward, the guest Wi-Fi turns on. The person opens their rewards and taps **Show Wi-Fi access**. They see a QR code for the camera of another device and the password to copy. When the time is up, the Wi-Fi turns off and the details disappear.
+
+![QR code for the guest Wi-Fi in a running reward](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-reward-wifi.png)
+
+![Storing the guest Wi-Fi for a reward](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-reward-wifi-setup.png)
+
+- **Use a guest network only:** whoever has seen the password knows it afterwards. Only the switch ends the access. Never use the network Home Assistant itself runs on.
+- **Who sees it:** only the person whose reward is running. Administrators do not get the stored password back either, only the name.
+- **It is stored locally** in Home Assistant, once per switch. The password is not part of Alltagshub backups. Home Assistant system backups can contain it. When no reward uses the switch any more, the details are deleted. Archived rewards still count.
+- **Change or remove it:** open the reward with **Edit**. Empty fields leave the details as they are.
+
 **Feedback.** Enable in-app messages in your profile. Weekly limits apply per session and calendar week. Personal events require household sharing in Family Game and your own separate consent. These events contain no names or titles. Only the separate event for redeemed rewards does, and only if an administrator switches it on. Home Assistant can see the time and type. Everyone involved must consent before a shared mission can generate an event. Quiet hours suppress feedback in the Home Assistant time zone without replaying it later.
 
 `alltagshub_achievement_unlocked` · `alltagshub_challenge_completed` · `alltagshub_level_up` · `alltagshub_reward_redeemed` · `alltagshub_reward_requested`

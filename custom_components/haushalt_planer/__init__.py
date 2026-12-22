@@ -2083,6 +2083,10 @@ async def ws_room_catalog(hass,connection,msg):
         else: connection.send_error(msg['id'],'invalid_input','Ungültige Raumaktion.'); return
         connection.send_result(msg['id'],result)
 
+def set_reward_network(data,p,admin):
+    if p.get('network') and not admin: raise PermissionError()
+    if admin: reward_devices.set_network(data,p)
+
 def check_reward_device(hass,p):
     entity=reward_devices.clean_reward_device(p.get('device')).get('entity')
     if entity and hass.states.get(entity) is None: raise ValueError('Reward device unavailable')
@@ -2205,6 +2209,7 @@ async def ws_reward(hass,connection,msg):
                     if uid==p['user_id']:selected=(recipient_person,child)
                 data=deepcopy(current)
                 check_reward_device(hass,p)
+                set_reward_network(data,p,True)
                 await hass.async_add_executor_job(distribute_reward,data,p,today,targets)
                 data['revision']+=1
                 result=(child_reward_summary if selected[1] else adult_reward_summary)(data,today,p['user_id'],selected[0],True)
@@ -2229,11 +2234,13 @@ async def ws_reward(hass,connection,msg):
                 else:
                     data=deepcopy(current)
                     check_reward_device(hass,p)
+                    set_reward_network(data,p,admin)
                     if action=='child_admin_adjust':adjust_points(data,p,today,person,connection.user.id)
                     elif action=='child_admin_stop':await stop_reward(hass,data,p,person)
                     else:change_child_reward(data,p,today,account,person,admin,actor=connection.user.id)
                     data['revision']+=1
                     await start_rewards(hass,data)
+                    if admin: reward_devices.prune_networks(data)
                     result=child_reward_summary(data,today,account,person,admin)
                     await rt['store'].async_save(data); rt['data']=data
                     publish_metrics(hass,rt)
@@ -2253,15 +2260,24 @@ async def ws_reward(hass,connection,msg):
                 else:
                     data=deepcopy(current)
                     check_reward_device(hass,p)
+                    set_reward_network(data,p,admin)
                     if action=='adult_admin_adjust':adjust_points(data,p,today,person,connection.user.id)
                     elif action=='adult_admin_stop':await stop_reward(hass,data,p,person)
                     else:change_child_reward(data,{**p,'action':action.replace('adult_','child_',1)},today,account,person,admin,adult=True,actor=connection.user.id)
                     data['revision']+=1
                     await start_rewards(hass,data)
+                    if admin: reward_devices.prune_networks(data)
                     result=adult_reward_summary(data,today,account,person,admin)
                     await rt['store'].async_save(data);rt['data']=data
                     publish_metrics(hass,rt)
                     announce_rewards(hass,rt,current,data)
+            elif action=='wifi_read':
+                # Restricted accounts never get this far, except a child with its own reward world.
+                if not person or profile['role'] not in ('admin','legacy','member','child'): raise PermissionError()
+                reward_summary(current,today,person)
+                network=reward_devices.session_network(current,person,p.get('id'),dt_util.now())
+                if network is None: raise PermissionError()
+                result={'ssid':network['ssid'],'password':network['password'],**await hass.async_add_executor_job(action_response,'wifi_local',network)}
             elif action=='read':
                 result=adult_reward_summary(current,today,connection.user.id,person)
             else:

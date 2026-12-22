@@ -125,6 +125,21 @@ class DeviceRewards(unittest.TestCase):
     def test_invalid_devices(self):
         for bad in ({'entity':'lock.door','minutes':5},{'entity':'switch.x','minutes':0},{'entity':'switch.x','minutes':721},{'entity':'switch.x','minutes':5,'more':1},'switch.x'):
             with self.assertRaises(ValueError): rd.clean_reward_device(bad)
+    def test_guest_network_stays_out_of_exports_views_and_history(self):
+        from household_test import settings_recovery
+        data=household([]); data.update({k:v for k,v in shop().items() if k in ('settings','xp_archive')}); data['people'],_=planner.clean([person('a')],[],START); data['revision']=1
+        wifi={'device':{'entity':'switch.guest','minutes':60},'network':{'ssid':'Guest','password':'fictional-pass'}}
+        rd.set_network(data,wifi); rd.begin(data,self.approved(data,'Wi-Fi',wifi['device'])['id'],NOW); rd.prune_networks(data)
+        self.assertEqual(rd.network_names(data),{'switch.guest':'Guest'})
+        self.assertEqual(rd.session_network(data,'a',rd.open_sessions(data)[0]['id'],NOW)['password'],'fictional-pass')
+        for who in ('b','',None): self.assertIsNone(rd.session_network(data,who,rd.open_sessions(data)[0]['id'],NOW))
+        from household_test.snapshot import snapshot
+        for out in (backup.export_data(data,'all'),backup.validated(backup.export_data(data,'all'),'all',data,START),snapshot(data,START,None,True,'a'),
+                    child_reward_summary(data,START,'kid','a'),child_reward_summary(data,START,'kid','a',True),settings_recovery.select_settings(data['settings']),planner.reset_household(data,'RESET')):
+            self.assertNotIn('fictional-pass',repr(out))
+        for bad in ({'network':{'ssid':'x','password':'longenough'}},{**wifi,'network':{'ssid':'','password':'longenough'}},{**wifi,'network':{'ssid':'x','password':''}},{**wifi,'network':'x'}):
+            with self.assertRaises(ValueError): rd.set_network(data,bad)
+        rd.set_network(data,{**wifi,'network':{}}); self.assertEqual(rd.networks(data),{})
     def test_backup_never_restores_a_device_link_but_keeps_running_sessions(self):
         data=household([]); data.update({k:v for k,v in shop().items() if k in ('settings','xp_archive')}); data['people'],_=planner.clean([person('a')],[],START); data['revision']=1
         rd.begin(data,self.approved(data)['id'],NOW)

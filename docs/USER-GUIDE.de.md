@@ -631,6 +631,17 @@ Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Fortschri
 
 ![Eine laufende Belohnung in der Verwaltung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-reward-device.png)
 
+**Gäste-WLAN als Belohnung.** Viele Router, zum Beispiel die FRITZ!Box, zeigen ihr Gäste-WLAN in Home Assistant als Schalter. Wähle ihn bei der Belohnung unter **Schaltet ein Gerät frei**, trage die Minuten ein, öffne **Ist das euer Gäste-WLAN?** und hinterlege Name und Passwort. Gibst du die Belohnung frei, geht das Gäste-WLAN an. Die Person öffnet ihre Belohnungen und tippt auf **WLAN-Zugang zeigen**. Dann sieht sie einen QR-Code für die Kamera eines anderen Geräts und das Passwort zum Kopieren. Nach der Zeit geht das WLAN aus, und die Anzeige verschwindet.
+
+![QR-Code für das Gäste-WLAN in einer laufenden Belohnung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-reward-wifi.png)
+
+![Gäste-WLAN bei einer Belohnung hinterlegen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-reward-wifi-setup.png)
+
+- **Nur ein Gäste-WLAN verwenden:** Wer das Passwort gesehen hat, kennt es auch danach. Den Zugang beendet allein der Schalter. Nimm nie das WLAN, in dem Home Assistant läuft.
+- **Wer den Zugang sieht:** nur die Person, deren Belohnung gerade läuft. Auch Administratoren bekommen das hinterlegte Passwort nicht mehr angezeigt, nur den Namen.
+- **Gespeichert wird lokal** in Home Assistant, einmal pro Schalter. Das Passwort steht nicht in Alltagshub-Sicherungen. Systembackups von Home Assistant können es enthalten. Verwendet keine Belohnung den Schalter mehr, wird der Zugang gelöscht. Archivierte Belohnungen zählen dabei noch mit.
+- **Ändern oder entfernen:** Öffne die Belohnung mit **Bearbeiten**. Leere Felder lassen den Zugang, wie er ist.
+
 **Rückmeldungen.** Aktiviere Hinweise im Profil. Bei wöchentlicher Begrenzung gilt diese pro Sitzung und Kalenderwoche. Ruhezeiten unterdrücken Hinweise anhand der Home-Assistant-Zeitzone, ohne sie nachträglich einzublenden. Für persönliche Ereignisse sind die Haushaltsfreigabe im Familienspiel und zusätzlich deine eigene Zustimmung nötig. Die Diese Ereignisse enthalten keine Namen oder Titel. Nur das getrennte Ereignis für eingelöste Belohnungen enthält sie, und nur wenn eine Administratorin oder ein Administrator es einschaltet. Zeitpunkt und Art bleiben in Home Assistant sichtbar. Für eine gemeinsame Mission müssen alle Beteiligten zugestimmt haben.
 
 `alltagshub_achievement_unlocked` · `alltagshub_challenge_completed` · `alltagshub_level_up` · `alltagshub_reward_redeemed` · `alltagshub_reward_requested`

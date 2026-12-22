@@ -37,6 +37,10 @@ Alltagshub opens faster and switches pages faster. Receipt photos are read on yo
 
 - **Start page:** The evening card "Tomorrow at a glance" is now off until you switch it on under **Customize start page → More**. The widget, the wall display and the reminder stay as you set them.
 
+### New
+
+- **Rewards:** A reward can unlock your guest Wi-Fi. While it runs, the person sees a QR code and the password, then the Wi-Fi turns off again.
+
 ### Improved
 
 - **Speed:** The first start transfers less than a third of the data, and changing pages takes about half the time on phones.
@@ -57,6 +61,7 @@ Alltagshub opens faster and switches pages faster. Receipt photos are read on yo
 
 ### Under the hood
 
+- Guest Wi-Fi details are stored per switch, stay out of exports and are only handed to the person whose reward is running.
 - The interface files are sent compressed, and browsers keep them until the next version.
 - A page change no longer makes the browser measure the half-built page, the design is not read again each time, and the grocery catalogue is prepared at the first search.
 - Tesseract.js and the German language data are included (Apache License 2.0) and only loaded when you read a photo.

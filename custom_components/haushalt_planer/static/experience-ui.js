@@ -743,8 +743,8 @@ function childRewardPanel(p,t,container,target=null){
   }
   const check=el(p,'input');check.type='checkbox';check.checked=row.approval_required!==false;
   if(adult){const l=el(p,'label',t('Freigabe erforderlich','Approval required'));l.className='checkline';l.prepend(check);box.append(l)}
-  const device=rewardDeviceFields(p,t,row.device);box.append(device.box);
-  return {box,valid:device.valid,values:()=>({device:device.value(),kind:select.value,cosmetic:cosmetic.value,valid_from:dates.valid_from.value,valid_until:dates.valid_until.value,...(adult?{approval_required:check.checked}:{})})};
+  const device=rewardDeviceFields(p,t,row.device,data?.networks);box.append(device.box);
+  return {box,valid:device.valid,values:()=>({device:device.value(),...device.network(),kind:select.value,cosmetic:cosmetic.value,valid_from:dates.valid_from.value,valid_until:dates.valid_until.value,...(adult?{approval_required:check.checked}:{})})};
  }
  function draw(){
   body.replaceChildren();if(!data)return;

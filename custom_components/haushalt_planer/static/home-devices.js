@@ -166,21 +166,70 @@ export function installHomeDevices(Panel,locale){
  };
 }
 // The part of a reward that switches a device. Only administrators get to see it.
-export function rewardDeviceFields(p,t,current){
+// `networks` names the guest networks already stored, one per device. Passwords never come back from the server.
+export function rewardDeviceFields(p,t,current,networks={}){
  const box=el(p,'div',null,'reward-device-fields'),select=el(p,'select'),minutes=el(p,'input');select.dataset.rewardDevice='';minutes.dataset.rewardMinutes='';
  const ids=Object.keys(p.hass?.states||{}).filter(x=>/^(switch|media_player|light|input_boolean|fan)\./.test(x)).sort((a,b)=>nameOf(p,a).localeCompare(nameOf(p,b)));if(current?.entity&&!ids.includes(current.entity))ids.unshift(current.entity);
  for(const [id,n] of [['',t('Kein Gerät','No device')],...ids.map(id=>[id,nameOf(p,id)])]){const o=el(p,'option',n);o.value=id;select.append(o)}select.value=current?.entity||'';
  minutes.type='number';minutes.min='1';minutes.max='720';minutes.step='1';minutes.value=String(current?.minutes||30);
- const a=el(p,'label',t('Schaltet ein Gerät frei (optional)','Unlocks a device (optional)')),b=el(p,'label',t('Für so viele Minuten','For this many minutes'));a.append(select);b.append(minutes);b.hidden=!select.value;
- const note=el(p,'small',t('Nach der Freigabe geht das Gerät an und danach von selbst wieder aus. Es bleibt weiter von Hand bedienbar.','After approval the device turns on and turns off again by itself. It can still be used by hand.'));note.hidden=!select.value;
- select.addEventListener('change',()=>{b.hidden=note.hidden=!select.value});box.append(a,b,note);
- return {box,valid:()=>!select.value||Number.isInteger(minutes.valueAsNumber)&&minutes.valueAsNumber>=1&&minutes.valueAsNumber<=720,value:()=>select.value?{entity:select.value,minutes:minutes.valueAsNumber}:{}};
+ const a=el(p,'label',t('Schaltet ein Gerät frei (optional)','Unlocks a device (optional)')),b=el(p,'label',t('Für so viele Minuten','For this many minutes'));a.append(select);b.append(minutes);
+ const note=el(p,'small',t('Nach der Freigabe geht das Gerät an und danach von selbst wieder aus. Es bleibt weiter von Hand bedienbar.','After approval the device turns on and turns off again by itself. It can still be used by hand.'));
+ const wifi=networkFields(p,t);
+ const show=()=>{b.hidden=note.hidden=!select.value;wifi.show(select.value,networks?.[select.value]||'')};
+ select.addEventListener('change',show);box.append(a,b,note,wifi.box);show();
+ return {box,valid:()=>(!select.value||Number.isInteger(minutes.valueAsNumber)&&minutes.valueAsNumber>=1&&minutes.valueAsNumber<=720)&&wifi.valid(),value:()=>select.value?{entity:select.value,minutes:minutes.valueAsNumber}:{},network:wifi.value};
+}
+// A switch can be the guest network of the router. Then the person gets its QR code while the reward runs.
+function networkFields(p,t){
+ const box=el(p,'details',null,'reward-network');box.dataset.rewardNetwork='';box.append(el(p,'summary',t('Ist das euer Gäste-WLAN?','Is this your guest Wi-Fi?')));
+ const saved=el(p,'p',null,'reward-network-saved'),remove=el(p,'label',null,'checkline'),off=el(p,'input');off.type='checkbox';off.dataset.networkRemove='';remove.append(off,el(p,'span',t('Zugang entfernen','Remove access details')));
+ const input=(name,title,type)=>{const l=el(p,'label',title),i=el(p,'input');i.type=type;i.autocomplete=type==='password'?'new-password':'off';i.maxLength=type==='password'?63:32;i.dataset.network=name;i.setAttribute('autocapitalize','off');i.spellcheck=false;l.append(i);return [l,i]};
+ const [nameLabel,ssid]=input('ssid',t('WLAN-Name (SSID)','Network name (SSID)'),'text'),[passLabel,password]=input('password',t('WLAN-Passwort','Wi-Fi password'),'password');
+ const authLabel=el(p,'label',t('Verschlüsselung','Security')),auth=el(p,'select');auth.dataset.network='auth';for(const [v,n] of [['WPA','WPA/WPA2'],['nopass',t('Ohne Passwort','No password')]]){const o=el(p,'option',n);o.value=v;auth.append(o)}authLabel.append(auth);
+ box.append(saved,remove,nameLabel,passLabel,authLabel,el(p,'small',t('Während die Belohnung läuft, sieht die Person QR-Code und Passwort. Sie kennt es danach. Nimm darum nur ein Gäste-WLAN, das dieser Schalter wirklich ausschaltet.','While the reward runs, the person sees the QR code and password. They know it afterwards, so only use a guest network that this switch really turns off.')));
+ const filled=()=>!!(ssid.value||password.value),sync=()=>{for(const l of [nameLabel,passLabel,authLabel])l.hidden=off.checked;passLabel.hidden=off.checked||auth.value==='nopass';for(const i of [ssid,password])i.setCustomValidity('')};
+ off.addEventListener('change',sync);auth.addEventListener('change',()=>{if(auth.value==='nopass')password.value='';sync()});for(const i of [ssid,password])i.addEventListener('input',sync);
+ return {box,
+  show(entity,name){box.hidden=!/^(switch|input_boolean)\./.test(entity);off.checked=false;ssid.value=password.value='';saved.hidden=remove.hidden=!name;saved.textContent=name?t('Hinterlegt','Stored')+': '+name:'';if(name)box.open=true;sync()},
+  valid(){
+   if(box.hidden||off.checked||!filled())return true;
+   const wrong=!ssid.value||new TextEncoder().encode(ssid.value).length>32?[ssid,t('Trage den Namen des WLANs ein.','Enter the name of the network.')]:auth.value==='WPA'&&password.value.length<8?[password,t('Das Passwort hat mindestens 8 Zeichen.','The password has at least 8 characters.')]:null;
+   if(!wrong)return true;box.open=true;wrong[0].setCustomValidity(wrong[1]);wrong[0].reportValidity();return false;
+  },
+  value(){return box.hidden?{}:off.checked?{network:{}}:filled()?{network:{ssid:ssid.value,password:auth.value==='nopass'?'':password.value,auth:auth.value,hidden:false}}:{}}};
 }
 const clock=(p,iso)=>{try{return new Intl.DateTimeFormat(p.hass?.locale?.language||'en',{hour:'2-digit',minute:'2-digit',timeZone:p.platformClient?.timeZone?.()||'UTC'}).format(new Date(iso))}catch{return ''}};
+// What a person asked to see. Kept in memory only, for this account and session, and gone when the time is up.
+const shownNetworks=new WeakMap();
+function networkOf(p,x){const s=shownNetworks.get(p);if(s&&(s.scope!==p.platformClient?.requestScope?.()||s.until<=Date.now())){shownNetworks.delete(p);return null}return s?.id===x.id?s:null}
+function networkAccess(p,t,x){
+ const box=el(p,'div',null,'reward-wifi');box.dataset.rewardWifi=x.id;
+ const draw=(message='')=>{
+  box.replaceChildren();const s=networkOf(p,x);
+  if(!s){
+   const open=button(p,t('WLAN-Zugang zeigen','Show Wi-Fi access'),async()=>{
+    open.disabled=true;const scope=p.platformClient?.requestScope?.();
+    try{
+     const r=await p.request('reward',{action:'wifi_read',id:x.id});if(scope!==p.platformClient?.requestScope?.())return;
+     if(typeof r?.ssid!=='string'||!/^[A-Za-z0-9+/]+={0,2}$/.test(r.qr||'')||r.qr.length>250000)throw Error('Invalid answer');
+     shownNetworks.set(p,{id:x.id,scope,until:Date.parse(x.until),ssid:r.ssid,password:String(r.password||''),qr:r.qr});if(box.isConnected)draw();else p.render();
+    }catch{if(box.isConnected)draw(t('Gerade nicht verfügbar. Vielleicht ist die Zeit schon um.','Not available right now. The time may already be up.'))}
+   });open.dataset.rewardWifiShow='';box.append(open);if(message){const m=el(p,'small',message);m.setAttribute('role','alert');box.append(m)}return;
+  }
+  const img=el(p,'img',null,'reward-wifi-code');img.alt=t('QR-Code für das Gäste-WLAN','QR code for the guest Wi-Fi');img.src='data:image/png;base64,'+s.qr;
+  const facts=el(p,'dl');for(const [k,v] of [[t('WLAN','Wi-Fi'),s.ssid],[t('Passwort','Password'),s.password]])if(v){const line=el(p,'div');line.append(el(p,'dt',k),el(p,'dd',v));facts.append(line)}
+  const actions=el(p,'div',null,'reward-wifi-actions'),clip=p.ownerDocument.defaultView?.navigator?.clipboard;
+  if(s.password&&clip?.writeText){const copy=button(p,t('Passwort kopieren','Copy password'),async()=>{try{await clip.writeText(s.password);copy.textContent=t('Kopiert','Copied')}catch{copy.textContent=t('Bitte von Hand kopieren','Please copy by hand')}});copy.dataset.rewardWifiCopy='';actions.append(copy)}
+  const hide=button(p,t('Ausblenden','Hide'),()=>{shownNetworks.delete(p);draw();box.querySelector('button')?.focus({preventScroll:true})});hide.dataset.rewardWifiHide='';actions.append(hide);
+  box.append(el(p,'p',t('Mit der Kamera eines anderen Geräts scannen oder das Passwort auf diesem Gerät eingeben.','Scan it with the camera of another device or enter the password on this one.')),img,facts,actions);
+  const left=s.until-Date.now();p.ownerDocument.defaultView?.setTimeout(()=>{if(!networkOf(p,x)&&box.isConnected)box.closest('.reward-running>div')?.remove()},Math.min(left+50,2**31-1));
+ };
+ draw();return box;
+}
 /** Rewards that are running right now, with the time left. `stop` is only given to administrators. */
 export function rewardSessions(p,t,sessions,stop=null){
  const running=(sessions||[]).filter(x=>Date.parse(x.until)>Date.now());if(!running.length)return null;
  const box=el(p,'div',null,'reward-running');box.setAttribute('role','status');
- for(const x of running){const row=el(p,'div'),left=Math.max(1,Math.ceil((Date.parse(x.until)-Date.now())/60000)),copy=el(p,'div');copy.append(el(p,'strong',x.title),el(p,'small',t('Noch','Left')+': '+left+' '+t('Min.','min')+' · '+t('bis','until')+' '+clock(p,x.until)));row.append(copy);if(stop){const b=button(p,t('Jetzt beenden','Stop now'),()=>stop(x.id));b.dataset.rewardStop=x.id;row.append(b)}box.append(row)}
+ for(const x of running){const row=el(p,'div'),left=Math.max(1,Math.ceil((Date.parse(x.until)-Date.now())/60000)),copy=el(p,'div');copy.append(el(p,'strong',x.title),el(p,'small',t('Noch','Left')+': '+left+' '+t('Min.','min')+' · '+t('bis','until')+' '+clock(p,x.until)));row.append(copy);if(stop){const b=button(p,t('Jetzt beenden','Stop now'),()=>stop(x.id));b.dataset.rewardStop=x.id;row.append(b)}else if(x.wifi===true)row.append(networkAccess(p,t,x));box.append(row)}
  return box;
 }

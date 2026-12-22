@@ -2122,7 +2122,21 @@ export const REWARD089_CSS=String.raw`:host .reward-device-fields{display:grid;g
 :host .reward-running{display:grid;gap:8px;margin-block:12px}
 :host .reward-running>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 16px;border-radius:16px;background:var(--accent-soft);color:var(--ink)}
 :host .reward-running>div>div{display:grid;gap:2px;min-width:0}
-:host .reward-running small:not(#x#y){margin:0;color:inherit}`;
+:host .reward-running small:not(#x#y){margin:0;color:inherit}
+:host .reward-network{min-width:0}
+:host .reward-network [hidden]:not(#x#y#z){display:none}
+:host .reward-network>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+:host .reward-network>:is(label,p,small):not(#x#y){margin-block:0 10px}
+:host .reward-network>small:not(#x#y){display:block;color:var(--muted)}
+:host .reward-running>div>.reward-wifi{flex:1 1 100%;gap:12px;justify-items:start}
+:host .reward-wifi p:not(#x#y){margin:0;color:inherit}
+/* A QR code needs its white edge, also in dark mode. */
+:host .reward-wifi-code{width:min(100%,240px);aspect-ratio:1;object-fit:contain;justify-self:center;background:#fff;border-radius:16px}
+:host .reward-wifi dl{display:grid;gap:6px;margin:0;width:100%}
+:host .reward-wifi dl>div{display:flex;flex-wrap:wrap;gap:2px 10px}
+:host .reward-wifi dt{color:inherit;font-size:13px;line-height:24px;min-width:72px}
+:host .reward-wifi dd{margin:0;font-weight:600;line-height:24px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+:host .reward-wifi-actions{display:flex;flex-wrap:wrap;gap:8px}`;
 export const HOME089_CSS=String.raw`
 :host main .studio-start-options label.studio-evening{display:flex;align-items:center;gap:10px;min-height:44px}
 :host main .studio-start-options label.studio-evening input{flex:none;width:20px;height:20px;margin:0}
