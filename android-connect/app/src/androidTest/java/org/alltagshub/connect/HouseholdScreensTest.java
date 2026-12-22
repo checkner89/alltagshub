@@ -173,6 +173,8 @@ public class HouseholdScreensTest {
                     @Override public void onPageStarted(WebView v,String url,Bitmap icon){own.onPageStarted(v,url,icon);}
                     @Override public void onPageFinished(WebView v,String url){own.onPageFinished(v,url);}
                 });
+                // The first request may have left before the made-up page was in place.
+                web.stopLoading();host.openPanel("recipes");
                 return null;
             });
             until("page",()->seen.get()!=null);assertEquals(Endpoint.panel(fake.address.toString(),"recipes").toString(),seen.get());
