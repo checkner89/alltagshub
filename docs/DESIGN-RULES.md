@@ -110,6 +110,7 @@ The week header has one row for moving between weeks and one row of equal button
 - Label to field: 6 px, whatever box surrounds them. Never add a grid gap and a margin together.
 - Field to the next field, button or folded section: 12 px. Help text below a field: 6 px.
 - Neighbours in one row: at least 8 px.
+- Columns next to each other start on one line. A heading above only one of them is for screen readers.
 - Browsers ignore the gap of a grid inside an open `details`. Set the distance on its parts.
 - `0.88 spacing` in the browser tests measures this on the main pages.
 
@@ -274,7 +275,9 @@ Use the same period card for household and individual absences. Keep the name an
 
 Show one wall profile at a time. Group its content, layout, screensaver and privacy controls at one level. Show the wall itself as the preview, never a schematic drawing. Arrange it in the live editor, where every pointer action also has a keyboard and a button equivalent. Editor changes go to the settings draft only. Keep the active person and exit button in one row with a 12 px gap. Page editor icons and widget order arrows use fixed 44 px square hit areas and circular borders. Let lists span the full row below shopping tools and omit the unused inventory column when there is no stock.
 
-The calendar-only view uses the person colours, a mark besides the colour and the same range buttons as the calendar page. An own background picture is always softened and never replaces the solid card surface. High contrast and e-ink show none. The profile choice sits in one row with the exit button.
+The calendar-only view uses the person colours, a mark besides the colour and the same range buttons as the calendar page. A background picture never replaces the solid card surface. An own picture starts softened, drawn scenes (`wall-scenes.js`) are calm enough without it and have a night version. High contrast and e-ink show none. The layout choice sits in one row with the exit button and carries a symbol and a caption, because a bare "Default" explains nothing.
+
+Where several people belong to one row, show their pictures (`personStack` in `person-photo.js`) in place of a list of names. The stack always has an accessible name and a tooltip with the names, and people without a picture get their first letter.
 
 Hidden events are filtered on the server. If the reading fails or an account has no person, the event stays hidden. Say plainly where hiding does not apply.
 

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.88.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.89.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -57,7 +57,7 @@ Unter **Reifen, Fahrstil und Tankdetails** ergänzt du Straßenarten, Extras, St
 
 Wähle im Essensplan den Tag, an dem ihr esst. Unter **Resteverwertung / Vorkochen** wählst du **Meal Prep**, **Nur auftauen** oder **Auftauen und Beilage kochen** und gibst den Vorbereitungstag an. Bei der letzten Option trägst du etwa „Nudeln kochen“ ein. Speichern erstellt eine einmalige Aufgabe für die Vorbereitung und bei Bedarf eine zweite am Essenstag. Die Aufgaben bleiben unabhängig. Passe sie bei Planänderungen separat an. Die Auswahl ändert den Zutatenabgleich nicht.
 
-Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wähle pro Gericht die Personen und Portionen. Frag Home Assistant Assist „Wer isst heute was?“.
+Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wähle pro Gericht die Personen und Portionen. Frag Home Assistant Assist „Wer isst heute was?“. Kleine Profilbilder zeigen im Essensplan, auf der Startseite und auf dem Wanddisplay, wer kocht und wer mitisst.
 
 ![Auftauen und Beilage im Essensplan](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meal-prep.png)
 
@@ -806,9 +806,13 @@ Das Display kann auch nur einen Familienkalender zeigen, zum Beispiel im Flur. �
 
 Jedes Profil kann eine eigene Ansicht haben: in der Küche Karten, im Flur nur der Kalender.
 
-**Eigenes Hintergrundbild**
+**Hintergrund: Motiv oder eigenes Bild**
 
-Unter **Einstellungen → Allgemein → Wanddisplay → Hintergrund** wählst du **Eigenes Bild** und lädst ein Foto hoch. **Bild abschwächen** macht es ruhiger, damit die Karten gut lesbar bleiben. Ein Profil kann ein eigenes Bild haben oder dem Standard folgen.
+Unter **Einstellungen → Allgemein → Wanddisplay → Hintergrund** gibt es unter **Motiv von Alltagshub** sechs fertige Landschaften: Hügel, Berge, Meer, Wald, Abendrot und Winter. Du musst nichts hochladen. Im dunklen Design zeigt das Display das Motiv bei Nacht.
+
+![Motive für das Wanddisplay](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-scenes.png)
+
+Für ein Foto wählst du **Eigenes Bild** und lädst es hoch. **Bild abschwächen** macht es ruhiger, damit die Karten gut lesbar bleiben. Ein Profil kann ein eigenes Bild haben oder dem Standard folgen.
 
 ![Eigenes Hintergrundbild](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-background.png)
 
@@ -817,7 +821,7 @@ Unter **Einstellungen → Allgemein → Wanddisplay → Hintergrund** wählst du
 - Bei hohem Kontrast und E-Ink erscheint kein Bild.
 - Die Bilder sind nicht in der Alltagshub-Sicherung enthalten. Eine Sicherung von Home Assistant enthält sie.
 
-**Profil am Display wechseln:** Gibt es mehrere Profile, steht die Auswahl oben rechts direkt neben dem Ausgang. Zeigt das neue Profil mehr als das aktuelle, etwa normal statt diskret, fragt das Display nach der Wand-PIN, sofern eine gesetzt ist. Unter **Einstellungen → Wanddisplay → Profil direkt am Display wechseln** schaltest du die Auswahl aus.
+**Profil am Display wechseln:** Gibt es mehrere Profile, steht oben rechts direkt neben dem Ausgang die Auswahl **Anzeige**. Sie legt fest, welchen Aufbau dieses Display zeigt. **Standard** ist der Aufbau ohne eigenes Profil. Mit der Person daneben hat die Auswahl nichts zu tun. Zeigt das neue Profil mehr als das aktuelle, etwa normal statt diskret, fragt das Display nach der Wand-PIN, sofern eine gesetzt ist. Unter **Einstellungen → Wanddisplay → Profil direkt am Display wechseln** schaltest du die Auswahl aus.
 
 **Bildschirmschoner & Schnellaktionen:** In den regulären Einstellungen unter Wanddisplay Fotos, ein Video aus HA-Medien, eine Kamera, eine sandbox-geschützte HTTPS-Webseite oder nur Uhr und Widgets auswählen. Die Kamera nutzt den nativen HA-Player, sofern geladen, oder einen lokalen MJPEG-Stream; bei reduzierter Bewegung oder einem Streamfehler bleiben Standbilder möglich. Mediengröße, Einpassung, eine von neun Overlay-Positionen und sichtbare Widgets festlegen. Je Wandprofil sind abweichende Optionen möglich. Externe Seiten müssen die Einbettung erlauben; eine leere Anzeige kann jederzeit durch Antippen verlassen werden. Bis zu acht benannte Buttons für öffentliche Haushaltsinformationen, Notfallkontakte, Babysitter-Hinweise, HTTPS-Links, eine vorhandene HA-Bildentität (`image.*`) mit Gäste-WLAN-QR-Code, selbst erzeugte QR-Codes oder geschützte Notizen hinzufügen. Bei aktiver Kindersperre sind externe Links nur zur Ansicht verfügbar. Die Einstellungen erscheinen nie auf dem Wanddisplay selbst.
 

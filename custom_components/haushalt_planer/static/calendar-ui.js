@@ -1,8 +1,8 @@
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.88.0';
-import {holidayRegions} from './holiday-regions.js?v=0.88.0';
-import {displayDate} from './design-system.js?v=0.88.0';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.88.0';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.88.0';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.89.0';
+import {holidayRegions} from './holiday-regions.js?v=0.89.0';
+import {displayDate} from './design-system.js?v=0.89.0';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.89.0';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.89.0';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;

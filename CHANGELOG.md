@@ -2,6 +2,33 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.89.0
+
+Ready-made landscapes for the wall display, profile pictures at meals and tidier distances on several pages.
+
+### New
+
+- **Wall display:** Choose one of six drawn landscapes as the background: hills, mountains, sea, forest, sunset or winter. Nothing to upload, and with the dark theme it turns to night. You find them under Settings, Wall display, Background.
+
+### Improved
+
+- **Wall display:** Meals show who is eating with profile pictures in place of long names. People without a picture get their first letter.
+- **Wall display:** The choice next to the exit button now carries a screen symbol and the caption Layout. It decides what this display shows.
+- **Meal plan:** Small pictures show who cooks and who eats, on the start page as well.
+- **Start page:** The Family widget shows profile pictures.
+
+### Fixed
+
+- **Meal plan:** The week and the cards next to it start on the same line.
+- **Shopping list:** The budget keeps its distance to the cart in shopping mode, and all cards have the same corners.
+- **Settings:** The folded groups of the wall display have equal distances.
+- **Wall display:** No button is outlined at the start, and a long column can be scrolled with the keyboard.
+
+### Under the hood
+
+- Going back to 0.88.0 is only possible after you choose another background, because the older version does not know the landscapes.
+- New browser tests measure the distances and check the names behind the pictures.
+
 ## 0.88.0
 
 Arrange your wall display live, let children pick their own design and get started step by step. Settings can be searched, events can be hidden from others, and all pages share the same headers and menus.

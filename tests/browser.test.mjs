@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -2553,7 +2553,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await press('[data-wall-focus="cal-month"]');assert.equal(await range(),'month');assert.ok(await page.evaluate(()=>window.reads.every(x=>(x.days??7)<=42)&&window.reads.at(-1).wall_view===true));
    // The profile choice sits in one row with Exit. Showing more needs the PIN, showing less does not.
    const pick=live.locator('.wall-session .wall-display-pick'),value=()=>page.evaluate(()=>window.panel.wallProfileId||'');
-   const place=await live.locator('.wall-session').evaluate(n=>{const a=n.querySelector('.wall-display-pick').getBoundingClientRect(),b=n.querySelector('.wall-exit').getBoundingClientRect();return {middle:Math.abs(a.top+a.height/2-b.top-b.height/2),gap:Math.max(b.left-a.right,a.left-b.right)}});assert.ok(place.middle<=2&&place.gap>=6&&place.gap<=24,JSON.stringify(place));
+   const place=await live.locator('.wall-session').evaluate(n=>{const a=n.querySelector('.wall-display-choice').getBoundingClientRect(),b=n.querySelector('.wall-exit').getBoundingClientRect();return {middle:Math.abs(a.top+a.height/2-b.top-b.height/2),gap:Math.max(b.left-a.right,a.left-b.right)}});assert.ok(place.middle<=2&&place.gap>=6&&place.gap<=24,JSON.stringify(place));
    await pick.selectOption('kids');assert.equal(await value(),'kids');
    await pick.selectOption('hall');await live.locator('.wall-pin').waitFor();assert.equal(await value(),'kids');
    for(const digit of '2468')await page.evaluate(d=>[...window.panel.shadowRoot.querySelectorAll('.wall-pin-keys button')].find(b=>b.textContent.trim()===d).click(),digit);await page.evaluate(()=>window.panel.shadowRoot.querySelector('.wall-pin-keys button:last-child').click());await page.waitForFunction(()=>window.panel.wallProfileId==='hall');assert.equal(await page.evaluate(()=>window.panel.wallMode),true,'the wall keeps running');
@@ -2561,6 +2561,65 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    // Cards on the same own picture.
    await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_calendar_view={mode:'cards'};p.render()});await live.locator('.wall-person').first().waitFor();
    if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-wall-background.png',import.meta.url).pathname,animations:'disabled'});
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ // Drawn scenes, the captioned layout choice, pictures for diners and equal distances.
+ for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.89 wall scenes and faces '+(phone?'phone':'desktop'),async()=>{
+  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:800},hasTouch:phone,isMobile:phone,timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  const capture=name=>process.env.ALLTAGSHUB_CAPTURE==='1'&&!phone?page.screenshot({path:new URL('../assets/screenshots/'+lang+'-'+name+'.png',import.meta.url).pathname,animations:'disabled'}):null;
+  try{
+   await page.clock.install({time:new Date('2026-11-29T10:20:00')});
+   await openSettingsPanel(page,lang,{wall_idle:0});
+   const wall=await openGroup(page,'wall');
+   // The folded groups of the wall settings keep one distance.
+   const gaps=await wall.evaluate(n=>{const parts=[...n.querySelectorAll('.wall-live-actions,[data-wall-background-editor],[data-wall-content-settings]')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect());return parts.slice(1).map((r,i)=>Math.round(r.top-parts[i].bottom))});
+   assert.equal(gaps.length,2);assert.ok(gaps.every(x=>x===gaps[0]&&x>=8&&x<=16),JSON.stringify(gaps));
+   const editor=wall.locator('[data-wall-background-editor]');await editor.locator(':scope>summary').click();
+   await editor.locator('[data-wall-background-mode]').selectOption('scene');
+   const scenes=editor.locator('[data-wall-background-scene]');assert.equal(await scenes.count(),6);
+   for(const image of await scenes.locator('img').all())assert.ok(await image.evaluate(async n=>{await n.decode();return n.naturalWidth>0}));
+   assert.deepEqual(await page.evaluate(()=>window.panel.draft.preferences.wall_background),{mode:'scene',scene:'hills',dim:0});
+   await scenes.nth(2).focus();await page.keyboard.press('Enter');assert.equal(await editor.locator('[aria-pressed=true]').getAttribute('aria-label'),de?'Meer':'Sea');
+   assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.wallBackgroundScene),'sea','the focus stays on the scene');
+   await editor.evaluate(n=>n.scrollIntoView({block:'center'}));await capture('wall-scenes');
+   await editor.locator('[data-wall-background-dim]').evaluate(n=>{n.value='20';n.dispatchEvent(new Event('change',{bubbles:true}))});
+   assert.deepEqual(await page.evaluate(()=>window.panel.draft.preferences.wall_background),{mode:'scene',scene:'sea',dim:20});
+   // The running display.
+   await page.evaluate(phone=>{const p=window.panel;Element.prototype.requestFullscreen=async()=>{};p.draft=null;const c=document.createElement('canvas');c.width=c.height=8;p.data.people[0].avatar=c.toDataURL('image/png').split(',')[1];p.data.preferences.wall_background={mode:'scene',scene:'hills',dim:0};p.data.preferences.wall_profiles=[{id:'kids',name:phone?'A rather long name for the display in the hallway':'Kids',accessibility:{}}];p.data.today_meals={items:[{id:'m1',title:'Pumpkin soup',slot:'lunch',diners:['a','s']},{id:'m2',title:'Bread',slot:'dinner',diners:[]}],total:2};p.tab='dashboard';p.render();p.shadowRoot.querySelector('.wall-launch').click()},phone);
+   const live=page.locator('.wall');await live.waitFor();
+   assert.equal(await live.getAttribute('data-wall-picture'),'true');const picture=()=>live.evaluate(n=>getComputedStyle(n).getPropertyValue('--wall-picture'));assert.match(await picture(),/data:image\/svg\+xml/);
+   const meals=live.locator('[data-wall-widget=meals]'),faces=meals.locator('.person-stack');assert.equal(await faces.count(),1);
+   assert.equal(await faces.getAttribute('aria-label'),(de?'Isst mit':'Eating')+': Alex, Sam');assert.equal(await faces.locator('.person-face').count(),2);assert.equal(await faces.locator('img').count(),1);
+   assert.doesNotMatch(await meals.locator('.wall-list').innerText(),/Alex|Sam/);
+   const choice=live.locator('.wall-display-choice');assert.match(await choice.innerText(),de?/Anzeige/:/Layout/);assert.ok(await choice.locator('svg').count());
+   const row=await live.locator('.wall-session').evaluate(n=>{const a=n.querySelector('.wall-display-choice').getBoundingClientRect(),b=n.querySelector('.wall-exit').getBoundingClientRect(),s=n.querySelector('.wall-display-pick').getBoundingClientRect();return {middle:Math.abs(a.top+a.height/2-b.top-b.height/2),gap:Math.round(b.left-a.right),height:Math.round(a.height),inside:s.right<=a.right&&s.left>=a.left,whole:(()=>{const pick=n.querySelector('.wall-display-pick'),c=getComputedStyle(pick),x=document.createElement('canvas').getContext('2d');x.font=c.font;return s.width-parseFloat(c.paddingInlineEnd)-8-x.measureText(pick.selectedOptions[0].textContent).width})()}});
+   assert.ok(row.middle<=2&&row.gap===12&&row.height>=48&&row.inside&&row.whole>=-.5,JSON.stringify(row));await noOverflow(page);
+   assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.className.split(' ')[0]),'wall','nothing is marked at the start');
+   await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>!!window.panel.shadowRoot.activeElement?.closest('.wall')&&window.panel.shadowRoot.activeElement!==window.panel.shadowRoot.querySelector('.wall')));
+   // The dark theme brings the night picture, e-ink none.
+   const day=await picture();await page.evaluate(()=>{const p=window.panel;p.setAttribute('data-theme','dark');p.hass={...p.hass,themes:{darkMode:true}};p.render()});assert.notEqual(await picture(),day);
+   await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_accessibility={...p.data.preferences.wall_accessibility,eink:true};p.render()});assert.equal(await live.getAttribute('data-wall-picture'),null);
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])for(const width of [390,1440])await test(lang+' 0.89 meal plan and shopping distances '+width,async()=>{
+  const page=await browser.newPage({viewport:{width,height:900},timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang);
+   await page.evaluate(()=>{const p=window.panel;p.draft=null;p.data.shopping_budget={spent_cents:0,budget_cents:60000,remaining_cents:60000,entries:[]};p.data.shopping.push({id:'x2',name:'Rice',quantity:'1',done:true,list_id:''});p.tab='meals';p.render()});
+   await page.locator('.meal-workspace .meal-day').first().waitFor();await page.waitForTimeout(100);
+   await page.evaluate(()=>{const p=window.panel,date=p.shadowRoot.querySelector('[data-meal-drop-day]').dataset.mealDropDay;p.mealShowPast=true;p.mealRows=[{id:'m1',date,slot:'lunch',title:'Soup',servings:2,cook_id:'s',diners:['a','s']}];p.render()});
+   const slot=page.locator('.meal-people');await slot.waitFor();assert.deepEqual(await slot.locator('.person-stack').evaluateAll(n=>n.map(x=>x.getAttribute('aria-label'))),de?['Kocht: Sam','Isst mit: Alex, Sam']:['Cooking: Sam','Eating: Alex, Sam']);
+   if(width>1000){const tops=await page.locator('.meal-workspace').evaluate(n=>[n.querySelector('.meal-day'),n.querySelector('.meal-workspace-side>*')].map(x=>x.getBoundingClientRect().top));assert.ok(Math.abs(tops[0]-tops[1])<=1,JSON.stringify(tops))}
+   await noOverflow(page);
+   await page.evaluate(()=>{const p=window.panel;p.shoppingSource='local';p.tab='shopping';p.render()});await page.locator('.shopping-budget').waitFor();
+   // Every card keeps its distance, also right after shopping mode was switched on.
+   const between=()=>page.evaluate(()=>{const m=window.panel.shadowRoot.querySelector('main'),budget=m.querySelector('.shopping-budget').getBoundingClientRect(),done=[...m.querySelectorAll('.shopping-completed-stack')].at(-1).getBoundingClientRect(),last=[...m.children].slice(0,[...m.children].indexOf(m.querySelector('.shopping-budget'))).reverse().find(n=>n.getClientRects().length);return {gap:Math.round(budget.top-Math.max(done.bottom,getComputedStyle(last).position==='sticky'?done.bottom:last.getBoundingClientRect().bottom)),before:last.className,radius:getComputedStyle(m.querySelector('.shopping-budget')).borderRadius}});
+   const normal=await between();assert.ok(normal.gap>=12,JSON.stringify(normal));
+   await page.locator('[data-shopping-focus]').click();const focus=await between();assert.match(focus.before,/shopping-quick/);assert.ok(focus.gap>=12,JSON.stringify(focus));assert.equal(focus.radius,'16px');
+   await page.evaluate(()=>window.panel.render());assert.deepEqual(await between(),focus,'the same order after an update');
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });

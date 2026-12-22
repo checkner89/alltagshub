@@ -3,6 +3,8 @@
 export function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
 export function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
 
+import {personStack} from './person-photo.js?v=0.89.0';
+
 // id, German, English, shown by default, module that must be switched on
 const WIDGETS=[
  ['calendar','Termine','Appointments',true,''],
@@ -39,7 +41,7 @@ export function sideCard(p,title,rows,empty,limit=8){
  const card=el(p,'div',null,'wall-card');card.append(el(p,'div',title,'wall-card-title'));
  if(!rows.length){card.append(el(p,'div',empty,'wall-empty'));return card}
  const list=el(p,'div',null,'wall-list');
- for(const [a,b] of rows.slice(0,limit)){const li=el(p,'div',null,'wall-row');if(a)li.append(el(p,'span',a,'wall-meta'));li.append(el(p,'span',b));list.append(li)}
+ for(const [a,b,extra] of rows.slice(0,limit)){const li=el(p,'div',null,'wall-row');if(a)li.append(el(p,'span',a,'wall-meta'));li.append(el(p,'span',b,extra?'wall-row-text':''));if(extra)li.append(extra);list.append(li)}
  card.append(list);return card;
 }
 function meter(p,label,current,target){
@@ -80,8 +82,7 @@ export function dataWidget(p,t,id,people){
  if(id==='meals'){
   const slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittag','Lunch'),dinner:t('Abend','Dinner'),snack:'Snack'};
   card=sideCard(p,t('Essen','Meals'),(d.today_meals?.items||[]).map(m=>{
-   const diners=(d.people||[]).filter(x=>(!people||people.includes(x.id))&&m.diners?.includes(x.id)).map(x=>x.name).join(', ');
-   return [slots[m.slot]||'',[m.title,diners].filter(Boolean).join(' · ')];
+   return [slots[m.slot]||'',m.title,personStack(p,(m.diners||[]).filter(x=>!people||people.includes(x)),t('Isst mit','Eating'))];
   }),t('Noch nichts geplant','Nothing planned yet'),20);
  }else if(id==='shopping'){
   const items=(d.shopping||[]).filter(x=>!x.done);card=sideCard(p,count(t('Einkaufsliste','Shopping list'),items.length),items.map(x=>[x.quantity||'',x.name]),t('Alles da','All stocked'));

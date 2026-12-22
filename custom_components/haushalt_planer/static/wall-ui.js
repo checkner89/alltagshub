@@ -4,17 +4,17 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.88.0';
-import {WALL_ACCESS_CSS} from './design-rules.js?v=0.88.0';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.88.0';
-import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.88.0';
-import {openWallEditor,mountWallPreview} from './wall-editor.js?v=0.88.0';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.89.0';
+import {WALL_ACCESS_CSS} from './design-rules.js?v=0.89.0';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.89.0';
+import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.89.0';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.89.0';
+import {openWallEditor,mountWallPreview} from './wall-editor.js?v=0.89.0';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const SCREEN='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const CALENDAR_HOME=180000;
-const TONES=[['#e8efff','#3563d8'],['#fdebd8','#c2611a'],['#e3f4e8','#1f8a4c'],['#f6e3f1','#a63d8c'],['#e2f3f5','#13808c'],['#f4eedb','#8a6a12']];
 const EXIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PHOTO_MS=20000,PHOTO_TTL=30*60*1000,CALENDAR_TTL=10*60*1000,FORECAST_TTL=30*60*1000;
 
@@ -57,12 +57,6 @@ function applyWallLayout(body,layout){
  const width=layout?.width_percent,column='minmax(200px,'+(Number.isInteger(width)&&width>=24&&width<=60?width:COLUMN_WIDTH[layout?.size]||30)+'%)',left=layout?.side==='left',wide='minmax(0,1fr)';
  body.dataset.wallSize=layout?.size||'balanced';body.dataset.wallDensity=layout?.density||'normal';body.dataset.wallSide=left?'left':'right';
  body.style.setProperty('--wall-columns',layout?.size==='stacked'?wide:left?column+' '+wide:wide+' '+column);
-}
-function uploadedAvatar(value){return typeof value==='string'&&value.length<=90000&&/^[A-Za-z0-9+/]+={0,2}$/.test(value)?'data:image/png;base64,'+value:''}
-function safeAvatar(p,entity){
- const raw=p.hass?.states?.[entity]?.attributes?.entity_picture;
- if(typeof raw!=='string'||!/^\/(?:api\/image\/serve\/|api\/image_proxy\/|local\/)[^\s\\]+$/.test(raw)||raw.startsWith('//'))return '';
- try{const base=p.ownerDocument.defaultView.location.origin,u=new URL(raw,base);return u.origin===base?u.href:''}catch{return ''}
 }
 function experience(p){return {mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[],...(basePrefs(p).wall_experience||{}),...(activeProfile(p)?.experience||{})}}
 function safeHttps(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u.href:''}catch{return ''}}
@@ -155,10 +149,12 @@ function switchProfile(p,id){
 }
 function profileSwitch(p,t){
  const profiles=basePrefs(p).wall_profiles||[];if(!profiles.length||basePrefs(p).wall_profile_switch===false)return null;
- const pick=el(p,'select',null,'wall-display-pick'),now=activeProfile(p)?.id||'';pick.dataset.wallFocus='profile';pick.setAttribute('aria-label',t('Wanddisplay-Profil wechseln','Switch wall display profile'));
+ const pick=el(p,'select',null,'wall-display-pick'),now=activeProfile(p)?.id||'';pick.dataset.wallFocus='profile';pick.setAttribute('aria-label',t('Anzeige','Layout'));pick.title=t('Welche Anzeige dieses Display zeigt','Which layout this display shows');
  for(const x of [{id:'',name:t('Standard','Default')},...profiles]){const o=el(p,'option',x.name);o.value=x.id;o.selected=x.id===now;pick.append(o)}
  pick.addEventListener('change',e=>{e.stopPropagation();const id=pick.value;if(showsMore(p,id)){pick.value=now;requestExit(p,()=>switchProfile(p,id))}else switchProfile(p,id)});
- return pick;
+ // A bare "Default" says nothing. The screen symbol and the caption tell it apart from the person next to it.
+ const box=el(p,'label',null,'wall-display-choice'),icon=el(p,'span',null,'wall-display-icon');icon.innerHTML=SCREEN;box.title=pick.title;
+ const field=el(p,'span',null,'wall-display-field');field.append(el(p,'span',t('Anzeige','Layout'),'wall-display-caption'),pick);box.append(icon,field);return box;
 }
 function requestExit(p,then=null){
  const s=state(p);if(!current(p,s)||!p.wallMode||s.verifying)return;clearAction(s);
@@ -279,11 +275,10 @@ function taskButton(p,t,r){
  else if(r.minutes)text.append(el(p,'span',r.minutes+' '+t('Min.','min'),'wall-task-minutes'));
  b.append(mark,text);return b;
 }
-function personPhoto(p,avatar,person){const photo=uploadedAvatar(person.avatar)||safeAvatar(p,person.entity);if(photo){const img=el(p,'img',null,'wall-avatar-photo');img.alt='';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});avatar.append(img);img.src=photo}}
 function personColumn(p,t,c,i=0){
  const col=el(p,'div',null,'wall-person');const tone=TONES[i%TONES.length];col.style.setProperty('--wall-soft',tone[0]);col.style.setProperty('--wall-tone',tone[1]);
  const head=el(p,'div',null,'wall-person-head');const avatar=el(p,'span',(c.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');
- col.dataset.wallPattern=String(i%6);personPhoto(p,avatar,c);
+ col.dataset.wallPattern=String(i%6);paintAvatar(p,avatar,c);
  const open=c.rows.filter(r=>!r.done).length;
  const name=el(p,'div');name.append(el(p,'span',c.name,'wall-person-name'),el(p,'span',open?open+' '+t('offen','open'):t('Alles erledigt','All done'),'wall-person-count'));
  head.append(avatar,name);col.append(head);
@@ -471,7 +466,7 @@ function calendarBody(p,t,locale){
  const people=(p.data?.people||[]).filter(x=>!Array.isArray(chosen)||chosen.includes(x.id)),body=el(p,'div',null,'wall-body wall-single wall-calendar-body');
  body.append(wallCalendar(p,t,{locale,view,now:preview(p)?null:s.calendar,today:today(p),people,owners,tones:TONES,events:ids.length?s.events:[],error:s.eventsError,discreet:wallAccess(p).privacy==='discreet',
   tasks:(p.data?.rows||[]).filter(r=>!r.skipped&&(!Array.isArray(chosen)||!(p.data?.people||[]).some(x=>x.id===r.person)||chosen.includes(r.person))),
-  avatar:(node,person)=>personPhoto(p,node,person),height:preview(p)?800:p.ownerDocument.defaultView?.innerHeight||800,scroll:preview(p)?null:s.calendarScroll||(s.calendarScroll={}),change:next=>{if(preview(p))return;s.calendar=next;s.lastInput=Date.now();p.render()}}));
+  avatar:(node,person)=>paintAvatar(p,node,person),height:preview(p)?800:p.ownerDocument.defaultView?.innerHeight||800,scroll:preview(p)?null:s.calendarScroll||(s.calendarScroll={}),change:next=>{if(preview(p))return;s.calendar=next;s.lastInput=Date.now();p.render()}}));
  return body;
 }
 function wallBody(p,t,edit=false,locale=p.hass?.locale?.language||'en'){
@@ -543,10 +538,12 @@ function renderWall(p,t,locale){
  if(s.saver||s.pinOpen||activeAction){top.inert=true;body.inert=true}if(s.pinOpen&&lockKind)root.querySelector('.wall-identity-lock').inert=true;
  if(s.pinOpen){const saver=root.querySelector('.wall-saver');if(saver)saver.inert=true}
  sr.append(root);refreshWarnings(p,t,root);
+ // A column that scrolls but holds nothing to press is otherwise out of reach for the keyboard.
+ for(const [selector,name] of [['.wall-main',t('Aufgaben','Tasks')],['.wall-side',t('Weitere Inhalte','More content')]]){const n=root.querySelector(selector);if(n&&n.scrollHeight>n.clientHeight+1&&!n.querySelector('button,a[href],input,select')){n.tabIndex=0;n.dataset.wallFocus=selector.slice(1);n.setAttribute('role','group');n.setAttribute('aria-label',name)}}
  const scope=s.pinOpen?root.querySelector('.wall-pin'):lockKind?root.querySelector('.wall-identity-lock'):s.saver?root.querySelector('.wall-saver'):activeAction?root.querySelector('.wall-action-overlay'):root;
  const focusKey=s.focusAfter||s.lastFocus;s.focusAfter=null;
  const candidates=[...(scope?.matches('[data-wall-focus]')?[scope]:[]),...(scope?.querySelectorAll('[data-wall-focus]')||[])].filter(n=>!n.disabled&&!n.closest('[inert]'));
- const next=candidates.find(n=>n.dataset.wallFocus===focusKey)||candidates[0]||scope;
+ const next=candidates.find(n=>n.dataset.wallFocus===focusKey)||(scope===root?root:candidates[0]||scope);
  if(next)next.focus({preventScroll:true});
  // WebKit can move focus out of the shadow tree when native fullscreen changes.
  // Capture Escape at the document while a quick-action modal is active; never
@@ -591,12 +588,6 @@ function tick(p,t,locale){
 
 // ---- settings: wall group and import group ---------------------------------
 // Avatar uploads are draft changes, saved by the existing authorized configure transaction.
-function paintAvatar(p,node,person){
- if(!node||!person)return;
- node.querySelector('.wall-avatar-photo')?.remove();
- const photo=uploadedAvatar(person.avatar)||safeAvatar(p,person.entity);if(!photo)return;
- const img=el(p,'img',null,'wall-avatar-photo');img.alt='';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});node.classList.add('member-avatar-photo');node.append(img);img.src=photo
-}
 async function resizeAvatar(p,file){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('invalid image');
  const u=URL.createObjectURL(file);

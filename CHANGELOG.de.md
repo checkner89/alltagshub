@@ -2,6 +2,33 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.89.0
+
+Fertige Landschaften für das Wanddisplay, Profilbilder beim Essen und saubere Abstände auf mehreren Seiten.
+
+### Neu
+
+- **Wanddisplay:** Wähle eine von sechs gezeichneten Landschaften als Hintergrund: Hügel, Berge, Meer, Wald, Abendrot oder Winter. Du musst nichts hochladen, und im dunklen Design wird es Nacht. Du findest sie unter Einstellungen, Wanddisplay, Hintergrund.
+
+### Verbessert
+
+- **Wanddisplay:** Beim Essen zeigen Profilbilder statt langer Namen, wer mitisst. Wer kein Bild hat, bekommt den Anfangsbuchstaben.
+- **Wanddisplay:** Die Auswahl neben dem Ausgang hat jetzt ein Bildschirm-Symbol und die Beschriftung Anzeige. Sie legt fest, was dieses Display zeigt.
+- **Essensplan:** Kleine Bilder zeigen, wer kocht und wer mitisst, auch auf der Startseite.
+- **Startseite:** Das Widget Familie zeigt Profilbilder.
+
+### Behoben
+
+- **Essensplan:** Die Woche und die Karten daneben beginnen auf derselben Höhe.
+- **Einkaufsliste:** Das Budget hält im Einkaufsmodus Abstand zum Einkaufswagen, und alle Karten haben dieselben Ecken.
+- **Einstellungen:** Die aufklappbaren Bereiche des Wanddisplays haben gleiche Abstände.
+- **Wanddisplay:** Beim Start ist keine Schaltfläche umrandet, und eine lange Spalte lässt sich mit der Tastatur scrollen.
+
+### Technisches
+
+- Zurück auf 0.88.0 geht nur, wenn du vorher einen anderen Hintergrund wählst, denn die ältere Version kennt die Landschaften nicht.
+- Neue Browsertests messen die Abstände und prüfen die Namen hinter den Bildern.
+
 ## 0.88.0
 
 Gestalte dein Wanddisplay live, lass die Kinder ihr eigenes Design aussuchen und starte Schritt für Schritt. Einstellungen lassen sich durchsuchen, Termine vor anderen verbergen, und alle Seiten haben dieselben Kopfzeilen und Menüs.
