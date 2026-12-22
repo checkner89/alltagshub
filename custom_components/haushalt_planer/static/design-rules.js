@@ -2173,7 +2173,8 @@ export const HOME089_CSS=String.raw`
 :host .home-devices-actions{display:flex;flex-wrap:wrap;gap:8px}
 :host .home-devices-actions button:not(#x#y){width:auto;min-height:44px;margin:0}
 :host .device-task-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 16px;min-width:0;align-items:end}
-:host .device-task-dialog>form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+/* Safari counts the full length of a long option as overflow of the select. The inline padding keeps the focus outline visible. */
+:host .device-task-dialog>form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;margin-inline:-6px;padding-inline:6px;overflow-x:clip}
 :host .device-task-dialog>form>*:not(#x#y){margin:0;min-width:0}
 :host .device-task-dialog .settings-field{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;margin:0}
 :host .device-task-part{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}

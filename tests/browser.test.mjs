@@ -2602,6 +2602,9 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    // An own arrangement keeps the evening card, unless it is switched off or the widget is placed.
    const shown=layout=>page.evaluate(layout=>{const p=window.panel,d=innerWidth<900?'mobile':'desktop';p.dashboardLayout={...(p.dashboardLayout||{order:[],visible:[],person:'',start:'dashboard'}),studio:{[d]:layout}};p.render();return p.shadowRoot.querySelectorAll('main [data-tomorrow]').length},layout);
    assert.equal(await shown([{id:'tasks',size:'l'}]),1);assert.equal(await shown([{id:'tasks',size:'l'},{id:'tomorrow',size:'l'}]),1,'never twice');await shown([{id:'tasks',size:'l'}]);
+   // The next suggestion is still loading after planning. A redraw between press and release would swallow the click.
+   const calls=()=>page.evaluate(()=>window.tomorrowCalls.length);for(let before=-1,i=0;i<8&&before!==(before=await calls());i++)for(let k=0;k<3;k++)await page.clock.runFor(400);
+   for(let i=0;i<20&&await page.evaluate(()=>window.panel.busy);i++)await page.clock.runFor(200);
    page.setDefaultTimeout(5000);await page.getByRole('button',{name:de?'Startseite anpassen':'Customize start page'}).filter({visible:true}).first().click();
    await page.locator('[data-studio-focus=panel-more]').click();const evening=page.locator('[data-studio-evening]');assert.equal(await evening.isChecked(),true);await evening.uncheck();
    await page.getByRole('button',{name:de?'Abbrechen':'Cancel',exact:true}).filter({visible:true}).first().click();await page.clock.runFor(300);assert.equal(await page.locator('main [data-tomorrow]').count(),0,'switched off');
