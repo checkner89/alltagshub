@@ -2566,7 +2566,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  });
 
  // Drawn scenes, the captioned layout choice, pictures for diners and equal distances.
- for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.89 wall scenes and faces '+(phone?'phone':'desktop'),async()=>{
+ for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.88.1 wall scenes and faces '+(phone?'phone':'desktop'),async()=>{
   const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:800},hasTouch:phone,isMobile:phone,timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
   const capture=name=>process.env.ALLTAGSHUB_CAPTURE==='1'&&!phone?page.screenshot({path:new URL('../assets/screenshots/'+lang+'-'+name+'.png',import.meta.url).pathname,animations:'disabled'}):null;
   try{
@@ -2604,7 +2604,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
- for(const lang of ['de','en'])for(const width of [390,1440])await test(lang+' 0.89 meal plan and shopping distances '+width,async()=>{
+ for(const lang of ['de','en'])for(const width of [390,1440])await test(lang+' 0.88.1 meal plan and shopping distances '+width,async()=>{
   const page=await browser.newPage({viewport:{width,height:900},timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
   try{
    await openSettingsPanel(page,lang);
@@ -2618,8 +2618,27 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    // Every card keeps its distance, also right after shopping mode was switched on.
    const between=()=>page.evaluate(()=>{const m=window.panel.shadowRoot.querySelector('main'),budget=m.querySelector('.shopping-budget').getBoundingClientRect(),done=[...m.querySelectorAll('.shopping-completed-stack')].at(-1).getBoundingClientRect(),last=[...m.children].slice(0,[...m.children].indexOf(m.querySelector('.shopping-budget'))).reverse().find(n=>n.getClientRects().length);return {gap:Math.round(budget.top-Math.max(done.bottom,getComputedStyle(last).position==='sticky'?done.bottom:last.getBoundingClientRect().bottom)),before:last.className,radius:getComputedStyle(m.querySelector('.shopping-budget')).borderRadius}});
    const normal=await between();assert.ok(normal.gap>=12,JSON.stringify(normal));
-   await page.locator('[data-shopping-focus]').click();const focus=await between();assert.match(focus.before,/shopping-quick/);assert.ok(focus.gap>=12,JSON.stringify(focus));assert.equal(focus.radius,'16px');
+   await page.locator('[data-shopping-focus]').click();const focus=await between();assert.match(focus.before,/shopping-quick/);assert.ok(focus.gap>=12,JSON.stringify(focus));assert.equal(focus.radius,width>600?'20px':'16px');
    await page.evaluate(()=>window.panel.render());assert.deepEqual(await between(),focus,'the same order after an update');
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ // Cards that lie directly on the page share one corner size and never touch or drift apart.
+ for(const width of [390,1440])await test('de 0.88.1 cards share corners and distances '+width,async()=>{
+  const page=await browser.newPage({viewport:{width,height:900},timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  try{
+   await openSettingsPanel(page,'de',{maintenance_enabled:true,projects_enabled:true,pantry_enabled:true,vehicles_enabled:true,inventory_enabled:true});
+   for(const tab of ['dashboard','my-tasks','week','shopping','meals','recipes','pantry','maintenance','projects','challenges','rewards','stats']){
+    await page.evaluate(tab=>{const p=window.panel;p.draft=null;if(tab==='shopping')p.shoppingSource='local';p.tab=tab;p.render()},tab);await page.waitForTimeout(120);
+    const wrong=await page.evaluate(want=>{
+     const main=window.panel.shadowRoot.querySelector('main'),out=[],shown=n=>n.getClientRects().length&&n.getBoundingClientRect().height>4;
+     const cards=[...main.querySelectorAll(':scope>section:not(.segmented),:scope>details,.week-grid>.day-card,.meal-grid>.meal-day,.my-task-groups>section,.project-grid>.project-card,.shopping-category-group[data-market],.shopping-completed-stack')].filter(shown);
+     for(const n of cards){const c=getComputedStyle(n);if(c.borderTopLeftRadius!==want)out.push([n.className||n.localName,c.borderTopLeftRadius])}
+     for(const n of cards){const next=n.nextElementSibling;if(!next||!cards.includes(next))continue;const a=n.getBoundingClientRect(),b=next.getBoundingClientRect();if(b.top<a.bottom-1)continue;if(Math.abs(a.width-b.width)<2&&Math.abs(a.left-b.left)<2){const gap=b.top-a.bottom;if(gap<7.5||gap>20)out.push([n.className||n.localName,next.className||next.localName,Math.round(gap)])}}
+     return out},width>600?'20px':'16px');
+    assert.deepEqual(wrong,[],tab);
+   }
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });

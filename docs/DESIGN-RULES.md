@@ -51,7 +51,7 @@ No other sizes. No hyphenation in buttons, labels or headings.
 
 ## Surfaces and colours
 
-- Page: `--bg`. Cards: `--surface`, 20 px radius (16 px on phones), hairline border.
+- Page: `--bg`. Cards: `--surface`, 20 px radius (16 px on phones), hairline border. Every card that lies directly on the page takes `--page-card-radius`; boxes inside a card use 12 px.
 - Accent only for the primary action, the active state and links.
 - Success, warning and danger only for status, always with text, never colour alone.
 - No coloured side or top stripes on cards.
@@ -109,10 +109,10 @@ The week header has one row for moving between weeks and one row of equal button
 
 - Label to field: 6 px, whatever box surrounds them. Never add a grid gap and a margin together.
 - Field to the next field, button or folded section: 12 px. Help text below a field: 6 px.
-- Neighbours in one row: at least 8 px.
+- Neighbours in one row: at least 8 px. Buttons and handles of one row share one line.
 - Columns next to each other start on one line. A heading above only one of them is for screen readers.
 - Browsers ignore the gap of a grid inside an open `details`. Set the distance on its parts.
-- `0.88 spacing` in the browser tests measures this on the main pages.
+- `0.88 spacing` and `0.88.1 cards` in the browser tests measure this on the main pages.
 
 ## Settings
 

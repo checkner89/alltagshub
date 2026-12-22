@@ -2,7 +2,7 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
-## 0.89.0
+## 0.88.1
 
 Fertige Landschaften für das Wanddisplay, Profilbilder beim Essen und saubere Abstände auf mehreren Seiten.
 
@@ -15,12 +15,16 @@ Fertige Landschaften für das Wanddisplay, Profilbilder beim Essen und saubere A
 - **Wanddisplay:** Beim Essen zeigen Profilbilder statt langer Namen, wer mitisst. Wer kein Bild hat, bekommt den Anfangsbuchstaben.
 - **Wanddisplay:** Die Auswahl neben dem Ausgang hat jetzt ein Bildschirm-Symbol und die Beschriftung Anzeige. Sie legt fest, was dieses Display zeigt.
 - **Essensplan:** Kleine Bilder zeigen, wer kocht und wer mitisst, auch auf der Startseite.
-- **Startseite:** Das Widget Familie zeigt Profilbilder.
+- **Startseite:** Karte und Widget Familie zeigen Profilbilder.
 
 ### Behoben
 
 - **Essensplan:** Die Woche und die Karten daneben beginnen auf derselben Höhe.
-- **Einkaufsliste:** Das Budget hält im Einkaufsmodus Abstand zum Einkaufswagen, und alle Karten haben dieselben Ecken.
+- **Alle Seiten:** Karten auf einer Seite haben dieselben Ecken und gleiche Abstände, zum Beispiel bei Projekten, Inventar, Fahrzeugen, Statistiken und Belohnungen.
+- **Einkaufsliste:** Das Budget hält im Einkaufsmodus Abstand zum Einkaufswagen. Der Name der Liste wird am Smartphone nicht mehr abgeschnitten.
+- **Kalender:** Griff, Menü und Schaltfläche einer Aufgabe stehen auf einer Linie.
+- **Startseite:** Raum und Person einer Aufgabe nutzen die volle Breite.
+- **Missionen und Statistiken:** Zahlen unter einem Balken kleben nicht mehr daran.
 - **Einstellungen:** Die aufklappbaren Bereiche des Wanddisplays haben gleiche Abstände.
 - **Wanddisplay:** Beim Start ist keine Schaltfläche umrandet, und eine lange Spalte lässt sich mit der Tastatur scrollen.
 

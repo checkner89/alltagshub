@@ -1,17 +1,17 @@
-import {personStack} from './person-photo.js?v=0.89.0';
-import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.89.0';
-import {marketChoices} from './kitchen-studio.js?v=0.89.0';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.89.0';
-import {progressLayout} from './progress-ui.js?v=0.89.0';
-import {SETTINGS_CSS} from './design-rules.js?v=0.89.0';
-import {installTaskWorkspace} from './task-workspace.js?v=0.89.0';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.89.0';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.89.0';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.89.0';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.89.0';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS} from './design-rules.js?v=0.89.0';
-import {phoneViewport} from './mobile-ui.js?v=0.89.0';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.89.0';
+import {paintAvatar,personStack} from './person-photo.js?v=0.88.1';
+import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.88.1';
+import {marketChoices} from './kitchen-studio.js?v=0.88.1';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.88.1';
+import {progressLayout} from './progress-ui.js?v=0.88.1';
+import {SETTINGS_CSS} from './design-rules.js?v=0.88.1';
+import {installTaskWorkspace} from './task-workspace.js?v=0.88.1';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.88.1';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.88.1';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.88.1';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.88.1';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS} from './design-rules.js?v=0.88.1';
+import {phoneViewport} from './mobile-ui.js?v=0.88.1';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.88.1';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -1107,7 +1107,7 @@ function workspaceDashboard(p,t,main,summary){
  const quick=primary.querySelector('.experience-today-quick');if(quick){const actions=quick.querySelector('.experience-quick');for(const b of actions?.children||[]){const key=b.dataset.experienceQuick;const title=b.textContent.replace(/^\+\s*/,'');b.replaceChildren(workspaceIcon(p,key==='task'?'my-tasks':key),el(p,'span',title))}const old=quick.querySelector('.today-quick-title');const h=workspaceHead(p,'plus',t('Schnell erfassen','Quick add'),'');if(old)old.replaceWith(h);primary.append(quick)}
  if(cards.family&&(available.has('family')||available.has('people-view'))){
   const family=el(p,'div');family.className='workspace-family';const target=available.has('family')?'family':'people-view';const title=t('Familie','Family');family.append(workspaceHead(p,'family',title,'',workspaceArrow(p,title,()=>go(p,target))));
-  const openByPerson=new Map();for(const task of data.rows||[])if(task.date===data.today&&!task.done&&!task.skipped)openByPerson.set(task.person,(openByPerson.get(task.person)||0)+1);const people=(data.people||[]).filter(x=>!data.self_person||x.id===data.self_person||data.access?.others===true).slice(0,4);for(const person of people){const row=el(p,'div'),avatar=el(p,'span',String(person.name||'?').slice(0,1).toUpperCase()),body=el(p,'div');row.className='workspace-family-row';avatar.className='workspace-avatar';body.className='workspace-row-copy';body.append(el(p,'strong',person.name||''));const open=openByPerson.get(person.id)||0;body.append(el(p,'small',String(open)+' '+(open===1?t('offene Aufgabe heute','open task today'):t('offene Aufgaben heute','open tasks today'))));row.append(avatar,body);family.append(row)}
+  const openByPerson=new Map();for(const task of data.rows||[])if(task.date===data.today&&!task.done&&!task.skipped)openByPerson.set(task.person,(openByPerson.get(task.person)||0)+1);const people=(data.people||[]).filter(x=>!data.self_person||x.id===data.self_person||data.access?.others===true).slice(0,4);for(const person of people){const row=el(p,'div'),avatar=el(p,'span',String(person.name||'?').slice(0,1).toUpperCase()),body=el(p,'div');row.className='workspace-family-row';avatar.className='workspace-avatar';paintAvatar(p,avatar,person);body.className='workspace-row-copy';body.append(el(p,'strong',person.name||''));const open=openByPerson.get(person.id)||0;body.append(el(p,'small',String(open)+' '+(open===1?t('offene Aufgabe heute','open task today'):t('offene Aufgaben heute','open tasks today'))));row.append(avatar,body);family.append(row)}
   const familyPlan=main.querySelector('.family-plan-shortcut');if(familyPlan)family.append(familyPlan);if(people.length||familyPlan)column.append(family)
  }
  const familyPlan=main.querySelector(':scope > .family-plan-shortcut');if(familyPlan){if(cards.family)column.append(familyPlan);else familyPlan.remove()}
