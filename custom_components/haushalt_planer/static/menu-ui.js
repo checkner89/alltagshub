@@ -61,7 +61,7 @@ export function decorateMenu(menu){
 // Open upwards when the space below is too small, and never past the left or right edge.
 function place(menu){
  const list=listOf(menu);if(!list)return;
- menu.classList.remove('ah-menu-up','ah-menu-start');list.style.translate='';
+ menu.classList.remove('ah-menu-up','ah-menu-start');list.style.marginLeft=list.style.marginRight='';
  if(getComputedStyle(list).position!=='absolute')return;
  const root=menu.getRootNode(),view=menu.ownerDocument.documentElement,dock=root.querySelector?.('.mobile-dock');
  const dockTop=dock?.getClientRects().length?dock.getBoundingClientRect().top:view.clientHeight,bottom=Math.min(view.clientHeight,dockTop)-8;
@@ -71,7 +71,8 @@ function place(menu){
  if(list.getBoundingClientRect().left<8)menu.classList.add('ah-menu-start');
  // With a button beside the dots neither edge may fit on a phone: move the list back into view.
  const now=list.getBoundingClientRect(),right=view.clientWidth-8,shift=now.left<8?8-now.left:now.right>right?Math.max(right-now.right,8-now.left):0;
- if(shift)list.style.translate=Math.round(shift)+'px 0';
+ // Margins instead of a transform: older browsers keep the page scrollable to the old position otherwise.
+ if(shift){if(menu.classList.contains('ah-menu-start'))list.style.marginLeft=shift+'px';else list.style.marginRight=-shift+'px'}
 }
 function openMenus(root){return [...root.querySelectorAll(MENUS)].filter(x=>x.open)}
 function bind(panel){
