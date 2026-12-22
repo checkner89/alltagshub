@@ -4,11 +4,13 @@ Every import names its version (`panel.js?v=…`). Such an address never changes
 does not have to ask again for dozens of files each time Alltagshub opens.
 """
 import gzip
+import re
 from hashlib import sha256
 from pathlib import Path
 
 TYPES={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.wasm':'application/wasm','.gz':'application/gzip','.png':'image/png','.md':'text/plain','':'text/plain'}
 SMALLER={'.js','.css','.svg','.json','.wasm'}
+IMPORT=re.compile(rb"""(?:from|import)\s*['"]\./([\w.-]+\.js)\?v=[\d.]+['"]""")
 
 def _stamp(path):
     stat=path.stat(); return stat.st_mtime_ns,stat.st_size
@@ -31,6 +33,15 @@ class FrontendFiles:
     def body(self,entry,accepts_gzip):
         if entry['gzip'] is None: return entry['raw'],None
         return (entry['gzip'],'gzip') if accepts_gzip else (gzip.decompress(entry['gzip']),None)
+    def imports(self,*names):
+        """Everything these modules load at once, nearest first. Imports on demand are left out."""
+        found=[]; queue=list(names)
+        while queue:
+            name=queue.pop(0)
+            if name in found or name not in self.files: continue
+            found.append(name)
+            queue+=[x.decode() for x in IMPORT.findall(self.files[name][0].read_bytes())]
+        return found
     def headers(self,entry,version):
         keep=entry['original'] and version==self.version
         return {'Cache-Control':'public, max-age=31536000, immutable' if keep else 'no-cache','ETag':entry['etag'],'Vary':'Accept-Encoding','X-Content-Type-Options':'nosniff'}

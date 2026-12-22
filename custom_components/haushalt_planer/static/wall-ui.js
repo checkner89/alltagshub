@@ -4,13 +4,13 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {tomorrowCard} from './tomorrow-ui.js?v=0.89.2';
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.89.2';
-import {WALL_ACCESS_CSS} from './design-rules.js?v=0.89.2';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.89.2';
-import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.89.2';
-import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.89.2';
-import {openWallEditor,mountWallPreview} from './wall-editor.js?v=0.89.2';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.90.0';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.90.0';
+import {WALL_ACCESS_CSS} from './design-rules.js?v=0.90.0';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.90.0';
+import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.90.0';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.90.0';
+import {openWallEditor,mountWallPreview} from './wall-editor.js?v=0.90.0';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';

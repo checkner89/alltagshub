@@ -1,0 +1,12 @@
+<!-- Same surfaces as design-system.js, with the brand green as the accent. -->
+<resources>
+    <color name="ground">#222421</color>
+    <color name="surface">#2E302C</color>
+    <color name="ink">#F1EDE2</color>
+    <color name="muted">#CBC5B7</color>
+    <color name="line">#42443B</color>
+    <color name="control">#9C9B8D</color>
+    <color name="accent">#91D8BC</color>
+    <color name="on_accent">#0D2B25</color>
+    <color name="accent_soft">#2C443B</color>
+</resources>

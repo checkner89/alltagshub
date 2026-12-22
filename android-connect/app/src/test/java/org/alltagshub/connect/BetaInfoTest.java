@@ -4,13 +4,13 @@ import static org.junit.Assert.*;
 
 public class BetaInfoTest {
     @Test public void diagnosticsDoNotContainConnectionAddressOrCredentials() {
-        String report = BetaInfo.report("0.25.9-connect-beta",35,true);
-        assertTrue(report.contains("HTTPS origin syntax: valid"));
-        assertTrue(report.contains("Server reachability: not tested"));
-        assertTrue(report.contains("Native authentication: disabled"));
+        String report = BetaInfo.report("0.25.9-connect-beta",35,"143.0.7499.34",true,true,Household.Problem.OFFLINE);
+        assertTrue(report.contains("Signed in: yes"));
+        assertTrue(report.contains("Last result: offline"));
+        assertTrue(report.contains("Web view: 143.0.7499.34"));
         assertFalse(report.contains("https://"));
-        assertFalse(BetaInfo.report("0.25.9-connect-beta",35,false).contains("syntax: valid"));
-        try { BetaInfo.report("https://private.example",35,true); fail("Unexpected metadata"); }
+        assertTrue(BetaInfo.report("0.25.9-connect-beta",35,"https://private.example",false,false,Household.Problem.NONE).contains("Web view: unknown (too old"));
+        try { BetaInfo.report("https://private.example",35,"",true,true,Household.Problem.NONE); fail("Unexpected metadata"); }
         catch (IllegalArgumentException expected) {}
     }
     @Test public void feedbackHasFixedPublicDestination() {

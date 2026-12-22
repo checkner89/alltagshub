@@ -1,5 +1,5 @@
 // Private finance enhancements; all writes use the existing scoped finance API.
-import {displayMonth,displayDate} from './design-system.js?v=0.89.2';
+import {displayMonth,displayDate} from './design-system.js?v=0.90.0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function installFinanceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,originalView=Panel.prototype.privateFinanceView,form=Panel.prototype.privateForm,act=Panel.prototype.privateAct,save=Panel.prototype.privateSave,rows=Panel.prototype.privateRows,render=Panel.prototype.render;
@@ -56,7 +56,7 @@ export function installFinanceUI(Panel,locale){
    p.busy=true;p.render();
    if(a==='private-bank-setup'){const root=p.shadowRoot,app=root.querySelector('[data-bank-field="app_id"]')?.value||'',key=root.querySelector('[data-bank-field="private_key"]')?.value||'';await p.request('bank',{action:'configure',app_id:app,private_key:key});s.status=null;p.notice=t('Bankverbindung eingerichtet.','Bank link set up.')}
    if(a==='private-bank-banks'){s.banks=(await p.request('bank',{action:'banks',country:'DE'})).banks||[]}
-   if(a==='private-bank-connect'){const bank=p.shadowRoot.querySelector('[data-bank-field="bank"]')?.value||'';if(!bank)return;const res=await p.request('bank',{action:'connect',book_id:r.id,bank,country:'DE'});if(/^https:\/\//.test(res?.url||''))(p.ownerDocument?.defaultView||window).location.assign(res.url);return}
+   if(a==='private-bank-connect'){const bank=p.shadowRoot.querySelector('[data-bank-field="bank"]')?.value||'';if(!bank)return;const app=p.hass?.alltagshubApp,res=await p.request('bank',{action:'connect',book_id:r.id,bank,country:'DE',...(app?{app:true}:{})});if(!/^https:\/\//.test(res?.url||''))return;if(app){app.open(res.url);const doc=p.ownerDocument,back=()=>{if(doc.hidden)return;doc.removeEventListener('visibilitychange',back);if(p.tab==='finance')void loadBank(p,r.id)};doc.addEventListener('visibilitychange',back);return}(p.ownerDocument?.defaultView||window).location.assign(res.url);return}
    if(a==='private-bank-sync'){const res=await p.request('bank',{action:'sync',book_id:r.id});p.notice=res.added?res.added+' '+t('neue Buchungen übernommen.','new bookings imported.'):t('Keine neuen Buchungen.','No new bookings.');s.status=null;p.busy=false;await p.privateFetch()}
    if(a==='private-bank-unlink'&&await p.confirmDialog(t('Bankkonto von diesem Finanzbuch trennen?','Unlink bank account from this finance book?'))){await p.request('bank',{action:'unlink',book_id:r.id,uid:k});s.status=null}
   }catch(e){fail(e)}finally{p.busy=false;p.render()}

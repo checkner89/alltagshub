@@ -3,7 +3,6 @@ package org.alltagshub.connect;
 import android.app.Activity;
 import android.Manifest;
 import android.content.pm.PackageManager;
-import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.content.ClipData;
 import android.content.ClipDescription;
@@ -125,13 +124,13 @@ public final class NativeToolsActivity extends Activity {
         for(int i=0;i<form.getChildCount();i++)if(form.getChildAt(i) instanceof Button)form.getChildAt(i).setEnabled(enabled);
     }
     private void confirm(int message,Runnable action){
-        new AlertDialog.Builder(this).setMessage(message).setNegativeButton(android.R.string.cancel,null)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(message).setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(android.R.string.ok,(d,w)->{if(!busy&&pending==0)action.run();}).show();
     }
     private void leaveDraft(){
         if(busy||pending!=0)return;
         if(draft.getText().length()==0){finish();return;}
-        new AlertDialog.Builder(this).setMessage(R.string.native_exit_confirm)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(R.string.native_exit_confirm)
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(android.R.string.ok,(d,w)->finish()).show();
     }
@@ -240,7 +239,7 @@ public final class NativeToolsActivity extends Activity {
     }
     private void preview(String value,boolean append){
         if(value==null){status.setText(R.string.native_no_saved);return;}
-        new AlertDialog.Builder(this).setTitle(append?R.string.native_scan_result:R.string.native_import_result)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(append?R.string.native_scan_result:R.string.native_import_result)
             .setMessage(value.length()>1000?value.substring(0,1000)+"…":value)
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(R.string.native_accept,(d,w)->{

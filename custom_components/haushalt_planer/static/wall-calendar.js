@@ -1,7 +1,7 @@
 // The wall display as a pure calendar: a day, a week or a month, together or one column per person.
 // This file only draws. Loading, privacy and locks stay in wall-ui.js.
-import {el,button} from './wall-widgets.js?v=0.89.2';
-import {calendarLocalDate,eventAgendaDays} from './calendar-ui.js?v=0.89.2';
+import {el,button} from './wall-widgets.js?v=0.90.0';
+import {calendarLocalDate,eventAgendaDays} from './calendar-ui.js?v=0.90.0';
 
 export const CALENDAR_RANGES=['day','week','month'];
 const VIEW={mode:'cards',range:'week',group:'person',tasks:true};

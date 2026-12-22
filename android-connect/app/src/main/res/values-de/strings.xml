@@ -1,35 +1,17 @@
 <resources>
-    <string name="app_name">Alltagshub Connect · Beta</string>
-    <string name="description">Nutze alle freigeschalteten Alltagshub-Funktionen deiner vorhandenen Home-Assistant-Installation in einer sicheren Browseransicht.</string>
-    <string name="step_address">1. Adresse eingeben und prüfen</string>
-    <string name="endpoint_label">Home-Assistant-HTTPS-Adresse</string>
-    <string name="check_address">Adresse prüfen</string>
-    <string name="address_unchecked">Adresse noch nicht geprüft.</string>
-    <string name="address_valid">Adressformat gültig. Die Erreichbarkeit des Servers wurde nicht geprüft.</string>
-    <string name="address_invalid">Adressformat ungültig.</string>
-    <string name="step_open">2. Öffnen und anmelden</string>
-    <string name="browser_login">Dein Browser verwaltet die Anmeldung in einer integrierten Browseransicht. Alltagshub Connect erhält weder Passwort noch Token.</string>
+    <string name="app_name">Alltagshub</string>
+    <string name="endpoint_label">Adresse eures Home Assistant</string>
+    <string name="address_invalid">Bitte prüfe diese Adresse. Sie sieht so aus: https://home.example.org.</string>
     <string name="open_panel">Alltagshub öffnen</string>
-    <string name="clear_address">Adresse löschen</string>
-    <string name="step_help">3. Hilfe und Feedback</string>
-    <string name="help_text">Falls das Panel nicht erreichbar ist, prüfe HTTPS, Server und installierte Integration in deinem vertrauenswürdigen Browser.</string>
-    <string name="diagnostics">Testdiagnose</string>
-    <string name="diagnostic_privacy">Enthält nur Build-Version, Android-API-Level und lokalen Prüfstatus. Keine Serveradresse, Tokens, Konto- oder Haushaltsdaten.</string>
+    <string name="diagnostics">Diagnose</string>
+    <string name="diagnostic_privacy">Enthält nur Versionen und den Verbindungsstatus. Keine Adresse, kein Konto und keine Haushaltsdaten.</string>
     <string name="copy_diagnostics">Diagnose kopieren</string>
     <string name="diagnostics_copied">Diagnose kopiert</string>
     <string name="feedback">Beta-Feedback geben</string>
     <string name="feedback_privacy">GitHub wird extern geöffnet. Issues sind öffentlich. Keine Serveradressen, Passwörter, Tokens oder privaten Haushaltsdaten angeben. Es wird nichts automatisch übermittelt.</string>
     <string name="open_feedback">GitHub-Feedback öffnen</string>
-    <string name="invalid_endpoint">Gib eine HTTPS-Basisadresse ohne Pfad, Passwort, Abfrage oder Fragment ein.</string>
-    <string name="confirm_title">Externe Verbindung öffnen?</string>
-    <string name="confirm_message">Prüfe, ob du dieser Home-Assistant-Adresse vertraust:\n%1$s</string>
-    <string name="no_browser">Keine vertrauenswürdige externe App zum Öffnen des Links verfügbar.</string>
-    <string name="prototype_boundary">Testversion: Home Assistant erforderlich. Browserbasierte Haushaltsoberfläche; keine eigenständige Offline-App oder dauerhafte Adressspeicherung.</string>
+    <string name="no_browser">Keine App auf diesem Gerät kann den Link öffnen.</string>
     <string name="version_label">Version %1$s</string>
-    <string name="module_label">Startbereich wählen</string>
-    <string name="module_availability">Die verfügbaren Funktionen und Berechtigungen werden nach der Anmeldung von Home Assistant bestimmt.</string>
-    <string name="browser_fallback_title">Browseransicht nicht verfügbar</string>
-    <string name="browser_fallback_message">Möchtest du Alltagshub stattdessen in einer externen vertrauenswürdigen App öffnen?</string>
     <string-array name="module_names">
         <item>Startseite</item>
         <item>Kalender</item>
@@ -52,7 +34,7 @@
         <item>Einstellungen</item>
     </string-array>
     <string name="reminder_heading">Lokale Erinnerung</string>
-    <string name="reminder_help">Erinnere dich auf diesem Gerät, etwa beim Kochen. Unabhängig von Home Assistant. Android kann die Benachrichtigung verzögern; nach Neustart oder erzwungenem Stopp neu einstellen.</string>
+    <string name="reminder_help">Erinnere dich auf diesem Gerät, etwa beim Kochen. Funktioniert auch ohne Verbindung. Android kann die Benachrichtigung verzögern; nach Neustart oder erzwungenem Stopp neu einstellen.</string>
     <string name="reminder_duration">Dauer</string>
     <string name="reminder_minutes">%1$d Min.</string>
     <string name="reminder_start">Erinnerung starten</string>
@@ -68,7 +50,7 @@
     <string name="reminder_notice_title">Alltagshub-Erinnerung</string>
     <string name="reminder_notice_body">Deine eingestellte Zeit ist abgelaufen.</string>
     <string name="widget_label">Alltagshub Schnellzugriff</string>
-    <string name="widget_hint">Öffnet die Verbindungsauswahl</string>
+    <string name="widget_hint">Öffnet einen Bereich von Alltagshub</string>
     <string name="widget_tasks">Aufgaben</string>
     <string name="widget_shopping">Einkauf</string>
     <string name="widget_recipes">Rezepte</string>
@@ -76,7 +58,7 @@
     <string name="widget_meals">Essensplan</string>
     <string name="widget_family">Familie</string>
     <string name="native_heading">Gerätefunktionen</string>
-    <string name="native_launcher_help">Barcodes, geteilte Texte, lokale Entwürfe und Dateien bearbeiten. Kein automatischer Import in Home Assistant.</string>
+    <string name="native_launcher_help">Barcodes, geteilte Texte, lokale Entwürfe und Dateien bearbeiten. Nichts davon landet von selbst in eurem Haushalt.</string>
     <string name="native_open">Gerätefunktionen öffnen</string>
     <string name="native_help">Lokaler Entwurf auf diesem Gerät. Übertrage ihn bei Bedarf manuell nach Alltagshub. Inhalte werden nicht automatisch an HA oder das Internet gesendet.</string>
     <string name="native_draft">Textentwurf</string>
@@ -118,7 +100,7 @@
     <string name="native_deleted">Gespeicherter Entwurf gelöscht.</string>
     <string name="native_exported">Textdatei exportiert.</string>
     <string name="native_share_receive">In Alltagshub übernehmen</string>
-    <string name="native_share_receive_help">Geteilter Text wird nur als lokaler Entwurf geöffnet. Links werden nicht automatisch aufgerufen. Prüfe die Vorschau.</string>
+    <string name="native_share_receive_help">Links werden nicht geöffnet und nichts wird gesendet, bis du auswählst.</string>
     <string name="native_exit_confirm">Gerätefunktionen verlassen? Nicht ausdrücklich gespeicherter Text wird verworfen.</string>
     <string name="native_remind">In 15 Minuten erinnern</string>
     <string name="native_remind_replace">Aktive lokale Erinnerung ersetzen? Die Benachrichtigung enthält keinen Entwurfstext.</string>
@@ -134,7 +116,7 @@
         <item>Einstellungen</item>
     </string-array>
     <string name="shopping_local_title">Lokale Einkaufsentwürfe</string>
-    <string name="shopping_local_help">Unabhängig von Home Assistant. Kein Konto und kein automatischer Abgleich. Speichern ausdrücklich mit Gerätesperre.</string>
+    <string name="shopping_local_help">Eine Liste nur für dieses Gerät. Kein Konto und kein automatischer Abgleich. Speichern ausdrücklich mit Gerätesperre.</string>
     <string name="shopping_local_open">Lokale Einkaufsliste öffnen</string>
     <string name="shopping_local_name">Artikel</string>
     <string name="shopping_local_quantity">Menge (optional)</string>
@@ -159,10 +141,9 @@
     <string name="live_scan_help">Richte die Kamera auf einen Barcode oder QR-Code. Bilder werden ausschließlich auf diesem Gerät verarbeitet.</string>
     <string name="live_scan_permission">Kamerazugriff abgelehnt. Scanner schließen und alternativ ein Bild auswählen.</string>
     <string name="shortcut_pin">Bereich an Startbildschirm anheften</string>
-    <string name="shortcut_pin_confirm">Öffentlichen Schnellzugriff zu diesem Bereich erstellen? Er enthält weder Konto, Serveradresse noch Haushaltsdaten. Die Verbindung muss beim Öffnen weiterhin bestätigt werden.</string>
     <string name="notification_settings">Benachrichtigungseinstellungen</string>
     <string name="local_reset">Lokal gespeicherte Daten löschen</string>
-    <string name="local_reset_confirm">Gespeicherte lokale Text- und Einkaufsentwürfe, deren Schlüssel und die aktive lokale Erinnerung löschen? Home Assistant, Browsersitzungen und extern exportierte Dateien bleiben unverändert.</string>
+    <string name="local_reset_confirm">Gespeicherte lokale Text- und Einkaufsentwürfe, deren Schlüssel und die aktive lokale Erinnerung löschen? Deine Anmeldung, euer Haushalt und exportierte Dateien bleiben unverändert.</string>
     <string name="local_reset_done">Lokale gespeicherte Entwürfe gelöscht.</string>
     <string name="local_reset_partial">Einige lokale Daten konnten nicht gelöscht werden. Erneut versuchen oder Android-App-Speichereinstellungen nutzen.</string>
     <string name="shopping_backup_export">Verschlüsselte Sicherung exportieren</string>
@@ -174,4 +155,161 @@
     <string name="shopping_backup_invalid">Mindestens 12 übereinstimmende Zeichen eingeben.</string>
     <string name="shopping_backup_saved">Verschlüsselte Einkaufssicherung exportiert.</string>
     <string name="native_share_recipe">Rezept kopieren und öffnen</string>
+    <string name="sign_in_title">Ein Zuhause. Ein Plan.</string>
+    <string name="sign_in_intro">Einmal verbinden, dann ist der ganze Alltagshub hier in der App: Aufgaben, Einkauf, Kalender, Essensplan und alles andere.</string>
+    <string name="sign_in_address_help">Nimm die verschlüsselte Adresse, die auch unterwegs funktioniert. Sie beginnt mit https://.</string>
+    <string name="sign_in_next">Weiter</string>
+    <string name="sign_in_privacy">Zum Verbinden meldest du dich einmal auf eurem eigenen Server an. Die App sieht dein Passwort nie. Sie behält nur eine verschlüsselte Sitzung auf diesem Gerät, die du jederzeit beenden kannst.</string>
+    <string name="sign_in_checking">Home Assistant wird gesucht …</string>
+    <string name="sign_in_finishing">Anmeldung läuft …</string>
+    <string name="sign_in_unreachable">Unter dieser Adresse antwortet Home Assistant nicht. Prüfe die Adresse und ob du online bist.</string>
+    <string name="sign_in_not_ha">Unter dieser Adresse antwortet etwas, aber nicht Home Assistant.</string>
+    <string name="sign_in_moved">Diese Adresse leitet weiter. Bitte gib die endgültige Adresse ein.</string>
+    <string name="sign_in_certificate">Android vertraut dem Zertifikat dieser Adresse nicht. Zu deiner Sicherheit verbindet sich die App nicht.</string>
+    <string name="sign_in_http">Die App verbindet sich nur mit verschlüsselten Adressen, die mit https:// beginnen. Dein Passwort wäre sonst ungeschützt unterwegs.</string>
+    <string name="sign_in_failed">Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.</string>
+    <string name="sign_in_too_late">Das hat etwas zu lange gedauert. Bitte melde dich noch einmal an.</string>
+    <string name="sign_in_expired">Deine Sitzung wurde beendet. Bitte melde dich neu an. Noch wartende Einkaufsänderungen bleiben erhalten.</string>
+    <string name="nav_today">Heute</string>
+    <string name="nav_shopping">Einkauf</string>
+    <string name="back">Zurück</string>
+    <string name="app_settings">App-Einstellungen</string>
+    <string name="nav_tasks">Aufgaben</string>
+    <string name="panel_loading">Alltagshub wird geladen …</string>
+    <string name="panel_back">Alltagshub ist wieder da.</string>
+    <string name="state_outdated">Alltagshub antwortet noch nicht</string>
+    <string name="state_outdated_text">Kurz nach einem Neustart dauert es einen Moment. Bleibt es dabei, braucht euer Zuhause Alltagshub ab Version 0.90.0.</string>
+    <string name="state_web_view">Android System WebView ist zu alt</string>
+    <string name="state_web_view_text">Aktualisiere Android System WebView im Play Store. Bis dahin funktionieren Aufgaben und Einkauf hier.</string>
+    <string name="try_again">Erneut versuchen</string>
+    <string name="understood">Verstanden</string>
+    <string name="undo">Rückgängig</string>
+    <string name="off">Aus</string>
+    <string name="state_offline">Keine Verbindung</string>
+    <string name="state_offline_text">Du siehst den Stand vom %1$s. Der Einkauf funktioniert weiter, Aufgaben brauchen eine Verbindung. Sobald sie zurück ist, öffnet sich Alltagshub von selbst.</string>
+    <string name="state_offline_empty">Dein Haushalt erscheint, sobald euer Zuhause erreichbar ist.</string>
+    <string name="state_locked">Persönliches Passwort nötig</string>
+    <string name="state_locked_text">Dein Konto ist mit einem persönlichen Passwort geschützt. Entsperre es in Alltagshub.</string>
+    <string name="state_missing">Alltagshub nicht gefunden</string>
+    <string name="state_missing_text">Du bist angemeldet, aber Alltagshub ist auf eurem Server nicht installiert oder nicht eingerichtet.</string>
+    <string name="state_starting">Alltagshub startet gerade</string>
+    <string name="state_starting_text">Nach einem Neustart oder Update dauert das einen Moment.</string>
+    <string name="state_blocked">Kein Zugriff</string>
+    <string name="state_blocked_text">Dein Konto darf Alltagshub gerade nicht nutzen. Ein Administrator kann das in den Einstellungen ändern.</string>
+    <string name="state_failed">Das hat nicht geklappt</string>
+    <string name="state_failed_text">Euer Server hat eine Antwort geschickt, die die App nicht versteht. Prüfe, ob Alltagshub dort aktuell ist.</string>
+    <string name="today_all_done">Für heute ist alles erledigt</string>
+    <string name="today_none">Heute keine Aufgaben</string>
+    <string name="today_show_all">Alle zeigen</string>
+    <string name="today_show_mine">Nur meine</string>
+    <string name="today_late">Liegen geblieben</string>
+    <string name="done_section">Erledigt (%1$d)</string>
+    <string name="today_meals">Heute auf dem Tisch</string>
+    <string name="today_no_meals">Noch nichts geplant</string>
+    <string name="today_plan_meals">Essensplan öffnen</string>
+    <string name="slot_breakfast">Frühstück</string>
+    <string name="slot_lunch">Mittagessen</string>
+    <string name="slot_dinner">Abendessen</string>
+    <string name="slot_snack">Snack</string>
+    <string name="task_anyone">Alle</string>
+    <string name="minutes_short">%1$d Min.</string>
+    <string name="task_review">Wartet auf Bestätigung</string>
+    <string name="task_blocked">Erst kommt eine andere Aufgabe</string>
+    <string name="task_photo">Braucht ein Foto, öffnet Alltagshub</string>
+    <string name="task_done">Erledigt: %1$s</string>
+    <string name="task_offline">Keine Verbindung. Die Aufgabe wurde nicht geändert.</string>
+    <string name="task_refused">Diese Aufgabe lässt sich gerade nur in Alltagshub ändern.</string>
+    <string name="shopping_list_default">Einkaufsliste</string>
+    <string name="shopping_choose_list">Liste wählen</string>
+    <string name="shopping_add_hint">Was braucht ihr?</string>
+    <string name="shopping_quantity_hint">Menge</string>
+    <string name="shopping_add">Hinzufügen</string>
+    <string name="shopping_added">Auf der Liste: %1$s</string>
+    <string name="shopping_not_added">Das ließ sich nicht hinzufügen. Prüfe den Text oder warte, bis frühere Änderungen gesendet sind.</string>
+    <string name="shopping_empty">Nichts zu besorgen</string>
+    <string name="shopping_pending">noch nicht gesendet</string>
+    <string name="shopping_off">Einkaufsliste ausgeschaltet</string>
+    <string name="shopping_off_text">Ein Administrator kann sie in den Einstellungen von Alltagshub einschalten.</string>
+    <string name="shopping_waiting_text">Sie werden gesendet, sobald euer Zuhause erreichbar ist, auch wenn die App geschlossen ist.</string>
+    <string name="shopping_rejected_text">Jemand anderes hat diese Einträge inzwischen geändert. Die Liste zeigt den aktuellen Stand.</string>
+    <string name="scan_title">Auf die Einkaufsliste</string>
+    <string name="scan_lookup">Namen suchen</string>
+    <string name="scan_lookup_help">Barcode %1$s. Wenn du den Namen suchst, schickt euer Server diese Nummer an Open Food Facts.</string>
+    <string name="scan_lookup_unknown">Unbekanntes Produkt. Bitte gib den Namen ein.</string>
+    <string name="scan_lookup_failed">Die Suche hat nicht geklappt. Versuche es gleich noch einmal oder gib den Namen ein.</string>
+    <string name="panel_unreachable">Alltagshub lässt sich gerade nicht laden. Aufgaben und Einkauf funktionieren hier weiter.</string>
+    <string name="panel_stopped">Android hat die Ansicht beendet, um Speicher freizugeben.</string>
+    <string name="panel_file_big">Diese Datei ist zu groß für die App.</string>
+    <string name="panel_file_saved">Datei gespeichert</string>
+    <string name="panel_file_failed">Die Datei konnte nicht gespeichert werden.</string>
+    <string name="more_app">App</string>
+    <string name="more_device">Auf diesem Gerät</string>
+    <string name="more_account">Verbindung</string>
+    <string name="more_help">Hilfe</string>
+    <string name="shortcut_pin_text">Öffnet den Bereich direkt vom Startbildschirm</string>
+    <string name="start_title">Alltagshub öffnet mit</string>
+    <string name="overview_title">Tagesüberblick</string>
+    <string name="overview_off">Aus. Eine Mitteilung am Tag mit deinen Aufgaben und dem Abendessen.</string>
+    <string name="overview_on">Täglich gegen %1$s</string>
+    <string name="overview_channel">Tagesüberblick</string>
+    <string name="overview_hidden">Dein Überblick für heute</string>
+    <string name="overview_nothing_open">Heute sind keine Aufgaben offen</string>
+    <string name="overview_meal">Abendessen: %1$s</string>
+    <string name="device_tools">Werkzeuge auf diesem Gerät</string>
+    <string name="device_tools_help">Erinnerung, Scanner und Entwürfe. Sie bleiben auf diesem Gerät und funktionieren ohne Anmeldung.</string>
+    <string name="device_data_heading">Auf diesem Gerät gespeichert</string>
+    <string name="signed_in">Angemeldet</string>
+    <string name="signed_in_as">Angemeldet als %1$s</string>
+    <string name="loaded_at">Stand %1$s</string>
+    <string name="sign_out">Abmelden</string>
+    <string name="sign_out_text">Beendet die Sitzung und entfernt die lokale Kopie</string>
+    <string name="sign_out_confirm">Die App vergisst deine Adresse und die Kopie eures Haushalts auf diesem Gerät. In eurem Alltagshub ändert sich nichts.</string>
+    <string name="sign_out_unconfirmed">Auf diesem Gerät abgemeldet. Euer Server war nicht erreichbar. Entferne die Sitzung bitte auch dort in deinem Profil.</string>
+    <string name="diagnostics_text">Versionen und Verbindungsstatus, ohne private Daten</string>
+    <string name="share_shopping">Auf die Einkaufsliste</string>
+    <string name="share_draft">Als Entwurf auf diesem Gerät behalten</string>
+    <string name="widget_day">Alltagshub heute</string>
+    <string name="widget_day_hint">Deine offenen Aufgaben und die Einkaufsliste</string>
+    <string name="widget_signed_out">Melde dich in der App an, um deinen Tag zu sehen</string>
+    <string name="widget_waiting">Öffne die App, um heute zu laden</string>
+    <plurals name="tasks_open">
+        <item quantity="one">%1$d Aufgabe offen</item>
+        <item quantity="other">%1$d Aufgaben offen</item>
+    </plurals>
+    <plurals name="overview_tasks">
+        <item quantity="one">Heute: %1$d Aufgabe</item>
+        <item quantity="other">Heute: %1$d Aufgaben</item>
+    </plurals>
+    <plurals name="shopping_open">
+        <item quantity="one">%1$d Sache zu besorgen</item>
+        <item quantity="other">%1$d Sachen zu besorgen</item>
+    </plurals>
+    <plurals name="shopping_waiting">
+        <item quantity="one">%1$d Änderung wartet</item>
+        <item quantity="other">%1$d Änderungen warten</item>
+    </plurals>
+    <plurals name="shopping_rejected">
+        <item quantity="one">%1$d Änderung wurde nicht übernommen</item>
+        <item quantity="other">%1$d Änderungen wurden nicht übernommen</item>
+    </plurals>
+    <plurals name="share_added">
+        <item quantity="one">%1$d Eintrag hinzugefügt</item>
+        <item quantity="other">%1$d Einträge hinzugefügt</item>
+    </plurals>
+    <plurals name="sign_out_waiting">
+        <item quantity="one">%1$d Einkaufsänderung ist noch nicht gesendet und geht verloren.</item>
+        <item quantity="other">%1$d Einkaufsänderungen sind noch nicht gesendet und gehen verloren.</item>
+    </plurals>
+    <string-array name="shopping_categories">
+        <item>Obst &amp; Gemüse</item>
+        <item>Brot &amp; Backwaren</item>
+        <item>Milchprodukte &amp; Eier</item>
+        <item>Fleisch &amp; Fisch</item>
+        <item>Vorrat</item>
+        <item>Tiefkühl</item>
+        <item>Getränke</item>
+        <item>Haushalt &amp; Drogerie</item>
+        <item>Haustiere</item>
+        <item>Sonstiges</item>
+    </string-array>
 </resources>

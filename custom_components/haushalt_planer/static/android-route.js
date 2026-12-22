@@ -1,10 +1,12 @@
 // Optional Android start route. This is navigation, never an authorization grant.
 export const ANDROID_VIEWS=Object.freeze(['dashboard','week','my-tasks','search','family','shopping','pantry','recipes','meals','catalog','projects','maintenance','finance','challenges','rewards','stats','people-view','edit-ai','edit-general']);
 const key='alltagshub_view';
+// The panel in Home Assistant and the start page of the Alltagshub app.
+const PATHS=['/haushalt_planer','/haushalt_planer/','/api/haushalt_planer/app'];
 export function androidView(href){
  try{
   const url=new URL(href);
-  if(!['/haushalt_planer','/haushalt_planer/'].includes(url.pathname))return null;
+  if(!PATHS.includes(url.pathname))return null;
   const values=url.searchParams.getAll(key);
   return values.length===1&&ANDROID_VIEWS.includes(values[0])?values[0]:null;
  }catch{return null}
@@ -18,7 +20,7 @@ export function consumeAndroidRoute(panel){
  if(!win||!panel.data?.access||panel.busy||panel.error)return false;
  try{
   const url=new URL(win.location.href);
-  if(!['/haushalt_planer','/haushalt_planer/'].includes(url.pathname)||!url.searchParams.has(key))return false;
+  if(!PATHS.includes(url.pathname)||!url.searchParams.has(key))return false;
   const view=androidView(url.href),recipes=url.searchParams.getAll('alltagshub_recipe');
   const rid=recipes.length===1&&/^[a-zA-Z0-9_-]{1,100}$/.test(recipes[0])?recipes[0]:null;
   // Remove only our parameter, even when denied; never repeat on refresh or later unlock.

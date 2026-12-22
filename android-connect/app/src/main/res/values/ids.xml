@@ -2,11 +2,6 @@
     <item type="id" name="endpoint_input"/>
     <item type="id" name="check_address"/>
     <item type="id" name="connection_status"/>
-    <item type="id" name="open_panel"/>
-    <item type="id" name="clear_address"/>
-    <item type="id" name="diagnostics"/>
-    <item type="id" name="feedback"/>
-    <item type="id" name="module_selection"/>
     <item type="id" name="reminder_duration"/>
     <item type="id" name="reminder_start"/>
     <item type="id" name="reminder_cancel"/>
@@ -17,4 +12,10 @@
     <item type="id" name="local_shopping_quantity"/>
     <item type="id" name="local_shopping_add"/>
     <item type="id" name="local_shopping_rows"/>
+    <item type="id" name="navigation"/>
+    <item type="id" name="nav_today"/>
+    <item type="id" name="nav_shopping"/>
+    <item type="id" name="shopping_name"/>
+    <item type="id" name="shopping_quantity"/>
+    <item type="id" name="shopping_add"/>
 </resources>

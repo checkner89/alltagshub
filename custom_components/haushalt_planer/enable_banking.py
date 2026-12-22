@@ -47,7 +47,7 @@ def token(app_id, key, now=None):
     return jwt.encode({"iss": "enablebanking.com", "aud": "api.enablebanking.com", "iat": issued, "exp": issued + 3600}, key, algorithm="RS256", headers={"kid": app_id, "typ": "JWT"})
 
 
-def new_pending(store, user, book_id, now):
+def new_pending(store, user, book_id, now, app=False):
     """One short-lived state per authorization; expired ones are dropped."""
     pending = store.setdefault("pending", {})
     for state, row in list(pending.items()):
@@ -56,7 +56,7 @@ def new_pending(store, user, book_id, now):
     if len(pending) > 20:
         raise ValueError("Too many pending connections")
     state = secrets.token_urlsafe(24)
-    pending[state] = {"user": user, "book": book_id, "expires": (now + timedelta(minutes=PENDING_MINUTES)).isoformat()}
+    pending[state] = {"user": user, "book": book_id, "expires": (now + timedelta(minutes=PENDING_MINUTES)).isoformat(), **({"app": True} if app else {})}
     return state
 
 

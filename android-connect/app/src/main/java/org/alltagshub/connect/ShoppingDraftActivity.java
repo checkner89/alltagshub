@@ -1,7 +1,7 @@
 package org.alltagshub.connect;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.content.Intent;
 import android.os.Bundle;
@@ -63,7 +63,7 @@ public final class ShoppingDraftActivity extends Activity {
         }
         status.setText(dirty?R.string.shopping_local_unsaved:R.string.shopping_local_ready);
     }
-    private void confirm(int label,Runnable action){new AlertDialog.Builder(this).setMessage(label).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->{if(!busy&&pending==0)action.run();}).show();}
+    private void confirm(int label,Runnable action){new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(label).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->{if(!busy&&pending==0)action.run();}).show();}
     private void setControls(boolean enable){setTree(form,enable);}
     private void setTree(View v,boolean enabled){v.setEnabled(enabled);if(v instanceof android.view.ViewGroup){android.view.ViewGroup g=(android.view.ViewGroup)v;for(int i=0;i<g.getChildCount();i++)setTree(g.getChildAt(i),enabled);}}
     private void authenticate(int code){KeyguardManager k=getSystemService(KeyguardManager.class);if(k==null||!k.isDeviceSecure()){status.setText(R.string.native_lock_required);return;}Intent i=k.createConfirmDeviceCredentialIntent(getString(R.string.shopping_local_title),getString(R.string.native_security_help));if(i==null){status.setText(R.string.native_unavailable);return;}pending=code;setControls(false);try{startActivityForResult(i,code);}catch(RuntimeException e){pending=0;setControls(true);status.setText(R.string.native_unavailable);}}
@@ -85,7 +85,7 @@ public final class ShoppingDraftActivity extends Activity {
         LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(20),dp(8),dp(20),dp(8));
         EditText first=passwordField(R.string.shopping_backup_password);content.addView(first);
         EditText second=passwordField(R.string.shopping_backup_repeat);if(export)content.addView(second);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(export?R.string.shopping_backup_export:R.string.shopping_backup_import)
+        AlertDialog dialog=new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(export?R.string.shopping_backup_export:R.string.shopping_backup_import)
             .setMessage(export?R.string.shopping_backup_help:R.string.shopping_backup_restore_help).setView(content)
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,null).create();
         dialog.setOnDismissListener(d->{first.setText("");second.setText("");});
