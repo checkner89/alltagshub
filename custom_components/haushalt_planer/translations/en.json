@@ -156,6 +156,100 @@
           "description": "Entry type."
         }
       }
+    },
+    "add_task": {
+      "name": "Add task",
+      "description": "Creates a task in Alltagshub, for example when the vacuum's water tank is full.",
+      "fields": {
+        "name": {
+          "name": "Task",
+          "description": "What has to be done."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Optional: name or linked HA person. Leave empty to share it fairly."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Optional, today by default."
+        },
+        "minutes": {
+          "name": "Duration",
+          "description": "Planned minutes."
+        },
+        "description": {
+          "name": "Description",
+          "description": "Optional details."
+        },
+        "priority": {
+          "name": "Priority",
+          "description": "Normal by default."
+        },
+        "checklist": {
+          "name": "Checklist",
+          "description": "Optional steps."
+        },
+        "repeat_days": {
+          "name": "Repeat after days",
+          "description": "Optional: due again this many days after it was done."
+        },
+        "skip_if_open": {
+          "name": "Only once",
+          "description": "Does nothing while a task with this name is still open."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Add recipe",
+      "description": "Saves a recipe from a web page or from the given text. The same address is never saved twice.",
+      "fields": {
+        "url": {
+          "name": "Web address",
+          "description": "Public HTTPS page of the recipe. Alltagshub fetches this page once."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Needed without a web address."
+        },
+        "ingredients": {
+          "name": "Ingredients",
+          "description": "One per line."
+        },
+        "instructions": {
+          "name": "Preparation",
+          "description": "One step per line."
+        },
+        "servings": {
+          "name": "Servings",
+          "description": "For how many people."
+        },
+        "minutes": {
+          "name": "Duration",
+          "description": "Total minutes."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Plan meal",
+      "description": "Adds a dish to the meal plan.",
+      "fields": {
+        "title": {
+          "name": "Dish",
+          "description": "A recipe of the same name is linked automatically."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Optional, today by default."
+        },
+        "slot": {
+          "name": "Meal",
+          "description": "Dinner by default."
+        },
+        "servings": {
+          "name": "Servings",
+          "description": "Household size by default."
+        }
+      }
     }
   },
   "options": {
@@ -182,6 +276,23 @@
     "device_link_missing": {
       "title": "Device for a task not found",
       "description": "{count} device link(s) in Alltagshub tasks point to entities Home Assistant no longer has: {entity}. Edit the tasks in Alltagshub and choose another device, otherwise they are no longer completed automatically."
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High"
+      }
+    },
+    "meal_slot": {
+      "options": {
+        "breakfast": "Breakfast",
+        "lunch": "Lunch",
+        "dinner": "Dinner",
+        "snack": "Snack"
+      }
     }
   }
 }

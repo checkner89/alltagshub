@@ -156,6 +156,100 @@
           "description": "Posttype."
         }
       }
+    },
+    "add_task": {
+      "name": "Tilføj opgave",
+      "description": "Opretter en opgave i Alltagshub, for eksempel når robottens vandtank er fuld.",
+      "fields": {
+        "name": {
+          "name": "Opgave",
+          "description": "Hvad der skal gøres."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Valgfrit: navn eller tilknyttet HA-person. Tomt betyder fair fordeling."
+        },
+        "date": {
+          "name": "Dato",
+          "description": "Valgfrit, ellers i dag."
+        },
+        "minutes": {
+          "name": "Varighed",
+          "description": "Planlagte minutter."
+        },
+        "description": {
+          "name": "Beskrivelse",
+          "description": "Valgfrie detaljer."
+        },
+        "priority": {
+          "name": "Prioritet",
+          "description": "Normal som standard."
+        },
+        "checklist": {
+          "name": "Tjekliste",
+          "description": "Valgfrie trin."
+        },
+        "repeat_days": {
+          "name": "Gentag efter dage",
+          "description": "Valgfrit: forfalder igen så mange dage efter udførelse."
+        },
+        "skip_if_open": {
+          "name": "Kun én gang",
+          "description": "Gør intet, så længe en opgave med dette navn er åben."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Tilføj opskrift",
+      "description": "Gemmer en opskrift fra en webside eller den angivne tekst. Samme adresse gemmes aldrig to gange.",
+      "fields": {
+        "url": {
+          "name": "Webadresse",
+          "description": "Offentlig HTTPS-side med opskriften. Alltagshub henter den én gang."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Nødvendig uden webadresse."
+        },
+        "ingredients": {
+          "name": "Ingredienser",
+          "description": "Én pr. linje."
+        },
+        "instructions": {
+          "name": "Tilberedning",
+          "description": "Ét trin pr. linje."
+        },
+        "servings": {
+          "name": "Portioner",
+          "description": "Til hvor mange personer."
+        },
+        "minutes": {
+          "name": "Varighed",
+          "description": "Minutter i alt."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Planlæg måltid",
+      "description": "Tilføjer en ret til madplanen.",
+      "fields": {
+        "title": {
+          "name": "Ret",
+          "description": "En opskrift med samme navn tilknyttes automatisk."
+        },
+        "date": {
+          "name": "Dato",
+          "description": "Valgfrit, ellers i dag."
+        },
+        "slot": {
+          "name": "Måltid",
+          "description": "Aftensmad som standard."
+        },
+        "servings": {
+          "name": "Portioner",
+          "description": "Som standard husstandens størrelse."
+        }
+      }
     }
   },
   "options": {
@@ -182,6 +276,23 @@
     "device_link_missing": {
       "title": "Enhed til en opgave ikke fundet",
       "description": "{count} enhedskobling(er) i Alltagshub-opgaver peger på entiteter, som Home Assistant ikke længere kender: {entity}. Rediger opgaverne i Alltagshub og vælg en anden enhed, ellers afsluttes de ikke længere automatisk."
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Lav",
+        "normal": "Normal",
+        "high": "Høj"
+      }
+    },
+    "meal_slot": {
+      "options": {
+        "breakfast": "Morgenmad",
+        "lunch": "Frokost",
+        "dinner": "Aftensmad",
+        "snack": "Snack"
+      }
     }
   }
 }

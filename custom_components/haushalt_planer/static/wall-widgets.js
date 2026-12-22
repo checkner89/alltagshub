@@ -3,7 +3,7 @@
 export function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
 export function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
 
-import {personStack} from './person-photo.js?v=0.88.1';
+import {personStack} from './person-photo.js?v=0.89.0';
 
 // id, German, English, shown by default, module that must be switched on
 const WIDGETS=[
@@ -11,6 +11,7 @@ const WIDGETS=[
  ['meals','Essensplan','Meal plan',true,'meals_enabled'],
  ['shopping','Einkaufsliste','Shopping list',true,'shopping_enabled'],
  ['weather','Wetter','Weather',false,''],
+ ['tomorrow','Morgen im Blick','Tomorrow at a glance',false,''],
  ['progress','Hubits','Hubits',false,'challenges_enabled'],
  ['missions','Missionen','Missions',false,'challenges_enabled'],
  ['overdue','Überfällige Aufgaben','Overdue tasks',false,''],

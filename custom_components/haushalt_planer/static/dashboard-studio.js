@@ -1,10 +1,11 @@
-import {paintAvatar} from './person-photo.js?v=0.88.1';
-import {renderDailyBrief} from './ai-ui.js?v=0.88.1';
+import {paintAvatar} from './person-photo.js?v=0.89.0';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.89.0';
+import {renderDailyBrief} from './ai-ui.js?v=0.89.0';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.88.1';
+import {navIconSvg} from './design-system.js?v=0.89.0';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -29,6 +30,7 @@ export const STUDIO_WIDGETS=Object.freeze({
  'ai-brief':{group:'organize',icon:'note',size:'m',route:null,module:'aiBrief',settings:[]},
  tasks:{group:'organize',icon:'my-tasks',size:'l',route:'my-tasks',multi:true,settings:['person','range','limit']},
  calendar:{group:'organize',icon:'week',size:'l',route:'week',module:'week',settings:['limit']},
+ tomorrow:{group:'organize',icon:'week',size:'l',route:null,settings:[]},
  family:{group:'organize',icon:'family',size:'m',route:'family',settings:[]},
  overdue:{group:'organize',icon:'notifications',size:'m',route:'week',settings:['person','limit']},
  projects:{group:'organize',icon:'projects',size:'m',route:'projects',module:'projects',settings:['limit']},
@@ -126,7 +128,7 @@ export function studioDevice(p,phoneViewport){
  const mode=p.getAttribute('data-device-mode');
  if(mode==='kiosk')return 'kiosk';
  if(phoneViewport(p))return 'mobile';
- return mode==='tablet'||p.getBoundingClientRect().width<1000?'tablet':'desktop';
+ return mode==='tablet'||(p.renderPass?.width??p.getBoundingClientRect().width)<1000?'tablet':'desktop';
 }
 
 // Rows of tasks a widget shows, filtered by person and range.
@@ -165,7 +167,8 @@ function dashboardScope(p,t,main,h,grid,hero){
    (hero.querySelector('.today-hero-actions')||hero).append(button);
   },
   placeToolbar(entry){(main.querySelector('.today-card-settings')||hero).after(entry)},
-  moreExtras(panel){const fields=h.homeLayoutFields?.(p,t);if(!fields)return;const box=h.el(p,'div');box.className='studio-start-options';box.dataset.studioStartOptions='true';box.append(h.el(p,'h4',t('Startansicht','Start view')),fields);panel.append(box)},
+  moreExtras(panel){const fields=h.homeLayoutFields?.(p,t);if(!fields)return;const box=h.el(p,'div');box.className='studio-start-options';box.dataset.studioStartOptions='true';box.append(h.el(p,'h4',t('Startansicht','Start view')),fields);
+   const evening=h.el(p,'label'),tick=h.el(p,'input');evening.className='studio-evening';tick.type='checkbox';tick.dataset.studioEvening='true';tick.checked=h.todayCards(p).tomorrow;tick.disabled=p.busy||p.demoActive;tick.addEventListener('change',()=>h.setTodayCard(p,'tomorrow',tick.checked));evening.append(tick,h.el(p,'span',t('Abends Morgen im Blick zeigen','Show tomorrow at a glance in the evening')));fields.append(evening);panel.append(box)},
   beforeMount(){
    const legacySettings=main.querySelector('.today-card-settings');
    for(const input of legacySettings?.querySelectorAll('[data-today-card-toggle]')||[])input.closest('label').hidden=true;
@@ -204,8 +207,8 @@ export function renderStudioScope(p,t,main,h,scope){
  });
  const allowed=new Set(Object.entries(STUDIO_WIDGETS).filter(([id,w])=>id==='section'?!!sections:!w.module||enabled[w.module]).map(([id])=>id));
  const familyRoute=routes.has('family')?'family':routes.has('people-view')?'people-view':null;
- const label=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),'ha-link':t('Home Assistant','Home Assistant'),section:t('Seitenbereich','Page section')})[id];
- const describe=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several'),'ha-link':t('Öffnet ein Home-Assistant-Dashboard','Opens a Home Assistant dashboard')})[id];
+ const label=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),tomorrow:t('Morgen im Blick','Tomorrow at a glance'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),'ha-link':t('Home Assistant','Home Assistant'),section:t('Seitenbereich','Page section')})[id];
+ const describe=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),tomorrow:t('Termine, Essen, Einkauf und Aufgaben für morgen','Appointments, meals, shopping and tasks for tomorrow'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several'),'ha-link':t('Öffnet ein Home-Assistant-Dashboard','Opens a Home Assistant dashboard')})[id];
  const groups=[['organize',t('Organisation','Organisation')],['kitchen',t('Küche & Einkauf','Kitchen & shopping')],['home',t('Zuhause','Home')],['motivation',t('Motivation & Schnellzugriff','Motivation & shortcuts')]];
  const deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet','Wall tablet')};
  const legacy=todayCards(p);
@@ -363,6 +366,7 @@ export function renderStudioScope(p,t,main,h,scope){
  const bar=(done,total)=>{const b=el(p,'progress');b.max=Math.max(1,total);b.value=Math.min(done,total);b.className='studio-progress';return b};
  const empty=text=>{const e=el(p,'p',text);e.className='studio-empty-text';return e};
  const renderers={
+  tomorrow(size,s,body){if(edit){body.append(empty(t('Termine, Essen, Einkauf und Aufgaben für morgen','Appointments, meals, shopping and tasks for tomorrow')));return}body.append(tomorrowCard(p,t,{calendars:p.calendarSelection?.()||[],wall:true}))},
   'ai-brief':(size,s,body)=>{if(edit){body.append(empty(t('Tagesbriefing auf Anfrage','Daily briefing on request')));return}renderDailyBrief(p,t,p.templateLanguage|| (t('de','en')),body);if(!body.children.length)body.append(empty(t('Bitte eine KI-Entität in den Einstellungen auswählen.','Choose an AI entity in settings.')))},
   tasks(size,s,body){
    const person=resolvePerson(s),rows=studioTaskRows(data,{person,range:s.range||'today'}),open=rows.filter(x=>!x.done),done=rows.filter(x=>x.done&&(s.range==='week'||x.date===data.today)),late=open.filter(x=>x.date<data.today),limit=s.limit||(size==='xl'?8:5);

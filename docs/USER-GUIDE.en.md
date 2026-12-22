@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.88.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.89.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -195,6 +195,19 @@ Screenshot: [Weather, collection, budget and note widgets](https://raw.githubuse
 - **Saving:** only **Done** saves, **Cancel** discards the draft. The layout is stored in your Home Assistant account and applies to the current device type only: desktop, tablet, phone or wall tablet. On a new device type a fitting layout is generated from an existing one, which you then adjust independently. Every family member has their own start page with their own account.
 - **Wall tablet:** in kiosk mode the clock, weather and discreet view stay above the widgets, with larger type and touch targets.
 
+### Tomorrow at a glance
+
+From 5 pm the start page shows what tomorrow brings: appointments, dinner, what is missing for it, what should be used up and who has which task. If no dinner is planned, Alltagshub suggests one of your own recipes. When something is on between about half past four and half past seven, it looks for a dish of up to 30 minutes first. Food to use up and the preferences and exclusions of the whole household count as well. **Plan it all** plans the dish and puts everything missing on the shopping list. **Another suggestion** offers the next recipe that fits.
+
+Everything is worked out in your Home Assistant, without AI. Appointments come only from the calendars you chose, and events hidden from you never appear. Exclusions are text checks and no proof that a dish is safe.
+
+![Tomorrow at a glance on the start page](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tomorrow.png)
+
+- **Hide the card:** open **Customize start page → More** and switch off **Show tomorrow at a glance in the evening**. The choice applies to this browser.
+- **All day and where you like:** add the widget **Tomorrow at a glance**. The evening card then steps back.
+- **Wall display:** switch on **Tomorrow at a glance** under **Settings → Wall display → Displayed content** or in the live editor. With the discreet view it leaves out titles, and nothing can be planned in kiosk mode.
+- **On your phone:** under **Settings → Members → Assignment & reminders** switch on **A preview of tomorrow in the evening** and choose a time. This needs push notifications for that person.
+
 ### Customize every page
 
 Every page, for example Shopping, Calendar, Recipes, Pantry, Finances or Family, has **Customize page** in its heading. It opens the same edit bar as the start page.
@@ -302,6 +315,8 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 ![Recurrence preview](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-task-rhythm.png)
 
 **Repeat after completion:** Under **Recurrence**, choose "After completion". Set after how many days, weeks or months the task is due again, counted from the day it was last completed. If it is done late, the next due date moves with it. **Start date** is the first due date; the task is planned on the first allowed weekday from its due date. While a due occurrence is still open, Alltagshub plans no further one. If you untick it again, the follow-up that was already planned disappears. Good for things like changing a filter or feeding the plants.
+
+**Minimum gap:** When a task is done earlier one week and later the next, two occurrences can follow each other quickly. Under **Recurrence** enter how many days should stay free after completion. Scheduling then takes the next allowed day. Without a value nothing changes.
 
 **Device as assignee:** Under **Scheduling rules → Assignee type**, choose "Device" instead of "Person", for example a robot vacuum, and pick the **Assigned device**. **Machine runtime (min)** records how long the device runs. **Human effort (min)** is the time a person still spends, such as clearing the floor. With 0 minutes nobody gets the task: it counts towards no time budget, does not show up as unassigned, and the plan shows the device name. With human effort, Alltagshub assigns that part to a person as usual. If the device is unavailable in Home Assistant, the assignment is kept and the task shows a note. The task is ticked off by hand or automatically through the device link (see below). Alltagshub does not start the device itself; use your own Home Assistant automation for that, see [Automation recipes](#automation-recipes).
 
@@ -609,7 +624,11 @@ In **Settings**, open **Modules** and turn on **Progress and missions**. Switchi
 
 **Rewards.** Type and dates describe an agreement on the current account. Both boundary dates are included. Empty dates impose no time limit. Family items do not transfer points between accounts. Profile and avatar offers grant no permissions. An administrator can assign agreed offers to linked adult accounts through unlocked user management, with or without approval. Members can request or withdraw a reward. Points are debited only on approval; administrators see the offers and requests they manage, not unrelated personal rewards or the balance. Authorised administrators can correct a balance with a recorded reason. Correct your own balance under **Settings → General → Progress & Hubits**. Household backups retain requests; restoring cancels pending requests to prevent accidental repeat approval.
 
-**Feedback.** Enable in-app messages in your profile. Weekly limits apply per session and calendar week. Personal events require household sharing in Family Game and your own separate consent. Events contain no names or titles. Home Assistant can see the time and type. Everyone involved must consent before a shared mission can generate an event. Quiet hours suppress feedback in the Home Assistant time zone without replaying it later.
+**Rewards that switch a device.** An administrator can connect a reward with a TV, a console on a smart plug or a lamp, for example "30 minutes of TV". Open **Users & devices → the person → Manage child reward world** (for adults **Manage agreed rewards**), choose the device under **Unlocks a device** and enter the minutes. The child requests the reward, you approve it, and the device turns on. After the time it turns off by itself, also after a restart of Home Assistant. Everyone involved sees the time left, and you can end it earlier with **Stop now**. If the device is unavailable, the approval is refused and no points are lost. The device can still be used by hand, so this is an agreement and not a lock.
+
+![A running reward in the administration](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-reward-device.png)
+
+**Feedback.** Enable in-app messages in your profile. Weekly limits apply per session and calendar week. Personal events require household sharing in Family Game and your own separate consent. These events contain no names or titles. Only the separate event for redeemed rewards does, and only if an administrator switches it on. Home Assistant can see the time and type. Everyone involved must consent before a shared mission can generate an event. Quiet hours suppress feedback in the Home Assistant time zone without replaying it later.
 
 `alltagshub_achievement_unlocked` · `alltagshub_challenge_completed` · `alltagshub_level_up` · `alltagshub_reward_redeemed` · `alltagshub_reward_requested`
 
@@ -835,6 +854,8 @@ For a photo, choose **Own picture** and upload it. **Soften picture** makes it c
 
 ![Switch profiles next to the exit button](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-switch.png)
 
+**Old and slow tablets:** Alltagshub draws only what is visible on the wall display and measures how long a page takes. If a device is clearly slow, motion and blur are switched off there. Choose it yourself under **Device settings → Effects**: Automatic, All or **Calm and fast**. The choice and the measurement stay in this browser.
+
 **Display options:** Configure high contrast, e-ink, shapes and patterns, font, text scale up to 160%, larger touch targets, reduced motion, background and card opacity. E-ink and high contrast force opaque cards. E-ink/reduced motion suppress video, external animated content and animations, with still images for cameras. Named wall profiles can override the shared options.
 
 **Child lock:** Set a PIN of 4 to 8 digits under **Child lock (PIN)**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role. Leaving the wall display always checks the lock status again. If Home Assistant is unavailable, the wall display stays active; select **Try again** after reconnecting. Account or access-session changes clear the wall display, PIN entry and cached calendar and photo data. Delayed responses from a previous session or media selection are discarded. Enter PIN digits using the keyboard, use Backspace to remove a digit, or Escape to cancel the PIN dialog without leaving wall mode. The browser may first use Escape to exit native fullscreen; wall mode and the PIN lock remain active. Tab stays in the active view. The screensaver can also be dismissed using the keyboard.
@@ -895,9 +916,33 @@ Optional settings protection is under Password & security; enter the new passwor
 
 After selecting a HA entity in task planning, **Capture previous state** and **Capture new state** copy the currently observed state into the draft. Observe a successful device operation yourself, use two distinct valid states and explicitly save. Replacing an existing value requires confirmation. No device is controlled and state capture is not proof of successful execution.
 
-Under Tasks → Edit → **Automatic completion**, expandable examples explain safe device links. A robot vacuum must reliably confirm successful cleaning and a washing machine must confirm program completion; docking or a drop in power alone is insufficient. Choose actual entities and states manually and test before saving. No devices are controlled.
+Under Tasks → Edit → **Automatic completion**, expandable examples explain safe device links. A robot vacuum must reliably confirm successful cleaning and a washing machine must confirm program completion; docking or a drop in power alone is insufficient. Choose actual entities and states manually and test before saving. This link itself controls no devices.
 
 Under Devices & services → Alltagshub, find native sensors for tasks, shopping, pantry, maintenance and meals. The recipe title sensor is disabled by default for privacy. Use entities in your own HA dashboards and automations. Reminders and automatic task completion require explicit configuration.
+
+### Devices create tasks
+
+The washing machine is done, and "Hang up the laundry" is on the list of someone who is at home. You need no automation and no YAML.
+
+1. Open **Settings → General → Devices, lights & voice** and tap **Connect a device**.
+2. Choose washing machine, dryer, dishwasher or another device. Alltagshub suggests a matching sensor from Home Assistant.
+3. Choose when it is done. For a status sensor that is a state such as "finished". For a power meter it is a value, for example below 5 watts for 3 minutes. The value has to be above it first, so only a real run counts.
+4. Choose what is to do and who does it: whoever is home, shared fairly or always the same person.
+
+![Connect a washing machine](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-device-task.png)
+
+- **Whoever is home** uses the people from Home Assistant that you linked under Members. If nobody is there, the task waits and the first person to come home gets it.
+- Only one task of a kind is open at a time. Without **Several times a day as well** there is at most one per day.
+- During household vacations no tasks are created. The device itself is never switched.
+- You can change the same options in the task editor under **Intelligent task assignment**.
+
+### Celebrate with lights and a voice
+
+Under **Settings → General → Devices, lights & voice** switch on **Celebrate achievements**. Choose lamps, a colour, a voice and speakers, and when to celebrate: all tasks of the day are done, someone has finished everything, a reward is redeemed or there is a new level. The last one appears once progress events for Home Assistant are switched on. After a few seconds the lamps are exactly as before.
+
+![Settings for celebrations](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-celebrations.png)
+
+Celebrations are off at first and only run between the times you set, 8 am to 8 pm by default. Names are only spoken if you allow it. Some voices use a service on the internet, and the sentence is sent there. With a local voice such as Piper it stays at home. **Try it now** plays the celebration once.
 
 ### Lists, calendars, actions and events
 
@@ -925,9 +970,22 @@ data:
 
 `complete_task` completes the matching open task of this week, today first, and returns task, person and date. `haushalt_planer.add_shopping_item` with `name` and optional `quantity` adds an item. Typical uses: an NFC tag on the bin, a button at the door or “robot vacuum finished” as a trigger.
 
-**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included.
+`add_task` creates a task, for example when the vacuum's water tank is empty:
 
-Native entities still follow Home Assistant permissions. Direct user calls to the two actions also require an active Alltagshub account with unrestricted shared access and no personal session requirement. Restricted accounts and password-protected households must use the authorized panel. Home Assistant automations without a user context continue to work.
+```yaml
+action: haushalt_planer.add_task
+data:
+  name: Refill the water tank
+  person: Alex               # optional, shared fairly without it
+  minutes: 5                 # optional
+  skip_if_open: true         # nothing happens while it is still open
+```
+
+`add_recipe` saves a recipe from a public web page (`url`) or from `title`, `ingredients` and `instructions`. With `url`, your Home Assistant fetches that page once. The same address is never saved twice. `plan_meal` adds a dish to the meal plan with `title` and optional `date`, `slot` and `servings`. A recipe of the same name is linked. All fields are described in Home Assistant under **Developer tools → Actions**.
+
+**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) tells your automations who redeemed what. It is off at first, because every automation can read these names. Switch it on under **Settings → General → Devices, lights & voice → For your own automations**.
+
+Native entities still follow Home Assistant permissions. Direct user calls to these actions also require an active Alltagshub account with unrestricted shared access and no personal session requirement. Restricted accounts and password-protected households must use the authorized panel. Home Assistant automations without a user context continue to work.
 
 ### Voice questions with Assist
 

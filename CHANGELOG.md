@@ -2,6 +2,35 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.89.0
+
+See tomorrow at a glance, let your devices create tasks and turn a reward into real screen time. Slow wall tablets run more smoothly.
+
+### New
+
+- **Start page:** From 5 pm, "Tomorrow at a glance" shows appointments, dinner, missing ingredients, food to use up and tasks. If no dinner is planned, you get a suggestion from your own recipes. One tap plans it and fills the shopping list. Everything is worked out in your Home Assistant, without AI.
+- **Wall display:** The same overview is available as a widget. The discreet view leaves out titles.
+- **Reminders:** Get the preview of tomorrow on your phone in the evening.
+- **Devices, lights & voice:** The washing machine is done and "Hang up the laundry" is on the list of someone who is at home. You set this up in the settings, without YAML. It also works with a power meter.
+- **Devices, lights & voice:** Celebrate finished days and redeemed rewards with lamps and an announcement. Afterwards the lamps are as before. Off at first.
+- **Rewards:** Connect a reward with a device, for example 30 minutes of TV. Once you approve it, the device turns on, and after the time it turns off by itself.
+- **Tasks:** Choose how many days should stay free after completion before a task comes back.
+- **Tasks:** "Whoever is home" is a new way to share tasks.
+- **Home Assistant:** The actions `add_task`, `add_recipe` and `plan_meal` create tasks, recipes and meals from your automations. The new event `alltagshub_reward_granted` says who redeemed what. It is off at first, because every automation can read these names.
+
+### Improved
+
+- **Wall display:** Pages are drawn in one go and only where something is visible, so taps respond faster on slow tablets.
+- **Device settings:** The new choice Effects has Automatic, All and Calm and fast. Automatic switches off motion and blur when a device is clearly slow.
+- **Languages:** Older texts that were still in English now appear in French, Dutch, Polish, Danish, Spanish, Italian and Swedish.
+
+### Under the hood
+
+- Measured with a processor slowed down six times: redrawing the wall display takes about 80 instead of 355 milliseconds, the start page, calendar and shopping list about 170 to 230 instead of 290 to 430.
+- A running reward survives a restart, and the device still turns off on time.
+- Backups keep running rewards but never restore the link to a device.
+- New tests cover device tasks, rewards, celebrations, tomorrow at a glance and the calm display.
+
 ## 0.88.1
 
 Ready-made landscapes for the wall display, profile pictures at meals and tidier distances on several pages.

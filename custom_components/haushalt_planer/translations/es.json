@@ -156,6 +156,100 @@
           "description": "Tipo de entrada."
         }
       }
+    },
+    "add_task": {
+      "name": "Añadir tarea",
+      "description": "Crea una tarea en Alltagshub, por ejemplo cuando el depósito del robot está lleno.",
+      "fields": {
+        "name": {
+          "name": "Tarea",
+          "description": "Qué hay que hacer."
+        },
+        "person": {
+          "name": "Persona",
+          "description": "Opcional: nombre o persona de HA vinculada. Vacío reparte de forma justa."
+        },
+        "date": {
+          "name": "Fecha",
+          "description": "Opcional, por defecto hoy."
+        },
+        "minutes": {
+          "name": "Duración",
+          "description": "Minutos previstos."
+        },
+        "description": {
+          "name": "Descripción",
+          "description": "Detalles opcionales."
+        },
+        "priority": {
+          "name": "Prioridad",
+          "description": "Normal por defecto."
+        },
+        "checklist": {
+          "name": "Lista de comprobación",
+          "description": "Pasos opcionales."
+        },
+        "repeat_days": {
+          "name": "Repetir tras días",
+          "description": "Opcional: vuelve a tocar tantos días después de hacerla."
+        },
+        "skip_if_open": {
+          "name": "Solo una vez",
+          "description": "No hace nada mientras haya una tarea abierta con este nombre."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Añadir receta",
+      "description": "Guarda una receta de una página web o del texto indicado. Nunca dos veces la misma dirección.",
+      "fields": {
+        "url": {
+          "name": "Dirección web",
+          "description": "Página HTTPS pública de la receta. Alltagshub la consulta una vez."
+        },
+        "title": {
+          "name": "Título",
+          "description": "Necesario sin dirección web."
+        },
+        "ingredients": {
+          "name": "Ingredientes",
+          "description": "Uno por línea."
+        },
+        "instructions": {
+          "name": "Preparación",
+          "description": "Un paso por línea."
+        },
+        "servings": {
+          "name": "Raciones",
+          "description": "Para cuántas personas."
+        },
+        "minutes": {
+          "name": "Duración",
+          "description": "Minutos en total."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Planificar comida",
+      "description": "Añade un plato al plan de comidas.",
+      "fields": {
+        "title": {
+          "name": "Plato",
+          "description": "Una receta con el mismo nombre se vincula automáticamente."
+        },
+        "date": {
+          "name": "Fecha",
+          "description": "Opcional, por defecto hoy."
+        },
+        "slot": {
+          "name": "Comida",
+          "description": "Cena por defecto."
+        },
+        "servings": {
+          "name": "Raciones",
+          "description": "Por defecto, las personas del hogar."
+        }
+      }
     }
   },
   "options": {
@@ -182,6 +276,23 @@
     "device_link_missing": {
       "title": "No se encuentra el dispositivo de una tarea",
       "description": "{count} vínculo(s) de dispositivo en tareas de Alltagshub apuntan a entidades que Home Assistant ya no conoce: {entity}. Edita las tareas en Alltagshub y elige otro dispositivo; si no, ya no se completarán automáticamente."
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Baja",
+        "normal": "Normal",
+        "high": "Alta"
+      }
+    },
+    "meal_slot": {
+      "options": {
+        "breakfast": "Desayuno",
+        "lunch": "Almuerzo",
+        "dinner": "Cena",
+        "snack": "Tentempié"
+      }
     }
   }
 }

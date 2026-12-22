@@ -214,9 +214,10 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         tree=ast.parse((ROOT/"__init__.py").read_text())
         self.functions={n.name:n for n in tree.body if isinstance(n,ast.AsyncFunctionDef)}
         from household_test.rewards import adult_reward_summary,adjust_points
-        self.namespace={"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"vehicle_member_actions":vehicle_member_actions,"adult_reward_summary":adult_reward_summary,"adjust_points":adjust_points}
+        from household_test import reward_devices
+        self.namespace={"reward_devices":reward_devices,"check_reward_device":lambda hass,p:None,"announce_rewards":lambda *args:None,"asyncio":asyncio,"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"vehicle_member_actions":vehicle_member_actions,"adult_reward_summary":adult_reward_summary,"adjust_points":adjust_points}
         for name,node in self.functions.items():
-            if name=="authorize" or name.startswith("ws_"):
+            if name in ("authorize","start_rewards","switch_reward","stop_reward") or name.startswith("ws_"):
                 node=deepcopy(node); node.decorator_list=[]
                 exec(compile(ast.Module(body=[node],type_ignores=[]),"<actual endpoints>","exec"),self.namespace)
         self.user=user("member")
@@ -228,7 +229,8 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_blocked_account_cannot_read_or_write_any_endpoint(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"blocked"})
         names=[n for n in self.functions if n.startswith("ws_") and n!="ws_access"]
-        self.assertEqual(len(names),25)
+        self.assertEqual(len(names),26)
+        self.assertIn('ws_home',names)
         self.assertIn('ws_spritmonitor',names)
         self.assertIn("ws_calendar_plan",names)
         self.assertIn('ws_bank',names)

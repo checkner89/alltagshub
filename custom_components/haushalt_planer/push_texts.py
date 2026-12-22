@@ -8,6 +8,13 @@ PUSH_LANGUAGES=('de','en','fr','nl','pl','da','es','it','sv')
 
 #        English key: (fr, nl, pl, da, es, it, sv)
 _TEXTS={
+ 'New task for you':('Nouvelle tâche pour toi','Nieuwe taak voor jou','Nowe zadanie dla ciebie','Ny opgave til dig','Nueva tarea para ti','Nuova attività per te','Ny uppgift till dig'),
+ 'Tomorrow at a glance':("Demain en un coup d'œil",'Morgen in één oogopslag','Jutro w skrócie','I morgen på et øjeblik','Mañana de un vistazo','Domani in breve','I morgon i korthet'),
+ 'Meals':('Repas','Maaltijden','Posiłki','Måltider','Comidas','Pasti','Måltider'),
+ 'Dinner idea':('Idée pour le dîner','Idee voor het avondeten','Pomysł na kolację','Idé til aftensmad','Idea para la cena','Idea per la cena','Förslag till middag'),
+ 'Still missing':('Il manque encore','Ontbreekt nog','Jeszcze brakuje','Mangler stadig','Aún falta','Manca ancora','Saknas ännu'),
+ 'Use soon':('À utiliser bientôt','Binnenkort gebruiken','Zużyj wkrótce','Brug snart','Usar pronto','Da usare presto','Använd snart'),
+ 'Your tasks':('Tes tâches','Jouw taken','Twoje zadania','Dine opgaver','Tus tareas','Le tue attività','Dina uppgifter'),
  ' more':(' de plus',' meer',' więcej',' mere',' más',' in più',' till'),
  'Alltagshub – daily overview':('Alltagshub – aperçu du jour','Alltagshub – dagoverzicht','Alltagshub – przegląd dnia','Alltagshub – dagsoversigt','Alltagshub – resumen del día','Alltagshub – riepilogo del giorno','Alltagshub – dagsöversikt'),
  'Tasks today':('Tâches du jour','Taken vandaag','Zadania na dziś','Opgaver i dag','Tareas de hoy','Attività di oggi','Uppgifter i dag'),

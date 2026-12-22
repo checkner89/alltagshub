@@ -156,6 +156,100 @@
           "description": "Posttyp."
         }
       }
+    },
+    "add_task": {
+      "name": "Lägg till uppgift",
+      "description": "Skapar en uppgift i Alltagshub, till exempel när robotens vattentank är full.",
+      "fields": {
+        "name": {
+          "name": "Uppgift",
+          "description": "Vad som ska göras."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Valfritt: namn eller länkad HA-person. Tomt betyder rättvis fördelning."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Valfritt, annars i dag."
+        },
+        "minutes": {
+          "name": "Tid",
+          "description": "Planerade minuter."
+        },
+        "description": {
+          "name": "Beskrivning",
+          "description": "Valfria detaljer."
+        },
+        "priority": {
+          "name": "Prioritet",
+          "description": "Normal om inget anges."
+        },
+        "checklist": {
+          "name": "Checklista",
+          "description": "Valfria steg."
+        },
+        "repeat_days": {
+          "name": "Upprepa efter dagar",
+          "description": "Valfritt: förfaller igen så många dagar efter att den gjorts."
+        },
+        "skip_if_open": {
+          "name": "Bara en gång",
+          "description": "Gör ingenting så länge en uppgift med namnet är öppen."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Lägg till recept",
+      "description": "Sparar ett recept från en webbsida eller angiven text. Samma adress sparas aldrig två gånger.",
+      "fields": {
+        "url": {
+          "name": "Webbadress",
+          "description": "Offentlig HTTPS-sida med receptet. Alltagshub hämtar den en gång."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Krävs utan webbadress."
+        },
+        "ingredients": {
+          "name": "Ingredienser",
+          "description": "En per rad."
+        },
+        "instructions": {
+          "name": "Tillagning",
+          "description": "Ett steg per rad."
+        },
+        "servings": {
+          "name": "Portioner",
+          "description": "För hur många personer."
+        },
+        "minutes": {
+          "name": "Tid",
+          "description": "Minuter totalt."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Planera måltid",
+      "description": "Lägger till en rätt i matplanen.",
+      "fields": {
+        "title": {
+          "name": "Rätt",
+          "description": "Ett recept med samma namn länkas automatiskt."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Valfritt, annars i dag."
+        },
+        "slot": {
+          "name": "Måltid",
+          "description": "Middag om inget anges."
+        },
+        "servings": {
+          "name": "Portioner",
+          "description": "Annars antalet i hushållet."
+        }
+      }
     }
   },
   "options": {
@@ -182,6 +276,23 @@
     "device_link_missing": {
       "title": "Enhet för en uppgift hittades inte",
       "description": "{count} enhetskoppling(ar) i Alltagshub-uppgifter pekar på entiteter som Home Assistant inte längre känner till: {entity}. Redigera uppgifterna i Alltagshub och välj en annan enhet, annars slutförs de inte längre automatiskt."
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Låg",
+        "normal": "Normal",
+        "high": "Hög"
+      }
+    },
+    "meal_slot": {
+      "options": {
+        "breakfast": "Frukost",
+        "lunch": "Lunch",
+        "dinner": "Middag",
+        "snack": "Mellanmål"
+      }
     }
   }
 }

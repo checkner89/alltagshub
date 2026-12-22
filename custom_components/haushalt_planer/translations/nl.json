@@ -156,6 +156,100 @@
           "description": "Soort invoer."
         }
       }
+    },
+    "add_task": {
+      "name": "Taak toevoegen",
+      "description": "Maakt een taak in Alltagshub, bijvoorbeeld als de watertank van de robot vol is.",
+      "fields": {
+        "name": {
+          "name": "Taak",
+          "description": "Wat er moet gebeuren."
+        },
+        "person": {
+          "name": "Persoon",
+          "description": "Optioneel: naam of gekoppelde HA-persoon. Leeg betekent eerlijk verdelen."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Optioneel, standaard vandaag."
+        },
+        "minutes": {
+          "name": "Duur",
+          "description": "Geplande minuten."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "Optionele details."
+        },
+        "priority": {
+          "name": "Prioriteit",
+          "description": "Standaard normaal."
+        },
+        "checklist": {
+          "name": "Checklist",
+          "description": "Optionele stappen."
+        },
+        "repeat_days": {
+          "name": "Herhalen na dagen",
+          "description": "Optioneel: zoveel dagen na afronding opnieuw."
+        },
+        "skip_if_open": {
+          "name": "Slechts één keer",
+          "description": "Doet niets zolang een taak met deze naam open staat."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Recept toevoegen",
+      "description": "Bewaart een recept van een webpagina of uit de opgegeven tekst. Hetzelfde adres nooit dubbel.",
+      "fields": {
+        "url": {
+          "name": "Webadres",
+          "description": "Openbare HTTPS-pagina van het recept. Alltagshub haalt die één keer op."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Nodig zonder webadres."
+        },
+        "ingredients": {
+          "name": "Ingrediënten",
+          "description": "Eén per regel."
+        },
+        "instructions": {
+          "name": "Bereiding",
+          "description": "Eén stap per regel."
+        },
+        "servings": {
+          "name": "Porties",
+          "description": "Voor hoeveel personen."
+        },
+        "minutes": {
+          "name": "Duur",
+          "description": "Minuten in totaal."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Maaltijd plannen",
+      "description": "Zet een gerecht in het maaltijdplan.",
+      "fields": {
+        "title": {
+          "name": "Gerecht",
+          "description": "Een recept met dezelfde naam wordt automatisch gekoppeld."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Optioneel, standaard vandaag."
+        },
+        "slot": {
+          "name": "Maaltijd",
+          "description": "Standaard avondeten."
+        },
+        "servings": {
+          "name": "Porties",
+          "description": "Standaard het aantal gezinsleden."
+        }
+      }
     }
   },
   "options": {
@@ -182,6 +276,23 @@
     "device_link_missing": {
       "title": "Apparaat voor een taak niet gevonden",
       "description": "{count} apparaatkoppeling(en) in Alltagshub-taken verwijzen naar entiteiten die Home Assistant niet meer kent: {entity}. Bewerk de taken in Alltagshub en kies een ander apparaat, anders worden ze niet meer automatisch afgerond."
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Laag",
+        "normal": "Normaal",
+        "high": "Hoog"
+      }
+    },
+    "meal_slot": {
+      "options": {
+        "breakfast": "Ontbijt",
+        "lunch": "Lunch",
+        "dinner": "Avondeten",
+        "snack": "Snack"
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.88.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.89.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Einstellungen:** Bei ungespeicherten Änderungen kannst du **Verwerfen** oder **Änderungen speichern** wählen. Verwerfen bleibt im gewählten Einstellungsbereich. In der Einkaufsliste findest du die Einkaufsreihenfolge und Listenverwaltung unter der Listenauswahl.
 
@@ -195,6 +195,19 @@ Screenshot: [Widgets für Wetter, Abfuhr, Budget und Notiz](https://raw.githubus
 - **Speichern:** Erst **Fertig** speichert, **Abbrechen** verwirft den Entwurf. Das Layout liegt in deinem Home-Assistant-Konto und gilt nur für die aktuelle Geräteart: Desktop, Tablet, Smartphone oder Wandtablet. Öffnest du die Startseite auf einer neuen Geräteart, wird aus einem vorhandenen Layout automatisch ein passendes erzeugt, das du dort unabhängig anpasst. Jedes Familienmitglied hat mit seinem eigenen Konto eine eigene Startseite.
 - **Wandtablet:** Im Kiosk-Modus bleiben Uhr, Wetter und die diskrete Ansicht über den Widgets. Schrift und Bedienflächen sind dort größer.
 
+### Morgen im Blick
+
+Ab 17 Uhr zeigt die Startseite, was morgen ansteht: Termine, Abendessen, was dafür fehlt, was bald weg muss und wer welche Aufgabe hat. Ist noch kein Abendessen geplant, schlägt Alltagshub eines eurer eigenen Rezepte vor. Steht zwischen etwa halb fünf und halb acht etwas an, sucht es zuerst ein Gericht bis 30 Minuten. Auch Vorräte, die bald ablaufen, und die Vorlieben und Ausschlüsse des ganzen Haushalts zählen mit. **Alles übernehmen** plant das Gericht und setzt alles Fehlende auf die Einkaufsliste. **Anderer Vorschlag** zeigt das nächste passende Rezept.
+
+Alles wird in eurem Home Assistant berechnet, ohne KI. Termine kommen nur aus den Kalendern, die du ausgewählt hast. Vor dir ausgeblendete Termine erscheinen nie. Ausschlüsse sind ein Textabgleich und kein Nachweis der Verträglichkeit.
+
+![Morgen im Blick auf der Startseite](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tomorrow.png)
+
+- **Karte ausblenden:** Öffne **Startseite anpassen → Mehr** und schalte **Abends Morgen im Blick zeigen** aus. Die Auswahl gilt für diesen Browser.
+- **Den ganzen Tag und wo du magst:** Füge das Widget **Morgen im Blick** ein. Die Abendkarte tritt dann zurück.
+- **Wanddisplay:** Schalte **Morgen im Blick** unter **Einstellungen → Wanddisplay → Angezeigte Inhalte** oder im Live-Editor ein. In der diskreten Ansicht fehlen die Titel, und im Kioskmodus lässt sich nichts einplanen.
+- **Aufs Handy:** Schalte unter **Einstellungen → Mitglieder → Aufgabenverteilung & Erinnerungen** die Option **Abends eine Vorschau auf morgen** ein und wähle die Uhrzeit. Dafür müssen Push-Benachrichtigungen für die Person an sein.
+
 ### Jede Seite anpassen
 
 Auf jeder Seite, etwa Einkauf, Kalender, Rezepte, Vorräte, Finanzen oder Familie, steht oben rechts **Seite anpassen**. Es öffnet dieselbe Bearbeitungsleiste wie auf der Startseite.
@@ -302,6 +315,8 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 ![Vorschau der Wiederholung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-task-rhythm.png)
 
 **Wiederholung nach Erledigung:** Unter **Wiederholung** gibt es „Nach Erledigung“. Du legst fest, nach wie vielen Tagen, Wochen oder Monaten die Aufgabe wieder fällig wird, gezählt ab dem Tag, an dem sie zuletzt erledigt wurde. Wird sie später erledigt, verschiebt sich auch die nächste Fälligkeit. **Startdatum** ist die erste Fälligkeit; geplant wird am ersten erlaubten Wochentag ab der Fälligkeit. Solange eine fällige Aufgabe offen ist, plant Alltagshub keine weitere ein. Nimmst du das Abhaken zurück, verschwindet die schon geplante Folgeaufgabe wieder. Gut geeignet für Dinge wie Filter wechseln oder Pflanzen düngen.
+
+**Mindestabstand:** Wird eine Aufgabe mal früher und mal später erledigt, kann die nächste sehr schnell folgen. Trage unter **Wiederholung** ein, wie viele Tage nach dem Erledigen mindestens frei bleiben sollen. Die Planung nimmt dann den nächsten erlaubten Tag. Ohne Eintrag bleibt alles wie bisher.
 
 **Gerät als Zuständiger:** Unter **Planungsregeln → Zuständigkeitsart** wählst du statt „Person“ auch „Gerät“, zum Beispiel einen Saugroboter, und darunter das **zuständige Gerät**. **Maschinenlaufzeit (Min.)** hält fest, wie lange das Gerät läuft. **Menschlicher Aufwand (Min.)** ist die Zeit, die trotzdem bei einer Person anfällt, etwa den Boden freiräumen. Bei 0 Minuten bekommt niemand die Aufgabe: Sie zählt bei keinem Zeitbudget, erscheint nicht als „nicht zugeteilt“, und im Plan steht der Gerätename. Mit menschlichem Aufwand verteilt Alltagshub diesen Teil wie gewohnt an eine Person. Ist das Gerät in Home Assistant nicht verfügbar, bleibt die Zuordnung erhalten und die Aufgabe zeigt einen Hinweis. Abgehakt wird die Aufgabe von Hand oder automatisch über die Geräteverknüpfung (siehe unten). Alltagshub startet das Gerät nicht selbst; dafür brauchst du eine eigene Automation in Home Assistant, siehe [Automationsrezepte](#automationsrezepte).
 
@@ -609,7 +624,11 @@ Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Fortschri
 
 **Belohnungskatalog.** Typ und Zeitraum beschreiben eine Vereinbarung auf dem jeweiligen Konto. Anfangs- und Enddatum zählen mit. Ohne Datum gilt keine zeitliche Grenze. Einträge der Art Familie übertragen keine Punkte zwischen Konten. Profil- und Avatarangebote schalten keine Rechte frei. In der entsperrten Benutzerverwaltung können Admins einem verknüpften Erwachsenenkonto gemeinsam vereinbarte Angebote mit oder ohne Freigabe zuweisen. Bei einer Freigabe wählt das Mitglied Anfragen oder Zurückziehen. Die Punkte werden erst bei Genehmigung abgezogen. Admins sehen dabei lediglich ihre verwalteten Angebote und Anfragen, nicht den übrigen persönlichen Shop oder das Guthaben. Berechtigte Admins können das Guthaben mit Begründung korrigieren. Das eigene Guthaben korrigierst du unter **Einstellungen → Allgemein → Fortschritt & Hubits**. Anfragen werden mit der Haushaltssicherung gespeichert. Beim Wiederherstellen werden noch offene Anfragen zurückgezogen, damit keine Freigabe versehentlich wiederholt wird.
 
-**Rückmeldungen.** Aktiviere Hinweise im Profil. Bei wöchentlicher Begrenzung gilt diese pro Sitzung und Kalenderwoche. Ruhezeiten unterdrücken Hinweise anhand der Home-Assistant-Zeitzone, ohne sie nachträglich einzublenden. Für persönliche Ereignisse sind die Haushaltsfreigabe im Familienspiel und zusätzlich deine eigene Zustimmung nötig. Die Ereignisse enthalten keine Namen oder Titel. Zeitpunkt und Art bleiben in Home Assistant sichtbar. Für eine gemeinsame Mission müssen alle Beteiligten zugestimmt haben.
+**Belohnungen, die ein Gerät schalten.** Administratoren können eine Belohnung mit einem Fernseher, einer Konsole an einer smarten Steckdose oder einer Lampe verbinden, zum Beispiel „30 Minuten Fernsehen“. Öffne **Benutzer & Geräte → die Person → Kinder-Belohnungswelt verwalten** (bei Erwachsenen **Gemeinsame Belohnungen verwalten**), wähle das Gerät unter **Schaltet ein Gerät frei** und trage die Minuten ein. Das Kind fragt die Belohnung an, du gibst sie frei, und das Gerät geht an. Nach der Zeit geht es von selbst wieder aus, auch nach einem Neustart von Home Assistant. Alle Beteiligten sehen die Restzeit, und du kannst sie mit **Jetzt beenden** früher beenden. Ist das Gerät nicht erreichbar, wird die Freigabe abgelehnt und es gehen keine Punkte verloren. Von Hand lässt sich das Gerät weiter bedienen. Es ist also eine Vereinbarung und keine Sperre.
+
+![Eine laufende Belohnung in der Verwaltung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-reward-device.png)
+
+**Rückmeldungen.** Aktiviere Hinweise im Profil. Bei wöchentlicher Begrenzung gilt diese pro Sitzung und Kalenderwoche. Ruhezeiten unterdrücken Hinweise anhand der Home-Assistant-Zeitzone, ohne sie nachträglich einzublenden. Für persönliche Ereignisse sind die Haushaltsfreigabe im Familienspiel und zusätzlich deine eigene Zustimmung nötig. Die Diese Ereignisse enthalten keine Namen oder Titel. Nur das getrennte Ereignis für eingelöste Belohnungen enthält sie, und nur wenn eine Administratorin oder ein Administrator es einschaltet. Zeitpunkt und Art bleiben in Home Assistant sichtbar. Für eine gemeinsame Mission müssen alle Beteiligten zugestimmt haben.
 
 `alltagshub_achievement_unlocked` · `alltagshub_challenge_completed` · `alltagshub_level_up` · `alltagshub_reward_redeemed` · `alltagshub_reward_requested`
 
@@ -835,6 +854,8 @@ Für ein Foto wählst du **Eigenes Bild** und lädst es hoch. **Bild abschwäche
 
 ![Profilwechsel neben dem Ausgang](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-switch.png)
 
+**Alte und langsame Tablets:** Alltagshub zeichnet auf dem Wanddisplay nur, was zu sehen ist, und misst, wie lange eine Seite braucht. Ist ein Gerät deutlich zu langsam, gehen dort Bewegungen und Unschärfe aus. Selbst wählen kannst du es unter **Geräteeinstellungen → Effekte**: Automatisch, Alle oder **Ruhig und schnell**. Auswahl und Messung bleiben in diesem Browser.
+
 **Anzeige:** Je Display sind hoher Kontrast, E-Ink, zusätzliche Muster und Formen, Schriftart, Textgröße bis 160 %, größere Touch-Ziele, reduzierte Bewegung, Hintergrund und Kartendeckkraft einstellbar. E-Ink und hoher Kontrast erzwingen undurchsichtige Karten. E-Ink/reduzierte Bewegung unterdrücken Videos und externe bewegte Inhalte sowie Animationen; Kameras zeigen Standbilder. Für ein benanntes Wandprofil lassen sich die gemeinsamen Einstellungen überschreiben.
 
 **Kindersperre:** Unter **Kindersperre (PIN)** eine PIN mit 4 bis 8 Ziffern setzen. Wer den Wandmodus verlassen will, muss sie dann eingeben. Home Assistant prüft die PIN, gespeichert wird nur ein gesalzener Hash, und nach fünf Fehlversuchen wartet das Tablet eine Minute. Die PIN hält Kinder in der Wandansicht. Sie ist keine Zugriffskontrolle: Was das Tablet-Konto ändern darf, entscheiden sein Home-Assistant-Konto und seine Alltagshub-Rolle. Beim Verlassen wird der Sperrstatus stets neu abgefragt. Ist Home Assistant nicht erreichbar, bleibt der Wandmodus aktiv; über **Erneut versuchen** kannst du den Status nach Wiederverbindung prüfen. Beim Wechsel des Kontos oder der Zugriffssitzung werden Wandmodus, PIN-Eingabe und zwischengespeicherte Kalender- und Fotodaten verworfen. Ein verzögertes Ergebnis aus einer früheren Sitzung oder Medienauswahl wird nicht mehr angezeigt. Die PIN lässt sich auch über die Tastatur eingeben; Rücktaste löscht eine Ziffer, Escape schließt den PIN-Dialog, ohne den Wandmodus zu verlassen. Im Browser-Vollbild kann Escape zuerst das Vollbild beenden; der Wandmodus bleibt dabei aktiv und die PIN-Sperre bleibt bestehen. Tab bleibt in der geöffneten Ansicht. Der Bildschirmschoner lässt sich auch per Tastatur beenden.
@@ -895,9 +916,33 @@ Der zusätzliche Schutz für Verwaltungseinstellungen ist unter Passwort & Siche
 
 In der Aufgabenplanung kann nach Auswahl einer HA-Entität der aktuelle Zustand mit **Vorherigen Zustand übernehmen** bzw. **Neuen Zustand übernehmen** in den Entwurf kopiert werden. Beobachte einen erfolgreichen Geräteablauf selbst, verwende zwei unterschiedliche gültige Zustände und speichere bewusst. Bestehende Werte werden nur nach Bestätigung ersetzt. Kein Gerät wird gesteuert und die Erfassung beweist keinen erfolgreichen Ablauf.
 
-Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare Beispiele für sichere Geräteverknüpfungen. Ein Saugroboter sollte nur über eine eindeutig erfolgreiche Reinigung und eine Waschmaschine nur über ein bestätigtes Programmende verknüpft werden. Ein Docking-Zustand oder Stromabfall allein genügt nicht. Wähle die tatsächlich vorhandene Entität und Zustände manuell, teste die Zuordnung vor dem Speichern. Es werden keine Geräte gesteuert.
+Unter Aufgaben → Bearbeiten → **Automatisch erledigen** gibt es aufklappbare Beispiele für sichere Geräteverknüpfungen. Ein Saugroboter sollte nur über eine eindeutig erfolgreiche Reinigung und eine Waschmaschine nur über ein bestätigtes Programmende verknüpft werden. Ein Docking-Zustand oder Stromabfall allein genügt nicht. Wähle die tatsächlich vorhandene Entität und Zustände manuell, teste die Zuordnung vor dem Speichern. Diese Verknüpfung selbst steuert keine Geräte.
 
 Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben, Einkauf, Vorräte, Wartung und Essensplan. Der Sensor mit dem Rezeptnamen ist aus Datenschutzgründen zunächst deaktiviert. Diese Entitäten kannst du für eigene HA-Dashboards und Automatisierungen nutzen. Erinnerungen und automatische Aufgabenerledigung müssen ausdrücklich konfiguriert werden.
+
+### Geräte legen Aufgaben an
+
+Die Waschmaschine ist fertig, und „Wäsche aufhängen“ steht bei jemandem auf der Liste, der zu Hause ist. Dafür brauchst du keine Automation und kein YAML.
+
+1. Öffne **Einstellungen → Allgemein → Geräte, Licht & Ansagen** und tippe auf **Gerät verbinden**.
+2. Wähle Waschmaschine, Trockner, Spülmaschine oder ein anderes Gerät. Alltagshub schlägt einen passenden Sensor aus Home Assistant vor.
+3. Lege fest, wann es fertig ist. Bei einem Status ist das ein Zustand wie „finished“. Bei einem Strommesser ist es ein Wert, zum Beispiel unter 5 Watt für 3 Minuten. Vorher muss der Wert darüber gelegen haben, so zählt nur ein echter Durchlauf.
+4. Lege fest, was zu tun ist und wer es macht: wer gerade zu Hause ist, fair verteilt oder immer dieselbe Person.
+
+![Waschmaschine verbinden](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-device-task.png)
+
+- **Wer gerade zu Hause ist** nutzt die Personen aus Home Assistant, die ihr unter Mitglieder verknüpft habt. Ist niemand da, wartet die Aufgabe, und wer zuerst nach Hause kommt, bekommt sie.
+- Es ist immer nur eine Aufgabe einer Art offen. Ohne **Auch mehrmals am Tag** entsteht höchstens eine pro Tag.
+- Im Haushaltsurlaub entstehen keine Aufgaben. Das Gerät selbst wird nie geschaltet.
+- Dieselben Optionen findest du im Aufgabeneditor unter **Intelligente Aufgabenverteilung**.
+
+### Feiern mit Licht und Ansage
+
+Schalte unter **Einstellungen → Allgemein → Geräte, Licht & Ansagen** die Option **Erfolge feiern** ein. Wähle Lampen, eine Farbe, eine Stimme und Lautsprecher, und wann gefeiert wird: wenn alle Aufgaben des Tages erledigt sind, wenn jemand mit allem fertig ist, wenn eine Belohnung eingelöst wird oder bei einer neuen Stufe. Der letzte Anlass erscheint, sobald Erfolgsereignisse für Home Assistant eingeschaltet sind. Nach wenigen Sekunden ist das Licht wieder genau wie vorher.
+
+![Einstellungen zum Feiern](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-celebrations.png)
+
+Das Feiern ist zunächst aus und läuft nur in der eingestellten Zeit, anfangs von 8 bis 20 Uhr. Namen werden nur genannt, wenn ihr es erlaubt. Manche Stimmen laufen über einen Dienst im Internet, der Satz geht dann dorthin. Mit einer lokalen Stimme wie Piper bleibt er zu Hause. **Jetzt ausprobieren** spielt einmal alles ab.
 
 ### Listen, Kalender, Aktionen und Ereignisse
 
@@ -925,9 +970,22 @@ data:
 
 `complete_task` erledigt die passende offene Aufgabe dieser Woche, zuerst die von heute, und gibt Aufgabe, Person und Datum zurück. `haushalt_planer.add_shopping_item` mit `name` und optional `quantity` setzt einen Artikel auf die Liste. Typische Einsätze: NFC-Tag an der Mülltonne, ein Taster an der Haustür oder „Saugroboter fertig“ als Auslöser.
 
-**Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten.
+`add_task` legt eine Aufgabe an, zum Beispiel wenn der Wassertank des Saugroboters leer ist:
 
-Native Entitäten nutzen weiterhin die Berechtigungen von Home Assistant. Direkte Benutzeraufrufe der beiden Aktionen setzen zusätzlich ein aktives Alltagshub-Konto mit uneingeschränktem gemeinsamem Zugriff ohne persönliche Sitzungsanforderung voraus. Eingeschränkte Konten und passwortgeschützte Haushalte nutzen das autorisierte Panel. Home-Assistant-Automationen ohne Benutzerkontext funktionieren weiterhin.
+```yaml
+action: haushalt_planer.add_task
+data:
+  name: Wassertank auffüllen
+  person: Alex               # optional, sonst fair verteilt
+  minutes: 5                 # optional
+  skip_if_open: true         # nichts passiert, solange sie noch offen ist
+```
+
+`add_recipe` speichert ein Rezept von einer öffentlichen Webseite (`url`) oder aus `title`, `ingredients` und `instructions`. Mit `url` ruft dein Home Assistant diese Seite einmal ab. Dieselbe Adresse wird nie doppelt gespeichert. `plan_meal` setzt ein Gericht in den Essensplan, mit `title` und optional `date`, `slot` und `servings`. Ein gleichnamiges Rezept wird verknüpft. Alle Felder sind in Home Assistant unter **Entwicklerwerkzeuge → Aktionen** beschrieben.
+
+**Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) sagt deinen Automationen, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann. Einschalten kannst du es unter **Einstellungen → Allgemein → Geräte, Licht & Ansagen → Für eigene Automationen**.
+
+Native Entitäten nutzen weiterhin die Berechtigungen von Home Assistant. Direkte Benutzeraufrufe dieser Aktionen setzen zusätzlich ein aktives Alltagshub-Konto mit uneingeschränktem gemeinsamem Zugriff ohne persönliche Sitzungsanforderung voraus. Eingeschränkte Konten und passwortgeschützte Haushalte nutzen das autorisierte Panel. Home-Assistant-Automationen ohne Benutzerkontext funktionieren weiterhin.
 
 ### Sprachfragen mit Assist
 

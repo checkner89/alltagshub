@@ -1,9 +1,9 @@
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.88.1';
-import {firstStepsActive,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.88.1';
-import {tourText} from './guided-tour-copy.js?v=0.88.1';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.89.0';
+import {firstStepsActive,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.89.0';
+import {tourText} from './guided-tour-copy.js?v=0.89.0';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
-const TOUR_RELEASE='0.88.1';
+const TOUR_RELEASE='0.89.0';
 const steps={
  dashboardDay:['dashboard','.workspace-greeting,.dashboard-hero,.experience-today-tasks,.pageintro','Dein Tag','Your day','Hier siehst du, was heute fällig ist. Spätere Aufgaben findest du unter Aufgaben.','See what is due today. Find later tasks in Tasks.',''],
  dashboardOpen:['dashboard','.experience-today-tasks,.studio-card,.dashboard-card','Direkt öffnen','Open directly','Über die Karte öffnest du die passende Liste.','Open the relevant list from its card.',''],
@@ -193,8 +193,8 @@ export function installGuidedTour(Panel,locale){
   if(menu&&!menu.querySelector('[data-ah-tour-menu]')){
    const help=button(p,t('Hilfe & Tutorials','Help & tutorials'),()=>{const details=menu.closest('details');if(details)details.open=false;openCenter(p,r)});help.dataset.ahTourMenu='';help.dataset.noI18n='';menu.prepend(help);
    // One short explanation per page. A tour is only offered when it has more than one step.
-   if(pageHelpFor(p.tab)&&!child(p)){const de=(p.getAttribute('lang')||locale)==='de',group=({dashboard:'dashboard'})[p.tab]||['kitchen','home','family'].find(g=>list(p,g).some(id=>steps[id][0]===p.tab)),ids=group?list(p,group):[],name=p.tab==='dashboard'?(de?'Deine Startseite':'Your home page'):(p.navigationGroups?.()||[]).flatMap(g=>g[3]).find(([key])=>key===p.tab)?.[1]||(p.tab==='settings'?(de?'Einstellungen':'Settings'):'');
-    const context=button(p,t('Diese Seite erklären','Explain this page'),()=>{const details=menu.closest('details');if(details)details.open=false;openPageHelp(p,(a,b)=>de?a:b,{title:name,tour:ids.length>1?()=>enter(p,r,group,false,ids.find(id=>steps[id][0]===p.tab)):null})});context.dataset.ahTourContext='';context.dataset.noI18n='';menu.insertBefore(context,help.nextSibling)}
+   if(pageHelpFor(p.tab)&&!child(p)){const de=(p.getAttribute('lang')||locale)==='de',name=p.tab==='dashboard'?(de?'Deine Startseite':'Your home page'):(p.navigationGroups?.()||[]).flatMap(g=>g[3]).find(([key])=>key===p.tab)?.[1]||(p.tab==='settings'?(de?'Einstellungen':'Settings'):'');
+    const context=button(p,t('Diese Seite erklären','Explain this page'),()=>{const details=menu.closest('details');if(details)details.open=false;const group=({dashboard:'dashboard'})[p.tab]||['kitchen','home','family'].find(g=>list(p,g).some(id=>steps[id][0]===p.tab)),ids=group?list(p,group):[];openPageHelp(p,(a,b)=>de?a:b,{title:name,tour:ids.length>1?()=>enter(p,r,group,false,ids.find(id=>steps[id][0]===p.tab)):null})});context.dataset.ahTourContext='';context.dataset.noI18n='';menu.insertBefore(context,help.nextSibling)}
   }
   const updateAvailable=false; // No per-version tour: the changelog covers what is new.
   if(!root.querySelector('[data-ah-tour-entry]')&&!(p.tab==='dashboard'&&firstStepsActive(p))&&(p.tab==='dashboard'&&(!r.store.offered||r.store.progress||updateAvailable)||p.tab==='settings'&&p.editTab==='general'||child(p))){

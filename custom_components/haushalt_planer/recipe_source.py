@@ -6,6 +6,7 @@ import ipaddress
 import json
 import re
 import socket
+from html import unescape
 from urllib.parse import urldefrag, urljoin, urlsplit, urlunsplit
 from aiohttp import ClientSession, ClientTimeout, DummyCookieJar, TCPConnector
 from aiohttp.abc import AbstractResolver
@@ -42,8 +43,8 @@ class PublicResolver(AbstractResolver):
     async def close(self):
         pass
 
-def recipe_image_url(html,page_url):
-    """The image of the single schema.org Recipe on the page, as an absolute public HTTPS URL, or ''."""
+def recipe_node(html):
+    """The single schema.org Recipe on the page, or None when there is none or more than one."""
     docs=[]
     for m in re.finditer(r'<script\b([^>]*)>([\s\S]*?)</script\s*>',html,re.I):
         if re.search(r'type\s*=\s*["\']?application/ld\+json',m.group(1),re.I):
@@ -57,8 +58,37 @@ def recipe_image_url(html,page_url):
         kind=node.get('@type'); kinds=kind if isinstance(kind,list) else [kind]
         if any(isinstance(k,str) and re.fullmatch(r'(?:https?://schema\.org/)?Recipe',k,re.I) for k in kinds): found.append(node); continue
         pending.extend(v for v in node.values() if isinstance(v,(dict,list)))
-    if len(found)!=1: return ''
-    image=found[0].get('image')
+    return found[0] if len(found)==1 else None
+
+def plain(value,limit):
+    """Text without markup. Lists and numbers become one line."""
+    if isinstance(value,list): value=next((x for x in value if isinstance(x,(str,int,float))),'')
+    if isinstance(value,(int,float)) and not isinstance(value,bool): value=str(value)
+    if not isinstance(value,str): return ''
+    return ' '.join(unescape(re.sub(r'<[^>]{0,500}>',' ',value)).split())[:limit]
+
+def steps_of(value,depth=0):
+    if isinstance(value,str): return [x for x in (plain(line,4000) for line in re.split(r'\n|<br\s*/?>|</p>|</li>',value,flags=re.I)) if x]
+    if isinstance(value,list) and depth<5: return [x for item in value[:300] for x in steps_of(item,depth+1)]
+    if isinstance(value,dict) and depth<5: return steps_of(value.get('itemListElement') or value.get('text') or value.get('name') or '',depth+1)
+    return []
+
+def page_recipe(html):
+    """The recipe fields a page declares about itself. Nothing is guessed from free text."""
+    node=recipe_node(html)
+    if node is None or not plain(node.get('name'),160): raise ValueError('No recipe found on this page')
+    lines=node.get('recipeIngredient') or node.get('ingredients') or []
+    lines=[lines] if isinstance(lines,str) else lines if isinstance(lines,list) else []
+    return {'title':plain(node['name'],160),'text':plain(node.get('description'),2000),'yield':plain(node.get('recipeYield'),120),
+            'prepTime':plain(node.get('prepTime'),100),'cookTime':plain(node.get('cookTime'),100),'totalTime':plain(node.get('totalTime'),100),
+            'ingredients':'\n'.join(x for x in (plain(v,300) for v in lines[:200]) if x)[:16000],
+            'instructions':'\n\n'.join(steps_of(node.get('recipeInstructions')))[:32000]}
+
+def recipe_image_url(html,page_url):
+    """The image of the single schema.org Recipe on the page, as an absolute public HTTPS URL, or ''."""
+    node=recipe_node(html)
+    if node is None: return ''
+    image=node.get('image')
     for _ in range(4):
         if isinstance(image,list): image=image[0] if image else ''
         elif isinstance(image,dict): image=image.get('url') or image.get('contentUrl') or ''

@@ -4850,3 +4850,230 @@ Forest	Forêt	Bos
 Sunset	Coucher de soleil	Zonsondergang
 Winter	Hiver	Winter
 More content	Autres contenus	Meer inhoud
+Tomorrow at a glance	Demain en un coup d’œil	Morgen in één oogopslag
+Tomorrow at a glance (from 5 pm)	Demain en un coup d’œil (dès 17 h)	Morgen in één oogopslag (vanaf 17 uur)
+Appointments, meals, shopping and tasks for tomorrow	Rendez-vous, repas, courses et tâches pour demain	Afspraken, maaltijden, boodschappen en taken voor morgen
+Not available right now.	Indisponible pour le moment.	Nu niet beschikbaar.
+Vacation	Vacances	Vakantie
+Tomorrow is a day off.	Demain, c’est repos.	Morgen is een vrije dag.
+No appointments	Aucun rendez-vous	Geen afspraken
+Something is on in the evening, so this one is quick.	Il y a quelque chose de prévu le soir, alors ce plat est rapide.	’s Avonds staat er iets gepland, dus dit is snel klaar.
+Another suggestion	Une autre idée	Andere suggestie
+Start suggestions again	Reprendre les idées au début	Suggesties opnieuw beginnen
+No more suggestions	Plus d’autres idées	Geen suggesties meer
+Still missing	Il manque encore	Ontbreekt nog
+Already on the list	Déjà sur la liste	Staat al op de lijst
+Use soon	À consommer bientôt	Binnenkort opmaken
+On the table tomorrow	Sur la table demain	Morgen op tafel
+Not assigned yet	Pas encore attribué	Nog niet toegewezen
+Nothing planned for tomorrow. Enjoy your evening.	Rien de prévu demain. Bonne soirée.	Morgen staat er niets op het programma. Geniet van je avond.
+Still open today	Encore à faire aujourd’hui	Vandaag nog open
+Plan it all	Tout planifier	Alles inplannen
+Plan this dish	Planifier ce plat	Dit gerecht inplannen
+Planned, the shopping is on the list.	C’est planifié, les courses sont sur la liste.	Ingepland, de boodschappen staan op de lijst.
+Planned.	Planifié.	Ingepland.
+Added to the shopping list.	Ajouté à la liste de courses.	Op de boodschappenlijst gezet.
+This has just changed. Please look again.	Cela vient de changer. Regarde encore une fois.	Dit is net veranderd. Kijk nog even.
+Plans the dish and puts everything missing on the shopping list.	Planifie le plat et met tout ce qui manque sur la liste de courses.	Plant het gerecht in en zet alles wat ontbreekt op de boodschappenlijst.
+Effects	Effets	Effecten
+Calm and fast	Calme et rapide	Rustig en snel
+Motion and blur are off on this device right now.	Les animations et le flou sont désactivés sur cet appareil.	Beweging en vervaging staan op dit apparaat nu uit.
+Automatic turns off motion and blur when this device is slow.	Automatique désactive les animations et le flou si cet appareil est lent.	Automatisch zet beweging en vervaging uit als dit apparaat traag is.
+Devices, lights & voice	Appareils, lumières et voix	Apparaten, licht en stem
+Washing machine creates a task, lamps celebrate achievements	Le lave-linge crée une tâche, les lampes fêtent les réussites	Wasmachine maakt een taak aan, lampen vieren successen
+Report rewards to Home Assistant	Signaler les récompenses à Home Assistant	Beloningen aan Home Assistant melden
+Minimum gap after completion in days (0 = none)	Écart minimal après la réalisation en jours (0 = aucun)	Minimale tussentijd na afronden in dagen (0 = geen)
+Detection	Détection	Herkenning
+State changes	L’état change	Status verandert
+Reading drops below a limit	La mesure passe sous un seuil	Meetwaarde zakt onder een grens
+Limit	Seuil	Grenswaarde
+Minutes below it	Minutes en dessous	Minuten eronder
+Previous state (empty = any)	État précédent (vide = n’importe lequel)	Vorige status (leeg = elke)
+Only one task of this kind is open at a time. The device itself is not switched.	Une seule tâche de ce type est ouverte à la fois. L’appareil lui-même n’est pas commandé.	Er staat steeds maar één taak van deze soort open. Het apparaat zelf wordt niet geschakeld.
+A preview of tomorrow in the evening	Un aperçu de demain le soir	’s Avonds een vooruitblik op morgen
+Time of the preview	Heure de l’aperçu	Tijd van de vooruitblik
+done below	terminé en dessous de	klaar onder
+State	État	Status
+Whoever is home	La personne présente	Wie er thuis is
+Anyone who likes	Qui veut	Wie wil
+Shared fairly	Réparti équitablement	Eerlijk verdeeld
+Edit connection	Modifier la liaison	Koppeling bewerken
+Device creates a task	Un appareil crée une tâche	Apparaat maakt een taak aan
+Which device?	Quel appareil ?	Welk apparaat?
+Several times a day as well	Aussi plusieurs fois par jour	Ook meerdere keren per dag
+Search by name	Rechercher par nom	Zoeken op naam
+Device or sensor in Home Assistant	Appareil ou capteur dans Home Assistant	Apparaat of sensor in Home Assistant
+Right now	En ce moment	Op dit moment
+Done when the value is below	Terminé quand la valeur est inférieure à	Klaar als de waarde lager is dan
+for this many minutes	pendant autant de minutes	zoveel minuten lang
+The value has to be above it first. So only a real run counts.	La valeur doit d’abord être au-dessus. Ainsi, seul un vrai cycle compte.	De waarde moet er eerst boven liggen. Zo telt alleen een echte beurt.
+Done when the state changes to	Terminé quand l’état passe à	Klaar als de status verandert in
+Exactly as Home Assistant shows the state.	Exactement comme Home Assistant affiche l’état.	Precies zoals Home Assistant de status toont.
+Who does it?	Qui s’en occupe ?	Wie doet het?
+Share fairly	Répartir équitablement	Eerlijk verdelen
+If nobody is there, the first person to come home gets it.	S’il n’y a personne, la première personne qui rentre la reçoit.	Is er niemand, dan krijgt wie het eerst thuiskomt de taak.
+Link your people from Home Assistant under Members, otherwise it is shared fairly.	Associe vos personnes de Home Assistant sous Membres, sinon la répartition est équitable.	Koppel jullie personen uit Home Assistant onder Leden, anders wordt eerlijk verdeeld.
+What is to do then?	Que faut-il faire alors ?	Wat moet er dan gebeuren?
+Duration in minutes	Durée en minutes	Duur in minuten
+Message on the phone if push is on for that person	Message sur le téléphone si les notifications sont actives pour cette personne	Bericht op de telefoon als meldingen voor die persoon aan staan
+Please choose a device.	Choisis un appareil.	Kies een apparaat.
+Please enter a value above 0.	Saisis une valeur supérieure à 0.	Voer een waarde boven 0 in.
+Please enter 1 to 120 minutes.	Saisis entre 1 et 120 minutes.	Voer 1 tot 120 minuten in.
+Please enter the state in which the device is done.	Saisis l’état dans lequel l’appareil a terminé.	Voer de status in waarbij het apparaat klaar is.
+Please enter a task.	Saisis une tâche.	Voer een taak in.
+Please enter 1 to 480 minutes.	Saisis entre 1 et 480 minutes.	Voer 1 tot 480 minuten in.
+Devices create tasks	Des appareils créent des tâches	Apparaten maken taken aan
+When the washing machine is done, “Hang up the laundry” is on the list, for someone who is at home.	Quand le lave-linge a fini, « Étendre le linge » est sur la liste, pour quelqu’un qui est à la maison.	Is de wasmachine klaar, dan staat “Was ophangen” op de lijst, voor iemand die thuis is.
+Remove this connection and its task? What is done stays in the history.	Supprimer cette liaison et sa tâche ? Ce qui est fait reste dans l’historique.	Deze koppeling en de taak verwijderen? Wat gedaan is, blijft in de geschiedenis.
+Connect a device	Associer un appareil	Apparaat koppelen
+Nothing found in Home Assistant.	Rien trouvé dans Home Assistant.	Niets gevonden in Home Assistant.
+Celebrate with lights and a voice	Fêter avec lumières et voix	Vieren met licht en stem
+When everything is done, your lamps light up for a moment and a speaker announces it. Afterwards the lights are exactly as before.	Quand tout est fait, vos lampes s’allument un instant et une enceinte l’annonce. Ensuite, les lumières sont exactement comme avant.	Is alles klaar, dan lichten jullie lampen even op en zegt een speaker het. Daarna is het licht weer precies als eerst.
+Celebrate achievements	Fêter les réussites	Successen vieren
+All tasks of the day are done	Toutes les tâches du jour sont faites	Alle taken van de dag zijn klaar
+Someone has finished everything	Quelqu’un a tout terminé	Iemand is met alles klaar
+A reward is redeemed	Une récompense est échangée	Een beloning wordt ingewisseld
+New level or achievement	Nouveau niveau ou succès	Nieuw niveau of succes
+When?	Quand ?	Wanneer?
+Lamps	Lampes	Lampen
+Colour	Couleur	Kleur
+Gold	Or	Goud
+Pink	Rose	Roze
+Lamps without colour turn bright for a moment.	Les lampes sans couleur s’illuminent un instant.	Lampen zonder kleur worden even fel.
+Voice (text to speech)	Voix (synthèse vocale)	Stem (tekst naar spraak)
+No announcement	Aucune annonce	Geen aankondiging
+Some voices use a service on the internet. The sentence is sent there.	Certaines voix utilisent un service sur Internet. La phrase y est envoyée.	Sommige stemmen gebruiken een dienst op internet. De zin gaat daarheen.
+Speakers	Enceintes	Speakers
+Say names, for example “Mia has finished everything”	Dire les prénoms, par exemple « Mia a tout terminé »	Namen noemen, bijvoorbeeld “Mia is met alles klaar”
+Not before	Pas avant	Niet voor
+Not after	Pas après	Niet na
+Try it now	Essayer maintenant	Nu uitproberen
+Please save first.	Enregistre d’abord.	Sla eerst op.
+Running. Look at your lamps.	C’est parti. Regarde tes lampes.	Bezig. Kijk naar je lampen.
+Choose a lamp or a voice and a speaker first.	Choisis d’abord une lampe ou une voix et une enceinte.	Kies eerst een lamp of een stem en een speaker.
+That did not work. Check the devices in Home Assistant.	Cela n’a pas marché. Vérifie les appareils dans Home Assistant.	Dat lukte niet. Controleer de apparaten in Home Assistant.
+Report redeemed rewards with names to Home Assistant	Signaler à Home Assistant les récompenses échangées avec les prénoms	Ingewisselde beloningen met naam aan Home Assistant melden
+For your own automations	Pour vos propres automatisations	Voor eigen automatiseringen
+The event alltagshub_reward_granted contains person, reward and points. Every automation in Home Assistant can read it.	L’événement alltagshub_reward_granted contient la personne, la récompense et les points. Toute automatisation dans Home Assistant peut le lire.	De gebeurtenis alltagshub_reward_granted bevat persoon, beloning en punten. Elke automatisering in Home Assistant kan die lezen.
+No device	Aucun appareil	Geen apparaat
+Unlocks a device (optional)	Débloque un appareil (facultatif)	Geeft een apparaat vrij (optioneel)
+For this many minutes	Pendant autant de minutes	Zoveel minuten
+After approval the device turns on and turns off again by itself. It can still be used by hand.	Après validation, l’appareil s’allume puis s’éteint tout seul. Il reste utilisable à la main.	Na goedkeuring gaat het apparaat aan en daarna vanzelf weer uit. Met de hand bedienen blijft mogelijk.
+Stop now	Arrêter maintenant	Nu stoppen
+Washing machine	Lave-linge	Wasmachine
+Hang up the laundry	Étendre le linge	Was ophangen
+Dryer	Sèche-linge	Droger
+Fold the laundry	Plier le linge	Was opvouwen
+Dishwasher	Lave-vaisselle	Vaatwasser
+Empty the dishwasher	Vider le lave-vaisselle	Vaatwasser uitruimen
+Another device	Autre appareil	Ander apparaat
+Tasks completed	Tâches terminées	Taken voltooid
+Autumn	Automne	Herfst
+Recorded	Enregistré	Vastgelegd
+These choices apply only in this browser. Access rights stay the same.	Ces choix ne valent que dans ce navigateur. Les droits d’accès restent les mêmes.	Deze keuzes gelden alleen in deze browser. De toegangsrechten blijven gelijk.
+Display	Affichage	Weergave
+Send photo once to AI	Envoyer la photo une fois à l’IA	Foto eenmalig naar AI sturen
+Read photo	Lire la photo	Foto lezen
+Store name	Nom du magasin	Naam van de winkel
+Product	Produit	Product
+No match	Aucune correspondance	Geen overeenkomst
+Match	Associer	Koppelen
+Create product with this barcode	Créer un produit avec ce code-barres	Product met deze barcode aanmaken
+Save the draft or scanned items first.	Enregistre d’abord le brouillon ou les articles scannés.	Sla eerst het concept of de gescande artikelen op.
+Photograph barcode	Photographier le code-barres	Barcode fotograferen
+Keep the barcode horizontal and in focus.	Tiens le code-barres à l’horizontale et bien net.	Houd de barcode horizontaal en scherp.
+Consumed	Consommé	Verbruikt
+Discarded	Jeté	Weggegooid
+Remaining	Restant	Resterend
+Nutrition per original serving (optional)	Valeurs nutritionnelles par portion d’origine (facultatif)	Voedingswaarde per oorspronkelijke portie (optioneel)
+Avoid recently cooked (days)	Éviter ce qui a été cuisiné récemment (jours)	Onlangs gekookt vermijden (dagen)
+Required tag (optional)	Étiquette requise (facultatif)	Vereist label (optioneel)
+Add (comma)	Ajouter (virgule)	Toevoegen (komma)
+No new task	Aucune nouvelle tâche	Geen nieuwe taak
+Thaw only	Décongeler seulement	Alleen ontdooien
+Thaw and cook a side	Décongeler et cuire un accompagnement	Ontdooien en bijgerecht koken
+Prepare or thaw on	Préparer ou décongeler le	Voorkoken of ontdooien op
+Side on meal day, e.g. cook pasta	Accompagnement le jour du repas, p. ex. cuire des pâtes	Bijgerecht op de eetdag, bijv. pasta koken
+No leftover portion linked	Aucune portion de restes associée	Geen restportie gekoppeld
+Assign servings	Attribuer les portions	Porties toewijzen
+QR/NFC reference (optional)	Référence QR/NFC (facultatif)	QR-/NFC-kenmerk (optioneel)
++ Item	+ Objet	+ Voorwerp
++ Reminder	+ Rappel	+ Herinnering
+Hubits history · 12 weeks	Historique des Hubits · 12 semaines	Hubits-verloop · 12 weken
+Frozen on (optional)	Congelé le (facultatif)	Ingevroren op (optioneel)
+Rooms (optional)	Pièces (facultatif)	Kamers (optioneel)
+Add a member first.	Ajoute d’abord un membre.	Voeg eerst een lid toe.
+Routine (optional)	Routine (facultatif)	Routine (optioneel)
+Automatic completion (optional)	Réalisation automatique (facultatif)	Automatisch afronden (optioneel)
+Study day (optional)	Jour de révision (facultatif)	Leerdag (optioneel)
+Price history	Historique des prix	Prijsverloop
+Region for school breaks and holidays	Région pour les vacances scolaires et jours fériés	Regio voor schoolvakanties en feestdagen
+Choose a start date.	Choisis une date de début.	Kies een startdatum.
+Enter an interval from 1 to 52.	Saisis un intervalle de 1 à 52.	Voer een interval van 1 tot 52 in.
+Select at least one weekday.	Choisis au moins un jour de la semaine.	Kies minstens één weekdag.
+Allow a separate weekday for each occurrence.	Prévois un jour différent pour chaque exécution.	Kies voor elke keer een eigen weekdag.
+No matching date. Change the start date or weekdays.	Aucune date possible. Change la date de début ou les jours.	Geen passende datum. Wijzig de startdatum of de weekdagen.
+Possible periods	Périodes possibles	Mogelijke periodes
+Preview from start date	Aperçu à partir de la date de début	Voorbeeld vanaf startdatum
+Weather and sensors	Météo et capteurs	Weer en sensoren
+Weather trigger	Déclencheur météo	Weertrigger
+Storm	Tempête	Storm
+Heat	Canicule	Hitte
+Days ahead (0–7)	Jours d’avance (0–7)	Dagen vooruit (0–7)
+No frost	Pas de gel	Geen vorst
+Comparison	Comparaison	Vergelijking
+Above	Au-dessus	Boven
+Below	En dessous	Onder
+Value	Valeur	Waarde
+Suitable	Convient	Passend
+Unsuitable	Ne convient pas	Niet passend
+Possible match	Correspondance possible	Mogelijke overeenkomst
+Dismiss	Masquer	Verbergen
+Car from Home Assistant	Voiture depuis Home Assistant	Auto uit Home Assistant
+Fuel or battery	Carburant ou batterie	Brandstof of accu
+Photo selected	Photo choisie	Foto gekozen
+Cannot read photo	Photo illisible	Foto niet leesbaar
+Photo will be removed	La photo sera supprimée	Foto wordt verwijderd
+Scan fuel receipt	Scanner le ticket de carburant	Tankbon scannen
+Local OCR in Home Assistant with Tesseract. The photo is not stored.	Reconnaissance locale dans Home Assistant avec Tesseract. La photo n’est pas enregistrée.	Lokale tekstherkenning in Home Assistant met Tesseract. De foto wordt niet opgeslagen.
+Review all fields before saving.	Vérifie tous les champs avant d’enregistrer.	Controleer alle velden voor het opslaan.
+No values detected. Enter them manually.	Aucune valeur détectée. Saisis-les à la main.	Geen waarden herkend. Vul ze zelf in.
+Reading receipt…	Lecture du ticket …	Bon wordt gelezen …
+Image unreadable or Tesseract unavailable. Paste receipt text.	Image illisible ou Tesseract absent. Colle le texte du ticket.	Foto onleesbaar of Tesseract ontbreekt. Plak de bontekst.
+Receipt text	Texte du ticket	Bontekst
+Apply values	Reprendre les valeurs	Waarden overnemen
+Tyres, driving style and fuel details	Pneus, conduite et détails du plein	Banden, rijstijl en tankdetails
+Tyres	Pneus	Banden
+Summer tyres	Pneus été	Zomerbanden
+Winter tyres	Pneus hiver	Winterbanden
+All-season tyres	Pneus toutes saisons	Vierseizoenenbanden
+Driving style	Style de conduite	Rijstijl
+Economical	Économique	Zuinig
+Sporty	Sportif	Sportief
+City	Ville	Stad
+Country road	Route de campagne	Landweg
+Motorway	Autoroute	Snelweg
+Air conditioning	Climatisation	Airco
+Heating	Chauffage	Verwarming
+Trailer	Remorque	Aanhanger
+Trip distance (km)	Distance parcourue (km)	Dagteller (km)
+Country (1 DE, 2 AT, 3 CH)	Pays (1 DE, 2 AT, 3 CH)	Land (1 DE, 2 AT, 3 CH)
+Spritmonitor fuel ID (optional)	ID carburant Spritmonitor (facultatif)	Spritmonitor-brandstof-ID (optioneel)
+Level after partial charge (%)	Niveau après charge partielle (%)	Niveau na gedeeltelijk laden (%)
+Charging power (kW)	Puissance de charge (kW)	Laadvermogen (kW)
+Charging duration (min)	Durée de charge (min)	Laadduur (min)
+Measurement	Mesure	Meting
+Link	Associer	Koppelen
+fuel up	plein	tankbeurt
+fuel ups	pleins	tankbeurten
+Edit profile	Modifier le profil	Profiel bewerken
+Save changes to start this profile.	Enregistre les modifications pour démarrer ce profil.	Sla de wijzigingen op om dit profiel te starten.
+Address for this display	Adresse pour cet écran	Adres voor dit scherm
+Enable	Activer	Inschakelen
+Timer name (optional)	Nom du minuteur (facultatif)	Naam van de timer (optioneel)
+Cosmetic item (optional)	Élément décoratif (facultatif)	Cosmetisch element (optioneel)
+Availability · next 7 days	Disponibilité · 7 prochains jours	Beschikbaarheid · komende 7 dagen
+Visible through (optional)	Visible jusqu’au (facultatif)	Zichtbaar tot (optioneel)
+Shared reward (optional)	Récompense commune (facultatif)	Gezamenlijke beloning (optioneel)
+Achievement description (optional)	Description du succès (facultatif)	Beschrijving van het succes (optioneel)
+Show tomorrow at a glance in the evening	Afficher Demain en un coup d’œil le soir	Morgen in één oogopslag 's avonds tonen
