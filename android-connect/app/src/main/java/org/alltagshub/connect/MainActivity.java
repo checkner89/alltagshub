@@ -73,7 +73,7 @@ public final class MainActivity extends ComponentActivity {
         java.util.List<android.content.pm.ShortcutInfo> all=new java.util.ArrayList<>();
         int[] labels={R.string.nav_today,R.string.nav_shopping},icons={R.drawable.ic_today,R.drawable.ic_shopping};
         for(int i=0;i<labels.length;i++)all.add(new android.content.pm.ShortcutInfo.Builder(this,"tab-"+TABS[i]).setShortLabel(getString(labels[i])).setRank(i)
-            .setIcon(android.graphics.drawable.Icon.createWithResource(this,icons[i]).setTint(ui.color(R.color.brand))).setIntent(open(this,TABS[i])).build());
+            .setIcon(android.graphics.drawable.Icon.createWithResource(this,icons[i])).setIntent(open(this,TABS[i])).build());
         try{manager.setDynamicShortcuts(all);}catch(RuntimeException e){/* The launcher allows no more changes right now. */}
     }
     private View[] screens(){return new View[]{today.view(),shopping.view(),panel.view(),more.view()};}
