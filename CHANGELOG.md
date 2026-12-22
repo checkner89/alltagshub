@@ -45,6 +45,10 @@ Arrange your wall display live, let children pick their own design and get start
 
 ### Fixed
 
+- **Tasks:** on a phone the three-dot menu stays on screen next to Release and Take over.
+- **Shopping list:** the opened list choice uses the full width on a phone.
+- **Small phones:** names in the statistics, room labels and the quick buttons for family profiles no longer break in the middle of a word.
+- **English and other languages:** the statistics, the task form and tasks without a person no longer show German text.
 - **Calendar:** Refresh no longer appears twice in the menu.
 - **Shopping mode:** The input field at the bottom is no longer cut off on phones.
 - **Messages:** Short messages are no longer cut off on the left on phones.

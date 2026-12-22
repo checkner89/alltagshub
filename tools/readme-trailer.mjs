@@ -64,6 +64,7 @@ const html=(lang,images,logo)=>`<!doctype html><html><head><meta charset="utf-8"
 .copy{position:absolute;left:120px;top:300px;width:640px}
 .copy h1{margin:0 0 28px;font-size:72px;line-height:1.04;font-weight:800;letter-spacing:-.02em}
 .copy p{margin:0;font-size:32px;line-height:1.4;color:#6b6157}
+.tablet-scene .copy{width:560px}.tablet-scene .copy h1{font-size:62px}
 .stage{position:absolute;inset:0}
 .device{position:absolute;background:#24201b;box-shadow:0 40px 90px rgba(60,45,25,.28),0 8px 24px rgba(60,45,25,.18)}
 .screen{position:absolute;overflow:hidden;background:#fbf9f4}
@@ -95,10 +96,10 @@ ${SCENES.map(([key,,layout,screens],i)=>{
  const strip=list=>`<div class="screen"><div class="strip">${list.map(n=>`<img src="${images[n]}">`).join('')}</div></div>`;
  let devices='';
  if(layout==='phone')devices=`<div class="device phone" style="left:1160px;top:64px">${strip(screens)}</div>`;
- if(layout==='tablet')devices=`<div class="device tablet" style="left:720px;top:180px">${strip(screens)}</div>`;
+ if(layout==='tablet')devices=`<div class="device tablet" style="left:760px;top:180px">${strip(screens)}</div>`;
  if(layout==='laptop+phone')devices=`<div class="device laptop" style="left:780px;top:250px">${strip([screens[0]])}</div><div class="device phone" style="left:1400px;top:150px;transform:scale(.86);transform-origin:top left">${strip([screens[1]])}</div>`;
  if(layout==='phones')devices=`<div class="device phone" style="left:880px;top:90px;transform:rotate(-3deg) scale(.92)">${strip([screens[0]])}</div><div class="device phone" style="left:1340px;top:120px;transform:rotate(3deg) scale(.92)">${strip([screens[1]])}</div>`;
- return `<section class="scene" data-i="${i}"><div class="brand a1"><img src="${logo}">Alltagshub</div><div class="copy"><h1 class="a1">${c[0]}</h1><p class="a2">${c[1]}</p></div><div class="stage">${devices}</div></section>`;
+ return `<section class="scene ${layout}-scene" data-i="${i}"><div class="brand a1"><img src="${logo}">Alltagshub</div><div class="copy"><h1 class="a1">${c[0]}</h1><p class="a2">${c[1]}</p></div><div class="stage">${devices}</div></section>`;
 }).join('')}
 <script>
 const ease=t=>t<0?0:t>1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;

@@ -2036,4 +2036,19 @@ export const POLISH088_CSS=String.raw`
 :host main .calendar-planner-editor>h3:not(#x#y){margin-bottom:12px}
 :host main .calendar-planner-actions:not(#x#y){gap:8px}
 :host main .calendar-visibility [data-calendar-hide-save]:not(#x#y){justify-self:start;width:auto}
+:host main .family-quick-actions:not(#x#y){display:flex!important;flex-wrap:wrap;gap:8px}
+:host main .family-quick-actions>button:not(#x#y){flex:1 1 auto;min-width:max-content;min-height:44px;padding-inline:16px;white-space:nowrap;overflow-wrap:normal}
+:host main .task:has(>.claim-button)>.task-options:not(#x#y){align-self:center}
+@media(max-width:600px){:host main .shopping-workflow-toolbar>.experience-shopping-source[open]:not(#x#y){grid-column:1/-1}}
+@media(max-width:430px){:host main .appearance-options:not(#x#y){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:360px){
+ :host main .insight-row:not(#x#y){grid-template-columns:minmax(0,1fr);gap:4px}
+ :host main .insight-row>:is(small,progress):not(#x#y){grid-column:auto;grid-row:auto;text-align:start}
+ :host main .task:has(>.claim-button):not(#x#y){flex-wrap:wrap}
+ :host main .task:has(>.claim-button)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
+ :host main .task>.claim-button:not(#x#y){margin-inline-start:32px}
+ :host main .pageintro h2:not(#x#y){font-size:21px;overflow-wrap:normal}
+ :host main .private-actions>button:not(#x#y){hyphens:auto;padding-inline:8px}
+ :host main .calendar-filter-actions>button:not(#x#y){padding-inline:10px;overflow-wrap:normal}
+}
 `;

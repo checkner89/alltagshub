@@ -289,3 +289,10 @@ Stores are shown as coloured short names from `store-badges.js`, not as copied b
 ### Shopping and vehicle profiles
 
 Align the shopping mode button with the top of the list selector even when the selector expands. Keep 14 px of space below its settings and below the budget card. Allow scan actions and vehicle readings to wrap on small screens. Use an 88 px square crop for vehicle profile pictures.
+
+## Small phones
+
+- Check every page at 320 and 390 px. Words are never split without a hyphen, and nothing is wider than the page.
+- An open menu is moved back into view when neither edge fits. `menu-ui.js` does this for every three-dot menu.
+- Rows with a text button beside the dots wrap the button below the text at 360 px and less.
+- Text from the server that is not user content goes through a translation, for example the name of a task without a person.

@@ -12,6 +12,11 @@ const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).
 async function demoRoute(page,key){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const routeKey=key==='calendar'?'week':key,direct=dock.locator('[data-mobile-nav="'+routeKey+'"]');if(await direct.isVisible())await direct.click();else{await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+routeKey+'"]').click()}assert.equal(await page.evaluate(()=>window.panel.demoPage),key);return}const sidebar=page.locator('.workspace-sidebar');if(await sidebar.isVisible()){const target=sidebar.locator('[data-workspace-route="'+key+'"]');if(await target.count()){if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click();return}}const button=page.locator('.demo-nav [data-action="demo-page"][data-id="'+key+'"]');if(!await button.isVisible())await page.locator('.demo-nav details').filter({has:page.locator('[data-action="demo-page"][data-id="'+key+'"]')}).locator('summary').click();await button.click()}
 async function open(page,lang,dark,withMobile=false){await page.goto(url);await page.evaluate(async({fixture,lang,dark,withMobile})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');if(withMobile){const {installMobileUI}=await import('/mobile-ui.js');installMobileUI(HaushaltPanel,lang);fixture={...fixture,access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]}}}customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];p.data=structuredClone(fixture);p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:withMobile?{id:'responsive-fixture',is_admin:true}:{is_admin:true},states:{},services:{notify:{}},themes:{darkMode:dark},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(fixture);if(v.type.endsWith('/dashboard'))return p.dashboardDefault();if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/change'))return structuredClone(fixture);throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p)}, {fixture,lang,dark,withMobile})}
 // Browser resize delivery and ResizeObserver callbacks may arrive after setViewportSize.
+// Phone pictures need the phone navigation, which the light fixtures do not load on their own.
+async function phonePicture(page,lang){
+ await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.render()},lang);
+ await page.evaluate(()=>window.scrollTo(0,0));await settledNavigation(page);
+}
 async function settledNavigation(page){
  // A resize reaches innerWidth before the layout. Measuring in between mixes both sizes.
  const size=page.viewportSize();
@@ -287,7 +292,7 @@ try{
      const page=await browser.newPage({viewport:{width:1280,height:920},deviceScaleFactor:1,colorScheme:'light'});
      try{await open(page,lang,false);await page.evaluate(()=>window.panel.startDemo());
        for(const key of ['dashboard','calendar','tasks','shopping','pantry','meals','maintenance','projects','challenges','rewards','family','finance']){await demoRoute(page,key);await page.screenshot({path:new URL(lang+'-'+key+'.png',folder).pathname,animations:'disabled'});}
-       await page.setViewportSize({width:430,height:1000});await page.evaluate(async lang=>{const p=window.panel;p.endDemo();const {installExperienceUI}=await import('/experience-ui.js');const {installPrivateBackupUI}=await import('/private-backup-ui.js');installExperienceUI(p.constructor,lang);installPrivateBackupUI(p.constructor,lang);p.hass.user.id='docs-family-fixture';p.data.access={role:'admin',managed:false,restricted:false,actions:[]};p.tab='family';p.data.preferences.family_enabled=true;const local=lang==='de',tr=(a,b)=>local?a:b,when='2026-12-01T10:00:00+01:00';const event=(id,kind,fields)=>({id,kind,start:when,end:when,note:'',...fields});p.privateId='school';p.privateItems=[{id:'school',name:'Leo',profile_type:'child'},{id:'parent',name:'Erika',profile_type:'senior'},{id:'personal',name:tr('Meine Aufgaben','My tasks'),profile_type:'personal'}];const grade=event('g1','grade',{subject:tr('Mathematik','Mathematics'),title:tr('Klassenarbeit','Exam'),grade:local?'2+':'B+'}),todo=event('t1','homework',{title:tr('Lesetagebuch fertigstellen','Finish reading journal'),subject:tr('Deutsch','English'),done:false}),meeting=event('e1','parent_meeting',{title:tr('Elternabend','Parent meeting'),occurrence:'2026-12-03T19:00:00+01:00'});p.privateRecord={id:'school',name:'Leo',profile_type:'child',can_manage:true,revision:0,organization:{open_count:1,overdue_count:0,open_todos:[todo],recent_grades:[grade],grade_count:1,homework_plan:{total:1,overdue:0,planned_minutes:25,items:[{...todo,due_day:'2026-12-01',study_day:'2026-11-30',study_minutes:25}]}},rows:[grade,todo,meeting],upcoming:[meeting],page:0,page_size:40,total:3};p.render()},lang);await page.screenshot({path:new URL(lang+'-family-school-mobile.png',folder).pathname,animations:'disabled',fullPage:false});
+       await page.setViewportSize({width:430,height:1000});await page.evaluate(async lang=>{const p=window.panel;p.endDemo();const {installExperienceUI}=await import('/experience-ui.js');const {installPrivateBackupUI}=await import('/private-backup-ui.js');installExperienceUI(p.constructor,lang);installPrivateBackupUI(p.constructor,lang);p.hass.user.id='docs-family-fixture';p.data.access={role:'admin',managed:false,restricted:false,actions:[]};p.tab='family';p.data.preferences.family_enabled=true;const local=lang==='de',tr=(a,b)=>local?a:b,when='2026-12-01T10:00:00+01:00';const event=(id,kind,fields)=>({id,kind,start:when,end:when,note:'',...fields});p.privateId='school';p.privateItems=[{id:'school',name:'Leo',profile_type:'child'},{id:'parent',name:'Erika',profile_type:'senior'},{id:'personal',name:tr('Meine Aufgaben','My tasks'),profile_type:'personal'}];const grade=event('g1','grade',{subject:tr('Mathematik','Mathematics'),title:tr('Klassenarbeit','Exam'),grade:local?'2+':'B+'}),todo=event('t1','homework',{title:tr('Lesetagebuch fertigstellen','Finish reading journal'),subject:tr('Deutsch','English'),done:false}),meeting=event('e1','parent_meeting',{title:tr('Elternabend','Parent meeting'),occurrence:'2026-12-03T19:00:00+01:00'});p.privateRecord={id:'school',name:'Leo',profile_type:'child',can_manage:true,revision:0,organization:{open_count:1,overdue_count:0,open_todos:[todo],recent_grades:[grade],grade_count:1,homework_plan:{total:1,overdue:0,planned_minutes:25,items:[{...todo,due_day:'2026-12-01',study_day:'2026-11-30',study_minutes:25}]}},rows:[grade,todo,meeting],upcoming:[meeting],page:0,page_size:40,total:3};p.render()},lang);await phonePicture(page,lang);await page.screenshot({path:new URL(lang+'-family-school-mobile.png',folder).pathname,animations:'disabled',fullPage:false});
        await page.evaluate(lang=>{const p=window.panel;p.privateClear();p.tab='recipes';p.recipeSelected='sample';p.recipeDetail={...p.recipeBlank(),id:'sample',title:lang==='de'?'Pasta mit Tomaten':'Tomato pasta',yield:'2',totalTime:'25 min',categories:['Pasta'],ingredients:lang==='de'?'600 g Pasta\n2 Tomaten\n1 EL Olivenöl':'600 g pasta\n2 tomatoes\n1 tbsp olive oil',instructions:lang==='de'?'Pasta kochen.\nMit Tomaten und Olivenöl vermengen.':'Cook the pasta.\nMix with tomatoes and olive oil.'};p.recipeServings=7/3;p.render()},lang);await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:new URL(lang+'-recipe-mobile.png',folder).pathname,animations:'disabled',fullPage:false});await page.locator('.recipe-step-list').scrollIntoViewIfNeeded();await page.screenshot({path:new URL(lang+'-recipe-steps-mobile.png',folder).pathname,animations:'disabled',fullPage:false});
      }finally{await page.close()}
      const live=await browser.newPage({viewport:{width:1280,height:920},deviceScaleFactor:1,colorScheme:'light'});
@@ -356,7 +361,7 @@ try{
      const extra=await browser.newPage({viewport:{width:430,height:1000},deviceScaleFactor:1,colorScheme:'light'});
      try{
        await open(extra,lang,false);
-       await route(extra,'stats');await noOverflow(extra);await extra.screenshot({path:new URL(lang+'-stats-mobile.png',folder).pathname,animations:'disabled'});
+       await route(extra,'stats');await noOverflow(extra);
        await extra.evaluate(()=>{window.panel.wizard=true;window.panel.openSettings('edit-general')});await extra.locator('.setup-progress').waitFor();await noOverflow(extra);
        await openAI(extra,lang,'dashboard');
        await extra.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);const today='2026-12-06',tr=(a,b)=>lang==='de'?a:b;p._hass.user={id:'docs-child-fixture',is_admin:false};p.data={today,revision:1,access:{role:'child',restricted:true,managed:false,others:false,person_id:'p',display_name:'Mila',actions:['toggle','checklist_toggle','shopping_add','shopping_toggle'],child_dashboard:'adventure'},preferences:{shopping_enabled:true},tasks:[{id:'one',name:tr('Zähne putzen','Brush teeth'),date:today,done:false,checklist:[tr('Putzen','Brush'),tr('Spülen','Rinse')],checklist_done:[tr('Putzen','Brush')]},{id:'two',name:tr('Bett machen','Make bed'),date:today,done:true}],shopping:[{id:'milk',name:tr('Milch','Milk'),quantity:'1 l',done:false}],personal_week:{done:3,total:7}};p.render()},lang);
@@ -589,13 +594,13 @@ try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{
    await openAI(page,lang,'meals');
-   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.tab='meals';p.mealDraft=null;p.mealWeek=p.data.week;const original=p.request.bind(p);p.request=async(type,payload)=>{if(type==='meal_read'&&!payload.action)return {items:[{id:'m'+payload.week,date:payload.week,title:'Fixture meal',slot:'dinner'}]};return original(type,payload)};p.render()},lang);
+   await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.tab='meals';p.mealDraft=null;p.mealWeek=p.data.week;const original=p.request.bind(p);p.request=async(type,payload)=>{if(type==='meal_read'&&!payload.action)return {items:[{id:'m'+payload.week,date:payload.week,title:lang==='de'?'Kürbissuppe':'Pumpkin soup',slot:'dinner'}]};return original(type,payload)};p.render()},lang);
    await page.locator('[data-action="meal-month-open"]').click();
    await page.locator('.meal-month-grid').waitFor();
    assert.ok(await page.locator('.meal-month-day').count()>=28);
    assert.ok(await page.locator('.meal-month-entry').count()>=3);
    for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});await noOverflow(page)}
-   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await settledNavigation(page);await page.screenshot({path:new URL(lang+'-meal-month-mobile.png',folder).pathname,animations:'disabled'})}
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await phonePicture(page,lang);await page.screenshot({path:new URL(lang+'-meal-month-mobile.png',folder).pathname,animations:'disabled'})}
    await page.locator('[data-action="meal-month-next"]').click();await page.locator('.meal-month-grid').waitFor();await page.locator('[data-action="meal-month-week"]:not([disabled])').first().click();await page.locator('[data-action="meal-month-open"]').waitFor();assert.equal(await page.locator('.meal-month-grid').count(),0);
    assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).length),0);
   }finally{await page.close()}
@@ -966,7 +971,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   try{await openAI(page,lang,'dashboard');await page.evaluate(async lang=>{
    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);
    p.data.settings_unlocked=true;p.data.preferences.family_enabled=true;
-   const today=p.data.today;window.life={revision:1,goals:[{id:'family-goal',title:'Fixture family goal',target:60,current:60,unit:'minutes',reward:'Game night'}],activities:[],notices:[{id:'notice',title:'Fixture family notice',message:'Bring lunch',pinned:true,child_visible:true,expires:today}],milestones:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:'2000-11-29',next:today}],trips:[{id:'t',title:'Fixture trip',start:today,end:today,packing:[{id:'i',template:'water',done:false}]}],week:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:today},{id:'t',title:'Fixture trip',kind:'trip',date:today}]};
+   const today=p.data.today;window.life={revision:1,goals:[{id:'family-goal',title:(lang==='de'?'Zusammen eine Stunde lesen':'Read together for an hour'),target:60,current:60,unit:'minutes',reward:lang==='de'?'Spieleabend':'Game night'}],activities:[],notices:[{id:'notice',title:'Fixture family notice',message:'Bring lunch',pinned:true,child_visible:true,expires:today}],milestones:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:'2000-11-29',next:today}],trips:[{id:'t',title:'Fixture trip',start:today,end:today,packing:[{id:'i',template:'water',done:false}]}],week:[{id:'m',title:'Fixture anniversary',kind:'anniversary',date:today},{id:'t',title:'Fixture trip',kind:'trip',date:today}]};
    const original=p.request.bind(p);p.request=async(t,v)=>{if(t==='platform'&&v.action.startsWith('family_')){window.calls.push({type:'platform',payload:v});if(v.action==='family_trip_pack_toggle'){window.life.trips[0].packing[0].done=v.done;window.life.revision++}if(v.action==='family_trip_pack_add'){window.life.trips[0].packing.push({id:'j',title:v.title,done:false});window.life.revision++}if(v.action==='family_goal_reward'){window.life.goals[0].rewarded_on=today;window.life.revision++}return structuredClone(window.life)}return original(t,v)};p.render();
   },lang);
   const shortcut=page.locator('.family-plan-shortcut');assert.ok(await shortcut.isVisible());assert.equal(await page.locator('.shared-family-plan').count(),0);await shortcut.locator('[data-family-plan-open]').click();await page.waitForFunction(()=>window.panel.tab==='family');const plan=page.locator('.shared-family-plan');await plan.waitFor();
@@ -981,7 +986,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   await trip.getByRole('button',{name:lang==='de'?'Hinzufügen':'Add',exact:true}).click();await trip.getByText('Custom fixture item',{exact:true}).waitFor();
   const writes=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action?.startsWith('family_trip_pack_')).map(v=>({action:v.payload.action,revision:v.payload.revision})));
   assert.deepEqual(writes,[{action:'family_trip_pack_toggle',revision:1},{action:'family_trip_pack_add',revision:2}]);
-  const goal=plan.locator('.child-reward-row').filter({hasText:'Fixture family goal'});await goal.getByRole('button',{name:lang==='de'?'Belohnung bestätigen':'Confirm reward',exact:true}).click();
+  const goal=plan.locator('.child-reward-row').filter({hasText:(lang==='de'?'Zusammen eine Stunde lesen':'Read together for an hour')});await goal.getByRole('button',{name:lang==='de'?'Belohnung bestätigen':'Confirm reward',exact:true}).click();
   assert.equal(await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='family_goal_reward').length),0);
   await goal.getByRole('button',{name:lang==='de'?'Bestätigen':'Confirm',exact:true}).click();await page.waitForFunction(()=>!!window.life.goals[0].rewarded_on);
   assert.equal(await goal.getByRole('button',{name:lang==='de'?'Belohnung bestätigen':'Confirm reward',exact:true}).count(),0);
@@ -2560,6 +2565,64 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   }finally{await page.close()}
  });
 
+ // Small phones: an open menu stays on screen, nothing is wider than the page and words stay whole.
+ for(const lang of ['de','en'])await test(lang+' 0.88 small phones keep menus and words on screen',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},timezoneId:'Europe/Berlin',hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang);
+   await page.evaluate(({de})=>{const p=window.panel;p.draft=null;p.data.preferences.assignment_mode='claim';p.data.rows=p.data.rows.map((x,i)=>({...x,person:i?'':'a',claimed_by:i?'':'a',claimable:true,room:de?'Badezimmer':'Bathroom'}));p.data.calendar_rows=p.data.rows;p.tab='assigned';p.render()},{de});
+   for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});await settledNavigation(page);
+    const menus=page.locator('main .task-options:visible');assert.ok(await menus.count());
+    // Worst case: the button beside the dots leaves neither edge enough room.
+    await menus.first().evaluate(n=>{const row=n.parentElement;if(!row.querySelector('.claim-button')){const b=document.createElement('button');b.className='claim-button';b.textContent='Freigeben';row.append(b)}});
+    await menus.first().locator('summary').click();const list=menus.first().locator('.task-menu');await list.waitFor();await page.waitForTimeout(250);
+    const box=await list.evaluate(n=>{const r=n.getBoundingClientRect();return [r.left,r.right,document.documentElement.scrollWidth]});
+    assert.ok(box[0]>=0&&box[1]<=width&&box[2]<=width,JSON.stringify([width,box]));
+    await page.keyboard.press('Escape');
+   }
+   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{window.panel.tab='shopping';window.panel.render()});
+   const source=page.locator('.shopping-workflow-toolbar>.experience-shopping-source');await source.locator(':scope>summary').click();await settledNavigation(page);
+   assert.ok(await source.evaluate(n=>n.offsetWidth>=n.parentElement.clientWidth-8),'the open list choice uses the whole row');
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ // The calendar views in the real panel, with a believable month.
+ for(const lang of ['de','en'])await test(lang+' 0.88 calendar views in the real panel',async()=>{
+  const page=await browser.newPage({viewport:{width:393,height:852},timezoneId:'Europe/Berlin',deviceScaleFactor:2}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de',tr=(a,b)=>de?a:b;
+  const picture=async(name,scale='device')=>{await page.evaluate(()=>window.scrollTo(0,0));await settledNavigation(page);await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-'+name+'.png',folder).pathname,animations:'disabled',scale})}};
+  try{
+   const calendar=(id,name)=>['calendar.'+id,{entity_id:'calendar.'+id,state:'off',attributes:{friendly_name:name}}];
+   await openSettingsPanel(page,lang,{},Object.fromEntries([calendar('family',tr('Familie','Family')),calendar('school',tr('Schule','School'))]));
+   await page.evaluate(({events})=>{
+    const p=window.panel,old=p._hass.callWS,can={create:true,update:true,delete:true};
+    p.dashboardLayout={...p.dashboardLayout,calendars:{ids:['calendar.family','calendar.school'],kinds:{},dashboard:false,people:{a:['calendar.family'],s:['calendar.school']}}};
+    window.host.hass={...p._hass,callWS:async v=>{const x=v.payload||{};
+     if(v.type.endsWith('/calendar_read'))return {events:structuredClone(events),failed:[]};
+     if(v.type.endsWith('/calendar_plan'))return {start:x.start,end:x.end,events:events.filter(e=>e.end.slice(0,10)>=x.start&&e.start.slice(0,10)<x.end),tasks:[],incomplete:[],capabilities:{'calendar.family':can,'calendar.school':can}};
+     return old(v)}};
+    p.draft=null;p.tab='week';p.render();
+   },{events:[['03','16:00','17:00','school',tr('Fußball','Football')],['05','18:30','20:00','family',tr('Yoga','Yoga')],['11','17:00','18:00','school',tr('Laternenumzug','Lantern walk')],['14','15:00','18:00','family',tr('Besuch bei Oma','Visit grandma')],['18','19:00','20:30','school',tr('Elternabend','Parent evening')],['20','09:30','10:00','family',tr('Zahnarzt','Dentist')],['24','16:00','17:00','school',tr('Fußball','Football')],['26','18:30','20:00','family',tr('Yoga','Yoga')],['27','15:00','17:00','school',tr('Plätzchen backen','Baking cookies')],['29','09:00','10:00','family',tr('Familienfrühstück','Family breakfast')],['29','15:00','16:30','school',tr('Schwimmen','Swimming')]].map(([d,a,b,c,summary],i)=>({calendar:'calendar.'+c,uid:'e'+i,recurrence_id:'',rrule:'',summary,start:`2026-11-${d}T${a}:00+01:00`,end:`2026-11-${d}T${b}:00+01:00`,description:'',location:''}))});
+   await page.locator('.week-grid>.day-card').first().waitFor();await page.locator('.calendar-title-tools .calendar-more-menu>summary').click();await page.locator('.calendar-title-tools').getByRole('button',{name:tr('Aktualisieren','Refresh'),exact:true}).click();await page.getByText(tr('Familienfrühstück','Family breakfast')).first().waitFor();await picture('calendar-week-phone');
+   await page.locator('[data-calendar-plan-mode="month"]').click();await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-open-day]').click();
+   await page.locator('.month-agenda').getByText(tr('Schwimmen','Swimming')).first().waitFor();await picture('month-phone');
+   await page.setViewportSize({width:1280,height:900});await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').first().waitFor();await picture('calendar-planner-month');
+   await openMoreViews(page);await page.locator('[data-calendar-plan-mode="people"]').click();await page.locator('.calendar-plan-person').first().getByText(tr('Familienfrühstück','Family breakfast')).waitFor();
+   assert.ok(await page.locator('.calendar-plan-person').nth(1).getByText(tr('Schwimmen','Swimming')).isVisible());await picture('calendar-planner-people');
+   await page.setViewportSize({width:393,height:852});
+   await page.evaluate(({de})=>{const p=window.panel,row=(id,name,planned,actual,done,open)=>({id,name,planned,actual,recorded:done,done,open,skipped:0}),people=[row('a','Alex',210,190,9,2),row('s','Sam',165,175,7,3)],total=row('','',375,365,16,5);
+    p.data.statistics=Object.fromEntries(['1','4','12'].map(k=>[k,{start:'2026-11-23',end:'2026-11-29',weeks_recorded:4,total,people,history:[],history_total:0}]));
+    p.data.insights={household:{months:[['2026-08',31,6],['2026-09',38,5],['2026-10',42,4],['2026-11',45,5]].map(([month,done,open])=>({...row('','',done*18,done*17,done,open),month,matched_planned:done*18})),people}};p.tab='stats';p.render()},{de});
+   await page.locator('.insight-row').first().waitFor();await page.setViewportSize({width:430,height:1000});await picture('stats-mobile','css');
+   if(!de)assert.doesNotMatch(await page.locator('main').last().innerText(),/erledigt|Ist-Zeit/);
+   // Tasks without a person carry one fixed text from the server; it is shown in the user's language.
+   await page.evaluate(()=>{const p=window.panel;p.data.rows=p.data.rows.map(x=>({...x,person:'',person_name:'Nicht zugeteilt'}));p.tab='dashboard';p.render()});
+   await page.getByText(tr('Nicht zugeteilt','Unassigned')).first().waitFor();if(!de)assert.doesNotMatch(await page.locator('main').last().innerText(),/Nicht zugeteilt/);
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
  // Hidden events in the real panel: the editor, the label and the list in the settings.
  for(const lang of ['de','en'])await test(lang+' 0.88 hidden events for one person',async()=>{
   const page=await browser.newPage({viewport:{width:900,height:900},timezoneId:'Europe/Berlin'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
@@ -3500,7 +3563,6 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    const emptyDays=page.locator('.week-grid>.day-card.day-card-empty:not(.current-day)');
    assert.ok(await emptyDays.count()>0);
    assert.ok((await emptyDays.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height))).every(h=>h<=38),'Empty dates remain visible but compact');
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-week-phone.png',import.meta.url).pathname});
    await page.setViewportSize({width:1280,height:950});
    await page.locator('[data-calendar-plan-mode="month"]').click();await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').waitFor();
    assert.equal(await page.locator('[data-calendar-plan-day]').count(),42);
@@ -3511,7 +3573,6 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.deepEqual(await page.evaluate(()=>{const x=window.calendarPlanCalls.find(x=>x.action==='privacy');return [x.op,x.scope,x.calendar,x.uid,[...x.hide].sort()]}),['set','event','calendar.home','event-1',['q','wall']]);
    await page.locator('[data-calendar-plan-cancel]').click();
    await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-event]').click();assert.ok(await page.locator('[data-calendar-plan-save]').isDisabled());assert.equal(await page.locator('[data-calendar-plan-delete]').count(),0);await page.locator('[data-calendar-plan-cancel]').click();await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(150);await page.screenshot({path:new URL(lang+'-calendar-planner-month.png',folder).pathname,fullPage:true})}
    await page.setViewportSize({width:393,height:852});
    await page.evaluate(async lang=>{const p=window.panel,{installMobileUI}=await import('/mobile-ui.js');installMobileUI(p.constructor,lang);p.render()},lang);
    await auditProgressAndCalendar(page);
@@ -3519,7 +3580,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.ok(await titleTools.locator('.calendar-more-menu>summary svg').isVisible());
    // 0.88: refresh, import and calendar settings share the menu, each exactly once.
    await titleTools.locator('.calendar-more-menu>summary').click();
-   assert.deepEqual(await titleTools.locator('.calendar-more-list button').allInnerTexts(),lang==='de'?['Aktualisieren','Importieren','Kalender verwalten']:['Refresh','Import','Calendar settings']);
+   assert.deepEqual((await titleTools.locator('.calendar-more-list button').allInnerTexts()).map(x=>x.trim()),lang==='de'?['Aktualisieren','Importieren','Kalender verwalten']:['Refresh','Import','Calendar settings']);
    assert.equal(await titleTools.getByRole('button',{name:lang==='de'?'Aktualisieren':'Refresh',exact:true}).count(),1);
    await titleTools.locator('.calendar-more-menu>summary').click();
    for(const width of [320,393,768,1024]){await page.setViewportSize({width,height:852});await noOverflow(page)}
@@ -3529,10 +3590,6 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-calendar-plan-day="2026-11-30"] [data-calendar-plan-open-day]').click();
    await page.locator('.month-agenda').getByText(/Schulfest|School/).first().waitFor({timeout:3000});
    await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1'){
-    await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(150);
-    await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-month-phone.png',import.meta.url).pathname});
-   }
    await page.setViewportSize({width:1280,height:900});
    await page.locator('[data-calendar-plan-day="2026-11-29"] [data-calendar-plan-event]').click();
    const form=page.locator('[data-calendar-planner-editor]');await form.locator('input[maxlength="250"]').fill('Updated breakfast');
@@ -3542,7 +3599,6 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.locator('[data-calendar-planner-editor]').waitFor();assert.match(await page.locator('[data-calendar-planner-editor] input[type="datetime-local"]').first().inputValue(),/^2026-11-28T09:00/);await page.locator('[data-calendar-plan-cancel]').click();
 
    if(!await page.locator('[data-calendar-plan-mode="people"]').isVisible())await openMoreViews(page);await openMoreViews(page);await page.locator('[data-calendar-plan-mode="people"]').click();await page.locator('.calendar-plan-person').first().getByText('Updated breakfast',{exact:true}).waitFor();assert.equal(await page.locator('.calendar-plan-person').count(),3);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-calendar-planner-people.png',import.meta.url).pathname,fullPage:true});
    await openMoreViews(page);await page.locator('[data-calendar-plan-mode="availability"]').click();await page.locator('.calendar-plan-availability input[type=checkbox]').first().check();await page.locator('.calendar-plan-availability input[type=checkbox]').nth(1).check();
    await page.locator('.calendar-plan-availability button').first().click();await page.locator('[data-calendar-plan-cancel]').click();
    assert.deepEqual(await page.locator('.calendar-family-row [data-calendar-plan-mode]').evaluateAll(n=>n.map(b=>b.getAttribute('aria-pressed'))),['false','true','false'],'Sibling family views stay one tap away');

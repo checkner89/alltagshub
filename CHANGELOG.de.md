@@ -45,6 +45,10 @@ Gestalte dein Wanddisplay live, lass die Kinder ihr eigenes Design aussuchen und
 
 ### Behoben
 
+- **Aufgaben:** Auf dem Handy bleibt das Drei-Punkte-Menü neben Freigeben und Übernehmen vollständig im Bild.
+- **Einkaufsliste:** Die geöffnete Listenauswahl nutzt auf dem Handy die ganze Breite.
+- **Kleine Handys:** Namen in der Statistik, Raumnamen und die Schnellknöpfe der Familienprofile brechen nicht mehr mitten im Wort um.
+- **Englisch und weitere Sprachen:** Statistik, Aufgabenformular und Aufgaben ohne Person zeigen keinen deutschen Text mehr.
 - **Kalender:** Aktualisieren steht nicht mehr doppelt im Menü.
 - **Einkaufsmodus:** Das Eingabefeld am unteren Rand wird am Smartphone nicht mehr abgeschnitten.
 - **Meldungen:** Kurze Meldungen werden am Smartphone links nicht mehr abgeschnitten.
