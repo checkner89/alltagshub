@@ -30,6 +30,8 @@ async function settledNavigation(page){
   return mobile===layout&&(getComputedStyle(dock).display!=='none')===mobile;
  });
 }
+// From 17:00 the home page also reads tomorrow's appointments. Tests that count requests must not depend on the hour they run at.
+async function noon(page){await page.clock.setFixedTime(new Date(new Date().toISOString().slice(0,10)+'T11:00:00Z'))}
 async function route(page,a){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const direct=dock.locator('[data-mobile-nav="'+a+'"]');if(await direct.isVisible())await direct.click();else {await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+a+'"]').click()}}else if(await page.locator('.workspace-sidebar').isVisible()&&await page.locator('.workspace-sidebar [data-workspace-route="'+a+'"]').count()){const target=page.locator('.workspace-sidebar [data-workspace-route="'+a+'"]');if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click()}else{const selector='nav [data-action="'+a+'"]';const target=page.locator(selector);if(!await target.isVisible()){await target.evaluate(el=>el.closest('details').querySelector('summary').click())}await target.click()}await page.waitForFunction(()=>!window.panel.busy)}
 async function openMoreViews(page){const f=page.locator('.calendar-event-filter').first();if(await f.count()&&!(await f.evaluate(n=>n.open)))await f.locator(':scope>summary').click()}
 async function openCalendarManagement(page){await page.waitForFunction(()=>!window.panel.busy&&!window.panel.activeDialog&&!window.panel.hasActiveEditor());{const m=page.locator('.calendar-more-menu>summary');if(await m.count()&&!(await page.locator('.calendar-more-menu').evaluate(n=>n.open)))await m.click()}await page.locator('[data-calendar-manage]').click();await page.waitForFunction(()=>window.panel.hass.user.is_admin?window.panel.tab==='settings'&&window.panel.editTab==='ai':!!window.panel.shadowRoot.querySelector('.device-settings'));const group=page.locator('[data-settings-group="calendar-link"]');if(await group.count()&&await group.getAttribute('open')===null)await group.locator(':scope > summary').click();const settings=page.locator('.calendar-settings');await settings.waitFor();if(await settings.evaluate(el=>el.tagName==='DETAILS'&&!el.open))await settings.locator('summary').click();await page.locator('[data-native-calendar]').first().waitFor();}
@@ -2097,6 +2099,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  });
  for(const lang of ['de','en'])await test(lang+' product flow: calendar compact selection, automatic refresh, retained events and revoked access',async()=>{
   const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  await noon(page);
   try{
    await page.goto(url);await page.bringToFront();
    await page.evaluate(async({fixture,lang})=>{
@@ -2171,6 +2174,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
 
  for(const lang of ['de','en'])await test(lang+' product flow: daily agenda, focused actions and platform safety',async()=>{
   const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  await noon(page);
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   try{
    await openAI(page,lang,'dashboard');
