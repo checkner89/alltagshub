@@ -89,7 +89,7 @@ async function stage(key,lang){
  const L=lang;
  if(key==='today')return laptop(await img(L+'-today-overview-desktop.png'),0,130,600,440)+phone(await img(L+'-today-overview-mobile.png'),450,110,0,0,0.96);
  if(key==='wall')return tablet(await img(L+'-wall-calendar.png'),150,50,540,2)+tablet(await img(L+'-wall-background.png'),30,330,540,-2);
- if(key==='kitchen')return phone(await img(L+'-meal-plan-mobile.png'),10,120,-5)+phone(await img(L+'-shopping-mobile.png'),450,120,5)+phone(await img(L+'-recipe-mobile.png'),230,90,0,138);
+ if(key==='kitchen')return phone(await img(L+'-meal-plan-mobile.png'),10,120,-5)+phone(await img(L+'-shopping-mobile.png'),450,120,5)+phone(await img(L+'-recipe-mobile.png'),230,90,0);
  if(key==='calendar')return laptop(await img(L+'-calendar-live.png'),0,130,600,440)+phone(await img(L+'-calendar-agenda-mobile.png'),450,110,0,0,0.96);
  if(key==='family')return phone(await img(L+'-child-teen-mobile.png'),10,120,-5)+phone(await img(L+'-child-picture-mode.png'),450,120,5,170)+phone(await img(L+'-child-routine-step.png'),230,90,0);
  if(key==='studio')return laptop(await img(L+'-studio-desktop-light.png'),0,130,600,440)+phone(await img(L+'-studio-mobile-edit-light.png'),450,110,0,0,0.96);
@@ -108,7 +108,7 @@ async function stage(key,lang){
   for(const [theme,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-season-'+theme+'-phone.png')}"></div></div>`;
   return html;
  }
- if(key==='tour')return laptopFull(await img(L+'-guided-tour-desktop.png'),0,130,600,440)+phone(await img(L+'-guided-tour-center-mobile.png'),450,110,0,0,0.96);
+ if(key==='tour')return laptopFull(await img(L+'-guided-tour-desktop.png'),0,130,600,400)+phone(await img(L+'-guided-tour-center-mobile.png'),450,110,0,0,0.96);
  if(key==='design')return laptop(await img(L+'-designstudio-desktop.png'),0,130,600,440)+phone(await img(L+'-designstudio-dark-mobile.png'),450,110,0,0,0.96);
  if(key==='ha'){
   const de=lang==='de';
