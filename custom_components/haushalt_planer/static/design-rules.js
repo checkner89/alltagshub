@@ -2093,7 +2093,8 @@ export const POLISH088_CSS=String.raw`
 :host main .project-grid:not(#x#y){margin-bottom:12px}
 :host main .project-grid>.project-card:not(#x#y),:host main .people-settings>.person-editor-card:not(#x#y){margin:0}
 :host main .organization-view>.org-grid:not(#x#y){margin-top:0}
-:host main .vehicles-view>.studio-toolbar:not(#x#y){display:none}
+:host main .vehicles-view>.studio-toolbar[hidden]:not(#x#y){display:none!important}
+:host main .vehicles-view>.pageintro:not(#x#y){margin-bottom:0}
 :host main .person-editor-card :is(.member-avatar-controls,.allocation-fields):not(#x#y){margin-top:0}
 :host main .person-editor-card label+small:not(#x#y),:host main .shopping-budget>button+small:not(#x#y){display:block;margin-top:6px}
 :host main :is(.challenge-goal,.stat-person)>progress+small:not(#x#y){display:block;margin-top:6px}
