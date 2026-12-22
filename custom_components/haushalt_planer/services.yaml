@@ -108,3 +108,128 @@ connected_todo_apply:
       required: true
       selector:
         boolean:
+
+add_task:
+  fields:
+    name:
+      required: true
+      example: Wassertank leeren
+      selector:
+        text:
+    person:
+      required: false
+      example: Alex
+      selector:
+        text:
+    date:
+      required: false
+      selector:
+        date:
+    minutes:
+      required: false
+      default: 15
+      selector:
+        number:
+          min: 1
+          max: 480
+          unit_of_measurement: min
+          mode: box
+    description:
+      required: false
+      selector:
+        text:
+          multiline: true
+    priority:
+      required: false
+      selector:
+        select:
+          translation_key: priority
+          options:
+            - low
+            - normal
+            - high
+    checklist:
+      required: false
+      selector:
+        text:
+          multiple: true
+    repeat_days:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 365
+          mode: box
+    skip_if_open:
+      required: false
+      default: true
+      selector:
+        boolean:
+
+add_recipe:
+  fields:
+    url:
+      required: false
+      example: https://example.org/pancakes
+      selector:
+        text:
+          type: url
+    title:
+      required: false
+      selector:
+        text:
+    ingredients:
+      required: false
+      selector:
+        text:
+          multiline: true
+    instructions:
+      required: false
+      selector:
+        text:
+          multiline: true
+    servings:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
+    minutes:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+
+plan_meal:
+  fields:
+    title:
+      required: true
+      example: Pfannkuchen
+      selector:
+        text:
+    date:
+      required: false
+      selector:
+        date:
+    slot:
+      required: false
+      default: dinner
+      selector:
+        select:
+          translation_key: meal_slot
+          options:
+            - breakfast
+            - lunch
+            - dinner
+            - snack
+    servings:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box

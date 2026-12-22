@@ -156,6 +156,100 @@
           "description": "Tipo di voce."
         }
       }
+    },
+    "add_task": {
+      "name": "Aggiungi attività",
+      "description": "Crea un'attività in Alltagshub, per esempio quando il serbatoio del robot è pieno.",
+      "fields": {
+        "name": {
+          "name": "Attività",
+          "description": "Che cosa c'è da fare."
+        },
+        "person": {
+          "name": "Persona",
+          "description": "Facoltativo: nome o persona HA collegata. Vuoto significa ripartizione equa."
+        },
+        "date": {
+          "name": "Data",
+          "description": "Facoltativo, altrimenti oggi."
+        },
+        "minutes": {
+          "name": "Durata",
+          "description": "Minuti previsti."
+        },
+        "description": {
+          "name": "Descrizione",
+          "description": "Dettagli facoltativi."
+        },
+        "priority": {
+          "name": "Priorità",
+          "description": "Normale se non indicato."
+        },
+        "checklist": {
+          "name": "Lista di controllo",
+          "description": "Passaggi facoltativi."
+        },
+        "repeat_days": {
+          "name": "Ripeti dopo giorni",
+          "description": "Facoltativo: torna dopo questi giorni dal completamento."
+        },
+        "skip_if_open": {
+          "name": "Solo una volta",
+          "description": "Non fa nulla finché un'attività con questo nome è aperta."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Aggiungi ricetta",
+      "description": "Salva una ricetta da una pagina web o dal testo indicato. Mai due volte lo stesso indirizzo.",
+      "fields": {
+        "url": {
+          "name": "Indirizzo web",
+          "description": "Pagina HTTPS pubblica della ricetta. Alltagshub la legge una volta."
+        },
+        "title": {
+          "name": "Titolo",
+          "description": "Necessario senza indirizzo web."
+        },
+        "ingredients": {
+          "name": "Ingredienti",
+          "description": "Uno per riga."
+        },
+        "instructions": {
+          "name": "Preparazione",
+          "description": "Un passaggio per riga."
+        },
+        "servings": {
+          "name": "Porzioni",
+          "description": "Per quante persone."
+        },
+        "minutes": {
+          "name": "Durata",
+          "description": "Minuti totali."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Pianifica pasto",
+      "description": "Aggiunge un piatto al piano dei pasti.",
+      "fields": {
+        "title": {
+          "name": "Piatto",
+          "description": "Una ricetta con lo stesso nome viene collegata da sola."
+        },
+        "date": {
+          "name": "Data",
+          "description": "Facoltativo, altrimenti oggi."
+        },
+        "slot": {
+          "name": "Pasto",
+          "description": "Cena se non indicato."
+        },
+        "servings": {
+          "name": "Porzioni",
+          "description": "Altrimenti il numero di persone in casa."
+        }
+      }
     }
   },
   "options": {
@@ -182,6 +276,23 @@
     "device_link_missing": {
       "title": "Dispositivo di un’attività non trovato",
       "description": "{count} collegamento/i a dispositivi nelle attività di Alltagshub puntano a entità che Home Assistant non conosce più: {entity}. Modifica le attività in Alltagshub e scegli un altro dispositivo, altrimenti non verranno più completate automaticamente."
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Bassa",
+        "normal": "Normale",
+        "high": "Alta"
+      }
+    },
+    "meal_slot": {
+      "options": {
+        "breakfast": "Colazione",
+        "lunch": "Pranzo",
+        "dinner": "Cena",
+        "snack": "Spuntino"
+      }
     }
   }
 }

@@ -156,6 +156,100 @@
           "description": "Art des Eintrags."
         }
       }
+    },
+    "add_task": {
+      "name": "Aufgabe anlegen",
+      "description": "Legt eine Aufgabe in Alltagshub an, zum Beispiel wenn der Wassertank des Saugroboters voll ist.",
+      "fields": {
+        "name": {
+          "name": "Aufgabe",
+          "description": "Was zu tun ist."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Optional: Name oder verknüpfte HA-Person. Leer lassen verteilt die Aufgabe fair."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Optional, sonst heute."
+        },
+        "minutes": {
+          "name": "Dauer",
+          "description": "Geplante Minuten."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Optionale Details."
+        },
+        "priority": {
+          "name": "Priorität",
+          "description": "Normal, wenn nichts gewählt ist."
+        },
+        "checklist": {
+          "name": "Checkliste",
+          "description": "Optionale Schritte."
+        },
+        "repeat_days": {
+          "name": "Wiederholen nach Tagen",
+          "description": "Optional: so viele Tage nach dem Erledigen wieder fällig."
+        },
+        "skip_if_open": {
+          "name": "Nur einmal",
+          "description": "Tut nichts, solange eine Aufgabe mit diesem Namen noch offen ist."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Rezept hinzufügen",
+      "description": "Speichert ein Rezept von einer Webseite oder aus dem angegebenen Text. Dieselbe Adresse wird nie doppelt gespeichert.",
+      "fields": {
+        "url": {
+          "name": "Webadresse",
+          "description": "Öffentliche HTTPS-Seite des Rezepts. Alltagshub ruft diese Seite einmal ab."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Nötig, wenn keine Webadresse angegeben ist."
+        },
+        "ingredients": {
+          "name": "Zutaten",
+          "description": "Eine pro Zeile."
+        },
+        "instructions": {
+          "name": "Zubereitung",
+          "description": "Ein Schritt pro Zeile."
+        },
+        "servings": {
+          "name": "Portionen",
+          "description": "Für wie viele Personen."
+        },
+        "minutes": {
+          "name": "Dauer",
+          "description": "Minuten insgesamt."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Mahlzeit einplanen",
+      "description": "Trägt ein Gericht in den Essensplan ein.",
+      "fields": {
+        "title": {
+          "name": "Gericht",
+          "description": "Ein Rezept mit gleichem Namen wird automatisch verknüpft."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Optional, sonst heute."
+        },
+        "slot": {
+          "name": "Mahlzeit",
+          "description": "Abendessen, wenn nichts gewählt ist."
+        },
+        "servings": {
+          "name": "Portionen",
+          "description": "Sonst so viele, wie Personen im Haushalt sind."
+        }
+      }
     }
   },
   "options": {
@@ -182,6 +276,23 @@
     "device_link_missing": {
       "title": "Gerät für eine Aufgabe nicht gefunden",
       "description": "{count} Geräteverknüpfung(en) in Alltagshub-Aufgaben zeigen auf Entitäten, die Home Assistant nicht mehr kennt: {entity}. Bearbeite die Aufgaben in Alltagshub und wähle ein anderes Gerät, sonst werden sie nicht mehr automatisch erledigt."
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Niedrig",
+        "normal": "Normal",
+        "high": "Hoch"
+      }
+    },
+    "meal_slot": {
+      "options": {
+        "breakfast": "Frühstück",
+        "lunch": "Mittagessen",
+        "dinner": "Abendessen",
+        "snack": "Snack"
+      }
     }
   }
 }

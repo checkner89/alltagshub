@@ -156,6 +156,100 @@
           "description": "Typ wpisu."
         }
       }
+    },
+    "add_task": {
+      "name": "Dodaj zadanie",
+      "description": "Tworzy zadanie w Alltagshub, na przykład gdy zbiornik robota jest pełny.",
+      "fields": {
+        "name": {
+          "name": "Zadanie",
+          "description": "Co jest do zrobienia."
+        },
+        "person": {
+          "name": "Osoba",
+          "description": "Opcjonalnie: imię lub połączona osoba HA. Puste oznacza sprawiedliwy podział."
+        },
+        "date": {
+          "name": "Data",
+          "description": "Opcjonalnie, domyślnie dziś."
+        },
+        "minutes": {
+          "name": "Czas trwania",
+          "description": "Planowane minuty."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Opcjonalne szczegóły."
+        },
+        "priority": {
+          "name": "Priorytet",
+          "description": "Domyślnie normalny."
+        },
+        "checklist": {
+          "name": "Lista kontrolna",
+          "description": "Opcjonalne kroki."
+        },
+        "repeat_days": {
+          "name": "Powtórz po dniach",
+          "description": "Opcjonalnie: ponownie po tylu dniach od wykonania."
+        },
+        "skip_if_open": {
+          "name": "Tylko raz",
+          "description": "Nic nie robi, dopóki zadanie o tej nazwie jest otwarte."
+        }
+      }
+    },
+    "add_recipe": {
+      "name": "Dodaj przepis",
+      "description": "Zapisuje przepis ze strony lub z podanego tekstu. Ten sam adres nigdy dwa razy.",
+      "fields": {
+        "url": {
+          "name": "Adres strony",
+          "description": "Publiczna strona HTTPS przepisu. Alltagshub pobiera ją raz."
+        },
+        "title": {
+          "name": "Tytuł",
+          "description": "Wymagany bez adresu strony."
+        },
+        "ingredients": {
+          "name": "Składniki",
+          "description": "Po jednym w wierszu."
+        },
+        "instructions": {
+          "name": "Przygotowanie",
+          "description": "Jeden krok w wierszu."
+        },
+        "servings": {
+          "name": "Porcje",
+          "description": "Dla ilu osób."
+        },
+        "minutes": {
+          "name": "Czas",
+          "description": "Minuty łącznie."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Zaplanuj posiłek",
+      "description": "Dodaje danie do planu posiłków.",
+      "fields": {
+        "title": {
+          "name": "Danie",
+          "description": "Przepis o tej samej nazwie zostanie połączony automatycznie."
+        },
+        "date": {
+          "name": "Data",
+          "description": "Opcjonalnie, domyślnie dziś."
+        },
+        "slot": {
+          "name": "Posiłek",
+          "description": "Domyślnie kolacja."
+        },
+        "servings": {
+          "name": "Porcje",
+          "description": "Domyślnie liczba osób w domu."
+        }
+      }
     }
   },
   "options": {
@@ -182,6 +276,23 @@
     "device_link_missing": {
       "title": "Nie znaleziono urządzenia zadania",
       "description": "Powiązania urządzeń w zadaniach Alltagshub ({count}) wskazują na encje, których Home Assistant już nie zna: {entity}. Edytuj zadania w Alltagshub i wybierz inne urządzenie, inaczej nie będą już kończone automatycznie."
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Niski",
+        "normal": "Normalny",
+        "high": "Wysoki"
+      }
+    },
+    "meal_slot": {
+      "options": {
+        "breakfast": "Śniadanie",
+        "lunch": "Obiad",
+        "dinner": "Kolacja",
+        "snack": "Przekąska"
+      }
     }
   }
 }

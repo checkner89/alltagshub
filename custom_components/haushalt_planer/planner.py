@@ -6,6 +6,7 @@ from .availability import clean_calendar, clock_minutes, find_slot
 from .holidays import REGIONS
 from .rooms import assign_rooms, task_room_fields
 from .push_texts import PUSH_LANGUAGES, push_language, tx
+from .celebrations import DEFAULTS as CELEBRATION_DEFAULTS, clean_celebrations
 import re
 import base64, io
 from PIL import Image, ImageOps
@@ -22,6 +23,8 @@ def reset_household(data,confirmation):
     result=initial()
     result['revision']=data['revision']
     result['settings']={**preferences(result),'password_hash':data.get('settings',{}).get('password_hash','')}
+    # A device a reward switched on still has to go off again.
+    if data.get('reward_sessions'): result['reward_sessions']=deepcopy(data['reward_sessions'])
     return result
 
 SEASON_IDS=('newyear','spring','easter','summer','autumn','halloween','advent','christmas','yearend')
@@ -34,7 +37,7 @@ WALL_EXTRA_SWITCHES=tuple('wall_'+k for k in WALL_WIDGETS[4:])
 WALL_SWITCHES=('wall_season','wall_clock','wall_date','wall_tasks','wall_empty_people','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast',*WALL_EXTRA_SWITCHES)
 
 def preferences(data):
-    return {'facts_enabled':True,'recall_recipient':'','receipt_ai':False,'recalls_enabled':False,'recall_region':'','warning_entities':[],'forecast_entity':'','progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,**{k:False for k in WALL_EXTRA_SWITCHES},'wall_layout':{},'wall_background':{},'wall_profile_switch':True,'wall_calendar_view':{},'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('facts_enabled','recall_recipient','receipt_ai','recalls_enabled','recall_region','warning_entities','forecast_entity','progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_layout','wall_background','wall_profile_switch','wall_calendar_view',*WALL_EXTRA_SWITCHES,'wall_profiles','wall_experience','wall_accessibility')}}
+    return {'facts_enabled':True,'recall_recipient':'','receipt_ai':False,'recalls_enabled':False,'recall_region':'','warning_entities':[],'forecast_entity':'','progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,**{k:False for k in WALL_EXTRA_SWITCHES},'wall_layout':{},'wall_background':{},'wall_profile_switch':True,'wall_calendar_view':{},'reward_events':False,'celebrations':dict(CELEBRATION_DEFAULTS),'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('facts_enabled','reward_events','celebrations','recall_recipient','receipt_ai','recalls_enabled','recall_region','warning_entities','forecast_entity','progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_layout','wall_background','wall_profile_switch','wall_calendar_view',*WALL_EXTRA_SWITCHES,'wall_profiles','wall_experience','wall_accessibility')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 def clean_avatar(value):
@@ -247,6 +250,7 @@ def clean_preferences(value):
             if not isinstance(v,list) or len(v)>20 or any(not isinstance(i,str) or not re.fullmatch(r'(?:binary_)?sensor\.[a-z0-9_]+',i) for i in v):raise ValueError('Invalid warnings')
         elif k=='recall_recipient':
             if not isinstance(v,str) or len(v)>100:raise ValueError('Invalid recipient')
+        elif k=='celebrations': result[k]=clean_celebrations(v)
         elif k=='recall_region':
             from .household_sources import REGIONS as recall_regions
             if not isinstance(v,str) or v and v not in recall_regions:raise ValueError('Invalid region')
@@ -264,6 +268,22 @@ def clean_device(value):
     if not entity: return {}
     if not isinstance(entity,str) or not re.fullmatch(r'[a-z0-9_]+\.[a-z0-9_]+',entity) or not all(isinstance(v,str) and 0<len(v)<=100 and v not in ('unknown','unavailable') for v in (before,after)) or before==after: raise ValueError('Ungültige Geräteverknüpfung.')
     return {'entity':entity,'from':before,'to':after}
+
+def clean_trigger(value):
+    """What starts an event-only task: a state change, or a reading that falls below a limit for a while."""
+    if not isinstance(value,dict): raise ValueError('Ungültige Geräteverknüpfung.')
+    entity=value.get('entity','')
+    if not entity: return {}
+    if value.get('kind')=='below':
+        limit,hold=value.get('below'),value.get('hold')
+        if not isinstance(entity,str) or not re.fullmatch(r'sensor\.[a-z0-9_]{1,200}',entity) or type(limit) not in (int,float) or not 0<limit<=100000 or type(hold) is not int or not 1<=hold<=120: raise ValueError('Ungültige Geräteverknüpfung.')
+        return {'kind':'below','entity':entity,'below':limit,'hold':hold}
+    # An empty previous state means: whatever it was before.
+    if value.get('from')=='': return {**clean_device({**value,'from':'\0'}),'from':''}
+    return clean_device(value)
+
+def trigger_matches(trigger,entity,before,after):
+    return bool(trigger) and trigger.get('kind')!='below' and trigger.get('entity')==entity and trigger.get('to')==after and trigger.get('from') in ('',before)
 
 def on_vacation(data,day):
     stamp=day.isoformat()
@@ -338,23 +358,50 @@ def complete_checked(data,row,done,now,actor=None,proof=None):
     if done and not row.get('done') and dependency_blockers(data,row): raise ValueError('Vorher müssen die abhängigen Aufgaben erledigt sein.')
     toggle_done(row,done,now,data)
 
-def device_create(data,entity,before,after,today,*,weather_task=None):
-    """At most one open occurrence per event-only template and one creation per day."""
-    if before in ('unknown','unavailable',None) or after in ('unknown','unavailable',None) or before==after or on_vacation(data,today) or preferences(data)['vacation_mode']: return 0
-    tasks=[t for t in data['tasks'] if is_planned(t) and t.get('event_only') and t.get('create_trigger')=={'entity':entity,'from':before,'to':after}]
+def device_create(data,entity,before,after,today,*,weather_task=None,presence=None):
+    """Create the occurrences of event-only tasks that wait for this change."""
+    if before in ('unknown','unavailable',None) or after in ('unknown','unavailable',None) or before==after: return 0
+    tasks=[t for t in data['tasks'] if is_planned(t) and t.get('event_only') and trigger_matches(t.get('create_trigger'),entity,before,after)]
     if weather_task and is_planned(weather_task): tasks=[weather_task]
-    if len(tasks)!=1: return 0
-    t=tasks[0]; stamp=today.isoformat(); key=monday(today).isoformat()
+    return sum(create_occurrence(data,t,today,presence) for t in tasks)
+
+def create_occurrence(data,t,today,presence=None):
+    """At most one open occurrence per event-only template and, unless it may repeat, one creation per day."""
+    if on_vacation(data,today) or preferences(data)['vacation_mode']: return 0
+    stamp=today.isoformat(); key=monday(today).isoformat()
     rows=data['weeks'].setdefault(key,[])
-    if any(r.get('task')==t['id'] and (r['date']==stamp or not closed(r) and not r.get('backlog_archived')) for items in data['weeks'].values() for r in items): return 0
+    own=[r for items in data['weeks'].values() for r in items if r.get('task')==t['id']]
+    if any(not closed(r) and not r.get('backlog_archived') for r in own): return 0
+    earlier=sum(r['date']==stamp for r in own)
+    if earlier and (not t.get('event_repeat') or earlier>=20): return 0
     people={p['id']:p for p in effective_people(data)}
     load={pid:sum(r['minutes'] for r in rows if r.get('person')==pid and not r.get('skipped')) for pid in people}
     candidates=choose_candidates(t,people,[today.weekday()],monday(today),load)
+    waits=waits_for_home(t,people)
+    if waits: candidates=[c for c in candidates if presence_status(c[1],presence)=='home']
     rotations=rotation_counts(data,t,monday(today),rows)
     who=min(candidates,key=lambda x:(rotations.get(x[1]['id'],0),load[x[1]['id']],x[1]['id']))[1]['id'] if candidates else ''
-    rows.append({'id':t['id']+':event:'+stamp,'event_created':True,'manual':True,'task':t['id'],'name':t['name'],'description':t.get('description',''),**task_room_fields(t),'minutes':t['minutes'],**device_assignment_fields(t),**checklist_fields(t),'date':stamp,'person':who,'person_name':people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),'done':False})
+    rows.append({'id':t['id']+':event:'+stamp+(':'+str(earlier+1) if earlier else ''),**({'wait_home':True} if waits and not who else {}),'event_created':True,'manual':True,'task':t['id'],'name':t['name'],'description':t.get('description',''),**task_room_fields(t),'minutes':t['minutes'],**device_assignment_fields(t),**checklist_fields(t),'date':stamp,'person':who,'person_name':people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),'done':False})
     rows.sort(key=lambda r:(r['date'],r['name'],r['id']))
     return 1
+
+def waits_for_home(task,people):
+    """Without any linked HA person nobody could ever arrive, so the task is shared fairly instead."""
+    return task.get('allocation')=='home' and any(p.get('entity','').startswith('person.') for p in people.values())
+
+def assign_arrival(data,entity,today,presence):
+    """Whoever comes home first takes over what a device created while nobody was there."""
+    people={p['id']:p for p in effective_people(data)}
+    person=next((p for p in people.values() if p.get('entity')==entity),None)
+    if person is None or presence_status(person,presence)!='home': return 0
+    tasks={t['id']:t for t in data['tasks']}; count=0
+    for items in data['weeks'].values():
+        for r in items:
+            if not r.get('wait_home') or closed(r) or r.get('person') or r.get('backlog_archived'): continue
+            task=tasks.get(r['task'])
+            if not task or not eligible_for(task,person,today): continue
+            r.update(person=person['id'],person_name=person['name']); r.pop('wait_home'); count+=1
+    return count
 
 def clean_reminder(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Erinnerung.')
@@ -369,13 +416,13 @@ def clean_reminder(value):
     def clock(v):
         if not isinstance(v,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',v): raise ValueError('Ungültige Erinnerungszeit.')
         return v
-    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet','gamification','manual_reminders','warranty','meal_gap','unassigned','shopping_pending','home_only','priority_only','private_push')}
+    flags={k:value.get(k,k=='daily_tasks') for k in ('daily_tasks','maintenance','low_stock','expiry','digest','quiet','gamification','manual_reminders','warranty','meal_gap','unassigned','shopping_pending','home_only','priority_only','private_push','tomorrow')}
     if any(type(v) is not bool for v in flags.values()): raise ValueError('Ungültige Erinnerung.')
     start=clock(value.get('quiet_start','22:00')); end=clock(value.get('quiet_end','07:00'))
     if flags['quiet'] and start==end: raise ValueError('Ruhezeit benötigt unterschiedliche Uhrzeiten.')
     escalation=value.get('escalation_days',0)
     if type(escalation) is not int or not 0<=escalation<=30: raise ValueError('Ungültige Eskalationsfrist.')
-    return {'escalation_days':escalation,'escalation_time':clock(value.get('escalation_time','20:00')),'enabled':enabled,'overdue':overdue,'service':service,'language':language,'time':clock(value.get('time','08:00')),'overdue_time':clock(value.get('overdue_time','19:00')),**flags,'quiet_start':start,'quiet_end':end}
+    return {'tomorrow_time':clock(value.get('tomorrow_time','19:00')),'escalation_days':escalation,'escalation_time':clock(value.get('escalation_time','20:00')),'enabled':enabled,'overdue':overdue,'service':service,'language':language,'time':clock(value.get('time','08:00')),'overdue_time':clock(value.get('overdue_time','19:00')),**flags,'quiet_start':start,'quiet_end':end}
 
 def quiet_at(cfg,clock):
     if not cfg['quiet']: return False
@@ -432,6 +479,25 @@ def presence_status(person, states):
     if state=='home': return 'home'
     if isinstance(state,str) and state not in ('unknown','unavailable',''): return 'away'
     return 'unknown'
+
+def tomorrow_message(data,today,person_id,lang):
+    """Evening push from household data only. Appointments stay in the app, where calendar visibility is checked."""
+    from .tomorrow import tomorrow_view
+    from .intelligent_household import filtered_recipes
+    prefs=preferences(data)
+    reviews=filtered_recipes(data,[p['id'] for p in data['people'] if p.get('food')]) if prefs['recipes_enabled'] else None
+    view=tomorrow_view(data,today,reviews=reviews); lines=[]
+    if view['vacation']: return ''
+    def names(rows): return ', '.join(str(x)[:60] for x in rows[:5])+(' +'+str(len(rows)-5) if len(rows)>5 else '')
+    meals=[m['title'] for m in view['meals']]
+    if meals: lines.append(tx(lang,'Essen','Meals')+': '+names(meals))
+    if view['suggestion']: lines.append(tx(lang,'Idee fürs Abendessen','Dinner idea')+': '+view['suggestion']['title'][:80])
+    missing=[x['name'] for x in view['missing'] if not x['on_list']]
+    if missing and prefs['shopping_enabled']: lines.append(tx(lang,'Fehlt noch','Still missing')+': '+names(missing))
+    if view['expiring']: lines.append(tx(lang,'Bald verbrauchen','Use soon')+': '+names([x['name'] for x in view['expiring']]))
+    own=[r['name'] for r in view['tasks'] if r['person']==person_id]
+    if own: lines.append(tx(lang,'Deine Aufgaben','Your tasks')+': '+names(own))
+    return '\n'.join(lines)
 
 def reminder_jobs(data,today,clock,language='de',presence=None):
     """Pure selection; caller persists daily deduplication before dispatch."""
@@ -528,6 +594,9 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
             message='\n'.join('• '+r['name'][:100] for r in ordered[:10])
             if len(ordered)>10: message+='\n+'+str(len(ordered)-10)+(tx(lang,' weitere',' more'))
             jobs.append({'key':key,'service':cfg['service'],'title':title,'message':message})
+        if cfg['tomorrow'] and clock==cfg['tomorrow_time'] and sent.get(person['id']+':tomorrow')!=stamp:
+            message=tomorrow_message(data,today,person['id'],lang)
+            if message: jobs.append({'key':person['id']+':tomorrow','service':cfg['service'],'title':tx(lang,'Morgen im Blick','Tomorrow at a glance'),'message':message})
         escalation=cfg['escalation_days']
         cutoff=(today-timedelta(days=escalation)).isoformat()
         key=person['id']+':escalation'
@@ -661,11 +730,11 @@ def planning_tags(value):
 
 def assignment_rule(task,ids):
     mode=task.get('allocation','fair')
-    if mode not in ('fair','rotation','pool'): raise ValueError('Ungültige Aufgabenverteilung.')
+    if mode not in ('fair','rotation','pool','home'): raise ValueError('Ungültige Aufgabenverteilung.')
     substitutes=task.get('substitutes',[])
     if not isinstance(substitutes,list) or len(substitutes)>MAX_PEOPLE or any(not isinstance(x,str) or x not in ids for x in substitutes) or len(set(substitutes))!=len(substitutes): raise ValueError('Ungültige Vertretung.')
     required=planning_tags(task.get('required_skills',[]))
-    if mode=='pool' and (task.get('fixed') or task.get('assignment_kind')=='device'): raise ValueError('Aufgabenpool benötigt flexible Personen-Zuordnung.')
+    if mode in ('pool','home') and (task.get('fixed') or task.get('assignment_kind')=='device'): raise ValueError('Aufgabenpool benötigt flexible Personen-Zuordnung.')
     return {**({'allocation':mode} if mode!='fair' else {}),**({'substitutes':substitutes} if substitutes else {}),**({'required_skills':required} if required else {})}
 
 def eligible_for(task,person,day,allow_substitute=False):
@@ -758,7 +827,9 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
             if base['conditions'].get('event'):
                 base['event_only']=True
                 event_only=False
-        if event_only: base.update(event_only=True,create_trigger=clean_device(x.get('create_trigger',{})))
+        if event_only: base.update(event_only=True,create_trigger=clean_trigger(x.get('create_trigger',{})))
+        for key in ('event_repeat','event_notify'):
+            if x.get(key) is True and base.get('event_only'): base[key]=True
         allowed=days(x.get('days',[])); count=num(x.get('count',1),1,7); fixed=x.get('fixed') or ''
         mode=x.get('mode','weekly')
         if mode not in ('weekly','daily','monthly','once','after'): raise ValueError('Ungültiges Wiederholungsintervall.')
@@ -811,6 +882,8 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
             if every%7==0 and start_date.weekday() not in allowed:
                 raise ValueError('Der Wochentag des Startdatums muss für diesen Abstand erlaubt sein.')
         if mode not in ('weekly','daily','monthly'): every=1
+        gap=num(x.get('min_gap_days',0),0,365)
+        if gap and mode!='after' and not base.get('event_only'): base['min_gap_days']=gap
         if mode!='weekly': count=len(allowed) if mode=='daily' else 1
         if fixed and fixed not in ids: raise ValueError('Zuständige Person fehlt.')
         t.append({**base,'days':allowed,'count':count,'minutes':effort,'fixed':fixed,'mode':mode,'every':every,'monthday':monthday,'anchor':anchor,**({'monthly_unit':monthly_unit} if mode=='monthly' else {}),**({'vacation_keep':True} if vacation_keep else {}),**({'monthly_flexible':True} if monthly_flexible and mode=='monthly' else {}),**({'start_date':start_date.isoformat()} if start_date else {}),**after,'device':clean_device(x.get('device',{}))})
@@ -927,6 +1000,24 @@ def after_due(data,t):
     done=[completion_day(r) for rows in data['weeks'].values() for r in rows if r['task']==t['id'] and r.get('done') and not r.get('skipped')]
     if done: return add_interval(max(done),t.get('after_every',1),t.get('after_unit','days'))
     return date.fromisoformat(t.get('start_date') or t.get('anchor'))
+
+def last_completion(data,t):
+    done=[completion_day(r) for rows in data['weeks'].values() for r in rows if r['task']==t['id'] and r.get('done') and not r.get('skipped')]
+    return max(done,default=None)
+
+def settle_gap(data,row,done):
+    """Drop open occurrences that would follow too soon; undoing the completion brings them back."""
+    rows=[r for items in data.get('weeks',{}).values() for r in items if r['task']==row['task'] and r is not row]
+    if not done:
+        for r in rows:
+            if r.get('gap_skip')==row['id']: r['skipped']=False; r.pop('gap_skip')
+        return
+    gap=next((t.get('min_gap_days',0) for t in data.get('tasks',[]) if t['id']==row['task']),0)
+    if not gap: return
+    limit=(completion_day(row)+timedelta(days=gap)).isoformat()
+    for r in rows:
+        if row['date']<=r['date']<limit and not closed(r) and not r.get('manual') and not r.get('review_pending') and not r.get('backlog_archived'):
+            r['skipped']=True; r['gap_skip']=row['id']
 
 def after_pending(data,t,before):
     """An open occurrence before this date is still due; nothing new is planned until it is done."""
@@ -1090,6 +1181,7 @@ def toggle_done(row,done,now,data=None):
         row.pop('actual_minutes',None)
         row.pop('completion_source',None); row.pop('completion_entity',None)
     row['done']=done
+    if data is not None: settle_gap(data,row,done)
 
 def statistics(data,today):
     """Report by scheduled date; actual duration is never inferred."""
@@ -1156,6 +1248,8 @@ def generate(data,week,existing=None,start=None):
         allowed,count=after_days(data,t,week,start,preview) if t.get('mode')=='after' else schedule(t,week)
         if t.get('mode')!='once' and not t.get('vacation_keep'):
             allowed=[d for d in allowed if not on_vacation(data,week+timedelta(days=d))]
+        if t.get('min_gap_days') and (last:=last_completion(data,t)):
+            allowed=[d for d in allowed if week+timedelta(days=d)>=last+timedelta(days=t['min_gap_days'])]
         return allowed,min(count,len(allowed))
     old_by_id={r['id']:r for r in existing or []}
     completed_once={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time') and closed(r)}
@@ -1203,7 +1297,7 @@ def generate(data,week,existing=None,start=None):
                 rows[-1]['allocation_info']={'choices':len(candidates),'week_before':load[who]-t['minutes'],
                     'day_before':daily[who,d]-t['minutes'],'rotations':rotations.get(who,0),'budget':p.get('budget',0)}
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
-MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthly_unit','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit','overdue_policy')
+MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthly_unit','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit','overdue_policy','min_gap_days')
 
 def add_task(data,task,today):
     """Add one task for household members without settings rights.

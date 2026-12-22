@@ -369,6 +369,9 @@ def validated(data,scope,current,today):
         out['xp_archive']=deepcopy(current.get('xp_archive',{}))
     if 'reward_shop' in data:
         out['reward_shop']=clean_reward_shop(data['reward_shop'])
+        # Imported links cannot silently resume side effects.
+        for shop in out['reward_shop'].values():
+            for row in shop['rewards']: row.pop('device',None)
     elif legacy:
         out['reward_shop']=deepcopy(current.get('reward_shop',{}))
         out['settings']['rewards_enabled']=current.get('settings',{}).get('rewards_enabled',False)
@@ -377,6 +380,9 @@ def validated(data,scope,current,today):
         # replay an open approval after a portable restore.
         if 'child_reward_requests' in data or 'child_reward_requests' in current:
             out['child_reward_requests']=restore_reward_requests(data.get('child_reward_requests',{}),current.get('child_reward_requests',{}),today)
+        # A restored backup must not make lights flash or announce names in another home.
+        out['settings'].update(reward_events=False,celebrations={**out['settings'].get('celebrations',{}),'enabled':False})
+        if current.get('reward_sessions'): out['reward_sessions']=deepcopy(current['reward_sessions'])
         for key in ('family_enabled','finance_enabled','ai_enabled'): out['settings'][key]=current.get('settings',{}).get(key,False)
         for key in ('ai_text_entity','ai_image_entity'): out['settings'][key]=current.get('settings',{}).get(key,'')
     if scope=='all':
