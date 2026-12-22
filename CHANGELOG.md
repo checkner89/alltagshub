@@ -31,16 +31,25 @@ The Android app is now all of Alltagshub. Connect it once with your Home Assista
 
 ## 0.89.2
 
-Receipt photos are read on your device, and ticking off shopping items works at once even with poor reception.
+Alltagshub opens faster and switches pages faster. Receipt photos are read on your device, and ticking off shopping items works at once even with poor reception.
+
+### Action needed
+
+- **Start page:** The evening card "Tomorrow at a glance" is now off until you switch it on under **Customize start page → More**. The widget, the wall display and the reminder stay as you set them.
 
 ### Improved
 
+- **Speed:** The first start transfers less than a third of the data, and changing pages takes about half the time on phones.
+- **Start page:** "Tomorrow at a glance" is much more compact, and the three dots on the card hide it.
+- **Meal plan:** Tap water no longer counts as a missing ingredient. Mineral water still does.
 - **Shopping list:** Ticks show at once and are sent in the background. You can keep tapping without waiting, and much less data is transferred.
 - **Shopping list:** The note about waiting changes only appears when sending really takes longer.
 - **Receipts:** Choosing a photo is enough to start reading. You then land directly at the items found and see a clear message if nothing was found or the prices do not match the total.
 
 ### Fixed
 
+- **iPhone and iPad:** Turning the device to landscape and back no longer leaves tasks and other lists stretched.
+- **Start page:** With a seasonal decoration the buttons sit in one row below the greeting again.
 - **Receipts:** Scanning found nothing on most systems, because it needed a program that Home Assistant OS does not include. Your device now reads the photo itself, and the picture does not leave it.
 - **Receipts:** Quantity lines, deposits, article numbers and subtotals of common shops are understood correctly.
 - **Receipts:** If the optional AI answers in an unusual format, the usable items are kept. If it fails, your device reads the photo and tells you so.
@@ -48,6 +57,8 @@ Receipt photos are read on your device, and ticking off shopping items works at 
 
 ### Under the hood
 
+- The interface files are sent compressed, and browsers keep them until the next version.
+- A page change no longer makes the browser measure the half-built page, the design is not read again each time, and the grocery catalogue is prepared at the first search.
 - Tesseract.js and the German language data are included (Apache License 2.0) and only loaded when you read a photo.
 - Sending gives up after 20 seconds without an answer and tries again without counting a change twice.
 - New tests cover slow and dead connections and read a real receipt picture in the browser.

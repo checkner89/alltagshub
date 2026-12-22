@@ -50,20 +50,22 @@ async function load(p,s,key,{calendars,extra,redraw}){
  }catch{if(valid()){s.error=true;s.data=null}}
  finally{if(s.pending===key){s.pending='';s.key=key;s.at=Date.now();if(states.get(p)===s&&tomorrowAllowed(p))redraw()}}
 }
-const amount=x=>[x.quantity,x.unit].filter(Boolean).join(' ');
+const amount=(x,t)=>[x.quantity,x.unit==='piece'?t('Stk.','pcs'):x.unit==='pack'?t('Pack.','pack'):x.unit].filter(Boolean).join(' ');
 /** The card. `wall` leaves out headings and buttons that the wall display brings itself or must not offer. */
-export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=false,discreet=false,people=null,redraw=()=>p.render()}={}){
+export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=false,discreet=false,people=null,hide=null,redraw=()=>p.render()}={}){
  const s=record(p),day=nextDay(p.data.today),key=JSON.stringify([day,p.data.revision,calendars,s.skip]);
  const box=el(p,'section',null,'tomorrow-card'+(wall?' is-wall':''));box.dataset.tomorrow='';box.setAttribute('aria-label',t('Morgen im Blick','Tomorrow at a glance'));
  if(s.key!==key||Date.now()-s.at>TTL)queueMicrotask(()=>{if(states.get(p)===s&&tomorrowAllowed(p))load(p,s,key,{calendars,extra,redraw})});
  if(!wall){
   const head=el(p,'div',null,'tomorrow-head'),icon=el(p,'span',null,'workspace-icon'),copy=el(p,'div');icon.append(navIconSvg(p.ownerDocument,'week'));
   copy.append(el(p,'h3',t('Morgen im Blick','Tomorrow at a glance')),el(p,'small',weekday(p,day)));head.append(icon,copy);box.append(head);
+  if(hide){const more=el(p,'details',null,'row-more'),name=t('Mehr zu Morgen im Blick','More about tomorrow at a glance'),sum=el(p,'summary'),list=el(p,'div',null,'row-more-list'),off=button(p,t('Ausblenden','Hide'),hide);sum.setAttribute('aria-label',name);sum.title=name;off.dataset.tomorrowHide='';off.dataset.menuIcon='hide';list.append(off);more.append(sum,list);head.append(more)}
  }
  const v=s.data?.date===day?s.data:null;
  if(!v){box.append(el(p,'p',s.error?t('Gerade nicht verfügbar.','Not available right now.'):t('Lädt …','Loading …'),'tomorrow-empty'));return box}
  const list=el(p,'dl',null,'tomorrow-list');box.append(list);
  const row=(name,title,...content)=>{const wrap=el(p,'div',null,'tomorrow-row');wrap.dataset.tomorrowRow=name;const body=el(p,'dd');body.append(...content);wrap.append(el(p,'dt',title),body);list.append(wrap);return body};
+ const chips=rows=>{const n=el(p,'ul',null,'tomorrow-chips');for(const x of rows){const li=el(p,'li',x.name);if(amount(x,t))li.append(' ',el(p,'small',amount(x,t)));n.append(li)}return n};
  const line=(main,sub,cls='')=>{const n=el(p,'div',null,'tomorrow-line'+(cls?' '+cls:''));n.append(el(p,'span',main));if(sub)n.append(el(p,'small',sub));return n};
  if(v.vacation)row('vacation',t('Urlaub','Vacation'),line(t('Morgen ist frei.','Tomorrow is a day off.')));
  if(calendars.length){
@@ -76,7 +78,7 @@ export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=fals
  if(v.meals.length||dish){
   const body=row('meals',t('Essen','Meals'),...v.meals.map(m=>line(m.title,[slots[m.slot],minutes(m.minutes)].filter(Boolean).join(' · '))));
   if(dish){
-   const n=line(dish.title,minutes(dish.minutes),'is-idea');n.dataset.tomorrowIdea=dish.recipe_id;n.prepend(el(p,'em',t('Vorschlag','Suggestion')));body.append(n);
+   const n=line(dish.title,minutes(dish.minutes),'is-idea');n.dataset.tomorrowIdea=dish.recipe_id;n.firstChild.append(' ',el(p,'em',t('Vorschlag','Suggestion')));body.append(n);
    if(dish.quick)body.append(el(p,'small',t('Abends steht etwas an, darum geht es schnell.','Something is on in the evening, so this one is quick.')));
    if(v.more&&!readOnly){const other=button(p,t('Anderer Vorschlag','Another suggestion'),()=>{s.skip=[...s.skip,dish.recipe_id].slice(-50);s.message='';redraw()},'tomorrow-other');other.disabled=!!s.pending||p.busy;body.append(other)}
   }
@@ -84,7 +86,7 @@ export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=fals
   const again=button(p,t('Vorschläge von vorn','Start suggestions again'),()=>{s.skip=[];redraw()},'tomorrow-other');row('meals',t('Essen','Meals'),line(t('Keine weiteren Vorschläge','No more suggestions')),again);
  }
  const names=rows=>rows.map(x=>x.name).join(', '),open=v.missing.filter(x=>!x.on_list),listed=v.missing.filter(x=>x.on_list);
- if(v.missing.length)row('missing',t('Fehlt noch','Still missing'),...open.map(x=>line(x.name,amount(x))),...(listed.length?[line(names(listed),t('Schon auf der Liste','Already on the list'))]:[]));
+ if(v.missing.length)row('missing',t('Fehlt noch','Still missing'),...(open.length?[chips(open)]:[]),...(listed.length?[line(names(listed),t('Schon auf der Liste','Already on the list'))]:[]));
  const used=v.expiring.filter(x=>x.used),left=v.expiring.filter(x=>!x.used);
  if(v.expiring.length)row('expiring',t('Bald aufbrauchen','Use soon'),...(used.length?[line(names(used),t('Kommt morgen auf den Tisch','On the table tomorrow'))]:[]),...left.map(x=>line(x.name,displayDate(x.expiry))));
  const mine=v.tasks.filter(r=>!people||!r.person||people.includes(r.person));

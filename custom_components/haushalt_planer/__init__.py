@@ -9,7 +9,6 @@ from homeassistant.exceptions import HomeAssistantError
 import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.calendar import DATA_COMPONENT as CALENDAR_COMPONENT, CalendarEntityFeature
-from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
 from aiohttp import ClientSession, DummyCookieJar
 from aiohttp import ClientError, ClientTimeout
@@ -70,6 +69,7 @@ from .dashboard import clean_layout,user_layout
 from .metrics import metrics,household_milestone,progress_events
 from .search import search_household
 from .snapshot import snapshot
+from .frontend_files import FrontendFiles
 from . import connected_household
 from .insights import project_insights
 from .read_cache import ReadCache
@@ -230,8 +230,9 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView()); hass.http.register_view(AppPageView())
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.90.0')
+    hass.http.register_view(FrontendFilesView(files)); hass.http.register_view(AppPageView(files))
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView());
     async def log_care(call):
         await async_log_care(hass,call)
     async def authorize_action(call,rt):
@@ -2472,14 +2473,38 @@ async def ws_bank(hass,connection,msg):
 
 APP_PAGE='/api/haushalt_planer/app'
 
+class FrontendFilesView(HomeAssistantView):
+    """The interface itself. Like every Home Assistant panel it is public code without household data."""
+    url=URL+'/{name:.+}'
+    name='haushalt_planer:frontend'
+    requires_auth=False
+    cors_allowed=False
+    def __init__(self,files): self.files=files
+    async def get(self,request,name):
+        from aiohttp import web
+        if name not in self.files.files: raise web.HTTPNotFound
+        try: entry=await request.app['hass'].async_add_executor_job(self.files.load,name)
+        except OSError: raise web.HTTPNotFound from None
+        headers=self.files.headers(entry,request.query.get('v'))
+        if entry['etag'] in request.headers.get('If-None-Match',''): return web.Response(status=304,headers=headers)
+        body,encoding=await request.app['hass'].async_add_executor_job(self.files.body,entry,'gzip' in request.headers.get('Accept-Encoding',''))
+        if encoding: headers['Content-Encoding']=encoding
+        return web.Response(body=body,content_type=entry['type'],headers=headers)
+
 class AppPageView(HomeAssistantView):
     """Start page of the Alltagshub app. It holds no data: the app signs in through the WebSocket API like any other client."""
     url=APP_PAGE
     name='api:haushalt_planer:app'
     requires_auth=False
+    def __init__(self,files): self.files=files
+    def page(self,language):
+        # All parts at once instead of one after the other: every round trip counts on a phone.
+        names=self.files.imports('app-shell.js','panel.js','panel_de.js' if language.lower().startswith('de') else 'panel_en.js')
+        early=''.join(f'<link rel="modulepreload" href="{URL}/{x}?v={self.files.version}">\n' for x in names)
+        return (Path(__file__).parent/'app-page.html').read_text('utf-8').replace('</head>',early+'</head>',1)
     async def get(self,request):
         from aiohttp import web
-        text=await request.app['hass'].async_add_executor_job((Path(__file__).parent/'app-page.html').read_text,'utf-8')
+        text=await request.app['hass'].async_add_executor_job(self.page,request.headers.get('Accept-Language',''))
         return web.Response(text=text,content_type='text/html',headers={
             # Always the version that belongs to the installed integration.
             'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',

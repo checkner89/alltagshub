@@ -2610,7 +2610,14 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
      return {date:'2026-11-30',revision:data.revision,vacation:false,meals:planned?[{id:'m9',slot:'dinner',title:dish.title,recipe_id:'r1',minutes:20}]:[],suggestion:planned?null:dish,more:!other,missing:[{name:de?'Sahne':'Cream',quantity:'200',unit:'ml',on_list:planned}],check:0,expiring:[{name:de?'Spinat':'Spinach',expiry:'2026-11-30',used:true}],tasks:[{id:'t1',name:de?'Müll rausbringen':'Take out the bins',person:'a',person_name:'Alex',minutes:5},{id:'t2',name:de?'Bad putzen':'Clean the bathroom',person:'',person_name:'',minutes:20}],open_today:1,away_tasks:0}};
     const p=window.panel;p.draft=null;p.tab='dashboard';p.load(true)},de);
    await page.waitForFunction(()=>!window.panel.busy);assert.equal(await page.locator('[data-tomorrow]').count(),0,'not before the evening');
-   await page.clock.setFixedTime(new Date('2026-11-29T18:20:00+01:00'));await page.evaluate(()=>window.panel.render());
+   await page.clock.setFixedTime(new Date('2026-11-29T18:20:00+01:00'));await page.evaluate(()=>window.panel.render());assert.equal(await page.locator('main [data-tomorrow]').count(),0,'only on request');
+   // Switched on the way a person does it: Customize start page, More, tick, cancel the untouched layout draft.
+   const switchOn=async()=>{
+    for(let i=0;i<20&&await page.evaluate(()=>window.panel.busy);i++)await page.clock.runFor(200);
+    await page.getByRole('button',{name:de?'Startseite anpassen':'Customize start page'}).filter({visible:true}).first().click();await page.locator('[data-studio-focus=panel-more]').click();
+    const box=page.locator('[data-studio-evening]');assert.equal(await box.isChecked(),false,'off until asked for');await box.check();
+    await page.getByRole('button',{name:de?'Abbrechen':'Cancel',exact:true}).filter({visible:true}).first().click();await page.clock.runFor(300)};
+   page.setDefaultTimeout(8000);await switchOn();
    const card=page.locator('main [data-tomorrow]');await card.waitFor();
    for(let i=0;i<14&&!await card.locator('[data-tomorrow-idea]').count();i++)await page.clock.runFor(500);
    await card.locator('[data-tomorrow-idea]').waitFor();
@@ -2632,6 +2639,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    // The next suggestion is still loading after planning. A redraw between press and release would swallow the click.
    const calls=()=>page.evaluate(()=>window.tomorrowCalls.length);for(let before=-1,i=0;i<8&&before!==(before=await calls());i++)for(let k=0;k<3;k++)await page.clock.runFor(400);
    for(let i=0;i<20&&await page.evaluate(()=>window.panel.busy);i++)await page.clock.runFor(200);
+   const more=card.locator('details.row-more');await more.locator('summary').click();const hide=more.locator('[data-tomorrow-hide]');assert.equal(await hide.innerText(),de?'Ausblenden':'Hide');assert.equal(await hide.locator('svg').count(),1);await hide.click();
+   assert.equal(await page.locator('main [data-tomorrow]').count(),0,'hidden at the card');await switchOn();await card.waitFor();
    page.setDefaultTimeout(5000);await page.getByRole('button',{name:de?'Startseite anpassen':'Customize start page'}).filter({visible:true}).first().click();
    await page.locator('[data-studio-focus=panel-more]').click();const evening=page.locator('[data-studio-evening]');assert.equal(await evening.isChecked(),true);await evening.uncheck();
    await page.getByRole('button',{name:de?'Abbrechen':'Cancel',exact:true}).filter({visible:true}).first().click();await page.clock.runFor(300);assert.equal(await page.locator('main [data-tomorrow]').count(),0,'switched off');
@@ -3740,7 +3749,17 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     // 0.77.1: greeting text and actions never run under the artwork, wide or narrow.
     for(const width of [1440,1100,760,390]){await page.setViewportSize({width,height:800});await page.waitForTimeout(60);
      const overlaps=await page.locator('.dashboard-hero').evaluate(h=>{const a=h.querySelector('.season-art').getBoundingClientRect();return [...h.querySelectorAll('h2,p,button')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.right>a.left+2&&r.left<a.right-2&&r.bottom>a.top+2&&r.top<a.bottom-2}).map(e=>e.textContent.trim())});
-     assert.deepEqual(overlaps,[],'width '+width)}
+     assert.deepEqual(overlaps,[],'width '+width);
+     // The actions stand side by side below the greeting, starting where the greeting starts.
+     const spots=await page.locator('.dashboard-hero').evaluate(h=>{const box=n=>n.getBoundingClientRect(),title=box(h.querySelector('h2'));return {left:title.left,bottom:title.bottom,rows:[...h.querySelectorAll('.page-actions>button')].filter(n=>n.offsetWidth).map(n=>({left:box(n).left,top:box(n).top}))}});
+     assert.ok(spots.rows.length);assert.ok(Math.abs(spots.rows[0].left-spots.left)<=4,JSON.stringify(spots));assert.ok(spots.rows[0].top>=spots.bottom);assert.equal(new Set(spots.rows.map(r=>Math.round(r.top))).size,1,JSON.stringify(spots))}
+    // The design stays in place between redraws, and a field that redraws while it loses focus does no harm.
+    assert.deepEqual(await page.evaluate(()=>{const p=window.panel,root=p.shadowRoot,design=root.firstElementChild,field=document.createElement('input');root.querySelector('main').append(field);field.focus();let nested=0;field.addEventListener('blur',()=>{nested++;p.render()});p.render();
+     return {nested,same:root.firstElementChild===design,mains:root.querySelectorAll('main').length,headers:root.querySelectorAll('header').length}}),{nested:1,same:true,mains:1,headers:1});
+    // Safari keeps wrong row heights after turning. Every settled change of width measures all text once, and leaves nothing behind.
+    await page.evaluate(()=>{const p=window.panel;window.measured=0;new MutationObserver(rows=>{window.measured+=rows.filter(r=>/letter-spacing/.test(r.oldValue||'')).length}).observe(p,{attributes:true,attributeFilter:['style'],attributeOldValue:true})});
+    await page.setViewportSize({width:844,height:390});await page.waitForFunction(()=>window.measured===1);await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>window.measured===2);
+    assert.equal(await page.evaluate(()=>window.panel.style.letterSpacing),'');
     await page.setViewportSize({width:1280,height:800});await settledNavigation(page);
     assert.equal(await page.evaluate(()=>window.panel.navigationGroups().some(g=>g[0]==='mine')),false,'no extra group without own pages');
     assert.ok(await page.evaluate(()=>window.panel.navigationGroups().find(g=>g[0]==='admin')[3].some(x=>x[0]==='mypage-new')));

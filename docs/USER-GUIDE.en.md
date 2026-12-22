@@ -197,13 +197,14 @@ Screenshot: [Weather, collection, budget and note widgets](https://raw.githubuse
 
 ### Tomorrow at a glance
 
-From 5 pm the start page shows what tomorrow brings: appointments, dinner, what is missing for it, what should be used up and who has which task. If no dinner is planned, Alltagshub suggests one of your own recipes. When something is on between about half past four and half past seven, it looks for a dish of up to 30 minutes first. Food to use up and the preferences and exclusions of the whole household count as well. **Plan it all** plans the dish and puts everything missing on the shopping list. **Another suggestion** offers the next recipe that fits.
+If you like, the start page shows from 5 pm what tomorrow brings: appointments, dinner, what is missing for it, what should be used up and who has which task. If no dinner is planned, Alltagshub suggests one of your own recipes. When something is on between about half past four and half past seven, it looks for a dish of up to 30 minutes first. Food to use up and the preferences and exclusions of the whole household count as well. **Plan it all** plans the dish and puts everything missing on the shopping list. **Another suggestion** offers the next recipe that fits.
 
 Everything is worked out in your Home Assistant, without AI. Appointments come only from the calendars you chose, and events hidden from you never appear. Exclusions are text checks and no proof that a dish is safe.
 
 ![Tomorrow at a glance on the start page](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tomorrow.png)
 
-- **Hide the card:** open **Customize start page → More** and switch off **Show tomorrow at a glance in the evening**. The choice applies to this browser.
+- **Switch it on:** open **Customize start page → More** and switch on **Show tomorrow at a glance in the evening**. The card is off otherwise. The choice applies to this browser.
+- **Hide it:** tap the three dots on the card, then **Hide**.
 - **All day and where you like:** add the widget **Tomorrow at a glance**. The evening card then steps back.
 - **Wall display:** switch on **Tomorrow at a glance** under **Settings → Wall display → Displayed content** or in the live editor. With the discreet view it leaves out titles, and nothing can be planned in kiosk mode.
 - **On your phone:** under **Settings → Members → Assignment & reminders** switch on **A preview of tomorrow in the evening** and choose a time. This needs push notifications for that person.

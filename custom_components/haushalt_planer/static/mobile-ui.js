@@ -63,7 +63,11 @@ function startViewport(p){
  if(observers.has(p))return;
  const w=p.ownerDocument?.defaultView;if(!w||!p.isConnected)return;
  let frame=0,timers=[];
- const update=()=>{frame=0;if(p.isConnected)syncViewport(p)};
+ let laidOut=0,fresh=null;
+ // Safari keeps the row heights of a narrow moment while the phone turns. One invisible change of the
+ // text, taken back at once, makes it measure every row again. Nothing scrolls and no field loses focus.
+ const measureAgain=()=>{fresh=null;if(!p.isConnected)return;p.style.setProperty('letter-spacing','.01px');void p.offsetHeight;p.style.removeProperty('letter-spacing')};
+ const update=()=>{frame=0;if(!p.isConnected)return;syncViewport(p);const width=p.clientWidth;if(width===laidOut)return;if(laidOut){if(fresh)w.clearTimeout(fresh);fresh=w.setTimeout(measureAgain,180)}laidOut=width};
  const request=()=>{if(!frame)frame=w.requestAnimationFrame(update)};
  const settle=()=>{if(p.isConnected)syncViewport(p);request();for(const t of timers)w.clearTimeout(t);timers=[100,300,700].map(ms=>w.setTimeout(request,ms))};
  const ro=w.ResizeObserver?new w.ResizeObserver(request):null;
@@ -72,7 +76,7 @@ function startViewport(p){
  w.visualViewport?.addEventListener('resize',settle);w.visualViewport?.addEventListener('scroll',request);
  w.screen?.orientation?.addEventListener?.('change',settle);
  w.addEventListener('pageshow',settle);
- observers.set(p,()=>{ro?.disconnect();if(frame)w.cancelAnimationFrame(frame);for(const t of timers)w.clearTimeout(t);
+ observers.set(p,()=>{ro?.disconnect();if(frame)w.cancelAnimationFrame(frame);if(fresh)w.clearTimeout(fresh);for(const t of timers)w.clearTimeout(t);
   w.removeEventListener('resize',settle);w.removeEventListener('orientationchange',settle);
   w.visualViewport?.removeEventListener('resize',settle);w.visualViewport?.removeEventListener('scroll',request);
   w.screen?.orientation?.removeEventListener?.('change',settle);w.removeEventListener('pageshow',settle);});

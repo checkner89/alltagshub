@@ -197,13 +197,14 @@ Screenshot: [Widgets für Wetter, Abfuhr, Budget und Notiz](https://raw.githubus
 
 ### Morgen im Blick
 
-Ab 17 Uhr zeigt die Startseite, was morgen ansteht: Termine, Abendessen, was dafür fehlt, was bald weg muss und wer welche Aufgabe hat. Ist noch kein Abendessen geplant, schlägt Alltagshub eines eurer eigenen Rezepte vor. Steht zwischen etwa halb fünf und halb acht etwas an, sucht es zuerst ein Gericht bis 30 Minuten. Auch Vorräte, die bald ablaufen, und die Vorlieben und Ausschlüsse des ganzen Haushalts zählen mit. **Alles übernehmen** plant das Gericht und setzt alles Fehlende auf die Einkaufsliste. **Anderer Vorschlag** zeigt das nächste passende Rezept.
+Auf Wunsch zeigt die Startseite ab 17 Uhr, was morgen ansteht: Termine, Abendessen, was dafür fehlt, was bald weg muss und wer welche Aufgabe hat. Ist noch kein Abendessen geplant, schlägt Alltagshub eines eurer eigenen Rezepte vor. Steht zwischen etwa halb fünf und halb acht etwas an, sucht es zuerst ein Gericht bis 30 Minuten. Auch Vorräte, die bald ablaufen, und die Vorlieben und Ausschlüsse des ganzen Haushalts zählen mit. **Alles übernehmen** plant das Gericht und setzt alles Fehlende auf die Einkaufsliste. **Anderer Vorschlag** zeigt das nächste passende Rezept.
 
 Alles wird in eurem Home Assistant berechnet, ohne KI. Termine kommen nur aus den Kalendern, die du ausgewählt hast. Vor dir ausgeblendete Termine erscheinen nie. Ausschlüsse sind ein Textabgleich und kein Nachweis der Verträglichkeit.
 
 ![Morgen im Blick auf der Startseite](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tomorrow.png)
 
-- **Karte ausblenden:** Öffne **Startseite anpassen → Mehr** und schalte **Abends Morgen im Blick zeigen** aus. Die Auswahl gilt für diesen Browser.
+- **Einschalten:** Öffne **Startseite anpassen → Mehr** und schalte **Abends Morgen im Blick zeigen** ein. Die Karte ist sonst aus. Die Auswahl gilt für diesen Browser.
+- **Ausblenden:** Tippe an der Karte auf die drei Punkte und dann auf **Ausblenden**.
 - **Den ganzen Tag und wo du magst:** Füge das Widget **Morgen im Blick** ein. Die Abendkarte tritt dann zurück.
 - **Wanddisplay:** Schalte **Morgen im Blick** unter **Einstellungen → Wanddisplay → Angezeigte Inhalte** oder im Live-Editor ein. In der diskreten Ansicht fehlen die Titel, und im Kioskmodus lässt sich nichts einplanen.
 - **Aufs Handy:** Schalte unter **Einstellungen → Mitglieder → Aufgabenverteilung & Erinnerungen** die Option **Abends eine Vorschau auf morgen** ein und wähle die Uhrzeit. Dafür müssen Push-Benachrichtigungen für die Person an sein.

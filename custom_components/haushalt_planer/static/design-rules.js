@@ -2138,15 +2138,21 @@ export const HOME089_CSS=String.raw`
 :host .tomorrow-head>div{display:grid;gap:2px;min-width:0}
 :host .tomorrow-head h3:not(#x#y){margin:0;font-size:var(--fs-title,17px);line-height:1.3}
 :host .tomorrow-head small:not(#x#y){margin:0}
-:host .tomorrow-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px 24px;margin:0;min-width:0}
-:host .is-wall>.tomorrow-list{grid-template-columns:minmax(0,1fr);gap:14px}
-:host .tomorrow-row{display:grid;align-content:start;gap:6px;min-width:0}
-:host .tomorrow-row>dt{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+:host .tomorrow-head>div{flex:1}
+:host .tomorrow-list{display:grid;margin:0;min-width:0}
+:host .tomorrow-row{display:grid;grid-template-columns:minmax(88px,20%) minmax(0,1fr);gap:4px 12px;min-width:0;padding-block:10px;border-top:1px solid var(--tile-hairline,var(--line))}
+:host .tomorrow-row:first-child{border-top:0;padding-top:0}
+:host .tomorrow-row:last-child{padding-bottom:0}
+:host .tomorrow-row>dt{margin:0;font-size:13px;font-weight:600;line-height:20px;color:var(--muted);hyphens:auto;overflow-wrap:break-word}
 :host .tomorrow-row>dd{display:grid;gap:6px;margin:0;min-width:0}
-:host .tomorrow-line{display:grid;gap:1px;min-width:0;font-size:var(--fs-body,15px);line-height:1.35;overflow-wrap:anywhere}
-:host .tomorrow-line>span{font-weight:600}
+:host .tomorrow-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;min-width:0;font-size:var(--fs-body,15px);line-height:20px;overflow-wrap:anywhere}
+:host .tomorrow-line>span{font-weight:600;min-width:0}
+:host .tomorrow-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+:host .tomorrow-chips>li{padding:3px 10px;border-radius:999px;background:var(--soft);font-size:14px;line-height:20px;overflow-wrap:anywhere}
+:host .is-wall .tomorrow-row{grid-template-columns:minmax(0,1fr)}
 :host .tomorrow-card small:not(#x#y){display:block;margin:0;font-size:13px;line-height:1.35;color:var(--muted)}
-:host .tomorrow-line>em{justify-self:start;font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+:host .tomorrow-chips small:not(#x#y){display:inline;white-space:nowrap}
+:host .tomorrow-line em{font-style:normal;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
 :host .tomorrow-card button:not(#x#y){width:auto;min-height:44px;margin:0;justify-self:start}
 :host .tomorrow-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
 :host .tomorrow-actions>small:not(#x#y){flex:1 1 200px}

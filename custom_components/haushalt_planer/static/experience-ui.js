@@ -31,14 +31,15 @@ function go(p,key){const target=p.shadowRoot.querySelector('nav [data-action="'+
 export function todaySummary(data,personId=data.self_person){const person=(data.people||[]).find(x=>x.id===personId);const tasks=new Map();for(const r of [...(data.rows||[]),...(data.overdue||[])])if(r.id&&!r.skipped&&r.date<=data.today&&(!person||r.person===person.id))tasks.set(r.id,r);const all=[...tasks.values()],today=all.filter(x=>x.date===data.today),due=all.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));return {person:person?.name||'',open:today.filter(x=>!x.done).length,done:today.filter(x=>x.done).length,overdue:due.filter(x=>x.date<data.today).length,next:due.slice(0,3)}}
 
 // Local presentation choices; never expand permissions or persist household content.
-const todayCardKeys=['tomorrow','shopping','meals','family','hints'];
-export function cleanTodayCards(value){return Object.fromEntries(todayCardKeys.map(k=>[k,value?.[k]!==false]))}
+const todayCardKeys=['evening','shopping','meals','family','hints'];
+// The evening preview is only shown to people who ask for it.
+export function cleanTodayCards(value){return Object.fromEntries(todayCardKeys.map(k=>[k,k==='evening'?value?.[k]===true:value?.[k]!==false]))}
 function todayCards(p){
  const r=record(p);if(!r.todayCards){let value;try{value=JSON.parse(localStorage.getItem('alltagshub:today-cards:v1:'+p.hass.user.id))}catch{}r.todayCards=cleanTodayCards(value)}return r.todayCards;
 }
 function todayCardsSettings(p,t,section,available){
  if(p.getAttribute('data-device-mode')==='kiosk')return;
- const r=record(p),choices=[['tomorrow',t('Morgen im Blick (ab 17 Uhr)','Tomorrow at a glance (from 5 pm)')],['shopping',t('Einkauf','Shopping')],['meals',t('Speiseplan','Meal plan')],['family',t('Familienübersicht','Family overview')],['hints',t('Hinweise','Reminders')]].filter(([k])=>['hints','tomorrow'].includes(k)||(k==='family'?(available.has('family')||available.has('people-view')):available.has(k)));
+ const r=record(p),choices=[['evening',t('Morgen im Blick (ab 17 Uhr)','Tomorrow at a glance (from 5 pm)')],['shopping',t('Einkauf','Shopping')],['meals',t('Speiseplan','Meal plan')],['family',t('Familienübersicht','Family overview')],['hints',t('Hinweise','Reminders')]].filter(([k])=>['hints','evening'].includes(k)||(k==='family'?(available.has('family')||available.has('people-view')):available.has(k)));
  const details=el(p,'details');details.className='today-card-settings';details.open=r.todayCardsOpen===true;
  details.append(el(p,'summary',t('Startseite anpassen','Customize Today')),el(p,'p',''));
  const options=el(p,'div');options.className='today-card-options';
@@ -163,15 +164,20 @@ const GROCERY_CATALOG=Object.freeze([["produce","Apfel","Apple",""],["produce","
 export const groceryCatalogSize=GROCERY_CATALOG.length+OFF_GROCERY_CATALOG.length;
 function groceryKey(value){return String(value??'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim()}
 const groceryKeys=value=>{const text=String(value??'');return [...new Set([groceryKey(text),groceryKey(text.replace(/ä/gi,'a').replace(/ö/gi,'o').replace(/ü/gi,'u'))])].filter(Boolean)};
-const groceryIndex=[...GROCERY_CATALOG,...OFF_GROCERY_CATALOG].map(([category,de,en,aliases],i)=>({category,de,en,external:i>=GROCERY_CATALOG.length,keys:[de,en,...aliases.split(';')].flatMap(groceryKeys)}));
 const groceryCategories=new Set(GROCERY_CATALOG.map(x=>x[0]));
-const groceryByName=new Map(),groceryByAlias=new Map();
-for(const row of groceryIndex){for(const key of [groceryKey(row.de),groceryKey(row.en)]){const k=row.category+'|'+key;if(!groceryByName.has(k))groceryByName.set(k,row)}for(const key of row.keys){const k=row.category+'|'+key;if(!groceryByAlias.has(k))groceryByAlias.set(k,row)}}
+// Thousands of names: prepared at the first search or tick, not while Alltagshub opens.
+let groceryPrepared=null;
+function groceryTables(){
+ if(groceryPrepared)return groceryPrepared;
+ const index=[...GROCERY_CATALOG,...OFF_GROCERY_CATALOG].map(([category,de,en,aliases],i)=>({category,de,en,external:i>=GROCERY_CATALOG.length,keys:[de,en,...aliases.split(';')].flatMap(groceryKeys)})),byName=new Map(),byAlias=new Map();
+ for(const row of index){for(const key of [groceryKey(row.de),groceryKey(row.en)]){const k=row.category+'|'+key;if(!byName.has(k))byName.set(k,row)}for(const key of row.keys){const k=row.category+'|'+key;if(!byAlias.has(k))byAlias.set(k,row)}}
+ return groceryPrepared={index,byName,byAlias};
+}
 export function grocerySearch(query,language='de',saved=[],limit=8,history=[]){
  const q=groceryKey(String(query??'').slice(0,120));if(q.length<2)return [];
  const words=q.split(' '),rank=keys=>{if(keys.includes(q))return 0;if(keys.some(k=>k.startsWith(q)))return 1;if(keys.some(k=>words.every(w=>k.split(' ').some(part=>part.startsWith(w)))))return 2;if(keys.some(k=>words.every(w=>k.includes(w))))return 3;return 99};
  const result=[];
- for(const row of groceryIndex){const score=rank(row.keys);if(score<99)result.push({name:language==='en'?row.en:row.de,category:row.category,score,saved:false,favorite:false,external:row.external})}
+ for(const row of groceryTables().index){const score=rank(row.keys);if(score<99)result.push({name:language==='en'?row.en:row.de,category:row.category,score,saved:false,favorite:false,external:row.external})}
  for(const row of Array.isArray(saved)?saved:[]){if(typeof row?.name!=='string'||!row.name.trim()||row.name.length>120||!groceryCategories.has(row.category))continue;const score=rank(groceryKeys(row.name));if(score<99)result.push({name:row.name,category:row.category,score,saved:true,favorite:row.favorite===true,quantity:typeof row.quantity==='string'?row.quantity.slice(0,60):''})}
  for(const row of Array.isArray(history)?history:[]){if(row?.done!==true||typeof row.name!=='string'||!row.name.trim()||row.name.length>120||!groceryCategories.has(row.category))continue;const score=rank(groceryKeys(row.name));if(score<99)result.push({name:row.name,category:row.category,score,saved:false,favorite:false,history:true,quantity:typeof row.quantity==='string'?row.quantity.slice(0,60):''})}
  result.sort((a,b)=>a.score-b.score||Number(b.saved)-Number(a.saved)||Number(!!b.history)-Number(!!a.history)||Number(b.favorite)-Number(a.favorite)||Number(!!a.external)-Number(!!b.external)||a.name.localeCompare(b.name,language==='en'?'en':'de'));
@@ -194,7 +200,7 @@ const GROCERY_UNITS=Object.freeze({
  roll:{de:'Rolle',en:'roll',min:1,max:24,step:1,start:1}
 });
 export function groceryDefaultAmount(name,category){
- const key=category+'|'+groceryKey(name),row=groceryByName.get(key)||groceryByAlias.get(key);
+ const key=category+'|'+groceryKey(name),row=groceryTables().byName.get(key)||groceryTables().byAlias.get(key);
  if(!row)return null;
  const n=groceryKey(row.de)+' '+groceryKey(row.en);
  const pick=(unit,value=GROCERY_UNITS[unit].start)=>({unit,value});
@@ -1140,7 +1146,7 @@ function hintsBox(p,t){const box=el(p,'div');box.className='today-attention';con
 // The evening card steps back for its own widget and never adds itself to an arranged wall tablet.
 function eveningCard(p){
  const device=studioDevice(p),own=p.dashboardLayout?.studio?.[device];
- if(!todayCards(p).tomorrow||record(p).studioDraft||!isEvening(p))return false;
+ if(!todayCards(p).evening||record(p).studioDraft||!isEvening(p))return false;
  return !Array.isArray(own)||(!['tablet','kiosk'].includes(device)&&!own.some(x=>x.id==='tomorrow'));
 }
 function setTodayCard(p,key,value){const next=cleanTodayCards({...todayCards(p),[key]:value});record(p).todayCards=next;try{localStorage.setItem('alltagshub:today-cards:v1:'+p.hass.user.id,JSON.stringify(next))}catch{}}
@@ -1175,7 +1181,7 @@ function dashboard(p,t,main){
  const primary=el(p,'div'),secondary=el(p,'div');primary.className='today-primary';secondary.className='today-secondary';for(const child of [...grid.children])if(child!==tasks)secondary.append(child);primary.append(tasks);grid.append(primary,secondary);
  const actions=el(p,'div');actions.className='experience-quick';const choices=p.quickOptions?.()||[];
  for(const [key,name] of choices){const b=btn(p,'+ '+name,()=>{if(permitted(p)&&!p.hasActiveEditor()&&!p.busy&&!p.activeDialog)p.quickCreate(key)});b.dataset.experienceQuick=key;b.disabled=p.busy;actions.append(b)}if(cards.quick&&actions.children.length){const quick=el(p,'div');quick.className='experience-today-quick';const toggle=el(p,'details');toggle.append(el(p,'summary',t('Schnell erfassen','Quick add')));const quickTitle=el(p,'h3',t('Schnell erfassen','Quick add'));quickTitle.className='today-quick-title';quick.append(quickTitle,toggle,actions);primary.append(quick);toggle.open=record(p).quickOpen??false;toggle.addEventListener('toggle',()=>{if(toggle.isConnected)record(p).quickOpen=toggle.open});}
- if(cards.hints){const attention=el(p,'div');attention.className='today-attention';intelligentToday(p,t,attention,available,externalMeals.ready?externalMeals.items.length:1);if(attention.children.length)grid.before(attention)}if(eveningCard(p))grid.before(tomorrowCard(p,t,{calendars:p.calendarSelection?.()||[]}));secondary.hidden=!secondary.children.length;grid.dataset.hasSecondary=String(!secondary.hidden);const dashboardGrid=main.querySelector('.dashboard-grid');if(dashboardGrid&&!dashboardGrid.querySelector('.dashboard-card'))dashboardGrid.hidden=true;const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section);return summary
+ if(cards.hints){const attention=el(p,'div');attention.className='today-attention';intelligentToday(p,t,attention,available,externalMeals.ready?externalMeals.items.length:1);if(attention.children.length)grid.before(attention)}if(eveningCard(p))grid.before(tomorrowCard(p,t,{calendars:p.calendarSelection?.()||[],hide:()=>{setTodayCard(p,'evening',false);p.notice=t('Ausgeblendet. Einschalten kannst du es wieder unter „Startseite anpassen“.','Hidden. You can switch it on again under “Customize start page”.');p.render()}}));secondary.hidden=!secondary.children.length;grid.dataset.hasSecondary=String(!secondary.hidden);const dashboardGrid=main.querySelector('.dashboard-grid');if(dashboardGrid&&!dashboardGrid.querySelector('.dashboard-card'))dashboardGrid.hidden=true;const intro=main.querySelector('.dashboard-hero');if(intro)intro.after(section);else main.prepend(section);return summary
 }
 export function shoppingBatch(text,listId=''){
  if(typeof text!=='string'||text.length>12000)throw Error('Invalid text');

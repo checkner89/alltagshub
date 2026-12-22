@@ -3,7 +3,19 @@ import {PREMIUM_CSS} from './premium-design.js?v=0.90.0';
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
 let dateLanguage='de',formatCache=null,weekdayPattern=null;
-export function setDateLanguage(lang){const next=DATE_LOCALES[lang]?lang:'en';if(next!==dateLanguage){dateLanguage=next;formatCache=null;weekdayPattern=null}}
+// The same few formats are needed for every row of a page. Creating one is slow, using it is not.
+const dayFormats=new Map();
+export function dayFormat(locale,options){const key=locale+JSON.stringify(options);let format=dayFormats.get(key);if(!format)dayFormats.set(key,format=new Intl.DateTimeFormat(locale,options));return format}
+// The design is half a megabyte of text. It stays in place while the page below it is drawn anew.
+export function drawPage(root,css,html){
+ const design=root.firstElementChild,doc=root.ownerDocument;
+ if(!doc||!root.append){root.innerHTML='<style>'+css+'</style>'+html;return}
+ if(design?.designText!==css){root.innerHTML='<style></style>';root.firstElementChild.textContent=css;root.firstElementChild.designText=css}
+ // A field that loses focus on the way out may draw the page itself. Whatever that left behind goes as well.
+ else while(design.nextSibling)try{design.nextSibling.remove()}catch(e){if(e?.name!=='NotFoundError')throw e}
+ const template=doc.createElement('template');template.innerHTML=html;root.append(template.content);
+}
+export function setDateLanguage(lang){const next=DATE_LOCALES[lang]?lang:'en';if(next!==dateLanguage){dateLanguage=next;formatCache=null}}
 function formats(){
  if(formatCache)return formatCache;const locale=DATE_LOCALES[dateLanguage],utc={timeZone:'UTC'};
  formatCache={day:new Intl.DateTimeFormat(locale,{...utc,weekday:'short',day:'numeric',month:'short'}),year:new Intl.DateTimeFormat(locale,{...utc,day:'numeric',month:'short',year:'numeric'}),month:new Intl.DateTimeFormat(locale,{...utc,month:'short',year:'numeric'})};
@@ -11,7 +23,7 @@ function formats(){
 }
 function weekdayNames(){
  if(weekdayPattern)return weekdayPattern;const names=new Set();
- for(const locale of Object.values(DATE_LOCALES))for(const style of ['long','short'])for(let i=0;i<7;i++){const n=new Intl.DateTimeFormat(locale,{weekday:style,timeZone:'UTC'}).format(new Date(Date.UTC(2026,10,30+i)));names.add(n.replace(/\.$/,''));names.add(n.charAt(0).toUpperCase()+n.slice(1).replace(/\.$/,''))}
+ for(const locale of Object.values(DATE_LOCALES))for(const style of ['long','short']){const day=new Intl.DateTimeFormat(locale,{weekday:style,timeZone:'UTC'});for(let i=0;i<7;i++){const n=day.format(new Date(Date.UTC(2026,10,30+i)));names.add(n.replace(/\.$/,''));names.add(n.charAt(0).toUpperCase()+n.slice(1).replace(/\.$/,''))}}
  for(const n of ['Mo','Di','Mi','Do','Fr','Sa','So','Mon','Tue','Wed','Thu','Fri','Sat','Sun'])names.add(n);
  const list=[...names].filter(Boolean).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
  weekdayPattern=new RegExp('(?:(?<![\\p{L}])(?:'+list.join('|')+')\\.?\\s*[·,]\\s*)?\\b(\\d{4}-\\d{2}-\\d{2})\\b','gu');

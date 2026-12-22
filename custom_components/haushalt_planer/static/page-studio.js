@@ -163,11 +163,12 @@ export function installPageLayoutUI(Panel,locale){
    for(const [node,left,top] of positions){if(node.scrollLeft!==left)node.scrollLeft=left;if(node.scrollTop!==top)node.scrollTop=top;}
    if(viewport&&(view.scrollX!==viewport[0]||view.scrollY!==viewport[1]))view.scrollTo({left:viewport[0],top:viewport[1],behavior:'instant'});
   };
+  const route=[this.tab,this.tab==='settings'?this.editTab:'',this.tab==='mypage'?this.customPageId:''].join('|');
+  // While the old page still stands its position is known. Asking later would lay out the half-built new page.
+  const moved=!this.activeDialog&&this.data&&this._renderedRoute&&this._renderedRoute!==route;if(moved)resetScroll(this);
   original.call(this);
   if(!this.activeDialog&&this.data){
-   const route=[this.tab,this.tab==='settings'?this.editTab:'',this.tab==='mypage'?this.customPageId:''].join('|');
-   if(this._renderedRoute&&this._renderedRoute!==route)resetScroll(this);
-   else if(keepScroll&&route===settingsRoute){restore();queueMicrotask(restore);view?.requestAnimationFrame(restore);}
+   if(keepScroll&&route===settingsRoute){restore();queueMicrotask(restore);view?.requestAnimationFrame(restore);}
    this._renderedRoute=route;
   }
   if(this.activeDialog||!PAGE_TABS.includes(this.tab)||!permitted(this)||!this.dashboardLoaded||this.data?.access?.role==='child'||focusedEditor(this))return;

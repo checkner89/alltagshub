@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="100%" alt="Today page with tasks, appointments, meals and shopping"></p>
 
-**Today.** The start page sums up your day in one line: open tasks, appointments and what is for dinner. Tick off your chores right there and see what is still missing in the kitchen. Everyone sees their own tasks first. In the evening, "Tomorrow at a glance" shows appointments, dinner and what is still missing, and one tap plans it all. Recurring chores are shared fairly, with rotations, substitutes and a voluntary task pool if you like.
+**Today.** The start page sums up your day in one line: open tasks, appointments and what is for dinner. Tick off your chores right there and see what is still missing in the kitchen. Everyone sees their own tasks first. If you like, "Tomorrow at a glance" shows in the evening appointments, dinner and what is still missing, and one tap plans it all. Recurring chores are shared fairly, with rotations, substitutes and a voluntary task pool if you like.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-en.jpg" width="100%" alt="Three phones with the setup assistant, the first steps and the short page help"></p>
 
@@ -103,7 +103,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 - **Your start page:** put it together from the available widgets including weather, waste collection, notes and a tile back to your Home Assistant dashboards in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
-- **Tomorrow at a glance:** appointments, dinner, missing ingredients and tasks for tomorrow in the evening, with a suggestion from your own recipes. One tap plans it. Without AI, on the start page, the wall display and as a reminder.
+- **Tomorrow at a glance:** appointments, dinner, missing ingredients and tasks for tomorrow in the evening if you like, with a suggestion from your own recipes. One tap plans it. Without AI, on the start page, the wall display and as a reminder.
 - **Devices that join in:** the washing machine is done and someone at home gets the task, no YAML needed. A reward such as 30 minutes of TV turns the device on and off again. Celebrate finished days with lights and an announcement if you like.
 - **Every page your way:** rearrange the start page and every other page with "Customize page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween, subtle, festive or playful with small animations.

@@ -116,6 +116,9 @@ export const SEASONAL_SCENE_CSS=String.raw`
 :host main .dashboard-hero[data-season-stage]:not(#x){display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;column-gap:10px;row-gap:14px}
 :host main .dashboard-hero[data-season-stage]>.season-scene+div:not(#x){flex:1 0 100%;min-width:0}
 :host main .dashboard-hero[data-season-stage]>button:not(#x){margin:0!important;flex:0 0 auto;font-size:14px;font-weight:650}
+:host main .dashboard-hero[data-season-stage]>.page-actions:not(#x#y#z){flex:1 1 100%;justify-content:flex-start;margin:0}
+/* A phone on its side has little height: smaller artwork, so the actions stay in one row. */
+:host([data-mobile-layout=landscape]) main .dashboard-hero[data-season-stage]:not([data-season-compact]):not(#x#y){--art-h:88px;min-height:0;padding:32px calc(var(--art-w) + 32px) 14px 20px!important;row-gap:10px}
 :host main .dashboard-hero[data-season-stage] h2{color:var(--seasonal-detail,var(--ink))}
 :host main .season-scene{position:absolute;inset:0;z-index:0;pointer-events:none;container-type:size;overflow:hidden}
 :host main .season-art{position:absolute;right:20px;bottom:0;z-index:1;display:block;height:var(--art-h);width:var(--art-w);margin:0;pointer-events:none}
