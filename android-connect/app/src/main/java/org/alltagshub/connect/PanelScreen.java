@@ -227,7 +227,8 @@ final class PanelScreen {
         @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> answer,FileChooserParams params){
             if(chooser!=null)chooser.onReceiveValue(null);
             chooser=answer;chooserParams=params;
-            if(images(params)&&host.checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED&&params.isCaptureEnabled())
+            // Without the permission the choice would silently lack the camera. A refusal still leads to the files.
+            if(images(params)&&host.checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED&&host.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY))
                 host.requestPermissions(new String[]{Manifest.permission.CAMERA},CAMERA);
             else choose();
             return true;
