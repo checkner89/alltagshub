@@ -2,6 +2,32 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.90.0
+
+Aus der Android-App wird eine richtige App: Aufgaben und Einkauf direkt auf dem Handy, der ganze Alltagshub einen Tipp entfernt. Sie ist weiter eine Testversion und nicht im Play Store.
+
+### Handlungsbedarf
+
+- **Android-App:** Entferne die alte Test-App. Die neue Version hat eine neue App-Kennung und ersetzt sie nicht. Wer die Android-Test-App nicht nutzt, muss nichts tun.
+
+### Neu
+
+- **Android-App:** Melde dich auf der Seite deines eigenen Home Assistant an. Die App sieht dein Passwort nie und behält nur eine verschlüsselte Sitzung.
+- **Android-App:** „Heute“ zeigt deine Aufgaben, was liegen geblieben ist und was es zu essen gibt. Abhaken geht mit einem Tipp.
+- **Android-App:** Nutze die Einkaufsliste auch ohne Netz. Änderungen werden gesendet, sobald Home Assistant erreichbar ist, und du siehst, wenn jemand anderes schneller war.
+- **Android-App:** Öffne den ganzen Alltagshub in der App, ohne dich noch einmal anzumelden.
+- **Android-App:** Auf Wunsch bekommst du eine Mitteilung am Tag mit Aufgaben und Abendessen. Ein Widget zeigt Aufgaben und Einkauf auf dem Startbildschirm.
+- **Android-App:** Teile eine Notiz aus einer anderen App und wähle, welche Zeilen auf die Einkaufsliste kommen.
+
+### Verbessert
+
+- **Android-App:** Neue Gestaltung in den Farben von Alltagshub, hell und dunkel, mit großen Tippflächen und Unterstützung für Screenreader.
+
+### Technisches
+
+- Die Android-App wird gegen ein erfundenes Home Assistant über eine verschlüsselte Verbindung getestet, am Rechner und im Android-Emulator.
+- Neue Prüfungen sichern Berechtigungen, Speicher, Anmeldung und die Verbindung zwischen ganzer Ansicht und App ab.
+
 ## 0.89.1
 
 Das Wanddisplay öffnet sich in Safari sofort, und Home Assistant reagiert weiter flüssig, während du ein Fahrzeug mit Foto speicherst.

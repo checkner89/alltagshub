@@ -1,19 +1,19 @@
-import {paintAvatar,personStack} from './person-photo.js?v=0.89.1';
-import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.89.1';
-import {marketChoices} from './kitchen-studio.js?v=0.89.1';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.89.1';
-import {progressLayout} from './progress-ui.js?v=0.89.1';
-import {SETTINGS_CSS} from './design-rules.js?v=0.89.1';
-import {installTaskWorkspace} from './task-workspace.js?v=0.89.1';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.89.1';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.89.1';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.89.1';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.89.1';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS} from './design-rules.js?v=0.89.1';
-import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.89.1';
-import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.89.1';
-import {phoneViewport} from './mobile-ui.js?v=0.89.1';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.89.1';
+import {paintAvatar,personStack} from './person-photo.js?v=0.90.0';
+import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.90.0';
+import {marketChoices} from './kitchen-studio.js?v=0.90.0';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.90.0';
+import {progressLayout} from './progress-ui.js?v=0.90.0';
+import {SETTINGS_CSS} from './design-rules.js?v=0.90.0';
+import {installTaskWorkspace} from './task-workspace.js?v=0.90.0';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.90.0';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.90.0';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.90.0';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.90.0';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS} from './design-rules.js?v=0.90.0';
+import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.90.0';
+import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.90.0';
+import {phoneViewport} from './mobile-ui.js?v=0.90.0';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.90.0';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){

@@ -1,5 +1,5 @@
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.89.1';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.89.1';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.90.0';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.90.0';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');

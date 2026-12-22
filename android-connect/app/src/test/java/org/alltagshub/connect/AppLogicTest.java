@@ -45,7 +45,7 @@ public class AppLogicTest {
             .put("shopping",new JSONArray().put(new JSONObject().put("id","m").put("name","Milch").put("quantity",JSONObject.NULL).put("done",false))));
         assertEquals(1,child.mine().size());assertEquals("",child.shopping.get(0).quantity);assertEquals("other",child.shopping.get(0).category);
     }
-    @Test public void outboxCancelsOutAndIsBounded(){
+    @Test public void outboxCancelsOutAndIsBounded()throws Exception{
         Outbox box=new Outbox();Snapshot.Item milk=new Snapshot.Item("m","Milch","","","dairy","","",false,false);
         assertTrue(box.toggle(milk,true,true));Snapshot.Item shown=box.project(Collections.singletonList(milk)).get(0);assertTrue(shown.done&&shown.pending);
         assertTrue(box.toggle(shown,false,true));assertEquals(0,box.waiting());

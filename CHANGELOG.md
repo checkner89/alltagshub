@@ -2,6 +2,32 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.90.0
+
+The Android app becomes a real app: tasks and shopping right on your phone, and the complete Alltagshub one tap away. It is still a test build and not in the Play Store.
+
+### Action needed
+
+- **Android app:** Remove the old test app. The new version has a new app ID and does not replace it. Everyone who does not use the Android test app has nothing to do.
+
+### New
+
+- **Android app:** Sign in on the page of your own Home Assistant. The app never sees your password and keeps only an encrypted session.
+- **Android app:** "Today" shows your tasks, what was left over and the meals of the day. Tick off a task with one tap.
+- **Android app:** Use the shopping list offline too. Changes are sent once Home Assistant can be reached, and you see when someone else was faster.
+- **Android app:** Open the complete Alltagshub inside the app without a second sign-in.
+- **Android app:** Get one notification a day with your tasks and dinner if you like, and put a widget with tasks and shopping on your home screen.
+- **Android app:** Share a note from another app and choose which lines go on the shopping list.
+
+### Improved
+
+- **Android app:** New design in the Alltagshub colours, in light and dark, with large tap areas and screen reader support.
+
+### Under the hood
+
+- The Android app is tested against a made-up Home Assistant over an encrypted connection, on a plain computer and in the Android emulator.
+- New checks guard permissions, storage, sign-in and the connection between the full view and the app.
+
 ## 0.89.1
 
 The wall display opens right away in Safari, and Home Assistant stays responsive while you save a vehicle with a photo.

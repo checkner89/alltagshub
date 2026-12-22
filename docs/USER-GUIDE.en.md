@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.89.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -1259,11 +1259,26 @@ Optionally select existing food profiles in the meal plan (unlocked administrato
 
 The phone navigation remains available in portrait and landscape. Recipe filters, search text and drafts are intended to survive rotation. **My week & shared goals** on Home and Family shows progress for your linked household tasks, your own reward points if enabled, and aggregated shared goals. Child view displays only its own task progress. Shared appointments are loaded on demand through a minimal server-side agenda; personal profiles, notes and grades are excluded. Existing sharing permissions remain authoritative. Physical-device acceptance remains open.
 
-### Android Connect (test build)
+### Android app (test build)
 
-The separate Android test app opens your existing Alltagshub in a browser tab. You sign in there, not in the app. You can start 19 areas directly and your usual permissions apply.
+With the Android app you have tasks and shopping right on your phone and the complete Alltagshub one tap away. It is a test build and not in the Play Store. You need Android 8 or newer and an https address that reaches your Home Assistant.
 
-**Open device tools** reads barcodes and QR codes, takes shared text as a draft and sets simple reminders. Drafts stay on the device and are never sent automatically. Saving them encrypted needs a secure screen lock. Installation and privacy: [test app guide](../android-connect/README.md).
+**Sign in:** Enter the address of your Home Assistant and sign in on its own page. The app never sees your password. It keeps an encrypted session on this device. End it in the app under **More → Sign out** or in your Home Assistant profile. Your usual permissions apply, for children too.
+
+- **Today:** your open tasks, what was left over and what is for dinner. Tap a task to tick it off. "Show all" also lists the tasks of the others. Ticking off needs a connection. Tasks with a photo proof open the full view.
+- **Shopping:** add items, tick them off and switch lists. This works without a network too. Changes wait on the phone and are sent once Home Assistant can be reached. If someone else changed the item in the meantime, the app tells you instead of overwriting anything. Use the scan icon to read a barcode. Only when you look up the name does your Home Assistant ask Open Food Facts.
+- **Alltagshub:** the complete interface with every area, without a second sign-in. The back gesture returns to the app.
+- **More:** open an area directly, choose the start view, switch on the daily overview and sign out.
+
+**Daily overview:** one notification a day with your tasks, dinner and shopping. You choose the time, Android may deliver it a little later. The lock screen shows no content. It is off at first.
+
+**Home screen:** The widget "Alltagshub today" shows open tasks and shopping. It updates when you open the app and about once an hour.
+
+**Sharing:** Share a shopping note from another app with Alltagshub and choose which lines go on the list.
+
+**Tools on this device** (under More) work without signing in: reading codes, simple reminders and drafts. Drafts stay on the device and are never sent automatically. Saving them encrypted needs a secure screen lock.
+
+The app only connects encrypted. It does not accept http:// addresses or self-signed certificates. Installation and privacy: [Android app guide](../android-connect/README.md).
 
 Today’s tasks, events and shopping come first on the home screen. Expand “My week & shared goals” or “Household overview” for details. Warnings expand the overview by default. Screen readers announce the date on meal plan add buttons.
 
@@ -1282,7 +1297,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 - **Notification centre:** filter by category and load further batches of 30. “Plan reminder” copies a visible item’s title and date into an editable draft; saving creates an independent reminder. Changes to the original item do not update this copy.
 - **Settings → Notifications → Person → Smart household rules:** five opt-in rules at the selected daily delivery time (due shared reminders, warranties ending within 30 days, missing lunch/dinner plan, due unassigned tasks and open shopping items). These rules send counts or notices only, not titles or private notes. Existing separately enabled rules may still send titles. Quiet hours and absences are respected; missed delivery times are not replayed. Push requires a configured Companion App notification service.
 - **HA automations:** new entities (suggested IDs; verify actual IDs in HA): `sensor.alltagshub_erinnerungen_bis_heute` (date-based open reminders, including timed reminders later today), `sensor.alltagshub_aufgaben_ohne_zuweisung`, `sensor.alltagshub_garantien_30_tage`, `binary_sensor.alltagshub_essensplan_lucke`. They expose state only; configure automations and their actions separately. HA entity permissions remain independent of Alltagshub roles.
-- **Tablet hints:** still require Alltagshub to be open on the device; no new push infrastructure. Android uses the connected HA browser interface.
+- **Tablet hints:** still require Alltagshub to be open on the device; no new push infrastructure.
 
 ## Regional calendars and household insights
 
@@ -1290,7 +1305,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 - **Statistics → Household insights:** current month through today plus three prior months, based on retained task records. Personal views require a linked person; household views require authorization. Planned/actual differences only compare completed tasks with recorded actual time. No measured app time savings, fairness judgement or invisible mental-work score.
 - **Shopping overview:** currently retained open and checked list items by category, not full purchase history or spending.
 - **Inventory → Discard:** explicitly record actual disposal separately from consumption and adjustments. Monthly analysis includes only documented records, converts kg/g and l/ml, and keeps pieces and packs separate. The last 1,000 history entries are kept individually. Older consumed and discarded amounts are kept as monthly totals (up to five years) and count in the monthly summary and in backups. Passing a best-before date does not automatically mean spoiled food.
-- **Customize insights:** show/hide workload, kitchen and advice, optionally show a monthly dashboard card. Preferences are per account and browser. Android uses the same connected HA browser UI.
+- **Customize insights:** show/hide workload, kitchen and advice, optionally show a monthly dashboard card. Preferences are per account and browser.
 
 ## Family life
 
@@ -1300,7 +1315,6 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 - **Planned family activities:** edit future outings, walks and other activities. Komoot links remain limited to public tour URLs; no automatic route search.
 - **Family → authorized profile → Lesson / timetable, Regular activity or Holiday childcare:** enter title, start, optional end, school subject if applicable and once/daily/weekly/fortnightly recurrence. Recurrences use HA local time until changed manually; optional school break classification is available below; individual exceptions are not skipped automatically. Enter a date range for extended childcare. Private notes stay in the profile.
 - **Family week:** dedicated seven-day profile calendar with up to 100 occurrences; the upcoming preview remains capped at twelve. The on-demand cross-profile agenda shows up to 40 authorized events from eight non-personal profiles without notes or health data. Private profile backups include the new event types using validated export/import; shared plan data remains in the access store, not the regular household backup.
-- Android uses the same connected HA browser interface; no new native sync or store release.
 
 ## Automatic school holiday status in the timetable
 

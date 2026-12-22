@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.89.1-115e55" alt="Version 0.89.1">
+<img src="https://img.shields.io/badge/Version-0.90.0-115e55" alt="Version 0.90.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -173,6 +173,8 @@ Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste 
 **Brauche ich KI oder irgendwo ein Konto?** Nein. Essensvorschläge, faire Aufgabenplanung und der Rundgang funktionieren ohne KI. KI ist optional und sendet erst nach deiner Zustimmung Daten.
 
 **Wer kann es nutzen?** Alle mit einem Home-Assistant-Benutzer. Kinder bekommen eine einfache eigene Ansicht, ein Wandtablet ein eigenes Konto und eine Kindersperre.
+
+**Gibt es eine App?** Alltagshub läuft in der Home-Assistant-App und in jedem Browser. Eine Android-App mit Aufgaben, Einkauf ohne Netz und Widget für den Startbildschirm gibt es als [Testversion](https://github.com/checkner89/alltagshub/blob/main/android-connect/README.md) (Anleitung auf Englisch).
 
 **Was kostet es?** Nichts. Kein Abo, keine gesperrten Funktionen.
 
