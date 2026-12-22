@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.89.1-115e55" alt="Version 0.89.1">
+<img src="https://img.shields.io/badge/Version-0.89.2-115e55" alt="Version 0.89.2">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-de.jpg" width="100%" alt="Startseite mit Aufgaben, Terminen, Essen und Einkauf"></p>
 
-**Heute.** Die Startseite fasst den Tag in einer Zeile zusammen: offene Aufgaben, Termine und was es zum Abendessen gibt. Darunter hakst du deine Aufgaben direkt ab und siehst, was in der Küche noch fehlt. Jede Person sieht zuerst ihre eigenen Aufgaben. Abends zeigt „Morgen im Blick“ Termine, Abendessen und was dafür noch fehlt, und ein Tipp plant alles. Wiederkehrendes wird fair verteilt, auf Wunsch mit Rotation, Vertretung und freiwilligem Aufgabenpool.
+**Heute.** Die Startseite fasst den Tag in einer Zeile zusammen: offene Aufgaben, Termine und was es zum Abendessen gibt. Darunter hakst du deine Aufgaben direkt ab und siehst, was in der Küche noch fehlt. Jede Person sieht zuerst ihre eigenen Aufgaben. Auf Wunsch zeigt „Morgen im Blick“ abends Termine, Abendessen und was dafür noch fehlt, und ein Tipp plant alles. Wiederkehrendes wird fair verteilt, auf Wunsch mit Rotation, Vertretung und freiwilligem Aufgabenpool.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-de.jpg" width="100%" alt="Drei Smartphones mit Einrichtungsassistent, ersten Schritten und kurzer Seitenhilfe"></p>
 
@@ -102,8 +102,8 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 ## Was du bekommst
 
 - **Heute auf einen Blick:** deine Aufgaben, heutige Termine, was es zu essen gibt und was fehlt. Abhaken direkt dort.
-- **Morgen im Blick:** abends Termine, Abendessen, fehlende Zutaten und Aufgaben für morgen, mit einem Vorschlag aus deinen eigenen Rezepten. Ein Tipp plant alles. Ohne KI, auf der Startseite, dem Wanddisplay und als Erinnerung.
-- **Geräte, die mitmachen:** Die Waschmaschine ist fertig, und jemand zu Hause bekommt die Aufgabe, ganz ohne YAML. Eine Belohnung wie 30 Minuten Fernsehen schaltet das Gerät ein und wieder aus. Geschaffte Tage feiert ihr auf Wunsch mit Licht und Ansage.
+- **Morgen im Blick:** auf Wunsch abends Termine, Abendessen, fehlende Zutaten und Aufgaben für morgen, mit einem Vorschlag aus deinen eigenen Rezepten. Ein Tipp plant alles. Ohne KI, auf der Startseite, dem Wanddisplay und als Erinnerung.
+- **Geräte, die mitmachen:** Die Waschmaschine ist fertig, und jemand zu Hause bekommt die Aufgabe, ganz ohne YAML. Eine Belohnung wie 30 Minuten Fernsehen schaltet das Gerät ein und wieder aus, auf Wunsch auch euer Gäste-WLAN samt QR-Code. Geschaffte Tage feiert ihr auf Wunsch mit Licht und Ansage.
 - **Jede Seite nach deinem Geschmack:** Startseite und jede andere Seite mit „Seite anpassen“ umordnen, Bereiche ausblenden und Widgets ergänzen. Eigene Unterseiten mit Namen, Symbol und Widgets anlegen.
 - **Saisonale Designs:** Weihnachten, Silvester, Winter, Ostern, Sommer, Herbst und Halloween, wahlweise dezent, festlich oder verspielt mit kleinen Animationen.
 - **Wanddisplay:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste, auf Wunsch auch mit Hubits, Missionen, Vorräten, Hauswartung und Projekten. Du ordnest alles live per Ziehen an. Oder du zeigst nur den Kalender, nach Personen oder gemeinsam. Sechs gezeichnete Landschaften oder eigene Hintergrundbilder, Fotorahmen, nachts dunkler, Kindersperre mit PIN.

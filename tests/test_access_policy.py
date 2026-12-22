@@ -213,9 +213,11 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         tree=ast.parse((ROOT/"__init__.py").read_text())
         self.functions={n.name:n for n in tree.body if isinstance(n,ast.AsyncFunctionDef)}
+        network=next(n for n in tree.body if getattr(n,"name","")=="set_reward_network")
         from household_test.rewards import adult_reward_summary,adjust_points
         from household_test import reward_devices
         self.namespace={"reward_devices":reward_devices,"check_reward_device":lambda hass,p:None,"announce_rewards":lambda *args:None,"asyncio":asyncio,"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"vehicle_member_actions":vehicle_member_actions,"adult_reward_summary":adult_reward_summary,"adjust_points":adjust_points}
+        exec(compile(ast.Module(body=[network],type_ignores=[]),"<network>","exec"),self.namespace)
         for name,node in self.functions.items():
             if name in ("authorize","start_rewards","switch_reward","stop_reward") or name.startswith("ws_"):
                 node=deepcopy(node); node.decorator_list=[]
@@ -393,6 +395,51 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         await call(member,'read')
         result=self.results[-1][1];self.assertEqual(result['available'],40);self.assertEqual(result['adjustments'][0]['reason'],'Correction')
         self.assertEqual(self.runtime['data']['reward_shop']['a']['adjustments'][0]['actor'],admin.id)
+
+    async def test_guest_network_only_reaches_the_person_whose_reward_runs(self):
+        from household_test.rewards import reward_summary,change_reward,child_reward_summary,change_child_reward
+        from household_test import reward_devices as rd
+        kid=self.user; other=user("other"); admin=user("parent",True); guest=user("guest")
+        p.set_profile(self.policy,kid,{"revision":0,"role":"child","child_dashboard":"adventure"})
+        p.set_profile(self.policy,other,{"revision":1,"role":"child","child_dashboard":"teen"})
+        p.set_profile(self.policy,guest,{"revision":2,"role":"kiosk"})
+        self.hass.auth.async_get_user.side_effect=lambda uid:{u.id:u for u in (kid,other,admin,guest)}.get(uid)
+        async def executor(fn,*args): return fn(*args)
+        clock=[datetime(2026,11,30,16,tzinfo=timezone.utc)]; calls=[]
+        async def call_service(domain,service,data,**_): calls.append((service,data["entity_id"]))
+        self.hass.async_add_executor_job=executor
+        self.hass.states=SimpleNamespace(get=lambda e:SimpleNamespace(state="off")); self.hass.services=SimpleNamespace(async_call=call_service)
+        self.namespace.update(dt_util=SimpleNamespace(now=lambda:clock[0]),deepcopy=deepcopy,
+            linked_person=lambda h,d,u:{"member":"a","other":"b","guest":"a","parent":"c"}.get(u.id,""),action_response=lambda kind,value:{"qr":"QR:"+value["ssid"]},
+            reward_summary=reward_summary,change_reward=change_reward,child_reward_summary=child_reward_summary,change_child_reward=change_child_reward,publish_metrics=lambda h,r:None)
+        data={"settings":{"challenges_enabled":True,"rewards_enabled":True},"revision":1,"people":[{"id":"a"},{"id":"b"},{"id":"c"}],"weeks":{},"xp_archive":{"2026-08-03":{"a":{"xp":100,"completed":2}}}}
+        self.runtime.update(data=data,store=SimpleNamespace(async_save=AsyncMock()),access=SimpleNamespace(allowed=lambda u,t,protected:u.is_admin and t=="unlocked"))
+        endpoint=self.namespace["ws_reward"]; seen=[]
+        async def call(actor,action,**kw):
+            self.connection.user=actor;self.results.clear();self.errors.clear()
+            await endpoint(self.hass,self.connection,{"id":1,"payload":{"action":action,**kw}})
+            if self.results: seen.append((actor.id,action,self.results[-1][1])); return self.results[-1][1]
+            return self.errors[-1][1]
+        wifi={"ssid":"Guest","password":"fictional-pass","auth":"WPA","hidden":False}; device={"entity":"switch.guest_wifi","minutes":60}
+        offer={"user_id":kid.id,"title":"Wi-Fi","cost":50,"device":device,"network":wifi}
+        self.assertEqual(await call(kid,"child_admin_add",revision=1,**offer),"unauthorized")
+        self.assertEqual(await call(admin,"child_admin_add",revision=1,**offer),"unauthorized")
+        self.assertEqual(await call(admin,"child_admin_add",revision=1,token="unlocked",**{**offer,"device":{"entity":"light.lamp","minutes":60}}),"invalid_input")
+        self.assertEqual(await call(kid,"child_request",revision=1,id="x",network=wifi),"unauthorized")
+        view=await call(admin,"child_admin_add",revision=1,token="unlocked",**offer); self.assertEqual(view["networks"],{"switch.guest_wifi":"Guest"}); rid=view["rewards"][0]["id"]
+        request=(await call(kid,"child_request",revision=2,id=rid))["requests"][0]["id"]
+        self.assertEqual(await call(kid,"wifi_read",id=request),"unauthorized")
+        await call(admin,"child_admin_approve",revision=3,token="unlocked",user_id=kid.id,id=request,confirmation="APPROVE_CHILD_REWARD"); self.assertEqual(calls,[("turn_on","switch.guest_wifi")])
+        mine=await call(kid,"child_read"); running=mine["sessions"][0]; self.assertIs(running["wifi"],True); self.assertNotIn("networks",mine)
+        for actor in (other,guest,admin): self.assertEqual(await call(actor,"wifi_read",id=running["id"]),"unauthorized",actor.id)
+        self.assertFalse(any("fictional-pass" in repr(x) for x in seen))
+        self.assertEqual(await call(kid,"wifi_read",id=running["id"]),{"ssid":"Guest","password":"fictional-pass","qr":"QR:Guest"})
+        # Editing without new details keeps the network. When the time is up or the reward is stopped, nobody gets it.
+        await call(admin,"child_admin_edit",revision=4,token="unlocked",user_id=kid.id,id=rid,title="Wi-Fi",cost=60,device=device); self.assertEqual(rd.network_names(self.runtime["data"]),{"switch.guest_wifi":"Guest"})
+        clock[0]+=timedelta(minutes=61); self.assertEqual(await call(kid,"wifi_read",id=running["id"]),"unauthorized"); clock[0]-=timedelta(minutes=61)
+        await call(admin,"child_admin_stop",revision=5,token="unlocked",user_id=kid.id,id=running["id"]); self.assertEqual(await call(kid,"wifi_read",id=running["id"]),"unauthorized")
+        # The last reward that used the switch takes the password with it.
+        await call(admin,"child_admin_delete",revision=6,token="unlocked",user_id=kid.id,id=rid,confirmation="DELETE_REWARD"); self.assertEqual(rd.networks(self.runtime["data"]),{})
 
     async def test_child_reward_endpoint_binds_account_and_requires_admin_settings_access(self):
         from household_test.rewards import reward_summary,change_reward,child_reward_summary,change_child_reward

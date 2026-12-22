@@ -1,7 +1,8 @@
 // The planning surface shares the native calendar selection; content stays in memory.
-import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.89.1';
-import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.89.1';
-import {eventAgendaDays,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.89.1';
+import {photoText,photoUpload} from './photo-text.js?v=0.89.2';
+import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.89.2';
+import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.89.2';
+import {eventAgendaDays,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.89.2';
 const records=new WeakMap(), DATE=/^\d{4}-\d{2}-\d{2}$/, TTL=5*60*1000;
 const dayAt=(d,n)=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+n);return a.toISOString().slice(0,10)};
 const monthStart=d=>d.slice(0,7)+'-01';
@@ -286,14 +287,16 @@ function renderAvailability(p,s,r,ids,name,t,zone,box){
 }
 async function importSource(p,s,r,ids,t,file){
  if(r.busy||!live(p,r,s)||!p.platformClient.isOnline()||!file&&!r.importText.trim())return;
- if(file&&file.size>1536*1024){r.status=t('Datei ist größer als 1,5 MiB.','File exceeds 1.5 MiB.');p.render();return}
+ const picture=file&&/\.(?:jpe?g|png)$/i.test(file.name);
+ if(file&&!picture&&file.size>1536*1024){r.status=t('Datei ist größer als 1,5 MiB.','File exceeds 1.5 MiB.');p.render();return}
  r.busy=true;r.status='';p.render();
  try{
   let payload={action:'import',consent:true,language:t('de','en'),kind:'text',text:r.importText};
-  if(file){const ext=file.name.split('.').at(-1).toLowerCase(),kind=({ics:'ics',eml:'eml',pdf:'pdf',png:'image',jpg:'image',jpeg:'image',txt:'text'})[ext];if(!kind)throw Error('Invalid file');const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=16000)binary+=String.fromCharCode(...bytes.subarray(i,i+16000));payload={action:'import',consent:true,language:t('de','en'),kind,file:btoa(binary)}}
+  if(picture){try{payload.text=await photoText(p.ownerDocument,file)}catch(e){if(e.code!=='reader_unavailable')throw e;payload={action:'import',consent:true,language:t('de','en'),kind:'image',file:await photoUpload(p.ownerDocument,file)}}}
+  else if(file){const ext=file.name.split('.').at(-1).toLowerCase(),kind=({ics:'ics',eml:'eml',pdf:'pdf',png:'image',jpg:'image',jpeg:'image',txt:'text'})[ext];if(!kind)throw Error('Invalid file');const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=16000)binary+=String.fromCharCode(...bytes.subarray(i,i+16000));payload={action:'import',consent:true,language:t('de','en'),kind,file:btoa(binary)}}
   if(!live(p,r,s))return;
   const response=await p.request('calendar_plan',payload);if(!live(p,r,s))return;if(!Array.isArray(response?.drafts))throw Error('Invalid import');r.importDrafts=response.drafts.slice(0,30);r.importText=String(response.text||'').slice(0,48000);
- }catch{if(live(p,r,s))r.status=t('Import nicht möglich. Prüfe Dateiformat und Größe. Bilder benötigen lokale OCR.','Import unavailable. Check file type and size. Images require local OCR.')}
+ }catch{if(live(p,r,s))r.status=t('Import nicht möglich. Prüfe Dateiformat und Größe oder füge den Text ein.','Import unavailable. Check file type and size or paste the text.')}
  finally{if(live(p,r,s)){r.busy=false;p.render()}}
 }
 function renderImport(p,s,r,ids,t,box,zone){

@@ -1,11 +1,11 @@
-import {paintAvatar} from './person-photo.js?v=0.89.1';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.89.1';
-import {renderDailyBrief} from './ai-ui.js?v=0.89.1';
+import {paintAvatar} from './person-photo.js?v=0.89.2';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.89.2';
+import {renderDailyBrief} from './ai-ui.js?v=0.89.2';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.89.1';
+import {navIconSvg} from './design-system.js?v=0.89.2';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -168,7 +168,7 @@ function dashboardScope(p,t,main,h,grid,hero){
   },
   placeToolbar(entry){(main.querySelector('.today-card-settings')||hero).after(entry)},
   moreExtras(panel){const fields=h.homeLayoutFields?.(p,t);if(!fields)return;const box=h.el(p,'div');box.className='studio-start-options';box.dataset.studioStartOptions='true';box.append(h.el(p,'h4',t('Startansicht','Start view')),fields);
-   const evening=h.el(p,'label'),tick=h.el(p,'input');evening.className='studio-evening';tick.type='checkbox';tick.dataset.studioEvening='true';tick.checked=h.todayCards(p).tomorrow;tick.disabled=p.busy||p.demoActive;tick.addEventListener('change',()=>h.setTodayCard(p,'tomorrow',tick.checked));evening.append(tick,h.el(p,'span',t('Abends Morgen im Blick zeigen','Show tomorrow at a glance in the evening')));fields.append(evening);panel.append(box)},
+   const evening=h.el(p,'label'),tick=h.el(p,'input');evening.className='studio-evening';tick.type='checkbox';tick.dataset.studioEvening='true';tick.checked=h.todayCards(p).evening;tick.disabled=p.busy||p.demoActive;tick.addEventListener('change',()=>h.setTodayCard(p,'evening',tick.checked));evening.append(tick,h.el(p,'span',t('Abends Morgen im Blick zeigen','Show tomorrow at a glance in the evening')));fields.append(evening);panel.append(box)},
   beforeMount(){
    const legacySettings=main.querySelector('.today-card-settings');
    for(const input of legacySettings?.querySelectorAll('[data-today-card-toggle]')||[])input.closest('label').hidden=true;
@@ -428,7 +428,7 @@ export function renderStudioScope(p,t,main,h,scope){
    if(size==='s'){body.append(metric(open.length,t('Artikel offen','items open')));return}
    if(!open.length){body.append(empty(t('Keine offenen Artikel.','No open items.')));return}
    const limit=size==='m'?4:s.limit||8,ul=list();
-   for(const item of open.slice(0,limit)){const li=el(p,'li');li.className='studio-row';const label=el(p,'label');label.className='workspace-row-check';const check=el(p,'input');check.type='checkbox';check.dataset.shoppingToggle=item.id;check.disabled=!!edit||p.busy;check.setAttribute('aria-label',String(item.name||''));label.append(check);const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(item.name||'')));if(item.quantity)copy.append(el(p,'small',String(item.quantity)));li.append(label,copy);ul.append(li)}
+   for(const item of open.slice(0,limit)){const li=el(p,'li');li.className='studio-row';const label=el(p,'label');label.className='workspace-row-check';const check=el(p,'input');check.type='checkbox';check.dataset.shoppingToggle=item.id;check.disabled=!!edit;check.setAttribute('aria-label',String(item.name||''));label.append(check);const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(item.name||'')));if(item.quantity)copy.append(el(p,'small',String(item.quantity)));li.append(label,copy);ul.append(li)}
    body.append(ul);if(open.length>limit)body.append(more(open.length-limit,'shopping'));
   },
   pantry(size,s,body){

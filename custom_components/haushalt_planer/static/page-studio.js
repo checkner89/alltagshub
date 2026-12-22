@@ -2,9 +2,9 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.89.1';
-import {studioHelpers} from './experience-ui.js?v=0.89.1';
-import {customNavIcons} from './design-system.js?v=0.89.1';
+import {renderStudioScope} from './dashboard-studio.js?v=0.89.2';
+import {studioHelpers} from './experience-ui.js?v=0.89.2';
+import {customNavIcons} from './design-system.js?v=0.89.2';
 
 export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
@@ -163,11 +163,12 @@ export function installPageLayoutUI(Panel,locale){
    for(const [node,left,top] of positions){if(node.scrollLeft!==left)node.scrollLeft=left;if(node.scrollTop!==top)node.scrollTop=top;}
    if(viewport&&(view.scrollX!==viewport[0]||view.scrollY!==viewport[1]))view.scrollTo({left:viewport[0],top:viewport[1],behavior:'instant'});
   };
+  const route=[this.tab,this.tab==='settings'?this.editTab:'',this.tab==='mypage'?this.customPageId:''].join('|');
+  // While the old page still stands its position is known. Asking later would lay out the half-built new page.
+  const moved=!this.activeDialog&&this.data&&this._renderedRoute&&this._renderedRoute!==route;if(moved)resetScroll(this);
   original.call(this);
   if(!this.activeDialog&&this.data){
-   const route=[this.tab,this.tab==='settings'?this.editTab:'',this.tab==='mypage'?this.customPageId:''].join('|');
-   if(this._renderedRoute&&this._renderedRoute!==route)resetScroll(this);
-   else if(keepScroll&&route===settingsRoute){restore();queueMicrotask(restore);view?.requestAnimationFrame(restore);}
+   if(keepScroll&&route===settingsRoute){restore();queueMicrotask(restore);view?.requestAnimationFrame(restore);}
    this._renderedRoute=route;
   }
   if(this.activeDialog||!PAGE_TABS.includes(this.tab)||!permitted(this)||!this.dashboardLoaded||this.data?.access?.role==='child'||focusedEditor(this))return;

@@ -29,7 +29,7 @@ import {webcrypto} from 'node:crypto';
 import {encryptPrivateBackup,decryptPrivateBackup,BACKUP_FORMAT} from '../custom_components/haushalt_planer/static/private-backup-ui.js';
 test('concurrent media reads share only the same owner and scope; rejection is retryable',async()=>{const owner={},other={};let runs=0;const read=async()=>++runs;const a=coalescedRead(owner,'a',read),b=coalescedRead(owner,'a',read);assert.equal(a,b);assert.equal(await a,1);assert.equal(await coalescedRead(other,'a',read),2);assert.equal(await coalescedRead(owner,'b',read),3);await assert.rejects(coalescedRead(owner,'c',()=>{throw Error('fail')}));assert.equal(await coalescedRead(owner,'c',read),4)});
 test('encrypted private backup roundtrip authenticates content, randomizes ciphertext and rejects wrong password',async()=>{const doc={version:1,record:{name:'Fictional private profile',events:{a:{note:'Demo note'}}}},password='long-demo-password';const a=await encryptPrivateBackup(doc,password,webcrypto),b=await encryptPrivateBackup(doc,password,webcrypto);assert.equal(a.format,BACKUP_FORMAT);assert.notEqual(a.salt,b.salt);assert.notEqual(a.iv,b.iv);assert.doesNotMatch(JSON.stringify(a),/Fictional|Demo note|long-demo-password/);assert.deepEqual(await decryptPrivateBackup(a,password,webcrypto),doc);await assert.rejects(decryptPrivateBackup(a,'wrong-demo-password',webcrypto));const bytes=Buffer.from(a.data,'base64');bytes[0]^=1;await assert.rejects(decryptPrivateBackup({...a,data:bytes.toString('base64')},password,webcrypto));await assert.rejects(decryptPrivateBackup({...a,iterations:1},password,webcrypto));await assert.rejects(encryptPrivateBackup(doc,'short',webcrypto))});
-import {demoProgressPanel,personalProgressSettings,missionPanel,missionAction,progressSettings,progressDetails,DESIGN_CSS,displayDateTime,displayMonth,formatDuration,setDateLanguage} from '../custom_components/haushalt_planer/static/design-system.js';
+import {demoProgressPanel,personalProgressSettings,missionPanel,missionAction,progressSettings,progressDetails,DESIGN_CSS,displayDateTime,displayMonth,formatDuration,setDateLanguage,drawPage,dayFormat} from '../custom_components/haushalt_planer/static/design-system.js';
 class FakeElement {
   attachShadow(){this.shadowRoot={innerHTML:'',addEventListener(){},querySelector(){return null},querySelectorAll(){return []}}}
   setAttribute(){} removeAttribute(){}
@@ -37,7 +37,7 @@ class FakeElement {
 const data={today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[],tasks:[{id:'t',name:'Staubsaugen <test>',description:'Beschreibung',planned:false}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true};
 for(const lang of ['de','en']){
   const src=readFileSync(new URL('../custom_components/haushalt_planer/static/panel_'+lang+'.js',import.meta.url),'utf8');
-  const Panel=new Function('holidayRegions','demoProgressPanel','personalProgressSettings','missionPanel','missionAction','progressSettings','progressDetails','taskRhythm','taskMutationNotice','ambiguousRecipeNumbers','normalizeRecipeNumber','isPackagedIngredient','HTMLElement','DESIGN_CSS','PlatformClient','consumeAndroidRoute','navIconMarkup','displayDate','displayDates','formatVisibleDates','displayDateTime','displayMonth','formatDuration','setDateLanguage','supportBlockMarkup',...Object.keys(kitchenStudio),src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(holidayRegions,demoProgressPanel,personalProgressSettings,missionPanel,missionAction,progressSettings,progressDetails,taskRhythm,taskMutationNotice,ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient,FakeElement,DESIGN_CSS,PlatformClient,consumeAndroidRoute,navIconMarkup,displayDate,displayDates,formatVisibleDates,displayDateTime,displayMonth,formatDuration,setDateLanguage,supportBlockMarkup,...Object.values(kitchenStudio));
+  const Panel=new Function('holidayRegions','demoProgressPanel','personalProgressSettings','missionPanel','missionAction','progressSettings','progressDetails','taskRhythm','taskMutationNotice','ambiguousRecipeNumbers','normalizeRecipeNumber','isPackagedIngredient','HTMLElement','DESIGN_CSS','PlatformClient','consumeAndroidRoute','navIconMarkup','displayDate','displayDates','formatVisibleDates','displayDateTime','displayMonth','formatDuration','setDateLanguage','drawPage','dayFormat','supportBlockMarkup',...Object.keys(kitchenStudio),src.replace(/^import .*?;\n/gm,'').replace('export {HaushaltPanel};','return HaushaltPanel;'))(holidayRegions,demoProgressPanel,personalProgressSettings,missionPanel,missionAction,progressSettings,progressDetails,taskRhythm,taskMutationNotice,ambiguousRecipeNumbers,normalizeRecipeNumber,isPackagedIngredient,FakeElement,DESIGN_CSS,PlatformClient,consumeAndroidRoute,navIconMarkup,displayDate,displayDates,formatVisibleDates,displayDateTime,displayMonth,formatDuration,setDateLanguage,drawPage,dayFormat,supportBlockMarkup,...Object.values(kitchenStudio));
   const make=()=>{const p=new Panel();p._hass={user:{is_admin:true},states:{},services:{notify:{}}};p.data=structuredClone(data);return p};
   test(lang+' completed occurrence has an undo action and next date',async()=>{
     const p=make();p.tab='week';
@@ -125,6 +125,17 @@ for(const lang of ['de','en']){
   test(lang+' shopping view and escaped content',()=>{const p=make();p.data.shopping=[{id:'m',name:'<Milch>',quantity:'2 l',note:'',category:'dairy',done:false}];p.tab='shopping';p.render();assert.ok(p.shadowRoot.innerHTML.includes('&lt;Milch&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('2 l'));p.data.preferences.shopping_enabled=false;assert.equal(p.shoppingNav(),'');});
   test(lang+' local shopping save',async()=>{const p=make();p.tab='shopping';let payload;p.request=async(_,v)=>{payload=v;return {...p.data,shopping:[{id:'m',name:v.name,quantity:v.quantity,category:v.category,done:false}]}};p.shoppingDraft={id:'',name:'Milch',quantity:'2 l',category:'dairy',note:''};assert.equal(await p.shoppingWrite('shopping_add',p.shoppingDraft),true);assert.equal(payload.name,'Milch');assert.equal(p.shoppingDraft.name,'');});
   test(lang+' native list selected explicitly',async()=>{const p=make();p._hass.states={'todo.test':{entity_id:'todo.test',state:'1',attributes:{friendly_name:'Test'}}};const calls=[];p._hass.callWS=async v=>{calls.push(v);return {response:{'todo.test':{items:[{uid:'x',summary:'Milk',status:'needs_action'}]}}}};p.shoppingSource='todo.test';await p.refreshNativeShopping();assert.equal(p.shoppingNative[0].name,'Milk');assert.equal(calls[0].service,'get_items');await p.shoppingWrite('shopping_toggle',{id:'x',done:true});assert.equal(calls[1].service,'update_item');assert.equal(calls[1].target.entity_id,'todo.test');assert.equal(calls[1].service_data.status,'completed');});
+  test(lang+' native list ticks show at once, are sent in order and jump back when refused',async()=>{
+   const p=make(),state={x:'needs_action',y:'needs_action'},calls=[],open=[];
+   p._hass.states={'todo.test':{entity_id:'todo.test',state:'2',attributes:{friendly_name:'Test'}}};
+   p._hass.callWS=v=>{calls.push(v);if(v.service==='get_items')return Promise.resolve({response:{'todo.test':{items:Object.entries(state).map(([uid,status])=>({uid,summary:uid,status}))}}});return new Promise((yes,no)=>open.push([()=>{state[v.service_data.item]=v.service_data.status;yes({})},no]))};
+   const wait=()=>new Promise(r=>setTimeout(r,5));p.tab='shopping';p.shoppingSource='todo.test';await p.refreshNativeShopping();
+   assert.equal(await p.shoppingWrite('shopping_toggle',{id:'x',done:true}),true);await p.shoppingWrite('shopping_toggle',{id:'y',done:true});
+   assert.deepEqual(p.shoppingNative.map(x=>x.done),[true,true]);await wait();assert.equal(open.length,1);
+   await p.fetchNativeShopping();assert.deepEqual(p.shoppingNative.map(x=>x.done),[true,true]);
+   open[0][0]();await wait();open[1][1](Error('No'));await wait();
+   assert.deepEqual(p.shoppingNative.map(x=>x.done),[true,false]);assert.equal(p.error,'No');assert.equal(p.busy,false);
+  });
   test(lang+' pantry rendering and module toggle',()=>{const p=make();p.tab='pantry';p.data.pantry=[{id:'p',name:'<Reis>',quantity:1,minimum:2,unit:'kg',category:'pantry',location:'Küche',expiry:p.data.today}];p.render();assert.ok(p.shadowRoot.innerHTML.includes('&lt;Reis&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('data-action="pantry-restock"'));p.data.preferences.pantry_enabled=false;assert.equal(p.pantryNav(),'');});
   test(lang+' pantry write',async()=>{const p=make();p.tab='pantry';let payload;p.request=async(_,v)=>{payload=v;return p.data};p.pantryDraft={...p.pantryBlank(),name:'Reis',quantity:'1',minimum:'2',unit:'kg'};assert.ok(await p.pantryWrite('pantry_add',p.pantryDraft));assert.equal(payload.unit,'kg');assert.equal(p.pantryDraft.name,'');});
   test(lang+' recipe view and support',()=>{const p=make();p.tab='recipes';p.recipeItems=[{...p.recipeBlank(),id:'x',title:'<Pasta>',yield:'2',ingredients:'250 g Nudeln'}];p.recipeTotal=1;p.render();assert.ok(p.shadowRoot.innerHTML.includes('&lt;Pasta&gt;'));assert.ok(p.shadowRoot.innerHTML.includes('support-link'));assert.equal(p.recipeScaled('250 g Nudeln',2,4),'500 g Nudeln');p.data.preferences.recipes_enabled=false;assert.equal(p.recipeNav(),'');});
@@ -628,10 +639,12 @@ test('school breaks cancel only explicit lessons and only within confirmed rolli
 
  test('navigation icon registry covers all routes with distinct semantic outlines',()=>{const keys=['dashboard','my-tasks','week','search','shopping','pantry','meals','recipes','catalog','family','people-view','finance','rewards','maintenance','inventory','notifications','projects','challenges','stats','edit-ai','edit-general'];const paths=keys.map(navIconPath);assert.equal(new Set(paths).size,keys.length);assert.ok(paths.every(path=>path!==NAV_ICON_PATHS.fallback));assert.equal(navIconPath('tasks'),navIconPath('catalog'));assert.equal(navIconPath('calendar'),navIconPath('week'));assert.equal(navIconPath('people'),navIconPath('people-view'));assert.equal(navIconPath('settings'),navIconPath('edit-general'));assert.equal(navIconPath('constructor'),NAV_ICON_PATHS.fallback);assert.match(navIconMarkup('edit-ai'),/stroke-width="1.8"/);assert.match(navIconMarkup('edit-ai'),/aria-hidden="true"/)});
 
-test('Today card preferences are allowlisted and only explicit false hides a card',async()=>{
+test('Today card preferences are allowlisted, only explicit false hides a card and the evening preview is opt-in',async()=>{
  const {cleanTodayCards}=await import('../custom_components/haushalt_planer/static/experience-ui.js');
- assert.deepEqual(cleanTodayCards({shopping:false,meals:0,family:null,quick:'false',hints:false,tasks:false}),{tomorrow:true,shopping:false,meals:true,family:true,hints:false});
- assert.ok(Object.values(cleanTodayCards(null)).every(Boolean));
+ assert.deepEqual(cleanTodayCards({shopping:false,meals:0,family:null,quick:'false',hints:false,tasks:false}),{evening:false,shopping:false,meals:true,family:true,hints:false});
+ assert.deepEqual(cleanTodayCards(null),{evening:false,shopping:true,meals:true,family:true,hints:true});
+ // Older versions stored tomorrow:true along with every other choice. That was never a decision.
+ assert.equal(cleanTodayCards({tomorrow:true}).evening,false);assert.equal(cleanTodayCards({evening:'yes'}).evening,false);assert.equal(cleanTodayCards({evening:true}).evening,true);
 });
 test('Today agenda limits display to three relevant entries without hiding total count',async()=>{
  const {calendarTimeline}=await import('../custom_components/haushalt_planer/static/calendar-ui.js');
@@ -809,6 +822,30 @@ test('receipt review separates totals, quantities, discounts and payment',async(
  const recipe=schemaRecipe({title:'Rice',ingredients:'Rice\nWater',instructions:'Wash\nCook',totalTime:'15 min',link:'javascript:bad'});
  assert.equal(recipe['@type'],'Recipe');assert.equal(recipe.totalTime,'PT15M');
  assert.equal(recipe.url,undefined);assert.equal(recipe.recipeInstructions[1].text,'Cook');
+});
+
+test('receipts of common shops: amounts below the item, deposits, subtotals and article numbers',async()=>{
+ const {parseReceipt}=await import('../custom_components/haushalt_planer/static/household-tools.js');
+ const first=parseReceipt('MARKT\nBIO BANANEN              1,79 B\n0,898 kg x   1,99 EUR/kg\nVOLLMILCH 3,5%           2,38 B\n2 Stk x    1,19\nPFAND 0,25 EURO          0,25 A *\nLEERGUT                -1,50 A *\nSUMME            EUR     2,92\nGeg. Mastercard EUR     2,92\nA= 19,0% -0,25   -0,05 -0,30');
+ assert.deepEqual(first.lines,[{name:'BIO BANANEN',quantity:.898,unit:'kg',cents:179},{name:'VOLLMILCH 3,5%',quantity:2,unit:'piece',cents:238},{name:'PFAND 0,25 EURO',quantity:1,unit:'piece',cents:25}]);
+ assert.equal(first.adjustment,-150);assert.equal(first.total,292);
+ const second=parseReceipt('800123 Tomaten    1,99 A\n800456 Haferdrink       285 0A\n3 x 0,95\nWasser 0,49 x 6   2,94 A\nZwischensumme          7,78\nSumme                 7,78\nKartenzahlung EUR 7,78');
+ assert.deepEqual(second.lines,[{name:'Tomaten',quantity:1,unit:'piece',cents:199},{name:'Haferdrink',quantity:3,unit:'piece',cents:285},{name:'Wasser',quantity:6,unit:'piece',cents:294}]);
+ // A lost comma is only repaired when the sum of the receipt proves it.
+ assert.equal(parseReceipt('Tomaten 1,99 A\nHaferdrink 285\nSumme 9,99').lines.length,1);
+ // A quantity in front of its item, and one that fits nothing.
+ assert.deepEqual(parseReceipt('2 x 1,45\nSeife 2,90\n7 x 3,33\nReis 1,00').lines,[{name:'Seife',quantity:2,unit:'piece',cents:290},{name:'Reis',quantity:1,unit:'piece',cents:100}]);
+ assert.deepEqual(parseReceipt('').lines,[]);
+});
+test('a receipt that does not add up is worth a second look',async()=>{
+ const {receiptQuality:q}=await import('../custom_components/haushalt_planer/static/household-tools.js');
+ assert.equal(q('Milch 2,38 B\nBrot 2,49 B\nLEERGUT -0,50\nSumme 4,37'),1);
+ assert.ok(q('Milch 2,38 B\nSumme 4,87')<1);assert.ok(q('Milch 2,38 B')<q('Milch 2,38 B\nSumme 4,87'));assert.equal(q('nichts'),0);
+});
+test('photos for reading keep small print but fit into the memory of a phone',async()=>{
+ const {readingSize}=await import('../custom_components/haushalt_planer/static/photo-text.js');
+ assert.deepEqual(readingSize(1000,2000),[1000,2000]);
+ const [w,h]=readingSize(4000,12000);assert.ok(w*h<=6_010_000&&w>1400);assert.ok(Math.abs(h/w-3)<.01);
 });
 
 import {readEanLine} from '../custom_components/haushalt_planer/static/household-tools.js';

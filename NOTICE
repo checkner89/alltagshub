@@ -7,3 +7,7 @@ Versions up to and including 0.53.2 were published under the MIT License.
 "Alltagshub" and the Alltagshub logo are the names and marks of the project.
 The license does not grant permission to use them for other products
 (Apache License 2.0, section 6).
+
+The folder custom_components/haushalt_planer/static/ocr contains unchanged
+copies of Tesseract.js and the German Tesseract language data (Apache License
+2.0). See the README and LICENSE in that folder.

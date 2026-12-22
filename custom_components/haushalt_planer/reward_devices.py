@@ -47,5 +47,38 @@ def stop(data,rid):
     data['reward_sessions']=[x for x in open_sessions(data) if x['entity']!=row['entity']]
     return row
 
+# A guest network belongs to the switch that turns it on. Name and password stay out of exports, snapshots and
+# every reward answer: only the person whose reward is running can ask for them, and only while it runs.
+NETWORK_DOMAINS=('switch','input_boolean')
+
+def networks(data):
+    rows=data.get('settings',{}).get('reward_networks')
+    return rows if isinstance(rows,dict) else {}
+
+def set_network(data,payload):
+    """Save, replace or remove the network of the chosen device. The caller has checked the administrator."""
+    if 'network' not in payload: return
+    from .wall_actions import clean_secret
+    entity=clean_reward_device(payload.get('device')).get('entity',''); value=payload['network']; rows=dict(networks(data))
+    if value:
+        if entity.split('.')[0] not in NETWORK_DOMAINS or entity not in rows and len(rows)>=20: raise ValueError('Invalid network device')
+        rows[entity]=clean_secret('wifi_local',value)
+    else: rows.pop(entity,None)
+    data.setdefault('settings',{})['reward_networks']=rows
+
+def prune_networks(data):
+    """No password stays behind once no reward uses its device any more."""
+    if not networks(data): return
+    used={x['entity'] for x in open_sessions(data)}|{r['device']['entity'] for shop in data.get('reward_shop',{}).values() for r in shop['rewards'] if r.get('device')}
+    data['settings']['reward_networks']={k:v for k,v in networks(data).items() if k in used}
+
+def network_names(data): return {k:v['ssid'] for k,v in networks(data).items()}
+
+def session_network(data,person,rid,now):
+    """The network behind a reward of this person that is running at this moment, else nothing."""
+    row=next((x for x in open_sessions(data) if person and x['id']==rid and x['person']==person and x['until'] and datetime.fromisoformat(x['until'])>now),None)
+    return networks(data).get(row['entity']) if row else None
+
 def session_view(data,person):
-    return [{k:x[k] for k in ('id','title','until','minutes')} for x in open_sessions(data) if x['person']==person and x['until']]
+    known=networks(data)
+    return [{**{k:x[k] for k in ('id','title','until','minutes')},**({'wifi':True} if x['entity'] in known else {})} for x in open_sessions(data) if x['person']==person and x['until']]

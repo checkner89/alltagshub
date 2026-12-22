@@ -1,4 +1,4 @@
-import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.89.1';
+import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.89.2';
 // An injected adapter is a transport seam, not an authorization boundary.
 export class HAPlatformAdapter {
     constructor(panel){this.panel=panel;}
@@ -39,19 +39,24 @@ export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
         this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.pendingScope=null; this.generation=0; this.unsubscribe=null;
         this.connection=null; this.subscriptionScope=null; this.starting=false; this.dirty=false; this.timer=null;
-        this.status='polling'; this.recoveryEpoch=0; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
+        this.status='polling'; this.recoveryEpoch=0; this.clock=0; this.confirmed=[]; this.drainAt=0; this.failures=0; this.retry=null; this.late=null; this.lateShown=false; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
     }
     async request(type,payload,offlineMessage) {
         const p=this.panel;
         if(p.demoActive)throw Error('Demo is isolated');
         // Never submit a new request to a known-disconnected transport. In particular,
         // do not let an HA websocket library queue a private mutation until reconnect.
-        if(type==='change'&&this.pendingCount()&&payload?.action?.startsWith('shopping_')&&this.isOnline()){
-            void this.drain();
-            throw Error(this.queueMessage('Bitte zuerst die Synchronisierung abwarten.','Wait for the pending changes to sync.'));
+        if(type==='change'&&payload?.action==='shopping_toggle'&&this.isOnline()){
+            const shown=this.toggleShopping(payload);
+            if(shown)return shown;
+        }else if(type==='change'&&this.pendingCount()&&payload?.action?.startsWith('shopping_')&&this.isOnline()){
+            await this.drain();
+            const queued=this.pendingCount()&&payload.action==='shopping_add'&&this.enqueue(payload);
+            if(queued)return queued;
+            if(this.pendingCount())throw Error(this.queueMessage('Bitte zuerst die Synchronisierung abwarten.','Wait for the pending changes to sync.'));
         }
         if(!this.isOnline()){this.setStatus('offline');const queued=type==='change'&&this.enqueue(payload);if(queued)return queued;throw Object.assign(Error(offlineMessage||'Offline. Request not sent.'),{code:'offline'});}
-        const scope=this.requestScope(),token=p.token||'';
+        const scope=this.requestScope(),token=p.token||'',began=this.clock;
         const current=()=>scope===this.requestScope()&&token===(p.token||'');
         const mutation=type==='change'&&payload?this.mutation(payload):{key:null,payload};
         payload=mutation.payload;
@@ -61,7 +66,8 @@ export class PlatformClient {
             if(result?.access&&p.data?.access&&p.accessChanged(p.data.access,result.access)){const session=p.accessSession;p.accessPurge(result.access);p.accessSession=session;p.accessGate=null;}
             this.settle(mutation.key,null,mutation.payload?.request_id);
             if(result?.access&&Array.isArray(result.shopping)&&this.currentOutbox()){
-                return this.outbox.project(result);
+                // An answer that was on its way before a tap must not undo it on the screen.
+                return this.outbox.project(result,this.confirmed.filter(x=>x.at>began));
             }
             return result;
         }catch(e){
@@ -95,7 +101,7 @@ export class PlatformClient {
             const box=this.restore();
             if(box?.rows.length){
                 p.data=box.project(p.data);
-                if(this.isOnline())void this.drain();
+                if(this.isOnline()&&Date.now()>=this.drainAt)void this.drain();
             }
         }
         if(!conn?.subscribeMessage)return;
@@ -123,7 +129,7 @@ export class PlatformClient {
         this.connection?.removeEventListener?.('ready',this.online);
         this.connection?.removeEventListener?.('disconnected',this.offline);
         globalThis.removeEventListener?.('online',this.online);globalThis.removeEventListener?.('offline',this.offline);
-        this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear){this.pending.clear();this.pendingScope=null;this.outbox=null;this.queueScope=null;}this.setStatus('polling');
+        this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear){this.pending.clear();this.pendingScope=null;this.outbox=null;this.queueScope=null;this.confirmed=[];}clearTimeout(this.retry);clearTimeout(this.late);this.setStatus('polling');
     }
     reconnect() {
         const p=this.panel,conn=this.adapter.connection?.();
@@ -131,15 +137,16 @@ export class PlatformClient {
         if(globalThis.navigator?.onLine===false||conn?.connected===false){this.setStatus('offline');return;}
         // HA's websocket client restores its existing subscription after reconnect.
         this.setStatus(this.connection===conn&&this.unsubscribe?'live':'polling');
-        this.start();this.dirty=true;this.schedule();
+        this.drainAt=0;this.start();this.dirty=true;this.schedule();
     }
-    schedule() {
+    schedule(wait=250) {
         if(this.timer!==null)return;
-        this.timer=setTimeout(()=>{this.timer=null;this.flush();},250);
+        this.timer=setTimeout(()=>{this.timer=null;this.flush();},wait);
     }
     flush() {
         const p=this.panel;
-        if(!this.dirty||p.isConnected===false||globalThis.navigator?.onLine===false||this.adapter.connection?.()?.connected===false||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.ownerDocument?.hidden||p.busy||p.activeDialog||p.accessWorking)return;
+        // While taps are being sent, one refresh at the end is enough.
+        if(!this.dirty||this.draining||p.isConnected===false||globalThis.navigator?.onLine===false||this.adapter.connection?.()?.connected===false||p.demoActive||p.accessGate||p.accessAdmin||p.accessPersonal||p.platformPanel||p.ownerDocument?.hidden||p.busy||p.activeDialog||p.accessWorking)return;
         if(!p.data?.access?.restricted&&!p.canAutoRefresh())return;
         if(p.data?.access?.restricted&&p.shadowRoot.activeElement)return;
         if(['family','finance'].includes(p.tab))return;
@@ -161,40 +168,78 @@ export class PlatformClient {
     }
     enqueue(payload){
         if(!['shopping_add','shopping_toggle'].includes(payload?.action)||!globalThis.crypto?.getRandomValues)return null;
-        if(this.draining)throw Error(this.queueMessage('Synchronisierung läuft. Bitte erneut versuchen.','Sync in progress. Try again.'));
         const box=this.restore();
         if(!box)return null;
         const data=box.enqueue(payload);
         if(!data)throw Error(this.queueMessage('Offline nicht gespeichert. Speicherplatz, Artikel und Warteschlange prüfen.','Not saved offline. Check storage space, item and pending changes.'));
         return data;
     }
+    /** Shows a tick at once and sends it in the background. Null when this device cannot keep it safe. */
+    toggleShopping(payload){
+        let data=null;
+        try{data=this.enqueue({...payload,action:'shopping_toggle'});}catch{return null;}
+        if(data&&this.isOnline()){
+            this.watchLate();
+            // After a failed attempt the retry decides when to try again.
+            if(Date.now()>=this.drainAt)void this.drain(true);
+        }
+        return data;
+    }
+    /** Pending changes are only worth a notice when they take long. */
+    pendingLate(){return !!this.pendingCount()&&(!this.isOnline()||this.lateShown);}
+    watchLate(){
+        if(this.lateShown)return;
+        clearTimeout(this.late);
+        this.late=setTimeout(()=>{if(this.pendingCount()){this.lateShown=true;this.redraw();}},4000);
+        this.late?.unref?.();
+    }
+    redraw(){const p=this.panel;if(p.isConnected!==false&&!p.hasActiveEditor?.()&&!p.activeDialog)p.render?.();}
     pendingCount(){return this.currentOutbox()?.rows.length||0;}
     rejectedCount(){return this.currentOutbox()?.rejected.length||0;}
     dismissRejected(){
         const box=this.currentOutbox();
         for(const row of box?.rejected||[])box.write(row,true);
     }
-    async drain(){
+    /** Sends what waits, in order. `calm` leaves the refresh for the moment when nobody taps any more. */
+    drain(calm=false){
+        if(!this.draining){
+            if(!this.currentOutbox()?.rows.length||!this.isOnline())return Promise.resolve();
+            this.draining=this.sendPending(calm).then(emptied=>{
+                this.draining=null;
+                // A tap during the refresh at the end came too late for the round before.
+                if(emptied&&this.pendingCount())void this.drain(true);
+            },()=>{this.draining=null;});
+        }
+        return this.draining;
+    }
+    async deliver(payload){
+        const p=this.panel;let timer;
+        // A dead connection often looks alive for minutes. The same id makes another attempt safe.
+        const limit=new Promise((_,no)=>{timer=setTimeout(()=>no(Error('No answer')),20000);timer?.unref?.();});
+        try{return await Promise.race([this.adapter.send({type:'haushalt_planer/change',...(p.accessSession?{session:p.accessSession}:{}),payload:{...payload,brief:true}}),limit]);}
+        finally{clearTimeout(timer);}
+    }
+    async sendPending(calm){
         const p=this.panel,box=this.currentOutbox();
-        if(this.draining||!box?.rows.length||!this.isOnline())return;
-        this.draining=true;
         const current=()=>this.currentOutbox()===box;
-        let changed=false,sessionExpired=false;
+        let changed=false,sessionExpired=false,anyRejected=false,failed=false,emptied=false;
         const send=async()=>{
-            if(!current())return;
-            box.read();
-            for(const row of box.rows){
-                if(!this.isOnline()||!current())break;
+            while(current()&&this.isOnline()){
+                box.read();
+                const row=box.rows[0];
+                if(!row){emptied=true;break;}
+                box.mark(row);
                 let rejected=false;
                 try{
-                    await this.adapter.send({type:'haushalt_planer/change',...(p.accessSession?{session:p.accessSession}:{}),payload:row.payload});
+                    await this.deliver(row.payload);
                 }catch(e){
                     if(!current()||!this.isOnline())break;
                     if(e?.code==='session_required'){sessionExpired=true;break;}
-                    if(!['conflict','invalid_input','unauthorized'].includes(e?.code))break;
-                    rejected=true;
+                    if(!['conflict','invalid_input','unauthorized'].includes(e?.code)){failed=true;break;}
+                    rejected=anyRejected=true;
                 }
                 if(!current()||!box.settle(row,rejected))break;
+                if(!rejected&&row.payload.action==='shopping_toggle')this.confirmed=[...this.confirmed.slice(-99),{payload:row.payload,at:++this.clock}];
                 changed=true;
             }
         };
@@ -203,16 +248,24 @@ export class PlatformClient {
             if(locks)await locks.request(box.scope,send);
             else await send();
         }finally{
+            this.failures=failed?this.failures+1:0;
+            this.drainAt=failed?Date.now()+Math.min(60000,2000*2**this.failures):0;
+            clearTimeout(this.retry);
+            if(failed){this.retry=setTimeout(()=>{this.drainAt=0;void this.drain(true);},this.drainAt-Date.now());this.retry?.unref?.();}
             try{
                 if(current()&&sessionExpired){
                     p.accessPurge({role:'member',managed:true});await p.accessGateRefresh();
                 }else if(current()&&(changed||!box.rows.length)){
-                    if(p.busy||p.activeDialog){this.dirty=true;this.schedule();}
-                    else await p.load(true);
+                    if(!box.rows.length){
+                        clearTimeout(this.late);
+                        if(this.lateShown){this.lateShown=false;this.redraw();}
+                    }
+                    if(p.busy||p.activeDialog||calm&&!anyRejected){this.dirty=true;clearTimeout(this.timer);this.timer=null;this.schedule(calm?1500:250);}
+                    else{this.dirty=false;await p.load(true);}
                 }
             }catch{this.dirty=true;}
-            finally{this.draining=false;}
         }
+        return emptied;
     }
     requestScope(){const p=this.panel;return JSON.stringify([p.accessEpoch,p.hass?.user?.id,p.hass?.user?.is_admin===true,p.accessSession||'']);}
     mutation(payload) {

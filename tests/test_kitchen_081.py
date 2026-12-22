@@ -373,3 +373,9 @@ class KitchenIntegrationTests(unittest.TestCase):
         result=suggest_week(data,WEEK,WEEK,2)
         self.assertEqual(len(result['items']),1)
         self.assertEqual(result['items'][0]['uses_expiring'],['Rice'])
+
+class TapWaterTests(unittest.TestCase):
+    def test_tap_water_is_never_missing(self):
+        from household_test.ingredients import TAP_WATER
+        for name in ('Wasser','water','kaltes Wasser','Heißes Wasser','Nudelwasser','etwas Wasser','warm water','Leitungswasser'): self.assertTrue(TAP_WATER.fullmatch(name),name)
+        for name in ('Mineralwasser','Wassermelone','Rosenwasser','Kokoswasser','sparkling water','Wasserkastanien','Wasser mit Kohlensäure'): self.assertFalse(TAP_WATER.fullmatch(name),name)

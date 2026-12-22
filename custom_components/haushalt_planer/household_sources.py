@@ -169,13 +169,40 @@ def receipt_args(entity,media_id):
             'structure':{'store':text('Store name'),'date':text('YYYY-MM-DD'),'total':text('Final amount in integer cents'),
                          'lines':{'description':'Purchased items','required':True,'selector':{'object':{'multiple':True,'fields':fields}}}}}
 
+RECEIPT_UNITS={**{x:x for x in ('g','kg','ml','l','piece','pack')},'liter':'l','litre':'l','gramm':'g','gram':'g','packung':'pack','package':'pack','pkg':'pack'}
+
+def receipt_cents(value):
+    """Whole cents as asked for. Models sometimes answer "1,29", "1.29 EUR" or 129.0 instead."""
+    if isinstance(value,bool) or not isinstance(value,(int,float,str)):raise ValueError('Amount')
+    raw=str(value).replace('€','').replace('EUR','').strip()
+    euro=isinstance(value,str) and re.fullmatch(r'(\d{1,5})[.,](\d{2})',raw)
+    if euro:return int(euro[1])*100+int(euro[2])
+    if not re.fullmatch(r'\d{1,8}(?:\.0+)?',raw):raise ValueError('Amount')
+    return int(float(raw))
+
+def receipt_quantity(value):
+    raw=str(value if value not in (None,'') else 1).strip().replace(',','.')
+    match=re.match(r'\d+(?:\.\d+)?',raw)
+    return match[0] if match and float(match[0])>0 else '1'
+
 def receipt_result(response):
     d=response['data']
     from .household_tools import receipt_lines
-    lines=receipt_lines([{**x,'cents':int(x['cents'])} for x in d['lines'][:80]])
-    total=int(d['total'])
+    lines=[]
+    # One odd line must not cost the whole receipt. People check the draft before anything is saved.
+    for x in d['lines'][:80]:
+        try:
+            lines+=receipt_lines([dict(name=str(x['name']).strip()[:120],quantity=receipt_quantity(x.get('quantity')),
+                                       unit=RECEIPT_UNITS.get(str(x.get('unit') or '').strip().casefold().rstrip('.'),'piece'),
+                                       cents=receipt_cents(x['cents']))])
+        except (ValueError,TypeError,KeyError,AttributeError):continue
+    try:total=receipt_cents(d.get('total'))
+    except ValueError:total=sum(x['cents'] for x in lines)
     if not lines or not 0<total<=10000000:raise ValueError('Receipt')
-    return dict(lines=lines,total=total,store=str(d['store'])[:80],date=date.fromisoformat(d['date']).isoformat())
+    result=dict(lines=lines,total=total,store=str(d.get('store') or '')[:80])
+    try:result['date']=date.fromisoformat(str(d.get('date'))[:10]).isoformat()
+    except ValueError:pass
+    return result
 
 async def ai_receipt(hass,entity,raw,context):
     from pathlib import Path

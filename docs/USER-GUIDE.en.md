@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.89.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.89.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
@@ -22,7 +22,7 @@ For an event-only task select frost (low), heat (high), storm (gusts) or heavy r
 
 **Barcodes.** After confirmation Open Food Facts receives the code. Redirects are limited to Open Food Facts, Open Beauty Facts, Open Pet Food Facts and Open Products Facts. If no match is found enter the name and save.
 
-**Receipts.** For AI enable the AI module, a text provider supporting attachments and receipt photos in data sources. Consent applies to one photo. The provider may receive the image. The temporary file in HA local media is removed afterwards. Without AI the photo path uses Tesseract. Alternatively paste text. Check the store, date, items, adjustment and total. Tap Match or select a product. Confirmation remembers item labels per store and updates price history. Pantry import is optional.
+**Receipts.** For AI enable the AI module, a text provider supporting attachments and receipt photos in data sources. Consent applies to one photo. The provider may receive the image. The temporary file in HA local media is removed afterwards. Without AI your device reads the photo itself: the picture does not leave it and Home Assistant needs no extra program. If the AI fails, your device takes over. Alternatively paste text. If the prices found do not match the receipt total, Alltagshub shows the difference. Check the store, date, items, adjustment and total. Tap Match or select a product. Confirmation remembers item labels per store and updates price history. Pantry import is optional.
 
 **Recalls.** Enable lebensmittelwarnung.de and optionally select a German federal state. Official RSS reads are at least six hours apart, including after filter changes. Only the filter is sent. Possible matches cannot guarantee safety. Open the notice and verify batch and expiry. Dismissal is browser specific. For push select an adult linked to an HA account with reminders enabled. Notifications use their reminder time outside quiet hours.
 
@@ -47,7 +47,7 @@ Drag an open item by its **⠿** handle to another visible store. While you drag
 
 As an admin, select a Home Assistant entity under **Vehicles → Edit**. Where device information is available, Alltagshub suggests odometer, range and fuel level sensors. Review the selection and choose a status entity. An uploaded profile photo takes precedence over the local entity image.
 
-Open **+ Fuel up → Scan fuel receipt**. Choose a photo and **Read photo locally**. Both receipt features require Tesseract on the Home Assistant system for photo recognition. Alternatively paste the receipt text. Review the date, quantity, total and station. Add the odometer reading if missing. The photo is discarded.
+Open **+ Fuel up → Scan fuel receipt**. Choose a photo and your device reads it right away. **Read photo** starts it again. Alternatively paste the receipt text. Review the date, quantity, total and station. Add the odometer reading if missing. The photo is discarded.
 
 Under **Tyres, driving style and fuel details**, add road types, extras, distance, location and country code. Electric vehicles also support power, duration, current and measurement source. The optional fuel ID overrides the linked tank default. Enter amounts in euros. Sync sends new entries. Edits to previously synced entries stay local.
 
@@ -197,13 +197,14 @@ Screenshot: [Weather, collection, budget and note widgets](https://raw.githubuse
 
 ### Tomorrow at a glance
 
-From 5 pm the start page shows what tomorrow brings: appointments, dinner, what is missing for it, what should be used up and who has which task. If no dinner is planned, Alltagshub suggests one of your own recipes. When something is on between about half past four and half past seven, it looks for a dish of up to 30 minutes first. Food to use up and the preferences and exclusions of the whole household count as well. **Plan it all** plans the dish and puts everything missing on the shopping list. **Another suggestion** offers the next recipe that fits.
+If you like, the start page shows from 5 pm what tomorrow brings: appointments, dinner, what is missing for it, what should be used up and who has which task. If no dinner is planned, Alltagshub suggests one of your own recipes. When something is on between about half past four and half past seven, it looks for a dish of up to 30 minutes first. Food to use up and the preferences and exclusions of the whole household count as well. **Plan it all** plans the dish and puts everything missing on the shopping list. **Another suggestion** offers the next recipe that fits.
 
 Everything is worked out in your Home Assistant, without AI. Appointments come only from the calendars you chose, and events hidden from you never appear. Exclusions are text checks and no proof that a dish is safe.
 
 ![Tomorrow at a glance on the start page](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tomorrow.png)
 
-- **Hide the card:** open **Customize start page → More** and switch off **Show tomorrow at a glance in the evening**. The choice applies to this browser.
+- **Switch it on:** open **Customize start page → More** and switch on **Show tomorrow at a glance in the evening**. The card is off otherwise. The choice applies to this browser.
+- **Hide it:** tap the three dots on the card, then **Hide**.
 - **All day and where you like:** add the widget **Tomorrow at a glance**. The evening card then steps back.
 - **Wall display:** switch on **Tomorrow at a glance** under **Settings → Wall display → Displayed content** or in the live editor. With the discreet view it leaves out titles, and nothing can be planned in kiosk mode.
 - **On your phone:** under **Settings → Members → Assignment & reminders** switch on **A preview of tomorrow in the evening** and choose a time. This needs push notifications for that person.
@@ -346,7 +347,7 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 - **Recurring events:** Create daily, weekly, monthly or yearly repeats. Change or delete a single occurrence, or this and future occurrences, where your calendar provider supports it. Deleting the entire series requires explicit confirmation. Stale edits are rejected; refresh before retrying.
 - **Free time:** Choose people and a duration. Suggestions search 8 am to 8 pm in 30-minute increments for the chosen day, including assigned calendars and absences. Missing or incomplete sources and absent participants prevent a confirmed free-slot suggestion. Selecting a slot opens a draft.
 - **Transport:** The daily overview shows planned rides. For a new event choose **Pick-up** or **Drop-off**, child, driver and location. The assignment is in the event title and notes; a writable driver calendar is selected when possible. This creates a calendar event, not a separate transport record, and does not send invitations.
-- **Import:** Paste email or invitation text, or choose an ICS, EML, text, PDF, JPG or PNG file (up to 1.5 MiB). Local extraction creates reviewable drafts only. Files are not stored. Images require local Tesseract OCR with the selected language on the HA host; scanned PDFs require a separate image or text. Review uncertain dates, recurrence exceptions and complex invitations manually. Choose the destination calendar and save only after checking the draft.
+- **Import:** Paste email or invitation text, or choose an ICS, EML, text, PDF, JPG or PNG file (up to 1.5 MiB). Local extraction creates reviewable drafts only. Files are not stored. Your device reads images itself, and they may be larger; scanned PDFs require a separate image or text. Review uncertain dates, recurrence exceptions and complex invitations manually. Choose the destination calendar and save only after checking the draft.
 
 ### Hide events
 
@@ -376,7 +377,7 @@ Picking up a present or a doctor's appointment: not everyone has to see everythi
 
 Open **Shopping → Receipts, scanner and prices**. Choose a local list. The estimate covers open items with matching names and compatible units. Missing prices are counted separately. The comparison uses the list assigned to each store and the latest confirmed receipts. Stores sharing a list may show the same catalogue prices. Catalogue estimates round up to whole packs. Receipt prices are proportional to purchased quantities.
 
-In **Import receipt**, choose a photo or enter text. Local recognition requires Tesseract and language data on the HA host. The image is discarded. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total and reconcile the sum with the receipt. **Confirm purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally post to ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
+In **Import receipt**, choose a photo or enter text. Lay the receipt flat and take a bright photo from above that fills the picture. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total and reconcile the sum with the receipt. **Confirm purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally post to ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
 
 **Scan multiple products** accepts known barcodes via a camera with BarcodeDetector, keyboard or external scanner. Move the code out of view briefly before scanning another unit. Check quantities and add up to 80 different products to the list or pantry. Pantry imports require readable pack sizes.
 
@@ -447,6 +448,8 @@ Manage stores & lists and Products & favourites are collapsible areas below the 
 
 **Shopping without a connection**
 
+Ticks on the shopping list show at once, even with poor reception. Alltagshub sends them in the background and in the right order. Only when that takes longer do you see how many changes are still waiting. On a Home Assistant list the tick jumps back if the change does not arrive.
+
 While the local list is open, add, check off or reopen items offline. Up to 100 changes including unresolved conflicts are stored in the browser. You can close the tab. Reopen Alltagshub at the same HA address in the same browser with the same account and access. Changes sync when connected and authorized. Checking off a newly queued item cancels its addition.
 
 Item details including notes are stored locally without passwords or session credentials. Use your own browser profile. Clearing site data or closing private browsing can remove unsent changes. A full or blocked store shows an error. Check rejected entries, reapply them as needed, then dismiss the notices. External HA lists and other actions require a connection.
@@ -510,7 +513,7 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 
 **Import website file:** Save a recipe page as HTML (or export its Schema.org Recipe data as JSON-LD). Select the file under Kitchen → Recipes → Import → Website. The limit is 2 MiB and exactly one structured recipe per file. Title, ingredients, instructions, original yield, times, category and source link if available become an editable draft. Review all fields, especially servings, before saving. A local file brings no picture. Alternatively select Import website URL under Website and confirm retrieval of a public HTTPS address. Home Assistant retrieves the page without cookies or sign-in. It also downloads the recipe picture named in the page (public HTTPS, JPEG, PNG or WebP up to 8 MiB, stored as JPEG); if that fails, the text import still works. The import follows up to three redirects, for example from shared short links; every hop is checked again. Private network addresses, http, non-standard ports, redirect loops and pages over 2 MiB are rejected; use the final URL or a local HTML file if needed. File import is processed locally in the browser. 
 
-**Import → PDF or photo:** Select a PDF, JPEG or PNG file up to 1.5 MiB and confirm local processing on the Home Assistant system. PDFs must contain a text layer, be unencrypted and have at most ten pages. Photo OCR requires Tesseract with the German and English language data to be available in the Home Assistant runtime; this is not guaranteed on Home Assistant OS. Scanned PDFs without a text layer are not supported. Recognized ingredient and instruction headings separate the fields; unstructured text is put into the instructions field for manual editing. Original servings stay blank if not unambiguously recognized. Review and correct all fields before saving. No external AI request is made.
+**Import → PDF or photo:** Your device reads photos (JPEG or PNG) itself. Your Home Assistant system processes PDFs up to 1.5 MiB after you confirm. PDFs must contain a text layer, be unencrypted and have at most ten pages. Scanned PDFs without a text layer are not supported. Recognized ingredient and instruction headings separate the fields; unstructured text is put into the instructions field for manual editing. Original servings stay blank if not unambiguously recognized. Review and correct all fields before saving. No external AI request is made.
 
 ![Import options for Mela, website, PDF and photo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-import-mobile.png)
 
@@ -627,6 +630,17 @@ In **Settings**, open **Modules** and turn on **Progress and missions**. Switchi
 **Rewards that switch a device.** An administrator can connect a reward with a TV, a console on a smart plug or a lamp, for example "30 minutes of TV". Open **Users & devices → the person → Manage child reward world** (for adults **Manage agreed rewards**), choose the device under **Unlocks a device** and enter the minutes. The child requests the reward, you approve it, and the device turns on. After the time it turns off by itself, also after a restart of Home Assistant. Everyone involved sees the time left, and you can end it earlier with **Stop now**. If the device is unavailable, the approval is refused and no points are lost. The device can still be used by hand, so this is an agreement and not a lock.
 
 ![A running reward in the administration](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-reward-device.png)
+
+**Guest Wi-Fi as a reward.** Many routers, for example the FRITZ!Box, show their guest Wi-Fi as a switch in Home Assistant. Choose it for the reward under **Unlocks a device**, enter the minutes, open **Is this your guest Wi-Fi?** and store its name and password. When you approve the reward, the guest Wi-Fi turns on. The person opens their rewards and taps **Show Wi-Fi access**. They see a QR code for the camera of another device and the password to copy. When the time is up, the Wi-Fi turns off and the details disappear.
+
+![QR code for the guest Wi-Fi in a running reward](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-reward-wifi.png)
+
+![Storing the guest Wi-Fi for a reward](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-reward-wifi-setup.png)
+
+- **Use a guest network only:** whoever has seen the password knows it afterwards. Only the switch ends the access. Never use the network Home Assistant itself runs on.
+- **Who sees it:** only the person whose reward is running. Administrators do not get the stored password back either, only the name.
+- **It is stored locally** in Home Assistant, once per switch. The password is not part of Alltagshub backups. Home Assistant system backups can contain it. When no reward uses the switch any more, the details are deleted. Archived rewards still count.
+- **Change or remove it:** open the reward with **Edit**. Empty fields leave the details as they are.
 
 **Feedback.** Enable in-app messages in your profile. Weekly limits apply per session and calendar week. Personal events require household sharing in Family Game and your own separate consent. These events contain no names or titles. Only the separate event for redeemed rewards does, and only if an administrator switches it on. Home Assistant can see the time and type. Everyone involved must consent before a shared mission can generate an event. Quiet hours suppress feedback in the Home Assistant time zone without replaying it later.
 

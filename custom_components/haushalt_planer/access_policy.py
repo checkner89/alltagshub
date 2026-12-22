@@ -75,7 +75,7 @@ def can_endpoint(profile,endpoint,payload=None):
     if role=="child" and endpoint=="reward" and p.get('action')=='mission_reply':
         return profile.get('child_dashboard') in ('adventure','explorer','teen') and p.get('op') in ('accept','decline')
     if role=="child" and endpoint=="reward":
-        return profile.get("child_dashboard") in ("adventure","explorer","teen") and (p.get("action") in ("child_read","child_request","child_cancel") or profile.get("child_wallet") is True and p.get("action") in ("wallet_read","wallet_wish_add","wallet_wish_remove"))
+        return profile.get("child_dashboard") in ("adventure","explorer","teen") and (p.get("action") in ("child_read","child_request","child_cancel","wifi_read") or profile.get("child_wallet") is True and p.get("action") in ("wallet_read","wallet_wish_add","wallet_wish_remove"))
     if role in ("guest","child") and endpoint=="private" and p.get("module")=="family" and p.get("action")=="circle":
         return p.get("op") in ("list","open", "check" if role=="child" else "ack")
     if role in RESTRICTED:

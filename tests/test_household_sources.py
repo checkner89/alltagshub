@@ -89,6 +89,18 @@ class Integration(unittest.TestCase):
         self.assertEqual(result['lines'][0]['quantity'],1.5)
         self.assertEqual(result['lines'][0]['cents'],200)
 
+    def test_receipt_answers_of_different_models(self):
+        rows=[dict(name='Milch',unit='Stück',quantity='2',cents='2,38'),dict(name='Käse',unit='KG',quantity='0,25 kg',cents=199.0),
+              dict(name='Brot',unit=None,quantity=None,cents='249'),dict(name='Rabatt',unit='piece',quantity='1',cents='-50'),
+              dict(name='',unit='piece',quantity='1',cents='10'),dict(name='Unklar',unit='piece',quantity='1',cents='zwei'),'kein Artikel']
+        result=s.receipt_result({'data':dict(store=None,date='gestern',total='6.36 EUR',lines=rows)})
+        self.assertEqual([(x['name'],x['unit'],x['quantity'],x['cents']) for x in result['lines']],
+                         [('Milch','piece',2,238),('Käse','kg',.25,199),('Brot','piece',1,249)])
+        self.assertEqual((result['total'],result['store'],'date' in result),(636,'',False))
+        self.assertEqual(s.receipt_result({'data':dict(lines=rows[:1])})['total'],238)
+        for bad in ([],[dict(name='X',cents='?')]):
+            with self.assertRaises(ValueError):s.receipt_result({'data':dict(total='1',lines=bad)})
+
     def test_weather_late_reminder(self):
         data=planner.initial()
         data['people']=[person('A',reminder=dict(enabled=True,service='mobile_app_example',time='07:00',quiet=True))]

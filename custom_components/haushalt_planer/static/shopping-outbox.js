@@ -47,7 +47,7 @@ export class ShoppingOutbox {
                     const record=JSON.parse(storage.getItem(key));
                     const payload=clean(record.payload,this.panel.data.access);
                     if(key!==this.scope+payload.request_id||!Number.isSafeInteger(record.at))throw Error();
-                    rows.push({payload,at:record.at,rejected:record.rejected===true});
+                    rows.push({payload,at:record.at,rejected:record.rejected===true,...(record.sent===true?{sent:true}:{})});
                 }catch{this.warning=true;}
             }
             rows.sort((a,b)=>a.at-b.at);
@@ -63,22 +63,25 @@ export class ShoppingOutbox {
                 else storage.setItem(key,JSON.stringify(row));
             }
         }catch{this.warning=true;return false;}
-        this.rows=this.rows.filter(x=>x!==row);
-        this.rejected=this.rejected.filter(x=>x!==row);
+        // Compared by id: reading the storage again in between creates new objects.
+        const other=x=>x.payload.request_id!==row.payload.request_id;
+        this.rows=this.rows.filter(other);
+        this.rejected=this.rejected.filter(other);
         if(!remove)(row.rejected?this.rejected:this.rows).push(row);
+        this.rows.sort((a,b)=>a.at-b.at);
         return true;
     }
     settle(row,rejected){
         if(!rejected)return this.write(row,true);
-        const copy={...row,rejected:true};
-        if(!this.write(copy))return false;
-        this.rows=this.rows.filter(x=>x!==row);
-        return true;
+        return this.write({...row,rejected:true});
     }
-    project(data){
-        if(!this.rows.length)return data;
+    /** From here on the server may know this change, even if its answer never arrives. */
+    mark(row){return row.sent||this.write({...row,sent:true});}
+    project(data,confirmed=[]){
+        const rows=[...confirmed,...this.rows];
+        if(!rows.length)return data;
         const shopping=data.shopping.map(x=>({...x}));
-        for(const {payload:p} of this.rows){
+        for(const {payload:p} of rows){
             if(p.action==='shopping_add'){
                 const id='pending-'+p.request_id;
                 if(!shopping.some(x=>x.id===id)){
@@ -105,21 +108,23 @@ export class ShoppingOutbox {
             const added=this.rows.find(x=>x.payload.action==='shopping_add'&&'pending-'+x.payload.request_id===item.id);
             if(added){
                 if(!input.done)return data;
+                if(added.sent)return null;
                 return this.write(added,true)?{...data,shopping:data.shopping.filter(x=>x!==item)}:null;
             }
-            const prior=this.rows.find(x=>x.payload.action==='shopping_toggle'&&x.payload.id===item.id);
-            if(prior){
-                if(prior.payload.done===input.done)return this.project(data);
+            const prior=this.rows.filter(x=>x.payload.action==='shopping_toggle'&&x.payload.id===item.id).at(-1);
+            if(prior?.payload.done===input.done)return this.project(data);
+            // A change that is already on its way cannot be taken back, only followed by another one.
+            if(prior&&!prior.sent){
                 if(!this.write(prior,true))return null;
                 return {...data,shopping:data.shopping.map(x=>x===item?{...x,done:input.done}:x)};
             }
-            if(item.done===input.done)return data;
+            if(!prior&&item.done===input.done)return data;
             payload={action:input.action,request_id,id:item.id,done:input.done,
-                offline_base:{done:item.done===true,name:item.name,quantity:item.quantity||'',
+                offline_base:{done:prior?prior.payload.done:item.done===true,name:item.name,quantity:item.quantity||'',
                     ...(access.restricted||access.role==='guest'?{}:{list_id:item.list_id||''})}};
         }
         if(this.rows.length+this.rejected.length>=LIMIT)return null;
         try{payload=clean(payload,access);}catch{return null;}
-        return this.write({payload,at:Date.now()})?this.project(data):null;
+        return this.write({payload,at:Math.max(Date.now(),(this.rows.at(-1)?.at||0)+1)})?this.project(data):null;
     }
 }

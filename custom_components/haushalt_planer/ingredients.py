@@ -46,6 +46,9 @@ def recipe_ingredients(recipe,resolve=lambda name,food_id='':name):
         else:
             yield ' '.join(x for x in (qty, row.get('unit'), name) if x), None
 
+# Comes from the tap, so it is never missing. Mineral water keeps its own name and stays on the list.
+TAP_WATER=re.compile(r'(?:(?:etwas|kaltes?|warmes?|heißes?|lauwarmes?|kochendes?|cold|warm|hot|lukewarm|boiling|tap)\s+)?(?:leitungs|koch|nudel)?(?:wasser|water)',re.I)
+
 def ingredient_report(data,start,day=None):
     resolve=food_resolver(data)
     recipes={r['id']:r for r in data.get('recipes',[])}
@@ -67,6 +70,7 @@ def ingredient_report(data,start,day=None):
             if not parsed:
                 manual.append({'recipe':r['title'],'line':line[:500]}); continue
             name,unit,qty=parsed; key=(ingredient_key(name),unit)
+            if TAP_WATER.fullmatch(name.strip()): continue
             if key not in totals and len(totals)>=1000: raise ValueError('Zu viele unterschiedliche Zutaten.')
             row=totals.setdefault(key,{'name':name,'unit':unit,'needed':Decimal(0),'stock':Decimal(0),'category':'other','sources':[],'recipe_sources':[]})
             row['needed']+=qty*scale

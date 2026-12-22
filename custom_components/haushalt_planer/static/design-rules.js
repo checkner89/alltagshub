@@ -1256,6 +1256,9 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog *{box-sizing:border-box;min-width:0;max-width:100%}
 .hp-dialog .hp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hp-dialog>.hp-bar{justify-content:space-between}
+.hp-dialog .hp-draft{display:grid;gap:12px}
+.hp-dialog .hp-draft>button{justify-self:start}
+.hp-dialog .hp-draft>:is(:empty,[hidden]){display:none}
 .hp-dialog .hp-bulk{display:grid;gap:12px}
 .hp-dialog .hp-bulk .hp-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,30%);align-items:end;gap:12px}
 .hp-dialog .hp-bulk .hp-pair label{margin:0}
@@ -1298,7 +1301,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.89.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.89.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1456,7 +1459,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.89.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.89.2: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2087,7 +2090,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.89.1: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.89.2: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2119,7 +2122,21 @@ export const REWARD089_CSS=String.raw`:host .reward-device-fields{display:grid;g
 :host .reward-running{display:grid;gap:8px;margin-block:12px}
 :host .reward-running>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 16px;border-radius:16px;background:var(--accent-soft);color:var(--ink)}
 :host .reward-running>div>div{display:grid;gap:2px;min-width:0}
-:host .reward-running small:not(#x#y){margin:0;color:inherit}`;
+:host .reward-running small:not(#x#y){margin:0;color:inherit}
+:host .reward-network{min-width:0}
+:host .reward-network [hidden]:not(#x#y#z){display:none}
+:host .reward-network>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+:host .reward-network>:is(label,p,small):not(#x#y){margin-block:0 10px}
+:host .reward-network>small:not(#x#y){display:block;color:var(--muted)}
+:host .reward-running>div>.reward-wifi{flex:1 1 100%;gap:12px;justify-items:start}
+:host .reward-wifi p:not(#x#y){margin:0;color:inherit}
+/* A QR code needs its white edge, also in dark mode. */
+:host .reward-wifi-code{width:min(100%,240px);aspect-ratio:1;object-fit:contain;justify-self:center;background:#fff;border-radius:16px}
+:host .reward-wifi dl{display:grid;gap:6px;margin:0;width:100%}
+:host .reward-wifi dl>div{display:flex;flex-wrap:wrap;gap:2px 10px}
+:host .reward-wifi dt{color:inherit;font-size:13px;line-height:24px;min-width:72px}
+:host .reward-wifi dd{margin:0;font-weight:600;line-height:24px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+:host .reward-wifi-actions{display:flex;flex-wrap:wrap;gap:8px}`;
 export const HOME089_CSS=String.raw`
 :host main .studio-start-options label.studio-evening{display:flex;align-items:center;gap:10px;min-height:44px}
 :host main .studio-start-options label.studio-evening input{flex:none;width:20px;height:20px;margin:0}
@@ -2135,15 +2152,21 @@ export const HOME089_CSS=String.raw`
 :host .tomorrow-head>div{display:grid;gap:2px;min-width:0}
 :host .tomorrow-head h3:not(#x#y){margin:0;font-size:var(--fs-title,17px);line-height:1.3}
 :host .tomorrow-head small:not(#x#y){margin:0}
-:host .tomorrow-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px 24px;margin:0;min-width:0}
-:host .is-wall>.tomorrow-list{grid-template-columns:minmax(0,1fr);gap:14px}
-:host .tomorrow-row{display:grid;align-content:start;gap:6px;min-width:0}
-:host .tomorrow-row>dt{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+:host .tomorrow-head>div{flex:1}
+:host .tomorrow-list{display:grid;margin:0;min-width:0}
+:host .tomorrow-row{display:grid;grid-template-columns:minmax(88px,20%) minmax(0,1fr);gap:4px 12px;min-width:0;padding-block:10px;border-top:1px solid var(--tile-hairline,var(--line))}
+:host .tomorrow-row:first-child{border-top:0;padding-top:0}
+:host .tomorrow-row:last-child{padding-bottom:0}
+:host .tomorrow-row>dt{margin:0;font-size:13px;font-weight:600;line-height:20px;color:var(--muted);hyphens:auto;overflow-wrap:break-word}
 :host .tomorrow-row>dd{display:grid;gap:6px;margin:0;min-width:0}
-:host .tomorrow-line{display:grid;gap:1px;min-width:0;font-size:var(--fs-body,15px);line-height:1.35;overflow-wrap:anywhere}
-:host .tomorrow-line>span{font-weight:600}
+:host .tomorrow-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;min-width:0;font-size:var(--fs-body,15px);line-height:20px;overflow-wrap:anywhere}
+:host .tomorrow-line>span{font-weight:600;min-width:0}
+:host .tomorrow-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+:host .tomorrow-chips>li{padding:3px 10px;border-radius:999px;background:var(--soft);font-size:14px;line-height:20px;overflow-wrap:anywhere}
+:host .is-wall .tomorrow-row{grid-template-columns:minmax(0,1fr)}
 :host .tomorrow-card small:not(#x#y){display:block;margin:0;font-size:13px;line-height:1.35;color:var(--muted)}
-:host .tomorrow-line>em{justify-self:start;font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+:host .tomorrow-chips small:not(#x#y){display:inline;white-space:nowrap}
+:host .tomorrow-line em{font-style:normal;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
 :host .tomorrow-card button:not(#x#y){width:auto;min-height:44px;margin:0;justify-self:start}
 :host .tomorrow-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
 :host .tomorrow-actions>small:not(#x#y){flex:1 1 200px}

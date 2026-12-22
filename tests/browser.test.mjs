@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|household-tools|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|household-tools|photo-text|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -30,6 +30,8 @@ async function settledNavigation(page){
   return mobile===layout&&(getComputedStyle(dock).display!=='none')===mobile;
  });
 }
+// From 17:00 the home page also reads tomorrow's appointments. Tests that count requests must not depend on the hour they run at.
+async function noon(page){await page.clock.setFixedTime(new Date(new Date().toISOString().slice(0,10)+'T11:00:00Z'))}
 async function route(page,a){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const direct=dock.locator('[data-mobile-nav="'+a+'"]');if(await direct.isVisible())await direct.click();else {await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+a+'"]').click()}}else if(await page.locator('.workspace-sidebar').isVisible()&&await page.locator('.workspace-sidebar [data-workspace-route="'+a+'"]').count()){const target=page.locator('.workspace-sidebar [data-workspace-route="'+a+'"]');if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click()}else{const selector='nav [data-action="'+a+'"]';const target=page.locator(selector);if(!await target.isVisible()){await target.evaluate(el=>el.closest('details').querySelector('summary').click())}await target.click()}await page.waitForFunction(()=>!window.panel.busy)}
 async function openMoreViews(page){const f=page.locator('.calendar-event-filter').first();if(await f.count()&&!(await f.evaluate(n=>n.open)))await f.locator(':scope>summary').click()}
 async function openCalendarManagement(page){await page.waitForFunction(()=>!window.panel.busy&&!window.panel.activeDialog&&!window.panel.hasActiveEditor());{const m=page.locator('.calendar-more-menu>summary');if(await m.count()&&!(await page.locator('.calendar-more-menu').evaluate(n=>n.open)))await m.click()}await page.locator('[data-calendar-manage]').click();await page.waitForFunction(()=>window.panel.hass.user.is_admin?window.panel.tab==='settings'&&window.panel.editTab==='ai':!!window.panel.shadowRoot.querySelector('.device-settings'));const group=page.locator('[data-settings-group="calendar-link"]');if(await group.count()&&await group.getAttribute('open')===null)await group.locator(':scope > summary').click();const settings=page.locator('.calendar-settings');await settings.waitFor();if(await settings.evaluate(el=>el.tagName==='DETAILS'&&!el.open))await settings.locator('summary').click();await page.locator('[data-native-calendar]').first().waitFor();}
@@ -1520,6 +1522,18 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await close();
    await launch('shopping');
    await main.getByText(t('Kassenbon übernehmen','Import receipt')).click();
+   // A made-up receipt as a photo, read by the real reader on this device. Nothing may go to Home Assistant.
+   const receipt=await page.evaluate(()=>{
+    const c=document.createElement('canvas');c.width=900;c.height=760;const x=c.getContext('2d');x.fillStyle='#e9e6df';x.fillRect(0,0,900,760);x.fillStyle='#222';x.font='32px monospace';
+    ['       MUSTERMARKT','  Beispielweg 1, 12345 Ort','','VOLLMILCH            2,38 B','2 Stk x    1,19','ROGGENBROT           2,49 B','PFAND                0,25 A *','','SUMME       EUR      5,12','Kartenzahlung        5,12','Datum: 27.11.2026'].forEach((line,i)=>x.fillText(line,60,80+i*58));
+    return c.toDataURL('image/jpeg',.9).split(',')[1];
+   });
+   const asked=await page.evaluate(()=>window.toolsCalls.length);
+   await main.locator('input[type=file][accept="image/jpeg,image/png"]').first().setInputFiles({name:'bon.jpg',mimeType:'image/jpeg',buffer:Buffer.from(receipt,'base64')});
+   await main.getByText(t('3 Artikel erkannt. Bitte prüfen.','3 items found. Please check them.')).waitFor({timeout:60000});
+   assert.deepEqual(await main.locator('article').evaluateAll(rows=>rows.map(r=>[...r.querySelectorAll('input')].slice(0,3).map(x=>x.value))),[['VOLLMILCH','2','2.38'],['ROGGENBROT','1','2.49'],['PFAND','1','0.25']]);
+   assert.equal(await main.locator('input[type=date]').first().inputValue(),'2026-11-27');
+   assert.equal(await page.evaluate(()=>window.toolsCalls.length),asked);
    await main.locator('textarea').fill(t('REWE 28.11.2026\n2 x Joghurt 2,40 A\nSUMME 2,30','REWE 28.11.2026\n2 x Yogurt 2.40 A\nTOTAL 2.30'));
    await main.getByText(t('Entwurf aus Text erstellen','Make draft from text')).click();
    await main.getByText(t('Berechnet','Calculated'),{exact:false}).scrollIntoViewIfNeeded();
@@ -2086,6 +2100,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
  });
  for(const lang of ['de','en'])await test(lang+' product flow: calendar compact selection, automatic refresh, retained events and revoked access',async()=>{
   const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  await noon(page);
   try{
    await page.goto(url);await page.bringToFront();
    await page.evaluate(async({fixture,lang})=>{
@@ -2160,6 +2175,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
 
  for(const lang of ['de','en'])await test(lang+' product flow: daily agenda, focused actions and platform safety',async()=>{
   const page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,colorScheme:'dark'});
+  await noon(page);
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   try{
    await openAI(page,lang,'dashboard');
@@ -2583,7 +2599,14 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
      return {date:'2026-11-30',revision:data.revision,vacation:false,meals:planned?[{id:'m9',slot:'dinner',title:dish.title,recipe_id:'r1',minutes:20}]:[],suggestion:planned?null:dish,more:!other,missing:[{name:de?'Sahne':'Cream',quantity:'200',unit:'ml',on_list:planned}],check:0,expiring:[{name:de?'Spinat':'Spinach',expiry:'2026-11-30',used:true}],tasks:[{id:'t1',name:de?'Müll rausbringen':'Take out the bins',person:'a',person_name:'Alex',minutes:5},{id:'t2',name:de?'Bad putzen':'Clean the bathroom',person:'',person_name:'',minutes:20}],open_today:1,away_tasks:0}};
     const p=window.panel;p.draft=null;p.tab='dashboard';p.load(true)},de);
    await page.waitForFunction(()=>!window.panel.busy);assert.equal(await page.locator('[data-tomorrow]').count(),0,'not before the evening');
-   await page.clock.setFixedTime(new Date('2026-11-29T18:20:00+01:00'));await page.evaluate(()=>window.panel.render());
+   await page.clock.setFixedTime(new Date('2026-11-29T18:20:00+01:00'));await page.evaluate(()=>window.panel.render());assert.equal(await page.locator('main [data-tomorrow]').count(),0,'only on request');
+   // Switched on the way a person does it: Customize start page, More, tick, cancel the untouched layout draft.
+   const switchOn=async()=>{
+    for(let i=0;i<20&&await page.evaluate(()=>window.panel.busy);i++)await page.clock.runFor(200);
+    await page.getByRole('button',{name:de?'Startseite anpassen':'Customize start page'}).filter({visible:true}).first().click();await page.locator('[data-studio-focus=panel-more]').click();
+    const box=page.locator('[data-studio-evening]');assert.equal(await box.isChecked(),false,'off until asked for');await box.check();
+    await page.getByRole('button',{name:de?'Abbrechen':'Cancel',exact:true}).filter({visible:true}).first().click();await page.clock.runFor(300)};
+   page.setDefaultTimeout(8000);await switchOn();
    const card=page.locator('main [data-tomorrow]');await card.waitFor();
    for(let i=0;i<14&&!await card.locator('[data-tomorrow-idea]').count();i++)await page.clock.runFor(500);
    await card.locator('[data-tomorrow-idea]').waitFor();
@@ -2605,6 +2628,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    // The next suggestion is still loading after planning. A redraw between press and release would swallow the click.
    const calls=()=>page.evaluate(()=>window.tomorrowCalls.length);for(let before=-1,i=0;i<8&&before!==(before=await calls());i++)for(let k=0;k<3;k++)await page.clock.runFor(400);
    for(let i=0;i<20&&await page.evaluate(()=>window.panel.busy);i++)await page.clock.runFor(200);
+   const more=card.locator('details.row-more');await more.locator('summary').click();const hide=more.locator('[data-tomorrow-hide]');assert.equal(await hide.innerText(),de?'Ausblenden':'Hide');assert.equal(await hide.locator('svg').count(),1);await hide.click();
+   assert.equal(await page.locator('main [data-tomorrow]').count(),0,'hidden at the card');await switchOn();await card.waitFor();
    page.setDefaultTimeout(5000);await page.getByRole('button',{name:de?'Startseite anpassen':'Customize start page'}).filter({visible:true}).first().click();
    await page.locator('[data-studio-focus=panel-more]').click();const evening=page.locator('[data-studio-evening]');assert.equal(await evening.isChecked(),true);await evening.uncheck();
    await page.getByRole('button',{name:de?'Abbrechen':'Cancel',exact:true}).filter({visible:true}).first().click();await page.clock.runFor(300);assert.equal(await page.locator('main [data-tomorrow]').count(),0,'switched off');
@@ -2671,6 +2696,52 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.deepEqual(await page.evaluate(()=>window.rewardCalls.find(p=>p.action==='child_admin_add').device),{entity:'switch.tv',minutes:30});assert.match(await panel.locator('.reward-running').innerText(),/18/);
    if(process.env.ALLTAGSHUB_CAPTURE==='1'){await panel.locator('.reward-running').evaluate(n=>n.scrollIntoView({block:'center'}));await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-reward-device.png',import.meta.url).pathname,animations:'disabled'})}
    await panel.locator('[data-reward-stop]').click();await page.waitForFunction(()=>window.rewardCalls.some(p=>p.action==='child_admin_stop'&&p.id==='x'));await panel.locator('.reward-running').waitFor({state:'detached'});assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ // A guest network behind a reward: parents store it with the switch, the child gets it while the time runs.
+ const GUEST_QR='iVBORw0KGgoAAAANSUhEUgAAAPYAAAD2AQAAAADNaUdlAAAB5UlEQVR4nO2ZwY7iMBBEX7YjcWz+YD7F/Nn8WvNHneNIjWoPToC9sGhGWmItVoQi6uCyqa4um0k8GpdfD2F44298ZBypV0ArKJqyWaIEMKleze8Z3CQlB4UpLkfKNdPWde2B31/xZZrhMn2ynEwxHc/ANJ12w+8p3BI4z8tUy+kV8/8U/zqe5/W11Qvm/wHuKjDF15GizR6AFLvh92hc/cfy/oEx/AdtA5oUlkhh25dD8DdJ2aBBM4WSohUMwz8xxbVm+4uNs//lUq4FWy6T6gq9mt+T/Wv6WDsvywnOswvabvg9GpJ62gHKozy0lcAo/lM0SVJwE1IbyH+UWN6WAK08BvIfaOXCA5etqxiJv20teJNQK5cpBuJvinL1w4tJtSaiMfhDs8SSTfZR0LW0e/79/BV4XD7ikHQtHRS1THvh93D0/KlsWxBCSXl0R9r9/m/6kfDeCFYJ4TGCfnr9BlAeaxB1SSofx39WzqHE1k8N5P+9W9kaJKL/HIP4zx/nL1OUR28B/RmCP9CbrxTl6ubDOPrpZVseReux2dZD2SD8E8tWNMB6OTOS/jt/5Zale/4cw/9v+OUIPTMsJ5bP+V/P/z38Tv/bnYMl23XQ/vf/7v5NKg88LMFjkPw/vf+/e+P/Mf4bhzILsgIo6pkAAAAASUVORK5CYII=';
+ for(const lang of ['de','en'])await test(lang+' 0.89.2 parents connect the guest Wi-Fi to a reward',async()=>{
+  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   await openSettingsPanel(page,lang,{child_rewards_enabled:true},{...homeStates(de),'switch.guest_wifi':{state:'off',attributes:{friendly_name:de?'Gäste-WLAN':'Guest Wi-Fi'}}});
+   await page.evaluate(()=>{const shop={available:80,rewards:[],archived:[],requests:[],sessions:[],networks:{},revision:1};window.rewardCalls=[];
+    window.answer=v=>{if(!v.type.endsWith('/reward'))return;const p=v.payload;window.rewardCalls.push(p);if(p.action==='child_admin_add')shop.rewards=[{id:'r',title:p.title,cost:p.cost,kind:p.kind,device:p.device,device_minutes:p.device.minutes}];if('network' in p)shop.networks=p.network.ssid?{[p.device.entity]:p.network.ssid}:{};return structuredClone(shop)};
+    const p=window.panel;p.draft=null;p.accessAdmin={revision:1,profiles:[{id:'live-fixture',name:'Alex',role:'admin',person_id:'a',modules:[]},{id:'kid',name:'Mia',role:'child',child_dashboard:'explorer',person_id:'s',modules:[]}],devices:[],people:[],modules:[]};p.render()});
+   const panel=page.locator('[data-access-user=kid] .child-reward-panel');await panel.evaluate(n=>{for(let d=n;d;d=d.parentElement)if(d.localName==='details')d.open=true});await panel.getByRole('button',{name:de?'Belohnungen laden':'Load rewards'}).click();
+   await panel.locator('input[maxlength="120"]').first().fill(de?'1 Stunde Gäste-WLAN':'1 hour of guest Wi-Fi');const wifi=panel.locator('[data-reward-network]').first();assert.equal(await wifi.isVisible(),false);
+   await panel.locator('[data-reward-device]').first().selectOption('light.hall');assert.equal(await wifi.isVisible(),false,'a lamp is no network');await panel.locator('[data-reward-device]').first().selectOption('switch.guest_wifi');assert.equal(await wifi.isVisible(),true);await panel.locator('[data-reward-minutes]').first().fill('60');
+   await wifi.locator('summary').click();assert.equal(await wifi.locator('[data-network-remove]').isVisible(),false);await wifi.locator('[data-network=ssid]').fill(de?'Beispiel Gast':'Example guest');await wifi.locator('[data-network=password]').fill('short');
+   const add=panel.getByRole('button',{name:de?'Belohnung hinzufügen':'Add reward'}),sent=()=>page.evaluate(()=>window.rewardCalls.filter(p=>p.action==='child_admin_add'));await add.click();assert.equal((await sent()).length,0,'a password needs 8 characters');
+   await wifi.locator('[data-network=password]').fill('fictional-pass');
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await wifi.evaluate(n=>n.scrollIntoView({block:'center'}));await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-reward-wifi-setup.png',import.meta.url).pathname,animations:'disabled'})}
+   await add.click();await page.waitForFunction(()=>window.rewardCalls.some(p=>p.action==='child_admin_add'));assert.deepEqual((await sent())[0].network,{ssid:de?'Beispiel Gast':'Example guest',password:'fictional-pass',auth:'WPA',hidden:false});
+   // Editing shows the stored name, never the password, and sends nothing new unless something was typed.
+   await panel.getByRole('button',{name:de?'Bearbeiten':'Edit',exact:true}).click();const edit=panel.locator('.child-reward-confirm'),stored=edit.locator('[data-reward-network]');assert.match(await stored.innerText(),de?/Hinterlegt: Beispiel Gast/:/Stored: Example guest/);assert.equal(await stored.locator('[data-network=password]').inputValue(),'');
+   await edit.getByRole('button',{name:de?'Speichern':'Save',exact:true}).click();await page.waitForFunction(()=>window.rewardCalls.some(p=>p.action==='child_admin_edit'));assert.equal(await page.evaluate(()=>'network' in window.rewardCalls.find(p=>p.action==='child_admin_edit')),false);
+   await panel.getByRole('button',{name:de?'Bearbeiten':'Edit',exact:true}).click();await stored.locator('[data-network-remove]').check();assert.equal(await stored.locator('[data-network=ssid]').isVisible(),false);await edit.getByRole('button',{name:de?'Speichern':'Save',exact:true}).click();
+   await page.waitForFunction(()=>window.rewardCalls.filter(p=>p.action==='child_admin_edit').length===2);assert.deepEqual(await page.evaluate(()=>window.rewardCalls.at(-1).network),{});await noOverflow(page);assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ for(const lang of ['de','en'])await test(lang+' 0.89.2 a child sees the guest Wi-Fi only while its reward runs',async()=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{await openAI(page,lang,'dashboard');await page.evaluate(async([lang,qr])=>{
+    const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);const de=lang==='de';p._hass.user={id:'child-wifi-fixture',is_admin:false};
+    p.data={today:'2026-12-06',revision:1,access:{role:'child',restricted:true,managed:false,person_id:'p',display_name:'Mila',actions:[],child_dashboard:'explorer'},preferences:{shopping_enabled:false,child_rewards_enabled:true},tasks:[],shopping:[],personal_week:{done:0,total:0}};
+    window.wifiCalls=[];window.until=new Date(Date.now()+3600000).toISOString();
+    p.request=async(t,v)=>{if(v.action==='wifi_read'){window.wifiCalls.push(v);if(window.over)throw {code:'unauthorized'};return {ssid:de?'Beispiel Gast':'Example guest',password:'fictional-pass',qr}}return {available:40,rewards:[],requests:[],revision:1,sessions:[{id:'w',title:de?'1 Stunde Gäste-WLAN':'1 hour of guest Wi-Fi',minutes:60,until:window.until,wifi:true},{id:'tv',title:de?'30 Minuten Fernsehen':'30 minutes of TV',minutes:30,until:window.until}]}};p.render()},[lang,GUEST_QR]);
+   const panel=page.locator('.child-reward-panel');await panel.locator('summary').first().click();await panel.getByRole('button',{name:de?'Belohnungen laden':'Load rewards',exact:true}).click();
+   const box=panel.locator('[data-reward-wifi]');await box.waitFor();assert.equal(await box.count(),1,'only the reward with a network');assert.equal(await page.evaluate(()=>window.wifiCalls.length),0,'nothing is loaded before the tap');
+   await box.locator('[data-reward-wifi-show]').click();const code=box.locator('img');await code.waitFor();assert.ok(await code.evaluate(async n=>{await n.decode();return n.naturalWidth>100}));const size=await code.boundingBox();assert.ok(size.width>=180&&Math.abs(size.width-size.height)<2);
+   assert.match(await box.innerText(),/fictional-pass/);assert.deepEqual(await page.evaluate(()=>window.wifiCalls),[{action:'wifi_read',id:'w'}]);await noOverflow(page);
+   for(const b of await box.locator('button').all())assert.ok((await b.boundingBox()).height>=44);
+   assert.equal(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}).includes('fictional-pass')),false);
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await box.evaluate(n=>n.scrollIntoView({block:'center'}));await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-reward-wifi.png',import.meta.url).pathname,animations:'disabled'})}
+   // A redraw keeps it, hiding removes it, another account never inherits it.
+   await page.evaluate(()=>window.panel.render());await code.waitFor();await box.locator('[data-reward-wifi-hide]').click();assert.equal(await code.count(),0);assert.doesNotMatch(await box.innerText(),/fictional/);
+   await page.evaluate(()=>{window.over=true});await box.locator('[data-reward-wifi-show]').click();await box.getByRole('alert').waitFor();assert.equal(await code.count(),0);
+   // When the time is up it disappears by itself.
+   await page.evaluate(()=>{window.over=false;window.until=new Date(Date.now()+2500).toISOString()});await panel.getByRole('button',{name:de?'Aktualisieren':'Refresh',exact:true}).click();await box.locator('[data-reward-wifi-show]').click();await code.waitFor();await box.waitFor({state:'detached',timeout:8000});
+   assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' 0.89 calm display for slow tablets',async()=>{
@@ -2806,6 +2877,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   const picture=async(name,scale='device')=>{await page.evaluate(()=>window.scrollTo(0,0));await settledNavigation(page);await noOverflow(page);if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:new URL(lang+'-'+name+'.png',folder).pathname,animations:'disabled',scale})}};
   try{
    const calendar=(id,name)=>['calendar.'+id,{entity_id:'calendar.'+id,state:'off',attributes:{friendly_name:name}}];
+   await noon(page);
    await openSettingsPanel(page,lang,{},Object.fromEntries([calendar('family',tr('Familie','Family')),calendar('school',tr('Schule','School'))]));
    await page.evaluate(({events})=>{
     const p=window.panel,old=p._hass.callWS,can={create:true,update:true,delete:true};
@@ -3712,7 +3784,17 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     // 0.77.1: greeting text and actions never run under the artwork, wide or narrow.
     for(const width of [1440,1100,760,390]){await page.setViewportSize({width,height:800});await page.waitForTimeout(60);
      const overlaps=await page.locator('.dashboard-hero').evaluate(h=>{const a=h.querySelector('.season-art').getBoundingClientRect();return [...h.querySelectorAll('h2,p,button')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.right>a.left+2&&r.left<a.right-2&&r.bottom>a.top+2&&r.top<a.bottom-2}).map(e=>e.textContent.trim())});
-     assert.deepEqual(overlaps,[],'width '+width)}
+     assert.deepEqual(overlaps,[],'width '+width);
+     // The actions stand side by side below the greeting, starting where the greeting starts.
+     const spots=await page.locator('.dashboard-hero').evaluate(h=>{const box=n=>n.getBoundingClientRect(),title=box(h.querySelector('h2'));return {left:title.left,bottom:title.bottom,rows:[...h.querySelectorAll('.page-actions>button')].filter(n=>n.offsetWidth).map(n=>({left:box(n).left,top:box(n).top}))}});
+     assert.ok(spots.rows.length);assert.ok(Math.abs(spots.rows[0].left-spots.left)<=4,JSON.stringify(spots));assert.ok(spots.rows[0].top>=spots.bottom);assert.equal(new Set(spots.rows.map(r=>Math.round(r.top))).size,1,JSON.stringify(spots))}
+    // The design stays in place between redraws, and a field that redraws while it loses focus does no harm.
+    assert.deepEqual(await page.evaluate(()=>{const p=window.panel,root=p.shadowRoot,design=root.firstElementChild,field=document.createElement('input');root.querySelector('main').append(field);field.focus();let nested=0;field.addEventListener('blur',()=>{nested++;p.render()});p.render();
+     return {nested,same:root.firstElementChild===design,mains:root.querySelectorAll('main').length,headers:root.querySelectorAll('header').length}}),{nested:1,same:true,mains:1,headers:1});
+    // Safari keeps wrong row heights after turning. Every settled change of width measures all text once, and leaves nothing behind.
+    await page.evaluate(()=>{const p=window.panel;window.measured=0;new MutationObserver(rows=>{window.measured+=rows.filter(r=>/letter-spacing/.test(r.oldValue||'')).length}).observe(p,{attributes:true,attributeFilter:['style'],attributeOldValue:true})});
+    await page.setViewportSize({width:844,height:390});await page.waitForFunction(()=>window.measured===1);await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>window.measured===2);
+    assert.equal(await page.evaluate(()=>window.panel.style.letterSpacing),'');
     await page.setViewportSize({width:1280,height:800});await settledNavigation(page);
     assert.equal(await page.evaluate(()=>window.panel.navigationGroups().some(g=>g[0]==='mine')),false,'no extra group without own pages');
     assert.ok(await page.evaluate(()=>window.panel.navigationGroups().find(g=>g[0]==='admin')[3].some(x=>x[0]==='mypage-new')));
