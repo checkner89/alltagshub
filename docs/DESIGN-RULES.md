@@ -14,7 +14,7 @@ Every new screen follows these rules. If something does not fit, change the rule
 | Body | 15 px | 400 | Running text, buttons |
 | Label | 13 px | 600, ink colour | Field labels |
 | Caption | 13 px | 400, muted | Meta text, hints |
-| Micro | 12 px | 600 | Badges, counters |
+| Micro | 12 px | 600 | Badges, counters, labels of the phone bar (11 px below 360 px width, always one line) |
 | Input | 16 px | 400 | Text in fields (prevents iOS zoom) |
 
 No other sizes. No hyphenation in buttons, labels or headings.
