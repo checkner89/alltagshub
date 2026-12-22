@@ -29,6 +29,15 @@ public class AppLogicTest {
             assertFalse(String.valueOf(other),Endpoint.same(server,other));
         assertTrue(Endpoint.same(URI.create("https://home.example.org"),"https://home.example.org:443/"));
     }
+    @Test public void onlyAlltagshubItselfTalksToTheAppAndHomeAssistantNeverOpens(){
+        URI server=URI.create("https://home.example.org:8443");
+        assertEquals("https://home.example.org:8443/api/haushalt_planer/app?alltagshub_view=week",Endpoint.app(server,"week").toString());
+        assertTrue(Endpoint.isApp(server,Endpoint.app(server,"week").toString()));assertTrue(Endpoint.isApp(server,"https://home.example.org:8443/api/haushalt_planer/app"));
+        for(String other:new String[]{null,"https://home.example.org:8443/","https://home.example.org:8443/haushalt_planer","https://home.example.org:8443/lovelace","https://home.example.org:8443/api/haushalt_planer/app/x","https://home.example.org:8443/api/haushalt_planer/%61pp","https://evil.example/api/haushalt_planer/app","http://home.example.org:8443/api/haushalt_planer/app"})
+            assertFalse(String.valueOf(other),Endpoint.isApp(server,other));
+        for(String inside:new String[]{"/","/lovelace/0","/config/dashboard","/haushalt_planer?x=1","/auth/authorize","/api/haushalt_planer/app"})assertFalse(inside,Endpoint.outside(server,"https://home.example.org:8443"+inside));
+        assertTrue(Endpoint.outside(server,"https://github.com/checkner89/alltagshub"));assertTrue(Endpoint.outside(server,"https://home.example.org:8443/local/manual.pdf"));
+    }
     @Test public void tasksOfTodayAndLeftOversWithoutDoubles()throws Exception{
         JSONObject data=new JSONObject().put("today","2026-01-07").put("access",access("member",false))
             .put("tasks",new JSONArray().put(new JSONObject().put("id","photo").put("photo_proof",true)))
@@ -57,15 +66,17 @@ public class AppLogicTest {
         Outbox copy=new Outbox();copy.restore(box.store());assertEquals(Outbox.LIMIT,copy.waiting());
         copy.restore(new JSONArray().put(new JSONObject().put("payload",new JSONObject().put("action","shopping_clear").put("request_id","0123456789abcdef0123456789abcdef"))));assertEquals(0,copy.waiting());
     }
-    @Test public void pageMessagesAreOnlyAcceptedInTheirKnownForm(){
-        assertEquals(PanelBridge.Kind.TOKEN,PanelBridge.fromHomeAssistant("{\"type\":\"getExternalAuth\",\"payload\":{\"callback\":\"externalAuthSetToken\",\"force\":true}}").kind);
-        assertEquals(PanelBridge.Kind.CONFIG,PanelBridge.fromHomeAssistant("{\"type\":\"externalBus\",\"payload\":{\"id\":3,\"type\":\"config/get\"}}").kind);
-        for(String bad:new String[]{null,"","[]","{}","{\"type\":\"getExternalAuth\"}","{\"type\":\"getExternalAuth\",\"payload\":{\"callback\":\"alert(1)//\"}}","{\"type\":\"externalBus\",\"payload\":{\"type\":\"tag/write\"}}","{\"type\":\"file\",\"data\":\"\"}"})
-            assertEquals(String.valueOf(bad),PanelBridge.Kind.NONE,PanelBridge.fromHomeAssistant(bad).kind);
-        assertEquals(PanelBridge.Kind.NONE,PanelBridge.fromPage("{\"type\":\"getExternalAuth\",\"payload\":{\"callback\":\"externalAuthSetToken\"}}").kind);
-        String script=PanelBridge.token(new Household.Token("a\"</script>\u2028",60));
-        assertFalse(script.contains("</script>"));assertFalse(script.contains("\u2028"));assertTrue(script.contains("a\\\""));
-        assertTrue(PanelBridge.token(null).endsWith("(false)"));
+    @Test public void pageMessagesAreOnlyAcceptedInTheirKnownForm()throws Exception{
+        assertEquals(PanelBridge.Kind.TOKEN,PanelBridge.read("{\"type\":\"token\",\"force\":true}").kind);
+        for(String known:new String[]{"ready","settings","back","awake","too_big"})assertNotEquals(known,PanelBridge.Kind.NONE,PanelBridge.read("{\"type\":\""+known+"\"}").kind);
+        assertEquals(PanelBridge.Kind.OPEN,PanelBridge.read("{\"type\":\"open\",\"url\":\"https://bank.example/\"}").kind);
+        for(String bad:new String[]{null,"","[]","{}","{\"type\":\"getExternalAuth\"}","{\"type\":\"open\"}","{\"type\":\"open\",\"url\":\"intent://x\"}","{\"type\":\"open\",\"url\":\"javascript:1\"}","{\"type\":\"colour\",\"rgb\":[1,2]}","{\"type\":\"colour\",\"rgb\":[1,2,300]}","{\"type\":\"colour\",\"rgb\":[1,2,\"x\"]}"})
+            assertEquals(String.valueOf(bad),PanelBridge.Kind.NONE,PanelBridge.read(bad).kind);
+        PanelBridge.Message colour=PanelBridge.read("{\"type\":\"colour\",\"rgb\":[238,235,227]}");
+        assertEquals(0xffeeebe3,PanelBridge.colour(colour.data));assertTrue(PanelBridge.light(0xffeeebe3));assertFalse(PanelBridge.light(0xff171412));
+        assertEquals("a\"</script>",new JSONObject(PanelBridge.token(new Household.Token("a\"</script>",60))).getString("value"));
+        assertTrue(new JSONObject(PanelBridge.token(null)).isNull("value"));
+        assertEquals("week",new JSONObject(PanelBridge.view("week")).getString("view"));assertEquals("back",new JSONObject(PanelBridge.back()).getString("type"));
         assertEquals("a b.json",PanelBridge.fileName("..a/b.json"));assertEquals("alltagshub",PanelBridge.fileName("..."));
         assertEquals("application/octet-stream",PanelBridge.mime("text/html\nx"));assertEquals("text/calendar",PanelBridge.mime("text/calendar;charset=utf-8"));
     }

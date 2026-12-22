@@ -2,7 +2,6 @@
     <item type="id" name="endpoint_input"/>
     <item type="id" name="check_address"/>
     <item type="id" name="connection_status"/>
-    <item type="id" name="open_panel"/>
     <item type="id" name="reminder_duration"/>
     <item type="id" name="reminder_start"/>
     <item type="id" name="reminder_cancel"/>
@@ -16,8 +15,6 @@
     <item type="id" name="navigation"/>
     <item type="id" name="nav_today"/>
     <item type="id" name="nav_shopping"/>
-    <item type="id" name="nav_panel"/>
-    <item type="id" name="nav_more"/>
     <item type="id" name="shopping_name"/>
     <item type="id" name="shopping_quantity"/>
     <item type="id" name="shopping_add"/>

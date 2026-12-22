@@ -5,38 +5,29 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * The words Home Assistant's own frontend uses to talk to an app, and a few of ours for things a web view
- * cannot do by itself. Pure text in and out, so every rule here is covered by plain tests.
+ * What Alltagshub's page and this app say to each other. Pure text in and out, so every rule here is covered
+ * by plain tests. Unknown messages are ignored, and nothing from the page ever becomes code.
  */
 final class PanelBridge {
-    static final String HA="externalAppV2",APP="alltagshubApp";
+    static final String APP="alltagshubApp";
     static final int FILE_LIMIT=25<<20;
-    enum Kind { TOKEN, SIGN_OUT, CONFIG, SETTINGS, FILE, TOO_BIG, AWAKE, NONE }
+    enum Kind { TOKEN, READY, COLOUR, SETTINGS, OPEN, BACK, FILE, TOO_BIG, AWAKE, NONE }
     static final class Message {
         final Kind kind;final JSONObject data;
         Message(Kind kind,JSONObject data){this.kind=kind;this.data=data;}
     }
     private static final Message NONE=new Message(Kind.NONE,new JSONObject());
     private PanelBridge(){}
-    /** Unknown messages and unknown callbacks are ignored: page text never becomes code. */
-    static Message fromHomeAssistant(String text){
-        try{
-            JSONObject message=new JSONObject(text),payload=message.optJSONObject("payload");
-            if(payload==null)return NONE;
-            switch(message.optString("type")){
-                case "getExternalAuth": return "externalAuthSetToken".equals(payload.optString("callback"))?new Message(Kind.TOKEN,payload):NONE;
-                case "revokeExternalAuth": return "externalAuthRevokeToken".equals(payload.optString("callback"))?new Message(Kind.SIGN_OUT,payload):NONE;
-                case "externalBus":
-                    if("config/get".equals(payload.optString("type")))return new Message(Kind.CONFIG,payload);
-                    return "config_screen/show".equals(payload.optString("type"))?new Message(Kind.SETTINGS,payload):NONE;
-                default: return NONE;
-            }
-        }catch(JSONException|NullPointerException e){return NONE;}
-    }
-    static Message fromPage(String text){
+    static Message read(String text){
         try{
             JSONObject message=new JSONObject(text);
             switch(message.optString("type")){
+                case "token": return new Message(Kind.TOKEN,message);
+                case "ready": return new Message(Kind.READY,message);
+                case "colour": return colour(message)==0?NONE:new Message(Kind.COLOUR,message);
+                case "settings": return new Message(Kind.SETTINGS,message);
+                case "open": return message.optString("url").startsWith("https://")?new Message(Kind.OPEN,message):NONE;
+                case "back": return new Message(Kind.BACK,message);
                 case "file": return message.optString("data").length()<=FILE_LIMIT/3*4+8?new Message(Kind.FILE,message):new Message(Kind.TOO_BIG,message);
                 case "too_big": return new Message(Kind.TOO_BIG,message);
                 case "awake": return new Message(Kind.AWAKE,message);
@@ -44,22 +35,21 @@ final class PanelBridge {
             }
         }catch(JSONException|NullPointerException e){return NONE;}
     }
-    static String token(Household.Token token){
-        if(token==null)return "window.externalAuthSetToken&&window.externalAuthSetToken(false)";
-        try{return "window.externalAuthSetToken&&window.externalAuthSetToken(true,"+safe(new JSONObject().put("access_token",token.value).put("expires_in",token.seconds))+")";}
-        catch(JSONException e){throw new IllegalStateException(e);}
+    /** An opaque colour, or 0 if the page sent anything else. */
+    static int colour(JSONObject message){
+        org.json.JSONArray rgb=message.optJSONArray("rgb");if(rgb==null||rgb.length()!=3)return 0;
+        int value=0xff;
+        for(int i=0;i<3;i++){int part=rgb.optInt(i,-1);if(part<0||part>255)return 0;value=value<<8|part;}
+        return value;
     }
-    static String signedOut(){return "window.externalAuthRevokeToken&&window.externalAuthRevokeToken(true)";}
-    static String config(int id,String version){
-        try{
-            JSONObject can=new JSONObject().put("hasSettingsScreen",true).put("hasSidebar",false).put("canWriteTag",false).put("hasExoPlayer",false).put("canCommissionMatter",false)
-                .put("canImportThreadCredentials",false).put("canTransferThreadCredentialsToKeychain",false).put("hasAssist",false).put("hasBarCodeScanner",0)
-                .put("canSetupImprov",false).put("downloadFileSupported",false).put("appVersion",version);
-            return "window.externalBus&&window.externalBus("+safe(new JSONObject().put("id",id).put("type","result").put("success",true).put("result",can))+")";
-        }catch(JSONException e){throw new IllegalStateException(e);}
+    /** Dark symbols of the device are only readable on a light colour. */
+    static boolean light(int colour){return (299*(colour>>16&255)+587*(colour>>8&255)+114*(colour&255))/1000>=140;}
+    private static String say(String type,String key,Object value){
+        try{return new JSONObject().put("type",type).put(key,value).toString();}catch(JSONException e){throw new IllegalStateException(e);}
     }
-    /** JSON that is also valid inside a script. */
-    private static String safe(JSONObject value){return value.toString().replace("\u2028","\\u2028").replace("\u2029","\\u2029").replace("<","\\u003c");}
+    static String token(Household.Token token){return say("token","value",token==null?JSONObject.NULL:token.value);}
+    static String view(String view){return say("view","view",view);}
+    static String back(){return "{\"type\":\"back\"}";}
     /** A name that is safe to suggest for a download. */
     static String fileName(String name){
         String clean=name==null?"":name.replaceAll("[\\p{Cntrl}\\\\/:*?\"<>|]"," ").trim();

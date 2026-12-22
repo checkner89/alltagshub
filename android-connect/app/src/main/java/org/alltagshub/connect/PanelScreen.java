@@ -31,6 +31,7 @@ import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import java.io.File;
@@ -38,16 +39,26 @@ import java.net.URI;
 import java.util.Collections;
 import java.util.Set;
 
-/** The complete Alltagshub, signed in through the app. The page only gets a bridge on the household's own server. */
+/** The complete Alltagshub, signed in through the app. Only Alltagshub's own page on the household's server ever opens here. */
 final class PanelScreen {
+    /** Why Alltagshub cannot be shown right now. */
+    enum Fault { OFFLINE, OUTDATED, CERTIFICATE, WEB_VIEW, STOPPED }
+    private enum State { NONE, LOADING, READY, FAILED }
+    /** After this time the saved household is more useful than a progress circle. */
+    private static final long PATIENCE=12_000,CALM=60_000;
     static final int FILES=410,SAVE=411,CAMERA=412,CAMERA_PAGE=413;
     private final MainActivity host;
     private final Ui ui;
     private final FrameLayout box;
-    private final LinearLayout problem;
+    private final LinearLayout cover;
+    private final Runnable late=()->failed(Fault.OFFLINE);
     private WebView web;
     private URI server;
-    private boolean fresh,failed;
+    private State state=State.NONE;
+    private Fault fault;
+    private JavaScriptReplyProxy page;
+    private long stopped;
+    private int colour;
     private View full;
     private WebChromeClient.CustomViewCallback fullDone;
     private boolean awake;
@@ -58,29 +69,40 @@ final class PanelScreen {
     private byte[] file;
 
     PanelScreen(MainActivity host){
-        this.host=host;ui=new Ui(host);box=ui.frame();problem=ui.column();problem.setPadding(ui.dp(24),ui.dp(48),ui.dp(24),ui.dp(24));
-        problem.setGravity(android.view.Gravity.CENTER_HORIZONTAL);problem.setBackgroundColor(ui.color(R.color.ground));problem.setVisibility(View.GONE);
-        box.addView(problem,new FrameLayout.LayoutParams(-1,-1));
+        this.host=host;ui=new Ui(host);box=ui.frame();cover=ui.column();cover.setGravity(android.view.Gravity.CENTER);
+        android.widget.ImageView logo=new android.widget.ImageView(host);logo.setImageResource(R.drawable.ic_alltagshub);logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cover.addView(logo,new LinearLayout.LayoutParams(ui.dp(72),ui.dp(72)));
+        android.widget.TextView text=ui.text(ui.string(R.string.panel_loading),Ui.BODY,R.color.muted);text.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(-2,-2);place.topMargin=ui.dp(16);cover.addView(text,place);
+        box.addView(cover,new FrameLayout.LayoutParams(-1,-1));
     }
     View view(){return box;}
-    boolean started(){return web!=null;}
+    boolean ready(){return state==State.READY;}
+    boolean loading(){return state==State.LOADING;}
+    /** Null while everything is fine. */
+    Fault fault(){return state==State.FAILED?fault:null;}
+    /** Colour behind the status bar, so that Alltagshub reaches from edge to edge. 0 before the page is there. */
+    int colour(){return state==State.READY?colour:0;}
     static boolean supported(){return WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER);}
 
     /** {@code view} is one of {@link Endpoint#VIEWS}, or null to continue where the person left off. */
     void open(String view){
         URI target=host.link.home.server();if(target==null)return;
-        if(!supported()){message(R.string.panel_old_webview,R.string.open_in_browser,()->BrowserLink.tab(host,Endpoint.panel(target.toASCIIString())));return;}
+        if(!supported()){failed(Fault.WEB_VIEW);return;}
         if(web!=null&&!target.equals(server))close();
-        boolean first=web==null;
-        if(first){server=target;create();}
-        if(first||view!=null||failed)load(Endpoint.panel(target.toASCIIString(),view==null?"dashboard":view).toASCIIString());
+        if(web==null){server=target;create();state=State.NONE;}
+        if(state==State.READY){if(view!=null)send(PanelBridge.view(view));return;}
+        if(state==State.LOADING&&view==null)return;
+        state=State.LOADING;fault=null;page=null;cover.setBackgroundColor(ui.color(R.color.ground));cover.setVisibility(View.VISIBLE);
+        box.removeCallbacks(late);box.postDelayed(late,PATIENCE);
+        web.loadUrl(Endpoint.app(server,view==null?new AppPrefs(host).start():view).toASCIIString());
     }
-    private void load(String url){failed=false;fresh=true;problem.setVisibility(View.GONE);web.setVisibility(View.VISIBLE);web.loadUrl(url);}
-    private void message(int text,int action,Runnable run){
-        problem.removeAllViews();problem.addView(ui.text(ui.string(text),Ui.BODY,R.color.ink),Ui.wide());problem.addView(ui.button(action,true,run),ui.wide(16));
-        problem.addView(ui.button(R.string.back_to_app,false,()->host.show(AppPrefs.TODAY)),ui.wide(4));
-        problem.setVisibility(View.VISIBLE);if(web!=null)web.setVisibility(View.INVISIBLE);
+    private void failed(Fault why){
+        box.removeCallbacks(late);if(state==State.READY)return;
+        state=State.FAILED;fault=why;host.panelFailed();
     }
+    /** Reaches only the page that asked, on the household's own server. */
+    private void send(String message){if(page!=null&&web!=null&&Endpoint.isApp(server,web.getUrl()))page.postMessage(message);}
 
     @SuppressLint("SetJavaScriptEnabled") // Alltagshub is a web app. Pages of other servers never open here.
     private void create(){
@@ -90,30 +112,28 @@ final class PanelScreen {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);settings.setSupportMultipleWindows(true);settings.setMediaPlaybackRequiresUserGesture(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         Set<String> origin=Collections.singleton(server.toASCIIString());
-        WebViewCompat.addWebMessageListener(web,PanelBridge.HA,origin,(view,message,source,main,reply)->{if(main&&view==web&&trusted(source))homeAssistant(PanelBridge.fromHomeAssistant(message.getData()));});
-        WebViewCompat.addWebMessageListener(web,PanelBridge.APP,origin,(view,message,source,main,reply)->{if(main&&view==web&&trusted(source))page(PanelBridge.fromPage(message.getData()));});
+        WebViewCompat.addWebMessageListener(web,PanelBridge.APP,origin,(view,message,source,main,reply)->{
+            if(main&&view==web&&Endpoint.same(server,source.toString())&&Endpoint.isApp(server,view.getUrl())){page=reply;heard(PanelBridge.read(message.getData()));}
+        });
         if(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))WebViewCompat.addDocumentStartJavaScript(web,PanelBridge.SCRIPT,origin);
         web.setWebViewClient(new Client());web.setWebChromeClient(new Chrome());
-        // Files the page creates itself arrive through the bridge. Everything else is a normal link of the server.
-        web.setDownloadListener((url,agent,disposition,mime,length)->{if(Endpoint.same(server,url))BrowserLink.open(host,Uri.parse(url));});
+        // Files the page creates itself arrive through the bridge. Everything else is a normal link.
+        web.setDownloadListener((url,agent,disposition,mime,length)->outside(Uri.parse(url)));
         box.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
     }
-    private boolean trusted(Uri source){return Endpoint.same(server,source.toString());}
-    /** Checked again right before every answer: a session never reaches another page. */
-    private void run(String script){if(web!=null&&Endpoint.same(server,web.getUrl()))web.evaluateJavascript(script,null);}
+    private void outside(Uri address){if(Endpoint.outside(server,address.toString()))BrowserLink.open(host,address);}
 
-    private void homeAssistant(PanelBridge.Message message){
+    private void heard(PanelBridge.Message message){
         WebView asked=web;
         switch(message.kind){
-            case TOKEN: host.link.token(message.data.optBoolean("force"),token->{if(web==asked)run(PanelBridge.token(token));});break;
-            case SIGN_OUT: run(PanelBridge.signedOut());host.signOut();break;
-            case CONFIG: run(PanelBridge.config(message.data.optInt("id"),BuildConfig.VERSION_NAME));break;
-            case SETTINGS: host.show("more");break;
-            default: break;
-        }
-    }
-    private void page(PanelBridge.Message message){
-        switch(message.kind){
+            case TOKEN: host.link.token(message.data.optBoolean("force"),token->{if(web==asked)send(PanelBridge.token(token));});break;
+            case READY:
+                box.removeCallbacks(late);if(state==State.READY)break;
+                state=State.READY;fault=null;cover.setVisibility(View.GONE);web.clearHistory();host.panelReady();break;
+            case COLOUR: colour=PanelBridge.colour(message.data);host.colours();break;
+            case SETTINGS: host.show(MainActivity.MORE);break;
+            case OPEN: outside(Uri.parse(message.data.optString("url")));break;
+            case BACK: host.leave();break;
             case AWAKE: awake=message.data.optBoolean("on");keepOn();break;
             case TOO_BIG: host.say(ui.string(R.string.panel_file_big),0,null);break;
             case FILE:
@@ -137,16 +157,16 @@ final class PanelScreen {
         if(web==null)return;
         if(on){web.onResume();keepOn();}else{leaveFull();web.onPause();host.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
     }
-    /** True if the page used the back gesture itself. */
+    /** True if the back gesture was used here. The page answers with BACK when nothing is left to close. */
     boolean back(){
         if(full!=null){leaveFull();return true;}
-        if(web!=null&&!failed&&web.canGoBack()){web.goBack();return true;}
-        return false;
+        if(state!=State.READY||page==null)return false;
+        send(PanelBridge.back());return true;
     }
     void close(){
         leaveFull();if(chooser!=null){chooser.onReceiveValue(null);chooser=null;}
         if(web!=null){WebView old=web;web=null;box.removeView(old);old.stopLoading();old.destroy();}
-        awake=false;keepOn();problem.setVisibility(View.GONE);
+        box.removeCallbacks(late);page=null;state=State.NONE;fault=null;colour=0;cover.setVisibility(View.VISIBLE);awake=false;keepOn();
     }
     /** After signing out nothing of the household stays in the web view. */
     void forget(){
@@ -157,26 +177,24 @@ final class PanelScreen {
     private final class Client extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
             if(!request.isForMainFrame())return false;
-            if(Endpoint.same(server,request.getUrl().toString()))return false;
-            if(request.hasGesture())BrowserLink.open(host,request.getUrl());
+            if(Endpoint.isApp(server,request.getUrl().toString()))return false;
+            if(request.hasGesture())outside(request.getUrl());
             return true;
         }
         @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap icon){
-            if(!Endpoint.same(server,url)&&!"about:blank".equals(url)){view.stopLoading();view.loadUrl("about:blank");}
+            if(!Endpoint.isApp(server,url)&&!"about:blank".equals(url)){view.stopLoading();view.loadUrl("about:blank");failed(Fault.OFFLINE);}
         }
-        @Override public void onPageFinished(WebView view,String url){if(fresh&&!failed){fresh=false;view.clearHistory();}}
-        @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error){
-            if(!request.isForMainFrame())return;
-            failed=true;String url=request.getUrl().toString();
-            message(R.string.panel_unreachable,R.string.try_again,()->{if(web!=null&&Endpoint.same(server,url))load(url);});
+        @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error){if(request.isForMainFrame())failed(Fault.OFFLINE);}
+        @Override public void onReceivedHttpError(WebView view,WebResourceRequest request,android.webkit.WebResourceResponse answer){
+            if(request.isForMainFrame())failed(answer.getStatusCode()==404?Fault.OUTDATED:Fault.OFFLINE);
         }
         /** A certificate the device does not trust is never waved through. */
-        @Override public void onReceivedSslError(WebView view,android.webkit.SslErrorHandler handler,android.net.http.SslError error){
-            handler.cancel();
-            if(!failed){failed=true;message(R.string.sign_in_certificate,R.string.try_again,()->{failed=true;open(null);});}
-        }
+        @Override public void onReceivedSslError(WebView view,android.webkit.SslErrorHandler handler,android.net.http.SslError error){handler.cancel();failed(Fault.CERTIFICATE);}
         @Override public boolean onRenderProcessGone(WebView view,RenderProcessGoneDetail detail){
-            if(view==web){close();message(R.string.panel_stopped,R.string.try_again,()->open(null));}
+            if(view!=web)return true;
+            // Android needed the memory. Once is normal, again right away would be a loop.
+            long now=android.os.SystemClock.elapsedRealtime();boolean again=stopped>0&&now-stopped<CALM;stopped=now;
+            close();if(again)failed(Fault.STOPPED);else host.panelStopped();
             return true;
         }
     }
@@ -192,7 +210,7 @@ final class PanelScreen {
             WebView child=new WebView(host);child.getSettings().setAllowFileAccess(false);
             boolean[] left={false};
             child.setWebViewClient(new WebViewClient(){
-                @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest request){left[0]=true;BrowserLink.open(host,request.getUrl());v.post(v::destroy);return true;}
+                @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest request){left[0]=true;outside(request.getUrl());v.post(v::destroy);return true;}
             });
             ((WebView.WebViewTransport)result.obj).setWebView(child);result.sendToTarget();
             // An empty window that Alltagshub fills itself is a page to print.

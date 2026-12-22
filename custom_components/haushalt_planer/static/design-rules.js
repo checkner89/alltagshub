@@ -2185,5 +2185,10 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button>span:first-child{font-size:24px;line-height:1.2}
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
+/* 0.90.0: inside the Alltagshub app nothing leads to Home Assistant's own interface */
+:host([data-app]) header>button[data-action=menu]:not(#x#y){display:none}
+:host([data-app]) :is(.studio-library-item[data-studio-library-item=ha-link],.studio-widget[data-studio-id=ha-link]):not(#x#y){display:none}
+:host .app-settings-foot{display:flex;justify-content:center;padding:24px 16px}
+:host .app-settings-foot button:not(#x#y){width:auto;min-height:44px;margin:0}
 ${REWARD089_CSS}
 `;

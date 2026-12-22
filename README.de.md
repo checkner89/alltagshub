@@ -174,7 +174,7 @@ Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste 
 
 **Wer kann es nutzen?** Alle mit einem Home-Assistant-Benutzer. Kinder bekommen eine einfache eigene Ansicht, ein Wandtablet ein eigenes Konto und eine Kindersperre.
 
-**Gibt es eine App?** Alltagshub läuft in der Home-Assistant-App und in jedem Browser. Eine Android-App mit Aufgaben, Einkauf ohne Netz und Widget für den Startbildschirm gibt es als [Testversion](https://github.com/checkner89/alltagshub/blob/main/android-connect/README.md) (Anleitung auf Englisch).
+**Gibt es eine App?** Alltagshub läuft in der Home-Assistant-App und in jedem Browser. Eine Android-App mit dem ganzen Alltagshub, Einkauf ohne Netz und Widget für den Startbildschirm gibt es als [Testversion](https://github.com/checkner89/alltagshub/blob/main/android-connect/README.md) (Anleitung auf Englisch).
 
 **Was kostet es?** Nichts. Kein Abo, keine gesperrten Funktionen.
 

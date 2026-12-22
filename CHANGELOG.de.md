@@ -4,29 +4,30 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.90.0
 
-Aus der Android-App wird eine richtige App: Aufgaben und Einkauf direkt auf dem Handy, der ganze Alltagshub einen Tipp entfernt. Sie ist weiter eine Testversion und nicht im Play Store.
+Die Android-App ist jetzt der ganze Alltagshub. Du verbindest sie einmal mit deinem Home Assistant, danach passiert alles in der App. Sie ist weiter eine Testversion und nicht im Play Store.
 
 ### Handlungsbedarf
 
-- **Android-App:** Entferne die alte Test-App. Die neue Version hat eine neue App-Kennung und ersetzt sie nicht. Wer die Android-Test-App nicht nutzt, muss nichts tun.
+- **Android-App:** Entferne die alte Test-App. Die neue Version hat eine neue App-Kennung und ersetzt sie nicht. Sie braucht außerdem Alltagshub 0.90.0 auf deinem Home Assistant. Wer die Android-Test-App nicht nutzt, muss nichts tun.
 
 ### Neu
 
-- **Android-App:** Melde dich auf der Seite deines eigenen Home Assistant an. Die App sieht dein Passwort nie und behält nur eine verschlüsselte Sitzung.
-- **Android-App:** „Heute“ zeigt deine Aufgaben, was liegen geblieben ist und was es zu essen gibt. Abhaken geht mit einem Tipp.
-- **Android-App:** Nutze die Einkaufsliste auch ohne Netz. Änderungen werden gesendet, sobald Home Assistant erreichbar ist, und du siehst, wenn jemand anderes schneller war.
-- **Android-App:** Öffne den ganzen Alltagshub in der App, ohne dich noch einmal anzumelden.
+- **Android-App:** Gib einmal die Adresse deines Home Assistant ein und melde dich an. Danach öffnet die App direkt Alltagshub mit allen Bereichen und eigener Navigation. Kein Menü und kein Knopf führt mehr zu Home Assistant.
+- **Android-App:** Ohne Verbindung siehst du weiter die Aufgaben und das Essen von heute und nutzt die Einkaufsliste. Änderungen werden später gesendet, und Alltagshub öffnet sich wieder von selbst.
 - **Android-App:** Auf Wunsch bekommst du eine Mitteilung am Tag mit Aufgaben und Abendessen. Ein Widget zeigt Aufgaben und Einkauf auf dem Startbildschirm.
 - **Android-App:** Teile eine Notiz aus einer anderen App und wähle, welche Zeilen auf die Einkaufsliste kommen.
+- **Android-App:** Startbereich, Tagesüberblick, Werkzeuge und Abmelden findest du unter „App-Einstellungen“ im Menü von Alltagshub.
 
 ### Verbessert
 
-- **Android-App:** Neue Gestaltung in den Farben von Alltagshub, hell und dunkel, mit großen Tippflächen und Unterstützung für Screenreader.
+- **Android-App:** Neue Gestaltung in den Farben von Alltagshub, hell und dunkel. Die Zurück-Geste schließt, was offen ist, und führt dann zur Startseite.
+- **Finanzen:** Wenn du ein Bankkonto aus der App heraus verbindest, führt dich der Browser danach zurück zur App.
 
 ### Technisches
 
+- Alltagshub hat eine eigene Startseite für die App. Sie enthält keine Daten, führt nur eigene Skripte aus und ist die einzige Seite, die mit der App sprechen kann.
+- Die App sieht dein Passwort nie und behält nur eine verschlüsselte Sitzung.
 - Die Android-App wird gegen ein erfundenes Home Assistant über eine verschlüsselte Verbindung getestet, am Rechner und im Android-Emulator.
-- Neue Prüfungen sichern Berechtigungen, Speicher, Anmeldung und die Verbindung zwischen ganzer Ansicht und App ab.
 
 ## 0.89.1
 

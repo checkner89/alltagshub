@@ -47,6 +47,8 @@ final class ShoppingScreen {
         field.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});return field;
     }
+    /** Something is typed that must not disappear. */
+    boolean typing(){return name.length()>0||quantity.length()>0;}
     View view(){return box;}
     View list(){return list.view;}
     List<RowList.Row> rows(){return list.rows();}

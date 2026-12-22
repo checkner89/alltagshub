@@ -231,7 +231,7 @@ def announce_rewards(hass,rt,before,after):
 
 async def async_setup(hass,config):
     await hass.http.async_register_static_paths([StaticPathConfig(URL,str(Path(__file__).parent/'static'),False)])
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView()); hass.http.register_view(AppPageView())
     async def log_care(call):
         await async_log_care(hass,call)
     async def authorize_action(call,rt):
@@ -2424,7 +2424,7 @@ async def ws_bank(hass,connection,msg):
             redirect=bank_redirect_url(hass)
             if not name or not redirect: raise ValueError('Bank or external HTTPS address missing')
             async with rt['lock']:
-                state=eb.new_pending(cfg,user.id,book,now); await rt['bank_store'].async_save(cfg)
+                state=eb.new_pending(cfg,user.id,book,now,p.get('app') is True); await rt['bank_store'].async_save(cfg)
             body=await bank_api(hass,rt,'POST','/auth',payload={'access':{'valid_until':(now+timedelta(days=eb.CONSENT_DAYS)).isoformat()},'aspsp':{'name':name,'country':country},'state':state,'redirect_url':redirect,'psu_type':'personal'})
             url=str(body.get('url',''))
             if not url.startswith('https://'): raise ValueError('Bank service error')
@@ -2464,6 +2464,21 @@ async def ws_bank(hass,connection,msg):
     except (ValueError,TypeError,KeyError) as err:
         connection.send_error(msg['id'],'invalid_input',str(err)[:200])
 
+APP_PAGE='/api/haushalt_planer/app'
+
+class AppPageView(HomeAssistantView):
+    """Start page of the Alltagshub app. It holds no data: the app signs in through the WebSocket API like any other client."""
+    url=APP_PAGE
+    name='api:haushalt_planer:app'
+    requires_auth=False
+    async def get(self,request):
+        from aiohttp import web
+        text=await request.app['hass'].async_add_executor_job((Path(__file__).parent/'app-page.html').read_text,'utf-8')
+        return web.Response(text=text,content_type='text/html',headers={
+            # Always the version that belongs to the installed integration.
+            'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+            'Content-Security-Policy':"script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"})
+
 class BankCallbackView(HomeAssistantView):
     """The bank sends the browser back here after login. Only a valid, unexpired state is accepted."""
     url=eb.CALLBACK_PATH
@@ -2478,6 +2493,8 @@ class BankCallbackView(HomeAssistantView):
         async with rt['lock']:
             pending=eb.take_pending(rt['bank'],query.get('state'),now)
             await rt['bank_store'].async_save(rt['bank'])
+        # Started in the app: a short note in the browser instead of Home Assistant's sign-in.
+        if pending and pending.get('app'): target=APP_PAGE+'?done='
         if not pending or query.get('error') or not query.get('code'): raise web.HTTPFound(target+'cancelled')
         try:
             session=await bank_api(hass,rt,'POST','/sessions',payload={'code':str(query.get('code'))[:500]})

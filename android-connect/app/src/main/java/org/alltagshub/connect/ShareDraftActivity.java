@@ -73,7 +73,7 @@ public final class ShareDraftActivity extends Activity {
         extras.putBoolean("android.content.extra.IS_SENSITIVE",true);
         clip.getDescription().setExtras(extras);
         clipboard.setPrimaryClip(clip);
-        startActivity(new Intent(this,MainActivity.class).setAction(QuickAccessWidget.ACTION).putExtra(QuickAccessWidget.EXTRA,"recipes"));
+        startActivity(MainActivity.open(this,"recipes"));
         finish();
     }
     @Override protected void onDestroy(){if(dialog!=null)dialog.dismiss();super.onDestroy();}

@@ -5,123 +5,178 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.navigation.NavigationBarView;
 import com.google.android.material.snackbar.Snackbar;
-import java.util.List;
 
-/** The app: today and shopping as native screens, the complete Alltagshub, and everything else under More. */
+/**
+ * The app is Alltagshub: its complete interface fills the screen. Only while the household cannot be reached,
+ * today's tasks and the shopping list take its place, and they step aside again as soon as Alltagshub is back.
+ */
 public final class MainActivity extends ComponentActivity {
-    static final String MORE="more";
-    private static final String TAB_ACTION="org.alltagshub.connect.OPEN_TAB",TAB="tab";
+    static final String PANEL="panel",TODAY="today",SHOPPING="shopping",MORE="more";
     private static final int SCAN=420,NOTIFY=421;
-    private static final String[] TABS={AppPrefs.TODAY,AppPrefs.SHOPPING,AppPrefs.PANEL,MORE};
-    private static final int[] IDS={R.id.nav_today,R.id.nav_shopping,R.id.nav_panel,R.id.nav_more};
+    private static final long PAUSE=15_000;
+    private static final String[] SCREENS={PANEL,TODAY,SHOPPING,MORE};
     HomeLink link;
     private Ui ui;
     private FrameLayout body;
     private LinearLayout root;
     private TextView title;
     private View header;
+    private MaterialButton back,settings;
     private BottomNavigationView nav;
     TodayScreen today;
     ShoppingScreen shopping;
     MoreScreen more;
     PanelScreen panel;
-    private String tab="",view;
-    private boolean leaving;
+    private String screen="",area;
+    private boolean leaving,watching,started;
+    private long tried;
+    private int built;
     private final Runnable draw=this::render;
 
-    /** Only fixed names, so another app can at most choose a tab. */
-    static Intent open(Context context,String tab){
-        return new Intent(context,MainActivity.class).setAction(TAB_ACTION).putExtra(TAB,tab)
+    /** Only the fixed names of areas, so another app can at most choose which one opens. */
+    static Intent open(Context context,String view){
+        return new Intent(context,MainActivity.class).setAction(QuickAccessWidget.ACTION).putExtra(QuickAccessWidget.EXTRA,view)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
-        link=HomeLink.get(this);ui=new Ui(this);
-        root=ui.column();root.setBackgroundColor(ui.color(R.color.ground));Ui.insets(root);
-        title=ui.heading("",Ui.TITLE);LinearLayout top=ui.line();top.setPadding(ui.dp(20),ui.dp(12),ui.dp(20),ui.dp(4));top.addView(title,Ui.grow());header=top;
-        root.addView(top,Ui.wide());
-        today=new TodayScreen(this);shopping=new ShoppingScreen(this);more=new MoreScreen(this);panel=new PanelScreen(this);
-        body=ui.frame();for(View screen:screens()){screen.setVisibility(View.GONE);body.addView(screen,new FrameLayout.LayoutParams(-1,-1));}
-        root.addView(body,new LinearLayout.LayoutParams(-1,0,1));root.addView(nav=nav(),Ui.wide());setContentView(root);
-        ui.limitWidth(top,20);ui.limitWidth(today.view(),16);ui.limitWidth(shopping.view(),0);ui.limitWidth(more.view(),16);
+        link=HomeLink.get(this);panel=new PanelScreen(this);build();
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
             @Override public void handleOnBackPressed(){
-                if(AppPrefs.PANEL.equals(tab)&&panel.back())return;
-                if(!AppPrefs.TODAY.equals(tab))show(AppPrefs.TODAY);else finish();
+                if(MORE.equals(screen))show(panel.fault()==null?PANEL:TODAY);
+                else if(SHOPPING.equals(screen))show(TODAY);
+                else if(!PANEL.equals(screen)||!panel.back())leave();
             }
         });
-        String chosen=state==null?null:state.getString(TAB);
-        if(chosen!=null)show(chosen);else{show(new AppPrefs(this).start());route(getIntent());shortcuts();}
+        if(state==null)area=QuickAccessWidget.selectedRoute(getIntent());
+        show(PANEL);shortcuts();
+    }
+    /** Everything except Alltagshub itself, which keeps running when the device changes to its dark colours. */
+    private void build(){
+        ui=new Ui(this);built=ui.color(R.color.ground);
+        if(panel.view().getParent()!=null)((ViewGroup)panel.view().getParent()).removeView(panel.view());
+        root=ui.column();root.setBackgroundColor(ui.color(R.color.ground));Ui.insets(root);
+        LinearLayout top=ui.line();top.setPadding(ui.dp(20),ui.dp(8),ui.dp(20),ui.dp(4));top.setMinimumHeight(ui.dp(60));header=top;
+        top.addView(back=ui.icon(R.drawable.ic_back,R.string.back,()->getOnBackPressedDispatcher().onBackPressed()));
+        // The arrow lines up with the cards below, not its larger tap area.
+        ((LinearLayout.LayoutParams)back.getLayoutParams()).setMarginStart(ui.dp(-12));
+        title=ui.heading("",Ui.TITLE);top.addView(title,Ui.grow());
+        top.addView(settings=ui.icon(R.drawable.ic_settings,R.string.app_settings,()->show(MORE)));
+        root.addView(top,Ui.wide());
+        today=new TodayScreen(this);shopping=new ShoppingScreen(this);more=new MoreScreen(this);
+        body=ui.frame();for(View view:views())body.addView(view,new FrameLayout.LayoutParams(-1,-1));
+        root.addView(body,new LinearLayout.LayoutParams(-1,0,1));root.addView(nav=nav(),Ui.wide());setContentView(root);
+        ui.limitWidth(top,20);ui.limitWidth(today.view(),16);ui.limitWidth(shopping.view(),0);ui.limitWidth(more.view(),16);
+    }
+    @Override public void onConfigurationChanged(Configuration config){
+        super.onConfigurationChanged(config);
+        if(ui.color(R.color.ground)==built)return;
+        getTheme().applyStyle(R.style.AlltagshubTheme,true);
+        String now=screen;screen="";build();show(now);
     }
     /** Long press on the app icon. Set by the app because the package name differs in test builds. */
     private void shortcuts(){
         android.content.pm.ShortcutManager manager=getSystemService(android.content.pm.ShortcutManager.class);
         if(manager==null)return;
         java.util.List<android.content.pm.ShortcutInfo> all=new java.util.ArrayList<>();
-        int[] labels={R.string.nav_today,R.string.nav_shopping},icons={R.drawable.ic_today,R.drawable.ic_shopping};
-        for(int i=0;i<labels.length;i++)all.add(new android.content.pm.ShortcutInfo.Builder(this,"tab-"+TABS[i]).setShortLabel(getString(labels[i])).setRank(i)
-            .setIcon(android.graphics.drawable.Icon.createWithResource(this,icons[i])).setIntent(open(this,TABS[i])).build());
+        int[] labels={R.string.nav_tasks,R.string.nav_shopping},icons={R.drawable.ic_today,R.drawable.ic_shopping};String[] areas={"my-tasks","shopping"};
+        for(int i=0;i<labels.length;i++)all.add(new android.content.pm.ShortcutInfo.Builder(this,"quick-"+areas[i]).setShortLabel(getString(labels[i])).setRank(i)
+            .setIcon(android.graphics.drawable.Icon.createWithResource(this,icons[i])).setIntent(open(this,areas[i])).build());
         try{manager.setDynamicShortcuts(all);}catch(RuntimeException e){/* The launcher allows no more changes right now. */}
     }
-    private View[] screens(){return new View[]{today.view(),shopping.view(),panel.view(),more.view()};}
+    private View[] views(){return new View[]{panel.view(),today.view(),shopping.view(),more.view()};}
     private BottomNavigationView nav(){
         BottomNavigationView bar=new BottomNavigationView(this);bar.setId(R.id.navigation);
-        int[] labels={R.string.nav_today,R.string.nav_shopping,R.string.nav_panel,R.string.nav_more},icons={R.drawable.ic_today,R.drawable.ic_shopping,R.drawable.ic_home,R.drawable.ic_more};
-        for(int i=0;i<TABS.length;i++)bar.getMenu().add(Menu.NONE,IDS[i],i,labels[i]).setIcon(icons[i]);
+        bar.getMenu().add(Menu.NONE,R.id.nav_today,0,R.string.nav_today).setIcon(R.drawable.ic_today);
+        bar.getMenu().add(Menu.NONE,R.id.nav_shopping,1,R.string.nav_shopping).setIcon(R.drawable.ic_shopping);
         bar.setLabelVisibilityMode(NavigationBarView.LABEL_VISIBILITY_LABELED);bar.setBackgroundColor(ui.color(R.color.surface));
         ColorStateList colors=new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{ui.color(R.color.accent),ui.color(R.color.muted)});
         bar.setItemIconTintList(colors);bar.setItemTextColor(colors);bar.setItemActiveIndicatorColor(ColorStateList.valueOf(ui.color(R.color.accent_soft)));
         // The window already keeps its content clear of the system bars.
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bar,(v,insets)->insets);
-        bar.setOnItemSelectedListener(item->{for(int i=0;i<IDS.length;i++)if(IDS[i]==item.getItemId())show(TABS[i]);return true;});
+        bar.setOnItemSelectedListener(item->{show(item.getItemId()==R.id.nav_shopping?SHOPPING:TODAY);return true;});
         return bar;
     }
-    String tab(){return tab;}
-    void openPanel(String area){view=area;show(AppPrefs.PANEL);}
+    String screen(){return screen;}
+    void openPanel(String view){area=view;show(PANEL);}
     void show(String next){
-        int index=java.util.Arrays.asList(TABS).indexOf(next);if(index<0)return;
-        boolean moved=!next.equals(tab);tab=next;
-        View[] screens=screens();for(int i=0;i<screens.length;i++)screens[i].setVisibility(i==index?View.VISIBLE:View.GONE);
-        boolean whole=AppPrefs.PANEL.equals(next);
-        // Alltagshub brings its own navigation. Two bars on top of each other would only take away space.
-        header.setVisibility(whole?View.GONE:View.VISIBLE);nav.setVisibility(whole?View.GONE:View.VISIBLE);
-        // Marks the tab without reporting it as a new tap.
-        nav.getMenu().findItem(IDS[index]).setChecked(true);
-        if(moved)panel.visible(whole);
-        if(moved&&getCurrentFocus()!=null){
-            android.view.inputmethod.InputMethodManager keys=getSystemService(android.view.inputmethod.InputMethodManager.class);
-            if(keys!=null)keys.hideSoftInputFromWindow(root.getWindowToken(),0);
+        int index=java.util.Arrays.asList(SCREENS).indexOf(next);if(index<0)return;
+        boolean moved=!next.equals(screen);screen=next;
+        View[] views=views();for(int i=0;i<views.length;i++)views[i].setVisibility(i==index?View.VISIBLE:View.GONE);
+        boolean whole=PANEL.equals(next),app=MORE.equals(next);
+        // Alltagshub brings its own header and navigation.
+        header.setVisibility(whole?View.GONE:View.VISIBLE);nav.setVisibility(whole||app?View.GONE:View.VISIBLE);
+        back.setVisibility(app?View.VISIBLE:View.GONE);settings.setVisibility(app?View.GONE:View.VISIBLE);
+        // Marks the screen without reporting it as a new tap.
+        if(!whole&&!app)nav.getMenu().findItem(SHOPPING.equals(next)?R.id.nav_shopping:R.id.nav_today).setChecked(true);
+        if(moved){
+            panel.visible(whole&&started);
+            if(getCurrentFocus()!=null&&!whole){
+                android.view.inputmethod.InputMethodManager keys=getSystemService(android.view.inputmethod.InputMethodManager.class);
+                if(keys!=null)keys.hideSoftInputFromWindow(root.getWindowToken(),0);
+            }
         }
-        render();
+        colours();render();
+    }
+    /** The bars of the device take the colour of Alltagshub, so nothing around it looks like another app. */
+    void colours(){
+        int own=PANEL.equals(screen)?panel.colour():0,colour=own==0?ui.color(R.color.ground):own;
+        root.setBackgroundColor(colour);
+        WindowInsetsControllerCompat bars=WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(PanelBridge.light(colour));bars.setAppearanceLightNavigationBars(PanelBridge.light(colour));
     }
     private void render(){
         if(!link.ready()||leaving)return;
         if(!link.home.signedIn()){leaving=true;panel.forget();startActivity(new Intent(this,SignInActivity.class));finish();return;}
-        if(AppPrefs.PANEL.equals(tab)){
-            if(view!=null||!panel.started()){
-                String area=view;view=null;panel.open(area);
-                AppPrefs prefs=new AppPrefs(this);
-                if(!prefs.panelHint()){prefs.panelHintShown();say(getString(R.string.panel_hint),0,null);}
-            }
-            return;
-        }
-        if(AppPrefs.TODAY.equals(tab)){title.setText(day());today.render();}
-        else if(AppPrefs.SHOPPING.equals(tab)){title.setText(R.string.nav_shopping);shopping.render();}
-        else{title.setText(R.string.nav_more);more.render();}
+        if(PANEL.equals(screen)){String wanted=area;area=null;if(wanted!=null||!panel.ready())open(wanted);return;}
+        // The household answers again: load Alltagshub behind the saved screens.
+        if(started&&panel.fault()!=null&&panel.fault()!=PanelScreen.Fault.WEB_VIEW&&link.home.problem()==Household.Problem.NONE
+            &&android.os.SystemClock.elapsedRealtime()-tried>PAUSE)open(null);
+        if(TODAY.equals(screen)){title.setText(day());today.render();}
+        else if(SHOPPING.equals(screen)){title.setText(R.string.nav_shopping);shopping.render();}
+        else{title.setText(R.string.app_settings);more.render();}
     }
+    private void open(String view){if(!panel.loading()||view!=null){tried=android.os.SystemClock.elapsedRealtime();panel.open(view);}}
+    /** For the button on the saved screens. */
+    void again(){link.refresh();open(null);render();}
+    void panelReady(){
+        // Its own connection does the rest. A second one next to it would only cost battery.
+        watch(false);
+        if(PANEL.equals(screen)){colours();return;}
+        if(MORE.equals(screen))return;
+        if(shopping.typing()||!hasWindowFocus())say(getString(R.string.panel_back),R.string.open_panel,()->show(PANEL));
+        else show(PANEL);
+    }
+    void panelFailed(){
+        watch(started);
+        if(PANEL.equals(screen))show(TODAY);else render();
+        body.removeCallbacks(draw);body.postDelayed(draw,PAUSE+500);
+    }
+    /** Android ended the page to free memory. Load it again where it is needed. */
+    void panelStopped(){watch(started);if(PANEL.equals(screen)&&started)open(null);}
+    /** Like the home button: Alltagshub stays loaded and is there again at once. */
+    void leave(){moveTaskToBack(true);}
+    private void watch(boolean on){if(on!=watching){watching=on;link.visible(on);}}
+    /** One look at the household, so that widget and saved screens know what is new. */
+    private void glance(){watch(true);watch(false);}
+
     private String day(){
         String pattern=android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(),"EEEE d MMMM");
         return new java.text.SimpleDateFormat(pattern,java.util.Locale.getDefault()).format(new java.util.Date());
@@ -149,19 +204,21 @@ public final class MainActivity extends ComponentActivity {
         // Today's overview has passed or was never wanted. The next one is the chosen hour.
         SyncJob.plan(this);render();
     }
-    private void route(Intent intent){
-        if(intent==null)return;
-        String area=QuickAccessWidget.selectedRoute(intent),wanted=null;
-        try{if(TAB_ACTION.equals(intent.getAction()))wanted=intent.getStringExtra(TAB);}catch(RuntimeException malformed){return;}
-        if("my-tasks".equals(area))show(AppPrefs.TODAY);
-        else if("shopping".equals(area))show(AppPrefs.SHOPPING);
-        else if(area!=null)openPanel(area);
-        else if(wanted!=null)show(wanted);
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);setIntent(intent);
+        String wanted=QuickAccessWidget.selectedRoute(intent);if(wanted!=null)openPanel(wanted);
     }
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);route(intent);}
-    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putString(TAB,tab);}
-    @Override protected void onStart(){super.onStart();link.listen(draw);link.visible(true);if(AppPrefs.PANEL.equals(tab))panel.visible(true);render();}
-    @Override protected void onStop(){panel.visible(false);link.visible(false);link.unlisten(draw);super.onStop();}
+    @Override protected void onStart(){
+        super.onStart();started=true;link.listen(draw);
+        if(panel.ready())glance();else watch(true);
+        if(PANEL.equals(screen))panel.visible(true);
+        render();
+    }
+    @Override protected void onStop(){
+        started=false;panel.visible(false);
+        if(panel.ready())glance();
+        watch(false);link.unlisten(draw);super.onStop();
+    }
     @Override protected void onDestroy(){panel.close();super.onDestroy();}
     @Override protected void onActivityResult(int code,int result,Intent data){
         super.onActivityResult(code,result,data);

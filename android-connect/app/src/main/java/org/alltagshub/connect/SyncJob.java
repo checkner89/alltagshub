@@ -85,7 +85,7 @@ public final class SyncJob extends JobService {
         });
         if(digest==null)return;
         prefs.overviewShown(day);
-        PendingIntent open=PendingIntent.getActivity(c,NOTICE,MainActivity.open(c,AppPrefs.TODAY),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent open=PendingIntent.getActivity(c,NOTICE,MainActivity.open(c,"my-tasks"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         // On a locked screen only the fact that there is an overview is visible.
         Notification hidden=new Notification.Builder(c,CHANNEL).setSmallIcon(R.drawable.ic_reminder).setContentTitle(c.getString(R.string.overview_hidden)).build();
         Notification notice=new Notification.Builder(c,CHANNEL).setSmallIcon(R.drawable.ic_reminder).setContentTitle(digest.title)

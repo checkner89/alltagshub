@@ -103,22 +103,57 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('auth.revoke(revoke)',household)
         # Plain settings hold choices only.
         prefs=self.android('AppPrefs.java')
-        self.assertEqual(set(re.findall(r'put(?:String|Int|Boolean)\("([a-z_]+)"',prefs)),{'start','everyone','overview','overview_shown','panel_hint'})
+        self.assertEqual(set(re.findall(r'put(?:String|Int|Boolean)\("([a-z_]+)"',prefs)),{'start','everyone','overview','overview_shown'})
         allowed={'AppPrefs.java','LocalReminder.java'}
         folder=ROOT/'android-connect/app/src/main/java/org/alltagshub/connect'
         self.assertEqual({p.name for p in folder.glob('*.java') if 'getSharedPreferences' in p.read_text(encoding='utf-8')},allowed)
 
-    def test_android_full_view_only_trusts_the_own_server(self):
+    def test_android_full_view_only_trusts_alltagshub_on_the_own_server(self):
         panel=self.android('PanelScreen.java')
-        self.assertEqual(panel.count('addWebMessageListener(web,'),2)
-        self.assertEqual(panel.count('if(main&&view==web&&trusted(source))'),2)
+        self.assertEqual(panel.count('addWebMessageListener(web,'),1)
+        self.assertIn('if(main&&view==web&&Endpoint.same(server,source.toString())&&Endpoint.isApp(server,view.getUrl()))',panel)
         self.assertIn('Collections.singleton(server.toASCIIString())',panel)
-        self.assertEqual(panel.count('evaluateJavascript('),1)
-        self.assertIn('if(web!=null&&Endpoint.same(server,web.getUrl()))web.evaluateJavascript(',panel)
+        # The session goes to the page that asked for it and to nobody else. No script is ever built from text.
+        self.assertNotIn('evaluateJavascript(',panel)
+        self.assertEqual(panel.count('page.postMessage('),1)
+        self.assertIn('if(page!=null&&web!=null&&Endpoint.isApp(server,web.getUrl()))page.postMessage(message)',panel)
         for token in ('setAllowFileAccess(false)','setAllowContentAccess(false)','MIXED_CONTENT_NEVER_ALLOW','handler.cancel()','RESOURCE_VIDEO_CAPTURE'):
             self.assertIn(token,panel)
         link=self.android('BrowserLink.java')
         self.assertIn('asList("https","http","mailto","tel").contains(scheme)',link)
+
+    def test_android_app_is_alltagshub_and_never_leads_to_home_assistant(self):
+        from xml.etree import ElementTree as ET
+        panel=self.android('PanelScreen.java')
+        # The only page the app loads, and the only one it lets a link reach.
+        self.assertEqual(panel.count('web.loadUrl('),1)
+        self.assertIn('web.loadUrl(Endpoint.app(server,',panel)
+        self.assertIn('if(Endpoint.isApp(server,request.getUrl().toString()))return false;',panel)
+        self.assertEqual(panel.count('BrowserLink.open('),1)
+        self.assertIn('if(Endpoint.outside(server,address.toString()))BrowserLink.open(',panel)
+        java='\n'.join(p.read_text(encoding='utf-8') for p in (ROOT/'android-connect/app/src/main/java').rglob('*.java'))
+        self.assertNotIn('"/haushalt_planer',java)
+        self.assertNotIn('CustomTabs',java)
+        backend=(PACKAGE/'__init__.py').read_text(encoding='utf-8')
+        page=re.search(r'String APP = "([^"]+)"',self.android('Endpoint.java')).group(1)
+        self.assertIn(f"APP_PAGE='{page}'",backend)
+        self.assertIn(f"'{page}'",(PACKAGE/'static/android-route.js').read_text(encoding='utf-8'))
+        # Home Assistant is only named where people connect the app once.
+        for lang in ('values','values-de'):
+            named={x.attrib['name'] for x in ET.parse(ROOT/'android-connect/app/src/main/res'/lang/'strings.xml').getroot() if 'Home Assistant' in ''.join(x.itertext())}
+            self.assertEqual(named,{'endpoint_label','sign_in_checking','sign_in_unreachable','sign_in_not_ha'})
+
+    def test_app_page_is_empty_and_only_runs_its_own_scripts(self):
+        backend=(PACKAGE/'__init__.py').read_text(encoding='utf-8')
+        view=backend.split('class AppPageView',1)[1].split('\nclass ',1)[0]
+        for token in ("script-src 'self'","object-src 'none'","base-uri 'none'","frame-ancestors 'none'","'Cache-Control':'no-store'"):
+            self.assertIn(token,view)
+        page=(PACKAGE/'app-page.html').read_text(encoding='utf-8')
+        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
+        self.assertEqual(re.findall(r'<script([^>]*)>(.*?)</script>',page,re.S),[(f' type="module" src="/haushalt_planer_static/app-shell.js?v={version}"','')])
+        shell=(PACKAGE/'static/app-shell.js').read_text(encoding='utf-8')
+        for token in ('localStorage','sessionStorage','document.cookie','innerHTML','eval('):
+            self.assertNotIn(token,shell+(PACKAGE/'static/app-connection.js').read_text(encoding='utf-8'))
 
     def test_android_beta_version_and_localization(self):
         from xml.etree import ElementTree as ET
@@ -176,10 +211,6 @@ class ReleaseContractTests(unittest.TestCase):
             self.assertEqual(set(re.findall(r"\['([a-z-]+)',(?:tr\(|'Challenges')",groups))-
                              {'home','family','kitchen','household','motivation','admin'},
                              set(routes)-{'family'})
-        activity=(root/'java/org/alltagshub/connect/BrowserLink.java').read_text(encoding='utf-8')
-        self.assertIn('new CustomTabsIntent.Builder()',activity)
-        self.assertIn('tab.intent.setPackage(browser)',activity)
-        self.assertIn('.setUrlBarHidingEnabled(false)',activity)
 
     def test_native_tools_keep_public_and_local_boundaries(self):
         from xml.etree import ElementTree as ET

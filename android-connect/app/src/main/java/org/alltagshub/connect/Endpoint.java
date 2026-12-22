@@ -36,16 +36,25 @@ public final class Endpoint {
         for (char stop : new char[]{'/', '?', '#'}) { int at = text.indexOf(stop, start); if (at >= 0) end = Math.min(end, at); }
         return origin(text.substring(0, end));
     }
-    public static URI panel(String input) {
-        return origin(input).resolve("/haushalt_planer");
-    }
     // Only public navigation identifiers; no arbitrary URLs or sensitive identifiers.
     public static final java.util.List<String> VIEWS = java.util.Collections.unmodifiableList(java.util.Arrays.asList(
         "dashboard","week","my-tasks","search","family","shopping","pantry","recipes","meals",
         "catalog","projects","maintenance","finance","challenges","rewards","stats","people-view","edit-ai","edit-general"));
-    public static URI panel(String input,String view) {
+    /** Alltagshub's own start page for this app. It comes from the household's server, without Home Assistant's interface. */
+    static final String APP = "/api/haushalt_planer/app";
+    static URI app(URI server, String view) {
         if (!VIEWS.contains(view)) throw new IllegalArgumentException("Invalid module");
-        return origin(input).resolve("/haushalt_planer?alltagshub_view="+view);
+        return origin(server.toASCIIString()).resolve(APP + "?alltagshub_view=" + view);
+    }
+    /** Only this page may talk to the app. No other page of the server, not even Home Assistant itself. */
+    static boolean isApp(URI server, String url) {
+        return same(server, url) && APP.equals(URI.create(url).getRawPath());
+    }
+    /** What may be handed to the browser: other websites, and files of the own server. Never Home Assistant's interface. */
+    static boolean outside(URI server, String url) {
+        if (!same(server, url)) return true;
+        String path = URI.create(url).getRawPath();
+        return path != null && !APP.equals(path) && (path.startsWith("/api/") || path.startsWith("/local/") || path.startsWith("/media/"));
     }
     /**
      * Home Assistant accepts a redirect on the same host as the client id without fetching anything.

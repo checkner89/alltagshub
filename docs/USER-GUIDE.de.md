@@ -1261,14 +1261,15 @@ Die Smartphone-Navigation bleibt im Hoch- und Querformat verfügbar. Beim Drehen
 
 ### Android-App (Testversion)
 
-Mit der Android-App hast du Aufgaben und Einkauf direkt auf dem Handy und den ganzen Alltagshub einen Tipp entfernt. Sie ist eine Testversion und nicht im Play Store. Du brauchst Android 8 oder neuer und eine https-Adresse, unter der dein Home Assistant erreichbar ist.
+Die Android-App ist der ganze Alltagshub auf dem Handy oder Tablet. Du verbindest sie einmal mit deinem Home Assistant, danach passiert alles in der App. Sie ist eine Testversion und nicht im Play Store. Du brauchst Android 8 oder neuer, Alltagshub ab 0.90.0 und eine https-Adresse, unter der dein Home Assistant erreichbar ist.
 
-**Anmelden:** Gib die Adresse deines Home Assistant ein und melde dich auf dessen eigener Seite an. Die App sieht dein Passwort nie. Sie behält eine verschlüsselte Sitzung auf diesem Gerät. Du beendest sie in der App unter **Mehr → Abmelden** oder in deinem Home Assistant Profil. Deine Freigaben gelten wie gewohnt, auch für Kinder.
+**Einmal verbinden:** Gib die Adresse deines Home Assistant ein und melde dich auf der Seite deines Servers an. Die App sieht dein Passwort nie. Sie behält eine verschlüsselte Sitzung auf diesem Gerät, deshalb musst du das nur einmal machen. Deine Freigaben gelten wie gewohnt, auch für Kinder.
 
-- **Heute:** deine offenen Aufgaben, was liegen geblieben ist und was es zu essen gibt. Tippe auf eine Aufgabe, um sie abzuhaken. Mit „Alle zeigen“ siehst du auch die Aufgaben der anderen. Zum Abhaken brauchst du eine Verbindung. Aufgaben mit Fotonachweis öffnen die ganze Ansicht.
-- **Einkauf:** Einträge hinzufügen, abhaken und die Liste wechseln. Das klappt auch ohne Netz. Änderungen warten auf dem Handy und werden gesendet, sobald Home Assistant erreichbar ist. Hat jemand anderes den Eintrag inzwischen geändert, zeigt die App das an, statt etwas zu überschreiben. Über das Scan-Symbol liest du einen Barcode. Nur wenn du den Namen suchst, fragt dein Home Assistant bei Open Food Facts nach.
-- **Alltagshub:** die ganze Oberfläche mit allen Bereichen, ohne zweite Anmeldung. Mit der Zurück-Geste kommst du wieder zur App.
-- **Mehr:** einen Bereich direkt öffnen, die Startansicht wählen, den Tagesüberblick einschalten und dich abmelden.
+**Danach** öffnet die App direkt Alltagshub mit allen Bereichen, so wie du ihn kennst. Das Menü von Home Assistant gibt es in der App nicht, und Kacheln zu Home-Assistant-Dashboards sind dort ausgeblendet. Die Zurück-Geste schließt, was offen ist, und führt dann zur Startseite.
+
+**App-Einstellungen** findest du in Alltagshub unter **Mehr** ganz unten oder über die drei Punkte oben. Dort wählst du, womit Alltagshub öffnet, schaltest den Tagesüberblick ein, legst einen Bereich auf den Startbildschirm und meldest dich ab.
+
+**Ohne Verbindung** zeigt die App die Aufgaben und das Essen von heute und deine Einkaufsliste. Einträge hinzufügen und abhaken klappt weiter. Die Änderungen warten auf dem Handy und werden gesendet, sobald euer Zuhause erreichbar ist. Hat jemand anderes den Eintrag inzwischen geändert, zeigt die App das an, statt etwas zu überschreiben. Aufgaben abhaken braucht eine Verbindung. Sobald sie zurück ist, öffnet sich Alltagshub von selbst.
 
 **Tagesüberblick:** eine Mitteilung am Tag mit deinen Aufgaben, dem Abendessen und dem Einkauf. Du wählst die Uhrzeit, Android kann sie etwas später zustellen. Auf dem Sperrbildschirm steht kein Inhalt. Am Anfang ist er aus.
 
@@ -1276,7 +1277,7 @@ Mit der Android-App hast du Aufgaben und Einkauf direkt auf dem Handy und den ga
 
 **Teilen:** Teile eine Einkaufsnotiz aus einer anderen App mit Alltagshub und wähle, welche Zeilen auf die Liste sollen.
 
-**Werkzeuge auf diesem Gerät** (unter Mehr) funktionieren ohne Anmeldung: Codes lesen, einfache Erinnerungen und Entwürfe. Entwürfe bleiben auf dem Gerät und werden nicht automatisch übertragen. Zum verschlüsselten Speichern braucht das Gerät eine sichere Displaysperre.
+**Werkzeuge auf diesem Gerät** (in den App-Einstellungen) funktionieren ohne Anmeldung: Codes lesen, einfache Erinnerungen und Entwürfe. Entwürfe bleiben auf dem Gerät und werden nicht automatisch übertragen. Zum verschlüsselten Speichern braucht das Gerät eine sichere Displaysperre.
 
 Die App verbindet sich nur verschlüsselt. Adressen mit http:// und selbst ausgestellte Zertifikate nimmt sie nicht an. Installation und Datenschutz stehen in der [Anleitung zur Android-App](../android-connect/README.md) (englisch).
 

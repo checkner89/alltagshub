@@ -93,7 +93,8 @@ public class HouseholdScreensTest {
         signIn();
         try(ActivityScenario<MainActivity> app=ActivityScenario.launch(MainActivity.class)){
             AtomicReference<MainActivity> ref=new AtomicReference<>();app.onActivity(ref::set);MainActivity host=ref.get();
-            until("tasks",()->shows(host.today.rows(),"Bad putzen"));
+            // The made-up household has no interface, so the saved screens take its place.
+            until("tasks",()->MainActivity.TODAY.equals(host.screen())&&shows(host.today.rows(),"Bad putzen"));
             assertFalse("Tasks of others only on request",main(()->shows(host.today.rows(),"Pflanzen gießen")));
             assertTrue(main(()->shows(host.today.rows(),"Fenster putzen")));assertTrue(main(()->shows(host.today.rows(),"Pfannkuchen")));
             picture("today");
@@ -111,8 +112,9 @@ public class HouseholdScreensTest {
     }
     @Test public void shoppingWorksWithoutConnection()throws Exception{
         signIn();
-        try(ActivityScenario<MainActivity> app=ActivityScenario.launch(MainActivity.open(context,AppPrefs.SHOPPING))){
+        try(ActivityScenario<MainActivity> app=ActivityScenario.launch(MainActivity.class)){
             AtomicReference<MainActivity> ref=new AtomicReference<>();app.onActivity(ref::set);MainActivity host=ref.get();
+            until("saved screens",()->host.panel.fault()!=null);main(()->{host.show(MainActivity.SHOPPING);return null;});
             until("list",()->shows(host.shopping.rows(),"Vollkornbrot"));picture("shopping");
             fake.down=true;CountDownLatch cut=new CountDownLatch(1);link.background(()->{link.home.disconnect();cut.countDown();});assertTrue(cut.await(25,TimeUnit.SECONDS));
             main(()->{((EditText)host.findViewById(R.id.shopping_name)).setText("Haferflocken");((EditText)host.findViewById(R.id.shopping_quantity)).setText("500 g");return host.findViewById(R.id.shopping_add).performClick();});
@@ -139,7 +141,7 @@ public class HouseholdScreensTest {
                 web.setWebViewClient(new WebViewClient(){
                     @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest request){
                         seen.set(request.getUrl().toString());
-                        return page("<title>Home Assistant</title><script>const q=new URLSearchParams(location.search);document.title=String(!!(window.externalAppV2||window.alltagshubApp));"
+                        return page("<title>Home Assistant</title><script>const q=new URLSearchParams(location.search);document.title=String(!!window.alltagshubApp);"
                             +"if(q.get('state'))location.assign(q.get('redirect_uri')+'?code=once&state='+q.get('state')+'&storeToken=true')</script>");
                     }
                     @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest request){return own.shouldOverrideUrlLoading(v,request);}
@@ -151,48 +153,52 @@ public class HouseholdScreensTest {
             assertTrue(seen.get().contains("code_challenge_method=S256"));assertEquals("Alex Beispiel",link.home.name());
         }
     }
-    @Test public void fullViewSignsInAndStaysOnTheOwnServer()throws Exception{
+    @Test public void theWholeAppIsAlltagshub()throws Exception{
         signIn();
         try(ActivityScenario<MainActivity> app=ActivityScenario.launch(MainActivity.class)){
             AtomicReference<MainActivity> ref=new AtomicReference<>();app.onActivity(ref::set);MainActivity host=ref.get();
-            until("today",()->shows(host.today.rows(),"Bad putzen"));
             assertTrue("The test device needs a current web view",PanelScreen.supported());
-            AtomicReference<String> seen=new AtomicReference<>();AtomicReference<WebView> shown=new AtomicReference<>();
-            main(()->{
-                host.openPanel("recipes");WebView web=web(host.panel.view());shown.set(web);WebViewClient own=web.getWebViewClient();
-                web.setWebViewClient(new WebViewClient(){
+            until("saved screens without an interface",()->MainActivity.TODAY.equals(host.screen())&&host.panel.fault()!=null);
+            AtomicReference<String> seen=new AtomicReference<>();
+            WebView web=main(()->{
+                WebView shown=web(host.panel.view());WebViewClient own=shown.getWebViewClient();
+                shown.setWebViewClient(new WebViewClient(){
                     @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest request){
                         if(request.isForMainFrame())seen.set(request.getUrl().toString());
-                        return page("<script>window.externalAuthSetToken=(ok,t)=>{window.got=ok?t.access_token:'no'};window.externalBus=m=>{window.conf=m};"
-                            +"externalAppV2.postMessage(JSON.stringify({type:'getExternalAuth',payload:{callback:'externalAuthSetToken'}}));"
-                            +"externalAppV2.postMessage(JSON.stringify({type:'externalBus',payload:{id:4,type:'config/get'}}));"
-                            +"externalAppV2.postMessage(JSON.stringify({type:'getExternalAuth',payload:{callback:'window.bad=1//'}}));"
-                            +"navigator.wakeLock.request('screen')</script><h1>Alltagshub</h1>");
+                        return page("<script>const post=m=>alltagshubApp.postMessage(JSON.stringify(m));window.heard=[];"
+                            +"alltagshubApp.onmessage=e=>{const m=JSON.parse(e.data);heard.push(m.view||m.type);if(m.type==='token'){window.got=m.value;post({type:'colour',rgb:[17,94,85]});post({type:'ready'})}};"
+                            +"post({type:'token'});navigator.wakeLock.request('screen')</script><h1>Alltagshub</h1>");
                     }
                     @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest request){return own.shouldOverrideUrlLoading(v,request);}
                     @Override public void onPageStarted(WebView v,String url,Bitmap icon){own.onPageStarted(v,url,icon);}
-                    @Override public void onPageFinished(WebView v,String url){own.onPageFinished(v,url);}
                 });
-                // The first request may have left before the made-up page was in place.
-                web.stopLoading();host.openPanel("recipes");
-                return null;
+                host.openPanel("recipes");
+                return shown;
             });
-            until("page",()->seen.get()!=null);assertEquals(Endpoint.panel(fake.address.toString(),"recipes").toString(),seen.get());
-            assertEquals("\""+fake.validAccess+"\"",script(shown.get(),"window.got"));
-            assertEquals("true",script(shown.get(),"window.conf&&window.conf.id===4&&window.conf.result.hasSettingsScreen"));
-            assertEquals("null",script(shown.get(),"window.bad===undefined?null:1"));
+            until("Alltagshub",()->host.panel.ready()&&MainActivity.PANEL.equals(host.screen()));
+            assertEquals(Endpoint.app(fake.address,"recipes").toString(),seen.get());
+            assertEquals("\""+fake.validAccess+"\"",script(web,"window.got"));
+            assertEquals("No second navigation",View.GONE,main(()->host.findViewById(R.id.navigation).getVisibility()).intValue());
+            until("colour",()->host.panel.colour()==0xff115e55);
             until("awake",()->(host.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)!=0);
-            script(shown.get(),"location.href='https://elsewhere.example/steal'");Thread.sleep(700);
-            assertTrue(main(()->Endpoint.same(fake.address,shown.get().getUrl())));
-            main(()->{host.getOnBackPressedDispatcher().onBackPressed();return null;});
-            until("back in the app",()->AppPrefs.TODAY.equals(host.tab()));
+            // Neither another website nor Home Assistant's own pages open inside the app.
+            for(String away:new String[]{"https://elsewhere.example/steal","/lovelace","/haushalt_planer","/config/dashboard"}){
+                script(web,"location.href='"+away+"'");Thread.sleep(500);
+                assertTrue(away,main(()->Endpoint.isApp(fake.address,web.getUrl())));
+            }
+            main(()->{host.openPanel("week");host.getOnBackPressedDispatcher().onBackPressed();return null;});
+            assertEquals("true",script(web,"heard.includes('week')&&heard.includes('back')||null"));
+            script(web,"post({type:'settings'})");until("app settings",()->MainActivity.MORE.equals(host.screen()));
             assertEquals(0,main(()->host.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON).intValue());
+            main(()->{host.getOnBackPressedDispatcher().onBackPressed();return null;});
+            until("back in Alltagshub",()->MainActivity.PANEL.equals(host.screen())&&host.panel.ready());
         }
     }
     @Test public void signingOutRemovesTheHousehold()throws Exception{
         signIn();
-        try(ActivityScenario<MainActivity> app=ActivityScenario.launch(MainActivity.open(context,MainActivity.MORE))){
+        try(ActivityScenario<MainActivity> app=ActivityScenario.launch(MainActivity.class)){
             AtomicReference<MainActivity> ref=new AtomicReference<>();app.onActivity(ref::set);MainActivity host=ref.get();
+            main(()->{host.show(MainActivity.MORE);return null;});
             until("more",()->shows(host.more.rows(),FakeHome.HOST));picture("more");
             main(()->{host.signOut();return null;});
             until("sign-in",()->top() instanceof SignInActivity);
@@ -220,7 +226,7 @@ public class HouseholdScreensTest {
             CountDownLatch done=new CountDownLatch(1);AtomicReference<String> out=new AtomicReference<>("null");
             device.runOnMainSync(()->web.evaluateJavascript(code,answer->{out.set(answer);done.countDown();}));
             assertTrue(done.await(10,TimeUnit.SECONDS));value=out.get();
-            if(code.contains("?null")||code.contains("location"))break;
+            if(code.contains("location")||code.startsWith("post("))break;
             Thread.sleep(100);
         }
         return value;

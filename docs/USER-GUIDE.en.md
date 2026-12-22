@@ -1261,14 +1261,15 @@ The phone navigation remains available in portrait and landscape. Recipe filters
 
 ### Android app (test build)
 
-With the Android app you have tasks and shopping right on your phone and the complete Alltagshub one tap away. It is a test build and not in the Play Store. You need Android 8 or newer and an https address that reaches your Home Assistant.
+The Android app is all of Alltagshub on your phone or tablet. Connect it once with your Home Assistant, then everything happens in the app. It is a test build and not in the Play Store. You need Android 8 or newer, Alltagshub 0.90.0 or newer and an https address that reaches your Home Assistant.
 
-**Sign in:** Enter the address of your Home Assistant and sign in on its own page. The app never sees your password. It keeps an encrypted session on this device. End it in the app under **More → Sign out** or in your Home Assistant profile. Your usual permissions apply, for children too.
+**Connect once:** Enter the address of your Home Assistant and sign in on the page of your server. The app never sees your password. It keeps an encrypted session on this device, so you only do this once. Your usual permissions apply, for children too.
 
-- **Today:** your open tasks, what was left over and what is for dinner. Tap a task to tick it off. "Show all" also lists the tasks of the others. Ticking off needs a connection. Tasks with a photo proof open the full view.
-- **Shopping:** add items, tick them off and switch lists. This works without a network too. Changes wait on the phone and are sent once Home Assistant can be reached. If someone else changed the item in the meantime, the app tells you instead of overwriting anything. Use the scan icon to read a barcode. Only when you look up the name does your Home Assistant ask Open Food Facts.
-- **Alltagshub:** the complete interface with every area, without a second sign-in. The back gesture returns to the app.
-- **More:** open an area directly, choose the start view, switch on the daily overview and sign out.
+**After that** the app opens straight into Alltagshub with every area, just as you know it. There is no Home Assistant menu in the app, and tiles that open Home Assistant dashboards are hidden there. The back gesture closes what is open and then leads to the home page.
+
+**App settings** are in Alltagshub at the very bottom of **More** or behind the three dots at the top. Choose what Alltagshub opens with, switch on the daily overview, put an area on your home screen and sign out.
+
+**Without a connection** the app shows today's tasks and meals and your shopping list. You can still add items and tick them off. Changes wait on the phone and are sent once your home can be reached. If someone else changed the item in the meantime, the app tells you instead of overwriting anything. Ticking off tasks needs a connection. Alltagshub opens by itself once it is back.
 
 **Daily overview:** one notification a day with your tasks, dinner and shopping. You choose the time, Android may deliver it a little later. The lock screen shows no content. It is off at first.
 
@@ -1276,7 +1277,7 @@ With the Android app you have tasks and shopping right on your phone and the com
 
 **Sharing:** Share a shopping note from another app with Alltagshub and choose which lines go on the list.
 
-**Tools on this device** (under More) work without signing in: reading codes, simple reminders and drafts. Drafts stay on the device and are never sent automatically. Saving them encrypted needs a secure screen lock.
+**Tools on this device** (in the app settings) work without signing in: reading codes, simple reminders and drafts. Drafts stay on the device and are never sent automatically. Saving them encrypted needs a secure screen lock.
 
 The app only connects encrypted. It does not accept http:// addresses or self-signed certificates. Installation and privacy: [Android app guide](../android-connect/README.md).
 

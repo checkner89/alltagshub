@@ -49,8 +49,8 @@ public final class DayWidget extends AppWidgetProvider {
         view.setTextViewText(R.id.day_tasks_head,head);view.setTextViewText(R.id.day_items_head,list);
         view.setViewVisibility(R.id.day_items,list.isEmpty()?View.GONE:View.VISIBLE);
         rows(view,TASKS,tasks);rows(view,ITEMS,items);
-        view.setOnClickPendingIntent(R.id.day_tasks,PendingIntent.getActivity(c,2711,MainActivity.open(c,AppPrefs.TODAY),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
-        view.setOnClickPendingIntent(R.id.day_items,PendingIntent.getActivity(c,2712,MainActivity.open(c,AppPrefs.SHOPPING),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
+        view.setOnClickPendingIntent(R.id.day_tasks,PendingIntent.getActivity(c,2711,MainActivity.open(c,"my-tasks"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
+        view.setOnClickPendingIntent(R.id.day_items,PendingIntent.getActivity(c,2712,MainActivity.open(c,"shopping"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
         return view;
     }
     @Override public void onUpdate(Context c,AppWidgetManager manager,int[] ids){

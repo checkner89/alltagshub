@@ -1,6 +1,6 @@
 # Alltagshub for Android
 
-Tasks and shopping right on your phone, and the complete Alltagshub one tap away.
+All of Alltagshub on your phone or tablet. Connect it once with your Home Assistant, then everything happens in the app.
 
 # Android 0.90.0
 
@@ -9,14 +9,14 @@ Test build, not published in the Play Store. The version follows the Home Assist
 ## What you need
 
 - Android 8 or newer with a current Android System WebView.
-- Home Assistant with Alltagshub, reachable at an https address with a certificate that Android trusts. Addresses with http:// and self-signed certificates are not accepted.
+- Home Assistant with Alltagshub 0.90.0 or newer, reachable at an https address with a certificate that Android trusts. Addresses with http:// and self-signed certificates are not accepted.
 
 ## What it does
 
-- **Sign in** on the page of your own Home Assistant. Your permissions in Alltagshub apply.
-- **Today:** your tasks, what was left over and the meals of the day. Ticking off needs a connection.
-- **Shopping:** add and tick off items, also offline. Waiting changes are sent once and never overwrite what someone else changed.
-- **Alltagshub:** the complete interface with the same session, including camera, file upload and downloads.
+- **Connect once:** enter the address of your Home Assistant and sign in there. Your permissions in Alltagshub apply.
+- **All of Alltagshub:** every area with its own navigation, including camera, file upload and downloads. Nothing in the app leads to the interface of Home Assistant.
+- **Without a connection:** today's tasks and meals as last seen, and the shopping list to add and tick off items. Waiting changes are sent once and never overwrite what someone else changed. Alltagshub returns by itself.
+- **App settings** in the menu of Alltagshub: start area, daily overview, shortcuts, tools and sign out.
 - **Daily overview:** one notification a day, off at first.
 - **Widgets** for the day and for quick access, sharing notes to the shopping list and a barcode scanner.
 - **Tools on this device** without an account: text drafts, a local shopping draft, password protected backups and simple reminders.
@@ -41,7 +41,7 @@ Artifacts expire after a while. Please report problems with the beta feedback fo
 - Sign-in uses the official Home Assistant flow with PKCE. The password stays on the page of your Home Assistant, which has no connection into the app.
 - The session and the copy of your day are encrypted with a key in the Android Keystore and kept out of backups. The short-lived access token is never stored.
 - Signing out revokes the session in Home Assistant and removes both.
-- In the full view, only pages of your own server can talk to the app. Links to other sites open in the browser.
+- Only Alltagshub's own start page on your server can talk to the app. It holds no data and runs only its own scripts. Other pages of the server, the interface of Home Assistant included, do not open in the app. Links to other sites open in the browser.
 - Camera images for barcodes are read on the device and not saved. A product name is looked up only when you ask for it, by your Home Assistant.
 - Notifications hide their content on the lock screen.
 

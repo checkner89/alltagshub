@@ -78,9 +78,7 @@ public final class SignInActivity extends ComponentActivity {
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);box.addView(status,ui.wide(6));
         next=ui.button(R.string.sign_in_next,true,this::check);next.setId(R.id.check_address);box.addView(next,ui.wide(20));
         box.addView(ui.text(getString(R.string.sign_in_privacy),Ui.SECOND,R.color.muted),ui.wide(12));
-        MaterialButton browser=ui.button(R.string.open_in_browser,false,()->{URI typed=typed();if(typed!=null)BrowserLink.tab(this,Endpoint.panel(typed.toASCIIString()));});
-        browser.setId(R.id.open_panel);box.addView(browser,ui.wide(28));
-        box.addView(ui.button(R.string.device_tools,false,()->startActivity(new Intent(this,DeviceToolsActivity.class))),ui.wide(4));
+        box.addView(ui.button(R.string.device_tools,false,()->startActivity(new Intent(this,DeviceToolsActivity.class))),ui.wide(28));
         AdaptiveForm.attach(scroll,box);return scroll;
     }
     private LinearLayout page(){

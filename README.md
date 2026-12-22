@@ -174,7 +174,7 @@ Household data is stored locally in Home Assistant. Optional AI services and imp
 
 **Who can use it?** Everyone with a Home Assistant user. Kids get their own simple view, a wall tablet gets its own account and a child lock.
 
-**Is there an app?** Alltagshub runs in the Home Assistant app and in any browser. An Android app with tasks, offline shopping and a home screen widget is available as a [test build](https://github.com/checkner89/alltagshub/blob/main/android-connect/README.md).
+**Is there an app?** Alltagshub runs in the Home Assistant app and in any browser. An Android app with all of Alltagshub, offline shopping and a home screen widget is available as a [test build](https://github.com/checkner89/alltagshub/blob/main/android-connect/README.md).
 
 **What does it cost?** Nothing. No subscription, no locked features.
 

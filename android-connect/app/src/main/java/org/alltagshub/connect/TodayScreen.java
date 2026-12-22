@@ -24,7 +24,7 @@ final class TodayScreen {
     /** A line about the state of the connection, or nothing when all is well. */
     static void status(MainActivity host,Ui ui,List<RowList.Row> rows){
         Household home=host.link.home;Snapshot now=home.snapshot();
-        Runnable again=host.link::refresh,panel=()->host.openPanel("dashboard");
+        Runnable again=host::again,panel=()->host.openPanel("dashboard");
         switch(home.problem()){
             case LOCKED: rows.add(RowList.note("state",ui.string(R.string.state_locked),ui.string(R.string.state_locked_text),ui.string(R.string.open_panel),panel));break;
             case MISSING: rows.add(RowList.note("state",ui.string(R.string.state_missing),ui.string(R.string.state_missing_text),ui.string(R.string.try_again),again));break;
@@ -33,7 +33,19 @@ final class TodayScreen {
             case OFFLINE: rows.add(RowList.note("state",ui.string(R.string.state_offline),
                 now==null?ui.string(R.string.state_offline_empty):ui.string(R.string.state_offline_text,when(home.loadedAt())),ui.string(R.string.try_again),again));break;
             case FAILED: rows.add(RowList.note("state",ui.string(R.string.state_failed),ui.string(R.string.state_failed_text),ui.string(R.string.try_again),again));break;
-            default: if(now==null)rows.add(RowList.note("state",ui.string(R.string.loading),"","",null));
+            default: panel(host,ui,rows,again);
+        }
+    }
+    /** The household answers, but its interface does not. */
+    private static void panel(MainActivity host,Ui ui,List<RowList.Row> rows,Runnable again){
+        PanelScreen.Fault fault=host.panel.fault();String button=ui.string(R.string.try_again);
+        if(fault==null)rows.add(RowList.note("state",ui.string(R.string.panel_loading),"","",null));
+        else switch(fault){
+            case OUTDATED: rows.add(RowList.note("state",ui.string(R.string.state_outdated),ui.string(R.string.state_outdated_text),button,again));break;
+            case CERTIFICATE: rows.add(RowList.note("state",ui.string(R.string.state_failed),ui.string(R.string.sign_in_certificate),button,again));break;
+            case WEB_VIEW: rows.add(RowList.note("state",ui.string(R.string.state_web_view),ui.string(R.string.state_web_view_text),button,again));break;
+            case STOPPED: rows.add(RowList.note("state",ui.string(R.string.state_failed),ui.string(R.string.panel_stopped),button,again));break;
+            default: rows.add(RowList.note("state",ui.string(R.string.state_failed),ui.string(R.string.panel_unreachable),button,again));
         }
     }
     static String when(long time){

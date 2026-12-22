@@ -44,6 +44,7 @@ def targets() -> list[tuple[Path, int | None]]:
         (ROOT / '.github' / 'workflows' / 'android-connect.yml', None),
     ]
     files += [(p, None) for p in sorted(COMPONENT.glob('*.py'))]
+    files += [(COMPONENT / 'app-page.html', None)]
     files += [(p, None) for p in sorted((COMPONENT / 'static').glob('*.js'))]
     return [(p, limit) for p, limit in files if p.exists()]
 
