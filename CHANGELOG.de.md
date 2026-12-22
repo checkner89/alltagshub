@@ -2,6 +2,18 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.89.1
+
+Home Assistant reagiert weiter flüssig, während du ein Fahrzeug mit Foto speicherst.
+
+### Behoben
+
+- **Fahrzeuge:** Fahrzeugfotos werden jetzt im Hintergrund verarbeitet und halten Home Assistant beim Speichern nicht mehr auf.
+
+### Technisches
+
+- Der Regressionstest für die Verarbeitung im Hintergrund deckt jetzt auch Fahrzeuge ab.
+
 ## 0.89.0
 
 Morgen im Blick, Geräte legen Aufgaben an, und aus einer Belohnung wird echte Fernsehzeit. Langsame Wandtablets laufen flüssiger.

@@ -53,7 +53,7 @@ class ReviewContractTests(unittest.TestCase):
 
     def test_avatar_processing_is_offloaded_in_all_async_planning_paths(self):
         for endpoint, expected in (
-            (function("ws_change"), {"add_task", "add_absence", "configure"}),
+            (function("ws_change"), {"add_task", "add_absence", "configure", "change_vehicles"}),
             (function("collection_sync", function("async_setup_entry")), {"collection_tasks"}),
         ):
             with self.subTest(endpoint=endpoint.name):

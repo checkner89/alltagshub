@@ -2,6 +2,18 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.89.1
+
+Home Assistant stays responsive while you save a vehicle with a photo.
+
+### Fixed
+
+- **Vehicles:** Vehicle photos are now processed in the background and no longer hold up Home Assistant while you save.
+
+### Under the hood
+
+- The regression test for background processing now covers vehicles as well.
+
 ## 0.89.0
 
 See tomorrow at a glance, let your devices create tasks and turn a reward into real screen time. Slow wall tablets run more smoothly.
