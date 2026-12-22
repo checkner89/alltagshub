@@ -105,12 +105,16 @@ function liveCamera(p,t,saver,cfg,appendMedia,fallback){
 function today(p){return p.data?.today||isoDay(new Date())}
 
 // ---- entering and leaving -------------------------------------------------
-export async function startWall(p,fromClick=true){
+export function startWall(p,fromClick=true){
  if(!canWall(p))return;
  if(!p.wallMode)clearWall(p);
  const s=state(p);p.wallMode=true;s.saver=false;clearAction(s);s.lastInput=Date.now();s.pinOpen=false;
- if(fromClick){try{if(!p.ownerDocument?.fullscreenElement&&p.requestFullscreen)await p.requestFullscreen({navigationUI:'hide'})}catch{}}
- if(!current(p,s)||!p.wallMode)return;
+ // Ask within the tap, but never wait for the answer: Safari can leave the request open.
+ if(fromClick)try{
+  if(!p.ownerDocument?.fullscreenElement&&p.requestFullscreen)p.requestFullscreen({navigationUI:'hide'})?.then?.(()=>{
+   if(!p.wallMode&&p.ownerDocument?.fullscreenElement===p)p.ownerDocument.exitFullscreen()?.catch?.(()=>{});
+  },()=>{});
+ }catch{}
  keepAwake(p);p.render();
  loadPinStatus(p).then(()=>{if(current(p,s)&&p.wallMode)p.render()});
 }

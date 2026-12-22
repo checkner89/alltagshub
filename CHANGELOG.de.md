@@ -4,15 +4,16 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.89.1
 
-Home Assistant reagiert weiter flüssig, während du ein Fahrzeug mit Foto speicherst.
+Das Wanddisplay öffnet sich in Safari sofort, und Home Assistant reagiert weiter flüssig, während du ein Fahrzeug mit Foto speicherst.
 
 ### Behoben
 
+- **Wanddisplay:** Nach dem Tippen auf „Wandmodus“ öffnet es sich jetzt sofort, auch wenn der Browser die Anfrage nach Vollbild nicht beantwortet. Das konnte in Safari passieren.
 - **Fahrzeuge:** Fahrzeugfotos werden jetzt im Hintergrund verarbeitet und halten Home Assistant beim Speichern nicht mehr auf.
 
 ### Technisches
 
-- Der Regressionstest für die Verarbeitung im Hintergrund deckt jetzt auch Fahrzeuge ab.
+- Regressionstests decken jetzt das Wanddisplay ohne Vollbild-Antwort und die Verarbeitung von Fahrzeugen im Hintergrund ab.
 
 ## 0.89.0
 

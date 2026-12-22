@@ -2918,8 +2918,11 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    document.getElementById('mount').append(h);window.host=h;
   },{fixture,lang});
   await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});
+  // Safari may leave the fullscreen request unanswered. The wall display must appear anyway.
+  await page.evaluate(()=>{window.nativeFullscreen=Element.prototype.requestFullscreen;Element.prototype.requestFullscreen=()=>new Promise(()=>{})});
   await page.locator('.wall-launch').click();
-  await page.locator('.wall').waitFor();
+  await page.locator('.wall').waitFor({timeout:5000});
+  await page.evaluate(()=>{Element.prototype.requestFullscreen=window.nativeFullscreen});
   assert.equal(await page.locator('.wall-person').count(),3);
   assert.equal(await page.locator('.wall-task').count(),5);
   assert.deepEqual(await page.locator('.wall-top [role=alert]').allTextContents(),['2 · Sturm']);

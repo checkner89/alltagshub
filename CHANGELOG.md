@@ -4,15 +4,16 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.89.1
 
-Home Assistant stays responsive while you save a vehicle with a photo.
+The wall display opens right away in Safari, and Home Assistant stays responsive while you save a vehicle with a photo.
 
 ### Fixed
 
+- **Wall display:** It now opens right away when you tap "Wall display", even if the browser does not answer the fullscreen request. This could happen in Safari.
 - **Vehicles:** Vehicle photos are now processed in the background and no longer hold up Home Assistant while you save.
 
 ### Under the hood
 
-- The regression test for background processing now covers vehicles as well.
+- Regression tests now cover the wall display without a fullscreen answer and background processing of vehicles.
 
 ## 0.89.0
 
