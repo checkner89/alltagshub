@@ -2,7 +2,6 @@ package org.alltagshub.connect;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -129,12 +128,12 @@ public final class DeviceToolsActivity extends Activity {
             return;
         }
         if(!LocalReminder.canNotify(this)){
-            new AlertDialog.Builder(this).setMessage(R.string.reminder_blocked).setPositiveButton(android.R.string.ok,null).show();
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(R.string.reminder_blocked).setPositiveButton(android.R.string.ok,null).show();
             return;
         }
         int minutes=ReminderPolicy.MINUTES[reminderDuration.getSelectedItemPosition()];
         if(LocalReminder.remaining(this)>=0){
-            new AlertDialog.Builder(this).setMessage(R.string.reminder_replace)
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(R.string.reminder_replace)
                 .setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(R.string.reminder_start,(d,w)->scheduleReminder(minutes)).show();
         }else scheduleReminder(minutes);
@@ -142,7 +141,7 @@ public final class DeviceToolsActivity extends Activity {
     private void scheduleReminder(int minutes){
         boolean success=LocalReminder.schedule(this,minutes);
         refreshReminder();
-        if(!success)new AlertDialog.Builder(this).setMessage(R.string.reminder_failed).setPositiveButton(android.R.string.ok,null).show();
+        if(!success)new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(R.string.reminder_failed).setPositiveButton(android.R.string.ok,null).show();
     }
     @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] results){
         super.onRequestPermissionsResult(requestCode,permissions,results);
@@ -160,7 +159,7 @@ public final class DeviceToolsActivity extends Activity {
         }catch(RuntimeException e){Toast.makeText(this,R.string.native_unavailable,Toast.LENGTH_LONG).show();}
     }
     private void resetLocal(Button control){
-        new AlertDialog.Builder(this).setTitle(R.string.local_reset).setMessage(R.string.local_reset_confirm)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.local_reset).setMessage(R.string.local_reset_confirm)
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->{
                 control.setEnabled(false);LocalReminder.cancel(this);refreshReminder();
                 final android.content.Context context=getApplicationContext();
@@ -169,7 +168,7 @@ public final class DeviceToolsActivity extends Activity {
                     try{new ShoppingDraftVault(context).clear();}catch(Exception e){cleared=false;}
                     final boolean success=cleared;runOnUiThread(()->{
                         if(isFinishing()||isDestroyed())return;control.setEnabled(true);
-                        new AlertDialog.Builder(this).setMessage(success?R.string.local_reset_done:R.string.local_reset_partial).setPositiveButton(android.R.string.ok,null).show();
+                        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(success?R.string.local_reset_done:R.string.local_reset_partial).setPositiveButton(android.R.string.ok,null).show();
                     });
                 },"alltagshub-local-reset").start();
             }).show();

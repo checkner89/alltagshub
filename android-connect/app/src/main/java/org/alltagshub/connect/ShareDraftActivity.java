@@ -1,7 +1,7 @@
 package org.alltagshub.connect;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.WindowManager;
@@ -19,7 +19,7 @@ public final class ShareDraftActivity extends Activity {
         String incoming=SharedText.from(getIntent());
         setIntent(new Intent());
         if(incoming==null){
-            dialog=new AlertDialog.Builder(this).setMessage(R.string.native_invalid_text)
+            dialog=new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(R.string.native_invalid_text)
                 .setPositiveButton(android.R.string.ok,(d,w)->finish()).setOnCancelListener(d->finish()).show();
             return;
         }
@@ -44,13 +44,13 @@ public final class ShareDraftActivity extends Activity {
             finish();
         }),ui.wide(4));
         ScrollView scroll=new ScrollView(this);scroll.addView(box);
-        dialog=new AlertDialog.Builder(this).setTitle(R.string.native_share_receive).setView(scroll)
+        dialog=new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.native_share_receive).setView(scroll)
             .setNegativeButton(android.R.string.cancel,(d,w)->finish()).setOnCancelListener(d->finish()).show();
     }
     private void shopping(HomeLink link,List<String> lines){
         dialog.setOnCancelListener(null);dialog.dismiss();
         boolean[] chosen=new boolean[lines.size()];java.util.Arrays.fill(chosen,true);
-        dialog=new AlertDialog.Builder(this).setTitle(R.string.share_shopping)
+        dialog=new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.share_shopping)
             .setMultiChoiceItems(lines.toArray(new String[0]),chosen,(d,index,on)->chosen[index]=on)
             .setNegativeButton(android.R.string.cancel,(d,w)->finish()).setOnCancelListener(d->finish())
             .setPositiveButton(R.string.shopping_add,(d,w)->{
