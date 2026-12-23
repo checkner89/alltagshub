@@ -27,6 +27,8 @@ const MODULES=[
  ['family',['family_enabled'],'Familie','Family','Schule, Termine, Taschengeld und Ziele','School, events, pocket money and goals',false],
  ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
  ['medicine',['medicine_enabled'],'Medikamente','Medicines','Erinnerung, Vorrat und wer was wann gegeben hat','Reminders, stock and who gave what and when',false],
+ ['todos',['todos_enabled'],'Eigene To-do-Listen','Personal to-do lists','Für Arbeit und Privates, nur für dich sichtbar','For work and private things, only you see them',false],
+ ['cycle',['cycle_enabled'],'Zyklustagebuch','Cycle diary','Periode, Befinden und Schätzung, privat für jede Person','Period, how you feel and estimates, private for each person',false],
  ['projects',['projects_enabled'],'Projekte','Projects','Größere Vorhaben mit mehreren Aufgaben','Bigger plans with several tasks',false],
  ['finance',['finance_enabled'],'Finanzen','Finance','Haushaltsbuch, Budgets und Verträge','Household ledger, budgets and contracts',false],
  ['vehicles',['vehicles_enabled'],'Fahrzeuge & Tankbuch','Vehicles & fuel log','Tankungen, Verbrauch und Autowartung','Fuel ups, consumption and car maintenance',false],

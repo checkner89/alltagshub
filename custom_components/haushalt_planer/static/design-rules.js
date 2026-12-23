@@ -1005,6 +1005,8 @@ export const KITCHEN081_CSS = `
 :host main .shopping-workflow-toolbar>.experience-shopping-source[open]:not(#x){padding-bottom:14px}
 :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x){align-self:start;margin:0}
 :host main.experience-shopping-focus>.shopping-quick:not(#x){margin-top:16px}
+/* What follows the add field in shopping mode lies above the cover that hides rows below it. */
+:host main.experience-shopping-focus>.shopping-quick~:is(section,details,div):not(.notice,.error){position:relative;z-index:4}
 :host main .shopping-budget:not(#x){margin-bottom:14px}
 :host main .vehicle-avatar{width:88px;height:88px;object-fit:cover;border-radius:20px}
 :host main .vehicle-profile{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -1578,7 +1580,7 @@ export const POLISH088_CSS=String.raw`
 :host main .meal-list .meal-day-past:not(#x#y){opacity:1}
 :host main.kitchen-meal-page>.weekly-suggestions{margin-top:16px;scroll-margin-top:72px}
 :host main .hp-entry>button:not(#x#y){border-radius:999px;min-height:44px}
-@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% -12px auto;height:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 8px);background:var(--bg);pointer-events:none}}
+@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% -12px auto;height:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 24px);background:var(--bg);pointer-events:none}}
 
 /* Progress hub */
 :host main.progress-page>.challenge-profile.has-ring:not(#x#y){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px}
@@ -2430,6 +2432,97 @@ ${REWARD089_CSS}
 :host main .care-more[open]>summary:not(#x#y){margin-bottom:8px}
 :host main .care-footer{display:flex;flex-wrap:wrap;gap:8px}
 :host main .care-footer>.danger{margin-inline-start:auto}
+/* Cycle diary. Colour is never the only sign: a filled day, a dashed day and a line below mean different things. */
+:host{--cycle:#a8324f;--cycle-soft:#f6dfe4;--cycle-fertile:#1f6f6b}
+:host([data-theme=dark]){--cycle:#f0a3b3;--cycle-soft:#54343b;--cycle-fertile:#8ccfc7}
+@media(prefers-color-scheme:dark){:host(:not([data-theme])){--cycle:#f0a3b3;--cycle-soft:#54343b;--cycle-fertile:#8ccfc7}}
+:host main .cyc-columns{display:grid;gap:16px;align-items:start;min-width:0}
+:host main .cyc-column{display:grid;gap:16px;min-width:0}
+@media(min-width:1100px){:host main .cyc-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+:host main .cycle-view .care-section{gap:12px;min-width:0}
+:host main .cycle-view .care-section>:is(h2,h3,p):not(#x#y){margin:0}
+:host main .cycle-view .care-section>h3:not(#x#y){font-size:var(--fs-title,17px);margin-top:8px}
+:host main .cyc-big{font-size:28px;font-weight:720;letter-spacing:-.02em;line-height:1.1}
+:host main .cyc-phase:not(#x){font-size:var(--fs-title,17px);font-weight:600}
+:host main .cyc-today>small{color:var(--muted);font-size:var(--fs-label,13px);margin-top:-8px}
+:host main .cyc-strip{display:flex;gap:2px;height:20px;align-items:center}
+:host main .cyc-strip i{flex:1 1 0;min-width:0;height:8px;border-radius:3px;background:var(--line)}
+:host main .cyc-strip i.is-past{background:color-mix(in srgb,var(--ink) 30%,var(--surface))}
+:host main .cyc-strip i.is-fertile{box-shadow:0 5px 0 -2px var(--cycle-fertile)}
+:host main .cyc-strip i.is-period{background:var(--cycle)}
+:host main .cyc-strip i.is-today{height:20px;outline:2px solid var(--ink);outline-offset:1px}
+:host main .cyc-month{display:grid;gap:12px;min-width:0}
+:host main .cyc-month-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;text-align:center}
+:host main .cyc-month-head h3:not(#x#y){margin:0;font-size:var(--fs-title,17px)}
+:host main .cyc-step:not(#x#y){width:44px;min-width:44px;padding:0;font-size:22px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:transparent}
+:host main .cyc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+:host main .cyc-weekday{text-align:center;color:var(--muted);font-size:12px;font-weight:600}
+:host main .cyc-day:not(#x#y){position:relative;display:grid;place-items:center;min-width:0;width:100%;min-height:44px;margin:0;padding:0;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font-size:var(--fs-body,15px);font-weight:500;font-variant-numeric:tabular-nums;box-shadow:none}
+:host main button.cyc-day:not(#x#y):not(:disabled):hover{background:var(--soft)}
+:host main .cyc-day:disabled:not(#x#y){opacity:1;color:var(--muted)}
+:host main .cyc-day.is-today:not(#x#y){font-weight:750;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+:host main .cyc-day.is-period:not(#x#y),:host main .cyc-key.is-period{background:var(--cycle-soft);border-color:var(--cycle)}
+:host main .cyc-day.is-spotting:not(#x#y){border:1px dotted var(--cycle)}
+:host main .cyc-day.is-expected:not(#x#y),:host main .cyc-key.is-expected{border:1.5px dashed var(--cycle)}
+:host main .cyc-day.is-fertile::before{content:'';position:absolute;inset:auto 20% 3px;height:3px;border-radius:3px;background:var(--cycle-fertile)}
+:host main .cyc-day.is-ovulation::before{inset:auto calc(50% - 4px) 2px;height:8px;border-radius:50%}
+:host main .cyc-day.has-entry::after{content:'';position:absolute;top:4px;inset-inline-end:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+:host main .cyc-day[aria-pressed=true]:not(#x#y){outline:3px solid var(--accent);outline-offset:-1px}
+:host main .cyc-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:var(--fs-label,13px);color:var(--muted)}
+:host main .cyc-legend>span{display:inline-flex;align-items:center;gap:6px}
+:host main .cyc-key{display:inline-block;box-sizing:border-box;width:16px;height:16px;border:1px solid transparent;border-radius:5px}
+:host main .cyc-key.is-fertile{height:3px;background:var(--cycle-fertile)}
+:host main .cyc-key.has-entry{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+:host main .cyc-entry{gap:20px!important}
+:host main .cyc-entry>h2:focus{outline:none}
+:host main .cyc-faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+:host main .cyc-faces>button:not(#x#y){display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:76px;margin:0;padding:10px 2px;border-radius:14px!important;font-size:12px;line-height:1.25;font-weight:600;white-space:normal}
+:host main .cyc-faces>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent)!important}
+:host main .cyc-face{flex:none;display:inline-grid}
+:host main .cyc-face svg{width:28px;height:28px;display:block}
+:host main .cyc-note textarea:not(#x#y){width:100%;box-sizing:border-box;min-height:72px;margin:0}
+:host main .cyc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+:host main .cyc-tiles .care-section{gap:4px}
+:host main .cyc-tiles small{color:var(--muted);font-size:var(--fs-label,13px)}
+:host main .cyc-tiles strong{font-size:22px;font-weight:700;letter-spacing:-.01em}
+:host main .cyc-bar{display:block;width:var(--length);height:10px;margin:4px 0;border-radius:4px;background:color-mix(in srgb,var(--ink) 16%,var(--surface));overflow:hidden}
+:host main .cyc-bar i{display:block;width:var(--period);height:100%;background:var(--cycle)}
+:host main .cyc-cycle.is-off :is(strong,.cyc-bar){opacity:.6}
+:host main .cyc-person+.cyc-person{padding-top:12px;border-top:1px solid var(--line)}
+:host main .care-view>.pageintro>.head:empty{display:none}
+:host main .cyc-back:not(#x#y){justify-self:start;margin:0;min-height:44px;padding:0 16px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:var(--surface);color:var(--ink);font-size:var(--fs-label,13px);font-weight:600}
+:host main .cyc-settings>.care-part+.care-part{margin-top:4px;padding-top:16px;border-top:1px solid var(--line)}
+:host main .todo-list-form>.care-hint{margin-top:-8px}
+:host main .cyc-lock .care-given{justify-content:center;background:none;padding:0}
+/* Personal to-do lists. */
+:host main .todo-dot{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+:host main .todo-dot[data-colour=sage]{background:#3f8f78}:host main .todo-dot[data-colour=blue]{background:#3f74c4}:host main .todo-dot[data-colour=violet]{background:#8a62bd}:host main .todo-dot[data-colour=amber]{background:#c08a1e}:host main .todo-dot[data-colour=rose]{background:#c4536b}:host main .todo-dot[data-colour=grey]{background:#80807a}
+:host main .todos-view .care-chips>button:not(#x#y){display:inline-flex;align-items:center;gap:8px;margin:0}
+:host main .todo-lists small{font-size:12px;font-weight:600;color:inherit;opacity:.85;font-variant-numeric:tabular-nums}
+:host main .todo-box{gap:4px}
+:host main .todo-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+:host main .todo-head h2:not(#x#y){margin:0;font-size:var(--fs-headline,20px)}
+:host main .todo-head>button{margin-inline-start:auto}
+:host main .todo-quick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 8px}
+:host main .todo-quick input:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .todo-quick>button:not(#x#y){margin:0}
+:host main .todo-quick .care-chips{grid-column:1/-1}
+:host main .todo-row:not(#x){flex-wrap:wrap;gap:4px 8px;padding:8px 0}
+:host main .todo-row>.care-copy{flex:1 1 120px}
+:host main .todo-row .care-actions{gap:0}
+:host main .todo-check:not(#x#y){flex:none;display:grid;place-items:center;width:44px;min-width:44px;height:44px;margin:0 0 0 -8px;padding:0;border:0;background:transparent!important;box-shadow:none}
+:host main .todo-check>span{display:grid;place-items:center;width:24px;height:24px;box-sizing:border-box;border:2px solid var(--control,var(--muted));border-radius:50%;color:transparent}
+:host main .todo-check svg{width:14px;height:14px}
+:host main .todo-check[aria-checked=true]>span{background:var(--accent);border-color:var(--accent);color:var(--onaccent,#fff)}
+:host main .todo-star:not(#x#y){display:grid;place-items:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;border:0;background:transparent!important;color:var(--muted);box-shadow:none}
+:host main .todo-star[aria-pressed=true]:not(#x#y){color:var(--accent)}
+:host main .todo-star svg{width:20px;height:20px}
+:host main .todo-row.is-done strong{text-decoration:line-through}
+:host main .todo-note{white-space:pre-line}
+:host main .todo-edit:not(#x){display:grid;align-items:stretch;gap:12px}
+:host main .todo-edit .care-fields>label.todo-wide{grid-column:1/-1}
+:host main .todo-edit textarea:not(#x#y){width:100%;box-sizing:border-box;min-height:72px;margin:0}
+:host main .todo-done>button{justify-self:start}
 :host main .care-card{display:grid;min-width:0}
 :host main .care-card>p:not(#x#y){margin:0}
 :host main .room-person{display:grid;gap:12px;padding:4px 0 12px;border-top:1px solid var(--line)}

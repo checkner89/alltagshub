@@ -48,22 +48,22 @@ export function fuelFormat(p,vehicle,metric){
 
 // Draws again whenever the width changes, so text keeps its size on every device.
 // Other pages pass their own rows and label, for example the shopping statistics.
-export function fuelChart(p,t,vehicle,metric,{height=190,rows=fuelSeries(vehicle,metric,p.data.today),label=fuelLabels(t)[metric]}={}){
- const doc=p.ownerDocument,format=fuelFormat(p,vehicle,metric);
+export function fuelChart(p,t,vehicle,metric,{height=190,rows=fuelSeries(vehicle,metric,p.data.today),label=fuelLabels(t)[metric],format=fuelFormat(p,vehicle,metric),scale=null,summary=''}={}){
+ const doc=p.ownerDocument;
  const box=doc.createElement('div');box.className='fuel-chart';box.dataset.fuelMetric=metric;
  if(rows.length<2){const none=doc.createElement('p');none.className='caption';none.textContent=metric==='consumption'?t('Ab drei Volltankungen siehst du hier den Verlauf.','After three full fill ups you see the history here.'):t('Ab zwei Tankungen siehst du hier den Verlauf.','After two fuel ups you see the history here.');box.append(none);return box}
  const make=(tag,attrs={},text)=>{const n=doc.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!=null)n.textContent=text;return n};
  const tip=doc.createElement('div');tip.className='fuel-chart-tip';tip.hidden=true;const tipValue=doc.createElement('strong'),tipDate=doc.createElement('small');tip.append(tipValue,tipDate);
  const live=doc.createElement('span');live.className='sr-only';live.setAttribute('aria-live','polite');
  const values=rows.map(x=>x.value),bars=metric==='cost',low=Math.min(...values),high=Math.max(...values),pad=(high-low)*.15;
- const ticks=chartTicks(bars?0:Math.max(0,low-pad),bars?(high||1):high+pad),bottom=ticks[0],top=ticks.at(-1);
+ const ticks=scale||chartTicks(bars?0:Math.max(0,low-pad),bars?(high||1):high+pad),bottom=ticks[0],top=ticks.at(-1);
  let current=-1,show=()=>{},drawn=0;
  const draw=width=>{
   if(width===drawn)return;drawn=width;box.querySelector('svg')?.remove();
   const labels=ticks.map(v=>format.tick(v,ticks)),left=Math.max(...labels.map(x=>x.length))*7+10,right=12,up=12,down=26,w=width-left-right,h=height-up-down;
   const stamp=x=>Date.parse(x+'T12:00:00Z'),first=stamp(rows[0].at),last=stamp(rows.at(-1).at),band=w/rows.length;
   const xs=rows.map((x,i)=>bars?left+band*(i+.5):left+(last>first?(stamp(x.at)-first)/(last-first):i/(rows.length-1))*w),y=v=>up+h-(v-bottom)/(top-bottom)*h;
-  const svg=make('svg',{viewBox:`0 0 ${width} ${height}`,width,height,role:'img',tabindex:'0','aria-label':label+': '+t('zuletzt ','latest ')+format.value(values.at(-1))+' · '+t('niedrigster Wert ','lowest value ')+format.value(low)+' · '+t('höchster Wert ','highest value ')+format.value(high)});
+  const svg=make('svg',{viewBox:`0 0 ${width} ${height}`,width,height,role:'img',tabindex:'0','aria-label':summary?label+': '+summary:label+': '+t('zuletzt ','latest ')+format.value(values.at(-1))+' · '+t('niedrigster Wert ','lowest value ')+format.value(low)+' · '+t('höchster Wert ','highest value ')+format.value(high)});
   ticks.forEach((v,i)=>{svg.append(make('line',{x1:left,x2:width-right,y1:y(v),y2:y(v),class:'fuel-grid'}),make('text',{x:left-8,y:y(v)+4,'text-anchor':'end'},labels[i]))});
   // As many dates as fit side by side, always with the first and the last one.
   const room=bars?44:72,count=Math.max(2,Math.min(rows.length,Math.floor(w/room)));let edge=-Infinity;
@@ -93,10 +93,10 @@ export function fuelChart(p,t,vehicle,metric,{height=190,rows=fuelSeries(vehicle
  return box;
 }
 
-export function fuelTable(p,t,vehicle,metric,{rows=fuelSeries(vehicle,metric,p.data.today),label=fuelLabels(t)[metric]}={}){
- const doc=p.ownerDocument,format=fuelFormat(p,vehicle,metric),details=doc.createElement('details');details.className='fuel-table';
+export function fuelTable(p,t,vehicle,metric,{rows=fuelSeries(vehicle,metric,p.data.today),label=fuelLabels(t)[metric],format=fuelFormat(p,vehicle,metric),axis=metric==='cost'?t('Monat','Month'):t('Datum','Date')}={}){
+ const doc=p.ownerDocument,details=doc.createElement('details');details.className='fuel-table';
  const summary=doc.createElement('summary');summary.textContent=t('Werte als Tabelle','Values as a table');const table=doc.createElement('table'),head=table.createTHead().insertRow(),body=table.createTBody();
- for(const text of [metric==='cost'?t('Monat','Month'):t('Datum','Date'),label]){const th=doc.createElement('th');th.scope='col';th.textContent=text;head.append(th)}
+ for(const text of [axis,label]){const th=doc.createElement('th');th.scope='col';th.textContent=text;head.append(th)}
  for(const x of [...rows].reverse()){const tr=body.insertRow();tr.insertCell().textContent=format.date(x.at);tr.insertCell().textContent=format.value(x.value)}
  details.append(summary,table);return details;
 }

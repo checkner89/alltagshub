@@ -102,7 +102,8 @@ def clean_entry(payload):
     """What was entered for one day. An empty result removes the day."""
     if not isinstance(payload,dict) or set(payload)-{'flow','feel','energy','sleep','moods','body','intimate','mucus','temp','tests','note','keep'}: raise ValueError('Ungültiger Eintrag.')
     out={}
-    if payload.get('flow'): out['flow']=_whole(payload['flow'],SPOTTING,HEAVY)
+    # 0 is an answer too: no bleeding today, so the period is over.
+    if payload.get('flow') is not None: out['flow']=_whole(payload['flow'],0,HEAVY)
     for key in ('feel','energy','sleep'):
         if payload.get(key): out[key]=_whole(payload[key],1,5)
     for key,allowed in (('moods',MOODS),('intimate',INTIMATE),('tests',TESTS)):
@@ -251,7 +252,7 @@ def statistics(diary,today):
 def view(diary,today):
     use=usual(diary,today)
     return {'settings':deepcopy(diary['settings']),'days':deepcopy(diary['days']),'shares':deepcopy(diary['shares']),'state':state(diary,today),'usual':use,'forecast':forecast(diary,today),
-            'periods':[[a.isoformat(),b.isoformat()] for a,b in periods(diary['days'])],'statistics':statistics(diary,today),'pin':bool(diary['pin']),'reset_at':diary['pin_reset']}
+            'periods':[[a.isoformat(),b.isoformat()] for a,b in periods(diary['days'])],'previews':{x['person']:shared_view(diary,x,today) for x in diary['shares']},'statistics':statistics(diary,today),'pin':bool(diary['pin']),'reset_at':diary['pin_reset']}
 
 
 def shared_view(diary,share,today):
