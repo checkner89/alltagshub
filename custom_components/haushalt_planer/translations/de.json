@@ -98,6 +98,9 @@
       },
       "may_get_up": {
         "name": "{person} darf aufstehen"
+      },
+      "help_call": {
+        "name": "Hilferuf"
       }
     },
     "todo": {
@@ -251,6 +254,16 @@
         "servings": {
           "name": "Portionen",
           "description": "Sonst so viele, wie Personen im Haushalt sind."
+        }
+      }
+    },
+    "call_help": {
+      "name": "Hilfe rufen",
+      "description": "Ruft für eine Person wie der Hilfeknopf auf der Anzeige im Zimmer: Handys der Kontakte, verbundene Haushalte und die gewählten Geräte. Gut für einen Funkknopf am Bett.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Name oder Personen-Entität der Person, die Hilfe braucht."
         }
       }
     }

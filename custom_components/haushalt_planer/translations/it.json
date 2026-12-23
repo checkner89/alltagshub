@@ -98,6 +98,9 @@
       },
       "may_get_up": {
         "name": "{person} può alzarsi"
+      },
+      "help_call": {
+        "name": "Chiama aiuto"
       }
     },
     "todo": {
@@ -251,6 +254,16 @@
         "servings": {
           "name": "Porzioni",
           "description": "Altrimenti il numero di persone in casa."
+        }
+      }
+    },
+    "call_help": {
+      "name": "Chiama aiuto",
+      "description": "Chiama per una persona come il pulsante di aiuto sul display della stanza: telefoni dei contatti, case collegate e dispositivi scelti. Ideale per un pulsante senza fili accanto al letto.",
+      "fields": {
+        "person": {
+          "name": "Persona",
+          "description": "Nome o entità della persona che ha bisogno di aiuto."
         }
       }
     }

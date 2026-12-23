@@ -98,6 +98,9 @@
       },
       "may_get_up": {
         "name": "{person} może wstać"
+      },
+      "help_call": {
+        "name": "Wezwij pomoc"
       }
     },
     "todo": {
@@ -251,6 +254,16 @@
         "servings": {
           "name": "Porcje",
           "description": "Domyślnie liczba osób w domu."
+        }
+      }
+    },
+    "call_help": {
+      "name": "Wezwij pomoc",
+      "description": "Wzywa pomoc dla osoby tak jak przycisk na ekranie w pokoju: telefony kontaktów, połączone domy i wybrane urządzenia. Dobre dla przycisku radiowego przy łóżku.",
+      "fields": {
+        "person": {
+          "name": "Osoba",
+          "description": "Imię lub encja osoby, która potrzebuje pomocy."
         }
       }
     }

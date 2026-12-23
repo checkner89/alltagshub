@@ -98,6 +98,9 @@
       },
       "may_get_up": {
         "name": "{person} may get up"
+      },
+      "help_call": {
+        "name": "Call for help"
       }
     },
     "todo": {
@@ -251,6 +254,16 @@
         "servings": {
           "name": "Servings",
           "description": "Household size by default."
+        }
+      }
+    },
+    "call_help": {
+      "name": "Call for help",
+      "description": "Rings for a person like the help button on the room display: phones of the contacts, connected households and the chosen devices. Good for a radio button beside the bed.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Name or person entity of the person who needs help."
         }
       }
     }

@@ -5,7 +5,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util, slugify
-from . import care
+from . import care,links
 from .entity import CARE_SIGNAL, HouseholdMetric
 from .metrics import BINARY_DEFS
 
@@ -25,6 +25,14 @@ async def async_setup_entry(hass,entry,async_add_entities):
         if new: async_add_entities([MayGetUp(rt,entry,person,wanted[person]) for person in new])
     rooms_changed()
     entry.async_on_unload(async_dispatcher_connect(hass,CARE_SIGNAL,rooms_changed))
+    calling=[]
+    @callback
+    def help_changed():
+        """The call for help appears once somebody in this home can call or be called."""
+        if calling or not (care.callers(rt['care']) or any(x['kind']=='help' for link in rt['links']['links'].values() for x in link['inbox'].values())): return
+        calling.append(True); async_add_entities([HelpCall(rt,entry)])
+    help_changed()
+    entry.async_on_unload(async_dispatcher_connect(hass,CARE_SIGNAL,help_changed))
 
 class HouseholdBinarySensor(HouseholdMetric,BinarySensorEntity):
     def __init__(self,rt,entry,key,slug,icon):
@@ -33,6 +41,27 @@ class HouseholdBinarySensor(HouseholdMetric,BinarySensorEntity):
     @property
     def is_on(self):
         return self.metric_value
+
+class HelpCall(BinarySensorEntity):
+    """On while somebody called for help and nobody answered yet, here or in a connected household."""
+    _attr_should_poll=False
+    _attr_has_entity_name=True
+    _attr_translation_key='help_call'
+    _attr_icon='mdi:hand-wave'
+    def __init__(self,rt,entry):
+        self._rt=rt; self._attr_unique_id=f'{entry.entry_id}_help_call'; self.entity_id='binary_sensor.alltagshub_help_call'
+    @property
+    def is_on(self):
+        now=dt_util.now()
+        return bool(care.ringing(self._rt['care'],now)) or any(links.call_active(x,now) and not x['coming'] for x in self._rt['links']['calls'].values())
+    async def async_added_to_hass(self):
+        self._last=self.is_on
+        self.async_on_remove(async_track_time_change(self.hass,self._tick,second=5))
+        self.async_on_remove(async_dispatcher_connect(self.hass,CARE_SIGNAL,self._tick))
+    @callback
+    def _tick(self,now=None):
+        value=self.is_on
+        if value!=self._last: self._last=value; self.async_write_ha_state()
 
 class MayGetUp(BinarySensorEntity):
     """On while the person may be up. Made for a night light that follows the clock beside the bed."""
