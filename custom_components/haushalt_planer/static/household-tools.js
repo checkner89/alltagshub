@@ -294,6 +294,9 @@ function openTools(panel,t,area,title,lang,initial=0){
   const draft=node(receipt,'div');draft.className='hp-draft';
   const provider=prefs.ai_text_entity;
   const ai=prefs.receipt_ai&&prefs.ai_enabled&&provider&&((panel.hass.states?.[provider]?.attributes?.supported_features||0)&3)===3?field(receipt,t('Foto einmalig an KI senden','Send photo once to AI')+' · '+provider,'checkbox'):null;
+  // Separate pieces, so that every language can translate each of them.
+  const outcome=({count,gap},none)=>[...(count?[count+' '+(count===1?t('Artikel erkannt. Bitte prüfen.','item found. Please check it.'):t('Artikel erkannt. Bitte prüfen.','items found. Please check them.'))]:[none]),
+    ...(count&&gap?[' ',t('Die Preise passen nicht ganz zum Bonbetrag. Abweichung:','The prices do not quite match the receipt total. Difference:'),' '+money(Math.abs(gap))]:[])];
   const scan=async()=>{
    const f=photo.files[0];if(!f)fail(t('Wähle zuerst ein Foto.','Choose a photo first.'));
    const page=dialog.ownerDocument,consent=!!ai?.checked;if(ai)ai.checked=false;
@@ -312,16 +315,15 @@ function openTools(panel,t,area,title,lang,initial=0){
     fail(e?.code==='photo_unreadable'?t('Dieses Foto lässt sich nicht öffnen. Nimm ein JPG oder PNG.','This photo cannot be opened. Use a JPG or PNG.'):t('Dieses Gerät kann das Foto nicht lesen. Füge den Bontext ein oder trage die Artikel von Hand ein.','This device cannot read the photo. Paste the receipt text or enter the items by hand.'));
    }
    check();photo.value='';raw.value=text;
-   const {count,gap}=review(found);if(count)draft.scrollIntoView?.({block:'start'});
-   // Separate pieces, so that every language can translate each of them.
+   const result=review(found);if(result.count)draft.scrollIntoView?.({block:'start'});
    return [...(aiFailed?[t('Die KI konnte den Bon nicht auswerten. Er wurde auf deinem Gerät gelesen.','The AI could not read the receipt. It was read on your device.'),' ']:[]),
-    ...(count?[count+' '+t('Artikel erkannt. Bitte prüfen.','items found. Please check them.')]:[t('Keine Artikel erkannt. Fotografiere den Bon noch einmal, glatt, hell und möglichst groß im Bild.','No items found. Take the photo again with the receipt flat, well lit and filling the picture.')]),
-    ...(count&&gap?[' ',t('Die Preise passen nicht ganz zum Bonbetrag. Abweichung:','The prices do not quite match the receipt total. Difference:'),' '+money(Math.abs(gap))]:[])];
+    ...outcome(result,t('Keine Artikel erkannt. Fotografiere den Bon noch einmal, glatt, hell und möglichst groß im Bild.','No items found. Take the photo again with the receipt flat, well lit and filling the picture.'))];
   };
-  act(receipt,ai?t('Foto auswerten','Read photo'):t('Foto lesen','Read photo'),scan);
+  const make=bar(receipt);
+  act(make,ai?t('Foto auswerten','Read photo'):t('Foto lesen','Read photo'),scan);
   // Without a choice to make, picking the photo is enough.
   if(!ai)photo.addEventListener('change',()=>{if(photo.files.length)void run(scan)});
-  button(receipt,t('Entwurf aus Text erstellen','Make draft from text'),()=>review());
+  act(make,t('Entwurf aus Text erstellen','Make draft from text'),()=>outcome(review(),t('Keine Artikel gefunden.','No items found.')));
   receipt.append(draft);
   function review(aiDraft){
    draft.replaceChildren();
@@ -330,7 +332,7 @@ function openTools(panel,t,area,title,lang,initial=0){
    const stamp=raw.value.match(/\b(\d{1,2})[./ ] ?(\d{1,2})[./] ?(20\d{2}|\d{2})\b/);
    if(parsed.date)date.value=parsed.date;
    else if(stamp)date.value=stamp[3].padStart(4,'20')+'-'+stamp[2].padStart(2,'0')+'-'+stamp[1].padStart(2,'0');
-   const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI(?: ?(?:S[ÜU]D|NORD))?|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
+   const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI(?:\s*(?:S[ÜU]D|NORD))?|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
    store.value=d.stores.find(s=>normalized(parsed.store||raw.value.slice(0,200)).includes(normalized(s.name)))?.id||'';
    const items=node(draft,'div'),lines=[];items.className='hp-draft';
    const refresh=()=>lines.forEach(x=>x.match());store.onchange=market.onchange=refresh;
@@ -338,8 +340,8 @@ function openTools(panel,t,area,title,lang,initial=0){
     const row=node(items,'article'),name=field(row,t('Artikel','Item'),'text',item.name||''),line=bar(row),
      qty=number(line,t('Menge','Quantity'),item.quantity||1,.001,'0.001'),
      unit=select(line,t('Einheit','Unit'),[['piece',t('Stück','pieces')],['pack',t('Packung','pack')],...['kg','g','l','ml'].map(u=>[u,u])]),
-     cost=number(line,t('Positionspreis (€)','Line total (€)'),item.cents?price(item.cents):'',.01,'.01');
-    unit.value=item.unit||'piece';
+     cost=number(line,t('Preis (€)','Price (€)'),item.cents?price(item.cents):'',.01,'.01');
+    line.className='hp-receipt-numbers';unit.value=item.unit||'piece';
     const product=picker(row,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
     const suggest=button(row,'',()=>{product.value=suggest.dataset.product;suggest.hidden=true});
     // A number this shop printed before brings back the name and product that were confirmed then.

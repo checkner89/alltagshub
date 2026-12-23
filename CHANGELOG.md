@@ -25,6 +25,7 @@ Medicines, a cycle diary, personal to-do lists and a display by the bed. Receipt
 - **Receipts:** Article numbers are recognised and remembered. A name you corrected once is filled in by itself next time, and the same item scanned twice becomes one line.
 - **Wall display:** E-ink displays get pure black on white without shadows and motion.
 - **Header:** Menu, theme and "…" look the same in light and dark. Only the plus button is filled.
+- **Receipts:** On phones the list of recognised items is much shorter. Amount, unit and price share one line. The message above also follows items you enter as text.
 - **Shopping list:** The shopping budget is easier to read. The total and what is still available are at the top, amount and button share one line, and the monthly budget is folded away.
 
 ### Fixed

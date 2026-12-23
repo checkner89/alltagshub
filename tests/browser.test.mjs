@@ -1540,6 +1540,8 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    assert.equal(await page.evaluate(()=>window.toolsCalls.length),asked);
    await main.locator('textarea').fill(t('REWE 28.11.2026\n2 x Joghurt 2,40 A\nSUMME 2,30','REWE 28.11.2026\n2 x Yogurt 2.40 A\nTOTAL 2.30'));
    await main.getByText(t('Entwurf aus Text erstellen','Make draft from text')).click();
+   // The message follows the text, not the photo read before.
+   await main.getByText(t('1 Artikel erkannt. Bitte prüfen.','1 item found. Please check it.')).waitFor();
    await main.getByText(t('Berechnet','Calculated'),{exact:false}).scrollIntoViewIfNeeded();
    await main.getByRole('button',{name:/^(Zuordnen|Match) · /}).click();
    await shot('receipt-review-mobile');

@@ -1267,7 +1267,11 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body>*{flex-shrink:0}
 .hp-dialog *{box-sizing:border-box;min-width:0;max-width:100%}
 .hp-dialog .hp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.hp-dialog>.hp-bar{justify-content:space-between}
+.hp-dialog>.hp-bar{justify-content:space-between;flex-wrap:nowrap}
+.hp-dialog>.hp-bar>:is(h2,h3){flex:1 1 auto}
+.hp-dialog>.hp-bar>button{flex:none;white-space:nowrap;overflow-wrap:normal}
+.hp-dialog .hp-receipt-numbers{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1fr);align-items:end;gap:8px}
+.hp-dialog .hp-receipt-numbers label{margin:0}
 .hp-dialog .hp-draft{display:grid;gap:12px}
 .hp-dialog .hp-draft>button{justify-self:start}
 .hp-dialog .hp-draft>:is(:empty,[hidden]){display:none}
@@ -1286,6 +1290,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);min-height:44px;padding:10px;border-radius:12px;margin-top:4px}
 .hp-dialog textarea{min-height:90px;resize:vertical}
 .hp-dialog .hp-bar label{flex:1 1 155px}
+.hp-dialog .hp-draft>.hp-bar{align-items:end}
 .hp-dialog .hp-check{display:flex;align-items:center;gap:12px;font-size:15px;min-height:44px}
 .hp-dialog .hp-check input{order:-1;width:22px;height:22px;min-height:0;flex:none;accent-color:var(--accent)}
 .hp-dialog button,.hp-entry button,.hp-dialog summary,.org-family-timers>summary{min-height:44px;cursor:pointer;font-size:15px;font-weight:600;white-space:normal;overflow-wrap:anywhere}
