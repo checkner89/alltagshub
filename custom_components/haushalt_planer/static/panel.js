@@ -27,6 +27,7 @@ import {installAppMode} from './app-mode.js?v=0.90.0';
 import {installRenderPass} from './render-pass.js?v=0.90.0';
 import {installHomeDevices} from './home-devices.js?v=0.90.0';
 import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.90.0';
+import {askEarly} from './early-data.js?v=0.90.0';
 import {setDateLanguage} from './design-system.js?v=0.90.0';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
@@ -50,6 +51,7 @@ class HouseholdHost extends HTMLElement {
     syncHaChrome() {this.innerPanel?.toggleAttribute('data-ha-docked',this._narrow===false&&this._hass?.dockedSidebar!=='always_hidden');}
     set hass(h) {
         const oldHass=this._hass;
+        if(!oldHass)askEarly(h?.connection);
         const identityChanged=!!oldHass&&(oldHass?.user?.id!==h?.user?.id||oldHass?.user?.is_admin!==h?.user?.is_admin);
         this._hass=h;
         this.syncHaChrome();
@@ -90,6 +92,8 @@ class HouseholdHost extends HTMLElement {
             const old=this.innerPanel;
             const next=document.createElement('haushalt-panel-'+locale+'-v049');
             this.locale=locale;
+            // So that this device can fetch the next version before it is needed.
+            try{localStorage.setItem('alltagshub-start',JSON.stringify({lang:locale,version:'0.90.0'}))}catch{}
             if(old&&!identityChanged){for(const k of ['accessSession','settingsReturnTab','accessGate','accessDeviceState','accessLastTouch','accessError','tab','filter','weekStart','selectedDay','editTab','statsPeriod','conflict','draft','draftBaseline','data','token','unlockUntil','wizard','guideOffered','pendingEdit','demoActive','demoPage','demoWeek','demoDone','demoState','demoCounter','demoBase','templateQuery','templateGroup','templateSelected','kitchenList','kitchenIngredientList','kitchenProductDraft','shoppingSource','shoppingNative','shoppingNativeLoaded','shoppingDraft','pantryDraft','pantryFilter','pantryQuery','recipeDraft','recipeEditing','recipeSelected','recipeQuery','recipeCategory','recipeCategoryList','recipeFavorites','recipeServings','recipeBaseOverride','recipeChecked','recipeCooking','recipeCookStep','importImages','importProgress','importResume','recipeItems','recipeTotal','recipePage','recipeDetail','recipePictures','importReport','importStatus','mealWeek','mealRows','mealEvents','mealDraft','mealQuery','mealRecipes','mealRecipePage','mealRecipeTotal','mealError','mealExternalError','mealPickerOpen','roomFilter','catalogRoom','catalogQuery','catalogStatus','catalogPriority','catalogProject','focusFilter','myTaskFilter','searchQuery','searchKind','openChecklists','templateRoom','ingredientReport','maintenanceDraft','maintenanceCompletion','maintenanceHistory','maintenanceFilter','maintenanceRoom','backupScope','backupPreview','backupSession','backupProgress','backupResume','backupBytes','importBytes','dashboardLayout','dashboardDraft','dashboardLoaded','dashboardInitialized','dashboardError','areaCatalog','areaEntities','areaError','areaLoaded','settingOpen','customPageId'])next[k]=old[k];}
             this.uiLang=lang;this.detachI18n?.();this.detachI18n=null;
             if(lang!=='de'&&lang!=='en'){const epoch=this.loadEpoch;loadDictionary(lang,'0.90.0').then(dict=>{if(this.innerPanel===next&&this.loadEpoch===epoch&&next.shadowRoot)this.detachI18n=attachTranslator(next.shadowRoot,dict)}).catch(()=>{});}

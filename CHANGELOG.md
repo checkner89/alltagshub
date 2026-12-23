@@ -20,6 +20,8 @@ The Android app is now all of Alltagshub. Connect it once with your Home Assista
 
 ### Improved
 
+- **Tasks:** When a recurring task is due again, it replaces the older open one instead of appearing twice. The older one stays in the history as skipped and can be reactivated.
+- **Speed:** Alltagshub loads together with Home Assistant instead of after it and asks for your household right away. Devices that use Alltagshub fetch a new version in the background, so the first start after an update takes about half the time.
 - **Rewards:** After showing the guest Wi-Fi access, keyboard and screen reader stay at the right place.
 - **Phones:** On very narrow phones the labels in the bottom bar no longer break inside a word.
 - **Android app:** New design in the Alltagshub colours, in light and dark. The back gesture closes what is open and then leads to the home page.

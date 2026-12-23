@@ -296,7 +296,7 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 
 ![Select an absence date range in the calendar](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-absence-range-mobile.png)
 
-**Overdue recurring tasks:** In the full task editor under scheduling, choose **When overdue**: **Keep open** (default), **Reschedule** (same person), **Redistribute** (an eligible person) or **Skip** (not counted as completed). Automatic rescheduling tries available, allowed days in the current week without duplicating an occurrence; when no safe slot is available, the task stays open. Manually adjusted occurrences are not automatically changed. One-time tasks and device-only triggers do not use automatic recovery.
+**Overdue recurring tasks:** In the full task editor under scheduling, choose **When overdue**: **Keep open** (default), **Reschedule** (same person), **Redistribute** (an eligible person) or **Skip** (not counted as completed). Automatic rescheduling tries available, allowed days in the current week without duplicating an occurrence; when no safe slot is available, the task stays open. Manually adjusted occurrences are not automatically changed. One-time tasks and device-only triggers do not use automatic recovery. When the same task is due again, it replaces the older open occurrence, so "Sweep the stairs" never appears twice. The older one stays in the history as skipped and can be reactivated.
 
 **Task menus:** **Catch up** and **⋯** open a small menu next to the task, and the row stays where it is. A click elsewhere closes it. For overdue tasks, skipping lives only under **Catch up**, not twice in the **⋯** menu.
 

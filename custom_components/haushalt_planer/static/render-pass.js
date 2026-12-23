@@ -13,7 +13,11 @@ export function installRenderPass(Panel,locale){
   const win=this.ownerDocument?.defaultView,now=()=>win.performance.now();
   const time=this.isConnected&&this.data&&!this.ownerDocument.hidden&&win?.requestAnimationFrame&&win.performance&&(!timed||now()-timed>10000);
   const start=time?now():0;if(time)timed=start||1;
+  // Before the very first page there is no design yet and the empty element has no size of its own.
+  const bare=this.isConnected&&!this.clientWidth&&!this.shadowRoot?.firstElementChild&&!this.style.display;
+  if(bare)this.style.display='block';
   this.renderPass=this.isConnected&&this.clientWidth>0?{width:this.getBoundingClientRect().width,geometry:measureViewport(this)}:{};
+  if(bare)this.style.display='';
   try{return render.apply(this,args)}
   finally{
    this.renderPass=null;

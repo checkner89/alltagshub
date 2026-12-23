@@ -2,7 +2,9 @@
 // The app supplies the session through its bridge. Without the app this page does nothing.
 import {AppConnection,applyStates} from './app-connection.js?v=0.90.0';
 import {allowedAndroidView} from './android-route.js?v=0.90.0';
-import './panel.js?v=0.90.0';
+import {askEarly,earlyAnswers,watchVersion} from './early-data.js?v=0.90.0';
+// Not awaited: the connection is made while the interface is still on its way.
+const panel=import('./panel.js?v=0.90.0');panel.catch(()=>{});
 const win=window,doc=document,app=win.alltagshubApp;
 const german=String(win.navigator.language).startsWith('de'),notice=doc.getElementById('notice');
 const say=(de,en)=>{notice.textContent=german?de:en;notice.hidden=false};
@@ -27,37 +29,47 @@ function start(){
  const token=force=>new Promise(resolve=>{waiting?.(null);waiting=resolve;post({type:'token',force:!!force})});
  const connection=new AppConnection({url:win.location.origin.replace(/^http/,'ws')+'/api/websocket',token});
  const dark=win.matchMedia('(prefers-color-scheme:dark)');
- const host=doc.createElement('haushalt-planer-panel-v049');
  const hass={states:{},services:{},devices:{},entities:{},panels:{},config:{},user:null,language:win.navigator.language,locale:{language:win.navigator.language},connection,
   callWS:message=>connection.sendMessagePromise(message),hassUrl:(path='')=>new URL(path,win.location.origin).href,
   alltagshubApp:Object.freeze({settings:()=>post({type:'settings'}),open:url=>post({type:'open',url})})};
- let timer=null,shown=false;
+ let timer=null,host=null,loaded=false;
  const update=()=>{
-  if(!hass.user)return;
+  if(!loaded)return;
+  const added=!host;host??=doc.createElement('haushalt-planer-panel-v049');
   host.hass={...hass,themes:{darkMode:dark.matches}};
-  if(!shown){shown=true;doc.body.append(host)}
+  if(added)doc.body.append(host);
  };
  // Sensors can change many times a second. The panel hears about it a few times at most.
  const soon=()=>{timer??=win.setTimeout(()=>{timer=null;update()},300)};
  const optional=request=>hass.callWS(request).catch(()=>null);
  const load=async()=>{
-  const [user,config,language,services,devices,entities]=await Promise.all([hass.callWS({type:'auth/current_user'}),hass.callWS({type:'get_config'}),
-   optional({type:'frontend/get_user_data',key:'language'}),optional({type:'get_services'}),optional({type:'config/device_registry/list'}),optional({type:'config/entity_registry/list_for_display'})]);
+  const [user,config,language]=await Promise.all([hass.callWS({type:'auth/current_user'}),hass.callWS({type:'get_config'}),
+   optional({type:'frontend/get_user_data',key:'language'})]);
   hass.user=user;hass.config=config;
   const chosen=language?.value?.language||win.navigator.language;
   hass.language=chosen;hass.locale={...language?.value,language:chosen};doc.documentElement.lang=chosen;
+ };
+ // Long lists that only some areas need. They must not hold up the first page.
+ const rest=async()=>{
+  const [services,devices,entities]=await Promise.all([optional({type:'get_services'}),optional({type:'config/device_registry/list'}),optional({type:'config/entity_registry/list_for_display'})]);
   if(services)hass.services=services;
   if(devices)hass.devices=Object.fromEntries(devices.map(x=>[x.id,x]));
   if(entities)hass.entities=Object.fromEntries((entities.entities||[]).map(x=>[x.ei,{entity_id:x.ei,device_id:x.di,area_id:x.ai,hidden:!!x.hb}]));
   update();
  };
- let first=true,fresh=true;
+ let fresh=true,states=null;
+ // The states belong to the first page as well. The subscription outlives a break of the connection.
+ const listen=()=>states??=new Promise((yes,no)=>{connection.subscribeMessage(event=>{hass.states=applyStates(fresh?{}:hass.states,event);fresh=false;yes();soon()},{type:'subscribe_entities'}).catch(error=>{states=null;no(error)})});
  connection.addEventListener('ready',()=>{
-  load().then(async()=>{
-   if(first){first=false;await connection.subscribeMessage(event=>{hass.states=applyStates(fresh?{}:hass.states,event);fresh=false;soon()},{type:'subscribe_entities'})}
-   update();
-  }).catch(()=>{first=true;void connection.check()});
+  // Everything is asked for at once instead of one after the other.
+  const all=[load(),listen(),panel];
+  if(!loaded)askEarly(connection);
+  void rest();
+  // Drawing once with the household is faster than drawing an empty page first. A slow answer does not hold up the page.
+  if(!loaded)all.push(earlyAnswers(connection,1500));
+  Promise.all(all).then(()=>{loaded=true;update()}).catch(()=>void connection.check());
  });
+ watchVersion(connection,'0.90.0',german?'de':'en');
  // After a break the server sends every state again. What it no longer knows must not stay.
  connection.addEventListener('disconnected',()=>{fresh=true;soon()});
  dark.addEventListener('change',update);
@@ -67,7 +79,7 @@ function start(){
  // Ready means that Alltagshub is on the screen, not only that the page has loaded.
  let told=false,colour='';
  const look=()=>{
-  const panel=host.innerPanel,root=panel?.shadowRoot;
+  const panel=host?.innerPanel,root=panel?.shadowRoot;
   if(!told&&root?.querySelector('main,.access-gate,h1,h2')&&(panel.data||panel.accessGate||panel.error)){told=true;notice.hidden=true;post({type:'ready'})}
   const top=root?.querySelector('header')||panel;
   const now=top?/^rgb\((\d+), (\d+), (\d+)\)$/.exec(win.getComputedStyle(top).backgroundColor):null;
@@ -77,10 +89,10 @@ function start(){
  look();
 
  // A widget or shortcut leads to an area. Unsaved input always wins, the same way as for a tap.
- const go=view=>{const panel=host.innerPanel;if(panel&&allowedAndroidView(panel,view))panel.shadowRoot.querySelector('nav.group-nav [data-action="'+view+'"]')?.click()};
+ const go=view=>{const panel=host?.innerPanel;if(panel&&allowedAndroidView(panel,view))panel.shadowRoot.querySelector('nav.group-nav [data-action="'+view+'"]')?.click()};
  // The back gesture closes what is open, then leads home. The app hears about it when nothing is left.
  const back=()=>{
-  const panel=host.innerPanel,root=panel?.shadowRoot;
+  const panel=host?.innerPanel,root=panel?.shadowRoot;
   if(!root)return post({type:'back'});
   if(panel.activeDialog){if(panel.activeDialog.finish)panel.activeDialog.finish(null);else root.querySelector('dialog[open] [data-dialog-cancel]')?.click();return}
   const sheet=root.querySelector('[data-mobile-close]');if(sheet)return sheet.click();

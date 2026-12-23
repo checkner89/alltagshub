@@ -1432,6 +1432,24 @@ def overdue_tasks(data,today):
          and (r['task'] in ids or r.get('one_time'))),
         key=lambda r:(r['date'],r['id']))
 
+def drop_superseded(data,today):
+    """A recurring task that is due again replaces its older open occurrences: sweeping the stairs twice makes no sense.
+
+    They stay in the history as skipped. Whoever reactivates one keeps it.
+    """
+    stamp=today.isoformat()
+    recurring={t['id'] for t in data['tasks'] if t.get('mode')!='once' and not t.get('event_only')}
+    latest={}
+    for rows in data['weeks'].values():
+        for r in rows:
+            if r['task'] in recurring and not r.get('one_time') and not r.get('skipped') and not r.get('backlog_archived') and r['date']<=stamp:
+                latest[r['task']]=max(latest.get(r['task'],''),r['date'])
+    changed=False
+    for r in overdue_tasks(data,today):
+        if r.get('one_time') or r.get('review_pending') or r.get('superseded') or r['date']>=latest.get(r['task'],''): continue
+        r.update(skipped=True,superseded=True); changed=True
+    return changed
+
 def recover_overdue(data,today,payload):
     """Recover a validated overdue occurrence without deleting history."""
     row=next((r for r in overdue_tasks(data,today) if r['id']==payload.get('id')),None)
@@ -1567,6 +1585,7 @@ def ensure(data,today):
         data['weeks'][key]=generate(data,week,start=today); changed=True
     changed=ensure_once(data,today) or changed
     changed=ensure_after(data,today,settle_progress=False) or changed
+    changed=drop_superseded(data,today) or changed
     policies={t['id']:t.get('overdue_policy','keep') for t in data['tasks']}
     for row in overdue_tasks(data,today):
         if row.get('review_pending'): continue

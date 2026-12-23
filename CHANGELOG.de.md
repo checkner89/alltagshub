@@ -20,6 +20,8 @@ Die Android-App ist jetzt der ganze Alltagshub. Du verbindest sie einmal mit dei
 
 ### Verbessert
 
+- **Aufgaben:** Ist eine wiederkehrende Aufgabe erneut fällig, ersetzt sie die ältere offene, statt doppelt in der Liste zu stehen. Die ältere bleibt im Verlauf als übersprungen und lässt sich wieder aktivieren.
+- **Tempo:** Alltagshub lädt gleichzeitig mit Home Assistant statt danach und fragt euren Haushalt sofort ab. Geräte, die Alltagshub nutzen, holen eine neue Version im Hintergrund. Der erste Start nach einem Update dauert dadurch etwa halb so lang.
 - **Belohnungen:** Nach dem Anzeigen des WLAN-Zugangs bleiben Tastatur und Screenreader an der richtigen Stelle.
 - **Handy:** Auf sehr schmalen Handys brechen die Beschriftungen der unteren Leiste nicht mehr mitten im Wort um.
 - **Android-App:** Neue Gestaltung in den Farben von Alltagshub, hell und dunkel. Die Zurück-Geste schließt, was offen ist, und führt dann zur Startseite.

@@ -949,6 +949,8 @@ async def async_setup_entry(hass,entry):
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
     await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.90.0',require_admin=False)
+    start_url=URL+'/start.js?v=0.90.0'; frontend.add_extra_js_url(hass,start_url)
+    entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
         if hass.data.get(DOMAIN) is not rt: return
@@ -2515,8 +2517,10 @@ class AppPageView(HomeAssistantView):
     def __init__(self,files): self.files=files
     def page(self,language):
         # All parts at once instead of one after the other: every round trip counts on a phone.
-        names=self.files.imports('app-shell.js','panel.js','panel_de.js' if language.lower().startswith('de') else 'panel_en.js')
-        early=''.join(f'<link rel="modulepreload" href="{URL}/{x}?v={self.files.version}">\n' for x in names)
+        # The few small files that make the connection go first, so that the household is asked for meanwhile.
+        first=self.files.imports('app-shell.js')
+        parts=self.files.imports('panel.js','panel_de.js' if language.lower().startswith('de') else 'panel_en.js')
+        early=''.join(f'<link rel="modulepreload" fetchpriority="{"high" if x in first else "low"}" href="{URL}/{x}?v={self.files.version}">\n' for x in first+[x for x in parts if x not in first])
         return (Path(__file__).parent/'app-page.html').read_text('utf-8').replace('</head>',early+'</head>',1)
     async def get(self,request):
         from aiohttp import web
@@ -2700,6 +2704,8 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'limit','Subscription limit'); return
             connection.subscriptions[msg['id']]=cancel
             connection.send_result(msg['id'])
+            # Something changed between reading the household and listening for changes.
+            if type(p.get('revision')) is int and p['revision']!=rt['data']['revision']: invalidate()
             return
         if action in ('child_help_read','child_help_request','child_help_cancel','child_help_admin_read','child_help_ack'):
             try:
