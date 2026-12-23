@@ -3249,12 +3249,10 @@ Split method	Sposób podziału	Fordelingsmetode	Método de reparto	Metodo di div
 Equal	Po równo	Ligeligt	A partes iguales	In parti uguali	Lika
 Fixed amounts in EUR	Stałe kwoty w EUR	Faste beløb i EUR	Importes fijos en EUR	Importi fissi in EUR	Fasta belopp i EUR
 Percentage	Procent	Procent	Porcentaje	Percentuale	Procent
-Equal: 1 for participants, blank for others. Otherwise enter euros or percentages with up to two decimals.	Po równo: 1 dla uczestników, puste dla pozostałych. W innym przypadku wpisz euro lub procenty z maksymalnie dwoma miejscami po przecinku.	Ligeligt: 1 for deltagere, tomt for andre. Ellers indtastes euro eller procent med højst to decimaler.	A partes iguales: 1 para los participantes, vacío para los demás. Si no, introduce euros o porcentajes con hasta dos decimales.	In parti uguali: 1 per i partecipanti, vuoto per gli altri. Altrimenti inserisci euro o percentuali con al massimo due decimali.	Lika: 1 för deltagare, tomt för övriga. Ange annars euro eller procent med högst två decimaler.
 Split expense	Podziel wydatek	Fordel udgift	Repartir gasto	Dividi spesa	Fördela utgift
 Have you reviewed your monthly budget?	Czy sprawdzono budżet miesięczny?	Har du gennemgået dit månedsbudget?	¿Has revisado tu presupuesto mensual?	Hai controllato il tuo budget mensile?	Har du granskat din månadsbudget?
 Assign each participant uniquely.	Przypisz każdego uczestnika tylko raz.	Tildel hver deltager entydigt.	Asigna cada participante una sola vez.	Assegna ogni partecipante una sola volta.	Tilldela varje deltagare entydigt.
 Restore archived expense sharing for this book?	Przywrócić zarchiwizowany podział wydatków dla tej książki?	Gendan arkiveret udgiftsdeling for dette regnskab?	¿Restaurar el reparto de gastos archivado de este libro?	Ripristinare la divisione spese archiviata per questo libro?	Återställa arkiverad utgiftsdelning för den här boken?
-Enter an amount in euros.	Wpisz kwotę w euro.	Indtast et beløb i euro.	Introduce un importe en euros.	Inserisci un importo in euro.	Ange ett belopp i euro.
 Remove expense split?	Usunąć podział wydatku?	Fjern udgiftsfordelingen?	¿Quitar el reparto del gasto?	Rimuovere la divisione della spesa?	Ta bort utgiftsfördelningen?
 Delete settlement?	Usunąć rozliczenie?	Slet afregning?	¿Eliminar la liquidación?	Eliminare il saldo?	Ta bort uppgörelsen?
 Choose two different people and a date.	Wybierz dwie różne osoby i datę.	Vælg to forskellige personer og en dato.	Elige dos personas distintas y una fecha.	Scegli due persone diverse e una data.	Välj två olika personer och ett datum.
@@ -3266,7 +3264,6 @@ e.g. Water plants	np. Podlać kwiaty	f.eks. Vande planter	p. ej. Regar las plant
 e.g. Milk	np. Mleko	f.eks. Mælk	p. ej. Leche	ad es. Latte	t.ex. Mjölk
 Practice task	Zadanie ćwiczeniowe	Øvelsesopgave	Tarea de práctica	Attività di prova	Övningsuppgift
 Sample item	Przykładowy artykuł	Eksempelvare	Artículo de ejemplo	Articolo di esempio	Exempelvara
-Practice amount in euros	Kwota ćwiczeniowa w euro	Øvelsesbeløb i euro	Importe de práctica en euros	Importo di prova in euro	Övningsbelopp i euro
 Calculate example	Oblicz przykład	Beregn eksempel	Calcular ejemplo	Calcola esempio	Beräkna exempel
 Remaining budget	Pozostały budżet	Resterende budget	Presupuesto restante	Budget rimanente	Återstående budget
 One practice star!	Jedna gwiazdka za ćwiczenie!	Én øvelsesstjerne!	¡Una estrella de práctica!	Una stella di prova!	En övningsstjärna!
@@ -5717,3 +5714,16 @@ Too many people.	Za dużo osób.	For mange personer.	Demasiadas personas.	Troppe
 Too many tasks.	Za dużo zadań.	For mange opgaver.	Demasiadas tareas.	Troppe attività.	För många uppgifter.
 At most 100 rewards are possible.	Możliwe jest najwyżej 100 nagród.	Højst 100 belønninger er mulige.	Como máximo 100 recompensas.	Al massimo 100 premi.	Högst 100 belöningar är möjliga.
 At most 2000 recipes are possible.	Możliwe jest najwyżej 2000 przepisów.	Højst 2000 opskrifter er mulige.	Como máximo 2000 recetas.	Al massimo 2000 ricette.	Högst 2000 recept är möjliga.
+Applies to all amounts. Existing amounts stay the same and are not converted.	Dotyczy wszystkich kwot. Istniejące kwoty pozostają bez zmian i nie są przeliczane.	Gælder for alle beløb. Eksisterende beløb forbliver de samme og omregnes ikke.	Se aplica a todos los importes. Los importes existentes no cambian ni se convierten.	Vale per tutti gli importi. Gli importi esistenti restano uguali e non vengono convertiti.	Gäller alla belopp. Befintliga belopp förblir desamma och räknas inte om.
+Practice amount	Kwota ćwiczebna	Øvebeløb	Importe de práctica	Importo di prova	Övningsbelopp
+Currency	Waluta	Valuta	Moneda	Valuta	Valuta
+Vehicle units	Jednostki dla pojazdów	Enheder for køretøjer	Unidades de los vehículos	Unità per i veicoli	Enheter för fordon
+Kilometres, litres and l/100 km	Kilometry, litry i l/100 km	Kilometer, liter og l/100 km	Kilómetros, litros y l/100 km	Chilometri, litri e l/100 km	Kilometer, liter och l/100 km
+Miles, US gallons and mpg	Mile, galony amerykańskie i mpg	Miles, amerikanske gallons og mpg	Millas, galones estadounidenses y mpg	Miglia, galloni USA e mpg	Miles, amerikanska gallons och mpg
+Miles, litres and UK mpg	Mile, litry i brytyjskie mpg	Miles, liter og britiske mpg	Millas, litros y mpg británicas	Miglia, litri e mpg britanniche	Miles, liter och brittiska mpg
+You can switch at any time, existing entries are shown to match.	Możesz zmienić w każdej chwili, istniejące wpisy są wyświetlane odpowiednio.	Du kan skifte når som helst, eksisterende poster vises tilsvarende.	Puedes cambiar en cualquier momento, las entradas existentes se muestran como corresponde.	Puoi cambiare in qualsiasi momento, le voci esistenti vengono mostrate di conseguenza.	Du kan byta när som helst, befintliga poster visas därefter.
+Every … miles (0 = off)	Co … mil (0 = wył.)	Hver … mile (0 = fra)	Cada … millas (0 = desactivado)	Ogni … miglia (0 = disattivato)	Var … mile (0 = av)
+Trip distance (miles)	Przejechany dystans (mile)	Kørt distance (miles)	Distancia recorrida (millas)	Distanza percorsa (miglia)	Körd sträcka (miles)
+gallons	galony	gallons	galones	galloni	gallons
+Enter an amount like 12.50.	Wpisz kwotę, na przykład 12,50.	Indtast et beløb som 12,50.	Introduce un importe como 12,50.	Inserisci un importo come 12,50.	Ange ett belopp som 12,50.
+Equal: 1 for participants, blank for others. Otherwise enter amounts or percentages with up to two decimals.	Po równo: 1 dla uczestników, puste dla pozostałych. W innym przypadku wpisz kwoty lub procenty z maksymalnie dwoma miejscami po przecinku.	Ligeligt: 1 for deltagere, tomt for andre. Ellers indtastes beløb eller procent med højst to decimaler.	A partes iguales: 1 para los participantes, vacío para los demás. Si no, introduce importes o porcentajes con hasta dos decimales.	In parti uguali: 1 per i partecipanti, vuoto per gli altri. Altrimenti inserisci importi o percentuali con al massimo due decimali.	Lika: 1 för deltagare, tomt för övriga. Ange annars belopp eller procent med högst två decimaler.

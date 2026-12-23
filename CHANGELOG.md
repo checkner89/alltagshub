@@ -2,6 +2,27 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.89.5
+
+Use Alltagshub with your own currency, and with miles and gallons for your car.
+
+### Action needed
+
+- **Vehicles:** Only if your Home Assistant uses miles: Vehicles now shows miles too. Older entries count as kilometres and litres, as their fields said, and are converted. If you typed miles or gallons there anyway, choose kilometres under Vehicle units to see your old numbers again.
+
+### New
+
+- **Currency:** Amounts appear in the currency of your Home Assistant, for example Australian dollars or Swedish kronor. You can also choose one of 68 currencies under Settings → General → Household → Modules & time tracking. Existing amounts stay the same and are not converted.
+- **Vehicles:** Choose kilometres and litres, miles and US gallons with mpg, or miles and litres with UK mpg. Electric cars show mi/kWh. Existing entries are shown to match, and you can switch at any time.
+
+### Improved
+
+- **Receipts:** Dollar, pound, krona and other signs are recognised, as are gallons on fuel receipts. With US units, the month comes first in dates.
+
+### Fixed
+
+- **Vehicles:** An odometer sensor that counts in miles is now converted correctly. Until now its number was taken as kilometres.
+
 ## 0.89.4
 
 Medicines, a cycle diary, personal to-do lists and a display by the bed. Receipts are read from further away and show how prices change.

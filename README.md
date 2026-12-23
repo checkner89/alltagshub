@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.89.4-115e55" alt="Version 0.89.4">
+<img src="https://img.shields.io/badge/Version-0.89.5-115e55" alt="Version 0.89.5">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -119,6 +119,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 - **One calendar:** your HA calendars, meal plan, tasks, and school holidays and public holidays for all 16 German states and 16 more countries. Filter appointments by calendar or title, as a week plan, a list or by calendar. Hide events that others in your household should not see.
 - **Move in easily:** bring people, tasks, points and rewards over from KidsChores, ChoreOps or Family Hub, with a preview first. Take over lists from Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do or any other HA to-do list, or paste a list copied out of Cozi.
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
+- **In your currency:** 68 currencies, taken from Home Assistant or chosen by you. Vehicles also count in miles, gallons and mpg.
 - **Easy to set up:** a short assistant picks up your HA persons, features, starter chores and calendars. First steps on the start page then guide you through the areas you chose.
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
 - **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, medicine reminders, personal to-do lists, cycle diary, displays by the bed, pets, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.

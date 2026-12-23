@@ -1,8 +1,12 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {readPhoto} from './photo-text.js?v=0.89.4';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.89.4';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.89.4';
+import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.89.5';
+import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.89.5';
+import {readPhoto} from './photo-text.js?v=0.89.5';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.89.5';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.89.5';
+const TOTAL_PAID=new RegExp('(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\\s*[:=]?\\s*'+MONEY_MARK+'?\\s*(\\d{1,5}[.,]\\d{2})\\b','i');
+const MARKED_AMOUNT=new RegExp('\\b(\\d{1,5}[.,]\\d{2})\\s*'+MONEY_MARK+'(?!\\s*\\/)','i');
 const installed=new WeakSet();
 const records=new WeakMap();
 const TEMPLATES=[['oil','Ölwechsel','Oil change',12,15000],['inspection','Inspektion','Service inspection',24,30000],['mot','Hauptuntersuchung (TÜV)','Roadworthiness test',24,0],['tyres','Reifenwechsel','Tyre change',6,0],['brake_fluid','Bremsflüssigkeit','Brake fluid',24,0]];
@@ -22,10 +26,10 @@ function input(p,type,value,attrs={}){const i=el(p,'input');i.type=type;i.value=
 function select(p,options,value){const s=el(p,'select');for(const [v,n] of options){const o=el(p,'option',n);o.value=v;s.append(o)}s.value=value??'';s.addEventListener('change',e=>e.stopPropagation());s.addEventListener('input',e=>e.stopPropagation());return s}
 function enabled(p){return p.data?.preferences?.vehicles_enabled===true&&!p.data?.access?.restricted}
 function admin(p){return !!p.hass?.user?.is_admin}
-function money(p,cents){return new Intl.NumberFormat(p.getAttribute('lang')==='en'?'en-GB':'de-DE',{style:'currency',currency:'EUR'}).format((cents||0)/100)}
+function money(p,cents){return formatMoney((cents||0)/100,p.getAttribute('lang')==='en'?'en-GB':'de-DE')}
 function num(p,v,digits=0){return v==null?'–':new Intl.NumberFormat(p.getAttribute('lang')==='en'?'en-GB':'de-DE',{maximumFractionDigits:digits,minimumFractionDigits:digits}).format(v)}
-function liveOdometer(p,v){const state=p.hass?.states?.[v.odometer_entity]?.state,value=Number(state);return v.odometer_entity&&Number.isFinite(value)&&value>=0?Math.round(value):v.odometer}
-function euroToCents(text){const s=String(text??'').trim().replace(/\s|€/g,'').replace(',','.');if(!/^\d{1,6}(\.\d{1,2})?$/.test(s))return null;return Math.round(Number(s)*100)}
+function liveOdometer(p,v){const s=p.hass?.states?.[v.odometer_entity],value=Number(s?.state);return s&&Number.isFinite(value)&&value>=0?sensorKm(value,s.attributes?.unit_of_measurement):v.odometer}
+function euroToCents(text){const s=withoutSign(text).replace(',','.');if(!/^\d{1,7}(\.\d{1,2})?$/.test(s))return null;return Math.round(Number(s)*100)}
 function decimal(text){const s=String(text??'').trim().replace(',','.');const n=Number(s);return s&&Number.isFinite(n)?n:null}
 function odometerSensors(p){return Object.entries(p.hass?.states||{}).filter(([id,s])=>id.startsWith('sensor.')&&['km','mi'].includes(s?.attributes?.unit_of_measurement)).map(([id,s])=>[id,(s.attributes.friendly_name||id)]).sort((a,b)=>a[1].localeCompare(b[1])).slice(0,200)}
 
@@ -101,13 +105,14 @@ export function parseFuelReceipt(text){
  const raw=String(text||'').slice(0,24000),result={};
  const date=raw.match(/\b(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})\b/);
  if(date){
-  const iso=(date[3].length===2?'20':'')+date[3]+'-'+date[2].padStart(2,'0')+'-'+date[1].padStart(2,'0');
+  const [d,m]=monthFirst()&&date[0].includes('/')?[date[2],date[1]]:[date[1],date[2]];
+  const iso=(date[3].length===2?'20':'')+date[3]+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0');
   if(Number.isFinite(Date.parse(iso))&&new Date(iso).toISOString().startsWith(iso))result.date=iso;
  }
- const quantity=raw.match(/\b(\d{1,4}[.,]\d{1,3}|\d{1,3})\s*(?:l(?:iter)?|kwh|kg)\b/i);
- if(quantity)result.quantity=quantity[1];
- const total=raw.match(/(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\s*[:=]?\s*(?:EUR|€)?\s*(\d{1,5}[.,]\d{2})\b/i);
- const fallback=raw.match(/\b(\d{1,5}[.,]\d{2})\s*(?:EUR|€)(?!\s*\/)/i);
+ const amount=raw.match(/\b(\d{1,4}[.,]\d{1,3}|\d{1,3})\s*(l(?:iter|itres?|iters?)?|gal(?:lons?)?|kwh|kg)\b/i);
+ if(amount){const typed=Number(amount[1].replace(',','.')),own=/^[lg]/i.test(amount[2])?readQuantity(typed,/^g/i.test(amount[2])):typed;result.quantity=own===typed?amount[1]:String(own)}
+ const total=raw.match(TOTAL_PAID);
+ const fallback=raw.match(MARKED_AMOUNT);
  if(total||fallback)result.price=(total||fallback)[1];
  const brand=raw.match(/\b(?:Aral|Shell|JET|Esso|TotalEnergies|Total Tankstelle|AVIA|HEM|OMV|BP|Westfalen|Q1|Star Tankstelle|Agip|Eni|Orlen|Raiffeisen)\b/i);
  if(brand)result.station=brand[0];
@@ -166,7 +171,7 @@ function fuelOptions(p,t,d,box,v,fill){
  choice('style',t('Fahrstil','Driving style'),[['slow',t('Sparsam','Economical')],['normal','Normal'],['fast',t('Sportlich','Sporty')]]);
  flags('streets',[['city',t('Stadt','City')],['land',t('Landstraße','Country road')],['autobahn',t('Autobahn','Motorway')]]);
  flags('extras',[['ac',t('Klimaanlage','Air conditioning')],['heating',t('Heizung','Heating')],['trailer',t('Anhänger','Trailer')]]);
- numeric('trip',t('Tageskilometer','Trip distance (km)'),5000000);
+ numeric('trip',distanceUnit()==='km'?t('Tageskilometer','Trip distance (km)'):t('Gefahrene Meilen','Trip distance (miles)'),5000000);
  const location=input(p,'text',values.location||'',{maxlength:120});bindDraft(values,{location});grid.append(field(p,t('Ort','Location'),location));
  numeric('country',t('Land (1 DE, 2 AT, 3 CH)','Country (1 DE, 2 AT, 3 CH)'),1000);
  numeric('fuelsortid',t('Spritmonitor-Kraftstoff-ID (optional)','Spritmonitor fuel ID (optional)'),1000);
@@ -195,7 +200,7 @@ function vehicleEditor(p,t,r,view){
  const actions=el(p,'div',null,'vehicle-actions');
  actions.append(button(p,t('Abbrechen','Cancel'),()=>{r.draft=null;p.render()}),button(p,t('Speichern','Save'),()=>{
   if(d.uploading)return;
-  const payload={profile_entity:d.profile_entity||'',range_entity:d.range_entity||'',level_entity:d.level_entity||'',status_entity:d.status_entity||'',...(d.newPhoto!==undefined?{photo:d.newPhoto}:{}),action:d.id?'vehicle_edit':'vehicle_add',name:name.value,plate:plate.value,fuel:fuel.value,odometer_entity:entity.value,finance:finance.checked,...(start.value!==''?{start_odometer:Number(start.value)}:{}),...(d.id?{id:d.id,version:d.version}:{})};
+  const payload={profile_entity:d.profile_entity||'',range_entity:d.range_entity||'',level_entity:d.level_entity||'',status_entity:d.status_entity||'',...(d.newPhoto!==undefined?{photo:d.newPhoto}:{}),action:d.id?'vehicle_edit':'vehicle_add',name:name.value,plate:plate.value,fuel:fuel.value,odometer_entity:entity.value,finance:finance.checked,...(start.value!==''?{start_odometer:storedDistance(start.value,d.stored?.start_odometer)}:{}),...(d.id?{id:d.id,version:d.version}:{})};
   send(p,t,payload,t('Fahrzeug gespeichert.','Vehicle saved.'))},'active'));
  if(d.id)actions.append(button(p,t('Fahrzeug löschen','Delete vehicle'),async()=>{if(await p.confirmDialog(t('Fahrzeug mit Tankbuch und Wartung löschen?','Delete vehicle with its fuel log and maintenance?')+'\n'+d.name))send(p,t,{action:'vehicle_delete',id:d.id,confirmation:'DELETE'},t('Fahrzeug gelöscht.','Vehicle deleted.'))},'danger'));
  box.append(actions);view.append(box);name.focus({preventScroll:true});
@@ -204,12 +209,12 @@ function vehicleEditor(p,t,r,view){
 function fuelEditor(p,t,r,view,v){
  const d=r.draft,box=el(p,'section',null,'vehicle-editor');box.append(el(p,'h2',d.id?t('Tankung bearbeiten','Edit fuel up'):t('Tankung erfassen','Add fuel up')));
  const sensor=p.hass?.states?.[v.odometer_entity];
- if(!d.id&&d.odometer==null&&sensor?.attributes?.unit_of_measurement==="km"&&sensor.state.trim()&&Number.isFinite(Number(sensor.state))&&Number(sensor.state)>=0)d.odometer=Math.round(Number(sensor.state));
- const unit=v.unit==='kWh'?'kWh':v.unit==='kg'?'kg':t('Liter','litres');
+ if(!d.id&&d.odometer==null&&['km','mi'].includes(sensor?.attributes?.unit_of_measurement)&&sensor.state.trim()&&Number.isFinite(Number(sensor.state))&&Number(sensor.state)>=0)d.odometer=distance(sensorKm(Number(sensor.state),sensor.attributes.unit_of_measurement));
+ const unit=volumeUnit(v.unit)==='l'?t('Liter','litres'):volumeUnit(v.unit)==='gal'?t('Gallonen','gallons'):v.unit;
  const date=input(p,'date',d.date,{max:p.data.today}),odo=input(p,'number',d.odometer??'',{min:'0',max:'5000000',inputmode:'numeric'}),qty=input(p,'text',d.quantity??'',{inputmode:'decimal'}),price=input(p,'text',d.price??'',{inputmode:'decimal'});
  const fill=select(p,[['full',t('Volltank','Full tank')],['partial',t('Teilbetankung','Partial fill')],['first',t('Erste Tankung','First fill')]],d.fill||'full');
  const station=input(p,'text',d.station||'',{maxlength:'80'}),note=input(p,'text',d.note||'',{maxlength:'300'});
- const grid=el(p,'div',null,'vehicle-fields');grid.append(field(p,t('Datum','Date'),date),field(p,t('Kilometerstand','Odometer'),odo),field(p,t('Menge','Quantity')+' ('+unit+')',qty),field(p,t('Betrag (€)','Amount (€)'),price),field(p,t('Art','Type'),fill),field(p,t('Tankstelle (optional)','Station (optional)'),station),field(p,t('Notiz (optional)','Note (optional)'),note));
+ const grid=el(p,'div',null,'vehicle-fields');grid.append(field(p,t('Datum','Date'),date),field(p,t('Kilometerstand','Odometer'),odo),field(p,t('Menge','Quantity')+' ('+unit+')',qty),field(p,priced(t('Betrag (€)','Amount (€)')),price),field(p,t('Art','Type'),fill),field(p,t('Tankstelle (optional)','Station (optional)'),station),field(p,t('Notiz (optional)','Note (optional)'),note));
  box.append(grid);
  bindDraft(d,{date,odometer:odo,quantity:qty,price,fill,station,note});
  if(!d.id)fuelReceipt(p,t,r,box,{date,odometer:odo,quantity:qty,price,station});
@@ -224,7 +229,7 @@ function fuelEditor(p,t,r,view,v){
  actions.append(button(p,t('Abbrechen','Cancel'),()=>{r.draft=null;p.render()}),button(p,t('Speichern','Save'),async()=>{
   const q=decimal(qty.value),cents=euroToCents(price.value);
   if(!date.value||odo.value===''||q===null||cents===null){r.error=t('Bitte Datum, Kilometerstand, Menge und Betrag eintragen.','Please enter date, odometer, quantity and amount.');p.render();return}
-  const payload={details:d.details,action:d.id?'fuel_edit':'fuel_add',vehicle:v.id,date:date.value,odometer:Number(odo.value),quantity:q,price_cents:cents,fill:fill.value,station:station.value,note:note.value,...(d.id?{id:d.id,version:d.version}:{})};
+  const payload={details:{...d.details,...(d.details?.trip!=null?{trip:storedDistance(d.details.trip,d.stored?.details?.trip,1)}:{})},action:d.id?'fuel_edit':'fuel_add',vehicle:v.id,date:date.value,odometer:storedDistance(odo.value,d.stored?.odometer),quantity:storedQuantity(q,v.unit,d.stored?.quantity),price_cents:cents,fill:fill.value,station:station.value,note:note.value,...(d.id?{id:d.id,version:d.version}:{})};
   const chosen=book?.value,target=(r.books||[]).find(b=>b.id===chosen);
   const ok=await send(p,t,payload,t('Tankung gespeichert.','Fuel up saved.'));
   if(ok&&target){try{await p.request('private',{module:'finance',area:'entry',action:'add',book_id:target.id,id:crypto.randomUUID().replace(/-/g,''),revision:target.revision,amount:cents,direction:'expense',status:'booked',date:date.value,category:t('Auto','Car'),note:t('Tanken','Fuel')+' · '+v.name+' · '+num(p,q,2)+' '+unit});r.books=null;p.notice=t('Tankung gespeichert und im Finanzbuch gebucht.','Fuel up saved and booked in finance.')}catch(e){r.books=null;r.error=t('Tankung gespeichert, aber nicht im Finanzbuch gebucht: ','Fuel up saved, but not booked in finance: ')+(e.message||e)}p.render()}
@@ -235,16 +240,16 @@ function fuelEditor(p,t,r,view,v){
 
 function serviceEditor(p,t,r,view,v){
  const d=r.draft,box=el(p,'section',null,'vehicle-editor');box.append(el(p,'h2',d.id?t('Wartungspunkt bearbeiten','Edit maintenance item'):t('Wartungspunkt anlegen','Add maintenance item')));
- if(!d.id){const chips=el(p,'div',null,'vehicle-chips');for(const [key,de,en,months,km] of TEMPLATES){const b=button(p,t(de,en),()=>{Object.assign(d,{template:key,title:t(de,en),interval_months:months,interval_km:km});p.render()});b.setAttribute('aria-pressed',String(d.template===key));chips.append(b)}box.append(chips)}
+ if(!d.id){const chips=el(p,'div',null,'vehicle-chips');for(const [key,de,en,months,km] of TEMPLATES){const b=button(p,t(de,en),()=>{Object.assign(d,{template:key,title:t(de,en),interval_months:months,interval_km:interval(km)});p.render()});b.setAttribute('aria-pressed',String(d.template===key));chips.append(b)}box.append(chips)}
  const title=input(p,'text',d.title||'',{maxlength:'80'}),months=input(p,'number',d.interval_months??0,{min:'0',max:'120',inputmode:'numeric'}),km=input(p,'number',d.interval_km??0,{min:'0',max:'500000',inputmode:'numeric'});
  const last=input(p,'date',d.last_date||'',{max:p.data.today}),lastKm=input(p,'number',d.last_odometer??'',{min:'0',max:'5000000',inputmode:'numeric'}),next=input(p,'date',d.next_date||''),nextKm=input(p,'number',d.next_odometer??'',{min:'0',max:'5000000',inputmode:'numeric'});
  bindDraft(d,{title,interval_months:months,interval_km:km,last_date:last,last_odometer:lastKm,next_date:next,next_odometer:nextKm});
- const grid=el(p,'div',null,'vehicle-fields');grid.append(field(p,t('Bezeichnung','Title'),title),field(p,t('Alle … Monate (0 = aus)','Every … months (0 = off)'),months),field(p,t('Alle … km (0 = aus)','Every … km (0 = off)'),km),field(p,t('Zuletzt erledigt','Last done'),last),field(p,t('Kilometerstand dabei','Odometer then'),lastKm),field(p,t('Nächster Termin (leer = berechnet)','Next date (empty = calculated)'),next),field(p,t('Nächster Kilometerstand (leer = berechnet)','Next odometer (empty = calculated)'),nextKm));
+ const grid=el(p,'div',null,'vehicle-fields');grid.append(field(p,t('Bezeichnung','Title'),title),field(p,t('Alle … Monate (0 = aus)','Every … months (0 = off)'),months),field(p,distanceUnit()==='km'?t('Alle … km (0 = aus)','Every … km (0 = off)'):t('Alle … Meilen (0 = aus)','Every … miles (0 = off)'),km),field(p,t('Zuletzt erledigt','Last done'),last),field(p,t('Kilometerstand dabei','Odometer then'),lastKm),field(p,t('Nächster Termin (leer = berechnet)','Next date (empty = calculated)'),next),field(p,t('Nächster Kilometerstand (leer = berechnet)','Next odometer (empty = calculated)'),nextKm));
  box.append(grid);
  const actions=el(p,'div',null,'vehicle-actions');
  actions.append(button(p,t('Abbrechen','Cancel'),()=>{r.draft=null;p.render()}),button(p,t('Speichern','Save'),()=>{
-  const opt=v=>v===''?null:Number(v);
-  const payload={action:d.id?'vehicle_service_edit':'vehicle_service_add',vehicle:v.id,title:title.value,interval_months:Number(months.value||0),interval_km:Number(km.value||0),last_date:last.value,last_odometer:opt(lastKm.value),next_date:next.value,next_odometer:opt(nextKm.value),...(d.template?{template:d.template}:{}),...(d.id?{id:d.id,version:d.version}:{})};
+  const back=(control,key)=>storedDistance(control.value,d.stored?.[key]);
+  const payload={action:d.id?'vehicle_service_edit':'vehicle_service_add',vehicle:v.id,title:title.value,interval_months:Number(months.value||0),interval_km:back(km,'interval_km')??0,last_date:last.value,last_odometer:back(lastKm,'last_odometer'),next_date:next.value,next_odometer:back(nextKm,'next_odometer'),...(d.template?{template:d.template}:{}),...(d.id?{id:d.id,version:d.version}:{})};
   send(p,t,payload,t('Wartungspunkt gespeichert.','Maintenance item saved.'))},'active'));
  if(d.id)actions.append(button(p,t('Wartungspunkt löschen','Delete maintenance item'),async()=>{if(await p.confirmDialog(t('Wartungspunkt löschen?','Delete maintenance item?')))send(p,t,{action:'vehicle_service_delete',id:d.id},t('Wartungspunkt gelöscht.','Maintenance item deleted.'))},'danger'));
  box.append(actions);view.append(box);title.focus({preventScroll:true});
@@ -319,11 +324,11 @@ function render(p,t,main){
  if(list.length>1){const seg=el(p,'div',null,'segmented vehicle-switch');seg.setAttribute('role','group');seg.setAttribute('aria-label',t('Fahrzeug wählen','Choose vehicle'));for(const x of list){const b=button(p,x.name,()=>{r.vehicle=x.id;r.report=null;p.render()});b.setAttribute('aria-pressed',String(x.id===v.id));seg.append(b)}view.append(seg)}
  const card=el(p,'section',null,'vehicle-card');
  const top=el(p,'div',null,'head');const name=el(p,'div');name.append(el(p,'h2',v.name),el(p,'small',[v.plate,FUELS.find(f=>f[0]===v.fuel)?.[t(1,2)]].filter(Boolean).join(' · ')));top.append(name);
- if(admin(p)){const edit=button(p,t('Bearbeiten','Edit'),()=>{r.draft={kind:'vehicle',...v};p.render()});edit.setAttribute('aria-label',t('Fahrzeug bearbeiten: ','Edit vehicle: ')+v.name);top.append(edit)}
+ if(admin(p)){const edit=button(p,t('Bearbeiten','Edit'),()=>{r.draft={kind:'vehicle',...v,stored:v,start_odometer:distance(v.start_odometer)};p.render()});edit.setAttribute('aria-label',t('Fahrzeug bearbeiten: ','Edit vehicle: ')+v.name);top.append(edit)}
  card.append(top);showProfile(p,t,v,name,card);
- const unit=v.unit==='kWh'?'kWh':v.unit==='kg'?'kg':'l',odo=liveOdometer(p,v);
+ const unit=volumeUnit(v.unit),odo=liveOdometer(p,v),far=km=>num(p,distance(km))+' '+distanceUnit(),used=per100=>num(p,economy(per100,v.unit),1)+' '+economyUnit(v.unit);
  const metrics=el(p,'div',null,'vehicle-metrics');
- for(const [label,value] of [[t('Kilometerstand','Odometer'),odo==null?'–':num(p,odo)+' km'],[t('Ø Verbrauch','Avg. consumption'),v.average_per_100==null?'–':num(p,v.average_per_100,1)+' '+unit+'/100 km'],[t('Kosten 12 Monate','Cost 12 months'),money(p,v.year_cost_cents)],[t('Ø Preis','Avg. price'),v.average_price_cents==null?'–':money(p,v.average_price_cents)+'/'+unit]]){const m=el(p,'div');m.append(el(p,'small',label),el(p,'strong',value));metrics.append(m)}
+ for(const [label,value] of [[t('Kilometerstand','Odometer'),odo==null?'–':far(odo)],[t('Ø Verbrauch','Avg. consumption'),v.average_per_100==null?'–':used(v.average_per_100)],[t('Kosten 12 Monate','Cost 12 months'),money(p,v.year_cost_cents)],[t('Ø Preis','Avg. price'),v.average_price_cents==null?'–':money(p,perVolume(v.average_price_cents,v.unit))+'/'+unit]]){const m=el(p,'div');m.append(el(p,'small',label),el(p,'strong',value));metrics.append(m)}
  card.append(metrics);
  if(admin(p))spritmonitorPanel(p,t,r,card,v);
  view.append(card);
@@ -335,13 +340,13 @@ function render(p,t,main){
  for(const raw of v.services){
   const s={...raw};if(s.next_odometer!=null&&odo!=null){s.km_left=s.next_odometer-odo;const byDate=s.days_left!=null?(s.days_left<0?'overdue':s.days_left<=30?'soon':'ok'):'ok',byKm=s.km_left<0?'overdue':s.km_left<=1000?'soon':'ok';s.state=[byDate,byKm].includes('overdue')?'overdue':[byDate,byKm].includes('soon')?'soon':'ok'}
   const row=el(p,'div',null,'vehicle-row');const info=el(p,'div');
-  const parts=[];if(s.next_date)parts.push(displayDate(s.next_date));if(s.next_odometer!=null)parts.push(t('bei ','at ')+num(p,s.next_odometer)+' km');
+  const parts=[];if(s.next_date)parts.push(displayDate(s.next_date));if(s.next_odometer!=null)parts.push(t('bei ','at ')+far(s.next_odometer));
   const state=s.state==='overdue'?t('Überfällig','Overdue'):s.state==='soon'?t('Bald fällig','Due soon'):'';
-  info.append(el(p,'strong',s.title),el(p,'small',[state,parts.length?t('Nächstes Mal: ','Next: ')+parts.join(' · '):t('Kein Termin','No due date'),s.km_left!=null&&s.km_left>=0?t('noch ','in ')+num(p,s.km_left)+' km':''].filter(Boolean).join(' · ')));
+  info.append(el(p,'strong',s.title),el(p,'small',[state,parts.length?t('Nächstes Mal: ','Next: ')+parts.join(' · '):t('Kein Termin','No due date'),s.km_left!=null&&s.km_left>=0?t('noch ','in ')+far(s.km_left):''].filter(Boolean).join(' · ')));
   if(s.state!=='ok')info.querySelector('small').classList.add(s.state==='overdue'?'vehicle-overdue':'vehicle-soon');
   row.append(info);const acts=el(p,'div',null,'vehicle-row-actions');
-  const done=button(p,t('Erledigt','Done'),async()=>{if(await p.confirmDialog(t('Heute erledigt? ','Done today? ')+s.title+(odo!=null?' · '+num(p,odo)+' km':'')))send(p,t,{action:'vehicle_service_done',id:s.id,date:p.data.today,...(odo!=null?{odometer:odo}:{})},t('Wartung erledigt.','Maintenance done.'))});done.setAttribute('aria-label',t('Erledigt: ','Done: ')+s.title);acts.append(done);
-  if(admin(p)){const edit=button(p,t('Bearbeiten','Edit'),()=>{r.draft={kind:'service',...s};p.render()});edit.setAttribute('aria-label',t('Wartungspunkt bearbeiten: ','Edit maintenance item: ')+s.title);acts.append(edit)}
+  const done=button(p,t('Erledigt','Done'),async()=>{if(await p.confirmDialog(t('Heute erledigt? ','Done today? ')+s.title+(odo!=null?' · '+far(odo):'')))send(p,t,{action:'vehicle_service_done',id:s.id,date:p.data.today,...(odo!=null?{odometer:odo}:{})},t('Wartung erledigt.','Maintenance done.'))});done.setAttribute('aria-label',t('Erledigt: ','Done: ')+s.title);acts.append(done);
+  if(admin(p)){const edit=button(p,t('Bearbeiten','Edit'),()=>{r.draft={kind:'service',...s,stored:s,interval_km:distance(s.interval_km),last_odometer:distance(s.last_odometer),next_odometer:distance(s.next_odometer)};p.render()});edit.setAttribute('aria-label',t('Wartungspunkt bearbeiten: ','Edit maintenance item: ')+s.title);acts.append(edit)}
   row.append(acts);services.append(row);
  }
  view.append(services);
@@ -349,9 +354,9 @@ function render(p,t,main){
  if(!v.fuelings.length)log.append(el(p,'p',t('Noch keine Tankungen.','No fuel ups yet.'),'caption'));
  for(const f of v.fuelings){
   const row=el(p,'div',null,'vehicle-row');const info=el(p,'div');
-  info.append(el(p,'strong',displayDate(f.date)+' · '+num(p,f.quantity,2)+' '+unit+' · '+money(p,f.price_cents)),el(p,'small',[num(p,f.odometer)+' km',f.per_100!=null?num(p,f.per_100,1)+' '+unit+'/100 km':'',f.fill==='partial'?t('Teilbetankung','Partial'):f.fill==='first'?t('Erste Tankung','First fill'):'',f.station,f.synced?'Spritmonitor ✓':''].filter(Boolean).join(' · ')));
+  info.append(el(p,'strong',displayDate(f.date)+' · '+num(p,quantity(f.quantity,v.unit),2)+' '+unit+' · '+money(p,f.price_cents)),el(p,'small',[far(f.odometer),f.per_100!=null?used(f.per_100):'',f.fill==='partial'?t('Teilbetankung','Partial'):f.fill==='first'?t('Erste Tankung','First fill'):'',f.station,f.synced?'Spritmonitor ✓':''].filter(Boolean).join(' · ')));
   row.append(info);
-  if(admin(p)){const edit=button(p,t('Bearbeiten','Edit'),()=>{r.draft={kind:'fuel',...f,price:(f.price_cents/100).toFixed(2).replace('.',p.getAttribute('lang')==='en'?'.':',')};p.render()});edit.setAttribute('aria-label',t('Tankung bearbeiten: ','Edit fuel up: ')+displayDate(f.date));row.append(edit)}
+  if(admin(p)){const edit=button(p,t('Bearbeiten','Edit'),()=>{r.draft={kind:'fuel',...f,stored:f,odometer:distance(f.odometer),quantity:quantity(f.quantity,v.unit),details:{...(f.details||{}),...(f.details?.trip!=null?{trip:distance(f.details.trip,1)}:{})},price:(f.price_cents/100).toFixed(2).replace('.',p.getAttribute('lang')==='en'?'.':',')};p.render()});edit.setAttribute('aria-label',t('Tankung bearbeiten: ','Edit fuel up: ')+displayDate(f.date));row.append(edit)}
   log.append(row);
  }
  view.append(log);main.append(view);formatVisibleDates(view);

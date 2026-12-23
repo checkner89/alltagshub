@@ -136,7 +136,7 @@ def clean_fueling(data,p,vehicle):
     fill=p.get('fill','full')
     if fill not in FILLS: raise ValueError('Ungültige Tankart.')
     out={'vehicle':vehicle['id'],'date':day(p.get('date'),True),'odometer':number(p.get('odometer'),0,5_000_000,integer=True),
-         'quantity':number(p.get('quantity'),0.01,10_000),'price_cents':number(p.get('price_cents'),0,10_000_000,integer=True),
+         'quantity':number(p.get('quantity'),0.01,10_000),'price_cents':number(p.get('price_cents'),0,1_000_000_000,integer=True),
          'fill':fill,'station':txt(p.get('station',''),80),'note':txt(p.get('note',''),300)}
     if 'details' in p: out['details']=fuel_details(p['details'])
     return out

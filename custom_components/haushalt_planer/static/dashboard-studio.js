@@ -1,16 +1,17 @@
-import {paintAvatar} from './person-photo.js?v=0.89.4';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.89.4';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.89.4';
-import {cycleCard} from './cycle-ui.js?v=0.89.4';
-import {todoCard,todoLists} from './todos-ui.js?v=0.89.4';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.89.4';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.89.4';
-import {renderDailyBrief} from './ai-ui.js?v=0.89.4';
+import {formatMoney} from './money.js?v=0.89.5';
+import {paintAvatar} from './person-photo.js?v=0.89.5';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.89.5';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.89.5';
+import {cycleCard} from './cycle-ui.js?v=0.89.5';
+import {todoCard,todoLists} from './todos-ui.js?v=0.89.5';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.89.5';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.89.5';
+import {renderDailyBrief} from './ai-ui.js?v=0.89.5';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.89.4';
+import {navIconSvg} from './design-system.js?v=0.89.5';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -503,7 +504,7 @@ export function renderStudioScope(p,t,main,h,scope){
    if(diff===1){const tip=el(p,'p',t('Heute Abend rausstellen.','Put it out tonight.'));tip.className='studio-next';body.append(tip)}
   },
   budget(size,s,body){
-   const b=data.shopping_budget||{},money=c=>{try{return new Intl.NumberFormat(t('de-DE','en-GB'),{style:'currency',currency:'EUR'}).format((Number(c)||0)/100)}catch{return ((Number(c)||0)/100).toFixed(2)+' €'}};
+   const b=data.shopping_budget||{},money=c=>{return formatMoney((Number(c)||0)/100,t('de-DE','en-GB'))};
    if(!b.budget_cents){body.append(metric(money(b.spent_cents),t('ausgegeben diesen Monat','spent this month')));if(size!=='s')body.append(empty(t('Kein Monatsbudget gesetzt.','No monthly budget set.')));return}
    const left=b.remaining_cents??(b.budget_cents-b.spent_cents);
    body.append(metric(money(left),left<0?t('über dem Budget','over budget'):t('übrig diesen Monat','left this month')));

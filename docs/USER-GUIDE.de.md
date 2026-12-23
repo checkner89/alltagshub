@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.89.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.89.5 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -642,7 +642,7 @@ Schalte unter **Einstellungen → Allgemein → Haushalt → Module & Zeiterfass
 
 Über das Zahnrad **Seite anpassen** ordnest du Fahrzeugübersicht, Wartung und Tankbuch neu, blendest Bereiche mit dem Auge aus oder ergänzt Widgets. **Fertig** speichert deine Ansicht für dein Konto und die jeweilige Bildschirmgröße. Die Auswahl des Fahrzeugs bleibt erreichbar.
 
-- **Fahrzeug anlegen:** Name, Kennzeichen und Antrieb (Benzin, Diesel, Strom, Autogas, Erdgas, Wasserstoff). Optional wählst du einen Kilometerstand-Sensor aus Home Assistant, zum Beispiel von der Hersteller-Integration deines Autos. Dann zeigt Alltagshub den Kilometerstand live.
+- **Fahrzeug anlegen:** Name, Kennzeichen und Antrieb (Benzin, Diesel, Strom, Autogas, Erdgas, Wasserstoff). Optional wählst du einen Kilometerstand-Sensor aus Home Assistant, zum Beispiel von der Hersteller-Integration deines Autos. Dann zeigt Alltagshub den Kilometerstand live. Lieber Meilen und Gallonen? Siehe [Währung und Einheiten](#währung-und-einheiten).
 - **Tankung erfassen:** Datum, Kilometerstand, Menge, Betrag, Volltank oder Teilbetankung, optional Tankstelle und Notiz. Den Verbrauch berechnet Alltagshub von Volltank zu Volltank. Teilbetankungen zählen zur nächsten Volltankung. Die erste Tankung eines Fahrzeugs markierst du als **Erste Tankung**. Die Karte zeigt Kilometerstand, Durchschnittsverbrauch, Kosten der letzten zwölf Monate und den Durchschnittspreis.
 - **Wartung:** Vorlagen für Ölwechsel, Inspektion, Hauptuntersuchung, Reifenwechsel und Bremsflüssigkeit. Jeder Punkt kann nach Monaten, Kilometern oder beidem fällig werden. Der nächste Termin ergibt sich aus der letzten Erledigung. Bis 30 Tage oder 1.000 km vorher heißt er **Bald fällig**, danach **Überfällig**. Fällige Punkte erscheinen auch unter **Benachrichtigungen**. **Erledigt** übernimmt das heutige Datum und den aktuellen Kilometerstand.
 - **Verlauf:** Ein Diagramm zeigt **Verbrauch**, **Preis** oder **Kosten** der letzten zwölf Monate. Tippe auf einen Punkt oder Balken für den genauen Wert. **Werte als Tabelle** listet alle Zahlen. Verbrauch erscheint ab drei Volltankungen, die anderen ab zwei Tankungen. Für die Startseite gibt es dasselbe als Widget **Tankverlauf**, dort wählst du Fahrzeug und Diagramm.
@@ -832,7 +832,7 @@ Das Zyklustagebuch gehört einer Person ganz allein. Schalte unter **Einstellung
 
 Verwaltung → Finanzen. Oben stehen das gewählte Finanzbuch und **Buchung hinzufügen**. Ein weiteres Buch legst du über die Buchauswahl mit **+ Neues Finanzbuch anlegen** an. Monat wählen und Einnahmen oder Ausgaben mit Datum, Kategorie, Betrag und geplantem oder gebuchtem Status erfassen. Budgets, Sparziele und Verträge verwalten. Für Verträge Anbieter, Referenz, Intervall, nächste Fälligkeit und optional **Spätestens kündigen am** erfassen. Die Fälligkeit kann ohne Buchung weitergesetzt werden.
 
-**Kostenteilung:** In einem gemeinsamen Haushaltsbuch kann der Eigentümer gebuchte Ausgaben gleichmäßig, nach festen Eurobeträgen oder prozentual aufteilen. Wähle die zahlende Person und die Teilnehmenden. Salden und erfasste Ausgleichszahlungen sehen nur Mitglieder dieses Buchs. Erfasse Zahlungen erst, wenn sie erfolgt sind. Entferne zugehörige Aufteilungen, bevor du den Buchungsbetrag änderst oder Personen entfernst. Private JSON-Exporte enthalten ein pseudonymisiertes Archiv der Kostenteilung. Beim Wiederherstellen bleibt es inaktiv. Gib das neue Buch bewusst frei, ordne unter Kostenteilung wiederherstellen jede archivierte Person einem anderen berechtigten Mitglied zu und bestätige. Der Ausgabenvergleich zeigt gebuchte Kategorieausgaben und Änderungen zum Vormonat. Unter Finanzplanung kannst du mögliche Fixkosten prüfen und als Vorlagenentwurf übernehmen. Geplante Geldflüsse enthalten Verträge und Vorlagen erst als geplante Buchung. Sie sind kein Live-Kontostand. Gib den Anfangssaldo für den gewählten Monat ein, um die erwarteten Monatsendstände zu sehen.
+**Kostenteilung:** In einem gemeinsamen Haushaltsbuch kann der Eigentümer gebuchte Ausgaben gleichmäßig, nach festen Beträgen oder prozentual aufteilen. Wähle die zahlende Person und die Teilnehmenden. Salden und erfasste Ausgleichszahlungen sehen nur Mitglieder dieses Buchs. Erfasse Zahlungen erst, wenn sie erfolgt sind. Entferne zugehörige Aufteilungen, bevor du den Buchungsbetrag änderst oder Personen entfernst. Private JSON-Exporte enthalten ein pseudonymisiertes Archiv der Kostenteilung. Beim Wiederherstellen bleibt es inaktiv. Gib das neue Buch bewusst frei, ordne unter Kostenteilung wiederherstellen jede archivierte Person einem anderen berechtigten Mitglied zu und bestätige. Der Ausgabenvergleich zeigt gebuchte Kategorieausgaben und Änderungen zum Vormonat. Unter Finanzplanung kannst du mögliche Fixkosten prüfen und als Vorlagenentwurf übernehmen. Geplante Geldflüsse enthalten Verträge und Vorlagen erst als geplante Buchung. Sie sind kein Live-Kontostand. Gib den Anfangssaldo für den gewählten Monat ein, um die erwarteten Monatsendstände zu sehen.
 
 **Formulare:** Buchung, Budget, Vertrag und regelmäßige Buchung öffnen sich allein mit eigenem Titel, ohne Sicherung, Export und Zugriffsverwaltung. Der Cursor steht im ersten Feld. Ein ungültiger Betrag wie „12,345“ wird direkt am Feld erklärt, der Cursor springt dorthin, alle anderen Angaben bleiben. Nach der Korrektur verschwindet der Hinweis. Ein unberührtes Formular schließt ohne Rückfrage, danach steht der Fokus wieder auf der Schaltfläche, mit der du es geöffnet hast. Ein leeres Buch zeigt einen Starthinweis statt leerer Diagramme. Sparziele zeigen den Prozentwert und „Ziel erreicht“, auch über 100 %.
 
@@ -871,6 +871,19 @@ In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar.
 ### Sprachen
 
 Alltagshub folgt der Sprache deines Home-Assistant-Profils (Profil → Sprache): Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch oder Schwedisch. Jedes Konto kann seine eigene Sprache nutzen, die gemeinsamen Daten bleiben gleich. Aufgabennamen, Rezepte und andere selbst eingegebene Einträge werden nicht übersetzt. Antworten von Assist und Push-Erinnerungen gibt es in allen neun Sprachen. Push-Erinnerungen folgen standardmäßig der HA-Sprache; jedes Mitglied kann in seinen Push-Einstellungen unter Einstellungen → Mitglieder eine feste Sprache wählen.
+
+### Währung und Einheiten
+
+Alltagshub übernimmt Währung und Einheiten aus Home Assistant (**Einstellungen → System → Allgemein**). Möchtest du etwas anderes, öffne **Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung**:
+
+- **Währung:** 68 Währungen, zum Beispiel Euro, Schweizer Franken, britische Pfund, US-Dollar, kanadische und australische Dollar oder schwedische, norwegische und dänische Kronen. Sie gilt für Einkauf, Belege, Taschengeld, Inventar, Finanzen und Fahrzeuge. Bereits eingetragene Beträge bleiben gleich und werden nicht umgerechnet.
+- **Einheiten für Fahrzeuge:** Kilometer mit Litern und l/100 km, Meilen mit US-Gallonen und mpg oder Meilen mit Litern und britischen mpg. Elektroautos zeigen kWh/100 km oder mi/kWh. Die Auswahl erscheint, wenn das Fahrzeugmodul an ist. Du kannst jederzeit wechseln: Vorhandene Einträge werden passend angezeigt, nichts geht verloren. Vor 0.89.5 galten alle Felder in Kilometern und Litern. Hast du dort trotzdem Meilen oder Gallonen eingetragen, wähle Kilometer, dann siehst du deine alten Zahlen und kannst sie vor dem Wechsel korrigieren.
+
+![Währung und Einheiten für Fahrzeuge wählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-currency-units.png)
+
+Ein Kilometerstand-Sensor darf in Kilometern oder Meilen zählen, Alltagshub liest seine Einheit. Mit US-Einheiten wird ein Belegdatum wie 12/11/2026 als 11. Dezember gelesen.
+
+Gut zu wissen: Manche Währungen kommen ohne Cent aus, zum Beispiel Yen oder Forint. Prüfe nach dem Scan eines solchen Belegs die Beträge. Spritmonitor bekommt Kilometer und Liter und die Währung der Tankungen, die dort schon stehen. Zahlst du nicht in Euro, trage die erste Tankung direkt bei Spritmonitor ein, bevor du das Auto verknüpfst.
 
 ### Alltagshub unterstützen
 

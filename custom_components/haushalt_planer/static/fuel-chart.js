@@ -1,6 +1,8 @@
 // Fuel history as a chart: consumption, price and cost per month of one vehicle.
 // Used on the vehicles page and as a widget. One measure at a time, so there is one scale and one colour.
-import {displayDate} from './design-system.js?v=0.89.4';
+import {formatMoney} from './money.js?v=0.89.5';
+import {economy,economyUnit,meanEconomy,perVolume,volumeUnit} from './units.js?v=0.89.5';
+import {displayDate} from './design-system.js?v=0.89.5';
 
 export const FUEL_METRICS=Object.freeze(['consumption','price','cost']);
 const NS='http://www.w3.org/2000/svg';
@@ -17,7 +19,7 @@ export function fuelSeries(vehicle,metric,today){
   const cut=(vehicle.fueling_count||0)>rows.length?rows[0].date.slice(0,7):'';
   return months.filter(m=>m>cut).map(m=>({at:m,value:sums.get(m)/100}));
  }
- const all=rows.map(f=>({at:f.date,value:metric==='price'?(f.quantity>0?f.price_cents/f.quantity/100:null):f.per_100??null})).filter(x=>Number.isFinite(x.value));
+ const all=rows.map(f=>({at:f.date,value:metric==='price'?(f.quantity>0?perVolume(f.price_cents/f.quantity/100,vehicle.unit):null):economy(f.per_100,vehicle.unit)??null})).filter(x=>Number.isFinite(x.value));
  const start=(Number(today.slice(0,4))-1)+today.slice(4),recent=all.filter(x=>x.at>=start);
  return recent.length>1?recent:all.slice(-12);
 }
@@ -25,6 +27,7 @@ export function fuelSeries(vehicle,metric,today){
 export function fuelSummary(vehicle,metric,rows){
  if(!rows.length)return null;
  if(metric==='cost')return rows.reduce((n,x)=>n+x.value,0);
+ if(metric==='consumption')return meanEconomy(rows.map(x=>x.value));
  return rows.reduce((n,x)=>n+x.value,0)/rows.length;
 }
 
@@ -37,10 +40,10 @@ export function chartTicks(low,high,count=3){
 
 export function fuelLabels(t){return {consumption:t('Verbrauch','Consumption'),price:t('Preis','Price'),cost:t('Kosten pro Monat','Cost per month')}}
 export function fuelFormat(p,vehicle,metric){
- const locale=p.getAttribute('lang')==='en'?'en-GB':'de-DE',unit=['kWh','kg'].includes(vehicle?.unit)?vehicle.unit:'l';
- const number=(v,digits)=>new Intl.NumberFormat(locale,{maximumFractionDigits:digits,minimumFractionDigits:digits}).format(v),euro=(v,digits=2)=>new Intl.NumberFormat(locale,{style:'currency',currency:'EUR',maximumFractionDigits:digits,minimumFractionDigits:digits}).format(v);
+ const locale=p.getAttribute('lang')==='en'?'en-GB':'de-DE',unit=volumeUnit(vehicle?.unit);
+ const number=(v,digits)=>new Intl.NumberFormat(locale,{maximumFractionDigits:digits,minimumFractionDigits:digits}).format(v),euro=(v,digits=2)=>formatMoney(v,locale,{maximumFractionDigits:digits,minimumFractionDigits:digits});
  return {
-  value:v=>metric==='consumption'?number(v,1)+' '+unit+'/100 km':metric==='price'?euro(v)+'/'+unit:euro(v),
+  value:v=>metric==='consumption'?number(v,1)+' '+economyUnit(vehicle?.unit):metric==='price'?euro(v)+'/'+unit:euro(v),
   tick:(v,ticks)=>{const step=ticks[1]-ticks[0],digits=step>=1?0:step>=.1?1:2;return metric==='consumption'?number(v,digits):metric==='price'?euro(v,2):euro(v,0)},
   date:(x,short)=>x.length===7?new Intl.DateTimeFormat(p.hass?.locale?.language||locale,{month:short?'short':'long',...(short?{}:{year:'numeric'}),timeZone:'UTC'}).format(new Date(x+'-15T12:00:00Z')):short?new Intl.DateTimeFormat(p.hass?.locale?.language||locale,{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(x+'T12:00:00Z')):displayDate(x)
  };

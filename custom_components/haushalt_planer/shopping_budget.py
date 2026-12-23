@@ -17,11 +17,11 @@ def cents(value,low,high):
 def change_budget(data,payload,today,actor=''):
     action=payload.get('action')
     if action=='shopping_budget_set':
-        data['shopping_budget']={'monthly_cents':cents(payload.get('monthly_cents'),0,100000000)}
+        data['shopping_budget']={'monthly_cents':cents(payload.get('monthly_cents'),0,1000000000)}
         return
     entries=data.setdefault('shopping_spend',[])
     if action=='shopping_spend_add':
-        amount=cents(payload.get('cents'),-10000000,10000000)
+        amount=cents(payload.get('cents'),-1000000000,1000000000)
         if amount==0: raise ValueError('Ungültiger Betrag.')
         day=payload.get('date',today.isoformat())
         try: parsed=date.fromisoformat(day)

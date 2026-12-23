@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|start|household-tools|photo-text|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets|own-page|server-messages|cycle-ui|todos-ui|moving-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets|own-page|server-messages|cycle-ui|todos-ui|moving-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -5160,6 +5160,74 @@ for(const lang of ['de','en'])await test(lang+' 0.89 widgets for medicines, remi
    await noOverflow(page);assert.deepEqual(await page.locator('.studio-widget h3').evaluateAll(n=>n.filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent)),[])}
   // Safari reports a redraw inside a size observer as a page error, Chromium only as a window error.
   assert.deepEqual(await page.evaluate(()=>window.sizeErrors),[]);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// 0.89.5: currency and units follow Home Assistant or the own choice, on every page and without touching stored values.
+for(const lang of ['de','en','fr'])await test(lang+' 0.89.5 currency and vehicle units',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+ try{
+  await openSettingsPanel(page,lang,{vehicles_enabled:true,shopping_budget_enabled:true});
+  await page.locator('[data-settings-search]').fill(de?'gallonen':'gallons');await page.locator('.settings-result:visible').first().click();
+  const units=page.locator('[data-pref="units"]'),currency=page.locator('[data-pref="currency"]');await units.waitFor();
+  assert.equal(await units.inputValue(),'');assert.equal(await currency.inputValue(),'');
+  assert.equal(await units.locator('option').first().textContent(),'Home Assistant (km)');
+  const names=await currency.locator('option').allTextContents();assert.ok(names.length>60);
+  assert.ok(names.includes({de:'Schwedische Krone (SEK)',en:'Swedish Krona (SEK)',fr:'couronne suédoise (SEK)'}[lang]),names.join());assert.ok(names.some(x=>x.endsWith('(AUD)')));
+  await noOverflow(page);
+  const box=await units.evaluate(n=>{const a=n.closest('label').getBoundingClientRect(),b=n.getBoundingClientRect(),c=n.closest('label').nextElementSibling.getBoundingClientRect(),o=n.getRootNode().querySelector('[data-pref="currency"]').getBoundingClientRect();return {height:b.height,width:b.width,left:b.left,other:o.width,otherLeft:o.left,gap:c.top-a.bottom,above:a.top-n.getRootNode().querySelector('[data-pref="currency"]').closest('.setting-choice').getBoundingClientRect().bottom}});
+  assert.ok(box.height>=44&&box.gap>=8&&box.above>=20&&Math.abs(box.width-box.other)<1&&Math.abs(box.left-box.otherLeft)<1,JSON.stringify(box));
+  if(process.env.ALLTAGSHUB_CAPTURE==='1'&&lang!=='fr'){await page.evaluate(()=>{const root=window.panel.shadowRoot;root.querySelectorAll('.is-found').forEach(n=>n.classList.remove('is-found'));root.activeElement?.blur();root.querySelector('[data-pref="currency"]').scrollIntoView({block:'center'})});await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-currency-units.png',import.meta.url).pathname,animations:'disabled'})}
+  await units.selectOption('us');await currency.selectOption('USD');
+  await page.locator('[data-action="save"]:visible').first().click();await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='configure'));
+  const saved=await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='configure').payload.preferences);assert.deepEqual([saved.units,saved.currency],['us','USD']);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en','fr'])await test(lang+' 0.89.5 vehicles in miles and gallons',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de',decimal=x=>de?x.replace('.',','):x;
+ try{
+  await openSettingsPanel(page,lang,{vehicles_enabled:true},{'sensor.car':{state:'20000',attributes:{unit_of_measurement:'mi',friendly_name:'Odometer'}}});
+  await page.evaluate(()=>{
+   const p=window.panel;p.hass={...p.hass,config:{...p.hass.config,currency:'USD',country:'US',unit_system:{length:'mi'}}};
+   p.data.vehicles=[{id:'car',version:1,name:'Car',plate:'',fuel:'petrol',unit:'l',odometer_entity:'sensor.car',finance:false,start_odometer:10001,spritmonitor:{},odometer:32000,average_per_100:8,year_cost_cents:13100,average_price_cents:100,fueling_count:2,
+    fuelings:[{id:'f2',version:1,date:'2026-11-20',odometer:32001,quantity:40.01,price_cents:4000,fill:'full',station:'',note:'',synced:false,per_100:8,details:{trip:500.5}},{id:'f1',version:1,date:'2026-11-01',odometer:31500,quantity:41,price_cents:4200,fill:'first',station:'',note:'',synced:false}],
+    services:[{id:'s1',version:1,title:'Service',interval_months:12,interval_km:15001,last_date:'2026-01-10',last_odometer:18001,next_date:'',next_odometer:33002,note:'',state:'soon',days_left:null,km_left:900}]}];
+   const cars=structuredClone(p.data.vehicles);window.answer=(v,data)=>{data.vehicles=structuredClone(cars);if(v.type.endsWith('/change'))return structuredClone(data)};
+  });
+  await route(page,'vehicles');const view=page.locator('.vehicles-view');await view.waitFor();const text=(await view.innerText()).replace(/\u00a0|\u202f/g,' ');
+  for(const part of [/20[., ]000 mi/,/29[.,]4 mpg/,/3[.,]79/,/\/gal/,/10[.,]57 gal/])assert.match(text,part);
+  assert.doesNotMatch(text,/\d km|l\/100|€|\d l\b/);await noOverflow(page);
+  const last=()=>page.evaluate(()=>window.calls.filter(v=>/^(fuel|vehicle)_/.test(v.payload?.action||'')).at(-1)?.payload);
+  const save=async action=>{await page.locator('.vehicle-editor .vehicle-actions .active').click();await page.waitForFunction(a=>window.calls.some(v=>v.payload?.action===a),action);return last()};
+  // Opening and saving keeps the stored kilometres and litres to the last digit.
+  await page.locator('.vehicle-log .vehicle-row button').first().click();let sent=await save('fuel_edit');
+  assert.deepEqual([sent.odometer,sent.quantity,sent.details.trip],[32001,40.01,500.5]);
+  await page.locator('.vehicle-services .vehicle-row-actions button').last().click();sent=await save('vehicle_service_edit');
+  assert.deepEqual([sent.interval_km,sent.last_odometer,sent.next_odometer],[15001,18001,33002]);
+  await page.locator('.vehicle-card .head button').first().click();sent=await save('vehicle_edit');assert.equal(sent.start_odometer,10001);
+  // A new entry starts with the sensor in miles and is stored in kilometres and litres.
+  await page.locator('.vehicles-view,.module-head,main').getByRole('button',{name:de?'+ Tankung':lang==='fr'?/\+ /:'+ Fuel up'}).first().click();const editor=page.locator('.vehicle-editor');await editor.waitFor();
+  const numbers=editor.locator('.vehicle-fields').first().locator('input');assert.equal(await numbers.nth(1).inputValue(),'20000');
+  await numbers.nth(1).fill('20100');await numbers.nth(2).fill(decimal('10.5'));await numbers.nth(3).fill(decimal('$36.75'));sent=await save('fuel_add');
+  assert.deepEqual([sent.odometer,sent.quantity,sent.price_cents],[32348,39.747,3675]);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const [lang,currency,sign] of [['de','SEK',/SEK|kr/],['en','AUD',/A?\$/]])await test(lang+' 0.89.5 no euro sign is left in '+currency,async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ try{
+  const on=Object.fromEntries(['vehicles','finance','family','inventory','maintenance','pantry','projects','shopping_budget','recipes','medicines','allowance'].map(k=>[k+'_enabled',true]));
+  await openSettingsPanel(page,lang,on);
+  await page.evaluate(currency=>{const p=window.panel;p.hass={...p.hass,config:{...p.hass.config,currency}};p.startDemo()},currency);await page.waitForFunction(()=>window.panel.demoActive&&!window.panel.busy);
+  const found=[];let shown=false;
+  for(const tab of ['dashboard','calendar','tasks','shopping','pantry','meals','maintenance','projects','challenges','rewards','family','finance']){
+   await demoRoute(page,tab);
+   const text=await page.evaluate(()=>{const root=window.panel.shadowRoot;for(const d of root.querySelectorAll('main details'))d.open=true;const main=root.querySelector('main').cloneNode(true);main.querySelectorAll('style').forEach(n=>n.remove());return main.textContent+[...root.querySelectorAll('main [aria-label],main [placeholder]')].map(n=>(n.getAttribute('aria-label')||'')+' '+(n.placeholder||'')).join('\n')});
+   const euro=text.match(/.{0,30}(?:€|\bEUR\b|\b[Ee]uros?\b).{0,20}/);if(euro)found.push(tab+': '+euro[0]);shown||=sign.test(text)&&/\d[.,]\d\d/.test(text);
+  }
+  assert.deepEqual(found,[]);assert.ok(shown,'amounts are shown in '+currency);assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
 
