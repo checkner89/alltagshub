@@ -23,7 +23,7 @@ SHARED_ACTIONS=frozenset(("fuel_add","vehicle_service_done","toggle","task_add",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_cancel","timer_ack"))
 ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog","family_absence_add","overdue_recover","vehicle_add","vehicle_edit","vehicle_delete","fuel_edit","fuel_delete","vehicle_service_add","vehicle_service_edit","vehicle_service_delete"))
-SHARED_ENDPOINTS=frozenset(("get","home","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","calendar_plan","ai_draft","wall","import","bank"))
+SHARED_ENDPOINTS=frozenset(("get","home","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","calendar_plan","ai_draft","wall","import","bank","care"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup","spritmonitor"))
 LIMITED_ACTIONS={
     "child":frozenset(("toggle","checklist_toggle","self_assign","shopping_add","shopping_toggle")),
@@ -78,6 +78,8 @@ def can_endpoint(profile,endpoint,payload=None):
         return profile.get("child_dashboard") in ("adventure","explorer","teen") and (p.get("action") in ("child_read","child_request","child_cancel","wifi_read") or profile.get("child_wallet") is True and p.get("action") in ("wallet_read","wallet_wish_add","wallet_wish_remove"))
     if role in ("guest","child") and endpoint=="private" and p.get("module")=="family" and p.get("action")=="circle":
         return p.get("op") in ("list","open", "check" if role=="child" else "ack")
+    # A child sees and ticks off only their own doses and their own display. care.py checks the person.
+    if role=="child" and endpoint=="care": return p.get("action") in ("list","take","undo","room_read","help","help_done")
     if role in RESTRICTED:
         return endpoint in ("get","platform") or (endpoint=="wall" and p.get("action") in ("status","verify")) or (endpoint=="change" and p.get("action") in LIMITED_ACTIONS[role])
     return endpoint in SHARED_ENDPOINTS

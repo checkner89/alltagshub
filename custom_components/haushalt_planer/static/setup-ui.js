@@ -26,6 +26,7 @@ const MODULES=[
  ['maintenance',['maintenance_enabled'],'Hauswartung','Home maintenance','Filter, Rauchmelder, Heizung und Fristen','Filters, smoke alarms, heating and deadlines',false],
  ['family',['family_enabled'],'Familie','Family','Schule, Termine, Taschengeld und Ziele','School, events, pocket money and goals',false],
  ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
+ ['medicine',['medicine_enabled'],'Medikamente','Medicines','Erinnerung, Vorrat und wer was wann gegeben hat','Reminders, stock and who gave what and when',false],
  ['projects',['projects_enabled'],'Projekte','Projects','Größere Vorhaben mit mehreren Aufgaben','Bigger plans with several tasks',false],
  ['finance',['finance_enabled'],'Finanzen','Finance','Haushaltsbuch, Budgets und Verträge','Household ledger, budgets and contracts',false],
  ['vehicles',['vehicles_enabled'],'Fahrzeuge & Tankbuch','Vehicles & fuel log','Tankungen, Verbrauch und Autowartung','Fuel ups, consumption and car maintenance',false],
@@ -48,7 +49,7 @@ export function setupState(p){
  const taken=new Set((d.tasks||[]).map(t=>norm(t.name)));
  const tasks={};for(const s of STARTERS)tasks[s[0]]=!taken.has(norm(s[1]))&&!taken.has(norm(s[2]))&&s[8]&&!(d.tasks||[]).length;
  const calendars=Object.keys(states).filter(id=>/^calendar\.[a-z0-9_]+$/.test(id)).sort();
- p.setupState={step:0,people,modules,tasks,region:prefs.holiday_region||'',calendars,selected:[...(p.dashboardLayout?.calendars?.ids||[])].filter(x=>calendars.includes(x)).slice(0,5),extra:'',busy:false,error:''};
+ p.setupState={step:0,people,modules,tasks,region:prefs.holiday_region||'',calendars,selected:[...(p.dashboardLayout?.calendars?.ids||[])].filter(x=>calendars.includes(x)).slice(0,5),owners:{},extra:'',busy:false,error:''};
  return p.setupState;
 }
 
@@ -144,6 +145,18 @@ function stepCalendar(p,t,s,box){
   const list=el(p,'div',null,'setup-list');const names=p.hass?.states||{};
   for(const id of s.calendars)list.append(toggleRow(p,{title:String(names[id]?.attributes?.friendly_name||id),checked:s.selected.includes(id),disabled:!s.selected.includes(id)&&s.selected.length>=5,onChange:v=>{s.selected=v?[...s.selected,id].slice(0,5):s.selected.filter(x=>x!==id);p.render()}}));
   box.append(list);
+  const people=s.people.filter(x=>x.on);
+  if(people.length){
+   box.append(el(p,'h3',t('Wem gehört welcher Kalender?','Whose calendar is whose?'),'setup-subhead'),el(p,'p',t('Optional. Der Kalender erscheint dann unter dem Namen der Person im Familienkalender.','Optional. The calendar then appears under the person’s name in the family calendar.'),'setup-lead'));
+   const owners=el(p,'div',null,'setup-owners');
+   for(const person of people){
+    const field=el(p,'label',null,'setup-field'),pick=el(p,'select');field.append(Object.assign(el(p,'span',person.name),{translate:false}),pick);
+    pick.append(Object.assign(el(p,'option',t('Kein eigener Kalender','No calendar of their own')),{value:''}));
+    for(const id of s.calendars)pick.append(Object.assign(el(p,'option',String(names[id]?.attributes?.friendly_name||id)),{value:id}));
+    pick.value=s.owners[person.key]||'';pick.addEventListener('change',()=>{s.owners[person.key]=pick.value;p.render()});owners.append(field);
+   }
+   box.append(owners);
+  }
  }
  if(s.error)box.append(el(p,'p',s.error,'setup-error'));
  box.append(footer(p,t,s,{next:()=>finish(p,t,s),nextLabel:s.busy?t('Wird gespeichert …','Saving …'):t('Fertig','Done')}));
@@ -168,12 +181,24 @@ export function setupPayload(p,s,t){
  preferences.holiday_region=s.region||'';preferences.holiday_school=!!s.region;preferences.holiday_public=!!s.region;
  return {...draft,people,tasks,preferences};
 }
+// The assistant knows people by its own key. After saving they have an id, found by entity or name.
+export function calendarPeople(saved,s){
+ const out={};
+ for(const person of s.people){
+  const id=person.on&&s.owners[person.key],row=id&&(saved||[]).find(x=>person.id?x.id===person.id:person.entity?x.entity===person.entity:norm(x.name)===norm(person.name));
+  if(row)out[row.id]=[id];
+ }
+ return out;
+}
 async function finish(p,t,s){
  if(s.busy)return;s.busy=true;s.error='';p.render();
  try{
   const payload=setupPayload(p,s,t);
   p.data=await p.request('change',{action:'configure',...payload});
-  if(s.calendars.length&&typeof p.setCalendarSelection==='function')p.setCalendarSelection(s.selected,s.selected.length>0);
+  if(s.calendars.length&&typeof p.setCalendarSelection==='function'){
+   const people=calendarPeople(p.data.people,s),ids=[...new Set([...s.selected,...Object.values(people).flat()])];
+   p.setCalendarSelection(ids,ids.length>0,people);
+  }
   try{globalThis.localStorage.removeItem(laterKey(p))}catch{}p.setupState=null;p.guideOffered=true;p.draft=null;p.wizard=false;p.tab='dashboard';
   startFirstSteps(p);
   p.notice=t('Euer Haushalt ist eingerichtet. Hier sind deine nächsten Schritte.','Your household is set up. Here are your next steps.');
@@ -227,6 +252,7 @@ const SETUP_CSS=`
 :host main .setup-summary{margin:0;font-size:14px;font-weight:600;color:var(--accent)}
 :host main .setup-field{display:grid;gap:6px;font-weight:600}
 :host main .setup-field select{min-height:48px}
+:host main .setup-owners{display:grid;gap:12px}
 :host main .setup-subhead{margin:8px 0 0;font-size:16px}
 :host main .setup-error{margin:0;color:var(--danger,#b42318);font-weight:600}
 :host main .setup-foot{display:flex;gap:10px;justify-content:flex-end;padding-top:4px}

@@ -23,6 +23,7 @@ from . import calendar_privacy as privacy
 from .calendar_read import clean_calendar_ids,clean_days,calendar_events,CalendarReadSlots,MAX_CALENDAR_SOURCES
 from . import calendar_planning as cp
 from .bridge_entity import DATA_SIGNAL
+from .entity import CARE_SIGNAL
 import homeassistant.helpers.config_validation as cv
 from .ha_bridge import find_open_row,find_task_id,newly_completed,split_summary
 from .holidays import HolidayCache, holiday_all, holiday_view, holiday_window, rolling_school_start
@@ -75,7 +76,7 @@ from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points,distribute_reward
 from .child_wallet import wallet_view,change_wallet
-from . import reward_devices,celebrations,household_actions
+from . import reward_devices,celebrations,household_actions,care
 from .tomorrow import tomorrow_view,apply_tomorrow
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
 from . import private_hub, ai_assistant, access_policy as policy
@@ -232,7 +233,7 @@ def announce_rewards(hass,rt,before,after):
 async def async_setup(hass,config):
     files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.89.4')
     hass.http.register_view(FrontendFilesView(files))
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView());
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView());
     async def log_care(call):
         await async_log_care(hass,call)
     async def authorize_action(call,rt):
@@ -492,6 +493,10 @@ async def async_setup_entry(hass,entry):
     spritmonitor_config=await spritmonitor_store.async_load() or {}
     mealie_config=await mealie_store.async_load() or {}
     calendar_privacy_store=Store(hass,1,DOMAIN+'_calendar_privacy',private=True); calendar_rules=await calendar_privacy_store.async_load()
+    care_store=Store(hass,1,DOMAIN+'_care',private=True); care_data=await care_store.async_load()
+    if care_data is None: care_data=care.initial()
+    # Never replace an unreadable file with an empty one: it may hold someone's medicines.
+    if not care.valid(care_data): raise ValueError('Invalid Alltagshub care store; refusing unsafe fallback')
     journal_store=Store(hass,1,DOMAIN+'_cooking_journal')
     journals=await journal_store.async_load() or {}
     recovery_store=Store(hass,1,DOMAIN+'_settings_recovery',private=True)
@@ -508,7 +513,7 @@ async def async_setup_entry(hass,entry):
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
     rt={'calendar_privacy_store':calendar_privacy_store,'calendar_privacy':calendar_rules if isinstance(calendar_rules,dict) and isinstance(calendar_rules.get('rules'),list) else privacy.initial(),'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'spritmonitor_store':spritmonitor_store,'spritmonitor':spritmonitor_config if isinstance(spritmonitor_config,dict) else {},'spritmonitor_lock':asyncio.Lock(),'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
-    rt['wall_background_lock']=asyncio.Lock()
+    rt['wall_background_lock']=asyncio.Lock(); rt['care']=care_data; rt['care_store']=care_store
     rt['wall_backgrounds']=WallBackgrounds(hass.config.path('alltagshub_media','wall'))
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source,with_media=False,guard=None,*,in_executor=False):
@@ -729,6 +734,38 @@ async def async_setup_entry(hass,entry):
         for rid in due:
             if hass.data.get(DOMAIN) is rt:
                 hass.bus.async_fire('alltagshub_timer_finished',{'timer_id':rid})
+    async def dispatch_care(now):
+        """Medicine reminders. A fixed dose rings in quiet hours and on holiday too, because someone set that time."""
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt or not rt['care']['medicines'] or not preferences(rt['data'])['medicine_enabled']: return
+            updated=deepcopy(rt['care']); jobs=care.notices(updated,dt_util.now(),care_services(hass,rt['data']))
+            if updated!=rt['care']: await rt['care_store'].async_save(updated); rt['care']=updated
+            names=people_names(rt['data']); languages={p['id']:push_language(hass.config.language if p.get('reminder',{}).get('language','auto')=='auto' else p['reminder']['language']) for p in rt['data']['people']}
+        for job in jobs:
+            lang=languages.get(job['to'],'en'); title,text=care.message(job,lang,names,tx)
+            extra={'tag':'alltagshub-medicine-'+job['token'],'actions':[{'action':care.MED_ACTION+job['token'],'title':tx(lang,'Genommen','Taken')}]} if job['token'] else {}
+            await care_push(hass,job['service'],title,text,extra)
+    async def care_answer(event):
+        """The buttons inside a push. The phone's Home Assistant account must be allowed to do this."""
+        action=event.data.get('action'); user_id=event.context.user_id
+        if not isinstance(action,str) or not action.startswith((care.MED_ACTION,care.HELP_ACTION)) or not user_id: return
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt: return
+            user=await hass.auth.async_get_user(user_id)
+            if not policy.valid_user(user): return
+            role=policy.profile_for(rt['policy'],user)['role']; person=linked_person(hass,rt['data'],user); names=people_names(rt['data'])
+            updated=deepcopy(rt['care']); services=[]
+            if action.startswith(care.HELP_ACTION):
+                called=care.answer_help(updated,action[len(care.HELP_ACTION):],names.get(person) or user.name or '')
+                if called is None or role in policy.RESTRICTED: return
+            else:
+                found=care.by_token(updated,action[len(care.MED_ACTION):])
+                if found is None or role in policy.RESTRICTED and role!='child' or not preferences(rt['data'])['medicine_enabled']: return
+                try: row,entry=care.take(updated,found[0]['id'],{'slot':found[1]},user_id,person,names.get(person) or user.name or '',dt_util.now(),role=='child')
+                except ValueError: return
+                services=care_recipients(hass,rt['data'],row)
+            await rt['care_store'].async_save(updated); rt['care']=updated
+        for service in services: await care_push(hass,service,'','clear_notification',{'tag':'alltagshub-medicine-'+found[0]['sent'][found[1]]['token']})
     async def private_reminders(now):
         if hass.data.get(DOMAIN) is not rt: return
         local=dt_util.now(); deliveries=[]
@@ -997,6 +1034,9 @@ async def async_setup_entry(hass,entry):
     entry.async_on_unload(async_track_time_change(hass,run_mealie_sync,minute=35,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_timers,second=list(range(0,60,5))))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
+    rt['care_tick']=dispatch_care
+    entry.async_on_unload(async_track_time_change(hass,dispatch_care,second=10))
+    entry.async_on_unload(hass.bus.async_listen('mobile_app_notification_action',care_answer))
     entry.async_on_unload(async_track_time_change(hass,recurring_finance,hour=0,minute=15,second=0))
     hass.async_create_task(recurring_finance(dt_util.now()))
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
@@ -1022,6 +1062,25 @@ async def async_unload_entry(hass,entry):
             await hass.async_add_executor_job(rt['upload'].close)
             await hass.async_add_executor_job(rt['backup'].close)
     frontend.async_remove_panel(hass,DOMAIN); hass.data.pop(DOMAIN,None); return True
+def people_names(data): return {p['id']:p['name'] for p in data['people']}
+
+def care_services(hass,data):
+    """The phone chosen under Members, Reminders. It is used even while the daily overview is off."""
+    found={p['id']:p.get('reminder',{}).get('service','') for p in data['people']}
+    return {k:v for k,v in found.items() if v and hass.services.has_service('notify',v)}
+
+def care_recipients(hass,data,row):
+    services=care_services(hass,data)
+    return list(dict.fromkeys(services[x] for x in (row['person'],*row['carers']) if x in services))
+
+async def care_push(hass,service,title,text,extra=None):
+    try:
+        await hass.services.async_call('notify',service,{**({'title':title} if title else {}),'message':text,**({'data':extra} if extra else {})},blocking=True)
+        return True
+    except Exception:
+        # Never log the text: it may name a person or a medicine.
+        _LOGGER.warning('Alltagshub care notification could not be delivered'); return False
+
 def linked_person(hass,data,user):
     def owner(entity):
         state=hass.states.get(entity)
@@ -1737,6 +1796,81 @@ async def ws_maintenance_history(hass,connection,msg):
             item=item_by_id(rt['data'],msg['payload'].get('id'))
             connection.send_result(msg['id'],{'items':list(reversed(item['history'])),'total':item['history_count']})
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err))
+
+@websocket_api.websocket_command({'type':'haushalt_planer/care',vol.Optional('session'):str,'payload':dict})
+@websocket_api.async_response
+async def ws_care(hass,connection,msg):
+    """Medicines and the display beside someone's bed. Kept apart from the household snapshot."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    payload=msg['payload']; action=payload.get('action'); cleared=[]; call=None
+    async with rt['lock']:
+        profile=await authorize(hass,rt,connection,msg,'care')
+        if profile is None: return
+        now=dt_util.now(); data=rt['data']; names=people_names(data); user=connection.user
+        person=linked_person(hass,data,user); child=profile['role']=='child'; breaks=rt.get('school_breaks',())
+        medicines=preferences(data)['medicine_enabled']; updated=deepcopy(rt['care'])
+        try:
+            if action not in care.ACTIONS or child and action not in care.CHILD_ACTIONS: raise ValueError('Ungültige Aktion.')
+            if action in ('list','save','delete','take','undo','restock','history') and not medicines: raise ValueError('Medikamente sind ausgeschaltet.')
+            if action.startswith('room_') and action!='room_read':
+                if not user.is_admin or not rt['access'].allowed(user,payload.get('token'),bool(data.get('settings',{}).get('password_hash'))): raise ValueError('Einstellungen sind gesperrt.')
+            if action=='save': care.save(updated,payload,user.id,person,names,now)
+            elif action=='delete':
+                row=care.find(updated,payload.get('id'),user.id,person)
+                if payload.get('confirmation')!='DELETE_MEDICINE': raise ValueError('Bestätigung fehlt.')
+                updated['medicines'].remove(row)
+            elif action=='take':
+                room=payload.get('room')
+                if room is not None:
+                    # The display shows this dose to everyone in the room, so everyone there may tick it off.
+                    shown=next((x for x in updated['medicines'] if x['id']==payload.get('id') and x['person']==room and x['self_take']),None) if room in updated['rooms'] and not child else None
+                    if shown is None or payload.get('status','taken')!='taken': raise ValueError('Medikament nicht gefunden.')
+                    row,entry=care.take(updated,shown['id'],{'slot':payload.get('slot')},shown['owner'],room,'',now)
+                else: row,entry=care.take(updated,payload.get('id'),payload,user.id,person,names.get(person) or user.name or '',now,child)
+                token=row['sent'].get(payload.get('slot') or '',{}).get('token')
+                if token: cleared=[(x,token) for x in care_recipients(hass,data,row)]
+            elif action=='undo': care.undo(updated,payload.get('id'),payload.get('entry'),user.id,person,now,child)
+            elif action=='restock': care.restock(updated,payload.get('id'),payload.get('amount'),user.id,person)
+            elif action=='room_save': care.save_room(updated,payload.get('person'),payload.get('room'),names)
+            elif action=='room_delete': updated['rooms'].pop(payload.get('person'),None); updated['help'].pop(payload.get('person'),None)
+            elif action in ('room_read','help','help_done'):
+                who=payload.get('person') or person
+                if who not in updated['rooms'] or who not in names or child and who!=person: raise ValueError('Für diese Person ist keine Anzeige eingerichtet.')
+                if action=='help':
+                    call=care.ask_help(updated,who,now)
+                    if call: call={'person':who,'token':call['token'],'contacts':list(updated['rooms'][who]['contacts'])}
+                elif action=='help_done': updated['help'].pop(who,None)
+            if updated!=rt['care']:
+                await rt['care_store'].async_save(updated); rt['care']=updated; async_dispatcher_send(hass,CARE_SIGNAL)
+            if action=='history':
+                row=care.find(updated,payload.get('id'),user.id,person); result={'log':[{k:x[k] for k in ('id','slot','at','status','by_name')} for x in reversed(row['log'])]}
+            elif action.startswith('room_') and action!='room_read': result={'rooms':deepcopy(updated['rooms'])}
+            elif action in ('room_read','help','help_done') or payload.get('room') is not None: result=None
+            elif child: result={'medicines':[care.child_view(x,now) for x in updated['medicines'] if x['person']==person and x['self_take'] and x['kind']!='needed']}
+            else: result={'medicines':[care.view(x,now,user.id,names) for x in updated['medicines'] if care.may_see(x,user.id,person)],'person':person or '','phones':sorted(care_services(hass,data))}
+        except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+    for service,token in cleared: await care_push(hass,service,'','clear_notification',{'tag':'alltagshub-medicine-'+token})
+    if call:
+        services=care_services(hass,data); reached=[]; done=set()
+        languages={p['id']:push_language(hass.config.language if p.get('reminder',{}).get('language','auto')=='auto' else p['reminder']['language']) for p in data['people']}
+        for contact in call['contacts']:
+            service=services.get(contact)
+            if not service or service in done: continue
+            done.add(service); lang=languages.get(contact,'en')
+            if await care_push(hass,service,tx(lang,'Hilfe gebraucht','Help needed'),names[call['person']]+tx(lang,' braucht Hilfe.',' needs help.'),{'tag':'alltagshub-help-'+call['person'],'priority':'high','ttl':0,'channel':'Alltagshub','push':{'interruption-level':'time-sensitive'},'actions':[{'action':care.HELP_ACTION+call['token'],'title':tx(lang,'Ich komme','I am coming')}]}): reached.append(names[contact])
+        hass.bus.async_fire('alltagshub_help_requested',{'person':names[call['person']]})
+        async with rt['lock']:
+            row=rt['care']['help'].get(call['person'])
+            if row and row['token']==call['token']:
+                updated=deepcopy(rt['care']); updated['help'][call['person']]['sent']=reached
+                await rt['care_store'].async_save(updated); rt['care']=updated
+    if result is None:
+        try: result=care.room_view(rt['care'],payload.get('room') or payload.get('person') or person,dt_util.now(),breaks)
+        except ValueError as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        if not medicines: result['medicines']=[]
+        result['name']=names.get(result['person'],'')
+    connection.send_result(msg['id'],result)
 
 @websocket_api.websocket_command({'type':'haushalt_planer/spritmonitor',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response

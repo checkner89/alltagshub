@@ -560,7 +560,7 @@ export function installCalendarUI(Panel,locale){
  const baseEditor=Panel.prototype.hasActiveEditor;Panel.prototype.hasActiveEditor=function(){return calendarPlannerHasDraft(this)||baseEditor.call(this)};
  Panel.prototype.calendarSelection=function(){return safeScope(this)?calendarSources(record(this).ids,this.platformClient.entityStates('calendar')):[]};
  Panel.prototype.calendarTodayPreview=function(){return dashboardPreview(this)};
- Panel.prototype.setCalendarSelection=function(ids,dashboard){const s=record(this);s.ids=cleanSelection(ids);s.kinds=cleanCalendarKinds(s.kinds,s.ids);s.dashboard=dashboard===true;clear(s);s.week=null;persist(s)};
+ Panel.prototype.setCalendarSelection=function(ids,dashboard,people=null){const s=record(this);if(people&&this.dashboardLayout)this.dashboardLayout={...this.dashboardLayout,calendars:{...this.dashboardLayout.calendars,people:{...this.dashboardLayout.calendars?.people,...people}}};s.ids=cleanSelection(ids);s.kinds=cleanCalendarKinds(s.kinds,s.ids);s.dashboard=dashboard===true;clear(s);s.week=null;persist(s)};
  Panel.prototype.renderRegionalSetup=function(details){renderRegionalSetup(this,(de,en)=>locale==='de'?de:en,details)};
  Panel.prototype.retryCalendar=function(){const s=record(this);if(!safeScope(this)||s.busy||!this.platformClient.isOnline())return;s.expires=1;return load(this,s)};
  Panel.prototype.calendarDashboardStatus=function(){const s=record(this);if(!safeScope(this)||!dashboardAllowed(this,s)||!s.ids.length)return 'disabled';if(!this.platformClient.isOnline())return 'offline';if(s.error||s.failed.length||!calendarSources(s.ids,this.platformClient.entityStates('calendar')).length)return 'unavailable';if(!Array.isArray(s.events)||s.busy)return 'loading';return 'ready'};

@@ -95,6 +95,9 @@
       },
       "meal_plan_gap": {
         "name": "Alltagshub Ingen lunch eller middag planerad"
+      },
+      "may_get_up": {
+        "name": "{person} får gå upp"
       }
     },
     "todo": {

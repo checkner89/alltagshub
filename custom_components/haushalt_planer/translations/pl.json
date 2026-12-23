@@ -95,6 +95,9 @@
       },
       "meal_plan_gap": {
         "name": "Alltagshub Brak zaplanowanego obiadu lub kolacji"
+      },
+      "may_get_up": {
+        "name": "{person} może wstać"
       }
     },
     "todo": {

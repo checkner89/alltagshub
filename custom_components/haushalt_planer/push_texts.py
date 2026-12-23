@@ -8,6 +8,14 @@ PUSH_LANGUAGES=('de','en','fr','nl','pl','da','es','it','sv')
 
 #        English key: (fr, nl, pl, da, es, it, sv)
 _TEXTS={
+ 'Time for the medicine':('C’est l’heure du médicament','Tijd voor het medicijn','Pora na lek','Tid til medicinen','Hora del medicamento','È ora della medicina','Dags för medicinen'),
+ 'Medicine still open':('Médicament pas encore pris','Medicijn nog open','Lek jeszcze nieodhaczony','Medicin mangler stadig','Medicamento pendiente','Medicina ancora da prendere','Medicinen är inte avbockad'),
+ 'Refill medicine':('Renouveler le médicament','Medicijn bijbestellen','Uzupełnij lek','Køb ny medicin','Reponer el medicamento','Ricompra la medicina','Köp ny medicin'),
+ 'Days of stock left: ':('Jours de réserve : ','Dagen voorraad over: ','Zapas na dni: ','Dage tilbage på lager: ','Días de reserva: ','Giorni di scorta: ','Dagar kvar i lager: '),
+ 'Taken':('Pris','Ingenomen','Wzięto','Taget','Tomado','Preso','Tagen'),
+ 'Help needed':('Besoin d’aide','Hulp nodig','Potrzebna pomoc','Brug for hjælp','Se necesita ayuda','Serve aiuto','Hjälp behövs'),
+ ' needs help.':(' a besoin d’aide.',' heeft hulp nodig.',' potrzebuje pomocy.',' har brug for hjælp.',' necesita ayuda.',' ha bisogno di aiuto.',' behöver hjälp.'),
+ 'I am coming':('J’arrive','Ik kom','Już idę','Jeg kommer','Ya voy','Arrivo','Jag kommer'),
  'New task for you':('Nouvelle tâche pour toi','Nieuwe taak voor jou','Nowe zadanie dla ciebie','Ny opgave til dig','Nueva tarea para ti','Nuova attività per te','Ny uppgift till dig'),
  'Tomorrow at a glance':("Demain en un coup d'œil",'Morgen in één oogopslag','Jutro w skrócie','I morgen på et øjeblik','Mañana de un vistazo','Domani in breve','I morgon i korthet'),
  'Meals':('Repas','Maaltijden','Posiłki','Måltider','Comidas','Pasti','Måltider'),
