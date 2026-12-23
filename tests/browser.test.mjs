@@ -2785,8 +2785,9 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    const effects=()=>page.evaluate(()=>window.panel.getAttribute('data-effects')||'full');
    assert.equal(await effects(),'full');
    // Measured as slow: automatic turns calm, and the settings say so.
-   await page.evaluate(()=>{localStorage.setItem('alltagshub:speed:v1',JSON.stringify([400,420,390,410,405,400]));window.panel.render()});
-   if(await effects()!=='light'){await page.reload();await openSettingsPanel(page,lang);await page.evaluate(()=>{const p=window.panel;p.draft=null;p.tab='dashboard';p.render()})}
+   // The values are stored on the empty page: an open panel would write its own last measurement over them.
+   await page.reload();await page.evaluate(()=>localStorage.setItem('alltagshub:speed:v1',JSON.stringify([400,420,390,410,405,400])));
+   await openSettingsPanel(page,lang);await page.evaluate(()=>{const p=window.panel;p.draft=null;p.tab='dashboard';p.render()});
    assert.equal(await effects(),'light');
    await page.evaluate(()=>window.panel.openDeviceSettings());const note=page.locator('[data-effects-note]');await note.waitFor();assert.match(await note.innerText(),de?/gerade aus/:/off on this device/);
    await page.locator('.device-settings select:has(option[value=light]):has(option[value=full])').selectOption('full');assert.equal(await effects(),'full','the own choice wins');
