@@ -67,7 +67,7 @@ function refresh(p,r,cards=false){
  if(p.isConnected===false)return;badge(p);
  const host=p.shadowRoot?.querySelector('.chat');
  if(!host||r.mode||(host.dataset.chatRoom||'')!==r.room){if(host||cards&&p.shadowRoot?.querySelector('.message-card'))if(!r.mode&&!p.activeDialog)redraw(p,r);return}
- const t=words(p),list=host.querySelector('.chat-rooms');list?.replaceWith(roomList(p,t,r));
+ const t=words(p),list=host.querySelector('.chat-rooms');if(!list&&!host.querySelector('.chat-log')){redraw(p,r);return}list?.replaceWith(roomList(p,t,r));
  const log=host.querySelector('.chat-log');if(log)fillLog(p,t,r,log);
  const note=host.querySelector('.chat-error');if(note){note.textContent=r.error;note.hidden=!r.error}
 }
@@ -106,7 +106,7 @@ function messageRow(p,t,r,x,named){
  const row=el(p,'div',null,'chat-row'),at=when(p,x.at);row.classList.toggle('is-mine',x.mine);row.dataset.chatMessage=x.id;
  if(named)row.append(own(el(p,'small',x.name,'chat-name')));
  if(x.media&&!x.gone){const key=x.id+x.media.have;let n=r.nodes.get(key);if(!n){n=mediaNode(p,t,x.media,x.mine?t('dir','you'):x.name,()=>p.request('messages',{action:'media',room:r.room,id:x.id}).then(y=>y.media));r.nodes.set(key,n)}row.classList.add('has-media');row.append(n)}
- const bubble=button(p,'',()=>{r.picked=r.picked===x.id?'':x.id;refresh(p,r);p.shadowRoot.querySelector('[data-chat-message="'+x.id+'"] .chat-bubble')?.focus({preventScroll:true})},'chat-bubble');bubble.setAttribute('aria-expanded',String(r.picked===x.id));bubble.disabled=x.gone;
+ const bubble=button(p,'',()=>{r.picked=r.picked===x.id?'':x.id;refresh(p,r);p.shadowRoot.querySelector('[data-chat-message="'+x.id+'"] .chat-bubble')?.focus({preventScroll:true})},'chat-bubble');bubble.setAttribute('aria-expanded',String(r.picked===x.id));bubble.disabled=x.gone;if(x.media&&!x.text&&!x.gone&&!x.reply)bubble.classList.add('is-bare');
  if(x.reply){const q=el(p,'span',null,'chat-quote');q.append(own(el(p,'strong',x.reply.name)));q.append(x.reply.gone?el(p,'span',t('Nachricht gelöscht','Message deleted')):x.reply.text?own(el(p,'span',x.reply.text)):el(p,'span',x.reply.media?mediaWord(t,x.reply.media):''));bubble.append(q)}
  bubble.append(x.gone?el(p,'em',t('Nachricht gelöscht','Message deleted')):own(el(p,'span',x.text,'chat-text')),el(p,'span',at.clock+(x.sent?' · '+t('geschrieben um ','written at ')+when(p,x.sent).clock:''),'chat-time'));row.append(bubble);
  if(x.re.length){const line=el(p,'div',null,'chat-reactions'),sums=new Map();for(const e of x.re)sums.set(e.emoji,[...(sums.get(e.emoji)||[]),e]);for(const [emoji,all] of sums){const n=own(el(p,'span',emoji+(all.length>1?' '+all.length:'')));n.title=all.map(e=>e.name).join(', ');n.setAttribute('role','img');n.setAttribute('aria-label',emoji+' '+n.title);line.append(n)}row.append(line)}

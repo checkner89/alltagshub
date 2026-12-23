@@ -52,6 +52,9 @@ export function compile(raw){
   const lower=core.charAt(0).toLowerCase()+core.slice(1),upper=core.charAt(0).toUpperCase()+core.slice(1);
   if(lower!==core&&strings.has(lower)){const v=strings.get(lower);return v.charAt(0).toUpperCase()+v.slice(1)}
   if(upper!==core&&strings.has(upper)){const v=strings.get(upper);return v.charAt(0).toLowerCase()+v.slice(1)}
+  // Connected households: "Photo from Ruth", "Tonight with us", "Mila is calling you." The name stays as it is.
+  const far=core.match(/^(Photo from|Message from|New entry for|Appointments of|New proposal from|React with|Tonight|goes to|still open at|Valid until|Paused until|No connection since|No connection, last seen|written at|next at) (.+)$/)||core.match(/^(last) (\d.*|yesterday.*)$/i)||core.match(/^(with) (\p{Lu}.{0,60})$/u);if(far&&start(far[1])!==null)return start(far[1])+(exact(far[2])??far[2]);
+  const does=core.match(/^(.{1,60}?) (is (?:calling you|calling|on the way|coming to you)\.|cannot be reached right now\.|kindly reminds you of your medicines\.)$/);if(does&&strings.has(does[2]))return does[1]+' '+strings.get(does[2]);
   const euro=unpriced(core);if(euro!==core&&strings.has(euro))return priced(strings.get(euro));
   return undefined;
  };

@@ -4930,11 +4930,11 @@ async function personalHousehold(page,lang,{cycle={},lists=[],prefs={}}={}){
 }
 const connectedExample=JSON.parse(await readFile(new URL('./fixtures/connected-example.json',import.meta.url),'utf8'));
 // The medicines household with two connected homes. The answers come from the real rules, see tests/connected_example.py.
-async function connectedHousehold(page,lang,{empty=false,change=''}={}){
+async function connectedHousehold(page,lang,{empty=false,change='',role='admin'}={}){
  const people=['Alex','Kim','Mila'].map((name,i)=>({...fixture.people[0],id:'pkm'[i],name}));
- await careHousehold(page,lang,{data:{people}});
- await page.evaluate(async({example,empty,change,de})=>{
-  const p=window.panel,st=window.far={calls:[],files:{},...structuredClone(example)};p.token='settings';for(const d of [p.data,window.careData]){Object.assign(d.preferences,{connected_enabled:true,messages_enabled:true,shopping_enabled:true});d.access.actions=['toggle','reminder_done','shopping_add_many']}
+ await careHousehold(page,lang,{role,data:role==='child'?{}:{people}});
+ await page.evaluate(async({example,empty,change,de,role})=>{
+  const p=window.panel,st=window.far={calls:[],files:{},...structuredClone(example)};p.token='settings';for(const d of [p.data,window.careData]){Object.assign(d.preferences,{connected_enabled:true,messages_enabled:true,shopping_enabled:true});d.access.actions=['toggle','reminder_done','shopping_add_many'];if(role==='child')d.access.child_messages=true}
   if(empty)Object.assign(st.connected,{links:[]});if(change)(0,eval)('('+change+')')(st);
   const photo=()=>{const c=document.createElement('canvas');c.width=900;c.height=600;const g=c.getContext('2d');g.fillStyle='#e9d8bd';g.fillRect(0,0,900,600);g.fillStyle='#8a5a33';g.fillRect(0,430,900,170);for(let i=0;i<9;i++){const x=130+(i%5)*160,y=300+(i>4?95:0);g.fillStyle='#c98b4b';g.beginPath();g.arc(x,y,58,0,7);g.fill();g.fillStyle='#fff6e6';g.beginPath();g.arc(x-12,y-14,26,0,7);g.fill()}return c.toDataURL('image/jpeg',.9).split(',')[1]};
   const sound=()=>{const n=8000,b=new DataView(new ArrayBuffer(44+n));[...'RIFF'].forEach((c,i)=>b.setUint8(i,c.charCodeAt(0)));b.setUint32(4,36+n,true);[...'WAVEfmt '].forEach((c,i)=>b.setUint8(8+i,c.charCodeAt(0)));b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);[...'data'].forEach((c,i)=>b.setUint8(36+i,c.charCodeAt(0)));b.setUint32(40,n,true);for(let i=0;i<n;i++)b.setUint8(44+i,128);return btoa(String.fromCharCode(...new Uint8Array(b.buffer)))};
@@ -4956,7 +4956,7 @@ async function connectedHousehold(page,lang,{empty=false,change=''}={}){
    if(a==='react')row.re=x.emoji?[{emoji:x.emoji,mine:true,name:'Alex'}]:[];if(a==='delete')Object.assign(row,{gone:true,text:'',media:null});if(a==='again')row.state='wait';if(a==='seen')room.unread=0;if(a==='circle_answer')Object.assign(room,{asked:false});
    if(a==='start'){const id='new';st.messages.rooms.unshift({id,kind:x.far?.length&&(x.far.length>1||x.people.length)?'circle':'group',title:x.name||'Kim',names:[],people:['p'],home:'',link:'',unread:0,muted:false,closed:false,keep:90,last:null,asked:false,keeper:true,circle:[]});st.open[id]={id,rows:[],more:false};return clone({...st.messages,room:id,open:st.open[id]})}
    return clone({...st.messages,...(open?{open}:{}),...(a==='search'?{found:[{room:'home',id:'x',at:'2026-12-05T10:00:00+01:00',name:'Kim',text:de?'Der Kuchen ist bestellt.':'The cake is ordered.'}]}:{})})};
-  p.render()},{example:connectedExample[lang],empty,change:change?String(change):'',de:lang==='de'});
+  p.render()},{example:connectedExample[lang],empty,change:change?String(change):'',de:lang==='de',role});
 }
 const farPage=(name,run,size={width:390,height:844})=>{for(const lang of ['de','en'])test(lang+' '+name,async()=>{
  const page=await browser.newPage({viewport:size,hasTouch:true,isMobile:size.width<600}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
@@ -5022,6 +5022,17 @@ farPage('messages: group across homes, invitation, search and settings',async(pa
  await page.evaluate(()=>{const r=window.far.messages.rooms.find(x=>x.kind==='circle'&&x.circle.length);Object.assign(r,{asked:true,keeper:false,last:null})});await view.locator('.chat-back').click();await page.clock.fastForward(40000);await page.evaluate(()=>{const p=window.panel;p.tab='dashboard';p.render();p.tab='messages';p.render()});await view.locator('.chat-entry').filter({hasText:tr('Einladung in diese Gruppe','Invitation to this group')}).click();await form.waitFor();assert.equal(await view.locator('.chat-write').count(),0);await form.getByRole('button',{name:tr('Mitmachen','Take part')}).click();assert.equal((await last('circle_answer')).yes,true);await view.locator('.chat-write').waitFor();
  await view.locator('.chat-back').click();await pick(page,view.locator('.pageintro'),tr('Suchen','Search'));await form.locator('input').fill(tr('Kuchen','cake'));await form.locator('button[type=submit]').click();await form.locator('.chat-entry').waitFor();await form.getByRole('button',{name:tr('Schließen','Close')}).click();
  await pick(page,view.locator('.pageintro'),tr('Einstellungen','Settings'));await form.locator('[data-chat-push=text]').click();await form.locator('textarea').fill('Ja\nBin da');await noOverflow(page);await form.getByRole('button',{name:tr('Speichern','Save')}).click();await form.waitFor({state:'detached'});assert.deepEqual((await last('prefs')).prefs,{push:'text',receipts:false,quick:['Ja','Bin da']});
+});
+farPage('messages: accessible in light and dark, simple for children',async(page,lang,tr,last)=>{
+ const audit=async()=>{await page.waitForTimeout(400);assert.deepEqual(await page.evaluate(async()=>{document.title='Alltagshub';document.documentElement.lang='de';return (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.slice(0,3).map(n=>[n.target,n.failureSummary])])}),[])};
+ await connectedHousehold(page,lang);await page.addScriptTag({path:new URL('../node_modules/axe-core/axe.min.js',import.meta.url).pathname});
+ for(const mode of ['light','dark']){if(mode==='dark')await page.locator('.workspace-header-theme').click();assert.equal(await page.evaluate(()=>window.panel.getAttribute('data-theme')||'light'),mode);
+  await route(page,'connected');await page.locator('.link-care').waitFor();await audit();if(mode==='dark')await shoot(page,lang+'-connected-dark');
+  await route(page,'messages');await page.locator('.chat-entry').first().waitFor();await audit();await page.locator('.chat-entry').nth(1).click();await page.locator('.chat-photo img[src]').waitFor();await audit();if(mode==='dark')await shoot(page,lang+'-messages-dark');await page.locator('.chat-back').click()}
+});
+farPage('messages: child view',async(page,lang,tr,last)=>{
+ await connectedHousehold(page,lang,{role:'child'});const box=page.locator('.child-messages');await box.locator('.chat-entry').first().waitFor();await noOverflow(page);await box.scrollIntoViewIfNeeded();await shoot(page,lang+'-messages-child');
+ await box.locator('.chat-entry').first().click();await box.locator('.chat-write textarea').fill(tr('Bis gleich','See you'));await box.getByRole('button',{name:tr('Senden','Send'),exact:true}).click();await page.waitForFunction(()=>window.far.calls.some(x=>x.action==='send'));assert.equal((await last('send')).text,tr('Bis gleich','See you'));await noOverflow(page);
 });
 farPage('display in a room: message with a photo, quick answer, help across homes',async(page,lang,tr)=>{
  const example=connectedExample[lang],ruth=lang==='de'?'Oma Ruth':'Grandma Ruth',letter=(id,x)=>({room:'l-x',id,at:'2026-12-06T07:00:00+00:00',name:'Mila',home:tr('Familie Berg','Berg family'),text:tr('Guten Morgen! Wir kommen heute um drei. Sollen wir Kuchen mitbringen?','Good morning! We will be there at three. Shall we bring cake?'),media:null,...x});assert.ok(example.waiting.length);

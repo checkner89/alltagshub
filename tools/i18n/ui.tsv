@@ -5727,3 +5727,371 @@ Trip distance (miles)	Distance parcourue (miles)	Gereden afstand (mijl)
 gallons	gallons	gallons
 Enter an amount like 12.50.	Saisis un montant comme 12,50.	Voer een bedrag in zoals 12,50.
 Equal: 1 for participants, blank for others. Otherwise enter amounts or percentages with up to two decimals.	À parts égales : 1 pour les participants, vide pour les autres. Sinon, saisis des montants ou des pourcentages avec deux décimales au plus.	Gelijk: 1 voor deelnemers, leeg voor anderen. Voer anders bedragen of percentages in met hooguit twee decimalen.
+cannot be reached right now.	n’est pas joignable pour le moment.	is nu niet bereikbaar.
+is calling you.	t’appelle.	belt je.
+is calling.	appelle.	belt.
+is on the way.	arrive.	komt eraan.
+kindly reminds you of your medicines.	te rappelle gentiment tes médicaments.	herinnert je vriendelijk aan je medicijnen.
+Care plan	Planning de garde	Zorgplan
+Share something	Partager quelque chose	Iets delen
+Shared list	Liste partagée	Gedeelde lijst
+A day stands for where the child spends the night.	Un jour indique où l’enfant passe la nuit.	Een dag staat voor de plek waar het kind slaapt.
+A dose is still open	Une prise est encore en attente	Er staat nog een inname open
+A list for shopping or tasks, for example for a holiday. Or a plan of when the child is where, with handovers and a packing list.	Une liste de courses ou de tâches, par exemple pour les vacances. Ou un planning qui dit où est l’enfant et quand, avec les passages de relais et une liste d’affaires.	Een lijst voor boodschappen of taken, bijvoorbeeld voor een vakantie. Of een plan wanneer het kind waar is, met overdrachten en een paklijst.
+A list of its own for both households. Your shopping list and your tasks stay separate.	Une liste à part pour les deux foyers. Ta liste de courses et tes tâches restent séparées.	Een eigen lijst voor beide huishoudens. Jullie boodschappenlijst en taken blijven apart.
+Accept another invitation	Accepter une autre invitation	Nog een uitnodiging aannemen
+Accept invitation	Accepter l’invitation	Uitnodiging aannemen
+Add a device …	Ajouter un appareil …	Apparaat toevoegen …
+Address	Adresse	Adres
+Address where your Home Assistant can be reached from outside	Adresse à laquelle ton Home Assistant est joignable de l’extérieur	Adres waarop je Home Assistant van buiten bereikbaar is
+Adults decide for themselves. The other household only sees the names of those who take part.	Les adultes décident pour eux-mêmes. L’autre foyer ne voit que les noms des personnes qui participent.	Volwassenen beslissen zelf. Het andere huishouden ziet alleen de namen van wie meedoet.
+After one hour	Après une heure	Na een uur
+After two hours	Après deux heures	Na twee uur
+Agree	D’accord	Akkoord
+Agree with whom?	Avec qui se mettre d’accord ?	Met wie afspreken?
+All, new ones too	Tous, les nouveaux aussi	Allemaal, ook nieuwe
+Always: time and whether it was taken, skipped or is open.	Toujours : l’heure et si la prise est faite, sautée ou en attente.	Altijd: het tijdstip en of het is ingenomen, overgeslagen of nog open is.
+Any button that Home Assistant knows: a wireless button by the bed, a wrist button, a key on the wall. Pressing it calls right away, without asking.	N’importe quel bouton connu de Home Assistant : un bouton sans fil près du lit, un bracelet, un interrupteur au mur. Une pression appelle tout de suite, sans confirmation.	Elke knop die Home Assistant kent: een draadloze knop bij het bed, een polsknop, een schakelaar aan de muur. Een druk roept meteen hulp, zonder extra vraag.
+Anyone	Peu importe	Maakt niet uit
+Appointments of	Rendez-vous de	Afspraken van
+Ask someone with administrator rights to set up the connection.	Demande à une personne avec des droits d’administration de créer la connexion.	Vraag iemand met beheerdersrechten om de verbinding in te stellen.
+Back to all conversations	Retour à toutes les conversations	Terug naar alle gesprekken
+Both households see the list. It starts anew after every handover.	Les deux foyers voient la liste. Elle repart à zéro après chaque passage de relais.	Beide huishoudens zien de lijst. Na elke overdracht begint ze opnieuw.
+Call for help	Appel à l’aide	Hulpoproep
+Call for help: bell and buttons	Appel à l’aide : sonnette et boutons	Hulpoproep: bel en knoppen
+Can call you for help.	Peut t’appeler à l’aide.	Kan jullie om hulp roepen.
+Cannot be played	Lecture impossible	Kan niet worden afgespeeld
+Change address	Modifier l’adresse	Adres wijzigen
+Change care plan	Modifier le planning de garde	Zorgplan wijzigen
+Change plan	Modifier le planning	Plan wijzigen
+Choose a conversation.	Choisis une conversation.	Kies een gesprek.
+Choose a photo	Choisir une photo	Foto kiezen
+Clear history	Vider l’historique	Geschiedenis wissen
+Clear the history for you? The others still see it.	Vider l’historique pour toi ? Les autres le voient encore.	Geschiedenis voor jou wissen? De anderen zien die nog.
+Code	Code	Code
+Confirmed. The other household still has to confirm.	Confirmé. L’autre foyer doit encore confirmer.	Bevestigd. Het andere huishouden moet nog bevestigen.
+Connect your Alltagshub with that of relatives or the other parent. Everyone decides what the other side sees: medicines, appointments, the care plan or just messages.	Relie ton Alltagshub à celui de proches ou de l’autre parent. Chacun décide de ce que l’autre côté voit : médicaments, rendez-vous, planning de garde ou seulement des messages.	Verbind jullie Alltagshub met die van familie of de andere ouder. Iedereen bepaalt wat de andere kant ziet: medicijnen, afspraken, het zorgplan of alleen berichten.
+Connected	Connecté	Verbonden
+Connected households	Foyers connectés	Verbonden huishoudens
+Connecting …	Connexion …	Verbinden …
+Connection ended	Connexion terminée	Verbinding beëindigd
+Conversation	Conversation	Gesprek
+Copied.	Copié.	Gekopieerd.
+Create a shared list	Créer une liste partagée	Gedeelde lijst maken
+Create invitation	Créer une invitation	Uitnodiging maken
+Create list	Créer la liste	Lijst maken
+Delete all your messages in this conversation for everyone? This cannot be undone.	Supprimer tous tes messages de cette conversation pour tout le monde ? C’est définitif.	Al je berichten in dit gesprek voor iedereen verwijderen? Dit kan niet ongedaan worden gemaakt.
+Delete for everyone	Supprimer pour tout le monde	Voor iedereen verwijderen
+Delete my messages for everyone	Supprimer mes messages pour tout le monde	Mijn berichten voor iedereen verwijderen
+Delete this list on both sides?	Supprimer cette liste des deux côtés ?	Deze lijst aan beide kanten verwijderen?
+Delete this message for everyone?	Supprimer ce message pour tout le monde ?	Dit bericht voor iedereen verwijderen?
+Discard reply	Abandonner la réponse	Antwoord verwerpen
+Disconnect	Déconnecter	Verbinding verbreken
+Disconnect? Everything this household shared is deleted here. Your shares end right away.	Déconnecter ? Tout ce que ce foyer a partagé est supprimé ici. Tes partages s’arrêtent aussitôt.	Verbinding verbreken? Alles wat dit huishouden heeft gedeeld, wordt hier verwijderd. Wat jullie delen stopt meteen.
+Dose	Dose	Dosis
+Edit group	Modifier le groupe	Groep bewerken
+Edit help button	Modifier le bouton d’aide	Hulpknop bewerken
+Edit share	Modifier le partage	Delen bewerken
+End list	Mettre fin à la liste	Lijst beëindigen
+End plan	Mettre fin au planning	Plan beëindigen
+End this plan on both sides?	Mettre fin à ce planning des deux côtés ?	Dit plan aan beide kanten beëindigen?
+End this share? Everything from it is deleted over there.	Mettre fin à ce partage ? Tout ce qui en vient est supprimé là-bas.	Stoppen met delen? Alles hiervan wordt daar verwijderd.
+Enter address and code by hand	Saisir l’adresse et le code à la main	Adres en code zelf invoeren
+Everybody is asked first whether they want to take part.	On demande d’abord à chacun s’il veut participer.	Iedereen krijgt eerst de vraag of die mee wil doen.
+Everyone at home	Tout le monde à la maison	Iedereen thuis
+First week starts on Monday	La première semaine commence le lundi	Eerste week begint op maandag
+For this message	Pour ce message	Voor dit bericht
+Has no help button yet.	N’a pas encore de bouton d’aide.	Heeft nog geen hulpknop.
+Here, every other weekend there	Ici, un week-end sur deux là-bas	Hier, om het weekend daar
+Hidden events always stay here. Private events only appear as "Busy".	Les événements masqués restent toujours ici. Les événements privés n’apparaissent que comme « Occupé ».	Verborgen afspraken blijven altijd hier. Privéafspraken verschijnen alleen als „Bezet”.
+History of your shares	Historique de tes partages	Geschiedenis van wat jullie delen
+Home Assistant does not know an address from outside yet. With Home Assistant Cloud or your own address it works everywhere. Alternative: the other household sends the invitation.	Home Assistant ne connaît pas encore d’adresse externe. Avec Home Assistant Cloud ou ta propre adresse, cela marche partout. Autre possibilité : l’autre foyer envoie l’invitation.	Home Assistant kent nog geen adres van buiten. Met Home Assistant Cloud of een eigen adres werkt het overal. Alternatief: het andere huishouden stuurt de uitnodiging.
+Households	Foyers	Huishoudens
+How long the stock lasts	Combien de temps la réserve suffit	Hoe lang de voorraad reikt
+I am calling	J’appelle	Ik bel
+I am coming	J’arrive	Ik kom eraan
+In an emergency call 112.	En cas d’urgence, appelle le 112.	Bel in noodgevallen 112.
+In the household	Dans le foyer	In het huishouden
+In your home	Chez toi	Bij jullie
+Invitation as a QR code	Invitation en QR code	Uitnodiging als QR-code
+Invitation as text	Invitation en texte	Uitnodiging als tekst
+Invitation to this group	Invitation à ce groupe	Uitnodiging voor deze groep
+Invite a household	Inviter un foyer	Huishouden uitnodigen
+Invite another household	Inviter un autre foyer	Nog een huishouden uitnodigen
+Is it really them?	Est-ce vraiment eux ?	Zijn zij het echt?
+It works only once.	Elle ne fonctionne qu’une fois.	Die werkt maar één keer.
+Keep for one year	Garder un an	Een jaar bewaren
+Leave conversation	Quitter la conversation	Gesprek verlaten
+Leave this conversation?	Quitter cette conversation ?	Dit gesprek verlaten?
+List created.	Liste créée.	Lijst gemaakt.
+May send a friendly reminder	Peut envoyer un rappel amical	Mag vriendelijk herinneren
+Medicines and appointments from connected households	Médicaments et rendez-vous des foyers connectés	Medicijnen en afspraken van verbonden huishoudens
+Medicines taken	Médicaments pris	Medicijnen ingenomen
+Message	Message	Bericht
+Message deleted	Message supprimé	Bericht verwijderd
+Message from	Message de	Bericht van
+Messages in the household	Messages dans le foyer	Berichten in het huishouden
+Monday and Tuesday here, Wednesday and Thursday there, alternating weekends	Lundi et mardi ici, mercredi et jeudi là-bas, week-ends en alternance	Maandag en dinsdag hier, woensdag en donderdag daar, weekenden om en om
+More messages	Autres messages	Meer berichten
+Mute for 8 hours	Couper le son 8 heures	8 uur dempen
+Mute until I change it	Couper le son jusqu’à nouvel ordre	Dempen tot ik het wijzig
+Muted	Muet	Gedempt
+My messages	Mes messages	Mijn berichten
+Name and people	Nom et personnes	Naam en personen
+Name of the child	Prénom de l’enfant	Naam van het kind
+Name of the group	Nom du groupe	Naam van de groep
+Name of the list	Nom de la liste	Naam van de lijst
+Name of the medicine	Nom du médicament	Naam van het medicijn
+Name of this household for you	Nom de ce foyer pour toi	Naam van dit huishouden voor jullie
+Name of your household for the others	Nom de ton foyer pour les autres	Naam van jullie huishouden voor de anderen
+New conversation	Nouvelle conversation	Nieuw gesprek
+New entry for	Nouvelle entrée pour	Nieuw item voor
+New entry for the packing list	Nouvelle entrée pour la liste d’affaires	Nieuw item voor de paklijst
+New messages, visible to everyone who sees your start page	Nouveaux messages, visibles par tous ceux qui voient ta page d’accueil	Nieuwe berichten, zichtbaar voor iedereen die je startpagina ziet
+New proposal from	Nouvelle proposition de	Nieuw voorstel van
+Next handovers	Prochains passages de relais	Volgende overdrachten
+No answer yet	Pas encore de réponse	Nog geen antwoord
+No button	Aucun bouton	Geen knop
+No connection since	Pas de connexion depuis	Geen verbinding sinds
+No connection, last seen	Pas de connexion, vu pour la dernière fois	Geen verbinding, laatst gezien
+No household connected yet	Aucun foyer connecté pour l’instant	Nog geen huishouden verbonden
+No matching device found	Aucun appareil correspondant trouvé	Geen passend apparaat gevonden
+No medicine has been entered for this person yet.	Aucun médicament n’est encore saisi pour cette personne.	Voor deze persoon is nog geen medicijn ingevoerd.
+No medicines entered yet.	Aucun médicament saisi pour l’instant.	Nog geen medicijnen ingevoerd.
+No messages yet	Pas encore de messages	Nog geen berichten
+No messages yet. Write the first one.	Pas encore de messages. Écris le premier.	Nog geen berichten. Schrijf het eerste.
+No phone is chosen for you yet. You find it under Settings, Members, Reminders.	Aucun téléphone n’est encore choisi pour toi. Tu le trouves sous Réglages, Membres, Rappels.	Er is nog geen telefoon voor je gekozen. Je vindt dit onder Instellingen, Leden, Herinneringen.
+No, thanks	Non, merci	Nee, bedankt
+Nobody yet.	Encore personne.	Nog niemand.
+Not a replacement for emergency services or a personal alarm.	Ne remplace ni les secours ni une téléalarme.	Geen vervanging voor de hulpdiensten of een persoonlijk alarm.
+Not connected yet	Pas encore connecté	Nog niet verbonden
+Not delivered	Non remis	Niet bezorgd
+Not shared right now.	Pas partagé pour le moment.	Wordt nu niet gedeeld.
+Nothing found.	Rien trouvé.	Niets gevonden.
+Nothing is due today.	Rien de prévu aujourd’hui.	Vandaag staat er niets op het programma.
+Nothing on the list yet.	Encore rien sur la liste.	Nog niets op de lijst.
+Nothing yet. The other household only sees who takes part.	Rien pour l’instant. L’autre foyer voit seulement qui participe.	Nog niets. Het andere huishouden ziet alleen wie meedoet.
+Notification on the phone	Notification sur le téléphone	Melding op de telefoon
+Now on your shopping list too.	Maintenant aussi sur ta liste de courses.	Staat nu ook op jullie boodschappenlijst.
+Now shared.	Partagé.	Wordt nu gedeeld.
+Older messages	Messages plus anciens	Oudere berichten
+Older messages are deleted here for everyone in the household.	Les messages plus anciens sont supprimés ici pour tout le foyer.	Oudere berichten worden hier voor het hele huishouden verwijderd.
+On my way	J’arrive tout de suite	Ben zo bij je
+One reply per line, at most eight	Une réponse par ligne, huit au maximum	Eén antwoord per regel, hoogstens acht
+One week here, one week there	Une semaine ici, une semaine là-bas	De ene week hier, de andere week daar
+Only selected ones	Seulement une sélection	Alleen geselecteerde
+Only someone with administrator rights can confirm this.	Seule une personne avec des droits d’administration peut le confirmer.	Alleen iemand met beheerdersrechten kan dit bevestigen.
+Only who writes	Seulement qui écrit	Alleen wie schrijft
+Open conversation	Ouvrir la conversation	Gesprek openen
+Open items to our shopping list	Articles restants vers notre liste de courses	Open items naar onze boodschappenlijst
+Or to read out	Ou à lire à voix haute	Of om voor te lezen
+Pause for one hour	Suspendre une heure	Een uur pauzeren
+Pause until I change it	Suspendre jusqu’à nouvel ordre	Pauzeren tot ik het wijzig
+Pause until tomorrow	Suspendre jusqu’à demain	Tot morgen pauzeren
+Paused until	Suspendu jusqu’à	Gepauzeerd tot
+Phone the other household and compare this number. It must be the same on both sides.	Appelle l’autre foyer et compare ce nombre. Il doit être identique des deux côtés.	Bel het andere huishouden en vergelijk dit getal. Het moet aan beide kanten hetzelfde zijn.
+Photo	Photo	Foto
+Photo from	Photo de	Foto van
+Plan together	Planifier ensemble	Samen plannen
+Play	Écouter	Afspelen
+Please call me	Appelle-moi, s’il te plaît	Bel me alsjeblieft
+Please choose a button.	Choisis un bouton.	Kies een knop.
+Please phone someone yourself or get somebody. In an emergency call 112.	Appelle toi-même quelqu’un ou va chercher de l’aide. En cas d’urgence, appelle le 112.	Bel zelf iemand of haal iemand erbij. Bel in noodgevallen 112.
+Proposal sent.	Proposition envoyée.	Voorstel verstuurd.
+Quick replies	Réponses rapides	Snelle antwoorden
+React with	Réagir avec	Reageren met
+Read receipts	Accusés de lecture	Leesbevestigingen
+Real help button	Vrai bouton d’aide	Echte hulpknop
+Reconnect now	Reconnecter maintenant	Nu opnieuw verbinden
+Record a voice message	Enregistrer un message vocal	Spraakbericht opnemen
+Recording	Enregistrement en cours	Opname loopt
+Reminder sent	Rappel envoyé	Herinnering verstuurd
+Reminder sent.	Rappel envoyé.	Herinnering verstuurd.
+Remove done items	Retirer ce qui est fait	Afgevinkte items verwijderen
+Remove from the group	Retirer du groupe	Uit de groep verwijderen
+Repeats after	Se répète après	Herhaalt zich na
+Reply	Répondre	Antwoorden
+Rhythm	Rythme	Ritme
+Search messages	Rechercher dans les messages	Berichten zoeken
+Seen	Vu	Gezien
+Send a friendly reminder	Envoyer un rappel amical	Vriendelijk herinneren
+Send a photo	Envoyer une photo	Foto sturen
+Send again	Renvoyer	Opnieuw versturen
+Send notifications again	Réactiver les notifications	Weer meldingen sturen
+Send proposal	Envoyer la proposition	Voorstel versturen
+Send this text to the other household or let them scan the code. There: Connected households, Accept invitation.	Envoie ce texte à l’autre foyer ou fais-lui scanner le code. Là-bas : Foyers connectés, Accepter l’invitation.	Stuur deze tekst naar het andere huishouden of laat de code scannen. Daar: Verbonden huishoudens, Uitnodiging aannemen.
+Set up help button	Configurer le bouton d’aide	Hulpknop instellen
+Several people form a group.	Plusieurs personnes forment un groupe.	Meerdere personen vormen een groep.
+Share again	Partager de nouveau	Weer delen
+Share ended.	Partage terminé.	Delen gestopt.
+Shared list, open	Liste partagée, restant	Gedeelde lijst, open
+Shared shopping list	Liste de courses partagée	Gedeelde boodschappenlijst
+Should something ring here too? Under Settings, Wall display, Display in a room you choose a doorbell, a light or a script.	Quelque chose doit sonner ici aussi ? Sous Réglages, Mode mural, Écran dans une chambre, choisis une sonnette, une lampe ou un script.	Moet er hier ook iets rinkelen? Onder Instellingen, Wandmodus, Scherm in een kamer kies je een deurbel, een lamp of een script.
+Show all	Tout afficher	Alles tonen
+Show everything done	Afficher tout ce qui est fait	Alles wat klaar is tonen
+Show less	Afficher moins	Minder tonen
+Show messages in large type with reply buttons. Whoever is in the room can read them.	Afficher les messages en grand avec des boutons de réponse. Toute personne dans la pièce peut les lire.	Berichten groot tonen met antwoordknoppen. Wie in de kamer is, kan ze lezen.
+Show only "Busy", without titles	Afficher seulement « Occupé », sans titre	Alleen „Bezet” tonen, zonder titel
+Show others what I have read	Montrer aux autres ce que j’ai lu	Anderen tonen wat ik heb gelezen
+Someone in your household also shares something about you	Quelqu’un de ton foyer partage aussi quelque chose sur toi	Iemand in je huishouden deelt ook iets over jou
+Something was skipped	Une prise a été sautée	Er is iets overgeslagen
+Something was taken	Une prise a été faite	Er is iets ingenomen
+Still to come	À venir	Komt nog
+Stock is low	La réserve est basse	Voorraad is laag
+Stock is running low	La réserve s’épuise	De voorraad raakt op
+Stop sharing	Ne plus partager	Niet meer delen
+Suggest a care plan	Proposer un planning de garde	Zorgplan voorstellen
+Suggest a swap	Proposer un échange	Ruil voorstellen
+Swap suggested	Échange proposé	Ruil voorgesteld
+Take part	Participer	Meedoen
+Taking part over there	Participent là-bas	Doen daar mee
+Tap single days if it is different for you. The rhythm then repeats.	Touche des jours précis si c’est différent chez toi. Le rythme se répète ensuite.	Tik losse dagen aan als het bij jullie anders is. Daarna herhaalt het ritme zich.
+Text of the invitation	Texte de l’invitation	Tekst van de uitnodiging
+The appointments cannot be read right now.	Les rendez-vous ne sont pas lisibles pour le moment.	De afspraken kunnen nu niet worden gelezen.
+The call for help also goes to a connected household.	L’appel à l’aide va aussi à un foyer connecté.	De hulpoproep gaat ook naar een verbonden huishouden.
+The clocks of the two Home Assistants differ. Please check the time, otherwise reminders come too early or too late.	Les horloges des deux Home Assistant diffèrent. Vérifie l’heure, sinon les rappels arrivent trop tôt ou trop tard.	De klokken van beide Home Assistants lopen niet gelijk. Controleer de tijd, anders komen herinneringen te vroeg of te laat.
+The connection was discarded.	La connexion a été abandonnée.	De verbinding is verworpen.
+The microphone is not allowed. Please allow it in the browser or in the app.	Le micro n’est pas autorisé. Autorise-le dans le navigateur ou dans l’application.	De microfoon is niet toegestaan. Sta die toe in de browser of in de app.
+The number is different	Le nombre est différent	Het getal is anders
+The phone never says which medicine it is about.	Le téléphone n’indique jamais de quel médicament il s’agit.	Op de telefoon staat nooit om welk medicijn het gaat.
+The photo cannot be read right now.	La photo n’est pas lisible pour le moment.	De foto kan nu niet worden gelezen.
+The place as well	Le lieu aussi	Ook de plaats
+The plan only counts once the other household agrees.	Le planning ne compte que lorsque l’autre foyer est d’accord.	Het plan telt pas als het andere huishouden akkoord is.
+The plan was changed. Please take a look.	Le planning a été modifié. Jette un œil.	Het plan is gewijzigd. Kijk even.
+The recording was too short.	L’enregistrement était trop court.	De opname was te kort.
+There is no calendar in Home Assistant yet.	Il n’y a pas encore de calendrier dans Home Assistant.	Er is nog geen agenda in Home Assistant.
+There is no connection when something is due	Pas de connexion alors qu’une prise est prévue	Geen verbinding op het moment van een inname
+There is no help button for this person yet. You set it up under Settings, Wall display, Display in a room.	Cette personne n’a pas encore de bouton d’aide. Tu le configures sous Réglages, Mode mural, Écran dans une chambre.	Voor deze persoon is er nog geen hulpknop. Je stelt die in onder Instellingen, Wandmodus, Scherm in een kamer.
+There, every other weekend here	Là-bas, un week-end sur deux ici	Daar, om het weekend hier
+They appear as large buttons on your display in the room.	Elles apparaissent en grands boutons sur ton écran dans la chambre.	Ze verschijnen als grote knoppen op je scherm in de kamer.
+This conversation has ended. You can still read it.	Cette conversation est terminée. Tu peux encore la lire.	Dit gesprek is beëindigd. Je kunt het nog lezen.
+This share has been running for a while. Is it still right?	Ce partage dure depuis un moment. Est-il toujours utile ?	Dit wordt al een tijd gedeeld. Klopt het nog?
+This works as soon as someone takes part over there.	Cela marchera dès que quelqu’un participera là-bas.	Dit werkt zodra daar iemand meedoet.
+To write, each person needs their own Home Assistant account that is linked under Members.	Pour écrire, chaque personne a besoin de son propre compte Home Assistant, associé sous Membres.	Om te schrijven heeft iedereen een eigen Home Assistant-account nodig dat onder Leden is gekoppeld.
+Tonight	Cette nuit	Vannacht
+Two households, one overview	Deux foyers, une vue d’ensemble	Twee huishoudens, één overzicht
+Unread	Non lu	Ongelezen
+Us	Nous	Wij
+Valid until	Valable jusqu’à	Geldig tot
+Voice message	Message vocal	Spraakbericht
+Waiting for an answer	En attente d’une réponse	Wacht op antwoord
+Waiting for the connection	En attente de la connexion	Wacht op verbinding
+We are in the same network or connected by VPN	Nous sommes sur le même réseau ou reliés par VPN	We zitten in hetzelfde netwerk of zijn via VPN verbonden
+What connected households share with you right now	Ce que les foyers connectés partagent avec toi en ce moment	Wat verbonden huishoudens nu met jullie delen
+What does the other household see?	Que voit l’autre foyer ?	Wat ziet het andere huishouden?
+What for?	Pour quoi ?	Waarvoor?
+What happened since then is not known here.	Ce qui s’est passé depuis n’est pas connu ici.	Wat er sindsdien is gebeurd, is hier niet bekend.
+What should happen here?	Que doit-il se passer ici ?	Wat moet hier gebeuren?
+What you share	Ce que tu partages	Wat jullie delen
+What?	Quoi ?	Wat?
+When am I told?	Quand suis-je averti ?	Wanneer krijg ik bericht?
+When someone calls for help, from a connected household too, something can ring or light up here in addition to the notification.	Quand quelqu’un appelle à l’aide, aussi depuis un foyer connecté, quelque chose peut sonner ou s’allumer ici en plus de la notification.	Als iemand om hulp roept, ook uit een verbonden huishouden, kan er hier naast de melding iets rinkelen of oplichten.
+When the person presses their help button, the chosen phones over there ring. The button on the room display counts just like a real button in Home Assistant.	Quand la personne appuie sur son bouton d’aide, les téléphones choisis sonnent là-bas. Le bouton sur l’écran de la chambre compte autant qu’un vrai bouton dans Home Assistant.	Als de persoon op de hulpknop drukt, gaan daar de gekozen telefoons af. De knop op het scherm in de kamer telt net zo goed als een echte knop in Home Assistant.
+Where is the child during this time?	Où est l’enfant pendant ce temps ?	Waar is het kind in deze tijd?
+Which button?	Quel bouton ?	Welke knop?
+Which calendars?	Quels calendriers ?	Welke agenda’s?
+Which medicines?	Quels médicaments ?	Welke medicijnen?
+Who may see it?	Qui peut le voir ?	Wie mag het zien?
+Who sees it in our home?	Qui le voit chez nous ?	Wie ziet het bij ons?
+Who sees it over there?	Qui le voit là-bas ?	Wie ziet het daar?
+Who takes care of it?	Qui s’en occupe ?	Wie regelt het?
+Who takes part?	Qui participe ?	Wie doet mee?
+Whose?	De qui ?	Van wie?
+With text	Avec le texte	Met tekst
+Withdraw invitation	Retirer l’invitation	Uitnodiging intrekken
+Withdraw proposal	Retirer la proposition	Voorstel intrekken
+Would you like to take part? The others then see your name and can share something with you.	Veux-tu participer ? Les autres voient alors ton nom et peuvent partager quelque chose avec toi.	Wil je meedoen? De anderen zien dan je naam en kunnen iets met je delen.
+Write a message	Écrire un message	Bericht schrijven
+Yes, keep it	Oui, continuer	Ja, klopt
+Yes, please	Oui, volontiers	Ja, graag
+Yes, the number matches	Oui, le nombre est le même	Ja, het getal klopt
+Yesterday	Hier	Gisteren
+You are invited to a group across several households. Everyone who takes part sees your name and what you write there.	Tu es invité à un groupe entre plusieurs foyers. Tous les participants voient ton nom et ce que tu y écris.	Je bent uitgenodigd voor een groep met meerdere huishoudens. Iedereen die meedoet, ziet je naam en wat je daar schrijft.
+Your account is not linked to a person in the household yet. You can do that under Settings, Members.	Ton compte n’est pas encore associé à une personne du foyer. Tu peux le faire sous Réglages, Membres.	Je account is nog niet aan een persoon in het huishouden gekoppeld. Dat kan onder Instellingen, Leden.
+Your invitation	Ton invitation	Jullie uitnodiging
+Your latest messages	Tes derniers messages	Je laatste berichten
+Your photo	Ta photo	Je foto
+Your proposal is waiting for an answer.	Ta proposition attend une réponse.	Jullie voorstel wacht op antwoord.
+Your proposal was declined.	Ta proposition a été refusée.	Jullie voorstel is afgewezen.
+Your settings	Tes réglages	Jouw instellingen
+arrived late	arrivé en retard	kwam vertraagd aan
+changed	modifié	gewijzigd
+comes to us	vient chez nous	komt naar ons
+e.g. Berg family	p. ex. famille Berg	bijv. familie Berg
+e.g. Christmas	p. ex. Noël	bijv. Kerstmis
+e.g. Holiday	p. ex. Vacances	bijv. Vakantie
+e.g. book the place to stay	p. ex. réserver l’hébergement	bijv. verblijf boeken
+e.g. cuddly toy	p. ex. doudou	bijv. knuffel
+e.g. potatoes	p. ex. pommes de terre	bijv. aardappelen
+e.g. school	p. ex. école	bijv. school
+goes to	va chez	gaat naar
+needs help	a besoin d’aide	heeft hulp nodig
+next at	prochaine à	volgende om
+no connection	pas de connexion	geen verbinding
+not set	non défini	niet ingesteld
+resumed	repris	hervat
+started	commencé	gestart
+still on its way …	encore en route …	nog onderweg …
+still open at	encore en attente chez	nog open bij
+swapped	échangé	geruild
+there	là-bas	daar
+unread	non lu	ongelezen
+view large	voir en grand	groot bekijken
+with	chez	bij
+with us	chez nous	bij ons
+written at	écrit à	geschreven om
+you	toi	jou
+Hidden and private things stay with you. People who run Home Assistant in the other household could in theory look into the stored data there.	Ce qui est masqué ou privé reste chez toi. Les personnes qui gèrent Home Assistant dans l’autre foyer pourraient en théorie consulter les données enregistrées là-bas.	Wat verborgen of privé is, blijft bij jullie. Wie Home Assistant in het andere huishouden beheert, kan in theorie de daar opgeslagen gegevens inzien.
+Please check the address.	Vérifie l’adresse.	Controleer het adres.
+The address has to start with https://.	L’adresse doit commencer par https://.	Het adres moet met https:// beginnen.
+Too many households are connected already.	Trop de foyers sont déjà connectés.	Er zijn al te veel huishoudens verbonden.
+Connection not found.	Connexion introuvable.	Verbinding niet gevonden.
+Everyone decides this for themselves.	Chacun le décide pour soi.	Dat beslist iedereen zelf.
+Please choose at least one person who may see it.	Choisis au moins une personne qui peut le voir.	Kies minstens één persoon die het mag zien.
+Please choose at least one medicine.	Choisis au moins un médicament.	Kies minstens één medicijn.
+Please choose at least one calendar.	Choisis au moins un calendrier.	Kies minstens één agenda.
+Too many shares.	Trop de partages.	Er wordt al te veel gedeeld.
+This share already exists. You can edit it.	Ce partage existe déjà. Tu peux le modifier.	Dit wordt al gedeeld. Je kunt het bewerken.
+Share not found.	Partage introuvable.	Niet gevonden wat gedeeld wordt.
+You have just sent a reminder. Please wait a few minutes.	Tu viens d’envoyer un rappel. Attends quelques minutes.	Je hebt net een herinnering gestuurd. Wacht een paar minuten.
+Nothing is open right now.	Rien n’est en attente pour le moment.	Er staat nu niets open.
+Plan not found.	Planning introuvable.	Plan niet gevonden.
+Too many plans.	Trop de plannings.	Te veel plannen.
+Please choose at least one person.	Choisis au moins une personne.	Kies minstens één persoon.
+Please answer the other side’s proposal first.	Réponds d’abord à la proposition de l’autre côté.	Beantwoord eerst het voorstel van de andere kant.
+The proposal has changed. Please look at it again.	La proposition a changé. Regarde-la de nouveau.	Het voorstel is gewijzigd. Bekijk het opnieuw.
+The plan is not confirmed yet.	Le planning n’est pas encore confirmé.	Het plan is nog niet bevestigd.
+The period is in the past.	La période est dans le passé.	De periode ligt in het verleden.
+Too many proposals.	Trop de propositions.	Te veel voorstellen.
+Proposal not found.	Proposition introuvable.	Voorstel niet gevonden.
+Please write something first.	Écris d’abord quelque chose.	Schrijf eerst iets.
+The message is too long.	Le message est trop long.	Het bericht is te lang.
+Only the household that created the group can change this.	Seul le foyer qui a créé le groupe peut le modifier.	Alleen het huishouden dat de groep heeft gemaakt, kan dit wijzigen.
+Conversation not found.	Conversation introuvable.	Gesprek niet gevonden.
+Message not found.	Message introuvable.	Bericht niet gevonden.
+A quick reply can have at most 120 characters.	Une réponse rapide peut avoir 120 caractères au maximum.	Een snel antwoord mag hoogstens 120 tekens hebben.
+Too many conversations.	Trop de conversations.	Te veel gesprekken.
+This conversation has ended.	Cette conversation est terminée.	Dit gesprek is beëindigd.
+That was a lot of messages at once. Please wait a few minutes.	Cela fait beaucoup de messages d’un coup. Attends quelques minutes.	Dat waren veel berichten tegelijk. Wacht een paar minuten.
+You can only delete your own messages.	Tu ne peux supprimer que tes propres messages.	Je kunt alleen je eigen berichten verwijderen.
+This conversation belongs to the household.	Cette conversation appartient au foyer.	Dit gesprek hoort bij het huishouden.
+Please enter at least two characters.	Saisis au moins deux caractères.	Vul minstens twee tekens in.
+The file is too large.	Le fichier est trop volumineux.	Het bestand is te groot.
+The file cannot be read.	Le fichier est illisible.	Het bestand is niet leesbaar.
+The photo cannot be read or is too large.	La photo est illisible ou trop grande.	De foto is niet leesbaar of te groot.
+The recording cannot be read or is too long.	L’enregistrement est illisible ou trop long.	De opname is niet leesbaar of te lang.
+The space for photos and voice messages is full. Please delete older ones.	L’espace pour les photos et messages vocaux est plein. Supprime les plus anciens.	De ruimte voor foto’s en spraakberichten is vol. Verwijder oudere.
+This file is no longer there.	Ce fichier n’existe plus.	Dit bestand is er niet meer.
+The other household needs a newer version of Alltagshub for this.	L’autre foyer a besoin d’une version plus récente d’Alltagshub pour cela.	Het andere huishouden heeft hiervoor een nieuwere versie van Alltagshub nodig.
+This invitation is not complete. Please copy it again.	Cette invitation n’est pas complète. Copie-la de nouveau.	Deze uitnodiging is niet volledig. Kopieer hem opnieuw.
+Connected households are not switched on over there yet, or the address is wrong.	Les foyers connectés n’y sont pas encore activés, ou l’adresse est fausse.	Verbonden huishoudens staat daar nog uit, of het adres klopt niet.
+The code is wrong or has expired. Please ask for a new invitation.	Le code est faux ou expiré. Demande une nouvelle invitation.	De code is onjuist of verlopen. Vraag om een nieuwe uitnodiging.
+The other household cannot be reached right now.	L’autre foyer n’est pas joignable pour le moment.	Het andere huishouden is nu niet bereikbaar.
+There is no Alltagshub answering at that address.	Aucun Alltagshub ne répond à cette adresse.	Op dat adres antwoordt geen Alltagshub.
+The other side could not prove who it is. The connection was not made.	L’autre côté n’a pas pu prouver son identité. La connexion n’a pas été établie.	De andere kant kon niet aantonen wie het is. De verbinding is niet gemaakt.
+Connected households are switched off.	Les foyers connectés sont désactivés.	Verbonden huishoudens staat uit.
+The call has already ended.	L’appel est déjà terminé.	De oproep is al beëindigd.
+No access to this calendar.	Pas d’accès à ce calendrier.	Geen toegang tot deze agenda.
+Please take part in this connection first.	Participe d’abord à cette connexion.	Doe eerst mee met deze verbinding.
+Messages are switched off.	Les messages sont désactivés.	Berichten staat uit.
+Your account is not linked to a person in the household yet.	Ton compte n’est pas encore associé à une personne du foyer.	Je account is nog niet aan een persoon in het huishouden gekoppeld.

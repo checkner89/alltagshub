@@ -10,7 +10,7 @@ import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,pr
 import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.89.5';
 import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.89.5';
 import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.89.5';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS} from './design-rules.js?v=0.89.5';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS,CARE_CSS,MESSAGES_CSS} from './design-rules.js?v=0.89.5';
 import {FUEL_CHART_CSS} from './fuel-chart.js?v=0.89.5';
 import {renderShoppingStats,SHOPPING_STATS_CSS} from './shopping-stats.js?v=0.89.5';
 import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.89.5';
@@ -449,7 +449,7 @@ function childDashboardUI(p,t,sampleContainer=null){
  const shop=grid.querySelector(':scope > section:nth-child(2)');
  if(shop){const details=el(p,'details');details.className='child-shopping';details.open=record(p).disclosures?.['child-shopping']??false;details.dataset.experienceDisclosure='child-shopping';const summary=el(p,'summary',(playful?'🛒  ':'')+t('Beim Einkauf helfen','Help with shopping'));const h=shop.querySelector(':scope > h2');h?.remove();details.append(summary,...shop.children);shop.replaceWith(details)}
  if(linked&&p.data.access.child_help===true&&p.data.preferences?.child_family_plan_enabled===true)childHelpUI(p,t,main);
- if(p.data.preferences?.child_rewards_enabled===true&&linked)childRewardPanel(p,t,main);if(p.data.access.child_wallet===true&&linked)childWalletPanel(p,t,main);if(linked)sharedFamilyPlanUI(p,t,main,true);applyKidsTheme(p,t,main,model);p.shadowRoot.append(el(p,'style',childDashboardCSS),el(p,'style',KIDS_CSS),el(p,'style',KIDS_THEME_CSS));
+ if(p.data.preferences?.child_rewards_enabled===true&&linked)childRewardPanel(p,t,main);if(p.data.access.child_wallet===true&&linked)childWalletPanel(p,t,main);if(linked)sharedFamilyPlanUI(p,t,main,true);applyKidsTheme(p,t,main,model);p.shadowRoot.append(el(p,'style',childDashboardCSS),el(p,'style',CARE_CSS+MESSAGES_CSS),el(p,'style',KIDS_CSS),el(p,'style',KIDS_THEME_CSS));
 }
 // Fictional child snapshot, rendered with exactly the production dashboard
 // renderer and restricted task markup. Every write is handled locally.
