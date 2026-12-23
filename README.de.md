@@ -84,6 +84,8 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 **Zwei Zuhause, ein Überblick.** Verbinde dein Alltagshub mit dem deiner Eltern oder des anderen Elternteils. Du siehst, ob die Medikamente genommen sind, ihr plant, wann das Kind wo ist, führt gemeinsame Listen und schreibt euch, auch mit Fotos und Sprachnachrichten. Drückt jemand dort den Hilfe-Knopf, klingelt es bei dir. Jeder bestimmt selbst, was der andere sieht, und kein fremder Server steht dazwischen.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-de.jpg" width="100%" alt="Zwei Handys mit einem verbundenen Haushalt, seinen Medikamenten von heute und einem Chat"></p>
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
 
 **Erfolgswelt.** Jeder Handgriff zählt. Sammle Hubits für erledigte Aufgaben und Missionen, entwickle dein Alltagslevel und erreicht persönliche oder gemeinsame Wochenziele. Belohnungspunkte bleiben getrennt, beim Einlösen verlierst du also keine Stufe. Du wählst Minimal, Motivation oder Familienspiel oder schaltest den Fortschritt ganz aus.

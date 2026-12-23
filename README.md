@@ -84,6 +84,8 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 **Two homes, one overview.** Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-en.jpg" width="100%" alt="Two phones with a connected household, its medicines for today and a chat"></p>
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
 
 **Progress.** Every little task counts. Collect Hubits for finished tasks and missions, grow your everyday level and reach personal or shared weekly goals. Reward points are kept separately, so redeeming them never costs you a level. Choose Minimal, Motivation or Family Game, or switch progress off completely.

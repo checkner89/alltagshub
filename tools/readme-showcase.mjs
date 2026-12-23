@@ -47,6 +47,8 @@ const COPY={
        en:['A calm display by the bed','Children see when they may get up. Grandparents see clock, appointments and medicines in large type and call the family with one tap.',['Wake-up clock','Large type','Dark at night']]},
  medicine:{de:['Medikamente gemeinsam im Blick','Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es noch zu früh, fragt es nach.',['Erinnerung','Vorrat','Verlauf']],
            en:['Keep track of medicines together','Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early, it asks first.',['Reminders','Stock','History']]},
+ connected:{de:['Zwei Zuhause, ein Überblick','Seht, ob Oma ihre Medikamente genommen hat, und schreibt euch direkt. Jeder bestimmt selbst, was das andere Zuhause sieht.',['Verschlüsselt','Nachrichten','Betreuungsplan']],
+          en:['Two homes, one overview','See whether Grandma has taken her medicine, and write to each other right there. Everyone decides what the other home sees.',['Encrypted','Messages','Care plan']]},
  personal:{de:['Manches ist nur für dich','Eigene To-do-Listen und ein privates Zyklustagebuch. Du entscheidest für jede Person, was sie sehen darf.',['To-dos','Zyklus','Privat']],
            en:['Some things are just for you','Your own to-do lists and a private cycle diary. You decide for each person what they may see.',['To-dos','Cycle','Private']]},
  prices:{de:['Sehen, was teurer wird','Bon fotografieren, kurz prüfen, fertig. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern.',['Bon-Scan','Preisverlauf','Ausgaben']],
@@ -125,6 +127,7 @@ async function stage(key,lang){
  }
  if(key==='room')return tablet(await img(L+'-room-night.png'),190,26,470,2)+tablet(await img(L+'-room-care.png'),10,312,500,-2);
  if(key==='medicine')return phone(await img(L+'-medicine.png'),390,110,4,L==='de'?300:250)+phone(await img(L+'-medicine.png'),90,90,-2);
+ if(key==='connected')return phone(await img(L+'-messages-chat.png'),390,120,4)+phone(await img(L+'-connected.png'),90,90,-2);
  if(key==='personal')return phone(await img(L+'-todos.png'),10,120,-5)+phone(await img(L+'-cycle-evaluation.png'),450,120,5)+phone(await img(L+'-cycle.png'),230,90,0);
  if(key==='prices')return phone(await img(L+'-receipt-review-mobile.png'),10,120,-5)+phone(await img(L+'-prices-overview.png'),450,120,5)+phone(await img(L+'-prices-article.png'),230,90,0);
  if(key==='units'){const own=L==='de'?'chf':'usd',other=L==='de'?'usd':'chf';return phone(await img(L+'-vehicles-'+other+'.png'),390,120,4)+phone(await img(L+'-vehicles-'+own+'.png'),90,90,-2);}

@@ -5272,7 +5272,7 @@ for(const lang of ['de','en'])await test(lang+' 0.89 room display settings and t
   for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1300});await box.evaluate(n=>n.scrollIntoView({block:'center'}));await shoot(page,lang+'-room-settings');await page.setViewportSize({width:390,height:844})}
   await ruth.getByRole('button',{name:tr('Anzeige speichern','Save display')}).click();await ruth.getByRole('button',{name:tr('Anzeige starten','Start display')}).waitFor();
-  assert.deepEqual(await page.evaluate(()=>window.careState.rooms.g),{style:'care',sleep:'22:00',wake:'07:00',wake_free:'07:00',winddown:0,help:true,contacts:['m','p'],eink:false});
+  assert.deepEqual(await page.evaluate(()=>window.careState.rooms.g),{style:'care',sleep:'22:00',wake:'07:00',wake_free:'07:00',winddown:0,help:true,contacts:['m','p'],eink:false,messages:false});
   assert.equal(await ruth.locator('input[readonly]').inputValue(),'?wall=1&wall_room=g');
   // A child's account finds its own display and its own medicines, nothing else.
   await page.setViewportSize({width:390,height:844});
