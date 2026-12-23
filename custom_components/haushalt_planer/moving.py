@@ -241,17 +241,25 @@ def _task(source,row,mapped,everyone):
     return task
 
 
+def _targets(source,row,mapped):
+    """Who gets a reward: the people named in the other app, otherwise every child."""
+    adults={x['id'] for x in source['people'] if x['adult']}
+    return [mapped[x] for x in (row['people'] or [k for k in mapped if k not in adults]) if x in mapped]
+
+
 def preview(data,source,entities):
     """What would come over, for the assistant. Nothing is changed."""
     names={x['id']:x['name'] for x in source['people']}; mapped=suggest(data,source,entities)
     ids={t['id'] for t in data['tasks']}; known={_same(t['name']) for t in data['tasks']}
     shop=data.get('reward_shop',{}); points={a['id'] for s in shop.values() for a in s.get('adjustments',[])}; prefs=preferences(data)
     recipes={r.get('mela_id') for r in data.get('recipes',[])}
+    here={k:v for k,v in mapped.items() if v!='skip'}
+    def has(person,row): return any(_same(x['title'])==_same(row['title']) for x in shop.get(person,{}).get('rewards',[]))
     return {'id':source['id'],'app':source['app'],'stamp':source['stamp'],'done':source['done'],'about':source['about'],
         'people':[{k:row[k] for k in ('id','name','points','adult')}|{'choice':mapped[row['id']],'moved':_id(source['id'],'points',row['id']) in points} for row in source['people']],
         'tasks':[{'id':row['id'],'name':row['name'],'who':row['people'],'people':[names[x] for x in row['people']],'share':row['share'],'points':row['points'],'task':row['rhythm'],
             'state':'moved' if _id(source['id'],'task',row['id']) in ids else 'known' if _same(row['name']) in known else 'new'} for row in source['tasks']],
-        'rewards':[{'id':row['id'],'title':row['title'],'cost':row['cost']} for row in source['rewards']],
+        'rewards':[{'id':row['id'],'title':row['title'],'cost':row['cost'],'new':any(not has(person,row) for person in _targets(source,row,here))} for row in source['rewards']],
         'recipes':len(source['recipes']),'recipes_new':sum(x[0] not in recipes for x in source['recipes']),
         'switch_on':[k for k in ('challenges_enabled','rewards_enabled','recipes_enabled') if not prefs[k]]+(['progress_mode'] if prefs['progress_mode']=='minimal' else [])}
 
@@ -280,10 +288,10 @@ def move(data,source,payload,entities,today,actor,new_id,language='en'):
             tasks.append(task)
     if len(data['tasks'])+len(tasks)>MAX_TASKS: raise ValueError('Zu viele Aufgaben.')
     if new or tasks: configure(data,people,data['tasks']+tasks,today)
-    report['tasks']=len(tasks); settings=data.setdefault('settings',{}); adults={x['id'] for x in source['people'] if x['adult']}; shops=data.setdefault('reward_shop',{})
+    report['tasks']=len(tasks); settings=data.setdefault('settings',{}); shops=data.setdefault('reward_shop',{})
     if 'rewards' in parts:
         for row in source['rewards']:
-            targets=[mapped[x] for x in (row['people'] or [k for k in mapped if k not in adults]) if x in mapped]; group=_id(source['id'],'offer',row['id']); count=0
+            targets=_targets(source,row,mapped); group=_id(source['id'],'offer',row['id']); count=0
             for person in targets:
                 shop=shops.setdefault(person,{'rewards':[],'redemptions':[]}); key=_id(source['id'],'reward',row['id'],person)
                 if any(x['id']==key or _same(x['title'])==_same(row['title']) for x in shop['rewards']): continue

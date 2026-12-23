@@ -4998,7 +4998,7 @@ const movingPreview=de=>({id:'kidschores:kidschores_data',app:'KidsChores',stamp
   {id:'c4',name:de?'Staubsaugen':'Vacuuming',who:[],people:[],share:'pool',points:0,task:{planned:true,mode:'monthly',days:[0,1,2,3,4,5,6],every:1,monthly_unit:'months',monthday:12,start_date:'2026-12-12'},state:'known'},
   {id:'c5',name:de?'Fahrrad putzen':'Clean the bike',who:['k2'],people:['Ben'],share:'one',points:0,task:{planned:false},state:'new'},
   {id:'c6',name:de?'Schon drüben':'Already moved',who:['k2'],people:['Ben'],share:'one',points:0,task:{planned:false},state:'moved'}],
- rewards:[{id:'r1',title:de?'Kinoabend':'Movie night',cost:80}],recipes:0,recipes_new:0,switch_on:['rewards_enabled']});
+ rewards:[{id:'r1',title:de?'Kinoabend':'Movie night',cost:80,new:true}],recipes:0,recipes_new:0,switch_on:['rewards_enabled']});
 async function movingHousehold(page,lang,{data={},sources=[{id:'kidschores:kidschores_data',app:'KidsChores'}]}={}){
  await page.goto(url);
  await page.evaluate(async({fixture,lang,extra,preview,sources})=>{
@@ -5022,7 +5022,7 @@ for(const lang of ['de','en'])await test(lang+' 0.89 moving from another app: pr
   await box.getByRole('button',{name:tr('Vorschau: KidsChores','Preview: KidsChores')}).click();await box.locator('.moving-person').first().waitFor();
   // Parents are not added by themselves, known tasks are left out, moved ones are not offered again.
   assert.deepEqual(await box.locator('.moving-person select').evaluateAll(n=>n.map(x=>x.value)),['new','new','skip']);
-  assert.match(await box.locator('.moving-tasks>summary').innerText(),/4 \/ 5/);await box.locator('.moving-tasks>summary').click();
+  assert.match(await box.locator('.moving-tasks>summary').innerText(),/4 \/ 5/);await page.setViewportSize({width:360,height:844});assert.ok(await box.locator('.moving-person select').first().evaluate(n=>{const c=document.createElement('canvas').getContext('2d'),s=getComputedStyle(n);c.font=s.font;return c.measureText(n.selectedOptions[0].text).width<=n.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)+1}),'the choice is readable on a small phone');await page.setViewportSize({width:390,height:844});await box.locator('.moving-tasks>summary').click();
   assert.deepEqual(await box.locator('[data-moving-task]').evaluateAll(n=>n.map(x=>[x.dataset.movingTask,x.checked])),[['c1',true],['c2',true],['c3',true],['c4',false],['c5',true]]);
   const text=await box.innerText();for(const x of de?['42 Punkte','im Wechsel','Wer Zeit hat','Schon vorhanden','Ohne Termin','Jeden Tag','Sa','Missionen und Belohnungen werden eingeschaltet.','bleiben drüben: 3']:['42 points','taking turns','Whoever has time','Already there','No date','Every day','Sat','Missions and rewards will be switched on.','stay behind: 3'])assert.ok(text.includes(x),x+' in '+text);
   assert.doesNotMatch(text,/undefined|NaN|null/);
@@ -5036,6 +5036,7 @@ for(const lang of ['de','en'])await test(lang+' 0.89 moving from another app: pr
   await go.click();await box.locator('.moving-done').waitFor();const sent=await page.evaluate(()=>window.moves.at(-1));
   assert.deepEqual({...sent,skip_tasks:[...sent.skip_tasks].sort()},{source:'move',unlock:'',action:'apply',id:'kidschores:kidschores_data',stamp:'s1',people:{k1:'new',k2:'skip',p1:'skip'},parts:['tasks','points'],skip_tasks:['c1','c4'],confirmed:true,language:lang});
   assert.match(await box.locator('.moving-done').innerText(),de?/Übernommen · Personen: 2 · Aufgaben: 3/:/Brought over · People: 2 · Tasks: 3/);
+  await page.waitForTimeout(400);assert.equal(await box.locator('.moving-done').evaluate(n=>{const r=n.getBoundingClientRect();return r.top>=60&&r.bottom<=innerHeight-90}),true,'the result is in view');
   // Unsaved settings are never thrown away by moving.
   await box.getByRole('button',{name:tr('Vorschau: KidsChores','Preview: KidsChores')}).click();await box.locator('[data-moving-apply]').waitFor();const before=await page.evaluate(()=>{const n=window.moves.length;window.panel.draft.preferences.planned_time=!window.panel.draft.preferences.planned_time;return n});
   await box.locator('[data-moving-apply]').click();assert.match(await box.locator('.moving-error').innerText(),de?/offenen Änderungen/:/open changes/);assert.equal(await page.evaluate(()=>window.moves.length),before);

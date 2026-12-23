@@ -2634,5 +2634,5 @@ export const ROOM_CSS=String.raw`
 :host main .setup-assistant .moving:not(#x){padding:0;border:0}
 :host main .setup-actions .setup-moving:not(#x){display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:8px 20px}
 :host main .setup-moving small{font-size:13px;font-weight:400;color:var(--muted)}
-@media(max-width:480px){:host main .moving-list>.moving-person>select:not(#x#y#z){flex-basis:46%}:host main .moving-foot button:not(#x){flex:1 1 auto}}
+@media(max-width:480px){:host main .moving-list>.moving-person>select:not(#x#y#z){flex-basis:60%;padding-inline-start:12px;padding-inline-end:32px}:host main .moving-foot button:not(#x){flex:1 1 auto}}
 `;

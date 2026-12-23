@@ -19,7 +19,7 @@ export function movingSources(p,ready){
 const coming=v=>v.tasks.filter(x=>x.state!=='moved');
 function parts(r){
  const v=r.view;
- return {tasks:coming(v).length,rewards:v.rewards.length,points:v.people.filter(x=>x.points>0&&!x.moved&&r.people[x.id]!=='skip').length,recipes:v.recipes_new};
+ return {tasks:coming(v).length,rewards:v.rewards.filter(x=>x.new).length,points:v.people.filter(x=>x.points>0&&!x.moved&&r.people[x.id]!=='skip').length,recipes:v.recipes_new};
 }
 // A task whose people all stay behind stays behind as well.
 const people=(r,row)=>!row.who.length||row.who.some(id=>r.people[id]!=='skip');
@@ -47,6 +47,8 @@ export function movingBlock(p,t,{done,heading=true}={}){
    const data=await p.request('get').catch(()=>null);if(records.get(p)!==r)return;
    if(data){p.data=data;if(p.draft&&p.tab==='settings'&&typeof p.beginDraft==='function')p.draft=p.beginDraft(data)}
    p.error='';done?.(r.report);p.render();
+   // The long list is gone, so bring the result back into view.
+   setTimeout(()=>p.shadowRoot?.querySelector('.moving-done')?.scrollIntoView({block:'center'}),80);
   }catch(e){r.busy='';fail(e);redraw()}
  };
  function person(row){
@@ -86,7 +88,7 @@ export function movingBlock(p,t,{done,heading=true}={}){
   box.append(el(p,'h4',t('Wer ist wer?','Who is who?')),list('moving-list',v.people.map(person)));
   box.append(el(p,'h4',t('Was soll mitkommen?','What should come along?')));
   const rows=[part('tasks',t('Aufgaben','Tasks'),count.tasks?t('Mit Rhythmus, Zuständigen und Punkten','With rhythm, people and points'):t('Nichts Neues','Nothing new'),count.tasks)];
-  if(v.rewards.length)rows.push(part('rewards',t('Belohnungen','Rewards'),t('Anzahl','Number')+': '+v.rewards.length,count.rewards));
+  if(v.rewards.length)rows.push(part('rewards',t('Belohnungen','Rewards'),count.rewards?t('Anzahl','Number')+': '+count.rewards:t('Nichts Neues','Nothing new'),count.rewards));
   if(v.people.some(x=>x.points>0))rows.push(part('points',t('Punktestände','Points balances'),count.points?t('Als Gutschrift für jede Person','As a credit for each person'):t('Nichts Neues','Nothing new'),count.points));
   if(v.recipes)rows.push(part('recipes',t('Rezepte','Recipes'),count.recipes?t('Name, Beschreibung und Link, ohne Fotos','Name, description and link, without photos'):t('Nichts Neues','Nothing new'),count.recipes));
   box.append(list('moving-list',rows));

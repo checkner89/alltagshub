@@ -101,7 +101,7 @@ class KidsChores(Files):
 
     def test_a_second_time_changes_nothing(self):
         data=household(); self.bring(data,self.source); before=json.dumps(data,sort_keys=True)
-        view=m.preview(data,self.source,{}); self.assertEqual({x['state'] for x in view['tasks']},{'moved'}); self.assertEqual([x['moved'] for x in view['people']],[True,False,False])
+        view=m.preview(data,self.source,{}); self.assertEqual({x['state'] for x in view['tasks']},{'moved'}); self.assertEqual([x['moved'] for x in view['people']],[True,False,False]); self.assertEqual([x['new'] for x in view['rewards']],[False,False])
         self.assertEqual(self.bring(data,self.source),{'people':0,'tasks':0,'rewards':0,'points':0,'recipes':0}); self.assertEqual(json.dumps(data,sort_keys=True),before)
 
     def test_people_are_matched_by_account_then_by_name(self):
