@@ -34,6 +34,10 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 **A good start.** A short assistant asks which areas you want to use. After that, a card on the start page leads you through what matters for exactly those areas and ticks off finished steps by itself. On every page, "Explain this page" tells you in a few sentences what you can do there.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-moving-en.jpg" width="100%" alt="Two phones with the preview of a move from another app and the first steps"></p>
+
+**Moving in.** Already use KidsChores, ChoreOps or Family Hub in Home Assistant? Bring people, tasks, points and rewards along. A preview shows what will be added, and the other app keeps its data.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-en.jpg" width="100%" alt="Start page in edit mode with widgets on a laptop and a phone"></p>
 
 **Your start page.** Choose from widgets for tasks, calendar, weather, waste collection, shopping budget, notes and more. Each one comes in four sizes and shows more the larger it gets. Desktop, tablet, phone and wall tablet each keep their own layout. Nothing changes until you tap Done, and templates such as "My day" give you a quick start.
@@ -41,6 +45,8 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Two wall displays: chores per person and a calendar with an own background picture"></p>
 
 **Wall display.** An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. Profiles give every tablet its own look, and you switch between them right next to the exit button. When nobody is looking, it turns into a photo frame. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-room-en.jpg" width="100%" alt="Two tablets by the bed: a dark wake-up clock for a child and a day display in large type for grandparents"></p>
 
 **By the bed.** A small tablet becomes a display for one person. Children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call the family with one tap.
 
@@ -51,6 +57,10 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="100%" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
 
 **Shopping.** One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Scan barcodes, take a photo of the receipt and update the pantry in one step. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-prices-en.jpg" width="100%" alt="Three phones with a scanned receipt, the price of butter over time and spending per month"></p>
+
+**Receipts and prices.** Take a photo of the receipt, check it, done. It may lie crooked or further away. The statistics show what you buy where, what a trip costs on average and which prices changed most in twelve months.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="100%" alt="Family calendar with appointments, meals and holidays"></p>
 
@@ -64,7 +74,13 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 **Family.** Picture routines split brushing teeth into small steps. Big pictures help children who cannot read yet, and a savings jar fills up for each wish. A task can ask for a photo before a parent approves it. Teens get a calmer list. Parents decide which profiles exist and what each child can see.
 
-**Just for you.** Your own to-do lists, for example for work, are visible only to you until you share them. The cycle diary shows when the next period is expected and how you feel on which days. You decide for each person what they may see. Medicine reminders say what is due and show who gave it and when.
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-personal-en.jpg" width="100%" alt="Three phones with a personal to-do list, the cycle calendar and the cycle evaluation"></p>
+
+**Just for you.** Your own to-do lists, for example for work, are visible only to you until you share them. The cycle diary shows when the next period is expected and how you feel on which days. You decide for each person what they may see.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-medicine-en.jpg" width="100%" alt="Two phones with the medicines due today, medicines when needed and the stock"></p>
+
+**Medicines.** Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early for the next dose, it asks first. It follows the limits you enter and does not replace medical advice.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
 
@@ -73,6 +89,10 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Maintenance list and projects"></p>
 
 **House.** Filters, heating service and smoke alarm tests come up on time, by date or by operating hours of a device. Bigger plans become projects with steps, budget and progress. The inventory keeps receipts, serial numbers and warranty dates, and pets have their own care log. Vehicles bring a fuel log, car maintenance and optional Spritmonitor sync.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-units-en.jpg" width="100%" alt="Two phones with the same car, once with miles, mpg and dollars and once with kilometres, litres and Swiss francs"></p>
+
+**Your car, your currency.** Fuel log, consumption and maintenance in kilometres and litres or in miles and gallons. Amounts appear in one of 68 currencies, taken from Home Assistant or chosen by you.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="100%" alt="Finance page with budget, savings goal and statement import"></p>
 
