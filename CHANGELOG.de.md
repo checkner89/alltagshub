@@ -25,7 +25,7 @@ Medikamente, ein Zyklustagebuch, eigene To-do-Listen und eine Anzeige am Bett. K
 - **Kassenbon:** Artikelnummern werden erkannt und gemerkt. Ein Name, den du einmal korrigiert hast, steht beim nächsten Mal schon da, und mehrfach gescannte Artikel werden zu einer Zeile.
 - **Wanddisplay:** E-Ink-Displays zeigen reines Schwarz auf Weiß ohne Schatten und Bewegung.
 - **Kopfzeile:** Menü, Hell/Dunkel und „…“ sehen hell und dunkel gleich aus. Nur der Plus-Knopf ist gefüllt.
-- **Kassenbon:** Auf dem Handy ist die Liste der erkannten Artikel viel kürzer. Menge, Einheit und Preis stehen in einer Zeile. Die Meldung darüber zählt auch Artikel mit, die du als Text eingibst.
+- **Kassenbon:** Auch lange Bons bleiben übersichtlich. Jeder Artikel ist eine kurze Zeile, ein Tipp klappt die Details mit Menge, Preis und Artikelnummer zum Ändern auf. Die Meldung darüber zählt auch Artikel mit, die du als Text eingibst.
 - **Einkaufsliste:** Das Einkaufsbudget ist übersichtlicher. Summe und Rest stehen oben, Betrag und Knopf in einer Zeile, und das Monatsbudget ist eingeklappt.
 
 ### Behoben

@@ -1272,6 +1272,23 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog>.hp-bar>button{flex:none;white-space:nowrap;overflow-wrap:normal}
 .hp-dialog .hp-receipt-numbers{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1fr);align-items:end;gap:8px}
 .hp-dialog .hp-receipt-numbers label{margin:0}
+.hp-dialog .hp-receipt-items{border:1px solid var(--line);border-radius:16px}
+.hp-dialog .hp-receipt-items:empty{display:none}
+.hp-dialog .hp-receipt-items>article{display:block;border:0;border-radius:0;padding:0}
+.hp-dialog .hp-receipt-items>article+article{border-top:1px solid var(--line)}
+.hp-dialog .hp-receipt-item{display:block}
+.hp-dialog .hp-receipt-item>:not(summary){margin:12px 12px 0}
+.hp-dialog .hp-receipt-item>:is(input,select,button){width:calc(100% - 24px)}
+.hp-dialog .hp-receipt-item[open]{padding-bottom:12px}
+.hp-dialog .hp-receipt-item>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;list-style:none;border-radius:16px}
+.hp-dialog .hp-receipt-item>summary::-webkit-details-marker{display:none}
+.hp-dialog .hp-receipt-item>summary::before{content:none!important;display:none!important}
+.hp-dialog .hp-receipt-item>summary::after{content:'';flex:none;width:8px;height:8px;margin:-4px 2px 0 0;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg)}
+.hp-dialog .hp-receipt-item[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.hp-dialog .hp-receipt-name{flex:1 1 auto;line-height:1.35}
+.hp-dialog .hp-receipt-name small{line-height:1.4}
+.hp-dialog .hp-receipt-price{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hp-dialog .hp-incomplete>details>summary>.hp-receipt-price{color:var(--danger)}
 .hp-dialog .hp-draft{display:grid;gap:12px}
 .hp-dialog .hp-draft>button{justify-self:start}
 .hp-dialog .hp-draft>:is(:empty,[hidden]){display:none}

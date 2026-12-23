@@ -334,31 +334,49 @@ function openTools(panel,t,area,title,lang,initial=0){
    else if(stamp)date.value=stamp[3].padStart(4,'20')+'-'+stamp[2].padStart(2,'0')+'-'+stamp[1].padStart(2,'0');
    const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI(?:\s*(?:S[ÜU]D|NORD))?|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
    store.value=d.stores.find(s=>normalized(parsed.store||raw.value.slice(0,200)).includes(normalized(s.name)))?.id||'';
-   const items=node(draft,'div'),lines=[];items.className='hp-draft';
+   const items=node(draft,'div'),lines=[];items.className='hp-receipt-items';
    const refresh=()=>lines.forEach(x=>x.match());store.onchange=market.onchange=refresh;
-   function add(item={}){
-    const row=node(items,'article'),name=field(row,t('Artikel','Item'),'text',item.name||''),line=bar(row),
+   // One short line per item, so that a long receipt stays easy to check. Tapping it opens the details.
+   function add(item={},open=!item.name){
+    const row=node(items,'article'),fold=node(row,'details',null,'hp-receipt-item'),head=node(fold,'summary'),label=node(head,'span',null,'hp-receipt-name'),more=node(label,'small'),sum=node(head,'span',null,'hp-receipt-price'),
+     name=field(fold,t('Artikel','Item'),'text',item.name||''),line=bar(fold),
      qty=number(line,t('Menge','Quantity'),item.quantity||1,.001,'0.001'),
      unit=select(line,t('Einheit','Unit'),[['piece',t('Stück','pieces')],['pack',t('Packung','pack')],...['kg','g','l','ml'].map(u=>[u,u])]),
      cost=number(line,t('Preis (€)','Price (€)'),item.cents?price(item.cents):'',.01,'.01');
     line.className='hp-receipt-numbers';unit.value=item.unit||'piece';
-    const product=picker(row,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
-    const suggest=button(row,'',()=>{product.value=suggest.dataset.product;suggest.hidden=true});
+    const article=field(fold,t('Artikelnummer (optional)','Article number (optional)'),'text',item.code||''),code=()=>article.value.replace(/\s/g,'');article.inputMode='numeric';article.maxLength=20;article.autocomplete='off';
+    const product=picker(fold,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
+    const suggest=button(fold,'',()=>{product.value=suggest.dataset.product;suggest.hidden=true;show();product.focus()});
     // A number this shop printed before brings back the name and product that were confirmed then.
     let read=name.value;
     function match(){
-     const shop=normalized(d.stores.find(s=>s.id===store.value)?.name||market.value),learned=item.code&&shop?[...(d.codes||[])].reverse().find(x=>x[1]===item.code&&normalized(x[0])===shop):null;
-     if(learned&&name.value===read){name.value=read=learned[2];const linked=(d.products||[]).find(x=>x.id===learned[3]);if(linked){product.value=linked.id;suggest.hidden=true;return}}
+     const shop=normalized(d.stores.find(s=>s.id===store.value)?.name||market.value),learned=code()&&shop?[...(d.codes||[])].reverse().find(x=>x[1]===code()&&normalized(x[0])===shop):null;
+     if(learned&&name.value===read){name.value=read=learned[2];const linked=(d.products||[]).find(x=>x.id===learned[3]);if(linked){product.value=linked.id;suggest.hidden=true;show();return}}
      const {known,suggestion}=receiptMatch(name.value,store.value||market.value,d.products||[],d.aliases);
      product.value=known?.id||'';suggest.hidden=!suggestion;
      if(suggestion){suggest.dataset.product=suggestion.id;suggest.textContent=t('Zuordnen','Match')+' · '+suggestion.name}
+     show();
     }
-    name.onchange=match;match();
-    lines.push({row,match,read:()=>({...(product.value?{product_id:product.value}:{}),...(item.code?{code:item.code}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
-    button(row,t('Entfernen','Remove'),()=>{row.remove();calculate()});
+    function show(){
+     const part=(text,own)=>{if(more.childNodes.length)more.append(' · ');const n=node(more,'span',text);if(own)n.dataset.noI18n=''},title=name.value.trim(),linked=product.value&&product.selectedOptions[0]?.textContent;
+     label.replaceChildren(node(label,'span',title||t('Name fehlt','Name missing')),more);if(title)label.firstChild.dataset.noI18n='';more.replaceChildren();
+     part((Number(qty.value)||0).toLocaleString(lang==='de'?'de-DE':'en-GB',{maximumFractionDigits:3})+' '+unitName(unit.value,t));
+     if(code()){part(t('Nr.','No.'));more.append(' ');node(more,'span',code()).dataset.noI18n=''}
+     if(linked&&normalized(linked)!==normalized(title))part(linked,true);
+     const amount=Number(cost.value);sum.textContent=amount?money(Math.round(amount*100)):t('Preis fehlt','Price missing');row.classList.toggle('hp-incomplete',!title||!amount);
+    }
+    name.onchange=article.onchange=match;row.addEventListener('input',show);row.addEventListener('change',show);match();fold.open=open;
+    // Says what is wrong with this item and opens it at the right field.
+    const problem=()=>{
+     const [box,text]=!name.value.trim()?[name,t('Bitte den Namen des Artikels eintragen.','Please enter the name of the item.')]:!(Number(qty.value)>0)?[qty,t('Bitte die Menge prüfen.','Please check the quantity.')]:!(Number(cost.value)>0)?[cost,t('Bitte den Preis prüfen.','Please check the price.')]:code()&&!/^\d{4,14}$/.test(code())?[article,t('Eine Artikelnummer hat 4 bis 14 Ziffern.','An article number has 4 to 14 digits.')]:[];
+     if(box){fold.open=true;setTimeout(()=>box.isConnected&&box.focus())}return text;
+    };
+    lines.push({row,match,problem,read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
+    button(fold,t('Entfernen','Remove'),()=>{const next=row.nextElementSibling||row.previousElementSibling;row.remove();calculate();(next?.querySelector('summary')||extra).focus()});
+    return name;
    }
    for(const x of parsed.lines.length?parsed.lines:[{}])add(x);
-   button(draft,t('Artikel ergänzen','Add item'),()=>add());
+   const extra=button(draft,t('Artikel ergänzen','Add item'),()=>add().focus());
    const totals=bar(draft),adjust=number(totals,t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)'),price(parsed.total==null?parsed.adjustment:parsed.total-parsed.lines.reduce((sum,x)=>sum+x.cents,0)),-100000,'.01'),
     total=number(totals,t('Bonbetrag (€)','Receipt total (€)'),parsed.total?price(parsed.total):'',.01,'.01');
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
@@ -379,6 +397,7 @@ function openTools(panel,t,area,title,lang,initial=0){
     account.focus();
    });
    act(draft,t('Einkauf bestätigen','Confirm purchase'),async()=>{
+    for(const line of lines)if(line.row.isConnected){const wrong=line.problem();if(wrong)fail(wrong)}
     const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
     if(!rows.length||rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)fail(t('Bonbetrag und Positionen stimmen nicht überein.','Receipt and line totals differ.'));
     const target=account?.value;

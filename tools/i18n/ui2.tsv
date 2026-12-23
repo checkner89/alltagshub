@@ -5668,3 +5668,11 @@ Take a photo of the whole receipt from above, best on a dark surface. It is read
 Price (€)	Cena (€)	Pris (€)	Precio (€)	Prezzo (€)	Pris (€)
 item found. Please check it.	rozpoznany artykuł. Sprawdź.	vare fundet. Tjek den venligst.	artículo reconocido. Revísalo.	articolo riconosciuto. Controllalo.	vara hittad. Kontrollera den.
 No items found.	Nie znaleziono artykułów.	Ingen varer fundet.	No se encontraron artículos.	Nessun articolo trovato.	Inga varor hittades.
+Article number (optional)	Numer artykułu (opcjonalnie)	Varenummer (valgfrit)	Número de artículo (opcional)	Numero articolo (facoltativo)	Artikelnummer (valfritt)
+Name missing	Brak nazwy	Navn mangler	Falta el nombre	Nome mancante	Namn saknas
+Price missing	Brak ceny	Pris mangler	Falta el precio	Prezzo mancante	Pris saknas
+No.	Nr	Nr.	N.º	N.	Nr
+Please enter the name of the item.	Wpisz nazwę artykułu.	Skriv varens navn.	Escribe el nombre del artículo.	Inserisci il nome dell'articolo.	Skriv varans namn.
+Please check the quantity.	Sprawdź ilość.	Tjek mængden.	Revisa la cantidad.	Controlla la quantità.	Kontrollera mängden.
+Please check the price.	Sprawdź cenę.	Tjek prisen.	Revisa el precio.	Controlla il prezzo.	Kontrollera priset.
+An article number has 4 to 14 digits.	Numer artykułu ma od 4 do 14 cyfr.	Et varenummer har 4 til 14 cifre.	Un número de artículo tiene de 4 a 14 cifras.	Un numero articolo ha da 4 a 14 cifre.	Ett artikelnummer har 4 till 14 siffror.

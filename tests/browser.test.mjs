@@ -1543,13 +1543,30 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    // The message follows the text, not the photo read before.
    await main.getByText(t('1 Artikel erkannt. Bitte prüfen.','1 item found. Please check it.')).waitFor();
    await main.getByText(t('Berechnet','Calculated'),{exact:false}).scrollIntoViewIfNeeded();
-   await main.getByRole('button',{name:/^(Zuordnen|Match) · /}).click();
-   await shot('receipt-review-mobile');
+   const item=main.locator('.hp-receipt-item'),head=item.locator('summary');
+   assert.equal(await item.evaluate(x=>x.open),false);assert.match(await head.innerText(),t(/Joghurt[^]*2 Stk\.[^]*2,40/,/Yogurt[^]*2 pcs[^]*2\.40/));
+   await head.click();await main.getByRole('button',{name:/^(Zuordnen|Match) · /}).click();
+   // The article number can be read and changed. A wrong one opens the item again and says why.
+   const article=main.getByLabel(t('Artikelnummer (optional)','Article number (optional)'));await article.fill('12');await head.click();
    await main.getByText(t('Einkauf bestätigen','Confirm purchase')).click();
-   await page.waitForFunction(()=>window.toolsCalls.some(x=>x.op==='checkout'&&x.cents===230&&x.adjustment===-10&&x.lines[0].product_id==='p1'&&x.note==='REWE'&&x.date==='2026-11-28'&&Number(x.lines[0].quantity)===2));
+   await main.getByText(t('Eine Artikelnummer hat 4 bis 14 Ziffern.','An article number has 4 to 14 digits.')).waitFor();
+   await page.waitForFunction(()=>{let x=document.activeElement;while(x?.shadowRoot)x=x.shadowRoot.activeElement;return x?.value==='12'});assert.equal(await item.evaluate(x=>x.open),true);
+   await article.fill('400 123');assert.match(await head.innerText(),/400123/);
+   // A long receipt stays short: one line per item, the details open on tap.
+   const long=t(['Vollmilch 1,19 A','400555 Glasreiniger 0,85 B','Roggenbrot 2,49 A','Bananen 1,56 A','Tomaten 1,99 A','Butter 2,29 A','Kaffee 5,99 A','Nudeln 0,99 A','Zahnpasta 1,45 B','Äpfel 2,69 A'],['Milk 1.19 A','400555 Glass cleaner 0.85 B','Rye bread 2.49 A','Bananas 1.56 A','Tomatoes 1.99 A','Butter 2.29 A','Coffee 5.99 A','Pasta 0.99 A','Toothpaste 1.45 B','Apples 2.69 A']),text=await main.locator('textarea').inputValue();
+   await main.locator('textarea').fill('REWE 28.11.2026\n'+long.join('\n')+t('\nSUMME 21,49','\nTOTAL 21.49'));
+   await main.getByText(t('Entwurf aus Text erstellen','Make draft from text')).click();await main.getByText(t('10 Artikel erkannt.','10 items found.'),{exact:false}).waitFor();
+   assert.equal(await item.count(),10);assert.equal(await main.locator('.hp-receipt-item[open]').count(),0);
+   assert.ok(await main.locator('.hp-receipt-items').evaluate(x=>x.offsetHeight)<=700,'ten items fit on one phone screen');
+   await item.nth(1).locator('summary').click();assert.equal(await article.nth(1).inputValue(),'400555');
+   await item.nth(1).evaluate(x=>x.closest('.hp-receipt-items').scrollIntoView());await shot('receipt-review-mobile');
+   await main.locator('textarea').fill(text);await main.getByText(t('Entwurf aus Text erstellen','Make draft from text')).click();await main.getByText(t('1 Artikel erkannt.','1 item found.'),{exact:false}).waitFor();
+   await head.click();await article.fill('400123');await main.getByRole('button',{name:/^(Zuordnen|Match) · /}).click();
+   await main.getByText(t('Einkauf bestätigen','Confirm purchase')).click();
+   await page.waitForFunction(()=>window.toolsCalls.some(x=>x.op==='checkout'&&x.cents===230&&x.adjustment===-10&&x.lines[0].product_id==='p1'&&x.lines[0].code==='400123'&&x.note==='REWE'&&x.date==='2026-11-28'&&Number(x.lines[0].quantity)===2));
    await main.getByText(t('Einkauf gespeichert.','Purchase saved.'),{exact:true}).waitFor();
    await main.getByText(t('Mehrere Produkte scannen','Scan multiple products')).click();
-   const code=main.locator('[inputmode=numeric]');
+   const code=main.locator('[inputmode=numeric]:visible').last();
    for(let i=0;i<2;i++){await code.fill('12345678');await code.press('Enter')}
    await main.getByText(/× 2/).first().waitFor();await close();
    await launch('pantry');await shot('stock-count-mobile');await close();
