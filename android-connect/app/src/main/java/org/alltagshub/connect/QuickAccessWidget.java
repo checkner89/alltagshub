@@ -19,9 +19,7 @@ public final class QuickAccessWidget extends AppWidgetProvider {
         }catch(RuntimeException malformed){return null;}
     }
     private static PendingIntent launch(Context context,String route,int request) {
-        Intent intent=new Intent(context,MainActivity.class).setAction(ACTION)
-            .putExtra(EXTRA,route).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(context,request,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        return PendingIntent.getActivity(context,request,MainActivity.open(context,route),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
     }
     @Override public void onUpdate(Context context,AppWidgetManager manager,int[] ids) {
         for(int id:ids) {

@@ -11,10 +11,10 @@ from pathlib import Path
 
 TYPES={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.wasm':'application/wasm','.gz':'application/gzip','.png':'image/png','.md':'text/plain','':'text/plain'}
 SMALLER={'.js','.css','.svg','.json','.wasm'}
+IMPORT=re.compile(rb"""(?:from|import)\s*['"]\./([\w.-]+\.js)\?v=[\d.]+['"]""")
 
 def _stamp(path):
     stat=path.stat(); return stat.st_mtime_ns,stat.st_size
-IMPORT=re.compile(rb"""(?:from|import)\s*['"]\./([\w.-]+\.js)\?v=[\d.]+['"]""")
 
 class FrontendFiles:
     """Only files that were there at the start can be asked for, so an address can never leave the folder."""

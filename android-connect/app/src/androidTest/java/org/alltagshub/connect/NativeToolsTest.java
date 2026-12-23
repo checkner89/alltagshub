@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
-import android.widget.Spinner;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -36,23 +35,16 @@ public class NativeToolsTest {
             } finally { LocalReminder.cancel(c); }
         });
     }
-    @Test public void widgetOnlySelectsModuleAndNeverOpensUncheckedAddress() {
-        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
-        Intent intent=new Intent(c,MainActivity.class).setAction(QuickAccessWidget.ACTION)
-            .putExtra(QuickAccessWidget.EXTRA,"recipes");
-        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)) {
+    @Test public void onlyKnownAreasAreAcceptedFromOutside() {
+        assertEquals("recipes",QuickAccessWidget.selectedRoute(new Intent().setAction(QuickAccessWidget.ACTION).putExtra(QuickAccessWidget.EXTRA,"recipes")));
+        assertNull(QuickAccessWidget.selectedRoute(new Intent().setAction(QuickAccessWidget.ACTION).putExtra(QuickAccessWidget.EXTRA,"https://bad.example")));
+        assertNull(QuickAccessWidget.selectedRoute(new Intent().putExtra(QuickAccessWidget.EXTRA,"recipes")));
+    }
+    @Test public void localToolsWorkWithoutSigningIn() {
+        try(ActivityScenario<DeviceToolsActivity> scenario=ActivityScenario.launch(DeviceToolsActivity.class)) {
             scenario.onActivity(activity->{
-                Spinner selector=activity.findViewById(R.id.module_selection);
-                assertEquals("recipes",Endpoint.VIEWS.get(selector.getSelectedItemPosition()));
-                assertFalse(activity.findViewById(R.id.open_panel).isEnabled());
-                assertNull(QuickAccessWidget.selectedRoute(new Intent().setAction(QuickAccessWidget.ACTION).putExtra(QuickAccessWidget.EXTRA,"https://bad.example")));
-                assertNull(QuickAccessWidget.selectedRoute(new Intent().putExtra(QuickAccessWidget.EXTRA,"recipes")));
-            });
-            scenario.recreate();
-            scenario.onActivity(activity->{
-                Spinner selector=activity.findViewById(R.id.module_selection);
-                assertEquals("recipes",Endpoint.VIEWS.get(selector.getSelectedItemPosition()));
-                assertFalse(activity.findViewById(R.id.open_panel).isEnabled());
+                assertNotNull(activity.findViewById(R.id.reminder_start));
+                assertTrue(activity.findViewById(R.id.native_open).isEnabled());
             });
         }
     }
