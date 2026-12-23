@@ -423,7 +423,7 @@ try{
   try{
    await openAI(page,lang,'shopping');
    await page.evaluate(async lang=>{const p=window.panel,{installExperienceUI}=await import('/experience-ui.js');installExperienceUI(p.constructor,lang);p.data.shopping_budget={month:'2026-12',spent_cents:8550,budget_cents:40000,remaining_cents:31450,entries:[{id:'e1',date:p.data.today,cents:8550,note:'',actor:'Alex'}],count:1};const orig=p.hass.callWS;p.hass.callWS=async v=>{if(v.type.endsWith('/change')){window.calls.push(v);return {...structuredClone(p.data),shopping_budget:{...p.data.shopping_budget,spent_cents:9550,entries:[]}}}return orig(v)};p.render()},lang);
-   const budget=page.locator('.shopping-budget:not(.shopping-stats)');await budget.waitFor();await budget.locator('summary').click();
+   const budget=page.locator('.shopping-budget:not(.shopping-stats)');await budget.waitFor();await budget.locator(':scope>summary').click();
    await budget.locator('[data-budget-amount]').fill('10,00');await budget.locator('button.active').first().click();
    await page.waitForFunction(()=>window.calls.some(v=>v.type.endsWith('/change')));
    const call=await page.evaluate(()=>window.calls.filter(v=>v.type.endsWith('/change')).at(-1).payload);assert.deepEqual([call.action,call.cents],['shopping_spend_add',1000]);
@@ -4580,6 +4580,36 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
 
 
 
+for(const lang of ['de','en','sv'])await test(lang+' 0.89 shopping budget: total on top, one line per entry and the monthly amount folded',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.goto(url);
+  await page.evaluate(async ({fixture,lang})=>{await import('/panel.js');document.documentElement.style.setProperty('--safe-area-inset-bottom','34px');const h=document.createElement('haushalt-planer-panel-v049');window.sent=[];
+   const budget=(spent,limit)=>({month:fixture.today.slice(0,7),spent_cents:spent,budget_cents:limit,remaining_cents:limit?limit-spent:null,entries:[{id:'e1',date:fixture.today,cents:spent,actor:'Alex'}],count:1});
+   const data={...fixture,shopping_budget:budget(12166,60000),access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['configure','shopping_edit']}};window.budgetOf=budget;
+   h.hass={user:{id:'budget-test',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/change')){window.sent.push(v.payload??v);return structuredClone(data)}if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};return {items:[],total:0}}};
+   document.getElementById('mount').append(h);window.host=h},{fixture,lang});
+  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel;window.panel.tab='shopping';window.panel.render()});
+  const box=page.locator('.shopping-budget:has(>.shopping-budget-body)'),amount=box.locator('[data-budget-amount]'),log=box.locator('.shopping-budget-log button');
+  await box.locator(':scope>summary').click();await amount.waitFor();
+  assert.match(await box.locator('.shopping-budget-total').textContent(),/121[.,]66.*600[.,]00/);assert.match(await box.locator('.shopping-budget-state p').textContent(),/478[.,]34/);
+  // Nothing sticks together: blocks keep a clear distance and the title line has no hole below it.
+  const gaps=await box.evaluate(n=>{const r=[...n.querySelector('.shopping-budget-body').children].map(x=>x.getBoundingClientRect()),head=n.querySelector('summary').getBoundingClientRect();return {first:r[0].top-head.bottom,rest:r.slice(1).map((x,i)=>x.top-r[i].bottom)}});
+  assert.ok(gaps.first<=12,JSON.stringify(gaps));assert.ok(gaps.rest.every(x=>x>=12),JSON.stringify(gaps));
+  if(lang==='de'){const a=await amount.boundingBox(),b=await log.boundingBox();assert.ok(Math.abs(a.y+a.height-b.y-b.height)<2,'field and button share a line')}
+  for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+  const limit=box.locator('.shopping-budget-limit');assert.equal(await limit.evaluate(n=>n.open),false);
+  await amount.fill('10,00');await amount.press('Enter');await page.waitForFunction(()=>window.sent.length===1);assert.deepEqual(await page.evaluate(()=>[window.sent[0].action,window.sent[0].cents]),['shopping_spend_add',1000]);
+  await limit.locator('summary').click();await limit.locator('input').fill('500');await limit.locator('button').click();await page.waitForFunction(()=>window.sent.length===2);assert.deepEqual(await page.evaluate(()=>[window.sent[1].action,window.sent[1].monthly_cents]),['shopping_budget_set',50000]);
+  await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.shopping-budget-limit')?.open===false);
+  // Over budget and without a budget.
+  await page.evaluate(()=>{window.panel.data.shopping_budget=window.budgetOf(65000,60000);window.panel.render()});assert.match(await box.locator('.pantry-warning').textContent(),/50[.,]00/);
+  await page.evaluate(()=>{window.panel.data.shopping_budget=window.budgetOf(0,0);window.panel.render()});assert.equal(await box.locator('progress').count(),0);
+  // Home Assistant keeps the screen edge free; the page colour continues there.
+  assert.match(await page.evaluate(()=>getComputedStyle(window.panel).boxShadow),/ 0px 34px 0px 0px/);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
 for(const lang of ['de','en','fr'])await test(lang+' 0.89 task over several days: choice of the counted day and hint at checklist points',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const words={de:['Zuletzt vor 3 Tagen','Beginn der Aufgabe','Abschluss der Aufgabe'],en:['Last done 3 days ago','Start of the task','Completion of the task'],fr:['Dernière fois il y a 3 jours','Début de la tâche','Fin de la tâche']}[lang];

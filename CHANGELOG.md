@@ -11,6 +11,14 @@ Tasks that take several days come back at the right time.
 - **Tasks:** If you do a task over several days, the next date counts from the day you ticked the first checklist point. Clean the bathroom on Monday and the mirror on Friday, and it is due again next Monday. This applies to "After completion" and to the minimum gap. Under "Count the next date from" you choose the completion instead.
 - **Tasks:** Open checklist points show when they were last done if that was after the last round started, for example "Last done 3 days ago".
 
+### Improved
+
+- **Shopping list:** The shopping budget is easier to read. The total and what is still available are at the top, amount and button share one line, and the monthly budget is folded away.
+
+### Fixed
+
+- **iPhone app:** The light strip at the bottom edge of the screen now has the colour of the page.
+
 ## 0.89.3
 
 Statistics for your shopping, a calmer cooking mode and simpler pages on phones. On special days Alltagshub greets you to match.

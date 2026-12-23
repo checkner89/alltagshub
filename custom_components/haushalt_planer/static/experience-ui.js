@@ -1563,7 +1563,7 @@ function kitchenJourney(p,t,main){
   const actions=el(p,'div');actions.className='experience-journey';const open=btn(p,t('Zum Essensplan','Open meal plan'),()=>{if(!permitted(p)||p.busy||p.hasActiveEditor?.()||p.tab!=='recipes'||p.recipeCooking)return;go(p,'meals')});open.dataset.intelligentJourney='meals';actions.append(open);main.append(actions);
  }else if(p.tab==='shopping'){
   const actions=el(p,'div');actions.className='experience-journey';actions.setAttribute('role','group');actions.setAttribute('aria-label',t('Nächste Schritte in der Küche','Next steps in the kitchen'));
-  if(available.has('pantry'))actions.append(link('pantry',t('Vorräte nach dem Einkauf aktualisieren','Update pantry after shopping')));
+  if(available.has('pantry'))actions.append(link('pantry',t('Vorräte aktualisieren','Update pantry')));
   if(available.has('meals'))actions.append(link('meals',t('Essensplan öffnen','Open meal plan')));
   if(actions.children.length){const follow=el(p,'section');follow.className='kitchen-followup';follow.append(el(p,'h2',t('Nach dem Einkauf','After shopping')),actions);main.append(follow)}
  }
@@ -2495,25 +2495,44 @@ function renderAutomationRecipes(p,t){
 }
 
 // Shopping budget (AH-036): totals people type in after shopping. No bank data, no price estimates.
-const budgetOpen=new WeakMap();
+const budgetOpen=new WeakMap(),budgetLimitOpen=new WeakMap();
 export function parseMoney(value){const s=String(value??'').trim().replace(/\s|€/g,'');if(!/^-?\d{1,7}([.,]\d{1,2})?$/.test(s))return null;return Math.round(Number(s.replace(',','.'))*100)}
 function renderBudget(p,t){
  const b=p.data?.shopping_budget,main=p.shadowRoot?.querySelector('main');
  if(p.tab!=='shopping'||!b||!main||p.data.access?.restricted||p.demoActive||p.shoppingSource&&p.shoppingSource!=='local'||main.querySelector('.shopping-budget'))return;
  const money=c=>new Intl.NumberFormat(t('de-DE','en-GB'),{style:'currency',currency:'EUR'}).format((c||0)/100);
  const box=el(p,'details');box.className='shopping-budget';box.open=budgetOpen.get(p)===true;box.addEventListener('toggle',()=>budgetOpen.set(p,box.open));
- box.append(el(p,'summary',t('Einkaufsbudget','Shopping budget')+' · '+money(b.spent_cents)+(b.budget_cents?' / '+money(b.budget_cents):'')));
- if(b.budget_cents){const bar=el(p,'progress');bar.max=b.budget_cents;bar.value=Math.max(0,Math.min(b.spent_cents,b.budget_cents));bar.setAttribute('aria-label',t('Budget verbraucht','Budget used'));box.append(bar);if(b.remaining_cents<0){const over=el(p,'p',t('Budget überschritten um','Over budget by')+' '+money(-b.remaining_cents));over.className='pantry-warning';box.append(over)}}
+ const head=el(p,'summary'),total=el(p,'span',money(b.spent_cents)+(b.budget_cents?' '+t('von','of')+' '+money(b.budget_cents):''));total.className='shopping-budget-total';
+ head.append(el(p,'span',t('Einkaufsbudget','Shopping budget')),total);
+ const body=el(p,'div');body.className='shopping-budget-body';box.append(head,body);
+ if(b.budget_cents){
+  const state=el(p,'div'),bar=el(p,'progress'),over=b.remaining_cents<0;state.className='shopping-budget-state';
+  bar.max=b.budget_cents;bar.value=Math.max(0,Math.min(b.spent_cents,b.budget_cents));bar.setAttribute('aria-label',t('Budget verbraucht','Budget used'));
+  const rest=el(p,'p',over?t('Budget überschritten um','Over budget by')+' '+money(-b.remaining_cents):t('Noch verfügbar:','Still available:')+' '+money(b.remaining_cents));rest.className=over?'pantry-warning':'caption';
+  state.append(bar,rest);body.append(state);
+ }
  const send=async(payload,done)=>{if(p.busy)return;p.busy=true;try{p.data=await p.request('change',payload);done?.()}catch(e){p.error=e.message||String(e)}finally{p.busy=false;p.render()}};
- const row=el(p,'div');row.className='fields';
- const amountLabel=el(p,'label',t('Betrag nach dem Einkauf (€)','Amount after shopping (€)')),amount=el(p,'input');amount.inputMode='decimal';amount.placeholder='85,50';amount.dataset.budgetAmount='true';amountLabel.append(amount);
+ // One field and its button share a line; Enter does the same as the button.
+ const entry=(text,value,action,primary,run)=>{
+  const row=el(p,'div'),label=el(p,'label',text),input=el(p,'input'),go=el(p,'button',action);row.className='shopping-budget-entry';input.inputMode='decimal';input.value=value;label.append(input);
+  go.type='button';if(primary)go.className='active';go.addEventListener('click',e=>{e.stopPropagation();run(input)});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();go.click()}});
+  row.append(label,go);return {row,input}};
  const refundLabel=el(p,'label'),refund=el(p,'input');refundLabel.className='checkline';refund.type='checkbox';refundLabel.append(refund,el(p,'span',t('Rückerstattung','Refund')));
- const add=el(p,'button',t('Einkauf eintragen','Log shopping'));add.type='button';add.className='active';add.addEventListener('click',e=>{e.stopPropagation();const c=parseMoney(amount.value);if(!c||c<=0){p.error=t('Bitte einen Betrag wie 85,50 eingeben.','Enter an amount like 85.50.');p.render();return}send({action:'shopping_spend_add',cents:refund.checked?-c:c})});
- row.append(amountLabel,refundLabel);box.append(row,add);
- for(const x of b.entries||[]){const line=el(p,'div');line.className='advice-row';line.append(el(p,'strong',money(x.cents)),el(p,'small',displayDate(x.date)+(x.actor?' · '+x.actor:'')));const del=el(p,'button','×');del.type='button';del.setAttribute('aria-label',t('Buchung löschen: ','Delete booking: ')+money(x.cents));del.dataset.action='budget-delete';del.addEventListener('click',async e=>{e.stopPropagation();if(await p.confirmDialog(t('Diese Buchung löschen?','Delete this booking?')))send({action:'shopping_spend_delete',id:x.id})});line.append(del);box.append(line)}
- const setLabel=el(p,'label',t('Monatsbudget (€, 0 = ohne)','Monthly budget (€, 0 = none)')),set=el(p,'input');set.inputMode='decimal';set.value=b.budget_cents?String(b.budget_cents/100).replace('.',t(',','.')):'0';setLabel.append(set);
- const save=el(p,'button',t('Budget speichern','Save budget'));save.type='button';save.addEventListener('click',e=>{e.stopPropagation();const c=parseMoney(set.value);if(c===null||c<0){p.error=t('Bitte einen Betrag wie 400 eingeben.','Enter an amount like 400.');p.render();return}send({action:'shopping_budget_set',monthly_cents:c})});
- const setRow=el(p,'div');setRow.className='fields';setRow.append(setLabel);box.append(setRow,save,el(p,'small',t('Nur Beträge, die ihr selbst eintragt. Keine Bankanbindung. Kinder und Gäste sehen das Budget nicht.','Only amounts you type in yourselves. No bank connection. Children and guests do not see the budget.')));
+ const spend=entry(t('Betrag nach dem Einkauf (€)','Amount after shopping (€)'),'',t('Einkauf eintragen','Log shopping'),true,input=>{const c=parseMoney(input.value);if(!c||c<=0){p.error=t('Bitte einen Betrag wie 85,50 eingeben.','Enter an amount like 85.50.');p.render();return}send({action:'shopping_spend_add',cents:refund.checked?-c:c})});
+ spend.input.placeholder=t('85,50','85.50');spend.input.dataset.budgetAmount='true';
+ const log=el(p,'div');log.className='shopping-budget-log';log.append(spend.row,refundLabel);body.append(log);
+ if(b.entries?.length){
+  const list=el(p,'div');list.className='shopping-budget-list';list.append(el(p,'h3',t('Einkäufe in diesem Monat','Purchases this month')));
+  for(const x of b.entries){const line=el(p,'div');line.className='advice-row';line.append(el(p,'strong',money(x.cents)),el(p,'small',displayDate(x.date)+(x.actor?' · '+x.actor:'')));const del=el(p,'button','×');del.type='button';del.setAttribute('aria-label',t('Buchung löschen: ','Delete booking: ')+money(x.cents));del.dataset.action='budget-delete';del.addEventListener('click',async e=>{e.stopPropagation();if(await p.confirmDialog(t('Diese Buchung löschen?','Delete this booking?')))send({action:'shopping_spend_delete',id:x.id})});line.append(del);list.append(line)}
+  body.append(list);
+ }
+ // The monthly amount is set once, so it stays folded and does not look like part of logging a purchase.
+ const limit=el(p,'details');limit.className='shopping-budget-limit';limit.open=budgetLimitOpen.get(p)===true;limit.addEventListener('toggle',()=>budgetLimitOpen.set(p,limit.open));
+ const set=entry(t('Monatsbudget (€, 0 = ohne)','Monthly budget (€, 0 = none)'),b.budget_cents?String(b.budget_cents/100).replace('.',t(',','.')):'0',t('Budget speichern','Save budget'),false,input=>{const c=parseMoney(input.value);if(c===null||c<0){p.error=t('Bitte einen Betrag wie 400 eingeben.','Enter an amount like 400.');p.render();return}send({action:'shopping_budget_set',monthly_cents:c},()=>budgetLimitOpen.set(p,false))});
+ limit.append(el(p,'summary',b.budget_cents?t('Monatsbudget ändern','Change monthly budget'):t('Monatsbudget festlegen','Set a monthly budget')),set.row);
+ const note=el(p,'p',t('Nur Beträge, die ihr selbst eintragt. Keine Bankanbindung. Kinder und Gäste sehen das Budget nicht.','Only amounts you type in yourselves. No bank connection. Children and guests do not see the budget.'));note.className='caption';
+ body.append(limit,note);
  main.append(box);
 }
 // Account-scoped in-memory feedback. Never replay a previous account's success.

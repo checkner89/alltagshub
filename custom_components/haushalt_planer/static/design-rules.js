@@ -2346,4 +2346,23 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
+/* 0.89.4 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+:host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
+:host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
+:host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+:host main .shopping-budget-body:not(#x#y){display:grid;gap:16px;padding-top:4px}
+:host main .shopping-budget-state:not(#x#y){display:grid;gap:8px}
+:host main .shopping-budget-body p:not(#x#y){margin:0;font-size:13px;line-height:1.45}
+:host main .shopping-budget-log:not(#x#y){display:grid;gap:4px}
+:host main .shopping-budget-log .checkline:not(#x#y){display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:0;justify-self:start}
+:host main .shopping-budget-entry:not(#x#y){display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+:host main .shopping-budget-entry>label:not(#x#y){flex:1 1 130px;min-width:0;max-width:360px;margin:0;white-space:nowrap}
+:host main .shopping-budget-entry>button:not(#x#y){flex:none;margin:0;min-height:44px}
+:host main .shopping-budget-list>h3:not(#x#y){margin:0;font-size:15px;font-weight:600}
+:host main .shopping-budget-list>h3+.advice-row:not(#x#y){border-top:0}
+:host main .shopping-budget-limit:not(#x#y){margin:0;padding:0;border:0;border-top:1px solid var(--line);background:none}
+:host main .shopping-budget-limit>summary:not(#x#y){display:flex;align-items:center;gap:8px;min-height:48px;padding:0;font-size:15px;font-weight:600;cursor:pointer}
+:host main .shopping-budget-limit[open]:not(#x#y){padding-bottom:4px}
+/* The Home Assistant app keeps a strip free at the screen edges and fills it with its own colour: continue the page colour there. */
+:host{box-shadow:0 var(--safe-area-inset-bottom,0px) 0 0 var(--bg),0 calc(-1*var(--safe-area-inset-top,0px)) 0 0 var(--bg)}
 `;
