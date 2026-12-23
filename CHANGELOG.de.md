@@ -13,11 +13,13 @@ Aufgaben, die mehrere Tage dauern, kommen zum richtigen Zeitpunkt wieder.
 
 ### Verbessert
 
+- **Kopfzeile:** Menü, Hell/Dunkel und „…“ sehen hell und dunkel gleich aus. Nur der Plus-Knopf ist gefüllt.
 - **Einkaufsliste:** Das Einkaufsbudget ist übersichtlicher. Summe und Rest stehen oben, Betrag und Knopf in einer Zeile, und das Monatsbudget ist eingeklappt.
 
 ### Behoben
 
-- **iPhone-App:** Der helle Streifen am unteren Bildschirmrand hat jetzt die Farbe der Seite.
+- **Einstellungen:** In der Bereichsauswahl steht „Planung“ wieder in einer Linie mit den anderen Einträgen. In manchen Browsern erschien dort eine riesige Uhr.
+- **iPhone-App:** Die hellen Streifen am oberen und unteren Bildschirmrand haben jetzt die Farbe der Seite.
 
 ## 0.89.3
 

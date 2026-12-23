@@ -2363,6 +2363,12 @@ ${REWARD089_CSS}
 :host main .shopping-budget-limit:not(#x#y){margin:0;padding:0;border:0;border-top:1px solid var(--line);background:none}
 :host main .shopping-budget-limit>summary:not(#x#y){display:flex;align-items:center;gap:8px;min-height:48px;padding:0;font-size:15px;font-weight:600;cursor:pointer}
 :host main .shopping-budget-limit[open]:not(#x#y){padding-bottom:4px}
+/* A menu icon always has its size, wherever it is used. */
+:host .ah-menu-icon{flex:none;width:20px;height:20px}
+/* Header: only the plus button is filled, menu, theme and more look the same in light and dark. */
+:host header>button[data-action=menu]:not(#x#y),:host header .header-more>summary:not(#x#y){background:transparent;border-color:transparent;box-shadow:none}
+@media(hover:hover){:host header>button[data-action=menu]:not(#x#y):hover,:host header .header-more>summary:not(#x#y):hover,:host header .workspace-header-theme:not(#x#y):hover{background:var(--tonal)}}
+:host header .header-more[open]>summary:not(#x#y){background:var(--tonal)}
 /* The Home Assistant app keeps a strip free at the screen edges and fills it with its own colour: continue the page colour there. */
 :host{box-shadow:0 var(--safe-area-inset-bottom,0px) 0 0 var(--bg),0 calc(-1*var(--safe-area-inset-top,0px)) 0 0 var(--bg)}
 `;

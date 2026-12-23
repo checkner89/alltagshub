@@ -13,11 +13,13 @@ Tasks that take several days come back at the right time.
 
 ### Improved
 
+- **Header:** Menu, theme and "…" look the same in light and dark. Only the plus button is filled.
 - **Shopping list:** The shopping budget is easier to read. The total and what is still available are at the top, amount and button share one line, and the monthly budget is folded away.
 
 ### Fixed
 
-- **iPhone app:** The light strip at the bottom edge of the screen now has the colour of the page.
+- **Settings:** In the section list "Scheduling" is in line with the other entries again. In some browsers a huge clock appeared there.
+- **iPhone app:** The light strips at the top and bottom edge of the screen now have the colour of the page.
 
 ## 0.89.3
 

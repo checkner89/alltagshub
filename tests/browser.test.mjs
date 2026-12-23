@@ -4732,7 +4732,11 @@ for(const lang of ['de','en'])await test(lang+' 0.89 quieter pages: page head, f
   // Settings: the section list floats over the page and marks the current entry.
   await page.evaluate(()=>{const p=window.panel;p.recipeCooking=false;p.openSettings('edit-ai')});
   const chooser=page.locator('.r5-settings-switcher'),below=page.locator('main form').first();await chooser.locator('summary').click();
-  assert.equal(await chooser.locator('.r5-settings-choices').evaluate(n=>getComputedStyle(n).position),'absolute');assert.equal(await chooser.locator('[aria-current="page"]').count(),1);
+  assert.equal(await chooser.locator('.r5-settings-choices').evaluate(n=>getComputedStyle(n).position),'absolute');
+  // Every entry starts at the same edge and has the same height; an icon on a single entry once pushed its text aside.
+  const entries=await chooser.locator('.r5-settings-choices>button').evaluateAll(n=>n.map(x=>{const r=document.createRange();r.selectNodeContents(x);return [Math.round(r.getBoundingClientRect().left),Math.round(x.getBoundingClientRect().height),x.querySelectorAll('svg').length]}));
+  assert.ok(entries.length>=5&&entries.every(x=>String(x)===String(entries[0])&&x[2]===0),JSON.stringify(entries));
+  assert.deepEqual(await page.locator('header>button[data-action=menu],header .header-more>summary,header .workspace-header-theme').evaluateAll(n=>[...new Set(n.map(x=>getComputedStyle(x).backgroundColor))]),['rgba(0, 0, 0, 0)']);assert.equal(await chooser.locator('[aria-current="page"]').count(),1);
   const before=(await below.boundingBox()).y;await page.keyboard.press('Escape');assert.equal(await chooser.getAttribute('open'),null);assert.equal((await below.boundingBox()).y,before,'the page does not move');
   await chooser.locator('summary').click();await chooser.locator('[data-action="edit-general"]').click();assert.equal(await page.evaluate(()=>window.panel.editTab),'general');
   assert.deepEqual(errors,[]);
