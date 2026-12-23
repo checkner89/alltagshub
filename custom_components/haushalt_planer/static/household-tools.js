@@ -700,7 +700,7 @@ export function installHouseholdTools(Panel,lang){
   if(!main||main.querySelector('[data-household-tools]'))return result;
   node(root,'style',HOUSEHOLD_PLANNING_CSS);
   const entry=node(main,'div',null,'hp-entry'),b=button(entry,names[area],e=>{e.stopPropagation();openTools(this,t,area,names[area],lang)},true);
-  b.dataset.householdTools=area;
+  b.dataset.householdTools=area;b.dataset.menuIcon=area==='meals'?'people':'list';
   if(area==='shopping'){
    // Three equal tiles: the two scanners first, everything else behind the last one.
    entry.classList.add('shopping-tools');b.textContent='';b.setAttribute('aria-label',names.shopping);

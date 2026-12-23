@@ -1,3 +1,4 @@
+import {showSettingsGroup} from './task-workspace.js?v=0.89.3';
 import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.89.3';
 import {holidayRegions} from './holiday-regions.js?v=0.89.3';
 import {displayDate} from './design-system.js?v=0.89.3';
@@ -550,7 +551,7 @@ function renderRegional(p,t){
 function renderRegionalSetup(p,t,details){
  const options=readRegionalOptions(p),row=el(p,'div');row.className='calendar-regional-setup';
  const text=el(p,'div');text.append(el(p,'strong',t('Ferien & Feiertage','School breaks & holidays')),el(p,'small',options.region?regionName(options.region)+' · '+[options.school&&t('Ferien','Breaks'),options.public&&t('Feiertage','Holidays')].filter(Boolean).join(', ')||regionName(options.region):t('Aus','Off')));row.append(text);
- if(p.hass?.user?.is_admin){const edit=el(p,'button',options.region?t('Ändern','Change'):t('Einrichten','Set up'));edit.type='button';edit.dataset.regionalSettings='true';edit.addEventListener('click',()=>{if(!Array.isArray(p.settingOpen))p.settingOpen=[];if(!p.settingOpen.includes('calendar'))p.settingOpen.push('calendar');p.settingsReturnTab='week';p.openSettings?.('edit-general')});row.append(edit)}
+ if(p.hass?.user?.is_admin){const edit=el(p,'button',options.region?t('Ändern','Change'):t('Einrichten','Set up'));edit.type='button';edit.dataset.regionalSettings='true';edit.addEventListener('click',()=>{showSettingsGroup(p,'calendar');p.settingsReturnTab='week';p.openSettings?.('edit-general')});row.append(edit)}
  details.append(row);
  if(options.region){const source=el(p,'a','OpenHolidays · ODbL');source.className='regional-source';source.href='https://www.openholidaysapi.org/';source.target='_blank';source.rel='noopener noreferrer';details.append(source)}
 }

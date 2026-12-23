@@ -184,7 +184,7 @@ Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste 
 
 ## Alltagshub unterstützen
 
-Alltagshub ist kostenlos und bleibt es, ohne Abo und ohne gesperrte Funktionen. Am einfachsten hilfst du mit einem [Stern auf GitHub](https://github.com/checkner89/alltagshub). So entdecken andere Haushalte das Projekt. Wenn es euch im Alltag Zeit spart, könnt ihr die Weiterentwicklung über [GitHub Sponsors](https://github.com/sponsors/checkner89) monatlich oder einmalig unterstützen, oder einen [Kaffee spendieren](https://buymeacoffee.com/christophht). In Home Assistant findest du all das unter Einstellungen → Allgemein → Alltagshub unterstützen.
+Alltagshub ist kostenlos und bleibt es, ohne Abo und ohne gesperrte Funktionen. Am einfachsten hilfst du mit einem [Stern auf GitHub](https://github.com/checkner89/alltagshub). So entdecken andere Haushalte das Projekt. Wenn es euch im Alltag Zeit spart, könnt ihr die Weiterentwicklung über [GitHub Sponsors](https://github.com/sponsors/checkner89) monatlich oder einmalig unterstützen, oder einen [Kaffee spendieren](https://buymeacoffee.com/christophht). In Home Assistant findest du all das unter Einstellungen → Allgemein → Hilfe & Informationen → Alltagshub unterstützen.
 
 ## Lizenz
 

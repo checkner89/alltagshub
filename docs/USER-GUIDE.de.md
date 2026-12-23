@@ -12,7 +12,7 @@ Diese Anleitung beschreibt die verfügbare Oberfläche und ihre Grenzen. Das Dre
 
 ## Datenquellen und Aufgaben
 
-Öffne als Admin **Einstellungen → Allgemein → Produktdaten & Warnungen**. Wähle die Wetterentität und bei Bedarf mehrere Warnsensoren von DWD oder NINA. Aktive Warnungen erscheinen mit Titel und Stufe im entsperrten Wandmodus. Die Zeiten zeigen erfolgreiche Abrufe seit dem Start der Integration.
+Öffne als Admin **Einstellungen → Allgemein → Haushalt → Produktdaten & Warnungen**. Wähle die Wetterentität und bei Bedarf mehrere Warnsensoren von DWD oder NINA. Aktive Warnungen erscheinen mit Titel und Stufe im entsperrten Wandmodus. Die Zeiten zeigen erfolgreiche Abrufe seit dem Start der Integration.
 
 ![Datenquellen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-data-sources.png)
 
@@ -34,7 +34,7 @@ Wähle für eine reine Ereignisaufgabe Frost (Tiefstwert), Hitze (Höchstwert), 
 
 ## Einkaufen und scannen
 
-Unter **Artikel hinzufügen → Menge & Kategorie → Supermarkt** wählst du einen Markt aus, etwa Aldi Nord, Aldi Süd, REWE oder EDEKA. Eigene Märkte legt ein Admin unter **Einstellungen → Allgemein → Einkauf → + Supermarkt** an. Bereits gespeicherte Freitexte bleiben beim jeweiligen Artikel erhalten.
+Unter **Artikel hinzufügen → Menge & Kategorie → Supermarkt** wählst du einen Markt aus, etwa Aldi Nord, Aldi Süd, REWE oder EDEKA. Eigene Märkte legt ein Admin unter **Einstellungen → Allgemein → Haushalt → Einkauf → + Supermarkt** an. Bereits gespeicherte Freitexte bleiben beim jeweiligen Artikel erhalten.
 
 Die lokale Liste zeigt Märkte alphabetisch und Artikel ohne Zuordnung am Ende. Innerhalb jedes Markts erscheinen die Kategorien in der Reihenfolge des gleichnamigen Supermarktprofils. Sonst gilt die ausgewählte Einkaufsreihenfolge. Eigene Kategorien folgen alphabetisch.
 
@@ -67,7 +67,7 @@ Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wäh
 
 - **Rückgängig** öffnet die gerade abgehakte Aufgabe wieder. Bei Wiederholung ab Erledigung kann der nächste Termin sofort erscheinen.
 - Schalte im Wandprofil Uhrzeit, Datum und Jahreszeiten einzeln ein. Die animierten Symbole erscheinen nur bei ausreichend Platz und ohne Nachtmodus, E-Ink, hohen Kontrast oder reduzierte Bewegung.
-- Wähle unter **Einstellungen → Allgemein → Kalender** ein deutsches Bundesland oder ein weiteres Land. OpenHolidays liefert je nach Land unterschiedliche Daten. Landesweite Abfragen können mehrere Regionen enthalten. Prüfe Termine vor der Übernahme in die Schulplanung.
+- Wähle unter **Einstellungen → Allgemein → Termine & Erinnerungen → Kalender** ein deutsches Bundesland oder ein weiteres Land. OpenHolidays liefert je nach Land unterschiedliche Daten. Landesweite Abfragen können mehrere Regionen enthalten. Prüfe Termine vor der Übernahme in die Schulplanung.
 - Beim App-Wechsel bleibt der Spritmonitor-Token während der offenen Fahrzeugsitzung im Arbeitsspeicher. Beim Neuladen musst du ungespeicherte Eingaben erneut eingeben.
 
 ## Haushalt und Gerät einrichten
@@ -76,17 +76,31 @@ Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wäh
 
 | Bereich | Was ihr hier festlegt |
 | --- | --- |
-| Allgemein | Module, Räume, Einkauf, Termine, Erinnerungen, Zugriff, Wandansicht und Sicherungen |
+| Allgemein | Fünf Bereiche für euren Haushalt und die Farben auf diesem Gerät |
 | Integrationen | Home Assistant, Kalender, Automationen, optionale KI und Importe |
 | Aufgaben | Vorlagen, Namen, Räume und Checklisten |
 | Planung | Welche Aufgaben wann anfallen und wer sie übernimmt |
 | Mitglieder | Verfügbarkeit, Wochenbudget und Vorlieben |
 
-Unter **Allgemein → Urlaub & Abwesenheit** gilt **+ Urlaub eintragen** für alle. Für eine einzelne Person wählt ihr das Mitglied und **+ Abwesenheit eintragen**. Gebt beide Daten ein oder wählt im Kalender den ersten und letzten Tag. Der letzte Tag zählt mit. **Neuplanung simulieren** prüft diesen Zeitraum anhand des gespeicherten Plans. Prüft die Vorschau und wählt **Änderungen speichern**. Mit **Entfernen** löscht ihr einen Zeitraum aus dem Entwurf.
+**Allgemein** beginnt mit einer kurzen Liste. Tippe auf einen Bereich, dann siehst du die Einstellungen darin:
+
+| Bereich unter Allgemein | Inhalt |
+| --- | --- |
+| Haushalt | Module, Räume, Einkauf, Fortschritt, Geräte mit Licht und Ansagen, Produktdaten |
+| Termine & Erinnerungen | Urlaub, Kalender, Benachrichtigungen |
+| Zugriff & Wandansicht | Benutzer & Geräte, Wanddisplay |
+| Daten & Sicherheit | Datensicherung, Daten übernehmen, Passwort, Daten löschen |
+| Hilfe & Informationen | Einrichtung & Demo, Alltagshub unterstützen |
+
+Weißt du nicht, wo etwas steht, hilft **Einstellung suchen**. Die Suche öffnet den richtigen Bereich.
+
+**Planung** zeigt jede Aufgabe in einer Zeile mit Rhythmus, Dauer und zuständiger Person. Tippe auf eine Aufgabe, um ihre Regeln zu ändern.
+
+Unter **Allgemein → Termine & Erinnerungen → Urlaub & Abwesenheit** gilt **+ Urlaub eintragen** für alle. Für eine einzelne Person wählt ihr das Mitglied und **+ Abwesenheit eintragen**. Gebt beide Daten ein oder wählt im Kalender den ersten und letzten Tag. Der letzte Tag zählt mit. **Neuplanung simulieren** prüft diesen Zeitraum anhand des gespeicherten Plans. Prüft die Vorschau und wählt **Änderungen speichern**. Mit **Entfernen** löscht ihr einen Zeitraum aus dem Entwurf.
 
 ![Gemeinsamer Urlaub und persönliche Abwesenheit](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-absence.png)
 
-Über **… → Geräteeinstellungen** wählst du Modus, Design, Schriftgröße, Startseite und Schnellnavigation. Unter **Smartphone & Wandtablet** passt du die mobilen Tasten an. Diese Auswahl gilt sofort für deinen Browser. **Design & Farben auf diesem Gerät** unter Allgemein öffnet dieselbe lokale Farbauswahl. Die Inhalte der Wandansicht legt ihr gemeinsam unter **Allgemein → Wandtablet** fest.
+Über **… → Geräteeinstellungen** wählst du Modus, Design, Schriftgröße, Startseite und Schnellnavigation. Unter **Smartphone & Wandtablet** passt du die mobilen Tasten an. Diese Auswahl gilt sofort für deinen Browser. **Design & Farben auf diesem Gerät** unter Allgemein öffnet dieselbe lokale Farbauswahl. Die Inhalte der Wandansicht legt ihr gemeinsam unter **Allgemein → Zugriff & Wandansicht → Wanddisplay** fest.
 
 ## Geführter Einstieg & Tutorials
 
@@ -241,13 +255,13 @@ Screenshots: [Startseite (Desktop)](https://raw.githubusercontent.com/checkner89
 
 | Gruppe | Bereiche |
 |---|---|
-| Alltag | Heute, Meine Aufgaben, Alle Aufgaben, Kalender, Suche, Benachrichtigungen |
+| Alltag | Heute, Aufgaben, Kalender, Suche, Benachrichtigungen |
 | Küche & Einkauf | Einkaufsliste, Essensplan, Rezepte, Vorräte |
 | Zuhause | Hauswartung, Projekte, Inventar, Finanzen (falls aktiv) |
 | Familie | Familie (falls aktiv), Haushaltsmitglieder, Erfolgswelt und Belohnungswelt (falls aktiv), Statistiken |
 | Verwaltung | Integrationen, Einstellungen |
 
-**Meine Aufgaben** zeigt die Aufgaben der mit deinem HA-Konto verknüpften Person, **Alle Aufgaben** die gesamte Aufgabenbibliothek mit Filtern.
+Die Seite **Aufgaben** hat oben einen Umschalter: **Meine Aufgaben** zeigt die Aufgaben der mit deinem HA-Konto verknüpften Person, **Alle Aufgaben** die gesamte Aufgabenbibliothek mit Filtern.
 
 **Reihenfolge der Seiten:** Jede Seite zeigt zuerst den Inhalt, danach Werkzeuge und Einrichtung. Auf dem Smartphone steht auf **Heute** die Reihenfolge Termine, Aufgaben, Speiseplan, Einkaufsliste, Familie. Neue Einträge legst du über das **+** in der Kopfzeile an (Aufgabe, Einkaufsartikel, Rezept, Mahlzeit, Wartungstermin) oder direkt in der jeweiligen Karte; es gibt dafür keine eigene Karte „Schnell erfassen“ mehr. Die früheren Karten „Wochenfortschritt & Haushaltsstatus“ entfallen auf Heute; der Familienfortschritt mit Sternen und Zielen erscheint als eigene Karte, Wochenbilanz und Auswertungen findest du im **Kalender** und unter **Statistiken**. Im **Kalender** stehen Ansichten und Filter über der Datumsnavigation. Auf Smartphones zeigen leere Tage außer heute nur eine kompakte Zeile ohne Karte, damit Termine und Aufgaben besser auffallen. Kalenderverwaltung und Aktualisierung erreichst du im Seitenkopf; Ferienhinweise und die optionale Aufgabenverteilung bleiben direkt bei der Wochenplanung. Im **Essensplan** steht die Woche vor dem eingeklappten Bereich **Woche automatisch vorschlagen**. In den **Vorräten** steht die Bestandsliste vor dem Formular **Vorrat hinzufügen**; beim Bearbeiten eines Artikels steht das Formular oben.
 
@@ -281,7 +295,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 ### Aufgaben planen
 
-Öffne **Meine Aufgaben → Aufgaben planen**. Der Eingang sammelt unzugeteilte Aufgaben. Lege neue Aufgaben mit Aufwand und Fälligkeit für die laufende Woche ab. Zum Übernehmen muss dein HA-Konto mit einer Person verknüpft sein. Markiere bis zu 40 Einträge, um sie gemeinsam zu erledigen, wieder zu öffnen oder bei entsperrter Administration zuzuteilen. Die gesamte Auswahl wird vor dem Speichern geprüft.
+Öffne **Aufgaben → ⋯ → Aufgaben planen**. Auch die **Planungsregeln** findest du unter **Aufgaben → Alle Aufgaben → ⋯**. Der Eingang sammelt unzugeteilte Aufgaben. Lege neue Aufgaben mit Aufwand und Fälligkeit für die laufende Woche ab. Zum Übernehmen muss dein HA-Konto mit einer Person verknüpft sein. Markiere bis zu 40 Einträge, um sie gemeinsam zu erledigen, wieder zu öffnen oder bei entsperrter Administration zuzuteilen. Die gesamte Auswahl wird vor dem Speichern geprüft.
 
 - **Freigabe** lässt sich in der Aufgabenbearbeitung unter **Intelligente Aufgabenverteilung** einschalten. Wähle eine verknüpfte Person oder die Administration. Auch ein anderes Administrationskonto darf entscheiden. Wer die Aufgabe eingereicht hat, darf sie nicht selbst freigeben. Erst nach der Bestätigung unter **Freigaben** zählt die Aufgabe als erledigt. Nach einer Rückgabe kann sie erneut eingereicht werden.
 - **Foto als Nachweis:** Ist eine Freigabe gewählt, kannst du zusätzlich **Foto als Nachweis verlangen** einschalten. Wer die Aufgabe erledigt, macht dann ein Foto, zum Beispiel vom aufgeräumten Zimmer. Das Foto wird im Browser verkleinert, ohne Kameradaten gespeichert und nur der freigebenden Person in **Aufgaben planen → Freigaben** angezeigt. Nach Freigeben oder Zurückgeben wird es gelöscht. Es landet nicht in Sicherungen. Höchstens 20 Fotos können gleichzeitig auf eine Freigabe warten.
@@ -294,7 +308,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 **Personen anlegen:** Unter Verwaltung → Personen bzw. den Einstellungstab für Personen wechseln. Namen, verfügbare Wochentage, Zeitbudget und Abwesenheiten pflegen. Bei Bedarf mit einer vorhandenen HA-Person verknüpfen.
 
-**Urlaub & Abwesenheit:** Öffne **Einstellungen → Allgemein → Urlaub & Abwesenheit**. Für den gesamten Haushalt wählst du **+ Urlaub eintragen**. Unter Persönliche Abwesenheiten wählst du ein Haushaltsmitglied und **+ Abwesenheit eintragen**. Öffne **Zeitraum im Kalender wählen** und tippe den ersten und letzten Tag an (beide zählen mit). Mit den Monatspfeilen kannst du den Monat wechseln. Alternativ gibst du die Daten direkt ein. **Neuplanung simulieren** zeigt Änderungen für den gewählten Zeitraum auf Basis des gespeicherten Plans, ohne etwas zu speichern. Speichere die Einstellungen, um die Abwesenheit zu übernehmen, oder verwirf den Entwurf. Gemeinsame Urlaube pausieren wiederkehrende Aufgaben außer ausdrücklich markierten Ausnahmen; einmalige Aufgaben bleiben bestehen.
+**Urlaub & Abwesenheit:** Öffne **Einstellungen → Allgemein → Termine & Erinnerungen → Urlaub & Abwesenheit**. Für den gesamten Haushalt wählst du **+ Urlaub eintragen**. Unter Persönliche Abwesenheiten wählst du ein Haushaltsmitglied und **+ Abwesenheit eintragen**. Öffne **Zeitraum im Kalender wählen** und tippe den ersten und letzten Tag an (beide zählen mit). Mit den Monatspfeilen kannst du den Monat wechseln. Alternativ gibst du die Daten direkt ein. **Neuplanung simulieren** zeigt Änderungen für den gewählten Zeitraum auf Basis des gespeicherten Plans, ohne etwas zu speichern. Speichere die Einstellungen, um die Abwesenheit zu übernehmen, oder verwirf den Entwurf. Gemeinsame Urlaube pausieren wiederkehrende Aufgaben außer ausdrücklich markierten Ausnahmen; einmalige Aufgaben bleiben bestehen.
 
 ![Abwesenheitszeitraum im Kalender auswählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-absence-range-mobile.png)
 
@@ -302,7 +316,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 **Aufgabenmenüs:** **Nachholen** und **⋯** öffnen ein kleines Menü neben der Aufgabe, die Zeile bleibt dabei stehen. Ein Klick daneben schließt es. Bei überfälligen Aufgaben steht Überspringen nur noch unter **Nachholen**, nicht doppelt im **⋯**-Menü.
 
-**Räume:** Bei einer Aufgabe kannst du unter Räume (optional) mehrere Räume markieren. Die Aufgabe bleibt einmalig und ist über alle gewählten Räume auffindbar.  Einstellungen → Allgemein → Räume & HA-Bereiche. Räume anlegen und optional zu HA-Bereichen zuordnen. Damit lassen sich Aufgaben und Inventargegenstände strukturiert zuweisen.
+**Räume:** Bei einer Aufgabe kannst du unter Räume (optional) mehrere Räume markieren. Die Aufgabe bleibt einmalig und ist über alle gewählten Räume auffindbar.  Einstellungen → Allgemein → Haushalt → Räume & HA-Bereiche. Räume anlegen und optional zu HA-Bereichen zuordnen. Damit lassen sich Aufgaben und Inventargegenstände strukturiert zuweisen.
 
 **Aufgaben:** Haushalt → Aufgaben. Neue Aufgabe anlegen (auch als Haushaltsmitglied ohne HA-Adminrechte; Kinder, Gäste und Anzeigen können keine Aufgaben anlegen, Geräteverknüpfungen bleiben Admins vorbehalten), Titel, Beschreibung, Raum, Priorität und optionale Checkliste eintragen. Wird eine Aufgabe mit offenen Checklistenpunkten erledigt, fragt Alltagshub nach und hakt die Punkte mit ab; beim Zurücknehmen sind sie wieder offen. Umgekehrt gilt: Hakst du den letzten offenen Punkt ab, ist die Aufgabe erledigt. Entscheide zwischen einmaliger Aufgabe und wiederkehrender Planung; Wochentage, Dauer und Zuständigkeit nach Bedarf einstellen. Die automatische Verteilung berücksichtigt die gepflegten Verfügbarkeiten und Zeitbudgets. In Kalender und Meine Aufgaben kannst du erledigen, umplanen oder die zuständige Person ändern, sofern deine Rolle dies erlaubt. Geplante und tatsächliche Zeit lassen sich getrennt erfassen.
 
@@ -369,7 +383,7 @@ Ein Geschenk abholen oder ein Arzttermin: Nicht jeder muss alles sehen.
 ![Personenansicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar-planner-people.png)
 
 - Unter **Einstellungen → Integrationen → Kalender aus Home Assistant** bis zu 20 vorhandene HA-Kalender auswählen und je Kalender die Art festlegen (Termine, Feiertage, Ferien, Geburtstage, Abwesenheiten). Dort lässt sich auch **Auf der Startseite zeigen** aktivieren. Direkt in der Kalenderansicht stehen **Aktualisieren** und die regionalen Ferien und Feiertage. Ausgewählte Kalender werden automatisch aktualisiert; es gibt keinen zusätzlichen Automatik-Schalter. Beim Öffnen der Woche werden fehlende bzw. veraltete Termine geladen; bei geöffneter Ansicht werden sie nach fünf Minuten beim nächsten Aktualisierungszyklus neu abgefragt. **Jetzt aktualisieren** lädt sofort. Bereits geladene Termine bleiben bei normalen Ansichtswechseln und während der Aktualisierung sichtbar; bei Fehlern werden sie als veraltet gekennzeichnet, bei Berechtigungsverlust entfernt. Beim Verlassen des sichtbaren Browserfensters wird der Cache aus Datenschutzgründen geleert und beim Wiederöffnen automatisch neu geladen. Kalender-Auswahl, Kalenderart und Startseiten-Vorschau gelten für dein HA-Konto auf allen Geräten; die Termintexte werden nicht gespeichert. Die Ansicht ist lesend und benötigt HA-Leserechte. Nicht verfügbare Kalender bleiben ausgewählt; zunächst werden bis zu 30 Termine gezeigt.
-- Unter **Einstellungen → Allgemein → Kalender → Müllabfuhr & Abholtermine** kann ein Administrator einen vorhandenen Abholkalender hinterlegen. Vorschau für 14 Tage prüfen, Vorlauf von 0–2 Tagen und Dauer von 1–60 Minuten festlegen und die automatische Aufgabenerstellung ausdrücklich aktivieren. Termintitel werden gemeinsame Aufgabennamen. Doppelte Aufgaben werden vermieden. Alltagshub löscht erledigte Abholaufgaben automatisch, wenn ihr Termin mehr als 30 Tage zurückliegt, damit die Grenze von 500 Aufgaben nicht volläuft. Erledigte Termine bleiben im Wochenverlauf und in den Statistiken; andere Aufgaben werden nie automatisch gelöscht. Die allgemeine Grenze liegt bei 500 Aufgaben (vorher 100); wird sie erreicht, zeigt die Vorschau die ausgelassenen Termine an. Antwortet der Kalender nicht, nennt die Prüfung den Grund (keine Antwort, nicht erreichbar, unlesbare Antwort) und den letzten erfolgreichen Abruf. Alltagshub versucht es alle 30 Minuten erneut, ohne doppelte Aufgaben anzulegen. Abholtermine in der Aufgabenbeschreibung stehen als 12.06.2027 statt 2027-06-12. Alltagshub entfernt ein Datum am Ende des Termintitels, etwa „Biotonne am 17.12.2026“ wird zu „Müll bereitstellen: Biotonne“, weil die Aufgabe den Termin ohnehin zeigt. Vergangene Abholaufgaben verschwinden aus **Alle Aufgaben**, sobald sie erledigt sind; im Kalender und in den Statistiken bleiben sie erhalten.
+- Unter **Einstellungen → Allgemein → Termine & Erinnerungen → Kalender → Müllabfuhr & Abholtermine** kann ein Administrator einen vorhandenen Abholkalender hinterlegen. Vorschau für 14 Tage prüfen, Vorlauf von 0–2 Tagen und Dauer von 1–60 Minuten festlegen und die automatische Aufgabenerstellung ausdrücklich aktivieren. Termintitel werden gemeinsame Aufgabennamen. Doppelte Aufgaben werden vermieden. Alltagshub löscht erledigte Abholaufgaben automatisch, wenn ihr Termin mehr als 30 Tage zurückliegt, damit die Grenze von 500 Aufgaben nicht volläuft. Erledigte Termine bleiben im Wochenverlauf und in den Statistiken; andere Aufgaben werden nie automatisch gelöscht. Die allgemeine Grenze liegt bei 500 Aufgaben (vorher 100); wird sie erreicht, zeigt die Vorschau die ausgelassenen Termine an. Antwortet der Kalender nicht, nennt die Prüfung den Grund (keine Antwort, nicht erreichbar, unlesbare Antwort) und den letzten erfolgreichen Abruf. Alltagshub versucht es alle 30 Minuten erneut, ohne doppelte Aufgaben anzulegen. Abholtermine in der Aufgabenbeschreibung stehen als 12.06.2027 statt 2027-06-12. Alltagshub entfernt ein Datum am Ende des Termintitels, etwa „Biotonne am 17.12.2026“ wird zu „Müll bereitstellen: Biotonne“, weil die Aufgabe den Termin ohnehin zeigt. Vergangene Abholaufgaben verschwinden aus **Alle Aufgaben**, sobald sie erledigt sind; im Kalender und in den Statistiken bleiben sie erhalten.
 
 ![Kalender mit fiktiven nativen Terminen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar-live.png)
 
@@ -535,7 +549,7 @@ Der Button **Importieren** öffnet einen begrenzten Dialog; schließen über Sch
 
 Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhandenes Rezept oder eine freie Bezeichnung wählen, Portionen und optional die zuständige Kochperson hinterlegen. Fehlende Zutaten prüfen und gezielt zur gewünschten Einkaufsliste hinzufügen. Anschließend **Gewählte Einkaufsliste öffnen** wählen und beim Einkauf über **Vorräte nach dem Einkauf aktualisieren** weiterarbeiten. Es werden keine Bestände automatisch aufgrund eines Einkaufs verändert. Wochen als Vorlagen speichern und ergänzen, ohne bereits geplante Mahlzeiten zu überschreiben.
 
-**Wochenansicht:** Jeder Tag ist eine Zeile mit festen Plätzen für Mittag- und Abendessen. Ein leerer Platz heißt „+ Mittagessen“ oder „+ Abendessen“; ein Tipp darauf legt genau diese Mahlzeit an. Ein Tipp auf eine geplante Mahlzeit öffnet sie zum Bearbeiten, „Rezept“ öffnet das verknüpfte Rezept, der Papierkorb löscht. Ab Samstag zeigt der Essensplan die nächste Woche, mit „Heute“ springst du zurück. Vergangene Tage ohne Essen werden ausgeblendet.
+**Wochenansicht:** Jeder Tag ist eine Zeile mit festen Plätzen für Mittag- und Abendessen. Ein leerer Platz heißt „+ Mittagessen“ oder „+ Abendessen“; ein Tipp darauf legt genau diese Mahlzeit an. Ein Tipp auf eine geplante Mahlzeit öffnet sie zum Bearbeiten, „Rezept“ öffnet das verknüpfte Rezept, der Papierkorb löscht. Ab Samstag zeigt der Essensplan die nächste Woche, mit „Heute“ springst du zurück. Vergangene Tage ohne Essen werden ausgeblendet. Unter **⋯** neben dem Titel blendest du **Frühstück & Snacks** und **Vergangene Tage** ein. Ein Haken zeigt, was gerade eingeblendet ist.
 
 **Zutaten zur Einkaufsliste:** „1 Zucchini“ wird zu Artikel „Zucchini“ mit Menge „1“, die Kategorie kommt aus dem Katalog. Zutaten, die in ausreichender Menge im Vorrat sind, bleiben weg; der Dialog sagt, wie viele.
 
@@ -582,7 +596,7 @@ Fehlt ein Rezeptbild, bleibt die Rezeptkarte benutzbar. Auch eine ausgewählte s
 
 ### Fahrzeuge & Tankbuch
 
-Schalte unter **Einstellungen → Allgemein → Module & Zeiterfassung** den Schalter **Fahrzeuge & Tankbuch** ein. Danach steht **Fahrzeuge** im Bereich Zuhause.
+Schalte unter **Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung** den Schalter **Fahrzeuge & Tankbuch** ein. Danach steht **Fahrzeuge** im Bereich Zuhause.
 
 Über das Zahnrad **Seite anpassen** ordnest du Fahrzeugübersicht, Wartung und Tankbuch neu, blendest Bereiche mit dem Auge aus oder ergänzt Widgets. **Fertig** speichert deine Ansicht für dein Konto und die jeweilige Bildschirmgröße. Die Auswahl des Fahrzeugs bleibt erreichbar.
 
@@ -618,7 +632,7 @@ Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken s
 
 Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Fortschritt und Missionen**. Ausgeschaltet bleibt der bisherige Stand erhalten. **Minimal** zeigt dein Wochenziel, **Motivation** ergänzt Stufen, Erfolge und Missionen. **Familienspiel** zeigt zusätzlich die gemeinsame Stufe. Den Belohnungswelt kannst du separat schalten. Erfolge, Missionen, saisonale Vorschläge, Wochenserien und freiwillige Vergleiche lassen sich separat im Haushalt ausschalten, ohne den bisherigen Stand zu löschen. Speichere die Einstellungen oder verwirf den Entwurf.
 
-**Einstellungen für Fortschritt:** Modus, Stufen, Wertung, Boni und Serien stehen in einem eigenen Bereich **Einstellungen → Allgemein → Fortschritt & Hubits** und nicht mehr unter Module. Der Bereich lässt sich wie die anderen auf- und zuklappen.
+**Einstellungen für Fortschritt:** Modus, Stufen, Wertung, Boni und Serien stehen in einem eigenen Bereich **Einstellungen → Allgemein → Haushalt → Fortschritt & Hubits** und nicht mehr unter Module. Der Bereich lässt sich wie die anderen auf- und zuklappen.
 
 **Stufen und Fairness.** Die Stufenkurve verwendet einen Grundwert und optional zusätzliche Hubits für jede weitere Stufe. Bei 0 bleibt der bisherige feste Abstand erhalten. Die Kurve berechnet Stufen aus den vorhandenen Hubits, ohne die Hubits zu ändern. Vereinbarte Schwierigkeit (0, 1 oder 2) und besondere Verantwortung (0 oder 1) lassen sich in der Aufgabenplanung eintragen; sie zählen nur auf Wunsch je Stufe 25 % zusätzliche Zeit. Bereits gebuchte Hubits behalten ihre Bewertungsbasis.
 
@@ -630,7 +644,7 @@ Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Fortschri
 
 **Weitere Ziele.** Du kannst ein eigenes Abzeichen benennen und eine laufende persönliche Mission ersetzen. Das alte Ziel endet erst, wenn das neue gespeichert ist. Lokale Vorschläge verwenden offene Aufgaben und berücksichtigen Abwesenheiten. Für Küche, Einkauf und Wartung zählt der gemeinsame Haushalt. Es zählen Erstkochdaten unterschiedlicher Rezepte, Kalendertage mit Essensplan oder Vorratsverbrauch und erfasste Wartungsabschlüsse. Eine vollständig abgehakte Einkaufsliste zählt pro Kalendertag höchstens einmal. Erneutes Öffnen und Abhaken derselben Liste erzeugt keinen weiteren Eintrag; das anschließende Leeren entfernt den Erfolg nicht. Aufgaben zählen am tatsächlichen Abschlusstag, bei Altdaten ohne Abschlussdatum am geplanten Tag. Die Daten müssen im Zeitraum liegen. Diese Ziele haben keinen Raumfilter.
 
-**Belohnungskatalog.** Typ und Zeitraum beschreiben eine Vereinbarung auf dem jeweiligen Konto. Anfangs- und Enddatum zählen mit. Ohne Datum gilt keine zeitliche Grenze. Einträge der Art Familie übertragen keine Punkte zwischen Konten. Profil- und Avatarangebote schalten keine Rechte frei. In der entsperrten Benutzerverwaltung können Admins einem verknüpften Erwachsenenkonto gemeinsam vereinbarte Angebote mit oder ohne Freigabe zuweisen. Bei einer Freigabe wählt das Mitglied Anfragen oder Zurückziehen. Die Punkte werden erst bei Genehmigung abgezogen. Admins sehen dabei lediglich ihre verwalteten Angebote und Anfragen, nicht den übrigen persönlichen Shop oder das Guthaben. Berechtigte Admins können das Guthaben mit Begründung korrigieren. Das eigene Guthaben korrigierst du unter **Einstellungen → Allgemein → Fortschritt & Hubits**. Anfragen werden mit der Haushaltssicherung gespeichert. Beim Wiederherstellen werden noch offene Anfragen zurückgezogen, damit keine Freigabe versehentlich wiederholt wird.
+**Belohnungskatalog.** Typ und Zeitraum beschreiben eine Vereinbarung auf dem jeweiligen Konto. Anfangs- und Enddatum zählen mit. Ohne Datum gilt keine zeitliche Grenze. Einträge der Art Familie übertragen keine Punkte zwischen Konten. Profil- und Avatarangebote schalten keine Rechte frei. In der entsperrten Benutzerverwaltung können Admins einem verknüpften Erwachsenenkonto gemeinsam vereinbarte Angebote mit oder ohne Freigabe zuweisen. Bei einer Freigabe wählt das Mitglied Anfragen oder Zurückziehen. Die Punkte werden erst bei Genehmigung abgezogen. Admins sehen dabei lediglich ihre verwalteten Angebote und Anfragen, nicht den übrigen persönlichen Shop oder das Guthaben. Berechtigte Admins können das Guthaben mit Begründung korrigieren. Das eigene Guthaben korrigierst du unter **Einstellungen → Allgemein → Haushalt → Fortschritt & Hubits**. Anfragen werden mit der Haushaltssicherung gespeichert. Beim Wiederherstellen werden noch offene Anfragen zurückgezogen, damit keine Freigabe versehentlich wiederholt wird.
 
 **Belohnungen, die ein Gerät schalten.** Administratoren können eine Belohnung mit einem Fernseher, einer Konsole an einer smarten Steckdose oder einer Lampe verbinden, zum Beispiel „30 Minuten Fernsehen“. Öffne **Benutzer & Geräte → die Person → Kinder-Belohnungswelt verwalten** (bei Erwachsenen **Gemeinsame Belohnungen verwalten**), wähle das Gerät unter **Schaltet ein Gerät frei** und trage die Minuten ein. Das Kind fragt die Belohnung an, du gibst sie frei, und das Gerät geht an. Nach der Zeit geht es von selbst wieder aus, auch nach einem Neustart von Home Assistant. Alle Beteiligten sehen die Restzeit, und du kannst sie mit **Jetzt beenden** früher beenden. Ist das Gerät nicht erreichbar, wird die Freigabe abgelehnt und es gehen keine Punkte verloren. Von Hand lässt sich das Gerät weiter bedienen. Es ist also eine Vereinbarung und keine Sperre.
 
@@ -699,7 +713,7 @@ Die kompakte Profilauswahl zeigt die Initialen des ausgewählten Profils. Die Fa
 
 Die Familienwoche zeigt Termine mit kompakteren Zeilen und Schnellaktionen. Der gemeinsame Überblick bleibt ausschließlich auf ausdrücklichen Abruf und freigegebene Profile begrenzt. Persönliche Bereiche und sensible Inhalte werden nicht zusammengeführt.
 
-Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen → Allgemein → Module. Anschließend eigene private Bereiche anlegen und bei Bedarf explizit an einzelne aktive HA-Benutzer freigeben. Gemeinsame Haushaltssichten erhalten keine privaten Inhalte; eingeschränkte Rollen haben keinen Zugriff.
+Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen → Allgemein → Haushalt → Module. Anschließend eigene private Bereiche anlegen und bei Bedarf explizit an einzelne aktive HA-Benutzer freigeben. Gemeinsame Haushaltssichten erhalten keine privaten Inhalte; eingeschränkte Rollen haben keinen Zugriff.
 
 ### Familie & Organisation
 
@@ -781,7 +795,7 @@ Alltagshub folgt der Sprache deines Home-Assistant-Profils (Profil → Sprache):
 
 ### Alltagshub unterstützen
 
-Alltagshub ist kostenlos und bleibt es. Unter Einstellungen → Allgemein → Alltagshub unterstützen kannst du dem Projekt einen Stern auf GitHub geben. Darunter findest du unter **Weitere Möglichkeiten** Feedback im Community-Forum, das Melden von Fehlern, Buy Me a Coffee und GitHub Sponsors. Unterstützung schaltet nichts frei, alle Funktionen stehen allen zur Verfügung.
+Alltagshub ist kostenlos und bleibt es. Unter Einstellungen → Allgemein → Hilfe & Informationen → Alltagshub unterstützen kannst du dem Projekt einen Stern auf GitHub geben. Darunter findest du unter **Weitere Möglichkeiten** Feedback im Community-Forum, das Melden von Fehlern, Buy Me a Coffee und GitHub Sponsors. Unterstützung schaltet nichts frei, alle Funktionen stehen allen zur Verfügung.
 
 ![Alltagshub unterstützen mit Stern auf GitHub](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-support-star.png)
 
@@ -803,7 +817,7 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 **Wanddisplay-Profile**
 
-1. Öffne **Einstellungen → Allgemein → Wanddisplay**. Unter **Standard für alle Geräte** legst du die gemeinsamen Vorgaben fest. Wähle dort auch die Wetterentität für bis zu vier Tage Vorhersage.
+1. Öffne **Einstellungen → Allgemein → Zugriff & Wandansicht → Wanddisplay**. Unter **Standard für alle Geräte** legst du die gemeinsamen Vorgaben fest. Wähle dort auch die Wetterentität für bis zu vier Tage Vorhersage.
 2. Wähle oben ein Profil oder **+ Profil**. Gib dem Display einen Namen, zum Beispiel Küche.
 3. Unter **Inhalte** wählst du Aufgaben, Personen, Kalender und Widgets. Darüber steht das Display als verkleinertes Bild mit den Inhalten deines Haushalts. Tippe darauf oder auf **Live anpassen**, um es direkt zu gestalten.
 4. Über **Bildschirmschoner** und **Datenschutz & Bedienhilfen** kannst du für dieses Display eigene Vorgaben verwenden. Die Kontoberechtigungen bleiben gleich.
@@ -846,7 +860,7 @@ Jedes Profil kann eine eigene Ansicht haben: in der Küche Karten, im Flur nur d
 
 **Hintergrund: Motiv oder eigenes Bild**
 
-Unter **Einstellungen → Allgemein → Wanddisplay → Hintergrund** gibt es unter **Motiv von Alltagshub** sechs fertige Landschaften: Hügel, Berge, Meer, Wald, Abendrot und Winter. Du musst nichts hochladen. Im dunklen Design zeigt das Display das Motiv bei Nacht.
+Unter **Einstellungen → Allgemein → Zugriff & Wandansicht → Wanddisplay → Hintergrund** gibt es unter **Motiv von Alltagshub** sechs fertige Landschaften: Hügel, Berge, Meer, Wald, Abendrot und Winter. Du musst nichts hochladen. Im dunklen Design zeigt das Display das Motiv bei Nacht.
 
 ![Motive für das Wanddisplay](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-scenes.png)
 
@@ -916,7 +930,7 @@ Ein entsperrter HA-Administrator aktiviert pro Kinderkonto optional „Taschenge
 
 Bei aktivem Familienmodul stehen auf Heute und Familie sowie in der aktivierten Kinderansicht bewusst gemeinsam freigegebene Ziele und Aktivitäten zur Verfügung. Administratoren legen Ziele mit einer Zielanzahl an, korrigieren den gemeinsamen Fortschritt und planen Aktivitäten mit Datum und Art. Nur Haushaltsteilnehmer erhalten diese gemeinsame Übersicht; private Profile werden nicht einbezogen. Für Wanderungen und Radtouren kann ein gespeicherter öffentlicher Komoot-Tourenlink hinterlegt werden. Nur Erwachsene können ihn ausdrücklich öffnen; keine automatische API-Synchronisierung, Live-Standortverfolgung, Zugangstoken oder externe Abfrage. Die gemeinsame Planung liegt ebenfalls im separaten Zugriffsspeicher und wird durch das normale Haushaltsbackup nicht erfasst. Keine automatische Kalenderbuchung.
 
-HA-Administratoren öffnen Einstellungen → Allgemein → Benutzer & Geräte. Bestehende aktive Konten ohne ausdrückliche Zuweisung behalten ihre bisherigen Rechte; HA-Administratoren bleiben Administratoren.
+HA-Administratoren öffnen Einstellungen → Allgemein → Zugriff & Wandansicht → Benutzer & Geräte. Bestehende aktive Konten ohne ausdrückliche Zuweisung behalten ihre bisherigen Rechte; HA-Administratoren bleiben Administratoren.
 
 | Rolle | Zugriff |
 | --- | --- |
@@ -943,7 +957,7 @@ Unter Geräte & Dienste → Alltagshub findest du native Sensoren für Aufgaben,
 
 Die Waschmaschine ist fertig, und „Wäsche aufhängen“ steht bei jemandem auf der Liste, der zu Hause ist. Dafür brauchst du keine Automation und kein YAML.
 
-1. Öffne **Einstellungen → Allgemein → Geräte, Licht & Ansagen** und tippe auf **Gerät verbinden**.
+1. Öffne **Einstellungen → Allgemein → Haushalt → Geräte, Licht & Ansagen** und tippe auf **Gerät verbinden**.
 2. Wähle Waschmaschine, Trockner, Spülmaschine oder ein anderes Gerät. Alltagshub schlägt einen passenden Sensor aus Home Assistant vor.
 3. Lege fest, wann es fertig ist. Bei einem Status ist das ein Zustand wie „finished“. Bei einem Strommesser ist es ein Wert, zum Beispiel unter 5 Watt für 3 Minuten. Vorher muss der Wert darüber gelegen haben, so zählt nur ein echter Durchlauf.
 4. Lege fest, was zu tun ist und wer es macht: wer gerade zu Hause ist, fair verteilt oder immer dieselbe Person.
@@ -957,7 +971,7 @@ Die Waschmaschine ist fertig, und „Wäsche aufhängen“ steht bei jemandem au
 
 ### Feiern mit Licht und Ansage
 
-Schalte unter **Einstellungen → Allgemein → Geräte, Licht & Ansagen** die Option **Erfolge feiern** ein. Wähle Lampen, eine Farbe, eine Stimme und Lautsprecher, und wann gefeiert wird: wenn alle Aufgaben des Tages erledigt sind, wenn jemand mit allem fertig ist, wenn eine Belohnung eingelöst wird oder bei einer neuen Stufe. Der letzte Anlass erscheint, sobald Erfolgsereignisse für Home Assistant eingeschaltet sind. Nach wenigen Sekunden ist das Licht wieder genau wie vorher.
+Schalte unter **Einstellungen → Allgemein → Haushalt → Geräte, Licht & Ansagen** die Option **Erfolge feiern** ein. Wähle Lampen, eine Farbe, eine Stimme und Lautsprecher, und wann gefeiert wird: wenn alle Aufgaben des Tages erledigt sind, wenn jemand mit allem fertig ist, wenn eine Belohnung eingelöst wird oder bei einer neuen Stufe. Der letzte Anlass erscheint, sobald Erfolgsereignisse für Home Assistant eingeschaltet sind. Nach wenigen Sekunden ist das Licht wieder genau wie vorher.
 
 ![Einstellungen zum Feiern](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-celebrations.png)
 
@@ -1002,7 +1016,7 @@ data:
 
 `add_recipe` speichert ein Rezept von einer öffentlichen Webseite (`url`) oder aus `title`, `ingredients` und `instructions`. Mit `url` ruft dein Home Assistant diese Seite einmal ab. Dieselbe Adresse wird nie doppelt gespeichert. `plan_meal` setzt ein Gericht in den Essensplan, mit `title` und optional `date`, `slot` und `servings`. Ein gleichnamiges Rezept wird verknüpft. Alle Felder sind in Home Assistant unter **Entwicklerwerkzeuge → Aktionen** beschrieben.
 
-**Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) sagt deinen Automationen, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann. Einschalten kannst du es unter **Einstellungen → Allgemein → Geräte, Licht & Ansagen → Für eigene Automationen**.
+**Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) sagt deinen Automationen, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann. Einschalten kannst du es unter **Einstellungen → Allgemein → Haushalt → Geräte, Licht & Ansagen → Für eigene Automationen**.
 
 Native Entitäten nutzen weiterhin die Berechtigungen von Home Assistant. Direkte Benutzeraufrufe dieser Aktionen setzen zusätzlich ein aktives Alltagshub-Konto mit uneingeschränktem gemeinsamem Zugriff ohne persönliche Sitzungsanforderung voraus. Eingeschränkte Konten und passwortgeschützte Haushalte nutzen das autorisierte Panel. Home-Assistant-Automationen ohne Benutzerkontext funktionieren weiterhin.
 
@@ -1117,7 +1131,7 @@ view: tasks
 
 Alternativen: `shopping` oder `calendar` (Datum der nächsten geplanten Mahlzeit, keine externen Termine). Prüfe die tatsächliche Sensor-ID in HA. Die Karte ist lesend und nutzt die vorhandenen HA-Sensorberechtigungen.
 
-Systemdiagnose & Verlauf unter Einstellungen → Allgemein → Home-Assistant-Integration: Verbindungsstatus, Backend-/Frontend-Version und bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen. Nur unveränderte Einkaufslistenstatus sind rückgängig machbar. Nur die lokale Einkaufsliste puffert Änderungen.
+Systemdiagnose & Verlauf unter Einstellungen → Integrationen → Home-Assistant-Integration: Verbindungsstatus, Backend-/Frontend-Version und bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen. Nur unveränderte Einkaufslistenstatus sind rückgängig machbar. Nur die lokale Einkaufsliste puffert Änderungen.
 
 ## 14. Datensicherung und Fehlerbehebung
 
@@ -1125,7 +1139,7 @@ Systemdiagnose & Verlauf unter Einstellungen → Allgemein → Home-Assistant-In
 
 Wenn die Verbindung fehlt, weist die Oberfläche auf möglicherweise veraltete Daten hin. Nur Hinzufügen und Abhaken auf der lokalen Einkaufsliste werden zwischengespeichert. Nach Wiederverbindung wechselt die Statusanzeige zurück auf Live, wenn das bestehende Live-Abonnement wieder verbunden ist. Der gemeinsame Datenstand wird im Hintergrund aktualisiert, sobald kein offener Entwurf, Dialog oder geschützter Bereich die Aktualisierung blockiert. Der Tablet-/Kiosk-Modus ist eine Darstellungs- bzw. Rollenoption; für einen Benutzerwechsel wechsle weiterhin das HA-Konto. Die eingeschränkte Kiosk-Ansicht zeigt nur zulässige Aufgaben und Einkaufsartikel.
 
-Einstellungen → Allgemein → Datensicherung: passenden Sicherungsumfang wählen und ZIP exportieren. Die vollständige Haushaltssicherung umfasst auch gemeinsame Inventar- und Erinnerungsdaten. Private Bereiche getrennt sichern. Haushalt-ZIP, normales JSON und CSV sind unverschlüsselt. Wähle im eigenen Familien- oder Finanzprofil **Verschlüsselte Sicherung**, gib ein separates Passwort mit mindestens 12 Zeichen zweimal ein und speichere die Datei. Die Verschlüsselung erfolgt lokal im sicheren Browserkontext (HTTPS), mit AES-256-GCM und PBKDF2-SHA-256 (600.000 Iterationen); das Passwort wird nicht gespeichert und kann nicht wiederhergestellt werden. Beim Import dieselbe verschlüsselte JSON-Datei unter **Private Sicherung importieren** wählen, Passwort eingeben und anschließend den Import ausdrücklich bestätigen. Alte unverschlüsselte JSON-Dateien funktionieren weiterhin. Das Verfahren schützt die exportierte Datei, nicht die Home-Assistant-Datenbank oder den CSV-Export. Maximal 8 MiB entschlüsseltes JSON. Nutze zusätzlich native HA-Backups. Wiederherstellung kann Daten verändern, deshalb vorher einen aktuellen Export und ein natives HA-Backup anlegen. Bestimmte Automatikfunktionen bleiben nach Wiederherstellung deaktiviert.
+Einstellungen → Allgemein → Daten & Sicherheit → Datensicherung: passenden Sicherungsumfang wählen und ZIP exportieren. Die vollständige Haushaltssicherung umfasst auch gemeinsame Inventar- und Erinnerungsdaten. Private Bereiche getrennt sichern. Haushalt-ZIP, normales JSON und CSV sind unverschlüsselt. Wähle im eigenen Familien- oder Finanzprofil **Verschlüsselte Sicherung**, gib ein separates Passwort mit mindestens 12 Zeichen zweimal ein und speichere die Datei. Die Verschlüsselung erfolgt lokal im sicheren Browserkontext (HTTPS), mit AES-256-GCM und PBKDF2-SHA-256 (600.000 Iterationen); das Passwort wird nicht gespeichert und kann nicht wiederhergestellt werden. Beim Import dieselbe verschlüsselte JSON-Datei unter **Private Sicherung importieren** wählen, Passwort eingeben und anschließend den Import ausdrücklich bestätigen. Alte unverschlüsselte JSON-Dateien funktionieren weiterhin. Das Verfahren schützt die exportierte Datei, nicht die Home-Assistant-Datenbank oder den CSV-Export. Maximal 8 MiB entschlüsseltes JSON. Nutze zusätzlich native HA-Backups. Wiederherstellung kann Daten verändern, deshalb vorher einen aktuellen Export und ein natives HA-Backup anlegen. Bestimmte Automatikfunktionen bleiben nach Wiederherstellung deaktiviert.
 
 | Problem | Lösung |
 | --- | --- |
@@ -1159,7 +1173,7 @@ Der Einrichtungsassistent schaltet nur die Module ein, die du im Schritt „Was 
 
 Selten Gebrauchtes ist eingeklappt: Unter **Fortschritt & Hubits** stehen zuerst der Modus und die Schalter, darunter Stufen, Zählweise und Bonus. Barcodes, Kassenbons, Rückrufe und Wetter findest du gemeinsam unter **Produktdaten & Warnungen**.
 
-Unter Einstellungen → Allgemein sind die Module als gleich große Schalter-Kacheln angeordnet. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
+Unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung sind die Module als gleich große Schalter-Kacheln angeordnet. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
 
 ![Aktive Module](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-modules.png)
 
@@ -1305,7 +1319,7 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 
 ## Ferienkalender und Haushaltsanalysen
 
-- **Einstellungen → Allgemein → Kalender**: Region wählen (z. B. Nordrhein-Westfalen), Schulferien und/oder gesetzliche Feiertage einschalten. Die Einstellung gilt für den ganzen Haushalt auf allen Geräten. Der Kalender färbt Ferien- und Feiertage in der Datumsleiste, zeigt sie in den Tageskarten und nennt ohne Ferien in der Woche die nächsten Ferien und den nächsten Feiertag. Beide sind unabhängig von den bis zu 20 HA-Kalendern. Nur Region, Kalenderart, Jahr und feste Sprache werden an [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0) gesendet. Keine persönlichen Termine, Standortkoordinaten oder Kontodaten. Home Assistant fragt pro Bundesland und Art einmal das laufende und das folgende Jahr ab und hält das Ergebnis bis zu 24 Stunden im Arbeitsspeicher. Bei Ausfall wird kein fehlender Eintrag als bestätigter ferienfreier Tag interpretiert. Schul- oder ortsspezifische bewegliche Ferientage können fehlen; offizielle lokale Angaben prüfen. Keine automatische Änderung von Aufgaben oder Kalendern. Deutschland ist die erste unterstützte Region.
+- **Einstellungen → Allgemein → Termine & Erinnerungen → Kalender**: Region wählen (z. B. Nordrhein-Westfalen), Schulferien und/oder gesetzliche Feiertage einschalten. Die Einstellung gilt für den ganzen Haushalt auf allen Geräten. Der Kalender färbt Ferien- und Feiertage in der Datumsleiste, zeigt sie in den Tageskarten und nennt ohne Ferien in der Woche die nächsten Ferien und den nächsten Feiertag. Beide sind unabhängig von den bis zu 20 HA-Kalendern. Nur Region, Kalenderart, Jahr und feste Sprache werden an [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0) gesendet. Keine persönlichen Termine, Standortkoordinaten oder Kontodaten. Home Assistant fragt pro Bundesland und Art einmal das laufende und das folgende Jahr ab und hält das Ergebnis bis zu 24 Stunden im Arbeitsspeicher. Bei Ausfall wird kein fehlender Eintrag als bestätigter ferienfreier Tag interpretiert. Schul- oder ortsspezifische bewegliche Ferientage können fehlen; offizielle lokale Angaben prüfen. Keine automatische Änderung von Aufgaben oder Kalendern. Deutschland ist die erste unterstützte Region.
 - **Statistiken → Haushalt im Überblick:** laufender Monat bis heute plus drei vorherige Monate, basierend auf erhaltenen Aufgabeneinträgen. Persönliche Auswertung nur bei verknüpfter Person, gemeinsame Auswertung bei entsprechender Berechtigung. Plan-Ist-Differenz nur für erledigte Aufgaben mit erfasster Ist-Zeit. Keine Messung der tatsächlich durch die App eingesparten Zeit, keine Bewertung von Fairness oder unsichtbarer mentaler Arbeit.
 - **Einkaufsübersicht:** aktuell gespeicherte offene und abgehakte Listenpositionen je Kategorie; keine vollständige Kaufhistorie oder Ausgabenstatistik.
 - **Vorräte → Entsorgung:** tatsächlich entsorgte Menge ausdrücklich buchen, getrennt von Verbrauch und Korrekturen. Monatsanalyse summiert nur dokumentierte Buchungen, kg/g und l/ml werden vereinheitlicht, Stück und Packungen getrennt. Die letzten 1.000 Verlaufseinträge bleiben einzeln erhalten. Ältere Verbrauchs- und Entsorgungsmengen werden als Monatssummen (bis zu fünf Jahre) aufbewahrt und in der Monatsauswertung und im Backup berücksichtigt. Ein abgelaufenes MHD bedeutet nicht automatisch verdorbene Lebensmittel.
@@ -1323,7 +1337,7 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 
 ## Automatische Ferienkennzeichnung im Stundenplan
 
-1. **Einstellungen → Allgemein → Kalender:** Region wählen und **Schulferien** einschalten. Die Einstellung gilt für den ganzen Haushalt.
+1. **Einstellungen → Allgemein → Termine & Erinnerungen → Kalender:** Region wählen und **Schulferien** einschalten. Die Einstellung gilt für den ganzen Haushalt.
 2. **Familie → berechtigtes Kinderprofil → Stundenplan:** Unterricht anlegen oder bearbeiten und im Feld „Ferienpause“ die Option „In Schulferien entfällt der Unterricht“ wählen. Vorhandene Unterrichtseinträge sind standardmäßig nicht aktiviert; Ferienbetreuung und andere Aktivitäten werden nicht verändert.
 3. **Familienwoche:** Alltagshub gleicht die nächsten sieben Tage automatisch mit der freigegebenen regionalen Ferienquelle OpenHolidays API (ODbL 1.0) ab. Bestätigte Ferienvorkommen werden durchgestrichen und ausdrücklich als entfallend gekennzeichnet; die anstehenden Termine und berechtigte profilübergreifende Vorschau zeigen denselben Status. Am Ferienende wird Unterricht wieder normal angezeigt.
 4. Bei fehlender Freigabe, Offlinebetrieb, Fehlern oder Terminen außerhalb des bestätigten Sieben-Tage-Zeitraums bleibt der Ferienstatus offen. Nur Region, Kalenderart und Zeitraum werden an den externen Dienst übermittelt; keine Profilnamen, Fächer oder privaten Termine. Die Antwort wird kurzzeitig zwischengespeichert und nicht dauerhaft gespeichert.
@@ -1371,7 +1385,7 @@ In Projekte durchsucht das Suchfeld Projekt- und Aufgabennamen. Die Filter Offen
 
 An besonderen Tagen begrüßt dich die Startseite passend, zum Beispiel mit „Frohe Weihnachten, Alex“ oder „Frohes neues Jahr, Alex“. Das gilt an Neujahr, Valentinstag, Ostern, Pfingsten, Halloween, den Adventssonntagen, Nikolaus, Weihnachten (24. bis 26. Dezember) und Silvester, auch in den Kinderansichten. An allen anderen Tagen bleibt es bei „Guten Morgen“, „Hallo“ und „Guten Abend“.
 
-Für den ganzen Haushalt ausschalten: **Einstellungen → Allgemein → Module & Zeiterfassung → Saisonale Begrüßungen**.
+Für den ganzen Haushalt ausschalten: **Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung → Saisonale Begrüßungen**.
 
 ### Saisonale Designs
 
@@ -1410,7 +1424,7 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 - Mobiler Kopfbereich: Hell/Dunkel bleibt direkt erreichbar.
 - Kalender: ein Aufklappindikator pro Filter, getrennte Aufgaben- und Terminfilter und eine ruhige Auswahl der Terminansicht.
 - Kennzahlen und Punkte: gleich hohe Karten und ausgerichtete Werte, unabhängig vom Fortschrittsbalken.
-- Essensplan: dezenter Schalter für vergangene Tage, nur wenn vergangene Tage vorhanden sind.
+- Essensplan: Vergangene Tage lassen sich über ⋯ einblenden, nur wenn vergangene Tage vorhanden sind.
 
 ![Kalender auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar-polish-mobile.png)
 
@@ -1438,11 +1452,11 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 **Rezept teilen und Kochvideos:** Android-Teilen-Menü → Rezept kopieren und öffnen → Geteiltes Rezept übernehmen. Die Zwischenablage wird nur auf Anforderung gelesen. Kochvideo-Import nutzt öffentliche strukturierte Metadaten oder eingefügten Rezepttext bzw. ein Transkript; keine automatische Audio-Transkription.
 
 
-**Kalender verwalten:** Persönliche Home-Assistant-Kalender findest du direkt unter Einstellungen → Integrationen → Kalender aus Home Assistant. Ferien und Feiertage werden unter Einstellungen → Allgemein → Kalender verwaltet. Mitglieder ohne Adminrechte wählen ihre persönlichen Quellen in den Geräteeinstellungen. Die Kalenderansicht enthält weiterhin den direkten Einstellungszugang und die manuelle Aktualisierung.
+**Kalender verwalten:** Persönliche Home-Assistant-Kalender findest du direkt unter Einstellungen → Integrationen → Kalender aus Home Assistant. Ferien und Feiertage werden unter Einstellungen → Allgemein → Termine & Erinnerungen → Kalender verwaltet. Mitglieder ohne Adminrechte wählen ihre persönlichen Quellen in den Geräteeinstellungen. Die Kalenderansicht enthält weiterhin den direkten Einstellungszugang und die manuelle Aktualisierung.
 
 **Mobile Ansichten:** Im Essensplan stehen Mahlzeiten und ihre Aktionen untereinander, wenn der Platz knapp ist. Persönliche Belohnungspunkte und gemeinsame Ziele werden getrennt dargestellt.
 
-**Supermarktprofile:** Unter **Einstellungen → Allgemein → Einkauf** verwalten Administratoren die Profile. Die Einkaufsreihenfolge wird direkt auf der Einkaufsliste gewählt. Eigene Kategorienreihenfolge pro Geschäft, unabhängig von Listen. Optional kann ein Administrator eine HA-Zone und eine Person mit aktivierten mobilen Erinnerungen für die ausgewählte Liste konfigurieren. Nur beim Betreten mit offenen Artikeln, maximal einmal täglich; keine Standortchronik.
+**Supermarktprofile:** Unter **Einstellungen → Allgemein → Haushalt → Einkauf** verwalten Administratoren die Profile. Die Einkaufsreihenfolge wird direkt auf der Einkaufsliste gewählt. Eigene Kategorienreihenfolge pro Geschäft, unabhängig von Listen. Optional kann ein Administrator eine HA-Zone und eine Person mit aktivierten mobilen Erinnerungen für die ausgewählte Liste konfigurieren. Nur beim Betreten mit offenen Artikeln, maximal einmal täglich; keine Standortchronik.
 
 
 **Vorbereiten und Auftauen:** Über eine gespeicherte Mahlzeit eine gemeinsame Erinnerung mit Datum, Uhrzeit und Hinweis erstellen. Sie ist anschließend eigenständig im Benachrichtigungszentrum bearbeitbar. Mobile Zustellung folgt den vorhandenen Erinnerungseinstellungen.

@@ -184,7 +184,7 @@ Household data is stored locally in Home Assistant. Optional AI services and imp
 
 ## Support Alltagshub
 
-Alltagshub is free and stays free, with no subscription and no locked features. The easiest way to help: give the repository a [star on GitHub](https://github.com/checkner89/alltagshub). It helps other households discover the project. If it saves you time every day, you can support its development on [GitHub Sponsors](https://github.com/sponsors/checkner89), monthly or once, or [buy me a coffee](https://buymeacoffee.com/christophht). In Home Assistant you find all of this under Settings → General → Support Alltagshub.
+Alltagshub is free and stays free, with no subscription and no locked features. The easiest way to help: give the repository a [star on GitHub](https://github.com/checkner89/alltagshub). It helps other households discover the project. If it saves you time every day, you can support its development on [GitHub Sponsors](https://github.com/sponsors/checkner89), monthly or once, or [buy me a coffee](https://buymeacoffee.com/christophht). In Home Assistant you find all of this under Settings → General → Help & information → Support Alltagshub.
 
 ## License
 

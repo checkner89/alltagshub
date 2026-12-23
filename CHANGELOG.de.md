@@ -8,12 +8,16 @@ Eine Statistik für eure Einkäufe, ein ruhigerer Kochmodus und einfachere Seite
 
 ### Neu
 
-- **Startseite:** An besonderen Tagen begrüßt dich Alltagshub passend, zum Beispiel mit „Frohe Weihnachten, Alex“ oder „Frohes neues Jahr, Alex“. Ostern, Advent und weitere Anlässe sind dabei. Ausschalten kannst du das unter Einstellungen → Allgemein → Module & Zeiterfassung.
+- **Startseite:** An besonderen Tagen begrüßt dich Alltagshub passend, zum Beispiel mit „Frohe Weihnachten, Alex“ oder „Frohes neues Jahr, Alex“. Ostern, Advent und weitere Anlässe sind dabei. Ausschalten kannst du das unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung.
 - **Einkaufsliste:** Die neue Einkaufsstatistik zeigt, wo ihr was gekauft habt, was ein Einkauf im Schnitt kostet und was Artikel je Stück, Kilo oder Liter kosten. Sie nutzt alle bestätigten Bons, auch ältere.
 - **Fahrzeuge:** Ein Diagramm zeigt Verbrauch, Preis und Kosten der letzten zwölf Monate. Für die Startseite gibt es das Widget „Tankverlauf“.
 
 ### Verbessert
 
+- **Aufgaben:** „Meine Aufgaben“ und „Alle Aufgaben“ sind jetzt eine Seite mit Umschalter. Aufgaben planen und Planungsregeln stehen im Drei-Punkte-Menü.
+- **Einstellungen:** „Allgemein“ beginnt mit sechs Zeilen statt 18. Ein Tipp öffnet den Bereich, die Suche findet weiterhin alles.
+- **Planung:** In den Einstellungen steht jede Aufgabe in einer Zeile mit Rhythmus, Dauer und Person. Die Regeln öffnen sich beim Antippen.
+- **Essensplan:** Frühstück & Snacks und vergangene Tage blendest du über das Drei-Punkte-Menü ein.
 - **Aufgaben:** Ist eine wiederkehrende Aufgabe erneut fällig, ersetzt sie die ältere offene, statt doppelt in der Liste zu stehen. Die ältere bleibt im Verlauf als übersprungen und lässt sich wieder aktivieren.
 - **Tempo:** Alltagshub lädt gleichzeitig mit Home Assistant statt danach und fragt euren Haushalt sofort ab. Geräte, die Alltagshub nutzen, holen eine neue Version im Hintergrund. Der erste Start nach einem Update dauert dadurch etwa halb so lang.
 - **Belohnungen:** Nach dem Anzeigen des WLAN-Zugangs bleiben Tastatur und Screenreader an der richtigen Stelle.

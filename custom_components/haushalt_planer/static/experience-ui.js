@@ -4,7 +4,7 @@ import {marketChoices} from './kitchen-studio.js?v=0.89.3';
 import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.89.3';
 import {progressLayout} from './progress-ui.js?v=0.89.3';
 import {SETTINGS_CSS} from './design-rules.js?v=0.89.3';
-import {installTaskWorkspace} from './task-workspace.js?v=0.89.3';
+import {installTaskWorkspace,showSettingsGroup,sharedTaskPage} from './task-workspace.js?v=0.89.3';
 import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.89.3';
 import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.89.3';
 import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.89.3';
@@ -1089,8 +1089,9 @@ function workspaceSidebar(p,t,main,demo=false){
  const nav=main.querySelector('nav.group-nav');if(!nav)return;
  main.classList.add('workspace-main');
  const groups=demo?p.demoNavigationGroups():p.navigationGroups(),items=new Map(groups.flatMap(g=>g[3])),used=new Set();
- const aliases={dashboard:t('Heute','Today'),'my-tasks':t('Meine Aufgaben','My tasks'),catalog:t('Alle Aufgaben','All tasks'),tasks:t('Alle Aufgaben','All tasks'),week:t('Kalender','Calendar'),calendar:t('Kalender','Calendar'),shopping:t('Einkaufsliste','Shopping list'),meals:t('Essensplan','Meal plan'),family:t('Familie','Family'),'edit-general':t('Einstellungen','Settings')};
- const current=demo?p.demoPage:p.tab==='locked'&&(p.pendingEdit==='new-task'||p.pendingEdit?.startsWith('task-unlock:'))?'my-tasks':p.tab==='settings'?(p.editTab==='ai'?'edit-ai':'edit-general'):p.tab==='mypage'?'mypage:'+p.customPageId:p.tab;
+ const oneTaskPage=sharedTaskPage(p);if(oneTaskPage)used.add('catalog');
+ const aliases={dashboard:t('Heute','Today'),'my-tasks':demo?t('Meine Aufgaben','My tasks'):t('Aufgaben','Tasks'),catalog:t('Alle Aufgaben','All tasks'),tasks:t('Alle Aufgaben','All tasks'),week:t('Kalender','Calendar'),calendar:t('Kalender','Calendar'),shopping:t('Einkaufsliste','Shopping list'),meals:t('Essensplan','Meal plan'),family:t('Familie','Family'),'edit-general':t('Einstellungen','Settings')};
+ const current=demo?p.demoPage:p.tab==='locked'&&(p.pendingEdit==='new-task'||p.pendingEdit?.startsWith('task-unlock:'))?'my-tasks':p.tab==='settings'?(p.editTab==='ai'?'edit-ai':'edit-general'):p.tab==='mypage'?'mypage:'+p.customPageId:p.tab==='catalog'&&oneTaskPage?'my-tasks':p.tab;
  const aside=el(p,'div'),inner=el(p,'div');aside.className='workspace-sidebar';inner.className='workspace-sidebar-inner';aside.setAttribute('role','navigation');aside.setAttribute('aria-label',t('Bereiche','Areas'));
  const storageKey='alltagshub:sidebar:v1:'+String(p.hass?.user?.id||'demo'),r=record(p);if(r.sidebarCompact===undefined){try{r.sidebarCompact=localStorage.getItem(storageKey)==='true'}catch{r.sidebarCompact=false}}
  const toggle=btn(p,'',()=>{r.sidebarCompact=!r.sidebarCompact;try{localStorage.setItem(storageKey,String(r.sidebarCompact))}catch{}applyCompact()});toggle.dataset.sidebarToggle='true';toggle.className='sidebar-compact-toggle';
@@ -1399,7 +1400,7 @@ function shoppingWorkspace(p,t,main){
  }
  const ai=main.querySelector('.alltagshub-ai');if(ai){const paste=editor.querySelector('.experience-shopping-batch');if(paste)paste.append(ai);else side.append(ai);}
  const management=main.querySelector('.shopping-management');if(management){side.append(management);const lists=management.querySelector('[data-shopping-management=lists]');if(lists)source.append(lists);const stats=main.querySelector(':scope > .kitchen-statistics');if(stats){for(const detail of stats.children)detail.classList.add("shopping-management-details");management.append(...stats.children);stats.remove();}}
- if(p.hass?.user?.is_admin&&p.shoppingSource==='local'){const settings=btn(p,t('Einkaufseinstellungen','Shopping settings'),()=>{if(p.busy||p.activeDialog||p.hasActiveEditor?.()||p.shoppingDraft?.id||p.shoppingDraft?.name?.trim())return;p.settingOpen=[...new Set([...(p.settingOpen||[]),'shopping'])];p.openSettings('edit-general');p.shadowRoot.querySelector('[data-settings-group="shopping"]')?.scrollIntoView({block:'nearest'})});settings.className='shopping-profile-settings';settings.dataset.storeSettings='true';source.append(settings)}
+ if(p.hass?.user?.is_admin&&p.shoppingSource==='local'){const settings=btn(p,t('Einkaufseinstellungen','Shopping settings'),()=>{if(p.busy||p.activeDialog||p.hasActiveEditor?.()||p.shoppingDraft?.id||p.shoppingDraft?.name?.trim())return;showSettingsGroup(p,'shopping');p.openSettings('edit-general');p.shadowRoot.querySelector('[data-settings-group="shopping"]')?.scrollIntoView({block:'nearest'})});settings.className='shopping-profile-settings';settings.dataset.storeSettings='true';source.append(settings)}
  if(!side.children.length)side.hidden=true;
 }
 function pantryWorkspace(p,t,main){

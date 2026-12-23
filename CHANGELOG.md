@@ -8,12 +8,16 @@ Statistics for your shopping, a calmer cooking mode and simpler pages on phones.
 
 ### New
 
-- **Start page:** On special days Alltagshub greets you to match, for example "Merry Christmas, Alex" or "Happy New Year, Alex". Easter, Advent and more are included. Turn it off under Settings → General → Modules & time tracking.
+- **Start page:** On special days Alltagshub greets you to match, for example "Merry Christmas, Alex" or "Happy New Year, Alex". Easter, Advent and more are included. Turn it off under Settings → General → Household → Modules & time tracking.
 - **Shopping list:** The new shopping statistics show where you bought what, what a purchase costs on average and what items cost per piece, kilo or litre. They use all confirmed receipts, older ones included.
 - **Vehicles:** A chart shows consumption, price and cost for the last twelve months. The start page gets the widget "Fuel history".
 
 ### Improved
 
+- **Tasks:** "My tasks" and "All tasks" are now one page with a switch. Plan tasks and planning rules are in the three-dot menu.
+- **Settings:** "General" starts with six rows instead of 18. A tap opens the area, and the search still finds everything.
+- **Scheduling:** In the settings every task is one line with rhythm, duration and person. The rules open when you tap it.
+- **Meal plan:** Show breakfast & snacks and past days from the three-dot menu.
 - **Tasks:** When a recurring task is due again, it replaces the older open one instead of appearing twice. The older one stays in the history as skipped and can be reactivated.
 - **Speed:** Alltagshub loads together with Home Assistant instead of after it and asks for your household right away. Devices that use Alltagshub fetch a new version in the background, so the first start after an update takes about half the time.
 - **Rewards:** After showing the guest Wi-Fi access, keyboard and screen reader stay at the right place.

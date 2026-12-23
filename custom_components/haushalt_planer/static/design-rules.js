@@ -2198,6 +2198,23 @@ export const POLISH088_CSS=String.raw`
 :host main>:is(.points-help,.progress-detail,.experience-disclosure)>summary:not(#x#y#z){display:flex;align-items:center;gap:10px;min-height:52px;padding:0;margin:0;font-size:var(--fs-body,15px);line-height:1.35;font-weight:600;letter-spacing:normal;color:var(--ink)}
 :host main>:is(.points-help,.progress-detail,.experience-disclosure)>summary:not(#x#y#z)::before{margin:0}
 :host main .page-more>summary:not(#x#y#z#w){border:1px solid var(--btn-line)!important;background-color:var(--surface)!important}
+/* Settings: areas first, their groups inside. The same row opens a task under Scheduling. */
+:host main [data-settings-hierarchy]>:is(.settings-area,.local-appearance):not(#x#y){margin:0 0 8px;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:visible}
+:host main :is(.settings-area,[data-settings-hierarchy]>.local-appearance)>summary:not(#x#y#z){display:flex;align-items:center;gap:10px;min-height:64px;box-sizing:border-box;padding:10px 16px;margin:0;border-radius:16px;background:transparent}
+:host main .settings-area[open]>summary:not(#x#y#z){border-radius:16px 16px 0 0}
+:host main .settings-area>summary>span:not(#x#y){display:grid;gap:2px;min-width:0;font-size:16px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+:host main .settings-area>summary>span>small:not(#x#y){font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
+:host main .settings-area-body{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 8px}
+:host main .settings-area-body>.settings-group:not(#x#y#z){margin:0;min-width:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+:host main .settings-area-body>.settings-group>summary:not(#x#y#z){padding-inline:16px;border-radius:0}
+:host main .settings-area,:host main .planning-task{scroll-margin-top:76px}
+:host main .catalog-note:not(#x#y){margin:-4px 0 12px;font-size:13px;color:var(--muted)}
+:host main .planning-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+:host main .planning-list>.planning-task:not(#x){margin:0;min-width:0}
+:host main .planning-task>summary>span:not(#x#y){overflow-wrap:anywhere}
+:host main .planning-task>.settings-content:not(#x#y){display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+:host main .planning-task>.settings-content>:not(#x#y){margin:0;min-width:0}
+:host .row-more-list>button[aria-pressed=true]:not(#x#y#z#w)::after{content:'';flex:none;width:6px;height:11px;margin:-3px 4px 0 auto;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 /* File buttons look like every other button. The file name appears once there is one. */
 :host .localized-file-control:not(#x){display:grid;gap:6px;margin:0}
 :host .localized-file-control .localized-file-trigger:not(#x){justify-content:center;box-sizing:border-box;width:100%;min-height:44px;padding:8px 18px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:var(--surface);font-size:var(--fs-body);font-weight:600;text-align:center;overflow-wrap:anywhere}

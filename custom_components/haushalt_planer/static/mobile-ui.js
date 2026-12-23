@@ -1,3 +1,4 @@
+import {sharedTaskPage} from './task-workspace.js?v=0.89.3';
 import {navIconSvg} from './design-system.js?v=0.89.3';
 // Optional compact mobile navigation and screen wake lock; never changes authorization.
 export const MOBILE_DEFAULTS=['dashboard','my-tasks','shopping','week'];
@@ -168,7 +169,7 @@ export function installMobileUI(Panel,locale){
  root.append(node(this,'style',css+sheetCSS+landscapeCSS));const settings=root.querySelector('.device-settings');if(settings)mobileSettings(this,r,t,settings);
  if(!r.pref.mobile)return;this.setAttribute('data-mobile-dock','on');
  const avail=available(this),keys=mobileTabs(r.pref,new Set(avail.keys())),dock=node(this,'div');dock.className='mobile-dock';dock.setAttribute('role','navigation');dock.setAttribute('aria-label',t('Smartphone-Schnellnavigation','Phone shortcuts'));dock.style.setProperty('--mobile-columns',String(keys.length+1));
- const currentTab=this.demoActive?(this.demoPage==='calendar'?'week':this.demoPage):this.tab==='catalog'&&keys.includes('my-tasks')?'my-tasks':this.tab;
+ const currentTab=this.demoActive?(this.demoPage==='calendar'?'week':this.demoPage):this.tab==='catalog'&&(keys.includes('my-tasks')||sharedTaskPage(this))?'my-tasks':this.tab;
  for(const key of keys){const b=btn(this,'',()=>action(this,r,key));b.dataset.mobileNav=key;b.append(node(this,'span',t(...labels[key])));addIcon(this,b,key);b.disabled=this.busy;if(currentTab===key)b.setAttribute('aria-current','page');dock.append(b)}
  const more=btn(this,'',()=>{r.more=!r.more;this.render();this.shadowRoot.querySelector(r.more?'[data-mobile-close]':'[data-mobile-more]')?.focus({preventScroll:true})});more.dataset.mobileMore='true';more.setAttribute('aria-expanded',String(r.more));more.setAttribute('aria-controls','mobile-more-panel');more.append(node(this,'span',t(...labels.more)));addIcon(this,more,'more');if(!keys.includes(currentTab))more.setAttribute('aria-current','page');dock.append(more);root.append(dock);
  if(!r.more&&phoneViewport(this)&&(shortcut||moreFocus||area)&&!root.activeElement){const wanted=[...dock.querySelectorAll('[data-mobile-nav]')].find(x=>x.dataset.mobileNav===(shortcut||area)&&!x.disabled);(wanted||more).focus({preventScroll:true})}
@@ -179,7 +180,7 @@ export function installMobileUI(Panel,locale){
   const head=node(this,'div');head.className='mobile-more-head';const title=node(this,'h2',t('Bereiche','Areas'));title.id='mobile-more-title';const cross=btn(this,'×',close);cross.dataset.mobileClose='true';cross.setAttribute('aria-label',t('Schließen','Close'));head.append(title,cross);
   const scroll=node(this,'div');scroll.className='mobile-more-scroll';
   for(const [group,name,mark,items] of navGroups(this)){
-   const rows=items.filter(([key])=>!keys.includes(key));if(!rows.length)continue;
+   const rows=items.filter(([key])=>!keys.includes(key)&&!(key==='catalog'&&sharedTaskPage(this)));if(!rows.length)continue;
    const section=node(this,'div');section.className='mobile-more-group';const label=node(this,'h3',name);const list=node(this,'div');list.className='mobile-more-list';
    for(const [key,label] of rows){const b=btn(this,'',()=>action(this,r,key));b.dataset.mobileArea=key;b.disabled=this.busy;b.append(node(this,'span',label));addIcon(this,b,key);const current=currentTab===key||this.tab==='settings'&&key==='edit-'+this.editTab||this.tab==='mypage'&&key==='mypage:'+this.customPageId;if(current){const check=node(this,'span','✓');check.className='mobile-more-chevron';check.setAttribute('aria-hidden','true');b.append(check);b.setAttribute('aria-current','page');}list.append(b)}
    section.append(label,list);scroll.append(section)

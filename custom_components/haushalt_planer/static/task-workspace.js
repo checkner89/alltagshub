@@ -6,6 +6,38 @@ const count=value=>Number.isSafeInteger(value)&&value>=0?value:0;
 function state(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let s=states.get(p);if(!s||s.scope!==scope){s={scope,quickId:'',pending:null,query:'',filter:'all',sort:'default',visible:new Map()};states.set(p,s)}return s}
 function allowed(p){return !!p.data&&!p.demoActive&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.data.access?.restricted}
 function canCreate(p){return allowed(p)&&(p.hass?.user?.is_admin||p.canAddTask?.())}
+// My tasks and all tasks are two views of one page. The menus list it once.
+export function sharedTaskPage(p){
+ if(p.demoActive||!p.data||!p.navigationGroups)return false;
+ const keys=new Set(p.navigationGroups().flatMap(g=>g[3]).map(x=>x[0]));return keys.has('my-tasks')&&keys.has('catalog');
+}
+function taskSwitch(p,t){
+ const intro=p.shadowRoot?.querySelector('main>.pageintro');
+ if(!intro||p.shadowRoot.querySelector('.task-pages')||!sharedTaskPage(p))return;
+ const row=p.ownerDocument.createElement('section');row.className='segmented task-pages';row.setAttribute('aria-label',t('Ansicht der Aufgaben','Task view'));
+ for(const [key,title] of [['my-tasks',t('Meine Aufgaben','My tasks')],['catalog',t('Alle Aufgaben','All tasks')]]){
+  const b=p.ownerDocument.createElement('button'),on=p.tab===key;b.type='button';b.dataset.action=key;b.textContent=title;b.disabled=!!p.busy;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));row.append(b);
+ }
+ intro.after(row);
+}
+// The general settings start as a short list of areas. Every area holds the groups that belong together.
+const AREAS=[
+ ['household','Haushalt','Household','Module, Räume, Einkauf, Fortschritt und Geräte','Modules, rooms, shopping, progress and devices',['modules','rooms','shopping','progress','home','sources']],
+ ['dates','Termine & Erinnerungen','Dates & reminders','Urlaub, Kalender und Benachrichtigungen','Vacation, calendar and notifications',['vacations','calendar','notifications']],
+ ['access','Zugriff & Wandansicht','Access & wall display','Wer was sehen darf und das Tablet an der Wand','Who can see what and the tablet on the wall',['access','wall']],
+ ['data','Daten & Sicherheit','Data & security','Sicherung, Übernahme, Passwort und Löschen','Backup, import, password and deletion',['backup','import','security','danger']],
+ ['help','Hilfe & Informationen','Help & information','Einrichtung, Demo und Unterstützung','Setup, demo and support',['help','support']]
+];
+/** Call before openSettings: the group and the area around it are then open. */
+export function showSettingsGroup(p,key){
+ p.settingOpen=[...new Set([...(p.settingOpen||[]),key])];
+ const area=AREAS.find(x=>x[5].includes(key));if(area)(p.settingAreas||(p.settingAreas=new Set())).add(area[0]);
+}
+function keepAreas(p){
+ if(p.tab!=='settings'&&p.tab!=='locked'){if(p.shadowRoot?.querySelector('[data-settings-area]'))p.settingAreas=new Set();return}
+ const areas=p.settingAreas||(p.settingAreas=new Set());
+ for(const area of p.shadowRoot?.querySelectorAll?.('[data-settings-area]')||[])if(area.open)areas.add(area.dataset.settingsArea);else areas.delete(area.dataset.settingsArea);
+}
 export function quickTaskDate(today,when='today'){
  if(typeof today!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(today)||!['today','tomorrow'].includes(when))throw Error('Invalid quick task date');
  const date=new Date(today+'T00:00:00Z');
@@ -195,6 +227,7 @@ export function installTaskWorkspace(Panel,locale){
  const originalClick=Panel.prototype.click,originalInput=Panel.prototype.input,originalQuick=Panel.prototype.quickCreate;
  const originalRender=Panel.prototype.render;
  Panel.prototype.render=function(...args){
+  keepAreas(this);
   const result=originalRender.apply(this,args),form=this.shadowRoot?.querySelector('.quick-task-editor');
   const editor=this.shadowRoot?.querySelector('.single-task-editor');if(editor){const style=this.ownerDocument.createElement('style');style.textContent='@media(max-width:600px){.single-task-editor .task-editor-actions{position:sticky;bottom:calc(var(--mobile-bar-height,72px) + env(safe-area-inset-bottom,0px) + 6px);z-index:5;background:var(--surface);padding:8px;display:flex;flex-wrap:wrap;gap:6px;border-radius:12px}.single-task-editor .task-editor-actions button{flex:1;min-height:44px}.quick-task-editor .task-editor-card{padding:10px;gap:6px}.quick-task-editor h3{margin:0}.single-task-editor .task-editor-notice{margin:0 0 8px;overflow-wrap:anywhere}}';this.shadowRoot.append(style);const notice=this.shadowRoot.querySelector('.notice[role=status]');if(notice&&/Entwurf|draft/i.test(notice.textContent)){notice.classList.add('task-editor-notice');notice.style.position='static';notice.style.width='auto';notice.style.maxWidth='100%';notice.style.inset='auto';const actions=editor.querySelector('.task-editor-actions');if(actions){const message=this.ownerDocument.createElement('span');message.textContent=t('Ungespeicherte Änderungen – weiterbearbeiten oder verwerfen.','Unsaved changes – continue editing or discard.');notice.replaceChildren(message);const discard=this.ownerDocument.createElement('button');discard.type='button';discard.textContent=t('Verwerfen','Discard');discard.addEventListener('click',()=>editor.querySelector('[data-action="task-cancel-single"]')?.click());const keep=this.ownerDocument.createElement('button');keep.type='button';keep.textContent=t('Weiterbearbeiten','Continue editing');keep.addEventListener('click',()=>{this.notice='';notice.remove();editor.querySelector('[data-field="name"]')?.focus()});notice.append(keep,discard);actions.before(notice)}}}
   if(allowed(this)){if(editor&&this.taskFocusId){const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);compactTaskDetails(this,t,editor,task);planningFields(this,t,editor,task);}personPlanningFields(this,t);
@@ -224,6 +257,10 @@ export function installTaskWorkspace(Panel,locale){
    for(const node of this.shadowRoot?.querySelectorAll?.('main [data-action="toggle"]')||[]){const row=byId.get(node.dataset.id);if(!row?.dependency_blockers?.length||row.done)continue;node.disabled=true;node.title=t('Wartet auf: ','Waiting for: ')+row.dependency_blockers.join(', ');const parent=node.closest('.task');if(parent&&!parent.querySelector('[data-dependency-hint]')){const hint=this.ownerDocument.createElement('small');hint.dataset.dependencyHint='';hint.textContent=node.title;parent.append(hint)}}
   }
   if(form&&!form.dataset.quickBound){form.dataset.quickBound='true';form.querySelector('[data-quick-task-custom-date]')?.addEventListener('change',e=>{const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId),value=e.target.value;if(!this.busy&&!this.conflict&&task&&state(this).quickId===task.id&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&e.target.validity.valid){task.due_date=value;this.render();this.shadowRoot.querySelector('[data-quick-task-custom-date]')?.focus({preventScroll:true})}});const save=()=>{if(!this.busy&&!this.activeDialog&&!this.conflict)form.querySelector('[data-action="save"]')?.click()};form.addEventListener('submit',e=>{e.preventDefault();save()});form.querySelector('[data-field="name"]')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();save()}})}
+  if(['my-tasks','catalog'].includes(this.tab)&&!this.taskFocusId)taskSwitch(this,t);
+  // The menu above the page on tablets lists the page once as well.
+  const all=this.shadowRoot?.querySelector('nav.group-nav [data-action="catalog"]'),own=this.shadowRoot?.querySelector('nav.group-nav [data-action="my-tasks"]');
+  if(all&&own&&sharedTaskPage(this)){all.hidden=true;if(this.tab==='catalog'&&!this.taskFocusId){own.classList.add('selected');own.setAttribute('aria-current','page')}}
   if(this.tab==='my-tasks'&&!this.taskFocusId){
    for(const row of this.shadowRoot?.querySelectorAll?.('main .task')||[]){
     row.classList.add('r5-task');const claim=row.querySelector(':scope>.claim-button');if(!claim)continue;
@@ -241,18 +278,16 @@ export function installTaskWorkspace(Panel,locale){
     const doc=this.ownerDocument;
     const groups=new Map([...parent.querySelectorAll(':scope > [data-settings-group]')].map(e=>[e.dataset.settingsGroup,e]));
     for(const heading of parent.querySelectorAll(':scope > .settings-category'))heading.remove();
-    const categories=this.editTab==='ai'?[
+    if(this.editTab==='ai')for(const [title,keys] of [
      [t('Home Assistant','Home Assistant'),['integration','calendar-link','automations']],
      [t('KI & Importe','AI & imports'),['ai','external-imports']]
-    ]:[
-     [t('Haushalt','Household'),['modules','rooms','shopping','progress','sources']],
-     [t('Termine & Erinnerungen','Dates & reminders'),['vacations','calendar','notifications']],
-     [t('Zugriff & Wandansicht','Access & wall display'),['access','wall']],
-     [t('Daten & Sicherheit','Data & security'),['backup','import','security']],
-     [t('Hilfe & Informationen','Help & information'),['help','support']],
-     [t('Daten zurücksetzen','Reset data'),['danger']]
-    ];
-    for(const [title,keys] of categories){const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;const heading=doc.createElement('h3');heading.className='settings-category';heading.textContent=title;parent.append(heading,...nodes)}
+    ]){const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;const heading=doc.createElement('h3');heading.className='settings-category';heading.textContent=title;parent.append(heading,...nodes)}
+    else for(const [key,de,en,hintDe,hintEn,keys] of AREAS){
+     const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;
+     const area=doc.createElement('details'),summary=doc.createElement('summary'),title=doc.createElement('span'),hint=doc.createElement('small'),body=doc.createElement('div');
+     area.className='settings-area';area.dataset.settingsArea=key;area.open=this.settingAreas.has(key);body.className='settings-area-body';
+     title.textContent=t(de,en);hint.textContent=t(hintDe,hintEn);title.append(hint);summary.append(title);body.append(...nodes);area.append(summary,body);parent.append(area);
+    }
    }
   }
   const tabs=this.shadowRoot?.querySelector('.settings-tabs');
@@ -299,7 +334,7 @@ export function installTaskWorkspace(Panel,locale){
   html=pattern.test(html)?html.replace(pattern,action):html.replace('<div class="head task-workspace-actions">','<div class="head task-workspace-actions">'+action);
   return html;
  };
- Panel.prototype.catalog=function(){const unplanned=(this.data.tasks||[]).some(x=>!(x.planned??Array.isArray(x.days)));return unplanned?originalCatalog.call(this).replace('<p></p>',`<p>${t('Aufgaben ohne Planung erscheinen nicht im Tagesplan.','Tasks without scheduling stay out of the daily plan.')}</p>`):originalCatalog.call(this)};
+ Panel.prototype.catalog=function(){const unplanned=(this.data.tasks||[]).some(x=>!(x.planned??Array.isArray(x.days)));return unplanned?originalCatalog.call(this).replace('<section data-catalog-results>',`<p class="catalog-note">${t('Aufgaben ohne Planung erscheinen nicht im Tagesplan.','Tasks without scheduling stay out of the daily plan.')}</p><section data-catalog-results>`):originalCatalog.call(this)};
  Panel.prototype.projectView=function(){
   const s=state(this),all=this.data.projects||[],today=this.data.today,groups=filterProjects(all,s.query,s.filter,today),admin=this.hass?.user?.is_admin;
   return `<div class="pageintro"><div><h2>${t('Projekte','Projects')}</h2><p></p></div>${admin?`<button data-action="project-create" class="active">+ ${t('Projekt','Project')}</button>`:''}</div>${all.length?`<section class="project-toolbar"><label>${t('Projekte und Aufgaben suchen','Search projects and tasks')}<input type="search" data-project-search maxlength="120" value="${esc(s.query)}"></label><label>${t('Aufgaben sortieren','Sort tasks')}<select data-project-sort>${[['default',t('Standard','Default')],['due',t('Fälligkeit','Due date')],['priority',t('Priorität','Priority')],['name',t('Name (A–Z)','Name (A–Z)')]].map(([key,title])=>`<option value="${key}" ${s.sort===key?'selected':''}>${title}</option>`).join('')}</select></label><label class="project-status-field">${t('Status','Status')}<select data-project-status>${[['all',t('Alle','All')],['open',t('Offene','Open')],['overdue',t('Überfällig','Overdue')],['today',t('Heute fällig','Due today')],['unscheduled',t('Ohne Termin','Unscheduled')],['done',t('Erledigte','Completed')]].map(([key,title])=>`<option value="${key}" ${s.filter===key?'selected':''}>${title}</option>`).join('')}</select></label><small role="status">${groups.length} / ${all.length} ${t('Projekte','projects')}</small>${s.query||s.filter!=='all'||s.sort!=='default'?`<button data-action="project-reset">${t('Filter zurücksetzen','Reset filters')}</button>`:''}</section>`:''}<div class="project-grid">${groups.map(g=>{const deadlines=projectDeadlineCounts(g,today),tasks=sortProjectTasks(projectPreviewTasks(g,s.query,s.filter,today),s.sort,locale),visible=projectVisibleCount(s.visible.get(g.name),tasks.length);return `<section class="project-card"><div class="head"><h3>${esc(g.name)}</h3><strong>${count(g.done)}/${count(g.total)}</strong></div><progress max="${Math.max(1,count(g.total))}" value="${Math.min(count(g.done),count(g.total))}" aria-label="${t('Projektfortschritt','Project progress')} · ${esc(g.name)}"></progress><small>${Math.max(0,count(g.total)-count(g.done))} ${t('offen','open')} · ${count(g.unscheduled)} ${t('ohne Termin','unscheduled')}</small>${deadlines.overdue||deadlines.today?`<div class="project-deadline-summary">${deadlines.overdue?`<span class="project-deadline overdue">${deadlines.overdue} ${t('überfällig','overdue')}</span>`:''}${deadlines.today?`<span class="project-deadline today">${deadlines.today} ${t('heute fällig','due today')}</span>`:''}</div>`:''}<div class="project-items">${tasks.slice(0,visible).map(task=>`<div class="project-item"><div><strong>${esc(task.name)}</strong><span class="task-badges">${this.priorityBadge?.(task.priority)||''}${projectDeadline(task,today)==='overdue'?`<span class="project-deadline overdue">${t('Überfällig','Overdue')}</span>`:projectDeadline(task,today)==='today'?`<span class="project-deadline today">${t('Heute fällig','Due today')}</span>`:''}</span><small>${task.done?t('Erledigt','Completed'):task.due_date?esc(displayDate(task.due_date)):task.scheduled?t('Eingeplant','Scheduled'):t('Noch nicht eingeplant','Not scheduled yet')}</small></div>${admin?`<button data-action="task-edit-single" data-id="${esc(task.id)}" aria-label="${t('Aufgabe bearbeiten','Edit task')} · ${esc(task.name)}">${t('Bearbeiten','Edit')}</button>`:''}</div>`).join('')}</div>${!tasks.length?`<p class="project-empty">${t('Keine Aufgaben passend zur Auswahl.','No tasks match the selection.')}</p>`:''}${tasks.length>PROJECT_PREVIEW_SIZE?`<div class="head project-preview-controls"><small role="status">${visible} / ${tasks.length} ${t('Aufgaben','tasks')}</small>${visible<tasks.length? `<button data-action="project-preview-toggle" data-id="${esc(g.name)}" aria-label="${t('Weitere Aufgaben anzeigen','Show more tasks')} · ${esc(g.name)}">${t('Weitere anzeigen','Show more')}</button>`:''}${visible>PROJECT_PREVIEW_SIZE?`<button data-action="project-preview-collapse" data-id="${esc(g.name)}" aria-label="${t('Weniger Aufgaben anzeigen','Show fewer tasks')} · ${esc(g.name)}">${t('Weniger anzeigen','Show fewer')}</button>`:''}</div>`:''}<div class="project-card-actions"><button data-action="project-open" data-id="${esc(g.name)}">${t('Alle Aufgaben anzeigen','Show all tasks')}</button>${admin?`<button data-action="project-quick-task" data-id="${esc(g.name)}">${t('+ Aufgabe','+ Task')}</button><button data-action="project-new-template" data-id="${esc(g.name)}">${t('+ Aufgabe mit Details','+ Task with details')}</button>`:''}</div></section>`}).join('')||`<section class="info-panel"><p>${all.length?t('Keine passenden Projekte. Passe die Filter an.','No matching projects. Adjust the filters.'):t('Noch keine Projekte. Lege ein Projekt mit seiner ersten Aufgabe an.','No projects yet. Create a project with its first task.')}</p></section>`}</div>`;

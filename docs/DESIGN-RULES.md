@@ -69,7 +69,7 @@ One format, made by `displayDate`, `displayMonth`, `displayDateTime` and `format
 
 ## Page header
 
-Every page uses the same header, built by `page-head.js`: title and one sentence left, then secondary actions, the page settings (gear) and the primary action last on the right. On phones a single action becomes a round 44 px icon button in the title line (plus or pencil, the text stays as its accessible name). Several actions form one row below the title.
+Every page uses the same header, built by `page-head.js`: title and one sentence left, then secondary actions, the page settings (gear) and the primary action last on the right. On phones a single action becomes a round 44 px icon button in the title line (plus or pencil, the text stays as its accessible name). Several actions form one row below the title. Actions and view options that are needed once in a while go into the "…" menu; an option that is switched on has a tick there. Two views of the same thing share one page and one menu entry with a segmented switch below the title, for example My tasks and All tasks.
 
 - One primary action per page. Its label is a plus and the thing it creates, for example **+ Recipe** or **+ Reminder**.
 - Page switches such as Progress and Rewards sit below the header, never inside it.
@@ -133,7 +133,9 @@ The week header has one row for moving between weeks and one row of equal button
 ## Settings
 
 - The search field comes first. Every new group and every setting people look for gets an entry in `settings-guide.js` with everyday words in German and English.
-- Each group title has one short sentence that names its contents.
+- General starts with at most six rows: the colours on this device and five areas (`AREAS` in `task-workspace.js`). A new group belongs in one of them. Code that sends people to a group calls `showSettingsGroup(p,key)` first, so the area is open.
+- Each area and group title has one short sentence that names its contents.
+- Long lists of forms, such as Scheduling, show one row per entry with its key facts. The form opens on tap.
 - The most common choices come first. Rare ones sit in a folded part (`details.settings-part` with `data-part`), which stays open while editing.
 - Steps outside Alltagshub, such as creating a token, are a short numbered list (`ol.step-help`) with a link.
 
@@ -256,7 +258,7 @@ Recipe discovery: keep search, favorites, category and advanced filters above re
 AI briefing: prioritize one daily planning request. Weekly planning is an optional disclosure; render suggestions as a short list without decorative cards or repeated metric tiles. Keep the consent and exact aggregate data preview accessible. No automatic changes.
 
 
-General settings use a flat directory grouped by household and everyday life, household setup, data and security, help and information, and reset data. Keep destructive actions last and retain existing form bindings, disclosure keys and authorization. The setup wizard and AI & integrations remain separate.
+General settings open as a short list of areas: household, dates and reminders, access and wall display, data and security, help and information. Keep destructive actions last in their area and retain existing form bindings, disclosure keys and authorization. The setup wizard and AI & integrations remain separate.
 
 
 FAQ answers use short, numbered instructions where appropriate and offer a related tutorial only when its route and steps are authorized. Nested recipe import disclosures use the same 44 px minimum target as other controls.

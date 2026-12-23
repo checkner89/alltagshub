@@ -139,6 +139,9 @@ function arrange(p,t){
   const jump=doc.createElement('button');jump.type='button';jump.className='secondary';jump.dataset.settingsJump='calendar-link';jump.textContent=t('Eigene Kalender aus Home Assistant wählen','Choose your Home Assistant calendars');
   jump.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!p.busy)open(p,'ai','calendar-link','')});calendar.prepend(jump);
  }
+ // The line below a task follows its rules as soon as they are folded again.
+ for(const row of root.querySelectorAll('.planning-task'))row.addEventListener('toggle',()=>{
+  const task=!row.open&&p.draft?.tasks?.find(x=>'plan-'+x.id===row.dataset.settingsGroup),line=row.querySelector('summary small');if(task&&line)line.textContent=p.planningSummary(task)});
  // Remember which inner sections are open, so a change never folds them away.
  const parts=p.settingParts||(p.settingParts=new Set());
  for(const part of root.querySelectorAll('details[data-part]')){part.open=parts.has(part.dataset.part);part.addEventListener('toggle',()=>{if(!part.isConnected)return;if(part.open)parts.add(part.dataset.part);else parts.delete(part.dataset.part)})}

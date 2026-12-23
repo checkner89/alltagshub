@@ -12,7 +12,7 @@ This guide describes available features and limitations. The ellipsis menu and d
 
 ## Data sources and tasks
 
-As an admin open **Settings → General → Product data & warnings**. Select a weather entity and optional DWD or NINA warning sensors. Active warnings show a title and level on the unlocked wall. Timestamps show successful reads since integration startup.
+As an admin open **Settings → General → Household → Product data & warnings**. Select a weather entity and optional DWD or NINA warning sensors. Active warnings show a title and level on the unlocked wall. Timestamps show successful reads since integration startup.
 
 ![Data sources](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-data-sources.png)
 
@@ -34,7 +34,7 @@ As an admin, open **⋯ → Move this occurrence** on an open task this week and
 
 ## Shopping and scanning
 
-Use **Add item → Quantity & category → Supermarket** to select a store such as Aldi Nord, Aldi Süd, REWE or EDEKA. Admins can add custom stores under **Settings → General → Shopping → + Supermarket**. Existing free-text names remain available on the original items.
+Use **Add item → Quantity & category → Supermarket** to select a store such as Aldi Nord, Aldi Süd, REWE or EDEKA. Admins can add custom stores under **Settings → General → Household → Shopping → + Supermarket**. Existing free-text names remain available on the original items.
 
 The local list groups items by supermarket alphabetically, followed by unassigned items. Each supermarket uses its matching store profile’s aisle order or the selected aisle order if no profile matches. Custom categories follow alphabetically.
 
@@ -67,7 +67,7 @@ Use **+ Another dish** for a second dish at the same time. Select diners and ser
 
 - **Undo** reopens the task you just checked off. Completion-based schedules can show the next occurrence immediately.
 - Toggle the clock, date and seasonal effects separately in each wall profile. Animated symbols require enough space and stay off in night, e-ink, high contrast and reduced motion modes.
-- Under **Settings → General → Calendar**, select a German state or another country. OpenHolidays coverage varies by country. Country results can include multiple regions. Check the dates before using them for school planning.
+- Under **Settings → General → Dates & reminders → Calendar**, select a German state or another country. OpenHolidays coverage varies by country. Country results can include multiple regions. Check the dates before using them for school planning.
 - The unsaved Spritmonitor token stays in memory while the vehicle session remains open. Reloading clears it.
 
 ## Household and device settings
@@ -76,17 +76,31 @@ Open **Administration → Settings**. Select **i** to show or hide an explanatio
 
 | Section | What you configure |
 | --- | --- |
-| General | Modules, rooms, shopping, dates, reminders, access, wall display and backups |
+| General | Five areas for your household and the colours on this device |
 | Integrations | Home Assistant, calendars, automations, optional AI and imports |
 | Tasks | Templates, names, rooms and checklists |
 | Scheduling | Which tasks to schedule, when and for whom |
 | Members | Availability, weekly budgets and preferences |
 
-Under **General → Vacation & absence**, choose **+ Add vacation** for everyone. For one person, select the member and choose **+ Add absence**. Enter both dates or select the first and last days in the calendar. The last day is included. **Simulate rescheduling** checks this period against the saved plan. Review the preview and choose **Save changes**. **Remove** deletes a period from the draft.
+**General** starts with a short list. Tap an area to see the settings inside:
+
+| Area in General | Contents |
+| --- | --- |
+| Household | Modules, rooms, shopping, progress, devices with lights and voice, product data |
+| Dates & reminders | Vacation, calendar, notifications |
+| Access & wall display | Users & devices, wall display |
+| Data & security | Backup & restore, import data, password, delete data |
+| Help & information | Setup & demo, support Alltagshub |
+
+If you do not know where something is, use **Find a setting**. The search opens the right area.
+
+**Scheduling** shows every task in one line with rhythm, duration and assignee. Tap a task to change its rules.
+
+Under **General → Dates & reminders → Vacation & absence**, choose **+ Add vacation** for everyone. For one person, select the member and choose **+ Add absence**. Enter both dates or select the first and last days in the calendar. The last day is included. **Simulate rescheduling** checks this period against the saved plan. Review the preview and choose **Save changes**. **Remove** deletes a period from the draft.
 
 ![Household vacation and individual absence](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-absence.png)
 
-Use **… → Device settings** for mode, colours, text size, start page and shortcuts. Adjust mobile buttons under **Phone & wall tablet**. Changes apply immediately in your browser. **Design & colours on this device** in General opens the same local colour picker. Choose shared wall content under **General → Wall tablet**.
+Use **… → Device settings** for mode, colours, text size, start page and shortcuts. Adjust mobile buttons under **Phone & wall tablet**. Changes apply immediately in your browser. **Design & colours on this device** in General opens the same local colour picker. Choose shared wall content under **General → Access & wall display → Wall display**.
 
 ## Guided introduction and tutorials
 
@@ -241,13 +255,13 @@ Screenshots: [Start page (desktop)](https://raw.githubusercontent.com/checkner89
 
 | Group | Areas |
 |---|---|
-| Everyday | Today, My tasks, All tasks, Calendar, Search, Notifications |
+| Everyday | Today, Tasks, Calendar, Search, Notifications |
 | Kitchen & shopping | Shopping list, Meal plan, Recipes, Pantry |
 | Home | Maintenance, Projects, Inventory, Finances (if enabled) |
 | Family | Family (if enabled), Household members, Challenges and Rewards (if enabled), Statistics |
 | Manage | Integrations, Settings |
 
-**My tasks** shows the tasks of the person linked to your HA account, **All tasks** the full task library with filters.
+The page **Tasks** has a switch at the top: **My tasks** shows the tasks of the person linked to your HA account, **All tasks** the full task library with filters.
 
 **Page order:** Every page shows content first, then tools and setup. On phones, **Today** runs Appointments, Tasks, Menu, Shopping list, Family. Create new entries with the **+** in the header (task, shopping item, recipe, meal, maintenance) or directly inside each card; there is no separate Quick add card. The former "Weekly progress & household status" cards no longer appear on Today; family progress with stars and goals shows as its own card, and the week summary and insights live in **Calendar** and **Statistics**. In **Calendar**, the views and filters sit above the date controls. On phones, empty dates other than today have a compact, transparent row so days with entries stand out. Find calendar settings and refresh in the page heading; holiday notices and optional task distribution remain with the week plan. In **Meal plan**, the week comes before the collapsed **Suggest the week automatically** section. In **Pantry**, the stock list comes before **Add stock**; while editing an item the form is on top.
 
@@ -281,7 +295,7 @@ When using a keyboard, main navigation retains focus after rerendering. If refre
 
 ### Plan tasks
 
-Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an estimate and a due date in the current week. Claiming requires a linked HA person. Select up to 40 occurrences to complete, reopen or assign with administrator settings unlocked. Each selection is checked before it is saved.
+Open **Tasks → ⋯ → Plan tasks**. The **Planning rules** are there too, under **Tasks → All tasks → ⋯**. The inbox collects unassigned tasks. Add an estimate and a due date in the current week. Claiming requires a linked HA person. Select up to 40 occurrences to complete, reopen or assign with administrator settings unlocked. Each selection is checked before it is saved.
 
 - **Review after completion** is optional under **Intelligent task assignment** in the task editor. Choose a linked person or an administrator. Another administrator may also decide. Submitters cannot approve their own submission. Only approved tasks count as complete. A returned task can be resubmitted.
 - **Photo as proof:** With a reviewer set, you can also turn on **Ask for a photo as proof**. Whoever completes the task then takes a photo, for example of the tidy room. The photo is shrunk in the browser, stored without camera data and shown only to the reviewer under **Plan tasks → Reviews**. It is deleted once approved or sent back, and never goes into backups. At most 20 photos can wait for review at the same time.
@@ -294,7 +308,7 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 
 **People:** Open Manage → People or the people settings tab. Enter names, available weekdays, time budgets and absences. Optionally link a person to an existing HA person.
 
-**Vacation & absence:** Open **Settings → General → Vacation & absence**. Use **+ Add vacation** for the whole household or choose a household member under Individual absences and use **+ Add absence**. Open **Select date range in calendar**, choose the first and last day (both inclusive), and use the month arrows if needed. You can also enter the dates directly. **Simulate rescheduling** previews changes for the selected range based on the saved plan; it does not save anything. Save your settings to apply the absence, or discard the draft. Shared vacations pause recurring chores except explicitly marked exceptions; one-time tasks remain.
+**Vacation & absence:** Open **Settings → General → Dates & reminders → Vacation & absence**. Use **+ Add vacation** for the whole household or choose a household member under Individual absences and use **+ Add absence**. Open **Select date range in calendar**, choose the first and last day (both inclusive), and use the month arrows if needed. You can also enter the dates directly. **Simulate rescheduling** previews changes for the selected range based on the saved plan; it does not save anything. Save your settings to apply the absence, or discard the draft. Shared vacations pause recurring chores except explicitly marked exceptions; one-time tasks remain.
 
 ![Select an absence date range in the calendar](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-absence-range-mobile.png)
 
@@ -302,7 +316,7 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 
 **Task menus:** **Catch up** and **⋯** open a small menu next to the task, and the row stays where it is. A click elsewhere closes it. For overdue tasks, skipping lives only under **Catch up**, not twice in the **⋯** menu.
 
-**Rooms:** Settings → General → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms. For a task, select one or more rooms under Rooms (optional). The task is scheduled once and appears in filters for every selected room.
+**Rooms:** Settings → General → Household → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms. For a task, select one or more rooms under Rooms (optional). The task is scheduled once and appears in filters for every selected room.
 
 **Tasks:** Home → Tasks. Create a task (also as a household member without HA admin rights; children, guests and displays cannot create tasks, device links stay with admins) with title, description, room, priority and optional checklist. Completing a task with open checklist points asks first and checks them too; undoing reopens them. It also works the other way: ticking the last open point completes the task. Choose a one-off or recurring task; set days, duration and assignment as needed. Automatic allocation considers configured availability and time budgets. In Calendar or My tasks, mark tasks complete, reschedule or reassign if your role permits. Planned and actual time can be tracked separately.
 
@@ -369,7 +383,7 @@ Picking up a present or a doctor's appointment: not everyone has to see everythi
 ![People view](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-planner-people.png)
 
 - Under **Settings → Integrations → Home Assistant calendars**, select up to 20 HA calendars and set each calendar's type (events, holidays, school breaks, birthdays, absences). Enable **Show on Today** there. The calendar view contains **Refresh** and regional school break and holiday information. Selected calendars refresh automatically, without an extra auto-refresh switch. Opening a week loads missing or stale events; while open, events are refreshed after five minutes on the next refresh cycle. **Refresh now** loads immediately. Existing events remain visible during normal navigation and refresh, with a stale indication on failure, and are removed if permission is revoked. For privacy, hiding the browser clears the in-memory cache; reopening reloads it automatically. Calendar selection, calendar types and the Today preview apply to your HA account on every device; event contents are not saved. HA read permissions are required. Unavailable calendars remain selected; long lists initially show 30 events.
-- Under **Settings → General → Calendar → Waste collection & pickup dates**, an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicates are avoided. Alltagshub deletes finished pickup tasks automatically once their date is more than 30 days past, so the limit of 500 tasks does not fill up. Finished dates stay in the weekly history and statistics; other tasks are never deleted automatically. The general limit is 500 tasks (previously 100); when it is reached, the preview lists the skipped dates. If the calendar does not answer, the check names the reason (no answer, unavailable, unreadable answer) and the last successful sync. Alltagshub retries every 30 minutes without creating duplicate tasks. Pickup dates in the task description read 12.06.2027 instead of 2027-06-12. Alltagshub drops a date at the end of the event title, so “Organic waste on 17.12.2026” becomes “Prepare waste: Organic waste”, because the task already shows the date. Past pickup tasks leave **All tasks** once they are done; the calendar and statistics keep them.
+- Under **Settings → General → Dates & reminders → Calendar → Waste collection & pickup dates**, an administrator can select an existing HA collection calendar, review a 14-day preview, set lead time of 0–2 days and duration of 1–60 minutes, and explicitly enable automatic task creation. Event titles become shared task names. Duplicates are avoided. Alltagshub deletes finished pickup tasks automatically once their date is more than 30 days past, so the limit of 500 tasks does not fill up. Finished dates stay in the weekly history and statistics; other tasks are never deleted automatically. The general limit is 500 tasks (previously 100); when it is reached, the preview lists the skipped dates. If the calendar does not answer, the check names the reason (no answer, unavailable, unreadable answer) and the last successful sync. Alltagshub retries every 30 minutes without creating duplicate tasks. Pickup dates in the task description read 12.06.2027 instead of 2027-06-12. Alltagshub drops a date at the end of the event title, so “Organic waste on 17.12.2026” becomes “Prepare waste: Organic waste”, because the task already shows the date. Past pickup tasks leave **All tasks** once they are done; the calendar and statistics keep them.
 
 ![Calendar with fictional native calendar events](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-live.png)
 
@@ -535,7 +549,7 @@ Show breakfast and snacks opens extra slots. Copy meals or drag them to another 
 
 Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appear in the ingredient checklist as kitchen fractions; other quantities remain decimals. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Then use **Open selected shopping list** and **Update pantry after shopping** to continue. Shopping does not automatically alter stock. Save weeks as templates and append them without overwriting existing meals.
 
-**Week view:** Each day is one row with fixed places for lunch and dinner. An empty place reads "+ Lunch" or "+ Dinner"; tapping it adds exactly that meal. Tapping a planned meal opens it for editing, "Recipe" opens the linked recipe, the bin deletes it. From Saturday the meal plan shows next week; "Today" jumps back. Past days without meals are hidden.
+**Week view:** Each day is one row with fixed places for lunch and dinner. An empty place reads "+ Lunch" or "+ Dinner"; tapping it adds exactly that meal. Tapping a planned meal opens it for editing, "Recipe" opens the linked recipe, the bin deletes it. From Saturday the meal plan shows next week; "Today" jumps back. Past days without meals are hidden. Under **⋯** beside the title you show **breakfast & snacks** and **past days**. A tick marks what is shown.
 
 **Ingredients to the shopping list:** "1 courgette" becomes item "courgette" with quantity "1", the category comes from the catalogue. Ingredients with enough stock are left out; the dialog says how many.
 
@@ -582,7 +596,7 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 
 ### Vehicles & fuel log
 
-Turn on **Vehicles & fuel log** under **Settings → General → Modules & time tracking**. **Vehicles** then appears under Home.
+Turn on **Vehicles & fuel log** under **Settings → General → Household → Modules & time tracking**. **Vehicles** then appears under Home.
 
 Use the **Customize page** gear to reorder the vehicle overview, maintenance and fuel log. Hide sections with the eye button or add widgets. **Done** saves the layout for your account and screen size. The vehicle selector remains available.
 
@@ -618,7 +632,7 @@ Projects group related tasks. Statistics show distribution, time and progress ba
 
 In **Settings**, open **Modules** and turn on **Progress and missions**. Switching it off preserves existing progress. **Minimal** shows your weekly goal. **Motivation** adds levels, achievements and missions. **Family Game** also shows your household level. You can switch the reward world, missions, achievements, seasonal suggestions and voluntary adult comparisons on or off separately. Switching a feature off preserves its existing data and individual preferences. Save your settings or discard the draft.
 
-**Progress settings:** Mode, levels, scoring, bonuses and streaks have their own section **Settings → General → Progress & Hubits** instead of sitting under Modules. It opens and closes like the other sections.
+**Progress settings:** Mode, levels, scoring, bonuses and streaks have their own section **Settings → General → Household → Progress & Hubits** instead of sitting under Modules. It opens and closes like the other sections.
 
 **Levels and fairness.** The level curve uses a base value and optional extra Hubits for each subsequent level. Zero retains the existing fixed step. Changing the curve recalculates levels from existing Hubits without changing the Hubits. Agreed difficulty (0, 1 or 2) and additional responsibility (0 or 1) can be entered in task planning; each step optionally adds 25% of estimated time. Previously awarded Hubits retain their original basis.
 
@@ -630,7 +644,7 @@ In **Settings**, open **Modules** and turn on **Progress and missions**. Switchi
 
 **Other goals.** Name a custom badge or replace a personal mission. The old goal ends only when the replacement is saved. Local suggestions use open tasks and account for absences. Kitchen, shopping and maintenance count household activity. Eligible records include first cooking dates for distinct recipes, days with meal plans or pantry use and recorded maintenance completions. Records must fall within the period. These goals have no room filter. A completed shopping list qualifies once per calendar day; reopening and checking the identical list again does not record a new receipt, and clearing the list preserves the recorded success. Tasks qualify on the actual completion date, or on their planned date for legacy records without a completion timestamp.
 
-**Rewards.** Type and dates describe an agreement on the current account. Both boundary dates are included. Empty dates impose no time limit. Family items do not transfer points between accounts. Profile and avatar offers grant no permissions. An administrator can assign agreed offers to linked adult accounts through unlocked user management, with or without approval. Members can request or withdraw a reward. Points are debited only on approval; administrators see the offers and requests they manage, not unrelated personal rewards or the balance. Authorised administrators can correct a balance with a recorded reason. Correct your own balance under **Settings → General → Progress & Hubits**. Household backups retain requests; restoring cancels pending requests to prevent accidental repeat approval.
+**Rewards.** Type and dates describe an agreement on the current account. Both boundary dates are included. Empty dates impose no time limit. Family items do not transfer points between accounts. Profile and avatar offers grant no permissions. An administrator can assign agreed offers to linked adult accounts through unlocked user management, with or without approval. Members can request or withdraw a reward. Points are debited only on approval; administrators see the offers and requests they manage, not unrelated personal rewards or the balance. Authorised administrators can correct a balance with a recorded reason. Correct your own balance under **Settings → General → Household → Progress & Hubits**. Household backups retain requests; restoring cancels pending requests to prevent accidental repeat approval.
 
 **Rewards that switch a device.** An administrator can connect a reward with a TV, a console on a smart plug or a lamp, for example "30 minutes of TV". Open **Users & devices → the person → Manage child reward world** (for adults **Manage agreed rewards**), choose the device under **Unlocks a device** and enter the minutes. The child requests the reward, you approve it, and the device turns on. After the time it turns off by itself, also after a restart of Home Assistant. Everyone involved sees the time left, and you can end it earlier with **Stop now**. If the device is unavailable, the approval is refused and no points are lost. The device can still be used by hand, so this is an agreement and not a lock.
 
@@ -699,7 +713,7 @@ The compact profile selector shows the selected profile initials. The family wee
 
 The family week uses more compact appointment rows and quick actions. The shared overview remains explicitly on demand and limited to authorized profiles. Personal spaces and sensitive contents are not aggregated.
 
-Both modules are disabled initially. Enable them under Settings → General → Modules. Create private areas and explicitly share them with individual active HA users if needed. Shared household views do not receive private content; restricted roles cannot access these modules.
+Both modules are disabled initially. Enable them under Settings → General → Household → Modules. Create private areas and explicitly share them with individual active HA users if needed. Shared household views do not receive private content; restricted roles cannot access these modules.
 
 ### Family & organization
 
@@ -781,7 +795,7 @@ Alltagshub follows the language of your Home Assistant profile (Profile → Lang
 
 ### Supporting Alltagshub
 
-Alltagshub is free and stays free. Under Settings → General → Support Alltagshub you can give the project a star on GitHub. Below, **More ways to help** links to feedback in the community forum, bug reports, Buy Me a Coffee and GitHub Sponsors. Support does not unlock anything; every feature is available to everyone.
+Alltagshub is free and stays free. Under Settings → General → Help & information → Support Alltagshub you can give the project a star on GitHub. Below, **More ways to help** links to feedback in the community forum, bug reports, Buy Me a Coffee and GitHub Sponsors. Support does not unlock anything; every feature is available to everyone.
 
 ![Support Alltagshub with a star on GitHub](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-support-star.png)
 
@@ -803,7 +817,7 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 **Wall display profiles**
 
-1. Open **Settings → General → Wall display**. Select **Default for all devices** for shared settings. Choose a weather entity there for up to four forecast days.
+1. Open **Settings → General → Access & wall display → Wall display**. Select **Default for all devices** for shared settings. Choose a weather entity there for up to four forecast days.
 2. Choose a profile at the top or select **+ Profile**. Give the display a name such as Kitchen.
 3. Use **Content** to choose tasks, people, calendars and widgets. Above it you see the display as a small picture with your household's content. Tap it or **Arrange live** to arrange it directly.
 4. Choose **Screensaver** or **Privacy & accessibility** to override shared settings for this display. Account permissions stay the same.
@@ -846,7 +860,7 @@ Every profile can have its own view: cards in the kitchen, only the calendar in 
 
 **Background: a scene or your own picture**
 
-Under **Settings → General → Wall display → Background**, **Alltagshub scene** offers six ready-made landscapes: hills, mountains, sea, forest, sunset and winter. There is nothing to upload. With the dark theme, the display shows the scene at night.
+Under **Settings → General → Access & wall display → Wall display → Background**, **Alltagshub scene** offers six ready-made landscapes: hills, mountains, sea, forest, sunset and winter. There is nothing to upload. With the dark theme, the display shows the scene at night.
 
 ![Scenes for the wall display](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-scenes.png)
 
@@ -916,7 +930,7 @@ An unlocked HA administrator can enable “Pocket money & wishes” separately f
 
 With the family module enabled, explicitly shared goals and activities are available on Today and Family and in the enabled child dashboard. Administrators create goals with a target count, correct shared progress and plan activities with date and type. Only household participants receive this shared view; private profiles are not included. An optional saved public Komoot tour link can be stored for hikes and cycling tours. Only adults can explicitly open it; no automatic API synchronization, live location tracking, access tokens or external lookup. The shared plan also resides in the separate access store and is excluded from standard household backups. No automatic calendar booking.
 
-HA administrators open Settings → General → Users & devices. Existing active accounts without explicit assignments retain their previous access; HA administrators remain administrators.
+HA administrators open Settings → General → Access & wall display → Users & devices. Existing active accounts without explicit assignments retain their previous access; HA administrators remain administrators.
 
 | Role | Access |
 | --- | --- |
@@ -943,7 +957,7 @@ Under Devices & services → Alltagshub, find native sensors for tasks, shopping
 
 The washing machine is done, and "Hang up the laundry" is on the list of someone who is at home. You need no automation and no YAML.
 
-1. Open **Settings → General → Devices, lights & voice** and tap **Connect a device**.
+1. Open **Settings → General → Household → Devices, lights & voice** and tap **Connect a device**.
 2. Choose washing machine, dryer, dishwasher or another device. Alltagshub suggests a matching sensor from Home Assistant.
 3. Choose when it is done. For a status sensor that is a state such as "finished". For a power meter it is a value, for example below 5 watts for 3 minutes. The value has to be above it first, so only a real run counts.
 4. Choose what is to do and who does it: whoever is home, shared fairly or always the same person.
@@ -957,7 +971,7 @@ The washing machine is done, and "Hang up the laundry" is on the list of someone
 
 ### Celebrate with lights and a voice
 
-Under **Settings → General → Devices, lights & voice** switch on **Celebrate achievements**. Choose lamps, a colour, a voice and speakers, and when to celebrate: all tasks of the day are done, someone has finished everything, a reward is redeemed or there is a new level. The last one appears once progress events for Home Assistant are switched on. After a few seconds the lamps are exactly as before.
+Under **Settings → General → Household → Devices, lights & voice** switch on **Celebrate achievements**. Choose lamps, a colour, a voice and speakers, and when to celebrate: all tasks of the day are done, someone has finished everything, a reward is redeemed or there is a new level. The last one appears once progress events for Home Assistant are switched on. After a few seconds the lamps are exactly as before.
 
 ![Settings for celebrations](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-celebrations.png)
 
@@ -1002,7 +1016,7 @@ data:
 
 `add_recipe` saves a recipe from a public web page (`url`) or from `title`, `ingredients` and `instructions`. With `url`, your Home Assistant fetches that page once. The same address is never saved twice. `plan_meal` adds a dish to the meal plan with `title` and optional `date`, `slot` and `servings`. A recipe of the same name is linked. All fields are described in Home Assistant under **Developer tools → Actions**.
 
-**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) tells your automations who redeemed what. It is off at first, because every automation can read these names. Switch it on under **Settings → General → Devices, lights & voice → For your own automations**.
+**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) tells your automations who redeemed what. It is off at first, because every automation can read these names. Switch it on under **Settings → General → Household → Devices, lights & voice → For your own automations**.
 
 Native entities still follow Home Assistant permissions. Direct user calls to these actions also require an active Alltagshub account with unrestricted shared access and no personal session requirement. Restricted accounts and password-protected households must use the authorized panel. Home Assistant automations without a user context continue to work.
 
@@ -1117,7 +1131,7 @@ view: tasks
 
 Alternatives: `shopping` or `calendar` (date of the next planned meal, not external appointments). Check the actual sensor entity ID in HA. The read-only card uses existing HA sensor permissions.
 
-System diagnostics & history under Settings → General → Home Assistant integration: connection status, backend/frontend version, and up to 300 shared writes over 30 days. Only unchanged shopping status actions can be undone. Only local shopping additions and check-offs are queued. After the existing live subscription reconnects, the connection indicator returns to live and shared data refreshes as soon as no active draft, dialog or protected view blocks the refresh.
+System diagnostics & history under Settings → Integrations → Home Assistant integration: connection status, backend/frontend version, and up to 300 shared writes over 30 days. Only unchanged shopping status actions can be undone. Only local shopping additions and check-offs are queued. After the existing live subscription reconnects, the connection indicator returns to live and shared data refreshes as soon as no active draft, dialog or protected view blocks the refresh.
 
 ## 14. Backup and troubleshooting
 
@@ -1125,7 +1139,7 @@ System diagnostics & history under Settings → General → Home Assistant integ
 
 The Today overview uses the linked HA person or the accessible household when no person is linked. Quick actions open existing editors without automatically saving. Recipe categories filter the entire library; the cooking timer uses an absolute deadline, survives step changes, and stops when leaving cooking mode. Background notifications are not guaranteed. Family profile cards only show accessible profiles. The wall-tablet overview respects HA roles. Offline mode warns about potentially stale data and only queues local shopping additions and check-offs.
 
-Settings → General → Backup & restore: choose scope and export ZIP. Full household backup includes shared inventory and reminders. Back up private areas separately. Household ZIP, ordinary JSON and CSV are unencrypted. Choose **Encrypted backup** in an owned family or finance profile, enter a separate password of at least 12 characters twice and save the file. Encryption is local in a secure browser context (HTTPS), using AES-256-GCM and PBKDF2-SHA-256 (600,000 iterations); the password is not stored and cannot be recovered. To restore, choose the encrypted JSON file under **Import private backup**, enter the password and explicitly confirm import. Legacy unencrypted JSON files remain supported. This protects the exported file, not the Home Assistant database or CSV exports. Maximum 8 MiB decrypted JSON. Use native HA backups as well. Restoration may change data; first export current data and create a native HA backup. Certain automation features remain disabled after restoration.
+Settings → General → Data & security → Backup & restore: choose scope and export ZIP. Full household backup includes shared inventory and reminders. Back up private areas separately. Household ZIP, ordinary JSON and CSV are unencrypted. Choose **Encrypted backup** in an owned family or finance profile, enter a separate password of at least 12 characters twice and save the file. Encryption is local in a secure browser context (HTTPS), using AES-256-GCM and PBKDF2-SHA-256 (600,000 iterations); the password is not stored and cannot be recovered. To restore, choose the encrypted JSON file under **Import private backup**, enter the password and explicitly confirm import. Legacy unencrypted JSON files remain supported. This protects the exported file, not the Home Assistant database or CSV exports. Maximum 8 MiB decrypted JSON. Use native HA backups as well. Restoration may change data; first export current data and create a native HA backup. Certain automation features remain disabled after restoration.
 
 | Problem | Solution |
 | --- | --- |
@@ -1305,7 +1319,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 ## Regional calendars and household insights
 
-- **Settings → General → Calendar**: select a region, then switch on school breaks and/or public holidays. The setting applies to the whole household on every device. The calendar tints those days in the date strip, shows them in the day cards and names the next break and holiday when the week has none. Both are independent of the five HA calendars. Only state, holiday type, year and fixed language are sent to [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0). No personal events, coordinates or account details. Home Assistant requests the current and the next year once per state and type and keeps the result in memory for up to 24 hours. An unavailable source is not proof of no holidays. Local or school-specific discretionary days may be missing; check official local dates. No automatic task or calendar changes. Germany is the initial supported country.
+- **Settings → General → Dates & reminders → Calendar**: select a region, then switch on school breaks and/or public holidays. The setting applies to the whole household on every device. The calendar tints those days in the date strip, shows them in the day cards and names the next break and holiday when the week has none. Both are independent of the five HA calendars. Only state, holiday type, year and fixed language are sent to [OpenHolidays API](https://www.openholidaysapi.org/) (ODbL 1.0). No personal events, coordinates or account details. Home Assistant requests the current and the next year once per state and type and keeps the result in memory for up to 24 hours. An unavailable source is not proof of no holidays. Local or school-specific discretionary days may be missing; check official local dates. No automatic task or calendar changes. Germany is the initial supported country.
 - **Statistics → Household insights:** current month through today plus three prior months, based on retained task records. Personal views require a linked person; household views require authorization. Planned/actual differences only compare completed tasks with recorded actual time. No measured app time savings, fairness judgement or invisible mental-work score.
 - **Shopping overview:** currently retained open and checked list items by category, not full purchase history or spending.
 - **Inventory → Discard:** explicitly record actual disposal separately from consumption and adjustments. Monthly analysis includes only documented records, converts kg/g and l/ml, and keeps pieces and packs separate. The last 1,000 history entries are kept individually. Older consumed and discarded amounts are kept as monthly totals (up to five years) and count in the monthly summary and in backups. Passing a best-before date does not automatically mean spoiled food.
@@ -1323,7 +1337,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 ## Automatic school holiday status in the timetable
 
-1. **Settings → General → Calendar:** select a region and switch on **School breaks**. The setting applies to the whole household.
+1. **Settings → General → Dates & reminders → Calendar:** select a region and switch on **School breaks**. The setting applies to the whole household.
 2. **Family → authorized child profile → Timetable:** create or edit a lesson and choose “Cancel during school holidays” in the school holiday pause field. Existing lessons are off by default; holiday childcare and other activities are unchanged.
 3. **Family week:** the next seven days are automatically compared with the authorized regional OpenHolidays API source (ODbL 1.0). Confirmed occurrences during school breaks are struck through and explicitly marked cancelled; upcoming events and the authorized cross-profile preview show the same status. Lessons return to their normal display after the break.
 4. With no consent, offline connection, provider failure or dates outside the confirmed seven-day interval, the status stays unknown. Only state, calendar type and date range are sent externally; no profile names, lesson subjects or private events. Responses are cached temporarily and not stored permanently.
@@ -1371,7 +1385,7 @@ Open **Task for today**, enter a title, and select **Tomorrow** if needed. The a
 
 On special days the start page greets you to match, for example with "Merry Christmas, Alex" or "Happy New Year, Alex". This covers New Year, Valentine’s Day, Easter, Pentecost, Halloween, the Sundays of Advent, St Nicholas Day, Christmas (24 to 26 December) and New Year’s Eve, also in the child views. On all other days it stays with "Good morning", "Hello" and "Good evening".
 
-To turn it off for the whole household: **Settings → General → Modules & time tracking → Seasonal greetings**.
+To turn it off for the whole household: **Settings → General → Household → Modules & time tracking → Seasonal greetings**.
 
 ### Seasonal themes
 
@@ -1410,7 +1424,7 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 - Mobile header: light/dark mode stays directly accessible.
 - Calendar: one disclosure indicator per filter, distinct task and event filters, and a compact event view selector.
 - Metrics and points: equal-height cards and aligned values, including cards without progress bars.
-- Meal plan: a quieter past-days toggle, shown only when past days exist.
+- Meal plan: past days can be shown from the ⋯ menu when past days exist.
 
 ![Calendar on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar-polish-mobile.png)
 
@@ -1438,11 +1452,11 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 **Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
 
 
-**Manage calendars:** Choose personal Home Assistant calendars directly in Settings → Integrations → Home Assistant calendars. Configure regional holidays under Settings → General → Calendar. Non-administrators choose their personal sources in device settings. The calendar retains a direct settings shortcut and manual refresh.
+**Manage calendars:** Choose personal Home Assistant calendars directly in Settings → Integrations → Home Assistant calendars. Configure regional holidays under Settings → General → Dates & reminders → Calendar. Non-administrators choose their personal sources in device settings. The calendar retains a direct settings shortcut and manual refresh.
 
 **Mobile views:** Meal entries place their actions below the title when space is limited. Personal reward points are distinguished from shared goals.
 
-**Supermarket profiles:** Administrators manage profiles under **Settings → General → Shopping**. Select aisle order directly on the shopping list. Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
+**Supermarket profiles:** Administrators manage profiles under **Settings → General → Household → Shopping**. Select aisle order directly on the shopping list. Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
 
 
 **Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.

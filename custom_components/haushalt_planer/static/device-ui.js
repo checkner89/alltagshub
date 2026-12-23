@@ -93,7 +93,7 @@ export function installDeviceUI(Panel,locale){
    const local=el(this,'details');local.className='local-appearance settings-group';local.open=!!r.showAppearance;
    local.append(el(this,'summary',t('Design & Farben auf diesem Gerät','Design & colours on this device')),renderAppearance(this.ownerDocument,r.pref,locale,(key,value)=>setAppearance(this,r,key,value)));
    local.addEventListener('toggle',()=>{if(local.isConnected)r.showAppearance=local.open});
-   anchor.before(local);
+   (anchor.closest('[data-settings-area]')||anchor).before(local);
   }}
   if(!eligible(this)){r.open=false;return}
   if(!main||!more)return;
