@@ -1005,8 +1005,9 @@ export const KITCHEN081_CSS = `
 :host main .shopping-workflow-toolbar>.experience-shopping-source[open]:not(#x){padding-bottom:14px}
 :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x){align-self:start;margin:0}
 :host main.experience-shopping-focus>.shopping-quick:not(#x){margin-top:16px}
-/* On phones a page only moves up and down, never sideways. */
-@media(max-width:899px){:host main{overflow-x:clip}}
+/* The shopping mode only moves up and down, never sideways. At every width on purpose: Safari 26.0 keeps the
+   old page margins when this switches on or off while a tablet turns. */
+:host main.experience-shopping-focus{overflow-x:clip}
 /* What follows the add field in shopping mode lies above the cover that hides rows below it. */
 :host main.experience-shopping-focus>.shopping-quick~:is(section,details,div):not(.notice,.error){position:relative;z-index:4}
 :host main .shopping-budget:not(#x){margin-bottom:14px}

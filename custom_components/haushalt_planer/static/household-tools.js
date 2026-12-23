@@ -346,12 +346,15 @@ function openTools(panel,t,area,title,lang,initial=0){
     line.className='hp-receipt-numbers';unit.value=item.unit||'piece';
     const article=field(fold,t('Artikelnummer (optional)','Article number (optional)'),'text',item.code||''),code=()=>article.value.replace(/\s/g,'');article.inputMode='numeric';article.maxLength=20;article.autocomplete='off';
     const product=picker(fold,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
-    const suggest=button(fold,'',()=>{product.value=suggest.dataset.product;suggest.hidden=true;show();product.focus()});
+    const suggest=button(fold,'',()=>{chosen=true;product.value=suggest.dataset.product;suggest.hidden=true;show();product.focus()});
+    // What someone chose stays. Safari reports a changed field only after the tap on the button.
+    let chosen=false;product.addEventListener('change',()=>{chosen=true;suggest.hidden=true});
     // A number this shop printed before brings back the name and product that were confirmed then.
     let read=name.value;
     function match(){
      const shop=normalized(d.stores.find(s=>s.id===store.value)?.name||market.value),learned=code()&&shop?[...(d.codes||[])].reverse().find(x=>x[1]===code()&&normalized(x[0])===shop):null;
-     if(learned&&name.value===read){name.value=read=learned[2];const linked=(d.products||[]).find(x=>x.id===learned[3]);if(linked){product.value=linked.id;suggest.hidden=true;show();return}}
+     if(learned&&name.value===read){name.value=read=learned[2];const linked=(d.products||[]).find(x=>x.id===learned[3]);if(linked&&!chosen){product.value=linked.id;suggest.hidden=true;show();return}}
+     if(chosen){show();return}
      const {known,suggestion}=receiptMatch(name.value,store.value||market.value,d.products||[],d.aliases);
      product.value=known?.id||'';suggest.hidden=!suggestion;
      if(suggestion){suggest.dataset.product=suggestion.id;suggest.textContent=t('Zuordnen','Match')+' · '+suggestion.name}

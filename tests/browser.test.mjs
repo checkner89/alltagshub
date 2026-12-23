@@ -1562,6 +1562,8 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await item.nth(1).evaluate(x=>x.closest('.hp-receipt-items').scrollIntoView());await shot('receipt-review-mobile');
    await main.locator('textarea').fill(text);await main.getByText(t('Entwurf aus Text erstellen','Make draft from text')).click();await main.getByText(t('1 Artikel erkannt.','1 item found.'),{exact:false}).waitFor();
    await head.click();await article.fill('400123');await main.getByRole('button',{name:/^(Zuordnen|Match) · /}).click();
+   // Safari reports the changed number only after the tap. The chosen product stays all the same.
+   await article.dispatchEvent('change');assert.equal(await main.locator('.hp-receipt-item select').last().inputValue(),'p1');
    await main.getByText(t('Einkauf bestätigen','Confirm purchase')).click();
    await page.waitForFunction(()=>window.toolsCalls.some(x=>x.op==='checkout'&&x.cents===230&&x.adjustment===-10&&x.lines[0].product_id==='p1'&&x.lines[0].code==='400123'&&x.note==='REWE'&&x.date==='2026-11-28'&&Number(x.lines[0].quantity)===2));
    await main.getByText(t('Einkauf gespeichert.','Purchase saved.'),{exact:true}).waitFor();
@@ -5063,8 +5065,9 @@ for(const lang of ['de','en'])await test(lang+' 0.89 shopping mode starts from t
   // A card behind the add field, as the budget is. The cover for passing rows must not lie on top of it.
   const covered=await page.evaluate(()=>{const root=window.panel.shadowRoot,add=root.querySelector('main>.shopping-quick');let card=add.nextElementSibling;if(!card){card=document.createElement('section');card.textContent='Budget';card.style.minHeight='80px';add.after(card)}card.scrollIntoView({block:'center'});const b=card.getBoundingClientRect(),cover=getComputedStyle(add,'::after').content;return {cover,above:Number(getComputedStyle(card).zIndex)>Number(getComputedStyle(add).zIndex),height:b.height}});
   assert.notEqual(covered.cover,'none');assert.equal(covered.above,true,JSON.stringify(covered));
-  await bar.getByRole('button').click();assert.equal(await bar.isVisible(),false);// The page never moves sideways, and the cover below the head ends at its edges.
+  // The page never moves sideways, and the cover below the head ends at its edges.
   assert.equal(await page.evaluate(()=>getComputedStyle(window.panel.shadowRoot.querySelector('main')).overflowX),'clip');await noOverflow(page);
+  await bar.getByRole('button').click();assert.equal(await bar.isVisible(),false);await noOverflow(page);
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
