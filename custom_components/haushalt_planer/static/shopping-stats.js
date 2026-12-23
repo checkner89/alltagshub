@@ -15,6 +15,15 @@ export function unitPrice(item,money,t){
  return 'Ø '+money(item.per_unit)+' / '+unit;
 }
 
+/** First and latest price in the shop of the latest purchase. Null when there is nothing to compare. */
+export function priceChange(item){
+ const shop=(item.prices||[]).find(x=>x.points.length>1);if(!shop)return null;
+ const from=shop.points[0].cents,to=shop.points.at(-1).cents;return {store:shop.store,from,to,percent:Math.round((to-from)/from*100)};
+}
+export function priceChanges(items,limit=5){
+ return items.map(item=>({item,...priceChange(item)})).filter(x=>x.percent).sort((a,b)=>Math.abs(b.percent)-Math.abs(a.percent)||a.item.name.localeCompare(b.item.name)).slice(0,limit);
+}
+
 export function renderShoppingStats(p,t){
  const main=p.shadowRoot?.querySelector('main');
  if(p.tab!=='shopping'||!main||!p.data?.shopping_budget||p.data.access?.restricted||p.demoActive||p.shoppingSource&&p.shoppingSource!=='local'||main.querySelector('.shopping-stats'))return;
@@ -34,13 +43,28 @@ export function renderShoppingStats(p,t){
   if(d.refund_cents)body.append(el(p,'small',t('Rückerstattungen abgezogen: ','Refunds deducted: ')+money(d.refund_cents)));
   if(d.months>1){const options={rows:d.monthly.map(x=>({at:x.month,value:x.cents/100})),label:t('Ausgaben pro Monat','Spending per month'),height:170};body.append(el(p,'h3',options.label),fuelChart(p,t,null,'cost',options),fuelTable(p,t,null,'cost',options))}
   body.append(el(p,'h3',t('Märkte','Stores')));for(const x of d.stores)body.append(line(x.name||t('Ohne Markt','No store'),times(x.count,t('Einkauf','purchase'),t('Einkäufe','purchases'))+' · Ø '+money(x.average_cents),money(x.cents)));
+  const per=x=>' / '+({g:'kg',ml:'l',piece:t('Stück','piece'),pack:t('Packung','pack')}[x.price_unit]||''),signed=n=>(n>0?'+':'')+new Intl.NumberFormat(locale).format(n)+' %',changes=priceChanges(d.items);
+  if(changes.length){body.append(el(p,'h3',t('Größte Preisänderungen in 12 Monaten','Biggest price changes in 12 months')));for(const x of changes)body.append(line(x.item.name,[x.store,money(x.from)+' → '+money(x.to)+per(x.item)].filter(Boolean).join(' · '),signed(x.percent)))}
+  // An article that was bought on different days opens its price over time.
+  const article=x=>{
+   const row=line(x.name,[x.count+'×',unitPrice(x,money,t),x.stores.join(', ')].filter(Boolean).join(' · '),money(x.cents)),shop=(x.prices||[]).find(y=>y.points.length>1);
+   if(!shop&&(x.prices||[]).length<2)return row;
+   const key='price|'+x.name,box=el(p,'details',null,'shopping-stats-purchase shopping-stats-price'),head=el(p,'summary');head.append(row);box.append(head);box.open=s.opened.has(key);
+   const fill=()=>{
+    if(box.dataset.filled)return;box.dataset.filled='1';
+    if(shop){const label=[t('Preisverlauf','Price over time'),shop.store].filter(Boolean).join(' · '),options={rows:shop.points.map(y=>({at:y.date,value:y.cents/100})),label,height:170,format:{value:v=>money(v*100)+per(x),tick:v=>money(v*100),date:(at,short)=>short?new Intl.DateTimeFormat(p.hass?.locale?.language||locale,{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(at+'T12:00:00Z')):displayDate(at)}};
+     const part=el(p,'div',null,'shopping-stats-course');part.append(el(p,'strong',label),fuelChart(p,t,null,'price',options),fuelTable(p,t,null,'price',options));box.append(part)}
+    for(const y of x.prices){const last=y.points.at(-1);box.append(line(y.store||t('Ohne Markt','No store'),t('Zuletzt gezahlt: ','Last paid: ')+displayDate(last.date),money(last.cents)+per(x)))}
+   };
+   box.addEventListener('toggle',()=>{if(box.open){s.opened.add(key);fill()}else s.opened.delete(key)});if(box.open)fill();return box;
+  };
   body.append(el(p,'h3',t('Artikel','Items')));
   if(!d.items.length)body.append(el(p,'p',t('Artikel erscheinen, sobald du einen Bon übernimmst.','Items appear once you import a receipt.'),'caption'));
   else{
    body.append(choice(t('Artikel sortieren','Sort items'),[['cents',t('Nach Ausgaben','By spending')],['count',t('Nach Häufigkeit','By frequency')]],s.sort,v=>{s.sort=v;draw()}));
    if(d.receipts<d.count)body.append(el(p,'small',t('Aus Einkäufen mit Bon: ','From purchases with a receipt: ')+d.receipts+' / '+d.count));
    const items=sortedItems(d.items,s.sort).slice(0,50);
-   for(const x of s.all?items:items.slice(0,PAGE))body.append(line(x.name,[x.count+'×',unitPrice(x,money,t),x.stores.join(', ')].filter(Boolean).join(' · '),money(x.cents)));
+   for(const x of s.all?items:items.slice(0,PAGE))body.append(article(x));
    if(items.length>PAGE&&!s.all)body.append(button(p,t('Mehr anzeigen','Show more'),()=>{s.all=true;draw()}));
   }
   body.append(el(p,'h3',t('Einkäufe','Purchases')));
@@ -79,9 +103,12 @@ export const SHOPPING_STATS_CSS=String.raw`
 :host main .shopping-stats-row small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 :host main .shopping-stats-row b{flex:none;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 :host main .shopping-stats-body>.shopping-stats-row:not(#x#y),:host main .shopping-stats-body>.shopping-stats-purchase:not(#x#y){margin-top:-12px}
-:host main .shopping-stats-body>:is(h3,.segmented,small)+.shopping-stats-row:not(#x#y#z),:host main .shopping-stats-body>h3+.shopping-stats-purchase:not(#x#y#z){margin-top:-4px;border-top:0}
+:host main .shopping-stats-body>:is(h3,.segmented,small)+.shopping-stats-row:not(#x#y#z),:host main .shopping-stats-body>:is(h3,.segmented,small)+.shopping-stats-purchase:not(#x#y#z){margin-top:-4px;border-top:0}
 :host main .shopping-stats-purchase>summary:not(#x#y){display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border-top:1px solid var(--line);cursor:pointer}
 :host main .shopping-stats-purchase>summary .shopping-stats-row{border-top:0}
 :host main .shopping-stats-purchase>.shopping-stats-row{padding-inline-start:20px}
+:host main .shopping-stats-course{display:grid;gap:8px;padding:8px 0 12px 20px}
+:host main .shopping-stats-course>*:not(#x#y){margin-block:0;min-width:0}
+:host main .shopping-stats-course>strong{font-size:14px;font-weight:600}
 @media(max-width:420px){:host main .shopping-stats-body>.segmented:not(#x#y)>button:not(#x#y){padding-inline:6px;font-size:13px}:host main .shopping-stats-facts dd{font-size:16px}:host main .shopping-stats-facts>div{padding:10px 8px}}
 `;

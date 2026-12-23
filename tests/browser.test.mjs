@@ -4749,13 +4749,14 @@ for(const lang of ['de','en'])await test(lang+' 0.89 quieter pages: page head, f
  }finally{await page.close()}
 });
 
+const shoot=(page,name,options={})=>process.env.ALLTAGSHUB_CAPTURE==='1'?page.screenshot({path:new URL('../assets/screenshots/'+name+'.png',import.meta.url).pathname,animations:'disabled',...options}):null;
 for(const lang of ['de','en'])await test(lang+' 0.89 shopping statistics: average, stores, items and purchases from receipts',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de';page.on('pageerror',e=>errors.push(e.message));
  try{
   await page.goto(url);
   await page.evaluate(async ({fixture,lang})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');window.statCalls=[];window.statFail=false;
    const data={...fixture,access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:[]},preferences:{...fixture.preferences,shopping_enabled:true},shopping:[],shopping_lists:[],shopping_budget:{month:'2026-12',spent_cents:4200,budget_cents:0,remaining_cents:null,entries:[],count:2}};
-   const items=Array.from({length:12},(_,i)=>({name:(lang==='de'?'Artikel ':'Item ')+(i+1),count:i+1,cents:2400-i*100,unit:'g',quantity:500,per_unit:480,stores:['Markt am Park'],last:'2026-12-05'}));
+   const items=Array.from({length:12},(_,i)=>({name:(lang==='de'?'Artikel ':'Item ')+(i+1),count:i+1,cents:2400-i*100,unit:'g',quantity:500,per_unit:480,stores:['Markt am Park'],last:'2026-12-05',price_unit:'g',prices:i===10?[{store:'Markt am Park',points:[{date:'2026-02-03',cents:400},{date:'2026-07-11',cents:440},{date:'2026-12-05',cents:480}]},{store:'Hofladen',points:[{date:'2026-05-02',cents:520}]}]:[{store:'Markt am Park',points:[{date:'2026-12-05',cents:480}]}]}));
    const answer=months=>({months,spent_cents:4200,refund_cents:0,count:2,average_cents:2100,receipts:1,monthly:Array.from({length:months},(_,i)=>({month:'2026-'+String(12-months+1+i).padStart(2,'0'),cents:i*100})),stores:[{name:'Markt am Park',count:1,cents:2400,average_cents:2400},{name:'',count:1,cents:1800,average_cents:1800}],items,item_count:12,purchases:[{id:'b',date:'2026-12-05',store:'Markt am Park',cents:2400,adjustment:0,lines:[{name:lang==='de'?'Käse':'Cheese',quantity:500,unit:'g',cents:2400}]},{id:'a',date:'2026-12-01',store:'',cents:1800,adjustment:0,lines:[]}]});
    h.hass={user:{id:'stats-test',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard')){if(v.payload.op==='stats'){window.statCalls.push(v.payload.months);if(window.statFail)throw Error('offline');return answer(v.payload.months)}return {start:'dashboard',order:[],visible:[],person:''}}return {items:[],total:0}}};
    document.getElementById('mount').append(h);window.host=h},{fixture,lang});
@@ -4765,16 +4766,44 @@ for(const lang of ['de','en'])await test(lang+' 0.89 shopping statistics: averag
   assert.match(await box.locator('.shopping-stats-facts').innerText(),de?/42,00[\s\S]*2[\s\S]*21,00/:/42\.00[\s\S]*2[\s\S]*21\.00/);
   const text=await box.innerText();assert.match(text,/Markt am Park/);assert.match(text,de?/Ohne Markt/:/No store/);assert.match(text,de?/Aus Einkäufen mit Bon: 1 \/ 2/:/From purchases with a receipt: 1 \/ 2/);assert.match(text,de?/Ø 4,80\s€ \/ kg/:/Ø €4\.80 \/ kg/);
   // Sorting works without another request, the rest of the items unfolds.
-  const first=()=>box.locator('.shopping-stats-row strong').nth(2).textContent();assert.match(await first(),/ 1$/);
+  const first=()=>box.locator('.shopping-stats-row strong').nth(3).textContent();assert.match(await first(),/ 1$/);
+  // The one article with a new price is named, with the change in one shop.
+  assert.match(text,de?/Größte Preisänderungen in 12 Monaten[\s\S]*Artikel 11[\s\S]*4,00\s€ → 4,80\s€ \/ kg[\s\S]*\+20 %/:/Biggest price changes in 12 months[\s\S]*Item 11[\s\S]*€4\.00 → €4\.80 \/ kg[\s\S]*\+20 %/);
   await box.getByRole('button',{name:de?'Nach Häufigkeit':'By frequency',exact:true}).click();assert.match(await first(),/ 12$/);
   await box.getByRole('button',{name:de?'Mehr anzeigen':'Show more',exact:true}).click();assert.equal(await box.getByText(de?'Artikel 1':'Item 1',{exact:true}).count(),1);assert.deepEqual(await page.evaluate(()=>window.statCalls),[3]);
-  await box.locator('.shopping-stats-purchase>summary').click();assert.equal(await box.getByText(de?'Käse':'Cheese',{exact:true}).isVisible(),true);
+  // It opens its price over time, the others have nothing to open.
+  const course=box.locator('.shopping-stats-price');assert.equal(await course.count(),1);await course.locator(':scope>summary').click();await course.locator('.fuel-chart svg').waitFor();
+  assert.match(await course.innerText(),de?/Preisverlauf · Markt am Park[\s\S]*Hofladen[\s\S]*5,20\s€ \/ kg/:/Price over time · Markt am Park[\s\S]*Hofladen[\s\S]*€5\.20 \/ kg/);
+  await page.setViewportSize({width:390,height:900});await course.evaluate(x=>x.scrollIntoView({block:'center'}));await shoot(page,lang+'-price-history');await page.setViewportSize({width:390,height:844});
+  await course.locator(':scope>summary').click();
+  await box.locator('.shopping-stats-purchase:not(.shopping-stats-price)>summary').click();assert.equal(await box.getByText(de?'Käse':'Cheese',{exact:true}).isVisible(),true);
   // One month has nothing to compare, so it shows no chart.
-  assert.equal(await box.locator('.fuel-chart svg').count(),1);await box.getByRole('button',{name:de?'Dieser Monat':'This month',exact:true}).click();await box.locator('.shopping-stats-facts').waitFor();assert.equal(await box.locator('.fuel-chart').count(),0);
-  await page.evaluate(()=>{window.statFail=true});await box.getByRole('button',{name:de?'12 Monate':'12 months',exact:true}).click();const retry=box.getByRole('button',{name:de?'Erneut versuchen':'Try again',exact:true});await retry.waitFor();await page.evaluate(()=>{window.statFail=false});await retry.click();await box.locator('.fuel-chart svg').waitFor();
+  assert.equal(await box.locator('.shopping-stats-body>.fuel-chart svg').count(),1);await box.getByRole('button',{name:de?'Dieser Monat':'This month',exact:true}).click();await box.locator('.shopping-stats-facts').waitFor();assert.equal(await box.locator('.shopping-stats-body>.fuel-chart').count(),0);
+  await page.evaluate(()=>{window.statFail=true});await box.getByRole('button',{name:de?'12 Monate':'12 months',exact:true}).click();const retry=box.getByRole('button',{name:de?'Erneut versuchen':'Try again',exact:true});await retry.waitFor();await page.evaluate(()=>{window.statFail=false});await retry.click();await box.locator('.shopping-stats-body>.fuel-chart svg').waitFor();
   for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});await noOverflow(page)}
   // The household keeps its budget and statistics from restricted accounts.
   await page.evaluate(()=>{const p=window.panel;p.data.access={...p.data.access,restricted:true,role:'guest'};p.render()});assert.equal(await box.count(),0);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// A made-up receipt, small in a large photo, turned and half in the shadow on a table. Read by the real reader.
+await test('0.89 receipts are read from a distance, with article numbers and a cancelled item',async()=>{
+ const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.goto(url);
+  const result=await page.evaluate(async()=>{
+   const rows=[['MUSTERMARKT',''],['Beispielweg 1',''],['',''],['400111 Bio-Reis Flakes','0,85 A'],['400222 Spülmittel 50','0,75 B'],['400111 Bio-Reis Flakes','0,85 A'],['400555 Glasreiniger','1,99 B'],['400333 Birnen lose','1,20 A'],['   0,928 kg x  1,29 EUR/kg',''],['Sofortstorno',''],['   400333 Birnen lose','-1,20 A'],['400444 Birnen regional','1,56 A'],['   0,922 kg x  1,69 EUR/kg',''],['',''],['Bezahlung Karte',''],['Betrag','6,00 EUR'],['05.12.2026   12:39','']];
+   const paper=document.createElement('canvas');paper.width=900;paper.height=1500;const a=paper.getContext('2d');a.fillStyle='#e9e8e4';a.fillRect(0,0,900,1500);a.fillStyle='#4a4a4a';a.font='38px monospace';
+   rows.forEach(([left,right],i)=>{a.fillText(left,60,140+i*70);if(right)a.fillText(right,850-a.measureText(right).width,140+i*70)});
+   const photo=document.createElement('canvas');photo.width=3200;photo.height=2400;const c=photo.getContext('2d');c.fillStyle='#6b5138';c.fillRect(0,0,3200,2400);c.fillStyle='#5d4630';for(let y=0;y<2400;y+=120)c.fillRect(0,y,3200,14);
+   c.save();c.translate(1700,1150);c.rotate(.16);c.imageSmoothingQuality='high';c.drawImage(paper,-240,-400,480,800);c.restore();
+   const shade=c.createLinearGradient(1400,0,2000,0);shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=shade;c.fillRect(0,0,3200,2400);
+   const file=await new Promise(done=>photo.toBlob(done,'image/jpeg',.9)),{photoText}=await import('/photo-text.js'),{parseReceipt,receiptQuality}=await import('/household-tools.js');
+   const text=await photoText(document,file,()=>{},receiptQuality,true);return {text,...parseReceipt(text)};
+  });
+  assert.equal(result.total,600,result.text);assert.equal(result.lines.reduce((n,x)=>n+x.cents,result.adjustment),600,result.text);
+  assert.equal(result.lines.some(x=>/lose/.test(x.name)),false,'the cancelled item is gone');assert.ok(result.lines.some(x=>x.code==='400444'),result.text);assert.equal(result.lines.find(x=>/regional/.test(x.name))?.unit,'kg',result.text);
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
@@ -4814,7 +4843,6 @@ async function careHousehold(page,lang,{role='admin',data:extra={},care={}}={}){
   document.getElementById('mount').append(h);window.host=h},{fixture,lang,role,extra,care});
  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});
 }
-const shoot=(page,name,options={})=>process.env.ALLTAGSHUB_CAPTURE==='1'?page.screenshot({path:new URL('../assets/screenshots/'+name+'.png',import.meta.url).pathname,animations:'disabled',...options}):null;
 
 for(const lang of ['de','en'])await test(lang+' 0.89 medicines: tick off, when needed, stock, history and editor',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
@@ -4886,10 +4914,10 @@ for(const lang of ['de','en'])await test(lang+' 0.89 cycle diary: start, daily e
   await route(page,'cycle');const view=page.locator('.cycle-view');await view.locator('.cyc-start').waitFor();await noOverflow(page);
   await view.locator('[data-cycle-start=last]').fill('2026-11-18');await named(view,tr('Tagebuch beginnen','Start the diary')).click();await view.locator('.cyc-today').waitFor();
   const started=await last();assert.deepEqual([started.action,started.last,started.settings],['start','2026-11-18',{cycle:28,period:5}]);
-  assert.match(await view.locator('.cyc-big').innerText(),/19/);assert.match(await view.locator('.cyc-today').innerText(),de?/Nächste Periode ungefähr/:/Next period around/);
+  assert.match(await view.locator('.cyc-big').innerText(),/19/);assert.match(await view.locator('.cyc-today').innerText(),de?/Nächste Periode/:/Next period/);
   assert.match(await view.locator('.care-note').last().innerText(),de?/nicht zur Verhütung/:/not suitable as contraception/);
   // Every day says in words what its colours mean.
-  assert.match(await view.locator('[data-cycle-day="2026-12-01"]').getAttribute('aria-label'),/1/);await view.locator('.cyc-step').first().click();assert.match(await view.locator('[data-cycle-day="2026-11-18"]').getAttribute('aria-label'),de?/Periode/:/Period/);await view.locator('.cyc-step').last().click();
+  assert.match(await view.locator('[data-cycle-day="2026-12-01"]').getAttribute('aria-label'),/1/);await view.locator('.cyc-step').first().click();assert.match(await view.locator('[data-cycle-day="2026-11-18"]').getAttribute('aria-label'),de?/Periode/:/Menstrual period/);await view.locator('.cyc-step').last().click();
   await page.setViewportSize({width:430,height:1500});await shoot(page,lang+'-cycle');await page.setViewportSize({width:390,height:844});
   // How she feels, bleeding and symptoms with three levels.
   const part=key=>view.locator('[data-cycle-part='+key+']');await part('feel').locator('[data-cycle-chip="4"]').click();for(let i=0;i<2;i++)await part('body').locator('[data-cycle-chip=cramps]').click();
@@ -4950,7 +4978,9 @@ for(const lang of ['de','en'])await test(lang+' 0.89 shopping mode starts from t
   // A card behind the add field, as the budget is. The cover for passing rows must not lie on top of it.
   const covered=await page.evaluate(()=>{const root=window.panel.shadowRoot,add=root.querySelector('main>.shopping-quick');let card=add.nextElementSibling;if(!card){card=document.createElement('section');card.textContent='Budget';card.style.minHeight='80px';add.after(card)}card.scrollIntoView({block:'center'});const b=card.getBoundingClientRect(),cover=getComputedStyle(add,'::after').content;return {cover,above:Number(getComputedStyle(card).zIndex)>Number(getComputedStyle(add).zIndex),height:b.height}});
   assert.notEqual(covered.cover,'none');assert.equal(covered.above,true,JSON.stringify(covered));
-  await bar.getByRole('button').click();assert.equal(await bar.isVisible(),false);assert.deepEqual(errors,[]);
+  await bar.getByRole('button').click();assert.equal(await bar.isVisible(),false);// The page never moves sideways, and the cover below the head ends at its edges.
+  assert.equal(await page.evaluate(()=>getComputedStyle(window.panel.shadowRoot.querySelector('main')).overflowX),'clip');await noOverflow(page);
+  assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
 

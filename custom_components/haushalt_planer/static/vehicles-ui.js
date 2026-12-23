@@ -132,7 +132,7 @@ function fuelReceipt(p,t,r,box,fields){
   scan.disabled=true;status.textContent=t('Lese Beleg …','Reading receipt…');
   const current=()=>records.get(p)===r&&r.draft===draft&&p.tab==='vehicles'&&enabled(p);
   try{
-   const text=await readPhoto(p.ownerDocument,photo.files[0],{server:file=>p.request('recipe_document',{kind:'image',file,fuel_receipt:true,consent:true,language:t('de','en')})});
+   const text=await readPhoto(p.ownerDocument,photo.files[0],{receipt:true,rate:text=>{const x=parseFuelReceipt(text);return (x.quantity?.5:0)+(x.price?.5:0)},server:file=>p.request('recipe_document',{kind:'image',file,fuel_receipt:true,consent:true,language:t('de','en')})});
    if(!current())return;
    raw.value=text;apply()
   }catch{status.textContent=t('Das Foto lässt sich nicht lesen. Füge den Bontext ein.','The photo cannot be read. Paste the receipt text.')}

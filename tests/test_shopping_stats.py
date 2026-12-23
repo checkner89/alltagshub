@@ -41,6 +41,37 @@ class ShoppingStatsTests(unittest.TestCase):
         self.data['shopping_spend'][0]['lines'][0]['product_id']='p1'
         self.assertEqual({x['name'].casefold():x['count'] for x in shopping_stats(self.data,TODAY,3)['items']}['milch'],2)
 
+    def test_prices_over_time_follow_the_article_number(self):
+        def buy(rid,day,note,*lines): return dict(id=rid,date=day,cents=sum(x['cents'] for x in lines),note=note,adjustment=0,lines=list(lines))
+        data={**planner.initial(),'shopping_spend':[
+            buy('a','2025-11-30','Markt am Park',line('Reis',1)),
+            buy('b','2026-02-03','Markt am Park',line('Reis',200,code='400111')),
+            buy('c','2026-06-03','markt am park',line('Rels',220,code='400111'),line('Rels',220,code='400111')),
+            buy('d','2026-12-03','Markt am Park',line('Bio-Reis',250,code='400111'),line('Salz',90,code='400222')),
+            buy('e','2026-12-04','Hofladen',line('Salz',70,code='400111')),
+            buy('f','2026-12-05','Hofladen',line('Nudeln',150,500,'g'),line('Nudeln',100,2))]}
+        # One month is enough to look at, the prices still go back a year.
+        items={x['name']:x for x in shopping_stats(data,TODAY,1)['items']}
+        self.assertEqual([(x['store'],[(p['date'],p['cents']) for p in x['points']]) for x in items['Bio-Reis']['prices']],[('Markt am Park',[('2026-02-03',200),('2026-06-03',220),('2026-12-03',250)])])
+        self.assertEqual(items['Bio-Reis']['count'],1)
+        # The same number in another shop is another article, the same name is the same one.
+        self.assertEqual([(x['store'],len(x['points'])) for x in items['Salz']['prices']],[('Hofladen',1),('Markt am Park',1)])
+        # Only the unit of the latest purchase is comparable.
+        self.assertEqual((items['Nudeln']['price_unit'],items['Nudeln']['prices'][0]['points']),('piece',[dict(date='2026-12-05',cents=50)]))
+
+    def test_products_with_the_same_name_stay_apart(self):
+        data={**planner.initial(),'shopping_spend':[dict(id='a',date='2026-12-01',cents=300,note='M',lines=[line('Tee',100,product_id='p1',code='4001'),line('Tee',200,product_id='p2',code='4002')])]}
+        self.assertEqual(sorted(x['cents'] for x in shopping_stats(data,TODAY,1)['items']),[100,200])
+
+    def test_article_numbers_are_kept_and_offered_for_the_next_receipt(self):
+        data=planner.initial(); prefs={**planner.preferences(data),'shopping_enabled':True}
+        def pay(day,name,**x): return tools.checkout(data,dict(lines=[line(name,100,**x)],date=day,note='Markt am Park',cents=100,confirmed=True),TODAY,'Alex',prefs)
+        pay('2026-12-01','Champ. br.',code='400111'); pay('2026-12-02','Braune Champignons',code='400111'); pay('2026-12-03','Salz')
+        self.assertEqual([x['lines'][0].get('code') for x in data['shopping_spend']],['400111','400111',None])
+        view=tools.shared(data,dict(area='shopping',op='view'),TODAY,'a','Alex',prefs); self.assertEqual(view['codes'],[['Markt am Park','400111','Braune Champignons','']])
+        for bad in ('12','abcde',400111,'1'*15,'４００１１１'):
+            with self.assertRaises(ValueError): tools.receipt_lines([line('Salz',100,code=bad)])
+
     def test_purchases_newest_first_and_empty_household(self):
         r=shopping_stats(self.data,TODAY,3); self.assertEqual([x['id'] for x in r['purchases']],['2','1','4','3'])
         self.assertEqual(r['purchases'][0]['adjustment'],-100)

@@ -1005,6 +1005,8 @@ export const KITCHEN081_CSS = `
 :host main .shopping-workflow-toolbar>.experience-shopping-source[open]:not(#x){padding-bottom:14px}
 :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x){align-self:start;margin:0}
 :host main.experience-shopping-focus>.shopping-quick:not(#x){margin-top:16px}
+/* On phones a page only moves up and down, never sideways. */
+@media(max-width:899px){:host main{overflow-x:clip}}
 /* What follows the add field in shopping mode lies above the cover that hides rows below it. */
 :host main.experience-shopping-focus>.shopping-quick~:is(section,details,div):not(.notice,.error){position:relative;z-index:4}
 :host main .shopping-budget:not(#x){margin-bottom:14px}
@@ -1580,7 +1582,7 @@ export const POLISH088_CSS=String.raw`
 :host main .meal-list .meal-day-past:not(#x#y){opacity:1}
 :host main.kitchen-meal-page>.weekly-suggestions{margin-top:16px;scroll-margin-top:72px}
 :host main .hp-entry>button:not(#x#y){border-radius:999px;min-height:44px}
-@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% -12px auto;height:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 24px);background:var(--bg);pointer-events:none}}
+@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% 0 auto;height:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 24px);background:var(--bg);pointer-events:none}}
 
 /* Progress hub */
 :host main.progress-page>.challenge-profile.has-ring:not(#x#y){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px}

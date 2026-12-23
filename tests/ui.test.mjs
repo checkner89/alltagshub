@@ -842,12 +842,60 @@ test('receipts of common shops: amounts below the item, deposits, subtotals and 
  assert.deepEqual(first.lines,[{name:'BIO BANANEN',quantity:.898,unit:'kg',cents:179},{name:'VOLLMILCH 3,5%',quantity:2,unit:'piece',cents:238},{name:'PFAND 0,25 EURO',quantity:1,unit:'piece',cents:25}]);
  assert.equal(first.adjustment,-150);assert.equal(first.total,292);
  const second=parseReceipt('800123 Tomaten    1,99 A\n800456 Haferdrink       285 0A\n3 x 0,95\nWasser 0,49 x 6   2,94 A\nZwischensumme          7,78\nSumme                 7,78\nKartenzahlung EUR 7,78');
- assert.deepEqual(second.lines,[{name:'Tomaten',quantity:1,unit:'piece',cents:199},{name:'Haferdrink',quantity:3,unit:'piece',cents:285},{name:'Wasser',quantity:6,unit:'piece',cents:294}]);
+ assert.deepEqual(second.lines,[{name:'Tomaten',quantity:1,unit:'piece',cents:199,code:'800123'},{name:'Haferdrink',quantity:3,unit:'piece',cents:285,code:'800456'},{name:'Wasser',quantity:6,unit:'piece',cents:294}]);
  // A lost comma is only repaired when the sum of the receipt proves it.
  assert.equal(parseReceipt('Tomaten 1,99 A\nHaferdrink 285\nSumme 9,99').lines.length,1);
  // A quantity in front of its item, and one that fits nothing.
  assert.deepEqual(parseReceipt('2 x 1,45\nSeife 2,90\n7 x 3,33\nReis 1,00').lines,[{name:'Seife',quantity:2,unit:'piece',cents:290},{name:'Reis',quantity:1,unit:'piece',cents:100}]);
  assert.deepEqual(parseReceipt('').lines,[]);
+});
+test('a cancelled item leaves the receipt together with its cancellation',async()=>{
+ const {parseReceipt,receiptQuality}=await import('../custom_components/haushalt_planer/static/household-tools.js');
+ const names=x=>x.lines.map(l=>[l.name,l.quantity,l.cents,l.code]);
+ // The shape of a discounter receipt: article numbers, a weighed item that is cancelled at once, the sum only with the payment.
+ const text='MUSTERMARKT\n400111 Bio-Reis Flakes 0,85 A\n400222 Müllbeutel 50 L 0,75 B\n400111 Bio-Reis Flakes 0,85 A\n400333 Birnen lose 1,20 A\n0,928 kg x 1,29 EUR/kg\nSofortstorno\n400333 Birnen lose -1,20 A\n400444 Birnen regional 1,56 A\n0,922 kg x 1,69 EUR/kg\nK-U-N-D-E-N-B-E-L-E-G\nBetrag 4,01 EUR\n00 GEN.NR: 99 4,01';
+ const x=parseReceipt(text);assert.deepEqual(names(x),[['Bio-Reis Flakes',2,170,'400111'],['Müllbeutel 50 L',1,75,'400222'],['Birnen regional',.922,156,'400444']]);
+ assert.deepEqual([x.total,x.adjustment,receiptQuality(text)],[401,0,1]);
+ // The minus got lost: after the word, and without it when only the sum proves it.
+ assert.deepEqual(names(parseReceipt('Seife 2,00\nTee 1,50\nStorno\nTee 1,50\nSumme 2,00')),[['Seife',1,200,undefined]]);
+ assert.deepEqual(names(parseReceipt('Seife 2,00\nTee 1,50\nTee 1,50\nSumme 2,00')),[['Seife',1,200,undefined]]);
+ assert.deepEqual(names(parseReceipt('Seife 2,00\nTee 1,50\nTee 1,50\nSumme 5,00')),[['Seife',1,200,undefined],['Tee',2,300,undefined]]);
+ // The word in the same line, one of several pieces, and a cancellation behind the price.
+ assert.deepEqual(names(parseReceipt('Tee 1,50\nStorno Tee 1,50-\nSeife 2,00\nSumme 2,00')),[['Seife',1,200,undefined]]);
+ assert.deepEqual(names(parseReceipt('Tee 4,50\n3 x 1,50\nTee -1,50\nSumme 3,00')),[['Tee',2,300,undefined]]);
+ // A discount is no cancellation, and a cancellation without its item stays visible as a deduction.
+ const discount=parseReceipt('Tee 1,50\nRabatt Tee -0,30\nSumme 1,20');assert.deepEqual([discount.lines.length,discount.adjustment],[1,-30]);
+ const lonely=parseReceipt('Tee 1,50\nSeife 2,00\nStorno\nKaffee -3,00\nSumme 0,50');assert.deepEqual([lonely.lines.length,lonely.adjustment],[2,-300]);
+});
+test('small slips of the reader in the name of an item are repaired',async()=>{
+ const {parseReceipt}=await import('../custom_components/haushalt_planer/static/household-tools.js');
+ const name=line=>parseReceipt('400111 Reis 1,00\n400222 Salz 1,00\n'+line).lines.at(-1);
+ assert.equal(name('400333 Laugenbreze! 0,39 A').name,'Laugenbrezel');assert.deepEqual([name('400333 Kraftspüler 450m1 1,29').quantity,name('400333 Kraftspüler 450m1 1,29').unit],[450,'ml']);
+ assert.equal(name('9/488 Laugenbrezel 0,39 A').name,'Laugenbrezel');assert.equal(name('400333 Müullbeutel 0,75').name,'Müllbeutel');
+ // Without article numbers on the receipt, a number in front belongs to the name.
+ assert.equal(parseReceipt('100 Servietten 1,00\nSalz 1,00').lines[0].name,'100 Servietten');
+});
+test('the paper is found in the photo, pulled straight and freed from shadows',async()=>{
+ const {findPaper,straighten,evenPaper}=await import('../custom_components/haushalt_planer/static/photo-text.js');
+ const w=400,h=300,rgba=new Uint8ClampedArray(w*h*4).fill(255),angle=.25,cos=Math.cos(angle),sin=Math.sin(angle);
+ const inside=(x,y)=>{const u=(x-210)*cos+(y-150)*sin,v=-(x-210)*sin+(y-150)*cos;return Math.abs(u)<35&&Math.abs(v)<110};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,on=inside(x,y);rgba[i]=on?225:70;rgba[i+1]=on?224:52;rgba[i+2]=on?220:40}
+ const paper=findPaper(rgba,w,h);assert.ok(paper);assert.ok(Math.abs(paper.wide-70)<4,String(paper.wide));assert.ok(Math.abs(paper.length-220)<14,String(paper.length));
+ const wanted=[[-35,-110],[35,-110],[35,110],[-35,110]].map(([u,v])=>[210+u*cos-v*sin,150+u*sin+v*cos]);
+ paper.corners.forEach(([x,y],i)=>assert.ok(Math.hypot(x-wanted[i][0],y-wanted[i][1])<14,i+': '+x+','+y));
+ // An evenly light or dark picture has no sheet in it.
+ for(const value of [240,40])assert.equal(findPaper(new Uint8ClampedArray(w*h*4).fill(value),w,h),null);
+ const grey=new Float32Array(w*h);for(let i=0;i<grey.length;i++)grey[i]=rgba[i*4];
+ const flat=straighten(grey,w,h,paper.corners,140,440);assert.ok(flat[220*140+70]>220);assert.ok(flat.reduce((n,v)=>n+(v>200),0)/flat.length>.93);
+ // Print stays dark on a sheet that lies half in the shadow, and both halves become white.
+ const W=280,H=120,sheet=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)sheet[y*W+x]=(x<W/2?230:120)*(y%20===5&&x%4<2?.4:1);
+ const even=evenPaper(sheet,W,H);for(const x of [40,240]){assert.ok(even[15*W+x]>240);assert.ok(even[25*W+x]<60)}
+});
+test('a changed price is measured in one shop and between two days',async()=>{
+ const {priceChange,priceChanges}=await import('../custom_components/haushalt_planer/static/shopping-stats.js');
+ const item=(name,...cents)=>({name,prices:[{store:'Markt',points:cents.map((c,i)=>({date:'2026-0'+(i+1)+'-01',cents:c}))}]});
+ assert.deepEqual(priceChange(item('Reis',200,210,250)),{store:'Markt',from:200,to:250,percent:25});assert.equal(priceChange(item('Reis',200)),null);assert.equal(priceChange({name:'x'}),null);
+ assert.deepEqual(priceChanges([item('A',100,100),item('B',100,90),item('C',100,150)]).map(x=>[x.item.name,x.percent]),[['C',50],['B',-10]]);
 });
 test('a receipt that does not add up is worth a second look',async()=>{
  const {receiptQuality:q}=await import('../custom_components/haushalt_planer/static/household-tools.js');
