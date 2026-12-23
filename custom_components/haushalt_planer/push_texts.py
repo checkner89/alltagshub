@@ -8,6 +8,14 @@ PUSH_LANGUAGES=('de','en','fr','nl','pl','da','es','it','sv')
 
 #        English key: (fr, nl, pl, da, es, it, sv)
 _TEXTS={
+ 'Take a quick look at your diary.':('Jette un œil à ton journal.', 'Kijk even in je dagboek.', 'Zajrzyj na chwilę do dziennika.', 'Kig kort i din dagbog.', 'Echa un vistazo a tu diario.', 'Dai un’occhiata al tuo diario.', 'Titta snabbt i din dagbok.'),
+ 'There is a note for you.':('Il y a une information pour toi.', 'Er is een bericht voor je.', 'Jest dla ciebie informacja.', 'Der er en besked til dig.', 'Hay un aviso para ti.', 'C’è un avviso per te.', 'Det finns ett meddelande till dig.'),
+ 'How are you today?':('Comment vas-tu aujourd’hui ?', 'Hoe gaat het vandaag met je?', 'Jak się dziś czujesz?', 'Hvordan har du det i dag?', '¿Cómo estás hoy?', 'Come stai oggi?', 'Hur mår du idag?'),
+ 'Note it in your diary.':('Note-le dans ton journal.', 'Noteer het in je dagboek.', 'Zapisz to w dzienniku.', 'Skriv det i din dagbog.', 'Anótalo en tu diario.', 'Annotalo nel tuo diario.', 'Skriv det i din dagbok.'),
+ 'Your period is later than estimated.':('Tes règles arrivent plus tard que prévu.', 'Je menstruatie is later dan geschat.', 'Okres spóźnia się względem prognozy.', 'Din menstruation er senere end anslået.', 'Tu regla va más tarde de lo estimado.', 'Il ciclo è in ritardo rispetto alla stima.', 'Din mens är senare än beräknat.'),
+ 'Period expected today':('Règles prévues aujourd’hui', 'Menstruatie vandaag verwacht', 'Okres spodziewany dzisiaj', 'Menstruation ventes i dag', 'Regla prevista para hoy', 'Mestruazioni previste oggi', 'Mens väntas idag'),
+ 'Period expected tomorrow':('Règles prévues demain', 'Menstruatie morgen verwacht', 'Okres spodziewany jutro', 'Menstruation ventes i morgen', 'Regla prevista para mañana', 'Mestruazioni previste domani', 'Mens väntas i morgon'),
+ 'Days until the next period (estimate): ':('Jours avant les prochaines règles (estimation) : ', 'Dagen tot de volgende menstruatie (schatting): ', 'Dni do następnego okresu (szacunek): ', 'Dage til næste menstruation (anslået): ', 'Días hasta la próxima regla (estimación): ', 'Giorni alle prossime mestruazioni (stima): ', 'Dagar till nästa mens (beräknat): '),
  'Time for the medicine':('C’est l’heure du médicament','Tijd voor het medicijn','Pora na lek','Tid til medicinen','Hora del medicamento','È ora della medicina','Dags för medicinen'),
  'Medicine still open':('Médicament pas encore pris','Medicijn nog open','Lek jeszcze nieodhaczony','Medicin mangler stadig','Medicamento pendiente','Medicina ancora da prendere','Medicinen är inte avbockad'),
  'Refill medicine':('Renouveler le médicament','Medicijn bijbestellen','Uzupełnij lek','Køb ny medicin','Reponer el medicamento','Ricompra la medicina','Köp ny medicin'),
