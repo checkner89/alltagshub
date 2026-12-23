@@ -199,3 +199,85 @@ async def test_calendars_stay_filtered_and_automations_can_call():
         await tal.hass.services.async_call('haushalt_planer','call_help',{'person':'person.otto'},blocking=True)
         await until(lambda:tal.pushes['ria'] and berg.pushes['alex'],'both'); await until(lambda:tal.rt['care']['help']['otto']['far'][0]['state']=='got','got')
         with pytest.raises(Exception): await tal.hass.services.async_call('haushalt_planer','call_help',{'person':'Nobody'},blocking=True)
+
+
+@asynccontextmanager
+async def three_homes():
+    async with async_test_home_assistant() as first,async_test_home_assistant() as second,async_test_home_assistant() as third:
+        rows=[Home(first),Home(second),Home(third)]
+        with patch.object(links,'address_ok',lambda ip,private:private):
+            for home,people in zip(rows,(['alex','kim'],['otto','ria'],['tina','uwe'])): await home.setup(people)
+            try: yield rows
+            finally:
+                for home in reversed(rows):
+                    if hasattr(home,'session'): await home.close()
+                for hass in (third,second,first): await hass.async_block_till_done(); await hass.async_stop(force=True)
+
+
+def picture(size=(1800,1200)):
+    import base64,io,random
+    from PIL import Image
+    noise=random.Random(4); small=Image.new('RGB',(120,80)); small.putdata([(noise.randrange(256),noise.randrange(256),noise.randrange(256)) for _ in range(9600)]); im=small.resize(size); exif=Image.Exif(); exif[0x010e]='Geheimer Ort'; out=io.BytesIO(); im.save(out,'JPEG',exif=exif,quality=95); return base64.b64encode(out.getvalue()).decode()
+
+
+async def test_photos_voice_and_a_shared_list(tmp_path):
+    import base64,pathlib
+    async with two_homes() as (berg,tal):
+        berg.hass.config.config_dir,tal.hass.config.config_dir=str(tmp_path/'berg'),str(tmp_path/'tal'); lid=await pair(berg,tal); room='l-'+lid
+        sent=await berg.do('alex','messages',action='send',room=room,text='Schau mal',media={'kind':'photo','data':picture()}); row=sent['open']['rows'][0]; assert row['media']['kind']=='photo' and row['media']['w']==1600
+        there=await until(lambda:next((x for x in tal.rt['messages']['rooms'][room]['rows'] if x['media']['have']),None),'photo'); mine=(await berg.do('alex','messages',action='media',room=room,id=row['id']))['media']; theirs=(await tal.do('otto','messages',action='media',room=room,id=row['id']))['media']
+        assert mine==theirs and mine['mime']=='image/jpeg' and len(mine['data'])>350000 and b'Geheimer' not in base64.b64decode(theirs['data']); assert 'data' not in str(there)
+        await tal.no('ria','messages',action='media',room=room,id=row['id'])
+        # Deleted for everyone also means the file is gone on both sides.
+        files=lambda home:list(pathlib.Path(home.hass.config.path('alltagshub_media','messages')).glob('*')); assert len(files(berg))==len(files(tal))==1
+        await berg.do('alex','messages',action='delete',room=room,id=row['id']); await until(lambda:not files(berg) and not files(tal),'files gone')
+        # Recorded while the line is down: it follows later.
+        voice={'kind':'voice','data':base64.b64encode(b'\x1a\x45\xdf\xa3'+bytes(range(256))*2000).decode(),'mime':'audio/webm;codecs=opus','secs':7.2}
+        with patch.object(link_service.LinkService,'serve',lambda self,ws:asyncio.sleep(0)):
+            await berg.service.lines[lid].ws.close(); await until(lambda:not berg.service.online() and not tal.service.online(),'down'); await tal.do('otto','messages',action='send',room=room,text='',media=voice)
+        await tal.do('otto','connected',action='retry'); await until(lambda:any(x.get('media',{}).get('have') for x in berg.rt['messages']['rooms'][room]['rows']),'voice',12); assert berg.rt['messages']['rooms'][room]['rows'][-1]['media']['secs']==7
+        for bad in ({'kind':'photo','data':'aGFsbG8='},{'kind':'file','data':'x'},'x',{'kind':'voice','data':voice['data'],'mime':'text/html','secs':3}): await berg.no('alex','messages',action='send',room=room,text='x',media=bad)
+        assert len(files(berg))==1
+        # A list of their own. The household shopping list stays out of it.
+        made=(await berg.do('alex','connected',action='list_save',link=lid,name='Weihnachten',kind='shopping',to=[peer(berg,lid)]))['list']; await berg.do('alex','connected',action='list_item',link=lid,id=made,item={'text':'Gans','who':'them'})
+        await until(lambda:'Gans' in str(tal.rt['links']),'list'); view=(await tal.do('otto','connected',action='read'))['links'][0]['lists'][0]; assert (view['name'],view['items'][0]['who'])==('Weihnachten','us'); assert (await tal.do('ria','connected',action='read'))['links'][0]['lists']==[]
+        await tal.do('otto','connected',action='list_done',link=lid,id=made,item=view['items'][0]['id'],on=True); await until(lambda:next(iter(berg.rt['links']['links'][lid]['lists'][made]['items'].values()))['done'],'ticked'); assert 'Gans' not in str(berg.rt['data'])+str(tal.rt['data'])
+        assert not any('Gans' in str(x.data) for x in tal.pushes['otto'])
+        await berg.no('kim','connected',action='list_done',link=lid,id=made,item=view['items'][0]['id'],on=False)
+        # An older version over there does not know lists or photos yet.
+        berg.rt['links']['links'][lid]['info']['caps']=['chat']; assert 'neuere Version' in await berg.no('alex','messages',action='send',room=room,text='',media=voice); assert 'neuere Version' in await berg.no('alex','connected',action='list_save',link=lid,name='x',kind='tasks',to=[peer(berg,lid)]); await berg.do('alex','messages',action='send',room=room,text='Text geht')
+
+
+async def test_a_circle_across_three_homes(tmp_path):
+    async with three_homes() as (berg,tal,see):
+        for home,name in ((berg,'berg'),(tal,'tal'),(see,'see')): home.hass.config.config_dir=str(tmp_path/name)
+        one=await pair(berg,tal)
+        invite=(await berg.do('alex','connected',action='invite',url=berg.url,private=True,name='Berg'))['invite']['text']; two=(await see.do('tina','connected',action='join',invite=invite,private=True,name='See'))['joined']
+        await berg.do('alex','connected',action='confirm',link=two,yes=True); await see.do('tina','connected',action='confirm',link=two,yes=True); await until(lambda:two in berg.service.online() and berg.rt['links']['links'][two]['state']=='active' and see.rt['links']['links'][two]['state']=='active','second line')
+        await see.do('tina','connected',action='member',link=two,person='tina',on=True); await until(lambda:berg.rt['links']['links'][two]['peers'],'tina')
+        far=[{'link':one,'peer':peer(berg,one)},{'link':two,'peer':peer(berg,two)}]
+        await berg.no('alex','messages',action='start',far=far,name='Fest'); await berg.do('alex','connected',action='member',link=two,person='alex',on=True)
+        rid=(await berg.do('alex','messages',action='start',people=['kim'],far=far,name='Fest'))['room']
+        for home,who in ((tal,'otto'),(see,'tina')):
+            await until(lambda:rid in home.rt['messages']['rooms'],'asked'); shown=next(x for x in (await home.do(who,'messages',action='read'))['rooms'] if x['id']==rid); assert shown['asked'] and {x['name'] for x in shown['circle']}=={'Alex','Kim','Otto','Tina'}
+            await home.no(who,'messages',action='open',room=rid); await home.no(who,'messages',action='send',room=rid,text='x')
+        await tal.no('ria','messages',action='circle_answer',room=rid,yes=True)
+        # Before anybody agreed, nothing leaves the house.
+        await berg.do('alex','messages',action='send',room=rid,text='Nur bei uns'); assert berg.rt['messages']['rooms'][rid]['rows'][0]['state']==''
+        await tal.do('otto','messages',action='circle_answer',room=rid,yes=True); await see.do('tina','messages',action='circle_answer',room=rid,yes=True)
+        await until(lambda:[x['state'] for x in berg.rt['messages']['rooms'][rid]['roster'].values()]==['in']*4,'all in'); await until(lambda:[x['state'] for x in tal.rt['messages']['rooms'][rid]['roster'].values()].count('in')==4,'told')
+        # Tal and See do not know each other. Berg passes on, with the right name and the photo.
+        sent=await tal.do('otto','messages',action='send',room=rid,text='Ich bringe Kuchen',media={'kind':'photo','data':picture((900,600))}); mid=sent['open']['rows'][-1]['id']
+        there=await until(lambda:next((x for x in see.rt['messages']['rooms'][rid]['rows'] if x['id']==mid and x['media']['have']),None),'passed on',10); assert there; row=(await see.do('tina','messages',action='open',room=rid))['open']['rows'][-1]; assert (row['name'],row['text'])==('Otto','Ich bringe Kuchen')
+        assert 'Nur bei uns' not in str(see.rt['messages'])+str(tal.rt['messages']); assert see.pushes['tina'] and 'Fest' in str(see.pushes['tina'][-1].data['title'])
+        assert (await see.do('tina','messages',action='media',room=rid,id=mid))['media']==(await tal.do('otto','messages',action='media',room=rid,id=mid))['media']
+        await see.do('tina','messages',action='react',room=rid,id=mid,emoji='👍'); await until(lambda:tal.rt['messages']['rooms'][rid]['rows'][-1]['re'],'reaction'); assert (await tal.do('otto','messages',action='open',room=rid))['open']['rows'][-1]['re'][0]['name']=='Tina'
+        await berg.do('alex','messages',action='send',room=rid,text='Super'); await until(lambda:berg.rt['messages']['rooms'][rid]['rows'][-1]['state']=='sent','both have it')
+        await tal.do('otto','messages',action='delete',room=rid,id=mid); await until(lambda:'Kuchen' not in str(see.rt['messages'])+str(berg.rt['messages']),'deleted everywhere')
+        # Tina leaves, Otto is taken out, and only the keeper may do that.
+        await see.no('tina','messages',action='circle_edit',room=rid,name='Anders'); await see.do('tina','messages',action='leave',room=rid); assert rid not in see.rt['messages']['rooms']; await until(lambda:len(messages_in(berg,rid))==3,'left')
+        await berg.do('alex','messages',action='send',room=rid,text='Ohne Tina'); await until(lambda:'Ohne Tina' in str(tal.rt['messages']),'still works'); assert 'Ohne Tina' not in str(see.rt['messages'])
+        key=next(k for k,x in berg.rt['messages']['rooms'][rid]['roster'].items() if x['name']=='Otto'); await berg.do('alex','messages',action='circle_edit',room=rid,name='Familie',remove=[key]); await until(lambda:tal.rt['messages']['rooms'][rid].get('closed'),'taken out'); await tal.no('otto','messages',action='send',room=rid,text='Noch da?')
+
+
+def messages_in(home,rid): return [x for x in home.rt['messages']['rooms'][rid]['roster'].values() if x['state']=='in']

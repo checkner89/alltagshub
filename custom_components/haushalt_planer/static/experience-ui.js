@@ -1100,10 +1100,10 @@ function workspaceSidebar(p,t,main,demo=false){
  applyCompact();
  const item=(key)=>{if(!items.has(key)||used.has(key))return null;used.add(key);const b=btn(p,'',()=>{if(p.busy||p.activeDialog)return;const target=[...nav.querySelectorAll('button[data-action]')].find(x=>demo?x.dataset.id===key:x.dataset.action===key);target?.click()});b.dataset.workspaceRoute=key;const label=aliases[key]||items.get(key);b.title=label;b.setAttribute('aria-label',label);b.append(workspaceSvg(p,key),el(p,'span',label));if(current===key)b.setAttribute('aria-current','page');b.disabled=p.busy;return b};
  const group=(title,keys)=>{const buttons=keys.map(item).filter(Boolean);if(buttons.length){const h=el(p,'div',title);h.className='workspace-sidebar-label';inner.append(h,...buttons)}};
- group(t('Alltag','Everyday'),['dashboard','my-tasks','todos',demo?'tasks':'catalog',demo?'calendar':'week','search','notifications']);
+ group(t('Alltag','Everyday'),['dashboard','my-tasks','todos','messages',demo?'tasks':'catalog',demo?'calendar':'week','search','notifications']);
  group(t('Küche & Einkauf','Kitchen & shopping'),['shopping','meals','recipes','pantry']);
  group(t('Zuhause','Home'),['maintenance','projects','inventory','vehicles','finance']);
- group(t('Familie','Family'),['family','medicine','cycle','people-view','challenges','rewards','stats']);
+ group(t('Familie','Family'),['family','connected','medicine','cycle','people-view','challenges','rewards','stats']);
  group(t('Meine Seiten','My pages'),[...items.keys()].filter(k=>k.startsWith('mypage')));
  group(t('Verwaltung','Manage'),['edit-ai']);
  const rest=[...items.keys()].filter(k=>!used.has(k)&&!['edit-general','settings'].includes(k));

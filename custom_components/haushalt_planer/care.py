@@ -26,8 +26,8 @@ DUE_WINDOW=240
 HELP_MINUTES=30
 MED_ACTION='ALLTAGSHUB_MED_'
 HELP_ACTION='ALLTAGSHUB_HELP_'
-ACTIONS=('list','save','delete','take','undo','restock','history','room_read','room_list','room_save','room_delete','help','help_done','alarm_save','room_reply','room_seen')
-CHILD_ACTIONS=('list','take','undo','room_read','help','help_done','room_reply','room_seen')
+ACTIONS=('list','save','delete','take','undo','restock','history','room_read','room_list','room_save','room_delete','help','help_done','alarm_save','room_reply','room_seen','room_media')
+CHILD_ACTIONS=('list','take','undo','room_read','help','help_done','room_reply','room_seen','room_media')
 # What may start a call for help, and what may be switched on when one arrives.
 BUTTON_DOMAINS=('button','input_button','event','binary_sensor','input_boolean','switch')
 ALARM_DOMAINS=('script','scene','switch','light','siren','button','input_button','input_boolean')

@@ -1882,7 +1882,7 @@ async def ws_care(hass,connection,msg):
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'care')
         if profile is None: return
-        from .link_service import room_extra,room_message
+        from .link_service import room_extra,room_media,room_message
         far=rt['link_service']
         now=dt_util.now(); data=rt['data']; names=people_names(data); user=connection.user
         person=linked_person(hass,data,user); child=profile['role']=='child'; breaks=rt.get('school_breaks',())
@@ -1912,7 +1912,7 @@ async def ws_care(hass,connection,msg):
             elif action=='room_save': care.save_room(updated,payload.get('person'),payload.get('room'),names,far.help_far(now))
             elif action=='room_delete': updated['rooms'].pop(payload.get('person'),None); updated['help'].pop(payload.get('person'),None)
             elif action=='alarm_save': care.save_alarm(updated,payload.get('alarm'),names,far.help_far(now))
-            elif action in ('room_read','help','help_done','room_reply','room_seen'):
+            elif action in ('room_read','help','help_done','room_reply','room_seen','room_media'):
                 who=payload.get('person') or person
                 if who not in updated['rooms'] or who not in names or child and who!=person: raise ValueError('Für diese Person ist keine Anzeige eingerichtet.')
                 if action=='help_done': over=updated['help'].pop(who,None)
@@ -1922,6 +1922,7 @@ async def ws_care(hass,connection,msg):
             if action=='history':
                 row=care.find(updated,payload.get('id'),user.id,person); result={'log':[{k:x[k] for k in ('id','slot','at','status','by_name')} for x in reversed(row['log'])]}
             elif action in ('room_save','room_list','room_delete','alarm_save'): result={'rooms':deepcopy(updated['rooms']),'alarm':deepcopy(care.alarm(updated)),'far':sorted(far.help_far(now)),'phones':sorted(care_services(hass,data))}
+            elif action=='room_media': result=await room_media(far,who,payload)
             elif action in ('room_read','help','help_done','room_reply','room_seen') or payload.get('room') is not None: result=None
             elif child: result={'medicines':[care.child_view(x,now) for x in updated['medicines'] if x['person']==person and x['self_take'] and x['kind']!='needed']}
             else: result={'medicines':[care.view(x,now,user.id,names) for x in updated['medicines'] if care.may_see(x,user.id,person)],'person':person or '','phones':sorted(care_services(hass,data))}

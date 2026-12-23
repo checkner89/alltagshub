@@ -8,7 +8,7 @@ import sys, types, unittest
 pkg=types.ModuleType('links_tests')
 pkg.__path__=[str(Path(__file__).resolve().parents[1]/'custom_components'/'haushalt_planer')]
 sys.modules[pkg.__name__]=pkg
-from links_tests import care,link_crypto as c,links as l,messages as m,stays as s
+from links_tests import care,link_crypto as c,link_lists as g,links as l,message_media as media,messages as m,stays as s
 
 BERLIN=ZoneInfo('Europe/Berlin')
 NOW=datetime(2026,12,21,9,0,tzinfo=BERLIN)  # a Monday
@@ -257,6 +257,88 @@ class Chat(unittest.TestCase):
         row=self.say('home','alex','Kuchen im Ofen'); room=self.store['rooms']['home']; m.react(room,row['id'],'kim','👍'); m.react(room,row['id'],'kim','❤️'); self.assertEqual(self.rows('home','kim')[0]['re'],[{'emoji':'❤️','mine':True,'name':'Kim'}]); self.assertRaises(ValueError,m.react,room,row['id'],'kim','<b>')
         self.assertEqual(len(m.search(self.store,'kim','kuchen',self.NAMES,{},{})),1); self.assertEqual(m.search(self.store,'mia','kuchen',self.NAMES,{},{}),[]); self.assertRaises(ValueError,m.search,self.store,'kim','k',self.NAMES,{},{}); self.assertRaises(ValueError,m.leave,self.store,room,'kim')
         self.assertRaises(ValueError,m.save_prefs,self.store,'kim',{'quick':['x'*121]}); self.assertRaises(ValueError,m.save_prefs,self.store,'kim',{'push':'loud'})
+
+
+class Circle(unittest.TestCase):
+    """Berg keeps a circle with Opa (Tal) and Tante (See). Tal and See do not know each other."""
+    ALEX,OPA,TANTE='a'*16,'f'*16,'e'*16
+    def setUp(self):
+        self.names={'alex':'Alex','kim':'Kim'}; self.links={'T':{'members':['alex'],'peers':{self.OPA:'Opa'},'home':'Tal','self':'Berg'},'S':{'members':['alex'],'peers':{self.TANTE:'Tante'},'home':'See','self':'Berg'}}
+        self.berg,self.tal=m.initial(),m.initial(); m.sync(self.berg,['alex','kim'],self.names,self.links)
+        self.room=m.start(self.berg,{'people':['kim'],'far':[{'link':'T','peer':self.OPA},{'link':'S','peer':self.TANTE}],'name':'Fest'},'alex',['alex','kim'],self.links,self.names)
+    def tell(self,lid='T',store=None): return m.take_circle(self.tal if store is None else store,'B',m.circle_out(self.room,lid,self.links,self.names),{self.OPA:'opa'}.get if lid=='T' else {self.TANTE:'tante'}.get,l.clip,NOW)
+    def key(self,name): return next(k for k,x in self.room['roster'].items() if x['name']==name)
+
+    def test_everybody_elsewhere_is_asked_first(self):
+        room,asked=self.tell(); self.assertEqual(asked,['opa']); self.assertEqual([(x['name'],x['home']) for x in room['roster'].values()],[('Alex','Berg'),('Kim','Berg'),('Opa',''),('Tante','See')]); self.assertNotIn(self.TANTE,str(room))
+        self.assertRaises(ValueError,m.find,self.tal,room['id'],'opa'); self.assertTrue(m.find(self.tal,room['id'],'opa',True)); shown=m.overview(self.tal,'opa',{'opa':'Opa'},{'B':'Berg'},{},NOW)[0]; self.assertEqual((shown['asked'],shown['unread'],len(shown['circle']),shown['keeper']),(True,1,4,False))
+        self.assertEqual(m.circle_links(self.room),[]); self.assertEqual(m.key_of(self.room,link='T',peer=self.OPA),'')
+        self.assertEqual(self.tell()[1],[]); m.answer_circle(self.tal,room,'opa',True,NOW); self.assertTrue(m.find(self.tal,room['id'],'opa')); self.assertRaises(ValueError,m.answer_circle,self.tal,room,'opa',True,NOW)
+
+    def test_a_message_counts_once_every_home_has_it(self):
+        for name in ('Opa','Tante'): self.room['roster'][self.key(name)]['state']='in'
+        row=m.send(self.room,'alex','Alex','Hallo','',NOW); self.assertEqual((row['state'],row['left']),('wait',['S','T'])); m.mark(self.berg,row['id'],'sent','T'); self.assertEqual(row['state'],'wait'); m.mark(self.berg,row['id'],'sent','S'); self.assertEqual(row['state'],'sent')
+        row=m.send(self.room,'alex','Alex','Noch','',NOW); m.mark(self.berg,row['id'],'failed','T'); m.mark(self.berg,row['id'],'sent','S'); self.assertEqual(row['state'],'failed')
+        got=m.receive(self.room,{'id':'c'*24,'at':m.stamp(NOW),'text':'Ich auch'},self.key('Opa'),'Opa',0,later(minutes=1)); self.assertEqual(m.rows_view(self.berg,self.room,'kim',self.names,{})['rows'][-1]['name'],'Opa'); self.assertEqual(got['state'],'')
+
+    def test_taken_out_and_ended(self):
+        room,_=self.tell(); m.answer_circle(self.tal,room,'opa',True,NOW); self.room['roster'][self.key('Opa')]['state']='in'
+        self.assertRaises(ValueError,m.edit_circle,room,{'name':'x'},'opa',['opa'],{},{}); m.edit_circle(self.room,{'name':'Weihnachten','remove':[self.key('Tante')]},'alex',['alex','kim'],self.links,self.names)
+        self.assertTrue(m.circle_out(self.room,'S',self.links,self.names)['gone']); self.tell(); self.assertEqual(room['name'],'Weihnachten')
+        m.leave(self.berg,self.room,'alex'); self.assertEqual(self.room['members'],['kim']); m.leave(self.berg,self.room,'kim'); self.room['told']['T']='x'; m.sync(self.berg,['alex','kim'],self.names,self.links); self.assertIn(self.room['id'],self.berg['rooms'])
+        self.tell(); self.assertTrue(room['closed']); self.assertTrue(m.find(self.tal,room['id'],'opa')); self.room['told']['T']='gone'; m.sync(self.berg,['alex','kim'],self.names,self.links); self.assertNotIn(self.room['id'],self.berg['rooms'])
+
+    def test_a_lost_connection_and_a_switch(self):
+        self.room['roster'][self.key('Opa')]['state']='in'; m.sync(self.berg,['alex','kim'],self.names,{k:{'members':[],'peers':{},'off':True} for k in 'TS'}); self.assertEqual(self.room['roster'][self.key('Opa')]['state'],'in')
+        m.drop_link(self.berg,'T'); self.assertEqual(self.room['roster'][self.key('Opa')]['state'],'out'); m.sync(self.berg,['alex'],{'alex':'Alex'},{'S':self.links['S']}); self.assertEqual(self.room['members'],['alex'])
+
+    def test_no_and_junk(self):
+        room,_=self.tell(); m.answer_circle(self.tal,room,'opa',False,NOW); self.assertEqual(self.tal['rooms'],{})
+        for bad in ({'id':'x'},{'id':'c-'+'0'*16},{'id':'c-'+'0'*16,'roster':'x'},{'id':'c-'+'0'*16,'roster':[{'key':'1'*16,'name':'X','state':'in','to':'?'}]}): self.assertEqual(m.take_circle(self.tal,'B',bad,{}.get,l.clip,NOW),(None,[]))
+        self.assertRaises(ValueError,m.start,self.berg,{'far':[{'link':'T','peer':self.OPA},{'link':'S','peer':self.TANTE}],'name':'Fest'},'kim',['alex','kim'],self.links,self.names)
+        # One person alone is a conversation of two, not a circle.
+        self.assertEqual(m.start(self.berg,{'far':[{'link':'T','peer':self.OPA}]},'alex',['alex'],self.links,self.names)['kind'],'pair')
+
+
+class Media(unittest.TestCase):
+    def photo(self,size=(2400,1200)):
+        import base64,io
+        from PIL import Image
+        im=Image.new('RGB',size,(20,90,80)); exif=Image.Exif(); exif[0x010e]='Geheimer Ort'; out=io.BytesIO(); im.save(out,'JPEG',exif=exif); return base64.b64encode(out.getvalue()).decode()
+    def test_photo_is_written_anew(self):
+        raw,meta=media.new_photo(self.photo()); self.assertNotIn(b'Geheimer',raw); self.assertEqual((meta['w'],meta['h'],meta['kind']),(1600,800,'photo')); self.assertTrue(media.fits(media.described(meta),raw)); self.assertFalse(media.fits(meta,raw+b'x'))
+        for bad in ('','%%%','aGFsbG8=',None): self.assertRaises(ValueError,media.new_photo,bad)
+        for change in ({'mime':'text/html'},{'id':'../x'},{'size':0},{'size':10**9},{'sum':'x'},{'kind':'file'},{'w':0}): self.assertIsNone(media.described({**meta,**change}))
+    def test_voice(self):
+        import base64
+        sound=base64.b64encode(b'\x1a\x45\xdf\xa3'+b'0'*100).decode(); raw,meta=media.new_voice(sound,'audio/webm;codecs=opus',3.4); self.assertEqual((meta['mime'],meta['secs']),('audio/webm',3)); self.assertTrue(media.fits(media.described(meta),raw))
+        for args in ((sound,'audio/mp4',3),(sound,'audio/webm',500),(sound,'audio/webm',0),(sound,'text/html',3),('','audio/webm',3)): self.assertRaises(ValueError,media.new_voice,*args)
+    def test_files_and_conversation(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            files=media.Files(folder+'/m'); raw,meta=media.new_photo(self.photo((40,30))); files.save(meta['id'],raw); self.assertEqual(files.read(meta['id'],2,5),raw[2:7]); self.assertRaises(ValueError,files.read,'../../etc'); self.assertRaises(ValueError,files.read,'0'*24)
+            store=m.initial(); m.sync(store,['alex','kim'],{'alex':'Alex','kim':'Kim'},{}); room=store['rooms']['home']; row=m.send(room,'alex','Alex','','',NOW,meta); self.assertEqual(m.files(store),{meta['id']}); self.assertEqual(m.rows_view(store,room,'kim',{'alex':'Alex','kim':'Kim'},{})['rows'][0]['media'],{'id':meta['id'],'kind':'photo','w':40,'h':30,'secs':0,'have':True})
+            self.assertRaises(ValueError,m.send,room,'alex','Alex','','',NOW); m.delete(room,row['id'],'alex'); self.assertEqual(m.files(store),set()); files.sweep(set()); self.assertEqual((files.used,list(files.path.iterdir())),(0,[]))
+
+
+class Lists(unittest.TestCase):
+    def setUp(self): self.x,self.y={},{}; self.row,_=self.do('list_save',name='Weihnachten',kind='shopping',to=['p'])
+    def do(self,action,side='host',now=NOW,**payload): row,news=g.change(self.x if side=='host' else self.y,action,payload,side,'alex' if side=='host' else 'opa','Alex' if side=='host' else 'Opa',['alex','opa'],['p'],now); return row,news
+    def across(self,back=False,now=NOW):
+        import json
+        source,target=(self.y,self.x) if back else (self.x,self.y); row=source[self.row['id']]; return g.merge(target,json.loads(json.dumps(g.outgoing(row))),'host' if back else 'guest',['opa'],['p'],now)
+    def test_both_add_and_tick(self):
+        rid=self.row['id']; self.assertEqual(self.across()[1],'list'); self.assertEqual(self.do('list_item',id=rid,item={'text':'Gans','who':'them'})[1],'list_for'); self.assertEqual(self.across()[1],'list_for'); self.assertEqual(self.across()[1],'')
+        view=g.view(self.y[rid],'guest')['items'][0]; self.assertEqual((view['text'],view['who'],view['by']),('Gans','us','Alex')); self.do('list_done','guest',later(minutes=1),id=rid,item=view['id'],on=True); self.across(True); self.assertTrue(g.view(self.x[rid],'host')['items'][0]['done'])
+        # Both change the same entry during an outage: the newer change wins on both sides.
+        self.do('list_item',now=later(minutes=2),id=rid,item_id=view['id'],item={'text':'Ente'}); self.do('list_item','guest',later(minutes=3),id=rid,item_id=view['id'],item={'text':'Pute'}); self.across(); self.across(True); self.assertEqual([next(iter(z[rid]['items'].values()))['text'] for z in (self.x,self.y)],['Pute','Pute'])
+        self.do('list_clear',now=later(minutes=4),id=rid); self.across(); self.assertEqual(g.view(self.y[rid],'guest')['items'],[]); self.assertNotIn('Pute',str(self.y))
+    def test_end_and_limits(self):
+        rid=self.row['id']; self.across(); self.assertRaises(ValueError,g.find,self.x,rid,'kim'); self.assertRaises(ValueError,self.do,'list_delete',id=rid); self.assertEqual(self.do('list_delete',id=rid,confirmation='DELETE_LIST')[1],'list_gone'); self.assertEqual(self.across()[1],'list_gone'); self.assertEqual(self.across(True)[1],'')
+        for bad in ({'name':'','kind':'tasks','to':['p']},{'name':'x','kind':'x','to':['p']},{'name':'x','kind':'tasks','to':[]},{'name':'x','kind':'tasks','to':['q']}): self.assertRaises(ValueError,self.do,'list_save',**bad)
+        for bad in (None,{},{'id':'0'*24},{'id':'0'*24,'kind':'tasks','name':'x','v':1,'items':{'1'*16:{'text':'x'*500,'who':'','due':'','done':0,'by':'','at':1,'v':1}}},{'id':'0'*24,'kind':'tasks','name':'x','v':1,'items':{'../x':{}}}): self.assertRaises((ValueError,AttributeError),g.merge,self.y,bad,'guest',['opa'],['p'],NOW)
+    def test_dates_only_for_things_to_do(self):
+        row,_=self.do('list_save',name='Umzug',kind='tasks',to=['p']); self.do('list_item',id=row['id'],item={'text':'Kisten','due':'2026-12-27'}); self.assertEqual(g.view(row,'host')['items'][0]['due'],'2026-12-27'); self.assertRaises(ValueError,self.do,'list_item',id=row['id'],item={'text':'x','due':'morgen'})
 
 
 class Stays(unittest.TestCase):

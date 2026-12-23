@@ -80,7 +80,7 @@ def can_endpoint(profile,endpoint,payload=None):
     if role in ("guest","child") and endpoint=="private" and p.get("module")=="family" and p.get("action")=="circle":
         return p.get("op") in ("list","open", "check" if role=="child" else "ack")
     # A child sees and ticks off only their own doses and their own display. care.py checks the person.
-    if role=="child" and endpoint=="care": return p.get("action") in ("list","take","undo","room_read","help","help_done","room_reply","room_seen")
+    if role=="child" and endpoint=="care": return p.get("action") in ("list","take","undo","room_read","help","help_done","room_reply","room_seen","room_media")
     # Only when an adult of the household switched messages on for this child.
     if role=="child" and endpoint=="messages": return profile.get("child_messages") is True
     if role in RESTRICTED:

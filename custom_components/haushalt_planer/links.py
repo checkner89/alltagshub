@@ -16,7 +16,7 @@ import re
 import secrets
 from urllib.parse import urlsplit
 from uuid import uuid4
-from . import care,link_crypto as crypto,stays
+from . import care,link_crypto as crypto,link_lists,stays
 
 KINDS=('care','help','calendar')
 MAX_LINKS=10
@@ -38,7 +38,7 @@ OPEN_AFTER=(0,15,30,60,120,240)
 HELP_ACTION='ALLTAGSHUB_FAR_'
 ANSWERS=('coming','calling')
 TELL={'open':60,'skipped':True,'taken':False,'lost':True,'low':True}
-CAPS=('care','help','calendar','chat','stay')
+CAPS=('care','help','calendar','chat','stay','list','media','circle')
 
 
 def initial(): return {'schema':1,'links':{},'calls':{},'notes':[]}
@@ -137,7 +137,7 @@ def add_link(store,role,url,private_net,private,peer,name,peer_name,now):
     own=crypto.public_of(private); lid=crypto.link_id(own,peer)
     store['links'][lid]={'id':lid,'role':role,'url':url,'private':private_net is True,'key':private,'peer':peer,'number':crypto.compare_number(own,peer),
         'self_name':name,'name':'','peer_name':clip(peer_name,60) or 'Alltagshub','state':'pending','me_ok':False,'peer_ok':False,'created':stamp(now),'ended':'',
-        'members':{},'peers':[],'shares':{},'inbox':{},'got':0,'sent':0,'outbox':[],'seen':[],'nudges':[],'stays':{},'log':[],'last':'','lost_told':'','info':{}}
+        'members':{},'peers':[],'shares':{},'inbox':{},'got':0,'sent':0,'outbox':[],'seen':[],'nudges':[],'stays':{},'lists':{},'log':[],'last':'','lost_told':'','info':{}}
     return store['links'][lid]
 
 
@@ -571,6 +571,7 @@ def view(store,link,user_id,person,adults,names,now,online,admin):
         'inbox':[inbox_view(link,x,mid,now,down) for x in link['inbox'].values() if mid and mid in x['to']],
         'log':[{k:x[k] for k in ('at','kind','what','by','to')}|{'name':names.get(x['person'],'')} for x in reversed(link['log']) if x['owner']==user_id][:50],
         'stays':[stays.view(plan,link['role'],now) for plan in link['stays'].values() if stays.may_see(plan,person)],
+        'lists':[link_lists.view(x,link['role']) for x in link['lists'].values() if link_lists.may_see(x,person)],
         'calls':[call_view(x,now) for x in store['calls'].values() if x['link']==link['id'] and person in x['to'] and call_active(x,now)],
         **({'number':link['number'][:3]+' '+link['number'][3:],'url':link['url'] if link['role']=='guest' else '','dials':link['role']=='guest','private':link['private']} if admin else {})}
 

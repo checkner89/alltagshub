@@ -2,7 +2,7 @@
 
 One home is reachable from outside and waits. The other one dials out and keeps the line open, so
 it needs no open port. Both ends encrypt with their own keys on top of HTTPS. The rules live in
-links.py, messages.py and stays.py; this file only moves data and talks to Home Assistant.
+links.py, messages.py, stays.py and link_lists.py; this file only moves data and talks to Home Assistant.
 """
 import asyncio
 import base64
@@ -30,7 +30,7 @@ from homeassistant.helpers.network import NoURLAvailableError,get_url
 from homeassistant.util import dt as dt_util
 
 from . import (DOMAIN,authorize,care_push,care_services,identified_events,linked_person,people_names,person_languages,share_people,
-    access_policy as policy,calendar_privacy as privacy,care,link_crypto as crypto,links,messages,stays)
+    access_policy as policy,calendar_privacy as privacy,care,link_crypto as crypto,link_lists,links,message_media as media,messages,stays)
 from .entity import CARE_SIGNAL
 from .planner import clean_reminder,preferences,quiet_at
 from .push_texts import tx
@@ -64,7 +64,7 @@ def client(private):
 
 class Line:
     """One open connection to one home."""
-    def __init__(self,lid,ws,session): self.lid,self.ws,self.session=lid,ws,session; self.lock=asyncio.Lock(); self.shares=''; self.info=''; self.queued=set(); self.introduced=self.greeted=False; self.count=0; self.minute=0
+    def __init__(self,lid,ws,session): self.lid,self.ws,self.session=lid,ws,session; self.lock=asyncio.Lock(); self.shares=''; self.info=''; self.queued=set(); self.introduced=self.greeted=False; self.count=0; self.minute=0; self.parts={}; self.fetching=False
     async def send(self,message):
         async with self.lock:
             if not self.ws.closed: await self.ws.send_bytes(self.session.seal(message))
@@ -77,7 +77,7 @@ class Line:
 class LinkService:
     def __init__(self,hass,rt):
         self.hass,self.rt=hass,rt; self.lines={}; self.dialers={}; self.wake={}; self.invites=links.Invites(); self.listeners={}; self.guests=0
-        self.tries=[]; self.events={}; self.events_at={}; self.errors={}; self.stop_buttons=None; self.watched=(); self.closed=False; self.open=set()
+        self.tries=[]; self.events={}; self.events_at={}; self.errors={}; self.stop_buttons=None; self.watched=(); self.closed=False; self.open=set(); self.files=None
 
     # ---- basics --------------------------------------------------------------------------------
     @property
@@ -97,12 +97,15 @@ class LinkService:
     async def commit(self,store=None,chat=None):
         """Saves what differs. The caller holds the lock."""
         if store is not None and store!=self.store: await self.rt['links_store'].async_save(store); self.rt['links']=store
-        if chat is not None and chat!=self.chat: await self.rt['messages_store'].async_save(chat); self.rt['messages']=chat
+        if chat is not None and chat!=self.chat:
+            old=messages.files(self.chat)-messages.files(chat); await self.rt['messages_store'].async_save(chat); self.rt['messages']=chat
+            # A deleted photo is gone at once, not some time later.
+            if old and self.files: await self.hass.async_add_executor_job(self.files.drop,old)
         self.changed()
 
     def homes(self): return {k:links.title(x) for k,x in self.store['links'].items() if x['state']=='active'}
     def peers(self): return {k:{p['id']:p['name'] for p in x['peers']} for k,x in self.store['links'].items() if x['state']=='active'}
-    def link_rooms(self,store=None): return {k:{'members':list(x['members']),'peers':{p['id']:p['name'] for p in x['peers']}} for k,x in (store or self.store)['links'].items() if x['state']=='active'} if preferences(self.rt['data'])['connected_enabled'] else {k:{'members':[],'peers':{}} for k in (store or self.store)['links']}
+    def link_rooms(self,store=None): return {k:{'members':list(x['members']),'peers':{p['id']:p['name'] for p in x['peers']},'home':x['peer_name'],'self':x['self_name']} for k,x in (store or self.store)['links'].items() if x['state']=='active'} if preferences(self.rt['data'])['connected_enabled'] else {k:{'members':[],'peers':{},'off':True} for k in (store or self.store)['links']}
 
     async def chat_people(self):
         """Adults with an account, children an adult allowed it for, and people with a display that shows messages."""
@@ -126,6 +129,13 @@ class LinkService:
     # ---- lifecycle -----------------------------------------------------------------------------
     def start(self):
         self.refresh(); self.watch_buttons()
+        async def tidy(): await self.hass.async_add_executor_job((await self.storage()).sweep,messages.files(self.chat))
+        if messages.files(self.chat): self.spawn(tidy(),'alltagshub message files')
+
+    async def storage(self):
+        """The folder for photos and voice messages. It only exists once somebody sent one."""
+        if self.files is None: self.files=await self.hass.async_add_executor_job(media.Files,self.hass.config.path('alltagshub_media','messages'))
+        return self.files
 
     def refresh(self):
         """Dial where needed, hang up where a connection is gone or the area is switched off."""
@@ -176,7 +186,7 @@ class LinkService:
                 for link in list(store['links'].values()):
                     if link['id'] in self.online(): link['last']=links.stamp(clock)
                     for late in links.expire(link,clock):
-                        if late['m'].get('t')=='msg': messages.mark(chat,late['m']['id'],'failed')
+                        if late['m'].get('t')=='msg': messages.mark(chat,late['m']['id'],'failed',link['id'])
                     old=links.moment(link['ended'] or link['created'])
                     if link['state']=='ended' and dt_util.utcnow()-old>timedelta(days=links.FAREWELL_DAYS) or link['state']=='pending' and dt_util.utcnow()-old>timedelta(hours=links.PENDING_HOURS): del store['links'][link['id']]; continue
                     for plan in link['stays'].values():
@@ -305,9 +315,72 @@ class LinkService:
             rows=links.outgoing(link,self.rt['care'],self.names(),dt_util.now(),self.events,self.help_people()); mark=links.digest(rows); send=None
             if everything or mark!=line.shares:
                 store=deepcopy(self.store); mine=store['links'][lid]; mine['sent']=max(mine['sent']+1,int(dt_util.utcnow().timestamp()*1000)); send={'t':'shares','n':mine['sent'],'rows':rows}; await self.commit(store); line.shares=mark
+            await self.tell_circles(lid)
             waiting=[dict(x) for x in self.store['links'][lid]['outbox'] if x['id'] not in line.queued]; line.queued.update(x['id'] for x in waiting)
         if send: await line.send(send)
         for x in waiting: await line.send({'t':'q','id':x['id'],'m':x['m']})
+        if self.wanted(lid): self.spawn(self.fetch(lid),'alltagshub message files')
+
+    async def tell_circles(self,lid):
+        """Who takes part in a circle kept here. Sent again whenever it changed. The caller holds the lock."""
+        if not preferences(self.rt['data'])['messages_enabled']: return
+        store,chat=deepcopy(self.store),deepcopy(self.chat); names=self.names(); rooms=self.link_rooms(store); messages.sync(chat,await self.chat_people(),names,rooms)
+        for room in list(chat['rooms'].values()):
+            if room['kind']!='circle' or room['link'] or lid not in room['told'] and not any(x['link']==lid and x['state']!='out' for x in room['roster'].values()): continue
+            message=messages.circle_out(room,lid,rooms,names); mark='gone' if message['gone'] else links.digest(message)
+            if room['told'].get(lid)==mark: continue
+            room['told'][lid]=mark; links.enqueue(store['links'][lid],message,dt_util.now(),60*24*30)
+        await self.commit(store,chat)
+
+    # ---- photos and voice messages -------------------------------------------------------------
+    def wanted(self,lid):
+        """What was announced by this home but has not arrived yet."""
+        edge=messages.stamp(dt_util.now()-timedelta(days=messages.FAIL_DAYS)); out=[]
+        if not preferences(self.rt['data'])['messages_enabled']: return out
+        for room in self.chat['rooms'].values():
+            if room['link']!=lid and not (room['kind']=='circle' and not room['link']): continue
+            for x in room['rows']:
+                if x.get('media') and not x['media']['have'] and x['at']>edge and (room['link']==lid or room['roster'].get(x['from'][1:],{}).get('link')==lid): out.append(dict(x['media']))
+        return out
+
+    async def fetch(self,lid):
+        line=self.lines.get(lid)
+        if line is None or line.fetching: return
+        line.fetching=True; got=[]
+        try:
+            files=await self.storage()
+            for meta in self.wanted(lid):
+                raw=b''
+                while len(raw)<meta['size']:
+                    key=(meta['id'],len(raw)); line.parts[key]=asyncio.get_running_loop().create_future()
+                    try:
+                        await line.send({'t':'part','id':meta['id'],'off':len(raw)})
+                        async with asyncio.timeout(30): piece=await line.parts[key]
+                    finally: line.parts.pop(key,None)
+                    if not piece: break
+                    raw+=piece
+                if not raw or not await self.hass.async_add_executor_job(media.fits,meta,raw): continue
+                await self.hass.async_add_executor_job(files.save,meta['id'],raw)
+                async with self.rt['lock']:
+                    chat=deepcopy(self.chat); found=[x for room in chat['rooms'].values() for x in room['rows'] if x.get('media') and x['media']['id']==meta['id']]
+                    for x in found: x['media']['have']=True
+                    if found: await self.commit(None,chat); got.append(meta['id'])
+                    else: await self.hass.async_add_executor_job(files.drop,[meta['id']])
+        except (TimeoutError,ClientError,OSError,RuntimeError,ValueError): pass
+        finally: line.fetching=False
+        # Homes in the same circle can fetch it now.
+        if got:
+            for other in {k for room in self.chat['rooms'].values() if room['kind']=='circle' and not room['link'] and any(x.get('media') and x['media']['id'] in got for x in room['rows']) for k in messages.circle_links(room,lid)}:
+                if other in self.lines:
+                    with suppress(ClientError,OSError,RuntimeError,ConnectionError): await self.lines[other].send({'t':'ready'})
+
+    async def give_part(self,line,message):
+        """One piece of a file, only to a home that received the message it belongs to."""
+        mid=links.ident(message.get('id')); start=message.get('off'); raw=b''
+        meta=next((x['media'] for room in self.chat['rooms'].values() if room['link']==line.lid or room['kind']=='circle' and not room['link'] and line.lid in messages.circle_links(room) for x in room['rows'] if x.get('media') and x['media']['id']==mid and x['media']['have']),None) if mid and preferences(self.rt['data'])['messages_enabled'] else None
+        if meta and type(start) is int and 0<=start<meta['size']:
+            with suppress(ValueError): raw=await self.hass.async_add_executor_job((await self.storage()).read,mid,start,media.PART)
+        await line.send({'t':'data','id':mid,'off':start if type(start) is int else 0,'b':base64.b64encode(raw).decode('ascii')})
 
     def push_out(self,lid): 
         async def run():
@@ -326,6 +399,16 @@ class LinkService:
         lid=line.lid; kind=message['t']; after=[]; answer=None; drop=False; greet=False; flush=False; clock=dt_util.now()
         if kind=='ping': await line.send({'t':'pong'}); return True
         if kind=='pong': return True
+        if kind in ('part','data','ready'):
+            if self.store['links'].get(lid,{}).get('state')!='active': return True
+            if kind=='part': await self.give_part(line,message)
+            elif kind=='ready': self.spawn(self.fetch(lid),'alltagshub message files')
+            else:
+                waiting=line.parts.get((message.get('id'),message.get('off'))) if isinstance(message.get('id'),str) and type(message.get('off')) is int else None
+                if waiting and not waiting.done():
+                    try: waiting.set_result(base64.b64decode(message.get('b') or '',validate=True)[:media.PART])
+                    except (ValueError,TypeError): waiting.set_result(b'')
+            return True
         async with self.rt['lock']:
             store,chat=deepcopy(self.store),deepcopy(self.chat); link=store['links'].get(lid)
             if link is None: return False
@@ -346,7 +429,7 @@ class LinkService:
                 elif kind=='got':
                     ids=message.get('ids')
                     for x in links.confirm(link,ids if isinstance(ids,list) else []):
-                        if x['m'].get('t')=='msg': messages.mark(chat,x['m']['id'],'sent')
+                        if x['m'].get('t')=='msg': messages.mark(chat,x['m']['id'],'sent',lid)
                 elif kind=='q' and links.ident(message.get('id')) and isinstance(message.get('m'),dict):
                     answer={'t':'got','ids':[message['id']]}
                     if links.first_time(link,message['id']):
@@ -384,10 +467,19 @@ class LinkService:
             plan,news=stays.merge(link['stays'],message.get('plan'),link['role'],mine,[frm] if frm in peers else [],clock)
             if news=='send': links.enqueue(link,self.stay_message(link,plan,''),clock,60*24*30)
             return [self.push_stay(links.title(link),deepcopy(plan),news)] if plan and news not in ('','send') else []
+        if kind=='list':
+            mine=[p for x in message.get('to',[]) if isinstance(x,str) and (p:=links.person_of(link,x))]; frm=message.get('from')
+            row,news=link_lists.merge(link['lists'],message.get('list'),link['role'],mine,[frm] if frm in peers else [],clock)
+            if news=='send': links.enqueue(link,self.list_message(link,row,''),clock,60*24*30)
+            return [self.push_list(links.title(link),deepcopy(row),news)] if row and news not in ('','send') else []
         if not preferences(self.rt['data'])['messages_enabled']: return []
+        messages.sync(chat,await self.chat_people(),names,self.link_rooms(store))
+        if kind=='circle':
+            asked=messages.take_circle(chat,lid,message,lambda x:links.person_of(link,x),links.clip,clock)
+            return [self.push_circle(asked[0]['name'],links.title(link),asked[1])] if asked[1] else []
+        if message.get('room')=='c' or kind=='circle_answer': return await self.take_circle(store,chat,link,message,clock)
         sender=message.get('from')
         if sender not in peers: return []
-        messages.sync(chat,await self.chat_people(),names,self.link_rooms(store))
         def room():
             if message.get('room')=='l': return chat['rooms'].get('l-'+lid)
             person=links.person_of(link,message.get('to'))
@@ -395,14 +487,63 @@ class LinkService:
             return next((x for x in chat['rooms'].values() if x['kind']=='pair' and x['link']==lid and x['peer']==sender and x['members']==[person]),None) or (messages.start(chat,{'link':lid,'peer':sender},person,list(names),self.link_rooms(store)) if kind=='msg' else None)
         place=room()
         if place is None or not place['members']: return []
+        return self.apply(store,chat,link,place,message,sender,peers[sender],clock)[0]
+
+    def apply(self,store,chat,link,place,message,sender,name,clock):
+        """Puts one message, reaction, deletion or receipt into a conversation. Returns (jobs, whether it counted)."""
+        kind=message.get('t')
         if kind=='msg':
-            row=messages.receive(place,message,sender,peers[sender],link['info'].get('skew',0),clock)
-            return [self.push_message(place['id'],dict(row))] if row else []
+            # The same file twice would let one home overwrite what another one sent.
+            if isinstance(message.get('media'),dict) and message['media'].get('id') in messages.files(chat): return [],False
+            row=messages.receive(place,message,sender,name,link['info'].get('skew',0),clock)
+            return ([self.push_message(place['id'],dict(row)),*([self.fetch(link['id'])] if row.get('media') else [])],True) if row else ([],False)
         with suppress(ValueError):
             if kind=='msg_del': messages.delete(place,message.get('id'),'~'+sender)
             elif kind=='msg_re': messages.react(place,message.get('id'),'~'+sender,message.get('emoji'))
             elif kind=='msg_seen': place['peer_seen'][sender]=max(place['peer_seen'].get(sender,''),messages.row_of(place,message.get('id'))['at'])
-        return []
+            return [],True
+        return [],False
+
+    async def take_circle(self,store,chat,link,message,clock):
+        """Something for a circle: answers and messages for the one kept here, passed on messages for others."""
+        room=chat['rooms'].get(message.get('circle')) if isinstance(message.get('circle'),str) else None; lid=link['id']
+        if room is None or room['kind']!='circle': return []
+        if room['link']==lid:
+            key=message.get('key'); who=room['roster'].get(key) if isinstance(key,str) else None
+            if who is None or who['person'] or not room['members']: return []
+            return self.apply(store,chat,link,room,message,key,who['name'],clock)[0]
+        if room['link'] or room['gone']: return []
+        peer=message.get('from')
+        if message.get('t')=='circle_answer':
+            for x in room['roster'].values():
+                if x['link']==lid and x['peer']==peer and x['state']!='out': x['state']='in' if message.get('yes') is True else 'out'
+            return [self.push_links([*room['told'],lid])]
+        key=messages.key_of(room,link=lid,peer=peer)
+        if not key: return []
+        jobs,good=self.apply(store,chat,link,room,message,key,room['roster'][key]['name'],clock)
+        if good:
+            passed={k:message[k] for k in ('t','id','text','reply','emoji','media') if k in message}|{'at':next((x['at'] for x in room['rows'] if x['id']==message.get('id')),messages.stamp(clock)),'room':'c','circle':room['id'],'key':key}
+            others=messages.circle_links(room,lid)
+            for other in others: links.enqueue(store['links'][other],dict(passed),clock,messages.FAIL_DAYS*24*60)
+            jobs=[*jobs,self.push_links(others)]
+        return jobs
+
+    async def push_links(self,lids):
+        for lid in dict.fromkeys(lids): self.push_out(lid)
+
+    def send_far(self,store,room,person,message,clock,minutes=messages.FAIL_DAYS*24*60):
+        """Queues something this person wrote for every other home of the conversation. Returns their connections."""
+        if room['kind']=='circle' and not room['link']:
+            key=messages.key_of(room,person); targets=messages.circle_links(room) if key else []
+            for lid in targets: links.enqueue(store['links'][lid],{**message,'room':'c','circle':room['id'],'key':key},clock,minutes)
+            return set(targets)
+        link=store['links'].get(room['link']) if room['link'] else None
+        if link is None: return set()
+        links.enqueue(link,{**message,'from':links.member_id(link,person),**({'room':'c','circle':room['id']} if room['kind']=='circle' else {'room':'l'} if room['kind']=='link' else {'room':'p','to':room['peer']})},clock,minutes); return {link['id']}
+
+    def needs(self,store,lids,cap):
+        """Older versions on the other side do not know everything."""
+        if any(cap not in store['links'][lid]['info'].get('caps',[]) for lid in lids if lid in store['links']): raise ValueError('Der andere Haushalt braucht dafür eine neuere Version von Alltagshub.')
 
     # ---- help ----------------------------------------------------------------------------------
     def help_people(self): return care.callers(self.rt['care'])
@@ -503,8 +644,8 @@ class LinkService:
         names,homes,peers=self.names(),self.homes(),self.peers(); languages=person_languages(self.hass,self.rt['data']); known=set(await self.chat_people())
         sender=peers.get(room['link'],{}).get(row['from'][1:],row['name']) if row['from'].startswith('~') else names.get(row['from'],row['name'])
         for x in messages.push_rows(self.chat,room,row,names,peers,dt_util.now(),{k:v for k,v in care_services(self.hass,self.rt['data']).items() if k in known},self.quiet):
-            lang=languages.get(x['to'],'en'); place=homes.get(room['link'],'') or (room['name'] if room['kind']=='group' else '')
-            await care_push(self.hass,x['service'],sender+(' ('+place+')' if place else ''),x['text'] or tx(lang,'Neue Nachricht','New message'),{'tag':'alltagshub-chat-'+rid,'channel':'Alltagshub','url':'/haushalt_planer','clickAction':'/haushalt_planer'})
+            lang=languages.get(x['to'],'en'); place=room['name'] if room['kind'] in ('group','circle') else homes.get(room['link'],'')
+            await care_push(self.hass,x['service'],sender+(' ('+place+')' if place else ''),x['text'] or ({'photo':tx(lang,'Neues Foto','New photo'),'voice':tx(lang,'Neue Sprachnachricht','New voice message')}[row['media']['kind']] if row.get('media') else '') or tx(lang,'Neue Nachricht','New message'),{'tag':'alltagshub-chat-'+rid,'channel':'Alltagshub','url':'/haushalt_planer','clickAction':'/haushalt_planer'})
 
     async def push_stay(self,home,plan,news):
         texts={'plan':('Neuer Vorschlag für den Betreuungsplan','New proposal for the care plan'),'plan_yes':('Der Betreuungsplan ist bestätigt','The care plan is confirmed'),'plan_no':('Der Vorschlag für den Betreuungsplan wurde abgelehnt','The proposal for the care plan was declined'),
@@ -513,6 +654,18 @@ class LinkService:
         languages=person_languages(self.hass,self.rt['data'])
         for person,service in self.phones(plan['mine']): await care_push(self.hass,service,home,tx(languages.get(person,'en'),*texts),{'tag':'alltagshub-stay-'+plan['id']})
 
+    async def push_list(self,home,row,news):
+        texts={'list':('Neue gemeinsame Liste','New shared list'),'list_for':('Neuer Eintrag für euch','New entry for you'),'list_gone':('Eine gemeinsame Liste wurde beendet','A shared list was ended')}.get(news)
+        if not texts: return
+        languages=person_languages(self.hass,self.rt['data'])
+        for person,service in self.phones(row['mine']):
+            if not self.quiet(person): await care_push(self.hass,service,home,tx(languages.get(person,'en'),*texts)+': '+row['name'],{'tag':'alltagshub-list-'+row['id']})
+
+    async def push_circle(self,name,home,people):
+        languages=person_languages(self.hass,self.rt['data'])
+        for person,service in self.phones(people): await care_push(self.hass,service,home,tx(languages.get(person,'en'),'Einladung in die Gruppe ','Invitation to the group ')+name,{'tag':'alltagshub-circle','url':'/haushalt_planer','clickAction':'/haushalt_planer'})
+
+    def list_message(self,link,row,person): return {'t':'list','list':link_lists.outgoing(row),'to':list(row['to']),'from':links.member_id(link,person) or next((x['id'] for x in link['members'].values()),'')}
     def stay_message(self,link,plan,person): return {'t':'stay','plan':stays.outgoing(plan),'to':list(plan['to']),'from':links.member_id(link,person) or next((x['id'] for x in link['members'].values()),'')}
 
     # ---- calendars -----------------------------------------------------------------------------
@@ -655,7 +808,7 @@ async def ws_connected(hass,connection,msg):
         if not preferences(data)['connected_enabled']: raise ValueError('Verbundene Haushalte sind ausgeschaltet.')
         if action in ADMIN_ACTIONS:
             if not user.is_admin or not unlocked: raise ValueError('Einstellungen sind gesperrt.')
-        elif action not in (*MEMBER_ACTIONS,*stays.ACTIONS): raise ValueError('Ungültige Aktion.')
+        elif action not in (*MEMBER_ACTIONS,*stays.ACTIONS,*link_lists.ACTIONS): raise ValueError('Ungültige Aktion.')
         if action=='join': extra={'joined':await service.join(payload)}
         elif action=='invite':
             url=links.clean_url(payload.get('url'),payload.get('private') is True); name=links._text(payload.get('name',''),60,True)
@@ -702,6 +855,12 @@ async def ws_connected(hass,connection,msg):
                         plan,news=stays.change(link['stays'],action,payload,link['role'],person,list(link['members']),[x['id'] for x in link['peers']],clock); touched=lid
                         if action!='stay_people': links.enqueue(link,service.stay_message(link,plan,person),clock,60*24*30)
                         if action=='stay_save' and not payload.get('id'): extra={'plan':plan['id']}
+                    elif action in link_lists.ACTIONS:
+                        if not links.member_id(link,person): raise ValueError('Bitte mach zuerst bei dieser Verbindung mit.')
+                        service.needs(store,[lid],'list')
+                        row,news=link_lists.change(link['lists'],action,payload,link['role'],person,own,list(link['members']),[x['id'] for x in link['peers']],clock); touched=lid
+                        if action!='list_people': links.enqueue(link,service.list_message(link,row,person),clock,60*24*30)
+                        if action=='list_save' and not payload.get('id'): extra={'list':row['id']}
                 messages.sync(chat,await service.chat_people(),names,service.link_rooms(store)); await service.commit(store,chat)
         if greet: service.tell_all(); service.refresh(); [x.set() for x in service.wake.values()]
         if action=='address':
@@ -721,10 +880,35 @@ async def ws_messages(hass,connection,msg):
     """Conversations of the signed-in person. Nobody else can read them, administrators included."""
     rt=hass.data.get(DOMAIN); service=rt.get('link_service') if rt else None
     if not service: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
-    payload=msg['payload']; action=payload.get('action'); after=[]; go=set()
+    payload=msg['payload']; action=payload.get('action'); after=[]; go=set(); found=raw=meta=None
+    if action=='send' and payload.get('media') is not None:
+        # Checked and written before anything else waits for it.
+        async with rt['lock']:
+            if await authorize(hass,rt,connection,msg,'messages') is None: return
+        value=payload['media']
+        try:
+            if not isinstance(value,dict) or value.get('kind') not in ('photo','voice') or not preferences(rt['data'])['messages_enabled']: raise ValueError('Ungültige Eingabe.')
+            raw,meta=await hass.async_add_executor_job(*((media.new_photo,value.get('data')) if value['kind']=='photo' else (media.new_voice,value.get('data'),value.get('mime'),value.get('secs')))); await hass.async_add_executor_job((await service.storage()).save,meta['id'],raw)
+        except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        except OSError: connection.send_error(msg['id'],'invalid_input','Der Platz für Fotos und Sprachnachrichten ist voll. Bitte lösche ältere.'); return
+    try: done=await _ws_messages(hass,connection,msg,service,payload,action,after,go,meta)
+    finally:
+        if meta and meta['id'] not in messages.files(service.chat): await hass.async_add_executor_job(service.files.drop,[meta['id']])
+    if done is None: return
+    result,found=done
+    if found:
+        try: result['media']={'mime':found['mime'],'data':base64.b64encode(await hass.async_add_executor_job((await service.storage()).read,found['id'])).decode('ascii')}
+        except ValueError as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+    for lid in go: service.push_out(lid)
+    for rid,row in after: service.spawn(service.push_message(rid,row),'alltagshub message')
+    connection.send_result(msg['id'],result)
+
+
+async def _ws_messages(hass,connection,msg,service,payload,action,after,go,meta):
+    rt=service.rt; found=None
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'messages')
-        if profile is None: return
+        if profile is None: return None
         data=rt['data']; person=linked_person(hass,data,connection.user) or ''; clock=dt_util.now(); names=service.names()
         try:
             if not preferences(data)['messages_enabled']: raise ValueError('Nachrichten sind ausgeschaltet.')
@@ -734,17 +918,28 @@ async def ws_messages(hass,connection,msg):
             chat,store=deepcopy(service.chat),deepcopy(service.store); messages.sync(chat,people,names,service.link_rooms(store)); homes,peers=service.homes(),service.peers()
             result={}
             if person:
-                room=messages.find(chat,payload.get('room'),person) if action not in ('read','start','prefs','search') else None
-                def far(message,minutes=messages.FAIL_DAYS*24*60):
-                    link=store['links'].get(room['link']) if room['link'] else None
-                    if link is None: return
-                    links.enqueue(link,{**message,'from':links.member_id(link,person),'room':'l' if room['kind']=='link' else 'p',**({'to':room['peer']} if room['kind']=='pair' else {})},clock,minutes); go.add(link['id'])
-                if action=='start': room=messages.start(chat,payload,person,people,service.link_rooms(store)); result['room']=room['id']
+                room=messages.find(chat,payload.get('room'),person,action=='circle_answer') if action not in ('read','start','prefs','search') else None
+                def far(message): go.update(service.send_far(store,room,person,message,clock))
+                def circle_changed(): 
+                    lids={x['link'] for x in room['roster'].values() if x['link'] and x['state']!='out'}; go.update(lids|set(room['told'])); service.needs(store,lids,'circle')
+                if action=='start':
+                    if profile['role']=='child' and payload.get('far'): raise ValueError('Ungültige Aktion.')
+                    room=messages.start(chat,payload,person,people,service.link_rooms(store),names); result['room']=room['id']
+                    if room['kind']=='circle': circle_changed()
+                elif action=='circle_edit':
+                    if profile['role']=='child': raise ValueError('Ungültige Aktion.')
+                    messages.edit_circle(room,payload,person,people,service.link_rooms(store),names); circle_changed()
+                elif action=='circle_answer':
+                    far({'t':'circle_answer','yes':payload.get('yes') is True}); messages.answer_circle(chat,room,person,payload.get('yes'),clock)
+                elif action=='media':
+                    found=messages.row_of(room,payload.get('id'),person).get('media')
+                    if not found or not found['have']: raise ValueError('Diese Datei gibt es nicht mehr.')
                 elif action=='prefs': messages.save_prefs(chat,person,payload.get('prefs'))
                 elif action=='send':
-                    row=messages.send(room,person,names[person],payload.get('text'),payload.get('reply',''),clock); far({'t':'msg','id':row['id'],'at':row['at'],'text':row['text'],'reply':row['reply']}); after.append((room['id'],dict(row)))
+                    if meta: service.needs(store,[room['link']] if room['link'] else messages.circle_links(room) if room['kind']=='circle' else [],'media')
+                    row=messages.send(room,person,names[person],payload.get('text'),payload.get('reply',''),clock,meta); far({'t':'msg','id':row['id'],'at':row['at'],'text':row['text'],'reply':row['reply'],**({'media':meta} if meta else {})}); after.append((room['id'],dict(row)))
                 elif action=='seen':
-                    if messages.seen(room,person,payload.get('id')) and room['link'] and messages.prefs(chat,person)['receipts']:
+                    if messages.seen(room,person,payload.get('id')) and (room['link'] or room['kind']=='circle') and messages.prefs(chat,person)['receipts']:
                         last=next((x['id'] for x in reversed(room['rows']) if x['from'].startswith('~') and x['at']<=room['seen'][person]),'')
                         if last: far({'t':'msg_seen','id':last})
                 elif action=='react': messages.react(room,payload.get('id'),person,payload.get('emoji'),person); far({'t':'msg_re','id':payload['id'],'emoji':payload.get('emoji')})
@@ -755,17 +950,18 @@ async def ws_messages(hass,connection,msg):
                     if payload.get('days') not in messages.KEEP: raise ValueError('Ungültige Einstellung.')
                     room['keep']=payload['days']; messages.prune_room(room,clock)
                 elif action=='mute': messages.set_mute(room,person,payload.get('until'),clock)
-                elif action=='leave': messages.leave(chat,room,person)
+                elif action=='leave':
+                    if room['kind']=='circle' and room['link']: far({'t':'circle_answer','yes':False})
+                    elif room['kind']=='circle': go.update(room['told'])
+                    messages.leave(chat,room,person)
                 elif action=='search': result['found']=messages.search(chat,person,payload.get('query'),names,homes,peers)
-                if action in ('open','send','react','delete','clear','keep') or action=='start': result['open']={'id':room['id'],**messages.rows_view(chat,room,person,names,peers,before=payload.get('before','') if isinstance(payload.get('before',''),str) else '')}
+                if action in ('open','send','react','delete','clear','keep') or action in ('start','circle_edit') or action=='circle_answer' and payload.get('yes') is True: result['open']={'id':room['id'],**messages.rows_view(chat,room,person,names,peers,before=payload.get('before','') if isinstance(payload.get('before',''),str) else '')}
             elif action!='read': raise ValueError('Dein Konto ist noch keiner Person im Haushalt zugeordnet.')
             await service.commit(store,chat) if store!=service.store or chat!=service.chat else None
             result.update(person=person,rooms=messages.overview(chat,person,names,homes,peers,clock) if person else [],prefs=messages.prefs(chat,person) if person else messages.PREFS,emoji=list(messages.EMOJI),phone=person in care_services(hass,data),
                 people=[{'id':p,'name':names[p]} for p in people if p!=person],far=[{'link':k,'home':homes[k],'people':[{'id':i,'name':n} for i,n in v.items()]} for k,v in peers.items() if person and person in store['links'][k]['members']])
-        except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
-    for lid in go: service.push_out(lid)
-    for rid,row in after: service.spawn(service.push_message(rid,row),'alltagshub message')
-    connection.send_result(msg['id'],result)
+        except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return None
+    return result,found
 
 
 @websocket_api.websocket_command({'type':'haushalt_planer/messages_live',vol.Optional('session'):str,vol.Optional('payload'):dict})
@@ -801,12 +997,20 @@ async def room_message(service,person,payload,reply):
     if reply:
         value=messages.text(payload.get('text'))
         if len(value)>120: raise ValueError('Eine Schnellantwort darf höchstens 120 Zeichen haben.')
-        row=messages.send(room,person,names[person],value,'',clock); link=store['links'].get(room['link']) if room['link'] else None
-        if link: links.enqueue(link,{'t':'msg','id':row['id'],'at':row['at'],'text':row['text'],'reply':'','from':links.member_id(link,person),'room':'l' if room['kind']=='link' else 'p',**({'to':room['peer']} if room['kind']=='pair' else {})},clock,messages.FAIL_DAYS*24*60); go.add(link['id'])
+        row=messages.send(room,person,names[person],value,'',clock); go=service.send_far(store,room,person,{'t':'msg','id':row['id'],'at':row['at'],'text':row['text'],'reply':''},clock)
     else: messages.seen(room,person,payload.get('id'))
     await service.commit(store,chat)
     for lid in go: service.push_out(lid)
     if row: service.spawn(service.push_message(room['id'],dict(row)),'alltagshub message')
+
+
+async def room_media(service,person,payload):
+    """A photo or a voice message for the display, only from what it shows right now."""
+    if not service.rt['care']['rooms'].get(person,{}).get('messages') or not preferences(service.rt['data'])['messages_enabled']: raise ValueError('Nachrichten sind ausgeschaltet.')
+    if not any(x['id']==payload.get('id') and x['room']==payload.get('room') for x in messages.waiting_for(service.chat,person,dt_util.now(),service.names(),service.peers(),service.homes())): raise ValueError('Nachricht nicht gefunden.')
+    meta=messages.row_of(messages.find(service.chat,payload['room'],person),payload['id'],person).get('media')
+    if not meta or not meta['have']: raise ValueError('Diese Datei gibt es nicht mehr.')
+    return {'mime':meta['mime'],'data':base64.b64encode(await service.hass.async_add_executor_job((await service.storage()).read,meta['id'])).decode('ascii')}
 
 
 def register(hass):
