@@ -4594,7 +4594,9 @@ for(const lang of ['de','en'])await test(lang+' 0.89 shorter pages: setting area
   // General: six rows. An area shows its groups, stays open after a change and is closed again on the next visit.
   await settings('edit-general');const areas=page.locator('[data-settings-area]');await areas.first().waitFor();
   assert.deepEqual(await areas.evaluateAll(n=>n.map(x=>[x.dataset.settingsArea,x.open])),['household','dates','access','data','help'].map(x=>[x,false]));
-  assert.equal(await page.locator('[data-settings-hierarchy]>details').count(),6);assert.equal(await page.locator('[data-settings-group]:visible').count(),0);
+  assert.equal(await page.locator('[data-settings-hierarchy]>details').count(),6);
+  // Ask the browser itself: in WebKit, ':visible' counts a closed box inside a closed box as visible.
+  assert.equal(await page.locator('[data-settings-group]').evaluateAll(n=>n.filter(x=>x.checkVisibility()).length),0);
   await page.locator('[data-settings-area=household]>summary').click();await page.locator('[data-settings-group=modules]>summary').click();await page.locator('[data-pref=planned_time]').waitFor();
   await page.evaluate(()=>window.panel.render());assert.equal(await page.locator('[data-pref=planned_time]').isVisible(),true,'area and group stay open');
   for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
