@@ -122,7 +122,7 @@ async def test_medicines_help_and_goodbye():
         await until(lambda:tal.rt['care']['help']['otto']['far'][0]['state']=='got','confirmed'); assert tal.rt['care']['help']['otto']['far'][0]['to']==['Alex']
         await until(lambda:berg.hass.states.get('binary_sensor.alltagshub_help_call') and berg.hass.states.get('binary_sensor.alltagshub_help_call').state=='on','sensor')
         call=(await berg.do('alex','connected',action='read'))['links'][0]['calls'][0]; assert 'Berg' not in str(berg.pushes['alex'][0].data['title'])
-        await berg.no('kim','connected',action='answer',token=call['token'],kind='coming'); await berg.do('alex','connected',action='answer',token=call['token'],kind='calling')
+        await berg.no('kim','connected',action='answer',call=call['token'],kind='coming'); await berg.do('alex','connected',action='answer',call=call['token'],kind='calling')
         await until(lambda:tal.rt['care']['help']['otto']['coming'],'answer'); assert tal.rt['care']['help']['otto']['coming']=='Alex (Berg)'
         # Pausing empties the picture, disconnecting removes everything on both sides.
         share=next(k for k,x in tal.rt['links']['links'][lid]['shares'].items() if x['kind']=='care'); await tal.do('otto','connected',action='share_pause',link=lid,id=share,until='open'); await until(lambda:'Ramipril' not in str(berg.rt['links']),'pause')

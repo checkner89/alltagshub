@@ -4,6 +4,7 @@ from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import sys, types, unittest
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 
 pkg=types.ModuleType('links_tests')
 pkg.__path__=[str(Path(__file__).resolve().parents[1]/'custom_components'/'haushalt_planer')]
@@ -382,6 +383,15 @@ class Stays(unittest.TestCase):
         rid=self.agreed(); self.do(1,'stay_delete',id=rid,confirmation='DELETE_PLAN'); self.assertEqual(self.give(1),['plan_gone']); self.assertFalse(s.may_see(self.two[rid],'kim'))
         for bad in (None,{},{'id':'x'},{'id':'d'*24,'next':{'by':'g'}},{'id':'d'*24,'swaps':[1]},{'id':'d'*24,'items':{'x':{}}}): self.assertRaises((ValueError,AttributeError),s.merge,self.one,bad,'host',['alex'],[self.q],NOW)
         self.assertRaises(ValueError,s.clean_fields,{'child':'Mia','start':'2026-12-21','pattern':'hgh','time':''})
+
+
+class Example(unittest.TestCase):
+    def test_browser_example_matches_the_server(self):
+        import json,os
+        from connected_example import build
+        path=Path(__file__).parent/'fixtures'/'connected-example.json'; made=json.loads(json.dumps({lang:build(lang=='de',care,c,g,l,m,s) for lang in ('de','en')}))
+        if os.environ.get('ALLTAGSHUB_EXAMPLE')=='1': path.write_text(json.dumps(made,separators=(',',':'),sort_keys=True,ensure_ascii=False)+'\n',encoding='utf8')
+        self.assertEqual(json.loads(path.read_text(encoding='utf8')),made)
 
 
 if __name__=='__main__': unittest.main()

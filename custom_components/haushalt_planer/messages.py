@@ -24,7 +24,7 @@ EMOJI=('👍','❤️','😂','😮','😢','🙏')
 PUSH=('off','plain','text')
 MAX_QUICK=8
 MAX_CIRCLE=20
-ACTIONS=('read','open','send','seen','react','delete','clear','keep','mute','start','leave','prefs','search','media','circle_answer','circle_edit')
+ACTIONS=('read','open','send','seen','react','delete','clear','keep','mute','start','leave','prefs','search','media','again','circle_answer','circle_edit')
 PREFS={'push':'plain','receipts':False,'quick':[]}
 
 
@@ -290,6 +290,14 @@ def send(room,person,name,value,reply,now,media=None):
     room['rows'].append(row); room['seen'][person]=at; _trim(room); return row
 
 
+def again(room,rid,person):
+    """Tries once more to deliver what did not arrive in time."""
+    row=row_of(room,rid,person)
+    if row['from']!=person or row['gone'] or row['state']!='failed': raise ValueError('Nachricht nicht gefunden.')
+    row['left']=circle_links(room) if room['kind']=='circle' else [room['link']] if room['link'] else []
+    row['state']='wait' if row['left'] else 'sent'; return row
+
+
 def receive(room,message,sender,name,skew,now):
     """A message from a connected home. sender is the member there, already checked by the caller."""
     rid=message.get('id')
@@ -419,7 +427,7 @@ def overview(store,person,names,homes,peers,now):
         asked=person in room.get('asked',()); circle=[x for x in room['roster'].values() if x['state']!='out'] if room['kind']=='circle' else []
         rows=[] if asked else [x for x in room['rows'] if x['at']>room['cleared'].get(person,'')]; last=rows[-1] if rows else None
         out.append({'id':room['id'],'kind':room['kind'],'title':title(room,person,names,homes,peers),'home':homes.get(room['link'],''),'link':room['link'],'closed':room.get('closed') is True,'keep':room['keep'],'muted':muted(room,person,now),'unread':1 if asked else unread(room,person),'asked':asked,
-            **({'circle':[{'key':k,'name':x['name'],'home':x['home'],'state':x['state'],'mine':x['person']==person,'here':bool(x['person'])} for k,x in room['roster'].items() if x['state']!='out'],'keeper':not room['link']} if room['kind']=='circle' else {}),
+            **({'circle':[{'key':k,'name':x['name'],'home':x['home'],'state':x['state'],'mine':x['person']==person,'ref':'' if room['link'] else x['person'] or x['link']+':'+x['peer']} for k,x in room['roster'].items() if x['state']!='out'],'keeper':not room['link']} if room['kind']=='circle' else {}),
             'people':[p for p in room['members']],'names':[x['name'] for x in circle] if room['kind']=='circle' else [names[p] for p in room['members'] if p in names]+([x for x in peers.get(room['link'],{}).values()] if room['kind']=='link' else []),
             'last':{'at':last['at'],'text':last['text'][:120],'media':last['media']['kind'] if last.get('media') else '','gone':last['gone'],'mine':last['from']==person,'name':who(room,last['from'],names,peers,last['name'])} if last else None})
     return sorted(out,key=lambda x:x['last']['at'] if x['last'] else '',reverse=True)

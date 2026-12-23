@@ -21,7 +21,7 @@ const plus=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDat
 const monday=day=>plus(day,-((new Date(day+'T12:00:00Z').getUTCDay()+6)%7));
 const weekday=(p,day,style='short')=>new Intl.DateTimeFormat(lang(p),{weekday:style,timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));
 function local(p,at){const d=new Date(at);try{return {day:new Intl.DateTimeFormat('en-CA',{timeZone:zone(p),year:'numeric',month:'2-digit',day:'2-digit'}).format(d),clock:new Intl.DateTimeFormat(lang(p),{timeZone:zone(p),hour:'2-digit',minute:'2-digit'}).format(d)}}catch{return {day:String(at).slice(0,10),clock:String(at).slice(11,16)}}}
-const dayName=(p,t,day)=>day===p.data.today?t('Heute','Today'):day===plus(p.data.today,1)?t('Morgen','Tomorrow'):day===plus(p.data.today,-1)?t('Gestern','Yesterday'):weekday(p,day)+', '+displayDate(day);
+const dayName=(p,t,day)=>day===p.data.today?t('Heute','Today'):day===plus(p.data.today,1)?t('Morgen','Tomorrow'):day===plus(p.data.today,-1)?t('Gestern','Yesterday'):displayDate(day);
 const since=(p,t,at)=>{const x=local(p,at);return x.day===p.data.today?x.clock:dayName(p,t,x.day)+', '+x.clock};
 
 // ---- data --------------------------------------------------------------------------------------
@@ -97,6 +97,7 @@ function pending(p,t,r,link,view){
  if(r.error)box.append(alert(p,r.error));return box;
 }
 
+const another=(p,t,r,view)=>[[t('Weiteren Haushalt einladen','Invite another household'),'add',()=>edit(p,r,{kind:'invite',name:view.self.name,url:view.self.url,private:view.self.kind==='internal'})],[t('Weitere Einladung annehmen','Accept another invitation'),'edit',()=>edit(p,r,{kind:'join',name:view.self.name,invite:'',url:'',code:'',private:false})]];
 // ---- one home --------------------------------------------------------------------------------------------
 const PROBLEM={offline:['Der andere Haushalt ist gerade nicht erreichbar.','The other household cannot be reached right now.'],unknown:['Der andere Haushalt kennt diese Verbindung nicht mehr.','The other household no longer knows this connection.'],refused:['Die Gegenseite konnte sich nicht ausweisen.','The other side could not prove who it is.'],address:['Die Adresse zeigt in ein privates Netz. Bitte Adresse prüfen.','The address leads to a private network. Please check the address.']};
 function homeHead(p,t,r,link,view){
@@ -104,8 +105,9 @@ function homeHead(p,t,r,link,view){
  copy.append(own(el(p,'h2',link.name)),state);const entries=[];
  if(view.admin&&view.unlocked)entries.push([t('Umbenennen','Rename'),'edit',()=>edit(p,r,{kind:'rename',name:link.own_name||link.peer_name})],link.dials&&[t('Adresse ändern','Change address'),'device',()=>edit(p,r,{kind:'address',url:link.url,private:link.private})],link.dials&&!link.online&&[t('Jetzt neu verbinden','Reconnect now'),'refresh',()=>send(p,{action:'retry'},t('Verbindung wird aufgebaut …','Connecting …'))],
   [t('Verbindung trennen','Disconnect'),'delete',async()=>{if(await p.confirmDialog(t('Verbindung trennen? Alles, was dieser Haushalt geteilt hat, wird hier gelöscht. Eure Freigaben enden sofort.','Disconnect? Everything this household shared is deleted here. Your shares end right away.')+'\n'+link.name))send(p,{action:'disconnect',link:link.id,confirmation:'DISCONNECT_HOUSEHOLD'},t('Verbindung getrennt.','Disconnected.'))},'danger']);
- line.append(copy);if(link.joined&&messagesOn(p))line.append(button(p,t('Nachricht schreiben','Write a message'),()=>showRoom(p,'l-'+link.id)));if(entries.length)line.append(menu(p,t('Weitere Aktionen: ','More actions: ')+link.name,entries));
- head.append(line);if(!link.online&&link.error&&PROBLEM[link.error])head.append(note(p,t(...PROBLEM[link.error])));
+ if(view.admin&&view.unlocked&&!view.invite)entries.splice(-1,0,...another(p,t,r,view));
+ line.append(copy);if(entries.length)line.append(menu(p,t('Weitere Aktionen: ','More actions: ')+link.name,entries));
+ head.append(line);if(link.joined&&messagesOn(p))head.append(foot(p,button(p,t('Nachricht schreiben','Write a message'),()=>showRoom(p,'l-'+link.id))));if(!link.online&&link.error&&PROBLEM[link.error])head.append(note(p,t(...PROBLEM[link.error])));
  if(link.skew)head.append(note(p,t('Die Uhren beider Home Assistants gehen auseinander. Bitte die Uhrzeit prüfen, sonst kommen Hinweise zu früh oder zu spät.','The clocks of the two Home Assistants differ. Please check the time, otherwise reminders come too early or too late.')));
  if(!link.joined){const me=view.people.find(x=>x.id===view.person);head.append(el(p,'p',t('Möchtest du mitmachen? Die anderen sehen dann deinen Namen und können dir etwas freigeben.','Would you like to take part? The others then see your name and can share something with you.')),me?foot(p,button(p,t('Mitmachen','Take part'),()=>send(p,{action:'member',link:link.id,person:view.person,on:true}),'active')):note(p,t('Dein Konto ist noch keiner Person im Haushalt zugeordnet. Das geht unter Einstellungen, Mitglieder.','Your account is not linked to a person in the household yet. You can do that under Settings, Members.')))}
  return head;
@@ -133,7 +135,7 @@ function careCard(p,t,r,link,x,compact=false){
  for(const d of doses)s.append(doseRow(p,t,x,d));
  for(const m of x.meds.filter(m=>m.needed))s.append(row(p,own(el(p,'strong',m.name||t('Medikament','Medicine'))),[el(p,'small',t('Bei Bedarf','When needed')+(m.last?' · '+t('zuletzt ','last ')+since(p,t,m.last):''))]));
  if(!doses.length&&!x.meds.some(m=>m.needed))s.append(el(p,'p',x.meds.length?t('Heute steht nichts an.','Nothing is due today.'):t('Noch keine Medikamente eingetragen.','No medicines entered yet.'),'caption'));
- for(const m of x.meds.filter(m=>m.low))s.append(el(p,'p',(m.name||t('Medikament','Medicine'))+': '+(m.left===null||m.left===undefined?t('Vorrat ist niedrig','Stock is low'):t('Vorrat reicht noch Tage: ','Days of stock left: ')+m.left),'care-late'));
+ for(const m of x.meds.filter(m=>m.low))s.append(el(p,'p',(m.name||t('Medikament','Medicine'))+': '+(m.left===null||m.left===undefined?t('Vorrat ist niedrig','Stock is low'):t('reicht noch '+m.left+(m.left===1?' Tag':' Tage'),'lasts '+m.left+(m.left===1?' more day':' more days'))),'care-late'));
  if(open.length&&x.nudge&&!link.since){const done=x.nudged&&Date.now()-Date.parse(x.nudged)<3600000;s.append(foot(p,Object.assign(button(p,done?t('Erinnerung gesendet','Reminder sent'):t('Freundlich erinnern','Send a friendly reminder'),()=>send(p,{action:'nudge',link:link.id,id:x.id},t('Erinnerung gesendet.','Reminder sent.'))),{disabled:done||p.busy})))}
  if(compact)return s;
  const more=el(p,'details',null,'care-more');more.open=r.open[x.id]===true;more.addEventListener('toggle',()=>{r.open[x.id]=more.open});more.append(el(p,'summary',t('Wann bekomme ich Bescheid?','When am I told?')));
@@ -168,7 +170,7 @@ function shares(p,t,r,link,view){
  if(link.log.length){const more=el(p,'details',null,'care-more'),what={started:t('gestartet','started'),changed:t('geändert','changed'),paused:t('pausiert','paused'),resumed:t('fortgesetzt','resumed'),ended:t('beendet','ended')};more.append(el(p,'summary',t('Verlauf deiner Freigaben','History of your shares')));for(const x of link.log)more.append(row(p,el(p,'strong',t(...KIND[x.kind])+(x.name?' · '+x.name:'')),[el(p,'small',since(p,t,x.at)+' · '+(what[x.what]||x.what)+' · '+x.by)]));s.append(more)}
  return s;
 }
-function calendarsOf(p){return Object.values(p.hass?.states||{}).filter(x=>x.entity_id?.startsWith('calendar.')).map(x=>[x.entity_id,x.attributes?.friendly_name||x.entity_id]).sort((a,b)=>a[1].localeCompare(b[1]))}
+function calendarsOf(p){return Object.entries(p.hass?.states||{}).filter(([id])=>id.startsWith('calendar.')).map(([id,x])=>[id,x.attributes?.friendly_name||id]).sort((a,b)=>a[1].localeCompare(b[1]))}
 function shareForm(p,t,r,link,view){
  const f=r.form,box=el(p,'section',null,'care-editor link-form'),flip=(list,id)=>list.includes(id)?list.filter(x=>x!==id):[...list,id],mine=view.people.filter(x=>x.mine);
  box.append(el(p,'h2',f.id?t('Freigabe bearbeiten','Edit share'):t('Etwas teilen','Share something')));
@@ -195,7 +197,7 @@ export const PATTERNS=[['week','Eine Woche hier, eine Woche dort','One week here
 const who=(t,link,us)=>us?t('bei uns','with us'):t('bei ','with ')+link.name;
 function grid(p,t,link,days,flip){
  const g=el(p,'div',null,'stay-grid');g.setAttribute('role',flip?'group':'list');for(let i=0;i<7&&days.length;i++)g.append(Object.assign(el(p,'span',weekday(p,plus(monday(days[0].date),i)),'stay-week'),{ariaHidden:'true'}));
- for(const [i,d] of days.entries()){const text=weekday(p,d.date,'long')+', '+displayDate(d.date)+': '+who(t,link,d.us)+(d.swapped?', '+t('getauscht','swapped'):''),n=flip?button(p,'',()=>flip(i),'stay-day'):el(p,'span',null,'stay-day');n.dataset.us=String(d.us);if(d.date===p.data.today)n.classList.add('is-today');if(d.date<p.data.today)n.classList.add('is-past');n.append(el(p,'b',String(Number(d.date.slice(8)))),el(p,'small',d.us?t('wir','us'):own(el(p,'span',link.name)).textContent));if(!d.us)own(n.lastChild);if(!flip)n.setAttribute('role','listitem');else n.setAttribute('aria-pressed',String(d.us));label(n,text);g.append(n)}
+ for(const [i,d] of days.entries()){const text=displayDate(d.date)+': '+who(t,link,d.us)+(d.swapped?', '+t('getauscht','swapped'):''),n=flip?button(p,'',()=>flip(i),'stay-day'):el(p,'span',null,'stay-day');n.dataset.us=String(d.us);if(d.date===p.data.today)n.classList.add('is-today');if(d.date<p.data.today)n.classList.add('is-past');n.append(el(p,'b',String(Number(d.date.slice(8)))),el(p,'small',d.us?t('wir','us'):t('dort','there')));if(!flip)n.setAttribute('role','listitem');else n.setAttribute('aria-pressed',String(d.us));label(n,text);g.append(n)}
  return g;
 }
 const preview=(start,pattern,from,n=28)=>Array.from({length:n},(_,i)=>{const date=plus(from,i),k=Math.round((Date.parse(date)-Date.parse(start))/864e5);return {date,us:pattern[((k%pattern.length)+pattern.length)%pattern.length]==='h'}});
@@ -230,6 +232,45 @@ function swapForm(p,t,r,link){
  box.append(field(p,t('Nachricht (optional)','Message (optional)'),input(p,f,'note','text',{maxLength:200})));if(r.error)box.append(alert(p,r.error));
  box.append(foot(p,cancel(p,t,r),button(p,t('Vorschlag senden','Send proposal'),async()=>{const x=await send(p,{action:'stay_swap',link:link.id,id:f.id,swap:{from:f.from,to:f.to,us:f.us,note:f.note}},t('Vorschlag gesendet.','Proposal sent.'));if(x){r.form=null;p.render()}},'active')));return box;
 }
+
+// ---- lists of both homes ----------------------------------------------------------------------------------------
+const TICK='<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>';
+const mine=(t,link,w)=>w==='us'?t('Wir','Us'):link.name;
+function listCard(p,t,r,link,x){
+ const s=section(p,'','link-list'),head=el(p,'div',null,'todo-head'),copy=el(p,'div',null,'care-copy'),open=x.items.filter(i=>!i.done),done=x.items.filter(i=>i.done),all=r.open['l'+x.id]===true;
+ copy.append(own(el(p,'h3',x.name)),el(p,'small',(x.kind==='shopping'?t('Gemeinsame Einkaufsliste','Shared shopping list'):t('Gemeinsame Aufgaben','Shared tasks'))+' · '+t('offen: ','open: ')+open.length));
+ head.append(copy,menu(p,t('Weitere Aktionen: ','More actions: ')+x.name,[x.kind==='shopping'&&open.length&&p.data.preferences?.shopping_enabled!==false&&p.accessAllowed?.('shopping_add_many')&&[t('Offenes auf unsere Einkaufsliste','Open items to our shopping list'),'add',()=>toShopping(p,t,open)],done.length&&[t('Erledigtes entfernen','Remove done items'),'delete',()=>send(p,{action:'list_clear',link:link.id,id:x.id})],[t('Name und Personen','Name and people'),'edit',()=>edit(p,r,{kind:'list',id:x.id,name:x.name,list:x.kind,people:[...x.people],to:x.to})],
+  [t('Liste beenden','End list'),'delete',async()=>{if(await p.confirmDialog(t('Diese Liste auf beiden Seiten löschen?','Delete this list on both sides?')+'\n'+x.name))send(p,{action:'list_delete',link:link.id,id:x.id,confirmation:'DELETE_LIST'})},'danger']]));s.append(head);
+ for(const i of [...open,...(all?done:done.slice(0,3))]){
+  const b=button(p,'',()=>send(p,{action:'list_done',link:link.id,id:x.id,item:i.id,on:!i.done}),'todo-check');b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(i.done));b.innerHTML=TICK;label(b,i.text);
+  const about=[i.due&&dayName(p,t,i.due),i.who&&mine(t,link,i.who)].filter(Boolean).join(' · '),small=about?el(p,'small',about,i.due&&i.due<p.data.today&&!i.done?'care-late':''):null;if(small&&i.who==='them')own(small);
+  const line=row(p,own(el(p,'strong',i.text)),[small],menu(p,t('Weitere Aktionen: ','More actions: ')+i.text,[[t('Bearbeiten','Edit'),'edit',()=>edit(p,r,{kind:'item',id:x.id,list:x.kind,item:i.id,text:i.text,who:i.who,due:i.due})],[t('Entfernen','Remove'),'delete',()=>send(p,{action:'list_remove',link:link.id,id:x.id,item:i.id}),'danger']]));line.classList.add('todo-row');line.classList.toggle('is-done',i.done);line.prepend(b);s.append(line);
+ }
+ if(done.length>3)s.append(button(p,all?t('Weniger anzeigen','Show less'):t('Alles Erledigte anzeigen','Show everything done'),()=>{r.open['l'+x.id]=!all;p.render()}));if(!x.items.length)s.append(el(p,'p',t('Noch nichts auf der Liste.','Nothing on the list yet.'),'caption'));
+ const form=el(p,'form',null,'todo-quick'),i=el(p,'input'),go=el(p,'button',t('Hinzufügen','Add'));i.maxLength=120;i.placeholder=x.kind==='shopping'?t('z. B. Kartoffeln','e.g. potatoes'):t('z. B. Unterkunft buchen','e.g. book the place to stay');i.dataset.listItem=x.id;own(i);label(i,t('Neuer Eintrag für ','New entry for ')+x.name);hold(i,()=>{});go.type='submit';form.append(i,go);
+ form.addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();const text=i.value.trim();if(text&&await send(p,{action:'list_item',link:link.id,id:x.id,item:{text}}))p.shadowRoot.querySelector('[data-list-item="'+x.id+'"]')?.focus({preventScroll:true})});s.append(form);return s;
+}
+async function toShopping(p,t,rows){
+ if(p.busy)return;p.busy=true;const r=record(p);r.error='';
+ try{p.data=await p.request('change',{action:'shopping_add_many',items:rows.map(x=>({name:x.text.slice(0,120),quantity:'1'}))});p.notice=t('Steht jetzt auch auf eurer Einkaufsliste.','Now on your shopping list too.')}catch(e){r.error=serverMessage(p,e)}finally{p.busy=false;p.render()}
+}
+function listForm(p,t,r,link){
+ const f=r.form,box=el(p,'section',null,'care-editor link-form'),flip=(list,id)=>list.includes(id)?list.filter(x=>x!==id):[...list,id],us=link.members.map(m=>[m.person,m.name]);
+ box.append(el(p,'h2',f.id?t('Name und Personen','Name and people'):t('Gemeinsame Liste anlegen','Create a shared list')),field(p,t('Name der Liste','Name of the list'),input(p,f,'name','text',{maxLength:60,placeholder:t('z. B. Weihnachten','e.g. Christmas')})));
+ if(!f.id)part(p,box,t('Wofür?','What for?'),chips(p,t('Wofür?','What for?'),[['shopping',t('Einkaufen','Shopping')],['tasks',t('Aufgaben','Tasks')]],id=>f.list===id,id=>{f.list=id}),);
+ if(!f.id)part(p,box,t('Wer sieht sie drüben?','Who sees it over there?'),chips(p,t('Wer sieht sie drüben?','Who sees it over there?'),link.peers.map(x=>[x.id,x.name]),id=>f.to.includes(id),id=>{f.to=flip(f.to,id)},true));
+ else if(us.length>1)part(p,box,t('Wer sieht sie bei uns?','Who sees it in our home?'),chips(p,t('Wer sieht sie bei uns?','Who sees it in our home?'),us,id=>f.people.includes(id),id=>{if(id!==r.view.person)f.people=flip(f.people,id)},true));
+ box.append(hint(p,t('Eine eigene Liste für beide Haushalte. Eure Einkaufsliste und eure Aufgaben bleiben getrennt.','A list of its own for both households. Your shopping list and your tasks stay separate.')));if(r.error)box.append(alert(p,r.error));
+ box.append(foot(p,cancel(p,t,r),button(p,f.id?t('Speichern','Save'):t('Liste anlegen','Create list'),async()=>{
+  let x=await send(p,{action:'list_save',link:link.id,name:f.name,...(f.id?{id:f.id}:{kind:f.list,to:f.to})},f.id?t('Gespeichert.','Saved.'):t('Liste angelegt.','List created.'));
+  if(x&&f.id&&us.length>1)x=await send(p,{action:'list_people',link:link.id,id:f.id,people:f.people});if(x){r.form=null;p.render()}
+ },'active')));return box;
+}
+function itemForm(p,t,r,link){
+ const f=r.form,box=el(p,'section',null,'care-editor link-form');box.append(el(p,'h2',t('Eintrag bearbeiten','Edit entry')),field(p,t('Eintrag','Entry'),input(p,f,'text','text',{maxLength:120})));
+ if(f.list==='tasks')box.append(field(p,t('Bis wann? (optional)','By when? (optional)'),input(p,f,'due','date')));const g=chips(p,t('Wer kümmert sich?','Who takes care of it?'),[['any',t('Egal','Anyone')],['us',t('Wir','Us')],['them',link.name]],id=>(f.who||'any')===id,id=>{f.who=id==='any'?'':id});own(g.lastChild);part(p,box,t('Wer kümmert sich?','Who takes care of it?'),g);
+ if(r.error)box.append(alert(p,r.error));box.append(foot(p,cancel(p,t,r),button(p,t('Speichern','Save'),async()=>{const x=await send(p,{action:'list_item',link:link.id,id:f.id,item_id:f.item,item:{text:f.text,who:f.who,...(f.list==='tasks'?{due:f.due}:{})}});if(x){r.form=null;p.render()}},'active')));return box;
+}
 function smallForm(p,t,r,link){
  const f=r.form,box=el(p,'section',null,'care-editor link-form'),name=f.kind==='rename';box.append(el(p,'h2',name?t('Umbenennen','Rename'):t('Adresse ändern','Change address')),name?field(p,t('So heißt dieser Haushalt bei euch','Name of this household for you'),input(p,f,'name','text',{maxLength:60})):field(p,t('Adresse','Address'),input(p,f,'url','url',{autocomplete:'off'})));
  if(!name)box.append(toggle(p,f,'private',t('Wir sind im selben Netz oder per VPN verbunden','We are in the same network or connected by VPN')));if(r.error)box.append(alert(p,r.error));
@@ -240,25 +281,26 @@ function smallForm(p,t,r,link){
 function render(p,t,main){
  const r=record(p);loadConnected(p);const view=el(p,'div',null,'care-view connected-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),text=el(p,'div');text.append(el(p,'h2',t('Verbundene Haushalte','Connected households')),el(p,'p',''));intro.append(text,head);view.append(intro);main.append(view);
  const x=r.view;if(!x){view.append(r.error?alert(p,r.error):el(p,'p',t('Wird geladen …','Loading …'),'caption'));return}
- const link=x.links.find(l=>l.id===r.link),forms={invite:()=>inviteForm(p,t,r,x),join:()=>joinForm(p,t,r),share:()=>shareForm(p,t,r,link,x),stay:()=>stayForm(p,t,r,link),swap:()=>swapForm(p,t,r,link),rename:()=>smallForm(p,t,r,link),address:()=>smallForm(p,t,r,link)};
+ const link=x.links.find(l=>l.id===r.link),forms={invite:()=>inviteForm(p,t,r,x),join:()=>joinForm(p,t,r),share:()=>shareForm(p,t,r,link,x),stay:()=>stayForm(p,t,r,link),swap:()=>swapForm(p,t,r,link),list:()=>listForm(p,t,r,link),item:()=>itemForm(p,t,r,link),rename:()=>smallForm(p,t,r,link),address:()=>smallForm(p,t,r,link)};
  if(r.form&&(link||['invite','join'].includes(r.form.kind))){view.append(forms[r.form.kind]());return}
  if(r.error)view.append(alert(p,r.error));
  for(const n of x.notes||[])view.append(row(p,el(p,'strong',t('Verbindung beendet: ','Connection ended: ')+n.name),[],button(p,t('Verstanden','Got it'),()=>send(p,{action:'note_done',id:n.id}))));
  if(x.invite)view.append(inviteCard(p,t,r,x.invite));
  if(!x.links.length){if(!x.invite)view.append(start(p,t,r,x));return}
- if(x.admin&&x.unlocked&&!x.invite)head.append(menu(p,t('Weiterer Haushalt','Another household'),[[t('Einladung erstellen','Create invitation'),'add',()=>edit(p,r,{kind:'invite',name:x.self.name,url:x.self.url,private:x.self.kind==='internal'})],[t('Einladung annehmen','Accept invitation'),'message',()=>edit(p,r,{kind:'join',name:x.self.name,invite:'',url:'',code:'',private:false})]]));
- else if(x.admin&&!x.unlocked)head.append(button(p,t('Einstellungen entsperren','Unlock settings'),()=>p.openSettings('edit-general')));
+ if(x.admin&&!x.unlocked)head.append(button(p,t('Einstellungen entsperren','Unlock settings'),()=>p.openSettings('edit-general')));
  if(x.links.length>1){const nav=chips(p,t('Haushalte','Households'),x.links.map(l=>[l.id,l.name]),id=>r.link===id,id=>{r.link=id;r.error=''},true);nav.classList.add('todo-lists');view.append(nav)}
  if(!link)return;if(link.state!=='active'){view.append(pending(p,t,r,link,x));return}
  view.append(homeHead(p,t,r,link,x));if(!link.joined){return}
- const cards=el(p,'div',null,'link-cards');view.append(cards);
+ // Left what comes from both homes, right what you decide about.
+ const cards=el(p,'div',null,'link-column'),side=el(p,'div',null,'link-column'),both=el(p,'div',null,'link-cards');
  for(const s of link.inbox.filter(s=>s.kind==='care'))cards.append(careCard(p,t,r,link,s));
- const help=link.inbox.filter(s=>s.kind==='help');if(help.length){const s=section(p,t('Hilferuf','Call for help'));for(const h of help)s.append(row(p,own(el(p,'strong',h.name)),[el(p,'small',h.state==='paused'?t('Gerade nicht geteilt.','Not shared right now.'):h.ready?t('Kann dich um Hilfe rufen.','Can call you for help.'):t('Hat noch keinen Hilfeknopf.','Has no help button yet.'))]));if(!x.phones.includes(x.person))s.append(note(p,t('Für dich ist noch kein Handy gewählt. Du findest die Auswahl unter Einstellungen, Mitglieder, Erinnerungen.','No phone is chosen for you yet. You find it under Settings, Members, Reminders.')));if(x.admin)s.append(hint(p,t('Soll es hier auch klingeln? Unter Einstellungen, Wanddisplay, Anzeige im Zimmer wählst du Türklingel, Licht oder ein Skript.','Should something ring here too? Under Settings, Wall display, Display in a room you choose a doorbell, a light or a script.')));cards.append(s)}
+ const help=link.inbox.filter(s=>s.kind==='help');if(help.length){const s=section(p,t('Hilferuf','Call for help'));for(const h of help)s.append(row(p,own(el(p,'strong',h.name)),[el(p,'small',h.state==='paused'?t('Gerade nicht geteilt.','Not shared right now.'):h.ready?t('Kann dich um Hilfe rufen.','Can call you for help.'):t('Hat noch keinen Hilfeknopf.','Has no help button yet.'))]));if(!x.phones.includes(x.person))s.append(note(p,t('Für dich ist noch kein Handy gewählt. Du findest die Auswahl unter Einstellungen, Mitglieder, Erinnerungen.','No phone is chosen for you yet. You find it under Settings, Members, Reminders.')));if(x.admin)s.append(hint(p,t('Soll es hier auch klingeln? Unter Einstellungen, Wanddisplay, Anzeige im Zimmer wählst du Türklingel, Licht oder ein Skript.','Should something ring here too? Under Settings, Wall display, Display in a room you choose a doorbell, a light or a script.')));side.append(s)}
  for(const s of link.stays)cards.append(stayCard(p,t,r,link,s));
+ for(const s of link.lists||[])cards.append(listCard(p,t,r,link,s));
  for(const s of link.inbox.filter(s=>s.kind==='calendar'))cards.append(calendarCard(p,t,r,link,s));
- cards.append(shares(p,t,r,link,x));
- if(link.peers.length){const s=section(p,t('Wann ist das Kind wo?','When is the child where?'));s.append(el(p,'p',t('Ein gemeinsamer Plan mit Übergaben, Tauschwünschen und Packliste.','A shared plan with handovers, swap requests and a packing list.')),foot(p,button(p,t('+ Betreuungsplan','+ Care plan'),()=>edit(p,r,{kind:'stay',id:'',child:'',start:monday(p.data.today),pattern:PATTERNS[0][3],time:'',place:'',to:link.peers.length===1?[link.peers[0].id]:[]}))));cards.append(s)}
- cards.append(people(p,t,link,x));
+ side.append(shares(p,t,r,link,x));
+ if(link.peers.length){const s=section(p,t('Gemeinsam planen','Plan together'));s.append(el(p,'p',t('Eine Liste für Einkauf oder Aufgaben, zum Beispiel für den Urlaub. Oder ein Plan, wann das Kind wo ist, mit Übergaben und Packliste.','A list for shopping or tasks, for example for a holiday. Or a plan of when the child is where, with handovers and a packing list.')),foot(p,button(p,t('+ Gemeinsame Liste','+ Shared list'),()=>edit(p,r,{kind:'list',id:'',name:'',list:'shopping',people:[],to:link.peers.map(y=>y.id)})),button(p,t('+ Betreuungsplan','+ Care plan'),()=>edit(p,r,{kind:'stay',id:'',child:'',start:monday(p.data.today),pattern:PATTERNS[0][3],time:'',place:'',to:link.peers.length===1?[link.peers[0].id]:[]}))));side.append(s)}
+ side.append(people(p,t,link,x));if(cards.childElementCount)both.append(cards);both.append(side);view.append(both);
 }
 
 // ---- a call for help, on every page ----------------------------------------------------------------------------
@@ -266,7 +308,7 @@ function banner(p){
  const t=p.constructor.connectedWords,main=p.shadowRoot?.querySelector('main'),r=records.get(p);if(!main||!t)return;main.querySelector('.far-calls')?.remove();if(!r?.view||!connectedOn(p)||p.wallMode)return;
  const calls=r.view.links.flatMap(link=>link.calls.map(call=>({link,call})));if(!calls.length)return;const box=el(p,'section',null,'far-calls');box.setAttribute('role','alert');
  for(const {link,call} of calls){const line=el(p,'div',null,'far-call'),copy=el(p,'div',null,'care-copy');copy.append(own(el(p,'strong',call.name)),el(p,'span',t('braucht Hilfe','needs help')),el(p,'small',link.name+' · '+since(p,t,call.at)+(call.late?' · '+t('kam verspätet an','arrived late'):'')));if(call.coming)copy.append(el(p,'small',call.coming+(call.kind==='calling'?t(' ruft an.',' is calling.'):t(' kommt.',' is on the way.'))));line.append(copy);
-  if(!call.coming)line.append(foot(p,button(p,t('Ich komme','I am coming'),()=>send(p,{action:'answer',token:call.token,kind:'coming'}),'active'),button(p,t('Ich rufe an','I am calling'),()=>send(p,{action:'answer',token:call.token,kind:'calling'}))));box.append(line)}
+  if(!call.coming)line.append(foot(p,button(p,t('Ich komme','I am coming'),()=>send(p,{action:'answer',call:call.token,kind:'coming'}),'active'),button(p,t('Ich rufe an','I am calling'),()=>send(p,{action:'answer',call:call.token,kind:'calling'}))));box.append(line)}
  const place=main.querySelector(':scope>.pageintro,:scope>.care-view');if(place)place.before(box);else main.prepend(box);
 }
 
@@ -279,6 +321,7 @@ export function connectedCard(p,t,size,s,{metric,empty,button:btn}){
   box.append(row(p,own(el(p,'strong',link.name)),[el(p,'small',link.since?t('Keine Verbindung seit ','No connection since ')+since(p,t,link.since):t('Verbunden','Connected'),link.since?'care-late':'')]));
   for(const {x,doses} of cares){const bad=doses.find(d=>d.state==='open'),lost=doses.find(d=>d.state==='unknown'),next=doses.find(d=>d.state==='next'),taken=doses.filter(d=>d.state==='taken').length;box.append(row(p,own(el(p,'strong',x.name)),[el(p,'small',lost?t('Medikamente: unbekannt','Medicines: unknown'):bad?t('Medikamente: noch offen seit ','Medicines: open since ')+bad.time:doses.length?t('Medikamente genommen: ','Medicines taken: ')+taken+' / '+doses.length+(next?' · '+t('nächstes um ','next at ')+next.time:''):t('Heute steht nichts an.','Nothing is due today.'),bad||lost?'care-late':'')]))}
   for(const x of link.stays.filter(x=>x.plan)){const next=x.handovers.find(h=>h.date>=p.data.today);box.append(row(p,own(el(p,'strong',x.child)),[el(p,'small',t('Heute Nacht ','Tonight ')+who(t,link,x.today)),next?el(p,'small',handover(p,t,link,next)):null]))}
+  for(const x of link.lists||[]){const n=x.items.filter(i=>!i.done).length;if(n)box.append(row(p,own(el(p,'strong',x.name)),[el(p,'small',t('Gemeinsame Liste, offen: ','Shared list, open: ')+n)]))}
  }
  return [box];
 }

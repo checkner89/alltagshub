@@ -113,5 +113,5 @@ def prune(row,now):
 
 def view(row,role):
     side=SIDES[role]
-    return {'id':row['id'],'kind':row['kind'],'name':row['name'],'people':list(row['mine']),
+    return {'id':row['id'],'kind':row['kind'],'name':row['name'],'people':list(row['mine']),'to':list(row['to']),
         'items':[{'id':k,'text':x['text'],'who':'' if not x['who'] else 'us' if x['who']==side else 'them','due':x['due'],'done':bool(x['done']),'by':x['by']} for k,x in sorted(row['items'].items(),key=lambda x:(bool(x[1]['done']),x[1]['due'] or '9',x[1]['at'],x[0])) if not x['gone']]}

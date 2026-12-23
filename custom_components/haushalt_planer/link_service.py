@@ -815,7 +815,7 @@ async def ws_connected(hass,connection,msg):
             await hass.async_add_executor_job(service.invites.make,dt_util.utcnow(),name,url)
         elif action=='invite_cancel': service.invites.drop(payload.get('id'))
         elif action=='answer':
-            if not await service.answer_far(payload.get('token'),payload.get('kind'),person): raise ValueError('Der Ruf ist schon beendet.')
+            if not await service.answer_far(payload.get('call'),payload.get('kind'),person): raise ValueError('Der Ruf ist schon beendet.')
         elif action=='retry':
             for event in service.wake.values(): event.set()
         elif action!='read':
@@ -931,13 +931,15 @@ async def _ws_messages(hass,connection,msg,service,payload,action,after,go,meta)
                     messages.edit_circle(room,payload,person,people,service.link_rooms(store),names); circle_changed()
                 elif action=='circle_answer':
                     far({'t':'circle_answer','yes':payload.get('yes') is True}); messages.answer_circle(chat,room,person,payload.get('yes'),clock)
+                elif action=='again':
+                    row=messages.again(room,payload.get('id'),person); far(outgoing_row(row))
                 elif action=='media':
                     found=messages.row_of(room,payload.get('id'),person).get('media')
                     if not found or not found['have']: raise ValueError('Diese Datei gibt es nicht mehr.')
                 elif action=='prefs': messages.save_prefs(chat,person,payload.get('prefs'))
                 elif action=='send':
                     if meta: service.needs(store,[room['link']] if room['link'] else messages.circle_links(room) if room['kind']=='circle' else [],'media')
-                    row=messages.send(room,person,names[person],payload.get('text'),payload.get('reply',''),clock,meta); far({'t':'msg','id':row['id'],'at':row['at'],'text':row['text'],'reply':row['reply'],**({'media':meta} if meta else {})}); after.append((room['id'],dict(row)))
+                    row=messages.send(room,person,names[person],payload.get('text'),payload.get('reply',''),clock,meta); far(outgoing_row(row)); after.append((room['id'],dict(row)))
                 elif action=='seen':
                     if messages.seen(room,person,payload.get('id')) and (room['link'] or room['kind']=='circle') and messages.prefs(chat,person)['receipts']:
                         last=next((x['id'] for x in reversed(room['rows']) if x['from'].startswith('~') and x['at']<=room['seen'][person]),'')
@@ -997,11 +999,14 @@ async def room_message(service,person,payload,reply):
     if reply:
         value=messages.text(payload.get('text'))
         if len(value)>120: raise ValueError('Eine Schnellantwort darf höchstens 120 Zeichen haben.')
-        row=messages.send(room,person,names[person],value,'',clock); go=service.send_far(store,room,person,{'t':'msg','id':row['id'],'at':row['at'],'text':row['text'],'reply':''},clock)
+        row=messages.send(room,person,names[person],value,'',clock); go=service.send_far(store,room,person,outgoing_row(row),clock)
     else: messages.seen(room,person,payload.get('id'))
     await service.commit(store,chat)
     for lid in go: service.push_out(lid)
     if row: service.spawn(service.push_message(room['id'],dict(row)),'alltagshub message')
+
+
+def outgoing_row(row): return {'t':'msg',**{k:row[k] for k in ('id','at','text','reply')},**({'media':{k:v for k,v in row['media'].items() if k!='have'}} if row.get('media') else {})}
 
 
 async def room_media(service,person,payload):
