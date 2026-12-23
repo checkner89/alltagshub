@@ -6,6 +6,7 @@ from math import ceil
 import re
 from uuid import uuid4
 
+from .shopping_stats import shopping_stats
 from .kitchen_catalog import PRICE_HISTORY_LIMIT, change_catalog, validate_list
 from .maintenance import change_maintenance
 from .meals import meal_week, week_start, cooking_servings, batch_sources, change_meals, SLOTS
@@ -262,7 +263,7 @@ def shared(data,p,today,user,actor,prefs):
     area,op = p['area'],p['op']
     if area not in ('shopping','pantry','meals','recipes','maintenance') or not prefs[area+'_enabled']:
         raise PermissionError()
-    read = op in ('view','file','recipe','shortlist')
+    read = op in ('view','file','recipe','shortlist','stats')
     if not read and integer(p['revision'],0,10**16)!=data['revision']:
         raise ValueError('Refresh')
     result = dict(today=today.isoformat(),revision=data['revision'])
@@ -272,6 +273,8 @@ def shared(data,p,today,user,actor,prefs):
             result.update(prices=prices(data,p.get('list_id','')),stores=data.get('shopping_stores',[]),
                           lists=data.get('shopping_lists',[]),products=data.get('shopping_products',[]),
                           spend=data.get('shopping_spend',[])[-20:])
+        elif op=='stats':
+            result.update(shopping_stats(data,today,p.get('months',3)))
         elif op=='checkout':
             result['spend_id']=checkout(data,p,today,actor,prefs)
         elif op=='scan':

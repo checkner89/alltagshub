@@ -1,8 +1,9 @@
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.89.2';
-import {holidayRegions} from './holiday-regions.js?v=0.89.2';
-import {displayDate} from './design-system.js?v=0.89.2';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.89.2';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.89.2';
+import {showSettingsGroup} from './task-workspace.js?v=0.89.3';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.89.3';
+import {holidayRegions} from './holiday-regions.js?v=0.89.3';
+import {displayDate} from './design-system.js?v=0.89.3';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.89.3';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.89.3';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -200,7 +201,7 @@ function renderEventFilter(p,s,t,calendar,ids,rows,name){
  const draft=s.filterDraft||(s.filterDraft={...filter});
  if(!ids.includes(draft.source))draft.source='';
  const active=count+Object.values(filter).filter(Boolean).length,box=el(p,'details');box.className='calendar-event-filter r5-calendar-filter';box.open=s.filterOpen===true;
- const summary=el(p,'summary',t('Filter','Filters')+(active?' · '+active:''));summary.setAttribute('aria-label',t('Filter','Filters')+(active?' · '+active:''));box.append(summary);
+ const summary=el(p,'summary');summary.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h16 M7 12h10 M10 18h4"/></svg>';summary.append(el(p,'span',t('Filter','Filters')));if(active){const badge=el(p,'b',String(active));badge.className='calendar-filter-count';summary.append(badge)}summary.setAttribute('aria-label',t('Filter','Filters')+(active?' · '+active:''));box.append(summary);
  box.addEventListener('toggle',()=>{if(box.isConnected)s.filterOpen=box.open});
  const form=el(p,'form'),fields=el(p,'div');fields.className='calendar-filter-fields';
  const sourceLabel=el(p,'label',t('Kalender','Calendar')),source=el(p,'select');source.dataset.calendarFilterSource='true';
@@ -371,6 +372,8 @@ function renderCalendar(p,s,t){
    if(fam&&!famActive){for(const b of fam.querySelectorAll(':scope>div>button'))row.append(b);fam.remove()}
    more.append(row);filterBox.querySelector(':scope>summary')?.after(more);
   }
+  // The filter stands in the same switcher as its last field.
+  if(filterBox)toolbar.style.setProperty('--fields',String(tabs.querySelectorAll(':scope>button').length+1));
   // An open family planning view shows its sibling views as one row below the switcher.
   if(famActive){
    const row=el(p,'div');row.className='calendar-family-row';row.setAttribute('role','group');row.setAttribute('aria-label',t('Familienplanung','Family planning'));
@@ -548,7 +551,7 @@ function renderRegional(p,t){
 function renderRegionalSetup(p,t,details){
  const options=readRegionalOptions(p),row=el(p,'div');row.className='calendar-regional-setup';
  const text=el(p,'div');text.append(el(p,'strong',t('Ferien & Feiertage','School breaks & holidays')),el(p,'small',options.region?regionName(options.region)+' · '+[options.school&&t('Ferien','Breaks'),options.public&&t('Feiertage','Holidays')].filter(Boolean).join(', ')||regionName(options.region):t('Aus','Off')));row.append(text);
- if(p.hass?.user?.is_admin){const edit=el(p,'button',options.region?t('Ändern','Change'):t('Einrichten','Set up'));edit.type='button';edit.dataset.regionalSettings='true';edit.addEventListener('click',()=>{if(!Array.isArray(p.settingOpen))p.settingOpen=[];if(!p.settingOpen.includes('calendar'))p.settingOpen.push('calendar');p.settingsReturnTab='week';p.openSettings?.('edit-general')});row.append(edit)}
+ if(p.hass?.user?.is_admin){const edit=el(p,'button',options.region?t('Ändern','Change'):t('Einrichten','Set up'));edit.type='button';edit.dataset.regionalSettings='true';edit.addEventListener('click',()=>{showSettingsGroup(p,'calendar');p.settingsReturnTab='week';p.openSettings?.('edit-general')});row.append(edit)}
  details.append(row);
  if(options.region){const source=el(p,'a','OpenHolidays · ODbL');source.className='regional-source';source.href='https://www.openholidaysapi.org/';source.target='_blank';source.rel='noopener noreferrer';details.append(source)}
 }

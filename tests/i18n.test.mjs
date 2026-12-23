@@ -103,3 +103,14 @@ test('guided tour copy covers nine languages and every extra key',()=>{
   for(const key of tourCopyKeys)assert.ok(tourText(lang,'',key).trim(),lang+' '+key);
  }
 });
+
+test('names and dates behind a known start stay, only the start is translated',()=>{
+ for(const [lang,dict] of Object.entries({fr,nl,pl,da,es,it,sv})){
+  const d=compile(dict);
+  for(const text of ['Done by Alex','Switch profile, active: Alex','Start routine: Zähne putzen','Linked to vehicle 12345','Done today? Ölwechsel','Suggested Tue 5 Jan','Move to Tue 5 Jan','from 5 Jan','until 5 Jan','Task completed. Next due on Tue 5 Jan.','Expenses compared with November 2026: +5 €']){
+   const out=d.translate(text);assert.ok(out&&!/Done|Switch|routine: Z.*Start|Linked|Suggested|Move to|Next due|Expenses|Task completed/.test(out),lang+': '+text+' → '+out);
+   for(const keep of ['Alex','Zähne putzen','12345','Ölwechsel'])if(text.includes(keep))assert.ok(out.endsWith(keep),lang+': '+out);
+  }
+  for(const own of ['Move to storage','In the garden','from Oma','until we meet again','Suggested by Oma'])assert.equal(d.translate(own),null,lang+': '+own);
+ }
+});

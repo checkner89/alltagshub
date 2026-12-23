@@ -37,4 +37,17 @@ class FrontendFilesTests(unittest.TestCase):
         self.assertEqual(set(files.files),{'a.js','b.js','c.js'})
         for name in ('../secret.py','/etc/passwd','a.js/../../secret.py',''): self.assertNotIn(name,files.files)
 
+    def test_preload_names_what_is_needed_at_once(self):
+        _,files=self.folder(); self.assertEqual(files.imports('a.js','missing.js'),['a.js','b.js'])
+        real=module.FrontendFiles(PACKAGE/'static','0'); names=real.imports('panel.js','panel_de.js')
+        self.assertIn('design-rules.js',names); self.assertNotIn('panel_en.js',names); self.assertEqual(len(names),len(set(names)))
+
+    def test_start_file_names_all_files_of_the_first_page(self):
+        import json,re
+        real=module.FrontendFiles(PACKAGE/'static','9.9.9'); text=real.body(real.load('start.js'),False)[0].decode()
+        files=json.loads(re.search(r'FILES=(\{.*?\})',text)[1])
+        self.assertEqual(files['de'][:2],['/haushalt_planer_static/panel.js?v=9.9.9','/haushalt_planer_static/panel_de.js?v=9.9.9'])
+        self.assertIn('/haushalt_planer_static/panel_en.js?v=9.9.9',files['en']); self.assertNotIn('/haushalt_planer_static/panel_en.js?v=9.9.9',files['de'])
+        self.assertTrue(all(x.split('/')[-1].split('?')[0] in real.files for x in files['de']+files['en']))
+
 if __name__=='__main__': unittest.main()

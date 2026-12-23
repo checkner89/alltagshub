@@ -1,5 +1,5 @@
-import {settingInfo} from './design-system.js?v=0.89.2';
-import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.89.2';
+import {settingInfo} from './design-system.js?v=0.89.3';
+import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.89.3';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','finance','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:'',decor:'festive',motion:true,effects:'auto'});
@@ -93,7 +93,7 @@ export function installDeviceUI(Panel,locale){
    const local=el(this,'details');local.className='local-appearance settings-group';local.open=!!r.showAppearance;
    local.append(el(this,'summary',t('Design & Farben auf diesem Gerät','Design & colours on this device')),renderAppearance(this.ownerDocument,r.pref,locale,(key,value)=>setAppearance(this,r,key,value)));
    local.addEventListener('toggle',()=>{if(local.isConnected)r.showAppearance=local.open});
-   anchor.before(local);
+   (anchor.closest('[data-settings-area]')||anchor).before(local);
   }}
   if(!eligible(this)){r.open=false;return}
   if(!main||!more)return;

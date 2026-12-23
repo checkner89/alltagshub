@@ -1,8 +1,9 @@
-import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.89.2';
+import {sendFirst} from './early-data.js?v=0.89.3';
+import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.89.3';
 // An injected adapter is a transport seam, not an authorization boundary.
 export class HAPlatformAdapter {
     constructor(panel){this.panel=panel;}
-    send(message){return this.panel.hass.callWS(message);}
+    send(message){const hass=this.panel.hass;return sendFirst(hass.connection,message,m=>hass.callWS(m));}
     connection(){return this.panel.hass?.connection;}
     entityStates(domain){
         if(!/^[a-z][a-z0-9_]*$/.test(domain))return {};
@@ -117,7 +118,7 @@ export class PlatformClient {
         const connected=()=>globalThis.navigator?.onLine!==false&&conn.connected!==false;
         globalThis.addEventListener?.('online',this.online);globalThis.addEventListener?.('offline',this.offline);
         conn.addEventListener?.('ready',this.online);conn.addEventListener?.('disconnected',this.offline);
-        const msg={type:'haushalt_planer/platform',payload:{action:'subscribe'},...(p.accessSession?{session:p.accessSession}:{})};
+        const msg={type:'haushalt_planer/platform',payload:{action:'subscribe',...(Number.isSafeInteger(p.data.revision)?{revision:p.data.revision}:{})},...(p.accessSession?{session:p.accessSession}:{})};
         Promise.resolve().then(()=>conn.subscribeMessage(event=>{if(valid()&&connected()&&event?.refresh){this.setStatus('live');this.dirty=true;this.schedule();}},msg)).then(cancel=>{
             if(!valid()){cancel?.();return}this.unsubscribe=cancel;this.starting=false;this.setStatus(connected()?'live':'offline');
         }).catch(()=>{if(valid()){this.starting=false;this.setStatus(connected()?'polling':'offline')}});

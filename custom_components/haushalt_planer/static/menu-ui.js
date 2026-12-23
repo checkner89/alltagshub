@@ -1,8 +1,8 @@
 // One look and one behaviour for every three-dot menu.
 // Entries keep their own buttons, permissions and handlers; this layer only adds the icon,
 // keeps the open menu on screen and handles keyboard, Escape and a tap outside.
-const MENUS='.header-more,.calendar-more-menu,.task-options,.recipe-tools,.focused-row-actions,.row-more';
-const LISTS='.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list';
+const MENUS='.header-more,.calendar-more-menu,.task-options,.recipe-tools,.focused-row-actions,.row-more,.r5-settings-switcher';
+const LISTS='.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list,.r5-settings-choices';
 const PATHS={
  edit:'M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4',
  copy:'M9 9h11v11H9zM5 15H4V4h11v1',
@@ -37,7 +37,7 @@ const BY_ACTION={
  'access-personal':'key','access-lock':'lock','demo-start':'play',refresh:'refresh',restore:'restore',skip:'skip',
  'shopping-edit':'edit','shopping-delete':'delete','pantry-edit':'edit','pantry-delete':'delete','kitchen-consume':'minus','kitchen-discard':'box','pantry-thaw-reminder':'snow',
  'maintenance-edit':'edit','maintenance-history':'clock','maintenance-archive':'box','maintenance-delete':'delete',
- 'project-open':'list','project-new-template':'edit'
+ 'project-open':'list','project-new-template':'edit','edit-planning':'clock','meal-toggle-extras':'list','meal-toggle-past':'clock'
 };
 const RECOVERY={move:'move',redistribute:'people',skip:'skip'};
 export function menuIcon(name){return '<svg class="ah-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+PATHS[name]+'"/></svg>'}

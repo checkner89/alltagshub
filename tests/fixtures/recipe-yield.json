@@ -1,0 +1,20 @@
+[
+ [{"yield":"4"},4],
+ [{"yield":"4 Portionen"},4],
+ [{"yield":"für 2 Personen"},2],
+ [{"yield":"serves 6"},6],
+ [{"yield":"ca. 4 Portionen"},4],
+ [{"yield":"2–3 Personen"},0],
+ [{"yield":"1 loaf"},0],
+ [{"yield":"12 Muffins"},0],
+ [{"yield":"0"},0],
+ [{"yield":"400"},0],
+ [{"title":"Reispfanne für 4 Personen"},4],
+ [{"title":"Reispfanne","ingredients":"Portionen: 3\n250 g Reis"},3],
+ [{"title":"Rice","notes":"Serves 2. Leftovers keep for 2 days."},2],
+ [{"title":"Reis für 2 Personen","notes":"Ergibt 4 Portionen"},0],
+ [{"title":"Reis","ingredients":"250 g Reis\n2 Zwiebeln"},0],
+ [{"title":"Reis","notes":"Reicht für 2 bis 3 Personen"},0],
+ [{"title":"Reis","instructions":"In 4 Portionen teilen"},0],
+ [{},0]
+]

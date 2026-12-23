@@ -1,43 +1,44 @@
-import {installHouseholdTools} from './household-tools.js?v=0.89.2';
-import {installHouseholdPlanning} from './household-planning.js?v=0.89.2';
-import {installGuidedTour} from './guided-tour.js?v=0.89.2';
-import {installStarHint} from './star-hint.js?v=0.89.2';
-import {installPrivateBackupUI} from './private-backup-ui.js?v=0.89.2';
-import {installExperienceUI} from './experience-ui.js?v=0.89.2';
-import {installAIUI} from './ai-ui.js?v=0.89.2';
-import {installMobileUI} from './mobile-ui.js?v=0.89.2';
-import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.89.2';
-import {installFinanceUI} from './finance-phase5-ui.js?v=0.89.2';
-import {installOrganizationUI} from './organization-ui.js?v=0.89.2';
-import {installCollectionUI} from './collection-ui.js?v=0.89.2';
-import {installCalendarUI} from './calendar-ui.js?v=0.89.2';
-import {installDeviceUI} from './device-ui.js?v=0.89.2';
-import {installSetupUI} from './setup-ui.js?v=0.89.2';
-import {installWallUI} from './wall-ui.js?v=0.89.2';
-import {installPagesUI,installPageLayoutUI} from './page-studio.js?v=0.89.2';
-import {installSeasonalScenes} from './seasonal-scenes.js?v=0.89.2';
-import {installPhotoProof} from './photo-proof.js?v=0.89.2';
-import {installKidsPlus} from './kids-plus.js?v=0.89.2';
-import {installFirstSteps} from './first-steps.js?v=0.89.2';
-import {installPageHead} from './page-head.js?v=0.89.2';
-import {installSettingsGuide} from './settings-guide.js?v=0.89.2';
-import {installMenuUI} from './menu-ui.js?v=0.89.2';
-import {installVehiclesUI} from './vehicles-ui.js?v=0.89.2';
-import {installRenderPass} from './render-pass.js?v=0.89.2';
-import {installHomeDevices} from './home-devices.js?v=0.89.2';
-import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.89.2';
-import {setDateLanguage} from './design-system.js?v=0.89.2';
+import {installHouseholdTools} from './household-tools.js?v=0.89.3';
+import {installHouseholdPlanning} from './household-planning.js?v=0.89.3';
+import {installGuidedTour} from './guided-tour.js?v=0.89.3';
+import {installStarHint} from './star-hint.js?v=0.89.3';
+import {installPrivateBackupUI} from './private-backup-ui.js?v=0.89.3';
+import {installExperienceUI} from './experience-ui.js?v=0.89.3';
+import {installAIUI} from './ai-ui.js?v=0.89.3';
+import {installMobileUI} from './mobile-ui.js?v=0.89.3';
+import {installFamilyCalendarUI} from './family-calendar-ui.js?v=0.89.3';
+import {installFinanceUI} from './finance-phase5-ui.js?v=0.89.3';
+import {installOrganizationUI} from './organization-ui.js?v=0.89.3';
+import {installCollectionUI} from './collection-ui.js?v=0.89.3';
+import {installCalendarUI} from './calendar-ui.js?v=0.89.3';
+import {installDeviceUI} from './device-ui.js?v=0.89.3';
+import {installSetupUI} from './setup-ui.js?v=0.89.3';
+import {installWallUI} from './wall-ui.js?v=0.89.3';
+import {installPagesUI,installPageLayoutUI} from './page-studio.js?v=0.89.3';
+import {installSeasonalScenes} from './seasonal-scenes.js?v=0.89.3';
+import {installPhotoProof} from './photo-proof.js?v=0.89.3';
+import {installKidsPlus} from './kids-plus.js?v=0.89.3';
+import {installFirstSteps} from './first-steps.js?v=0.89.3';
+import {installPageHead} from './page-head.js?v=0.89.3';
+import {installSettingsGuide} from './settings-guide.js?v=0.89.3';
+import {installMenuUI} from './menu-ui.js?v=0.89.3';
+import {installVehiclesUI} from './vehicles-ui.js?v=0.89.3';
+import {installRenderPass} from './render-pass.js?v=0.89.3';
+import {installHomeDevices} from './home-devices.js?v=0.89.3';
+import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.89.3';
+import {askEarly} from './early-data.js?v=0.89.3';
+import {setDateLanguage} from './design-system.js?v=0.89.3';
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.89.2'),
-    en:()=>import('./panel_en.js?v=0.89.2')
+    de:()=>import('./panel_de.js?v=0.89.3'),
+    en:()=>import('./panel_en.js?v=0.89.3')
 };
 const pendingModules=new Map();
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
 function ensureLanguage(locale){
     if(!pendingModules.has(locale)){
         pendingModules.set(locale,loaders[locale]().then(({HaushaltPanel})=>{
-            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);installCalendarUI(HaushaltPanel,locale);installCollectionUI(HaushaltPanel,locale);installOrganizationUI(HaushaltPanel,locale);installPagesUI(HaushaltPanel,locale);installFinanceUI(HaushaltPanel,locale);installMobileUI(HaushaltPanel,locale);installFamilyCalendarUI(HaushaltPanel,locale);installAIUI(HaushaltPanel,locale);installExperienceUI(HaushaltPanel,locale);installPrivateBackupUI(HaushaltPanel,locale);installSetupUI(HaushaltPanel,locale);installWallUI(HaushaltPanel,locale);installVehiclesUI(HaushaltPanel,locale);installPageLayoutUI(HaushaltPanel,locale);installSeasonalScenes(HaushaltPanel,locale);installGuidedTour(HaushaltPanel,locale);installHouseholdPlanning(HaushaltPanel,locale);installHouseholdTools(HaushaltPanel,locale);installStarHint(HaushaltPanel,locale);installPhotoProof(HaushaltPanel,locale);installKidsPlus(HaushaltPanel,locale);installFirstSteps(HaushaltPanel,locale);installPageHead(HaushaltPanel);installSettingsGuide(HaushaltPanel,locale);installMenuUI(HaushaltPanel,locale);installHomeDevices(HaushaltPanel,locale);installRenderPass(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
+            if(!customElements.get(tagFor(locale))){installDeviceUI(HaushaltPanel,locale);installCalendarUI(HaushaltPanel,locale);installCollectionUI(HaushaltPanel,locale);installOrganizationUI(HaushaltPanel,locale);installPagesUI(HaushaltPanel,locale);installFinanceUI(HaushaltPanel,locale);installMobileUI(HaushaltPanel,locale);installFamilyCalendarUI(HaushaltPanel,locale);installAIUI(HaushaltPanel,locale);installExperienceUI(HaushaltPanel,locale);installPrivateBackupUI(HaushaltPanel,locale);installSetupUI(HaushaltPanel,locale);installWallUI(HaushaltPanel,locale);installVehiclesUI(HaushaltPanel,locale);installPageLayoutUI(HaushaltPanel,locale);installSeasonalScenes(HaushaltPanel,locale);installGuidedTour(HaushaltPanel,locale);installHouseholdPlanning(HaushaltPanel,locale);installHouseholdTools(HaushaltPanel,locale);installStarHint(HaushaltPanel,locale);installPhotoProof(HaushaltPanel,locale);installKidsPlus(HaushaltPanel,locale);installFirstSteps(HaushaltPanel,locale);installPageHead(HaushaltPanel,locale);installSettingsGuide(HaushaltPanel,locale);installMenuUI(HaushaltPanel,locale);installHomeDevices(HaushaltPanel,locale);installRenderPass(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
         }).finally(()=>pendingModules.delete(locale)));
     }
     return pendingModules.get(locale);
@@ -49,6 +50,7 @@ class HouseholdHost extends HTMLElement {
     syncHaChrome() {this.innerPanel?.toggleAttribute('data-ha-docked',this._narrow===false&&this._hass?.dockedSidebar!=='always_hidden');}
     set hass(h) {
         const oldHass=this._hass;
+        if(!oldHass)askEarly(h?.connection);
         const identityChanged=!!oldHass&&(oldHass?.user?.id!==h?.user?.id||oldHass?.user?.is_admin!==h?.user?.is_admin);
         this._hass=h;
         this.syncHaChrome();
@@ -89,9 +91,11 @@ class HouseholdHost extends HTMLElement {
             const old=this.innerPanel;
             const next=document.createElement('haushalt-panel-'+locale+'-v049');
             this.locale=locale;
+            // So that this device can fetch the next version before it is needed.
+            try{localStorage.setItem('alltagshub-start',JSON.stringify({lang:locale,version:'0.89.3'}))}catch{}
             if(old&&!identityChanged){for(const k of ['accessSession','settingsReturnTab','accessGate','accessDeviceState','accessLastTouch','accessError','tab','filter','weekStart','selectedDay','editTab','statsPeriod','conflict','draft','draftBaseline','data','token','unlockUntil','wizard','guideOffered','pendingEdit','demoActive','demoPage','demoWeek','demoDone','demoState','demoCounter','demoBase','templateQuery','templateGroup','templateSelected','kitchenList','kitchenIngredientList','kitchenProductDraft','shoppingSource','shoppingNative','shoppingNativeLoaded','shoppingDraft','pantryDraft','pantryFilter','pantryQuery','recipeDraft','recipeEditing','recipeSelected','recipeQuery','recipeCategory','recipeCategoryList','recipeFavorites','recipeServings','recipeBaseOverride','recipeChecked','recipeCooking','recipeCookStep','importImages','importProgress','importResume','recipeItems','recipeTotal','recipePage','recipeDetail','recipePictures','importReport','importStatus','mealWeek','mealRows','mealEvents','mealDraft','mealQuery','mealRecipes','mealRecipePage','mealRecipeTotal','mealError','mealExternalError','mealPickerOpen','roomFilter','catalogRoom','catalogQuery','catalogStatus','catalogPriority','catalogProject','focusFilter','myTaskFilter','searchQuery','searchKind','openChecklists','templateRoom','ingredientReport','maintenanceDraft','maintenanceCompletion','maintenanceHistory','maintenanceFilter','maintenanceRoom','backupScope','backupPreview','backupSession','backupProgress','backupResume','backupBytes','importBytes','dashboardLayout','dashboardDraft','dashboardLoaded','dashboardInitialized','dashboardError','areaCatalog','areaEntities','areaError','areaLoaded','settingOpen','customPageId'])next[k]=old[k];}
             this.uiLang=lang;this.detachI18n?.();this.detachI18n=null;
-            if(lang!=='de'&&lang!=='en'){const epoch=this.loadEpoch;loadDictionary(lang,'0.89.2').then(dict=>{if(this.innerPanel===next&&this.loadEpoch===epoch&&next.shadowRoot)this.detachI18n=attachTranslator(next.shadowRoot,dict)}).catch(()=>{});}
+            if(lang!=='de'&&lang!=='en'){const epoch=this.loadEpoch;loadDictionary(lang,'0.89.3').then(dict=>{if(this.innerPanel===next&&this.loadEpoch===epoch&&next.shadowRoot)this.detachI18n=attachTranslator(next.shadowRoot,dict)}).catch(()=>{});}
             this.innerPanel=next; next.hass=h; this.syncHaChrome();
             this.replaceChildren(next);if(next.data?.access)next.accessPoll();if(next.accessGate)next.accessGateRefresh();if(next.tab==='search'&&!next.demoActive)next.scheduleGlobalSearch();if(next.tab==='rewards'&&!next.demoActive&&next.data)next.rewardLoad();
         }else this.innerPanel.hass=h;

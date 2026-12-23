@@ -40,5 +40,5 @@ export function taskRhythm(task,today,t,label){
  const rhythm=daily?(step===1?t('Täglich','Daily'):t('Jeden '+step+'. Tag','Every '+step+' days')):
   (step===1?t('Jede Woche','Every week'):t('Jede '+step+'. Woche','Every '+step+' weeks'))+' · '+count+'×';
  const hint=!daily&&days.length>1?t('Mögliche Zeiträume','Possible periods'):t('Vorschau ab Startdatum','Preview from start date');
- return rhythm+' · '+hint+' · '+dates.join(' · ')+(daily&&days.length<7?t('. Nicht gewählte Wochentage entfallen.','. Unselected weekdays are skipped.'):'');
+ return rhythm+' · '+hint+' · '+dates.join(' · ')+(daily&&days.length<7?' · '+t('Nicht gewählte Wochentage entfallen','Unselected weekdays are skipped'):'');
 }

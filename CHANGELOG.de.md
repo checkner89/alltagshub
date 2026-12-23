@@ -2,6 +2,49 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.89.3
+
+Eine Statistik für eure Einkäufe, ein ruhigerer Kochmodus und einfachere Seiten auf dem Handy. An Feiertagen begrüßt euch Alltagshub passend.
+
+### Neu
+
+- **Startseite:** An besonderen Tagen begrüßt dich Alltagshub passend, zum Beispiel mit „Frohe Weihnachten, Alex“ oder „Frohes neues Jahr, Alex“. Ostern, Advent und weitere Anlässe sind dabei. Ausschalten kannst du das unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung.
+- **Einkaufsliste:** Die neue Einkaufsstatistik zeigt, wo ihr was gekauft habt, was ein Einkauf im Schnitt kostet und was Artikel je Stück, Kilo oder Liter kosten. Sie nutzt alle bestätigten Bons, auch ältere.
+- **Fahrzeuge:** Ein Diagramm zeigt Verbrauch, Preis und Kosten der letzten zwölf Monate. Für die Startseite gibt es das Widget „Tankverlauf“.
+
+### Verbessert
+
+- **Aufgaben:** „Meine Aufgaben“ und „Alle Aufgaben“ sind jetzt eine Seite mit Umschalter. Aufgaben planen und Planungsregeln stehen im Drei-Punkte-Menü.
+- **Einstellungen:** „Allgemein“ beginnt mit sechs Zeilen statt 18. Ein Tipp öffnet den Bereich, die Suche findet weiterhin alles.
+- **Planung:** In den Einstellungen steht jede Aufgabe in einer Zeile mit Rhythmus, Dauer und Person. Die Regeln öffnen sich beim Antippen.
+- **Essensplan:** Frühstück & Snacks und vergangene Tage blendest du über das Drei-Punkte-Menü ein.
+- **Aufgaben:** Ist eine wiederkehrende Aufgabe erneut fällig, ersetzt sie die ältere offene, statt doppelt in der Liste zu stehen. Die ältere bleibt im Verlauf als übersprungen und lässt sich wieder aktivieren.
+- **Tempo:** Alltagshub lädt gleichzeitig mit Home Assistant statt danach und fragt euren Haushalt sofort ab. Geräte, die Alltagshub nutzen, holen eine neue Version im Hintergrund. Der erste Start nach einem Update dauert dadurch etwa halb so lang.
+- **Belohnungen:** Nach dem Anzeigen des WLAN-Zugangs bleiben Tastatur und Screenreader an der richtigen Stelle.
+- **Handy:** Auf sehr schmalen Handys brechen die Beschriftungen der unteren Leiste nicht mehr mitten im Wort um.
+- **Kochmodus:** Im Mittelpunkt stehen der aktuelle Schritt und die Zutaten. Zeiten aus dem Schritt startest du direkt dort, alles andere ist eingeklappt.
+- **Rezepte:** Der Import aus Mela, Paprika und Tandoor gleicht mit euren Rezepten ab und nimmt nur neue auf, auch wenn ein Rezept vorher auf anderem Weg dazukam.
+- **Rezepte:** Alltagshub erkennt die Originalmenge auch aus Angaben wie „für 4 Personen“ im Rezept. Der Importdialog ist auf dem Handy übersichtlicher.
+- **Aufgaben:** Hakst du den letzten Punkt einer Checkliste ab, ist die Aufgabe erledigt.
+- **Kalender:** Der Filter sitzt als viertes Feld neben Woche, Monat und Liste.
+- **Alle Seiten:** Auf dem Handy sitzen einzelne Knöpfe als rundes Symbol neben dem Titel, Seltenes steckt im Drei-Punkte-Menü.
+- **Einstellungen:** Die Bereichsauswahl auf dem Handy ist jetzt eine richtige Auswahlliste.
+- **Vorräte:** Der Block „Weiter in der Küche“ ist weg.
+
+### Behoben
+
+- **Kassenbon:** Antwortet die optionale KI mit Preisen in Euro statt in Cent, bleiben alle Artikel erhalten.
+- **Sprachen:** Texte mit einem Namen oder Datum, zum Beispiel wer eine Aufgabe erledigt hat oder wann sie wieder fällig ist, sind jetzt auch auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch übersetzt.
+- **Level:** Der Text zu einem neuen Haushaltslevel ist sprachlich korrigiert.
+- **Startseite:** Termine sind in der farbigen Heute-Karte wieder gut lesbar.
+- **Fahrzeuge:** Die Knöpfe bei Wartungen stehen auf dem Handy rechts und quetschen den Text nicht mehr.
+- **Aufgaben:** Bei überfälligen Aufgaben bricht der Text auf dem Handy nicht mehr mitten im Wort um.
+- **Statistiken:** Aufklappbare Zeilen haben überall die gleiche Schrift.
+
+### Technisches
+
+- Einkaufsstatistik, Tankverlauf, Rezeptabgleich, Kochmodus und Seitenköpfe haben eigene automatische Tests.
+
 ## 0.89.2
 
 Alltagshub öffnet schneller und wechselt schneller zwischen Seiten. Bonfotos liest jetzt dein Gerät, und das Abhaken auf der Einkaufsliste klappt auch bei schlechtem Empfang sofort.

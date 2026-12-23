@@ -2,6 +2,48 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.89.3
+
+Statistics for your shopping, a calmer cooking mode and simpler pages on phones. On special days Alltagshub greets you to match.
+
+### New
+
+- **Start page:** On special days Alltagshub greets you to match, for example "Merry Christmas, Alex" or "Happy New Year, Alex". Easter, Advent and more are included. Turn it off under Settings → General → Household → Modules & time tracking.
+- **Shopping list:** The new shopping statistics show where you bought what, what a purchase costs on average and what items cost per piece, kilo or litre. They use all confirmed receipts, older ones included.
+- **Vehicles:** A chart shows consumption, price and cost for the last twelve months. The start page gets the widget "Fuel history".
+
+### Improved
+
+- **Tasks:** "My tasks" and "All tasks" are now one page with a switch. Plan tasks and planning rules are in the three-dot menu.
+- **Settings:** "General" starts with six rows instead of 18. A tap opens the area, and the search still finds everything.
+- **Scheduling:** In the settings every task is one line with rhythm, duration and person. The rules open when you tap it.
+- **Meal plan:** Show breakfast & snacks and past days from the three-dot menu.
+- **Tasks:** When a recurring task is due again, it replaces the older open one instead of appearing twice. The older one stays in the history as skipped and can be reactivated.
+- **Speed:** Alltagshub loads together with Home Assistant instead of after it and asks for your household right away. Devices that use Alltagshub fetch a new version in the background, so the first start after an update takes about half the time.
+- **Rewards:** After showing the guest Wi-Fi access, keyboard and screen reader stay at the right place.
+- **Phones:** On very narrow phones the labels in the bottom bar no longer break inside a word.
+- **Cooking mode:** The current step and the ingredients take centre stage. Start times from the step right there, everything else is folded.
+- **Recipes:** Importing from Mela, Paprika and Tandoor compares with your recipes and adds new ones only, even when a recipe came in another way before.
+- **Recipes:** Alltagshub also recognises the original servings from statements such as "for 4 people" in the recipe. The import dialog is clearer on phones.
+- **Tasks:** Ticking the last point of a checklist completes the task.
+- **Calendar:** The filter is the fourth field next to week, month and list.
+- **All pages:** On phones single buttons sit next to the title as a round symbol, rare actions are in the three-dot menu.
+- **Settings:** The section switcher on phones is now a proper dropdown list.
+- **Pantry:** The block "Continue in the kitchen" is gone.
+
+### Fixed
+
+- **Receipts:** If the optional AI answers with prices in euros instead of cents, all items are kept.
+- **Languages:** Texts with a name or a date, such as who completed a task or when it is due next, are now translated in French, Dutch, Polish, Danish, Spanish, Italian and Swedish too.
+- **Start page:** Events are easy to read again in the coloured today card.
+- **Vehicles:** Maintenance buttons sit on the right on phones and no longer squash the text.
+- **Tasks:** Overdue tasks no longer break the text inside a word on phones.
+- **Statistics:** Folded rows use the same type everywhere.
+
+### Under the hood
+
+- Shopping statistics, fuel history, recipe matching, cooking mode and page headers have their own automated tests.
+
 ## 0.89.2
 
 Alltagshub opens faster and switches pages faster. Receipt photos are read on your device, and ticking off shopping items works at once even with poor reception.

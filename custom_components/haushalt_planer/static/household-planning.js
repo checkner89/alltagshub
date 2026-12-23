@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.89.2';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.89.2';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.89.3';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.89.3';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);
@@ -389,7 +389,7 @@ export function installHouseholdPlanning(Panel,lang){
   node(root,'style',HOUSEHOLD_PLANNING_CSS);
   const entry=node(main,'div',null,'hp-entry');
   const label=family?(access.role==='child'?t('Mein Kinderdisplay','My display'):t('Familienkreise','Family circles')):t('Aufgaben planen','Plan tasks');
-  const b=node(entry,'button',label,'hp-primary');b.type='button';b.dataset.householdPlan=family?'family':'tasks';
+  const b=node(entry,'button',label,'hp-primary');b.type='button';b.dataset.householdPlan=family?'family':'tasks';b.dataset.menuIcon='people';
   b.onclick=e=>{e.stopPropagation();openPanel(this,t,family)};
   const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .organization-view > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
   const calendarTitle=this.tab==='week'&&main.querySelector('.calendar-pageintro h2');

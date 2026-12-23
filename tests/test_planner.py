@@ -103,6 +103,33 @@ class PlannerTests(unittest.TestCase):
         self.assertIn(row,planner.overdue_tasks(self.data,tomorrow))
         self.assertFalse(planner.closed(row))
 
+    def test_due_again_replaces_the_older_open_occurrence(self):
+        task=dict(self.data['tasks'][0],id='stairs',mode='daily',every=1,days=list(range(7)),count=7)
+        def row(day,task='stairs',**extra): return {'id':f'{task}:{day}','task':task,'name':'Treppe','date':(self.week+timedelta(days=day)).isoformat(),'person':'','minutes':5,'done':False,**extra}
+        once=dict(task,id='once',mode='once',due_date=self.week.isoformat()); event=dict(task,id='event',event_only=True)
+        rows=[row(-3),row(0),row(1),row(2),row(3),row(0,'once',one_time=True),row(0,'event'),row(1,'event')]
+        self.data['tasks']=[task,once,event]; self.data['weeks']={self.week.isoformat():rows}
+        today=self.week+timedelta(days=2)
+        self.assertTrue(planner.drop_superseded(self.data,today))
+        self.assertEqual([r['id'] for r in rows if r.get('skipped')],['stairs:-3','stairs:0','stairs:1'])
+        self.assertEqual([r['id'] for r in planner.overdue_tasks(self.data,today)],['event:0','once:0','event:1'])
+        self.assertFalse(planner.drop_superseded(self.data,today))
+        # A reactivated occurrence stays, and one that waits for approval is never dropped.
+        rows[1]['skipped']=False; rows[2].update(skipped=False,superseded=False,review_pending=True)
+        self.assertFalse(planner.drop_superseded(self.data,today)); self.assertFalse(rows[1]['skipped'] or rows[2]['skipped'])
+        # Not due again yet, or the next one was skipped on purpose: the open one stays.
+        for after in ([row(3)],[row(2,skipped=True)]):
+            self.data['weeks']={self.week.isoformat():[row(1),*after]}
+            self.assertFalse(planner.drop_superseded(self.data,today))
+        # The planner does it by itself, also across weeks.
+        self.data['weeks']={(self.week-timedelta(days=7)).isoformat():[row(-1)],self.week.isoformat():[row(0),row(1)]}
+        planner.ensure(self.data,self.week); self.assertTrue(self.data['weeks'][(self.week-timedelta(days=7)).isoformat()][0]['skipped'])
+
+    def test_seasonal_greetings_are_on_until_switched_off(self):
+        self.assertTrue(planner.preferences({})['seasonal_greetings'])
+        self.assertFalse(planner.clean_preferences({'seasonal_greetings':False})['seasonal_greetings'])
+        with self.assertRaises(ValueError): planner.clean_preferences({'seasonal_greetings':'no'})
+
     def test_overdue_policy_validation(self):
         task={**self.data['tasks'][0],'overdue_policy':'skip'}
         _,tasks=planner.clean(self.data['people'],[task],self.week)

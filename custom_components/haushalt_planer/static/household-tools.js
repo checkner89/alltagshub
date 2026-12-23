@@ -1,6 +1,6 @@
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.89.2';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.89.2';
-import {photoUpload,readPhoto} from './photo-text.js?v=0.89.2';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.89.3';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.89.3';
+import {photoUpload,readPhoto} from './photo-text.js?v=0.89.3';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -106,7 +106,7 @@ function number(parent,label,value,min=0,step='1'){
 function button(parent,label,fn,primary=false){
  const el=node(parent,'button',label,primary?'hp-primary':'');el.type='button';el.onclick=fn;return el;
 }
-function unitName(unit,t){
+export function unitName(unit,t){
  return unit==='piece'?t('Stk.','pcs'):unit==='pack'?t('Packung','pack'):unit;
 }
 function localDate(s){return String(s||'').replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$3.$2.$1')}
@@ -315,7 +315,7 @@ function openTools(panel,t,area,title,lang,initial=0){
     total=number(totals,t('Bonbetrag (€)','Receipt total (€)'),parsed.total?price(parsed.total):'',.01,'.01');
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
    function calculate(){
-    try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?t(' · Differenz übernommen',' · Difference applied'):'')}catch{summary.textContent=''}
+    try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?' · '+t('Differenz übernommen','Difference applied'):'')}catch{summary.textContent=''}
    }
    draft.oninput=calculate;calculate();
    const stock=prefs.pantry_enabled===false?null:field(draft,t('Auch als Vorräte einbuchen','Also add to pantry'),'checkbox');
@@ -695,12 +695,12 @@ export function installHouseholdTools(Panel,lang){
   maintenance:t('Gerätekosten und Dokumente','Appliance costs and files'),finance:t('Jahresvergleich, Projekte und Belege','Year comparison, projects and receipts')};
  Panel.prototype.render=function(...args){
   const result=render.apply(this,args),area=this.tab==='inventory'?'maintenance':this.tab;
-  if(!Object.hasOwn(names,area)||this.activeDialog||!this.data?.access||this.data.access.restricted||this.accessGate||this.accessAdmin||this.accessPersonal||this.demoActive||this.platformPanel||this.wizard||this.privateDraft||this.recipeEditing||this.mealDraft||this.maintenanceDraft||this.inventoryDraft||this.data.preferences?.[area+'_enabled']===false||this.getAttribute('data-device-mode')==='kiosk')return result;
+  if(!Object.hasOwn(names,area)||this.activeDialog||!this.data?.access||this.data.access.restricted||this.accessGate||this.accessAdmin||this.accessPersonal||this.demoActive||this.platformPanel||this.wizard||this.privateDraft||this.recipeEditing||this.recipeCooking||area==='recipes'&&this.recipeCurrent?.()||this.mealDraft||this.maintenanceDraft||this.inventoryDraft||this.data.preferences?.[area+'_enabled']===false||this.getAttribute('data-device-mode')==='kiosk')return result;
   const root=this.shadowRoot,main=root.querySelector('main');
   if(!main||main.querySelector('[data-household-tools]'))return result;
   node(root,'style',HOUSEHOLD_PLANNING_CSS);
   const entry=node(main,'div',null,'hp-entry'),b=button(entry,names[area],e=>{e.stopPropagation();openTools(this,t,area,names[area],lang)},true);
-  b.dataset.householdTools=area;
+  b.dataset.householdTools=area;b.dataset.menuIcon=area==='meals'?'people':'list';
   if(area==='shopping'){
    // Three equal tiles: the two scanners first, everything else behind the last one.
    entry.classList.add('shopping-tools');b.textContent='';b.setAttribute('aria-label',names.shopping);

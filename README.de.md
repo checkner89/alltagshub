@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.89.2-115e55" alt="Version 0.89.2">
+<img src="https://img.shields.io/badge/Version-0.89.3-115e55" alt="Version 0.89.3">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -184,7 +184,7 @@ Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste 
 
 ## Alltagshub unterstützen
 
-Alltagshub ist kostenlos und bleibt es, ohne Abo und ohne gesperrte Funktionen. Am einfachsten hilfst du mit einem [Stern auf GitHub](https://github.com/checkner89/alltagshub). So entdecken andere Haushalte das Projekt. Wenn es euch im Alltag Zeit spart, könnt ihr die Weiterentwicklung über [GitHub Sponsors](https://github.com/sponsors/checkner89) monatlich oder einmalig unterstützen, oder einen [Kaffee spendieren](https://buymeacoffee.com/christophht). In Home Assistant findest du all das unter Einstellungen → Allgemein → Alltagshub unterstützen.
+Alltagshub ist kostenlos und bleibt es, ohne Abo und ohne gesperrte Funktionen. Am einfachsten hilfst du mit einem [Stern auf GitHub](https://github.com/checkner89/alltagshub). So entdecken andere Haushalte das Projekt. Wenn es euch im Alltag Zeit spart, könnt ihr die Weiterentwicklung über [GitHub Sponsors](https://github.com/sponsors/checkner89) monatlich oder einmalig unterstützen, oder einen [Kaffee spendieren](https://buymeacoffee.com/christophht). In Home Assistant findest du all das unter Einstellungen → Allgemein → Hilfe & Informationen → Alltagshub unterstützen.
 
 ## Lizenz
 

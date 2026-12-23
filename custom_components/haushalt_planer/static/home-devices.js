@@ -212,8 +212,8 @@ function networkAccess(p,t,x){
     try{
      const r=await p.request('reward',{action:'wifi_read',id:x.id});if(scope!==p.platformClient?.requestScope?.())return;
      if(typeof r?.ssid!=='string'||!/^[A-Za-z0-9+/]+={0,2}$/.test(r.qr||'')||r.qr.length>250000)throw Error('Invalid answer');
-     shownNetworks.set(p,{id:x.id,scope,until:Date.parse(x.until),ssid:r.ssid,password:String(r.password||''),qr:r.qr});if(box.isConnected)draw();else p.render();
-    }catch{if(box.isConnected)draw(t('Gerade nicht verfügbar. Vielleicht ist die Zeit schon um.','Not available right now. The time may already be up.'))}
+     shownNetworks.set(p,{id:x.id,scope,until:Date.parse(x.until),ssid:r.ssid,password:String(r.password||''),qr:r.qr});if(box.isConnected){draw();box.querySelector('[data-reward-wifi-hide]')?.focus({preventScroll:true})}else p.render();
+    }catch{if(box.isConnected){draw(t('Gerade nicht verfügbar. Vielleicht ist die Zeit schon um.','Not available right now. The time may already be up.'));box.querySelector('button')?.focus({preventScroll:true})}}
    });open.dataset.rewardWifiShow='';box.append(open);if(message){const m=el(p,'small',message);m.setAttribute('role','alert');box.append(m)}return;
   }
   const img=el(p,'img',null,'reward-wifi-code');img.alt=t('QR-Code für das Gäste-WLAN','QR code for the guest Wi-Fi');img.src='data:image/png;base64,'+s.qr;

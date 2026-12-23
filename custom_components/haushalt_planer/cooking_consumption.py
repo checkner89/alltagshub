@@ -3,7 +3,7 @@ from collections import defaultdict
 from datetime import date
 from decimal import Decimal, ROUND_DOWN
 from copy import deepcopy
-from .ingredients import UNITS,YIELD,recipe_ingredients
+from .ingredients import UNITS,recipe_base,recipe_ingredients
 from .kitchen_foods import food_resolver
 from .pantry import ingredient_key,change_pantry
 from .meals import clean_servings
@@ -13,8 +13,7 @@ def consumption_preview(data,rid,servings,base_override=0,today=None):
     recipe=next((r for r in data.get('recipes',[]) if r['id']==rid),None)
     if not recipe: raise ValueError('Recipe not found')
     servings=clean_servings(servings)
-    base=YIELD.fullmatch(recipe.get('yield',''))
-    base=int(base[1]) if base and 1<=int(base[1])<=100 else base_override
+    base=recipe_base(recipe) or base_override
     if type(base) is not int or not 1<=base<=100: raise ValueError('Confirm original servings first')
     scale=Decimal(round(servings*6))/Decimal(base*6)
     resolve=food_resolver(data)
