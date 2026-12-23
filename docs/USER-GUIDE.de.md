@@ -185,7 +185,7 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen und bestätigen. Ein Passwort für die Einstellungen kannst du später unter Passwort & Sicherheit festlegen.
 4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit vier kurzen Schritten. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
    - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
-   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen und Zyklustagebuch per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
+   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen, Zyklustagebuch, Nachrichten und Verbundene Haushalte per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
    - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
    - **Kalender & Ferien:** Region für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen. Unter **Wem gehört welcher Kalender?** ordnest du jeder Person ihren eigenen Kalender zu.
    Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
@@ -730,6 +730,10 @@ Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Fortschri
 
 **Hubits und Belohnungspunkte.** Jeder Handgriff zählt. Sammle Hubits und wachse mit deinem Alltag. Hubits zeigen deinen langfristigen Fortschritt im Alltagslevel. Sie sind nicht einlösbar. Belohnungspunkte sind eine getrennte, optionale Währung. Vorhandene XP behalten ihren Wert; nur der Name ändert sich. Belohnungspunkte werden nicht automatisch umgerechnet. Technische Kennungen und gespeicherte Daten bleiben kompatibel.
 
+**Punkte auf null setzen.** Ihr wollt neu anfangen, zum Beispiel zum neuen Schuljahr? Unter **Einstellungen → Allgemein → Haushalt → Fortschritt & Hubits → Punkte auf null setzen** wählst du eine Person oder alle, dazu Hubits und Stufe, Belohnungspunkte oder beides. Im Familienspiel lässt sich auch das Familienlevel zurücksetzen. Vorher fragt Alltagshub noch einmal nach. Aufgaben, Verlauf, Statistik, Abzeichen, Belohnungen und bereits Eingelöstes bleiben. **Zurückholen** zählt die früheren Punkte wieder mit, neu gesammelte bleiben dabei. Das können nur Administratoren in den entsperrten Einstellungen.
+
+![Punkte auf null setzen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-points-reset.png)
+
 **Boni.** Vereinbart einen optionalen Hubits-Bonus für ein Wochenziel (zum Beispiel 250) und für eine Erfolgsserie (zum Beispiel 100 nach sieben erfolgreichen Zeiträumen). Standardwert 0 schaltet den Bonus aus. Pro Person und Kalenderwoche gibt es höchstens einen Bonus je Art. Er erhöht keine Belohnungspunkte. Wiederöffnen kann einen aktuellen Bonus korrigieren; erneutes Erledigen erzeugt keine zusätzliche Gutschrift.
 
 **Zeiträume und Titel.** Stelle deine Erfolgsserie auf täglich, wöchentlich oder monatlich. Tage ohne geplante Aufgabe sind bei der täglichen und monatlichen Serie neutral. Urlaub, Abwesenheit und Pausen werden berücksichtigt. Die Alltagslevel-Titel mit ihren Schwellen kannst du zentral auf Deutsch und Englisch anpassen.
@@ -827,6 +831,63 @@ Das Zyklustagebuch gehört einer Person ganz allein. Schalte unter **Einstellung
 ![Für jede Person einzeln wählen, was sie sieht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-cycle-share.png)
 
 **Schutz:** Ohne Freigabe sieht in Alltagshub niemand etwas, auch nicht, wer den Haushalt verwaltet. Mit einer PIN bleibt das Tagebuch zu, wenn jemand anderes dein Handy in der Hand hat. Hast du sie vergessen, wird sie nach 24 Stunden entfernt, und du siehst einen Hinweis darauf. Das Tagebuch liegt nur auf eurem Home Assistant, ist nicht in der Haushalts-Sicherung von Alltagshub und geht an keine KI. Eine Grenze bleibt: Wer Zugriff auf den Home-Assistant-Server oder dessen vollständige Sicherungen hat, könnte die Daten dort lesen.
+
+### Nachrichten
+
+Ein kleiner Chat nur für euch. Er läuft auf eurem Home Assistant, ohne Konto bei einem anderen Dienst. Schalte unter **Einstellungen → Module** **Nachrichten im Haushalt** ein und öffne im Menü **Nachrichten**.
+
+- **Wer schreibt:** Jede Person braucht ihr eigenes Home-Assistant-Konto, das unter **Mitglieder** zugeordnet ist. **Alle zu Hause** ist von Anfang an da. Mit **+ Gespräch** schreibst du einer Person oder legst eine Gruppe an.
+- **Fotos:** Tippe auf die Kamera, sieh dir das Bild an und sende es. Alltagshub verkleinert es vorher und entfernt Ort und Kameradaten. Ein Tipp auf das Foto zeigt es groß, dort kannst du es auch speichern.
+- **Sprachnachrichten:** Tippe auf das Mikrofon, sprich bis zu drei Minuten und tippe auf **Fertig**. Gesendet wird erst mit **Senden**. Browser und App erlauben das Mikrofon nur, wenn du Home Assistant über eine https-Adresse öffnest.
+- **Zu einer Nachricht:** Tippe sie an, um zu reagieren, zu antworten oder sie zu löschen. Kam sie nicht an, steht dort **Noch einmal senden**.
+- **Verlauf:** Nachrichten bleiben 90 Tage. Im Drei-Punkte-Menü eines Gesprächs wählst du 30 Tage, 90 Tage oder ein Jahr, stellst es stumm oder leerst den Verlauf schon vorher.
+- **Mitteilung:** Auf dem Handy steht zuerst nur, wer schreibt. Unter **Deine Einstellungen** kannst du den Text dazunehmen, Mitteilungen ausschalten, Lesebestätigungen erlauben und eigene Schnellantworten anlegen.
+- **Kinder:** Unter **Verwaltung → Benutzer & Geräte** erlaubst du einem Kinderkonto Nachrichten. Sie erscheinen dann in der Kinderansicht.
+
+![Gespräch mit Foto und Sprachnachricht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-messages-chat.png)
+
+![Nachrichten am Computer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-messages-desktop.png)
+
+### Verbundene Haushalte
+
+Zwei Alltagshubs in zwei Wohnungen können sich verbinden. So siehst du zum Beispiel, ob ein Elternteil heute die Medikamente genommen hat, oder ihr plant zu zweit, wann euer Kind wo ist. Es gibt keinen Server dazwischen. Beide Haushalte sprechen direkt und verschlüsselt miteinander.
+
+**Verbinden:** Schalte in beiden Haushalten unter **Einstellungen → Module** **Verbundene Haushalte** ein. Das Verbinden übernimmt jeweils jemand mit Administratorrechten.
+
+1. Ein Haushalt tippt auf **Einladung erstellen** und schickt den Text oder zeigt den QR-Code. Die Einladung gilt 15 Minuten und nur einmal.
+2. Der andere Haushalt tippt auf **Einladung annehmen** und fügt den Text ein.
+3. Auf beiden Seiten erscheint eine Zahl. Ruft euch an und vergleicht sie. Erst wenn beide bestätigen, gilt die Verbindung.
+4. Jede erwachsene Person entscheidet unter **Wer macht mit?** selbst, ob sie dabei ist.
+
+Nur der Haushalt, der einlädt, muss von außen erreichbar sein, zum Beispiel mit Home Assistant Cloud oder einer eigenen https-Adresse. Der andere braucht keinen offenen Port. Seid ihr im selben Netzwerk oder per VPN verbunden, geht es auch ohne Adresse von außen.
+
+![Medikamente von Oma, gemeinsame Einkaufsliste und Freigaben](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected.png)
+
+**Teilen:** Zuerst ist nichts geteilt. Mit **+ Etwas teilen** legst du fest, was der andere Haushalt sieht und wer dort.
+
+- **Medikamente:** Uhrzeit und ob etwas genommen, ausgelassen oder noch offen ist. Name, Dosis und Vorrat schaltest du einzeln dazu, für alle Medikamente oder nur für ausgewählte. Du kannst auch erlauben, dass jemand freundlich erinnert. Teilen kannst du deine eigenen Medikamente und die, um die du dich kümmerst.
+- **Hilferuf:** Drückt die Person ihren Hilfe-Knopf, klingeln die gewählten Handys im anderen Haushalt. Dort antwortet jemand mit **Ich komme** oder **Ich rufe an**, und das steht dann auf der Anzeige im Zimmer.
+- **Termine:** Ausgewählte Kalender für die nächsten 7, 14 oder 28 Tage, auf Wunsch nur als „Belegt“. Ausgeblendete Termine bleiben immer bei euch.
+
+Jede Freigabe kannst du pausieren, ändern oder beenden. Beim Beenden wird drüben alles daraus gelöscht. Nach einem halben Jahr fragt Alltagshub, ob sie noch passt. **Verlauf deiner Freigaben** zeigt, wann du was geändert hast.
+
+**Bescheid bekommen:** Bei den Medikamenten legst du unter **Wann bekomme ich Bescheid?** fest, ob und wann du eine Mitteilung bekommst, zum Beispiel eine Stunde nach der geplanten Zeit. Auf dem Handy steht nie, um welches Medikament es geht. Nachts gilt die Ruhezeit aus deinen Erinnerungen, ein Hilferuf kommt immer.
+
+**Gemeinsam planen:**
+
+- **Gemeinsame Liste:** Für Einkauf oder Aufgaben, getrennt von eurer eigenen Einkaufsliste. Bei Aufgaben tragt ihr ein, wer sich kümmert und bis wann. Offenes übernimmst du mit einem Tipp auf eure Einkaufsliste.
+- **Betreuungsplan:** Wählt einen Rhythmus, etwa eine Woche hier und eine Woche dort, und passt einzelne Tage an. Der Plan gilt erst, wenn der andere Haushalt zustimmt. Dazu gehören Uhrzeit und Ort der Übergabe, eine Packliste und Tauschvorschläge für einzelne Tage. Am Tag vor einer Übergabe kommt eine Mitteilung.
+- **Nachrichten:** Mit jeder Verbindung gibt es ein Gespräch zwischen den Haushalten. Eine Gruppe kann auch mehrere Haushalte umfassen. Alle werden zuerst gefragt, ob sie mitmachen möchten. Der Haushalt, der die Gruppe anlegt, gibt die Nachrichten weiter.
+
+![Betreuungsplan mit Übergaben und Packliste](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected-family.png)
+
+**Ohne Verbindung:** Fällt Internet oder Strom aus, zeigt Alltagshub „Unbekannt“ statt „offen“. So glaubt niemand, es sei etwas vergessen worden. Nachrichten und Änderungen gehen raus, sobald die Verbindung wieder da ist.
+
+**Datenschutz:** Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt. Dort sehen sie die Personen, die du ausgewählt hast. Wer im anderen Haushalt Home Assistant betreut, könnte technisch in die gespeicherten Daten schauen. Teile also nur mit Menschen, denen du vertraust. Trennst du die Verbindung, wird gelöscht, was der andere Haushalt geteilt hat, sobald er davon erfährt.
+
+**Datensicherung:** Verbindungen und Nachrichten stecken im Backup von Home Assistant, aber nicht im Export von Alltagshub. Spiele ein Backup nicht auf ein zweites Gerät ein, solange das erste noch läuft.
+
+**Bitte beachten:** Alltagshub ersetzt keinen Notruf, kein Hausnotrufgerät und keinen Pflegedienst. Im Notfall 112 anrufen.
 
 ### Finanzen
 
@@ -997,6 +1058,9 @@ Ein kleines Tablet am Bett wird zur Anzeige für eine Person. Du richtest sie un
 - **Für Kinder:** Eine ruhige Uhr mit Farben zeigt, wann noch Nacht ist, wann bald Morgen ist und wann sie aufstehen dürfen. Du legst die Zeiten für Schultage und für Wochenenden und Ferien fest, und die Schlafenszeit lässt sich vorher ankündigen. Abends steht dort, was vor dem Schlafen noch zu tun ist.
 - **Für Großeltern:** Uhr, Datum, Termine von heute, Aufgaben und Medikamente in sehr großer Schrift, mit je einem großen Knopf.
 - **Hilfe rufen:** Die Knöpfe **Kommst du bitte?** und **Ich brauche Hilfe** schicken eine Mitteilung an die Handys, die du auswählst. Auf der Anzeige steht, wer antwortet. Das ersetzt keinen Notruf und kein Hausnotrufgerät.
+- **Echte Knöpfe:** Unter **Hilferuf: Klingel und Knöpfe** verbindest du für jede Person einen Knopf aus Home Assistant, zum Beispiel einen Funkknopf am Bett oder am Handgelenk. Er ruft sofort, ohne Rückfrage.
+- **Hier klingelt etwas:** An derselben Stelle wählst du, was bei euch passieren soll, wenn jemand Hilfe ruft, auch aus einem verbundenen Haushalt: eine Türklingel, ein Licht, eine Szene oder ein Skript.
+- **Nachrichten:** Auf Wunsch erscheinen neue Nachrichten in großer Schrift, mit Antwortknöpfen und zum Vorlesen. Wer im Raum ist, kann sie lesen.
 - **E-Ink:** Die Anzeige gibt es auch schwarz auf weiß und ohne Bewegung, für E-Ink-Geräte.
 
 Melde dich danach auf dem Gerät an und tippe auf **Starten**. Für eine Kiosk-App zeigen die Einstellungen die Adresse zum Anhängen.
@@ -1004,6 +1068,8 @@ Melde dich danach auf dem Gerät an und tippe auf **Starten**. Für eine Kiosk-A
 ![Anzeige für ein Kind: Aufstehen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-room-child.png)
 
 ![Anzeige für Großeltern mit Medikamenten und Hilfe-Knopf](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-room-care.png)
+
+![Nachricht mit Antwortknöpfen im Zimmer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-room-message.png)
 
 ## 12. Benutzer und Sicherheit
 
@@ -1125,7 +1191,7 @@ data:
 
 `add_recipe` speichert ein Rezept von einer öffentlichen Webseite (`url`) oder aus `title`, `ingredients` und `instructions`. Mit `url` ruft dein Home Assistant diese Seite einmal ab. Dieselbe Adresse wird nie doppelt gespeichert. `plan_meal` setzt ein Gericht in den Essensplan, mit `title` und optional `date`, `slot` und `servings`. Ein gleichnamiges Rezept wird verknüpft. Alle Felder sind in Home Assistant unter **Entwicklerwerkzeuge → Aktionen** beschrieben.
 
-**Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) sagt deinen Automationen, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann. Einschalten kannst du es unter **Einstellungen → Allgemein → Haushalt → Geräte, Licht & Ansagen → Für eigene Automationen**.
+**Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten. `alltagshub_help_requested` (`person`, bei einem Ruf aus einem verbundenen Haushalt auch `household` und `connected`) kommt, wenn jemand um Hilfe ruft. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) sagt deinen Automationen, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann. Einschalten kannst du es unter **Einstellungen → Allgemein → Haushalt → Geräte, Licht & Ansagen → Für eigene Automationen**.
 
 Native Entitäten nutzen weiterhin die Berechtigungen von Home Assistant. Direkte Benutzeraufrufe dieser Aktionen setzen zusätzlich ein aktives Alltagshub-Konto mit uneingeschränktem gemeinsamem Zugriff ohne persönliche Sitzungsanforderung voraus. Eingeschränkte Konten und passwortgeschützte Haushalte nutzen das autorisierte Panel. Home-Assistant-Automationen ohne Benutzerkontext funktionieren weiterhin.
 

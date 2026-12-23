@@ -12,6 +12,7 @@ import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITC
 import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.89.5';
 import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.89.5';
 import {openWallEditor,mountWallPreview} from './wall-editor.js?v=0.89.5';
+import {bindPointsReset} from './points-reset.js?v=0.89.5';
 import {bindRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.89.5';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -831,6 +832,7 @@ function bindWallProfiles(p,t,host,draft,locale){
 function bindSettings(p,t,locale){
  const sr=p.shadowRoot;
  const hostSettings=sr.querySelector('.wall-settings'),draft=p.draft?.preferences;
+ if(p.tab==='settings'&&draft?.challenges_enabled)bindPointsReset(p,t,sr.querySelector('fieldset.progress-settings')?.parentElement);
  if(hostSettings&&draft&&!hostSettings.querySelector('[data-wall-content-settings]')){
   const group=el(p,'details',null,'settings-part wall-content-settings');group.dataset.wallContentSettings='';group.dataset.part='wall-content';
   group.append(el(p,'summary',t('Angezeigte Inhalte','Displayed content')));

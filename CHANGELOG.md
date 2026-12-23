@@ -2,6 +2,26 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+Stay close when family lives in two homes: connect two Alltagshubs, write to each other and see whether Grandpa has taken his medicine.
+
+### New
+
+- **Connected households:** Link two Alltagshubs in two different homes with an invitation, encrypted and without a server in between. Everyone decides what the other home may see, and you can disconnect at any time. Turn it on under Settings → Modules.
+- **Medicines:** See from the other home whether a dose was taken, is still open or cannot be known because the connection is down. You decide whether the medicine's name is shown, and you can send a friendly reminder.
+- **Care plan:** Shows with whom the children are and when, with handover, packing list and proposals to swap days. Accepted changes appear in both homes.
+- **Shared lists:** Keep a shopping or to-do list together with the other home.
+- **Messages:** A chat for your household and for connected homes, with photos, voice messages, groups, quick answers and search. Messages are deleted after 90 days, or earlier if you like.
+- **Display in a room:** Shows new messages in large type with buttons to answer.
+- **Call for help:** Any button that Home Assistant knows can call for help. In your home something can ring or light up as well, for example the doorbell, even if the call comes from a connected home.
+- **Progress & Hubits:** Set only the collected Hubits and reward points back to zero, for one person or everyone. Tasks, statistics and rewards stay, and you can bring the points back.
+
+### Fixed
+
+- **Recipes:** The search field no longer shows two frames inside each other.
+- **Medicines:** Medicines in the child view have their proper layout again.
+
 ## 0.89.5
 
 Use Alltagshub with your own currency, and with miles and gallons for your car.

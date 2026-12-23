@@ -2472,6 +2472,11 @@ export const MESSAGES_CSS=String.raw`
 @media(min-width:1000px){:host main .messages-view:not(.child-messages) .chat:has(>.chat-side){grid-template-columns:minmax(260px,340px) minmax(0,1fr);align-items:start}:host main .messages-view:not(.child-messages) .chat.has-room>.chat-side{display:block}:host main .messages-view:not(.child-messages) .chat>.chat-hint:not(#x#y){display:grid;place-items:center;min-height:320px;margin:0;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface);color:var(--muted)}:host main .messages-view:not(.child-messages) .chat-back:not(#x#y){display:none}}
 `;
 export const HOME089_CSS=String.raw`
+/* Points back to zero: people below each other, the way back on the right. */
+:host main .points-people{display:grid;gap:4px;min-width:0}
+:host main .points-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}
+:host main .points-row>.checkline{flex:1 1 200px;min-width:0}
+:host main .points-people .checkline:not(#x#y){min-height:52px;margin:0}
 :host main .studio-start-options label.studio-evening{display:flex;align-items:center;gap:10px;min-height:44px}
 :host main .studio-start-options label.studio-evening input{flex:none;width:20px;height:20px;margin:0}
 :host .tomorrow-other:not(#x){min-height:44px;padding:0 16px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:transparent;color:var(--ink);font-size:var(--fs-label,13px);font-weight:600}

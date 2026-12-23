@@ -2,6 +2,26 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## Unveröffentlicht
+
+Nah beieinander, auch wenn die Familie in zwei Zuhause lebt: Verbindet zwei Alltagshubs, schreibt euch und seht, ob Opa seine Medikamente genommen hat.
+
+### Neu
+
+- **Verbundene Haushalte:** Verbindet zwei Alltagshubs an zwei Orten per Einladung, verschlüsselt und ohne Server dazwischen. Jede Person entscheidet, was das andere Zuhause sieht, und trennen könnt ihr jederzeit. Einschalten unter Einstellungen → Module.
+- **Medikamente:** Seht vom anderen Zuhause aus, ob eine Dosis genommen wurde, noch offen ist oder gerade nicht bekannt ist, weil die Verbindung fehlt. Ihr entscheidet, ob der Name des Medikaments zu sehen ist, und könnt freundlich erinnern.
+- **Betreuungsplan:** Zeigt, bei wem die Kinder wann sind, mit Übergabe, Packliste und Tauschvorschlägen. Angenommene Änderungen stehen in beiden Haushalten.
+- **Gemeinsame Listen:** Führt eine Einkaufs- oder Aufgabenliste zusammen mit dem anderen Zuhause.
+- **Nachrichten:** Ein Chat für euren Haushalt und für verbundene Haushalte, mit Fotos, Sprachnachrichten, Gruppen, schnellen Antworten und Suche. Nachrichten werden nach 90 Tagen gelöscht, auf Wunsch früher.
+- **Anzeige im Zimmer:** Zeigt neue Nachrichten groß und mit Knöpfen zum Antworten.
+- **Hilferuf:** Jeder Knopf, den Home Assistant kennt, kann um Hilfe rufen. Bei euch kann dazu etwas klingeln oder leuchten, zum Beispiel die Türklingel, auch wenn der Ruf aus einem verbundenen Haushalt kommt.
+- **Fortschritt & Hubits:** Setzt nur die gesammelten Hubits und Belohnungspunkte auf null, für eine Person oder für alle. Aufgaben, Statistik und Belohnungen bleiben, und ihr könnt die Punkte zurückholen.
+
+### Behoben
+
+- **Rezepte:** Das Suchfeld zeigt nicht mehr zwei Rahmen ineinander.
+- **Medikamente:** Medikamente in der Kinderansicht sind wieder richtig gestaltet.
+
 ## 0.89.5
 
 Alltagshub zeigt eure eigene Währung, und beim Auto gehen auch Meilen und Gallonen.

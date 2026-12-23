@@ -1,6 +1,7 @@
 """Account-bound family progress. No private records or identities are projected."""
 from .planner import monday, preferences
 from .challenges import challenge_summary
+from .points_reset import balance
 
 def personal_week(data,today,person_id,include_rewards=True,summary=None):
     if not person_id or not any(p.get("id")==person_id for p in data.get("people",[])):
@@ -17,9 +18,7 @@ def personal_week(data,today,person_id,include_rewards=True,summary=None):
     if include_rewards and participating and prefs['progress_mode']!='minimal' and prefs["challenges_enabled"] and prefs["rewards_enabled"]:
         summary=summary if summary is not None else challenge_summary(data,today,person_id)
         profile=summary.get("profile") or {}
-        spent=sum(r.get("cost",0) for r in data.get("reward_shop",{}).get(person_id,{}).get("redemptions",[]))
-        adjusted=sum(r['amount'] for r in data.get('reward_shop',{}).get(person_id,{}).get('adjustments',[]))
-        result["reward_points"]=max(0,profile.get("earned_points",profile.get("xp",0))+adjusted-spent)
+        result["reward_points"]=max(0,balance(data,person_id,profile.get("earned_points",profile.get("xp",0)))[1])
     return result
 
 def family_focus(data,today,person_id,summary=None):

@@ -3,6 +3,7 @@ from datetime import date,timedelta
 from .planner import monday, preferences, completion_day
 import re
 from math import isqrt
+from .points_reset import TEAM,mark,since
 
 XP_PER_LEVEL=100
 
@@ -255,7 +256,9 @@ def routine_series(data,today,retained,person=None,pauses=()):
                 state['best']=max(state['best'],state['current'])
     return [{'id':tid,'title':tasks[tid],**state} for tid,state in sorted(states.items(),key=lambda x:(-x[1]['current'],tasks[x[0]].casefold())) if state['recorded']]
 
-def profile(weeks,person_id,step,growth=0):
+def profile(weeks,person_id,step,growth=0,start=None):
+    # Weeks before a reset keep the level they had.
+    start=start or {}; base=start.get('xp',0); since_week=start.get('date','') and monday(date.fromisoformat(start['date'])).isoformat()
     xp=completed=points=0
     history=[]
     for key in sorted(weeks):
@@ -264,9 +267,9 @@ def profile(weeks,person_id,step,growth=0):
         xp+=value['xp']
         completed+=value['completed']
         points+=value.get('earned_points',value['xp'])
-        history.append({'week':key,'xp':value['xp'],'tasks':value['completed'],'level':level_progress(xp,step,growth)['level'],
+        history.append({'week':key,'xp':value['xp'],'tasks':value['completed'],'level':level_progress(max(0,xp-base) if key>=since_week else xp,step,growth)['level'],
                         'points':value.get('earned_points',value['xp'])})
-    return {**level_progress(xp,step,growth),'completed':completed,'earned_points':points,'history':history[-52:]}
+    return {**level_progress(max(0,xp-base),step,growth),'completed':completed,'earned_points':max(0,points-start.get('earned',0)),'history':history[-52:]}
 
 PROFILE_ICONS={'photo':1,'house':1,'leaf':2,'mountain':5,'star':10,'crown':20,'compass':50}
 
@@ -378,7 +381,7 @@ def challenge_summary(data, today, person_id='',signals=None):
     if member:
         own=totals([(row,xp) for row,xp in rows if row.get('person')==person_id])
         own['achievements']=[key for key,condition in (('first',own['completed']>=1),('five',own['completed']>=5),('ten',own['completed']>=10),('goal',own['goal_met'])) if condition] if cfg['progress_badges'] else []
-        personal_profile={'name':member.get('name',''),'badges_enabled':cfg['progress_badges'],**profile(weeks,person_id,step,growth)}
+        personal_profile={'name':member.get('name',''),'badges_enabled':cfg['progress_badges'],**profile(weeks,person_id,step,growth,mark(data,person_id))}
         options=data.get('progress_preferences',{}).get(person_id,{})
         personal_profile['title']=next(t[1:] for t in reversed(cfg['level_titles']) if t[0]<=personal_profile['level'])
         personal_profile['options']={**{k:v for k,v in options.items() if k!='pauses'},'pause_week':current in options.get('pauses',[])}
@@ -406,7 +409,7 @@ def challenge_summary(data, today, person_id='',signals=None):
         goal['complete']=goal['target']>0 and goal['current']>=goal['target']
     shared=None
     if cfg['progress_mode']=='family':
-        shared=level_progress(sum(v['xp'] for people in weeks.values() for v in people.values()),step,growth)
+        shared=level_progress(since(sum(v['xp'] for people in weeks.values() for v in people.values()),data,TEAM,'xp'),step,growth)
         if cfg['streak_enabled']:
             shared['series']=weekly_series(weeks,today,cfg['streak_target'],pauses=cfg['vacations'])
             if cfg['streak_frequency']!='weekly':shared['series']=frequency_series(data,today,retained,cfg['streak_frequency'],cfg['streak_target'],pauses=cfg['vacations'])
@@ -442,7 +445,7 @@ def challenge_summary(data, today, person_id='',signals=None):
         consent={p['id'] for p in people if opts.get(p['id'],{}).get('automation_events') and
                  opts[p['id']].get('participating',True)}
         for pid in consent:
-            xp=sum(entries.get(pid,{}).get('xp',0) for entries in weeks.values())
+            xp=since(sum(entries.get(pid,{}).get('xp',0) for entries in weeks.values()),data,pid,'xp')
             tasks=sum(entries.get(pid,{}).get('completed',0) for entries in weeks.values())
             markers={('level_up',level_progress(xp,step,growth)['level'])}
             if cfg['progress_badges']:markers.add(('achievement_unlocked',sum(tasks>=n for n in TASK_MILESTONES)))
@@ -490,9 +493,10 @@ def challenge_analytics(data,today,person_id=''):
     step=cfg['level_step']; growth=cfg['level_growth']
     cumulative=0
     levels={}
+    start=mark(data,person_id); since_week=start.get('date','') and monday(date.fromisoformat(start['date'])).isoformat()
     for key,v in earned.items():
         cumulative+=v['personal_xp'] or 0
-        levels[key]=level_progress(cumulative,step,growth)['level'] if personal else None
+        levels[key]=level_progress(max(0,cumulative-start.get('xp',0)) if key>=since_week else cumulative,step,growth)['level'] if personal else None
     def aggregate(keys):
         rows=[earned[k] for k in keys if k in earned]
         return {'recorded':len(rows),'team_xp':sum(v['team_xp'] for v in rows),'team_tasks':sum(v['team_tasks'] for v in rows),'goals_met':sum(v['goal'] is True for v in rows),'goals_recorded':sum(v['goal'] is not None for v in rows),'personal_xp':sum(v['personal_xp'] for v in rows) if personal else None,'personal_tasks':sum(v['personal_tasks'] for v in rows) if personal else None}

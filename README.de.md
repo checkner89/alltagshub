@@ -82,6 +82,8 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 **Medikamente.** Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es für die nächste Gabe noch zu früh, fragt es nach. Es richtet sich nach euren eigenen Angaben und ersetzt keinen ärztlichen Rat.
 
+**Zwei Zuhause, ein Überblick.** Verbinde dein Alltagshub mit dem deiner Eltern oder des anderen Elternteils. Du siehst, ob die Medikamente genommen sind, ihr plant, wann das Kind wo ist, führt gemeinsame Listen und schreibt euch, auch mit Fotos und Sprachnachrichten. Drückt jemand dort den Hilfe-Knopf, klingelt es bei dir. Jeder bestimmt selbst, was der andere sieht, und kein fremder Server steht dazwischen.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
 
 **Erfolgswelt.** Jeder Handgriff zählt. Sammle Hubits für erledigte Aufgaben und Missionen, entwickle dein Alltagslevel und erreicht persönliche oder gemeinsame Wochenziele. Belohnungspunkte bleiben getrennt, beim Einlösen verlierst du also keine Stufe. Du wählst Minimal, Motivation oder Familienspiel oder schaltest den Fortschritt ganz aus.
@@ -141,7 +143,7 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 - **In deiner Währung:** 68 Währungen, aus Home Assistant übernommen oder selbst gewählt. Fahrzeuge rechnen auch in Meilen, Gallonen und mpg.
 - **Leicht eingerichtet:** Ein kurzer Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender. Danach führen dich die ersten Schritte auf der Startseite durch die gewählten Bereiche.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Zyklustagebuch, Anzeigen am Bett, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Zyklustagebuch, Nachrichten, verbundene Haushalte, Anzeigen am Bett, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
 
 ## Gemacht für Home Assistant
 
@@ -191,11 +193,11 @@ Unter **Verwaltung → Einstellungen** richtet ihr euren Haushalt ein. Das Suchf
 </p>
 </details>
 
-Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest (Mealie, Produktsuche), kontaktieren diese Dienste. Screenshots und Animation zeigen Beispieldaten. Was sich in welcher Version geändert hat: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.de.md).
+Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest (Mealie, Produktsuche), kontaktieren diese Dienste. Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt. Screenshots und Animation zeigen Beispieldaten. Was sich in welcher Version geändert hat: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.de.md).
 
 ## Fragen
 
-**Verlassen unsere Haushaltsdaten das Haus?** Nein. Alles wird lokal in Home Assistant gespeichert. Nur optionale KI-Dienste und Importe, die du selbst startest, kontaktieren diese Dienste.
+**Verlassen unsere Haushaltsdaten das Haus?** Nur, wenn du es willst. Alles wird lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest, kontaktieren diese Dienste. Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt.
 
 **Brauche ich KI oder irgendwo ein Konto?** Nein. Essensvorschläge, faire Aufgabenplanung und der Rundgang funktionieren ohne KI. KI ist optional und sendet erst nach deiner Zustimmung Daten.
 

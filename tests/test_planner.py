@@ -2472,6 +2472,56 @@ class Progress817Tests(unittest.TestCase):
         with self.assertRaises(ValueError):adjust_points(self.data,{**payload,'amount':-66},self.today,'a','admin')
         self.assertEqual(clean_reward_shop(self.data['reward_shop']),self.data['reward_shop'])
 
+    def test_points_start_again_without_touching_anything_else(self):
+        from copy import deepcopy
+        from household_test.rewards import adjust_points,change_reward,reward_summary
+        from household_test.points_reset import change_points,clean_points_reset,points_view
+        planner.complete_checked(self.data,self.row,True,self.today)
+        adjust_points(self.data,{'revision':0,'confirmation':'ADJUST_POINTS','reason':'Gift','amount':40},self.today,'a','admin')
+        change_reward(self.data,{'action':'add','revision':0,'title':'Trip','cost':30},self.today,'a')
+        rid=reward_summary(self.data,self.today,'a')['rewards'][0]['id']
+        change_reward(self.data,{'action':'redeem','id':rid,'revision':0,'confirmation':'REDEEM_REWARD'},self.today,'a')
+        before=deepcopy(self.data); earlier=reward_summary(self.data,self.today,'a'); profile=self.summary()['profile']
+        self.assertGreater(earlier['available'],0); self.assertGreater(profile['xp'],0)
+        view=next(x for x in points_view(self.data,self.today)['people'] if x['id']=='a')
+        self.assertEqual((view['xp'],view['points'],view['reset']),(profile['xp'],earlier['available'],''))
+        payload={'action':'points_reset','revision':0,'ids':['a'],'confirmation':'RESET_POINTS'}
+        for wrong in ({'confirmation':'RESET'},{'revision':9},{'ids':[]},{'ids':['nobody']},{'ids':['a','a']},{'ids':'a'},{'what':[]},{'what':['tasks']}):
+            with self.assertRaises(ValueError):change_points(self.data,{**payload,**wrong},self.today)
+        self.assertEqual(self.data,before)
+        change_points(self.data,{**payload,'what':['points']},self.today)
+        self.assertEqual((reward_summary(self.data,self.today,'a')['available'],self.summary()['profile']['xp']),(0,profile['xp']))
+        change_points(self.data,{**payload,'what':['xp']},self.today)
+        self.assertEqual((reward_summary(self.data,self.today,'a')['available'],self.summary()['profile']['xp']),(0,0))
+        change_points(self.data,payload,self.today)
+        marks=self.data.pop('points_reset')
+        self.assertEqual(self.data,before)
+        self.data['points_reset']=marks
+        after=reward_summary(self.data,self.today,'a')
+        self.assertEqual((after['available'],after['deficit'],after['earned'],after['spent']),(0,0,0,0))
+        self.assertEqual((len(after['rewards']),len(after['redemptions'])),(1,1))
+        now=self.summary()['profile']
+        self.assertEqual((now['xp'],now['level'],now['completed']),(0,1,profile['completed']))
+        adjust_points(self.data,{'revision':0,'confirmation':'ADJUST_POINTS','reason':'Gift','amount':7},self.today,'a','admin')
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],7)
+        self.assertEqual(clean_points_reset(self.data['points_reset']),self.data['points_reset'])
+        for broken in ([],{'a':{}},{'a':{**marks['a'],'xp':-1}},{'a':{**marks['a'],'xp':True}},{'a':{**marks['a'],'date':'x'}}):
+            with self.assertRaises(ValueError):clean_points_reset(broken)
+        change_points(self.data,{'action':'points_restore','revision':0,'ids':['a']},self.today)
+        self.assertEqual(reward_summary(self.data,self.today,'a')['available'],earlier['available']+7)
+        self.assertEqual(self.summary()['profile']['xp'],profile['xp'])
+
+    def test_points_of_one_person_or_of_the_family_level(self):
+        from household_test.points_reset import change_points,points_view
+        self.data['settings']={**self.data.get('settings',{}),'progress_mode':'family'}
+        planner.complete_checked(self.data,self.row,True,self.today)
+        own=self.summary()['profile']['xp']
+        self.assertEqual(self.summary()['shared']['xp'],own)
+        change_points(self.data,{'action':'points_reset','revision':0,'ids':[''],'confirmation':'RESET_POINTS'},self.today)
+        self.assertEqual((self.summary()['shared']['xp'],self.summary()['profile']['xp']),(0,own))
+        view=points_view(self.data,self.today)
+        self.assertEqual((view['team']['xp'],view['team']['reset']),(0,self.today.isoformat()))
+
     def test_household_attributes_are_opt_in_and_anonymous(self):
         from household_test.metrics import metrics
         planner.complete_checked(self.data,self.row,True,self.today)

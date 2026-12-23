@@ -2401,6 +2401,16 @@ async def ws_home(hass,connection,msg):
             elif action=='celebrate_test':
                 if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(data.get('settings',{}).get('password_hash'))): raise PermissionError()
                 result={'started':celebrate(hass,rt,'day',force=True)}
+            elif action in ('points_read','points_reset','points_restore'):
+                if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(data.get('settings',{}).get('password_hash'))): raise PermissionError()
+                from .points_reset import change_points,points_view
+                if not preferences(data)['challenges_enabled']: raise ValueError('Die Erfolgswelt ist ausgeschaltet.')
+                if action!='points_read':
+                    updated=deepcopy(data); change_points(updated,p,today)
+                    updated['revision']+=1; await rt['store'].async_save(updated); rt['data']=data=updated
+                    # A lower level is a new start: the next level up counts as one again.
+                    rt.pop('progress_signals',None); publish_metrics(hass,rt); rt.pop('highest_household_level',None)
+                result=points_view(data,today)
             else: raise ValueError('Unknown action')
         except PermissionError: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
         except (ValueError,TypeError,KeyError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return

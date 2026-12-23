@@ -573,7 +573,8 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
                     adjustments=shop.get('adjustments',[])
                     redemptions=shop.get('redemptions',[])
                     earned_points+=sum(r['amount'] for r in adjustments if recent(r['date']))
-                    balance=profile['earned_points']+sum(r['amount'] for r in adjustments)-sum(r['cost'] for r in redemptions)
+                    from .points_reset import balance as account
+                    balance=account(data,person['id'],profile['earned_points'])[1]
                     new_reward=any(available_on(r,today) and (not r.get('cosmetic') or not any(x.get('cosmetic')==r['cosmetic'] for x in redemptions))
                                    and balance>=r['cost'] and (earned_points>0 and balance-earned_points<r['cost'] or recent(r.get('valid_from')))
                                    for r in shop.get('rewards',[]))

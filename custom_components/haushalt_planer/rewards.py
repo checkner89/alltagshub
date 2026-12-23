@@ -2,6 +2,7 @@
 from datetime import date
 from uuid import uuid4
 from .planner import preferences
+from .points_reset import balance as account
 from .challenges import challenge_summary
 from .reward_devices import clean_reward_device,network_names,queue,session_view
 
@@ -107,9 +108,8 @@ def reward_summary(data,today,person,admin=False):
         raise ValueError('Keine eindeutige HA-Person verknüpft.')
     profile=challenge_summary(data,today,person)['profile']
     shop=data.get('reward_shop',{}).get(person,{'rewards':[],'redemptions':[]})
-    spent=sum(row['cost'] for row in shop['redemptions'])
     changes=shop.get('adjustments',[])
-    balance=profile['earned_points']+sum(x['amount'] for x in changes)-spent
+    spent,balance=account(data,person,profile['earned_points'])
     return {'earned':profile['earned_points'],'spent':spent,'available':max(0,balance),'deficit':max(0,-balance),
             'adjustments':[{k:x[k] for k in ('date','reason','amount')} for x in reversed(changes)],
             'archived':[shown_reward(x,admin) for x in shop['rewards'] if x.get('archived')],
