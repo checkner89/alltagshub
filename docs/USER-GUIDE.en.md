@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.89.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 

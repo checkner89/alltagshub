@@ -1,12 +1,12 @@
 // Messages inside the household and with connected households. The data has its own endpoint, stays
 // in memory here and is redrawn in place, so that nobody loses the sentence they are writing.
-import {serverMessage} from './server-messages.js?v=0.89.5';
-import {displayDate} from './design-system.js?v=0.89.5';
-import {rowMenu} from './menu-ui.js?v=0.89.5';
-import {paintAvatar} from './person-photo.js?v=0.89.5';
-import {installOwnPage,scopeOf} from './own-page.js?v=0.89.5';
-import {el,button} from './wall-widgets.js?v=0.89.5';
-import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.89.5';
+import {serverMessage} from './server-messages.js?v=0.90.0';
+import {displayDate} from './design-system.js?v=0.90.0';
+import {rowMenu} from './menu-ui.js?v=0.90.0';
+import {paintAvatar} from './person-photo.js?v=0.90.0';
+import {installOwnPage,scopeOf} from './own-page.js?v=0.90.0';
+import {el,button} from './wall-widgets.js?v=0.90.0';
+import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.90.0';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=30000,LIMIT=2000;
 const isChild=p=>p.data?.access?.role==='child';

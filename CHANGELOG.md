@@ -2,7 +2,7 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## Unreleased
+## 0.90.0
 
 Stay close when family lives in two homes: connect two Alltagshubs, write to each other and see whether Grandpa has taken his medicine.
 

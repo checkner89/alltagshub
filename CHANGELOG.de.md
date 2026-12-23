@@ -2,7 +2,7 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
-## Unveröffentlicht
+## 0.90.0
 
 Nah beieinander, auch wenn die Familie in zwei Zuhause lebt: Verbindet zwei Alltagshubs, schreibt euch und seht, ob Opa seine Medikamente genommen hat.
 

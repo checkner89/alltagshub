@@ -1,6 +1,6 @@
-import {movingBlock,movingSources} from './moving-ui.js?v=0.89.5';
-import {holidayRegions} from './holiday-regions.js?v=0.89.5';
-import {startFirstSteps} from './first-steps.js?v=0.89.5';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.90.0';
+import {holidayRegions} from './holiday-regions.js?v=0.90.0';
+import {startFirstSteps} from './first-steps.js?v=0.90.0';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".
