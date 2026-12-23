@@ -4,22 +4,40 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.89.4
 
-Tasks that take several days come back at the right time.
+Medicines, a cycle diary, personal to-do lists and a display by the bed. Receipts are read from further away and show how prices change.
 
 ### New
 
+- **Cycle:** A private diary for period, how you feel on which days, symptoms and more. It estimates the next period, shows your patterns and can be protected with a PIN. You decide for each person what they may see. Turn it on under Settings → Modules.
+- **To-dos:** Your own lists, for example for work. Only you see them until you share a list. "Today" collects what is due or important.
+- **Medicines:** Reminders with stock and history. You see who gave what and when, and Alltagshub asks before a dose is recorded too early.
+- **Display in a room:** A small tablet by the bed shows children when they may get up. For grandparents it shows clock, appointments and medicines in large type, with a button to call the family.
+- **Start page:** New widgets for reminders, approvals, who does what, meals this week, recipe idea, rooms, devices, vehicles, medicines, to-dos and cycle.
+- **Shopping list:** Start the shopping mode right from the start page.
+- **Shopping statistics:** See which prices changed most in twelve months. Tap an article for its price over time and the last price in each shop.
+- **Setup:** The assistant asks which calendar belongs to whom and offers the new areas.
 - **Tasks:** If you do a task over several days, the next date counts from the day you ticked the first checklist point. Clean the bathroom on Monday and the mirror on Friday, and it is due again next Monday. This applies to "After completion" and to the minimum gap. Under "Count the next date from" you choose the completion instead.
 - **Tasks:** Open checklist points show when they were last done if that was after the last round started, for example "Last done 3 days ago".
 
 ### Improved
 
+- **Receipts:** Alltagshub finds the receipt in the photo, pulls it straight and evens out shadows. It may be crooked or further away. This helps with fuel receipts too.
+- **Receipts:** Article numbers are recognised and remembered. A name you corrected once is filled in by itself next time, and the same item scanned twice becomes one line.
+- **Wall display:** E-ink displays get pure black on white without shadows and motion.
 - **Header:** Menu, theme and "…" look the same in light and dark. Only the plus button is filled.
 - **Shopping list:** The shopping budget is easier to read. The total and what is still available are at the top, amount and button share one line, and the monthly budget is folded away.
 
 ### Fixed
 
+- **Receipts:** Cancelled items no longer count as bought. The item and its cancellation are both left out.
+- **Shopping mode:** The empty, cut off card below the add field is gone, and the page can no longer be moved sideways.
 - **Settings:** In the section list "Scheduling" is in line with the other entries again. In some browsers a huge clock appeared there.
 - **iPhone app:** The light strips at the top and bottom edge of the screen now have the colour of the page.
+
+### Under the hood
+
+- Medicines, cycle diary, to-do lists, room display, receipt photos and price history have their own automated tests.
+- The cycle diary is stored in its own file and is not part of the household backup.
 
 ## 0.89.3
 

@@ -185,9 +185,9 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen und bestätigen. Ein Passwort für die Einstellungen kannst du später unter Passwort & Sicherheit festlegen.
 4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit vier kurzen Schritten:
    - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
-   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte und Finanzen per Schalter. Aufgaben und Kalender sind immer dabei. Projekte und Finanzen starten ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du sie jederzeit unter **Einstellungen → Module**.
+   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen und Zyklustagebuch per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
    - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
-   - **Kalender & Ferien:** Region für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen.
+   - **Kalender & Ferien:** Region für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen. Unter **Wem gehört welcher Kalender?** ordnest du jeder Person ihren eigenen Kalender zu.
    Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
 5. Alles Weitere, etwa Räume, Zeiterfassung oder einzelne Aufgaben, änderst du später in den Einstellungen.
 
@@ -199,7 +199,7 @@ Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im A
 
 Über **Startseite anpassen** stellst du dir die Startseite selbst zusammen. Die frühere Schaltfläche „Startoptionen“ ist darin aufgegangen, die Startansicht steht unter **Mehr**. Im normalen Alltag siehst du nur deine Karten, die Bearbeitungselemente erscheinen erst im Bearbeitungsmodus.
 
-- **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Einkaufsbudget, Vorräte, Hauswartung, Hinweise, Wetter, Abfuhr, Wochenziele, Schnellaktionen, Notiz und Home Assistant. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
+- **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Einkaufsbudget, Vorräte, Hauswartung, Hinweise, Wetter, Abfuhr, Wochenziele, Schnellaktionen, Notiz und Home Assistant. Für weitere Bereiche gibt es Erinnerungen & Timer, Wartet auf Kontrolle, Aufgabenverteilung, Essen diese Woche, Rezept-Idee, Räume, Geräte & Inventar, Fahrzeuge, Spritverlauf, Medikamente, To-dos und Zyklus. Finanzen und der private Familienbereich haben bewusst kein Widget, weil auf die Startseite oft auch andere schauen. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
 - **Wetter, Abfuhr, Budget und Notiz:** Wetter zeigt eine Wetter-Entität aus Home Assistant, ohne Auswahl die des Wandmodus oder die erste vorhandene. Abfuhr zeigt die nächste Abholung aus einem Kalender, ohne Auswahl aus dem Kalender der Müllabfuhr-Einstellung, und am Vortag den Hinweis zum Rausstellen. Einkaufsbudget zeigt, was im Monat übrig ist. Notiz zeigt deinen eigenen Text, den du über das Zahnrad einträgst; Notizen kannst du mehrfach anlegen. Notiztexte werden nicht mit exportiert.
 - **Home-Assistant-Kachel:** öffnet ein Home-Assistant-Dashboard, zum Beispiel um vom Wandtablet im Kiosk-Modus zurückzukommen. Das Dashboard wählst du über das Zahnrad; ohne Auswahl öffnet die Kachel dein Standard-Dashboard. Für mehrere Dashboards legst du mehrere Kacheln an.
 
@@ -343,6 +343,18 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 **Planung & Organisation:** In der Karte eines Haushaltsmitglieds kann jede Person freiwillig eintragen, wie viele Minuten pro Woche sie mit Planen und Organisieren verbringt, etwa Termine abstimmen oder an Geburtstage denken. Die Statistik zeigt diese Zeit getrennt neben den geplanten Aufgaben. Es gibt keine Rangliste und keine Bewertung.
 
+### Eigene To-do-Listen
+
+Manches ist keine Haushaltsaufgabe, zum Beispiel was bei der Arbeit ansteht. Dafür hat jede Person eigene Listen. Sie sind zuerst aus: Schalte unter **Einstellungen → Module** **Eigene To-do-Listen** ein und öffne im Menü **To-dos**.
+
+- **Listen:** Wähle Arbeit, Privat oder einen eigenen Namen. Jede Liste hat eine Farbe. Mit **Am Wochenende ausblenden** bleibt eine Arbeitsliste samstags und sonntags aus „Heute“ und von der Startseite weg.
+- **Einträge:** Tippe ein, was zu tun ist, Enter, fertig. Wenn du magst, ergänzt du Tag, Uhrzeit, Wiederholung, Notiz und eine Erinnerung aufs Handy. Was zählt, markierst du als wichtig.
+- **Heute** sammelt aus allen Listen, was fällig, überfällig oder wichtig ist. **Auf morgen verschieben** steht im Drei-Punkte-Menü jedes Eintrags.
+- **Wer sieht das:** Nur du, auch wenn jemand anderes Alltagshub verwaltet. Einzelne Listen kannst du mit bestimmten Personen teilen. Sie können dann eintragen und abhaken.
+- Diese Listen bringen keine Punkte und zählen nicht in der Haushaltsstatistik. Für die Startseite gibt es das Widget **To-dos**, für eine Liste oder für heute.
+
+![To-dos mit Heute aus allen Listen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-todos.png)
+
 ## 4. Kalender und Abholtermine
 
 **Monat auf dem Smartphone.** Tippe auf das Raster und wähle anschließend einen Tag. Die Umrandung markiert heute, die gefüllte Fläche deine Auswahl. Punkte zeigen passende Einträge an. Unter dem Raster stehen die Termine und bereits gespeicherte Aufgaben des Tages. Aufgaben aus dem Kalenderdienst werden hier nicht erzeugt. Die gespeicherten Wochen reichen bis zu zwölf Wochen zurück und voraus. Über das Personensymbol öffnest du die Familienplanung.
@@ -395,7 +407,7 @@ Ein Geschenk abholen oder ein Arzttermin: Nicht jeder muss alles sehen.
 
 Öffne **Einkauf → Bon, Scanner und Preise**. Wähle die lokale Liste. Die Summe gilt für offene Positionen mit passendem Namen und vergleichbarer Einheit. Fehlende Preise zeigt Alltagshub separat. Der Vergleich nutzt die mit dem Markt verknüpfte Liste und zuletzt bestätigte Bonpreise. Bei gemeinsamen Listen können Märkte denselben Katalogpreis zeigen. Katalogpreise gelten je ganzer Packung, Bonpreise anteilig nach gekaufter Menge.
 
-Unter **Kassenbon übernehmen** wählst du ein Foto aus oder gibst den Text ein. Lege den Bon glatt hin und fotografiere ihn hell, von oben und möglichst groß. Dein Gerät liest ihn sofort, das Bild wird nicht übertragen oder gespeichert. Auch Mengenzeilen wie „2 Stk x 1,19“ und Pfand werden erkannt. Prüfe jede Zeile, besonders gewogene Ware, Pfand und Rabatte. Ergänze fehlende Artikel. Gib den gesamten Positionspreis ein und gleiche die Summe mit dem Bonbetrag ab. Erst **Einkauf bestätigen** bucht den Einkauf in das gemeinsame Einkaufsbudget. Haushaltsteilnehmer sehen die Positionen. Mit **Auch als Vorräte einbuchen** legst du Chargen an. Wähle für eine zusätzliche Buchung vor der Bestätigung **Optional ins Haushaltsbuch übertragen** und ein zugängliches Buch. Bei einem Banktreffer oder einer fehlgeschlagenen Übertragung bleibt der Einkauf gespeichert. Prüfe die Zuordnung unter Finanzen.
+Unter **Kassenbon übernehmen** wählst du ein Foto aus oder gibst den Text ein. Fotografiere den ganzen Bon von oben, am besten auf dunklem Untergrund. Alltagshub sucht den Bon im Bild, zieht ihn gerade und gleicht Schatten aus. Er darf also schief liegen oder etwas weiter weg sein. Dein Gerät liest ihn sofort, das Bild wird nicht übertragen oder gespeichert. Auch Mengenzeilen wie „2 Stk x 1,19“ und Pfand werden erkannt. Stornierte Artikel fallen zusammen mit ihrem Storno weg, und mehrfach gescannte Artikel werden zu einer Zeile. Druckt ein Markt Artikelnummern, merkt sich Alltagshub diese: Du korrigierst einen Namen einmal, beim nächsten Mal steht er schon da. Prüfe jede Zeile, besonders gewogene Ware, Pfand und Rabatte. Ergänze fehlende Artikel. Gib den gesamten Positionspreis ein und gleiche die Summe mit dem Bonbetrag ab. Erst **Einkauf bestätigen** bucht den Einkauf in das gemeinsame Einkaufsbudget. Haushaltsteilnehmer sehen die Positionen. Mit **Auch als Vorräte einbuchen** legst du Chargen an. Wähle für eine zusätzliche Buchung vor der Bestätigung **Optional ins Haushaltsbuch übertragen** und ein zugängliches Buch. Bei einem Banktreffer oder einer fehlgeschlagenen Übertragung bleibt der Einkauf gespeichert. Prüfe die Zuordnung unter Finanzen.
 
 **Mehrere Produkte scannen** erkennt gespeicherte Barcodes per Kamera mit BarcodeDetector, Tastatur oder externem Scanner. Führe für ein weiteres Stück den Barcode kurz aus dem Bild. Prüfe die Anzahl und übernimm bis zu 80 unterschiedliche Produkte in die Liste oder als Vorrat. Dafür müssen die Packungsgrößen lesbar sein.
 
@@ -435,7 +447,7 @@ Im Einkaufsmodus ist die Schnelleingabe auf kleinen Bildschirmen unten angeordne
 
 In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der Wechsel ist nur ohne offenen Editor verfügbar; der Bestand wird nicht automatisch angepasst.
 
-**Einkaufsmodus:** In der lokalen Einkaufsliste auf **Einkaufsmodus** tippen. Artikel und Schnelleingabe bleiben sichtbar; größere Zeilen erleichtern das Abhaken. Kennzahlen, Listenverwaltung und Vorratsübergang werden nur vorübergehend ausgeblendet. Mit **Einkaufsmodus beenden** erscheint die vollständige Ansicht wieder. Ein farbiges Band oben zeigt, dass der Modus läuft, und wie viele Artikel schon im Wagen sind. Beim Wechsel der Liste, des Kontos oder des Bereichs endet der Modus. Er ändert keine Haushaltsdaten und speichert keine Eingabe automatisch.
+**Einkaufsmodus:** In der lokalen Einkaufsliste auf **Einkaufsmodus** tippen oder auf der Startseite im Widget der Einkaufsliste auf **Einkauf starten**. Artikel und Schnelleingabe bleiben sichtbar; größere Zeilen erleichtern das Abhaken. Kennzahlen, Listenverwaltung und Vorratsübergang werden nur vorübergehend ausgeblendet. Mit **Einkaufsmodus beenden** erscheint die vollständige Ansicht wieder. Ein farbiges Band oben zeigt, dass der Modus läuft, und wie viele Artikel schon im Wagen sind. Beim Wechsel der Liste, des Kontos oder des Bereichs endet der Modus. Er ändert keine Haushaltsdaten und speichert keine Eingabe automatisch.
 
 ![Einkaufsmodus auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-focus-mobile.png)
 
@@ -477,6 +489,10 @@ Die Warteschlange enthält Artikeldaten einschließlich Notizen im lokalen Brows
 **Einkaufsbudget:** Unten auf der Einkaufsseite trägst du nach dem Einkauf den Betrag ein, auf Wunsch auch Rückerstattungen. Alltagshub zeigt die Summe des Monats und, wenn du ein Monatsbudget festlegst, wie viel noch übrig ist. Das Monatsbudget änderst du im selben Block unter **Monatsbudget ändern**. Die Preisschätzung wird getrennt von bestätigten Ausgaben angezeigt. Kinder, Gäste und Anzeigen sehen das Budget nicht.
 
 **Einkaufsstatistik:** Direkt unter dem Einkaufsbudget siehst du, wo ihr was gekauft habt und wie teuer ein Einkauf im Schnitt war. Wähle **Dieser Monat**, **3 Monate** oder **12 Monate**. Alltagshub zeigt Ausgaben, Zahl der Einkäufe, den Durchschnitt je Einkauf, die Ausgaben pro Monat, die Märkte und die Artikel mit Durchschnittspreis je Stück, Packung, Kilo oder Liter. Artikel sortierst du nach Ausgaben oder Häufigkeit. Unter **Einkäufe** klappst du jeden Bon mit seinen Positionen auf. Grundlage sind alle bestätigten Bons und eingetragenen Beträge, auch ältere. Artikel gibt es nur für Einkäufe mit Bon. Die Auswertung läuft in eurem Home Assistant. Kinder, Gäste und Anzeigen sehen sie nicht.
+
+**Preisänderungen:** Die Statistik nennt die Artikel, deren Preis sich in den letzten zwölf Monaten am stärksten geändert hat, immer im selben Markt verglichen. Tippe auf einen Artikel, den ihr an mehreren Tagen gekauft habt: Du siehst den Preisverlauf als Diagramm und was ihr zuletzt in welchem Markt gezahlt habt. Alltagshub erkennt einen Artikel am Produkt, an der Artikelnummer auf dem Bon oder am Namen. Artikelnummern kennt es nur von Bons, die du ab Version 0.89.4 übernimmst.
+
+![Preis eines Artikels im Verlauf](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-price-history.png)
 
 ### Daten übernehmen
 
@@ -624,6 +640,23 @@ Haushalt → Benachrichtigungen zeigt fällige Einträge und kommende Einträge 
 
 ![Benachrichtigungscenter mit Beispieldaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-notifications.png)
 
+### Medikamente
+
+Alltagshub erinnert an Medikamente und zeigt, wer wann was gegeben hat. So gibt niemand etwas doppelt. Schalte unter **Einstellungen → Module** **Medikamente** ein und öffne die Seite im Menü.
+
+1. Tippe auf **+ Medikament**, trage einen Namen ein und wähle, für wen es ist.
+2. Wähle den Rhythmus: jeden Tag, an bestimmten Wochentagen, alle paar Tage oder nur bei Bedarf. Dazu eine oder mehrere Uhrzeiten.
+3. Unter **Erinnerung** legst du fest, ob das Handy erinnert, ob es nach einer Weile noch einmal erinnert und nach welcher Zeit andere erfahren, dass eine Einnahme offen ist.
+4. Unter **Vorrat** trägst du ein, wie viel noch da ist. Alltagshub zählt mit und meldet sich rechtzeitig, wenn es knapp wird.
+
+Am Tag selbst hakst du jede Einnahme mit **Genommen** ab oder lässt sie im Drei-Punkte-Menü aus. Bei Medikamenten nach Bedarf kannst du den Mindestabstand und die Höchstzahl in 24 Stunden eintragen. Alltagshub zeigt dann, ab wann es wieder geht, und fragt nach, bevor du etwas zu früh einträgst. Trage nur Grenzen ein, die in der Packungsbeilage stehen oder die euch Arztpraxis oder Apotheke genannt haben.
+
+**Datenschutz:** Du siehst ein Medikament, wenn es für dich ist, wenn du es angelegt hast oder dich mit darum kümmerst. In der Mitteilung steht der Name zuerst nicht, weil andere den Sperrbildschirm lesen können. Kinder haken ihr Medikament nur selbst ab, wenn du das erlaubst.
+
+**Bitte beachten:** Alltagshub erinnert nur und ersetzt keinen ärztlichen Rat. Handy, Internet oder Home Assistant können ausfallen. Verlass dich bei wichtigen Medikamenten nicht allein auf eine Mitteilung.
+
+![Medikamente für heute mit Vorrat](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-medicine.png)
+
 ## 9. Projekte, Motivation und Statistiken
 
 Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken siehst du Verteilung, Zeiten und Fortschritt anhand der erfassten Aufgaben. Aktiviere Erfolgswelt und Belohnungswelt in den Moduleinstellungen, falls gewünscht. Hubits, Level, Erfolge und gemeinsame Ziele helfen beim spielerischen Verfolgen des Fortschritts. Persönliche Belohnungen können über die Belohnungswelt gegen verfügbare Punkte eingelöst werden. Die Module sind optional.
@@ -750,6 +783,26 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 **Termin aus Text:** Mit „Termin aus Text“ fügst du eine Nachricht ein, etwa aus einer Schul-E-Mail. Alltagshub liest Titel, Datum und Uhrzeit nur im Browser aus und öffnet einen Entwurf, den du prüfst und speicherst. Fehlt die Uhrzeit oder stehen mehrere Daten im Text, steht das als Hinweis über dem Entwurf. Ohne Speichern wird nichts angelegt.
 
 **Vorbereitung als Aufgabe:** Beim Bearbeiten eines Termins legt „Vorbereitung als Aufgabe anlegen“ nach Bestätigung eine gemeinsame Aufgabe „Vorbereiten: …“ für den Vortag an. Der Titel wird dabei für den Haushalt sichtbar, Notizen bleiben privat. Gibt es die Aufgabe schon, wird keine zweite angelegt.
+
+### Zyklustagebuch
+
+Das Zyklustagebuch gehört einer Person ganz allein. Schalte unter **Einstellungen → Module** **Zyklustagebuch** ein, öffne im Menü **Zyklus** und tippe auf **Tagebuch beginnen**.
+
+**Eintragen:** Tippe im Kalender auf einen Tag und wähle, wie es dir geht, von sehr schlecht bis sehr gut. Dazu kommen Blutung, Stimmung, Beschwerden in drei Stufen, Energie, Schlaf und eine Notiz. In den Einstellungen der Seite wählst du, ob auch Intimes, Aufwachtemperatur, Zervixschleim und Tests erscheinen. Frühere Perioden kannst du nachtragen.
+
+**Schätzung:** Aus deinen Einträgen schätzt Alltagshub die nächste Periode, mit frühestem und spätestem Tag. Nach drei Zyklen wird es genauer. Wenn du magst, zeigt es auch fruchtbare Tage. Das sind grobe Schätzungen. Sie eignen sich nicht zur Verhütung und ersetzen keinen ärztlichen Rat. Für Schwangerschaft und Pausen lässt du die Schätzung ruhen.
+
+![Zyklustagebuch mit Kalender und Tageseintrag](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-cycle.png)
+
+**Auswertung:** Hier siehst du, an welchen Zyklustagen es dir gut oder schlecht geht, welche Beschwerden öfter vorkommen und wie lang deine Zyklen waren. War etwas ungewöhnlich, lässt du einzelne Zyklen nicht mitzählen. Alles lässt sich als Tabelle (CSV) speichern, zum Beispiel für die Arztpraxis.
+
+![An welchen Tagen im Zyklus es dir wie geht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-cycle-evaluation.png)
+
+**Teilen:** Im Drei-Punkte-Menü unter **Teilen** wählst du für jede Person, was sie sehen darf: deine Periode mit Schätzung, fruchtbare Tage, dein Befinden oder deine Beschwerden. Eine Vorschau zeigt genau, was bei der Person ankommt. Auf Wunsch bekommt sie kurz vor der erwarteten Periode Bescheid aufs Handy. Notizen, Intimes, Temperatur, Zervixschleim und Tests werden nie geteilt, und mit **Diesen Tag für mich behalten** bleibt ein ganzer Tag außen vor. Eine Freigabe beendest du jederzeit.
+
+![Für jede Person einzeln wählen, was sie sieht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-cycle-share.png)
+
+**Schutz:** Ohne Freigabe sieht in Alltagshub niemand etwas, auch nicht, wer den Haushalt verwaltet. Mit einer PIN bleibt das Tagebuch zu, wenn jemand anderes dein Handy in der Hand hat. Hast du sie vergessen, wird sie nach 24 Stunden entfernt, und du siehst einen Hinweis darauf. Das Tagebuch liegt nur auf eurem Home Assistant, ist nicht in der Haushalts-Sicherung von Alltagshub und geht an keine KI. Eine Grenze bleibt: Wer Zugriff auf den Home-Assistant-Server oder dessen vollständige Sicherungen hat, könnte die Daten dort lesen.
 
 ### Finanzen
 
@@ -891,12 +944,29 @@ Für ein Foto wählst du **Eigenes Bild** und lädst es hoch. **Bild abschwäche
 
 **Alte und langsame Tablets:** Alltagshub zeichnet auf dem Wanddisplay nur, was zu sehen ist, und misst, wie lange eine Seite braucht. Ist ein Gerät deutlich zu langsam, gehen dort Bewegungen und Unschärfe aus. Selbst wählen kannst du es unter **Geräteeinstellungen → Effekte**: Automatisch, Alle oder **Ruhig und schnell**. Auswahl und Messung bleiben in diesem Browser.
 
+**E-Ink-Displays:** Schalte in den Einstellungen des Wanddisplays **E-Ink** ein. Alles erscheint rein schwarz auf weiß, ohne Schatten, Farben und Bewegung. So bleiben keine Schatten vom letzten Bild stehen.
+
 **Anzeige:** Je Display sind hoher Kontrast, E-Ink, zusätzliche Muster und Formen, Schriftart, Textgröße bis 160 %, größere Touch-Ziele, reduzierte Bewegung, Hintergrund und Kartendeckkraft einstellbar. E-Ink und hoher Kontrast erzwingen undurchsichtige Karten. E-Ink/reduzierte Bewegung unterdrücken Videos und externe bewegte Inhalte sowie Animationen; Kameras zeigen Standbilder. Für ein benanntes Wandprofil lassen sich die gemeinsamen Einstellungen überschreiben.
 
 **Kindersperre:** Unter **Kindersperre (PIN)** eine PIN mit 4 bis 8 Ziffern setzen. Wer den Wandmodus verlassen will, muss sie dann eingeben. Home Assistant prüft die PIN, gespeichert wird nur ein gesalzener Hash, und nach fünf Fehlversuchen wartet das Tablet eine Minute. Die PIN hält Kinder in der Wandansicht. Sie ist keine Zugriffskontrolle: Was das Tablet-Konto ändern darf, entscheiden sein Home-Assistant-Konto und seine Alltagshub-Rolle. Beim Verlassen wird der Sperrstatus stets neu abgefragt. Ist Home Assistant nicht erreichbar, bleibt der Wandmodus aktiv; über **Erneut versuchen** kannst du den Status nach Wiederverbindung prüfen. Beim Wechsel des Kontos oder der Zugriffssitzung werden Wandmodus, PIN-Eingabe und zwischengespeicherte Kalender- und Fotodaten verworfen. Ein verzögertes Ergebnis aus einer früheren Sitzung oder Medienauswahl wird nicht mehr angezeigt. Die PIN lässt sich auch über die Tastatur eingeben; Rücktaste löscht eine Ziffer, Escape schließt den PIN-Dialog, ohne den Wandmodus zu verlassen. Im Browser-Vollbild kann Escape zuerst das Vollbild beenden; der Wandmodus bleibt dabei aktiv und die PIN-Sperre bleibt bestehen. Tab bleibt in der geöffneten Ansicht. Der Bildschirmschoner lässt sich auch per Tastatur beenden.
 
 **Empfohlenes Konto:** Dem Tablet ein eigenes Home-Assistant-Konto ohne Administratorrechte geben. Unter **Benutzer & Zugriff** erlaubt die Rolle **Mitglied** mit „darf Aufgaben anderer ändern“, dass alle ihre Aufgaben an der Wand abhaken. Die Rollen **Kiosk** oder **Anzeige** zeigen die Ansicht ohne Abhaken.
 
+
+### Anzeige im Zimmer
+
+Ein kleines Tablet am Bett wird zur Anzeige für eine Person. Du richtest sie unter **Einstellungen → Wandtablet → Anzeige im Zimmer** ein, für jede Person einzeln.
+
+- **Für Kinder:** Eine ruhige Uhr mit Farben zeigt, wann noch Nacht ist, wann bald Morgen ist und wann sie aufstehen dürfen. Du legst die Zeiten für Schultage und für Wochenenden und Ferien fest, und die Schlafenszeit lässt sich vorher ankündigen. Abends steht dort, was vor dem Schlafen noch zu tun ist.
+- **Für Großeltern:** Uhr, Datum, Termine von heute, Aufgaben und Medikamente in sehr großer Schrift, mit je einem großen Knopf.
+- **Hilfe rufen:** Die Knöpfe **Kommst du bitte?** und **Ich brauche Hilfe** schicken eine Mitteilung an die Handys, die du auswählst. Auf der Anzeige steht, wer antwortet. Das ersetzt keinen Notruf und kein Hausnotrufgerät.
+- **E-Ink:** Die Anzeige gibt es auch schwarz auf weiß und ohne Bewegung, für E-Ink-Geräte.
+
+Melde dich danach auf dem Gerät an und tippe auf **Starten**. Für eine Kiosk-App zeigen die Einstellungen die Adresse zum Anhängen.
+
+![Anzeige für ein Kind: Aufstehen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-room-child.png)
+
+![Anzeige für Großeltern mit Medikamenten und Hilfe-Knopf](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-room-care.png)
 
 ## 12. Benutzer und Sicherheit
 

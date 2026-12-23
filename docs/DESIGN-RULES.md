@@ -317,3 +317,22 @@ Align the shopping mode button with the top of the list selector even when the s
 - An open menu is moved back into view when neither edge fits. `menu-ui.js` does this for every three-dot menu.
 - Rows with a text button beside the dots wrap the button below the text at 360 px and less.
 - Text from the server that is not user content goes through a translation, for example the name of a task without a person.
+
+## Personal pages: medicines, cycle diary and to-do lists
+
+- These pages share `.care-view`: 24 px between blocks, 16 px card padding, one main button in the title row, rare actions in the three-dot menu.
+- Private content never appears in a push notification, in a widget for others or in a shared view unless the person chose it. A preview shows exactly what somebody else sees.
+- Cycle colours always come with a second mark: a filled field for the period, a dashed one for the estimate, a line for fertile days, a dot for an entry. Every day has an accessible name that says the same in words.
+- Levels are chosen by tapping again and are written out (mild, moderate, strong), never shown by colour alone.
+- Texts a person wrote carry `data-no-i18n`, so they are never translated.
+
+## Display in a room
+
+- One person, one screen. Clock first, then at most four blocks, each with one button of at least 64 px.
+- The night phase stays dark and calm. Colours always come with a sentence such as "You can get up".
+- Calling for help states what happened: sending, sent, answered or failed. A failed call says what to do now.
+- E-ink uses pure black and white, 2 px lines and no motion.
+
+## Price history
+
+Compare prices within one shop only. Show the change as a signed percentage in the text colour, without red or green, because a higher price is no error.

@@ -20,6 +20,8 @@
 <h3 align="center">One home. One plan.</h3>
 <p align="center"><b>The family hub for Home Assistant.</b> Like a family wall display or a family organizer app, but on the tablet you already own.<br>Private, local and free.</p>
 
+After the installation, Alltagshub sits in the sidebar of Home Assistant. One click opens it, and the assistant takes you from there.
+
 Your household runs on five apps and a lot of “who was supposed to do that?”. Alltagshub puts chores, meals, shopping and the family calendar where your home already is: in Home Assistant. Everyone sees what is due today, chores are shared fairly, and the shopping list fills itself from the meal plan.
 
 https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
@@ -38,7 +40,9 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Two wall displays: chores per person and a calendar with an own background picture"></p>
 
-**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. Profiles give every tablet its own look, and you switch between them right next to the exit button. When nobody is looking, it turns into a photo frame. A PIN child lock keeps the kids in the wall view, checked by Home Assistant.
+**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. Profiles give every tablet its own look, and you switch between them right next to the exit button. When nobody is looking, it turns into a photo frame. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
+
+**By the bed.** A small tablet becomes a display for one person. Children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call the family with one tap.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-en.jpg" width="100%" alt="Meal plan, recipe and shopping list on phones"></p>
 
@@ -46,7 +50,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="100%" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
 
-**Shopping.** One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows and keeps working without Wi-Fi. Scan barcodes, review receipts and update the pantry in one step. A guest account can be limited to a single list.
+**Shopping.** One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Scan barcodes, take a photo of the receipt and update the pantry in one step. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="100%" alt="Family calendar with appointments, meals and holidays"></p>
 
@@ -59,6 +63,8 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-en.jpg" width="100%" alt="Child and teen views with routines and points"></p>
 
 **Family.** Picture routines split brushing teeth into small steps. Big pictures help children who cannot read yet, and a savings jar fills up for each wish. A task can ask for a photo before a parent approves it. Teens get a calmer list. Parents decide which profiles exist and what each child can see.
+
+**Just for you.** Your own to-do lists, for example for work, are visible only to you until you share them. The cycle diary shows when the next period is expected and how you feel on which days. You decide for each person what they may see. Medicine reminders say what is due and show who gave it and when.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
 
@@ -115,7 +121,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
 - **Easy to set up:** a short assistant picks up your HA persons, features, starter chores and calendars. First steps on the start page then guide you through the areas you chose.
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
-- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, pets, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
+- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, medicine reminders, personal to-do lists, cycle diary, displays by the bed, pets, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
 
 ## Made for Home Assistant
 
