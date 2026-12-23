@@ -56,104 +56,20 @@ class ReleaseContractTests(unittest.TestCase):
             self.assertGreaterEqual(len(re.findall(r'^## \d+\.',content,re.M)),14)
             self.assertIn('documentation-assets/assets/screenshots/',content)
 
-    def android(self,name):
-        return (ROOT/'android-connect/app/src/main/java/org/alltagshub/connect'/name).read_text(encoding='utf-8')
-
-    def test_android_connects_only_encrypted_and_never_leaves_a_backup(self):
+    def test_android_prototype_is_not_an_enabled_native_login(self):
         manifest=(ROOT/'android-connect/app/src/main/AndroidManifest.xml').read_text(encoding='utf-8')
+        self.assertNotIn('android.permission.INTERNET',manifest)
         from xml.etree import ElementTree as ET
         tree=ET.fromstring(manifest)
         ns='{http://schemas.android.com/apk/res/android}'
-        # No link of another app or website can open a page inside the app.
         self.assertFalse(any(x.get(ns+'name')=='android.intent.action.VIEW'
                             for x in tree.findall('./application/activity/intent-filter/action')))
         self.assertIn('android:allowBackup="false"',manifest)
-        self.assertIn('android:dataExtractionRules="@xml/data_extraction_rules"',manifest)
         self.assertIn('android:usesCleartextTraffic="false"',manifest)
-        self.assertNotIn('networkSecurityConfig',manifest)
-        self.assertEqual({x.get(ns+'name') for x in tree.findall('./application/activity') if x.get(ns+'exported')!='false'},
-                         {'.MainActivity','.ShareDraftActivity'})
-        job=next(x for x in tree.findall('./application/service') if x.get(ns+'name')=='.SyncJob')
-        self.assertEqual((job.get(ns+'exported'),job.get(ns+'permission')),('false','android.permission.BIND_JOB_SERVICE'))
-        self.assertIn('if (!"https".equalsIgnoreCase(value.getScheme())',self.android('Endpoint.java'))
-        auth=self.android('HaAuth.java')
-        self.assertIn('followRedirects(false).followSslRedirects(false)',auth)
-        source='\n'.join(p.read_text(encoding='utf-8') for p in (ROOT/'android-connect/app/src/main/java').rglob('*.java'))
-        for token in ('TrustManager','HostnameVerifier','hostnameVerifier','sslSocketFactory','handler.proceed','addJavascriptInterface','setWebContentsDebuggingEnabled',
-                      'setAllowUniversalAccessFromFileURLs','MIXED_CONTENT_ALWAYS_ALLOW','import android.util.Log','System.out','printStackTrace'):
-            self.assertNotIn(token,source)
-
-    def test_android_sign_in_keeps_password_code_and_session_apart(self):
-        sign=self.android('SignInActivity.java')
-        for token in ('new OAuthAttempt(','attempt.authorizeUrl()','Endpoint.client(target)','Endpoint.callback(target)','FLAG_SECURE','attempt.cancel()'):
-            self.assertIn(token,sign)
-        # The page where people type their password gets no way into the app.
-        for token in ('addWebMessageListener','addDocumentStartJavaScript','evaluateJavascript'):
-            self.assertNotIn(token,sign)
-        self.assertIn('code_challenge_method=S256',self.android('OAuthAttempt.java'))
-        store=self.android('LocalFiles.java')
-        for token in ('getNoBackupFilesDir()','vault.seal(','vault.open(','vault.clear()'):
-            self.assertIn(token,store)
-        vault=self.android('CredentialVault.java')
-        for token in ('AES/GCM/NoPadding','AndroidKeyStore','deleteEntry(ALIAS)'):
-            self.assertIn(token,vault)
-        household=self.android('Household.java')
-        saved=household.split('store.write(SESSION',1)[1].split(';',1)[0]
-        self.assertNotIn('access',saved)
-        self.assertIn('auth.revoke(revoke)',household)
-        # Plain settings hold choices only.
-        prefs=self.android('AppPrefs.java')
-        self.assertEqual(set(re.findall(r'put(?:String|Int|Boolean)\("([a-z_]+)"',prefs)),{'start','everyone','overview','overview_shown'})
-        allowed={'AppPrefs.java','LocalReminder.java'}
-        folder=ROOT/'android-connect/app/src/main/java/org/alltagshub/connect'
-        self.assertEqual({p.name for p in folder.glob('*.java') if 'getSharedPreferences' in p.read_text(encoding='utf-8')},allowed)
-
-    def test_android_full_view_only_trusts_alltagshub_on_the_own_server(self):
-        panel=self.android('PanelScreen.java')
-        self.assertEqual(panel.count('addWebMessageListener(web,'),1)
-        self.assertIn('if(main&&view==web&&Endpoint.same(server,source.toString())&&Endpoint.isApp(server,view.getUrl()))',panel)
-        self.assertIn('Collections.singleton(server.toASCIIString())',panel)
-        # The session goes to the page that asked for it and to nobody else. No script is ever built from text.
-        self.assertNotIn('evaluateJavascript(',panel)
-        self.assertEqual(panel.count('page.postMessage('),1)
-        self.assertIn('if(page!=null&&web!=null&&Endpoint.isApp(server,web.getUrl()))page.postMessage(message)',panel)
-        for token in ('setAllowFileAccess(false)','setAllowContentAccess(false)','MIXED_CONTENT_NEVER_ALLOW','handler.cancel()','RESOURCE_VIDEO_CAPTURE'):
-            self.assertIn(token,panel)
-        link=self.android('BrowserLink.java')
-        self.assertIn('asList("https","http","mailto","tel").contains(scheme)',link)
-
-    def test_android_app_is_alltagshub_and_never_leads_to_home_assistant(self):
-        from xml.etree import ElementTree as ET
-        panel=self.android('PanelScreen.java')
-        # The only page the app loads, and the only one it lets a link reach.
-        self.assertEqual(panel.count('web.loadUrl('),1)
-        self.assertIn('web.loadUrl(Endpoint.app(server,',panel)
-        self.assertIn('if(Endpoint.isApp(server,request.getUrl().toString()))return false;',panel)
-        self.assertEqual(panel.count('BrowserLink.open('),1)
-        self.assertIn('if(Endpoint.outside(server,address.toString()))BrowserLink.open(',panel)
-        java='\n'.join(p.read_text(encoding='utf-8') for p in (ROOT/'android-connect/app/src/main/java').rglob('*.java'))
-        self.assertNotIn('"/haushalt_planer',java)
-        self.assertNotIn('CustomTabs',java)
-        backend=(PACKAGE/'__init__.py').read_text(encoding='utf-8')
-        page=re.search(r'String APP = "([^"]+)"',self.android('Endpoint.java')).group(1)
-        self.assertIn(f"APP_PAGE='{page}'",backend)
-        self.assertIn(f"'{page}'",(PACKAGE/'static/android-route.js').read_text(encoding='utf-8'))
-        # Home Assistant is only named where people connect the app once.
-        for lang in ('values','values-de'):
-            named={x.attrib['name'] for x in ET.parse(ROOT/'android-connect/app/src/main/res'/lang/'strings.xml').getroot() if 'Home Assistant' in ''.join(x.itertext())}
-            self.assertEqual(named,{'endpoint_label','sign_in_checking','sign_in_unreachable','sign_in_not_ha'})
-
-    def test_app_page_is_empty_and_only_runs_its_own_scripts(self):
-        backend=(PACKAGE/'__init__.py').read_text(encoding='utf-8')
-        view=backend.split('class AppPageView',1)[1].split('\nclass ',1)[0]
-        for token in ("script-src 'self'","object-src 'none'","base-uri 'none'","frame-ancestors 'none'","'Cache-Control':'no-store'"):
-            self.assertIn(token,view)
-        page=(PACKAGE/'app-page.html').read_text(encoding='utf-8')
-        version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
-        self.assertEqual(re.findall(r'<script([^>]*)>(.*?)</script>',page,re.S),[(f' type="module" src="/haushalt_planer_static/app-shell.js?v={version}"','')])
-        shell=(PACKAGE/'static/app-shell.js').read_text(encoding='utf-8')
-        for token in ('localStorage','sessionStorage','document.cookie','innerHTML','eval('):
-            self.assertNotIn(token,shell+(PACKAGE/'static/app-connection.js').read_text(encoding='utf-8'))
+        activity=(ROOT/'android-connect/app/src/main/java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
+        self.assertNotIn('new WebView',activity)
+        self.assertNotIn('new OAuthAttempt',activity)
+        self.assertNotIn('new CredentialVault',activity)
 
     def test_android_beta_version_and_localization(self):
         from xml.etree import ElementTree as ET
@@ -176,16 +92,8 @@ class ReleaseContractTests(unittest.TestCase):
         activity=(root/'src/main/java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
         self.assertTrue(set(re.findall(r'(?<!android\.)R\.string\.([a-z_]+)',activity))<=en)
         self.assertNotIn('getSharedPreferences',activity)
-        # Every text the code uses exists, and nothing is left over.
-        used=set()
-        for path in (root/'src/main').rglob('*'):
-            if path.suffix in ('.java','.xml') and path.name!='strings.xml':
-                text=path.read_text(encoding='utf-8')
-                used|=set(re.findall(r'(?<!android\.)R\.(?:string|plurals|array)\.([a-z_]+)',text))|set(re.findall(r'@string/([a-z_]+)',text))
-        self.assertEqual(used,en)
-        for lang in ('values','values-de'):
-            for entry in ET.parse(res/lang/'strings.xml').getroot().iter():
-                self.assertNotRegex(entry.text or '',r'[\u2013\u2014]')
+        self.assertNotIn('putString(',activity)
+        self.assertIn('input.setSaveEnabled(false)',activity)
         workflow=(ROOT/'.github/workflows/android-connect.yml').read_text(encoding='utf-8')
         self.assertIn('apksigner" verify',workflow)
         self.assertIn('connectedDebugAndroidTest',workflow)
@@ -211,6 +119,10 @@ class ReleaseContractTests(unittest.TestCase):
             self.assertEqual(set(re.findall(r"\['([a-z-]+)',(?:tr\(|'Challenges')",groups))-
                              {'home','family','kitchen','household','motivation','admin'},
                              set(routes)-{'family'})
+        activity=(root/'java/org/alltagshub/connect/MainActivity.java').read_text(encoding='utf-8')
+        self.assertIn('new CustomTabsIntent.Builder()',activity)
+        self.assertIn('tab.intent.setPackage(browser)',activity)
+        self.assertIn('.setUrlBarHidingEnabled(false)',activity)
 
     def test_native_tools_keep_public_and_local_boundaries(self):
         from xml.etree import ElementTree as ET
@@ -218,8 +130,8 @@ class ReleaseContractTests(unittest.TestCase):
         tree=ET.parse(root/'AndroidManifest.xml').getroot()
         ns='{http://schemas.android.com/apk/res/android}'
         self.assertEqual({x.get(ns+'name') for x in tree.findall('uses-permission')},
-                         {'android.permission.'+x for x in ('INTERNET','ACCESS_NETWORK_STATE','RECEIVE_BOOT_COMPLETED','POST_NOTIFICATIONS','CAMERA')})
-        for name in ('.ReminderReceiver','.QuickAccessWidget','.DayWidget'):
+                         {'android.permission.POST_NOTIFICATIONS','android.permission.CAMERA'})
+        for name in ('.ReminderReceiver','.QuickAccessWidget'):
             receiver=next(x for x in tree.findall('./application/receiver') if x.get(ns+'name')==name)
             self.assertEqual(receiver.get(ns+'exported'),'false')
         reminder=(root/'java/org/alltagshub/connect/LocalReminder.java').read_text(encoding='utf-8')
@@ -229,8 +141,8 @@ class ReleaseContractTests(unittest.TestCase):
         widget=(root/'java/org/alltagshub/connect/QuickAccessWidget.java').read_text(encoding='utf-8')
         self.assertIn('Endpoint.VIEWS.contains(route)',widget)
         self.assertNotIn('getSharedPreferences',widget)
-        for name in ('quick_access_widget_info','day_widget_info'):
-            self.assertEqual(ET.parse(root/f'res/xml/{name}.xml').getroot().get(ns+'updatePeriodMillis'),'0')
+        metadata=ET.parse(root/'res/xml/quick_access_widget_info.xml').getroot()
+        self.assertEqual(metadata.get(ns+'updatePeriodMillis'),'0')
 
     def test_native_workspace_security_and_localized_resources(self):
         from xml.etree import ElementTree as ET

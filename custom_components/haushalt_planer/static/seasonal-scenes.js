@@ -2,8 +2,8 @@
 // Decoration only: aria-hidden, no pointer events, no images from the network and nothing
 // over amounts or calendar numbers. Motion runs only when the device allows it and never
 // with reduced motion. Re-renders continue the motion instead of restarting it.
-import {devicePresentation} from './device-ui.js?v=0.90.0';
-import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.90.0';
+import {devicePresentation} from './device-ui.js?v=0.89.3';
+import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.89.3';
 
 export const SCENE_KEYS=Object.freeze([...SEASONAL_PALETTE_KEYS]);
 const BURST_MS=2600,COMPACT_PX=560;

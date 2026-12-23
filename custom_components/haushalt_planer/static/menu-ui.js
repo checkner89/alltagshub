@@ -17,7 +17,6 @@ const PATHS={
  info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v6M12 7.8v.2',
  bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2ZM10 21h4',
  device:'M7 3h10v18H7zM11 18h2',
- settings:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5M8 14.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5',
  play:'M8 5v14l11-7z',
  refresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
  message:'M4 5h16v11H9l-5 4z',

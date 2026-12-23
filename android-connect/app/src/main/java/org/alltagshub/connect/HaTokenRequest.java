@@ -5,13 +5,13 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
-/** HA OAuth request description. {@link HaAuth} is the only transport. */
+/** HA OAuth request description. Transport is intentionally not enabled here. */
 public final class HaTokenRequest {
     private final URI endpoint;
     private final String form;
     private HaTokenRequest(URI endpoint,String form){this.endpoint=endpoint;this.form=form;}
     public URI endpoint(){return endpoint;}
-    // Only HaAuth may consume this body. Never log it.
+    // Only the future TLS POST transport may consume this body. Never log it.
     String body(){return form;}
     @Override public String toString(){return "HA OAuth request [redacted]";}
     private static String enc(String s){

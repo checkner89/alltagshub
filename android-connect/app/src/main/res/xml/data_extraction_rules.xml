@@ -1,5 +1,0 @@
-<!-- Nothing leaves the device, neither into a cloud backup nor to a new phone. -->
-<data-extraction-rules>
-    <cloud-backup><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></cloud-backup>
-    <device-transfer><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></device-transfer>
-</data-extraction-rules>
