@@ -39,3 +39,12 @@ test('every message of these areas is known in English',async()=>{
  assert.deepEqual(missing,[]);const say=(language,text)=>serverMessage({hass:{locale:{language}}},Error(text));
  assert.equal(say('de','Liste nicht gefunden.'),'Liste nicht gefunden.');assert.equal(say('fr','Liste nicht gefunden.'),'List not found.');assert.equal(say('en','Ungültiger Tag.'),'Please check your input.');assert.equal(say('en','Something else'),'Something else');
 });
+test('an iPhone records voice messages as MP4, and nothing is offered without a recorder or https',async()=>{
+ const {canRecord,record}=await at('message-media');let stopped=0;
+ class Recorder{static isTypeSupported(x){return x==='audio/mp4'}constructor(stream,options){this.mimeType=options.mimeType;this.state='inactive'}start(){this.state='recording'}stop(){this.state='inactive';this.ondataavailable({data:new Blob(['sound'])});this.onstop()}}
+ class Reader{readAsDataURL(blob){blob.arrayBuffer().then(b=>{this.result='data:'+blob.type+';base64,'+Buffer.from(b).toString('base64');this.onload()})}}
+ const w={isSecureContext:true,navigator:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop:()=>stopped++}]})}},MediaRecorder:Recorder,Blob,FileReader:Reader,URL:{createObjectURL:()=>'blob:x'},setInterval:()=>0,clearInterval(){}},p=x=>({ownerDocument:{defaultView:{...w,...x}}});
+ assert.equal(canRecord(p()),true);assert.equal(canRecord(p({MediaRecorder:undefined})),false);assert.equal(canRecord(p({isSecureContext:false})),false);assert.equal(canRecord(p({navigator:{}})),false);
+ const run=await record(p(),()=>{});await new Promise(r=>setTimeout(r,600));run.done();const voice=await run.result;
+ assert.deepEqual([voice.kind,voice.mime,Buffer.from(voice.data,'base64').toString(),stopped],['voice','audio/mp4','sound',1]);assert.ok(voice.secs>=.5);
+});
