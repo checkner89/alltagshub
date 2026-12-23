@@ -5231,4 +5231,38 @@ for(const [lang,currency,sign] of [['de','SEK',/SEK|kr/],['en','AUD',/A?\$/]])aw
  }finally{await page.close()}
 });
 
+// Everyday examples for the README pictures: prices of a household and one car in two countries. Fictional like every fixture.
+for(const lang of ['de','en'])await test(lang+' 0.89.5 price and vehicle stories',async()=>{
+ const page=await browser.newPage({viewport:{width:430,height:1000},hasTouch:true,isMobile:true,deviceScaleFactor:2}),errors=[],de=lang==='de';page.on('pageerror',e=>errors.push(String(e)));
+ try{
+  await openSettingsPanel(page,lang,{vehicles_enabled:true});
+  await page.evaluate(de=>{
+   const names=de?['Butter','Kaffee','Käse','Vollmilch','Äpfel','Brot','Nudeln']:['Butter','Coffee','Cheese','Whole milk','Apples','Bread','Pasta'];
+   const items=names.map((name,i)=>({name,count:14-i,cents:6400-i*640,unit:'g',quantity:500,per_unit:[956,1398,1190,119,249,398,196][i],stores:[de?'Markt am Park':'Park Market'],last:'2026-11-27',price_unit:'g',prices:[{store:de?'Markt am Park':'Park Market',points:i?[{date:'2026-11-27',cents:[0,1398,1190,119,249,398,196][i]}]:[['2026-01-16',756],['2026-03-06',796],['2026-05-15',876],['2026-07-10',836],['2026-09-04',916],['2026-11-27',956]].map(([date,cents])=>({date,cents}))},...(i?[]:[{store:de?'Hofladen':'Farm shop',points:[{date:'2026-10-02',cents:1036}]}])]}));
+   window.answer=(v,data)=>{
+    data.vehicles=window.cars||[];data.shopping_budget={month:'2026-11',spent_cents:42660,budget_cents:50000,remaining_cents:7340,entries:[],count:8};
+    if(v.type.endsWith('/dashboard')&&v.payload?.op==='stats'){const n=v.payload.months;return {months:n,spent_cents:128640,refund_cents:0,count:24,average_cents:5360,receipts:21,monthly:Array.from({length:n},(_,i)=>({month:'2026-'+String(12-n+i).padStart(2,'0'),cents:[41200,44780,42660][i%3]})),stores:[{name:de?'Markt am Park':'Park Market',count:17,cents:94210,average_cents:5542},{name:de?'Hofladen':'Farm shop',count:7,cents:34430,average_cents:4919}],items,item_count:7,purchases:[{id:'b',date:'2026-11-27',store:de?'Markt am Park':'Park Market',cents:6385,adjustment:0,lines:[{name:names[0],quantity:250,unit:'g',cents:239}]}]}}
+    if(v.type.endsWith('/change'))return structuredClone(data);
+   };
+  },de);
+  await page.evaluate(()=>{window.panel.data.shopping_budget={month:'2026-11',spent_cents:42660,budget_cents:50000,remaining_cents:7340,entries:[],count:8};window.panel.render()});
+  await route(page,'shopping');const box=page.locator('.shopping-stats');await box.waitFor();await box.locator(':scope>summary').click();
+  const course=box.locator('.shopping-stats-price');await course.first().waitFor();assert.equal(await course.count(),1,'only an article with a new price opens');
+  await course.locator(':scope>summary').click();await course.locator('.fuel-chart svg').waitFor();
+  await box.locator('.shopping-stats-facts').evaluate(x=>window.scrollTo(0,x.getBoundingClientRect().top+scrollY-150));await shoot(page,lang+'-prices-overview');
+  await course.evaluate(x=>window.scrollTo(0,x.getBoundingClientRect().top+scrollY-150));await shoot(page,lang+'-prices-article');
+  await page.evaluate(de=>{
+   const dates=['2026-11-20','2026-10-24','2026-09-26','2026-08-29','2026-07-25','2026-06-27','2026-05-30','2026-04-25','2026-03-28','2026-02-28'],used=[7.1,6.8,6.4,6.2,6.1,6.3,6.5,6.9,7.3,7.6];
+   const fuelings=dates.map((date,i)=>({id:'f'+i,version:1,date,odometer:42180-i*640,quantity:Math.round(used[i]*64)/10,price_cents:Math.round(used[i]*6.4*(178-i%4*3)),fill:'full',station:i%2?'':'Shell',note:'',synced:false,per_100:used[i]}));
+   window.cars=[{id:'car',version:1,name:de?'Familienauto':'Family car',plate:'',fuel:'petrol',unit:'l',odometer_entity:'',finance:false,spritmonitor:{},odometer:42180,average_per_100:6.7,year_cost_cents:fuelings.reduce((n,x)=>n+x.price_cents,0),average_price_cents:174,fueling_count:10,fuelings,services:[{id:'s1',version:1,title:'Service',interval_months:12,interval_km:15000,last_date:'2026-03-10',last_odometer:32000,next_date:'2027-03-10',next_odometer:47000,note:'',state:'ok',days_left:110,km_left:4820}]}];
+   window.panel.data.vehicles=structuredClone(window.cars);
+  },de);
+  for(const [name,config,seen] of [['chf',{currency:'CHF',country:'CH',unit_system:{length:'km'}},/CHF[\s\S]*l\/100 km|l\/100 km[\s\S]*CHF/],['usd',{currency:'USD',country:'US',unit_system:{length:'mi'}},/mpg[\s\S]*\$/]]){
+   await page.evaluate(config=>{const p=window.panel;p.hass={...p.hass,config:{...p.hass.config,...config}};p.render()},config);
+   await route(page,'vehicles');await page.locator('.fuel-chart svg').waitFor();assert.match(await page.locator('.vehicles-view').innerText(),seen);await page.evaluate(()=>window.scrollTo(0,0));await shoot(page,lang+'-vehicles-'+name);
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
 await browser.close();await new Promise(r=>server.close(r))}

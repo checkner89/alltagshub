@@ -43,6 +43,21 @@ const COPY={
        en:['Get started, one step at a time','A guided tour shows you the real interface. Practice with a test task while your household data stays untouched.',['Guided tour','Safe practice','Kids mission']]},
  ha:{de:['Gemacht für Home Assistant','Native To-do-Listen und Kalender, Aktionen, Ereignisse und Sprachbefehle über Assist.',['Assist','NFC','Automationen']],
      en:['Made for Home Assistant','Native to-do lists and calendars, actions, events and voice questions through Assist.',['Assist','NFC','Automations']]},
+ room:{de:['Ein ruhiges Display am Bett','Kinder sehen, wann sie aufstehen dürfen. Großeltern sehen Uhr, Termine und Medikamente in großer Schrift und rufen die Familie mit einem Tipp.',['Aufsteh-Uhr','Große Schrift','Nachts dunkel']],
+       en:['A calm display by the bed','Children see when they may get up. Grandparents see clock, appointments and medicines in large type and call the family with one tap.',['Wake-up clock','Large type','Dark at night']]},
+ medicine:{de:['Medikamente gemeinsam im Blick','Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es noch zu früh, fragt es nach.',['Erinnerung','Vorrat','Verlauf']],
+           en:['Keep track of medicines together','Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early, it asks first.',['Reminders','Stock','History']]},
+ personal:{de:['Manches ist nur für dich','Eigene To-do-Listen und ein privates Zyklustagebuch. Du entscheidest für jede Person, was sie sehen darf.',['To-dos','Zyklus','Privat']],
+           en:['Some things are just for you','Your own to-do lists and a private cycle diary. You decide for each person what they may see.',['To-dos','Cycle','Private']]},
+ prices:{de:['Sehen, was teurer wird','Bon fotografieren, kurz prüfen, fertig. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern.',['Bon-Scan','Preisverlauf','Ausgaben']],
+         en:['See what gets more expensive','Take a photo of the receipt, check it, done. The statistics show what you buy where and how prices change.',['Receipt scan','Price history','Spending']]},
+ units:{de:['Deine Währung, deine Einheiten','68 Währungen, dazu Kilometer und Liter oder Meilen und Gallonen. Alltagshub übernimmt, was in Home Assistant eingestellt ist.',['Franken bis Kronen','l/100 km','mpg']],
+        en:['Your currency, your units','68 currencies, plus kilometres and litres or miles and gallons. Alltagshub follows what is set in Home Assistant.',['Dollars to kronor','mpg','l/100 km']]},
+ moving:{de:['Umziehen, ohne neu anzufangen','Personen, Aufgaben, Punkte und Belohnungen kommen aus deiner bisherigen Familien-App mit. Vorher siehst du alles in der Vorschau.',['Vorschau','Aufgaben','Punkte']],
+         en:['Move in without starting over','People, tasks, points and rewards come along from your current family app. A preview shows everything first.',['Preview','Tasks','Points']]},
+ // For posts about the recent versions, not used in the README because it ages.
+ new:{de:['Neu für euren Alltag','Medikamente, Zyklustagebuch, eigene To‑dos, Preise im Verlauf und das Auto in eurer Währung. Alles optional, direkt in Home Assistant.',['Privat & lokal','9 Sprachen','Kostenlos']],
+      en:['New for your everyday life','Medicines, cycle diary, personal to‑dos, price history and your car in your own currency. All optional, right in Home Assistant.',['Private & local','9 languages','Free']]},
 };
 
 const CSS=`
@@ -59,7 +74,7 @@ p{font-size:21px;line-height:1.45;color:#6b6157}
 .chips span{padding:9px 18px;border-radius:999px;border:1.5px solid #ddd5c6;background:#fbf9f4;color:#7a5a1e;font-weight:700;font-size:17px}
 .stage{position:relative;height:720px}
 .phone{position:absolute;width:258px;height:540px;border-radius:40px;background:#fbf9f4;padding:9px;box-shadow:0 30px 60px -20px rgba(60,45,20,.35),0 0 0 1px rgba(0,0,0,.06)}
-.phone>div{width:100%;height:100%;border-radius:32px;overflow:hidden;background:#fff}
+.phone>div{width:100%;height:100%;border-radius:32px;overflow:hidden;background:#eeebe2}
 .phone img{width:100%;display:block}
 .laptop{position:absolute;border-radius:16px;background:#fff;box-shadow:0 30px 70px -24px rgba(60,45,20,.38),0 0 0 1px rgba(0,0,0,.07);overflow:hidden}
 .laptop .bar{height:30px;background:#ece7dd;display:flex;align-items:center;gap:7px;padding:0 14px}
@@ -108,6 +123,15 @@ async function stage(key,lang){
   for(const [theme,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-season-'+theme+'-phone.png')}"></div></div>`;
   return html;
  }
+ if(key==='room')return tablet(await img(L+'-room-night.png'),190,26,470,2)+tablet(await img(L+'-room-care.png'),10,312,500,-2);
+ if(key==='medicine')return phone(await img(L+'-medicine.png'),390,110,4,L==='de'?300:250)+phone(await img(L+'-medicine.png'),90,90,-2);
+ if(key==='personal')return phone(await img(L+'-todos.png'),10,120,-5)+phone(await img(L+'-cycle-evaluation.png'),450,120,5)+phone(await img(L+'-cycle.png'),230,90,0);
+ if(key==='prices')return phone(await img(L+'-receipt-review-mobile.png'),10,120,-5)+phone(await img(L+'-prices-overview.png'),450,120,5)+phone(await img(L+'-prices-article.png'),230,90,0);
+ if(key==='units'){const own=L==='de'?'chf':'usd',other=L==='de'?'usd':'chf';return phone(await img(L+'-vehicles-'+other+'.png'),390,120,4)+phone(await img(L+'-vehicles-'+own+'.png'),90,90,-2);}
+ if(key==='moving')return phone(await img(L+'-moving.png'),90,90,-2)+phone(await img(L+'-first-steps.png'),390,120,4);
+ if(key==='new'){const order=[['medicine',0,-5,1,150],['cycle',136,-2.5,2,124],['todos',272,0,3,104],['prices-article',408,2.5,4,124],['vehicles-'+(L==='de'?'chf':'usd'),544,5,5,150]];let html='';
+  for(const [shot,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-'+shot+'.png')}"></div></div>`;
+  return html;}
  if(key==='tour')return laptopFull(await img(L+'-guided-tour-desktop.png'),0,130,600,400)+phone(await img(L+'-guided-tour-center-mobile.png'),450,110,0,0,0.96);
  if(key==='design')return laptop(await img(L+'-designstudio-desktop.png'),0,130,600,440)+phone(await img(L+'-designstudio-dark-mobile.png'),450,110,0,0,0.96);
  if(key==='ha'){

@@ -34,6 +34,10 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 **Leicht anfangen.** Ein kurzer Assistent fragt, welche Bereiche ihr nutzen wollt. Danach führt dich eine Karte auf der Startseite durch das, was für genau diese Bereiche wichtig ist, und hakt Erledigtes von selbst ab. „Diese Seite erklären“ sagt dir auf jeder Seite in wenigen Sätzen, was du dort machen kannst.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-moving-de.jpg" width="100%" alt="Zwei Handys mit der Vorschau beim Umzug aus einer anderen App und den ersten Schritten"></p>
+
+**Umziehen.** Ihr nutzt schon KidsChores, ChoreOps oder Family Hub in Home Assistant? Nehmt Personen, Aufgaben, Punkte und Belohnungen mit. Eine Vorschau zeigt, was dazukommt, und die andere App behält ihre Daten.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-de.jpg" width="100%" alt="Startseite im Bearbeitungsmodus mit Widgets auf Laptop und Smartphone"></p>
 
 **Deine Startseite.** Du wählst aus Widgets für Aufgaben, Kalender, Wetter, Abfuhr, Einkaufsbudget, Notizen und mehr. Jedes gibt es in vier Größen, und je größer es ist, desto mehr zeigt es. Desktop, Tablet, Smartphone und Wandtablet haben jeweils ein eigenes Layout. Geändert wird erst mit Fertig, und Vorlagen wie „Mein Tag“ helfen beim Einstieg.
@@ -41,6 +45,8 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Zwei Wanddisplays: Aufgaben pro Person und ein Kalender mit eigenem Hintergrundbild"></p>
 
 **Wanddisplay.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Mit Profilen sieht jedes Tablet so aus, wie es passt, und du wechselst direkt neben dem Ausgang. Schaut niemand hin, wird es zum Fotorahmen. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-room-de.jpg" width="100%" alt="Zwei Tablets am Bett: eine dunkle Aufsteh-Uhr für ein Kind und eine Tagesanzeige in großer Schrift für Großeltern"></p>
 
 **Am Bett.** Ein kleines Tablet wird zur Anzeige für eine Person. Kinder sehen, wann sie aufstehen dürfen. Großeltern sehen Uhr, Termine und Medikamente groß und rufen die Familie mit einem Tipp.
 
@@ -51,6 +57,10 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-de.jpg" width="100%" alt="Einkaufsliste am Laptop und im Einkaufsmodus auf dem Smartphone"></p>
 
 **Einkauf.** Eine Liste für den ganzen Haushalt, mit einem Abschnitt je Supermarkt und eigener Reihenfolge der Gänge. Tippe auf den Griff eines Artikels oder ziehe ihn, um ihn in einen anderen Markt zu verschieben. Der Einkaufsmodus zeigt große Zeilen, startet direkt von der Startseite und funktioniert auch ohne WLAN. Du scannst Barcodes, fotografierst den Kassenbon und aktualisierst die Vorräte in einem Schritt. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern. Ein Gastkonto lässt sich auf eine einzelne Liste beschränken.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-prices-de.jpg" width="100%" alt="Drei Handys mit einem gescannten Kassenbon, dem Preisverlauf von Butter und den Ausgaben pro Monat"></p>
+
+**Bons und Preise.** Bon fotografieren, kurz prüfen, fertig. Er darf schief oder weiter weg liegen. Die Statistik zeigt, was ihr wo kauft, was ein Einkauf im Schnitt kostet und welche Preise sich in zwölf Monaten am stärksten geändert haben.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="100%" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
 
@@ -64,7 +74,13 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 **Familie.** Bildroutinen teilen das Zähneputzen in kleine Schritte. Große Bilder helfen Kindern, die noch nicht lesen, und ein Sparglas füllt sich für jeden Wunsch. Eine Aufgabe kann ein Foto verlangen, bevor Eltern sie freigeben. Teens bekommen eine ruhigere Liste. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
 
-**Nur für dich.** Eigene To-do-Listen, zum Beispiel für die Arbeit, siehst nur du, bis du sie teilst. Das Zyklustagebuch zeigt, wann die nächste Periode erwartet wird und an welchen Tagen es dir wie geht. Du entscheidest für jede Person, was sie sehen darf. Die Medikamenten-Erinnerung sagt, was ansteht, und zeigt, wer es wann gegeben hat.
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-personal-de.jpg" width="100%" alt="Drei Handys mit einer eigenen To-do-Liste, dem Zykluskalender und der Zyklusauswertung"></p>
+
+**Nur für dich.** Eigene To-do-Listen, zum Beispiel für die Arbeit, siehst nur du, bis du sie teilst. Das Zyklustagebuch zeigt, wann die nächste Periode erwartet wird und an welchen Tagen es dir wie geht. Du entscheidest für jede Person, was sie sehen darf.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-medicine-de.jpg" width="100%" alt="Zwei Handys mit den heute fälligen Medikamenten, Medikamenten bei Bedarf und dem Vorrat"></p>
+
+**Medikamente.** Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es für die nächste Gabe noch zu früh, fragt es nach. Es richtet sich nach euren eigenen Angaben und ersetzt keinen ärztlichen Rat.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
 
@@ -73,6 +89,10 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="100%" alt="Wartungsliste und Projekte"></p>
 
 **Haus.** Filter, Heizungsservice und Rauchmelder-Test kommen rechtzeitig dran, nach Datum oder nach den Betriebsstunden eines Geräts. Größere Vorhaben werden zu Projekten mit Schritten, Budget und Fortschritt. Das Inventar hält Belege, Seriennummern und Garantien fest, und Haustiere haben ihr eigenes Pflegeprotokoll. Fürs Auto gibt es Tankbuch, Wartung und auf Wunsch den Abgleich mit Spritmonitor.
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-units-de.jpg" width="100%" alt="Zwei Handys mit demselben Auto, einmal mit Kilometern, Litern und Schweizer Franken und einmal mit Meilen, mpg und Dollar"></p>
+
+**Euer Auto, eure Währung.** Tankbuch, Verbrauch und Wartung in Kilometern und Litern oder in Meilen und Gallonen. Beträge erscheinen in einer von 68 Währungen, aus Home Assistant übernommen oder von dir gewählt.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-de.jpg" width="100%" alt="Finanzseite mit Budget, Sparziel und Kontoauszug-Import"></p>
 
