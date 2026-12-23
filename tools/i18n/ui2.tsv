@@ -5195,3 +5195,182 @@ Purchases this month	Zakupy w tym miesiącu	Indkøb denne måned	Compras de este
 Change monthly budget	Zmień budżet miesięczny	Ret månedsbudget	Cambiar el presupuesto mensual	Modifica il budget mensile	Ändra månadsbudget
 Set a monthly budget	Ustaw budżet miesięczny	Fastsæt et månedsbudget	Fijar un presupuesto mensual	Imposta un budget mensile	Ange en månadsbudget
 Update pantry	Zaktualizuj zapasy	Opdater forråd	Actualizar la despensa	Aggiorna la dispensa	Uppdatera förråd
+is coming to you.	idzie do ciebie.	kommer til dig.	va contigo.	sta venendo da te.	är på väg till dig.
++ Medicine	+ Lek	+ Medicin	+ Medicamento	+ Medicinale	+ Medicin
++ Time	+ Godzina	+ Tidspunkt	+ Hora	+ Orario	+ Tid
+Medicine	Lek	Medicin	Medicamento	Medicinale	Medicin
+Add medicine	Dodaj lek	Tilføj medicin	Añadir medicamento	Aggiungi medicinale	Lägg till medicin
+Add what is taken regularly or only when needed. Alltagshub reminds you and shows who gave it and when.	Dodaj to, co jest przyjmowane regularnie lub tylko w razie potrzeby. Alltagshub przypomina i pokazuje, kto i kiedy to podał.	Tilføj det, der tages fast eller kun efter behov. Alltagshub minder dig om det og viser, hvem der gav det og hvornår.	Añade lo que se toma con regularidad o solo cuando hace falta. Alltagshub te lo recuerda y muestra quién lo dio y cuándo.	Aggiungi ciò che si prende regolarmente o solo al bisogno. Alltagshub te lo ricorda e mostra chi l’ha dato e quando.	Lägg till det som tas regelbundet eller bara vid behov. Alltagshub påminner dig och visar vem som gav det och när.
+Address to append in the kiosk app	Adres do dopisania w aplikacji kiosku	Adresse, der tilføjes i kioskappen	Dirección para añadir en la app de quiosco	Indirizzo da aggiungere nell’app kiosk	Adress att lägga till i kioskappen
+All good again	Już wszystko dobrze	Alt er godt igen	Ya está todo bien	Tutto a posto	Allt är bra igen
+All medicines	Wszystkie leki	Al medicin	Todos los medicamentos	Tutti i medicinali	Alla mediciner
+Alltagshub only reminds and does not replace medical advice. For vital medicines, do not rely on a notification alone: phone, internet or Home Assistant can fail.	Alltagshub tylko przypomina i nie zastępuje porady lekarskiej. Przy ważnych lekach nie polegaj tylko na powiadomieniu: telefon, internet lub Home Assistant mogą zawieść.	Alltagshub minder kun om medicin og erstatter ikke lægelig rådgivning. Stol ikke kun på en besked ved vigtig medicin: telefon, internet eller Home Assistant kan svigte.	Alltagshub solo recuerda y no sustituye el consejo médico. Con medicamentos vitales, no te fíes solo de un aviso: el móvil, internet o Home Assistant pueden fallar.	Alltagshub ricorda soltanto e non sostituisce il parere medico. Per i medicinali importanti non affidarti solo a una notifica: telefono, internet o Home Assistant possono non funzionare.	Alltagshub påminner bara och ersätter inte medicinsk rådgivning. Lita inte enbart på en avisering vid viktiga mediciner: telefon, internet eller Home Assistant kan sluta fungera.
+Amount per dose (optional)	Ilość na dawkę (opcjonalnie)	Mængde pr. dosis (valgfrit)	Cantidad por toma (opcional)	Quantità per dose (facoltativo)	Mängd per dos (valfritt)
+Announce bedtime	Zapowiadaj porę snu	Varsl sengetid	Avisar de la hora de dormir	Annuncia l’ora di dormire	Förvarna om läggdags
+Another idea	Inny pomysł	En anden idé	Otra idea	Un’altra idea	En annan idé
+Appointments today	Dzisiejsze terminy	Aftaler i dag	Citas de hoy	Appuntamenti di oggi	Dagens händelser
+At most in 24 hours (0 = no limit)	Najwyżej w ciągu 24 godzin (0 = bez limitu)	Højst på 24 timer (0 = ingen grænse)	Como máximo en 24 horas (0 = sin límite)	Al massimo in 24 ore (0 = nessun limite)	Högst på 24 timmar (0 = ingen gräns)
+At weekends and in the holidays from	W weekendy i ferie od	I weekender og ferier fra	Fines de semana y vacaciones desde	Nei fine settimana e in vacanza dalle	På helger och lov från
+Bedtime	Pora snu	Sengetid	Hora de dormir	Ora di dormire	Läggdags
+Bedtime is near	Zbliża się pora snu	Det er snart sengetid	Pronto es hora de dormir	È quasi ora di dormire	Snart läggdags
+Before bed	Przed snem	Før sengetid	Antes de dormir	Prima di dormire	Före läggdags
+By your own limits again from	Według waszych ustaleń znowu od	Efter jeres egne grænser igen fra	Según vuestros límites, de nuevo desde las	Secondo i vostri limiti, di nuovo dalle	Enligt era egna gränser igen från
+Can you come, please?	Możesz przyjść?	Kan du komme?	¿Puedes venir, por favor?	Puoi venire, per favore?	Kan du komma?
+Choose person	Wybierz osobę	Vælg person	Elegir persona	Scegli la persona	Välj person
+Clock for my room	Zegar do mojego pokoju	Ur til mit værelse	Reloj para mi cuarto	Orologio per la mia stanza	Klocka till mitt rum
+Delete medicine	Usuń lek	Slet medicin	Eliminar medicamento	Elimina medicinale	Ta bort medicin
+Delete this medicine and its history?	Usunąć ten lek razem z historią?	Slet denne medicin og dens historik?	¿Eliminar este medicamento y su historial?	Eliminare questo medicinale e il suo storico?	Ta bort medicinen och dess historik?
+Devices & inventory	Urządzenia i inwentarz	Apparater og inventar	Aparatos e inventario	Dispositivi e inventario	Apparater och inventarier
+Display in a room	Ekran w pokoju	Skærm på et værelse	Pantalla en una habitación	Schermo in una stanza	Skärm i ett rum
+Edit display	Edytuj ekran	Rediger skærm	Editar pantalla	Modifica schermo	Redigera skärm
+Edit medicine	Edytuj lek	Rediger medicin	Editar medicamento	Modifica medicinale	Redigera medicin
+Every few days	Co kilka dni	Med nogle dages mellemrum	Cada varios días	Ogni alcuni giorni	Med några dagars mellanrum
+Every room is done for today.	Na dziś wszystkie pokoje gotowe.	Alle rum er klaret for i dag.	Todas las habitaciones están listas por hoy.	Tutte le stanze sono a posto per oggi.	Alla rum är klara för idag.
+Every … days	Co … dni	Hver …. dag	Cada … días	Ogni … giorni	Var …:e dag
+Everything is recorded for today.	Na dziś wszystko zapisane.	Alt er noteret for i dag.	Todo está anotado por hoy.	Per oggi è tutto registrato.	Allt är noterat för idag.
+For a tablet by the bed: children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call for help.	Na tablet przy łóżku: dzieci widzą, kiedy mogą wstać. Dziadkowie widzą dużą czcionką zegar, terminy i leki oraz mogą wezwać pomoc.	Til en tablet ved sengen: Børn ser, hvornår de må stå op. Bedsteforældre ser ur, aftaler og medicin med stor skrift og kan tilkalde hjælp.	Para una tableta junto a la cama: los niños ven cuándo pueden levantarse. Los abuelos ven el reloj, las citas y los medicamentos en grande y pueden pedir ayuda.	Per un tablet accanto al letto: i bambini vedono quando possono alzarsi. I nonni vedono in grande orologio, appuntamenti e medicinali e possono chiedere aiuto.	För en surfplatta vid sängen: barn ser när de får gå upp. Mor- och farföräldrar ser klocka, händelser och mediciner i stor text och kan kalla på hjälp.
+For children	Dla dzieci	Til børn	Para niños	Per bambini	För barn
+For e-ink displays: black on white, without motion	Dla ekranów e-ink: czarne na białym, bez ruchu	Til e-ink-skærme: sort på hvidt, uden bevægelse	Para pantallas de tinta electrónica: negro sobre blanco, sin movimiento	Per schermi e-ink: nero su bianco, senza movimento	För e-ink-skärmar: svart på vitt, utan rörelse
+For grandparents	Dla dziadków	Til bedsteforældre	Para abuelos	Per i nonni	För mor- och farföräldrar
+Get up at	Wstajemy o	Stå op kl.	Levantarse a las	Sveglia alle	Gå upp kl.
+Get up from	Wstawanie od	Stå op fra	Levantarse desde	Alzarsi dalle	Gå upp från
+Given	Podano	Givet	Dado	Dato	Givet
+Given at	Podano o	Givet kl.	Dado a las	Dato alle	Givet kl.
+How about this?	Może to?	Hvad med denne?	¿Qué te parece?	Che ne dici?	Vad sägs om den här?
+How many devices are recorded and which warranty ends soon	Ile urządzeń jest zapisanych i która gwarancja wkrótce się kończy	Hvor mange apparater der er registreret, og hvilken garanti der snart udløber	Cuántos aparatos hay registrados y qué garantía termina pronto	Quanti dispositivi sono registrati e quale garanzia scade presto	Hur många apparater som är registrerade och vilken garanti som snart går ut
+It is night	Jest noc	Det er nat	Es de noche	È notte	Det är natt
+It is morning	Jest rano	Det er formiddag	Es por la mañana	È mattina	Det är förmiddag
+It is midday	Jest południe	Det er middag	Es mediodía	È mezzogiorno	Det är mitt på dagen
+It is afternoon	Jest popołudnie	Det er eftermiddag	Es por la tarde	È pomeriggio	Det är eftermiddag
+It is evening	Jest wieczór	Det er aften	Es de noche ya	È sera	Det är kväll
+Keep sleeping	Śpij jeszcze	Sov videre	Sigue durmiendo	Dormi ancora	Sov lite till
+Kind of display	Rodzaj ekranu	Type skærm	Tipo de pantalla	Tipo di schermo	Typ av skärm
+Last	Ostatnio	Sidst	Última vez	Ultima volta	Senast
+Let them tick it off	Pozwól samodzielnie odhaczać	Må selv sætte flueben	Dejar que lo marque	Lascia che lo spunti da sé	Låt personen bocka av själv
+Meals this week	Posiłki w tym tygodniu	Måltider i denne uge	Comidas de la semana	Pasti della settimana	Veckans måltider
+Medicine deleted.	Usunięto lek.	Medicin slettet.	Medicamento eliminado.	Medicinale eliminato.	Medicinen har tagits bort.
+Medicine saved.	Zapisano lek.	Medicin gemt.	Medicamento guardado.	Medicinale salvato.	Medicinen har sparats.
+Medicines	Leki	Medicin	Medicamentos	Medicinali	Mediciner
+Message sent to	Wiadomość wysłano do	Besked sendt til	Mensaje enviado a	Messaggio inviato a	Meddelande skickat till
+Mileage and next service	Przebieg i następny przegląd	Kilometerstand og næste service	Kilometraje y próxima revisión	Chilometraggio e prossimo tagliando	Mätarställning och nästa service
+Morning is near	Zbliża się ranek	Det er snart morgen	Pronto amanece	È quasi mattina	Snart är det morgon
+My medicines	Moje leki	Min medicin	Mis medicamentos	I miei medicinali	Mina mediciner
+Never mind	Jednak nie	Alligevel ikke	Mejor no	Non importa	Nej, det behövs inte
+New pack with	Nowe opakowanie:	Ny pakke med	Caja nueva con	Nuova confezione da	Ny förpackning med
+Night from	Noc od	Nat fra	Noche desde	Notte dalle	Natt från
+No calendar of their own	Bez własnego kalendarza	Ingen egen kalender	Sin calendario propio	Nessun calendario proprio	Ingen egen kalender
+No connection to Home Assistant. The clock keeps running.	Brak połączenia z Home Assistant. Zegar działa dalej.	Ingen forbindelse til Home Assistant. Uret går videre.	Sin conexión con Home Assistant. El reloj sigue funcionando.	Nessuna connessione a Home Assistant. L’orologio continua a funzionare.	Ingen anslutning till Home Assistant. Klockan går vidare.
+No medicine yet	Brak leków	Ingen medicin endnu	Aún no hay medicamentos	Ancora nessun medicinale	Ingen medicin ännu
+No notice	Bez zapowiedzi	Intet varsel	Sin aviso	Nessun avviso	Ingen förvarning
+No open reminders.	Brak otwartych przypomnień.	Ingen åbne påmindelser.	No hay recordatorios pendientes.	Nessun promemoria in sospeso.	Inga öppna påminnelser.
+No phone chosen yet	Nie wybrano telefonu	Ingen telefon valgt endnu	Aún sin móvil elegido	Nessun telefono scelto	Ingen telefon vald ännu
+No planned tasks with a duration yet.	Brak zaplanowanych zadań z podanym czasem.	Ingen planlagte opgaver med varighed endnu.	Aún no hay tareas planificadas con duración.	Ancora nessuna attività pianificata con durata.	Inga planerade uppgifter med tidsåtgång ännu.
+No service planned	Brak zaplanowanego przeglądu	Ingen service planlagt	Sin revisión prevista	Nessun tagliando previsto	Ingen service planerad
+No suggestion right now.	Teraz brak propozycji.	Intet forslag lige nu.	Ahora no hay sugerencias.	Nessun suggerimento al momento.	Inget förslag just nu.
+No warranty ends in the next 90 days.	W ciągu 90 dni nie kończy się żadna gwarancja.	Ingen garanti udløber de næste 90 dage.	Ninguna garantía termina en los próximos 90 días.	Nessuna garanzia scade nei prossimi 90 giorni.	Ingen garanti går ut de närmaste 90 dagarna.
+Nobody could be reached.	Nie udało się nikogo powiadomić.	Ingen kunne nås.	No se ha podido avisar a nadie.	Non è stato possibile avvisare nessuno.	Ingen kunde nås.
+Not set up yet	Jeszcze nie ustawiono	Ikke sat op endnu	Aún sin configurar	Non ancora configurato	Inte inställd ännu
+Nothing is planned from today on.	Od dziś nic nie zaplanowano.	Intet er planlagt fra i dag.	No hay nada previsto desde hoy.	Da oggi non è previsto nulla.	Inget är planerat från och med idag.
+Nothing is waiting for a check.	Nic nie czeka na sprawdzenie.	Intet venter på kontrol.	No hay nada pendiente de revisar.	Niente in attesa di controllo.	Inget väntar på kontroll.
+Nothing planned	Nic w planie	Intet planlagt	Nada previsto	Niente in programma	Inget planerat
+Nothing planned today.	Dziś nic w planie.	Intet planlagt i dag.	Hoy no hay nada previsto.	Oggi niente in programma.	Inget planerat idag.
+Nothing recorded yet	Jeszcze nic nie zapisano	Intet noteret endnu	Aún no hay nada anotado	Ancora nulla di registrato	Inget noterat ännu
+Off: the lock screen only says that it is time.	Wyłączone: ekran blokady mówi tylko, że już czas.	Fra: låseskærmen siger kun, at det er tid.	Desactivado: la pantalla de bloqueo solo dice que es la hora.	Disattivato: la schermata di blocco dice solo che è ora.	Av: låsskärmen säger bara att det är dags.
+On certain weekdays	W wybrane dni tygodnia	På bestemte ugedage	Ciertos días de la semana	In certi giorni della settimana	På vissa veckodagar
+One suggestion a day from your own recipes	Codziennie jedna propozycja z waszych przepisów	Et forslag om dagen fra jeres egne opskrifter	Una sugerencia al día de vuestras recetas	Un suggerimento al giorno dalle vostre ricette	Ett förslag om dagen ur era egna recept
+Only enter what the package leaflet says or what your doctor or pharmacy told you.	Wpisz tylko to, co podaje ulotka albo co powiedział lekarz lub apteka.	Skriv kun det, der står i indlægssedlen, eller det lægen eller apoteket har sagt.	Indica solo lo que dice el prospecto o lo que te dijo el médico o la farmacia.	Inserisci solo ciò che dice il foglietto illustrativo o ciò che ti hanno detto il medico o la farmacia.	Ange bara det som står i bipacksedeln eller det läkaren eller apoteket har sagt.
+Only when needed	Tylko w razie potrzeby	Kun efter behov	Solo cuando haga falta	Solo al bisogno	Bara vid behov
+Optional. The calendar then appears under the person’s name in the family calendar.	Opcjonalnie. Kalendarz pojawi się wtedy pod imieniem osoby w kalendarzu rodzinnym.	Valgfrit. Kalenderen vises så under personens navn i familiekalenderen.	Opcional. El calendario aparece entonces con el nombre de la persona en el calendario familiar.	Facoltativo. Il calendario appare quindi con il nome della persona nel calendario di famiglia.	Valfritt. Kalendern visas då under personens namn i familjekalendern.
+Planned time per person over the last four weeks	Zaplanowany czas na osobę w ostatnich czterech tygodniach	Planlagt tid pr. person de sidste fire uger	Tiempo planificado por persona en las últimas cuatro semanas	Tempo pianificato per persona nelle ultime quattro settimane	Planerad tid per person de senaste fyra veckorna
+Please call out loud or go to someone.	Zawołaj głośno albo idź do kogoś.	Råb højt eller gå hen til nogen.	Llama en voz alta o ve a buscar a alguien.	Chiama ad alta voce o vai da qualcuno.	Ropa högt eller gå till någon.
+Please choose at least one person to notify.	Wybierz co najmniej jedną osobę do powiadomienia.	Vælg mindst én person, der skal have besked.	Elige al menos una persona a quien avisar.	Scegli almeno una persona da avvisare.	Välj minst en person som ska få besked.
+Please choose at least one weekday.	Wybierz co najmniej jeden dzień tygodnia.	Vælg mindst én ugedag.	Elige al menos un día de la semana.	Scegli almeno un giorno della settimana.	Välj minst en veckodag.
+Please enter a name.	Wpisz nazwę.	Skriv et navn.	Escribe un nombre.	Inserisci un nome.	Ange ett namn.
+Please enter a start date.	Podaj datę początkową.	Angiv en startdato.	Indica una fecha de inicio.	Inserisci una data di inizio.	Ange ett startdatum.
+Please enter at least one time.	Podaj co najmniej jedną godzinę.	Angiv mindst ét tidspunkt.	Indica al menos una hora.	Inserisci almeno un orario.	Ange minst en tid.
+Please phone someone yourself or get somebody.	Zadzwoń sam do kogoś albo kogoś sprowadź.	Ring selv til nogen, eller hent nogen.	Llama tú a alguien o busca a alguien.	Telefona tu a qualcuno o cerca qualcuno.	Ring någon själv eller hämta någon.
+Recipe idea	Pomysł na przepis	Opskriftsidé	Idea de receta	Idea ricetta	Recepttips
+Record	Zapisz	Notér	Anotar	Registra	Notera
+Recorded.	Zapisano.	Noteret.	Anotado.	Registrato.	Noterat.
+Remind on the phone	Przypominaj na telefonie	Påmind på telefonen	Recordar en el móvil	Ricorda sul telefono	Påminn på telefonen
+Remind when it lasts for … days only	Przypomnij, gdy wystarczy tylko na … dni	Påmind, når der kun er til … dage	Avisar cuando quede solo para … días	Avvisa quando basta solo per … giorni	Påminn när det bara räcker i … dagar
+Reminders & timers	Przypomnienia i minutniki	Påmindelser og timere	Recordatorios y temporizadores	Promemoria e timer	Påminnelser och timer
+Remove display	Usuń ekran	Fjern skærm	Quitar pantalla	Rimuovi schermo	Ta bort skärmen
+Remove the display in the room?	Usunąć ekran w pokoju?	Fjern skærmen på værelset?	¿Quitar la pantalla de la habitación?	Rimuovere lo schermo nella stanza?	Ta bort skärmen i rummet?
+Remove time	Usuń godzinę	Fjern tidspunkt	Quitar hora	Rimuovi orario	Ta bort tid
+Reported as done, but not confirmed yet	Zgłoszone jako zrobione, ale jeszcze niepotwierdzone	Meldt klar, men endnu ikke bekræftet	Marcado como hecho, pero sin confirmar	Segnalato come fatto, ma non ancora confermato	Rapporterat som klart men inte bekräftat ännu
+Runs until	Działa do	Kører til	Hasta las	In corso fino alle	Pågår till
+Saved. Now open the display on the device in the room.	Zapisano. Otwórz teraz ekran na urządzeniu w pokoju.	Gemt. Åbn nu skærmen på enheden på værelset.	Guardado. Abre ahora la pantalla en el dispositivo de la habitación.	Salvato. Ora apri lo schermo sul dispositivo nella stanza.	Sparat. Öppna nu skärmen på enheten i rummet.
+Sending …	Wysyłanie …	Sender …	Enviando …	Invio …	Skickar …
+Set up display	Ustaw ekran	Sæt skærm op	Configurar pantalla	Configura schermo	Ställ in skärm
+Shortest gap in hours (0 = none)	Najkrótszy odstęp w godzinach (0 = brak)	Korteste afstand i timer (0 = ingen)	Intervalo mínimo en horas (0 = ninguno)	Intervallo minimo in ore (0 = nessuno)	Kortaste mellanrum i timmar (0 = inget)
+Show the button "Can you come, please?"	Pokaż przycisk „Możesz przyjść?”	Vis knappen "Kan du komme?"	Mostrar el botón «¿Puedes venir, por favor?»	Mostra il pulsante "Puoi venire, per favore?"	Visa knappen ”Kan du komma?”
+Show the button "I need help"	Pokaż przycisk „Potrzebuję pomocy”	Vis knappen "Jeg har brug for hjælp"	Mostrar el botón «Necesito ayuda»	Mostra il pulsante "Ho bisogno di aiuto"	Visa knappen ”Jag behöver hjälp”
+Show the medicine name in the notification	Pokaż nazwę leku w powiadomieniu	Vis medicinens navn i beskeden	Mostrar el nombre del medicamento en el aviso	Mostra il nome del medicinale nella notifica	Visa medicinens namn i aviseringen
+Shows the dose in the child view and on the display in this person’s room.	Pokazuje dawkę w widoku dziecka i na ekranie w pokoju tej osoby.	Viser dosen i børnevisningen og på skærmen på personens værelse.	Muestra la toma en la vista infantil y en la pantalla de la habitación de esta persona.	Mostra la dose nella vista bambini e sullo schermo nella stanza di questa persona.	Visar dosen i barnvyn och på skärmen i personens rum.
+Skip this dose	Pomiń tę dawkę	Spring denne dosis over	Saltar esta toma	Salta questa dose	Hoppa över dosen
+Start (optional)	Początek (opcjonalnie)	Start (valgfrit)	Inicio (opcional)	Inizio (facoltativo)	Start (valfritt)
+Start display	Uruchom ekran	Start skærm	Iniciar pantalla	Avvia schermo	Starta skärmen
+Still open	Jeszcze otwarte	Stadig åben	Aún pendiente	Ancora da prendere	Fortfarande kvar
+Still open? Remind again	Nadal otwarte? Przypomnij ponownie	Stadig åben? Påmind igen	¿Sigue pendiente? Recordar otra vez	Ancora da prendere? Ricorda di nuovo	Fortfarande kvar? Påminn igen
+Still there (empty = do not count)	Zostało (puste = nie licz)	Tilbage (tomt = tæl ikke)	Queda (vacío = no contar)	Rimasti (vuoto = non contare)	Kvar (tomt = räkna inte)
+Stock updated.	Zaktualizowano zapas.	Beholdning opdateret.	Existencias actualizadas.	Scorta aggiornata.	Lagret har uppdaterats.
+Taken	Przyjęto	Taget	Tomado	Preso	Taget
+Tell the others	Powiadom innych	Giv de andre besked	Avisar a los demás	Avvisa gli altri	Säg till de andra
+Tells your family. Not a replacement for emergency services.	Powiadamia rodzinę. Nie zastępuje numeru alarmowego.	Giver din familie besked. Erstatter ikke alarmcentralen.	Avisa a tu familia. No sustituye a emergencias.	Avvisa la tua famiglia. Non sostituisce i soccorsi.	Säger till din familj. Ersätter inte larmnumret.
+The button sends a notification to the phone. It does not replace emergency services or a personal alarm.	Przycisk wysyła powiadomienie na telefon. Nie zastępuje numeru alarmowego ani osobistego alarmu.	Knappen sender en besked til telefonen. Den erstatter hverken alarmcentral eller nødkald.	El botón envía un aviso al móvil. No sustituye a emergencias ni a la teleasistencia.	Il pulsante invia una notifica al telefono. Non sostituisce i soccorsi né un telesoccorso.	Knappen skickar en avisering till telefonen. Den ersätter varken larmnumret eller ett trygghetslarm.
+The day starts at	Dzień zaczyna się o	Dagen begynder kl.	El día empieza a las	La giornata inizia alle	Dagen börjar kl.
+The end is before the start.	Koniec jest przed początkiem.	Slutningen ligger før starten.	El fin es anterior al inicio.	La fine è prima dell’inizio.	Slutet ligger före starten.
+These people see the medicine and are told when a dose stays open.	Te osoby widzą lek i dostają wiadomość, gdy dawka pozostaje otwarta.	Disse personer ser medicinen og får besked, hvis en dosis mangler.	Estas personas ven el medicamento y reciben un aviso si una toma queda pendiente.	Queste persone vedono il medicinale e vengono avvisate se una dose resta in sospeso.	De här personerna ser medicinen och får besked om en dos inte tas.
+They have been told.	Już wiedzą.	De har fået besked.	Ya están avisados.	Sono stati avvisati.	De har fått besked.
+This is sooner than the limit you set for this medicine. Record it anyway?	To wcześniej, niż ustalono dla tego leku. Mimo to zapisać?	Det er tidligere, end I har fastsat for denne medicin. Notér alligevel?	Es antes de lo que fijasteis para este medicamento. ¿Anotarlo igualmente?	È prima del limite che avete fissato per questo medicinale. Registrarlo comunque?	Det är tidigare än gränsen ni satt för medicinen. Notera ändå?
+Times	Godziny	Tidspunkter	Horas	Orari	Tider
+Used per dose	Zużycie na dawkę	Forbrug pr. dosis	Consumo por toma	Consumo per dose	Förbrukning per dos
+Waiting for a check	Czeka na sprawdzenie	Venter på kontrol	Pendiente de revisar	In attesa di controllo	Väntar på kontroll
+We are about to tell the others …	Zaraz powiadomimy innych …	Vi giver de andre besked om lidt …	Ahora avisamos a los demás …	Stiamo per avvisare gli altri …	Vi säger snart till de andra …
+Weekdays	Dni tygodnia	Ugedage	Días de la semana	Giorni della settimana	Veckodagar
+What is planned from today on	Co zaplanowano od dziś	Hvad der er planlagt fra i dag	Lo previsto desde hoy	Cosa è previsto da oggi	Vad som är planerat från och med idag
+What is still to be taken today	Co jeszcze trzeba dziś przyjąć	Hvad der mangler at blive taget i dag	Lo que falta por tomar hoy	Cosa resta da prendere oggi	Vad som återstår att ta idag
+When needed	W razie potrzeby	Efter behov	Cuando haga falta	Al bisogno	Vid behov
+Where something is still to be done today	Gdzie jest dziś jeszcze coś do zrobienia	Hvor der stadig er noget at gøre i dag	Dónde queda algo por hacer hoy	Dove c’è ancora qualcosa da fare oggi	Var det fortfarande finns något att göra idag
+Who does what	Kto co robi	Hvem gør hvad	Quién hace qué	Chi fa cosa	Vem gör vad
+Who gets the message?	Kto dostaje wiadomość?	Hvem får beskeden?	¿Quién recibe el mensaje?	Chi riceve il messaggio?	Vem får meddelandet?
+Who helps to look after it?	Kto pomaga pilnować?	Hvem hjælper med at holde øje?	¿Quién ayuda a estar pendiente?	Chi aiuta a occuparsene?	Vem hjälper till att hålla koll?
+Who is it for?	Dla kogo?	Til hvem?	¿Para quién?	Per chi è?	För vem?
+Whose calendar is whose?	Czyj jest który kalendarz?	Hvem har hvilken kalender?	¿De quién es cada calendario?	Di chi è quale calendario?	Vems kalender är vems?
+You can get up	Możesz wstać	Du må stå op	Ya puedes levantarte	Puoi alzarti	Du får gå upp
+You can get up soon	Zaraz możesz wstać	Du må snart stå op	Pronto podrás levantarte	Tra poco puoi alzarti	Snart får du gå upp
+You find it under Settings, Members, Reminders.	Znajdziesz to w Ustawieniach, Członkowie, Przypomnienia.	Du finder det under Indstillinger, Medlemmer, Påmindelser.	Lo encuentras en Ajustes, Miembros, Recordatorios.	Lo trovi in Impostazioni, Membri, Promemoria.	Du hittar det under Inställningar, Medlemmar, Påminnelser.
+Your own reminders to tick off, and running timers	Własne przypomnienia do odhaczenia i działające minutniki	Egne påmindelser til afkrydsning og kørende timere	Tus recordatorios para marcar y temporizadores en marcha	I tuoi promemoria da spuntare e i timer in corso	Egna påminnelser att bocka av och pågående timer
+after 1 hour	po 1 godzinie	efter 1 time	después de 1 hora	dopo 1 ora	efter 1 timme
+after 2 hours	po 2 godzinach	efter 2 timer	después de 2 horas	dopo 2 ore	efter 2 timmar
+after 4 hours	po 4 godzinach	efter 4 timer	después de 4 horas	dopo 4 ore	efter 4 timmar
+after 10 minutes	po 10 minutach	efter 10 minutter	después de 10 minutos	dopo 10 minuti	efter 10 minuter
+after 15 minutes	po 15 minutach	efter 15 minutter	después de 15 minutos	dopo 15 minuti	efter 15 minuter
+after 30 minutes	po 30 minutach	efter 30 minutter	después de 30 minutos	dopo 30 minuti	efter 30 minuter
+at least	co najmniej	mindst	al menos	almeno	minst
+at most	najwyżej	højst	como máximo	al massimo	högst
+h apart	godz. odstępu	timers mellemrum	h de intervalo	ore di distanza	timmars mellanrum
+in 24 h	w ciągu 24 godz.	på 24 timer	en 24 h	in 24 ore	på 24 timmar
+in	w ciągu	på	en	in	på
+lasts	wystarczy na	rækker til	dura	basta per	räcker i
+more day	dzień	dag	día más	giorno	dag till
+more days	dni	dage	días más	giorni	dagar till
+minutes before	minut wcześniej	minutter før	minutos antes	minuti prima	minuter innan
+e.g. 1 tablet	np. 1 tabletka	f.eks. 1 tablet	p. ej. 1 comprimido	es. 1 compressa	t.ex. 1 tablett
+e.g. with food	np. do posiłku	f.eks. til maden	p. ej. con la comida	es. ai pasti	t.ex. med mat
+meals planned	zaplanowane posiłki	måltider planlagt	comidas previstas	pasti previsti	måltider planerade
+open, next at	otwarte, następny o	åbne, næste kl.	pendientes, la próxima a las	da prendere, prossima alle	kvar, nästa kl.
+planned in 4 weeks	zaplanowane w 4 tygodnie	planlagt på 4 uger	planificadas en 4 semanas	pianificate in 4 settimane	planerat på 4 veckor
+rooms with tasks	pokoje z zadaniami	rum med opgaver	habitaciones con tareas	stanze con attività	rum med uppgifter
+services due	przeglądy do zrobienia	service forfalden	revisiones pendientes	tagliandi in scadenza	service som behövs
+to	do	til	a	alle	till
+to confirm	do potwierdzenia	til bekræftelse	por confirmar	da confermare	att bekräfta
+Medicines and reminders	Leki i przypomnienia	Medicin og påmindelser	Medicamentos y recordatorios	Medicinali e promemoria	Mediciner och påminnelser
+Add the first medicine	Dodaj pierwszy lek	Tilføj den første medicin	Añadir el primer medicamento	Aggiungi il primo medicinale	Lägg till den första medicinen
+Alltagshub then reminds you at the right time and keeps count of the stock.	Alltagshub przypomni wtedy o właściwej porze i policzy zapas.	Alltagshub minder dig så om det på det rigtige tidspunkt og tæller beholdningen.	Alltagshub te lo recuerda entonces a la hora correcta y lleva la cuenta de las existencias.	Alltagshub te lo ricorda poi al momento giusto e tiene il conto della scorta.	Alltagshub påminner dig sedan i rätt tid och räknar lagret.
+Reminds you of medicines and shows who gave them and when.	Przypomina o lekach i pokazuje, kto i kiedy je podał.	Minder om medicin og viser, hvem der gav den og hvornår.	Recuerda los medicamentos y muestra quién los dio y cuándo.	Ricorda i medicinali e mostra chi li ha dati e quando.	Påminner om mediciner och visar vem som gav dem och när.
+Tick off a dose with "Taken".	Odhacz dawkę przyciskiem „Przyjęto”.	Sæt flueben ved en dosis med "Taget".	Marca una toma con «Tomado».	Spunta una dose con "Preso".	Bocka av en dos med ”Taget”.
+For medicines taken when needed you see when the last one was.	Przy lekach doraźnych widzisz, kiedy była ostatnia dawka.	Ved medicin efter behov ser du, hvornår den sidst blev taget.	En los medicamentos que se toman cuando hacen falta ves cuándo fue la última vez.	Per i medicinali al bisogno vedi quando è stata l’ultima volta.	För mediciner vid behov ser du när den senaste togs.
+Only the person, whoever added it and those who help can see a medicine.	Lek widzą tylko dana osoba, ten, kto go dodał, i osoby pomagające.	Kun personen selv, den der tilføjede den, og dem der hjælper, kan se en medicin.	Solo la persona, quien lo añadió y quienes ayudan ven un medicamento.	Solo la persona, chi l’ha aggiunto e chi aiuta vedono un medicinale.	Bara personen själv, den som lade till den och de som hjälper till ser en medicin.
+Reminders, stock and who gave what and when	Przypomnienia, zapas i kto co kiedy podał	Påmindelser, beholdning og hvem der gav hvad hvornår	Recordatorios, existencias y quién dio qué y cuándo	Promemoria, scorta e chi ha dato cosa e quando	Påminnelser, lager och vem som gav vad och när

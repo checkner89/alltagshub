@@ -2075,6 +2075,15 @@ export const POLISH088_CSS=String.raw`
 :host .wall .wall-row:has(>.person-stack){align-items:center}
 :host .wall .wall-row-text{flex:1 1 auto;min-width:0}
 :host .wall .person-face{width:calc(32px*var(--wall-text-scale,1));height:calc(32px*var(--wall-text-scale,1));margin-inline-start:-5px;font-size:calc(15px*var(--wall-text-scale,1))}
+/* E-ink has no colours: tint, soft greys and shadows only turn into speckle there. */
+:host .wall[data-wall-eink=true] *{box-shadow:none!important;animation:none!important;transition:none!important;text-shadow:none!important}
+:host .wall[data-wall-eink=true]{--soft:#fff;--tonal:#fff;--on-accent:#fff;--btn-line:#000}
+:host .wall[data-wall-eink=true] .segmented:not(#x#y){background:#fff!important;border:1px solid #000}
+:host .wall[data-wall-eink=true] .segmented>button:not(#x#y){background:#fff!important;color:#000!important;border-color:transparent!important}
+:host .wall[data-wall-eink=true] .segmented>button:is([aria-pressed=true],.active):not(#x#y){background:#000!important;color:#fff!important}
+:host .wall[data-wall-eink=true] :is(.wall-cal-event,.wall-cal-person,.wall-cal-owner,.wall-cal-now){--wall-event:#000!important}
+:host .wall[data-wall-eink=true] .wall-cal-event:not(#x#y){background:#fff!important;color:#000!important;border:1px solid #000!important}
+:host .wall[data-wall-eink=true] .wall-check:not(#x#y){border-color:#000!important}
 :host .wall[data-wall-eink=true] .person-face{background:#fff;color:#000;border:1px solid #000;box-shadow:none}
 /* Which layout the display shows: symbol, caption and choice in one pill. */
 :host .wall-display-choice:not(#x#y){position:relative;display:inline-flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0;max-inline-size:min(260px,60vw);min-height:52px;box-sizing:border-box;margin:0;padding:4px 14px 4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
@@ -2416,7 +2425,7 @@ ${REWARD089_CSS}
 :host main .care-times{display:flex;flex-wrap:wrap;gap:8px}
 :host main .care-clock{display:flex;align-items:center;gap:4px}
 :host main .care-clock input{width:auto;min-width:112px}
-:host main .care-remove:not(#x#y){width:44px;min-width:44px;padding:0;font-size:20px}
+:host main .care-remove:not(#x#y){border-radius:999px;width:44px;min-width:44px;padding:0;font-size:20px}
 :host main .care-more>summary:not(#x#y){min-height:44px;display:flex;align-items:center;gap:8px;font-size:var(--fs-body,15px);font-weight:600;cursor:pointer}
 :host main .care-more[open]>summary:not(#x#y){margin-bottom:8px}
 :host main .care-footer{display:flex;flex-wrap:wrap;gap:8px}

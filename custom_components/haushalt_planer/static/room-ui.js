@@ -47,7 +47,7 @@ export function roomKey(p){
 // A push is on its way for a moment. After that, nobody notified means nobody was reached.
 const unheard=call=>!!call&&!call.coming&&!call.sent.length&&Date.now()-Date.parse(call.at)>8000;
 const daypart=clock=>{const h=Number(clock.slice(0,2));return h<5?0:h<11?1:h<14?2:h<18?3:h<22?4:0};
-const PARTS=[['Nacht','Night'],['Morgen','Morning'],['Mittag','Midday'],['Nachmittag','Afternoon'],['Abend','Evening']];
+const PARTS=[['Es ist Nacht','It is night'],['Es ist Vormittag','It is morning'],['Es ist Mittag','It is midday'],['Es ist Nachmittag','It is afternoon'],['Es ist Abend','It is evening']];
 
 async function act(p,r,payload){
  if(r.busy)return;r.busy=true;
@@ -161,7 +161,7 @@ export function bindRooms(p,t,host,start){
  const box=el(p,'details',null,'wall-experience-editor room-settings');box.dataset.roomSettings='';box.open=s.open;host.append(box);
  const send=async payload=>{s.error='';try{const x=await p.request('care',{...payload,...(p.token?{token:p.token}:{})});s.rooms=x.rooms;s.phones=x.phones||[];return true}catch(e){s.error=e?.message||String(e);return false}finally{draw()}};
  const people=()=>p.data?.people||[];
- const hold=(node,set,again)=>{for(const type of ['input','change'])node.addEventListener(type,e=>{e.stopPropagation();set();if(again&&type==='change'){draw();box.querySelector('[data-room="'+node.dataset.room+'"]')?.focus({preventScroll:true})}});return node};
+ const hold=(node,set,again)=>{for(const type of ['input','change'])node.addEventListener(type,e=>{e.stopPropagation();set();if(s.error){s.error='';box.querySelector('.error')?.remove()}if(again&&type==='change'){draw();box.querySelector('[data-room="'+node.dataset.room+'"]')?.focus({preventScroll:true})}});return node};
  function form(person){
   const d=s.draft,f=el(p,'div',null,'room-form'),grid=el(p,'div',null,'care-fields');
   const seg=el(p,'div',null,'segmented');seg.setAttribute('role','group');seg.setAttribute('aria-label',t('Art der Anzeige','Kind of display'));
@@ -174,7 +174,7 @@ export function bindRooms(p,t,host,start){
   f.append(seg,grid,toggle('help',d.style==='child'?t('Knopf „Kommst du bitte?“ zeigen','Show the button "Can you come, please?"'):t('Knopf „Ich brauche Hilfe“ zeigen','Show the button "I need help"')));
   if(d.help){
    const others=people().filter(x=>x.id!==person.id),chips=el(p,'div',null,'care-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label',t('Wer bekommt die Nachricht?','Who gets the message?'));
-   for(const x of others){const b=button(p,x.name,()=>{d.contacts=d.contacts.includes(x.id)?d.contacts.filter(y=>y!==x.id):[...d.contacts,x.id];draw();box.querySelector('[data-room="to-'+x.id+'"]')?.focus({preventScroll:true})});b.dataset.room='to-'+x.id;b.setAttribute('aria-pressed',String(d.contacts.includes(x.id)));chips.append(b)}
+   for(const x of others){const b=button(p,x.name,()=>{d.contacts=d.contacts.includes(x.id)?d.contacts.filter(y=>y!==x.id):[...d.contacts,x.id];s.error='';draw();box.querySelector('[data-room="to-'+x.id+'"]')?.focus({preventScroll:true})});b.dataset.room='to-'+x.id;b.setAttribute('aria-pressed',String(d.contacts.includes(x.id)));chips.append(b)}
    f.append(el(p,'span',t('Wer bekommt die Nachricht?','Who gets the message?'),'care-label'),chips);
    const missing=others.filter(x=>d.contacts.includes(x.id)&&!s.phones.includes(x.id)).map(x=>x.name);
    if(missing.length)f.append(el(p,'p',t('Noch kein Handy gewählt: ','No phone chosen yet: ')+missing.join(', ')+'. '+t('Du findest die Auswahl unter Einstellungen, Mitglieder, Erinnerungen.','You find it under Settings, Members, Reminders.'),'care-note'));

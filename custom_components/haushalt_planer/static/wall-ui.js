@@ -971,7 +971,7 @@ export function installWallUI(Panel,locale){
   }catch(e){console.error('Alltagshub wall',e)}
   return result;
  };
- Panel.prototype.startWall=function(){return startWall(this)};
+ Panel.prototype.startWall=function(room=''){return startWall(this,true,typeof room==='string'?room:'')};
 }
 // The page behind a standing wall is covered and inert. Rebuilding it with every tick made old
 // tablets stutter, so only the wall itself is drawn. Leaving the wall, a different account or

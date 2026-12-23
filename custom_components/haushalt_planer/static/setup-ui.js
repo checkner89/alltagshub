@@ -257,7 +257,7 @@ const SETUP_CSS=`
 :host main .setup-error{margin:0;color:var(--danger,#b42318);font-weight:600}
 :host main .setup-foot{display:flex;gap:10px;justify-content:flex-end;padding-top:4px}
 :host main .setup-foot .setup-next{flex:1 1 auto;max-width:280px}
-:host main .setup-foot .setup-back{flex:0 0 auto;padding:0 20px}
+:host main .setup-foot .setup-back{flex:0 0 auto;padding:0 20px;border-radius:999px}
 @media (max-width:480px){:host main .setup-assistant{padding:16px;border-radius:20px;margin-top:0}:host main .setup-head h2{font-size:24px}}
 `;
 

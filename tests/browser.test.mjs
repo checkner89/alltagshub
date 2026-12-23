@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|start|household-tools|photo-text|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|start|household-tools|photo-text|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -2387,7 +2387,13 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await page.screenshot({path:new URL(lang+'-setup-mobile.png',folder).pathname,scale:'css',animations:'disabled'});await page.setViewportSize({width:390,height:844})}
  await page.locator('.setup-next').click();await shot('3-tasks');
  await page.locator('.setup-chip').nth(7).click();await shot('3b-tasks');
- await page.locator('.setup-next').click();await page.locator('.setup-field select').selectOption('DE-NW');await page.locator('.setup-toggle input').first().check();await shot('4-calendar');
+ await page.locator('.setup-next').click();await page.locator('.setup-field select').first().selectOption('DE-NW');
+ // Who owns which calendar is asked right here, so the plan and the room display know it from the start.
+ const owners=page.locator('.setup-owners select');assert.equal(await owners.count(),3);await owners.nth(1).selectOption('calendar.arbeit');await shot('4b-owners');
+ if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await page.evaluate(()=>scrollTo(0,0))}
+ if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-setup-calendars.png',import.meta.url).pathname,scale:'css',animations:'disabled'});
+ for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+ await shot('4-calendar');
  await page.locator('.setup-next').click();await page.waitForTimeout(800);await shot('5-done');
  const cfg=await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='configure').map(c=>({people:c.payload.people.map(p=>p.name+'|'+p.entity),tasks:c.payload.tasks.map(t=>t.name+'|'+t.count+'/'+t.every),prefs:Object.fromEntries(Object.entries(c.payload.preferences).filter(([k])=>/enabled|holiday|guide/.test(k)))})));
  assert.equal(cfg.length,1);assert.deepEqual(cfg[0].people,['Alex|person.alex','Sam|person.sam','Mia|']);assert.equal(cfg[0].tasks.length,7);assert.ok(cfg[0].tasks.includes((lang==='de'?'Küche aufräumen':'Tidy the kitchen')+'|7/1'));assert.equal(cfg[0].prefs.guide_done,true);assert.equal(cfg[0].prefs.holiday_region,'DE-NW');assert.equal(cfg[0].prefs.pantry_enabled,false);
@@ -4769,6 +4775,166 @@ for(const lang of ['de','en'])await test(lang+' 0.89 shopping statistics: averag
   for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});await noOverflow(page)}
   // The household keeps its budget and statistics from restricted accounts.
   await page.evaluate(()=>{const p=window.panel;p.data.access={...p.data.access,restricted:true,role:'guest'};p.render()});assert.equal(await box.count(),0);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// Shared by the tests for medicines, the display in a room and the new widgets: a household with fictional people.
+async function careHousehold(page,lang,{role='admin',data:extra={},care={}}={}){
+ await page.goto(url);
+ await page.evaluate(async ({fixture,lang,role,extra,care})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049'),de=lang==='de';window.careCalls=[];
+  const child=role==='child',people=[{...fixture.people[0],id:'p',name:'Alex'},{...fixture.people[0],id:'m',name:'Mila'},{...fixture.people[0],id:'g',name:de?'Oma Ruth':'Grandma Ruth'}];
+  const data={...fixture,today:'2026-12-06',week:'2026-11-30',calendar_week:'2026-11-30',people:child?[]:people,access:{role,managed:false,restricted:child,others:true,person_id:child?'m':'p',actions:child?['toggle']:['toggle','reminder_done'],...(child?{child_dashboard:'explorer',display_name:'Mila'}:{})},settings_unlocked:!child,preferences:{...fixture.preferences,medicine_enabled:true},...extra};
+  const med=(id,name,m)=>({id,person:'m',person_name:'Mila',name,dose:'',note:'',kind:'daily',weekdays:[],every:2,start:'',end:'',times:['08:00'],gap_hours:0,max_day:0,stock:null,per_dose:1,refill_days:7,carers:['p'],self_take:true,remind:true,again:15,missed:60,show_name:false,paused:false,mine:true,today:[],needed:null,days_left:null,low:false,...m});
+  window.careState={phones:['p'],person:'p',medicines:[med('v','Vitamin D',{dose:de?'1 Tropfen':'1 drop',note:de?'zum Frühstück':'with breakfast',stock:5,days_left:5,low:true,today:[{slot:data.today+'T08:00',time:'08:00',status:'open'}]}),med('a',de?'Allergietablette':'Allergy tablet',{person:'p',person_name:'Alex',dose:de?'1 Tablette':'1 tablet',times:['20:00'],stock:40,days_left:40,today:[{slot:data.today+'T20:00',time:'20:00',status:'open'}]}),med('f',de?'Hustensaft':'Cough syrup',{dose:'5 ml',kind:'needed',times:[],gap_hours:6,max_day:3,needed:{last:data.today+'T07:30:00+01:00',count:1,ready:data.today+'T23:30:00+01:00'}})],
+   rooms:{},room:null,...care};
+  const st=window.careState,list=()=>structuredClone({medicines:child?st.medicines.filter(m=>m.person==='m'&&m.kind!=='needed').map(({id,person,name,dose,note,kind,today})=>({id,person,name,dose,note,kind,today})):st.medicines,...(child?{}:{phones:st.phones,person:st.person})});
+  h.hass={user:{id:'care-'+role,is_admin:!child},locale:{language:lang},themes:{darkMode:false},states:{'calendar.family':{attributes:{friendly_name:'Family'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{
+   const a=v.payload?.action;if(v.type.endsWith('/access'))return {...structuredClone(data.access),session_valid:true};
+   if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {order:[],hidden:[],calendars:{ids:child?[]:['calendar.family'],dashboard:true,people:{}},studio:window.careStudio||{}};
+   if(v.type.endsWith('/calendar_read'))return {events:[{calendar:'calendar.family',start:data.today,end:'2026-12-07',summary:de?'Adventskaffee':'Advent coffee'},{calendar:'calendar.family',start:'2026-12-07T10:00:00+01:00',end:'2026-12-07T11:00:00+01:00',summary:de?'Friseur':'Hairdresser'}],failed:[]};
+   if(v.type.endsWith('/recipe_read'))return {items:[{id:'r1',title:de?'Kürbissuppe':'Pumpkin soup'},{id:'r2',title:de?'Pfannkuchen':'Pancakes'}],total:2,page_size:24};
+   if(v.type.endsWith('/change')){window.careCalls.push(v.payload);return structuredClone(data)}
+   if(v.type.endsWith('/care')){window.careCalls.push(structuredClone(v.payload));const find=id=>st.medicines.find(m=>m.id===id);
+    if(a==='take'){const m=find(v.payload.id);if(m.kind==='needed'){if(v.payload.confirm!==true)throw {message:'too_early'};m.needed={...m.needed,count:2}}else for(const d of m.today)if(d.slot===v.payload.slot)Object.assign(d,{status:v.payload.status||'taken',entry:'e',at:data.today+'T08:02:00+01:00',by:'Alex'});
+     if(v.payload.room){for(const x of st.room.medicines)for(const d of x.today)d.status='taken';return structuredClone(st.room)}return list()}
+    if(a==='undo'){for(const d of find(v.payload.id).today)Object.assign(d,{status:'open'});return list()}
+    if(a==='save'){const m=v.payload.medicine,old=find(v.payload.id);if(old)Object.assign(old,m);else st.medicines.push(med('n'+st.medicines.length,m.name,{...m,person_name:'Alex',today:[]}));return list()}
+    if(a==='restock'){const m=find(v.payload.id);m.stock+=v.payload.amount;m.low=false;m.days_left=m.stock;return list()}
+    if(a==='delete'){st.medicines=st.medicines.filter(m=>m.id!==v.payload.id);return list()}
+    if(a==='history')return {log:[{id:'e',slot:'',at:data.today+'T07:30:00+01:00',status:'taken',by_name:'Alex'}]};
+    if(a==='room_list')return structuredClone({rooms:st.rooms,phones:st.phones});
+    if(a==='room_save'){st.rooms[v.payload.person]=v.payload.room;return structuredClone({rooms:st.rooms,phones:st.phones})}
+    if(a==='room_delete'){delete st.rooms[v.payload.person];return structuredClone({rooms:st.rooms,phones:st.phones})}
+    if(a==='room_read'){if(st.offline)throw {message:'offline'};return structuredClone(st.room)}
+    if(a==='help'){st.room.call=st.nobody?{at:new Date(Date.now()-9000).toISOString(),sent:[],coming:''}:{at:new Date().toISOString(),sent:['Alex'],coming:''};return structuredClone(st.room)}
+    if(a==='help_done'){st.room.call=null;return structuredClone(st.room)}
+    return list()}
+   return {}}};
+  document.getElementById('mount').append(h);window.host=h},{fixture,lang,role,extra,care});
+ await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});
+}
+const shoot=(page,name,options={})=>process.env.ALLTAGSHUB_CAPTURE==='1'?page.screenshot({path:new URL('../assets/screenshots/'+name+'.png',import.meta.url).pathname,animations:'disabled',...options}):null;
+
+for(const lang of ['de','en'])await test(lang+' 0.89 medicines: tick off, when needed, stock, history and editor',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});await careHousehold(page,lang);
+  await route(page,'medicine');const view=page.locator('.care-view'),today=view.locator('.care-today');await today.waitFor();
+  assert.equal(await today.locator('.care-row').count(),2);assert.match(await today.innerText(),de?/Noch offen/:/Still open/);await noOverflow(page);
+  await page.setViewportSize({width:430,height:1560});await shoot(page,lang+'-medicine');await page.setViewportSize({width:390,height:844});
+  const calls=()=>page.evaluate(()=>window.careCalls.filter(x=>!['list'].includes(x.action)));
+  await today.getByRole('button',{name:tr('Genommen: Vitamin D','Taken: Vitamin D')}).click();await today.locator('.is-done').waitFor();
+  assert.deepEqual((await calls()).at(-1),{action:'take',id:'v',slot:'2026-12-06T08:00'});assert.match(await today.locator('.is-done').innerText(),/08:02 · Alex/);
+  await today.getByRole('button',{name:tr('Rückgängig: Vitamin D','Undo: Vitamin D')}).click();await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('.care-today .is-done'));
+  // The three dots skip a dose without counting it as taken.
+  await today.locator('summary').first().click();await page.getByRole('button',{name:tr('Diesmal auslassen','Skip this dose')}).or(page.getByRole('menuitem',{name:tr('Diesmal auslassen','Skip this dose')})).first().click();await today.locator('.is-done').waitFor();
+  assert.equal((await calls()).at(-1).status,'skipped');
+  // Sooner than the household's own limit: asks first and only then records.
+  const needed=view.locator('.care-needed');assert.match(await needed.innerText(),/23:30/);await needed.getByRole('button').click();await needed.locator('input[type=time]').fill('08:15');
+  await needed.locator('button[type=submit]').click();const ask=page.locator('dialog[open]');await ask.waitFor();assert.equal((await calls()).at(-1).confirm,undefined);
+  await ask.locator('button').last().click();await page.waitForFunction(()=>window.careCalls.some(x=>x.confirm===true));assert.equal((await calls()).at(-1).time,'08:15');
+  // Stock and history sit behind the three dots.
+  const plan=view.locator('[data-care-medicine=v]'),menu=async name=>{await plan.locator('summary').click();await page.getByRole('button',{name}).or(page.getByRole('menuitem',{name})).first().click()};
+  assert.match(await plan.innerText(),de?/reicht noch 5 Tage/:/lasts 5 more days/);await menu(tr('Vorrat auffüllen','Add stock'));await plan.locator('.care-stock input').fill('30');await plan.locator('.care-stock button[type=submit]').click();
+  await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='restock'&&x.amount===30));await menu(tr('Verlauf','History'));await plan.locator('.care-log small').first().waitFor();assert.match(await plan.locator('.care-log').innerText(),/07:30 · .* · Alex/);
+  // Editor: errors in plain words, weekday choice, a hint when somebody has no phone.
+  await page.locator('.page-more-menu summary,[data-care-add]').first().isVisible();await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-care-add]').click());
+  const edit=page.locator('.care-editor');await edit.waitFor();await edit.getByRole('button',{name:tr('Speichern','Save'),exact:true}).click();assert.match(await edit.locator('.error').innerText(),de?/Namen eintragen/:/enter a name/);
+  await edit.locator('[data-care=name]').fill(tr('Eisen','Iron'));await edit.locator('[data-care=kind]').selectOption('weekdays');assert.equal(await edit.locator('.care-part [data-care-chip]').count()>=7,true);
+  await edit.locator('[data-care-chip="0"]').click();await edit.locator('[data-care-chip="3"]').click();await edit.locator('[data-care-chip=g]').click();assert.match(await edit.locator('.care-note').innerText(),/Ruth/);
+  await edit.locator('[data-care-add-time]').click();assert.equal(await edit.locator('[data-care-time]').count(),2);
+  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+  assert.equal(await edit.locator('.error').count(),0,'a corrected mistake is no longer shown');await page.setViewportSize({width:430,height:1700});await page.evaluate(()=>scrollTo(0,0));await shoot(page,lang+'-medicine-editor');await page.setViewportSize({width:1280,height:844});
+  await edit.getByRole('button',{name:tr('Speichern','Save'),exact:true}).click();await edit.waitFor({state:'detached'});
+  const saved=(await calls()).at(-1);assert.deepEqual([saved.action,saved.medicine.kind,saved.medicine.weekdays,saved.medicine.times,saved.medicine.carers,saved.medicine.person],['save','weekdays',[0,3],['08:00','20:00'],['g'],'p']);
+  // Switched off, the page disappears again.
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.medicine_enabled=false;p.render()});assert.equal(await view.count(),0);assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.89 room display: getting up, bedtime, large view, medicines and help',async()=>{
+ const page=await browser.newPage({viewport:{width:1024,height:768}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ const base={person:'m',name:'Mila',style:'child',sleep:'19:30',winddown:30,help:true,eink:false,wake_today:'08:00',wake_tomorrow:'06:45',date:'2026-12-06',call:null,medicines:[{id:'v',person:'m',name:'Vitamin D',dose:tr('1 Tropfen','1 drop'),note:'',kind:'daily',today:[{slot:'2026-12-06T08:00',time:'08:00',status:'open'}]}]};
+ const show=async(at,room,person='m')=>{await page.clock.setSystemTime(new Date('2026-12-06T'+at+':00+01:00'));await page.evaluate(([room,person])=>{const p=window.panel;window.careState.room=room;p.roomState=null;p.startWall(person);p.render()},[room,person]);await page.locator('.room[data-room-phase]').waitFor()};
+ const phase=()=>page.locator('.room').getAttribute('data-room-phase');
+ try{
+  await page.clock.install({time:new Date('2026-12-06T06:00:00+01:00')});await careHousehold(page,lang);await page.evaluate(()=>{Element.prototype.requestFullscreen=async()=>{}});
+  await show('06:00',base);assert.equal(await phase(),'sleep');assert.match(await page.locator('.room-copy').innerText(),de?/Noch schlafen\s+Aufstehen um 08:00/:/Keep sleeping\s+Get up at 08:00/);
+  assert.equal(await page.locator('.room-card').count(),0,'nothing to look at during the night');assert.equal(await page.locator('.wall').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(0, 0, 0)');
+  await shoot(page,lang+'-room-night');
+  await show('07:50',base);assert.equal(await phase(),'soon');assert.match(await page.locator('.room-more').innerText(),/10/);
+  await show('08:05',base);assert.equal(await phase(),'up');assert.match(await page.locator('.room-says').innerText(),de?/Du darfst aufstehen/:/You can get up/);
+  // The child ticks the medicine off on this display, in its own name.
+  await page.locator('.room-button.is-take').click();await page.locator('.room-done').waitFor();const taken=await page.evaluate(()=>window.careCalls.at(-1));assert.deepEqual([taken.action,taken.room,taken.id],['take','m','v']);
+  await show('19:10',base);assert.equal(await phase(),'evening');assert.match(await page.locator('.room-more').innerText(),/20/);await page.getByText(tr('Friseur','Hairdresser')).waitFor();await noOverflow(page);await shoot(page,lang+'-room-child');
+  // Large view for older people: today and tomorrow, medicines and help with a moment to change one's mind.
+  const care={...base,person:'g',name:tr('Oma Ruth','Grandma Ruth'),style:'care',sleep:'22:00',winddown:0,wake_today:'07:00',wake_tomorrow:'07:00'};
+  await show('10:00',care,'g');assert.equal(await page.locator('.room-card').count(),3);assert.ok(Number.parseFloat(await page.locator('.room-clock').evaluate(n=>getComputedStyle(n).fontSize))>=120);
+  await page.getByText(tr('Adventskaffee','Advent coffee')).first().waitFor();await noOverflow(page);await shoot(page,lang+'-room-care');
+  const help=page.locator('[data-wall-focus=room-help]');assert.ok((await help.boundingBox()).height>=60);await help.click();await page.locator('.room-help-count').waitFor();
+  await page.locator('[data-wall-focus=room-cancel]').click();assert.equal(await page.evaluate(()=>window.careCalls.some(x=>x.action==='help')),false,'nobody is told after changing one\'s mind');
+  await help.click();await page.clock.runFor(5500);await page.locator('.room-help.is-called').waitFor();assert.match(await page.locator('.room-help').innerText(),/Alex/);
+  await page.evaluate(()=>{window.careState.room.call.coming='Alex'});await page.clock.runFor(6000);await page.waitForFunction(de=>new RegExp(de?'Alex kommt zu dir':'Alex is coming').test(window.panel.shadowRoot.querySelector('.room-help')?.innerText||''),de);
+  await page.locator('[data-wall-focus=room-help-done]').click();await help.waitFor();
+  // Nobody reached is said openly.
+  await page.evaluate(()=>{window.careState.nobody=true});await help.click();await page.clock.runFor(5500);await page.locator('.room-help.is-failed').waitFor();assert.match(await page.locator('.room-help').innerText(),de?/Niemand wurde erreicht/:/Nobody could be reached/);
+  // E-ink: pure black and white, and no motion.
+  await show('10:00',{...care,call:null,eink:true},'g');assert.deepEqual(await page.locator('.wall').evaluate(n=>[n.dataset.wallEink,getComputedStyle(n).backgroundColor,getComputedStyle(n.querySelector('.room-clock')).color]),['true','rgb(255, 255, 255)','rgb(0, 0, 0)']);
+  await page.setViewportSize({width:800,height:600});await noOverflow(page);
+  // The clock keeps running without a connection and says so.
+  await page.evaluate(()=>{window.careState.offline=true});await page.clock.runFor(80000);await page.locator('.room-offline').waitFor();assert.equal(await page.locator('.room-clock').innerText(),'10:01');
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.89 room display settings and the start from a child account',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await careHousehold(page,lang);await page.evaluate(()=>{const p=window.panel;p.openSettings('edit-general');const d=p.shadowRoot.querySelector('[data-room-settings]');for(let n=d;n;n=n.parentElement)if(n.localName==='details')n.open=true});
+  const box=page.locator('[data-room-settings]'),ruth=box.locator('[data-room-person=g]');await ruth.waitFor();await ruth.getByRole('button',{name:tr('Anzeige einrichten','Set up display')}).click();
+  await ruth.locator('[data-room=style-care]').click();assert.equal(await ruth.locator('[data-room=winddown]').count(),0);assert.equal(await ruth.locator('[data-room=help]').isChecked(),true);
+  await ruth.getByRole('button',{name:tr('Anzeige speichern','Save display')}).click();assert.match(await ruth.locator('.error').innerText(),de?/mindestens eine Person/:/at least one person/);
+  await ruth.locator('[data-room=to-m]').click();assert.match(await ruth.locator('.care-note').innerText(),/Mila/,'Mila has no phone yet');await ruth.locator('[data-room=to-p]').click();
+  for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+  if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1300});await box.evaluate(n=>n.scrollIntoView({block:'center'}));await shoot(page,lang+'-room-settings');await page.setViewportSize({width:390,height:844})}
+  await ruth.getByRole('button',{name:tr('Anzeige speichern','Save display')}).click();await ruth.getByRole('button',{name:tr('Anzeige starten','Start display')}).waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.careState.rooms.g),{style:'care',sleep:'22:00',wake:'07:00',wake_free:'07:00',winddown:0,help:true,contacts:['m','p'],eink:false});
+  assert.equal(await ruth.locator('input[readonly]').inputValue(),'?wall=1&wall_room=g');
+  // A child's account finds its own display and its own medicines, nothing else.
+  await page.setViewportSize({width:390,height:844});
+  await careHousehold(page,lang,{role:'child',data:{room_display:'m',tasks:[{id:'t1',name:tr('Zähne putzen','Brush teeth'),date:'2026-12-06',done:false}],shopping:[]},care:{room:{person:'m',name:'Mila',style:'child',sleep:'19:30',winddown:30,help:true,eink:false,wake_today:'00:01',wake_tomorrow:'06:45',date:'2026-12-06',call:null,medicines:[]}}});
+  await page.locator('main.child-dashboard').waitFor();await page.locator('.child-medicine').waitFor();assert.match(await page.locator('.child-medicine').innerText(),/Vitamin D/);assert.doesNotMatch(await page.locator('.child-medicine').innerText(),/Allerg/);await noOverflow(page);
+  await page.locator('.child-room-start').click();await page.locator('.wall.is-room .room-clock').waitFor();await noOverflow(page);
+  await page.locator('.wall-exit').click();await page.locator('main.child-dashboard').waitFor();
+  await page.evaluate(()=>{const p=window.panel;p.startWall('p')});assert.equal(await page.locator('.wall').count(),0,'not for another person');
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.89 widgets for medicines, reminders, rooms, recipes, meals, inventory, vehicles and who does what',async()=>{
+ const page=await browser.newPage({viewport:{width:1024,height:900}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ const ids=['medicine','reminders','approvals','balance','meal-week','recipe-idea','rooms','inventory','vehicles'];
+ try{
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});
+  await page.goto(url);const row=x=>({task:'t',description:'',room_id:'k',room_name:tr('Küche','Kitchen'),room_ids:['k'],room_names:[tr('Küche','Kitchen')],person:'p',person_name:'Alex',minutes:10,done:false,priority:'normal',project:'',checklist:[],checklist_done:[],date:'2026-12-06',...x});
+  const rows=[row({id:'a',name:tr('Spülmaschine ausräumen','Empty dishwasher')}),row({id:'b',name:tr('Zimmer aufräumen','Tidy room'),room_ids:['z'],room_names:[tr('Kinderzimmer','Child’s room')],person:'m',person_name:'Mila',review_pending:true})];
+  await careHousehold(page,lang,{data:{rows,rooms:[{id:'k',name:tr('Küche','Kitchen')},{id:'z',name:tr('Kinderzimmer','Child’s room')}],recipe_count:2,household_reminders:[{id:'q',title:tr('Paket abholen','Collect parcel'),date:'2026-12-06',time:'18:00',note:'',done:false,repeat:'none',snooze_date:'',version:1}],household_timers:[],
+   inventory:[{id:'i',name:tr('Waschmaschine','Washing machine'),category:'appliance',warranty_until:'2027-01-20',care:[],parts:[],documents:[],room_id:''}],calendar_meals:[{id:'x',date:'2026-12-06',title:tr('Kürbissuppe','Pumpkin soup'),slot:'dinner'}],
+   vehicles:[{id:'c',version:1,name:tr('Familienauto','Family car'),fuel:'petrol',unit:'l',odometer:45210,fuelings:[],fueling_count:0,services:[{id:'s',title:tr('Hauptuntersuchung','Inspection'),next_date:'2026-12-20',state:'soon'}]}],
+   statistics:{1:fixture.statistics?.[1],4:{people:[{id:'p',name:'Alex',planned:90},{id:'m',name:'Mila',planned:30}]},12:fixture.statistics?.[12]},tasks:[{...(fixture.tasks?.[0]||{}),id:'t',name:'x',reviewer:'p'}]}});
+  await page.evaluate(ids=>{const p=window.panel;p.data.preferences={...p.data.preferences,vehicles_enabled:true,inventory_enabled:true,maintenance_enabled:true,recipes_enabled:true,meals_enabled:true};const mk=size=>ids.map(id=>({id,size}));p.dashboardLayout={...p.dashboardLayout,studio:{desktop:mk('m'),tablet:mk('m'),mobile:mk('m')}};p.render()},ids);
+  await page.locator('.studio-widget[data-studio-id=recipe-idea] .studio-action').first().waitFor();const box=id=>page.locator('.studio-widget[data-studio-id="'+id+'"]');
+  assert.deepEqual((await page.locator('.studio-widget').evaluateAll(n=>n.map(x=>x.dataset.studioId))).filter(x=>ids.includes(x)),ids);
+  assert.match(await box('medicine').innerText(),/Vitamin D/);assert.match(await box('approvals').innerText(),/Mila/);assert.match(await box('balance').innerText(),/75 %[\s\S]*25 %/);assert.match(await box('rooms').innerText(),de?/Küche/:/Kitchen/);
+  assert.match(await box('inventory').innerText(),/2027/);assert.match(await box('vehicles').innerText(),de?/Hauptuntersuchung/:/Inspection/);assert.match(await box('meal-week').innerText(),de?/Kürbissuppe/:/Pumpkin soup/);
+  await noOverflow(page);await shoot(page,lang+'-studio-modules',{fullPage:true});
+  const idea=()=>box('recipe-idea').locator('.studio-metric strong').textContent(),before=await idea();await box('recipe-idea').getByRole('button',{name:tr('Andere Idee','Another idea')}).click();assert.notEqual(await idea(),before);
+  await box('reminders').getByRole('button',{name:tr('Erledigt: ','Done: ')}).click();await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='reminder_done'&&x.id==='q'));
+  // Small cards keep their titles whole.
+  await page.evaluate(()=>{const p=window.panel;for(const k of Object.keys(p.dashboardLayout.studio))p.dashboardLayout.studio[k]=p.dashboardLayout.studio[k].map(x=>({...x,size:'s'}));p.render()});
+  for(const width of [320,390,1024]){await page.setViewportSize({width,height:844});await noOverflow(page);assert.deepEqual(await page.locator('.studio-widget h3').evaluateAll(n=>n.filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent)),[])}
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });

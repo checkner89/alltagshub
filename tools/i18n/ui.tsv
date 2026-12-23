@@ -5195,3 +5195,182 @@ Purchases this month	Achats de ce mois	Aankopen deze maand
 Change monthly budget	Modifier le budget mensuel	Maandbudget wijzigen
 Set a monthly budget	Définir un budget mensuel	Maandbudget instellen
 Update pantry	Mettre à jour les réserves	Voorraad bijwerken
+is coming to you.	vient te voir.	komt naar je toe.
++ Medicine	+ Médicament	+ Medicijn
++ Time	+ Heure	+ Tijd
+Medicine	Médicament	Medicijn
+Add medicine	Ajouter un médicament	Medicijn toevoegen
+Add what is taken regularly or only when needed. Alltagshub reminds you and shows who gave it and when.	Ajoute ce qui est pris régulièrement ou seulement au besoin. Alltagshub te le rappelle et montre qui l’a donné et quand.	Voeg toe wat regelmatig of alleen bij behoefte wordt ingenomen. Alltagshub herinnert je en laat zien wie het wanneer heeft gegeven.
+Address to append in the kiosk app	Adresse à ajouter dans l’app kiosque	Adres om toe te voegen in de kiosk-app
+All good again	Tout va bien	Alles weer goed
+All medicines	Tous les médicaments	Alle medicijnen
+Alltagshub only reminds and does not replace medical advice. For vital medicines, do not rely on a notification alone: phone, internet or Home Assistant can fail.	Alltagshub rappelle seulement et ne remplace pas un avis médical. Pour les médicaments vitaux, ne te fie pas à une seule notification : le téléphone, internet ou Home Assistant peuvent tomber en panne.	Alltagshub herinnert alleen en vervangt geen medisch advies. Vertrouw bij belangrijke medicijnen niet alleen op een melding: telefoon, internet of Home Assistant kunnen uitvallen.
+Amount per dose (optional)	Quantité par prise (facultatif)	Hoeveelheid per keer (optioneel)
+Announce bedtime	Annoncer l’heure du coucher	Bedtijd aankondigen
+Another idea	Une autre idée	Ander idee
+Appointments today	Rendez-vous du jour	Afspraken vandaag
+At most in 24 hours (0 = no limit)	Au plus en 24 heures (0 = sans limite)	Hoogstens in 24 uur (0 = geen grens)
+At weekends and in the holidays from	Le week-end et pendant les vacances à partir de	In het weekend en de vakantie vanaf
+Bedtime	Heure du coucher	Bedtijd
+Bedtime is near	C’est bientôt l’heure du coucher	Het is bijna bedtijd
+Before bed	Avant de dormir	Voor het slapen
+By your own limits again from	D’après vos propres limites, de nouveau à partir de	Volgens jullie eigen grens weer vanaf
+Can you come, please?	Tu peux venir, s’il te plaît ?	Kun je even komen?
+Choose person	Choisir la personne	Persoon kiezen
+Clock for my room	Horloge pour ma chambre	Klok voor mijn kamer
+Delete medicine	Supprimer le médicament	Medicijn verwijderen
+Delete this medicine and its history?	Supprimer ce médicament et son historique ?	Dit medicijn met geschiedenis verwijderen?
+Devices & inventory	Appareils et inventaire	Apparaten en inventaris
+Display in a room	Écran dans une chambre	Scherm in een kamer
+Edit display	Modifier l’écran	Scherm bewerken
+Edit medicine	Modifier le médicament	Medicijn bewerken
+Every few days	Tous les quelques jours	Om de paar dagen
+Every room is done for today.	Toutes les pièces sont terminées pour aujourd’hui.	Alle kamers zijn klaar voor vandaag.
+Every … days	Tous les … jours	Om de … dagen
+Everything is recorded for today.	Tout est noté pour aujourd’hui.	Voor vandaag is alles genoteerd.
+For a tablet by the bed: children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call for help.	Pour une tablette près du lit : les enfants voient quand ils peuvent se lever. Les grands-parents voient l’heure, les rendez-vous et les médicaments en grand et peuvent appeler à l’aide.	Voor een tablet naast het bed: kinderen zien wanneer ze mogen opstaan. Grootouders zien klok, afspraken en medicijnen groot en kunnen hulp roepen.
+For children	Pour les enfants	Voor kinderen
+For e-ink displays: black on white, without motion	Pour écrans e-ink : noir sur blanc, sans mouvement	Voor e-ink-schermen: zwart op wit, zonder beweging
+For grandparents	Pour les grands-parents	Voor grootouders
+Get up at	Lever à	Opstaan om
+Get up from	Lever à partir de	Opstaan vanaf
+Given	Donné	Gegeven
+Given at	Donné à	Gegeven om
+How about this?	Et pourquoi pas ça ?	Wat dacht je hiervan?
+How many devices are recorded and which warranty ends soon	Combien d’appareils sont enregistrés et quelle garantie se termine bientôt	Hoeveel apparaten zijn vastgelegd en welke garantie binnenkort afloopt
+It is night	C’est la nuit	Het is nacht
+It is morning	C’est le matin	Het is ochtend
+It is midday	C’est midi	Het is middag
+It is afternoon	C’est l’après-midi	Het is namiddag
+It is evening	C’est le soir	Het is avond
+Keep sleeping	Dors encore	Nog slapen
+Kind of display	Type d’écran	Soort scherm
+Last	Dernière fois	Laatst
+Let them tick it off	Laisser cocher soi-même	Zelf laten afvinken
+Meals this week	Repas de la semaine	Eten deze week
+Medicine deleted.	Médicament supprimé.	Medicijn verwijderd.
+Medicine saved.	Médicament enregistré.	Medicijn opgeslagen.
+Medicines	Médicaments	Medicijnen
+Message sent to	Message envoyé à	Bericht gestuurd naar
+Mileage and next service	Kilométrage et prochain entretien	Kilometerstand en volgende onderhoudsbeurt
+Morning is near	C’est bientôt le matin	Het is bijna ochtend
+My medicines	Mes médicaments	Mijn medicijnen
+Never mind	Non, finalement	Toch niet
+New pack with	Nouvelle boîte de	Nieuwe verpakking met
+Night from	Nuit à partir de	Nacht vanaf
+No calendar of their own	Pas de calendrier personnel	Geen eigen agenda
+No connection to Home Assistant. The clock keeps running.	Pas de connexion à Home Assistant. L’horloge continue.	Geen verbinding met Home Assistant. De klok loopt door.
+No medicine yet	Pas encore de médicament	Nog geen medicijn
+No notice	Ne pas annoncer	Niet aankondigen
+No open reminders.	Aucun rappel en attente.	Geen open herinneringen.
+No phone chosen yet	Aucun téléphone choisi	Nog geen telefoon gekozen
+No planned tasks with a duration yet.	Pas encore de tâches planifiées avec une durée.	Nog geen geplande taken met een tijdsduur.
+No service planned	Aucun entretien prévu	Geen onderhoud gepland
+No suggestion right now.	Pas de suggestion pour le moment.	Nu geen suggestie.
+No warranty ends in the next 90 days.	Aucune garantie ne se termine dans les 90 prochains jours.	In de komende 90 dagen loopt geen garantie af.
+Nobody could be reached.	Personne n’a pu être joint.	Niemand kon worden bereikt.
+Not set up yet	Pas encore configuré	Nog niet ingesteld
+Nothing is planned from today on.	Rien n’est prévu à partir d’aujourd’hui.	Vanaf vandaag is niets gepland.
+Nothing is waiting for a check.	Rien n’attend de vérification.	Niets wacht op controle.
+Nothing planned	Rien de prévu	Niets gepland
+Nothing planned today.	Rien de prévu aujourd’hui.	Vandaag niets gepland.
+Nothing recorded yet	Rien de noté pour l’instant	Nog niets genoteerd
+Off: the lock screen only says that it is time.	Désactivé : l’écran verrouillé dit seulement que c’est l’heure.	Uit: op het vergrendelscherm staat alleen dat het tijd is.
+On certain weekdays	Certains jours de la semaine	Op bepaalde weekdagen
+One suggestion a day from your own recipes	Une suggestion par jour tirée de vos recettes	Elke dag een suggestie uit jullie recepten
+Only enter what the package leaflet says or what your doctor or pharmacy told you.	Indique seulement ce que dit la notice ou ce que ton médecin ou ta pharmacie t’a dit.	Vul alleen in wat in de bijsluiter staat of wat je arts of apotheek heeft gezegd.
+Only when needed	Seulement au besoin	Alleen bij behoefte
+Optional. The calendar then appears under the person’s name in the family calendar.	Facultatif. Le calendrier apparaît alors sous le nom de la personne dans le calendrier familial.	Optioneel. De agenda verschijnt dan onder de naam van de persoon in de gezinsagenda.
+Planned time per person over the last four weeks	Temps prévu par personne sur les quatre dernières semaines	Geplande tijd per persoon in de laatste vier weken
+Please call out loud or go to someone.	Appelle à voix haute ou va voir quelqu’un.	Roep hardop of ga naar iemand toe.
+Please choose at least one person to notify.	Choisis au moins une personne à prévenir.	Kies minstens één persoon die bericht krijgt.
+Please choose at least one weekday.	Choisis au moins un jour de la semaine.	Kies minstens één weekdag.
+Please enter a name.	Indique un nom.	Vul een naam in.
+Please enter a start date.	Indique une date de début.	Vul een startdatum in.
+Please enter at least one time.	Indique au moins une heure.	Vul minstens één tijd in.
+Please phone someone yourself or get somebody.	Appelle toi-même quelqu’un ou va chercher de l’aide.	Bel zelf iemand of haal iemand.
+Recipe idea	Idée de recette	Receptidee
+Record	Noter	Noteren
+Recorded.	Noté.	Genoteerd.
+Remind on the phone	Rappeler sur le téléphone	Op de telefoon herinneren
+Remind when it lasts for … days only	Rappeler quand il ne reste que pour … jours	Herinneren als het nog voor … dagen reikt
+Reminders & timers	Rappels et minuteurs	Herinneringen en timers
+Remove display	Supprimer l’écran	Scherm verwijderen
+Remove the display in the room?	Supprimer l’écran dans la chambre ?	Scherm in de kamer verwijderen?
+Remove time	Supprimer l’heure	Tijd verwijderen
+Reported as done, but not confirmed yet	Signalé comme fait, mais pas encore confirmé	Als klaar gemeld, maar nog niet bevestigd
+Runs until	Court jusqu’à	Loopt tot
+Saved. Now open the display on the device in the room.	Enregistré. Ouvre maintenant l’écran sur l’appareil dans la chambre.	Opgeslagen. Open het scherm nu op het apparaat in de kamer.
+Sending …	Envoi …	Wordt verstuurd …
+Set up display	Configurer l’écran	Scherm instellen
+Shortest gap in hours (0 = none)	Intervalle minimal en heures (0 = aucun)	Kortste tussentijd in uren (0 = geen)
+Show the button "Can you come, please?"	Afficher le bouton « Tu peux venir, s’il te plaît ? »	Knop "Kun je even komen?" tonen
+Show the button "I need help"	Afficher le bouton « J’ai besoin d’aide »	Knop "Ik heb hulp nodig" tonen
+Show the medicine name in the notification	Afficher le nom du médicament dans la notification	Naam van het medicijn in de melding tonen
+Shows the dose in the child view and on the display in this person’s room.	Affiche la prise dans la vue enfant et sur l’écran dans la chambre de cette personne.	Toont de inname in de kinderweergave en op het scherm in de kamer van deze persoon.
+Skip this dose	Sauter cette prise	Deze keer overslaan
+Start (optional)	Début (facultatif)	Begin (optioneel)
+Start display	Lancer l’écran	Scherm starten
+Still open	Encore à prendre	Nog open
+Still open? Remind again	Pas encore pris ? Rappeler	Nog open? Opnieuw herinneren
+Still there (empty = do not count)	Reste (vide = ne pas compter)	Nog aanwezig (leeg = niet tellen)
+Stock updated.	Stock mis à jour.	Voorraad bijgewerkt.
+Taken	Pris	Ingenomen
+Tell the others	Prévenir les autres	Anderen informeren
+Tells your family. Not a replacement for emergency services.	Prévient ta famille. Ne remplace pas les secours.	Geeft je familie bericht. Geen vervanging voor het alarmnummer.
+The button sends a notification to the phone. It does not replace emergency services or a personal alarm.	Le bouton envoie une notification sur le téléphone. Il ne remplace ni les secours ni une téléalarme.	De knop stuurt een melding naar de telefoon. Hij vervangt geen alarmnummer en geen persoonlijk alarm.
+The day starts at	La journée commence à	De dag begint om
+The end is before the start.	La fin est avant le début.	Het einde ligt voor het begin.
+These people see the medicine and are told when a dose stays open.	Ces personnes voient le médicament et sont prévenues si une prise est oubliée.	Deze mensen zien het medicijn en krijgen bericht als een inname open blijft.
+They have been told.	Ils sont prévenus.	Ze weten het.
+This is sooner than the limit you set for this medicine. Record it anyway?	C’est plus tôt que la limite fixée pour ce médicament. Noter quand même ?	Dit is eerder dan jullie voor dit medicijn hebben ingesteld. Toch noteren?
+Times	Heures	Tijden
+Used per dose	Utilisé par prise	Verbruik per keer
+Waiting for a check	En attente de vérification	Wacht op controle
+We are about to tell the others …	Nous allons prévenir les autres …	We geven zo bericht …
+Weekdays	Jours de la semaine	Weekdagen
+What is planned from today on	Ce qui est prévu à partir d’aujourd’hui	Wat er vanaf vandaag gepland is
+What is still to be taken today	Ce qui reste à prendre aujourd’hui	Wat vandaag nog moet worden ingenomen
+When needed	Au besoin	Bij behoefte
+Where something is still to be done today	Où il reste quelque chose à faire aujourd’hui	Waar vandaag nog iets te doen is
+Who does what	Qui fait quoi	Wie doet wat
+Who gets the message?	Qui reçoit le message ?	Wie krijgt het bericht?
+Who helps to look after it?	Qui aide à s’en occuper ?	Wie let er mee op?
+Who is it for?	Pour qui ?	Voor wie?
+Whose calendar is whose?	À qui est quel calendrier ?	Van wie is welke agenda?
+You can get up	Tu peux te lever	Je mag opstaan
+You can get up soon	Tu pourras bientôt te lever	Je mag bijna opstaan
+You find it under Settings, Members, Reminders.	Tu le trouves dans Paramètres, Membres, Rappels.	Je vindt het onder Instellingen, Leden, Herinneringen.
+Your own reminders to tick off, and running timers	Tes rappels à cocher et les minuteurs en cours	Je eigen herinneringen om af te vinken en lopende timers
+after 1 hour	après 1 heure	na 1 uur
+after 2 hours	après 2 heures	na 2 uur
+after 4 hours	après 4 heures	na 4 uur
+after 10 minutes	après 10 minutes	na 10 minuten
+after 15 minutes	après 15 minutes	na 15 minuten
+after 30 minutes	après 30 minutes	na 30 minuten
+at least	au moins	minstens
+at most	au plus	hoogstens
+h apart	h d’intervalle	uur ertussen
+in 24 h	en 24 h	in 24 uur
+in	en	in
+lasts	suffit pour	reikt nog
+more day	jour	dag
+more days	jours	dagen
+minutes before	minutes avant	minuten vooraf
+e.g. 1 tablet	p. ex. 1 comprimé	bijv. 1 tablet
+e.g. with food	p. ex. pendant le repas	bijv. bij het eten
+meals planned	repas prévus	maaltijden gepland
+open, next at	à prendre, prochaine à	open, volgende om
+planned in 4 weeks	prévus en 4 semaines	gepland in 4 weken
+rooms with tasks	pièces avec des tâches	kamers met taken
+services due	entretiens à faire	onderhoud nodig
+to	à	tot
+to confirm	à confirmer	te bevestigen
+Medicines and reminders	Médicaments et rappels	Medicijnen en herinneringen
+Add the first medicine	Ajouter le premier médicament	Eerste medicijn toevoegen
+Alltagshub then reminds you at the right time and keeps count of the stock.	Alltagshub te le rappelle ensuite au bon moment et compte le stock.	Alltagshub herinnert je dan op tijd en telt de voorraad mee.
+Reminds you of medicines and shows who gave them and when.	Rappelle les médicaments et montre qui les a donnés et quand.	Herinnert aan medicijnen en laat zien wie ze wanneer heeft gegeven.
+Tick off a dose with "Taken".	Coche une prise avec « Pris ».	Vink een inname af met "Ingenomen".
+For medicines taken when needed you see when the last one was.	Pour les médicaments pris au besoin, tu vois quand était la dernière prise.	Bij medicijnen naar behoefte zie je wanneer de laatste keer was.
+Only the person, whoever added it and those who help can see a medicine.	Seules la personne, celle qui l’a ajouté et celles qui aident voient un médicament.	Alleen de persoon zelf, wie het toevoegde en wie mee oplet zien een medicijn.
+Reminders, stock and who gave what and when	Rappels, stock et qui a donné quoi et quand	Herinneringen, voorraad en wie wat wanneer gaf

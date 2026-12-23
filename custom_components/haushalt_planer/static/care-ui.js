@@ -131,14 +131,14 @@ function editor(p,t,r,view){
  const d=r.draft,box=el(p,'section',null,'care-editor'),people=p.data.people||[];
  box.append(el(p,'h2',d.id?t('Medikament bearbeiten','Edit medicine'):t('Medikament anlegen','Add medicine')));
  const redraw=focus=>{p.render();if(focus)p.shadowRoot.querySelector(focus)?.focus({preventScroll:true})};
- const hold=(node,set,again=false)=>{for(const type of ['input','change'])node.addEventListener(type,e=>{e.stopPropagation();set();if(again&&type==='change')redraw('[data-care="'+node.dataset.care+'"]')});return node};
+ const hold=(node,set,again=false)=>{for(const type of ['input','change'])node.addEventListener(type,e=>{e.stopPropagation();set();if(r.error){r.error='';box.querySelector('.error')?.remove()}if(again&&type==='change')redraw('[data-care="'+node.dataset.care+'"]')});return node};
  const field=(text,node,hint='')=>{const l=el(p,'label',text);l.append(node);if(hint)l.append(el(p,'small',hint));return l};
  const input=(key,type,attrs={})=>{const i=el(p,'input');i.type=type;i.dataset.care=key;Object.assign(i,attrs);i.value=d[key]??'';return hold(i,()=>{d[key]=type==='number'?(i.value===''?(key==='stock'?null:0):Number(i.value)):i.value})};
  const select=(key,options,again=false)=>{const s=el(p,'select');s.dataset.care=key;for(const [v,n] of options){const o=el(p,'option',n);o.value=v;s.append(o)}s.value=String(d[key]);return hold(s,()=>{d[key]=typeof d[key]==='number'?Number(s.value):s.value},again)};
  const toggle=(key,text,hint='',again=false)=>{const l=el(p,'label',null,'checkline setting-switch'),i=el(p,'input'),copy=el(p,'span',text);i.type='checkbox';i.setAttribute('role','switch');i.dataset.care=key;i.checked=d[key];hold(i,()=>{d[key]=i.checked},again);l.append(i,copy);if(!hint)return [l];return [l,el(p,'small',hint,'care-hint')]};
  const part=(title,...nodes)=>{const s=el(p,'div',null,'care-part');if(title)s.append(el(p,'h3',title));s.append(...nodes.flat().filter(Boolean));box.append(s);return s};
  const grid=(...nodes)=>{const g=el(p,'div',null,'care-fields');g.append(...nodes.filter(Boolean));return g};
- const chips=(name,options,has,flip)=>{const g=el(p,'div',null,'care-chips');g.setAttribute('role','group');g.setAttribute('aria-label',name);for(const [v,n] of options){const b=button(p,n,()=>{flip(v);redraw('[data-care-chip="'+v+'"]')});b.dataset.careChip=v;b.setAttribute('aria-pressed',String(has(v)));g.append(b)}return g};
+ const chips=(name,options,has,flip)=>{const g=el(p,'div',null,'care-chips');g.setAttribute('role','group');g.setAttribute('aria-label',name);for(const [v,n] of options){const b=button(p,n,()=>{flip(v);r.error='';redraw('[data-care-chip="'+v+'"]')});b.dataset.careChip=v;b.setAttribute('aria-pressed',String(has(v)));g.append(b)}return g};
 
  part('',grid(field(t('Name','Name'),input('name','text',{maxLength:80,required:true,autocomplete:'off'})),field(t('Für wen?','Who is it for?'),select('person',people.map(x=>[x.id,x.name]),true)),field(t('Menge pro Einnahme (optional)','Amount per dose (optional)'),input('dose','text',{maxLength:60,placeholder:t('z. B. 1 Tablette','e.g. 1 tablet')})),field(t('Hinweis (optional)','Note (optional)'),input('note','text',{maxLength:200,placeholder:t('z. B. zum Essen','e.g. with food')}))));
 
