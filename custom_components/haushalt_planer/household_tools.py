@@ -91,7 +91,7 @@ def receipt_lines(rows):
         if qty <= 0 or r['unit'] not in ARCHIVE_UNITS:
             raise ValueError('Check quantity')
         result.append(dict(name=text(r['name'],120,True), quantity=qty, unit=r['unit'],
-                           cents=integer(r['cents'],1,10000000)))
+                           cents=integer(r['cents'],1,1000000000)))
         # The article number printed by some shops. It stays the same when the name is read differently.
         if r.get('code'):
             if not isinstance(r['code'],str) or not re.fullmatch('[0-9]{4,14}',r['code']):
@@ -119,8 +119,8 @@ def checkout(data, p, today, actor, prefs):
         line.pop('receipt_name',None)
         line.pop('product_id',None)
     store = find(data.get('shopping_stores',[]), p['store']) if p.get('store') else {}
-    total = sum(x['cents'] for x in lines) + integer(p.get('adjustment',0),-10000000,10000000)
-    if p.get('confirmed') is not True or total != integer(p['cents'],1,10000000):
+    total = sum(x['cents'] for x in lines) + integer(p.get('adjustment',0),-1000000000,1000000000)
+    if p.get('confirmed') is not True or total != integer(p['cents'],1,1000000000):
         raise ValueError('Confirm total')
     change_budget(data, dict(action='shopping_spend_add',date=day(p['date']),cents=total,
                   note=store.get('name') or text(p.get('note',''),120)),today,actor)
@@ -266,7 +266,7 @@ def device_change(data,p,today,actor,prefs):
         else:
             entry.update(date=day(p['date']),provider=text(p['provider'],120),cents=integer(p['cents'],0,10**11))
             change_maintenance(data,dict(action='maintenance_complete',id=task['id'],version=task['version'],
-                completed_on=entry['date'],completion_note=entry['provider']+' · '+part+' · '+str(entry['cents']//100)+'.'+str(entry['cents']%100).zfill(2)+' EUR'),today,actor)
+                completed_on=entry['date'],completion_note=entry['provider']+' · '+part+' · '+str(entry['cents']//100)+'.'+str(entry['cents']%100).zfill(2)+' '+(prefs.get('currency') or 'EUR')),today,actor)
         events = record.setdefault('events',[])
         if len(events)>=1000:
             raise ValueError('Event limit')

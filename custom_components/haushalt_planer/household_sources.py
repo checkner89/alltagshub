@@ -8,6 +8,7 @@ import math
 import re
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
+from .currency import CURRENCIES, SIGNS
 
 FACTS=dict(zip(('world.openfoodfacts.org','world.openbeautyfacts.org','world.openpetfoodfacts.org','world.openproductsfacts.org'),
                ('Open Food Facts','Open Beauty Facts','Open Pet Food Facts','Open Products Facts')))
@@ -182,7 +183,7 @@ def receipt_cents(value,euros=False):
     if euros and isinstance(value,(int,float)):
         if not 0<=value<=100000:raise ValueError('Amount')
         return round(value*100)
-    raw=str(value).replace('€','').replace('EUR','').strip()
+    raw=re.sub(SIGNS+r'|\b(?:'+'|'.join(CURRENCIES)+r')\b','',str(value),flags=re.I).strip()
     euro=isinstance(value,str) and re.fullmatch(r'(\d{1,5})[.,](\d{2})',raw)
     if euro:return int(euro[1])*100+int(euro[2])
     if not re.fullmatch(r'\d{1,8}(?:\.0+)?',raw):raise ValueError('Amount')
@@ -206,7 +207,7 @@ def receipt_result(response):
         except (ValueError,TypeError,KeyError,AttributeError):continue
     try:total=receipt_cents(d.get('total'),euros)
     except ValueError:total=sum(x['cents'] for x in lines)
-    if not lines or not 0<total<=10000000:raise ValueError('Receipt')
+    if not lines or not 0<total<=1000000000:raise ValueError('Receipt')
     result=dict(lines=lines,total=total,store=str(d.get('store') or '')[:80])
     try:result['date']=date.fromisoformat(str(d.get('date'))[:10]).isoformat()
     except ValueError:pass

@@ -1,9 +1,10 @@
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.89.4';
-import {firstStepsActive,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.89.4';
-import {tourText} from './guided-tour-copy.js?v=0.89.4';
+import {formatMoney} from './money.js?v=0.89.5';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.89.5';
+import {firstStepsActive,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.89.5';
+import {tourText} from './guided-tour-copy.js?v=0.89.5';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
-const TOUR_RELEASE='0.89.4';
+const TOUR_RELEASE='0.89.5';
 const steps={
  dashboardDay:['dashboard','.workspace-greeting,.dashboard-hero,.experience-today-tasks,.pageintro','Dein Tag','Your day','Hier siehst du, was heute fällig ist. Spätere Aufgaben findest du unter Aufgaben.','See what is due today. Find later tasks in Tasks.',''],
  dashboardOpen:['dashboard','.experience-today-tasks,.studio-card,.dashboard-card','Direkt öffnen','Open directly','Über die Karte öffnest du die passende Liste.','Open the relevant list from its card.',''],
@@ -126,7 +127,7 @@ function practice(p,r,parent,kind,t){
  }else if(kind==='portions'){
   const label=el(p,'label',t('Portionen','Servings'));const slider=el(p,'input');slider.type='range';slider.min='1';slider.max='8';slider.value=String(r.practice.servings||2);label.append(slider);const change=()=>{r.practice.servings=Number(slider.value);done(slider.value+' '+t('Portionen','servings')+' · '+Number(slider.value)*100+' g '+t('Nudeln','pasta'))};slider.addEventListener('input',change);box.append(label);out.textContent=slider.value+' '+t('Portionen','servings')+' · '+Number(slider.value)*100+' g';
  }else if(kind==='finance'){
-  const i=el(p,'input');i.type='number';i.min='0';i.max='100000';i.step='0.01';i.placeholder='25';i.value=r.practice.amount||'';i.addEventListener('input',()=>{r.practice.amount=i.value});i.setAttribute('aria-label',t('Übungsbetrag in Euro','Practice amount in euros'));box.append(i,button(p,t('Beispiel berechnen','Calculate example'),()=>{if(i.value!==''&&i.checkValidity())done(t('Restbudget','Remaining budget')+': '+(100-Number(i.value)).toFixed(2)+' €')}));
+  const i=el(p,'input');i.type='number';i.min='0';i.max='100000';i.step='0.01';i.placeholder='25';i.value=r.practice.amount||'';i.addEventListener('input',()=>{r.practice.amount=i.value});i.setAttribute('aria-label',t('Übungsbetrag','Practice amount'));box.append(i,button(p,t('Beispiel berechnen','Calculate example'),()=>{if(i.value!==''&&i.checkValidity())done(t('Restbudget','Remaining budget')+': '+formatMoney(100-Number(i.value),t('de-DE','en-GB')))}));
  }else{
   const opts={repeat:[['Montag','Monday'],['Jeden Tag','Every day'],['Wöchentlich','Weekly']],meal:[['Montag','Monday'],['Mittwoch','Wednesday'],['Freitag','Friday']],calendar:[['Tagesübersicht','Daily overview'],['Liste','List'],['Nach Quelle','By source']],layout:[['Kompakt','Compact'],['Breit','Wide']],theme:[['Hell','Light'],['Dunkel','Dark'],['Winter','Winter']],child:[['✓ Mission erledigt','✓ Mission complete']]}[kind]||[];
   const row=el(p,'div');row.className='ah-tour-options';for(const pair of opts){const b=button(p,t(...pair),()=>{for(const x of row.children)x.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');r.practice.choice=pair[1];if(kind==='theme'){out.style.background=pair[1]==='Dark'?'#222421':pair[1]==='Winter'?'#edf3f7':'#fffefa';out.style.color=pair[1]==='Dark'?'#f1ede2':'#30291c';out.style.padding='10px';out.style.borderRadius='8px'}done(kind==='child'?'★ '+t('Ein Übungsstern!','One practice star!'):'✓ '+t(...pair))});b.setAttribute('aria-pressed',String(r.practice.choice===pair[1]));row.append(b)}box.append(row);

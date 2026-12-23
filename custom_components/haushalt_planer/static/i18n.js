@@ -4,6 +4,7 @@
 // including texts that are added later by modules. Dictionaries live in i18n-<lang>.js.
 // User content stays untouched unless it is exactly a known interface phrase.
 
+import {priced,unpriced} from './money.js?v=0.89.5';
 export const EXTRA_LANGUAGES=['fr','nl','pl','da','es','it','sv'];
 
 export function uiLanguage(hass){
@@ -51,6 +52,7 @@ export function compile(raw){
   const lower=core.charAt(0).toLowerCase()+core.slice(1),upper=core.charAt(0).toUpperCase()+core.slice(1);
   if(lower!==core&&strings.has(lower)){const v=strings.get(lower);return v.charAt(0).toUpperCase()+v.slice(1)}
   if(upper!==core&&strings.has(upper)){const v=strings.get(upper);return v.charAt(0).toLowerCase()+v.slice(1)}
+  const euro=unpriced(core);if(euro!==core&&strings.has(euro))return priced(strings.get(euro));
   return undefined;
  };
  const piece=(text,loose)=>{

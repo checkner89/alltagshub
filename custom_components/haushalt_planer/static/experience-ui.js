@@ -1,22 +1,23 @@
-import {paintAvatar,personStack} from './person-photo.js?v=0.89.4';
-import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.89.4';
-import {marketChoices} from './kitchen-studio.js?v=0.89.4';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.89.4';
-import {progressLayout} from './progress-ui.js?v=0.89.4';
-import {SETTINGS_CSS} from './design-rules.js?v=0.89.4';
-import {installTaskWorkspace,showSettingsGroup,sharedTaskPage} from './task-workspace.js?v=0.89.4';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.89.4';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.89.4';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.89.4';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.89.4';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS} from './design-rules.js?v=0.89.4';
-import {FUEL_CHART_CSS} from './fuel-chart.js?v=0.89.4';
-import {renderShoppingStats,SHOPPING_STATS_CSS} from './shopping-stats.js?v=0.89.4';
-import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.89.4';
-import {seasonalGreeting} from './seasonal-greetings.js?v=0.89.4';
-import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.89.4';
-import {phoneViewport} from './mobile-ui.js?v=0.89.4';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.89.4';
+import {formatMoney,priced,withoutSign} from './money.js?v=0.89.5';
+import {paintAvatar,personStack} from './person-photo.js?v=0.89.5';
+import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.89.5';
+import {marketChoices} from './kitchen-studio.js?v=0.89.5';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.89.5';
+import {progressLayout} from './progress-ui.js?v=0.89.5';
+import {SETTINGS_CSS} from './design-rules.js?v=0.89.5';
+import {installTaskWorkspace,showSettingsGroup,sharedTaskPage} from './task-workspace.js?v=0.89.5';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.89.5';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.89.5';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.89.5';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.89.5';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS} from './design-rules.js?v=0.89.5';
+import {FUEL_CHART_CSS} from './fuel-chart.js?v=0.89.5';
+import {renderShoppingStats,SHOPPING_STATS_CSS} from './shopping-stats.js?v=0.89.5';
+import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.89.5';
+import {seasonalGreeting} from './seasonal-greetings.js?v=0.89.5';
+import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.89.5';
+import {phoneViewport} from './mobile-ui.js?v=0.89.5';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.89.5';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -667,7 +668,7 @@ function childWalletPanel(p,t,container,target=null){
  const body=el(p,'div');body.className='child-reward-body';box.append(el(p,'summary',admin?t('Taschengeld & Wünsche verwalten','Manage pocket money & wishes'):t('Mein Taschengeld & Wünsche','My pocket money & wishes')),body);container.append(box);
  box.addEventListener('toggle',()=>{if(box.isConnected)state.open=box.open});
  const valid=()=>p.isConnected&&p.hass?.user?.id===account&&p.platformClient.requestScope()===scope&&!p.accessGate&&!p.accessPersonal&&!p.activeDialog&&rec.walletViews?.get(key)===state&&(admin?p.accessAdmin===adminContext&&p.hass.user.is_admin&&p.data?.settings_unlocked&&p.accessAdmin?.profiles.some(x=>x.id===target&&x.role==='child'&&x.child_wallet===true&&x.child_dashboard!=='classic'):!p.accessAdmin&&!!childDashboardSummary(p.data)&&p.data.access.child_wallet===true&&key==='child:'+p.data.access.person_id);
- const money=cents=>new Intl.NumberFormat(t('de-DE','en-GB'),{style:'currency',currency:'EUR'}).format(cents/100);
+ const money=cents=>formatMoney(cents/100,t('de-DE','en-GB'));
  const read=admin?'wallet_admin_read':'wallet_read';
  async function send(action,fields={}){
   if(!box.isConnected||!valid()||state.busy)return;state.busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;
@@ -684,16 +685,16 @@ function childWalletPanel(p,t,container,target=null){
   if(d.schedule.cents)body.append(el(p,'p',money(d.schedule.cents)+' · '+(d.schedule.period==='weekly'?t('wöchentlich','weekly'):t('monatlich','monthly'))+' · '+(d.due?t('Aktueller Zeitraum noch offen','Current period not recorded'):t('Aktueller Zeitraum erfasst','Current period recorded'))));
   if(admin){
    const fields=el(p,'div');fields.className='child-reward-fields';
-   const [label,amount]=field(t('Regelmäßiges Taschengeld (€)','Regular allowance (€)'),'text',String(d.schedule.cents/100));amount.inputMode='decimal';
+   const [label,amount]=field(priced(t('Regelmäßiges Taschengeld (€)','Regular allowance (€)')),'text',String(d.schedule.cents/100));amount.inputMode='decimal';
    const period=el(p,'select');period.setAttribute('aria-label',t('Intervall','Interval'));for(const [v,n] of [['weekly',t('Wöchentlich','Weekly')],['monthly',t('Monatlich','Monthly')]]){const o=el(p,'option',n);o.value=v;period.append(o)}period.value=d.schedule.period;
    fields.append(label,period,btn(p,t('Regel speichern (0 = aus)','Save schedule (0 = off)'),()=>{const cents=walletCents(amount.value);if(cents!==null)send('wallet_admin_schedule',{cents,period:period.value})}));
    if(d.due)fields.append(btn(p,t('Aktuelles Taschengeld verbuchen','Record current allowance'),()=>confirm(fields,t('Erhaltenes Taschengeld erfassen: ','Record allowance received: ')+money(d.schedule.cents),()=>send('wallet_admin_period',{period_key:d.period_key,confirmation:'RECORD_MONEY'}))));
-   const [ml,m]=field(t('Betrag (€)','Amount (€)'));m.inputMode='decimal';const [nl,n]=field(t('Bezeichnung','Description'));
+   const [ml,m]=field(priced(t('Betrag (€)','Amount (€)')));m.inputMode='decimal';const [nl,n]=field(t('Bezeichnung','Description'));
    const recordAmount=action=>{const cents=walletCents(m.value),label=n.value.trim();if(cents>0&&label)confirm(fields,(action==='wallet_admin_credit'?t('Erhalten: ','Received: '):t('Ausgegeben: ','Spent: '))+money(cents),()=>send(action,{cents,label,confirmation:'RECORD_MONEY'}))};
    fields.append(ml,nl,btn(p,t('Gutschrift erfassen','Record credit'),()=>recordAmount('wallet_admin_credit')),btn(p,t('Ausgabe erfassen','Record expense'),()=>recordAmount('wallet_admin_debit')));body.append(fields);
   }
   body.append(el(p,'h3',t('Wünsche & Sparziele','Wishes & savings goals')),el(p,'small',''));
-  const form=el(p,'div');form.className='child-reward-fields';const [tl,title]=field(t('Mein Wunsch','Wish')), [gl,goal]=field(t('Sparziel (€)','Savings target (€)'));goal.inputMode='decimal';
+  const form=el(p,'div');form.className='child-reward-fields';const [tl,title]=field(t('Mein Wunsch','Wish')), [gl,goal]=field(priced(t('Sparziel (€)','Savings target (€)')));goal.inputMode='decimal';
   form.append(tl,gl,btn(p,t('Wunsch hinzufügen','Add wish'),()=>{const cents=walletCents(goal.value);if(cents>0&&title.value.trim())send(admin?'wallet_admin_wish_add':'wallet_wish_add',{title:title.value.trim(),cents})}));body.append(form);
   for(const wish of d.wishes){const row=el(p,'div');row.className='child-reward-row';row.append(el(p,'strong',wish.title),el(p,'small',money(wish.target_cents)+' · '+(wish.status==='done'?t('Erfüllt','Fulfilled'):money(Math.max(0,wish.target_cents-d.balance_cents))+' '+t('fehlen','remaining'))));const bar=el(p,'progress');bar.max=wish.target_cents;bar.value=Math.min(wish.target_cents,d.balance_cents);bar.setAttribute('aria-label',wish.title);if(admin)row.append(bar);else row.append(savingsJar(p,t,Math.min(wish.target_cents,d.balance_cents),wish.target_cents,wish.status==='done',wish.title));
    if(admin)row.append(btn(p,wish.status==='done'?t('Wieder öffnen','Reopen'):t('Erfüllt markieren','Mark fulfilled'),()=>send(wish.status==='done'?'wallet_admin_wish_reopen':'wallet_admin_wish_done',{id:wish.id})));
@@ -2504,11 +2505,11 @@ function renderAutomationRecipes(p,t){
 
 // Shopping budget (AH-036): totals people type in after shopping. No bank data, no price estimates.
 const budgetOpen=new WeakMap(),budgetLimitOpen=new WeakMap();
-export function parseMoney(value){const s=String(value??'').trim().replace(/\s|€/g,'');if(!/^-?\d{1,7}([.,]\d{1,2})?$/.test(s))return null;return Math.round(Number(s.replace(',','.'))*100)}
+export function parseMoney(value){const s=withoutSign(value);if(!/^-?\d{1,7}([.,]\d{1,2})?$/.test(s))return null;return Math.round(Number(s.replace(',','.'))*100)}
 function renderBudget(p,t){
  const b=p.data?.shopping_budget,main=p.shadowRoot?.querySelector('main');
  if(p.tab!=='shopping'||!b||!main||p.data.access?.restricted||p.demoActive||p.shoppingSource&&p.shoppingSource!=='local'||main.querySelector('.shopping-budget'))return;
- const money=c=>new Intl.NumberFormat(t('de-DE','en-GB'),{style:'currency',currency:'EUR'}).format((c||0)/100);
+ const money=c=>formatMoney((c||0)/100,t('de-DE','en-GB'));
  const box=el(p,'details');box.className='shopping-budget';box.open=budgetOpen.get(p)===true;box.addEventListener('toggle',()=>budgetOpen.set(p,box.open));
  const head=el(p,'summary'),total=el(p,'span',money(b.spent_cents)+(b.budget_cents?' '+t('von','of')+' '+money(b.budget_cents):''));total.className='shopping-budget-total';
  head.append(el(p,'span',t('Einkaufsbudget','Shopping budget')),total);
@@ -2527,7 +2528,7 @@ function renderBudget(p,t){
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();go.click()}});
   row.append(label,go);return {row,input}};
  const refundLabel=el(p,'label'),refund=el(p,'input');refundLabel.className='checkline';refund.type='checkbox';refundLabel.append(refund,el(p,'span',t('Rückerstattung','Refund')));
- const spend=entry(t('Betrag nach dem Einkauf (€)','Amount after shopping (€)'),'',t('Einkauf eintragen','Log shopping'),true,input=>{const c=parseMoney(input.value);if(!c||c<=0){p.error=t('Bitte einen Betrag wie 85,50 eingeben.','Enter an amount like 85.50.');p.render();return}send({action:'shopping_spend_add',cents:refund.checked?-c:c})});
+ const spend=entry(priced(t('Betrag nach dem Einkauf (€)','Amount after shopping (€)')),'',t('Einkauf eintragen','Log shopping'),true,input=>{const c=parseMoney(input.value);if(!c||c<=0){p.error=t('Bitte einen Betrag wie 85,50 eingeben.','Enter an amount like 85.50.');p.render();return}send({action:'shopping_spend_add',cents:refund.checked?-c:c})});
  spend.input.placeholder=t('85,50','85.50');spend.input.dataset.budgetAmount='true';
  const log=el(p,'div');log.className='shopping-budget-log';log.append(spend.row,refundLabel);body.append(log);
  if(b.entries?.length){
@@ -2537,7 +2538,7 @@ function renderBudget(p,t){
  }
  // The monthly amount is set once, so it stays folded and does not look like part of logging a purchase.
  const limit=el(p,'details');limit.className='shopping-budget-limit';limit.open=budgetLimitOpen.get(p)===true;limit.addEventListener('toggle',()=>budgetLimitOpen.set(p,limit.open));
- const set=entry(t('Monatsbudget (€, 0 = ohne)','Monthly budget (€, 0 = none)'),b.budget_cents?String(b.budget_cents/100).replace('.',t(',','.')):'0',t('Budget speichern','Save budget'),false,input=>{const c=parseMoney(input.value);if(c===null||c<0){p.error=t('Bitte einen Betrag wie 400 eingeben.','Enter an amount like 400.');p.render();return}send({action:'shopping_budget_set',monthly_cents:c},()=>budgetLimitOpen.set(p,false))});
+ const set=entry(priced(t('Monatsbudget (€, 0 = ohne)','Monthly budget (€, 0 = none)')),b.budget_cents?String(b.budget_cents/100).replace('.',t(',','.')):'0',t('Budget speichern','Save budget'),false,input=>{const c=parseMoney(input.value);if(c===null||c<0){p.error=t('Bitte einen Betrag wie 400 eingeben.','Enter an amount like 400.');p.render();return}send({action:'shopping_budget_set',monthly_cents:c},()=>budgetLimitOpen.set(p,false))});
  limit.append(el(p,'summary',b.budget_cents?t('Monatsbudget ändern','Change monthly budget'):t('Monatsbudget festlegen','Set a monthly budget')),set.row);
  const note=el(p,'p',t('Nur Beträge, die ihr selbst eintragt. Keine Bankanbindung. Kinder und Gäste sehen das Budget nicht.','Only amounts you type in yourselves. No bank connection. Children and guests do not see the budget.'));note.className='caption';
  body.append(limit,note);

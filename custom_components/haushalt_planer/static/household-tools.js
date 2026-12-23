@@ -1,6 +1,8 @@
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.89.4';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.89.4';
-import {photoUpload,readPhoto} from './photo-text.js?v=0.89.4';
+import {monthFirst} from './units.js?v=0.89.5';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.89.5';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.89.5';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.89.5';
+import {photoUpload,readPhoto} from './photo-text.js?v=0.89.5';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -19,11 +21,11 @@ export function receiptMatch(name,market,products,aliases=[]){
 }
 const AMOUNT='-?\\s?\\d{1,5}\\s?[.,:]\\s?\\d{2}(?!\\d)';
 // "1,79 B", "0,25 A *", "-1,50 AW", "3.50 2": the price at the end of a line and its tax marks.
-const PRICED=new RegExp('^(.{1,140}?)\\s+(?:€|EUR)?\\s*('+AMOUNT+')(\\s?-)?\\s*(?:€|EUR)?(?:\\s*[*#+])*(?:\\s+[A-Z0-9]{1,2}|[A-D])?(?:\\s*[*#+])*$','i');
+const PRICED=new RegExp('^(.{1,140}?)\\s+'+MONEY_MARK+'?\\s*('+AMOUNT+')(\\s?-)?\\s*'+MONEY_MARK+'?(?:\\s*[*#+])*(?:\\s+[A-Z0-9]{1,2}|[A-D])?(?:\\s*[*#+])*$','i');
 // "2 Stk x 1,19", "0,898 kg x 1,99 EUR/kg", "3 x 0,95": belongs to the item above or below.
-const TIMES=new RegExp('^(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(kg|g|l|ml|stk\\.?|st\\.?|stück|pcs?)?\\s*[x×*]\\s*('+AMOUNT+')\\s*(?:€|EUR)?(?:\\s*/\\s*(?:kg|g|l|ml|stk\\.?|st\\.?))?$','i');
+const TIMES=new RegExp('^(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(kg|g|l|ml|stk\\.?|st\\.?|stück|pcs?)?\\s*[x×*]\\s*'+MONEY_MARK+'?\\s*('+AMOUNT+')\\s*'+MONEY_MARK+'?(?:\\s*/\\s*(?:kg|g|l|ml|stk\\.?|st\\.?))?$','i');
 // A weighed amount that slipped into the same line as a word next to it.
-const WEIGHED=/(?:^|\s)(\d{1,3}[.,]\d{3}\s*kg\s*[x×*]\s*\d{1,3}[.,]\d{2}\s*(?:€|EUR)?\s*\/\s*kg)$/i;
+const WEIGHED=new RegExp('(?:^|\\s)(\\d{1,3}[.,]\\d{3}\\s*kg\\s*[x×*]\\s*'+MONEY_MARK+'?\\s*\\d{1,3}[.,]\\d{2}\\s*'+MONEY_MARK+'?\\s*\\/\\s*kg)$','i');
 const TOTAL=/^(?:gesamt(?!rabatt)(?:betrag|summe)?|summe|total|zu zahlen|endbetrag|zahlbetrag)(?![a-zäöüß])/i;
 const OTHER=/^(?:mwst|ust|netto(?!\s+\D{3})|brutto|rabatt gesamt|geg(?:eben|\.)|visa|mastercard|maestro|girocard|paypal|rückgeld|bar(?:zahlung)?(?![a-zäöüß])|karte(?:nzahlung)?(?![a-zäöüß])|ec[- ]|zahlung|zwischen|steuer|change|cash|subtotal|tax|vat|card|[a-d]\s*[=:])/i;
 const CANCELLED=/storno|storniert|cancelled|voided/i;
@@ -232,7 +234,7 @@ function openTools(panel,t,area,title,lang,initial=0){
  button(head,t('Schließen','Close'),close);
  for(const k of ['click','change','input','keydown'])dialog.addEventListener(k,e=>e.stopPropagation());
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.showModal();
- const money=v=>(v/100).toLocaleString(lang==='de'?'de-DE':'en-GB',{style:'currency',currency:'EUR'});
+ const money=v=>formatMoney(v/100,lang==='de'?'de-DE':'en-GB');
  const price=x=>(x/100).toFixed(2);
  const fail=msg=>{throw Object.assign(Error(msg),{display:true})};
  const check=()=>{if(!active())throw Error('closed')};
@@ -331,7 +333,7 @@ function openTools(panel,t,area,title,lang,initial=0){
    const date=field(choice,t('Kaufdatum','Purchase date'),'date',d.today);
    const stamp=raw.value.match(/\b(\d{1,2})[./ ] ?(\d{1,2})[./] ?(20\d{2}|\d{2})\b/);
    if(parsed.date)date.value=parsed.date;
-   else if(stamp)date.value=stamp[3].padStart(4,'20')+'-'+stamp[2].padStart(2,'0')+'-'+stamp[1].padStart(2,'0');
+   else if(stamp){const [day,month]=monthFirst()&&stamp[0].includes('/')?[stamp[2],stamp[1]]:[stamp[1],stamp[2]];date.value=stamp[3].padStart(4,'20')+'-'+month.padStart(2,'0')+'-'+day.padStart(2,'0')}
    const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI(?:\s*(?:S[ÜU]D|NORD))?|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
    store.value=d.stores.find(s=>normalized(parsed.store||raw.value.slice(0,200)).includes(normalized(s.name)))?.id||'';
    const items=node(draft,'div'),lines=[];items.className='hp-receipt-items';
@@ -342,7 +344,7 @@ function openTools(panel,t,area,title,lang,initial=0){
      name=field(fold,t('Artikel','Item'),'text',item.name||''),line=bar(fold),
      qty=number(line,t('Menge','Quantity'),item.quantity||1,.001,'0.001'),
      unit=select(line,t('Einheit','Unit'),[['piece',t('Stück','pieces')],['pack',t('Packung','pack')],...['kg','g','l','ml'].map(u=>[u,u])]),
-     cost=number(line,t('Preis (€)','Price (€)'),item.cents?price(item.cents):'',.01,'.01');
+     cost=number(line,priced(t('Preis (€)','Price (€)')),item.cents?price(item.cents):'',.01,'.01');
     line.className='hp-receipt-numbers';unit.value=item.unit||'piece';
     const article=field(fold,t('Artikelnummer (optional)','Article number (optional)'),'text',item.code||''),code=()=>article.value.replace(/\s/g,'');article.inputMode='numeric';article.maxLength=20;article.autocomplete='off';
     const product=picker(fold,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
@@ -381,8 +383,8 @@ function openTools(panel,t,area,title,lang,initial=0){
    }
    for(const x of parsed.lines.length?parsed.lines:[{}])add(x);
    const extra=button(draft,t('Artikel ergänzen','Add item'),()=>add().focus());
-   const totals=bar(draft),adjust=number(totals,t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)'),price(parsed.total==null?parsed.adjustment:parsed.total-parsed.lines.reduce((sum,x)=>sum+x.cents,0)),-100000,'.01'),
-    total=number(totals,t('Bonbetrag (€)','Receipt total (€)'),parsed.total?price(parsed.total):'',.01,'.01');
+   const totals=bar(draft),adjust=number(totals,priced(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price(parsed.total==null?parsed.adjustment:parsed.total-parsed.lines.reduce((sum,x)=>sum+x.cents,0)),-100000,'.01'),
+    total=number(totals,priced(t('Bonbetrag (€)','Receipt total (€)')),parsed.total?price(parsed.total):'',.01,'.01');
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
    function calculate(){
     try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?' · '+t('Differenz übernommen','Difference applied'):'')}catch{summary.textContent=''}
@@ -571,7 +573,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const x=d.devices.find(x=>x.id===choice.value),id=x.id;selectedId=id;
   node(body,'h3',t('Kauf und Wartung','Purchase and service')+' · '+money(x.total));
   const costs=group(t('Kosten und Verlauf','Costs and history'),0);
-  const purchase=number(costs,t('Kaufpreis (€)','Purchase price (€)'),price(x.purchase),0,'.01');
+  const purchase=number(costs,priced(t('Kaufpreis (€)','Purchase price (€)')),price(x.purchase),0,'.01');
   act(costs,t('Kaufpreis speichern','Save purchase price'),()=>save('purchase',{id,cents:cents(purchase.value)}));
   for(const e of [...x.events].reverse()){
    const row=node(costs,'article');
@@ -596,7 +598,7 @@ function openTools(panel,t,area,title,lang,initial=0){
    act(service,t('Ersatzteil auf Einkaufsliste','Shop for part'),()=>save('part',{id,maintenance:task.value,part:part.value,quantity:Number(qty.value),list_id:dest.value}));
   }
   const row=bar(service),date=field(row,t('Ausgeführt am','Service date'),'date',d.today),
-   cost=number(row,t('Kosten inkl. Teile (€)','Cost incl. parts (€)'),0,0,'.01'),provider=field(service,t('Dienstleister','Service provider'));
+   cost=number(row,priced(t('Kosten inkl. Teile (€)','Cost incl. parts (€)')),0,0,'.01'),provider=field(service,t('Dienstleister','Service provider'));
   act(service,t('Wartung abschließen','Complete service'),()=>save('service',{id,maintenance:task.value,part:part.value,date:date.value,provider:provider.value,cents:cents(cost.value)}),true);
  }
  function recipes(){
@@ -674,7 +676,7 @@ function openTools(panel,t,area,title,lang,initial=0){
    const line=bar(suggest),date=field(line,t('Tag','Day'),'date',week>d.today?week:d.today),slot=select(line,t('Mahlzeit','Meal'),slots);
    date.min=week;date.max=shift(6);slot.value='dinner';
    const limits=bar(suggest),servings=number(limits,t('Portionen','Servings'),2,.5,'.5'),minutes=number(limits,t('Minuten','Minutes'),30,1),
-     budget=number(limits,t('Zukauf bis (€)','Spend up to (€)'),10,0,'.01');
+     budget=number(limits,priced(t('Zukauf bis (€)','Spend up to (€)')),10,0,'.01');
    const options=node(suggest,'div');
    suggest.oninput=()=>options.replaceChildren();
    act(suggest,t('Gerichte finden','Find dishes'),async()=>{
@@ -723,7 +725,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const plan=group(t('Projektbudgets','Project budgets'),1);
   node(plan,'small',t('Für alle Mitglieder dieses Buchs, über alle Jahre. Für die Zuordnung wähle das Buchungsjahr.','Shared with book members across all years. Choose the transaction year to assign expenses.'));
   function edit(parent,x={}){
-   const row=bar(parent),name=field(row,t('Projekt','Project'),'text',x.name||''),budget=number(row,t('Budget (€)','Budget (€)'),x.budget?price(x.budget):'',.01,'.01');
+   const row=bar(parent),name=field(row,t('Projekt','Project'),'text',x.name||''),budget=number(row,priced(t('Budget (€)','Budget (€)')),x.budget?price(x.budget):'',.01,'.01');
    act(parent,t('Budget speichern','Save budget'),()=>save('project',{id:x.id||'',name:name.value,budget:cents(budget.value)}));
   }
   for(const x of d.projects){

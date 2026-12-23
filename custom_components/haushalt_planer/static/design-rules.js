@@ -1336,7 +1336,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.89.4 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.89.5 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1494,7 +1494,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.89.4: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.89.5: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2135,7 +2135,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.89.4: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.89.5: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2389,7 +2389,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.89.4 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.89.5 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -2636,4 +2636,9 @@ export const ROOM_CSS=String.raw`
 :host main .setup-actions .setup-moving:not(#x){display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:8px 20px}
 :host main .setup-moving small{font-size:13px;font-weight:400;color:var(--muted)}
 @media(max-width:480px){:host main .moving-list>.moving-person>select:not(#x#y#z){flex-basis:60%;padding-inline-start:12px;padding-inline-end:32px}:host main .moving-foot button:not(#x){flex:1 1 auto}}
+/* One choice with a sentence below it, between other settings. */
+:host main .setting-choice{display:grid;gap:8px;margin-block:20px}
+:host main .setting-choice>label:not(#x#y){display:grid;gap:8px;margin:0;min-width:0}
+:host main .setting-choice>label>select:not(#x#y){width:100%;margin:0}
+:host main .setting-choice>small:not(#x){margin:0;line-height:1.45;color:var(--muted)}
 `;

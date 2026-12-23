@@ -2,6 +2,27 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.89.5
+
+Alltagshub zeigt eure eigene Währung, und beim Auto gehen auch Meilen und Gallonen.
+
+### Handlungsbedarf
+
+- **Fahrzeuge:** Nur wenn euer Home Assistant Meilen nutzt: Die Fahrzeuge zeigen jetzt ebenfalls Meilen. Ältere Einträge gelten wie bisher beschriftet als Kilometer und Liter und werden umgerechnet. Habt ihr dort trotzdem Meilen oder Gallonen eingetragen, wählt unter Einheiten für Fahrzeuge Kilometer, dann seht ihr eure alten Zahlen wieder.
+
+### Neu
+
+- **Währung:** Beträge erscheinen in der Währung eures Home Assistant, zum Beispiel in australischen Dollar oder schwedischen Kronen. Unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung könnt ihr auch selbst eine von 68 Währungen wählen. Vorhandene Beträge bleiben gleich und werden nicht umgerechnet.
+- **Fahrzeuge:** Wählt Kilometer und Liter, Meilen und US-Gallonen mit mpg oder Meilen und Liter mit britischen mpg. Elektroautos zeigen mi/kWh. Vorhandene Einträge werden passend angezeigt, und ihr könnt jederzeit wechseln.
+
+### Verbessert
+
+- **Belege:** Zeichen für Dollar, Pfund, Kronen und weitere Währungen werden erkannt, ebenso Gallonen auf Tankbelegen. Mit US-Einheiten steht der Monat im Datum vorn.
+
+### Behoben
+
+- **Fahrzeuge:** Ein Kilometerstand-Sensor, der in Meilen zählt, wird jetzt richtig umgerechnet. Bisher galt seine Zahl als Kilometer.
+
 ## 0.89.4
 
 Medikamente, ein Zyklustagebuch, eigene To-do-Listen und eine Anzeige am Bett. Kassenbons werden auch aus größerer Entfernung gelesen und zeigen, wie sich Preise ändern.

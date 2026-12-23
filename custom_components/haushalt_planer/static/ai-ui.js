@@ -1,4 +1,5 @@
-import {suggestModeSwitch} from './design-rules.js?v=0.89.4';
+import {priced} from './money.js?v=0.89.5';
+import {suggestModeSwitch} from './design-rules.js?v=0.89.5';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
@@ -268,7 +269,7 @@ function render(p,s,t,locale){
   }
   if(mode==='meals'){
    const fields=el(p,'details');fields.className='ai-plan-constraints';fields.append(el(p,'summary',t('Anzahl, Kochzeit & Budget','Number, cooking time & budget')));
-   for(const [key,title,placeholder] of [['count',t('Anzahl Mahlzeiten','Number of meals'),'3'],['minutes',t('Max. Kochzeit (Min.)','Max. cooking time (min)'),'30'],['budget',t('Budget (optional)','Budget (optional)'),'30 EUR'],['stock',t('Vorhandene Zutaten','Available ingredients'),'Reis / rice']]){
+   for(const [key,title,placeholder] of [['count',t('Anzahl Mahlzeiten','Number of meals'),'3'],['minutes',t('Max. Kochzeit (Min.)','Max. cooking time (min)'),'30'],['budget',t('Budget (optional)','Budget (optional)'),priced('30 EUR')],['stock',t('Vorhandene Zutaten','Available ingredients'),'Reis / rice']]){
     const label=el(p,'label',title),field=el(p,'input');field.type=key==='count'||key==='minutes'?'number':'text';if(field.type==='number'){field.min='1';field.max=key==='count'?'7':'1440';field.step='1'}field.maxLength=key==='stock'?500:100;field.placeholder=placeholder;field.value=s.plan[key]||'';field.disabled=s.busy;field.addEventListener('input',()=>{s.plan[key]=field.value;s.result=null;sync()});label.append(field);fields.append(label);
    }
    details.append(fields);

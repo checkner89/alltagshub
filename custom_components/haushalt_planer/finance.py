@@ -2,8 +2,7 @@
 from copy import deepcopy
 from .private_records import text, identifier, user_id, members, can_access, require, expected_revision, integer, day
 
-# Initial currency support explicitly restricted to two-decimal EUR.
-CURRENCIES=("EUR",)
+from .currency import CURRENCIES
 
 def read_finance(data,user):
     return [deepcopy(p) for p in data.get("books",{}).values() if can_access(p,user)]

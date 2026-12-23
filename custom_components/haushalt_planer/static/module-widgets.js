@@ -1,9 +1,10 @@
 // Start page widgets for modules that had none. Like all studio widgets they read the snapshot that
 // this account may see anyway. Money and family records stay out on purpose: both live behind their
 // own access check, and a start page is often open on a tablet everyone walks past.
-import {displayDate} from './design-system.js?v=0.89.4';
-import {effectiveReminderDate} from './organization-ui.js?v=0.89.4';
-import {paintAvatar} from './person-photo.js?v=0.89.4';
+import {distance,distanceUnit} from './units.js?v=0.89.5';
+import {displayDate} from './design-system.js?v=0.89.5';
+import {effectiveReminderDate} from './organization-ui.js?v=0.89.5';
+import {paintAvatar} from './person-photo.js?v=0.89.5';
 
 export const MODULE_WIDGETS=Object.freeze({
  reminders:{group:'organize',icon:'notifications',size:'m',route:'notifications',module:'reminders',settings:['limit']},
@@ -130,7 +131,7 @@ export function moduleRenderers(p,t,k){
   vehicles(size,s,body){
    const cars=data.vehicles||[],due=cars.flatMap(c=>(c.services||[]).filter(x=>x.state!=='ok'));
    if(size==='s'){body.append(metric(due.length,t('Wartungen fällig','services due')));return}
-   const km=n=>Number(n).toLocaleString(t('de-DE','en-GB'))+' km',ul=list();
+   const km=n=>distance(n).toLocaleString(t('de-DE','en-GB'))+' '+distanceUnit(),ul=list();
    for(const c of cars.slice(0,size==='m'?2:6)){
     const next=(c.services||[]).find(x=>x.state!=='ok')||(c.services||[]).find(x=>x.next_date||x.next_odometer!=null);
     const when=next&&(next.state==='overdue'?t('überfällig','overdue'):next.next_date?displayDate(next.next_date):t('bei ','at ')+km(next.next_odometer));

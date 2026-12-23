@@ -15,13 +15,14 @@ from xml.etree import ElementTree
 
 from .private_records import require, expected_revision, text
 from .finance import categorize
+from .currency import CURRENCIES, SIGNS
 
 MAX_BYTES = 2 * 1024 * 1024
 MAX_ROWS = 5000
 DEFAULT_CATEGORY = "Bank"
 
 DATE_HEADERS = ("buchungstag", "buchungsdatum", "datum", "date", "booking date", "valuta", "wertstellung", "value date", "transaction date")
-AMOUNT_HEADERS = ("betrag", "betrag (eur)", "betrag in eur", "umsatz", "amount", "betrag (€)", "amount (eur)")
+AMOUNT_HEADERS = ("betrag", "betrag (eur)", "betrag in eur", "umsatz", "amount", "betrag (€)", "amount (eur)", "amount (usd)", "amount (gbp)", "betrag (chf)", "betrag in chf")
 DEBIT_HEADERS = ("soll", "ausgang", "debit", "lastschrift")
 CREDIT_HEADERS = ("haben", "eingang", "credit", "gutschrift")
 TEXT_HEADERS = ("verwendungszweck", "buchungstext", "beschreibung", "description", "purpose", "details", "vorgang")
@@ -33,9 +34,12 @@ def _norm(value):
     return " ".join(str(value or "").replace("﻿", "").strip().strip('"').casefold().split())
 
 
+MARKS = re.compile(r"[\s\xa0]|" + SIGNS + "|" + "|".join(CURRENCIES), re.I)
+
+
 def parse_amount(value):
     """German and English money text to integer cents. '1.234,56' and '1,234.56' both work."""
-    s = str(value or "").strip().replace("−", "-").replace("€", "").replace("EUR", "").replace(" ", "").replace("\xa0", "")
+    s = MARKS.sub("", str(value or "").replace("−", "-"))
     if not s:
         return None
     negative = s.startswith("-") or s.endswith("-") or (s.startswith("(") and s.endswith(")"))

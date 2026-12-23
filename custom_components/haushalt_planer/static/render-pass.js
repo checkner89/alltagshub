@@ -1,6 +1,8 @@
-import {measureViewport} from './mobile-ui.js?v=0.89.4';
-import {wallStands,redrawWall} from './wall-ui.js?v=0.89.4';
-import {noteRedraw} from './device-ui.js?v=0.89.4';
+import {setCurrency,currencyFor} from './money.js?v=0.89.5';
+import {setUnits,unitsFor} from './units.js?v=0.89.5';
+import {measureViewport} from './mobile-ui.js?v=0.89.5';
+import {wallStands,redrawWall} from './wall-ui.js?v=0.89.5';
+import {noteRedraw} from './device-ui.js?v=0.89.5';
 // Installed last, so it surrounds every other render step. It keeps one redraw cheap:
 // sizes are measured once before anything changes, and a standing wall display is drawn on its own.
 // Full redraws are timed on this device only, at most once every ten seconds, for the automatic calm mode.
@@ -9,6 +11,8 @@ export function installRenderPass(Panel,locale){
  let timed=0;
  Panel.prototype.render=function(...args){
   if(this.renderPass)return render.apply(this,args);
+  setUnits(unitsFor(this.data?.preferences?.units,this.hass?.config));
+  setCurrency(currencyFor(this.data?.preferences?.currency,this.hass?.config?.currency));
   if(wallStands(this)&&redrawWall(this,locale))return;
   const win=this.ownerDocument?.defaultView,now=()=>win.performance.now();
   const time=this.isConnected&&this.data&&!this.ownerDocument.hidden&&win?.requestAnimationFrame&&win.performance&&(!timed||now()-timed>10000);

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.89.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.89.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -642,9 +642,9 @@ Turn on **Vehicles & fuel log** under **Settings → General → Household → M
 
 Use the **Customize page** gear to reorder the vehicle overview, maintenance and fuel log. Hide sections with the eye button or add widgets. **Done** saves the layout for your account and screen size. The vehicle selector remains available.
 
-- **Add a vehicle:** name, number plate and fuel (petrol, diesel, electric, LPG, CNG, hydrogen). Optionally pick an odometer sensor from Home Assistant, for example from your car maker's integration. Alltagshub then shows the odometer live.
+- **Add a vehicle:** name, number plate and fuel (petrol, diesel, electric, LPG, CNG, hydrogen). Optionally pick an odometer sensor from Home Assistant, for example from your car maker's integration. Alltagshub then shows the odometer live. Prefer miles and gallons? See [Currency and units](#currency-and-units).
 - **Add a fuel up:** date, odometer, quantity, amount, full or partial fill, optionally station and note. Consumption is calculated from full tank to full tank. Partial fills count towards the next full fill. Mark a vehicle's first fill as **First fill**. The card shows odometer, average consumption, cost of the last twelve months and average price.
-- **Maintenance:** templates for oil change, service inspection, roadworthiness test, tyre change and brake fluid. Each item can be due by months, kilometres or both. The next due date follows from the last time it was done. Up to 30 days or 1,000 km before, it shows **Due soon**, after that **Overdue**. Due items also appear under **Notifications**. **Done** takes today's date and the current odometer.
+- **Maintenance:** templates for oil change, service inspection, roadworthiness test, tyre change and brake fluid. Each item can be due by months, distance or both. The next due date follows from the last time it was done. Up to 30 days or 1,000 km (about 620 miles) before, it shows **Due soon**, after that **Overdue**. Due items also appear under **Notifications**. **Done** takes today's date and the current odometer.
 - **History:** A chart shows **Consumption**, **Price** or **Cost** for the last twelve months. Tap a point or bar for the exact value. **Values as a table** lists all numbers. Consumption appears after three full fill ups, the others after two fuel ups. The start page has the same chart as the widget **Fuel history**, where you choose vehicle and chart.
 - **Finance:** With the finance module on, turn on **Also book fuel ups in a finance book** per vehicle. When you add a fuel up you pick one of your finance books; it is booked there as an expense in the category Car.
 - **Permissions:** All household members can add fuel ups and mark maintenance as done. Adding vehicles, editing and deleting entries is for administrators.
@@ -832,7 +832,7 @@ The cycle diary belongs to one person alone. Turn on **Cycle diary** under **Set
 
 Manage → Finances. The chosen finance book and **Add booking** come first. Create another book from the book choice with **+ Create new finance book**. Select a month and record income or expenses with date, category, amount and planned or booked status. Manage budgets, savings goals and contracts. Enter provider, reference, interval, next due date and optionally **Cancel by**. Advance a contract due date without creating an entry.
 
-**Expense sharing:** In a shared household book, the owner can split booked expenses equally, by fixed euro amounts or by percentage. Choose the payer and participants. Balances and recorded settlements are visible to the members of that book. Record payments only after they happen. Remove related splits before changing a booking amount or removing a participant. Private JSON exports include a pseudonymised shared ledger archive for reference, but keep it inactive when restoring a private book. Share the restored book deliberately, then use Restore expense sharing to map each archived participant to a different authorized member and confirm. Monthly expense comparison shows booked category totals and changes from the previous month. Under Financial planning, review possible recurring expenses and use them as a draft template. Planned cash flow excludes contracts and templates until they become planned bookings; it is not a live bank balance. Enter the opening balance for the selected month to see projected month-end balances.
+**Expense sharing:** In a shared household book, the owner can split booked expenses equally, by fixed amounts or by percentage. Choose the payer and participants. Balances and recorded settlements are visible to the members of that book. Record payments only after they happen. Remove related splits before changing a booking amount or removing a participant. Private JSON exports include a pseudonymised shared ledger archive for reference, but keep it inactive when restoring a private book. Share the restored book deliberately, then use Restore expense sharing to map each archived participant to a different authorized member and confirm. Monthly expense comparison shows booked category totals and changes from the previous month. Under Financial planning, review possible recurring expenses and use them as a draft template. Planned cash flow excludes contracts and templates until they become planned bookings; it is not a live bank balance. Enter the opening balance for the selected month to see projected month-end balances.
 
 **Forms:** a booking, budget, contract or recurring booking opens on its own with its own title, without backup, export and access management. The cursor is in the first field. An invalid amount such as "12.345" is explained right at the field, the cursor moves there and all other input stays. The hint disappears after the correction. An untouched form closes without a question and focus returns to the button that opened it. An empty book shows one start hint instead of empty charts. Savings goals show the percentage and "Goal reached", also above 100 %.
 
@@ -871,6 +871,19 @@ The phone dock remains visible in regular settings. Leaving with unsaved edits r
 ### Languages
 
 Alltagshub follows the language of your Home Assistant profile (Profile → Language): German, English, French, Dutch, Polish, Danish, Spanish, Italian or Swedish. Every account can use its own language; shared data stays the same. Task names, recipes and other entries you type yourself are not translated. Assist answers and push reminders are available in all nine languages. Push reminders follow the HA language by default; each member can pick a fixed language in their push reminder settings under Settings → Members.
+
+### Currency and units
+
+Alltagshub uses the currency and units you set in Home Assistant under **Settings → System → General**. To choose differently, open **Settings → General → Household → Modules & time tracking**:
+
+- **Currency:** 68 currencies, for example euros, Swiss francs, British pounds, US, Canadian and Australian dollars, or Swedish, Norwegian and Danish kroner. It applies to shopping, receipts, pocket money, inventory, finances and vehicles. Amounts already entered stay the same and are not converted.
+- **Vehicle units:** kilometres with litres and l/100 km, miles with US gallons and mpg, or miles with litres and UK mpg. Electric cars show kWh/100 km or mi/kWh. This choice appears when the vehicles module is on. You can switch at any time: existing entries are shown to match, nothing is lost. Before 0.89.5 all fields counted in kilometres and litres. If you typed miles or gallons there anyway, choose kilometres to see your old numbers, and correct them before you switch.
+
+![Choose currency and vehicle units](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-currency-units.png)
+
+An odometer sensor may count in kilometres or miles, Alltagshub reads its unit. With US units, a receipt date such as 12/11/2026 is read as 11 December.
+
+Good to know: Some currencies are used without cents, for example yen or forint. Check the amounts after scanning such a receipt. Spritmonitor receives kilometres and litres, and the currency of the fuel ups already stored there. If you do not pay in euros, enter your first fuel up at Spritmonitor itself before you link the car.
 
 ### Supporting Alltagshub
 

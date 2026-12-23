@@ -1,7 +1,8 @@
 // What was bought where, how often and for how much. Reads the confirmed purchases and receipts of the household.
-import {displayDate} from './design-system.js?v=0.89.4';
-import {unitName} from './household-tools.js?v=0.89.4';
-import {fuelChart,fuelTable} from './fuel-chart.js?v=0.89.4';
+import {formatMoney} from './money.js?v=0.89.5';
+import {displayDate} from './design-system.js?v=0.89.5';
+import {unitName} from './household-tools.js?v=0.89.5';
+import {fuelChart,fuelTable} from './fuel-chart.js?v=0.89.5';
 
 const states=new WeakMap();
 const PAGE=10;
@@ -28,7 +29,7 @@ export function renderShoppingStats(p,t){
  const main=p.shadowRoot?.querySelector('main');
  if(p.tab!=='shopping'||!main||!p.data?.shopping_budget||p.data.access?.restricted||p.demoActive||p.shoppingSource&&p.shoppingSource!=='local'||main.querySelector('.shopping-stats'))return;
  const who=p.hass?.user?.id+'|'+p.accessEpoch;let s=states.get(p);if(!s||s.who!==who)states.set(p,s={who,open:false,months:3,sort:'cents',all:false,data:null,key:'',error:false,opened:new Set()});
- const locale=t('de-DE','en-GB'),money=c=>new Intl.NumberFormat(locale,{style:'currency',currency:'EUR'}).format((c||0)/100),times=(n,one,many)=>n+' '+(n===1?one:many);
+ const locale=t('de-DE','en-GB'),money=c=>formatMoney((c||0)/100,locale),times=(n,one,many)=>n+' '+(n===1?one:many);
  const box=el(p,'details',null,'shopping-budget shopping-stats'),body=el(p,'div',null,'shopping-stats-body');box.open=s.open;
  box.append(el(p,'summary',t('Einkaufsstatistik','Shopping statistics')),body);main.append(box);
  const choice=(label,entries,current,run)=>{const row=el(p,'div',null,'segmented');row.setAttribute('role','group');row.setAttribute('aria-label',label);for(const [value,text] of entries){const b=button(p,text,()=>run(value));b.setAttribute('aria-pressed',String(value===current));row.append(b)}return row};

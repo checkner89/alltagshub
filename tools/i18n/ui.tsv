@@ -3249,12 +3249,10 @@ Split method	Mode de répartition	Verdeelmethode
 Equal	À parts égales	Gelijk
 Fixed amounts in EUR	Montants fixes en EUR	Vaste bedragen in EUR
 Percentage	Pourcentage	Percentage
-Equal: 1 for participants, blank for others. Otherwise enter euros or percentages with up to two decimals.	À parts égales : 1 pour les participants, vide pour les autres. Sinon, saisis des euros ou des pourcentages avec deux décimales au plus.	Gelijk: 1 voor deelnemers, leeg voor anderen. Voer anders euro’s of percentages in met hooguit twee decimalen.
 Split expense	Répartir la dépense	Uitgave verdelen
 Have you reviewed your monthly budget?	As-tu vérifié ton budget mensuel ?	Heb je je maandbudget gecontroleerd?
 Assign each participant uniquely.	Attribue chaque participant une seule fois.	Wijs elke deelnemer één keer toe.
 Restore archived expense sharing for this book?	Restaurer le partage des dépenses archivé pour ce livre ?	Gearchiveerde kostenverdeling voor dit boek herstellen?
-Enter an amount in euros.	Saisis un montant en euros.	Voer een bedrag in euro’s in.
 Remove expense split?	Supprimer la répartition de la dépense ?	Kostenverdeling verwijderen?
 Delete settlement?	Supprimer le règlement ?	Verrekening verwijderen?
 Choose two different people and a date.	Choisis deux personnes différentes et une date.	Kies twee verschillende personen en een datum.
@@ -3266,7 +3264,6 @@ e.g. Water plants	p. ex. Arroser les plantes	bijv. Planten water geven
 e.g. Milk	p. ex. Lait	bijv. Melk
 Practice task	Tâche d’entraînement	Oefentaak
 Sample item	Article d’exemple	Voorbeeldartikel
-Practice amount in euros	Montant d’entraînement en euros	Oefenbedrag in euro’s
 Calculate example	Calculer l’exemple	Voorbeeld berekenen
 Remaining budget	Budget restant	Resterend budget
 One practice star!	Une étoile d’entraînement !	Eén oefenster!
@@ -5717,3 +5714,16 @@ Too many people.	Trop de personnes.	Te veel personen.
 Too many tasks.	Trop de tâches.	Te veel taken.
 At most 100 rewards are possible.	100 récompenses au maximum.	Maximaal 100 beloningen mogelijk.
 At most 2000 recipes are possible.	2000 recettes au maximum.	Maximaal 2000 recepten mogelijk.
+Applies to all amounts. Existing amounts stay the same and are not converted.	S’applique à tous les montants. Les montants existants restent les mêmes et ne sont pas convertis.	Geldt voor alle bedragen. Bestaande bedragen blijven gelijk en worden niet omgerekend.
+Practice amount	Montant d’exercice	Oefenbedrag
+Currency	Devise	Valuta
+Vehicle units	Unités pour les véhicules	Eenheden voor voertuigen
+Kilometres, litres and l/100 km	Kilomètres, litres et l/100 km	Kilometers, liters en l/100 km
+Miles, US gallons and mpg	Miles, gallons US et mpg	Mijlen, Amerikaanse gallons en mpg
+Miles, litres and UK mpg	Miles, litres et mpg britanniques	Mijlen, liters en Britse mpg
+You can switch at any time, existing entries are shown to match.	Tu peux changer à tout moment, les entrées existantes s’affichent en conséquence.	Je kunt op elk moment wisselen, bestaande gegevens worden passend getoond.
+Every … miles (0 = off)	Tous les … miles (0 = désactivé)	Elke … mijl (0 = uit)
+Trip distance (miles)	Distance parcourue (miles)	Gereden afstand (mijl)
+gallons	gallons	gallons
+Enter an amount like 12.50.	Saisis un montant comme 12,50.	Voer een bedrag in zoals 12,50.
+Equal: 1 for participants, blank for others. Otherwise enter amounts or percentages with up to two decimals.	À parts égales : 1 pour les participants, vide pour les autres. Sinon, saisis des montants ou des pourcentages avec deux décimales au plus.	Gelijk: 1 voor deelnemers, leeg voor anderen. Voer anders bedragen of percentages in met hooguit twee decimalen.
