@@ -5133,6 +5133,7 @@ for(const lang of ['de','en'])await test(lang+' 0.89 room display settings and t
 
 for(const lang of ['de','en'])await test(lang+' 0.89 widgets for medicines, reminders, rooms, recipes, meals, inventory, vehicles and who does what',async()=>{
  const page=await browser.newPage({viewport:{width:1024,height:900}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{window.sizeErrors=[];addEventListener('error',e=>window.sizeErrors.push(e.message))});
  const ids=['medicine','reminders','approvals','balance','meal-week','recipe-idea','rooms','inventory','vehicles'];
  try{
   await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});
@@ -5152,8 +5153,12 @@ for(const lang of ['de','en'])await test(lang+' 0.89 widgets for medicines, remi
   await box('reminders').getByRole('button',{name:tr('Erledigt: ','Done: ')}).click();await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='reminder_done'&&x.id==='q'));
   // Small cards keep their titles whole.
   await page.evaluate(()=>{const p=window.panel;for(const k of Object.keys(p.dashboardLayout.studio))p.dashboardLayout.studio[k]=p.dashboardLayout.studio[k].map(x=>({...x,size:'s'}));p.render()});
-  for(const width of [320,390,1024]){await page.setViewportSize({width,height:844});await noOverflow(page);assert.deepEqual(await page.locator('.studio-widget h3').evaluateAll(n=>n.filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent)),[])}
-  assert.deepEqual(errors,[]);
+  for(const width of [320,390,1024]){await page.setViewportSize({width,height:844});
+   // The grid follows the new size one frame later. Measuring before that sees the old columns in the new window.
+   await page.waitForFunction(device=>window.panel.shadowRoot.querySelector('.studio-grid')?.dataset.studioDevice===device,width<768?'mobile':'desktop');
+   await noOverflow(page);assert.deepEqual(await page.locator('.studio-widget h3').evaluateAll(n=>n.filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent)),[])}
+  // Safari reports a redraw inside a size observer as a page error, Chromium only as a window error.
+  assert.deepEqual(await page.evaluate(()=>window.sizeErrors),[]);assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
 

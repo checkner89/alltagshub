@@ -89,7 +89,8 @@ export function fuelChart(p,t,vehicle,metric,{height=190,rows=fuelSeries(vehicle
  };
  box.append(tip,live);draw(320);
  const Observer=doc.defaultView?.ResizeObserver;
- if(Observer)new Observer(([entry])=>{const width=Math.floor(entry.contentRect.width);if(width>=160)draw(width)}).observe(box);
+ // The chart sets the height of the box it watches, so it draws in the next frame and only for a new width.
+ if(Observer){let frame=0,wanted=0,drawn=0;new Observer(([entry])=>{wanted=Math.floor(entry.contentRect.width);if(wanted>=160&&!frame)frame=doc.defaultView.requestAnimationFrame(()=>{frame=0;if(wanted>=160&&wanted!==drawn)draw(drawn=wanted)})}).observe(box)}
  return box;
 }
 
