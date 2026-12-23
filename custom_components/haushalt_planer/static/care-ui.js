@@ -1,6 +1,7 @@
 // Medicines: today's doses, medicines taken when needed, stock and who may see what. The data has
 // its own endpoint and never enters the household snapshot, so this file keeps it only in memory.
 // Alltagshub reminds. It does not judge doses and knows no active ingredients.
+import {serverMessage} from './server-messages.js?v=0.89.4';
 import {displayDate} from './design-system.js?v=0.89.4';
 import {rowMenu} from './menu-ui.js?v=0.89.4';
 import {el,button} from './wall-widgets.js?v=0.89.4';
@@ -19,13 +20,13 @@ function accept(p,r,result){r.list=result?.medicines||[];if(result?.phones){r.ph
 export function loadCare(p,force=false){
  const r=record(p);if(!careOn(p)||r.pending||!force&&Date.now()-r.at<TTL)return r.pending;
  r.pending=p.request('care',{action:'list'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.list);accept(p,r,x);if(JSON.stringify(r.list)!==before&&!r.draft&&!p.activeDialog)p.render()})
-  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=e?.message||String(e);if(!r.list){r.list=[];r.failed=true;p.render()}}).finally(()=>{r.pending=null});
+  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=serverMessage(p,e);if(!r.list){r.list=[];r.failed=true;p.render()}}).finally(()=>{r.pending=null});
  return r.pending;
 }
 async function send(p,t,payload,notice=''){
  const r=record(p);if(p.busy)return false;p.busy=true;r.error='';
  try{const result=await p.request('care',payload);if(records.get(p)!==r)return false;accept(p,r,result);p.notice=notice;return true}
- catch(e){const message=e?.message||String(e);if(message==='too_early')return 'early';r.error=message;return false}
+ catch(e){const message=serverMessage(p,e);if(message==='too_early')return 'early';r.error=message;return false}
  finally{p.busy=false;p.render()}
 }
 const doseLine=x=>[x.dose,x.person_name].filter(Boolean).join(' · ');
@@ -97,7 +98,7 @@ function planRow(p,t,r,m){
  const edit=label(button(p,t('Bearbeiten','Edit'),()=>{r.draft=toDraft(m);p.render()}),t('Bearbeiten: ','Edit: ')+m.name);
  const items=[];
  if(m.stock!==null){const add=button(p,t('Vorrat auffüllen','Add stock'),()=>{r.stock={id:m.id,amount:''};p.render();p.shadowRoot.querySelector('.care-stock input')?.focus({preventScroll:true})});add.dataset.menuIcon='add';items.push(add)}
- const log=button(p,t('Verlauf','History'),async()=>{r.log={id:m.id,rows:null};p.render();try{const x=await p.request('care',{action:'history',id:m.id});if(r.log?.id===m.id)r.log.rows=x.log||[]}catch(e){r.log=null;r.error=e?.message||String(e)}p.render()});log.dataset.menuIcon='clock';items.push(log);
+ const log=button(p,t('Verlauf','History'),async()=>{r.log={id:m.id,rows:null};p.render();try{const x=await p.request('care',{action:'history',id:m.id});if(r.log?.id===m.id)r.log.rows=x.log||[]}catch(e){r.log=null;r.error=serverMessage(p,e)}p.render()});log.dataset.menuIcon='clock';items.push(log);
  actions.append(edit,rowMenu(p,t('Weitere Aktionen: ','More actions: ')+m.name,items));row.append(actions);
  if(r.stock?.id===m.id){
   const form=el(p,'form',null,'care-given care-stock'),input=el(p,'input'),field=el(p,'label',t('Neue Packung mit','New pack with'));input.type='number';input.min='0.25';input.max='10000';input.step='0.25';input.required=true;input.inputMode='decimal';input.value=r.stock.amount;field.append(input);

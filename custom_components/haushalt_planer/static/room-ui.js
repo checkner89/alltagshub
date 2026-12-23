@@ -2,6 +2,7 @@
 // is time to get up, for older people a large clock with appointments, medicines and a button that
 // calls the family. It runs inside the wall mode, which brings the wake lock, the full screen and
 // the PIN for leaving.
+import {serverMessage} from './server-messages.js?v=0.89.4';
 import {el,button} from './wall-widgets.js?v=0.89.4';
 import {eventsOn,nextDay} from './tomorrow-ui.js?v=0.89.4';
 
@@ -35,7 +36,7 @@ export function loadRoom(p,force=false){
  const r=roomRecord(p),day=zoned(p).day,ttl=r.view?.call?CALL_TTL:TTL;
  if(r.pending||!force&&Date.now()-r.at<ttl&&(!r.view||r.view.date===day||Date.now()-r.at<CALL_TTL))return;
  r.pending=true;
- p.request('care',{action:'room_read',person:r.id}).then(x=>{if(alive(p,r)){r.view=x;r.offline=false;r.error=''}}).catch(e=>{if(alive(p,r)){r.offline=true;if(!r.view)r.error=e?.message||String(e)}})
+ p.request('care',{action:'room_read',person:r.id}).then(x=>{if(alive(p,r)){r.view=x;r.offline=false;r.error=''}}).catch(e=>{if(alive(p,r)){r.offline=true;if(!r.view)r.error=serverMessage(p,e)}})
   .finally(()=>{r.pending=false;r.at=Date.now();if(!alive(p,r))return;clearTimeout(r.poll);if(r.view?.call)r.poll=setTimeout(()=>{if(alive(p,r))loadRoom(p,true)},CALL_TTL);if(roomKey(p)!==r.drawn)p.render()});
 }
 // Everything the picture depends on. An e-ink screen is only redrawn when this changes.
@@ -52,7 +53,7 @@ const PARTS=[['Es ist Nacht','It is night'],['Es ist Vormittag','It is morning']
 async function act(p,r,payload){
  if(r.busy)return;r.busy=true;
  try{const x=await p.request('care',payload);if(alive(p,r)){r.view=x;r.at=Date.now();r.error='';r.offline=false}}
- catch(e){if(alive(p,r))r.error=e?.message||String(e)}
+ catch(e){if(alive(p,r))r.error=serverMessage(p,e)}
  finally{r.busy=false;if(alive(p,r))p.render()}
 }
 // ---- calling for help ------------------------------------------------------------------------------
@@ -159,7 +160,7 @@ export function bindRooms(p,t,host,start){
  if(!host||!p.hass?.user?.is_admin||!p.data?.settings_unlocked||host.querySelector('[data-room-settings]'))return;
  let s=drafts.get(p);if(!s){s={rooms:null,phones:[],id:'',draft:null,error:'',note:'',open:false};drafts.set(p,s)}
  const box=el(p,'details',null,'wall-experience-editor room-settings');box.dataset.roomSettings='';box.open=s.open;host.append(box);
- const send=async payload=>{s.error='';try{const x=await p.request('care',{...payload,...(p.token?{token:p.token}:{})});s.rooms=x.rooms;s.phones=x.phones||[];return true}catch(e){s.error=e?.message||String(e);return false}finally{draw()}};
+ const send=async payload=>{s.error='';try{const x=await p.request('care',{...payload,...(p.token?{token:p.token}:{})});s.rooms=x.rooms;s.phones=x.phones||[];return true}catch(e){s.error=serverMessage(p,e);return false}finally{draw()}};
  const people=()=>p.data?.people||[];
  const hold=(node,set,again)=>{for(const type of ['input','change'])node.addEventListener(type,e=>{e.stopPropagation();set();if(s.error){s.error='';box.querySelector('.error')?.remove()}if(again&&type==='change'){draw();box.querySelector('[data-room="'+node.dataset.room+'"]')?.focus({preventScroll:true})}});return node};
  function form(person){

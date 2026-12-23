@@ -1,8 +1,10 @@
 // Cycle diary: calendar, daily entry, evaluation, sharing in parts and settings.
 // The data has its own endpoint and stays in memory only: never in localStorage, never in the
 // household snapshot. Every date in the future is an estimate and is shown as one.
+import {serverMessage} from './server-messages.js?v=0.89.4';
 import {displayDate} from './design-system.js?v=0.89.4';
 import {fuelChart,fuelTable} from './fuel-chart.js?v=0.89.4';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.89.4';
 import {rowMenu} from './menu-ui.js?v=0.89.4';
 import {installOwnPage,scopeOf} from './own-page.js?v=0.89.4';
 import {el,button} from './wall-widgets.js?v=0.89.4';
@@ -15,7 +17,7 @@ const between=(a,b)=>Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00
 const label=(b,text)=>{b.setAttribute('aria-label',text);return b};
 
 // ---- words -----------------------------------------------------------------------------------------
-const FLOW=[[0,'Keine','None'],[1,'Schmierblutung','Spotting'],[2,'Leicht','Light'],[3,'Mittel','Medium'],[4,'Stark','Heavy']];
+const FLOW=[[0,'Keine','No bleeding'],[1,'Schmierblutung','Spotting'],[2,'Leicht','Light bleeding'],[3,'Mittel','Medium bleeding'],[4,'Stark','Heavy bleeding']];
 const FEEL=[[1,'Sehr schlecht','Very bad'],[2,'Schlecht','Bad'],[3,'Mittel','So-so'],[4,'Gut','Good'],[5,'Sehr gut','Very good']];
 const ENERGY=[[1,'Sehr wenig','Very low'],[2,'Wenig','Low'],[3,'Mittel','So-so'],[4,'Viel','High'],[5,'Sehr viel','Very high']];
 const MOODS=[['calm','Ausgeglichen','Balanced'],['happy','Fröhlich','Happy'],['energetic','Voller Tatendrang','Full of drive'],['sensitive','Empfindlich','Sensitive'],['sad','Traurig','Sad'],['irritable','Gereizt','Irritable'],['anxious','Ängstlich','Anxious'],['stressed','Gestresst','Stressed'],['unfocused','Unkonzentriert','Unfocused'],['lonely','Einsam','Lonely']];
@@ -27,26 +29,26 @@ const TESTS=[['ovulation_no','Eisprungtest negativ','Ovulation test negative'],[
 const TRACK=[['moods','Stimmung','Mood'],['body','Beschwerden','Symptoms'],['energy','Energie','Energy'],['sleep','Schlaf','Sleep'],['intimate','Intimes','Intimacy'],['mucus','Zervixschleim','Cervical fluid'],['temp','Aufwachtemperatur','Waking temperature'],['tests','Tests','Tests']];
 const MODES=[['track','Zyklus beobachten','Follow my cycle'],['hormonal','Ich verhüte hormonell','I use hormonal contraception'],['pregnant','Ich bin schwanger','I am pregnant'],['pause','Pause ohne Schätzung','Pause without estimates']];
 const PARTS=[['period','Periode und Zyklustag','Period and cycle day'],['fertile','Fruchtbare Tage','Fertile days'],['feeling','Wie es dir geht','How you feel'],['body','Beschwerden','Symptoms']];
-const PHASES={period:['Periode','Period'],middle:['Zwischen den Perioden','Between periods'],before:['Kurz vor der Periode','Shortly before the period'],fertile:['Fruchtbare Tage (geschätzt)','Fertile days (estimate)'],late:['Später als geschätzt','Later than estimated'],none:['Keine Schätzung','No estimate']};
+const PHASES={period:['Periode','Menstrual period'],middle:['Zwischen den Perioden','Between periods'],before:['Kurz vor der Periode','Shortly before the period'],fertile:['Fruchtbare Tage (geschätzt)','Fertile days (estimate)'],late:['Später als geschätzt','Later than estimated'],none:['Keine Schätzung','No estimate']};
 const word=(t,list,id)=>{const x=list.find(x=>x[0]===id);return x?t(x[1],x[2]):''};
 
 // ---- talking to the server ---------------------------------------------------------------------------
 function accept(p,r,x){
  r.view=x;r.at=Date.now();r.error='';if(x.key)r.key=x.key;
- if(x.locked){r.key='';r.draft=null;r.dirty=false}
+ if(x.locked){Object.assign(r,{key:'',draft:null,dirty:false,form:null,formDirty:false,tab:'calendar'})}
  if(!r.month)r.month=x.today.slice(0,7);if(!r.day)r.day=x.today;
  if(x.diary&&!r.dirty)r.draft=null;
 }
 function load(p,force=false){
  const r=record(p);if(!on(p)||r.pending||!force&&Date.now()-r.at<TTL)return r.pending;
  r.pending=p.request('cycle',{action:'read',...(r.key?{key:r.key}:{})}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view);accept(p,r,x);if(JSON.stringify(r.view)!==before&&!r.dirty&&!r.formDirty&&!p.activeDialog)p.render()})
-  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=e?.message||String(e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
+  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
  return r.pending;
 }
 async function send(p,payload,notice=''){
  const r=record(p);if(p.busy)return false;p.busy=true;r.error='';
  try{const x=await p.request('cycle',{...payload,...(r.key?{key:r.key}:{})});if(records.get(p)!==r)return false;accept(p,r,x);p.notice=notice;return true}
- catch(e){const message=e?.message||String(e);if(message==='locked'){r.key='';r.view={...r.view,locked:true,diary:undefined};r.dirty=false;r.draft=null}else r.error=message;return false}
+ catch(e){const message=serverMessage(p,e);if(message==='locked'){r.key='';r.view={...r.view,locked:true,diary:undefined};r.dirty=false;r.draft=null}else r.error=message;return false}
  finally{p.busy=false;p.render()}
 }
 
@@ -56,12 +58,11 @@ function face(p,level){
  const mouth={1:'M8 16.5c1.2-2.4 6.8-2.4 8 0',2:'M8.5 15.8c1.2-1.2 5.8-1.2 7 0',3:'M8.5 15h7',4:'M8.5 14.2c1.2 1.4 5.8 1.4 7 0',5:'M8 13.6c1 3.4 7 3.4 8 0z'}[level],span=el(p,'span',null,'cyc-face');
  span.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9.6v.2M15 9.6v.2"/><path d="'+mouth+'"/></svg>';return span;
 }
-const range=(t,x)=>x.from===x.to?displayDate(x.from):displayDate(x.from)+t(' bis ',' to ')+displayDate(x.to);
 function phaseLine(t,state){return state.phase==='late'?t(state.late===1?'1 Tag später als geschätzt':state.late+' Tage später als geschätzt',state.late===1?'1 day later than estimated':state.late+' days later than estimated'):t(...PHASES[state.phase])}
 function nextLine(p,t,view){
  const x=view.forecast?.find(x=>x.start);if(!x)return '';const left=between(view.today,x.start);
  if(view.state.phase==='late')return t('Die Periode kann jederzeit beginnen.','The period may start any day.');
- return t('Nächste Periode ungefähr ','Next period around ')+displayDate(x.start)+(left>0?', '+t(left===1?'in 1 Tag':'in '+left+' Tagen',left===1?'in 1 day':'in '+left+' days'):'');
+ return t('Nächste Periode (geschätzt): ','Next period (estimate): ')+displayDate(x.start)+(left>0?' · '+t(left===1?'noch 1 Tag':'noch '+left+' Tage',left===1?'1 day left':left+' days left'):'');
 }
 
 // One month. The same grid is used for the own diary and for what others released.
@@ -77,19 +78,19 @@ function month(p,t,{at,today,periods=[],forecast=[],days={},picked='',pick=null,
  for(let i=1;i<=count;i++){
   const day=at+'-'+String(i).padStart(2,'0'),entry=days[day],cell=pick?button(p,'',()=>pick(day)):el(p,'span'),said=[displayDate(day)];cell.classList.add('cyc-day');cell.dataset.cycleDay=day;cell.append(el(p,'span',String(i)));
   const bled=entry?.flow>=2||!entry&&periods.some(x=>x[0]<=day&&day<=x[1]),expected=day>=today&&!bled&&forecast.some(x=>x.start&&x.start<=day&&day<=x.end),fertile=forecast.some(x=>x.fertile&&x.fertile[0]<=day&&day<=x.fertile[1]),egg=forecast.some(x=>x.ovulation===day);
-  if(bled){cell.classList.add('is-period');said.push(t('Periode','Period'))}
+  if(bled){cell.classList.add('is-period');said.push(t('Periode','Menstrual period'))}
   else if(entry?.flow===1){cell.classList.add('is-spotting');said.push(t('Schmierblutung','Spotting'))}
-  if(expected){cell.classList.add('is-expected');said.push(t('Periode geschätzt','Period estimated'))}
-  if(fertile&&!bled){cell.classList.add('is-fertile');said.push(t('fruchtbar geschätzt','fertile, estimated'))}
-  if(egg){cell.classList.add('is-ovulation');said.push(t('Eisprung geschätzt','ovulation, estimated'))}
+  if(expected){cell.classList.add('is-expected');said.push(t('Periode (geschätzt)','Menstrual period (estimate)'))}
+  if(fertile&&!bled){cell.classList.add('is-fertile');said.push(t('fruchtbar (geschätzt)','fertile (estimate)'))}
+  if(egg){cell.classList.add('is-ovulation');said.push(t('Eisprung (geschätzt)','ovulation (estimate)'))}
   if(entry&&Object.keys(entry).some(k=>!['flow','keep'].includes(k))){cell.classList.add('has-entry');said.push(t('mit Eintrag','with an entry'))}
   if(day===today){cell.classList.add('is-today');cell.setAttribute('aria-current','date')}
-  if(pick){cell.setAttribute('aria-label',said.join(', '));cell.setAttribute('aria-pressed',String(day===picked));cell.disabled=day>today}
+  if(pick){cell.setAttribute('aria-label',said.join(' · '));cell.setAttribute('aria-pressed',String(day===picked));cell.disabled=day>today}
   grid.append(cell);
  }
  box.append(grid);
  const legend=el(p,'div',null,'cyc-legend'),mark=(cls,text)=>{const x=el(p,'span'),i=el(p,'i',null,'cyc-key '+cls);i.setAttribute('aria-hidden','true');x.append(i,el(p,'span',text));legend.append(x)};
- mark('is-period',t('Periode','Period'));if(forecast.some(x=>x.start))mark('is-expected',t('Geschätzt','Estimate'));if(forecast.some(x=>x.fertile))mark('is-fertile',t('Fruchtbar, geschätzt','Fertile, estimate'));
+ mark('is-period',t('Periode','Menstrual period'));if(forecast.some(x=>x.start))mark('is-expected',t('Geschätzt','Estimate'));if(forecast.some(x=>x.fertile))mark('is-fertile',t('Fruchtbar (geschätzt)','Fertile (estimate)'));
  if(pick)mark('has-entry',t('Mit Eintrag','With entry'));box.append(legend);return box;
 }
 // Where today is, as one line of days.
@@ -142,7 +143,7 @@ function dayForm(p,t,r,d){
 function note(p,t){return el(p,'p',t('Alle Angaben zur Zukunft sind Schätzungen aus deinen Einträgen. Sie eignen sich nicht zur Verhütung und ersetzen keinen ärztlichen Rat.','Everything about the future is an estimate from your entries. It is not suitable as contraception and does not replace medical advice.'),'care-note')}
 function today(p,t,r,d){
  const box=el(p,'section',null,'care-section cyc-today'),s=d.state;
- if(s.day){box.append(el(p,'strong',t('Tag ','Day ')+s.day,'cyc-big'),el(p,'p',phaseLine(t,s),'cyc-phase'));const line=strip(p,t,d,r.view.today);if(line)box.append(line);const next=nextLine(p,t,{...d,today:r.view.today});if(next){const f=d.forecast[0];box.append(el(p,'p',next));if(s.phase!=='late')box.append(el(p,'small',t('Wahrscheinlich zwischen ','Probably between ')+displayDate(f.from)+t(' und ',' and ')+displayDate(f.to)+(d.usual.known<3?'. '+t('Nach drei Zyklen wird es genauer.','It gets more precise after three cycles.'):'')))}}
+ if(s.day){box.append(el(p,'strong',t('Tag ','Day ')+s.day,'cyc-big'),el(p,'p',phaseLine(t,s),'cyc-phase'));const line=strip(p,t,d,r.view.today);if(line)box.append(line);const next=nextLine(p,t,{...d,today:r.view.today});if(next){const f=d.forecast[0];box.append(el(p,'p',next));if(s.phase!=='late')box.append(el(p,'small',t('Frühestens: ','Earliest: ')+displayDate(f.from)+' · '+t('Spätestens: ','Latest: ')+displayDate(f.to)+(d.usual.known<3?' · '+t('Nach drei Zyklen wird es genauer','It gets more precise after three cycles'):'')))}}
  else if(['pregnant','pause'].includes(d.settings.mode))box.append(el(p,'strong',word(t,MODES,d.settings.mode),'cyc-phase'),el(p,'p',t('Du kannst weiter eintragen, wie es dir geht. Schätzungen und Erinnerungen zur Periode ruhen.','You can keep noting how you feel. Estimates and period reminders are paused.')));
  else box.append(el(p,'strong',t('Wann hat deine letzte Periode begonnen?','When did your last period start?'),'cyc-phase'),el(p,'p',t('Tippe den Tag im Kalender an und trage die Blutung ein. Danach siehst du, wo du im Zyklus stehst.','Tap the day in the calendar and note the bleeding. You then see where you are in your cycle.')));
  const actions=el(p,'div',null,'care-footer');
@@ -171,15 +172,15 @@ function evaluation(p,t,r,d,view){
    const last=s.curve.at(-1).day,by=new Map(s.curve.map(x=>[x.day,x])),rows=Array.from({length:last},(_,i)=>({at:String(i+1),value:by.get(i+1)?.feel||0})),dayName=t('Zyklustag','Cycle day'),name=t('Wie es dir ging','How you felt'),short=[t('schlecht','bad'),t('gut','good')];
    const format={value:v=>v?num(v)+t(' von 5',' of 5'):t('Kein Eintrag','No entry'),tick:v=>v===1?short[0]:v===5?short[1]:v===0?'':String(v),date:(x,small)=>small?x:dayName+' '+x},best=[...s.curve].sort((a,b)=>b.feel-a.feel)[0],worst=[...s.curve].sort((a,b)=>a.feel-b.feel)[0];
    const box=el(p,'section',null,'care-section cyc-curve');box.append(el(p,'h2',t('An welchen Tagen es dir wie geht','How you feel on which days')),el(p,'small',t('Schnitt je Zyklustag aus deinen letzten Zyklen. Tag 1 ist der erste Tag der Periode.','Average per cycle day from your recent cycles. Day 1 is the first day of the period.'),'care-hint'));
-   box.append(fuelChart(p,t,null,'cost',{height:180,rows,label:name,format,scale:[0,1,2,3,4,5],summary:t('am besten an Tag ','best on day ')+best.day+t(', am schlechtesten an Tag ',', worst on day ')+worst.day}),fuelTable(p,t,null,'cost',{rows:rows.filter(x=>x.value).reverse(),label:name,format,axis:dayName}));view.append(box);
+   box.append(fuelChart(p,t,null,'cost',{height:180,rows,label:name,format,scale:[0,1,2,3,4,5],summary:t('Bester Tag: ','Best day: ')+best.day+' · '+t('Schlechtester Tag: ','Worst day: ')+worst.day}),fuelTable(p,t,null,'cost',{rows:rows.filter(x=>x.value).reverse(),label:name,format,axis:dayName}));view.append(box);
   }
-  if(s.common.length){const box=el(p,'section',null,'care-section');box.append(el(p,'h2',t('Kommt öfter vor','Comes up often')));for(const x of s.common){const row=el(p,'div',null,'care-row'),c=el(p,'div',null,'care-copy');c.append(el(p,'strong',word(t,x.kind==='moods'?MOODS:BODY,x.id)),el(p,'small',t('in '+x.cycles+' von '+s.of+' Zyklen','in '+x.cycles+' of '+s.of+' cycles')+' · '+t('meist: ','mostly: ')+t(...PHASES[x.phase])));row.append(c);box.append(row)}view.append(box)}
+  if(s.common.length){const box=el(p,'section',null,'care-section');box.append(el(p,'h2',t('Kommt öfter vor','Comes up often')));for(const x of s.common){const row=el(p,'div',null,'care-row'),c=el(p,'div',null,'care-copy');c.append(el(p,'strong',word(t,x.kind==='moods'?MOODS:BODY,x.id)),el(p,'small',t(x.cycles+' von '+s.of+' Zyklen',x.cycles+' of '+s.of+' cycles')+' · '+t('meist: ','mostly: ')+t(...PHASES[x.phase])));row.append(c);box.append(row)}view.append(box)}
  }
  const box=el(p,'section',null,'care-section');box.append(el(p,'h2',t('Deine Zyklen','Your cycles')));
  const top=Math.max(35,...s.cycles.filter(x=>!x.odd).map(x=>x.length));
  for(const x of s.cycles){
   const row=el(p,'div',null,'care-row cyc-cycle'+(x.skipped||x.odd?' is-off':'')),c=el(p,'div',null,'care-copy'),bar=el(p,'span',null,'cyc-bar');bar.setAttribute('aria-hidden','true');bar.style.setProperty('--length',Math.min(100,x.length/top*100)+'%');bar.style.setProperty('--period',Math.min(100,x.period/x.length*100)+'%');bar.append(el(p,'i'));
-  c.append(el(p,'strong',displayDate(x.start)+' · '+unit(x.length)),bar,el(p,'small',t('Periode ','Period ')+x.period+' '+(x.period===1?t('Tag','day'):t('Tage','days'))+(x.odd?' · '+t('zählt nicht mit, vermutlich fehlt ein Eintrag','not counted, an entry is probably missing'):x.skipped?' · '+t('zählt nicht mit','not counted'):'')));
+  c.append(el(p,'strong',displayDate(x.start)+' · '+unit(x.length)),bar,el(p,'small',t('Blutung: ','Bleeding: ')+x.period+' '+(x.period===1?t('Tag','day'):t('Tage','days'))+(x.odd?' · '+t('zählt nicht mit, vermutlich fehlt ein Eintrag','not counted, an entry is probably missing'):x.skipped?' · '+t('zählt nicht mit','not counted'):'')));
   const items=[];if(!x.odd){const b=button(p,x.skipped?t('Wieder mitzählen','Count again'):t('Nicht mitzählen','Do not count'),()=>send(p,{action:'skip',start:x.start,on:!x.skipped}));b.dataset.menuIcon=x.skipped?'restore':'skip';items.push(b)}
   const show=button(p,t('Im Kalender zeigen','Show in calendar'),()=>openDay(p,t,x.start));show.dataset.menuIcon='move';items.push(show);
   const del=button(p,t('Periode löschen','Delete period'),async()=>{if(await p.confirmDialog(t('Die Blutung dieser Periode löschen? Andere Einträge bleiben.','Delete the bleeding of this period? Other entries stay.')+'\n'+displayDate(x.start)))await send(p,{action:'period_remove',start:x.start},t('Gelöscht.','Deleted.'))},'danger');del.dataset.menuIcon='delete';items.push(del);
@@ -199,7 +200,7 @@ function sharedCard(p,t,r,x,preview=false){
  if(x.days){
   if(!x.days.length)box.append(el(p,'p',t('In den letzten zwei Wochen gibt es keine Einträge.','There are no entries in the last two weeks.'),'caption'));
   for(const row of x.days.slice(0,preview?3:14)){const line=el(p,'div',null,'care-row'),c=el(p,'div',null,'care-copy');if(row.feel)line.append(face(p,row.feel));
-   c.append(el(p,'strong',(row.date===r.view.today?t('Heute','Today'):displayDate(row.date))+(row.feel?' · '+word(t,FEEL,row.feel):'')));const more=[row.energy&&t('Energie: ','Energy: ')+word(t,ENERGY,row.energy),row.sleep&&t('Schlaf: ','Sleep: ')+word(t,FEEL,row.sleep),...(row.moods||[]).map(k=>word(t,MOODS,k)),...Object.entries(row.body||{}).map(([k,v])=>word(t,BODY,k)+' '+word(t,LEVEL,v))].filter(Boolean);
+   c.append(el(p,'strong',(row.date===r.view.today?t('Heute','Today'):displayDate(row.date))+(row.feel?' · '+word(t,FEEL,row.feel):'')));const more=[row.energy&&t('Energie: ','Energy: ')+word(t,ENERGY,row.energy),row.sleep&&t('Schlaf: ','Sleep: ')+word(t,FEEL,row.sleep),...(row.moods||[]).map(k=>word(t,MOODS,k)),...Object.entries(row.body||{}).map(([k,v])=>word(t,BODY,k)+' ('+word(t,LEVEL,v)+')')].filter(Boolean);
    if(more.length)c.append(el(p,'small',more.join(' · ')));line.append(c);box.append(line)}
  }
  return box;
@@ -212,7 +213,7 @@ function shares(p,t,r,d,view){
   const row=form.value.find(x=>x.person===person.id),set=next=>{form.value=[...form.value.filter(x=>x.person!==person.id),...(next.parts.length?[next]:[])];r.formDirty=true;p.render()},part=el(p,'div',null,'care-part cyc-person');part.dataset.cycleShare=person.id;part.append(el(p,'h3',person.name));
   part.append(chips(p,person.name,PARTS.filter(x=>x[0]!=='fertile'||d.settings.fertile).map(x=>[x[0],t(x[1],x[2])]),id=>row?.parts.includes(id),id=>{const parts=row?.parts||[];set({person:person.id,tell:row?.tell||false,parts:parts.includes(id)?parts.filter(x=>x!==id):[...parts,id]});p.shadowRoot.querySelector('[data-cycle-share="'+person.id+'"] [data-cycle-chip="'+id+'"]')?.focus({preventScroll:true})}));
   if(row?.parts.includes('period')){const l=el(p,'label',null,'checkline setting-switch'),i=el(p,'input');i.type='checkbox';i.setAttribute('role','switch');i.checked=row.tell===true;for(const type of ['input','change'])i.addEventListener(type,e=>{e.stopPropagation();if(type==='change')set({...row,tell:i.checked})});l.append(i,el(p,'span',t('Aufs Handy Bescheid geben, kurz bevor die Periode erwartet wird','Send a note to the phone shortly before the period is expected')));part.append(l);
-   if(row.tell&&!r.view.phones.includes(person.id))part.append(el(p,'p',t('Noch kein Handy gewählt: ','No phone chosen yet: ')+person.name+'. '+t('Du findest die Auswahl unter Einstellungen, Mitglieder, Erinnerungen.','You find it under Settings, Members, Reminders.'),'care-note'))}
+   if(row.tell&&!r.view.phones.includes(person.id))part.append(el(p,'p',t('Für diese Person ist noch kein Handy gewählt.','No phone is chosen for this person yet.')+' '+t('Du findest die Auswahl unter Einstellungen, Mitglieder, Erinnerungen.','You find it under Settings, Members, Reminders.'),'care-note'))}
   box.append(part);
  }
  box.append(el(p,'p',t('Notizen, Intimes, Temperatur, Zervixschleim, Tests und dein Modus bleiben immer nur bei dir. Von Befinden und Beschwerden sind höchstens die letzten 14 Tage zu sehen.','Notes, intimacy, temperature, cervical fluid, tests and your mode always stay with you. Of feelings and symptoms, at most the last 14 days are visible.'),'care-note'));
@@ -251,12 +252,12 @@ function settings(p,t,r,d,view){
  const foot=el(p,'div',null,'care-footer');save.disabled=!r.formDirty;foot.append(save);box.append(foot);view.append(box);
 
  const lock=el(p,'section',null,'care-section');lock.append(el(p,'h2',t('Schutz','Protection')),el(p,'p',t('Mit einer PIN bleibt das Tagebuch auch zu, wenn jemand dein Handy oder ein gemeinsames Tablet in der Hand hat. Nach 15 Minuten ohne Nutzung schließt es wieder.','With a PIN the diary stays closed even when someone holds your phone or a shared tablet. It closes again after 15 minutes without use.')));
- if(d.reset_at){lock.append(el(p,'p',t('Jemand hat an deinem Konto „PIN vergessen“ gewählt. Die PIN entfällt am ','Someone chose "Forgot PIN" in your account. The PIN is removed on ')+displayDate(d.reset_at.slice(0,10))+', '+d.reset_at.slice(11,16)+'.','care-note'),button(p,t('PIN behalten','Keep the PIN'),()=>send(p,{action:'pin_keep'},t('Die PIN bleibt.','The PIN stays.'))))}
+ if(d.reset_at){lock.append(el(p,'p',t('Jemand hat in deinem Konto „PIN vergessen“ gewählt.','Someone chose "Forgot PIN" in your account.'),'care-note'),el(p,'p',t('Die PIN entfällt: ','The PIN is removed: ')+displayDate(d.reset_at.slice(0,10))+' · '+d.reset_at.slice(11,16)),button(p,t('PIN behalten','Keep the PIN'),()=>send(p,{action:'pin_keep'},t('Die PIN bleibt.','The PIN stays.'))))}
  const pin=el(p,'form',null,'care-given'),i=el(p,'input'),pl=el(p,'label',d.pin?t('Neue PIN','New PIN'):t('PIN mit 4 bis 8 Ziffern','PIN with 4 to 8 digits')),ok=el(p,'button',d.pin?t('PIN ändern','Change PIN'):t('PIN festlegen','Set PIN'),'active');i.type='password';i.inputMode='numeric';i.autocomplete='new-password';i.pattern='[0-9]{4,8}';i.minLength=4;i.maxLength=8;i.required=true;i.dataset.cyclePin='new';for(const type of ['input','change'])i.addEventListener(type,e=>e.stopPropagation());ok.type='submit';pl.append(i);pin.append(pl,ok);
  if(d.pin)pin.append(button(p,t('PIN entfernen','Remove PIN'),()=>send(p,{action:'pin',pin:''},t('PIN entfernt.','PIN removed.'))));pin.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();send(p,{action:'pin',pin:i.value},t('PIN gespeichert.','PIN saved.'))});lock.append(pin);view.append(lock);
 
  const data=el(p,'section',null,'care-section');data.append(el(p,'h2',t('Deine Daten','Your data')),el(p,'p',t('Das Tagebuch liegt nur auf eurem Home Assistant. Es ist nicht in der Haushalts-Sicherung von Alltagshub und geht an keine KI. Wer Zugriff auf den Server oder dessen Sicherungen hat, könnte es dort trotzdem lesen.','The diary is stored only on your Home Assistant. It is not part of the Alltagshub household backup and goes to no AI. Whoever has access to the server or its backups could still read it there.')));
- const row=el(p,'div',null,'care-footer'),dl=button(p,t('Als Tabelle speichern (CSV)','Save as a table (CSV)'),()=>{const doc=p.ownerDocument,url=URL.createObjectURL(new Blob([cycleCsv(d.days,t)],{type:'text/csv;charset=utf-8'})),a=doc.createElement('a');a.href=url;a.download=t('zyklus','cycle')+'-'+r.view.today+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)});dl.dataset.cycleExport='';
+ const row=el(p,'div',null,'care-footer'),dl=button(p,t('Als Tabelle speichern (CSV)','Save as a table (CSV)'),async()=>{const doc=p.ownerDocument,words=await loadDictionary(uiLanguage(p.hass)).catch(()=>null),say=(de,en)=>{const v=t(de,en);return words?.translate(v)??v},url=URL.createObjectURL(new Blob([cycleCsv(d.days,say)],{type:'text/csv;charset=utf-8'})),a=doc.createElement('a');a.href=url;a.download=t('zyklus','cycle')+'-'+r.view.today+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)});dl.dataset.cycleExport='';
  row.append(dl,button(p,t('Tagebuch löschen','Delete diary'),async()=>{if(await p.confirmDialog(t('Das ganze Tagebuch mit allen Einträgen und Freigaben löschen? Das lässt sich nicht rückgängig machen.','Delete the whole diary with all entries and shares? This cannot be undone.'))&&await send(p,{action:'delete',confirmation:'DELETE_DIARY'},t('Tagebuch gelöscht.','Diary deleted.'))){r.key='';r.tab='calendar';r.form=null;r.formDirty=false;p.render()}},'danger'));data.append(row);view.append(data);
 }
 
@@ -271,10 +272,10 @@ function begin(p,t,r,view){
  box.append(form);if(r.error){const err=el(p,'p',r.error,'error');err.setAttribute('role','alert');box.append(err)}view.append(box,note(p,t));
 }
 function locked(p,t,r,view){
- const box=el(p,'section',null,'care-empty cyc-lock'),form=el(p,'form',null,'care-given'),i=el(p,'input'),l=el(p,'label',t('PIN','PIN')),ok=el(p,'button',t('Öffnen','Open'),'active');i.type='password';i.inputMode='numeric';i.autocomplete='off';i.maxLength=8;i.required=true;i.dataset.cyclePin='open';for(const type of ['input','change'])i.addEventListener(type,e=>e.stopPropagation());ok.type='submit';l.append(i);form.append(l,ok);
+ const box=el(p,'section',null,'care-empty cyc-lock'),form=el(p,'form',null,'care-given'),i=el(p,'input'),l=el(p,'label',t('PIN','PIN')),ok=el(p,'button',t('Tagebuch öffnen','Open diary'),'active');i.type='password';i.inputMode='numeric';i.autocomplete='off';i.maxLength=8;i.required=true;i.dataset.cyclePin='open';for(const type of ['input','change'])i.addEventListener(type,e=>e.stopPropagation());ok.type='submit';l.append(i);form.append(l,ok);
  form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();send(p,{action:'unlock',pin:i.value})});box.append(el(p,'h2',t('Tagebuch gesperrt','Diary locked')),form);
  if(r.error){const err=el(p,'p',r.error,'error');err.setAttribute('role','alert');box.append(err)}
- if(r.view.reset_at)box.append(el(p,'p',t('Die PIN entfällt am ','The PIN is removed on ')+displayDate(r.view.reset_at.slice(0,10))+', '+r.view.reset_at.slice(11,16)+'.','caption'));
+ if(r.view.reset_at)box.append(el(p,'p',t('Die PIN entfällt: ','The PIN is removed: ')+displayDate(r.view.reset_at.slice(0,10))+' · '+r.view.reset_at.slice(11,16),'caption'));
  else box.append(button(p,t('PIN vergessen','Forgot PIN'),async()=>{if(await p.confirmDialog(t('Die PIN wird nach 24 Stunden entfernt. Die Wartezeit schützt dich, falls jemand anderes diesen Knopf drückt. Einträge bleiben erhalten.','The PIN is removed after 24 hours. The wait protects you in case someone else presses this button. Entries are kept.')))await send(p,{action:'pin_forgot'})}));
  view.append(box);
 }
@@ -307,7 +308,7 @@ function render(p,t,main){
 export function cycleCard(p,t,size,{metric,empty,button:btn}){
  const r=record(p),nodes=[];load(p);const x=r.view;if(!x)return [empty(r.error||t('Wird geladen …','Loading …'))];
  const go=()=>{if(p.busy||p.activeDialog)return;p.tab='cycle';p.render()};
- if(x.locked)return [empty(t('Mit PIN geschützt.','Protected by a PIN.')),btn(t('Öffnen','Open'),go)];
+ if(x.locked)return [empty(t('Mit PIN geschützt.','Protected by a PIN.')),btn(t('Tagebuch öffnen','Open diary'),go)];
  const lines=[...(x.diary?[{state:x.diary.state,forecast:x.diary.forecast,today:x.today}]:[]),...x.shared.filter(s=>s.state).map(s=>({...s,today:x.today}))];
  if(!lines.length)return [empty(t('Noch kein Tagebuch.','No diary yet.')),btn(t('Beginnen','Start'),go)];
  for(const s of lines.slice(0,size==='s'?1:3)){nodes.push(metric(s.state.day?t('Tag ','Day ')+s.state.day:'–',(s.name?s.name+': ':'')+phaseLine(t,s.state)));if(size!=='s'){const next=s.forecast?.length?nextLine(p,t,s):'';if(next)nodes.push(empty(next))}}

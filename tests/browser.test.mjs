@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|start|household-tools|photo-text|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets|own-page|cycle-ui|todos-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|start|household-tools|photo-text|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets|own-page|server-messages|cycle-ui|todos-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -4851,6 +4851,106 @@ for(const lang of ['de','en'])await test(lang+' 0.89 medicines: tick off, when n
   // Switched off, the page disappears again.
   await page.evaluate(()=>{const p=window.panel;p.data.preferences.medicine_enabled=false;p.render()});assert.equal(await view.count(),0);assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');
   assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+const cycleExample=JSON.parse(await readFile(new URL('./fixtures/cycle-example.json',import.meta.url),'utf8'));
+// The medicines household with answers for the two personal areas.
+async function personalHousehold(page,lang,{cycle={},lists=[],prefs={}}={}){
+ await careHousehold(page,lang);
+ await page.evaluate(({cycle,lists,prefs,de})=>{
+  const p=window.panel;Object.assign(p.data.preferences,{cycle_enabled:true,todos_enabled:true,...prefs});p.data.shopping=[{id:'s1',name:de?'Bananen':'Bananas',quantity:'1',category:'produce',done:false,list_id:''},{id:'s2',name:de?'Haferflocken':'Oats',quantity:'1',category:'pantry',done:false,list_id:''}];
+  const st=window.personal={calls:[],cycle:{person:'p',people:['m','g'],phones:['p'],today:'2026-12-06',shared:[],diary:null,...cycle},lists},was=p.request.bind(p);
+  p.request=async(kind,x)=>{
+   if(kind!=='cycle'&&kind!=='todos')return was(kind,x);st.calls.push(structuredClone({kind,...x}));const a=x.action;
+   if(kind==='cycle'){const d=st.cycle.diary;
+    if(a==='start')st.cycle.diary=st.example;if(a==='day'&&d)d.days[x.date]=x.entry;if(a==='shares'&&d)d.shares=x.shares;if(a==='settings'&&d)d.settings={...d.settings,...x.settings};
+    if(a==='pin'){st.pin=x.pin;d.pin=!!x.pin;return structuredClone({...st.cycle,...(x.pin?{key:'k'}:{})})}
+    if(a==='unlock'){if(x.pin!==st.pin)throw {message:'Die PIN stimmt nicht.'};return structuredClone({...st.cycle,key:'k'})}
+    if(st.pin&&(x.key!=='k'||a==='lock')){const {diary,...rest}=st.cycle;return structuredClone({...rest,locked:true,reset_at:''})}
+    if(a==='delete')st.cycle.diary=null;return structuredClone(st.cycle)}
+   const list=st.lists.find(l=>l.id===x.list);
+   if(a==='list_save'){const old=st.lists.find(l=>l.id===x.id);if(old)Object.assign(old,x.list);else st.lists.push({id:'n'+st.lists.length,mine:true,owner_name:'Alex',shared:[],shared_names:[],items:[],workdays:false,...x.list})}
+   if(a==='item_save'){const old=list.items.find(i=>i.id===x.id);if(old)Object.assign(old,x.item);else list.items.push({id:'i'+list.items.length+st.calls.length,note:'',due:'',time:'',repeat:'',star:false,remind:false,done:'',by:'',...x.item})}
+   if(a==='item_done')Object.assign(list.items.find(i=>i.id===x.id),{done:x.on?'2026-12-06T08:30:00+01:00':'',by:'Alex'});if(a==='item_delete')list.items=list.items.filter(i=>i.id!==x.id);if(a==='clear_done')list.items=list.items.filter(i=>!i.done);
+   if(a==='item_order')list.items.sort((m,n)=>x.order.indexOf(m.id)-x.order.indexOf(n.id));
+   return structuredClone({lists:st.lists,person:'p',people:['m','g'],phones:['p'],...(a==='list_save'?{id:x.id||st.lists.at(-1).id}:{})})};
+  p.render()},{cycle,lists,prefs,de:lang==='de'});
+ await page.evaluate(example=>{window.personal.example=example},cycleExample);
+}
+for(const lang of ['de','en'])await test(lang+' 0.89 cycle diary: start, daily entry, evaluation, sharing in parts and PIN',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ const last=()=>page.evaluate(()=>window.personal.calls.filter(x=>x.action!=='read').at(-1)),named=(root,name)=>root.getByRole('button',{name,exact:true}),menu=async name=>{await page.locator('.page-more>summary').click();await page.locator('.page-more').getByRole('button',{name}).click()};
+ try{
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});await personalHousehold(page,lang);
+  await route(page,'cycle');const view=page.locator('.cycle-view');await view.locator('.cyc-start').waitFor();await noOverflow(page);
+  await view.locator('[data-cycle-start=last]').fill('2026-11-18');await named(view,tr('Tagebuch beginnen','Start the diary')).click();await view.locator('.cyc-today').waitFor();
+  const started=await last();assert.deepEqual([started.action,started.last,started.settings],['start','2026-11-18',{cycle:28,period:5}]);
+  assert.match(await view.locator('.cyc-big').innerText(),/19/);assert.match(await view.locator('.cyc-today').innerText(),de?/Nächste Periode ungefähr/:/Next period around/);
+  assert.match(await view.locator('.care-note').last().innerText(),de?/nicht zur Verhütung/:/not suitable as contraception/);
+  // Every day says in words what its colours mean.
+  assert.match(await view.locator('[data-cycle-day="2026-12-01"]').getAttribute('aria-label'),/1/);await view.locator('.cyc-step').first().click();assert.match(await view.locator('[data-cycle-day="2026-11-18"]').getAttribute('aria-label'),de?/Periode/:/Period/);await view.locator('.cyc-step').last().click();
+  await page.setViewportSize({width:430,height:1500});await shoot(page,lang+'-cycle');await page.setViewportSize({width:390,height:844});
+  // How she feels, bleeding and symptoms with three levels.
+  const part=key=>view.locator('[data-cycle-part='+key+']');await part('feel').locator('[data-cycle-chip="4"]').click();for(let i=0;i<2;i++)await part('body').locator('[data-cycle-chip=cramps]').click();
+  assert.match(await part('body').locator('[data-cycle-chip=cramps]').innerText(),de?/mittel/:/moderate/);await part('flow').locator('[data-cycle-chip="0"]').click();
+  // Leaving with unsaved input is not silent.
+  await view.locator('[data-cycle=note]').fill(tr('Spaziergang tat gut','A walk helped'));assert.equal(await page.evaluate(()=>window.panel.hasActiveEditor()),true);
+  await named(view.locator('.cyc-entry'),tr('Speichern','Save')).click();await page.waitForFunction(()=>window.personal.calls.at(-1).action==='day');
+  assert.deepEqual((await last()).entry,{flow:0,feel:4,body:{cramps:2},note:tr('Spaziergang tat gut','A walk helped')});assert.equal(await page.evaluate(()=>window.panel.hasActiveEditor()),false);
+  // Evaluation: averages, curve with keyboard and table, past cycles.
+  await named(view.locator('.segmented'),tr('Auswertung','Evaluation')).click();await view.locator('.cyc-tiles').waitFor();assert.match(await view.locator('.cyc-tiles').innerText(),/28/);
+  const chart=view.locator('.fuel-chart svg');await chart.focus();await page.keyboard.press('ArrowLeft');assert.match(await view.locator('.fuel-chart-tip').innerText(),de?/Zyklustag/:/Cycle day/);await chart.blur();
+  assert.equal(await view.locator('.cyc-cycle').count(),4);await noOverflow(page);await page.setViewportSize({width:430,height:1700});await shoot(page,lang+'-cycle-evaluation');await page.setViewportSize({width:390,height:844});
+  // Sharing: part by part, and what always stays private is said.
+  await menu(tr('Teilen','Share'));const ruth=view.locator('[data-cycle-share=g]');await ruth.waitFor();assert.equal(await ruth.locator('[data-cycle-chip=period]').getAttribute('aria-pressed'),'true');
+  await page.setViewportSize({width:430,height:1500});await shoot(page,lang+'-cycle-share');await page.setViewportSize({width:390,height:844});
+  await ruth.locator('[data-cycle-chip=feeling]').click();await named(view,tr('Speichern','Save')).click();await page.waitForFunction(()=>window.personal.calls.at(-1).action==='shares');
+  assert.deepEqual((await last()).shares,[{person:'g',tell:false,parts:['period']}]);
+  // PIN: the diary closes, a wrong PIN is refused in the language of the page.
+  await menu(tr('Einstellungen','Settings'));await view.locator('[data-cycle-pin=new]').fill('4711');await view.locator('[data-cycle-pin=new]').press('Enter');await page.waitForFunction(()=>window.personal.calls.at(-1).action==='pin');
+  await menu(tr('Jetzt sperren','Lock now'));const pin=view.locator('[data-cycle-pin=open]');await pin.fill('0000');await pin.press('Enter');await view.locator('.error').waitFor();assert.match(await view.locator('.error').innerText(),de?/stimmt nicht/:/not correct/);
+  assert.equal(await page.evaluate(()=>JSON.stringify(Object.values(localStorage)).includes('cramps')),false);
+  await pin.fill('4711');await pin.press('Enter');await view.locator('.segmented').waitFor();
+  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.cycle_enabled=false;p.render()});assert.equal(await view.count(),0);assert.equal(await page.evaluate(()=>window.panel.tab),'dashboard');
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.89 to-dos: first list, quick entry, today, sharing and done',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ const last=()=>page.evaluate(()=>window.personal.calls.filter(x=>x.action!=='read').at(-1)),named=(root,name)=>root.getByRole('button',{name,exact:true});
+ try{
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});await personalHousehold(page,lang);
+  await route(page,'todos');const view=page.locator('.todos-view');await view.locator('.care-empty').waitFor();await named(view,tr('Arbeit','Work')).click();const quick=view.locator('[data-todo-quick]');await quick.waitFor();
+  assert.deepEqual((await last()).list,{name:tr('Arbeit','Work'),colour:'blue',workdays:true});
+  // Several entries in a row without touching the mouse again.
+  await quick.fill(tr('Angebot prüfen','Check the offer'));await quick.press('Enter');await page.waitForFunction(()=>window.personal.lists[0].items.length===1);await quick.fill(tr('Schulung buchen','Book the training'));await quick.press('Enter');await page.waitForFunction(()=>window.personal.lists[0].items.length===2);
+  assert.equal(await quick.evaluate(n=>n.getRootNode().activeElement===n),true);
+  // Date, time and repeat appear once there is a day.
+  const row=view.locator('.todo-row').first();await row.locator('.row-more>summary').click();await row.locator('.row-more').getByRole('button',{name:tr('Bearbeiten','Edit')}).click();const form=view.locator('.todo-edit');await form.waitFor();assert.equal(await form.locator('[data-todo=time]').count(),0);
+  await form.locator('[data-todo=due]').fill('2026-12-07');await form.locator('[data-todo=time]').fill('14:00');await form.locator('[data-todo=repeat]').selectOption('weekly');await form.locator('[data-todo=note]').fill(tr('Zahlen vom letzten Monat','Figures from last month'));await noOverflow(page);await named(form,tr('Speichern','Save')).click();await form.waitFor({state:'detached'});
+  const saved=await last();assert.deepEqual([saved.item.due,saved.item.time,saved.item.repeat],['2026-12-07','14:00','weekly']);
+  await view.locator('.todo-row').nth(1).locator('.todo-star').click();await page.waitForFunction(()=>window.personal.lists[0].items[1].star);assert.match(await view.locator('.todo-row').first().innerText(),de?/Schulung/:/training/,'important entries come first');
+  // A work list rests on Sunday, and the day after it is back.
+  await view.locator('[data-todo-tab=today]').click();assert.equal(await view.locator('.todo-row').count(),0);await page.evaluate(()=>{const p=window.panel;p.data.today='2026-12-07';p.render()});assert.equal(await view.locator('.todo-row').count(),2);
+  await view.locator('[data-todo-tab]').nth(1).click();await page.setViewportSize({width:430,height:900});await shoot(page,lang+'-todos');await page.setViewportSize({width:390,height:844});
+  await view.locator('.todo-check').first().click();await view.locator('.todo-done').waitFor();assert.equal((await last()).on,true);
+  // Sharing with one person.
+  await view.getByRole('button',{name:tr('Liste bearbeiten','Edit list')}).click();await view.locator('.todo-list-form [data-todo-chip=g]').click();await named(view,tr('Speichern','Save')).click();await view.locator('.todo-list-form').waitFor({state:'detached'});assert.deepEqual((await last()).list.shared,['g']);
+  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.89 shopping mode starts from the start page and hides nothing below the add field',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});await personalHousehold(page,lang);await route(page,'dashboard');
+  await page.locator('main').getByRole('button',{name:tr('Einkauf starten','Start shopping'),exact:true}).first().click();const bar=page.locator('.shopping-mode-bar');await bar.waitFor();assert.equal(await page.evaluate(()=>window.panel.tab),'shopping');assert.match(await bar.innerText(),/0 \/ 2/);
+  // A card behind the add field, as the budget is. The cover for passing rows must not lie on top of it.
+  const covered=await page.evaluate(()=>{const root=window.panel.shadowRoot,add=root.querySelector('main>.shopping-quick');let card=add.nextElementSibling;if(!card){card=document.createElement('section');card.textContent='Budget';card.style.minHeight='80px';add.after(card)}card.scrollIntoView({block:'center'});const b=card.getBoundingClientRect(),cover=getComputedStyle(add,'::after').content;return {cover,above:Number(getComputedStyle(card).zIndex)>Number(getComputedStyle(add).zIndex),height:b.height}});
+  assert.notEqual(covered.cover,'none');assert.equal(covered.above,true,JSON.stringify(covered));
+  await bar.getByRole('button').click();assert.equal(await bar.isVisible(),false);assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
 

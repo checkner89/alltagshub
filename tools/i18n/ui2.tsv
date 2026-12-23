@@ -5374,3 +5374,291 @@ Tick off a dose with "Taken".	Odhacz dawkę przyciskiem „Przyjęto”.	Sæt fl
 For medicines taken when needed you see when the last one was.	Przy lekach doraźnych widzisz, kiedy była ostatnia dawka.	Ved medicin efter behov ser du, hvornår den sidst blev taget.	En los medicamentos que se toman cuando hacen falta ves cuándo fue la última vez.	Per i medicinali al bisogno vedi quando è stata l’ultima volta.	För mediciner vid behov ser du när den senaste togs.
 Only the person, whoever added it and those who help can see a medicine.	Lek widzą tylko dana osoba, ten, kto go dodał, i osoby pomagające.	Kun personen selv, den der tilføjede den, og dem der hjælper, kan se en medicin.	Solo la persona, quien lo añadió y quienes ayudan ven un medicamento.	Solo la persona, chi l’ha aggiunto e chi aiuta vedono un medicinale.	Bara personen själv, den som lade till den och de som hjälper till ser en medicin.
 Reminders, stock and who gave what and when	Przypomnienia, zapas i kto co kiedy podał	Påmindelser, beholdning og hvem der gav hvad hvornår	Recordatorios, existencias y quién dio qué y cuándo	Promemoria, scorta e chi ha dato cosa e quando	Påminnelser, lager och vem som gav vad och när
+and	i	og	y	e	och
++ List	+ Lista	+ Liste	+ Lista	+ Lista	+ Lista
+1 day before	1 dzień wcześniej	1 dag før	1 día antes	1 giorno prima	1 dag före
+2 days before	2 dni wcześniej	2 dage før	2 días antes	2 giorni prima	2 dagar före
+3 days before	3 dni wcześniej	3 dage før	3 días antes	3 giorni prima	3 dagar före
+5 days before	5 dni wcześniej	5 dage før	5 días antes	5 giorni prima	5 dagar före
+Add an earlier period	Dodaj wcześniejszą miesiączkę	Tilføj en tidligere menstruation	Añadir una regla anterior	Aggiungi un ciclo precedente	Lägg till en tidigare mens
+Add today	Uzupełnij dzisiaj	Udfyld i dag	Anotar hoy	Annota oggi	Fyll i idag
+Anxious	Niespokojnie	Ængstelig	Con ansiedad	In ansia	Orolig
+As soon as two periods are entered you see your cycles here. You can add earlier periods.	Gdy wpiszesz dwie miesiączki, zobaczysz tu swoje cykle. Możesz dodać wcześniejsze miesiączki.	Så snart to menstruationer er noteret, ser du dine cyklusser her. Du kan tilføje tidligere menstruationer.	En cuanto haya dos reglas anotadas, verás aquí tus ciclos. Puedes añadir reglas anteriores.	Appena sono annotate due mestruazioni, vedi qui i tuoi cicli. Puoi aggiungere quelle precedenti.	Så snart två menstruationer är noterade ser du dina cykler här. Du kan lägga till tidigare menstruationer.
+Ask daily how it is going (empty = never)	Codziennie pytaj o samopoczucie (puste = nigdy)	Spørg dagligt, hvordan det går (tom = aldrig)	Preguntar cada día qué tal (vacío = nunca)	Chiedi ogni giorno come va (vuoto = mai)	Fråga dagligen hur det går (tomt = aldrig)
+Average cycle length	Średnia długość cyklu	Gennemsnitlig cykluslængde	Duración media del ciclo	Durata media del ciclo	Genomsnittlig cykellängd
+Average per cycle day from your recent cycles. Day 1 is the first day of the period.	Średnia dla dnia cyklu z ostatnich cykli. Dzień 1 to pierwszy dzień miesiączki.	Gennemsnit pr. cyklusdag fra dine seneste cyklusser. Dag 1 er den første dag i menstruationen.	Media por día del ciclo en tus últimos ciclos. El día 1 es el primer día de la regla.	Media per giorno del ciclo negli ultimi cicli. Il giorno 1 è il primo giorno di mestruazioni.	Genomsnitt per cykeldag från dina senaste cykler. Dag 1 är mensens första dag.
+Back pain	Ból pleców	Rygsmerter	Dolor de espalda	Mal di schiena	Ryggvärk
+Back to the calendar	Wróć do kalendarza	Tilbage til kalenderen	Volver al calendario	Torna al calendario	Tillbaka till kalendern
+Balanced	W równowadze	I balance	En equilibrio	In equilibrio	I balans
+Before the period	Przed miesiączką	Før menstruationen	Antes de la regla	Prima delle mestruazioni	Före mensen
+Bleeding	Krwawienie	Blødning	Sangrado	Sanguinamento	Blödning
+Bloating	Wzdęcia	Oppustethed	Hinchazón	Gonfiore	Uppsvälldhet
+Cervical fluid	Śluz szyjkowy	Livmoderhalsslim	Moco cervical	Muco cervicale	Livmoderhalssekret
+Change PIN	Zmień PIN	Skift PIN	Cambiar PIN	Cambia PIN	Ändra PIN
+Comes up often	Pojawia się często	Kommer ofte igen	Se repite a menudo	Si ripete spesso	Återkommer ofta
+Count again	Licz ponownie	Tæl med igen	Volver a contar	Conta di nuovo	Räkna med igen
+Cramps	Skurcze	Kramper	Cólicos	Crampi	Kramper
+Cravings	Napady głodu	Trang til mad	Antojos	Voglie	Sötsug
+Creamy	Kremowy	Cremet	Cremoso	Cremoso	Krämigt
+Cycle	Cykl	Cyklus	Ciclo	Ciclo	Cykel
+Cycle day	Dzień cyklu	Cyklusdag	Día del ciclo	Giorno del ciclo	Cykeldag
+Cycle day and next period	Dzień cyklu i następna miesiączka	Cyklusdag og næste menstruation	Día del ciclo y próxima regla	Giorno del ciclo e prossime mestruazioni	Cykeldag och nästa mens
+Cycle day and next period, visible to everyone who sees your start page	Dzień cyklu i następna miesiączka, widoczne dla każdego, kto widzi twoją stronę startową	Cyklusdag og næste menstruation, synligt for alle, der ser din startside	Día del ciclo y próxima regla, visible para quien vea tu página de inicio	Giorno del ciclo e prossime mestruazioni, visibili a chi vede la tua pagina iniziale	Cykeldag och nästa mens, synligt för alla som ser din startsida
+Cycle diary	Dziennik cyklu	Cyklusdagbog	Diario del ciclo	Diario del ciclo	Cykeldagbok
+Delete all done entries of this list?	Usunąć wszystkie ukończone wpisy z tej listy?	Slet alle færdige punkter på denne liste?	¿Eliminar todas las entradas hechas de esta lista?	Eliminare tutte le voci completate di questa lista?	Ta bort alla klara poster i listan?
+Delete diary	Usuń dziennik	Slet dagbog	Eliminar diario	Elimina diario	Ta bort dagboken
+Delete done entries	Usuń ukończone	Slet færdige punkter	Eliminar las hechas	Elimina completate	Ta bort klara
+Delete period	Usuń miesiączkę	Slet menstruation	Eliminar regla	Elimina mestruazioni	Ta bort mensen
+Delete the bleeding of this period? Other entries stay.	Usunąć krwawienie z tej miesiączki? Inne wpisy zostaną.	Slet blødningen for denne menstruation? Andre noter bliver.	¿Eliminar el sangrado de esta regla? Las demás entradas se conservan.	Eliminare il sanguinamento di queste mestruazioni? Le altre voci restano.	Ta bort blödningen för den här mensen? Andra anteckningar finns kvar.
+Delete the list with all its entries?	Usunąć listę ze wszystkimi wpisami?	Slet listen med alle punkter?	¿Eliminar la lista con todas sus entradas?	Eliminare la lista con tutte le voci?	Ta bort listan med alla poster?
+Delete the whole diary with all entries and shares? This cannot be undone.	Usunąć cały dziennik ze wszystkimi wpisami i udostępnieniami? Tego nie można cofnąć.	Slet hele dagbogen med alle noter og delinger? Det kan ikke fortrydes.	¿Eliminar todo el diario con sus entradas y permisos? No se puede deshacer.	Eliminare tutto il diario con voci e condivisioni? Non si può annullare.	Ta bort hela dagboken med alla anteckningar och delningar? Det går inte att ångra.
+Delete this entry?	Usunąć ten wpis?	Slet dette punkt?	¿Eliminar esta entrada?	Eliminare questa voce?	Ta bort posten?
+Deleted.	Usunięto.	Slettet.	Eliminado.	Eliminato.	Borttaget.
+Diary deleted.	Dziennik usunięty.	Dagbog slettet.	Diario eliminado.	Diario eliminato.	Dagboken borttagen.
+Diary locked	Dziennik zablokowany	Dagbog låst	Diario bloqueado	Diario bloccato	Dagboken är låst
+Open diary	Otwórz dziennik	Åbn dagbog	Abrir diario	Apri diario	Öppna dagboken
+Digestion	Trawienie	Fordøjelse	Digestión	Digestione	Matsmältning
+Dizziness	Zawroty głowy	Svimmelhed	Mareos	Capogiri	Yrsel
+Do not count	Nie licz	Tæl ikke med	No contar	Non contare	Räkna inte med
+Do not remind	Nie przypominaj	Påmind ikke	No recordar	Non ricordare	Påminn inte
+Dry	Suchy	Tørt	Seco	Secco	Torrt
+Edit list	Edytuj listę	Rediger liste	Editar lista	Modifica lista	Redigera lista
+Energy	Energia	Energi	Energía	Energia	Energi
+Estimate fertile days	Szacuj dni płodne	Anslå frugtbare dage	Estimar los días fértiles	Stima i giorni fertili	Uppskatta fertila dagar
+Evaluation	Analiza	Overblik	Análisis	Analisi	Översikt
+Everything about the future is an estimate from your entries. It is not suitable as contraception and does not replace medical advice.	Wszystko o przyszłości to szacunek z twoich wpisów. Nie nadaje się jako antykoncepcja i nie zastępuje porady lekarskiej.	Alt om fremtiden er et skøn ud fra dine noter. Det egner sig ikke som prævention og erstatter ikke lægelig rådgivning.	Todo lo relativo al futuro es una estimación a partir de tus entradas. No sirve como anticonceptivo ni sustituye el consejo médico.	Tutto ciò che riguarda il futuro è una stima basata sulle tue voci. Non è adatto come contraccettivo e non sostituisce un parere medico.	Allt om framtiden är en uppskattning från dina anteckningar. Det fungerar inte som preventivmedel och ersätter inte medicinsk rådgivning.
+Feeling	Samopoczucie	Befindende	Estado	Benessere	Mående
+Feeling, bleeding and note are always included. For the pill, use the Medicines area.	Samopoczucie, krwawienie i notatka są zawsze dostępne. Do tabletek służy obszar Leki.	Befindende, blødning og note er altid med. Til p-piller bruger du området Medicin.	El estado, el sangrado y la nota siempre están incluidos. Para la píldora, usa la sección Medicamentos.	Benessere, sanguinamento e nota ci sono sempre. Per la pillola usa l'area Medicinali.	Mående, blödning och anteckning finns alltid med. För p-piller passar området Mediciner.
+Fertile days	Dni płodne	Frugtbare dage	Días fértiles	Giorni fertili	Fertila dagar
+Fertile (estimate)	Płodne (szacunek)	Frugtbar (skøn)	Fértil (estimación)	Fertile (stima)	Fertil (uppskattning)
+ovulation (estimate)	owulacja (szacunek)	ægløsning (skøn)	ovulación (estimación)	ovulazione (stima)	ägglossning (uppskattning)
+Fertile days (estimate)	Dni płodne (szacunek)	Frugtbare dage (skøn)	Días fértiles (estimación)	Giorni fertili (stima)	Fertila dagar (uppskattning)
+Menstrual period	Miesiączka	Menstruation	Regla	Mestruazioni	Mens
+Menstrual period (estimate)	Miesiączka (szacunek)	Menstruation (skøn)	Regla (estimación)	Mestruazioni (stima)	Mens (uppskattning)
+Between periods	Między miesiączkami	Mellem menstruationerne	Entre reglas	Tra una mestruazione e l'altra	Mellan mensen
+Shortly before the period	Tuż przed miesiączką	Kort før menstruationen	Poco antes de la regla	Poco prima delle mestruazioni	Strax före mensen
+Later than estimated	Później niż szacowano	Senere end anslået	Más tarde de lo estimado	Più tardi del previsto	Senare än beräknat
+No estimate	Brak szacunku	Intet skøn	Sin estimación	Nessuna stima	Ingen uppskattning
+day later than estimated	dzień później niż szacowano	dag senere end anslået	día más tarde de lo estimado	giorno più tardi del previsto	dag senare än beräknat
+days later than estimated	dni później niż szacowano	dage senere end anslået	días más tarde de lo estimado	giorni più tardi del previsto	dagar senare än beräknat
+First day	Pierwszy dzień	Første dag	Primer día	Primo giorno	Första dagen
+First day of your last period (optional)	Pierwszy dzień ostatniej miesiączki (opcjonalnie)	Første dag i din seneste menstruation (valgfrit)	Primer día de tu última regla (opcional)	Primo giorno delle ultime mestruazioni (facoltativo)	Första dagen i din senaste mens (valfritt)
+Follow my cycle	Śledzę swój cykl	Følge min cyklus	Seguir mi ciclo	Seguire il mio ciclo	Följa min cykel
+For everything that only concerns you, for example at work. These lists are no household tasks, earn no points and only you see them until you share them.	Na wszystko, co dotyczy tylko ciebie, na przykład w pracy. Te listy nie są zadaniami domowymi, nie dają punktów i widzisz je tylko ty, dopóki ich nie udostępnisz.	Til alt, der kun vedrører dig, for eksempel på arbejdet. Listerne er ikke husstandsopgaver, giver ingen point, og kun du ser dem, indtil du deler dem.	Para todo lo que solo te concierne a ti, por ejemplo en el trabajo. Estas listas no son tareas del hogar, no dan puntos y solo las ves tú hasta que las compartas.	Per tutto ciò che riguarda solo te, per esempio al lavoro. Queste liste non sono compiti di casa, non danno punti e le vedi solo tu finché non le condividi.	För allt som bara rör dig, till exempel på jobbet. Listorna är inga hushållssysslor, ger inga poäng och bara du ser dem tills du delar dem.
+Forgot PIN	Nie pamiętam PIN-u	Glemt PIN	He olvidado el PIN	PIN dimenticato	Glömt PIN
+Full of drive	Z zapałem	Fuld af gåpåmod	Con mucho impulso	Piena di slancio	Full av driv
+Grey	Szary	Grå	Gris	Grigio	Grå
+Happy	Radośnie	Glad	Alegre	Allegra	Glad
+Headache	Ból głowy	Hovedpine	Dolor de cabeza	Mal di testa	Huvudvärk
+Hide at the weekend	Ukryj w weekend	Skjul i weekenden	Ocultar el fin de semana	Nascondi nel fine settimana	Dölj på helgen
+High desire	Duża ochota	Meget lyst	Mucho deseo	Molto desiderio	Stor lust
+Low desire	Mała ochota	Lidt lyst	Poco deseo	Poco desiderio	Liten lust
+Hot flushes	Uderzenia gorąca	Hedeture	Sofocos	Vampate	Värmevallningar
+How are you?	Jak się czujesz?	Hvordan har du det?	¿Cómo estás?	Come stai?	Hur mår du?
+How you feel	Jak się czujesz	Hvordan du har det	Cómo te sientes	Come ti senti	Hur du mår
+How you feel on which days	Jak się czujesz w poszczególne dni	Hvordan du har det på hvilke dage	Cómo te sientes según el día	Come ti senti nei vari giorni	Hur du mår på olika dagar
+How you felt	Jak się czułaś	Hvordan du havde det	Cómo te sentías	Come ti sentivi	Hur du mådde
+I am pregnant	Jestem w ciąży	Jeg er gravid	Estoy embarazada	Sono incinta	Jag är gravid
+I use hormonal contraception	Stosuję antykoncepcję hormonalną	Jeg bruger hormonel prævention	Uso anticoncepción hormonal	Uso un contraccettivo ormonale	Jag använder hormonella preventivmedel
+Pause without estimates	Przerwa bez szacunków	Pause uden skøn	Pausa sin estimaciones	Pausa senza stime	Paus utan uppskattningar
+Important	Ważne	Vigtigt	Importante	Importante	Viktigt
+Intimacy	Intymność	Intimitet	Intimidad	Intimità	Intimitet
+Irritable	Drażliwie	Irritabel	Irritable	Irritabile	Lättretlig
+It gets more precise after three cycles	Po trzech cyklach będzie dokładniej	Bliver mere præcist efter tre cyklusser	Será más preciso tras tres ciclos	Sarà più preciso dopo tre cicli	Blir säkrare efter tre cykler
+Joint pain	Bóle stawów	Ledsmerter	Dolor articular	Dolori articolari	Ledvärk
+Keep the PIN	Zachowaj PIN	Behold PIN	Conservar el PIN	Mantieni il PIN	Behåll PIN
+Keep this day to myself	Zachowaj ten dzień dla siebie	Behold denne dag for mig selv	Guardar este día para mí	Tieni questo giorno per me	Behåll den här dagen för mig själv
+Last day (optional)	Ostatni dzień (opcjonalnie)	Sidste dag (valgfrit)	Último día (opcional)	Ultimo giorno (facoltativo)	Sista dagen (valfritt)
+Leave list	Opuść listę	Forlad liste	Salir de la lista	Lascia la lista	Lämna listan
+Length of the period	Długość miesiączki	Menstruationens længde	Duración de la regla	Durata delle mestruazioni	Mensens längd
+Lists	Listy	Lister	Listas	Liste	Listor
+Lock now	Zablokuj teraz	Lås nu	Bloquear ahora	Blocca ora	Lås nu
+Lonely	Samotnie	Ensom	Con soledad	Sola	Ensam
+Masturbation	Masturbacja	Onani	Masturbación	Masturbazione	Onani
+Mid-cycle pain	Ból owulacyjny	Ægløsningssmerter	Dolor de ovulación	Dolore ovulatorio	Ägglossningssmärta
+Migraine	Migrena	Migræne	Migraña	Emicrania	Migrän
+Monday	Poniedziałek	Mandag	Lunes	Lunedì	Måndag
+Monday to Friday	Od poniedziałku do piątku	Mandag til fredag	De lunes a viernes	Da lunedì a venerdì	Måndag till fredag
+Mood	Nastrój	Humør	Ánimo	Umore	Humör
+Move to tomorrow	Przenieś na jutro	Flyt til i morgen	Pasar a mañana	Sposta a domani	Flytta till imorgon
+My period started today	Dziś zaczęła się miesiączka	Min menstruation startede i dag	Hoy ha empezado mi regla	Le mestruazioni sono iniziate oggi	Mensen började idag
+Nausea	Nudności	Kvalme	Náuseas	Nausea	Illamående
+New PIN	Nowy PIN	Ny PIN	Nuevo PIN	Nuovo PIN	Ny PIN
+New list	Nowa lista	Ny liste	Nueva lista	Nuova lista	Ny lista
+Next period	Następna miesiączka	Næste menstruation	Próxima regla	Prossime mestruazioni	Nästa mens
+Next period (estimate)	Następna miesiączka (szacunek)	Næste menstruation (skøn)	Próxima regla (estimación)	Prossime mestruazioni (stima)	Nästa mens (uppskattning)
+estimate	szacunek	skøn	estimación	stima	uppskattning
+Earliest	Najwcześniej	Tidligst	Como pronto	Al più presto	Tidigast
+Latest	Najpóźniej	Senest	Como tarde	Al più tardi	Senast
+No date	Bez daty	Ingen dato	Sin fecha	Senza data	Inget datum
+No diary yet.	Nie ma jeszcze dziennika.	Ingen dagbog endnu.	Aún no hay diario.	Ancora nessun diario.	Ingen dagbok än.
+No entry	Brak wpisu	Ingen note	Sin entrada	Nessuna voce	Ingen anteckning
+No phone is chosen for you yet.	Nie wybrano jeszcze dla ciebie telefonu.	Der er ikke valgt en telefon til dig endnu.	Aún no se ha elegido un móvil para ti.	Per te non è ancora stato scelto un telefono.	Ingen telefon är vald för dig än.
+No phone is chosen for this person yet.	Nie wybrano jeszcze telefonu dla tej osoby.	Der er ikke valgt en telefon til denne person endnu.	Aún no se ha elegido un móvil para esta persona.	Per questa persona non è ancora stato scelto un telefono.	Ingen telefon är vald för den här personen än.
+Not enough entries yet	Za mało wpisów	Endnu for få noter	Aún hay pocas entradas	Ancora poche voci	För få anteckningar än
+Not sure? Leave the values as they are. They adapt to your entries.	Nie wiesz dokładnie? Zostaw wartości bez zmian. Dopasują się do twoich wpisów.	Er du i tvivl? Lad værdierne stå. De tilpasser sig dine noter.	¿No lo sabes con exactitud? Deja los valores así. Se adaptan a tus entradas.	Non lo sai di preciso? Lascia i valori così. Si adattano alle tue voci.	Osäker? Låt värdena stå. De anpassar sig efter dina anteckningar.
+Note when your period is and how you feel on which days. Alltagshub uses this to estimate the next period. Only you see the diary until you share a part of it.	Zapisuj, kiedy masz miesiączkę i jak się czujesz w poszczególne dni. Alltagshub szacuje na tej podstawie następną miesiączkę. Dziennik widzisz tylko ty, dopóki czegoś nie udostępnisz.	Noter, hvornår du har menstruation, og hvordan du har det på hvilke dage. Alltagshub anslår ud fra det den næste menstruation. Kun du ser dagbogen, indtil du deler noget af den.	Anota cuándo tienes la regla y cómo te sientes cada día. Alltagshub estima con ello la próxima regla. Solo tú ves el diario hasta que compartas una parte.	Annota quando hai le mestruazioni e come ti senti nei vari giorni. Alltagshub stima così le prossime. Solo tu vedi il diario finché non ne condividi una parte.	Anteckna när du har mens och hur du mår på olika dagar. Alltagshub uppskattar nästa mens utifrån det. Bara du ser dagboken tills du delar en del av den.
+Notes, intimacy, temperature, cervical fluid, tests and your mode always stay with you. Of feelings and symptoms, at most the last 14 days are visible.	Notatki, intymność, temperatura, śluz, testy i twój tryb zawsze zostają u ciebie. Z samopoczucia i dolegliwości widać najwyżej ostatnie 14 dni.	Noter, intimitet, temperatur, livmoderhalsslim, tests og din tilstand bliver altid hos dig. Af befindende og symptomer vises højst de seneste 14 dage.	Las notas, la intimidad, la temperatura, el moco cervical, las pruebas y tu modo siempre se quedan contigo. Del estado y los síntomas se ven como mucho los últimos 14 días.	Note, intimità, temperatura, muco cervicale, test e la tua modalità restano sempre solo tuoi. Di benessere e sintomi si vedono al massimo gli ultimi 14 giorni.	Anteckningar, intimitet, temperatur, sekret, tester och ditt läge stannar alltid hos dig. Av mående och besvär syns högst de senaste 14 dagarna.
+Nothing is open for today.	Na dziś nic nie zostało.	Der er intet åbent for i dag.	No hay nada pendiente para hoy.	Per oggi non c'è nulla da fare.	Inget är öppet för idag.
+Nothing is open for today. Entries that are due today, overdue or marked as important appear here.	Na dziś nic nie zostało. Tu pojawia się to, co jest na dziś, zaległe lub oznaczone jako ważne.	Der er intet åbent for i dag. Her vises det, der forfalder i dag, er forsinket eller markeret som vigtigt.	No hay nada pendiente para hoy. Aquí aparece lo que vence hoy, lo atrasado y lo marcado como importante.	Per oggi non c'è nulla da fare. Qui appare ciò che scade oggi, è in ritardo o è segnato come importante.	Inget är öppet för idag. Här visas det som ska göras idag, är försenat eller markerat som viktigt.
+Off: the lock screen only says "Take a quick look at your diary".	Wyłączone: na ekranie blokady widać tylko „Zajrzyj na chwilę do dziennika”.	Fra: låseskærmen viser kun „Kig lige i din dagbog“.	Desactivado: en la pantalla de bloqueo solo pone «Echa un vistazo a tu diario».	Disattivato: nella schermata di blocco appare solo «Dai un'occhiata al tuo diario».	Av: på låsskärmen står bara ”Titta snabbt i din dagbok”.
+On Saturdays and Sundays the list does not show up under "Today" or on the start page.	W soboty i niedziele lista nie pojawia się w „Dzisiaj” ani na stronie startowej.	Lørdag og søndag vises listen ikke under „I dag“ eller på startsiden.	Los sábados y domingos la lista no aparece en «Hoy» ni en la página de inicio.	Il sabato e la domenica la lista non appare in «Oggi» né nella pagina iniziale.	På lördagar och söndagar visas listan inte under ”Idag” eller på startsidan.
+Only a rough calculation: ovulation is often about two weeks before the next period, but it can differ clearly. Not suitable as contraception.	Tylko przybliżone obliczenie: owulacja bywa około dwóch tygodni przed następną miesiączką, ale może się wyraźnie różnić. Nie nadaje się jako antykoncepcja.	Kun en grov beregning: ægløsning er ofte omkring to uger før næste menstruation, men det kan afvige tydeligt. Egner sig ikke som prævention.	Solo un cálculo aproximado: la ovulación suele ser unas dos semanas antes de la siguiente regla, pero puede variar bastante. No sirve como anticonceptivo.	Solo un calcolo approssimativo: l'ovulazione avviene spesso circa due settimane prima delle mestruazioni successive, ma può variare molto. Non adatto come contraccettivo.	Bara en grov beräkning: ägglossningen är ofta ungefär två veckor före nästa mens, men kan avvika tydligt. Fungerar inte som preventivmedel.
+Only for you	Tylko dla ciebie	Kun for dig	Solo para ti	Solo per te	Bara för dig
+Ovulation test negative	Test owulacyjny negatywny	Ægløsningstest negativ	Test de ovulación negativo	Test di ovulazione negativo	Ägglossningstest negativt
+Ovulation test positive	Test owulacyjny pozytywny	Ægløsningstest positiv	Test de ovulación positivo	Test di ovulazione positivo	Ägglossningstest positivt
+Own list	Własna lista	Egen liste	Lista propia	Lista personale	Egen lista
+PIN	PIN	PIN	PIN	PIN	PIN
+PIN with 4 to 8 digits	PIN od 4 do 8 cyfr	PIN med 4 til 8 cifre	PIN de 4 a 8 cifras	PIN da 4 a 8 cifre	PIN med 4 till 8 siffror
+Period and cycle day	Miesiączka i dzień cyklu	Menstruation og cyklusdag	Regla y día del ciclo	Mestruazioni e giorno del ciclo	Mens och cykeldag
+Personal to-do lists	Osobiste listy zadań	Personlige to-do-lister	Listas personales de pendientes	Liste personali di cose da fare	Egna att göra-listor
+Plain words in notifications	Pełny tekst w powiadomieniach	Tydelig tekst i notifikationer	Texto claro en las notificaciones	Testo esplicito nelle notifiche	Klartext i aviseringar
+Please enter a temperature between 34 and 42 degrees.	Wpisz temperaturę od 34 do 42 stopni.	Angiv en temperatur mellem 34 og 42 grader.	Introduce una temperatura entre 34 y 42 grados.	Inserisci una temperatura tra 34 e 42 gradi.	Ange en temperatur mellan 34 och 42 grader.
+Pregnancy test negative	Test ciążowy negatywny	Graviditetstest negativ	Test de embarazo negativo	Test di gravidanza negativo	Graviditetstest negativt
+Pregnancy test positive	Test ciążowy pozytywny	Graviditetstest positiv	Test de embarazo positivo	Test di gravidanza positivo	Graviditetstest positivt
+Protected by a PIN.	Chronione PIN-em.	Beskyttet med PIN.	Protegido con PIN.	Protetto da un PIN.	Skyddad med PIN.
+Protection	Ochrona	Beskyttelse	Protección	Protezione	Skydd
+Red	Czerwony	Rød	Rojo	Rosso	Röd
+Violet	Fioletowy	Violet	Violeta	Viola	Lila
+Yellow	Żółty	Gul	Amarillo	Giallo	Gul
+Sad	Smutno	Ked af det	Triste	Triste	Ledsen
+Save as a table (CSV)	Zapisz jako tabelę (CSV)	Gem som tabel (CSV)	Guardar como tabla (CSV)	Salva come tabella (CSV)	Spara som tabell (CSV)
+Send a note to the phone shortly before the period is expected	Daj znać na telefon tuż przed spodziewaną miesiączką	Giv besked på telefonen kort før den ventede menstruation	Avisar en el móvil poco antes de la regla prevista	Avvisa sul telefono poco prima delle mestruazioni previste	Säg till i telefonen strax före väntad mens
+Sensitive	Wrażliwie	Følsom	Sensible	Sensibile	Känslig
+Set PIN	Ustaw PIN	Vælg PIN	Crear PIN	Imposta PIN	Ange PIN
+Sex with protection	Seks z zabezpieczeniem	Sex med beskyttelse	Sexo con protección	Sesso protetto	Sex med skydd
+Sex without protection	Seks bez zabezpieczenia	Sex uden beskyttelse	Sexo sin protección	Sesso non protetto	Sex utan skydd
+Share	Udostępnij	Del	Compartir	Condividi	Dela
+Share with	Udostępnij dla	Del med	Compartir con	Condividi con	Dela med
+Shared by	Udostępnia	Delt af	Compartida por	Condivisa da	Delad av
+Shared with	Udostępniono dla	Delt med	Compartida con	Condivisa con	Delad med
+Shared with me	Udostępnione mi	Delt med mig	Compartido conmigo	Condiviso con me	Delat med mig
+Shortest and longest	Najkrótszy i najdłuższy	Korteste og længste	Más corto y más largo	Più breve e più lungo	Kortast och längst
+Show in calendar	Pokaż w kalendarzu	Vis i kalender	Mostrar en el calendario	Mostra nel calendario	Visa i kalendern
+Skin blemishes	Niedoskonałości skóry	Uren hud	Piel con imperfecciones	Pelle impura	Oren hy
+Someone chose "Forgot PIN" in your account.	Ktoś wybrał na twoim koncie „Nie pamiętam PIN-u”.	Nogen har valgt „Glemt PIN“ på din konto.	Alguien ha elegido «He olvidado el PIN» en tu cuenta.	Qualcuno ha scelto «PIN dimenticato» nel tuo account.	Någon har valt ”Glömt PIN” i ditt konto.
+Spotting	Plamienie	Pletblødning	Manchado	Spotting	Stänkblödning
+No bleeding	Brak krwawienia	Ingen blødning	Sin sangrado	Nessun sanguinamento	Ingen blödning
+Light bleeding	Lekkie krwawienie	Let blødning	Sangrado leve	Sanguinamento leggero	Lätt blödning
+Medium bleeding	Średnie krwawienie	Middel blødning	Sangrado medio	Sanguinamento medio	Måttlig blödning
+Heavy bleeding	Obfite krwawienie	Kraftig blødning	Sangrado abundante	Sanguinamento abbondante	Riklig blödning
+Very bad	Bardzo źle	Meget dårligt	Muy mal	Molto male	Mycket dåligt
+Bad	Źle	Dårligt	Mal	Male	Dåligt
+So-so	Średnio	Nogenlunde	Regular	Così così	Sådär
+Good	Dobrze	Godt	Bien	Bene	Bra
+Very good	Bardzo dobrze	Meget godt	Muy bien	Molto bene	Mycket bra
+Very low	Bardzo niska	Meget lav	Muy baja	Molto bassa	Mycket låg
+Very high	Bardzo wysoka	Meget høj	Muy alta	Molto alta	Mycket hög
+mild	lekko	let	leve	lieve	lätt
+moderate	średnio	middel	medio	medio	måttlig
+strong	mocno	stærk	fuerte	forte	stark
+Start the diary	Zacznij dziennik	Start dagbogen	Empezar el diario	Inizia il diario	Börja dagboken
+Start your own diary	Zacznij własny dziennik	Start din egen dagbog	Empezar tu propio diario	Inizia il tuo diario	Börja en egen dagbok
+Sticky	Lepki	Klistret	Pegajoso	Appiccicoso	Klibbigt
+Stop showing this shared list?	Nie pokazywać już tej udostępnionej listy?	Vis ikke længere denne delte liste?	¿Dejar de mostrar esta lista compartida?	Non mostrare più questa lista condivisa?	Sluta visa den här delade listan?
+Stressed	W stresie	Stresset	Con estrés	Stressata	Stressad
+Stretchy	Ciągliwy	Elastisk	Elástico	Filante	Tänjbart
+Symptoms	Dolegliwości	Symptomer	Síntomas	Sintomi	Besvär
+Tap several times for mild, moderate or strong.	Dotknij kilka razy: lekko, średnio lub mocno.	Tryk flere gange for let, middel eller stærk.	Toca varias veces para leve, medio o fuerte.	Tocca più volte per lieve, medio o forte.	Tryck flera gånger för lätt, måttlig eller stark.
+Tap the day in the calendar and note the bleeding. You then see where you are in your cycle.	Dotknij dnia w kalendarzu i zapisz krwawienie. Potem zobaczysz, na jakim etapie cyklu jesteś.	Tryk på dagen i kalenderen og noter blødningen. Så ser du, hvor du er i din cyklus.	Toca el día en el calendario y anota el sangrado. Después verás en qué punto del ciclo estás.	Tocca il giorno nel calendario e annota il sanguinamento. Poi vedrai a che punto del ciclo sei.	Tryck på dagen i kalendern och anteckna blödningen. Sedan ser du var i cykeln du är.
+Tell me when the period is later	Daj znać, gdy miesiączka się spóźnia	Sig til, når menstruationen er forsinket	Avisar si la regla se retrasa	Avvisami se le mestruazioni tardano	Säg till när mensen är sen
+Tender breasts	Tkliwe piersi	Ømme bryster	Pechos sensibles	Seno dolente	Ömma bröst
+Tests	Testy	Test	Pruebas	Test	Tester
+The PIN is removed	PIN zostanie usunięty	PIN fjernes	El PIN se elimina	Il PIN viene rimosso	PIN tas bort
+The PIN is removed after 24 hours. The wait protects you in case someone else presses this button. Entries are kept.	PIN zostanie usunięty po 24 godzinach. Ten czas chroni cię, gdyby przycisk nacisnął ktoś inny. Wpisy zostaną zachowane.	PIN fjernes efter 24 timer. Ventetiden beskytter dig, hvis en anden trykker på knappen. Noter bevares.	El PIN se elimina después de 24 horas. La espera te protege por si otra persona pulsa este botón. Las entradas se conservan.	Il PIN viene rimosso dopo 24 ore. L'attesa ti protegge se qualcun altro preme questo pulsante. Le voci restano.	PIN tas bort efter 24 timmar. Väntetiden skyddar dig om någon annan trycker på knappen. Anteckningarna finns kvar.
+The PIN stays.	PIN zostaje.	PIN bliver.	El PIN se mantiene.	Il PIN resta.	PIN finns kvar.
+The diary is stored only on your Home Assistant. It is not part of the Alltagshub household backup and goes to no AI. Whoever has access to the server or its backups could still read it there.	Dziennik jest zapisany tylko w waszym Home Assistant. Nie wchodzi do kopii gospodarstwa w Alltagshub i nie trafia do żadnej AI. Kto ma dostęp do serwera lub jego kopii, mógłby go tam mimo to odczytać.	Dagbogen ligger kun på jeres Home Assistant. Den er ikke med i Alltagshubs husstandsbackup og sendes ikke til nogen AI. Den, der har adgang til serveren eller dens backups, kan stadig læse den dér.	El diario se guarda solo en vuestro Home Assistant. No forma parte de la copia del hogar de Alltagshub ni se envía a ninguna IA. Quien tenga acceso al servidor o a sus copias podría leerlo allí.	Il diario è salvato solo sul vostro Home Assistant. Non fa parte del backup di casa di Alltagshub e non va a nessuna IA. Chi ha accesso al server o ai suoi backup potrebbe comunque leggerlo lì.	Dagboken finns bara på er Home Assistant. Den ingår inte i Alltagshubs hushållskopia och skickas inte till någon AI. Den som har tillgång till servern eller dess säkerhetskopior kan ändå läsa den där.
+The lengths only count until enough cycles of your own are entered.	Te długości liczą się tylko, dopóki nie wpiszesz dość własnych cykli.	Længderne gælder kun, indtil der er noteret nok af dine egne cyklusser.	Estas duraciones solo cuentan hasta que haya suficientes ciclos tuyos.	Queste durate valgono solo finché non ci sono abbastanza cicli tuoi.	Längderna gäller bara tills tillräckligt många egna cykler är noterade.
+The period may start any day.	Miesiączka może zacząć się lada dzień.	Menstruationen kan begynde når som helst.	La regla puede empezar cualquier día.	Le mestruazioni possono iniziare da un giorno all'altro.	Mensen kan börja vilken dag som helst.
+There are no entries in the last two weeks.	Brak wpisów z ostatnich dwóch tygodni.	Der er ingen noter fra de seneste to uger.	No hay entradas en las dos últimas semanas.	Nessuna voce nelle ultime due settimane.	Inga anteckningar de senaste två veckorna.
+There is no estimate right now.	Teraz nie ma szacunku.	Der er intet skøn lige nu.	Ahora mismo no hay estimación.	Al momento non c'è una stima.	Det finns ingen uppskattning just nu.
+This is common and can be harmless. If you are unsure or have symptoms, mention it to your doctor.	To częste i może być niegroźne. Jeśli masz wątpliwości lub dolegliwości, porozmawiaj z lekarzem.	Det er almindeligt og kan være harmløst. Er du i tvivl eller har symptomer, så tal med din læge.	Es frecuente y puede ser inofensivo. Si tienes dudas o molestias, coméntalo en tu consulta médica.	È frequente e può essere innocuo. Se hai dubbi o disturbi, parlane con il medico.	Det är vanligt och kan vara ofarligt. Är du osäker eller har besvär, ta upp det med din läkare.
+Your recent cycles were shorter than 24 days more than once.	Twoje ostatnie cykle były kilka razy krótsze niż 24 dni.	Dine seneste cyklusser var flere gange kortere end 24 dage.	Tus últimos ciclos duraron varias veces menos de 24 días.	I tuoi ultimi cicli sono durati più volte meno di 24 giorni.	Dina senaste cykler var kortare än 24 dagar flera gånger.
+Your recent cycles were longer than 38 days more than once.	Twoje ostatnie cykle były kilka razy dłuższe niż 38 dni.	Dine seneste cyklusser var flere gange længere end 38 dage.	Tus últimos ciclos duraron varias veces más de 38 días.	I tuoi ultimi cicli sono durati più volte più di 38 giorni.	Dina senaste cykler var längre än 38 dagar flera gånger.
+Your recent cycles varied a lot in length.	Długość twoich ostatnich cykli bardzo się różniła.	Dine seneste cyklusser varierede meget i længde.	La duración de tus últimos ciclos varió mucho.	La durata dei tuoi ultimi cicli è variata molto.	Dina senaste cykler varierade mycket i längd.
+Your recent periods lasted longer than 8 days more than once.	Twoje ostatnie miesiączki trwały kilka razy dłużej niż 8 dni.	Dine seneste menstruationer varede flere gange længere end 8 dage.	Tus últimas reglas duraron varias veces más de 8 días.	Le tue ultime mestruazioni sono durate più volte più di 8 giorni.	Din mens varade längre än 8 dagar flera gånger på sistone.
+Tiredness	Zmęczenie	Træthed	Cansancio	Stanchezza	Trötthet
+Today, from all lists	Dzisiaj, ze wszystkich list	I dag, fra alle lister	Hoy, de todas las listas	Oggi, da tutte le liste	Idag, från alla listor
+Unfocused	Bez skupienia	Ukoncentreret	Sin concentración	Poco concentrata	Okoncentrerad
+Usual cycle length in days	Zwykła długość cyklu w dniach	Sædvanlig cykluslængde i dage	Duración habitual del ciclo en días	Durata abituale del ciclo in giorni	Vanlig cykellängd i dagar
+Usual period length in days	Zwykła długość miesiączki w dniach	Sædvanlig menstruationslængde i dage	Duración habitual de la regla en días	Durata abituale delle mestruazioni in giorni	Vanlig menslängd i dagar
+Waking temperature	Temperatura po przebudzeniu	Morgentemperatur	Temperatura al despertar	Temperatura al risveglio	Morgontemperatur
+Waking temperature in °C	Temperatura po przebudzeniu w °C	Morgentemperatur i °C	Temperatura al despertar en °C	Temperatura al risveglio in °C	Morgontemperatur i °C
+Watery	Wodnisty	Vandig	Acuoso	Acquoso	Vattnigt
+What do you want to note?	Co chcesz zapisywać?	Hvad vil du notere?	¿Qué quieres anotar?	Che cosa vuoi annotare?	Vad vill du anteckna?
+What fits you?	Co do ciebie pasuje?	Hvad passer til dig?	¿Qué encaja contigo?	Che cosa ti corrisponde?	Vad passar dig?
+What is due or important today	Co jest dziś do zrobienia lub ważne	Det, der forfalder eller er vigtigt i dag	Lo que vence o es importante hoy	Ciò che scade o è importante oggi	Det som ska göras eller är viktigt idag
+What this person sees	Co widzi ta osoba	Det ser denne person	Lo que ve esta persona	Che cosa vede questa persona	Så här ser det ut för
+When did your last period start?	Kiedy zaczęła się ostatnia miesiączka?	Hvornår startede din seneste menstruation?	¿Cuándo empezó tu última regla?	Quando sono iniziate le ultime mestruazioni?	När började din senaste mens?
+With a PIN the diary stays closed even when someone holds your phone or a shared tablet. It closes again after 15 minutes without use.	Z PIN-em dziennik pozostaje zamknięty, nawet gdy ktoś trzyma twój telefon lub wspólny tablet. Po 15 minutach bez użycia zamyka się ponownie.	Med en PIN forbliver dagbogen lukket, også når nogen har din telefon eller en fælles tablet i hånden. Den lukker igen efter 15 minutter uden brug.	Con un PIN el diario sigue cerrado aunque alguien tenga tu móvil o una tableta compartida. Se vuelve a cerrar tras 15 minutos sin uso.	Con un PIN il diario resta chiuso anche se qualcuno ha in mano il tuo telefono o un tablet condiviso. Si richiude dopo 15 minuti di inattività.	Med en PIN förblir dagboken stängd även om någon håller i din telefon eller en delad surfplatta. Den stängs igen efter 15 minuter utan användning.
+With entry	Z wpisem	Med note	Con entrada	Con voce	Med anteckning
+with an entry	z wpisem	med note	con entrada	con una voce	med anteckning
+Without a choice only you see the list. People you add can enter and tick off items.	Bez wyboru listę widzisz tylko ty. Dodane osoby mogą wpisywać i odhaczać.	Uden valg ser kun du listen. De personer, du tilføjer, kan skrive og krydse af.	Si no eliges a nadie, solo tú ves la lista. Quienes añadas pueden escribir y marcar.	Senza una scelta vedi la lista solo tu. Chi aggiungi può scrivere e spuntare.	Utan val ser bara du listan. De du lägger till kan skriva och bocka av.
+Work	Praca	Arbejde	Trabajo	Lavoro	Jobb
+You can keep noting how you feel. Estimates and period reminders are paused.	Możesz dalej zapisywać samopoczucie. Szacunki i przypomnienia o miesiączce są wstrzymane.	Du kan fortsat notere, hvordan du har det. Skøn og påmindelser om menstruation er på pause.	Puedes seguir anotando cómo te sientes. Las estimaciones y los avisos de la regla están en pausa.	Puoi continuare ad annotare come ti senti. Stime e promemoria sono in pausa.	Du kan fortsätta anteckna hur du mår. Uppskattningar och menspåminnelser är pausade.
+You can share with people who have their own Home Assistant account linked to them. Child accounts are excluded.	Możesz udostępniać osobom powiązanym z własnym kontem Home Assistant. Konta dzieci są wykluczone.	Du kan dele med personer, der er knyttet til deres egen Home Assistant-konto. Børnekonti er undtaget.	Puedes compartir con personas vinculadas a su propia cuenta de Home Assistant. Las cuentas infantiles quedan excluidas.	Puoi condividere con chi ha un proprio account Home Assistant collegato. Gli account dei bambini sono esclusi.	Du kan dela med personer som är kopplade till ett eget Home Assistant-konto. Barnkonton är undantagna.
+You decide for each person what they see. Without a share nobody sees anything, not even whoever manages Alltagshub.	Dla każdej osoby decydujesz, co zobaczy. Bez udostępnienia nikt nic nie widzi, nawet osoba zarządzająca Alltagshub.	Du bestemmer for hver person, hvad de ser. Uden deling ser ingen noget, heller ikke den, der administrerer Alltagshub.	Decides para cada persona lo que ve. Sin compartir, nadie ve nada, ni siquiera quien gestiona Alltagshub.	Decidi per ogni persona che cosa vede. Senza condivisione nessuno vede nulla, nemmeno chi gestisce Alltagshub.	Du bestämmer för varje person vad den ser. Utan delning ser ingen något, inte ens den som sköter Alltagshub.
+Your cycle diary	Twój dziennik cyklu	Din cyklusdagbog	Tu diario del ciclo	Il tuo diario del ciclo	Din cykeldagbok
+Your cycles	Twoje cykle	Dine cyklusser	Tus ciclos	I tuoi cicli	Dina cykler
+Your data	Twoje dane	Dine data	Tus datos	I tuoi dati	Dina uppgifter
+Your diary is ready.	Twój dziennik jest gotowy.	Din dagbog er klar.	Tu diario está listo.	Il tuo diario è pronto.	Din dagbok är klar.
+Your first list	Twoja pierwsza lista	Din første liste	Tu primera lista	La tua prima lista	Din första lista
+Your own lists, for example for work	Twoje własne listy, na przykład do pracy	Dine egne lister, for eksempel til arbejdet	Tus propias listas, por ejemplo para el trabajo	Le tue liste, per esempio per il lavoro	Dina egna listor, till exempel för jobbet
+Worst	Najgorzej	Værst	Peor	Peggiore	Sämst
+bad	źle	dårligt	mal	male	dåligt
+good	dobrze	godt	bien	bene	bra
+cycle	cykl	cyklus	ciclo	ciclo	cykel
+cycles	cykli	cyklusser	ciclos	cicli	cykler
+day	dzień	dag	día	giorno	dag
+of about	z około	af cirka	de unos	di circa	av ungefär
+e.g. Work	np. Praca	f.eks. Arbejde	p. ej. Trabajo	p. es. Lavoro	t.ex. Jobb
+mostly	przeważnie	mest	sobre todo	soprattutto	oftast
+not counted	nie liczony	tæller ikke med	no cuenta	non conteggiato	räknas inte
+not counted, an entry is probably missing	nie liczony, prawdopodobnie brakuje wpisu	tæller ikke med, der mangler nok en note	no cuenta, probablemente falta una entrada	non conteggiato, probabilmente manca una voce	räknas inte, troligen saknas en anteckning
+home	w domu	hjemme	en casa	a casa	hemma
+Create your own list for work or private things	Utwórz własną listę do pracy lub spraw prywatnych	Lav din egen liste til arbejde eller privat	Crea tu propia lista para el trabajo o lo personal	Crea la tua lista per il lavoro o le cose private	Skapa en egen lista för jobb eller privat
+Only you see it until you share it.	Widzisz ją tylko ty, dopóki jej nie udostępnisz.	Kun du ser den, indtil du deler den.	Solo tú la ves hasta que la compartas.	La vedi solo tu finché non la condividi.	Bara du ser den tills du delar den.
+Note when your period is and how you feel.	Zapisuj miesiączkę i samopoczucie.	Noter din menstruation og hvordan du har det.	Anota tu regla y cómo te sientes.	Annota le mestruazioni e come ti senti.	Anteckna din mens och hur du mår.
+Tap a day and enter what fits.	Dotknij dnia i wpisz, co pasuje.	Tryk på en dag og noter det, der passer.	Toca un día y anota lo que encaje.	Tocca un giorno e annota ciò che va bene.	Tryck på en dag och fyll i det som passar.
+"Evaluation" shows how you feel on which days.	„Analiza” pokazuje, jak się czujesz w poszczególne dni.	„Overblik“ viser, hvordan du har det på hvilke dage.	«Análisis» muestra cómo te sientes según el día.	«Analisi» mostra come ti senti nei vari giorni.	”Översikt” visar hur du mår på olika dagar.
+Only you see the diary. Use the three dots to share single parts.	Dziennik widzisz tylko ty. Trzy kropki pozwalają udostępnić jego części.	Kun du ser dagbogen. Via de tre prikker deler du enkelte dele.	Solo tú ves el diario. Con los tres puntos compartes partes sueltas.	Solo tu vedi il diario. Con i tre puntini condividi singole parti.	Bara du ser dagboken. Via de tre prickarna delar du enskilda delar.
+Your own lists, for example for work.	Twoje własne listy, na przykład do pracy.	Dine egne lister, for eksempel til arbejdet.	Tus propias listas, por ejemplo para el trabajo.	Le tue liste, per esempio per il lavoro.	Dina egna listor, till exempel för jobbet.
+Write down what needs doing and pick a day if you like.	Zapisz, co trzeba zrobić, i w razie potrzeby wybierz dzień.	Skriv, hvad der skal gøres, og vælg en dag, hvis du vil.	Escribe qué hay que hacer y elige un día si quieres.	Scrivi che cosa c'è da fare e scegli un giorno se vuoi.	Skriv vad som ska göras och välj en dag om du vill.
+"Today" collects everything that is due or important.	„Dzisiaj” zbiera wszystko, co jest na dziś lub ważne.	„I dag“ samler alt, der forfalder eller er vigtigt.	«Hoy» reúne todo lo que vence o es importante.	«Oggi» raccoglie tutto ciò che scade o è importante.	”Idag” samlar allt som ska göras eller är viktigt.
+These lists do not count as household tasks.	Te listy nie liczą się jako zadania domowe.	Listerne tæller ikke som husstandsopgaver.	Estas listas no cuentan como tareas del hogar.	Queste liste non contano come compiti di casa.	Listorna räknas inte som hushållssysslor.
+For work and private things, only you see them	Do pracy i spraw prywatnych, widoczne tylko dla ciebie	Til arbejde og privat, kun synlige for dig	Para el trabajo y lo personal, solo las ves tú	Per lavoro e cose private, le vedi solo tu	För jobb och privat, bara du ser dem
+Period, how you feel and estimates, private for each person	Miesiączka, samopoczucie i szacunki, prywatnie dla każdej osoby	Menstruation, befindende og skøn, privat for hver person	Regla, estado y estimaciones, privado para cada persona	Mestruazioni, benessere e stime, privato per ogni persona	Mens, mående och uppskattningar, privat för varje person
+Confirmation is missing.	Brakuje potwierdzenia.	Bekræftelsen mangler.	Falta la confirmación.	Manca la conferma.	Bekräftelsen saknas.
+Please check the text.	Sprawdź tekst.	Tjek teksten.	Revisa el texto.	Controlla il testo.	Kontrollera texten.
+Please check the period.	Sprawdź okres.	Tjek perioden.	Revisa el periodo.	Controlla il periodo.	Kontrollera perioden.
+Please choose another person to notify.	Wybierz inną osobę do powiadomienia.	Vælg en anden person, der skal have besked.	Elige a otra persona a quien avisar.	Scegli un'altra persona da avvisare.	Välj en annan person att meddela.
+Please choose at least one person to be notified.	Wybierz co najmniej jedną osobę do powiadomienia.	Vælg mindst én person, der skal have besked.	Elige al menos a una persona a quien avisar.	Scegli almeno una persona da avvisare.	Välj minst en person att meddela.
+Please choose a date first.	Najpierw wybierz datę.	Vælg først en dato.	Elige primero una fecha.	Scegli prima una data.	Välj först ett datum.
+The diary already exists.	Dziennik już istnieje.	Dagbogen findes allerede.	El diario ya existe.	Il diario esiste già.	Dagboken finns redan.
+There is no diary yet.	Nie ma jeszcze dziennika.	Der er ingen dagbog endnu.	Aún no hay ningún diario.	Non c'è ancora un diario.	Det finns ingen dagbok än.
+The day is in the future.	Ten dzień jest w przyszłości.	Dagen ligger i fremtiden.	El día está en el futuro.	Il giorno è nel futuro.	Dagen ligger i framtiden.
+The day is too far back.	Ten dzień jest zbyt odległy.	Dagen ligger for langt tilbage.	El día queda demasiado atrás.	Il giorno è troppo indietro.	Dagen ligger för långt bak.
+The list has changed. Please try again.	Lista się zmieniła. Spróbuj ponownie.	Listen er ændret. Prøv igen.	La lista ha cambiado. Inténtalo de nuevo.	La lista è cambiata. Riprova.	Listan har ändrats. Försök igen.
+The PIN needs 4 to 8 digits.	PIN musi mieć od 4 do 8 cyfr.	PIN skal have 4 til 8 cifre.	El PIN necesita de 4 a 8 cifras.	Il PIN deve avere da 4 a 8 cifre.	PIN behöver 4 till 8 siffror.
+The PIN is not correct.	PIN jest nieprawidłowy.	PIN er forkert.	El PIN no es correcto.	Il PIN non è corretto.	PIN stämmer inte.
+Dose not found.	Nie znaleziono dawki.	Dosis ikke fundet.	Toma no encontrada.	Assunzione non trovata.	Dosen hittades inte.
+Entry not found.	Nie znaleziono wpisu.	Punkt ikke fundet.	Entrada no encontrada.	Voce non trovata.	Posten hittades inte.
+No display is set up for this person.	Dla tej osoby nie ustawiono ekranu.	Der er ikke opsat en skærm til denne person.	No hay ninguna pantalla configurada para esta persona.	Per questa persona non è configurato uno schermo.	Ingen skärm är inställd för den här personen.
+A reminder needs a time.	Przypomnienie wymaga godziny.	En påmindelse kræver et tidspunkt.	Un recordatorio necesita una hora.	Un promemoria richiede un orario.	En påminnelse behöver en tid.
+The help button is not set up.	Przycisk pomocy nie jest ustawiony.	Hjælpeknappen er ikke sat op.	El botón de ayuda no está configurado.	Il pulsante di aiuto non è configurato.	Hjälpknappen är inte inställd.
+List not found.	Nie znaleziono listy.	Liste ikke fundet.	Lista no encontrada.	Lista non trovata.	Listan hittades inte.
+Medicine not found.	Nie znaleziono leku.	Medicin ikke fundet.	Medicamento no encontrado.	Medicinale non trovato.	Medicinen hittades inte.
+Person not found.	Nie znaleziono osoby.	Person ikke fundet.	Persona no encontrada.	Persona non trovata.	Personen hittades inte.
+Sleeping and getting up need different times.	Sen i pobudka wymagają różnych godzin.	Sove og stå op kræver forskellige tidspunkter.	Dormir y levantarse necesitan horas distintas.	Dormire e alzarsi richiedono orari diversi.	Sova och stiga upp behöver olika tider.
+Too many displays.	Za dużo ekranów.	For mange skærme.	Demasiadas pantallas.	Troppi schermi.	För många skärmar.
+Too many entries.	Za dużo wpisów.	For mange punkter.	Demasiadas entradas.	Troppe voci.	För många poster.
+Too many lists.	Za dużo list.	For mange lister.	Demasiadas listas.	Troppe liste.	För många listor.
+Too many medicines.	Za dużo leków.	For mange mediciner.	Demasiados medicamentos.	Troppi medicinali.	För många mediciner.
+Too many attempts. Please try again in five minutes.	Zbyt wiele prób. Spróbuj ponownie za pięć minut.	For mange forsøg. Prøv igen om fem minutter.	Demasiados intentos. Inténtalo de nuevo en cinco minutos.	Troppi tentativi. Riprova tra cinque minuti.	För många försök. Försök igen om fem minuter.
+The cycle diary is switched off.	Dziennik cyklu jest wyłączony.	Cyklusdagbogen er slået fra.	El diario del ciclo está desactivado.	Il diario del ciclo è disattivato.	Cykeldagboken är avstängd.
+To-do lists are switched off.	Listy zadań są wyłączone.	To-do-lister er slået fra.	Las listas de pendientes están desactivadas.	Le liste di cose da fare sono disattivate.	Att göra-listor är avstängda.
+Please check your input.	Sprawdź wprowadzone dane.	Tjek din indtastning.	Revisa los datos introducidos.	Controlla i dati inseriti.	Kontrollera det du fyllt i.
+Best day	Najlepszy dzień	Bedste dag	Mejor día	Giorno migliore	Bästa dagen
+Worst day	Najtrudniejszy dzień	Sværeste dag	Día más difícil	Giorno più difficile	Tuffaste dagen
+day left	dzień do końca	dag tilbage	día restante	giorno rimanente	dag kvar
+days left	dni do końca	dage tilbage	días restantes	giorni rimanenti	dagar kvar

@@ -173,7 +173,33 @@ class Messages(Base):
                 for lang in ('fr','nl','pl','da','es','it','sv'): self.assertNotEqual(c.message(job,lang,PEOPLE,tx)[1],c.message(job,'en',PEOPLE,tx)[1],(kind,lang))
 
 
+def example():
+    """A fictional diary as the server answers it. The browser tests use the same file."""
+    today=date(2026,12,6); at=lambda n:(today-timedelta(days=n)).isoformat()
+    store=c.initial(); d=c.start(store,{'settings':{'cycle':28,'period':5}},'u','p','Alex',today)
+    c.change(d,'settings',{'settings':{**d['settings'],'fertile':True}},{'g':'Ruth'},'p',today)
+    starts=(18,47,74,104,132)
+    for s in starts:
+        c.change(d,'period',{'start':at(s),'end':at(s-4)},{},'p',today)
+    for n in range(1,132):
+        if n%3==0: continue
+        day=min(s-n for s in starts if s>=n); entry=dict(d['days'].get(at(n),{}))
+        entry.update(feel=2 if day<3 else 3 if day<8 else 5 if day<17 else 4 if day<23 else 2,energy=2 if day<4 or day>23 else 4)
+        if day<3: entry['body']={'cramps':2}
+        elif day>22: entry.update(moods=['irritable'],body={'headache':1})
+        elif 8<=day<17: entry['moods']=['happy']
+        c.change(d,'day',{'date':at(n),'entry':entry},{},'p',today)
+    c.change(d,'shares',{'shares':[{'person':'g','parts':['period','feeling'],'tell':False}]},{'g':'Ruth'},'p',today)
+    return c.view(d,today)
+
+
 class Module(unittest.TestCase):
+    def test_browser_example_matches_the_server(self):
+        import json,os
+        path=Path(__file__).parent/'fixtures'/'cycle-example.json'
+        if os.environ.get('ALLTAGSHUB_EXAMPLE')=='1': path.write_text(json.dumps(example(),separators=(',',':'),sort_keys=True)+'\n')
+        self.assertEqual(json.loads(path.read_text()),json.loads(json.dumps(example())))
+
     def test_switches_and_store(self):
         for key in ('cycle_enabled','todos_enabled'):
             self.assertIs(planner.preferences({})[key],False); self.assertIs(planner.clean_preferences({key:True})[key],True)

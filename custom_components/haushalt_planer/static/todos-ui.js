@@ -1,5 +1,6 @@
 // Personal to-do lists, for example for work. No household tasks: they earn no points, are not
 // planned or counted and never appear on the wall display. The data has its own endpoint.
+import {serverMessage} from './server-messages.js?v=0.89.4';
 import {displayDate} from './design-system.js?v=0.89.4';
 import {rowMenu} from './menu-ui.js?v=0.89.4';
 import {installOwnPage,scopeOf} from './own-page.js?v=0.89.4';
@@ -10,6 +11,8 @@ const on=p=>p.data?.preferences?.todos_enabled===true&&!p.demoActive&&!p.data?.a
 function record(p){let r=records.get(p);const scope=scopeOf(p);if(!r||r.scope!==scope){r={scope,view:null,at:0,pending:null,error:'',list:'today',quick:'',due:'',edit:null,form:null};records.set(p,r)}return r}
 const plus=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const weekday=day=>new Date(day+'T12:00:00Z').getUTCDay();
+// What people wrote themselves is never translated.
+const own=n=>{n.dataset.noI18n='';return n};
 const label=(b,text)=>{b.setAttribute('aria-label',text);return b};
 const COLOURS=[['sage','Grün','Green'],['blue','Blau','Blue'],['violet','Violett','Violet'],['amber','Gelb','Yellow'],['rose','Rot','Red'],['grey','Grau','Grey']];
 const REPEATS=[['','Nie','Never'],['daily','Jeden Tag','Every day'],['workdays','Montag bis Freitag','Monday to Friday'],['weekly','Jede Woche','Every week'],['monthly','Jeden Monat','Every month'],['yearly','Jedes Jahr','Every year']];
@@ -18,14 +21,14 @@ function accept(p,r,x){r.view=x;r.at=Date.now();r.error='';if(r.list!=='today'&&
 function load(p,force=false){
  const r=record(p);if(!on(p)||r.pending||!force&&Date.now()-r.at<TTL)return r.pending;
  r.pending=p.request('todos',{action:'read'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view);accept(p,r,x);if(JSON.stringify(r.view)!==before&&!busyTyping(r)&&!p.activeDialog)p.render()})
-  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=e?.message||String(e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
+  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
  return r.pending;
 }
 const busyTyping=r=>!!(r.edit||r.form||r.quick.trim());
 async function send(p,payload,notice=''){
  const r=record(p);if(p.busy)return null;p.busy=true;r.error='';
  try{const x=await p.request('todos',payload);if(records.get(p)!==r)return null;accept(p,r,x);p.notice=notice;return x}
- catch(e){r.error=e?.message||String(e);return null}finally{p.busy=false;p.render()}
+ catch(e){r.error=serverMessage(p,e);return null}finally{p.busy=false;p.render()}
 }
 
 // Everything that matters today, across all lists. Work lists rest at the weekend.
@@ -61,8 +64,8 @@ function editForm(p,t,r,list,item){
 }
 function itemRow(p,t,r,list,item,{named=false,move=null,compact=false}={}){
  const row=el(p,'div',null,'care-row todo-row'),copy=el(p,'div',null,'care-copy'),today=p.data.today;row.dataset.todoItem=item.id;row.classList.toggle('is-done',!!item.done);
- copy.append(el(p,'strong',item.text));const due=dueText(t,item,today),bits=[named?list.name:'',item.done?displayDate(item.done.slice(0,10))+(list.shared_names.length||!list.mine?' · '+item.by:''):due,item.done?'':repeatText(t,item)].filter(Boolean);
- if(bits.length)copy.append(el(p,'small',bits.join(' · '),!item.done&&item.due&&item.due<today?'care-late':''));if(item.note&&!compact&&!item.done)copy.append(el(p,'small',item.note,'todo-note'));
+ copy.append(own(el(p,'strong',item.text)));const due=dueText(t,item,today),bits=[item.done?displayDate(item.done.slice(0,10))+(list.shared_names.length||!list.mine?' · '+item.by:''):due,item.done?'':repeatText(t,item)].filter(Boolean);
+ if(named)copy.append(own(el(p,'small',list.name)));if(bits.length)copy.append(el(p,'small',bits.join(' · '),!item.done&&item.due&&item.due<today?'care-late':''));if(item.note&&!compact&&!item.done)copy.append(own(el(p,'small',item.note,'todo-note')));
  row.append(check(p,t,list,item),copy);if(compact)return row;
  const actions=el(p,'div',null,'care-actions'),items=[],entry=(name,icon,run,cls='')=>{const b=button(p,name,run,cls);b.dataset.menuIcon=icon;items.push(b)};
  if(!item.done){
@@ -96,7 +99,7 @@ const blankList=(name='',workdays=false)=>({id:'',name,colour:workdays?'blue':'s
 
 function quickAdd(p,t,r,list){
  const form=el(p,'form',null,'todo-quick'),i=el(p,'input'),ok=el(p,'button',t('Hinzufügen','Add'),'active'),today=p.data.today;
- i.maxLength=200;i.value=r.quick;i.dataset.todoQuick='';i.placeholder=t('Neuer Eintrag','New entry');i.autocomplete='off';i.enterKeyHint='done';label(i,t('Neuer Eintrag in ','New entry in ')+list.name);for(const type of ['input','change'])i.addEventListener(type,e=>{e.stopPropagation();r.quick=i.value});ok.type='submit';
+ i.maxLength=200;i.value=r.quick;i.dataset.todoQuick='';i.placeholder=t('Neuer Eintrag','New entry');i.autocomplete='off';i.enterKeyHint='done';label(i,t('Neuer Eintrag: ','New entry: ')+list.name);for(const type of ['input','change'])i.addEventListener(type,e=>{e.stopPropagation();r.quick=i.value});ok.type='submit';
  const when=el(p,'div',null,'care-chips');when.setAttribute('role','group');when.setAttribute('aria-label',t('Wann?','When?'));
  for(const [day,name] of [['',t('Ohne Datum','No date')],[today,t('Heute','Today')],[plus(today,1),t('Morgen','Tomorrow')],[plus(today,(8-weekday(today))%7||7),t('Montag','Monday')]].filter((x,k,all)=>all.findIndex(y=>y[0]===x[0])===k)){const b=button(p,name,()=>{r.due=day;p.render();p.shadowRoot.querySelector('[data-todo-quick]')?.focus({preventScroll:true})});b.setAttribute('aria-pressed',String(r.due===day));when.append(b)}
  form.append(i,ok,when);form.addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();const text=r.quick.trim();if(!text)return;if(await send(p,{action:'item_save',list:list.id,item:{text,due:r.due}})){r.quick='';p.render()}p.shadowRoot.querySelector('[data-todo-quick]')?.focus({preventScroll:true})});return form;
@@ -115,7 +118,7 @@ function render(p,t,main){
  }
  const add=button(p,t('+ Liste','+ List'),()=>newList('',false),'active');head.append(add);
  const today=todayItems(lists,p.data.today),nav=el(p,'div',null,'care-chips todo-lists');nav.setAttribute('role','group');nav.setAttribute('aria-label',t('Listen','Lists'));
- const tab=(id,name,count,colour)=>{const b=button(p,'',()=>{r.list=id;r.edit=null;r.error='';p.render()});if(colour)b.append(dot(p,colour));b.append(el(p,'span',name));if(count){const n=el(p,'small',String(count));b.append(n)}b.setAttribute('aria-pressed',String(r.list===id));b.dataset.todoTab=id;nav.append(b)};
+ const tab=(id,name,count,colour)=>{const b=button(p,'',()=>{r.list=id;r.edit=null;r.error='';p.render()});if(colour)b.append(dot(p,colour));b.append(colour?own(el(p,'span',name)):el(p,'span',name));if(count){const n=el(p,'small',String(count));b.append(n)}b.setAttribute('aria-pressed',String(r.list===id));b.dataset.todoTab=id;nav.append(b)};
  tab('today',t('Heute','Today'),today.length);for(const l of lists)tab(l.id,l.name,l.items.filter(x=>!x.done).length,l.colour);view.append(nav);
  const box=el(p,'section',null,'care-section todo-box'),top=el(p,'div',null,'todo-head'),list=lists.find(l=>l.id===r.list);view.append(box);
  if(!list){
@@ -123,7 +126,7 @@ function render(p,t,main){
   if(!today.length)box.append(el(p,'p',t('Für heute ist nichts offen. Hier erscheint, was heute fällig, überfällig oder als wichtig markiert ist.','Nothing is open for today. Entries that are due today, overdue or marked as important appear here.'),'caption'));
   for(const x of today)box.append(itemRow(p,t,r,x.list,x.item,{named:true}));return;
  }
- const title=el(p,'div',null,'care-copy');title.append(el(p,'h2',list.name));const who=!list.mine?t('Geteilt von ','Shared by ')+list.owner_name:list.shared_names.length?t('Geteilt mit ','Shared with ')+list.shared_names.join(', '):t('Nur für dich','Only for you');title.append(el(p,'small',who));top.append(title);
+ const title=el(p,'div',null,'care-copy');title.append(own(el(p,'h2',list.name)));const who=!list.mine?t('Geteilt von: ','Shared by: ')+list.owner_name:list.shared_names.length?t('Geteilt mit: ','Shared with: ')+list.shared_names.join(', '):t('Nur für dich','Only for you');title.append(el(p,'small',who));top.append(title);
  if(list.mine){const b=label(button(p,t('Liste bearbeiten','Edit list'),()=>{r.form={id:list.id,name:list.name,colour:list.colour,workdays:list.workdays,shared:list.shared.filter(x=>r.view.people.includes(x))};r.error='';p.render()}),t('Liste bearbeiten: ','Edit list: ')+list.name);top.append(b)}
  else top.append(button(p,t('Liste verlassen','Leave list'),async()=>{if(await p.confirmDialog(t('Diese geteilte Liste nicht mehr anzeigen?','Stop showing this shared list?')+'\n'+list.name)&&await send(p,{action:'list_leave',list:list.id})){r.list='today';p.render()}}));
  box.append(top,quickAdd(p,t,r,list));if(r.error&&!r.edit)box.append(Object.assign(el(p,'p',r.error,'error'),{role:'alert'}));
