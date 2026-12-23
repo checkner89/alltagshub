@@ -26,8 +26,11 @@ DUE_WINDOW=240
 HELP_MINUTES=30
 MED_ACTION='ALLTAGSHUB_MED_'
 HELP_ACTION='ALLTAGSHUB_HELP_'
-ACTIONS=('list','save','delete','take','undo','restock','history','room_read','room_list','room_save','room_delete','help','help_done')
-CHILD_ACTIONS=('list','take','undo','room_read','help','help_done')
+ACTIONS=('list','save','delete','take','undo','restock','history','room_read','room_list','room_save','room_delete','help','help_done','alarm_save','room_reply','room_seen','room_media')
+CHILD_ACTIONS=('list','take','undo','room_read','help','help_done','room_reply','room_seen','room_media')
+# What may start a call for help, and what may be switched on when one arrives.
+BUTTON_DOMAINS=('button','input_button','event','binary_sensor','input_boolean','switch')
+ALARM_DOMAINS=('script','scene','switch','light','siren','button','input_button','input_boolean')
 
 
 def initial(): return {'schema':1,'medicines':[],'rooms':{},'help':{}}
@@ -287,19 +290,20 @@ def by_token(store,token):
 # ---- the display beside the bed ---------------------------------------------------------
 
 def clean_room(payload,people):
-    if not isinstance(payload,dict) or set(payload)-{'style','sleep','wake','wake_free','winddown','help','contacts','eink'}: raise ValueError('Ungültige Anzeige.')
+    if not isinstance(payload,dict) or set(payload)-{'style','sleep','wake','wake_free','winddown','help','contacts','eink','messages'}: raise ValueError('Ungültige Anzeige.')
     if payload.get('style') not in STYLES: raise ValueError('Ungültige Anzeige.')
     sleep,wake=_clock(payload.get('sleep','19:30')),_clock(payload.get('wake','06:45'))
     free=_clock(payload.get('wake_free',wake))
     if sleep in (wake,free): raise ValueError('Schlafen und Aufstehen brauchen verschiedene Uhrzeiten.')
     contacts=_ids(payload.get('contacts',[]),people); need=_flag(payload.get('help',False))
-    if need and not contacts: raise ValueError('Bitte mindestens eine Person wählen, die benachrichtigt wird.')
-    return {'style':payload['style'],'sleep':sleep,'wake':wake,'wake_free':free,'winddown':_choice(payload.get('winddown',30),WINDDOWN),'help':need,'contacts':contacts,'eink':_flag(payload.get('eink',False))}
+    return {'style':payload['style'],'sleep':sleep,'wake':wake,'wake_free':free,'winddown':_choice(payload.get('winddown',30),WINDDOWN),'help':need,'contacts':contacts,'eink':_flag(payload.get('eink',False)),'messages':_flag(payload.get('messages',False))}
 
 
-def save_room(store,person,payload,people):
+def save_room(store,person,payload,people,far=()):
+    """far: people whose call for help also goes to a connected household."""
     if person not in people: raise ValueError('Person nicht gefunden.')
     room=clean_room(payload,people)
+    if room['help'] and not room['contacts'] and person not in far: raise ValueError('Bitte mindestens eine Person wählen, die benachrichtigt wird.')
     if person in room['contacts']: raise ValueError('Bitte eine andere Person zum Benachrichtigen wählen.')
     rooms={k:v for k,v in store['rooms'].items() if k in people}
     if person not in rooms and len(rooms)>=MAX_ROOMS: raise ValueError('Zu viele Anzeigen.')
@@ -323,16 +327,51 @@ def may_get_up(room,now,breaks=()):
 def help_view(store,person,now):
     row=store['help'].get(person)
     if not row or now-datetime.fromisoformat(row['at'])>timedelta(minutes=HELP_MINUTES): return None
-    return {'at':row['at'],'sent':list(row['sent']),'coming':row['coming']}
+    return {'at':row['at'],'sent':list(row['sent']),'coming':row['coming'],'kind':row.get('kind',''),'far':[{k:x[k] for k in ('name','state','to')} for x in row.get('far',[])]}
 
 
-def ask_help(store,person,now):
+def _entities(value,domains,limit):
+    if not isinstance(value,list) or len(value)>limit or any(not isinstance(x,str) or len(x)>200 or not re.fullmatch('(?:'+'|'.join(domains)+r')\.[a-z0-9_]+',x) for x in value): raise ValueError('Ungültiges Gerät.')
+    return list(dict.fromkeys(value))
+
+
+def alarm(store): return store.get('alarm') or {'run':[],'buttons':{}}
+
+
+def save_alarm(store,payload,people,far=()):
+    """Real buttons that call for help, and what happens in this home when somebody calls."""
+    if not isinstance(payload,dict) or set(payload)-{'run','buttons'} or not isinstance(payload.get('buttons',{}),dict): raise ValueError('Ungültige Einstellung.')
+    buttons={}
+    for person,row in payload.get('buttons',{}).items():
+        if person not in people or not isinstance(row,dict) or set(row)-{'entities','contacts'}: raise ValueError('Person nicht gefunden.')
+        entities=_entities(row.get('entities',[]),BUTTON_DOMAINS,10); contacts=[x for x in _ids(row.get('contacts',[]),people) if x!=person]
+        if not entities: continue
+        if not contacts and person not in far: raise ValueError('Bitte mindestens eine Person wählen, die benachrichtigt wird.')
+        buttons[person]={'entities':entities,'contacts':contacts}
+    store['alarm']={'run':_entities(payload.get('run',[]),ALARM_DOMAINS,10),'buttons':buttons}
+    return store['alarm']
+
+
+def pressed(entity,old,new):
+    """Whether a change of this entity means that somebody pressed it. Coming back online does not."""
+    if old is None or new in ('unavailable','unknown') or old=='unavailable' or old==new: return False
+    return entity.split('.')[0] in ('button','input_button','event') or old=='off' and new=='on'
+
+
+def callers(store): return {p for p,room in store['rooms'].items() if room['help']}|set(alarm(store)['buttons'])
+
+
+def contacts(store,person):
+    room=store['rooms'].get(person) or {'help':False}
+    return list(dict.fromkeys([*(room['contacts'] if room['help'] else []),*alarm(store)['buttons'].get(person,{}).get('contacts',[])]))
+
+
+def ask_help(store,person,now,far=()):
     """Start a call for help. Pressing again within half a minute does not ring twice."""
-    room=store['rooms'].get(person)
-    if not room or not room['help']: raise ValueError('Hilfe-Knopf ist nicht eingerichtet.')
+    if person not in callers(store) and person not in far: raise ValueError('Hilfe-Knopf ist nicht eingerichtet.')
     old=store['help'].get(person)
     if old and now-datetime.fromisoformat(old['at'])<timedelta(seconds=30): return None
-    row={'at':now.isoformat(timespec='seconds'),'token':secrets.token_hex(12),'sent':[],'coming':''}
+    row={'at':now.isoformat(timespec='seconds'),'token':secrets.token_hex(12),'sent':[],'coming':'','kind':'','far':[]}
     store['help'][person]=row
     return row
 
@@ -341,15 +380,31 @@ def answer_help(store,token,name):
     if not isinstance(token,str) or not re.fullmatch(r'[0-9a-f]{24}',token): return None
     for person,row in store['help'].items():
         if secrets.compare_digest(row['token'],token):
-            if not row['coming']: row['coming']=_text(name or '',80)
+            if not row['coming']: row['coming']=_text(name or '',80); row['kind']='coming'
             return person
     return None
+
+
+def far_help(store,token,link,state='',names=(),coming='',kind=''):
+    """What a connected household reports about a call that went there."""
+    person=next((p for p,row in store['help'].items() if secrets.compare_digest(row['token'],token)),None) if isinstance(token,str) else None
+    if person is None: return None
+    row=store['help'][person]
+    for x in row.get('far',[]):
+        if x['link']==link and state: x.update(state=state,to=list(names))
+    if coming and not row['coming']: row['coming']=coming; row['kind']=kind
+    return person
+
+
+def ringing(store,now):
+    """People who called and have no answer yet. Drives the on/off entity for automations."""
+    return [p for p in store['help'] if (row:=help_view(store,p,now)) and not row['coming']]
 
 
 def room_view(store,person,now,breaks=()):
     room=store['rooms'].get(person)
     if room is None: raise ValueError('Für diese Person ist keine Anzeige eingerichtet.')
     today=now.date(); tomorrow=today+timedelta(days=1)
-    return {'person':person,**{k:room[k] for k in ('style','sleep','winddown','help')},'eink':room.get('eink') is True,'wake_today':wake_time(room,today,breaks),'wake_tomorrow':wake_time(room,tomorrow,breaks),
+    return {'person':person,**{k:room[k] for k in ('style','sleep','winddown','help')},'eink':room.get('eink') is True,'messages_on':room.get('messages') is True,'wake_today':wake_time(room,today,breaks),'wake_tomorrow':wake_time(room,tomorrow,breaks),
             'date':today.isoformat(),'call':help_view(store,person,now),
             'medicines':[child_view(row,now) for row in store['medicines'] if row['person']==person and row['self_take'] and row['kind']!='needed']}

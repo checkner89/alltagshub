@@ -1,8 +1,8 @@
 // What was bought where, how often and for how much. Reads the confirmed purchases and receipts of the household.
-import {formatMoney} from './money.js?v=0.89.5';
-import {displayDate} from './design-system.js?v=0.89.5';
-import {unitName} from './household-tools.js?v=0.89.5';
-import {fuelChart,fuelTable} from './fuel-chart.js?v=0.89.5';
+import {formatMoney} from './money.js?v=0.90.0';
+import {displayDate} from './design-system.js?v=0.90.0';
+import {unitName} from './household-tools.js?v=0.90.0';
+import {fuelChart,fuelTable} from './fuel-chart.js?v=0.90.0';
 
 const states=new WeakMap();
 const PAGE=10;

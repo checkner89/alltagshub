@@ -87,3 +87,30 @@ async def test_todo_lists_belong_to_one_person_until_shared(hass,hass_ws_client,
     assert not (await alex_calls('todos',action='list_delete',list=lid,confirmation='DELETE_LIST'))['success']
     assert (await alex_calls('todos',action='list_leave',list=lid))['result']['lists']==[]
     assert len((await erna_calls('todos',action='read'))['result']['lists'])==1
+
+
+async def test_points_go_back_to_zero_only_for_administrators(hass,hass_ws_client,hass_admin_user):
+    rt,entry,erna,alex_calls,erna_calls,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
+    from custom_components.haushalt_planer import backup
+    def seed(d,t):
+        d['settings'].update(challenges_enabled=True,rewards_enabled=True,progress_mode='family')
+        d['xp_archive']={(t-timedelta(days=t.weekday()+7)).isoformat():{'alex':{'xp':250,'earned_points':90,'completed':12},'erna':{'xp':40,'completed':3}}}
+    await rt['apply'](seed,'test')
+    seen=(await alex_calls('home',action='points_read'))['result']
+    assert [(x['id'],x['xp'],x['points']) for x in seen['people']]==[('alex',250,90),('erna',40,40)] and seen['team']['xp']==290
+    order={'action':'points_reset','ids':['alex',''],'what':['xp','points'],'revision':seen['revision'],'confirmation':'RESET_POINTS'}
+    for action in (order,{'action':'points_read'},{**order,'action':'points_restore'}): assert (await erna_calls('home',**action))['error']['code']=='unauthorized'
+    assert not (await alex_calls('home',**{**order,'confirmation':''}))['success']
+    archive=str(rt['data']['xp_archive'])
+    after=(await alex_calls('home',**order))['result']
+    assert [(x['xp'],x['points']) for x in after['people']]==[(0,0),(40,40)] and after['team']['xp']==0 and str(rt['data']['xp_archive'])==archive
+    assert not (await alex_calls('home',**order))['success']  # an outdated revision never resets twice
+    assert (await alex_calls('reward',action='read'))['result']['available']==0
+    # A backup carries the new start with it, and it can be taken back.
+    copy=backup.validated(backup.export_data(rt['data'],'all'),'all',rt['data'],dt_util.now().date()); assert copy['points_reset']==rt['data']['points_reset']
+    back=(await alex_calls('home',action='points_restore',ids=['alex',''],revision=after['revision']))['result']
+    assert [(x['xp'],x['points'],x['reset']) for x in back['people']]==[(250,90,''),(40,40,'')] and back['team']['xp']==290
+    # With a settings password the points stay locked until it is entered.
+    from custom_components.haushalt_planer.security import hash_password
+    await rt['apply'](lambda d,t:d['settings'].update(password_hash=hash_password('fictional-1234')),'test')
+    assert (await alex_calls('home',action='points_read'))['error']['code']=='unauthorized'

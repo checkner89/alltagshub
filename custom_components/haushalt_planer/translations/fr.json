@@ -98,6 +98,9 @@
       },
       "may_get_up": {
         "name": "{person} peut se lever"
+      },
+      "help_call": {
+        "name": "Appeler à l'aide"
       }
     },
     "todo": {
@@ -251,6 +254,16 @@
         "servings": {
           "name": "Portions",
           "description": "Taille du foyer par défaut."
+        }
+      }
+    },
+    "call_help": {
+      "name": "Appeler à l'aide",
+      "description": "Appelle pour une personne comme le bouton d'aide de l'écran de chambre : téléphones des contacts, foyers connectés et appareils choisis. Idéal pour un bouton sans fil près du lit.",
+      "fields": {
+        "person": {
+          "name": "Personne",
+          "description": "Nom ou entité de la personne qui a besoin d'aide."
         }
       }
     }

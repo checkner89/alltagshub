@@ -98,6 +98,9 @@
       },
       "may_get_up": {
         "name": "{person} puede levantarse"
+      },
+      "help_call": {
+        "name": "Pedir ayuda"
       }
     },
     "todo": {
@@ -251,6 +254,16 @@
         "servings": {
           "name": "Raciones",
           "description": "Por defecto, las personas del hogar."
+        }
+      }
+    },
+    "call_help": {
+      "name": "Pedir ayuda",
+      "description": "Llama por una persona como el botón de ayuda de la pantalla de la habitación: teléfonos de los contactos, hogares conectados y los dispositivos elegidos. Ideal para un botón inalámbrico junto a la cama.",
+      "fields": {
+        "person": {
+          "name": "Persona",
+          "description": "Nombre o entidad de la persona que necesita ayuda."
         }
       }
     }

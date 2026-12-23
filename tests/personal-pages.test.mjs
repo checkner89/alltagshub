@@ -32,9 +32,19 @@ test('widgets count tasks per room, meals of the week and minutes per person',as
  assert.deepEqual(roomRows(data).map(x=>[x.name,x.tasks.length]),[['Kitchen',2],['Bath',1]]);assert.deepEqual(weekMeals(data).map(x=>x.date+x.slot),['2026-12-07lunch','2026-12-07dinner']);
  assert.deepEqual(balanceRows(data).rows.map(x=>[x.id,x.minutes,x.share]),[['a',90,75],['b',30,25]]);assert.equal(balanceRows({today:'2026-12-06'}).total,0);
 });
+// "invalid" only answers another household, no person ever reads it.
 test('every message of these areas is known in English',async()=>{
- const {SERVER_MESSAGES,serverMessage}=await at('server-messages'),quiet=new Set(['too_early','locked']),missing=[];
- for(const file of ['care','cycle','todos','moving'])for(const [,text] of (await readFile(new URL('../custom_components/haushalt_planer/'+file+'.py',import.meta.url),'utf8')).matchAll(/raise (?:ValueError|PermissionError)\('([^']+)'\)/g))if(!text.startsWith('Ungültig')&&!quiet.has(text)&&!SERVER_MESSAGES[text])missing.push(file+': '+text);
+ const {SERVER_MESSAGES,serverMessage}=await at('server-messages'),quiet=new Set(['too_early','locked','invalid']),missing=[];
+ for(const file of ['care','cycle','todos','moving','links','stays','link_lists','messages','message_media','link_service'])for(const [,text] of (await readFile(new URL('../custom_components/haushalt_planer/'+file+'.py',import.meta.url),'utf8')).matchAll(/raise (?:ValueError|PermissionError)\('([^']+)'\)/g))if(!text.startsWith('Ungültig')&&!quiet.has(text)&&!SERVER_MESSAGES[text])missing.push(file+': '+text);
  assert.deepEqual(missing,[]);const say=(language,text)=>serverMessage({hass:{locale:{language}}},Error(text));
  assert.equal(say('de','Liste nicht gefunden.'),'Liste nicht gefunden.');assert.equal(say('fr','Liste nicht gefunden.'),'List not found.');assert.equal(say('en','Ungültiger Tag.'),'Please check your input.');assert.equal(say('en','Something else'),'Something else');
+});
+test('an iPhone records voice messages as MP4, and nothing is offered without a recorder or https',async()=>{
+ const {canRecord,record}=await at('message-media');let stopped=0;
+ class Recorder{static isTypeSupported(x){return x==='audio/mp4'}constructor(stream,options){this.mimeType=options.mimeType;this.state='inactive'}start(){this.state='recording'}stop(){this.state='inactive';this.ondataavailable({data:new Blob(['sound'])});this.onstop()}}
+ class Reader{readAsDataURL(blob){blob.arrayBuffer().then(b=>{this.result='data:'+blob.type+';base64,'+Buffer.from(b).toString('base64');this.onload()})}}
+ const w={isSecureContext:true,navigator:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop:()=>stopped++}]})}},MediaRecorder:Recorder,Blob,FileReader:Reader,URL:{createObjectURL:()=>'blob:x'},setInterval:()=>0,clearInterval(){}},p=x=>({ownerDocument:{defaultView:{...w,...x}}});
+ assert.equal(canRecord(p()),true);assert.equal(canRecord(p({MediaRecorder:undefined})),false);assert.equal(canRecord(p({isSecureContext:false})),false);assert.equal(canRecord(p({navigator:{}})),false);
+ const run=await record(p(),()=>{});await new Promise(r=>setTimeout(r,600));run.done();const voice=await run.result;
+ assert.deepEqual([voice.kind,voice.mime,Buffer.from(voice.data,'base64').toString(),stopped],['voice','audio/mp4','sound',1]);assert.ok(voice.secs>=.5);
 });

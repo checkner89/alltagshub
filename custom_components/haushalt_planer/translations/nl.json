@@ -98,6 +98,9 @@
       },
       "may_get_up": {
         "name": "{person} mag opstaan"
+      },
+      "help_call": {
+        "name": "Hulp roepen"
       }
     },
     "todo": {
@@ -251,6 +254,16 @@
         "servings": {
           "name": "Porties",
           "description": "Standaard het aantal gezinsleden."
+        }
+      }
+    },
+    "call_help": {
+      "name": "Hulp roepen",
+      "description": "Roept voor een persoon zoals de hulpknop op het kamerscherm: telefoons van de contacten, verbonden huishoudens en de gekozen apparaten. Handig voor een draadloze knop naast het bed.",
+      "fields": {
+        "person": {
+          "name": "Persoon",
+          "description": "Naam of persoonsentiteit van de persoon die hulp nodig heeft."
         }
       }
     }

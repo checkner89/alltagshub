@@ -2,6 +2,7 @@
   "domain": "haushalt_planer",
   "name": "Alltagshub",
   "after_dependencies": [
+    "cloud",
     "conversation",
     "todo"
   ],
@@ -26,5 +27,5 @@
     "pypdf==7.2.0",
     "qrcode==8.2"
   ],
-  "version": "0.89.5"
+  "version": "0.90.0"
 }

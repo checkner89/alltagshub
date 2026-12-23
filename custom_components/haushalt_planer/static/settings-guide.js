@@ -39,6 +39,7 @@ const ENTRIES=[
  ['progress','[data-pref="xp_weighted"]','Wie Hubits gezählt werden','How Hubits are counted','punkte xp regeln points rules','challenges_enabled'],
  ['progress','[data-pref="streak_enabled"]','Erfolgsserien','Streaks','serie streak','challenges_enabled'],
  ['progress','[data-reward-adjust],[data-action="reward-reload"]','Guthaben korrigieren','Correct the balance','punkte ändern abziehen zurücksetzen konto points','challenges_enabled'],
+ ['progress','[data-points-reset]','Punkte auf null setzen','Set points back to zero','hubits zurücksetzen löschen neu beginnen reset delete start over','challenges_enabled'],
  ['sources','[data-pref="facts_enabled"]','Produktdaten beim Scannen','Product data when scanning','barcode open food facts ean'],
  ['sources','[data-pref="receipt_ai"]','Kassenbon mit KI lesen','Read receipts with AI','bon beleg foto receipt'],
  ['sources','[data-pref="recalls_enabled"]','Rückrufe und Lebensmittelwarnungen','Recalls and food warnings','lebensmittelwarnung recall'],
@@ -70,13 +71,15 @@ const ENTRIES=[
  ['@medicine','','Medikamente und Erinnerungen','Medicines and reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
  ['@cycle','','Zyklustagebuch','Cycle diary','periode menstruation zyklus regel eisprung fruchtbar stimmung period ovulation fertile mood tracker','cycle_enabled'],
  ['@todos','','Eigene To-do-Listen','Personal to-do lists','todo arbeit beruf privat checkliste liste work job private checklist','todos_enabled'],
+ ['@messages','','Nachrichten im Haushalt','Messages in the household','chat schreiben gruppe unterhaltung chat write group','messages_enabled'],
+ ['@connected','','Verbundene Haushalte','Connected households','oma opa vater mutter eltern getrennt anderes zuhause teilen einladung grandparents parents separated other home share invite link','connected_enabled'],
  ['wall','[data-room-settings]','Anzeige im Zimmer','Display in a room','nachttisch schlafen aufstehen uhr kinderzimmer grosseltern oma opa hilfe knopf bedside clock sleep grandparents help'],
  ['@people','','Haushaltsmitglieder','Household members','person familie hinzufügen avatar profilbild add'],
  ['@tasks','','Aufgaben bearbeiten','Edit tasks','bibliothek vorlage library'],
  ['@planning','','Wiederholung und Zuständigkeit','Repeats and assignment','plan rhythmus wöchentlich schedule weekly']
 ];
 const PAGES={general:['Allgemein','General'],ai:['Integrationen','Integrations'],people:['Mitglieder','Members'],tasks:['Aufgaben','Tasks'],planning:['Planung','Scheduling']};
-const OTHER={vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],todos:['To-dos','To-dos']};
+const OTHER={vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
 const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 
 function open(p,page,group,field){

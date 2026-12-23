@@ -4,7 +4,7 @@
 // including texts that are added later by modules. Dictionaries live in i18n-<lang>.js.
 // User content stays untouched unless it is exactly a known interface phrase.
 
-import {priced,unpriced} from './money.js?v=0.89.5';
+import {priced,unpriced} from './money.js?v=0.90.0';
 export const EXTRA_LANGUAGES=['fr','nl','pl','da','es','it','sv'];
 
 export function uiLanguage(hass){
@@ -46,12 +46,18 @@ export function compile(raw){
   const who=core.match(/^(Done by|Linked to vehicle|Done today\?) (.+)$/);if(who&&start(who[1])!==null)return start(who[1])+who[2];
   const when=core.match(/^(until|from|Through|Cancel by|Suggested|Move to|Expenses compared with) ((?:\p{L}{2,12}\.?,? )?\d.{0,24})$/u)||core.match(/^(Expenses compared with) (\p{L}{3,12}\.? \d{4})$/u);if(when&&start(when[1])!==null)return start(when[1])+(piece(when[2],true)??when[2]);
   const next=core.match(/^(.+\.) Next due on (.+)\.$/);if(next&&start('Next due on')!==null)return (exact(next[1])??next[1])+' '+start('Next due on')+(piece(next[2],true)??next[2])+(next[2].endsWith('.')?'':'.');
+  // "Thu 24 Dec to Fri 25 Dec" and "17:00 to 18:30": days and times need different words in some languages.
+  const days=core.match(/^((?:\p{L}{2,12}\.?,? )?\d{1,2} \p{L}{3,12}\.?(?: \d{4})?) to ((?:\p{L}{2,12}\.?,? )?\d{1,2} \p{L}{3,12}\.?(?: \d{4})?)$/u);if(days&&strings.has('to a day'))return (piece(days[1],true)??days[1])+' '+strings.get('to a day')+' '+(piece(days[2],true)??days[2]);
+  const hours=core.match(/^(\d{1,2}[:.]\d{2}(?:\s?[AP]M)?) to (\d{1,2}[:.]\d{2}(?:\s?[AP]M)?)$/i);if(hours&&strings.has('to a time'))return hours[1]+' '+strings.get('to a time')+' '+hours[2];
   // Greeting with a name: only the greeting is ours.
   const hello=core.match(/^(Good (?:morning|afternoon|evening|night)|Hello|Hi|(?:Merry|Happy) [^,]+), (.+)$/);if(hello&&strings.has(hello[1]))return strings.get(hello[1])+', '+hello[2];
   const stripped=core.replace(/[\s:·…]+$/,'');if(stripped!==core&&strings.has(stripped))return strings.get(stripped)+core.slice(stripped.length);
   const lower=core.charAt(0).toLowerCase()+core.slice(1),upper=core.charAt(0).toUpperCase()+core.slice(1);
   if(lower!==core&&strings.has(lower)){const v=strings.get(lower);return v.charAt(0).toUpperCase()+v.slice(1)}
   if(upper!==core&&strings.has(upper)){const v=strings.get(upper);return v.charAt(0).toLowerCase()+v.slice(1)}
+  // Connected households: "Photo from Ruth", "Tonight with us", "Mila is calling you." The name stays as it is.
+  const far=core.match(/^(Photo from|Message from|New entry for|Appointments of|New proposal from|React with|Tonight|goes to|still open at|Valid until|Paused until|Started over on|No connection since|No connection, last seen|written at|next at) (.+)$/)||core.match(/^(last) (\d.*|yesterday.*)$/i)||core.match(/^(with) (\p{Lu}.{0,60})$/u);if(far&&start(far[1])!==null)return start(far[1])+(exact(far[2])??far[2]);
+  const does=core.match(/^(.{1,60}?) (is (?:calling you|calling|on the way|coming to you)\.|cannot be reached right now\.|kindly reminds you of your medicines\.)$/);if(does&&strings.has(does[2]))return does[1]+' '+strings.get(does[2]);
   const euro=unpriced(core);if(euro!==core&&strings.has(euro))return priced(strings.get(euro));
   return undefined;
  };

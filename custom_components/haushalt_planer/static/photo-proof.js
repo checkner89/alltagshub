@@ -13,11 +13,11 @@ export function needsPhoto(panel,id){
  return !!(task?.reviewer&&task.photo_proof);
 }
 
-export async function shrinkPhoto(file,win){
+export async function shrinkPhoto(file,win,max=MAX_SIDE){
  if(!file||!/^image\//.test(file.type||'')||file.size>25_000_000)throw new Error('invalid');
  const bitmap=await win.createImageBitmap(file);
  try{
-  const scale=Math.min(1,MAX_SIDE/Math.max(bitmap.width,bitmap.height));
+  const scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
   const canvas=win.document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);

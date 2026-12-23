@@ -123,6 +123,7 @@ CHECKS = [
     (re.compile(r'badge/Version-(\d+\.\d+\.\d+)-'), 'README badge'),
     (re.compile(r'protocol_status\(\'(\d+\.\d+\.\d+)\'\)'), 'protocol status'),
     (re.compile(r"'version':'(\d+\.\d+\.\d+)'"), 'backend version'),
+    (re.compile(r"^VERSION='(\d+\.\d+\.\d+)'", re.M), 'version told to connected households'),
     (re.compile(r'Frontend (\d+\.\d+\.\d+)'), 'frontend label'),
     (re.compile(r"versionName '(\d+\.\d+\.\d+)-connect-beta'"), 'Android versionName'),
     (re.compile(r'android-connect-development-(\d+\.\d+\.\d+)-debug'), 'Android artifact'),

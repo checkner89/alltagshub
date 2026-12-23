@@ -2,9 +2,11 @@
 // is time to get up, for older people a large clock with appointments, medicines and a button that
 // calls the family. It runs inside the wall mode, which brings the wake lock, the full screen and
 // the PIN for leaving.
-import {serverMessage} from './server-messages.js?v=0.89.5';
-import {el,button} from './wall-widgets.js?v=0.89.5';
-import {eventsOn,nextDay} from './tomorrow-ui.js?v=0.89.5';
+import {serverMessage} from './server-messages.js?v=0.90.0';
+import {el,button} from './wall-widgets.js?v=0.90.0';
+import {eventsOn,nextDay} from './tomorrow-ui.js?v=0.90.0';
+import {speak} from './kids-plus.js?v=0.90.0';
+import {forgetMedia,mediaNode} from './message-media.js?v=0.90.0';
 
 const TTL=60000,CALL_TTL=5000,COUNTDOWN=5,SOON=15,FRESH=60;
 const SVG={
@@ -29,7 +31,7 @@ function zoned(p){
  catch{const pad=n=>String(n).padStart(2,'0');return {day:now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),clock:pad(now.getHours())+':'+pad(now.getMinutes())}}
 }
 export function roomRecord(p){const id=p.wallRoom;let r=p.roomState;if(!r||r.id!==id){stopRoom(p);r=p.roomState={id,view:null,at:0,pending:false,error:'',offline:false,ask:0,timer:null,drawn:''}}return r}
-export function stopRoom(p){const r=p.roomState;if(r){clearInterval(r.timer);clearTimeout(r.poll)}p.roomState=null}
+export function stopRoom(p){const r=p.roomState;if(r){forgetMedia(p);clearInterval(r.timer);clearTimeout(r.poll)}p.roomState=null}
 const alive=(p,r)=>p.roomState===r&&p.wallMode&&p.wallRoom===r.id&&p.isConnected!==false;
 // While someone waits for help the display asks every few seconds who is on the way.
 export function loadRoom(p,force=false){
@@ -43,10 +45,13 @@ export function loadRoom(p,force=false){
 export function roomKey(p){
  const r=roomRecord(p);if(!r.view)return JSON.stringify([r.error,r.offline]);
  const now=zoned(p),state=roomPhase(r.view,minutesOf(now.clock));
- return JSON.stringify([r.view,r.offline,r.error,now.day,state.phase,['soon','evening'].includes(state.phase)?state.left:0,r.ask>0,r.sending||false,unheard(r.view.call),daypart(now.clock)]);
+ return JSON.stringify([r.view,r.offline,r.error,now.day,state.phase,['soon','evening'].includes(state.phase)?state.left:0,r.ask>0,r.sending||false,unheard(r.view.call),missed(r.view.call),daypart(now.clock)]);
 }
 // A push is on its way for a moment. After that, nobody notified means nobody was reached.
-const unheard=call=>!!call&&!call.coming&&!call.sent.length&&Date.now()-Date.parse(call.at)>8000;
+const far=call=>call?.far||[];
+const unheard=call=>!!call&&!call.coming&&!call.sent.length&&!far(call).some(x=>x.state==='got')&&Date.now()-Date.parse(call.at)>(far(call).some(x=>x.state==='wait')?20000:8000);
+// A connected home that did not get the call after 20 seconds is named, even when others were told.
+const missed=call=>call&&!call.coming?far(call).filter(x=>x.state==='failed'||x.state==='wait'&&Date.now()-Date.parse(call.at)>20000).map(x=>x.name):[];
 const daypart=clock=>{const h=Number(clock.slice(0,2));return h<5?0:h<11?1:h<14?2:h<18?3:h<22?4:0};
 const PARTS=[['Es ist Nacht','It is night'],['Es ist Vormittag','It is morning'],['Es ist Mittag','It is midday'],['Es ist Nachmittag','It is afternoon'],['Es ist Abend','It is evening']];
 
@@ -77,12 +82,13 @@ function helpBox(p,t,r){
  if(r.sending){box.classList.add('is-asking');box.append(el(p,'strong',t('Wird gesendet …','Sending …')));return box}
  const again=()=>focus(button(p,t('Noch einmal versuchen','Try again'),()=>startCall(p,r),'room-button is-help'),'room-help');
  if(r.failed||unheard(call)){
-  box.classList.add('is-failed');box.append(el(p,'strong',t('Niemand wurde erreicht.','Nobody could be reached.')),el(p,'span',young?t('Bitte ruf laut oder geh zu jemandem.','Please call out loud or go to someone.'):t('Bitte ruf selbst an oder hol jemanden.','Please phone someone yourself or get somebody.')),again());return box;
+  box.classList.add('is-failed');box.append(el(p,'strong',t('Niemand wurde erreicht.','Nobody could be reached.')),el(p,'span',young?t('Bitte ruf laut oder geh zu jemandem.','Please call out loud or go to someone.'):t('Bitte ruf selbst an oder hol jemanden. Im Notfall 112.','Please phone someone yourself or get somebody. In an emergency call 112.')),again());return box;
  }
  if(call){
   box.classList.add('is-called');
-  box.append(el(p,'strong',call.coming?call.coming+t(' kommt zu dir.',' is coming to you.'):call.sent.length?t('Bescheid gesagt.','They have been told.'):t('Wird gesendet …','Sending …')));
-  if(call.sent.length)box.append(el(p,'span',t('Nachricht an: ','Message sent to: ')+call.sent.join(', ')));
+  box.append(el(p,'strong',call.coming?call.coming+(call.kind==='calling'?t(' ruft dich an.',' is calling you.'):t(' kommt zu dir.',' is coming to you.')):call.sent.length||far(call).some(x=>x.state==='got')?t('Bescheid gesagt.','They have been told.'):t('Wird gesendet …','Sending …')));
+  const told=[...call.sent,...far(call).filter(x=>x.state==='got').flatMap(x=>x.to?.length?x.to:[x.name])];if(told.length)box.append(el(p,'span',t('Nachricht an: ','Message sent to: ')+told.join(', ')));
+  for(const name of missed(call))box.append(el(p,'span',name+t(' ist gerade nicht erreichbar.',' cannot be reached right now.')+(young?'':' '+t('Im Notfall 112 anrufen.','In an emergency call 112.')),'room-missed'));
   box.append(focus(button(p,t('Alles wieder gut','All good again'),()=>act(p,r,{action:'help_done',person:r.id}),'room-button'),'room-help-done'));return box;
  }
  if(!r.view.help)return null;
@@ -104,6 +110,19 @@ function medicines(p,t,r){
   list.append(row);
  }
  return card(p,t('Medikamente','Medicines'),list);
+}
+// Large enough to read from the bed, and answered with one tap. Whoever reads aloud needs no glasses.
+function letters(p,t,r){
+ const rows=r.view.messages||[];if(!rows.length)return null;
+ const x=rows[rows.length-1],box=card(p,t('Nachricht von ','Message from ')+x.name),young=r.view.style==='child',focus=(b,id)=>{b.dataset.wallFocus=id;return b};box.classList.add('room-letter');
+ if(x.home)box.append(el(p,'small',x.home));if(x.text)box.append(el(p,'p',x.text,'room-letter-text'));
+ if(x.media){const key=x.id+x.media.have;r.letter=r.letter?.key===key?r.letter:{key,node:mediaNode(p,t,x.media,x.name,()=>p.request('care',{action:'room_media',person:r.id,room:x.room,id:x.id}))};box.append(r.letter.node)}
+ const row=el(p,'div',null,'room-letter-actions'),reply=text=>act(p,r,{action:'room_reply',person:r.id,room:x.room,text});
+ for(const text of (r.view.quick||[]).slice(0,young?4:8))row.append(focus(button(p,text,()=>reply(text),'room-button is-take'),'letter-'+text));
+ if(!r.view.quick?.length)for(const text of [t('Ja, gerne','Yes, please'),t('Bin gleich da','On my way'),t('Ruf mich bitte an','Please call me')])row.append(focus(button(p,text,()=>reply(text),'room-button is-take'),'letter-'+text));
+ if(x.text)row.append(focus(button(p,t('Vorlesen','Read aloud'),()=>{if(!speak(p,x.name+': '+x.text)){r.error=t('Keine lokale Stimme verfügbar.','No local voice available.');p.render()}},'room-button'),'letter-aloud'));
+ row.append(focus(button(p,t('Gesehen','Seen'),()=>act(p,r,{action:'room_seen',person:r.id,room:x.room,id:x.id}),'room-button'),'letter-seen'));box.append(row);
+ if(rows.length>1)box.append(el(p,'small',t('Weitere Nachrichten: ','More messages: ')+(rows.length-1)));return box;
 }
 function appointments(p,t,ctx,day,title){
  if(!ctx.calendars.length)return null;
@@ -135,15 +154,17 @@ export function roomBody(p,t,ctx){
  if(SVG[state.phase]){const icon=el(p,'span',null,'room-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+SVG[state.phase]+'</svg>';head.append(icon)}
  copy.append(el(p,'strong',says[0],'room-says'));if(says[1])copy.append(el(p,'span',says[1],'room-more'));
  clock.dataset.roomClock='';head.append(clock,copy);if(!young||!asleep)head.append(el(p,'span',date,'room-date'));root.append(head);
+ if(!asleep||r.view.call){const n=r.view.nudges?.at(-1);if(n&&!asleep)root.append(Object.assign(el(p,'p',n.name+t(' erinnert dich freundlich an deine Medikamente.',' kindly reminds you of your medicines.'),'room-nudge'),{role:'status'}))}
  if(!asleep){
   const tomorrow=nextDay(now.day),cards=el(p,'div',null,'room-cards');
   const parts=young
    ?state.phase==='evening'?[medicines(p,t,r),tasks(p,t,ctx,t('Vor dem Schlafen','Before bed')),appointments(p,t,ctx,tomorrow,t('Morgen','Tomorrow'))]:[medicines(p,t,r),tasks(p,t,ctx,t('Heute','Today')),appointments(p,t,ctx,now.day,t('Termine heute','Appointments today'))]
    :[medicines(p,t,r),appointments(p,t,ctx,now.day,t('Heute','Today')),appointments(p,t,ctx,tomorrow,t('Morgen','Tomorrow')),tasks(p,t,ctx,t('Aufgaben','Tasks'))];
-  cards.append(...parts.filter(Boolean));if(cards.childElementCount)root.append(cards);
+  cards.append(...[letters(p,t,r),...parts].filter(Boolean));if(cards.childElementCount)root.append(cards);
  }
  if(r.offline)root.append(Object.assign(el(p,'p',t('Keine Verbindung zu Home Assistant. Die Uhr läuft weiter.','No connection to Home Assistant. The clock keeps running.'),'room-offline'),{role:'status'}));
  if(r.error&&!r.offline)root.append(Object.assign(el(p,'p',r.error,'room-offline'),{role:'alert'}));
+ if(view.shared?.length&&!asleep)root.append(el(p,'small',t('Geteilt mit: ','Shared with: ')+view.shared.join(', '),'room-shared'));
  const help=helpBox(p,t,r);if(help)root.append(help);
  return root;
 }
@@ -155,12 +176,12 @@ export function roomTick(p){
 
 // ---- settings: one display per person ------------------------------------------------------------------------
 const drafts=new WeakMap();
-const EMPTY=style=>style==='child'?{style,sleep:'19:30',wake:'06:45',wake_free:'08:00',winddown:30,help:false,contacts:[],eink:false}:{style,sleep:'22:00',wake:'07:00',wake_free:'07:00',winddown:0,help:true,contacts:[],eink:false};
+const EMPTY=style=>style==='child'?{style,sleep:'19:30',wake:'06:45',wake_free:'08:00',winddown:30,help:false,contacts:[],eink:false,messages:false}:{style,sleep:'22:00',wake:'07:00',wake_free:'07:00',winddown:0,help:true,contacts:[],eink:false,messages:false};
 export function bindRooms(p,t,host,start){
  if(!host||!p.hass?.user?.is_admin||!p.data?.settings_unlocked||host.querySelector('[data-room-settings]'))return;
- let s=drafts.get(p);if(!s){s={rooms:null,phones:[],id:'',draft:null,error:'',note:'',open:false};drafts.set(p,s)}
+ let s=drafts.get(p);if(!s){s={rooms:null,alarm:{run:[],buttons:{}},far:[],phones:[],id:'',draft:null,error:'',note:'',open:false};drafts.set(p,s)}
  const box=el(p,'details',null,'wall-experience-editor room-settings');box.dataset.roomSettings='';box.open=s.open;host.append(box);
- const send=async payload=>{s.error='';try{const x=await p.request('care',{...payload,...(p.token?{token:p.token}:{})});s.rooms=x.rooms;s.phones=x.phones||[];return true}catch(e){s.error=serverMessage(p,e);return false}finally{draw()}};
+ const send=async payload=>{s.error='';try{const x=await p.request('care',{...payload,...(p.token?{token:p.token}:{})});s.rooms=x.rooms;s.alarm=x.alarm||{run:[],buttons:{}};s.far=x.far||[];s.phones=x.phones||[];return true}catch(e){s.error=serverMessage(p,e);return false}finally{draw()}};
  const people=()=>p.data?.people||[];
  const hold=(node,set,again)=>{for(const type of ['input','change'])node.addEventListener(type,e=>{e.stopPropagation();set();if(s.error){s.error='';box.querySelector('.error')?.remove()}if(again&&type==='change'){draw();box.querySelector('[data-room="'+node.dataset.room+'"]')?.focus({preventScroll:true})}});return node};
  function form(person){
@@ -177,16 +198,44 @@ export function bindRooms(p,t,host,start){
    const others=people().filter(x=>x.id!==person.id),chips=el(p,'div',null,'care-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label',t('Wer bekommt die Nachricht?','Who gets the message?'));
    for(const x of others){const b=button(p,x.name,()=>{d.contacts=d.contacts.includes(x.id)?d.contacts.filter(y=>y!==x.id):[...d.contacts,x.id];s.error='';draw();box.querySelector('[data-room="to-'+x.id+'"]')?.focus({preventScroll:true})});b.dataset.room='to-'+x.id;b.setAttribute('aria-pressed',String(d.contacts.includes(x.id)));chips.append(b)}
    f.append(el(p,'span',t('Wer bekommt die Nachricht?','Who gets the message?'),'care-label'),chips);
+   if(s.far.includes(person.id))f.append(el(p,'p',t('Der Hilferuf geht auch an einen verbundenen Haushalt.','The call for help also goes to a connected household.'),'care-note'));
    const missing=others.filter(x=>d.contacts.includes(x.id)&&!s.phones.includes(x.id)).map(x=>x.name);
    if(missing.length)f.append(el(p,'p',t('Noch kein Handy gewählt: ','No phone chosen yet: ')+missing.join(', ')+'. '+t('Du findest die Auswahl unter Einstellungen, Mitglieder, Erinnerungen.','You find it under Settings, Members, Reminders.'),'care-note'));
    f.append(el(p,'small',t('Der Knopf schickt eine Mitteilung aufs Handy. Er ersetzt keinen Notruf und kein Hausnotrufgerät.','The button sends a notification to the phone. It does not replace emergency services or a personal alarm.'),'care-hint'));
   }
+  if(p.data?.preferences?.messages_enabled)f.append(toggle('messages',t('Nachrichten groß zeigen, mit Antwortknöpfen. Wer im Zimmer ist, kann sie lesen.','Show messages in large type with reply buttons. Whoever is in the room can read them.')));
   f.append(toggle('eink',t('Für E-Ink-Displays: schwarz auf weiß, ohne Bewegung','For e-ink displays: black on white, without motion')));
   if(s.error)f.append(Object.assign(el(p,'p',s.error,'error'),{role:'alert'}));
   const actions=el(p,'div',null,'care-footer'),saved=!!s.rooms?.[person.id];
-  actions.append(button(p,t('Abbrechen','Cancel'),()=>{s.draft=null;s.id='';s.error='';draw()}),button(p,t('Anzeige speichern','Save display'),async()=>{if(d.help&&!d.contacts.length){s.error=t('Bitte mindestens eine Person wählen, die benachrichtigt wird.','Please choose at least one person to notify.');draw();return}if(await send({action:'room_save',person:person.id,room:d})){s.draft=null;s.id='';s.note=t('Gespeichert. Öffne die Anzeige jetzt auf dem Gerät im Zimmer.','Saved. Now open the display on the device in the room.');draw()}},'active'));
+  actions.append(button(p,t('Abbrechen','Cancel'),()=>{s.draft=null;s.id='';s.error='';draw()}),button(p,t('Anzeige speichern','Save display'),async()=>{if(d.help&&!d.contacts.length&&!s.far.includes(person.id)){s.error=t('Bitte mindestens eine Person wählen, die benachrichtigt wird.','Please choose at least one person to notify.');draw();return}if(await send({action:'room_save',person:person.id,room:d})){s.draft=null;s.id='';s.note=t('Gespeichert. Öffne die Anzeige jetzt auf dem Gerät im Zimmer.','Saved. Now open the display on the device in the room.');draw()}},'active'));
   if(saved)actions.append(button(p,t('Anzeige entfernen','Remove display'),async()=>{if(await p.confirmDialog(t('Anzeige im Zimmer entfernen?','Remove the display in the room?')+'\n'+person.name)&&await send({action:'room_delete',person:person.id})){s.draft=null;s.id='';draw()}},'danger'));
   f.append(actions);return f;
+ }
+ const entities=domains=>Object.entries(p.hass?.states||{}).filter(([id])=>domains.includes(id.split('.')[0])).map(([id,x])=>[id,x.attributes?.friendly_name||id]).sort((a,b)=>a[1].localeCompare(b[1]));
+ const named=id=>p.hass?.states?.[id]?.attributes?.friendly_name||id;
+ // Chosen devices as chips to remove, and one list to add another.
+ function devices(name,key,list,domains,add,remove){
+  const wrap=el(p,'div',null,'care-part'),chips=el(p,'div',null,'care-chips'),pick=el(p,'select'),left=entities(domains).filter(x=>!list.includes(x[0]));wrap.append(el(p,'span',name,'care-label'));
+  for(const id of list){const b=button(p,named(id)+' ×',()=>remove(id));b.dataset.noI18n='';b.setAttribute('aria-label',t('Entfernen: ','Remove: ')+named(id));chips.append(b)}if(list.length)wrap.append(chips);
+  pick.setAttribute('aria-label',name);pick.dataset.room=key;const first=el(p,'option',left.length?t('Gerät hinzufügen …','Add a device …'):t('Kein passendes Gerät gefunden','No matching device found'));first.value='';pick.append(first);for(const [id,n] of left){const o=el(p,'option',n+' ('+id+')');o.value=id;o.dataset.noI18n='';pick.append(o)}
+  for(const type of ['input','change'])pick.addEventListener(type,e=>{e.stopPropagation();if(type==='change'&&pick.value)add(pick.value)});wrap.append(pick);return wrap;
+ }
+ const RUN=['script','scene','switch','light','siren','button','input_button','input_boolean'],PRESS=['button','input_button','event','binary_sensor','input_boolean','switch'];
+ function alarm(){
+  const a=s.alarm,saveAlarm=next=>send({action:'alarm_save',alarm:next}),sec=el(p,'div',null,'room-form room-alarm');sec.dataset.roomAlarm='';
+  sec.append(el(p,'h3',t('Hilferuf: Klingel und Knöpfe','Call for help: bell and buttons')),el(p,'small',t('Ruft jemand um Hilfe, auch aus einem verbundenen Haushalt, kann hier zusätzlich zur Mitteilung etwas klingeln oder leuchten.','When someone calls for help, from a connected household too, something can ring or light up here in addition to the notification.')));
+  sec.append(devices(t('Was soll hier passieren?','What should happen here?'),'alarm-run',a.run,RUN,id=>saveAlarm({...a,run:[...a.run,id]}),id=>saveAlarm({...a,run:a.run.filter(x=>x!==id)})));
+  sec.append(el(p,'strong',t('Echter Hilfeknopf','Real help button')),el(p,'small',t('Jeder Knopf, den Home Assistant kennt: ein Funktaster am Bett, ein Notfallband, eine Taste an der Wand. Drücken ruft sofort, ohne Rückfrage.','Any button that Home Assistant knows: a wireless button by the bed, a wrist button, a key on the wall. Pressing it calls right away, without asking.')));
+  for(const person of people()){
+   const have=a.buttons[person.id],d=s.press?.id===person.id?s.press:null,line=el(p,'div',null,'care-row'),copy=el(p,'div',null,'care-copy');line.dataset.roomButton=person.id;copy.append(Object.assign(el(p,'strong',person.name)),el(p,'small',have?have.entities.map(named).join(', '):t('Kein Knopf','No button')));line.append(copy);
+   if(!d){const b=button(p,have?t('Bearbeiten','Edit'):t('Einrichten','Set up'),()=>{s.press={id:person.id,entities:[...(have?.entities||[])],contacts:[...(have?.contacts||s.rooms?.[person.id]?.contacts||[])]};s.error='';draw();box.querySelector('[data-room="press-entities"]')?.focus({preventScroll:true})});b.setAttribute('aria-label',(have?t('Hilfeknopf bearbeiten: ','Edit help button: '):t('Hilfeknopf einrichten: ','Set up help button: '))+person.name);line.append(b);sec.append(line);continue}
+   sec.append(line);const chips=el(p,'div',null,'care-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label',t('Wer bekommt die Nachricht?','Who gets the message?'));
+   for(const x of people().filter(x=>x.id!==person.id)){const b=button(p,x.name,()=>{d.contacts=d.contacts.includes(x.id)?d.contacts.filter(y=>y!==x.id):[...d.contacts,x.id];s.error='';draw();box.querySelector('[data-room="press-'+x.id+'"]')?.focus({preventScroll:true})});b.dataset.room='press-'+x.id;b.setAttribute('aria-pressed',String(d.contacts.includes(x.id)));chips.append(b)}
+   const foot=el(p,'div',null,'care-footer'),store=async entities=>{const buttons={...a.buttons};if(entities.length)buttons[person.id]={entities,contacts:d.contacts};else delete buttons[person.id];if(await saveAlarm({...a,buttons})){s.press=null;draw()}};
+   foot.append(button(p,t('Abbrechen','Cancel'),()=>{s.press=null;s.error='';draw()}),...(have?[button(p,t('Knopf entfernen','Remove button'),()=>store([]),'danger')]:[]),button(p,t('Speichern','Save'),()=>{if(!d.entities.length){s.error=t('Bitte einen Knopf auswählen.','Please choose a button.');draw();return}store(d.entities)},'active'));
+   sec.append(devices(t('Welcher Knopf?','Which button?'),'press-entities',d.entities,PRESS,id=>{d.entities.push(id);draw()},id=>{d.entities=d.entities.filter(x=>x!==id);draw()}),el(p,'span',t('Wer bekommt die Nachricht?','Who gets the message?'),'care-label'),chips,...(s.far.includes(person.id)?[el(p,'p',t('Der Hilferuf geht auch an einen verbundenen Haushalt.','The call for help also goes to a connected household.'),'care-note')]:[]),foot);
+  }
+  sec.append(el(p,'small',t('Kein Ersatz für den Notruf oder ein Hausnotrufgerät.','Not a replacement for emergency services or a personal alarm.'),'care-hint'));if(s.error&&!s.draft)sec.append(Object.assign(el(p,'p',s.error,'error'),{role:'alert'}));return sec;
  }
  function draw(){
   if(!box.isConnected&&p.shadowRoot?.querySelector('[data-room-settings]')!==box)return;
@@ -205,6 +254,7 @@ export function bindRooms(p,t,host,start){
    if(room&&s.id!==person.id){const url=el(p,'input');url.readOnly=true;url.value='?wall=1&wall_room='+person.id;url.addEventListener('focus',()=>url.select());const l=el(p,'label',t('Adresse zum Anhängen in der Kiosk-App','Address to append in the kiosk app'),'settings-field');l.append(url);row.append(l)}
    if(s.id===person.id)row.append(form(person));box.append(row);
   }
+  box.append(alarm());
  }
  box.addEventListener('toggle',()=>{if(s.open===box.open)return;s.open=box.open;draw();if(box.open&&!s.rooms)send({action:'room_list'})});draw();
 }

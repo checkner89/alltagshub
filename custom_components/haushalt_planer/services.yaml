@@ -233,3 +233,10 @@ plan_meal:
           min: 1
           max: 100
           mode: box
+call_help:
+  fields:
+    person:
+      required: true
+      example: person.grandma
+      selector:
+        text:

@@ -23,7 +23,7 @@ SHARED_ACTIONS=frozenset(("fuel_add","vehicle_service_done","toggle","task_add",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_cancel","timer_ack"))
 ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog","family_absence_add","overdue_recover","vehicle_add","vehicle_edit","vehicle_delete","fuel_edit","fuel_delete","vehicle_service_add","vehicle_service_edit","vehicle_service_delete"))
-SHARED_ENDPOINTS=frozenset(("get","home","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","calendar_plan","ai_draft","wall","import","bank","care","cycle","todos"))
+SHARED_ENDPOINTS=frozenset(("get","home","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","calendar_plan","ai_draft","wall","import","bank","care","cycle","todos","connected","messages"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup","spritmonitor"))
 LIMITED_ACTIONS={
     "child":frozenset(("toggle","checklist_toggle","self_assign","shopping_add","shopping_toggle")),
@@ -63,6 +63,7 @@ def profile_for(policy,user):
             **({"guest_list_id":row.get("guest_list_id","")} if role=="guest" else {}),
             **({"child_help":row.get("child_help") is True} if role=="child" else {}),
             **({"child_wallet":row.get("child_wallet") is True} if role=="child" else {}),
+            **({"child_messages":row.get("child_messages") is True} if role=="child" else {}),
             **({"child_dashboard":row.get("child_dashboard","classic") if row.get("child_dashboard","classic") in CHILD_DASHBOARDS else "classic"} if role=="child" else {})}
 
 def can_endpoint(profile,endpoint,payload=None):
@@ -79,7 +80,9 @@ def can_endpoint(profile,endpoint,payload=None):
     if role in ("guest","child") and endpoint=="private" and p.get("module")=="family" and p.get("action")=="circle":
         return p.get("op") in ("list","open", "check" if role=="child" else "ack")
     # A child sees and ticks off only their own doses and their own display. care.py checks the person.
-    if role=="child" and endpoint=="care": return p.get("action") in ("list","take","undo","room_read","help","help_done")
+    if role=="child" and endpoint=="care": return p.get("action") in ("list","take","undo","room_read","help","help_done","room_reply","room_seen","room_media")
+    # Only when an adult of the household switched messages on for this child.
+    if role=="child" and endpoint=="messages": return profile.get("child_messages") is True
     if role in RESTRICTED:
         return endpoint in ("get","platform") or (endpoint=="wall" and p.get("action") in ("status","verify")) or (endpoint=="change" and p.get("action") in LIMITED_ACTIONS[role])
     return endpoint in SHARED_ENDPOINTS
@@ -104,6 +107,7 @@ def access_view(profile,person_id=""):
             **({"guest_list_id":profile.get("guest_list_id","")} if role=="guest" else {}),
             **({"child_help":profile.get("child_help") is True} if role=="child" else {}),
             **({"child_wallet":profile.get("child_wallet") is True} if role=="child" else {}),
+            **({"child_messages":profile.get("child_messages") is True} if role=="child" else {}),
             "actions":sorted(a for a in SHARED_ACTIONS|ADMIN_ACTIONS if can_change(profile,a,person_id,{"person":person_id})),
             **({"child_dashboard":profile.get("child_dashboard","classic")} if role=="child" else {})}
 
@@ -114,7 +118,7 @@ def public_profile(policy,user):
             "role":row["role"] if user.is_admin else stored.get("role","legacy"),"effective_role":row["role"],
             "guest_until":stored.get("guest_until",""),"guest_list_id":stored.get("guest_list_id",""),"managed":bool(stored.get("managed",False)) if not user.is_admin else False,
             "has_password":bool(stored.get("password_hash")),
-            "child_dashboard":row.get("child_dashboard","classic"),"child_wallet":row.get("child_wallet") is True,"child_help":row.get("child_help") is True}
+            "child_dashboard":row.get("child_dashboard","classic"),"child_wallet":row.get("child_wallet") is True,"child_messages":row.get("child_messages") is True,"child_help":row.get("child_help") is True}
 
 def _text(v,limit,required=False):
     if not isinstance(v,str) or len(v)>limit or (required and not v.strip()): raise ValueError("Invalid text")
@@ -142,7 +146,9 @@ def set_profile(policy,user,payload):
     if type(help_enabled) is not bool: raise ValueError("Invalid help preference")
     wallet=payload.get("child_wallet",old.get("child_wallet",False))
     if type(wallet) is not bool: raise ValueError("Invalid wallet preference")
-    row={**old,"child_help":help_enabled and role=="child","child_wallet":wallet and role=="child","child_dashboard":mode if role=="child" else "classic","guest_until":guest_until,"guest_list_id":guest_list_id,"role":role,"managed":managed and role not in ("legacy","blocked"),
+    chat=payload.get("child_messages",old.get("child_messages",False))
+    if type(chat) is not bool: raise ValueError("Invalid message preference")
+    row={**old,**({"child_messages":chat and role=="child"} if chat or "child_messages" in old else {}),"child_help":help_enabled and role=="child","child_wallet":wallet and role=="child","child_dashboard":mode if role=="child" else "classic","guest_until":guest_until,"guest_list_id":guest_list_id,"role":role,"managed":managed and role not in ("legacy","blocked"),
          "others":others and role=="member","avatar":avatar,"display_name":_text(payload.get("display_name",""),80)}
     if row==old: return False
     profiles[user.id]=row; policy["revision"]+=1
@@ -248,7 +254,7 @@ def restricted_snapshot(data,today,profile,person):
                 for item in summary['missions'] if item['status'] in ('proposed','active','waiting','completed','paused')]
     return {**progress,**({"circles_enabled":True} if role in ("guest","child") and data.get("settings",{}).get("family_enabled") else {}),**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.81.7","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"currency":data.get("settings",{}).get("currency",""),"seasonal_greetings":data.get("settings",{}).get("seasonal_greetings",True),"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
-                           **({"medicine_enabled":data.get("settings",{}).get("medicine_enabled") is True,"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True and data.get('progress_preferences',{}).get(person,{}).get('participating',True)),
+                           **({"medicine_enabled":data.get("settings",{}).get("medicine_enabled") is True,**({"messages_enabled":data.get("settings",{}).get("messages_enabled") is True} if profile.get("child_messages") else {}),"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True and data.get('progress_preferences',{}).get(person,{}).get('participating',True)),
                                "child_family_plan_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("family_enabled") is True)} if role=="child" else {})},
             "protected":False,"settings_unlocked":False}
 

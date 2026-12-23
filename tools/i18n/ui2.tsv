@@ -5727,3 +5727,406 @@ Trip distance (miles)	Przejechany dystans (mile)	Kørt distance (miles)	Distanci
 gallons	galony	gallons	galones	galloni	gallons
 Enter an amount like 12.50.	Wpisz kwotę, na przykład 12,50.	Indtast et beløb som 12,50.	Introduce un importe como 12,50.	Inserisci un importo come 12,50.	Ange ett belopp som 12,50.
 Equal: 1 for participants, blank for others. Otherwise enter amounts or percentages with up to two decimals.	Po równo: 1 dla uczestników, puste dla pozostałych. W innym przypadku wpisz kwoty lub procenty z maksymalnie dwoma miejscami po przecinku.	Ligeligt: 1 for deltagere, tomt for andre. Ellers indtastes beløb eller procent med højst to decimaler.	A partes iguales: 1 para los participantes, vacío para los demás. Si no, introduce importes o porcentajes con hasta dos decimales.	In parti uguali: 1 per i partecipanti, vuoto per gli altri. Altrimenti inserisci importi o percentuali con al massimo due decimali.	Lika: 1 för deltagare, tomt för övriga. Ange annars belopp eller procent med högst två decimaler.
+cannot be reached right now.	jest teraz nieosiągalny.	kan ikke nås lige nu.	no está disponible ahora mismo.	non è raggiungibile al momento.	går inte att nå just nu.
+is calling you.	dzwoni do ciebie.	ringer til dig.	te está llamando.	ti sta chiamando.	ringer dig.
+is calling.	dzwoni.	ringer.	está llamando.	sta chiamando.	ringer.
+is on the way.	jest w drodze.	er på vej.	está en camino.	sta arrivando.	är på väg.
+kindly reminds you of your medicines.	życzliwie przypomina o twoich lekach.	minder dig venligt om din medicin.	te recuerda amablemente tus medicamentos.	ti ricorda gentilmente le tue medicine.	påminner dig vänligt om dina mediciner.
+Care plan	Plan opieki	Samværsplan	Plan de custodia	Piano di affido	Boendeschema
+Share something	Udostępnij coś	Del noget	Compartir algo	Condividi qualcosa	Dela något
+Shared list	Wspólna lista	Fælles liste	Lista compartida	Lista condivisa	Delad lista
+A day stands for where the child spends the night.	Dzień oznacza miejsce, w którym dziecko nocuje.	En dag viser, hvor barnet sover.	Un día indica dónde pasa la noche el niño.	Un giorno indica dove il bambino passa la notte.	En dag visar var barnet sover.
+A dose is still open	Jedna dawka jest jeszcze nieodhaczona	En dosis mangler stadig	Queda una toma pendiente	C’è ancora una dose da prendere	En dos återstår
+A list for shopping or tasks, for example for a holiday. Or a plan of when the child is where, with handovers and a packing list.	Lista zakupów lub zadań, na przykład na urlop. Albo plan, kiedy i gdzie jest dziecko, z przekazaniami i listą rzeczy do spakowania.	En liste til indkøb eller opgaver, for eksempel til en ferie. Eller en plan for, hvornår barnet er hvor, med afleveringer og en pakkeliste.	Una lista de la compra o de tareas, por ejemplo para unas vacaciones. O un plan de cuándo está el niño en cada casa, con entregas y lista de equipaje.	Una lista per la spesa o per le attività, per esempio per una vacanza. O un piano di quando il bambino è dove, con i passaggi e una lista delle cose da portare.	En lista för inköp eller uppgifter, till exempel inför en semester. Eller en plan för när barnet är var, med överlämningar och en packlista.
+A list of its own for both households. Your shopping list and your tasks stay separate.	Osobna lista dla obu domów. Wasza lista zakupów i zadania pozostają oddzielne.	En selvstændig liste for begge husstande. Jeres indkøbsliste og opgaver forbliver adskilt.	Una lista propia para los dos hogares. Tu lista de la compra y tus tareas siguen aparte.	Una lista a parte per entrambe le case. La vostra lista della spesa e le attività restano separate.	En egen lista för båda hushållen. Er inköpslista och era uppgifter förblir separata.
+Accept another invitation	Przyjmij kolejne zaproszenie	Tag imod endnu en invitation	Aceptar otra invitación	Accetta un altro invito	Ta emot en inbjudan till
+Accept invitation	Przyjmij zaproszenie	Tag imod invitation	Aceptar invitación	Accetta invito	Ta emot inbjudan
+Add a device …	Dodaj urządzenie …	Tilføj en enhed …	Añadir un dispositivo …	Aggiungi un dispositivo …	Lägg till en enhet …
+Address	Adres	Adresse	Dirección	Indirizzo	Adress
+Address where your Home Assistant can be reached from outside	Adres, pod którym twój Home Assistant jest dostępny z zewnątrz	Adresse, hvor din Home Assistant kan nås udefra	Dirección en la que tu Home Assistant es accesible desde fuera	Indirizzo a cui il tuo Home Assistant è raggiungibile da fuori	Adress där din Home Assistant kan nås utifrån
+Adults decide for themselves. The other household only sees the names of those who take part.	Dorośli decydują sami. Drugi dom widzi tylko imiona osób, które biorą udział.	Voksne bestemmer selv. Den anden husstand ser kun navnene på dem, der er med.	Los adultos deciden por sí mismos. El otro hogar solo ve los nombres de quienes participan.	Gli adulti decidono per sé. L’altra casa vede solo i nomi di chi partecipa.	Vuxna bestämmer själva. Det andra hushållet ser bara namnen på dem som är med.
+After one hour	Po godzinie	Efter en time	Después de una hora	Dopo un’ora	Efter en timme
+After two hours	Po dwóch godzinach	Efter to timer	Después de dos horas	Dopo due ore	Efter två timmar
+Agree	Zgadzam się	Enig	De acuerdo	D’accordo	Godkänn
+Agree with whom?	Z kim uzgodnić?	Aftale med hvem?	¿Con quién acordarlo?	Con chi accordarsi?	Komma överens med vem?
+All, new ones too	Wszystkie, także nowe	Alle, også nye	Todos, también los nuevos	Tutti, anche i nuovi	Alla, även nya
+Always: time and whether it was taken, skipped or is open.	Zawsze: godzina oraz czy dawka została przyjęta, pominięta, czy wciąż czeka.	Altid: tidspunkt, og om den er taget, sprunget over eller mangler.	Siempre: la hora y si se ha tomado, se ha omitido o está pendiente.	Sempre: l’orario e se è stata presa, saltata o è ancora da prendere.	Alltid: tid och om dosen är tagen, överhoppad eller återstår.
+Any button that Home Assistant knows: a wireless button by the bed, a wrist button, a key on the wall. Pressing it calls right away, without asking.	Każdy przycisk znany Home Assistant: bezprzewodowy przy łóżku, na nadgarstku, na ścianie. Naciśnięcie wzywa od razu, bez pytania.	Enhver knap, Home Assistant kender: en trådløs knap ved sengen, en armbåndsknap, en kontakt på væggen. Et tryk kalder straks, uden at spørge.	Cualquier botón que conozca Home Assistant: uno inalámbrico junto a la cama, una pulsera, un pulsador en la pared. Al pulsarlo llama enseguida, sin preguntar.	Qualsiasi pulsante che Home Assistant conosce: uno senza fili accanto al letto, uno da polso, uno a parete. Premendolo chiama subito, senza chiedere.	Vilken knapp som helst som Home Assistant känner till: en trådlös vid sängen, en på handleden, en på väggen. Ett tryck larmar direkt, utan fråga.
+Anyone	Obojętnie	Lige meget	Cualquiera	Chiunque	Vem som helst
+Appointments of	Terminy:	Aftaler fra	Citas de	Appuntamenti di	Möten från
+Ask someone with administrator rights to set up the connection.	Poproś osobę z uprawnieniami administratora o skonfigurowanie połączenia.	Bed en person med administratorrettigheder om at oprette forbindelsen.	Pide a alguien con permisos de administrador que configure la conexión.	Chiedi a chi ha i diritti di amministratore di creare il collegamento.	Be någon med administratörsrättigheter att ställa in anslutningen.
+Back to all conversations	Wróć do wszystkich rozmów	Tilbage til alle samtaler	Volver a todas las conversaciones	Torna a tutte le conversazioni	Tillbaka till alla konversationer
+Both households see the list. It starts anew after every handover.	Oba domy widzą listę. Po każdym przekazaniu zaczyna się od nowa.	Begge husstande ser listen. Den starter forfra efter hver aflevering.	Los dos hogares ven la lista. Empieza de nuevo tras cada entrega.	Entrambe le case vedono la lista. Ricomincia dopo ogni passaggio.	Båda hushållen ser listan. Den börjar om efter varje överlämning.
+Call for help	Wezwanie pomocy	Hjælpekald	Llamada de ayuda	Richiesta di aiuto	Hjälplarm
+Call for help: bell and buttons	Wezwanie pomocy: dzwonek i przyciski	Hjælpekald: klokke og knapper	Llamada de ayuda: timbre y botones	Richiesta di aiuto: campanello e pulsanti	Hjälplarm: klocka och knappar
+Can call you for help.	Może wezwać was na pomoc.	Kan kalde jer til hjælp.	Puede pediros ayuda.	Può chiamarvi in aiuto.	Kan larma er om hjälp.
+Cannot be played	Nie można odtworzyć	Kan ikke afspilles	No se puede reproducir	Impossibile riprodurre	Kan inte spelas upp
+Change address	Zmień adres	Skift adresse	Cambiar dirección	Cambia indirizzo	Ändra adress
+Change care plan	Zmień plan opieki	Skift samværsplan	Cambiar plan de custodia	Cambia piano di affido	Ändra boendeschema
+Change plan	Zmień plan	Skift plan	Cambiar plan	Cambia piano	Ändra plan
+Choose a conversation.	Wybierz rozmowę.	Vælg en samtale.	Elige una conversación.	Scegli una conversazione.	Välj en konversation.
+Choose a photo	Wybierz zdjęcie	Vælg et foto	Elegir una foto	Scegli una foto	Välj ett foto
+Clear history	Wyczyść historię	Ryd historik	Vaciar historial	Svuota cronologia	Rensa historik
+Clear the history for you? The others still see it.	Wyczyścić historię u ciebie? Inni nadal ją widzą.	Ryd historikken for dig? De andre ser den stadig.	¿Vaciar el historial para ti? Los demás lo siguen viendo.	Svuotare la cronologia per te? Gli altri la vedono ancora.	Rensa historiken för dig? De andra ser den fortfarande.
+Code	Kod	Kode	Código	Codice	Kod
+Confirmed. The other household still has to confirm.	Potwierdzono. Drugi dom musi jeszcze potwierdzić.	Bekræftet. Den anden husstand mangler at bekræfte.	Confirmado. El otro hogar aún tiene que confirmar.	Confermato. L’altra casa deve ancora confermare.	Bekräftat. Det andra hushållet måste också bekräfta.
+Connect your Alltagshub with that of relatives or the other parent. Everyone decides what the other side sees: medicines, appointments, the care plan or just messages.	Połącz swój Alltagshub z Alltagshub bliskich lub drugiego rodzica. Każdy decyduje, co widzi druga strona: leki, terminy, plan opieki albo tylko wiadomości.	Forbind jeres Alltagshub med slægtninges eller den anden forælders. Alle bestemmer selv, hvad den anden side ser: medicin, aftaler, samværsplanen eller kun beskeder.	Conecta tu Alltagshub con el de familiares o el del otro progenitor. Cada uno decide qué ve la otra parte: medicamentos, citas, el plan de custodia o solo mensajes.	Collega il tuo Alltagshub a quello dei parenti o dell’altro genitore. Ognuno decide cosa vede l’altra parte: medicine, appuntamenti, il piano di affido o solo messaggi.	Anslut er Alltagshub till släktingars eller den andra förälderns. Alla bestämmer vad den andra sidan ser: mediciner, möten, boendeschemat eller bara meddelanden.
+Connected	Połączono	Forbundet	Conectado	Collegato	Ansluten
+Connected households	Połączone domy	Forbundne husstande	Hogares conectados	Case collegate	Anslutna hushåll
+Connecting …	Łączenie …	Forbinder …	Conectando …	Collegamento …	Ansluter …
+Connection ended	Połączenie zakończone	Forbindelse afsluttet	Conexión finalizada	Collegamento terminato	Anslutningen avslutad
+Conversation	Rozmowa	Samtale	Conversación	Conversazione	Konversation
+Copied.	Skopiowano.	Kopieret.	Copiado.	Copiato.	Kopierat.
+Create a shared list	Utwórz wspólną listę	Opret en fælles liste	Crear una lista compartida	Crea una lista condivisa	Skapa en delad lista
+Create invitation	Utwórz zaproszenie	Opret invitation	Crear invitación	Crea invito	Skapa inbjudan
+Create list	Utwórz listę	Opret liste	Crear lista	Crea lista	Skapa lista
+Delete all your messages in this conversation for everyone? This cannot be undone.	Usunąć wszystkie twoje wiadomości w tej rozmowie u wszystkich? Tego nie można cofnąć.	Slet alle dine beskeder i samtalen for alle? Det kan ikke fortrydes.	¿Eliminar todos tus mensajes de esta conversación para todos? No se puede deshacer.	Eliminare tutti i tuoi messaggi in questa conversazione per tutti? Non si può annullare.	Radera alla dina meddelanden i konversationen för alla? Det går inte att ångra.
+Delete for everyone	Usuń u wszystkich	Slet for alle	Eliminar para todos	Elimina per tutti	Radera för alla
+Delete my messages for everyone	Usuń moje wiadomości u wszystkich	Slet mine beskeder for alle	Eliminar mis mensajes para todos	Elimina i miei messaggi per tutti	Radera mina meddelanden för alla
+Delete this list on both sides?	Usunąć tę listę po obu stronach?	Slet denne liste på begge sider?	¿Eliminar esta lista en ambos lados?	Eliminare questa lista da entrambe le parti?	Radera listan på båda sidor?
+Delete this message for everyone?	Usunąć tę wiadomość u wszystkich?	Slet denne besked for alle?	¿Eliminar este mensaje para todos?	Eliminare questo messaggio per tutti?	Radera meddelandet för alla?
+Discard reply	Odrzuć odpowiedź	Kassér svar	Descartar respuesta	Scarta risposta	Ta bort svaret
+Disconnect	Rozłącz	Afbryd forbindelsen	Desconectar	Scollega	Koppla från
+Disconnect? Everything this household shared is deleted here. Your shares end right away.	Rozłączyć? Wszystko, co udostępnił ten dom, zostanie tu usunięte. Wasze udostępnienia kończą się od razu.	Afbryd forbindelsen? Alt, hvad husstanden har delt, slettes her. Jeres delinger stopper med det samme.	¿Desconectar? Todo lo que compartió este hogar se elimina aquí. Lo que tú compartes termina enseguida.	Scollegare? Tutto ciò che questa casa ha condiviso viene eliminato qui. Le vostre condivisioni finiscono subito.	Koppla från? Allt som hushållet har delat raderas här. Det ni delar upphör direkt.
+Dose	Dawka	Dosis	Dosis	Dose	Dos
+Edit group	Edytuj grupę	Rediger gruppe	Editar grupo	Modifica gruppo	Redigera grupp
+Edit help button	Edytuj przycisk pomocy	Rediger hjælpeknap	Editar botón de ayuda	Modifica pulsante di aiuto	Redigera hjälpknapp
+Edit share	Edytuj udostępnienie	Rediger deling	Editar lo compartido	Modifica condivisione	Redigera delning
+End list	Zakończ listę	Afslut liste	Finalizar lista	Chiudi lista	Avsluta lista
+End plan	Zakończ plan	Afslut plan	Finalizar plan	Chiudi piano	Avsluta plan
+End this plan on both sides?	Zakończyć ten plan po obu stronach?	Afslut planen på begge sider?	¿Finalizar este plan en ambos lados?	Chiudere questo piano da entrambe le parti?	Avsluta planen på båda sidor?
+End this share? Everything from it is deleted over there.	Zakończyć udostępnianie? Wszystko z niego zostanie tam usunięte.	Stop denne deling? Alt fra den slettes i den anden husstand.	¿Dejar de compartirlo? Allí se elimina todo lo relacionado.	Terminare questa condivisione? Di là viene eliminato tutto ciò che ne fa parte.	Avsluta delningen? Allt från den raderas där.
+Enter address and code by hand	Wpisz adres i kod ręcznie	Indtast adresse og kode manuelt	Introducir dirección y código a mano	Inserisci indirizzo e codice a mano	Ange adress och kod för hand
+Everybody is asked first whether they want to take part.	Każdy najpierw dostaje pytanie, czy chce wziąć udział.	Alle bliver først spurgt, om de vil være med.	Primero se pregunta a cada persona si quiere participar.	Prima viene chiesto a tutti se vogliono partecipare.	Alla får först frågan om de vill vara med.
+Everyone at home	Wszyscy w domu	Alle derhjemme	Todos en casa	Tutti a casa	Alla hemma
+First week starts on Monday	Pierwszy tydzień zaczyna się w poniedziałek	Første uge begynder mandag	La primera semana empieza el lunes	La prima settimana inizia lunedì	Första veckan börjar på måndag
+For this message	Dla tej wiadomości	For denne besked	Para este mensaje	Per questo messaggio	För det här meddelandet
+Has no help button yet.	Nie ma jeszcze przycisku pomocy.	Har endnu ingen hjælpeknap.	Aún no tiene botón de ayuda.	Non ha ancora un pulsante di aiuto.	Har ingen hjälpknapp än.
+Here, every other weekend there	Tutaj, co drugi weekend tam	Her, hver anden weekend der	Aquí, cada dos fines de semana allí	Qui, un weekend su due di là	Här, varannan helg där
+Hidden events always stay here. Private events only appear as "Busy".	Ukryte terminy zawsze zostają tutaj. Prywatne pojawiają się tylko jako „Zajęty”.	Skjulte aftaler bliver altid her. Private aftaler vises kun som "Optaget".	Los eventos ocultos se quedan siempre aquí. Los privados solo aparecen como «Ocupado».	Gli eventi nascosti restano sempre qui. Quelli privati appaiono solo come «Occupato».	Dolda händelser stannar alltid här. Privata händelser visas bara som "Upptagen".
+History of your shares	Historia udostępnień	Historik over jeres delinger	Historial de lo que compartes	Cronologia delle condivisioni	Historik över det ni delar
+Home Assistant does not know an address from outside yet. With Home Assistant Cloud or your own address it works everywhere. Alternative: the other household sends the invitation.	Home Assistant nie zna jeszcze adresu z zewnątrz. Z Home Assistant Cloud lub własnym adresem działa to wszędzie. Inny sposób: drugi dom wysyła zaproszenie.	Home Assistant kender endnu ingen adresse udefra. Med Home Assistant Cloud eller din egen adresse virker det overalt. Alternativ: Den anden husstand sender invitationen.	Home Assistant aún no conoce una dirección externa. Con Home Assistant Cloud o una dirección propia funciona en todas partes. Alternativa: el otro hogar envía la invitación.	Home Assistant non conosce ancora un indirizzo esterno. Con Home Assistant Cloud o un tuo indirizzo funziona ovunque. In alternativa: l’altra casa manda l’invito.	Home Assistant har ingen adress utifrån än. Med Home Assistant Cloud eller en egen adress fungerar det överallt. Alternativ: det andra hushållet skickar inbjudan.
+Households	Domy	Husstande	Hogares	Case	Hushåll
+How long the stock lasts	Na jak długo wystarczy zapas	Hvor længe lageret rækker	Cuánto dura la reserva	Quanto dura la scorta	Hur länge lagret räcker
+I am calling	Dzwonię	Jeg ringer	Yo llamo	Chiamo io	Jag ringer
+I am coming	Idę	Jeg kommer	Voy yo	Arrivo	Jag kommer
+In an emergency call 112.	W nagłym wypadku zadzwoń pod 112.	Ring 112 i en nødsituation.	En una emergencia, llama al 112.	In caso di emergenza chiama il 112.	Ring 112 i en nödsituation.
+In the household	W domu	I husstanden	En el hogar	In casa	I hushållet
+In your home	U was	Hos jer	En tu casa	A casa vostra	Hemma hos er
+Invitation as a QR code	Zaproszenie jako kod QR	Invitation som QR-kode	Invitación como código QR	Invito come codice QR	Inbjudan som QR-kod
+Invitation as text	Zaproszenie jako tekst	Invitation som tekst	Invitación como texto	Invito come testo	Inbjudan som text
+Invitation to this group	Zaproszenie do tej grupy	Invitation til denne gruppe	Invitación a este grupo	Invito a questo gruppo	Inbjudan till den här gruppen
+Invite a household	Zaproś dom	Inviter en husstand	Invitar a un hogar	Invita una casa	Bjud in ett hushåll
+Invite another household	Zaproś kolejny dom	Inviter endnu en husstand	Invitar a otro hogar	Invita un’altra casa	Bjud in ett hushåll till
+Is it really them?	Czy to na pewno oni?	Er det virkelig dem?	¿Seguro que son ellos?	Sono davvero loro?	Är det verkligen de?
+It works only once.	Działa tylko raz.	Den virker kun én gang.	Solo funciona una vez.	Funziona una volta sola.	Den fungerar bara en gång.
+Keep for one year	Przechowuj przez rok	Gem i et år	Guardar un año	Conserva per un anno	Spara i ett år
+Leave conversation	Opuść rozmowę	Forlad samtale	Salir de la conversación	Esci dalla conversazione	Lämna konversationen
+Leave this conversation?	Opuścić tę rozmowę?	Forlad denne samtale?	¿Salir de esta conversación?	Uscire da questa conversazione?	Lämna den här konversationen?
+List created.	Utworzono listę.	Liste oprettet.	Lista creada.	Lista creata.	Lista skapad.
+May send a friendly reminder	Może życzliwie przypomnieć	Må sende en venlig påmindelse	Puede enviar un recordatorio amable	Può inviare un promemoria gentile	Får skicka en vänlig påminnelse
+Medicines and appointments from connected households	Leki i terminy z połączonych domów	Medicin og aftaler fra forbundne husstande	Medicamentos y citas de hogares conectados	Medicine e appuntamenti delle case collegate	Mediciner och möten från anslutna hushåll
+Medicines taken	Leki wzięte	Medicin taget	Medicamentos tomados	Medicine prese	Mediciner tagna
+Message	Wiadomość	Besked	Mensaje	Messaggio	Meddelande
+Message deleted	Wiadomość usunięta	Besked slettet	Mensaje eliminado	Messaggio eliminato	Meddelandet raderat
+Message from	Wiadomość od:	Besked fra	Mensaje de	Messaggio di	Meddelande från
+Messages in the household	Wiadomości w domu	Beskeder i husstanden	Mensajes en el hogar	Messaggi in casa	Meddelanden i hushållet
+Monday and Tuesday here, Wednesday and Thursday there, alternating weekends	Poniedziałek i wtorek tutaj, środa i czwartek tam, weekendy na zmianę	Mandag og tirsdag her, onsdag og torsdag der, weekender på skift	Lunes y martes aquí, miércoles y jueves allí, fines de semana alternos	Lunedì e martedì qui, mercoledì e giovedì di là, weekend alternati	Måndag och tisdag här, onsdag och torsdag där, varannan helg
+More messages	Więcej wiadomości	Flere beskeder	Más mensajes	Altri messaggi	Fler meddelanden
+Mute for 8 hours	Wycisz na 8 godzin	Slå lyden fra i 8 timer	Silenciar 8 horas	Silenzia per 8 ore	Tysta i 8 timmar
+Mute until I change it	Wycisz do odwołania	Slå lyden fra, indtil jeg ændrer det	Silenciar hasta que lo cambie	Silenzia finché non lo cambio	Tysta tills jag ändrar det
+Muted	Wyciszono	Lydløs	Silenciado	Silenziato	Tystad
+My messages	Moje wiadomości	Mine beskeder	Mis mensajes	I miei messaggi	Mina meddelanden
+Name and people	Nazwa i osoby	Navn og personer	Nombre y personas	Nome e persone	Namn och personer
+Name of the child	Imię dziecka	Barnets navn	Nombre del niño	Nome del bambino	Barnets namn
+Name of the group	Nazwa grupy	Gruppens navn	Nombre del grupo	Nome del gruppo	Gruppens namn
+Name of the list	Nazwa listy	Listens navn	Nombre de la lista	Nome della lista	Listans namn
+Name of the medicine	Nazwa leku	Medicinens navn	Nombre del medicamento	Nome della medicina	Medicinens namn
+Name of this household for you	Nazwa tego domu u was	Husstandens navn hos jer	Nombre de este hogar para ti	Nome di questa casa per voi	Hushållets namn hos er
+Name of your household for the others	Nazwa waszego domu dla innych	Jeres husstands navn for de andre	Nombre de tu hogar para los demás	Nome della vostra casa per gli altri	Ert hushålls namn för de andra
+New conversation	Nowa rozmowa	Ny samtale	Nueva conversación	Nuova conversazione	Ny konversation
+New entry for	Nowy wpis:	Nyt punkt til	Nueva entrada para	Nuova voce per	Ny post för
+New entry for the packing list	Nowa rzecz na listę do spakowania	Nyt punkt til pakkelisten	Nueva entrada para la lista de equipaje	Nuova voce per le cose da portare	Ny sak på packlistan
+New messages, visible to everyone who sees your start page	Nowe wiadomości, widoczne dla każdego, kto widzi twoją stronę startową	Nye beskeder, synlige for alle, der ser din startside	Mensajes nuevos, visibles para quien vea tu página de inicio	Nuovi messaggi, visibili a chi vede la tua pagina iniziale	Nya meddelanden, synliga för alla som ser din startsida
+New proposal from	Nowa propozycja:	Nyt forslag fra	Nueva propuesta de	Nuova proposta di	Nytt förslag från
+Next handovers	Najbliższe przekazania	Næste afleveringer	Próximas entregas	Prossimi passaggi	Nästa överlämningar
+No answer yet	Jeszcze bez odpowiedzi	Intet svar endnu	Sin respuesta aún	Ancora nessuna risposta	Inget svar än
+No button	Brak przycisku	Ingen knap	Sin botón	Nessun pulsante	Ingen knapp
+No connection since	Brak połączenia od	Ingen forbindelse siden	Sin conexión desde	Nessun collegamento da	Ingen anslutning sedan
+No connection, last seen	Brak połączenia, ostatnio	Ingen forbindelse, sidst set	Sin conexión, visto por última vez	Nessun collegamento, ultimo contatto	Ingen anslutning, senast sedd
+No household connected yet	Nie połączono jeszcze żadnego domu	Ingen husstand forbundet endnu	Aún no hay ningún hogar conectado	Ancora nessuna casa collegata	Inget hushåll anslutet än
+No matching device found	Nie znaleziono pasującego urządzenia	Ingen passende enhed fundet	No se encontró ningún dispositivo adecuado	Nessun dispositivo adatto trovato	Ingen passande enhet hittades
+No medicine has been entered for this person yet.	Dla tej osoby nie wpisano jeszcze żadnego leku.	Der er endnu ikke registreret medicin for denne person.	Aún no hay medicamentos registrados para esta persona.	Per questa persona non è ancora stata inserita nessuna medicina.	Ingen medicin är inlagd för personen än.
+No medicines entered yet.	Nie wpisano jeszcze leków.	Ingen medicin registreret endnu.	Aún no hay medicamentos registrados.	Ancora nessuna medicina inserita.	Inga mediciner inlagda än.
+No messages yet	Brak wiadomości	Ingen beskeder endnu	Aún no hay mensajes	Ancora nessun messaggio	Inga meddelanden än
+No messages yet. Write the first one.	Brak wiadomości. Napisz pierwszą.	Ingen beskeder endnu. Skriv den første.	Aún no hay mensajes. Escribe el primero.	Ancora nessun messaggio. Scrivi il primo.	Inga meddelanden än. Skriv det första.
+No phone is chosen for you yet. You find it under Settings, Members, Reminders.	Nie wybrano jeszcze dla ciebie telefonu. Znajdziesz to w Ustawienia, Członkowie, Przypomnienia.	Der er endnu ikke valgt en telefon til dig. Du finder det under Indstillinger, Medlemmer, Påmindelser.	Aún no se ha elegido un teléfono para ti. Lo encuentras en Ajustes, Miembros, Recordatorios.	Per te non è ancora stato scelto un telefono. Lo trovi in Impostazioni, Membri, Promemoria.	Ingen telefon är vald för dig än. Du hittar det under Inställningar, Medlemmar, Påminnelser.
+No, thanks	Nie, dziękuję	Nej tak	No, gracias	No, grazie	Nej tack
+Nobody yet.	Jeszcze nikt.	Ingen endnu.	Nadie todavía.	Ancora nessuno.	Ingen än.
+Not a replacement for emergency services or a personal alarm.	Nie zastępuje służb ratunkowych ani opaski alarmowej.	Erstatter ikke alarmcentralen eller et nødkald.	No sustituye a los servicios de emergencia ni a la teleasistencia.	Non sostituisce i soccorsi né un telesoccorso.	Ersätter inte larmtjänsten eller ett trygghetslarm.
+Not connected yet	Jeszcze nie połączono	Endnu ikke forbundet	Aún sin conectar	Non ancora collegato	Inte ansluten än
+Not delivered	Nie dostarczono	Ikke leveret	No entregado	Non consegnato	Inte levererat
+Not shared right now.	Teraz nieudostępniane.	Deles ikke lige nu.	Ahora no se comparte.	Al momento non condiviso.	Delas inte just nu.
+Nothing found.	Nic nie znaleziono.	Intet fundet.	No se ha encontrado nada.	Nessun risultato.	Inget hittades.
+Nothing is due today.	Na dziś nic nie zaplanowano.	Der er intet i dag.	Hoy no toca nada.	Oggi non c’è niente in programma.	Inget på gång idag.
+Nothing on the list yet.	Na liście nic jeszcze nie ma.	Intet på listen endnu.	Aún no hay nada en la lista.	Ancora niente sulla lista.	Inget på listan än.
+Nothing yet. The other household only sees who takes part.	Jeszcze nic. Drugi dom widzi tylko, kto bierze udział.	Intet endnu. Den anden husstand ser kun, hvem der er med.	Nada todavía. El otro hogar solo ve quién participa.	Ancora niente. L’altra casa vede solo chi partecipa.	Inget än. Det andra hushållet ser bara vilka som är med.
+Notification on the phone	Powiadomienie na telefonie	Besked på telefonen	Aviso en el teléfono	Notifica sul telefono	Avisering i telefonen
+Now on your shopping list too.	Teraz także na waszej liście zakupów.	Nu også på jeres indkøbsliste.	Ahora también en tu lista de la compra.	Ora anche sulla vostra lista della spesa.	Nu även på er inköpslista.
+Now shared.	Udostępniono.	Deles nu.	Ya se comparte.	Ora condiviso.	Delas nu.
+Older messages	Starsze wiadomości	Ældre beskeder	Mensajes anteriores	Messaggi precedenti	Äldre meddelanden
+Older messages are deleted here for everyone in the household.	Starsze wiadomości są tu usuwane dla wszystkich domowników.	Ældre beskeder slettes her for alle i husstanden.	Los mensajes más antiguos se eliminan aquí para todo el hogar.	I messaggi più vecchi vengono eliminati qui per tutta la casa.	Äldre meddelanden raderas här för alla i hushållet.
+On my way	Zaraz będę	Er på vej	Voy para allá	Sto arrivando	Är på väg
+One reply per line, at most eight	Jedna odpowiedź w wierszu, najwyżej osiem	Ét svar pr. linje, højst otte	Una respuesta por línea, ocho como máximo	Una risposta per riga, al massimo otto	Ett svar per rad, högst åtta
+One week here, one week there	Tydzień tutaj, tydzień tam	En uge her, en uge der	Una semana aquí, una semana allí	Una settimana qui, una settimana di là	En vecka här, en vecka där
+Only selected ones	Tylko wybrane	Kun udvalgte	Solo los elegidos	Solo quelli scelti	Bara valda
+Only someone with administrator rights can confirm this.	Może to potwierdzić tylko osoba z uprawnieniami administratora.	Kun en person med administratorrettigheder kan bekræfte det.	Solo alguien con permisos de administrador puede confirmarlo.	Può confermarlo solo chi ha i diritti di amministratore.	Bara någon med administratörsrättigheter kan bekräfta det.
+Only who writes	Tylko kto pisze	Kun hvem der skriver	Solo quién escribe	Solo chi scrive	Bara vem som skriver
+Open conversation	Otwórz rozmowę	Åbn samtale	Abrir conversación	Apri conversazione	Öppna konversationen
+Open items to our shopping list	Otwarte pozycje na naszą listę zakupów	Åbne punkter til vores indkøbsliste	Pendientes a nuestra lista de la compra	Voci aperte nella nostra lista della spesa	Öppna poster till vår inköpslista
+Or to read out	Albo do przeczytania	Eller til at læse op	O para leer en voz alta	O da leggere ad alta voce	Eller att läsa upp
+Pause for one hour	Wstrzymaj na godzinę	Sæt på pause i en time	Pausar una hora	Metti in pausa per un’ora	Pausa i en timme
+Pause until I change it	Wstrzymaj do odwołania	Sæt på pause, indtil jeg ændrer det	Pausar hasta que lo cambie	Metti in pausa finché non lo cambio	Pausa tills jag ändrar det
+Pause until tomorrow	Wstrzymaj do jutra	Sæt på pause til i morgen	Pausar hasta mañana	Metti in pausa fino a domani	Pausa till imorgon
+Paused until	Wstrzymano do	På pause til	En pausa hasta	In pausa fino a	Pausad till
+Phone the other household and compare this number. It must be the same on both sides.	Zadzwoń do drugiego domu i porównaj tę liczbę. Musi być taka sama po obu stronach.	Ring til den anden husstand, og sammenlign tallet. Det skal være ens på begge sider.	Llama al otro hogar y compara este número. Debe ser igual en ambos lados.	Telefona all’altra casa e confronta questo numero. Deve essere uguale da entrambe le parti.	Ring det andra hushållet och jämför numret. Det måste vara lika på båda sidor.
+Photo	Zdjęcie	Foto	Foto	Foto	Foto
+Photo from	Zdjęcie od:	Foto fra	Foto de	Foto di	Foto från
+Plan together	Planujcie razem	Planlæg sammen	Planificar juntos	Organizzarsi insieme	Planera tillsammans
+Play	Odtwórz	Afspil	Reproducir	Ascolta	Spela upp
+Please call me	Proszę, zadzwoń do mnie	Ring til mig, tak	Llámame, por favor	Chiamami, per favore	Ring mig, tack
+Please choose a button.	Wybierz przycisk.	Vælg en knap.	Elige un botón.	Scegli un pulsante.	Välj en knapp.
+Please phone someone yourself or get somebody. In an emergency call 112.	Zadzwoń do kogoś lub poproś kogoś o pomoc. W nagłym wypadku zadzwoń pod 112.	Ring selv til nogen, eller hent en. Ring 112 i en nødsituation.	Llama tú a alguien o busca ayuda. En una emergencia, llama al 112.	Telefona tu a qualcuno o fatti aiutare. In caso di emergenza chiama il 112.	Ring någon själv eller hämta någon. Ring 112 i en nödsituation.
+Proposal sent.	Wysłano propozycję.	Forslag sendt.	Propuesta enviada.	Proposta inviata.	Förslaget skickat.
+Quick replies	Szybkie odpowiedzi	Hurtige svar	Respuestas rápidas	Risposte rapide	Snabbsvar
+React with	Zareaguj:	Reagér med	Reaccionar con	Reagisci con	Reagera med
+Read receipts	Potwierdzenia odczytu	Læsekvitteringer	Confirmaciones de lectura	Conferme di lettura	Läskvitton
+Real help button	Prawdziwy przycisk pomocy	Rigtig hjælpeknap	Botón de ayuda real	Pulsante di aiuto fisico	Fysisk hjälpknapp
+Reconnect now	Połącz ponownie	Forbind igen nu	Volver a conectar ahora	Ricollega ora	Anslut igen nu
+Record a voice message	Nagraj wiadomość głosową	Optag en talebesked	Grabar un mensaje de voz	Registra un messaggio vocale	Spela in ett röstmeddelande
+Recording	Nagrywanie	Optager	Grabando	Registrazione in corso	Spelar in
+Reminder sent	Wysłano przypomnienie	Påmindelse sendt	Recordatorio enviado	Promemoria inviato	Påminnelse skickad
+Reminder sent.	Wysłano przypomnienie.	Påmindelse sendt.	Recordatorio enviado.	Promemoria inviato.	Påminnelse skickad.
+Remove done items	Usuń odhaczone	Fjern færdige punkter	Quitar lo hecho	Rimuovi le voci fatte	Ta bort klara poster
+Remove from the group	Usuń z grupy	Fjern fra gruppen	Quitar del grupo	Rimuovi dal gruppo	Ta bort från gruppen
+Repeats after	Powtarza się po	Gentages efter	Se repite cada	Si ripete dopo	Upprepas efter
+Reply	Odpowiedz	Svar	Responder	Rispondi	Svara
+Rhythm	Rytm	Rytme	Ritmo	Ritmo	Rytm
+Search messages	Szukaj w wiadomościach	Søg i beskeder	Buscar en los mensajes	Cerca nei messaggi	Sök i meddelanden
+Seen	Widziane	Set	Visto	Visto	Sett
+Send a friendly reminder	Przypomnij życzliwie	Send en venlig påmindelse	Enviar un recordatorio amable	Invia un promemoria gentile	Skicka en vänlig påminnelse
+Send a photo	Wyślij zdjęcie	Send et foto	Enviar una foto	Invia una foto	Skicka ett foto
+Send again	Wyślij ponownie	Send igen	Enviar de nuevo	Invia di nuovo	Skicka igen
+Send notifications again	Znów wysyłaj powiadomienia	Send beskeder igen	Volver a enviar avisos	Riattiva le notifiche	Skicka aviseringar igen
+Send proposal	Wyślij propozycję	Send forslag	Enviar propuesta	Invia proposta	Skicka förslag
+Send this text to the other household or let them scan the code. There: Connected households, Accept invitation.	Wyślij ten tekst do drugiego domu lub pokaż kod do zeskanowania. Tam: Połączone domy, Przyjmij zaproszenie.	Send teksten til den anden husstand, eller lad dem scanne koden. Der: Forbundne husstande, Tag imod invitation.	Envía este texto al otro hogar o deja que escaneen el código. Allí: Hogares conectados, Aceptar invitación.	Invia questo testo all’altra casa o fai scansionare il codice. Di là: Case collegate, Accetta invito.	Skicka texten till det andra hushållet eller låt dem skanna koden. Där: Anslutna hushåll, Ta emot inbjudan.
+Set up help button	Skonfiguruj przycisk pomocy	Opsæt hjælpeknap	Configurar botón de ayuda	Configura pulsante di aiuto	Ställ in hjälpknapp
+Several people form a group.	Kilka osób tworzy grupę.	Flere personer danner en gruppe.	Varias personas forman un grupo.	Più persone formano un gruppo.	Flera personer blir en grupp.
+Share again	Udostępnij ponownie	Del igen	Compartir de nuevo	Condividi di nuovo	Dela igen
+Share ended.	Zakończono udostępnianie.	Deling stoppet.	Se ha dejado de compartir.	Condivisione terminata.	Delningen avslutad.
+Shared list, open	Wspólna lista, otwarte	Fælles liste, åbne	Lista compartida, pendientes	Lista condivisa, aperte	Delad lista, kvar
+Shared shopping list	Wspólna lista zakupów	Fælles indkøbsliste	Lista de la compra compartida	Lista della spesa condivisa	Delad inköpslista
+Should something ring here too? Under Settings, Wall display, Display in a room you choose a doorbell, a light or a script.	Czy tutaj też ma coś zadzwonić? W Ustawienia, Tryb ścienny, Ekran w pokoju wybierzesz dzwonek, światło lub skrypt.	Skal noget også ringe her? Under Indstillinger, Vægvisning, Skærm på et værelse vælger du en dørklokke, en lampe eller et script.	¿Quieres que aquí también suene algo? En Ajustes, Modo pared, Pantalla en una habitación eliges un timbre, una luz o un script.	Deve suonare qualcosa anche qui? In Impostazioni, Modalità parete, Schermo in una stanza scegli un campanello, una luce o uno script.	Ska något ringa här också? Under Inställningar, Väggläge, Skärm i ett rum väljer du en dörrklocka, en lampa eller ett skript.
+Show all	Pokaż wszystko	Vis alle	Mostrar todo	Mostra tutto	Visa alla
+Show everything done	Pokaż wszystko odhaczone	Vis alt færdigt	Mostrar todo lo hecho	Mostra tutto il fatto	Visa allt som är klart
+Show less	Pokaż mniej	Vis færre	Mostrar menos	Mostra meno	Visa färre
+Show messages in large type with reply buttons. Whoever is in the room can read them.	Pokazuj wiadomości dużym drukiem z przyciskami odpowiedzi. Może je przeczytać każdy w pokoju.	Vis beskeder med stor skrift og svarknapper. Alle i rummet kan læse dem.	Mostrar los mensajes en grande con botones de respuesta. Quien esté en la habitación puede leerlos.	Mostra i messaggi in grande con pulsanti di risposta. Chi è nella stanza può leggerli.	Visa meddelanden med stor text och svarsknappar. Alla i rummet kan läsa dem.
+Show only "Busy", without titles	Pokazuj tylko „Zajęty”, bez tytułów	Vis kun "Optaget", uden titler	Mostrar solo «Ocupado», sin títulos	Mostra solo «Occupato», senza titoli	Visa bara "Upptagen", utan titlar
+Show others what I have read	Pokazuj innym, co przeczytałem	Vis andre, hvad jeg har læst	Mostrar a los demás lo que he leído	Mostra agli altri cosa ho letto	Visa andra vad jag har läst
+Someone in your household also shares something about you	Ktoś z twojego domu też udostępnia coś o tobie	Nogen i din husstand deler også noget om dig	Alguien de tu hogar también comparte algo sobre ti	Anche qualcun altro in casa condivide qualcosa su di te	Någon i ditt hushåll delar också något om dig
+Something was skipped	Coś pominięto	Noget blev sprunget over	Se ha omitido algo	Qualcosa è stato saltato	Något hoppades över
+Something was taken	Coś wzięto	Noget blev taget	Se ha tomado algo	Qualcosa è stato preso	Något togs
+Still to come	Jeszcze przed nami	Kommer senere	Aún por venir	Ancora in arrivo	Kommer senare
+Stock is low	Zapas jest niski	Lageret er lavt	Queda poca reserva	La scorta è bassa	Lagret är lågt
+Stock is running low	Zapas się kończy	Lageret er ved at slippe op	La reserva se acaba	La scorta sta finendo	Lagret börjar ta slut
+Stop sharing	Przestań udostępniać	Del ikke længere	Dejar de compartir	Non condividere più	Sluta dela
+Suggest a care plan	Zaproponuj plan opieki	Foreslå en samværsplan	Proponer un plan de custodia	Proponi un piano di affido	Föreslå ett boendeschema
+Suggest a swap	Zaproponuj zamianę	Foreslå et bytte	Proponer un cambio	Proponi uno scambio	Föreslå ett byte
+Swap suggested	Zaproponowano zamianę	Bytte foreslået	Cambio propuesto	Scambio proposto	Byte föreslaget
+Take part	Weź udział	Vær med	Participar	Partecipa	Var med
+Taking part over there	Biorą tam udział	Er med derovre	Participan allí	Partecipano di là	Är med där
+Tap single days if it is different for you. The rhythm then repeats.	Dotknij pojedynczych dni, jeśli u was jest inaczej. Potem rytm się powtarza.	Tryk på enkelte dage, hvis det er anderledes hos jer. Derefter gentages rytmen.	Toca días sueltos si en tu caso es distinto. Después el ritmo se repite.	Tocca i singoli giorni se da voi è diverso. Poi il ritmo si ripete.	Tryck på enstaka dagar om det ser annorlunda ut hos er. Sedan upprepas rytmen.
+Text of the invitation	Tekst zaproszenia	Invitationens tekst	Texto de la invitación	Testo dell’invito	Inbjudans text
+The appointments cannot be read right now.	Terminów nie można teraz odczytać.	Aftalerne kan ikke læses lige nu.	Ahora mismo no se pueden leer las citas.	Al momento non si possono leggere gli appuntamenti.	Mötena kan inte läsas just nu.
+The call for help also goes to a connected household.	Wezwanie pomocy trafia też do połączonego domu.	Hjælpekaldet går også til en forbundet husstand.	La llamada de ayuda también llega a un hogar conectado.	La richiesta di aiuto arriva anche a una casa collegata.	Hjälplarmet går också till ett anslutet hushåll.
+The clocks of the two Home Assistants differ. Please check the time, otherwise reminders come too early or too late.	Zegary obu Home Assistant różnią się. Sprawdź godzinę, inaczej przypomnienia przyjdą za wcześnie lub za późno.	Urene i de to Home Assistants er forskellige. Tjek tiden, ellers kommer påmindelser for tidligt eller for sent.	Los relojes de los dos Home Assistant no coinciden. Comprueba la hora; si no, los recordatorios llegan demasiado pronto o tarde.	Gli orologi dei due Home Assistant non coincidono. Controlla l’ora, altrimenti i promemoria arrivano troppo presto o tardi.	Klockorna i de två Home Assistant skiljer sig. Kontrollera tiden, annars kommer påminnelser för tidigt eller för sent.
+The connection was discarded.	Połączenie odrzucono.	Forbindelsen blev kasseret.	La conexión se ha descartado.	Il collegamento è stato scartato.	Anslutningen togs bort.
+The microphone is not allowed. Please allow it in the browser or in the app.	Mikrofon nie jest dozwolony. Zezwól na niego w przeglądarce lub aplikacji.	Mikrofonen er ikke tilladt. Tillad den i browseren eller i appen.	El micrófono no está permitido. Permítelo en el navegador o en la app.	Il microfono non è consentito. Consentilo nel browser o nell’app.	Mikrofonen är inte tillåten. Tillåt den i webbläsaren eller appen.
+The number is different	Liczba jest inna	Tallet er anderledes	El número es distinto	Il numero è diverso	Numret är ett annat
+The phone never says which medicine it is about.	Telefon nigdy nie podaje, o jaki lek chodzi.	Telefonen viser aldrig, hvilken medicin det drejer sig om.	El teléfono nunca dice de qué medicamento se trata.	Il telefono non dice mai di quale medicina si tratta.	Telefonen visar aldrig vilken medicin det gäller.
+The photo cannot be read right now.	Zdjęcia nie można teraz odczytać.	Fotoet kan ikke læses lige nu.	Ahora mismo no se puede leer la foto.	Al momento la foto non è leggibile.	Fotot kan inte läsas just nu.
+The place as well	Także miejsce	Også stedet	También el lugar	Anche il luogo	Även platsen
+The plan only counts once the other household agrees.	Plan obowiązuje dopiero, gdy zgodzi się drugi dom.	Planen gælder først, når den anden husstand er enig.	El plan solo cuenta cuando el otro hogar está de acuerdo.	Il piano vale solo quando l’altra casa è d’accordo.	Planen gäller först när det andra hushållet godkänner.
+The plan was changed. Please take a look.	Plan został zmieniony. Zajrzyj.	Planen er ændret. Kig på den.	El plan ha cambiado. Échale un vistazo.	Il piano è stato modificato. Dai un’occhiata.	Planen har ändrats. Ta en titt.
+The recording was too short.	Nagranie było za krótkie.	Optagelsen var for kort.	La grabación era demasiado corta.	La registrazione era troppo corta.	Inspelningen var för kort.
+There is no calendar in Home Assistant yet.	W Home Assistant nie ma jeszcze kalendarza.	Der er endnu ingen kalender i Home Assistant.	Aún no hay ningún calendario en Home Assistant.	In Home Assistant non c’è ancora un calendario.	Det finns ingen kalender i Home Assistant än.
+There is no connection when something is due	Brak połączenia w porze dawki	Ingen forbindelse, når noget skal tages	No hay conexión cuando toca una toma	Manca il collegamento quando è ora di una dose	Ingen anslutning när en dos ska tas
+There is no help button for this person yet. You set it up under Settings, Wall display, Display in a room.	Ta osoba nie ma jeszcze przycisku pomocy. Skonfigurujesz go w Ustawienia, Tryb ścienny, Ekran w pokoju.	Personen har endnu ingen hjælpeknap. Du opsætter den under Indstillinger, Vægvisning, Skærm på et værelse.	Esta persona aún no tiene botón de ayuda. Lo configuras en Ajustes, Modo pared, Pantalla en una habitación.	Questa persona non ha ancora un pulsante di aiuto. Lo imposti in Impostazioni, Modalità parete, Schermo in una stanza.	Personen har ingen hjälpknapp än. Du ställer in den under Inställningar, Väggläge, Skärm i ett rum.
+There, every other weekend here	Tam, co drugi weekend tutaj	Der, hver anden weekend her	Allí, cada dos fines de semana aquí	Di là, un weekend su due qui	Där, varannan helg här
+They appear as large buttons on your display in the room.	Pojawiają się jako duże przyciski na twoim ekranie w pokoju.	De vises som store knapper på din skærm på værelset.	Aparecen como botones grandes en tu pantalla de la habitación.	Appaiono come grandi pulsanti sul tuo schermo nella stanza.	De visas som stora knappar på din skärm i rummet.
+This conversation has ended. You can still read it.	Ta rozmowa się zakończyła. Nadal możesz ją czytać.	Samtalen er slut. Du kan stadig læse den.	Esta conversación ha terminado. Aún puedes leerla.	Questa conversazione è terminata. Puoi ancora leggerla.	Konversationen är avslutad. Du kan fortfarande läsa den.
+This share has been running for a while. Is it still right?	To udostępnienie trwa już jakiś czas. Czy nadal jest potrzebne?	Delingen har kørt et stykke tid. Er den stadig rigtig?	Esto se comparte desde hace tiempo. ¿Sigue siendo correcto?	Questa condivisione è attiva da un po’. Va ancora bene?	Delningen har pågått ett tag. Stämmer den fortfarande?
+This works as soon as someone takes part over there.	Zadziała, gdy ktoś tam weźmie udział.	Det virker, så snart nogen er med derovre.	Funciona en cuanto alguien participe allí.	Funziona appena qualcuno partecipa di là.	Det fungerar så snart någon är med där.
+To write, each person needs their own Home Assistant account that is linked under Members.	Aby pisać, każda osoba potrzebuje własnego konta Home Assistant połączonego w Członkowie.	For at skrive skal hver person have sin egen Home Assistant-konto, der er tilknyttet under Medlemmer.	Para escribir, cada persona necesita su propia cuenta de Home Assistant, vinculada en Miembros.	Per scrivere, ogni persona ha bisogno di un proprio account Home Assistant collegato in Membri.	För att skriva behöver varje person ett eget Home Assistant-konto som är kopplat under Medlemmar.
+Tonight	Tej nocy	I nat	Esta noche	Stanotte	Inatt
+Two households, one overview	Dwa domy, jeden przegląd	To husstande, ét overblik	Dos hogares, una visión general	Due case, un solo sguardo	Två hushåll, en överblick
+Unread	Nieprzeczytane	Ulæst	Sin leer	Non letti	Olästa
+Us	My	Os	Nosotros	Noi	Vi
+Valid until	Ważne do	Gyldig til	Válida hasta	Valido fino a	Giltig till
+Voice message	Wiadomość głosowa	Talebesked	Mensaje de voz	Messaggio vocale	Röstmeddelande
+Waiting for an answer	Czeka na odpowiedź	Venter på svar	Esperando respuesta	In attesa di risposta	Väntar på svar
+Waiting for the connection	Czeka na połączenie	Venter på forbindelse	Esperando la conexión	In attesa del collegamento	Väntar på anslutning
+We are in the same network or connected by VPN	Jesteśmy w tej samej sieci lub połączeni przez VPN	Vi er på samme netværk eller forbundet via VPN	Estamos en la misma red o conectados por VPN	Siamo nella stessa rete o collegati tramite VPN	Vi är i samma nätverk eller anslutna via VPN
+What connected households share with you right now	Co połączone domy teraz wam udostępniają	Hvad forbundne husstande deler med jer lige nu	Lo que los hogares conectados comparten contigo ahora	Cosa condividono ora con voi le case collegate	Vad anslutna hushåll delar med er just nu
+What does the other household see?	Co widzi drugi dom?	Hvad ser den anden husstand?	¿Qué ve el otro hogar?	Cosa vede l’altra casa?	Vad ser det andra hushållet?
+What for?	Do czego?	Til hvad?	¿Para qué?	Per cosa?	Till vad?
+What should happen here?	Co ma się tutaj stać?	Hvad skal der ske her?	¿Qué debe pasar aquí?	Cosa deve succedere qui?	Vad ska hända här?
+What you share	Co udostępniacie	Hvad I deler	Lo que compartes	Cosa condividete	Vad ni delar
+What?	Co?	Hvad?	¿Qué?	Cosa?	Vad?
+When am I told?	Kiedy dostanę wiadomość?	Hvornår får jeg besked?	¿Cuándo me avisa?	Quando vengo avvisato?	När får jag veta?
+When someone calls for help, from a connected household too, something can ring or light up here in addition to the notification.	Gdy ktoś wzywa pomocy, także z połączonego domu, oprócz powiadomienia może tu coś zadzwonić lub zaświecić.	Når nogen kalder på hjælp, også fra en forbundet husstand, kan noget ringe eller lyse her ud over beskeden.	Cuando alguien pide ayuda, también desde un hogar conectado, aquí puede sonar o encenderse algo además del aviso.	Quando qualcuno chiede aiuto, anche da una casa collegata, qui può suonare o accendersi qualcosa oltre alla notifica.	När någon larmar om hjälp, även från ett anslutet hushåll, kan något ringa eller lysa här utöver aviseringen.
+When the person presses their help button, the chosen phones over there ring. The button on the room display counts just like a real button in Home Assistant.	Gdy osoba naciśnie przycisk pomocy, dzwonią tam wybrane telefony. Przycisk na ekranie w pokoju działa tak samo jak prawdziwy przycisk w Home Assistant.	Når personen trykker på sin hjælpeknap, ringer de valgte telefoner derovre. Knappen på skærmen på værelset tæller lige så meget som en rigtig knap i Home Assistant.	Cuando la persona pulsa su botón de ayuda, allí suenan los teléfonos elegidos. El botón de la pantalla de la habitación cuenta igual que un botón real de Home Assistant.	Quando la persona preme il suo pulsante di aiuto, di là suonano i telefoni scelti. Il pulsante sullo schermo della stanza vale come un pulsante fisico in Home Assistant.	När personen trycker på sin hjälpknapp ringer de valda telefonerna där. Knappen på skärmen i rummet räknas precis som en fysisk knapp i Home Assistant.
+Where is the child during this time?	Gdzie jest dziecko w tym czasie?	Hvor er barnet i denne tid?	¿Dónde está el niño en ese tiempo?	Dov’è il bambino in questo periodo?	Var är barnet under tiden?
+Which button?	Który przycisk?	Hvilken knap?	¿Qué botón?	Quale pulsante?	Vilken knapp?
+Which calendars?	Które kalendarze?	Hvilke kalendere?	¿Qué calendarios?	Quali calendari?	Vilka kalendrar?
+Which medicines?	Które leki?	Hvilken medicin?	¿Qué medicamentos?	Quali medicine?	Vilka mediciner?
+Who may see it?	Kto może to widzieć?	Hvem må se det?	¿Quién puede verlo?	Chi può vederlo?	Vem får se det?
+Who sees it in our home?	Kto widzi to u nas?	Hvem ser det hos os?	¿Quién lo ve en nuestra casa?	Chi lo vede da noi?	Vem ser det hos oss?
+Who sees it over there?	Kto widzi to tam?	Hvem ser det derovre?	¿Quién lo ve allí?	Chi lo vede di là?	Vem ser det där?
+Who takes care of it?	Kto się tym zajmie?	Hvem tager sig af det?	¿Quién se encarga?	Chi se ne occupa?	Vem tar hand om det?
+Who takes part?	Kto bierze udział?	Hvem er med?	¿Quién participa?	Chi partecipa?	Vilka är med?
+Whose?	Czyje?	Hvem tilhører det?	¿De quién?	Di chi?	Vems?
+With text	Z treścią	Med tekst	Con texto	Con testo	Med text
+Withdraw invitation	Wycofaj zaproszenie	Træk invitation tilbage	Retirar invitación	Ritira invito	Dra tillbaka inbjudan
+Withdraw proposal	Wycofaj propozycję	Træk forslag tilbage	Retirar propuesta	Ritira proposta	Dra tillbaka förslag
+Would you like to take part? The others then see your name and can share something with you.	Chcesz wziąć udział? Inni zobaczą wtedy twoje imię i będą mogli ci coś udostępnić.	Vil du være med? Så ser de andre dit navn og kan dele noget med dig.	¿Quieres participar? Los demás verán tu nombre y podrán compartir algo contigo.	Vuoi partecipare? Gli altri vedranno il tuo nome e potranno condividere qualcosa con te.	Vill du vara med? De andra ser då ditt namn och kan dela något med dig.
+Write a message	Napisz wiadomość	Skriv en besked	Escribir un mensaje	Scrivi un messaggio	Skriv ett meddelande
+Yes, keep it	Tak, zostaw	Ja, behold den	Sí, mantener	Sì, va bene	Ja, behåll
+Yes, please	Tak, chętnie	Ja tak	Sí, por favor	Sì, volentieri	Ja, gärna
+Yes, the number matches	Tak, liczba się zgadza	Ja, tallet passer	Sí, el número coincide	Sì, il numero corrisponde	Ja, numret stämmer
+Yesterday	Wczoraj	I går	Ayer	Ieri	Igår
+You are invited to a group across several households. Everyone who takes part sees your name and what you write there.	Masz zaproszenie do grupy z kilku domów. Każdy uczestnik widzi twoje imię i to, co tam piszesz.	Du er inviteret til en gruppe på tværs af flere husstande. Alle, der er med, ser dit navn og det, du skriver.	Te han invitado a un grupo entre varios hogares. Quienes participan ven tu nombre y lo que escribes.	Sei invitato in un gruppo tra più case. Chi partecipa vede il tuo nome e ciò che scrivi.	Du är inbjuden till en grupp med flera hushåll. Alla som är med ser ditt namn och det du skriver där.
+Your account is not linked to a person in the household yet. You can do that under Settings, Members.	Twoje konto nie jest jeszcze połączone z domownikiem. Zrobisz to w Ustawienia, Członkowie.	Din konto er endnu ikke knyttet til en person i husstanden. Det gør du under Indstillinger, Medlemmer.	Tu cuenta aún no está vinculada a una persona del hogar. Puedes hacerlo en Ajustes, Miembros.	Il tuo account non è ancora collegato a una persona della casa. Puoi farlo in Impostazioni, Membri.	Ditt konto är inte kopplat till en person i hushållet än. Det gör du under Inställningar, Medlemmar.
+Your invitation	Wasze zaproszenie	Jeres invitation	Tu invitación	Il vostro invito	Er inbjudan
+Your latest messages	Twoje ostatnie wiadomości	Dine seneste beskeder	Tus últimos mensajes	I tuoi ultimi messaggi	Dina senaste meddelanden
+Your photo	Twoje zdjęcie	Dit foto	Tu foto	La tua foto	Ditt foto
+Your proposal is waiting for an answer.	Wasza propozycja czeka na odpowiedź.	Jeres forslag venter på svar.	Tu propuesta espera respuesta.	La vostra proposta attende una risposta.	Ert förslag väntar på svar.
+Your proposal was declined.	Wasza propozycja została odrzucona.	Jeres forslag blev afvist.	Tu propuesta ha sido rechazada.	La vostra proposta è stata rifiutata.	Ert förslag avböjdes.
+Your settings	Twoje ustawienia	Dine indstillinger	Tus ajustes	Le tue impostazioni	Dina inställningar
+arrived late	dotarło z opóźnieniem	kom forsinket frem	llegó con retraso	arrivato in ritardo	kom fram sent
+changed	zmieniono	ændret	cambiado	modificato	ändrat
+comes to us	przychodzi do nas	kommer til os	viene con nosotros	viene da noi	kommer till oss
+e.g. Berg family	np. rodzina Berg	f.eks. familien Berg	p. ej. familia Berg	es. famiglia Berg	t.ex. familjen Berg
+e.g. Christmas	np. Boże Narodzenie	f.eks. jul	p. ej. Navidad	es. Natale	t.ex. jul
+e.g. Holiday	np. Urlop	f.eks. Ferie	p. ej. Vacaciones	es. Vacanza	t.ex. Semester
+e.g. book the place to stay	np. zarezerwować nocleg	f.eks. book overnatning	p. ej. reservar el alojamiento	es. prenotare l’alloggio	t.ex. boka boende
+e.g. cuddly toy	np. przytulanka	f.eks. bamse	p. ej. peluche	es. peluche	t.ex. gosedjur
+e.g. potatoes	np. ziemniaki	f.eks. kartofler	p. ej. patatas	es. patate	t.ex. potatis
+e.g. school	np. szkoła	f.eks. skole	p. ej. colegio	es. scuola	t.ex. skola
+goes to	jedzie do	tager til	va con	va da	åker till
+needs help	potrzebuje pomocy	har brug for hjælp	necesita ayuda	ha bisogno di aiuto	behöver hjälp
+next at	następna o	næste kl.	siguiente a las	prossima alle	nästa kl.
+no connection	brak połączenia	ingen forbindelse	sin conexión	nessun collegamento	ingen anslutning
+not set	nie ustawiono	ikke angivet	sin definir	non impostato	inte angivet
+resumed	wznowiono	genoptaget	reanudado	ripreso	återupptogs
+started	rozpoczęto	startet	iniciado	iniziato	startades
+still on its way …	jeszcze w drodze …	stadig på vej …	aún en camino …	ancora in arrivo …	fortfarande på väg …
+still open at	jeszcze czeka:	mangler stadig hos	aún pendiente en	ancora da prendere da	återstår hos
+swapped	zamieniono	byttet	cambiado	scambiato	bytt
+there	tam	der	allí	di là	där
+unread	nieprzeczytane	ulæst	sin leer	non letto	oläst
+view large	powiększ	vis stort	ver en grande	ingrandisci	visa stort
+with	u:	hos	con	da	hos
+with us	u nas	hos os	con nosotros	da noi	hos oss
+written at	napisano o	skrevet kl.	escrito a las	scritto alle	skrivet kl.
+you	ciebie	dig	ti	te	dig
+Hidden and private things stay with you. People who run Home Assistant in the other household could in theory look into the stored data there.	To, co ukryte i prywatne, zostaje u was. Osoby zarządzające Home Assistant w drugim domu mogłyby teoretycznie zajrzeć do zapisanych tam danych.	Skjult og privat bliver hos jer. Personer, der driver Home Assistant i den anden husstand, kan i teorien se de data, der gemmes der.	Lo oculto y lo privado se queda en tu casa. Quien administra Home Assistant en el otro hogar podría, en teoría, ver los datos guardados allí.	Ciò che è nascosto o privato resta da voi. Chi gestisce Home Assistant nell’altra casa potrebbe in teoria vedere i dati salvati lì.	Dolt och privat stannar hos er. De som sköter Home Assistant i det andra hushållet kan i teorin se uppgifterna som sparas där.
+Please check the address.	Sprawdź adres.	Tjek adressen.	Comprueba la dirección.	Controlla l’indirizzo.	Kontrollera adressen.
+The address has to start with https://.	Adres musi zaczynać się od https://.	Adressen skal begynde med https://.	La dirección debe empezar por https://.	L’indirizzo deve iniziare con https://.	Adressen måste börja med https://.
+Too many households are connected already.	Połączono już zbyt wiele domów.	Der er allerede forbundet for mange husstande.	Ya hay demasiados hogares conectados.	Ci sono già troppe case collegate.	För många hushåll är redan anslutna.
+Connection not found.	Nie znaleziono połączenia.	Forbindelse ikke fundet.	Conexión no encontrada.	Collegamento non trovato.	Anslutningen hittades inte.
+Everyone decides this for themselves.	Każdy decyduje o tym sam.	Det bestemmer hver person selv.	Eso lo decide cada persona.	Lo decide ognuno per sé.	Det bestämmer var och en själv.
+Please choose at least one person who may see it.	Wybierz co najmniej jedną osobę, która może to widzieć.	Vælg mindst én person, der må se det.	Elige al menos una persona que pueda verlo.	Scegli almeno una persona che può vederlo.	Välj minst en person som får se det.
+Please choose at least one medicine.	Wybierz co najmniej jeden lek.	Vælg mindst én medicin.	Elige al menos un medicamento.	Scegli almeno una medicina.	Välj minst en medicin.
+Please choose at least one calendar.	Wybierz co najmniej jeden kalendarz.	Vælg mindst én kalender.	Elige al menos un calendario.	Scegli almeno un calendario.	Välj minst en kalender.
+Too many shares.	Zbyt wiele udostępnień.	For mange delinger.	Compartes demasiadas cosas.	Troppe condivisioni.	För många delningar.
+This share already exists. You can edit it.	To udostępnienie już istnieje. Możesz je edytować.	Denne deling findes allerede. Du kan redigere den.	Esto ya se comparte. Puedes editarlo.	Questa condivisione esiste già. Puoi modificarla.	Delningen finns redan. Du kan redigera den.
+Share not found.	Nie znaleziono udostępnienia.	Deling ikke fundet.	No se encuentra lo compartido.	Condivisione non trovata.	Delningen hittades inte.
+You have just sent a reminder. Please wait a few minutes.	Przypomnienie właśnie wysłano. Poczekaj kilka minut.	Du har lige sendt en påmindelse. Vent et par minutter.	Acabas de enviar un recordatorio. Espera unos minutos.	Hai appena inviato un promemoria. Aspetta qualche minuto.	Du har nyss skickat en påminnelse. Vänta några minuter.
+Nothing is open right now.	Teraz nic nie czeka.	Der mangler intet lige nu.	Ahora no hay nada pendiente.	Al momento non c’è niente in sospeso.	Inget återstår just nu.
+Plan not found.	Nie znaleziono planu.	Plan ikke fundet.	Plan no encontrado.	Piano non trovato.	Planen hittades inte.
+Too many plans.	Zbyt wiele planów.	For mange planer.	Demasiados planes.	Troppi piani.	För många planer.
+Please choose at least one person.	Wybierz co najmniej jedną osobę.	Vælg mindst én person.	Elige al menos una persona.	Scegli almeno una persona.	Välj minst en person.
+Please answer the other side’s proposal first.	Najpierw odpowiedz na propozycję drugiej strony.	Svar først på den anden sides forslag.	Responde primero a la propuesta de la otra parte.	Rispondi prima alla proposta dell’altra parte.	Svara först på den andra sidans förslag.
+The proposal has changed. Please look at it again.	Propozycja się zmieniła. Obejrzyj ją ponownie.	Forslaget er ændret. Se på det igen.	La propuesta ha cambiado. Vuelve a mirarla.	La proposta è cambiata. Guardala di nuovo.	Förslaget har ändrats. Titta på det igen.
+The plan is not confirmed yet.	Plan nie jest jeszcze potwierdzony.	Planen er endnu ikke bekræftet.	El plan aún no está confirmado.	Il piano non è ancora confermato.	Planen är inte bekräftad än.
+The period is in the past.	Okres jest w przeszłości.	Perioden ligger i fortiden.	El periodo ya ha pasado.	Il periodo è nel passato.	Perioden har redan varit.
+Too many proposals.	Zbyt wiele propozycji.	For mange forslag.	Demasiadas propuestas.	Troppe proposte.	För många förslag.
+Proposal not found.	Nie znaleziono propozycji.	Forslag ikke fundet.	Propuesta no encontrada.	Proposta non trovata.	Förslaget hittades inte.
+Please write something first.	Najpierw coś napisz.	Skriv noget først.	Escribe algo primero.	Scrivi prima qualcosa.	Skriv något först.
+The message is too long.	Wiadomość jest za długa.	Beskeden er for lang.	El mensaje es demasiado largo.	Il messaggio è troppo lungo.	Meddelandet är för långt.
+Only the household that created the group can change this.	Może to zmienić tylko dom, który utworzył grupę.	Kun den husstand, der oprettede gruppen, kan ændre det.	Solo el hogar que creó el grupo puede cambiarlo.	Può cambiarlo solo la casa che ha creato il gruppo.	Bara hushållet som skapade gruppen kan ändra det.
+Conversation not found.	Nie znaleziono rozmowy.	Samtale ikke fundet.	Conversación no encontrada.	Conversazione non trovata.	Konversationen hittades inte.
+Message not found.	Nie znaleziono wiadomości.	Besked ikke fundet.	Mensaje no encontrado.	Messaggio non trovato.	Meddelandet hittades inte.
+A quick reply can have at most 120 characters.	Szybka odpowiedź może mieć najwyżej 120 znaków.	Et hurtigt svar må højst have 120 tegn.	Una respuesta rápida puede tener como máximo 120 caracteres.	Una risposta rapida può avere al massimo 120 caratteri.	Ett snabbsvar får ha högst 120 tecken.
+Too many conversations.	Zbyt wiele rozmów.	For mange samtaler.	Demasiadas conversaciones.	Troppe conversazioni.	För många konversationer.
+This conversation has ended.	Ta rozmowa się zakończyła.	Samtalen er slut.	Esta conversación ha terminado.	Questa conversazione è terminata.	Konversationen är avslutad.
+That was a lot of messages at once. Please wait a few minutes.	To było dużo wiadomości naraz. Poczekaj kilka minut.	Det var mange beskeder på én gang. Vent et par minutter.	Han sido muchos mensajes a la vez. Espera unos minutos.	Erano tanti messaggi in una volta. Aspetta qualche minuto.	Det var många meddelanden på en gång. Vänta några minuter.
+You can only delete your own messages.	Możesz usuwać tylko własne wiadomości.	Du kan kun slette dine egne beskeder.	Solo puedes eliminar tus propios mensajes.	Puoi eliminare solo i tuoi messaggi.	Du kan bara radera dina egna meddelanden.
+This conversation belongs to the household.	Ta rozmowa należy do domu.	Samtalen hører til husstanden.	Esta conversación pertenece al hogar.	Questa conversazione appartiene alla casa.	Konversationen hör till hushållet.
+Please enter at least two characters.	Wpisz co najmniej dwa znaki.	Indtast mindst to tegn.	Introduce al menos dos caracteres.	Inserisci almeno due caratteri.	Ange minst två tecken.
+The file is too large.	Plik jest za duży.	Filen er for stor.	El archivo es demasiado grande.	Il file è troppo grande.	Filen är för stor.
+The file cannot be read.	Nie można odczytać pliku.	Filen kan ikke læses.	No se puede leer el archivo.	Il file non è leggibile.	Filen kan inte läsas.
+The photo cannot be read or is too large.	Zdjęcie jest nieczytelne lub za duże.	Fotoet kan ikke læses eller er for stort.	La foto no se puede leer o es demasiado grande.	La foto non è leggibile o è troppo grande.	Fotot kan inte läsas eller är för stort.
+The recording cannot be read or is too long.	Nagranie jest nieczytelne lub za długie.	Optagelsen kan ikke læses eller er for lang.	La grabación no se puede leer o es demasiado larga.	La registrazione non è leggibile o è troppo lunga.	Inspelningen kan inte läsas eller är för lång.
+The space for photos and voice messages is full. Please delete older ones.	Miejsce na zdjęcia i wiadomości głosowe jest pełne. Usuń starsze.	Pladsen til fotos og talebeskeder er fuld. Slet nogle af de ældre.	El espacio para fotos y mensajes de voz está lleno. Elimina los más antiguos.	Lo spazio per foto e messaggi vocali è pieno. Elimina i più vecchi.	Utrymmet för foton och röstmeddelanden är fullt. Radera äldre.
+This file is no longer there.	Tego pliku już nie ma.	Filen findes ikke længere.	Este archivo ya no existe.	Questo file non c’è più.	Filen finns inte längre.
+The other household needs a newer version of Alltagshub for this.	Drugi dom potrzebuje do tego nowszej wersji Alltagshub.	Den anden husstand skal bruge en nyere version af Alltagshub til det.	El otro hogar necesita una versión más nueva de Alltagshub para esto.	L’altra casa ha bisogno di una versione più recente di Alltagshub.	Det andra hushållet behöver en nyare version av Alltagshub för det här.
+This invitation is not complete. Please copy it again.	To zaproszenie jest niepełne. Skopiuj je ponownie.	Invitationen er ikke fuldstændig. Kopiér den igen.	Esta invitación no está completa. Vuelve a copiarla.	Questo invito non è completo. Copialo di nuovo.	Inbjudan är inte fullständig. Kopiera den igen.
+Connected households are not switched on over there yet, or the address is wrong.	Połączone domy nie są tam jeszcze włączone albo adres jest błędny.	Forbundne husstande er endnu ikke slået til der, eller adressen er forkert.	Allí aún no están activados los hogares conectados, o la dirección no es correcta.	Di là le case collegate non sono ancora attive, oppure l’indirizzo è sbagliato.	Anslutna hushåll är inte påslaget där än, eller så är adressen fel.
+The code is wrong or has expired. Please ask for a new invitation.	Kod jest błędny lub wygasł. Poproś o nowe zaproszenie.	Koden er forkert eller udløbet. Bed om en ny invitation.	El código es incorrecto o ha caducado. Pide una nueva invitación.	Il codice è sbagliato o scaduto. Chiedi un nuovo invito.	Koden är fel eller har gått ut. Be om en ny inbjudan.
+The other household cannot be reached right now.	Drugi dom jest teraz nieosiągalny.	Den anden husstand kan ikke nås lige nu.	El otro hogar no está disponible ahora mismo.	L’altra casa non è raggiungibile al momento.	Det andra hushållet går inte att nå just nu.
+There is no Alltagshub answering at that address.	Pod tym adresem nie odpowiada żaden Alltagshub.	Der svarer ingen Alltagshub på den adresse.	En esa dirección no responde ningún Alltagshub.	A quell’indirizzo non risponde nessun Alltagshub.	Ingen Alltagshub svarar på den adressen.
+The other side could not prove who it is. The connection was not made.	Druga strona nie potwierdziła tożsamości. Połączenia nie nawiązano.	Den anden side kunne ikke bevise, hvem den er. Forbindelsen blev ikke oprettet.	La otra parte no pudo identificarse. No se ha creado la conexión.	L’altra parte non ha potuto identificarsi. Il collegamento non è stato creato.	Den andra sidan kunde inte styrka vem den är. Ingen anslutning gjordes.
+Connected households are switched off.	Połączone domy są wyłączone.	Forbundne husstande er slået fra.	Los hogares conectados están desactivados.	Le case collegate sono disattivate.	Anslutna hushåll är avstängt.
+The call has already ended.	Wezwanie już się zakończyło.	Kaldet er allerede afsluttet.	La llamada ya ha terminado.	La richiesta è già terminata.	Larmet är redan avslutat.
+No access to this calendar.	Brak dostępu do tego kalendarza.	Ingen adgang til denne kalender.	Sin acceso a este calendario.	Nessun accesso a questo calendario.	Ingen åtkomst till kalendern.
+Please take part in this connection first.	Najpierw weź udział w tym połączeniu.	Vær først med i denne forbindelse.	Participa primero en esta conexión.	Partecipa prima a questo collegamento.	Var med i anslutningen först.
+Messages are switched off.	Wiadomości są wyłączone.	Beskeder er slået fra.	Los mensajes están desactivados.	I messaggi sono disattivati.	Meddelanden är avstängt.
+Your account is not linked to a person in the household yet.	Twoje konto nie jest jeszcze połączone z domownikiem.	Din konto er endnu ikke knyttet til en person i husstanden.	Tu cuenta aún no está vinculada a una persona del hogar.	Il tuo account non è ancora collegato a una persona della casa.	Ditt konto är inte kopplat till en person i hushållet än.
+Set points back to zero	Wyzeruj punkty	Sæt point tilbage til nul	Poner los puntos a cero	Azzera i punti	Nollställ poängen
+Only collected Hubits and reward points start over. Finished tasks, statistics, badges and your rewards stay.	Od nowa zaczynają się tylko zebrane Hubity i punkty nagród. Wykonane zadania, statystyki, odznaki i wasze nagrody zostają.	Kun optjente Hubits og belønningspoint starter forfra. Færdige opgaver, statistik, badges og jeres belønninger bliver.	Solo los Hubits y puntos de recompensa acumulados empiezan de nuevo. Las tareas hechas, las estadísticas, las insignias y vuestras recompensas se quedan.	Solo gli Hubits e i punti premio raccolti ripartono da zero. Le attività completate, le statistiche, i distintivi e i vostri premi restano.	Bara insamlade Hubits och belöningspoäng börjar om. Klara uppgifter, statistik, märken och era belöningar finns kvar.
+For whom?	Dla kogo?	For hvem?	¿Para quién?	Per chi?	För vem?
+Family level	Poziom rodziny	Familieniveau	Nivel familiar	Livello famiglia	Familjenivå
+Hubits and level	Hubity i poziom	Hubits og niveau	Hubits y nivel	Hubits e livello	Hubits och nivå
+Bring back	Przywróć	Hent tilbage	Recuperar	Ripristina	Ta tillbaka
+Bring back: 	Przywróć: 	Hent tilbage: 	Recuperar: 	Ripristina: 	Ta tillbaka: 
+Count earlier points again?	Ponownie liczyć wcześniejsze punkty?	Skal tidligere point tælle igen?	¿Volver a contar los puntos anteriores?	Contare di nuovo i punti precedenti?	Räkna tidigare poäng igen?
+Earlier points count again.	Wcześniejsze punkty znów się liczą.	Tidligere point tæller igen.	Los puntos anteriores vuelven a contar.	I punti precedenti contano di nuovo.	Tidigare poäng räknas igen.
+Started over on 	Od nowa od 	Startet forfra den 	Empezado de nuevo el 	Ripartito il 	Började om den 
+Set to zero	Wyzeruj	Sæt til nul	Poner a cero	Azzera	Nollställ
+Please choose what to set to zero.	Wybierz, co wyzerować.	Vælg, hvad der skal sættes til nul.	Elige qué poner a cero.	Scegli che cosa azzerare.	Välj vad som ska nollställas.
+Really set the points to zero?	Na pewno wyzerować punkty?	Vil du virkelig sætte pointene til nul?	¿Poner los puntos a cero de verdad?	Azzerare davvero i punti?	Vill du verkligen nollställa poängen?
+The points are back to zero.	Punkty są znów na zerze.	Pointene står igen på nul.	Los puntos vuelven a estar a cero.	I punti sono di nuovo a zero.	Poängen står på noll igen.
+Invalid points.	Nieprawidłowe punkty.	Ugyldige point.	Puntos no válidos.	Punti non validi.	Ogiltiga poäng.
+The progress hub is switched off.	Centrum postępów jest wyłączone.	Fremskridtsområdet er slået fra.	El espacio de progreso está desactivado.	L’area progressi è disattivata.	Framstegsvyn är avstängd.
+Conversations with this household are removed here. Whoever takes part again later starts afresh.	Rozmowy z tym domem zostaną tu usunięte. Kto dołączy później ponownie, zaczyna od nowa.	Samtaler med denne husstand fjernes her. Den, der er med igen senere, starter forfra.	Las conversaciones con este hogar se eliminan aquí. Quien vuelva a participar más tarde empieza de nuevo.	Le conversazioni con questa casa vengono rimosse qui. Chi partecipa di nuovo più tardi ricomincia da capo.	Samtal med det här hushållet tas bort här. Den som är med igen senare börjar om från början.
+Ended.	Zakończono.	Afsluttet.	Terminado.	Terminato.	Avslutat.
+Last seen open	Ostatnio nieprzyjęte	Manglede sidst	Pendiente en el último contacto	Da prendere all’ultimo contatto	Återstod senast
+Last sync	Ostatnia synchronizacja	Seneste synkronisering	Última sincronización	Ultima sincronizzazione	Senaste synkronisering
+Nobody over there takes part for this any more	Nikt tam już w tym nie uczestniczy	Ingen derovre er med i dette længere	Allí ya no participa nadie en esto	Di là nessuno partecipa più a questo	Ingen där är med i detta längre
+Stop taking part?	Zakończyć udział?	Vil du ikke være med længere?	¿Dejar de participar?	Non partecipare più?	Sluta vara med?
+Suggest again	Zaproponuj ponownie	Foreslå igen	Proponer de nuevo	Proponi di nuovo	Föreslå igen
+Sync afresh	Synchronizuj od nowa	Synkroniser forfra	Sincronizar de nuevo	Sincronizza da capo	Synka om
+Syncing afresh.	Trwa ponowna synchronizacja.	Synkroniserer forfra.	Sincronizando de nuevo.	Nuova sincronizzazione in corso.	Synkar om.
+The other household could not take over the latest state.	Drugi dom nie mógł przejąć najnowszego stanu.	Den anden husstand kunne ikke overtage den seneste status.	El otro hogar no pudo recibir el último estado.	L’altra casa non ha potuto ricevere l’ultimo stato.	Det andra hushållet kunde inte ta över det senaste läget.
+These shares end right away:	Te udostępnienia kończą się od razu:	Disse delinger slutter med det samme:	Estos elementos dejan de compartirse enseguida:	Queste condivisioni terminano subito:	De här delningarna upphör direkt:
+This is deleted on both sides:	To zostanie usunięte po obu stronach:	Dette slettes på begge sider:	Esto se elimina en ambos lados:	Questo viene eliminato da entrambe le parti:	Det här tas bort på båda sidor:
+What happened since then is not known here. If in doubt, ask.	Co działo się od tego czasu, nie jest tu znane. W razie wątpliwości zapytaj.	Hvad der er sket siden, vides ikke her. Spørg, hvis du er i tvivl.	Aquí no se sabe qué ha pasado desde entonces. En caso de duda, pregunta.	Qui non si sa cosa è successo da allora. Nel dubbio, chiedi.	Vad som har hänt sedan dess är inte känt här. Fråga om du är osäker.
+Your latest change has not arrived over there yet.	Twoja ostatnia zmiana jeszcze tam nie dotarła.	Din seneste ændring er ikke nået derover endnu.	Tu último cambio todavía no ha llegado allí.	La tua ultima modifica non è ancora arrivata di là.	Din senaste ändring har inte kommit fram dit än.
+You agreed. It counts as soon as your answer has arrived over there.	Zgodziliście się. Obowiązuje, gdy tylko wasza odpowiedź tam dotrze.	I har sagt ja. Det gælder, så snart jeres svar er nået derover.	Habéis aceptado. Vale en cuanto vuestra respuesta haya llegado allí.	Avete accettato. Vale appena la vostra risposta è arrivata di là.	Ni har sagt ja. Det gäller så snart ert svar har kommit fram dit.
+Your answers crossed. The previous plan still counts.	Wasze odpowiedzi się minęły. Nadal obowiązuje poprzedni plan.	Jeres svar krydsede hinanden. Den tidligere plan gælder stadig.	Vuestras respuestas se han cruzado. Sigue valiendo el plan anterior.	Le vostre risposte si sono incrociate. Vale ancora il piano precedente.	Era svar korsade varandra. Den tidigare planen gäller fortfarande.
+Your answer has not arrived over there yet. Please wait until the connection is back.	Wasza odpowiedź jeszcze tam nie dotarła. Poczekaj, aż połączenie wróci.	Jeres svar er ikke nået derover endnu. Vent, til forbindelsen er tilbage.	Vuestra respuesta todavía no ha llegado allí. Espera a que vuelva la conexión.	La vostra risposta non è ancora arrivata di là. Aspetta che torni il collegamento.	Ert svar har inte kommit fram dit än. Vänta tills anslutningen är tillbaka.
+Stop taking part	Zakończ udział	Vær ikke længere med	Dejar de participar	Non partecipare più	Sluta vara med
+to a day	do	til	al	al	till
+to a time	do	til	a	alle	till

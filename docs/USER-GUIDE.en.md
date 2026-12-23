@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.89.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -185,7 +185,7 @@ In **Settings → General → Design & colours on this device** or **Device sett
 3. Open **Settings → Devices & services → Add integration**, select Alltagshub and confirm. You can set a settings password later under Password & security.
 4. Open the sidebar entry. On first open, the **setup assistant** takes four short steps. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
    - **Who lives with you?** People from Home Assistant are preselected and linked; add further names directly.
-   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects, finance, medicines, personal to-do lists and the cycle diary. Tasks and calendar are always included. Everything beyond the basics starts switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
+   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects, finance, medicines, personal to-do lists, the cycle diary, messages and connected households. Tasks and calendar are always included. Everything beyond the basics starts switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
    - **What do you start with?** Tap from twelve common chores with a sensible rhythm and duration, e.g. tidy the kitchen daily or change bed sheets every two weeks. Alltagshub schedules them automatically and shares them between everyone.
    - **Calendars & holidays:** choose a region for school breaks and public holidays and up to 20 HA calendars for the calendar and Today. Under **Whose calendar is whose?** you can give every person their own calendar.
    Only **Done** saves, all at once. **Later** closes the assistant without changes, **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**.
@@ -730,6 +730,10 @@ In **Settings**, open **Modules** and turn on **Progress and missions**. Switchi
 
 **Hubits and reward points.** Every little task counts. Collect Hubits and grow with your everyday life. Hubits represent lasting progress towards your everyday level. You cannot spend them. Reward points are a separate optional currency. Existing XP keep their value; only the displayed name changes. Reward points are not automatically converted. Technical identifiers and stored records remain compatible.
 
+**Set points back to zero.** Want a fresh start, for example for the new school year? Under **Settings → General → Household → Progress & Hubits → Set points back to zero**, choose one person or everyone, and Hubits and level, reward points or both. In Family Game you can reset the family level as well. Alltagshub asks once more before it does so. Tasks, history, statistics, badges, rewards and past redemptions stay. **Bring back** counts the earlier points again and keeps what was collected since. Only administrators can do this, in the unlocked settings.
+
+![Set points back to zero](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-points-reset.png)
+
 **Bonuses.** Agree on an optional Hubits bonus for a weekly goal (for example 250) and a streak (for example 100 after seven successful periods). Zero disables that bonus. Each person can earn at most one bonus of each kind per calendar week. Bonuses never credit the reward balance. Correcting a task may reverse a current bonus. Reopening and completing the same task cannot generate extra credits.
 
 **Periods and titles.** Set your streak to daily, weekly or monthly. Days with no planned task are neutral in daily and monthly streaks. Holidays, absences and deliberate pauses are respected. Configure everyday level titles and thresholds centrally in German and English.
@@ -827,6 +831,74 @@ The cycle diary belongs to one person alone. Turn on **Cycle diary** under **Set
 ![Choose for every person what they see](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle-share.png)
 
 **Protection:** Without a share nobody sees anything in Alltagshub, not even whoever manages the household. A PIN keeps the diary closed when someone else holds your phone. If you forget it, it is removed after 24 hours, and you see a notice about that. The diary is stored only on your Home Assistant, is not part of the Alltagshub household backup and goes to no AI. One limit remains: whoever has access to the Home Assistant server or its full backups could read the data there.
+
+### Messages
+
+A small chat just for you. It runs on your Home Assistant, without an account at another service. Switch on **Messages in the household** under **Settings → Modules** and open **Messages** in the menu.
+
+- **Who writes:** Each person needs their own Home Assistant account that is linked under **Members**. **Everyone at home** is there from the start. With **+ Conversation** you write to one person or create a group.
+- **Photos:** Tap the camera, look at the picture and send it. Alltagshub makes it smaller first and removes place and camera data. A tap on the photo shows it large, and you can save it there.
+- **Voice messages:** Tap the microphone, speak for up to three minutes and tap **Done**. It only goes out when you tap **Send**. Browser and app allow the microphone only if you open Home Assistant with an https address.
+- **For one message:** Tap it to react, reply or delete it. If it did not arrive, you see **Send again**.
+- **History:** Messages stay for 90 days. In the three-dot menu of a conversation you choose 30 days, 90 days or one year, mute it, or clear the history earlier.
+- **Notification:** At first, the phone only shows who writes. Under **Your settings** you can add the text, switch notifications off, allow read receipts and create your own quick replies.
+- **Children:** Under **Administration → Users & devices** you allow messages for a child account. They then appear in the child view.
+
+![Conversation with a photo and a voice message](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-messages-chat.png)
+
+![Messages on a computer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-messages-desktop.png)
+
+### Connected households
+
+Two Alltagshubs in two homes can connect. You see, for example, whether a parent has taken their medicines today, or two parents plan when their child is where. There is no server in between. Both households talk to each other directly and encrypted.
+
+**Connecting:** Switch on **Connected households** under **Settings → Modules** in both homes. In each home, someone with administrator rights sets up the connection.
+
+1. One household taps **Create invitation** and sends the text or shows the QR code. The invitation is valid for 15 minutes and works only once.
+2. The other household taps **Accept invitation** and pastes the text.
+3. A number appears on both sides. Phone each other and compare it. The connection only counts once both confirm.
+4. Every adult decides under **Who takes part?** whether to join.
+
+Only the household that invites has to be reachable from outside, for example with Home Assistant Cloud or your own https address. The other one needs no open port. If you are in the same network or connected by VPN, it also works without an address from outside.
+
+![Grandma's medicines, a shared shopping list and shares](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected.png)
+
+**Sharing:** At first, nothing is shared. With **+ Share something** you decide what the other household sees, and who sees it there.
+
+- **Medicines:** The time and whether something was taken, skipped or is still open. You add name, dose and stock one by one, for all medicines or only for selected ones. You can also allow someone to send a friendly reminder. You can share your own medicines and those you look after.
+- **Call for help:** When the person presses their help button, the chosen phones in the other household ring. Someone there answers with **I am coming** or **I am calling**, and the display in the room shows it.
+- **Appointments:** Selected calendars for the next 7, 14 or 28 days, if you like only as "Busy". Hidden events always stay with you.
+
+You can pause, change or end every share. When you end it, everything from it is deleted over there. After half a year Alltagshub asks whether it is still right. **History of your shares** shows when you changed what.
+
+**Being told:** For medicines, **When am I told?** sets whether and when you get a notification, for example one hour after the planned time. The phone never says which medicine it is about. At night the quiet hours from your reminders apply. A call for help also comes through during quiet hours, as long as both households are connected.
+
+**Planning together:**
+
+- **Shared list:** For shopping or tasks, separate from your own shopping list. For tasks you enter who takes care of them and by when. One tap copies open items to your shopping list.
+- **Care plan:** Choose a rhythm, such as one week here and one week there, and adjust single days. The plan only counts once the other household agrees and the answer has arrived on both sides. It includes time and place of the handover, a packing list and swap suggestions for single days. You get a notification the day before a handover.
+- **Messages:** Every connection comes with a conversation between the households. A group can also include several households. Everyone is asked first whether they want to take part. The household that creates the group passes the messages on.
+
+![Care plan with handovers and packing list](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected-family.png)
+
+**When answers cross:** If one household withdraws a proposal while the other one is agreeing to it, the previous plan stays in place on both sides. Both see a note and can make the proposal once more with **Suggest again**.
+
+![Without a connection: one answer is waiting, for another swap the answers crossed](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected-unsure.png)
+
+**Without a connection:** Every connection shows under **Last sync** when you last heard from each other. If internet or power fails, the page shows it right away, or within three minutes if the line breaks unnoticed. What has been due since then says "Unknown". What was already open before says "Last seen open". So nobody thinks something was forgotten. If in doubt, ask.
+
+- **Notifications on the phone** wait five minutes after a break, so that not every short outage sends one. The page itself does not wait.
+- **Messages and changes** go out as soon as the connection is back.
+- **A call for help** to the other household needs a connection. If it returns within 30 minutes, the call is still delivered, after that it is not. The phones in your own household ring anyway. So never rely on the other household alone.
+- **Sync afresh** appears when the other household could not take over a list or a plan. One tap sends the whole state again.
+
+**No longer taking part:** Clear your check mark under **Who takes part?**. Alltagshub first shows what ends with it: your shares, plus lists and plans that nobody else in your home uses. After that you see nothing from the other household, and what you shared disappears there. If the other household cannot be reached right now, that happens there at the next contact. If you take part again later, you start afresh. Old shares and conversations do not come back.
+
+**Privacy:** If you connect households, the data you share goes encrypted to that household. The people you chose see it there. Whoever runs Home Assistant in the other home could technically look into the stored data. So only share with people you trust. If you disconnect, everything from the connection is deleted in your home right away: shares, lists, plans, conversations and names. Only what is needed for the goodbye remains, for 30 days at most. The other household deletes its part as soon as it hears about it.
+
+**Backup:** Connections and messages are part of the Home Assistant backup, but not of the Alltagshub export. Do not restore a backup to a second device while the first one is still running.
+
+**Please note:** Alltagshub does not replace emergency services, a personal alarm or a care service. In an emergency call 112.
 
 ### Finance
 
@@ -997,6 +1069,9 @@ A small tablet by the bed becomes a display for one person. Set it up under **Se
 - **For children:** A calm clock with colours shows when it is still night, when morning is near and when they may get up. You set the times for weekdays and for weekends and holidays, and bedtime can be announced beforehand. In the evening it shows what is still to do before bed.
 - **For grandparents:** Clock, date, today's appointments, tasks and medicines in very large type, with one big button each.
 - **Call for help:** The buttons **Can you come, please?** and **I need help** send a notification to the phones you choose. You see on the display who answers. This does not replace emergency services or a personal alarm.
+- **Real buttons:** Under **Call for help: bell and buttons** you connect a button from Home Assistant for each person, for example a wireless button by the bed or on the wrist. It calls right away, without asking.
+- **Something rings here:** In the same place you choose what should happen in your home when someone calls for help, from a connected household too: a doorbell, a light, a scene or a script.
+- **Messages:** If you like, new messages appear in large type, with reply buttons and read aloud. Whoever is in the room can read them.
 - **E-ink:** The display also comes in black on white without motion, for e-ink devices.
 
 Then sign in on the device and tap **Start**. For a kiosk app, the settings show the address to append.
@@ -1004,6 +1079,8 @@ Then sign in on the device and tap **Start**. For a kiosk app, the settings show
 ![Display for a child: getting up](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-room-child.png)
 
 ![Display for grandparents with medicines and help button](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-room-care.png)
+
+![Message with reply buttons in the room](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-room-message.png)
 
 ## 12. Users and security
 
@@ -1125,7 +1202,7 @@ data:
 
 `add_recipe` saves a recipe from a public web page (`url`) or from `title`, `ingredients` and `instructions`. With `url`, your Home Assistant fetches that page once. The same address is never saved twice. `plan_meal` adds a dish to the meal plan with `title` and optional `date`, `slot` and `servings`. A recipe of the same name is linked. All fields are described in Home Assistant under **Developer tools → Actions**.
 
-**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) tells your automations who redeemed what. It is off at first, because every automation can read these names. Switch it on under **Settings → General → Household → Devices, lights & voice → For your own automations**.
+**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included. `alltagshub_help_requested` (`person`, and for a call from a connected household also `household` and `connected`) fires when somebody calls for help. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) tells your automations who redeemed what. It is off at first, because every automation can read these names. Switch it on under **Settings → General → Household → Devices, lights & voice → For your own automations**.
 
 Native entities still follow Home Assistant permissions. Direct user calls to these actions also require an active Alltagshub account with unrestricted shared access and no personal session requirement. Restricted accounts and password-protected households must use the authorized panel. Home Assistant automations without a user context continue to work.
 

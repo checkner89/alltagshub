@@ -98,6 +98,9 @@
       },
       "may_get_up": {
         "name": "{person} må stå op"
+      },
+      "help_call": {
+        "name": "Kald på hjælp"
       }
     },
     "todo": {
@@ -251,6 +254,16 @@
         "servings": {
           "name": "Portioner",
           "description": "Som standard husstandens størrelse."
+        }
+      }
+    },
+    "call_help": {
+      "name": "Kald på hjælp",
+      "description": "Kalder for en person ligesom hjælpeknappen på skærmen i værelset: kontakternes telefoner, forbundne husstande og de valgte enheder. God til en trådløs knap ved sengen.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Navn eller personentitet for den, der har brug for hjælp."
         }
       }
     }

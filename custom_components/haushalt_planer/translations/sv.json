@@ -98,6 +98,9 @@
       },
       "may_get_up": {
         "name": "{person} får gå upp"
+      },
+      "help_call": {
+        "name": "Ropa på hjälp"
       }
     },
     "todo": {
@@ -251,6 +254,16 @@
         "servings": {
           "name": "Portioner",
           "description": "Annars antalet i hushållet."
+        }
+      }
+    },
+    "call_help": {
+      "name": "Ropa på hjälp",
+      "description": "Ropar för en person precis som hjälpknappen på rumsskärmen: kontakternas telefoner, anslutna hushåll och valda enheter. Bra för en trådlös knapp vid sängen.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Namn eller personentitet för den som behöver hjälp."
         }
       }
     }
