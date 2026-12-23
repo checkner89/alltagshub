@@ -15,6 +15,7 @@ Medicines, a cycle diary, personal to-do lists and a display by the bed. Receipt
 - **Start page:** New widgets for reminders, approvals, who does what, meals this week, recipe idea, rooms, devices, vehicles, medicines, to-dos and cycle.
 - **Shopping list:** Start the shopping mode right from the start page.
 - **Shopping statistics:** See which prices changed most in twelve months. Tap an article for its price over time and the last price in each shop.
+- **Import data:** Moving from KidsChores, ChoreOps or Family Hub? Bring people, tasks, points and rewards over. You see a preview first and choose what comes along. The other app stays as it is.
 - **Setup:** The assistant asks which calendar belongs to whom and offers the new areas.
 - **Tasks:** If you do a task over several days, the next date counts from the day you ticked the first checklist point. Clean the bathroom on Monday and the mirror on Friday, and it is due again next Monday. This applies to "After completion" and to the minimum gap. Under "Count the next date from" you choose the completion instead.
 - **Tasks:** Open checklist points show when they were last done if that was after the last round started, for example "Last done 3 days ago".
@@ -38,6 +39,7 @@ Medicines, a cycle diary, personal to-do lists and a display by the bed. Receipt
 ### Under the hood
 
 - Medicines, cycle diary, to-do lists, room display, receipt photos and price history have their own automated tests.
+- Moving from another app is tested with fictional data and against a real Home Assistant.
 - The cycle diary is stored in its own file and is not part of the household backup.
 
 ## 0.89.3

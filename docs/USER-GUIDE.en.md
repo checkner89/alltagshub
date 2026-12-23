@@ -183,7 +183,7 @@ In **Settings → General → Design & colours on this device** or **Device sett
 1. Open Home Assistant 2026.11 or newer. Under **Settings → Marketplace → Add from link**, add `https://github.com/checkner89/alltagshub` as an integration.
 2. Install Alltagshub and restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration**, select Alltagshub and confirm. You can set a settings password later under Password & security.
-4. Open the sidebar entry. On first open, the **setup assistant** takes four short steps:
+4. Open the sidebar entry. On first open, the **setup assistant** takes four short steps. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
    - **Who lives with you?** People from Home Assistant are preselected and linked; add further names directly.
    - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects, finance, medicines, personal to-do lists and the cycle diary. Tasks and calendar are always included. Everything beyond the basics starts switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
    - **What do you start with?** Tap from twelve common chores with a sensible rhythm and duration, e.g. tidy the kitchen daily or change bed sheets every two weeks. Alltagshub schedules them automatically and shares them between everyone.
@@ -496,7 +496,31 @@ Item details including notes are stored locally without passwords or session cre
 
 ### Import data
 
-Under **Settings → Import data** you can bring data over from other tools:
+Under **Settings → Import data** you can bring data over from other tools.
+
+#### Moving from another app
+
+Have you been using **KidsChores**, **ChoreOps** or **Family Hub** in Home Assistant? Then take people, tasks, points and rewards with you. Administrators find this here and on the first page of the setup assistant. The other app still has to be set up in this Home Assistant.
+
+1. Tap **Preview** next to the app that was found. Nothing is changed yet.
+2. Under **Who is who?** you match every person: someone who is already here, **Add as new** or **Leave out**. The same account and the same name are suggested already. Parents who only manage the other app are not added by themselves.
+3. Under **What should come along?** you switch tasks, rewards, points balances and recipes on or off. Recipes only come from Family Hub, with name, description and link.
+4. Under **Choose tasks one by one** you leave out single tasks. Tasks whose name is already here are not selected.
+5. Tap **Bring over now**.
+
+![Moving from another app with people and tasks](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-moving.png)
+
+Good to know:
+
+- The other app and its data stay as they are. Switch its tasks off afterwards so nobody is reminded twice.
+- Your existing entries are not changed. Moving a second time creates nothing twice and only adds what is new.
+- Rhythm, people, description and points come along. If every child has to do a task themselves, every child gets their own. If only some of you take turns, they get a shared skill such as “Group Mila, Ben” so nobody else is assigned.
+- Tasks that need approval in the other app are approved by an administrator here too.
+- Overdue one-off tasks are planned from today. Finished one-off tasks, the history, badges and photos stay behind.
+- Fixed times and “several times a day” do not come along: they become a daily task. A rhythm such as “every second Tuesday of the month” becomes monthly on the date of the next one. The preview tells you how many tasks to check for this.
+- Points balances become a credit. Alltagshub switches missions and rewards on for this.
+
+#### Lists and recipes
 
 - **Shopping list from Home Assistant:** choose any HA to-do list, for example from Bring!, Mealie, Grocy, Google Tasks or Microsoft To Do, and tap **Import**. Open items are added once; items already on the list are skipped.
 - **Paste a list:** one item per line, for example copied out of Cozi or a note. “2 l milk”, “Eggs (10)” and “- [ ] Bread” become item and quantity.

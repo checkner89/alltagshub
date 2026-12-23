@@ -4,6 +4,7 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
+import {canMove,movingBlock} from './moving-ui.js?v=0.89.4';
 import {tomorrowCard} from './tomorrow-ui.js?v=0.89.4';
 import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.89.4';
 import {ROOM_CSS,WALL_ACCESS_CSS} from './design-rules.js?v=0.89.4';
@@ -895,6 +896,7 @@ function renderImport(p,t,host){
  const s=p.importState?.scope===scope?p.importState:(p.importState={scope,entity:'',text:'',url:'',token:'',busy:'',images:true});
  const active=()=>p.importState===s&&(p.platformClient?.requestScope?.()||String(p.hass?.user?.id||''))===scope;
  const run=async(kind,payload,done)=>{if(s.busy||!active())return;s.busy=kind;if(kind==='mealie')s.token='';p.render();try{const r=await p.request('import',payload);if(!active())return;p.notice=done(r);p.error='';if(kind==='text')s.text='';p.load?.(true)}catch(e){if(active())p.error=String(e?.message||e)}finally{s.busy='';if(active())p.render()}};
+ if(canMove(p))host.append(movingBlock(p,t));
  const lists=Object.keys(p.hass?.states||{}).filter(id=>id.startsWith('todo.')&&!id.startsWith('todo.alltagshub_')).sort();
  if((p.data?.preferences||{}).shopping_enabled!==false){
   const row=el(p,'div',null,'import-block');row.append(el(p,'h3',t('Einkaufsliste aus Home Assistant','Shopping list from Home Assistant')));

@@ -15,6 +15,7 @@ Medikamente, ein Zyklustagebuch, eigene To-do-Listen und eine Anzeige am Bett. K
 - **Startseite:** Neue Widgets für Erinnerungen, Kontrolle, Aufgabenverteilung, Essen diese Woche, Rezept-Idee, Räume, Geräte, Fahrzeuge, Medikamente, To-dos und Zyklus.
 - **Einkaufsliste:** Den Einkaufsmodus startest du direkt von der Startseite.
 - **Einkaufsstatistik:** Du siehst, welche Preise sich in zwölf Monaten am stärksten geändert haben. Tippe auf einen Artikel für seinen Preisverlauf und den letzten Preis in jedem Markt.
+- **Daten übernehmen:** Ihr zieht von KidsChores, ChoreOps oder Family Hub um? Nimm Personen, Aufgaben, Punkte und Belohnungen mit. Du siehst zuerst eine Vorschau und wählst, was mitkommt. Die andere App bleibt, wie sie ist.
 - **Einrichtung:** Der Assistent fragt, wem welcher Kalender gehört, und bietet die neuen Bereiche an.
 - **Aufgaben:** Machst du eine Aufgabe über mehrere Tage, zählt der nächste Termin ab dem Tag, an dem du den ersten Punkt der Checkliste abgehakt hast. Putzt du am Montag das Bad und am Freitag den Spiegel, ist es am nächsten Montag wieder fällig. Das gilt für „Nach Erledigung“ und für den Mindestabstand. Unter „Nächsten Termin zählen ab“ wählst du stattdessen den Abschluss.
 - **Aufgaben:** Offene Punkte der Checkliste zeigen, wann sie zuletzt dran waren, wenn das nach dem Beginn der letzten Runde war, zum Beispiel „Zuletzt vor 3 Tagen“.
@@ -38,6 +39,7 @@ Medikamente, ein Zyklustagebuch, eigene To-do-Listen und eine Anzeige am Bett. K
 ### Technisches
 
 - Medikamente, Zyklustagebuch, To-do-Listen, Anzeige im Zimmer, Bon-Fotos und Preisverlauf haben eigene automatische Tests.
+- Der Umzug aus einer anderen App ist mit erfundenen Daten und gegen ein echtes Home Assistant getestet.
 - Das Zyklustagebuch liegt in einer eigenen Datei und ist nicht in der Haushalts-Sicherung.
 
 ## 0.89.3

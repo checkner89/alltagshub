@@ -183,7 +183,7 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 1. Home Assistant ab 2026.11 öffnen. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `https://github.com/checkner89/alltagshub` als Integration hinzufügen.
 2. Alltagshub installieren und Home Assistant neu starten.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen und bestätigen. Ein Passwort für die Einstellungen kannst du später unter Passwort & Sicherheit festlegen.
-4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit vier kurzen Schritten:
+4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit vier kurzen Schritten. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
    - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
    - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen und Zyklustagebuch per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
    - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
@@ -496,7 +496,31 @@ Die Warteschlange enthält Artikeldaten einschließlich Notizen im lokalen Brows
 
 ### Daten übernehmen
 
-Unter **Einstellungen → Daten übernehmen** holst du Daten aus anderen Werkzeugen:
+Unter **Einstellungen → Daten übernehmen** holst du Daten aus anderen Werkzeugen.
+
+#### Umzug aus einer anderen App
+
+Nutzt ihr in Home Assistant bisher **KidsChores**, **ChoreOps** oder **Family Hub**? Dann nimmst du Personen, Aufgaben, Punkte und Belohnungen mit. Administratoren finden den Umzug hier und auf der ersten Seite des Einrichtungsassistenten. Die andere App muss dafür noch in diesem Home Assistant eingerichtet sein.
+
+1. Tippe bei der gefundenen App auf **Vorschau**. Noch wird nichts geändert.
+2. Unter **Wer ist wer?** ordnest du jede Person zu: eine vorhandene Person, **Neu anlegen** oder **Weglassen**. Gleiche Konten und gleiche Namen sind schon vorgeschlagen. Eltern, die in der anderen App nur verwalten, werden nicht von selbst neu angelegt.
+3. Unter **Was soll mitkommen?** schaltest du Aufgaben, Belohnungen, Punktestände und Rezepte ein oder aus. Rezepte gibt es nur aus Family Hub, mit Name, Beschreibung und Link.
+4. Unter **Aufgaben einzeln wählen** lässt du einzelne Aufgaben weg. Was es dem Namen nach schon gibt, ist abgewählt.
+5. Tippe auf **Jetzt übernehmen**.
+
+![Umzug aus einer anderen App mit Personen und Aufgaben](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-moving.png)
+
+Gut zu wissen:
+
+- Die andere App und ihre Daten bleiben, wie sie sind. Schalte ihre Aufgaben danach aus, damit niemand doppelt erinnert wird.
+- Eure bisherigen Einträge werden nicht geändert. Ein zweiter Umzug legt nichts doppelt an und ergänzt nur, was neu ist.
+- Rhythmus, Zuständige, Beschreibung und Punkte kommen mit. Muss jedes Kind eine Aufgabe selbst erledigen, bekommt jedes Kind seine eigene. Wechseln sich nur einige ab, erhalten sie eine gemeinsame Fähigkeit wie „Gruppe Mila, Ben“, damit niemand sonst eingeteilt wird.
+- Aufgaben, die in der anderen App bestätigt werden müssen, gibt auch hier ein Administrator frei.
+- Überfällige einmalige Aufgaben stehen ab heute im Plan. Erledigte einmalige Aufgaben, der Verlauf, Abzeichen und Fotos bleiben drüben.
+- Feste Uhrzeiten und „mehrmals am Tag“ kommen nicht mit: Daraus wird eine tägliche Aufgabe. Ein Rhythmus wie „jeden zweiten Dienstag im Monat“ wird monatlich am Datum des nächsten Termins. Die Vorschau sagt dir, wie viele Aufgaben du dafür nachsehen solltest.
+- Punktestände werden eine Gutschrift. Dafür schaltet Alltagshub Missionen und Belohnungen ein.
+
+#### Listen und Rezepte
 
 - **Einkaufsliste aus Home Assistant:** eine beliebige HA-To-do-Liste wählen, zum Beispiel von Bring!, Mealie, Grocy, Google Tasks oder Microsoft To Do, und **Übernehmen** antippen. Offene Einträge kommen einmal dazu, was schon auf der Liste steht, wird übersprungen.
 - **Liste einfügen:** ein Artikel pro Zeile, zum Beispiel aus Cozi oder einer Notiz kopiert. Aus „2 l Milch“, „Eier (10)“ und „- [ ] Brot“ werden Artikel und Menge.

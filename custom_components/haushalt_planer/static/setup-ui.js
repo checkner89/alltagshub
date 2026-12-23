@@ -1,3 +1,4 @@
+import {movingBlock,movingSources} from './moving-ui.js?v=0.89.4';
 import {holidayRegions} from './holiday-regions.js?v=0.89.4';
 import {startFirstSteps} from './first-steps.js?v=0.89.4';
 // Setup assistant: five short steps from an empty household to a usable plan.
@@ -93,8 +94,17 @@ function stepWelcome(p,t,s,box){
  const plan=el(p,'ol',null,'setup-plan');for(const line of [t('Wer wohnt bei euch?','Who lives with you?'),t('Was wollt ihr nutzen?','What do you want to use?'),t('Womit fangt ihr an?','What do you start with?'),t('Kalender & Ferien','Calendars & holidays')])plan.append(el(p,'li',line));box.append(plan);
  const choices=el(p,'div',null,'setup-actions');
  choices.append(button(p,t('Einrichten','Set up'),()=>{s.step=1;p.render()},'active setup-next'));
+ // Only offered when another household app has left something to bring over.
+ const others=movingSources(p,()=>{if(p.tab==='setup'&&p.setupState===s&&s.step===0&&!s.moving)p.render()});
+ if(others.length){const b=button(p,t('Aus einer anderen App umziehen','Move from another app'),()=>{s.moving=true;p.render()},'setup-moving');b.append(Object.assign(el(p,'small',[...new Set(others.map(x=>x.app))].join(', ')),{translate:false}));b.lastChild.dataset.noI18n='';choices.append(b)}
  if(typeof p.startDemo==='function')choices.append(button(p,t('Erst die Demo ansehen','Try the demo first'),()=>{p.setupState=null;p.guideOffered=true;p.startDemo()},'setup-demo-button'));
  box.append(choices);
+}
+function stepMoving(p,t,s,box){
+ box.append(header(p,t,s,t('Umzug aus einer anderen App','Moving from another app')));
+ // Afterwards the assistant starts again with the people and tasks that are here now.
+ box.append(movingBlock(p,t,{heading:false,done:()=>{p.setupState=null;const next=setupState(p);next.moving=next.moved=true}}));
+ const foot=el(p,'div',null,'setup-foot');foot.append(button(p,s.moved?t('Weiter','Next'):t('Zurück','Back'),()=>{s.moving=false;if(s.moved)s.step=1;p.render()},s.moved?'active setup-next':'setup-back'));box.append(foot);
 }
 function stepPeople(p,t,s,box){
  box.append(header(p,t,s,t('Wer wohnt bei euch?','Who lives with you?')));
@@ -212,7 +222,8 @@ function renderSetup(p,t){
  const main=p.shadowRoot.querySelector('main');if(!main)return;
  const s=setupState(p);
  const box=el(p,'section',null,'setup-assistant');box.setAttribute('aria-live','polite');
- [stepWelcome,stepPeople,stepModules,stepTasks,stepCalendar][Math.max(0,Math.min(STEPS-1,s.step))](p,t,s,box);
+ if(s.moving)stepMoving(p,t,s,box);
+ else [stepWelcome,stepPeople,stepModules,stepTasks,stepCalendar][Math.max(0,Math.min(STEPS-1,s.step))](p,t,s,box);
  main.replaceChildren(box);
  const style=el(p,'style');style.textContent=SETUP_CSS;main.append(style);
 }

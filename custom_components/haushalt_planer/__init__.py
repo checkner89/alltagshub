@@ -76,7 +76,7 @@ from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points,distribute_reward
 from .child_wallet import wallet_view,change_wallet
-from . import reward_devices,celebrations,household_actions,care,cycle,todos
+from . import reward_devices,celebrations,household_actions,care,cycle,todos,moving
 from .tomorrow import tomorrow_view,apply_tomorrow
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
 from . import private_hub, ai_assistant, access_policy as policy
@@ -3547,6 +3547,26 @@ async def ws_import(hass,connection,msg):
                 return len([x for x in data.get('shopping',[]) if not x.get('done')])-before
             added=await rt['apply'](mutate,'import')
             connection.send_result(msg['id'],{'added':added,'found':len(rows)}); return
+        if source=='move':
+            if not connection.user.is_admin: raise ValueError('Nur Administratoren dürfen Daten übernehmen.')
+            if not rt['access'].allowed(connection.user,p.get('unlock'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise ValueError('Einstellungen sind gesperrt.')
+            storage=hass.config.path('.storage'); action=p.get('action')
+            if action=='sources':
+                found=await hass.async_add_executor_job(moving.find,storage)
+                connection.send_result(msg['id'],{'sources':[{'id':x[0],'app':moving.APPS[x[1]]} for x in found]}); return
+            if action not in ('preview','apply') or not isinstance(p.get('id'),str): raise ValueError('Ungültige Auswahl.')
+            entities={s.attributes['user_id']:s.entity_id for s in hass.states.async_all('person') if s.attributes.get('user_id')}
+            names={u.id:u.name for u in await hass.auth.async_get_users() if not u.system_generated and u.is_active and u.name}
+            names.update({u:hass.states.get(e).name for u,e in entities.items()})
+            now=dt_util.now(); found=await hass.async_add_executor_job(moving.load,storage,p['id'],names,now.tzinfo,now.date())
+            if action=='preview':
+                connection.send_result(msg['id'],await hass.async_add_executor_job(moving.preview,deepcopy(rt['data']),found,entities)); return
+            if p.get('confirmed') is not True: raise ValueError('Bestätigung fehlt.')
+            async def guard():
+                user=await hass.auth.async_get_user(connection.user.id)
+                if not policy.valid_user(user) or not user.is_admin: raise ValueError('Nur Administratoren dürfen Daten übernehmen.')
+            def bring(data,today): return moving.move(data,found,p,entities,today,connection.user.id,lambda:uuid4().hex,'de' if p.get('language')=='de' else 'en')
+            connection.send_result(msg['id'],await rt['apply'](bring,'import',guard=guard,in_executor=True)); return
         if source=='grocy':
             if not connection.user.is_admin or not preferences(rt['data'])['pantry_enabled']: raise ValueError('Administrator and pantry module required')
             action=p.get('action')

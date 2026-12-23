@@ -2609,4 +2609,30 @@ export const ROOM_CSS=String.raw`
 :host .wall.is-room[data-wall-eink=true] .room-help:not(.is-asking,.is-called,.is-failed):not(#x){border:0}
 :host .wall.is-room[data-wall-eink=true] :is(.room-button.is-take,.room-button.is-help):not(#x){background:#000;color:#fff}
 @media(orientation:landscape) and (max-height:560px){:host .room-head{grid-template-columns:auto auto;justify-content:center;gap:4px 24px;align-items:center}:host .room-clock{font-size:clamp(56px,14vw,120px);grid-row:span 2}:host .room-icon{display:none}:host .room-head{padding-inline:56px}:host .room-says{font-size:clamp(22px,3.4vw,40px)}:host .room-help{padding:0}:host .room-button.is-help{min-height:56px}}
+/* Moving from another app: one list per question, every row 52px, controls on the right edge. */
+:host main .moving{gap:12px}
+:host main .moving>:is(p,h4,ul):not(#x){margin:0}
+:host main .moving>h4:not(#x){font-size:16px;font-weight:600;margin-top:8px}
+:host main .moving>:is(p,small):not(#x){color:var(--muted);font-size:15px;line-height:1.5}
+:host main .moving-list:not(#x){display:grid;border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0}
+:host main .moving-list>label:not(#x){display:flex;align-items:center;gap:12px;min-height:52px;margin:0;padding:8px 12px;border:0;border-radius:0;background:none;cursor:pointer}
+:host main .moving-list>label+label:not(#x){border-top:1px solid var(--line)}
+:host main .moving-text{display:grid;gap:2px;min-width:0;flex:1 1 0}
+:host main .moving-text strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+:host main .moving-text small:not(#x){font-size:13px;color:var(--muted);line-height:1.4}
+:host main .moving-list>.moving-person>select:not(#x#y#z){flex:0 1 200px;width:auto;min-width:0;min-height:44px;margin:0}
+:host main .moving-list input[type=checkbox]:not(#x){flex:none;margin:0;min-height:0}
+:host main .moving-task input[type=checkbox]:not(#x){width:22px;height:22px;accent-color:var(--accent)}
+:host main .moving-task:has(input:disabled){opacity:.6}
+:host main .moving-tasks:not(#x){margin:0;padding:0;border:0;background:none}
+:host main .moving-tasks>summary:not(#x){display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:var(--accent);cursor:pointer}
+:host main .moving-notes:not(#x){display:grid;gap:4px;padding-inline-start:20px;color:var(--muted);font-size:14px}
+:host main .moving-source:not(#x){align-items:center;min-height:52px}
+:host main .moving-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+:host main .moving-foot button:not(#x){min-height:48px;padding:0 20px;justify-self:auto}
+:host main .moving>.moving-error:not(#x){color:var(--danger,#a3392b)}
+:host main .setup-assistant .moving:not(#x){padding:0;border:0}
+:host main .setup-actions .setup-moving:not(#x){display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:8px 20px}
+:host main .setup-moving small{font-size:13px;font-weight:400;color:var(--muted)}
+@media(max-width:480px){:host main .moving-list>.moving-person>select:not(#x#y#z){flex-basis:46%}:host main .moving-foot button:not(#x){flex:1 1 auto}}
 `;

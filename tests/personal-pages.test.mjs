@@ -34,7 +34,7 @@ test('widgets count tasks per room, meals of the week and minutes per person',as
 });
 test('every message of these areas is known in English',async()=>{
  const {SERVER_MESSAGES,serverMessage}=await at('server-messages'),quiet=new Set(['too_early','locked']),missing=[];
- for(const file of ['care','cycle','todos'])for(const [,text] of (await readFile(new URL('../custom_components/haushalt_planer/'+file+'.py',import.meta.url),'utf8')).matchAll(/raise (?:ValueError|PermissionError)\('([^']+)'\)/g))if(!text.startsWith('Ungültig')&&!quiet.has(text)&&!SERVER_MESSAGES[text])missing.push(file+': '+text);
+ for(const file of ['care','cycle','todos','moving'])for(const [,text] of (await readFile(new URL('../custom_components/haushalt_planer/'+file+'.py',import.meta.url),'utf8')).matchAll(/raise (?:ValueError|PermissionError)\('([^']+)'\)/g))if(!text.startsWith('Ungültig')&&!quiet.has(text)&&!SERVER_MESSAGES[text])missing.push(file+': '+text);
  assert.deepEqual(missing,[]);const say=(language,text)=>serverMessage({hass:{locale:{language}}},Error(text));
  assert.equal(say('de','Liste nicht gefunden.'),'Liste nicht gefunden.');assert.equal(say('fr','Liste nicht gefunden.'),'List not found.');assert.equal(say('en','Ungültiger Tag.'),'Please check your input.');assert.equal(say('en','Something else'),'Something else');
 });

@@ -10,7 +10,10 @@ const EN={
  'Für diese Person ist keine Anzeige eingerichtet.':'No display is set up for this person.','Für eine Erinnerung fehlt die Uhrzeit.':'A reminder needs a time.','Hilfe-Knopf ist nicht eingerichtet.':'The help button is not set up.',
  'Liste nicht gefunden.':'List not found.','Medikament nicht gefunden.':'Medicine not found.','Person nicht gefunden.':'Person not found.','Schlafen und Aufstehen brauchen verschiedene Uhrzeiten.':'Sleeping and getting up need different times.',
  'Zu viele Anzeigen.':'Too many displays.','Zu viele Einträge.':'Too many entries.','Zu viele Listen.':'Too many lists.','Zu viele Medikamente.':'Too many medicines.','Zu viele Versuche. Bitte in fünf Minuten erneut versuchen.':'Too many attempts. Please try again in five minutes.',
- 'Der Zykluskalender ist ausgeschaltet.':'The cycle diary is switched off.','To-do-Listen sind ausgeschaltet.':'To-do lists are switched off.'
+ 'Der Zykluskalender ist ausgeschaltet.':'The cycle diary is switched off.','To-do-Listen sind ausgeschaltet.':'To-do lists are switched off.',
+ 'Die Daten der anderen App sind zu groß.':'The other app has too much data.','Die Daten der anderen App lassen sich nicht lesen.':'The data of the other app cannot be read.','Die Daten der anderen App sind nicht mehr da.':'The data of the other app is no longer there.',
+ 'Die andere App hat ihre Daten geändert. Bitte noch einmal prüfen.':'The other app has changed its data. Please check again.','Bitte jede Person nur einmal zuordnen.':'Please assign each person only once.','Nur Administratoren dürfen Daten übernehmen.':'Only administrators can bring data over.',
+ 'Zu viele Personen.':'Too many people.','Zu viele Aufgaben.':'Too many tasks.','Einstellungen sind gesperrt.':'Settings are locked.','Maximal 100 Belohnungen möglich.':'At most 100 rewards are possible.','Maximal 2000 Rezepte möglich.':'At most 2000 recipes are possible.'
 };
 export const SERVER_MESSAGES=Object.freeze(EN);
 export function serverMessage(p,error){
