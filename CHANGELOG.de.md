@@ -2,6 +2,15 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.89.4
+
+Aufgaben, die mehrere Tage dauern, kommen zum richtigen Zeitpunkt wieder.
+
+### Neu
+
+- **Aufgaben:** Machst du eine Aufgabe über mehrere Tage, zählt der nächste Termin ab dem Tag, an dem du den ersten Punkt der Checkliste abgehakt hast. Putzt du am Montag das Bad und am Freitag den Spiegel, ist es am nächsten Montag wieder fällig. Das gilt für „Nach Erledigung“ und für den Mindestabstand. Unter „Nächsten Termin zählen ab“ wählst du stattdessen den Abschluss.
+- **Aufgaben:** Offene Punkte der Checkliste zeigen, wann sie zuletzt dran waren, wenn das nach dem Beginn der letzten Runde war, zum Beispiel „Zuletzt vor 3 Tagen“.
+
 ## 0.89.3
 
 Eine Statistik für eure Einkäufe, ein ruhigerer Kochmodus und einfachere Seiten auf dem Handy. An Feiertagen begrüßt euch Alltagshub passend.

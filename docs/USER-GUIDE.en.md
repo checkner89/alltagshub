@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.89.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.89.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -334,6 +334,8 @@ Open **Tasks → ⋯ → Plan tasks**. The **Planning rules** are there too, und
 **Repeat after completion:** Under **Recurrence**, choose "After completion". Set after how many days, weeks or months the task is due again, counted from the day it was last completed. If it is done late, the next due date moves with it. **Start date** is the first due date; the task is planned on the first allowed weekday from its due date. While a due occurrence is still open, Alltagshub plans no further one. If you untick it again, the follow-up that was already planned disappears. Good for things like changing a filter or feeding the plants.
 
 **Minimum gap:** When a task is done earlier one week and later the next, two occurrences can follow each other quickly. Under **Recurrence** enter how many days should stay free after completion. Scheduling then takes the next allowed day. Without a value nothing changes.
+
+**Tasks over several days:** If a task has a checklist, "After completion" and the minimum gap count from the day you ticked the first point. Example: you clean the bathroom on Monday and the mirror on Friday. With seven days, the bathroom is due again next Monday, not on Friday. The next date is the day after completion at the earliest. If the last day should count, choose **Completion of the task** under **Count the next date from**. In the new round the mirror says, for example, "Last done 3 days ago". If it is still clean, just tick it.
 
 **Device as assignee:** Under **Scheduling rules → Assignee type**, choose "Device" instead of "Person", for example a robot vacuum, and pick the **Assigned device**. **Machine runtime (min)** records how long the device runs. **Human effort (min)** is the time a person still spends, such as clearing the floor. With 0 minutes nobody gets the task: it counts towards no time budget, does not show up as unassigned, and the plan shows the device name. With human effort, Alltagshub assigns that part to a person as usual. If the device is unavailable in Home Assistant, the assignment is kept and the task shows a note. The task is ticked off by hand or automatically through the device link (see below). Alltagshub does not start the device itself; use your own Home Assistant automation for that, see [Automation recipes](#automation-recipes).
 

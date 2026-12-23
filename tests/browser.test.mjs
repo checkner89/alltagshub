@@ -4580,6 +4580,37 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
 
 
 
+for(const lang of ['de','en','fr'])await test(lang+' 0.89 task over several days: choice of the counted day and hint at checklist points',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const words={de:['Zuletzt vor 3 Tagen','Beginn der Aufgabe','Abschluss der Aufgabe'],en:['Last done 3 days ago','Start of the task','Completion of the task'],fr:['Dernière fois il y a 3 jours','Début de la tâche','Fin de la tâche']}[lang];
+ try{
+  await page.goto(url);
+  await page.evaluate(async ({fixture,lang})=>{await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');
+   const task={...fixture.tasks[0],id:'bath',name:'Bathroom',planned:true,mode:'after',after_every:7,after_unit:'days',days:[0,1,2,3,4,5,6],checklist:['Shower','Mirror']},today=fixture.today;
+   const three=new Date(Date.parse(today)-3*86400000).toISOString().slice(0,10);
+   const row={...fixture.rows[0],id:'r-bath',task:'bath',name:'Bathroom',date:today,person:'p',done:false,skipped:false,checklist:['Shower','Mirror'],checklist_done:[],checklist_recent:{Mirror:three}};
+   const plain={...task,id:'plain',name:'Filter',checklist:[]},gap={...task,id:'gap',name:'Floor',mode:'weekly',count:1,every:1};
+   const data={...fixture,tasks:[task,plain,gap],rows:[row],calendar_rows:[row],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['configure','toggle','checklist_toggle']},self_person:'p'};
+   h.hass={user:{id:'days-test',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};return {items:[],total:0}}};
+   document.getElementById('mount').append(h);window.host=h},{fixture,lang});
+  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel;window.panel.openChecklists=['r-bath'];window.panel.tab='my-tasks';window.panel.render()});
+  const points=page.locator('[data-checklist-open="r-bath"] .task-checklist-items label');await points.first().waitFor();
+  const hint=points.nth(1).locator('.checklist-recent');await page.waitForFunction(text=>window.panel.shadowRoot.querySelector('.checklist-recent').innerText===text,words[0]);
+  assert.equal(await points.nth(0).locator('.checklist-recent').count(),0);assert.ok((await hint.boundingBox()).y>(await points.nth(1).locator('input').boundingBox()).y);
+  for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+  await page.evaluate(()=>window.panel.openSettings('edit-planning'));await page.locator('.planning-task').first().waitFor();
+  const from=id=>page.locator(`[data-field=count_from][data-id=${id}]`);
+  await page.locator('[data-settings-group="plan-bath"]>summary').click();assert.equal(await from('bath').inputValue(),'start');
+  await page.waitForFunction(([a,b])=>[...window.panel.shadowRoot.querySelectorAll('[data-field=count_from] option')].slice(0,2).map(x=>x.textContent).join()===[a,b].join(),words.slice(1));
+  await from('bath').selectOption('done');assert.equal(await page.evaluate(()=>window.panel.draft.tasks[0].count_from),'done');
+  assert.equal(await from('plain').count(),0,'without a checklist there is nothing to choose');
+  // With a fixed rhythm the choice belongs to the minimum gap.
+  assert.equal(await from('gap').count(),0);await page.locator('[data-settings-group="plan-gap"]>summary').click();const gap=page.locator('[data-field=min_gap_days][data-id=gap]');
+  await gap.fill('3');await gap.blur();await from('gap').waitFor();assert.equal(await gap.inputValue(),'3');await noOverflow(page);
+  await gap.fill('0');await gap.blur();await from('gap').waitFor({state:'detached'});
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
 for(const lang of ['de','en'])await test(lang+' 0.89 shorter pages: setting areas, planning list, one task page and the meal plan menu',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de';page.on('pageerror',e=>errors.push(e.message));
  try{

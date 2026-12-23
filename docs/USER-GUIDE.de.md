@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.89.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.89.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -334,6 +334,8 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 **Wiederholung nach Erledigung:** Unter **Wiederholung** gibt es „Nach Erledigung“. Du legst fest, nach wie vielen Tagen, Wochen oder Monaten die Aufgabe wieder fällig wird, gezählt ab dem Tag, an dem sie zuletzt erledigt wurde. Wird sie später erledigt, verschiebt sich auch die nächste Fälligkeit. **Startdatum** ist die erste Fälligkeit; geplant wird am ersten erlaubten Wochentag ab der Fälligkeit. Solange eine fällige Aufgabe offen ist, plant Alltagshub keine weitere ein. Nimmst du das Abhaken zurück, verschwindet die schon geplante Folgeaufgabe wieder. Gut geeignet für Dinge wie Filter wechseln oder Pflanzen düngen.
 
 **Mindestabstand:** Wird eine Aufgabe mal früher und mal später erledigt, kann die nächste sehr schnell folgen. Trage unter **Wiederholung** ein, wie viele Tage nach dem Erledigen mindestens frei bleiben sollen. Die Planung nimmt dann den nächsten erlaubten Tag. Ohne Eintrag bleibt alles wie bisher.
+
+**Aufgaben über mehrere Tage:** Hat eine Aufgabe eine Checkliste, zählen „Nach Erledigung“ und der Mindestabstand ab dem Tag, an dem du den ersten Punkt abgehakt hast. Beispiel: Du putzt am Montag das Bad und am Freitag den Spiegel. Bei sieben Tagen ist das Bad am nächsten Montag wieder fällig, nicht erst am Freitag. Der nächste Termin liegt frühestens am Tag nach dem Abschluss. Soll der letzte Tag zählen, wähle unter **Nächsten Termin zählen ab** den **Abschluss der Aufgabe**. In der neuen Runde steht am Spiegel zum Beispiel „Zuletzt vor 3 Tagen“. Ist er noch sauber, hakst du ihn einfach ab.
 
 **Gerät als Zuständiger:** Unter **Planungsregeln → Zuständigkeitsart** wählst du statt „Person“ auch „Gerät“, zum Beispiel einen Saugroboter, und darunter das **zuständige Gerät**. **Maschinenlaufzeit (Min.)** hält fest, wie lange das Gerät läuft. **Menschlicher Aufwand (Min.)** ist die Zeit, die trotzdem bei einer Person anfällt, etwa den Boden freiräumen. Bei 0 Minuten bekommt niemand die Aufgabe: Sie zählt bei keinem Zeitbudget, erscheint nicht als „nicht zugeteilt“, und im Plan steht der Gerätename. Mit menschlichem Aufwand verteilt Alltagshub diesen Teil wie gewohnt an eine Person. Ist das Gerät in Home Assistant nicht verfügbar, bleibt die Zuordnung erhalten und die Aufgabe zeigt einen Hinweis. Abgehakt wird die Aufgabe von Hand oder automatisch über die Geräteverknüpfung (siehe unten). Alltagshub startet das Gerät nicht selbst; dafür brauchst du eine eigene Automation in Home Assistant, siehe [Automationsrezepte](#automationsrezepte).
 

@@ -2,6 +2,15 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.89.4
+
+Tasks that take several days come back at the right time.
+
+### New
+
+- **Tasks:** If you do a task over several days, the next date counts from the day you ticked the first checklist point. Clean the bathroom on Monday and the mirror on Friday, and it is due again next Monday. This applies to "After completion" and to the minimum gap. Under "Count the next date from" you choose the completion instead.
+- **Tasks:** Open checklist points show when they were last done if that was after the last round started, for example "Last done 3 days ago".
+
 ## 0.89.3
 
 Statistics for your shopping, a calmer cooking mode and simpler pages on phones. On special days Alltagshub greets you to match.

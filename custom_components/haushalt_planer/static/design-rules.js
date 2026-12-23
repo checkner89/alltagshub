@@ -1049,6 +1049,7 @@ export const KITCHEN081_CSS = `
 :host main .task-checklist-count{font-variant-numeric:tabular-nums;flex:none;color:var(--muted);font-weight:600}
 :host main .task-checklist-items:not(#x){padding:0;margin:0;border-top:1px solid var(--line)}
 :host main .task-checklist-items>label:not(#x){display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;margin:0;overflow-wrap:anywhere}
+:host main .task-checklist-items .checklist-recent:not(#x){display:block;margin:2px 0 0;font-size:13px;color:var(--muted)}
 :host main .task-checklist-items>label>input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
 :host main .task-workspace-actions>button[data-action=catalog]:not(#x){border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:650}
 :host .r5-settings-switcher>summary::before{content:none!important;display:none!important}
@@ -1301,7 +1302,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.89.3 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.89.4 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1459,7 +1460,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.89.3: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.89.4: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2091,7 +2092,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.89.3: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.89.4: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}

@@ -147,6 +147,9 @@ def validated(data,scope,current,today):
                 if x.get('backlog_archived') is True: row['backlog_archived']=True
                 row['priority']=clean_priority(x.get('priority','normal')); row['project']=clean_project(x.get('project','')); row['checklist']=clean_checklist(x.get('checklist',[])); row['checklist_done']=clean_checklist(x.get('checklist_done',[]))
                 check(set(row['checklist_done'])<=set(row['checklist']))
+                if x.get('checklist_days'):
+                    check(isinstance(x['checklist_days'],dict) and set(x['checklist_days'])<=set(row['checklist_done']))
+                    row['checklist_days']={k:day(v).isoformat() for k,v in x['checklist_days'].items()}
                 for k in ('manual','manual_date','skipped','one_time','event_created'):
                     if k in x: row[k]=flag(x[k])
                 if 'postponed_from' in x:

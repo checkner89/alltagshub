@@ -1,8 +1,8 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {readPhoto} from './photo-text.js?v=0.89.3';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.89.3';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.89.3';
+import {readPhoto} from './photo-text.js?v=0.89.4';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.89.4';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.89.4';
 const installed=new WeakSet();
 const records=new WeakMap();
 const TEMPLATES=[['oil','Ölwechsel','Oil change',12,15000],['inspection','Inspektion','Service inspection',24,30000],['mot','Hauptuntersuchung (TÜV)','Roadworthiness test',24,0],['tyres','Reifenwechsel','Tyre change',6,0],['brake_fluid','Bremsflüssigkeit','Brake fluid',24,0]];

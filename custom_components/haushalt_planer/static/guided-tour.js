@@ -1,9 +1,9 @@
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.89.3';
-import {firstStepsActive,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.89.3';
-import {tourText} from './guided-tour-copy.js?v=0.89.3';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.89.4';
+import {firstStepsActive,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.89.4';
+import {tourText} from './guided-tour-copy.js?v=0.89.4';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
-const TOUR_RELEASE='0.89.3';
+const TOUR_RELEASE='0.89.4';
 const steps={
  dashboardDay:['dashboard','.workspace-greeting,.dashboard-hero,.experience-today-tasks,.pageintro','Dein Tag','Your day','Hier siehst du, was heute fällig ist. Spätere Aufgaben findest du unter Aufgaben.','See what is due today. Find later tasks in Tasks.',''],
  dashboardOpen:['dashboard','.experience-today-tasks,.studio-card,.dashboard-card','Direkt öffnen','Open directly','Über die Karte öffnest du die passende Liste.','Open the relevant list from its card.',''],
