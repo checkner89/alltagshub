@@ -106,7 +106,7 @@ function number(parent,label,value,min=0,step='1'){
 function button(parent,label,fn,primary=false){
  const el=node(parent,'button',label,primary?'hp-primary':'');el.type='button';el.onclick=fn;return el;
 }
-function unitName(unit,t){
+export function unitName(unit,t){
  return unit==='piece'?t('Stk.','pcs'):unit==='pack'?t('Packung','pack'):unit;
 }
 function localDate(s){return String(s||'').replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$3.$2.$1')}
@@ -695,7 +695,7 @@ export function installHouseholdTools(Panel,lang){
   maintenance:t('Gerätekosten und Dokumente','Appliance costs and files'),finance:t('Jahresvergleich, Projekte und Belege','Year comparison, projects and receipts')};
  Panel.prototype.render=function(...args){
   const result=render.apply(this,args),area=this.tab==='inventory'?'maintenance':this.tab;
-  if(!Object.hasOwn(names,area)||this.activeDialog||!this.data?.access||this.data.access.restricted||this.accessGate||this.accessAdmin||this.accessPersonal||this.demoActive||this.platformPanel||this.wizard||this.privateDraft||this.recipeEditing||this.mealDraft||this.maintenanceDraft||this.inventoryDraft||this.data.preferences?.[area+'_enabled']===false||this.getAttribute('data-device-mode')==='kiosk')return result;
+  if(!Object.hasOwn(names,area)||this.activeDialog||!this.data?.access||this.data.access.restricted||this.accessGate||this.accessAdmin||this.accessPersonal||this.demoActive||this.platformPanel||this.wizard||this.privateDraft||this.recipeEditing||this.recipeCooking||area==='recipes'&&this.recipeCurrent?.()||this.mealDraft||this.maintenanceDraft||this.inventoryDraft||this.data.preferences?.[area+'_enabled']===false||this.getAttribute('data-device-mode')==='kiosk')return result;
   const root=this.shadowRoot,main=root.querySelector('main');
   if(!main||main.querySelector('[data-household-tools]'))return result;
   node(root,'style',HOUSEHOLD_PLANNING_CSS);

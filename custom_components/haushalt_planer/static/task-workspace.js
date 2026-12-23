@@ -261,7 +261,7 @@ export function installTaskWorkspace(Panel,locale){
    shell.className='r5-settings-nav';menu.className='r5-settings-switcher';choices.className='r5-settings-choices';
    const items=Array.from(tabs.querySelectorAll('button[data-action]')),active=items.find(b=>b.classList.contains('active'));
    summary.textContent=active?.textContent?.trim()||t('Bereich wählen','Choose section');summary.setAttribute('aria-label',t('Einstellungsbereich','Settings section')+': '+summary.textContent);
-   for(const item of items){const selected=item===active;item.setAttribute('aria-pressed',String(selected));const choice=item.cloneNode(true);choice.setAttribute('aria-pressed',String(selected));choice.textContent=(selected?'✓ ':'')+item.textContent.trim();choices.append(choice)}
+   for(const item of items){const selected=item===active;item.setAttribute('aria-pressed',String(selected));const choice=item.cloneNode(true);choice.setAttribute('aria-pressed',String(selected));choice.textContent=item.textContent.trim();choice.classList.remove('active');if(selected)choice.setAttribute('aria-current','page');choices.append(choice)}
    menu.append(summary,choices);tabs.before(shell);shell.append(tabs,menu);
    menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){e.preventDefault();e.stopPropagation();menu.open=false;summary.focus()}});
    menu.addEventListener('click',e=>{if(e.target.closest('button'))menu.open=false});

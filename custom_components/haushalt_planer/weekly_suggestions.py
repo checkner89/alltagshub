@@ -3,7 +3,7 @@ from collections import defaultdict, Counter
 from datetime import date,timedelta
 from fractions import Fraction
 from math import ceil
-from .ingredients import UNITS, YIELD, recipe_ingredients
+from .ingredients import UNITS, recipe_base, recipe_ingredients
 from .meals import meal_week, clean_servings, SLOTS, cooking_servings
 from .planner import on_vacation
 from .kitchen_foods import food_resolver
@@ -11,8 +11,7 @@ from .recipe_library import recipe_minutes, key as label_key
 from .pantry import ingredient_key
 
 def _requirements(recipe, servings, base_override=0,resolve=lambda name,food_id='':name):
-    base = YIELD.fullmatch(recipe.get("yield", ""))
-    original = int(base[1]) if base and 1 <= int(base[1]) <= 100 else base_override
+    original = recipe_base(recipe) or base_override
     if type(original) is not int or not 1 <= original <= 100:
         return {}, 1
     scale = Fraction(round(servings * 6), original * 6)
@@ -60,8 +59,7 @@ def clean_rules(value):
 def recipe_cost(recipe, servings, base_override=0):
     cents=recipe.get('estimated_cost_cents')
     if type(cents) is not int or cents<=0: return None
-    base=YIELD.fullmatch(recipe.get('yield',''))
-    original=int(base[1]) if base and 1<=int(base[1])<=100 else base_override
+    original=recipe_base(recipe) or base_override
     if type(original) is not int or not 1<=original<=100: return None
     return ceil(Fraction(cents*round(servings*6),original*6))
 

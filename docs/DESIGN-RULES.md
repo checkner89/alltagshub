@@ -69,10 +69,12 @@ One format, made by `displayDate`, `displayMonth`, `displayDateTime` and `format
 
 ## Page header
 
-Every page uses the same header, built by `page-head.js`: title and one sentence left, then secondary actions, the page settings (gear) and the primary action last on the right. On phones the actions form one row below the title.
+Every page uses the same header, built by `page-head.js`: title and one sentence left, then secondary actions, the page settings (gear) and the primary action last on the right. On phones a single action becomes a round 44 px icon button in the title line (plus or pencil, the text stays as its accessible name). Several actions form one row below the title.
 
 - One primary action per page. Its label is a plus and the thing it creates, for example **+ Recipe** or **+ Reminder**.
 - Page switches such as Progress and Rewards sit below the header, never inside it.
+- Rarely used links (`data-page-more`, tools, related areas) and a single quiet button move into the **⋯** menu next to the gear. `page-head.js` does this for every page.
+- An empty page shows its first step in the empty state only, not a second time in the header.
 - Do not style page headers per module.
 
 ## Menus
@@ -82,15 +84,28 @@ One menu for the whole app, built by `menu-ui.js` and first used in the calendar
 - The trigger is a 44 px **⋯** button with an accessible name. The menu is a rounded surface with a soft shadow.
 - Every entry has an icon, a label on one line and a 44 px row. Deleting comes last, in red and after a line.
 - In lists the most common action stays visible as a button. Everything else moves behind **⋯**.
+- The section switcher of the settings on phones is the same floating list, with a tick on the current section. It never pushes the page down.
 - Escape and a tap outside close it, focus returns to the trigger. No chevrons inside or beside it.
 
 ## Disclosures
 
-A disclosure on the page is a card with a 52 px header row. Inside a card it is a quiet box with a 44 px row. Both show the chevron on the right.
+A disclosure on the page is a card with a 52 px header row. Inside a card it is a quiet box with a 44 px row. Both share one type size (15 px on the page, 13 px inside a card), weight 600, ink colour and a 10 px gap to the chevron on the left.
 
 ## App frame (desktop)
 
 The brand sits at the top of the sidebar: logo and name on the sidebar surface, the same width as the sidebar and divided from the content by the same line. The top bar belongs to the content and holds only page actions (+, light or dark, more). Collapsed, the sidebar is 64px wide and shows the logo alone, so the brand stays visible. The collapse toggle sits at the bottom of the sidebar, not as the first list entry. Phones keep the top bar with logo and the menu drawer. With the Home Assistant sidebar docked, the panel's own menu button is hidden.
+
+## Cooking mode
+
+Only the current step and the ingredients are open. Step durations are offered as a button under the step. A running timer stays next to the step. Everything else is folded under **Timer** and **More functions**. The bottom bar is hidden on phones.
+
+## Calendar switcher
+
+Week, Month, List and Filter are four equal fields of one segmented control. Filter opens a panel below, active filters show as a count.
+
+## Charts
+
+One measure at a time, one scale, one colour. Every chart has a tooltip for touch and keyboard and a table with the same values (`fuel-chart.js`).
 
 ## Meal plan
 

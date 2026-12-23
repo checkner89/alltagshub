@@ -46,7 +46,7 @@ export function compile(raw){
   const when=core.match(/^(until|from|Through|Cancel by|Suggested|Move to|Expenses compared with) ((?:\p{L}{2,12}\.?,? )?\d.{0,24})$/u)||core.match(/^(Expenses compared with) (\p{L}{3,12}\.? \d{4})$/u);if(when&&start(when[1])!==null)return start(when[1])+(piece(when[2],true)??when[2]);
   const next=core.match(/^(.+\.) Next due on (.+)\.$/);if(next&&start('Next due on')!==null)return (exact(next[1])??next[1])+' '+start('Next due on')+(piece(next[2],true)??next[2])+(next[2].endsWith('.')?'':'.');
   // Greeting with a name: only the greeting is ours.
-  const hello=core.match(/^(Good (?:morning|afternoon|evening|night)|Hello|Hi), (.+)$/);if(hello&&strings.has(hello[1]))return strings.get(hello[1])+', '+hello[2];
+  const hello=core.match(/^(Good (?:morning|afternoon|evening|night)|Hello|Hi|(?:Merry|Happy) [^,]+), (.+)$/);if(hello&&strings.has(hello[1]))return strings.get(hello[1])+', '+hello[2];
   const stripped=core.replace(/[\s:·…]+$/,'');if(stripped!==core&&strings.has(stripped))return strings.get(stripped)+core.slice(stripped.length);
   const lower=core.charAt(0).toLowerCase()+core.slice(1),upper=core.charAt(0).toUpperCase()+core.slice(1);
   if(lower!==core&&strings.has(lower)){const v=strings.get(lower);return v.charAt(0).toUpperCase()+v.slice(1)}

@@ -30,6 +30,7 @@ const GROUPS=[
 const ENTRIES=[
  ['modules','[data-pref="planned_time"]','Geplante Zeit eingeben','Enter planned time','dauer minuten schätzung duration'],
  ['modules','[data-pref="actual_time"]','Tatsächliche Zeit erfassen','Track actual time','dauer stoppuhr duration'],
+ ['modules','[data-pref="seasonal_greetings"]','Saisonale Begrüßungen','Seasonal greetings','weihnachten neujahr ostern advent feiertag christmas new year easter'],
  ['shopping','','Supermarkt hinzufügen','Add a supermarket','laden markt geschäft rewe edeka aldi lidl dm store shop',"shopping_enabled"],
  ['progress','[data-progress-mode]','Modus der Erfolgswelt','Progress mode','spiel gamification motivation family game','challenges_enabled'],
  ['progress','[data-pref="level_step"]','Hubits für die nächste Stufe','Hubits for the next level','level punkte points','challenges_enabled'],

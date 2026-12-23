@@ -1997,7 +1997,7 @@ async def ws_dashboard(hass,connection,msg):
             try:
                 if profile['role'] in policy.RESTRICTED: raise PermissionError()
                 original=rt['data']
-                read=p.get('op') in ('view','file','recipe','shortlist')
+                read=p.get('op') in ('view','file','recipe','shortlist','stats')
                 data=original if read else deepcopy(original)
                 result=await hass.async_add_executor_job(household_tools.shared,data,p,dt_util.now().date(),user,
                     connection.user.name or '',preferences(data))

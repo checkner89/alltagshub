@@ -125,6 +125,11 @@ class PlannerTests(unittest.TestCase):
         self.data['weeks']={(self.week-timedelta(days=7)).isoformat():[row(-1)],self.week.isoformat():[row(0),row(1)]}
         planner.ensure(self.data,self.week); self.assertTrue(self.data['weeks'][(self.week-timedelta(days=7)).isoformat()][0]['skipped'])
 
+    def test_seasonal_greetings_are_on_until_switched_off(self):
+        self.assertTrue(planner.preferences({})['seasonal_greetings'])
+        self.assertFalse(planner.clean_preferences({'seasonal_greetings':False})['seasonal_greetings'])
+        with self.assertRaises(ValueError): planner.clean_preferences({'seasonal_greetings':'no'})
+
     def test_overdue_policy_validation(self):
         task={**self.data['tasks'][0],'overdue_policy':'skip'}
         _,tasks=planner.clean(self.data['people'],[task],self.week)

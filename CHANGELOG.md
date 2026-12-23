@@ -17,6 +17,9 @@ The Android app is now all of Alltagshub. Connect it once with your Home Assista
 - **Android app:** Get one notification a day with your tasks and dinner if you like, and put a widget with tasks and shopping on your home screen.
 - **Android app:** Share a note from another app and choose which lines go on the shopping list.
 - **Android app:** Find start area, daily overview, tools and sign out under "App settings" in the menu of Alltagshub.
+- **Start page:** On special days Alltagshub greets you to match, for example "Merry Christmas, Alex" or "Happy New Year, Alex". Easter, Advent and more are included. Turn it off under Settings → General → Modules & time tracking.
+- **Shopping list:** The new shopping statistics show where you bought what, what a purchase costs on average and what items cost per piece, kilo or litre. They use all confirmed receipts, older ones included.
+- **Vehicles:** A chart shows consumption, price and cost for the last twelve months. The start page gets the widget "Fuel history".
 
 ### Improved
 
@@ -26,11 +29,23 @@ The Android app is now all of Alltagshub. Connect it once with your Home Assista
 - **Phones:** On very narrow phones the labels in the bottom bar no longer break inside a word.
 - **Android app:** New design in the Alltagshub colours, in light and dark. The back gesture closes what is open and then leads to the home page.
 - **Finance:** If you connect a bank account from the app, the browser leads you back to the app afterwards.
+- **Cooking mode:** The current step and the ingredients take centre stage. Start times from the step right there, everything else is folded.
+- **Recipes:** Importing from Mela, Paprika and Tandoor compares with your recipes and adds new ones only, even when a recipe came in another way before.
+- **Recipes:** Alltagshub also recognises the original servings from statements such as "for 4 people" in the recipe. The import dialog is clearer on phones.
+- **Tasks:** Ticking the last point of a checklist completes the task.
+- **Calendar:** The filter is the fourth field next to week, month and list.
+- **All pages:** On phones single buttons sit next to the title as a round symbol, rare actions are in the three-dot menu.
+- **Settings:** The section switcher on phones is now a proper dropdown list.
+- **Pantry:** The block "Continue in the kitchen" is gone.
 
 ### Fixed
 
 - **Receipts:** If the optional AI answers with prices in euros instead of cents, all items are kept.
 - **Languages:** Texts with a name or a date, such as who completed a task or when it is due next, are now translated in French, Dutch, Polish, Danish, Spanish, Italian and Swedish too.
+- **Start page:** Events are easy to read again in the coloured today card.
+- **Vehicles:** Maintenance buttons sit on the right on phones and no longer squash the text.
+- **Tasks:** Overdue tasks no longer break the text inside a word on phones.
+- **Statistics:** Folded rows use the same type everywhere.
 
 ### Under the hood
 

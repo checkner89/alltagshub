@@ -2,7 +2,9 @@
 
 Version 0.90.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
-**Settings:** When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
+**Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
+
+**Settings:** On a phone you switch sections with the list at the top, a tick marks the current one. When there are unsaved changes, choose **Discard** or **Save changes**. Discard keeps you in the selected settings area. In the shopping list, open the list selector to change aisle order or manage lists.
 
 The global add menu and the Tasks module open the same task editor. Calendar task filters are People, Rooms and Focus.
 
@@ -302,7 +304,7 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 
 **Rooms:** Settings → General → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms. For a task, select one or more rooms under Rooms (optional). The task is scheduled once and appears in filters for every selected room.
 
-**Tasks:** Home → Tasks. Create a task (also as a household member without HA admin rights; children, guests and displays cannot create tasks, device links stay with admins) with title, description, room, priority and optional checklist. Completing a task with open checklist points asks first and checks them too; undoing reopens them. Choose a one-off or recurring task; set days, duration and assignment as needed. Automatic allocation considers configured availability and time budgets. In Calendar or My tasks, mark tasks complete, reschedule or reassign if your role permits. Planned and actual time can be tracked separately.
+**Tasks:** Home → Tasks. Create a task (also as a household member without HA admin rights; children, guests and displays cannot create tasks, device links stay with admins) with title, description, room, priority and optional checklist. Completing a task with open checklist points asks first and checks them too; undoing reopens them. It also works the other way: ticking the last open point completes the task. Choose a one-off or recurring task; set days, duration and assignment as needed. Automatic allocation considers configured availability and time budgets. In Calendar or My tasks, mark tasks complete, reschedule or reassign if your role permits. Planned and actual time can be tracked separately.
 
 ![Tasks – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks.png)
 ![Weekly plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar.png)
@@ -337,8 +339,8 @@ Open **My tasks → Plan tasks**. The inbox collects unassigned tasks. Add an es
 
 **Everyday → Calendar** shows the week as a date strip with arrows and **Today**, then the week's school breaks and holidays (or the next ones), then the days with events, meals and tasks, and the week summary at the end. Tap a date to show only that day; **Whole week** shows all days again.
 
-- Use **Filters** to choose a person, room, focus, entry type, task status, visibility, calendar and search text. **Apply** confirms your selection. **Discard** closes the draft. **Reset** immediately clears all active filters. The count shows how many criteria apply. Events without a visibility label appear only under **All**. The person filter uses calendar assignments. Search checks event titles.
-- **Week**, **Month** and **List** share one navigation bar. Lists use the events already loaded for the selected week. Month loads events for the whole date range. **Filters → More views** holds **By source**, **People**, **Free time**, **Transport** and **Plan tasks**. Free time still considers hidden events. The ellipsis menu next to the title refreshes the view, imports an event (in Month and the family views) or opens **Calendar settings**. Overdue tasks show **Catch up** with Reschedule, Redistribute and Skip.
+- **Filter** sits to the right of **List**. Use it to choose a person, room, focus, entry type, task status, visibility, calendar and search text. **Apply** confirms your selection. **Discard** closes the draft. **Reset** immediately clears all active filters. The count shows how many criteria apply. Events without a visibility label appear only under **All**. The person filter uses calendar assignments. Search checks event titles.
+- **Week**, **Month**, **List** and **Filter** share one navigation bar. Lists use the events already loaded for the selected week. Month loads events for the whole date range. **Filters → More views** holds **By source**, **People**, **Free time**, **Transport** and **Plan tasks**. Free time still considers hidden events. The ellipsis menu next to the title refreshes the view, imports an event (in Month and the family views) or opens **Calendar settings**. Overdue tasks show **Catch up** with Reschedule, Redistribute and Skip.
 
 **Calendar planning:** **Month** shows linked HA appointments across complete calendar weeks. On small screens the days are stacked. Open a day to see all its events, or select **+** to prepare a draft. In **People**, each household member has a column. Under **Assign calendars to people**, assign one or more calendars and save the selection. Assignments apply to your HA account. The week view still includes tasks and meals; private family entries are not automatically copied to other calendars.
 
@@ -458,6 +460,8 @@ Item details including notes are stored locally without passwords or session cre
 
 **Shopping budget:** At the bottom of the shopping page, enter the amount after shopping, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. The price estimate is shown separately from confirmed expenses. Children, guests and displays do not see the budget.
 
+**Shopping statistics:** Right below the shopping budget you see where you bought what and how much a purchase cost on average. Choose **This month**, **3 months** or **12 months**. Alltagshub shows spending, number of purchases, the average per purchase, spending per month, stores and items with their average price per piece, pack, kilo or litre. Sort items by spending or frequency. Under **Purchases** you unfold every receipt with its items. It uses all confirmed receipts and logged amounts, older ones included. Items exist only for purchases with a receipt. The evaluation runs in your Home Assistant. Children, guests and displays do not see it.
+
 ### Import data
 
 Under **Settings → Import data** you can bring data over from other tools:
@@ -503,13 +507,13 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 ![Meal plan in the mobile month view](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meal-month-mobile.png)
 
-Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action.
+Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action. Cooking mode shows the current step with the ingredients below, or beside it on wide screens. When a step names a duration, start the timer right there, for example with **15 min start**. Your own times are under **Timer**. **More functions** holds keep screen awake, voice command, pantry consumption and your devices.
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
 
 The **Import** button opens a bounded dialog; close with Close or Escape. An active or paused import continues to show progress and resume actions in the existing area.
 
-**Mela:** Select a `.melarecipe` or `.melarecipes` file under Import → Mela file. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
+**Mela:** Select a `.melarecipe` or `.melarecipes` file under Import → Mela file. Optionally include images. Limits: 500 MiB per file and 2,000 recipes; oversized or unsupported images are omitted. Alltagshub compares the file with your recipes and adds new ones only. A recipe counts as existing when it has the same Mela ID or when title and ingredients, title and link, or ingredients and steps match. Your changes to existing recipes stay. Two recipes with the same title and different ingredients both stay. The import report counts added, existing and skipped content. Export recipes to Mela files as needed. There is no live synchronization. A paused import can only resume within the current tab while the session is available.
 
 **Import website file:** Save a recipe page as HTML (or export its Schema.org Recipe data as JSON-LD). Select the file under Kitchen → Recipes → Import → Website. The limit is 2 MiB and exactly one structured recipe per file. Title, ingredients, instructions, original yield, times, category and source link if available become an editable draft. Review all fields, especially servings, before saving. A local file brings no picture. Alternatively select Import website URL under Website and confirm retrieval of a public HTTPS address. Home Assistant retrieves the page without cookies or sign-in. It also downloads the recipe picture named in the page (public HTTPS, JPEG, PNG or WebP up to 8 MiB, stored as JPEG); if that fails, the text import still works. The import follows up to three redirects, for example from shared short links; every hop is checked again. Private network addresses, http, non-standard ports, redirect loops and pages over 2 MiB are rejected; use the final URL or a local HTML file if needed. File import is processed locally in the browser. 
 
@@ -517,7 +521,7 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 
 ![Import options for Mela, website, PDF and photo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-import-mobile.png)
 
-**Servings:** For a new recipe, specify its unambiguous original yield. In the detail view use serving controls to select the target yield, including fractions such as 2 ⅓. Original quantities stay unchanged. Review ingredients without recognizable quantities manually. Check off ingredients, start cooking mode or schedule the recipe using the selected yield.
+**Servings:** For a new recipe, specify its unambiguous original yield. If it is missing, Alltagshub recognises a clear statement in the recipe, for example "for 4 people" in the title. If there is none, choose the number once under **How many servings is the recipe for?**. In the detail view use serving controls to select the target yield, including fractions such as 2 ⅓. Original quantities stay unchanged. Review ingredients without recognizable quantities manually. Check off ingredients, start cooking mode or schedule the recipe using the selected yield.
 
 **Instructions:** Each non-empty line in the recipe editor is automatically displayed as a numbered step. Enter one step per line without manual numbering. Cooking mode follows the same order.
 
@@ -585,6 +589,7 @@ Use the **Customize page** gear to reorder the vehicle overview, maintenance and
 - **Add a vehicle:** name, number plate and fuel (petrol, diesel, electric, LPG, CNG, hydrogen). Optionally pick an odometer sensor from Home Assistant, for example from your car maker's integration. Alltagshub then shows the odometer live.
 - **Add a fuel up:** date, odometer, quantity, amount, full or partial fill, optionally station and note. Consumption is calculated from full tank to full tank. Partial fills count towards the next full fill. Mark a vehicle's first fill as **First fill**. The card shows odometer, average consumption, cost of the last twelve months and average price.
 - **Maintenance:** templates for oil change, service inspection, roadworthiness test, tyre change and brake fluid. Each item can be due by months, kilometres or both. The next due date follows from the last time it was done. Up to 30 days or 1,000 km before, it shows **Due soon**, after that **Overdue**. Due items also appear under **Notifications**. **Done** takes today's date and the current odometer.
+- **History:** A chart shows **Consumption**, **Price** or **Cost** for the last twelve months. Tap a point or bar for the exact value. **Values as a table** lists all numbers. Consumption appears after three full fill ups, the others after two fuel ups. The start page has the same chart as the widget **Fuel history**, where you choose vehicle and chart.
 - **Finance:** With the finance module on, turn on **Also book fuel ups in a finance book** per vehicle. When you add a fuel up you pick one of your finance books; it is booked there as an expense in the category Car.
 - **Permissions:** All household members can add fuel ups and mark maintenance as done. Adding vehicles, editing and deleting entries is for administrators.
 
@@ -1377,6 +1382,12 @@ In Projects, search project and task names and use Open, Overdue, Due today, Uns
 
 Open **Task for today**, enter a title, and select **Tomorrow** if needed. The actual due date is displayed. Enter or Save submits the task for the selected date. Project, assignment and title remain intact when switching dates. More details still opens the full editor. Today remains the default.
 
+### Seasonal greetings
+
+On special days the start page greets you to match, for example with "Merry Christmas, Alex" or "Happy New Year, Alex". This covers New Year, Valentine’s Day, Easter, Pentecost, Halloween, the Sundays of Advent, St Nicholas Day, Christmas (24 to 26 December) and New Year’s Eve, also in the child views. On all other days it stays with "Good morning", "Hello" and "Good evening".
+
+To turn it off for the whole household: **Settings → General → Modules & time tracking → Seasonal greetings**.
+
 ### Seasonal themes
 
 Under Settings → General → Design & colours you find **Seasonal themes**: Christmas, New Year’s Eve, Winter, Easter and Summer. Every preview shows the theme's own motif in its real colours, and the chosen one is also marked "✓ Active". All themes work with Light, Dark or System.
@@ -1421,7 +1432,7 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 ![Points and goals on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-goals-polish-mobile.png)
 
 
-**Cooking voice commands:** Tap Voice command and allow the microphone if needed. Say Next, Back, Start timer, Timer 5 minutes (1–60), or Stop timer. Listening begins only when tapped; browser speech recognition may use external services. If unavailable, all navigation and timer controls remain accessible by buttons.
+**Cooking voice commands:** Open **More functions**, tap Voice command and allow the microphone if needed. Say Next, Back, Start timer, Timer 5 minutes (1–60), or Stop timer. Listening begins only when tapped; browser speech recognition may use external services. If unavailable, all navigation and timer controls remain accessible by buttons.
 
 
 **Paprika and Tandoor import:** Select the export file in recipe import. Individual JSON/GZIP recipes, JSON recipe collections and ZIP archives with up to two nested archive levels are supported. Explicitly referenced photos inside the archive may be imported; external image URLs are not fetched. Size limits and an import report protect against malformed archives.
@@ -1430,7 +1441,7 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 **My cooking journal:** Open a recipe and choose Show notes or + Cooking note. Create, edit or delete multiple personal notes. They are tied to your signed-in HA account, stored separately on the HA server, and excluded from shared recipe files and household backups.
 
 
-**Pantry consumption while cooking:** In cooking mode choose Review consumption. Alltagshub scales unambiguously matched ingredients to the chosen servings and suggests lots (earliest best-before date first). Review shortfalls and ambiguous ingredients, select the lots actually used and confirm Record cooking & deduct selection. Stock changes require a fresh preview. The shopping list is not changed. You can still record cooking history alone.
+**Pantry consumption while cooking:** In cooking mode choose Review consumption under **More functions**. Alltagshub scales unambiguously matched ingredients to the chosen servings and suggests lots (earliest best-before date first). Review shortfalls and ambiguous ingredients, select the lots actually used and confirm Record cooking & deduct selection. Stock changes require a fresh preview. The shopping list is not changed. You can still record cooking history alone.
 
 
 **Batch cooking and leftovers:** Plan a recipe with extra servings to prepare. In a later meal, choose the original batch under Leftovers / batch cooking. Available portions are validated; ingredients are counted only for the original cooking meal. Delete or replan linked leftovers before deleting the original batch. Check storage and food safety yourself; the plan is not a claim about safe storage duration. Copies and weekly templates create independent meals.

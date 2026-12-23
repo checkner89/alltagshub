@@ -15,6 +15,25 @@ UNITS.update({'oz':('g',Decimal('28.349523125')),'lb':('g',Decimal('453.59237'))
               'us tsp':('ml',Decimal('4.92892159375'))})
 PATTERN=re.compile(r'^\s*(\d{1,7}(?:[.,]\d{1,6})?)\s+(kg|g|ml|l|stück|stk\.?|pieces?)\s+(.+?)\s*$',re.I)
 YIELD=re.compile(r'^\s*(?:(?:für|for|serves)\s+)?(\d{1,3})\s*(?:portion(?:en)?|servings?|person(?:en)?|people|persons?)?\s*$',re.I)
+_RANGE=re.compile(r'\d+\s*(?:[-–—]|bis|to)\s*\d+',re.I)
+_ABOUT=r'(?:(?:ca\.?|circa|etwa|about|approx\.?)\s+)?'
+_PEOPLE=r'(?:portion(?:en)?|person(?:en)?|servings?|people|persons?)(?![a-zäöüß])'
+_NAMED=re.compile(r'(?:(?<![a-zäöüß])(?:für|for|serves|ergibt|makes)\s+'+_ABOUT+r'([0-9]{1,3})\s+'+_PEOPLE+r'|(?<![a-zäöüß])serves\s+'+_ABOUT+r'([0-9]{1,3})(?![0-9])|(?<![a-zäöüß])(?:portionen|personen|servings|serves)\s*:\s*'+_ABOUT+r'([0-9]{1,3})(?![0-9]))',re.I)
+_LOOSE=re.compile(r'(?<![0-9.,/])([0-9]{1,3})\s+'+_PEOPLE,re.I)
+
+def recipe_base(recipe):
+    """How many servings a recipe is written for, 0 when it does not say so clearly. Same rules as recipe-yield.js."""
+    def single(text,*patterns):
+        clean=_RANGE.sub(' ',text)
+        found={int(next(g for g in m.groups() if g)) for p in patterns for m in p.finditer(clean)}
+        number=found.pop() if len(found)==1 else 0
+        return number if 1<=number<=100 else 0
+    text=str(recipe.get('yield') or '').strip()
+    exact=YIELD.fullmatch(text)
+    if exact: return int(exact[1]) if 1<=int(exact[1])<=100 else 0
+    if text: return single(text,_NAMED,_LOOSE)
+    # Without a statement of its own, only one clear mention in the recipe counts. Two different numbers stay open.
+    return single('\n'.join(str(recipe.get(k) or '') for k in ('title','text','ingredients','notes')),_NAMED)
 
 def parse_line(line):
     m=PATTERN.fullmatch(line)
@@ -59,8 +78,7 @@ def ingredient_report(data,start,day=None):
         r=recipes.get(meal['recipe_id'])
         if not r:
             missing_recipes.append(meal['title']); continue
-        base=YIELD.fullmatch(r.get('yield',''))
-        original=int(base[1]) if base and 1<=int(base[1])<=100 else meal.get('base_servings',0)
+        original=recipe_base(r) or meal.get('base_servings',0)
         if type(original) is not int or not 1<=original<=100:
             manual.append({'recipe':r['title'],'line':'Portionsangabe / servings: '+r.get('yield','')}); continue
         scale=Decimal(round(cooking_servings(meal)*6))/Decimal(original*6)

@@ -17,6 +17,9 @@ Die Android-App ist jetzt der ganze Alltagshub. Du verbindest sie einmal mit dei
 - **Android-App:** Auf Wunsch bekommst du eine Mitteilung am Tag mit Aufgaben und Abendessen. Ein Widget zeigt Aufgaben und Einkauf auf dem Startbildschirm.
 - **Android-App:** Teile eine Notiz aus einer anderen App und wähle, welche Zeilen auf die Einkaufsliste kommen.
 - **Android-App:** Startbereich, Tagesüberblick, Werkzeuge und Abmelden findest du unter „App-Einstellungen“ im Menü von Alltagshub.
+- **Startseite:** An besonderen Tagen begrüßt dich Alltagshub passend, zum Beispiel mit „Frohe Weihnachten, Alex“ oder „Frohes neues Jahr, Alex“. Ostern, Advent und weitere Anlässe sind dabei. Ausschalten kannst du das unter Einstellungen → Allgemein → Module & Zeiterfassung.
+- **Einkaufsliste:** Die neue Einkaufsstatistik zeigt, wo ihr was gekauft habt, was ein Einkauf im Schnitt kostet und was Artikel je Stück, Kilo oder Liter kosten. Sie nutzt alle bestätigten Bons, auch ältere.
+- **Fahrzeuge:** Ein Diagramm zeigt Verbrauch, Preis und Kosten der letzten zwölf Monate. Für die Startseite gibt es das Widget „Tankverlauf“.
 
 ### Verbessert
 
@@ -26,12 +29,24 @@ Die Android-App ist jetzt der ganze Alltagshub. Du verbindest sie einmal mit dei
 - **Handy:** Auf sehr schmalen Handys brechen die Beschriftungen der unteren Leiste nicht mehr mitten im Wort um.
 - **Android-App:** Neue Gestaltung in den Farben von Alltagshub, hell und dunkel. Die Zurück-Geste schließt, was offen ist, und führt dann zur Startseite.
 - **Finanzen:** Wenn du ein Bankkonto aus der App heraus verbindest, führt dich der Browser danach zurück zur App.
+- **Kochmodus:** Im Mittelpunkt stehen der aktuelle Schritt und die Zutaten. Zeiten aus dem Schritt startest du direkt dort, alles andere ist eingeklappt.
+- **Rezepte:** Der Import aus Mela, Paprika und Tandoor gleicht mit euren Rezepten ab und nimmt nur neue auf, auch wenn ein Rezept vorher auf anderem Weg dazukam.
+- **Rezepte:** Alltagshub erkennt die Originalmenge auch aus Angaben wie „für 4 Personen“ im Rezept. Der Importdialog ist auf dem Handy übersichtlicher.
+- **Aufgaben:** Hakst du den letzten Punkt einer Checkliste ab, ist die Aufgabe erledigt.
+- **Kalender:** Der Filter sitzt als viertes Feld neben Woche, Monat und Liste.
+- **Alle Seiten:** Auf dem Handy sitzen einzelne Knöpfe als rundes Symbol neben dem Titel, Seltenes steckt im Drei-Punkte-Menü.
+- **Einstellungen:** Die Bereichsauswahl auf dem Handy ist jetzt eine richtige Auswahlliste.
+- **Vorräte:** Der Block „Weiter in der Küche“ ist weg.
 
 ### Behoben
 
 - **Kassenbon:** Antwortet die optionale KI mit Preisen in Euro statt in Cent, bleiben alle Artikel erhalten.
 - **Sprachen:** Texte mit einem Namen oder Datum, zum Beispiel wer eine Aufgabe erledigt hat oder wann sie wieder fällig ist, sind jetzt auch auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch übersetzt.
 - **Level:** Der Text zu einem neuen Haushaltslevel ist sprachlich korrigiert.
+- **Startseite:** Termine sind in der farbigen Heute-Karte wieder gut lesbar.
+- **Fahrzeuge:** Die Knöpfe bei Wartungen stehen auf dem Handy rechts und quetschen den Text nicht mehr.
+- **Aufgaben:** Bei überfälligen Aufgaben bricht der Text auf dem Handy nicht mehr mitten im Wort um.
+- **Statistiken:** Aufklappbare Zeilen haben überall die gleiche Schrift.
 
 ### Technisches
 

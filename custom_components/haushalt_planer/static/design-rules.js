@@ -2107,6 +2107,123 @@ export const POLISH088_CSS=String.raw`
 :host main>.progress-detail:not(#x#y){margin:0 0 12px;padding:0 16px;border:1px solid var(--line);background:var(--surface)}
 :host main .experience-next .workspace-row-copy>small:not(#x#y){max-width:none}
 :host .today-meal-card>.today-meal-copy>.person-stack:not(#x#y){margin-bottom:8px}
+/* Calendar switcher: the filter is the last field next to Week, Month and List. Its panel opens below. */
+:host main .calendar .calendar-view-toolbar:has(>.calendar-event-filter):not(#x#y#z){--strip:min(100%,calc(var(--fields,4)*124px));--field:calc((var(--strip) - 8px)/var(--fields,4));display:block!important;position:relative}
+:host main .calendar .calendar-view-toolbar:has(>.calendar-event-filter)>.calendar-event-views:not(#x#y#z){box-sizing:border-box;width:var(--strip);height:52px;padding-inline-end:calc(var(--field) + 4px)!important;flex-wrap:nowrap!important}
+:host main .calendar .calendar-view-toolbar:has(>.calendar-event-filter)>.calendar-event-views>button:not(#x#y#z){flex:1 1 0!important;padding-inline:4px!important;white-space:nowrap}
+:host main .calendar .calendar-view-toolbar>.calendar-event-filter:not(#x#y#z){position:static;width:auto;margin:0!important;padding:0!important}
+:host main .calendar .calendar-view-toolbar>.calendar-event-filter[open]:not(#x#y#z){margin-top:12px!important}
+:host main .calendar .calendar-view-toolbar>.calendar-event-filter>summary:not(#x#y#z){position:absolute;top:4px;left:calc(var(--strip) - var(--field) - 4px);box-sizing:border-box;width:var(--field);height:44px;min-height:44px!important;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px!important;border-radius:12px!important;background:transparent;color:var(--muted);font-size:var(--fs-label,13px);font-weight:600;white-space:nowrap}
+:host main .calendar .calendar-view-toolbar>.calendar-event-filter>summary:not(#x#y#z)::after{content:none!important;display:none!important}
+:host main .calendar .calendar-view-toolbar>.calendar-event-filter[open]>summary:not(#x#y#z){background:var(--surface);color:var(--ink);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 12%,transparent)}
+:host main .calendar .calendar-event-filter>summary svg{flex:none;width:20px;height:20px}
+:host main .calendar .calendar-event-filter>summary .calendar-filter-count{display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--onaccent,#fff);font-size:12px;line-height:1}
+@media(max-width:760px){
+ :host main .calendar .calendar-view-toolbar:has(>.calendar-event-filter):not(#x#y#z){--strip:100%}
+ :host main .calendar .calendar-view-toolbar:has(>.calendar-event-filter)>.calendar-event-views:not(#x#y#z){height:56px}
+ :host main .calendar .calendar-view-toolbar>.calendar-event-filter>summary:not(#x#y#z){height:48px;min-height:48px!important;flex-direction:column;gap:3px;font-size:12px;line-height:1.15}
+ :host main .calendar .calendar-event-filter>summary .calendar-filter-count{position:absolute;top:2px;inset-inline-end:calc(50% - 24px)}
+}
+/* Cooking mode: the step, then the ingredients. Everything else waits closed below. */
+:host main.workspace-main:has(>.cook-mode)>.recipe-toolbar:not(#x#y){display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;padding:0;border:0;background:none;box-shadow:none}
+:host main .cook-toolbar small{color:var(--muted);font-size:var(--fs-label,13px);font-weight:600}
+:host main .cook-mode:not(#x#y){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+:host main .cook-mode>:is(section,details):not(#x#y){margin:0;padding:16px;border:1px solid var(--line);border-radius:var(--radius-card,16px);background:var(--surface);box-shadow:none}
+:host main .cook-main:not(#x#y){display:grid;gap:12px}
+:host main .cook-main>*:not(#x#y#z){margin:0}
+:host main .cook-main h2:not(#x#y){font-size:var(--fs-title,18px);line-height:1.3;text-wrap:balance}
+:host main .cook-progress{display:flex;align-items:center;gap:12px}
+:host main .cook-progress progress{flex:1;min-width:0}
+:host main .cook-progress strong{font-size:var(--fs-label,13px);color:var(--muted);font-variant-numeric:tabular-nums}
+:host main .cook-main .cook-step:not(#x#y){font-size:clamp(20px,5.2vw,28px);line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+:host main .cook-navigation:not(#x#y){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:4px}
+:host main .cook-navigation button:not(#x#y){width:100%;min-height:52px;margin:0}
+:host main .cook-main .cook-done:not(#x#y){width:100%;min-height:44px;border-radius:999px}
+:host main .cook-main{scroll-margin-top:136px}
+:host main .cook-suggestions{display:flex;flex-wrap:wrap;gap:8px}
+:host main .cook-suggestions button:not(#x){min-height:44px;margin:0}
+:host main .cook-extra:not([open]):not(#x#y){padding-block:0}
+:host main .cook-extra>summary:not(#x#y){display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;font-weight:600;color:var(--ink)}
+:host main .cook-extra[open]>summary:not(#x#y){margin-top:-12px}
+:host main .cook-extra>*+*:not(summary):not(#x#y){margin-top:12px}
+:host main .cook-more>section:not(#x#y){padding:12px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+:host main .kitchen-voice{display:grid;justify-items:start;gap:6px}
+:host main .experience-cook-timer .experience-quick:not(#x#y){display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0}
+:host main .experience-cook-timer .experience-quick>select:not(#x#y){flex:0 1 120px;width:auto;min-height:44px;margin:0}
+:host main .experience-cook-timer button:not(#x#y){border-radius:999px}
+:host main .experience-cook-timer .experience-quick>button:not(#x#y){flex:1 1 140px;margin:0;overflow-wrap:normal}
+:host main .experience-cook-timer [hidden]:not(#x#y){display:none!important}
+:host main .experience-timer-number:not(#x){font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ /* Cooking needs the whole screen. The way back is the button at the top. */
+ :host([data-cooking]) .mobile-dock:not(#x#y){display:none!important}
+ :host main .cook-main>.cook-navigation:not(#x#y#z){position:sticky;bottom:0;z-index:2;margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface)}
+}
+@media(min-width:900px){
+ :host main .cook-mode:not(#x#y){grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+ :host main .cook-mode>.cook-ingredients:not(#x#y){grid-column:2;grid-row:1/span 4}
+ :host main .cook-mode>:not(.cook-ingredients):not(#x#y){grid-column:1}
+}
+/* Plus and minus stay in the middle of their circle, whatever padding other buttons have. */
+:host main .portion-controls button:not(#x#y#z){display:grid;place-items:center;box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0!important;line-height:0}
+:host main .portion-original{display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--line);font-weight:600;font-size:var(--fs-label,13px)}
+:host main .portion-original select{width:100%;min-height:44px}
+/* Page head: the dots stand next to the gear. */
+:host main .pageintro>.page-more:not(#x#y#z){order:2;align-self:center;margin:0}
+:host main .pageintro:not(.calendar-pageintro)>.page-more~.page-studio-actions:not(#x#y#z),:host main .pageintro:not(.calendar-pageintro):has(>.page-more)>.page-studio-actions:not(#x#y#z){order:3}
+/* A single page action on phones: a round button in the title line instead of a lonely second row. */
+:host main .page-action-icon{display:none}
+@media(max-width:760px){
+ :host main .pageintro:has(>.page-more)>.page-actions:not(#x#y#z){order:4}
+ :host main .pageintro>.page-actions.page-single:not(#x#y#z){order:1;flex:0 0 auto;align-self:center}
+ :host main .page-single button:not(#x#y#z#w){display:grid;place-items:center;width:44px!important;min-width:44px;height:44px;padding:0!important;border-radius:999px!important}
+ :host main .page-single .page-action-icon{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ :host main .page-single .page-action-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* Section switcher of the settings: a floating list like every other menu, the current section with a tick. */
+:host .r5-settings-switcher:not(#x){position:relative}
+:host .r5-settings-switcher>summary:not(#x#y){min-height:52px;padding:0 16px;border:1px solid var(--btn-line);border-radius:14px;background:var(--surface);font-size:var(--fs-body,15px);font-weight:600}
+:host .r5-settings-switcher[open]>summary:not(#x#y){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+:host .r5-settings-switcher>.r5-settings-choices:not(#x#y#z){position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:40;display:grid;gap:0;margin:0;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+:host .r5-settings-switcher:not([open])>.r5-settings-choices:not(#x#y#z){display:none}
+:host .r5-settings-choices>button:not(#x#y#z#w){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:0;padding:8px 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font-size:var(--fs-body,15px);font-weight:500;text-align:start}
+:host .r5-settings-choices>button:not(#x#y#z#w):hover{background:var(--tonal)!important}
+:host .r5-settings-choices>button[aria-pressed=true]:not(#x#y#z#w){background:var(--accent-soft)!important;font-weight:600}
+:host .r5-settings-choices>button[aria-pressed=true]:not(#x#y#z#w)::after{content:'';flex:none;width:6px;height:11px;margin:-3px 4px 0 0;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+:host main .settings-category:not(#x#y){font-size:var(--fs-label,13px);font-weight:600;letter-spacing:normal;text-transform:none;color:var(--muted)}
+:host main .vehicles-view>.vehicle-switch:not(#x#y){margin:0}
+/* Folded rows of a page share one type size, weight and distance to the arrow. */
+:host main>:is(.points-help,.progress-detail,.experience-disclosure):not(#x#y#z){padding-block:0;padding-inline:16px}
+:host main>:is(.points-help,.progress-detail,.experience-disclosure)[open]:not(#x#y#z){padding-bottom:16px}
+:host main>:is(.points-help,.progress-detail,.experience-disclosure)>summary:not(#x#y#z){display:flex;align-items:center;gap:10px;min-height:52px;padding:0;margin:0;font-size:var(--fs-body,15px);line-height:1.35;font-weight:600;letter-spacing:normal;color:var(--ink)}
+:host main>:is(.points-help,.progress-detail,.experience-disclosure)>summary:not(#x#y#z)::before{margin:0}
+:host main .page-more>summary:not(#x#y#z#w){border:1px solid var(--btn-line)!important;background-color:var(--surface)!important}
+/* File buttons look like every other button. The file name appears once there is one. */
+:host .localized-file-control:not(#x){display:grid;gap:6px;margin:0}
+:host .localized-file-control .localized-file-trigger:not(#x){justify-content:center;box-sizing:border-box;width:100%;min-height:44px;padding:8px 18px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:var(--surface);font-size:var(--fs-body);font-weight:600;text-align:center;overflow-wrap:anywhere}
+:host .localized-file-control .localized-file-trigger:not(#x):hover{background:var(--soft)}
+:host .localized-file-control:not([data-chosen])>.localized-file-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:host .localized-file-control>.localized-file-name{text-align:center;font-size:var(--fs-label,13px)}
+/* The import window keeps clear of the status bar and the home indicator. */
+:host dialog.experience-import-dialog:not(#x){inset-block:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-bottom,0px));margin:auto;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+:host dialog.experience-import-dialog>.head{padding:12px 16px;margin:0;align-items:center}
+:host dialog.experience-import-dialog>.head h2:focus{outline:none}
+:host dialog.experience-import-dialog .experience-import-body{padding:0 16px}
+:host dialog.experience-import-dialog .recipe-import-option:not(#x){display:grid;gap:8px;margin:0;padding:16px 0}
+:host dialog.experience-import-dialog .recipe-import-option:first-child:not(#x){border-top:0}
+:host dialog.experience-import-dialog .recipe-import-option>:is(button,label):not(#x){margin:0;width:100%;max-width:100%}
+:host dialog.experience-import-dialog .recipe-import-option>.import-options:not(#x){display:flex;align-items:center;gap:12px;min-height:44px;padding:0}
+:host dialog.experience-import-dialog .recipe-import-option>small:empty{display:none}
+/* Overdue row that also needs a decision: the text keeps the full width on phones, the buttons follow on the right. */
+@media(max-width:600px){
+ :host main .task:has(>.task-overdue):has(>.claim-button):not(#x#y){flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
+ :host main .task:has(>.task-overdue):has(>.claim-button)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
+ :host main .task:has(>.task-overdue):has(>.claim-button)>.task-overdue:not(#x#y){order:2}
+ :host main .task:has(>.task-overdue):has(>.claim-button)>.claim-button:not(#x#y){order:3}
+}
+:host main .calendar .calendar-view-toolbar .calendar-event-views>button .calendar-label-short:not(#x#y){font-size:12px!important}
+/* On the tinted card of today, events and meals stand on a plain surface. */
+:host main .week-grid>.current-day :is(.calendar-event,.agenda-meal):not(#x){background:var(--surface)}
 @media(min-width:601px){
  :host main .day-card .task>:is(.draghandle,.task-options,.claim-button):not(#x#y){align-self:flex-start}
  :host main .day-card .task>.draghandle:not(#x#y){min-height:44px;display:inline-grid;place-items:center}

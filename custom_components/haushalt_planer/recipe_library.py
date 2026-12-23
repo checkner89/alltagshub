@@ -3,6 +3,7 @@ import json, zipfile, unicodedata, re, io, base64, posixpath
 from uuid import uuid4
 from collections import Counter
 from datetime import date
+from .ingredients import recipe_base
 from .recipes import clean_recipe,MAX_ENTRY,MAX_EXPANDED,MAX_LIBRARY
 from .recipe_media import REF
 from .recipe_import_formats import decode_document,document_recipes,map_recipe
@@ -155,6 +156,8 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
     result=[]; previews={}
     for r in matches[page*PAGE:(page+1)*PAGE]:
         row={k:r[k] for k in ('id','title','categories','yield','totalTime','favorite')}; row['images']=[]
+        # The list knows the servings too when only the text of the recipe names them.
+        if not row['yield'] and (servings:=recipe_base(r)): row['yield']=str(servings)
         for field in ('tags','cookbooks','tools','rating','cooked_dates'):
             if field in r: row[field]=r[field]
         if thumbnails:
@@ -228,18 +231,43 @@ def save_recipe(data,payload,media):
     else:
         uid=uuid4().hex; items.append({'id':uid,'mela_id':uid,**out})
 
+def recipe_marks(recipe):
+    """Marks that tell whether two recipes are the same one, whatever way they came in.
+
+    A title alone is never enough: two different pancake recipes both stay."""
+    text=lambda field: key(' '.join(str(recipe.get(field) or '').split()))
+    title,ingredients,steps,link=text('title'),text('ingredients'),text('instructions'),text('link').rstrip('/')
+    marks=set()
+    if title and ingredients: marks.add(('title',title,ingredients))
+    if title and link: marks.add(('link',title,link))
+    if title and steps and not ingredients: marks.add(('steps',title,steps))
+    if ingredients and steps: marks.add(('content',ingredients,steps))
+    return marks
+
 def import_archive(data,file,media,keep_images,progress):
     items=data.setdefault('recipes',[]); known={r['mela_id']:r for r in items}
+    marked={mark:r for r in reversed(items) for mark in recipe_marks(r)}
     report={'added':0,'duplicates':0,'skipped_images':0,'skipped_recipes':0,'restored_images':0,'errors':[]}
     def add(value):
         if not isinstance(value,dict): raise ValueError('Ungültiges Rezept.')
         source=value.get('id')
         if not isinstance(source,str) or not source.strip() or len(source)>2000: raise ValueError('Mela-Rezept-ID fehlt oder ist ungültig.')
         existing=known.get(source); item=existing if existing is not None else clean_recipe({**{k:v for k,v in value.items() if k not in ('ha_device_links','ha_recipe_actions')},'images':[]})
+        marks=set() if existing else recipe_marks(item)
+        twin=next((marked[mark] for mark in sorted(marks) if mark in marked),None)
+        if twin is not None:
+            # Already there through another way, such as a website, a text or another app.
+            # A recipe without an outside origin takes this id, so later edits do not bring it in again.
+            if twin['mela_id']==twin['id']: twin['mela_id']=source
+            known[source]=existing=twin
+            # Own photos stay as they are; only a recipe without any gets the ones from the file.
+            if twin['images']: report['duplicates']+=1; return
+            item=twin
         photos=value.get('images',[])
         if not isinstance(photos,list): raise ValueError('Ungültige Rezeptbilder.')
         if existing is None and len(items)>=MAX_LIBRARY: raise ValueError('Maximal 2000 Rezepte möglich.')
-        if existing: report['duplicates']+=1
+        if existing:
+            report['duplicates']+=1
         for img in photos:
             if not keep_images or len(item['images'])>=10:
                 report['skipped_images']+=1; continue
@@ -250,6 +278,7 @@ def import_archive(data,file,media,keep_images,progress):
                 if existing: report['restored_images']+=1
         if not existing:
             new={'id':uuid4().hex,'mela_id':source,**item}; items.append(new); known[source]=new; report['added']+=1
+            for mark in marks: marked.setdefault(mark,new)
     def error(name,err):
         report['skipped_recipes']+=1
         if len(report['errors'])<20: report['errors'].append(str(name)[-120:]+': '+str(err)[:160])

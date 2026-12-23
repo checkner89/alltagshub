@@ -1,6 +1,7 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
 import {readPhoto} from './photo-text.js?v=0.90.0';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.90.0';
 import {displayDate,formatVisibleDates} from './design-system.js?v=0.90.0';
 const installed=new WeakSet();
 const records=new WeakMap();
@@ -287,13 +288,25 @@ function spritmonitorPanel(p,t,r,box,v){
  body.append(button(p,t('Spritmonitor trennen','Disconnect Spritmonitor'),async()=>{if(!await p.confirmDialog(t('Spritmonitor trennen und Token löschen?','Disconnect Spritmonitor and delete the token?')))return;try{r.sm=await sm(p,{action:'disable'});r.remote=null}catch(e){r.error=e.message||String(e)}p.render()},'danger'));
 }
 
+function historySection(p,t,r,v){
+ const box=el(p,'section',null,'fuel-history'),metric=FUEL_METRICS.includes(r.metric)?r.metric:'consumption',labels=fuelLabels(t);
+ const head=el(p,'div',null,'head');head.append(el(p,'h2',t('Verlauf','History')));box.append(head);
+ const pick=el(p,'div',null,'segmented');pick.setAttribute('role','group');pick.setAttribute('aria-label',t('Diagramm wählen','Choose chart'));
+ for(const key of FUEL_METRICS){const b=button(p,key==='cost'?t('Kosten','Cost'):labels[key],()=>{r.metric=key;p.render()});b.dataset.fuelMetricChoice=key;b.setAttribute('aria-pressed',String(key===metric));pick.append(b)}
+ box.append(pick);
+ const rows=fuelSeries(v,metric,p.data.today);
+ if(rows.length>1){const total=el(p,'p',null,'fuel-total');total.append(el(p,'strong',fuelFormat(p,v,metric).value(fuelSummary(v,metric,rows))),el(p,'small',metric==='cost'?t('in den gezeigten Monaten','in the months shown'):t('im Schnitt der gezeigten Tankungen','average of the fuel ups shown')));box.append(total)}
+ box.append(fuelChart(p,t,v,metric));if(rows.length>1)box.append(fuelTable(p,t,v,metric));
+ return box;
+}
+
 function render(p,t,main){
  const r=record(p),list=p.data.vehicles||[];
  for(const node of [...main.children])if(!node.matches('nav,aside,.workspace-sidebar,.device-tools,.device-settings,.notice,.error,style'))node.remove();
  const view=el(p,'div',null,'vehicles-view');
  const intro=el(p,'div',null,'pageintro'),copy=el(p,'div');copy.append(el(p,'h2',t('Fahrzeuge','Vehicles')),el(p,'p',''));intro.append(copy);
  const head=el(p,'div',null,'head');
- if(admin(p))head.append(button(p,t('Fahrzeug anlegen','Add vehicle'),()=>{r.draft={kind:'vehicle',fuel:'petrol'};p.render()}));
+ if(admin(p)&&list.length){const add=button(p,t('Fahrzeug anlegen','Add vehicle'),()=>{r.draft={kind:'vehicle',fuel:'petrol'};p.render()});add.dataset.pageMore='';add.dataset.menuIcon='add';head.append(add)}
  if(!r.vehicle||!list.some(v=>v.id===r.vehicle))r.vehicle=list[0]?.id||'';
  const v=list.find(x=>x.id===r.vehicle);
  if(v)head.append(button(p,t('+ Tankung','+ Fuel up'),()=>{r.draft={kind:'fuel',date:p.data.today,fill:'full'};p.render()},'active'));
@@ -314,6 +327,7 @@ function render(p,t,main){
  card.append(metrics);
  if(admin(p))spritmonitorPanel(p,t,r,card,v);
  view.append(card);
+ if(v.fuelings.length)view.append(historySection(p,t,r,v));
  const services=el(p,'section',null,'vehicle-services');const sh=el(p,'div',null,'head');sh.append(el(p,'h2',t('Wartung','Maintenance')));
  if(admin(p))sh.append(button(p,t('+ Wartungspunkt','+ Maintenance item'),()=>{r.draft={kind:'service',interval_months:12,interval_km:0};p.render()}));
  services.append(sh);
@@ -343,7 +357,7 @@ function render(p,t,main){
  view.append(log);main.append(view);formatVisibleDates(view);
 }
 
-export const VEHICLES_CSS=String.raw`
+export const VEHICLES_CSS=FUEL_CHART_CSS+String.raw`
 .vehicles-view{display:grid;gap:16px}
 .vehicles-view>section{margin:0}
 .vehicle-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-top:12px}
@@ -352,6 +366,8 @@ export const VEHICLES_CSS=String.raw`
 .vehicle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .vehicle-row>div:first-child{display:grid;gap:4px;min-width:0;flex:1 1 200px}.vehicle-row small{color:var(--muted)}
 .vehicle-row-actions,.vehicle-actions,.vehicle-chips{display:flex;flex-wrap:wrap;gap:8px}
+.vehicle-row-actions{justify-content:flex-end}
+@media(max-width:600px){.vehicle-services .vehicle-row{flex-wrap:wrap}.vehicle-services .vehicle-row>div:first-child{flex-basis:100%}.vehicle-services .vehicle-row-actions{width:100%}}
 .vehicle-actions{margin-top:16px}.vehicle-chips{margin-bottom:12px}
 .vehicle-overdue{color:var(--danger)!important;font-weight:650}.vehicle-soon{color:var(--warning,var(--ink))!important;font-weight:650}
 .vehicle-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
@@ -360,7 +376,7 @@ export const VEHICLES_CSS=String.raw`
 .vehicle-switch{display:flex;flex-wrap:wrap;gap:4px}
 .vehicles-empty{text-align:center;padding:clamp(20px,5vw,36px)}
 .vehicle-card>.head,.vehicle-services>.head,.vehicle-log>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.vehicle-card>.head h2,.vehicle-services>.head h2,.vehicle-log>.head h2{margin:0}
+.vehicle-card>.head h2,.fuel-history>.head h2,.vehicle-services>.head h2,.vehicle-log>.head h2{margin:0}
 `;
 
 export function installVehiclesUI(Panel,lang){
