@@ -2819,7 +2819,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    const slot=page.locator('.meal-people');await slot.waitFor();assert.deepEqual(await slot.locator('.person-stack').evaluateAll(n=>n.map(x=>x.getAttribute('aria-label'))),de?['Kocht: Sam','Isst mit: Alex, Sam']:['Cooking: Sam','Eating: Alex, Sam']);
    if(width>1000){const tops=await page.locator('.meal-workspace').evaluate(n=>[n.querySelector('.meal-day'),n.querySelector('.meal-workspace-side>*')].map(x=>x.getBoundingClientRect().top));assert.ok(Math.abs(tops[0]-tops[1])<=1,JSON.stringify(tops))}
    await noOverflow(page);
-   await page.evaluate(()=>{const p=window.panel;p.shoppingSource='local';p.tab='shopping';p.render()});await page.locator('.shopping-budget').waitFor();
+   await page.evaluate(()=>{const p=window.panel;p.shoppingSource='local';p.tab='shopping';p.render()});await page.locator('.shopping-budget:not(.shopping-stats)').waitFor();
    // Every card keeps its distance, also right after shopping mode was switched on.
    const between=()=>page.evaluate(()=>{const m=window.panel.shadowRoot.querySelector('main'),budget=m.querySelector('.shopping-budget').getBoundingClientRect(),done=[...m.querySelectorAll('.shopping-completed-stack')].at(-1).getBoundingClientRect(),last=[...m.children].slice(0,[...m.children].indexOf(m.querySelector('.shopping-budget'))).reverse().find(n=>n.getClientRects().length);return {gap:Math.round(budget.top-Math.max(done.bottom,getComputedStyle(last).position==='sticky'?done.bottom:last.getBoundingClientRect().bottom)),before:last.className,radius:getComputedStyle(m.querySelector('.shopping-budget')).borderRadius}});
    const normal=await between();assert.ok(normal.gap>=12,JSON.stringify(normal));
