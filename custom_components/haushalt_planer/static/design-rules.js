@@ -66,6 +66,8 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary)[disabled]{opacity:.45;cursor:not-allowed}
 :host :is(main,dialog,nav,aside,header) :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px;box-shadow:none}
 :host .recipe-search-field:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+/* The frame around icon and field shows the focus. A second ring inside it would be one too many. */
+:host main .recipe-search-field>input:not(#x#y):is(:focus,:focus-visible){outline:none!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){:host *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 :host :is(main,dialog) :is(button[data-action*="delete"],button[data-action*="remove"],button.danger){color:var(--danger)}
 :host :is(main,dialog) :is(button[data-action*="delete"],button[data-action*="remove"],button.danger):is(:not([class]),[class=""],.danger):not(#x){background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}

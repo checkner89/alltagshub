@@ -5265,4 +5265,17 @@ for(const lang of ['de','en'])await test(lang+' 0.89.5 price and vehicle stories
  }finally{await page.close()}
 });
 
+// The frame around the magnifier and the field is the focus ring. The field itself must not add a second one.
+for(const scheme of ['light','dark'])await test('recipe search shows a single focus ring '+scheme,async()=>{
+ const page=await browser.newPage({viewport:{width:1100,height:800},colorScheme:scheme});
+ try{
+  await openSettingsPanel(page,'de',{recipes_enabled:true});await page.evaluate(()=>{window.panel.data.recipes=[{id:'r',name:'Pfannkuchen',ingredients:[],instructions:'',tags:[]}];window.panel.render()});
+  await route(page,'recipes');const field=page.locator('.recipe-search-field'),input=field.locator('input');await input.click();
+  const rings=()=>field.evaluate(n=>{const i=n.querySelector('input'),f=getComputedStyle(n),g=getComputedStyle(i);return {frame:f.outlineStyle!=='none'&&parseFloat(f.outlineWidth),field:g.outlineStyle==='none'?0:parseFloat(g.outlineWidth),shadow:g.boxShadow,border:parseFloat(g.borderTopWidth)}});
+  const mouse=await rings();assert.ok(mouse.frame>=2,'the frame shows the focus');assert.deepEqual([mouse.field,mouse.shadow,mouse.border],[0,'none',0]);
+  await input.press('Shift+Tab');await page.keyboard.press('Tab');const keys=await rings();assert.ok(keys.frame>=2);assert.equal(keys.field,0);
+  if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+scheme+'.png',clip:{x:0,y:0,width:1100,height:500}});
+ }finally{await page.close()}
+});
+
 await browser.close();await new Promise(r=>server.close(r))}
