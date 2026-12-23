@@ -1562,7 +1562,7 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
    await item.nth(1).evaluate(x=>x.closest('.hp-receipt-items').scrollIntoView());await shot('receipt-review-mobile');
    await main.locator('textarea').fill(text);await main.getByText(t('Entwurf aus Text erstellen','Make draft from text')).click();await main.getByText(t('1 Artikel erkannt.','1 item found.'),{exact:false}).waitFor();
    await head.click();await article.fill('400123');await main.getByRole('button',{name:/^(Zuordnen|Match) · /}).click();
-   // Safari reports the changed number only after the tap. The chosen product stays all the same.
+   // The tap itself ends the edit. Safari drops it when the button changes meanwhile, and the choice stays after a later change.
    await article.dispatchEvent('change');assert.equal(await main.locator('.hp-receipt-item select').last().inputValue(),'p1');
    await main.getByText(t('Einkauf bestätigen','Confirm purchase')).click();
    await page.waitForFunction(()=>window.toolsCalls.some(x=>x.op==='checkout'&&x.cents===230&&x.adjustment===-10&&x.lines[0].product_id==='p1'&&x.lines[0].code==='400123'&&x.note==='REWE'&&x.date==='2026-11-28'&&Number(x.lines[0].quantity)===2));

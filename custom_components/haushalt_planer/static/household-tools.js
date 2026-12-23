@@ -347,7 +347,7 @@ function openTools(panel,t,area,title,lang,initial=0){
     const article=field(fold,t('Artikelnummer (optional)','Article number (optional)'),'text',item.code||''),code=()=>article.value.replace(/\s/g,'');article.inputMode='numeric';article.maxLength=20;article.autocomplete='off';
     const product=picker(fold,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
     const suggest=button(fold,'',()=>{chosen=true;product.value=suggest.dataset.product;suggest.hidden=true;show();product.focus()});
-    // What someone chose stays. Safari reports a changed field only after the tap on the button.
+    // What someone chose stays, also when a field changes later.
     let chosen=false;product.addEventListener('change',()=>{chosen=true;suggest.hidden=true});
     // A number this shop printed before brings back the name and product that were confirmed then.
     let read=name.value;
@@ -357,7 +357,8 @@ function openTools(panel,t,area,title,lang,initial=0){
      if(chosen){show();return}
      const {known,suggestion}=receiptMatch(name.value,store.value||market.value,d.products||[],d.aliases);
      product.value=known?.id||'';suggest.hidden=!suggestion;
-     if(suggestion){suggest.dataset.product=suggestion.id;suggest.textContent=t('Zuordnen','Match')+' · '+suggestion.name}
+     // Leaving a field runs this while the button is already pressed. Safari drops the tap when its text is replaced then.
+     if(suggestion){const text=t('Zuordnen','Match')+' · '+suggestion.name;suggest.dataset.product=suggestion.id;if(suggest.textContent!==text)suggest.textContent=text}
      show();
     }
     function show(){
