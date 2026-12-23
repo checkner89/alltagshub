@@ -6,7 +6,7 @@ const RARE='[data-household-tools],.org-related-link,[data-page-more],[data-hous
 const SKIP='.settings-pageintro,.calendar-pageintro,.private-focus-intro,.custom-page-hero';
 function pageHead(p,t){
  const root=p.shadowRoot,main=root?.querySelector('main');if(!main||p.activeDialog)return;
- const intro=main.querySelector(':scope>.pageintro,:scope>.organization-view>.pageintro,:scope>.vehicles-view>.pageintro');
+ const intro=main.querySelector(':scope>.pageintro,:scope>.organization-view>.pageintro,:scope>:is(.vehicles-view,.care-view)>.pageintro');
  if(!intro||intro.matches(SKIP)||intro.querySelector(':scope>.page-actions'))return;
  // The switch between two related pages belongs under the title, not above it.
  const before=intro.previousElementSibling;if(before?.matches('section.segmented'))intro.after(before);

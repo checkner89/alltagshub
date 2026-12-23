@@ -1102,7 +1102,7 @@ function workspaceSidebar(p,t,main,demo=false){
  group(t('Alltag','Everyday'),['dashboard','my-tasks',demo?'tasks':'catalog',demo?'calendar':'week','search','notifications']);
  group(t('Küche & Einkauf','Kitchen & shopping'),['shopping','meals','recipes','pantry']);
  group(t('Zuhause','Home'),['maintenance','projects','inventory','vehicles','finance']);
- group(t('Familie','Family'),['family','people-view','challenges','rewards','stats']);
+ group(t('Familie','Family'),['family','medicine','people-view','challenges','rewards','stats']);
  group(t('Meine Seiten','My pages'),[...items.keys()].filter(k=>k.startsWith('mypage')));
  group(t('Verwaltung','Manage'),['edit-ai']);
  const rest=[...items.keys()].filter(k=>!used.has(k)&&!['edit-general','settings'].includes(k));

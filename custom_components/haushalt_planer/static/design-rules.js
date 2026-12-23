@@ -464,6 +464,13 @@ export const STUDIO_CSS = String.raw`
 :host .studio-row{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:4px 0;flex-wrap:wrap}
 :host .studio-row .workspace-row-check{flex:none}
 :host .studio-row-copy{display:grid;gap:1px;min-width:0;flex:1}
+/* A small card needs its width for the title, not for the symbol. */
+:host .studio-widget[data-studio-size=s] .studio-widget-head .studio-widget-icon{display:none}
+:host .studio-widget[data-studio-size=s] .studio-widget-head h3{overflow-wrap:break-word;word-break:normal;hyphens:auto}
+:host .studio-widget[data-studio-size=s] .studio-widget-head .studio-open:not(#x){margin-inline-end:-10px;border-color:transparent}
+:host .studio-row-action:not(#x){flex:none;min-height:44px;padding:0 14px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:transparent;color:var(--ink);font-size:var(--fs-label,13px)}
+:host .studio-row-actions{display:flex;flex-wrap:wrap;gap:8px}
+:host .studio-share .studio-progress{width:100%;margin-top:4px}
 :host .studio-row-copy strong{font-size:var(--fs-body,15px);font-weight:600;line-height:1.3}
 :host .studio-row-copy small{color:var(--muted);font-size:var(--fs-caption,13px)}
 :host .studio-task.done .studio-row-copy strong{color:var(--muted);text-decoration:line-through}
@@ -2369,6 +2376,111 @@ ${REWARD089_CSS}
 :host header>button[data-action=menu]:not(#x#y),:host header .header-more>summary:not(#x#y){background:transparent;border-color:transparent;box-shadow:none}
 @media(hover:hover){:host header>button[data-action=menu]:not(#x#y):hover,:host header .header-more>summary:not(#x#y):hover,:host header .workspace-header-theme:not(#x#y):hover{background:var(--tonal)}}
 :host header .header-more[open]>summary:not(#x#y){background:var(--tonal)}
+/* Medicines, and the settings for the display in a room. */
+:host main .care-view{display:grid;gap:16px;min-width:0}
+:host main .care-view>:is(section,.pageintro,.segmented,p):not(#x#y){margin:0}
+:host main .care-section{display:grid;gap:0;padding:16px;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface)}
+:host main .care-section>h2:not(#x#y){margin:0 0 4px;font-size:var(--fs-title,18px)}
+:host main .care-section>.caption:not(#x#y){margin:8px 0}
+:host main .care-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-width:0;padding:12px 0}
+:host main .care-row+.care-row{border-top:1px solid var(--line)}
+:host main .care-time{flex:none;min-width:48px;font-size:var(--fs-body,15px);font-weight:600;font-variant-numeric:tabular-nums}
+:host main .care-copy{display:grid;gap:2px;flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+:host main .care-copy strong{font-size:var(--fs-body,15px);font-weight:600}
+:host main .care-copy small{color:var(--muted);font-size:var(--fs-label,13px);line-height:1.4}
+:host main .care-copy small.care-late:not(#x){color:var(--warning-ink,var(--danger));font-weight:600}
+:host main .care-row.is-done :is(strong,.care-time){color:var(--muted);font-weight:500}
+:host main .care-actions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+:host main .care-row>button{margin-inline-start:auto}
+:host main :is(.care-given,.care-log){flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host main .care-given label{flex:1 1 140px;min-width:0;display:grid;gap:6px;font-size:var(--fs-label,13px);font-weight:600}
+:host main .care-given input{width:100%;min-width:0;box-sizing:border-box}
+:host main .care-log{display:grid;justify-items:start;gap:6px;max-height:320px;overflow:auto}
+:host main .care-note:not(#x#y){margin:0;padding:12px 14px;border-radius:14px;background:var(--tonal,var(--soft));color:var(--ink);font-size:var(--fs-label,13px);line-height:1.5}
+:host main .care-empty{display:grid;justify-items:center;gap:12px;padding:clamp(20px,5vw,36px);text-align:center;border:1px solid var(--line);background:var(--surface)}
+:host main .care-empty>:is(h2,p):not(#x#y){margin:0;max-width:52ch}
+:host main .care-empty>.care-note{text-align:start}
+:host main .care-editor{display:grid;gap:20px;padding:16px;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface);max-width:820px}
+:host main .care-editor>h2:not(#x#y){margin:0}
+:host main .care-part{display:grid;gap:12px;min-width:0}
+:host main .care-part>h3:not(#x#y){margin:0;font-size:var(--fs-title,17px)}
+:host main .care-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;align-items:end}
+:host main .care-fields>label:not(#x#y){display:grid;gap:6px;min-width:0;margin:0;font-size:var(--fs-label,13px);font-weight:600}
+:host main .care-fields :is(input,select):not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .care-label{font-size:var(--fs-label,13px);font-weight:600}
+:host main .care-hint{color:var(--muted);font-size:var(--fs-label,13px);line-height:1.45}
+:host main .care-part>.care-hint{margin-top:-6px}
+:host main .care-chips{display:flex;flex-wrap:wrap;gap:8px}
+:host main .care-chips>button:not(#x#y){min-width:48px;border-radius:999px}
+:host main .care-chips>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent)!important;font-weight:600}
+:host main .care-times{display:flex;flex-wrap:wrap;gap:8px}
+:host main .care-clock{display:flex;align-items:center;gap:4px}
+:host main .care-clock input{width:auto;min-width:112px}
+:host main .care-remove:not(#x#y){width:44px;min-width:44px;padding:0;font-size:20px}
+:host main .care-more>summary:not(#x#y){min-height:44px;display:flex;align-items:center;gap:8px;font-size:var(--fs-body,15px);font-weight:600;cursor:pointer}
+:host main .care-more[open]>summary:not(#x#y){margin-bottom:8px}
+:host main .care-footer{display:flex;flex-wrap:wrap;gap:8px}
+:host main .care-footer>.danger{margin-inline-start:auto}
+:host main .care-card{display:grid;min-width:0}
+:host main .care-card>p:not(#x#y){margin:0}
+:host main .room-person{display:grid;gap:12px;padding:4px 0 12px;border-top:1px solid var(--line)}
+:host main .room-person>.care-row{padding:8px 0 0}
+:host main .room-form{display:grid;gap:12px;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host main .room-form .care-note:not(#x#y){background:var(--surface)}
+:host main .room-settings[open]{display:grid;gap:12px}
+:host main .child-medicine .care-row button{min-height:48px}
+:host main .child-room-start{min-height:44px}
 /* The Home Assistant app keeps a strip free at the screen edges and fills it with its own colour: continue the page colour there. */
 :host{box-shadow:0 var(--safe-area-inset-bottom,0px) 0 0 var(--bg),0 calc(-1*var(--safe-area-inset-top,0px)) 0 0 var(--bg)}
+`;
+
+// The display beside a bed. At night the page is black with warm, dim type: readable, but no lamp.
+export const ROOM_CSS=String.raw`
+:host .wall.is-room{grid-template-rows:minmax(0,1fr);transition:none}
+:host .wall.is-room>.wall-top{position:absolute;z-index:2;inset:clamp(10px,2vw,20px) clamp(10px,2vw,20px) auto auto}
+:host .wall.is-room .wall-exit{background:transparent;border-color:transparent;color:inherit;opacity:.7}
+:host .wall.is-room .room{display:flex;flex-direction:column;gap:clamp(14px,2.4vw,28px);min-height:0;overflow:auto;overscroll-behavior:contain}
+:host .room-head{display:grid;justify-items:center;align-content:center;gap:6px;text-align:center;flex:0 0 auto;padding:clamp(12px,2vw,24px);border-radius:28px;background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,90%),transparent)}
+:host .wall.is-room:has(:is([data-room-phase=sleep],[data-room-phase=soon])) .room-head{background:none}
+:host .room:not(:has(.room-cards)) .room-head{flex:1 0 auto}
+:host .room-icon svg{display:block;width:clamp(56px,11vw,120px);height:auto;color:var(--room-tone,var(--accent))}
+:host .room-clock{font-size:clamp(72px,min(17vw,21vh),220px);line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:host .room-copy{display:grid;gap:4px}
+:host .room-says{font-size:clamp(24px,4.4vw,48px);line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+:host .room-more{font-size:clamp(18px,2.6vw,30px);color:var(--muted)}
+:host .room-date{font-size:clamp(20px,3vw,36px);font-weight:500}
+:host .room-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(12px,1.6vw,20px);align-items:start}
+:host .room-card>.wall-card-title{margin:0 0 10px;letter-spacing:normal;text-transform:none;font-size:18px}
+:host .room[data-room-style=care] .room-card>.wall-card-title{font-size:24px;color:inherit}
+:host .room[data-room-style=care] .room-card :is(.wall-row,.wall-empty,.wall-task-name){font-size:clamp(20px,2.2vw,28px)}
+:host .room[data-room-style=care] .wall-row .wall-meta{min-width:84px;color:inherit;font-weight:600}
+:host .room-dose{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+:host .room-dose+.room-dose{border-top:1px solid var(--line)}
+:host .room-dose>div{display:grid;gap:2px;flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+:host .room-dose strong{font-size:clamp(19px,2.2vw,28px)}
+:host .room-dose span{font-size:clamp(16px,1.6vw,20px);color:var(--muted)}
+:host .room-dose .room-done{color:var(--success,#1f7a45);font-weight:600}
+:host .room-button{min-height:60px;padding:0 28px;border-radius:999px;border:1px solid var(--btn-line,var(--line));background:var(--surface);color:var(--ink);font:inherit;font-size:20px;font-weight:600;cursor:pointer;touch-action:manipulation}
+:host .room-button.is-take{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+:host .room-help{display:grid;justify-items:center;gap:10px;position:sticky;bottom:0;z-index:1;margin-top:auto;padding-top:4px;text-align:center;font-size:20px}
+:host .wall .room-button:not(#x#y):hover{filter:brightness(1.08)}
+:host .wall .room-button:not(.is-take,.is-help):not(#x#y):hover{background:var(--surface);color:var(--ink)}
+:host .wall .room-button.is-take:not(#x#y):hover{background:var(--accent);color:var(--on-accent,#fff)}
+:host .wall .room-button.is-help:not(#x#y):hover{background:var(--room-alarm,#a8321f);color:var(--room-alarm-ink,#fff)}
+:host .room-help small{padding:4px 14px;border-radius:999px;background:var(--surface);font-size:15px;color:var(--ink)}
+:host .room-button.is-help{width:min(560px,100%);min-height:76px;font-size:clamp(22px,2.8vw,32px);background:var(--room-alarm,#a8321f);border-color:var(--room-alarm-line,var(--room-alarm,#a8321f));color:var(--room-alarm-ink,#fff)}
+:host .room-help:is(.is-asking,.is-called,.is-failed){padding:20px;border-radius:24px;border:2px solid currentColor;background:var(--surface)}
+:host .room-help>strong{font-size:clamp(22px,2.8vw,32px)}
+:host .room-help-count{font-size:64px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+:host .room-offline{margin:0;padding:12px 16px;border-radius:16px;border:1px solid currentColor;font-size:18px;text-align:center}
+:host .wall.is-room:has([data-room-phase=up]){--room-tone:#1f7a45}
+:host .wall.is-room:has([data-room-phase=up],[data-room-phase=soon]) .room-says{color:var(--room-tone,inherit)}
+:host .wall.is-room:has(:is([data-room-phase=sleep],[data-room-phase=soon])){--bg:#000;--surface:#0d0906;--ink:#c98a5e;--muted:#a8774f;--line:#3a2718;--btn-line:#6b4830;--room-tone:#c98a5e;--room-alarm:#2b120b;--room-alarm-line:#8a4a2f;--room-alarm-ink:#e8a884;background:#000!important;color:#c98a5e}
+:host .wall.is-room:has([data-room-phase=soon]){--room-tone:#e0b36a}
+:host .wall.is-room:has(:is([data-room-phase=sleep],[data-room-phase=soon])) .wall-background{display:none}
+:host .wall.is-room[data-wall-eink=true]:not(#x){--bg:#fff;--surface:#fff;--ink:#000;--muted:#000;--line:#000;--btn-line:#000;--accent:#000;--on-accent:#fff;--success:#000;--room-tone:#000;--room-alarm:#000;--room-alarm-ink:#fff;background:#fff!important;color:#000!important}
+:host .wall.is-room[data-wall-eink=true] :is(.room-button,.room-card,.room-help,.wall-task):not(#x){background:#fff;border:2px solid #000;color:#000}
+:host .wall.is-room[data-wall-eink=true] .room-help:not(.is-asking,.is-called,.is-failed):not(#x){border:0}
+:host .wall.is-room[data-wall-eink=true] :is(.room-button.is-take,.room-button.is-help):not(#x){background:#000;color:#fff}
+@media(orientation:landscape) and (max-height:560px){:host .room-head{grid-template-columns:auto auto;justify-content:center;gap:4px 24px;align-items:center}:host .room-clock{font-size:clamp(56px,14vw,120px);grid-row:span 2}:host .room-icon{display:none}:host .room-head{padding-inline:56px}:host .room-says{font-size:clamp(22px,3.4vw,40px)}:host .room-help{padding:0}:host .room-button.is-help{min-height:56px}}
 `;

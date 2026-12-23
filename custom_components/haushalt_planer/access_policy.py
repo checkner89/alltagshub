@@ -248,7 +248,7 @@ def restricted_snapshot(data,today,profile,person):
                 for item in summary['missions'] if item['status'] in ('proposed','active','waiting','completed','paused')]
     return {**progress,**({"circles_enabled":True} if role in ("guest","child") and data.get("settings",{}).get("family_enabled") else {}),**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.81.7","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
             "tasks":tasks,"shopping":shopping,"preferences":{"seasonal_greetings":data.get("settings",{}).get("seasonal_greetings",True),"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
-                           **({"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True and data.get('progress_preferences',{}).get(person,{}).get('participating',True)),
+                           **({"medicine_enabled":data.get("settings",{}).get("medicine_enabled") is True,"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True and data.get('progress_preferences',{}).get(person,{}).get('participating',True)),
                                "child_family_plan_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("family_enabled") is True)} if role=="child" else {})},
             "protected":False,"settings_unlocked":False}
 

@@ -64,12 +64,14 @@ const ENTRIES=[
  ['ai','','KI-Anbieter wählen','Choose an AI service','chatgpt openai gemini claude künstliche intelligenz artificial'],
  ['','.local-appearance','Design und Farben','Design and colours','dunkelmodus dark mode theme schrift farbe color hell'],
  ['@vehicles','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel','vehicles_enabled'],
+ ['@medicine','','Medikamente und Erinnerungen','Medicines and reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
+ ['wall','[data-room-settings]','Anzeige im Zimmer','Display in a room','nachttisch schlafen aufstehen uhr kinderzimmer grosseltern oma opa hilfe knopf bedside clock sleep grandparents help'],
  ['@people','','Haushaltsmitglieder','Household members','person familie hinzufügen avatar profilbild add'],
  ['@tasks','','Aufgaben bearbeiten','Edit tasks','bibliothek vorlage library'],
  ['@planning','','Wiederholung und Zuständigkeit','Repeats and assignment','plan rhythmus wöchentlich schedule weekly']
 ];
 const PAGES={general:['Allgemein','General'],ai:['Integrationen','Integrations'],people:['Mitglieder','Members'],tasks:['Aufgaben','Tasks'],planning:['Planung','Scheduling']};
-const OTHER={vehicles:['Fahrzeuge','Vehicles']};
+const OTHER={vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines']};
 const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 
 function open(p,page,group,field){

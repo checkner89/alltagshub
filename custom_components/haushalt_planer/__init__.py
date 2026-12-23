@@ -1137,6 +1137,7 @@ async def ws_get(hass,connection,msg):
             unlocked=rt['access'].allowed(connection.user,msg.get('token'),bool(data.get('settings',{}).get('password_hash')))
             person=linked_person(hass,data,connection.user)
             result=projected(rt,data,today,profile,person,msg.get('week'),unlocked,cache,connection.user)
+            if person and person in rt['care']['rooms'] and (profile['role']=='child' or profile['role'] not in policy.RESTRICTED): result['room_display']=person
             if profile['role'] not in policy.RESTRICTED:
                 prefs=preferences(data)
                 result['source_dates']=dict(rt.get('source_dates',{}))
@@ -1845,7 +1846,7 @@ async def ws_care(hass,connection,msg):
                 await rt['care_store'].async_save(updated); rt['care']=updated; async_dispatcher_send(hass,CARE_SIGNAL)
             if action=='history':
                 row=care.find(updated,payload.get('id'),user.id,person); result={'log':[{k:x[k] for k in ('id','slot','at','status','by_name')} for x in reversed(row['log'])]}
-            elif action.startswith('room_') and action!='room_read': result={'rooms':deepcopy(updated['rooms'])}
+            elif action.startswith('room_') and action!='room_read': result={'rooms':deepcopy(updated['rooms']),'phones':sorted(care_services(hass,data))}
             elif action in ('room_read','help','help_done') or payload.get('room') is not None: result=None
             elif child: result={'medicines':[care.child_view(x,now) for x in updated['medicines'] if x['person']==person and x['self_take'] and x['kind']!='needed']}
             else: result={'medicines':[care.view(x,now,user.id,names) for x in updated['medicines'] if care.may_see(x,user.id,person)],'person':person or '','phones':sorted(care_services(hass,data))}

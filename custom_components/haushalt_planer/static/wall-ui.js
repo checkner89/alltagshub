@@ -6,11 +6,12 @@
 
 import {tomorrowCard} from './tomorrow-ui.js?v=0.89.4';
 import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.89.4';
-import {WALL_ACCESS_CSS} from './design-rules.js?v=0.89.4';
+import {ROOM_CSS,WALL_ACCESS_CSS} from './design-rules.js?v=0.89.4';
 import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.89.4';
 import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.89.4';
 import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.89.4';
 import {openWallEditor,mountWallPreview} from './wall-editor.js?v=0.89.4';
+import {bindRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.89.4';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -24,9 +25,11 @@ const isoDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 
 // Wall data is ephemeral and scoped to the currently authorized HA account/session.
 function wallScope(p){return JSON.stringify([p.hass?.user?.id||'',p.hass?.user?.is_admin===true,p.accessEpoch||0,p.accessSession||''])}
-function canWall(p){return !!(p.hass?.user?.id&&p.data&&!p.demoActive&&!p.data.access?.restricted&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard)}
+// A child's own account may only open the display that was set up for this child.
+const ownRoom=p=>p.data?.access?.role==='child'&&!!p.data.room_display&&p.wallRoom===p.data.room_display;
+function canWall(p){return !!(p.hass?.user?.id&&p.data&&!p.demoActive&&(!p.data.access?.restricted||ownRoom(p))&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.wizard)}
 function clearWall(p){
- p.wallPreview=null;
+ p.wallPreview=null;stopRoom(p);p.wallRoom='';
  const old=p.wallState,was=p.wallMode;if(old){clearAction(old);if(was)dropWallLeases(p,old)}p.wallState=null;p.wallMode=false;
  clearInterval(p.wallTimer);p.wallTimer=null;
  if(old?.fullscreenListener)p.ownerDocument?.removeEventListener('fullscreenchange',old.fullscreenListener,true);
@@ -105,9 +108,9 @@ function liveCamera(p,t,saver,cfg,appendMedia,fallback){
 function today(p){return p.data?.today||isoDay(new Date())}
 
 // ---- entering and leaving -------------------------------------------------
-export function startWall(p,fromClick=true){
- if(!canWall(p))return;
- if(!p.wallMode)clearWall(p);
+export function startWall(p,fromClick=true,room=''){
+ const before=p.wallRoom;p.wallRoom=room;if(!canWall(p)){p.wallRoom=before;return}
+ if(!p.wallMode)clearWall(p);p.wallRoom=room;
  const s=state(p);p.wallMode=true;s.saver=false;clearAction(s);s.lastInput=Date.now();s.pinOpen=false;
  // Ask within the tap, but never wait for the answer: Safari can leave the request open.
  if(fromClick)try{
@@ -130,6 +133,8 @@ async function keepAwake(p){
 }
 function loadPinStatus(p){
  const s=state(p);if(!current(p,s))return Promise.resolve(null);
+ // The child's account sees nothing more behind the display than on it, so no PIN is asked for.
+ if(ownRoom(p)){s.pin=false;return Promise.resolve(false)}
  if(s.pinPending)return s.pinPending;
  s.pinStatusFailed=false;
  const run=Promise.resolve().then(()=>p.request('wall',{action:'status'})).then(r=>{
@@ -196,9 +201,14 @@ function columns(p,t){
 }
 const wallView=p=>calendarView(basePrefs(p),activeProfile(p));
 // Without a window the cards only need today. The calendar view loads the weeks it shows.
-const wallWindow=p=>{const view=wallView(p);return calendarOnly(view)?calendarWindow(view,preview(p)?null:state(p).calendar,today(p)):null};
-const eventsKey=p=>{const win=wallWindow(p);return JSON.stringify([calendarIds(p),today(p),wallAccess(p).privacy,privacyScope(p),win&&[win.start,win.count]])};
-function calendarIds(p){const view=wallView(p),only=calendarOnly(view);if(!only&&prefs(p).wall_calendar===false)return [];return (only&&view.calendars?Object.keys(view.calendars):activeProfile(p)?.calendars??p.dashboardLayout?.calendars?.ids??[]).filter(id=>id.startsWith('calendar.')&&p.hass?.states?.[id]).slice(0,20)}
+const wallWindow=p=>{if(p.wallRoom){const win=calendarWindow({range:'week'},null,today(p));return {...win,count:14}}const view=wallView(p);return calendarOnly(view)?calendarWindow(view,preview(p)?null:state(p).calendar,today(p)):null};
+const eventsKey=p=>{const win=wallWindow(p);return JSON.stringify([p.wallRoom||'',calendarIds(p),today(p),wallAccess(p).privacy,privacyScope(p),win&&[win.start,win.count]])};
+function roomCalendars(p){
+ if(p.data?.access?.restricted)return [];
+ const ids=(p.dashboardLayout?.calendars?.ids||[]).filter(id=>p.hass?.states?.[id]),owners=calendarOwners(p,{},ids);
+ return ids.filter(id=>!owners[id]||owners[id]===p.wallRoom).slice(0,20);
+}
+function calendarIds(p){if(p.wallRoom)return roomCalendars(p);const view=wallView(p),only=calendarOnly(view);if(!only&&prefs(p).wall_calendar===false)return [];return (only&&view.calendars?Object.keys(view.calendars):activeProfile(p)?.calendars??p.dashboardLayout?.calendars?.ids??[]).filter(id=>id.startsWith('calendar.')&&p.hass?.states?.[id]).slice(0,20)}
 const live=p=>!!(p.wallMode||preview(p));
 async function loadEvents(p){
  const s=state(p),ids=calendarIds(p),key=eventsKey(p),win=wallWindow(p);
@@ -481,6 +491,10 @@ function calendarBody(p,t,locale){
  return body;
 }
 function wallBody(p,t,edit=false,locale=p.hass?.locale?.language||'en'){
+ if(p.wallRoom&&!preview(p)){
+  const s=state(p),own=p.data?.access?.restricted,rows=own?(p.data.tasks||[]):todayRows(p).filter(r=>r.person===p.wallRoom);
+  return roomBody(p,t,{tasks:rows,task:r=>taskButton(p,t,r),calendars:calendarIds(p),events:s.events,error:s.eventsError});
+ }
  if(calendarOnly(wallView(p)))return calendarBody(p,t,locale);
  const settings=prefs(p),layout=wallLayout(p),body=el(p,'div',null,'wall-body'),main=el(p,'div',null,'wall-main'),side=el(p,'div',null,'wall-side'),more=el(p,'div',null,'wall-main-widgets');
  applyWallLayout(body,layout);
@@ -517,11 +531,12 @@ function renderWall(p,t,locale){
  const lockKind=lockedKind(p,s);if(lockKind){s.events=null;s.eventsKey='';s.eventsPending=null;s.saver=false;clearAction(s)}
  const actions=lockKind?[]:experience(p).actions||[],activeAction=actions.find(a=>a.id===s.actionId);if(!activeAction)clearAction(s);
  sr.querySelector('.wall')?.remove();
- const root=el(p,'div',null,'wall'+(night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));root.tabIndex=-1;decorateWall(p,root);
+ const room=!!p.wallRoom&&!lockKind,root=el(p,'div',null,'wall'+(room?' is-room':night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));root.tabIndex=-1;decorateWall(p,root);
+ if(room){root.classList.remove('is-calendar');if(roomRecord(p).view?.eink)root.dataset.wallEink=root.dataset.wallMotion='true'}
  const top=el(p,'div',null,'wall-top');const when=wallWhen(p,locale,lockKind);
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
- const controls=el(p,'div',null,'wall-session');top.append(when);
- if(!lockKind){const strip=seasonStrip(p),pick=profileSwitch(p,t);if(strip)top.append(strip);if(pick)controls.append(pick)}
+ const controls=el(p,'div',null,'wall-session');if(!room)top.append(when);
+ if(!lockKind&&!room){const strip=seasonStrip(p),pick=profileSwitch(p,t);if(strip)top.append(strip);if(pick)controls.append(pick)}
  if(!lockKind&&wallAccess(p).privacy==='locked'){const b=button(p,t('Privat sperren','Lock privacy'),()=>{dropWallLeases(p,s);p.render()},'wall-action-button');b.dataset.wallFocus='privacy-lock';top.append(b)}if(!lockKind&&wallAccess(p).kiosk){const person=(p.data?.people||[]).find(x=>x.id===s.kioskLease?.person);const b=button(p,'',()=>{dropWallLeases(p,s,'kiosk');s.identityPerson='';s.identityError='';s.focusAfter=person?'identity-'+person.id:'exit';p.render()},'wall-action-button wall-profile-switch');const avatar=el(p,'span',(person?.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');if(person)paintAvatar(p,avatar,person);b.append(avatar,el(p,'span',person?.name||'','wall-profile-name'),el(p,'span',t('Wechseln','Switch'),'wall-profile-hint'));b.setAttribute('aria-label',t('Profil wechseln, aktiv: ','Switch profile, active: ')+(person?.name||''));b.dataset.wallFocus='kiosk-logout';controls.append(b)}if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{clearAction(s);s.actionId=action.id;s.focusAfter=isProtected(action)?'action-pin':'action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}controls.append(exit);top.append(controls);root.append(top);
  const body=lockKind?el(p,'div',null,'wall-body'):wallBody(p,t,false,locale);
  if(lockKind){top.remove();renderIdentityLock(p,t,root,lockKind,locale)}else root.append(body);
@@ -587,6 +602,7 @@ function tick(p,t,locale){
  if(s.actionResult&&Date.now()>=s.actionExpires){s.actionResult=null;s.actionExpires=0;s.focusAfter='action-pin';p.render()}
  // Left alone for a while, the calendar returns to today and the chosen view.
  if(s.calendar&&Date.now()-s.lastInput>=CALENDAR_HOME){s.calendar=null;p.render()}
+ if(p.wallRoom&&!lockedKind(p,s)){roomTick(p);loadEvents(p);keepAwake(p);return}
  for(const n of p.shadowRoot.querySelectorAll('.wall-clock'))n.textContent=clockText(locale);
  for(const n of p.shadowRoot.querySelectorAll('.wall-date'))n.textContent=dateText(locale);
  p.shadowRoot.querySelector('.wall')?.classList.toggle('is-night',night(p));
@@ -857,7 +873,7 @@ function bindSettings(p,t,locale){
   for(const id of ids.filter(x=>/^(binary_)?sensor\./.test(x)).sort((a,b)=>warning(b)-warning(a))){const o=el(p,'option',friendly(id));o.value=id;o.title=id;o.selected=draft.warning_entities?.includes(id)||false;sel.append(o)}
   sel.addEventListener('input',e=>{e.stopPropagation();draft.warning_entities=Array.from(sel.selectedOptions,o=>o.value);p.updateSettingsSavebar?.()});label.append(sel);grid.append(label);
  }
- if(hostSettings&&draft){if(!hostSettings.querySelector(':scope > [data-wall-experience-editor]'))bindExperienceEditor(p,t,hostSettings,draft.wall_experience,v=>{draft.wall_experience=v});if(!hostSettings.querySelector(':scope > [data-wall-accessibility-editor]'))bindAccessibility(p,t,hostSettings,draft.wall_accessibility,v=>{draft.wall_accessibility=v});bindKioskPins(p,t,hostSettings);bindWallProfiles(p,t,hostSettings,draft,locale);if(!hostSettings.dataset.wallPreviewBound){hostSettings.dataset.wallPreviewBound='1';hostSettings.addEventListener('change',()=>setTimeout(()=>p.wallPreview?.refresh()))}}
+ if(hostSettings&&draft){if(!hostSettings.querySelector(':scope > [data-wall-experience-editor]'))bindExperienceEditor(p,t,hostSettings,draft.wall_experience,v=>{draft.wall_experience=v});if(!hostSettings.querySelector(':scope > [data-wall-accessibility-editor]'))bindAccessibility(p,t,hostSettings,draft.wall_accessibility,v=>{draft.wall_accessibility=v});bindKioskPins(p,t,hostSettings);bindRooms(p,t,hostSettings,id=>startWall(p,true,id));bindWallProfiles(p,t,hostSettings,draft,locale);if(!hostSettings.dataset.wallPreviewBound){hostSettings.dataset.wallPreviewBound='1';hostSettings.addEventListener('change',()=>setTimeout(()=>p.wallPreview?.refresh()))}}
  // What it shows, then the screensaver, then the child lock.
  const saver=hostSettings?.querySelector('select[data-pref="wall_idle"]')?.closest('label'),lock=hostSettings?.querySelector('.wall-pin-row');
  if(saver&&lock&&!hostSettings.querySelector('.wall-part-title')){
@@ -924,6 +940,11 @@ function launchButton(p,t){
  const b=button(p,'',()=>{p.wallProfileId='';startWall(p)},'wall-launch');b.innerHTML=SCREEN;b.append(el(p,'span',t('Wandmodus','Wall display')));b.title=t('Wandmodus für Tablets','Wall display for tablets');
  intro.append(b);
 }
+function childRoomButton(p,t){
+ const main=p.shadowRoot?.querySelector('main.child-dashboard'),id=p.data?.room_display;if(!main||!id||p.data.access?.role!=='child'||main.querySelector('.child-room-start'))return;
+ const b=button(p,t('Uhr für mein Zimmer','Clock for my room'),()=>startWall(p,true,id),'child-room-start');(main.querySelector(':scope>.head')||main).append(b);
+}
+function urlRoom(){try{return new URL(globalThis.location?.href||'').searchParams.get('wall_room')||''}catch{return ''}}
 function wantedByUrl(){try{const u=new URL(globalThis.location?.href||'');return u.searchParams.get('wall')==='1'||/(^|[#&])wall(=1)?($|&)/.test(u.hash.slice(1))}catch{return false}}
 
 export function installWallUI(Panel,locale){
@@ -935,6 +956,7 @@ export function installWallUI(Panel,locale){
   const result=render.apply(this,args);
   try{
    if(this.wallState&&(this.wallState.scope!==wallScope(this)||!canWall(this)))clearWall(this);
+   if(this.data&&!this.wallAutoChecked&&wantedByUrl()){const room=urlRoom();if(room&&(this.data.people?.some(x=>x.id===room)||this.data.room_display===room))this.wallRoom=room}
    if(canWall(this)&&!this.wallAutoChecked){this.wallAutoChecked=true;if(wantedByUrl()){this.wallMode=true;const s=state(this);keepAwake(this);loadPinStatus(this).then(()=>{if(current(this,s)&&this.wallMode)this.render()})}}
    if(this.wallMode&&canWall(this)){renderWall(this,t,locale);if(this.wallState)this.wallState.standing=true}
    else{
@@ -944,6 +966,7 @@ export function installWallUI(Panel,locale){
     else this.wallPreview=null;
     if(canWall(this))bindMemberAvatars(this,t);
     if(canWall(this)&&this.tab==='dashboard')launchButton(this,t);
+    childRoomButton(this,t);
    }
   }catch(e){console.error('Alltagshub wall',e)}
   return result;
@@ -1046,4 +1069,4 @@ const WALL_CSS=`
 :host main .wall-settings button{min-height:44px;border-radius:999px;padding:0 18px}
 `;
 // Viewport units go through one variable, so the scaled preview can stand in for a real tablet.
-export const WALL_STYLE=(WALL_CSS+WALL_ACCESS_CSS).replace(/([\d.]+)vw/g,'calc(var(--wall-vw,1vw)*$1)');
+export const WALL_STYLE=(WALL_CSS+WALL_ACCESS_CSS+ROOM_CSS).replace(/([\d.]+)vw/g,'calc(var(--wall-vw,1vw)*$1)');

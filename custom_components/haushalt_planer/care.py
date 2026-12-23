@@ -287,14 +287,14 @@ def by_token(store,token):
 # ---- the display beside the bed ---------------------------------------------------------
 
 def clean_room(payload,people):
-    if not isinstance(payload,dict) or set(payload)-{'style','sleep','wake','wake_free','winddown','help','contacts'}: raise ValueError('Ungültige Anzeige.')
+    if not isinstance(payload,dict) or set(payload)-{'style','sleep','wake','wake_free','winddown','help','contacts','eink'}: raise ValueError('Ungültige Anzeige.')
     if payload.get('style') not in STYLES: raise ValueError('Ungültige Anzeige.')
     sleep,wake=_clock(payload.get('sleep','19:30')),_clock(payload.get('wake','06:45'))
     free=_clock(payload.get('wake_free',wake))
     if sleep in (wake,free): raise ValueError('Schlafen und Aufstehen brauchen verschiedene Uhrzeiten.')
     contacts=_ids(payload.get('contacts',[]),people); need=_flag(payload.get('help',False))
     if need and not contacts: raise ValueError('Bitte mindestens eine Person wählen, die benachrichtigt wird.')
-    return {'style':payload['style'],'sleep':sleep,'wake':wake,'wake_free':free,'winddown':_choice(payload.get('winddown',30),WINDDOWN),'help':need,'contacts':contacts}
+    return {'style':payload['style'],'sleep':sleep,'wake':wake,'wake_free':free,'winddown':_choice(payload.get('winddown',30),WINDDOWN),'help':need,'contacts':contacts,'eink':_flag(payload.get('eink',False))}
 
 
 def save_room(store,person,payload,people):
@@ -350,6 +350,6 @@ def room_view(store,person,now,breaks=()):
     room=store['rooms'].get(person)
     if room is None: raise ValueError('Für diese Person ist keine Anzeige eingerichtet.')
     today=now.date(); tomorrow=today+timedelta(days=1)
-    return {'person':person,**{k:room[k] for k in ('style','sleep','winddown','help')},'wake_today':wake_time(room,today,breaks),'wake_tomorrow':wake_time(room,tomorrow,breaks),
+    return {'person':person,**{k:room[k] for k in ('style','sleep','winddown','help')},'eink':room.get('eink') is True,'wake_today':wake_time(room,today,breaks),'wake_tomorrow':wake_time(room,tomorrow,breaks),
             'date':today.isoformat(),'call':help_view(store,person,now),
             'medicines':[child_view(row,now) for row in store['medicines'] if row['person']==person and row['self_take'] and row['kind']!='needed']}
