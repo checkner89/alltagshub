@@ -1862,6 +1862,8 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
    assert.equal(await aldi.locator('h3').count(),2);
    assert.deepEqual(await aldi.locator('.shopping-row strong').allTextContents(),['Item2','Item3','Item1']);
    await noOverflow(page);
+   // Drag in the middle of the screen, away from the status message and the bottom bar.
+   await page.locator('[data-market="REWE"] h2').evaluate(n=>n.scrollIntoView({block:'center'}));
    await aldi.locator('.shopping-row').last().dragTo(page.locator('[data-market="REWE"] h2'));
    await page.locator('[data-market="REWE"] [data-shopping-toggle="item1"]').waitFor({timeout:3500});
    assert.deepEqual(await page.locator('[data-market="REWE"] h3').allTextContents(),lang==='de'?['Milchprodukte & Eier','Tiefkühl']:['Dairy & eggs','Frozen']);
