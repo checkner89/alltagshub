@@ -1301,7 +1301,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.90.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.89.3 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1459,7 +1459,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.90.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.89.3: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2091,7 +2091,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.90.0: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.89.3: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2214,6 +2214,7 @@ export const POLISH088_CSS=String.raw`
 :host dialog.experience-import-dialog .recipe-import-option>:is(button,label):not(#x){margin:0;width:100%;max-width:100%}
 :host dialog.experience-import-dialog .recipe-import-option>.import-options:not(#x){display:flex;align-items:center;gap:12px;min-height:44px;padding:0}
 :host dialog.experience-import-dialog .recipe-import-option>small:empty{display:none}
+:host main .task:has(>.task-overdue)>:is(.draghandle,.claim-button):not(#x#y){align-self:center}
 /* Overdue row that also needs a decision: the text keeps the full width on phones, the buttons follow on the right. */
 @media(max-width:600px){
  :host main .task:has(>.task-overdue):has(>.claim-button):not(#x#y){flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
@@ -2326,10 +2327,5 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button>span:first-child{font-size:24px;line-height:1.2}
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
-/* 0.90.0: inside the Alltagshub app nothing leads to Home Assistant's own interface */
-:host([data-app]) header>button[data-action=menu]:not(#x#y){display:none}
-:host([data-app]) :is(.studio-library-item[data-studio-library-item=ha-link],.studio-widget[data-studio-id=ha-link]):not(#x#y){display:none}
-:host .app-settings-foot{display:flex;justify-content:center;padding:24px 16px}
-:host .app-settings-foot button:not(#x#y){width:auto;min-height:44px;margin:0}
 ${REWARD089_CSS}
 `;

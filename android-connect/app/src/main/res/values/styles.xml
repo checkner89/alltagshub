@@ -1,36 +1,13 @@
 <resources>
     <style name="AlltagshubTheme" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">@color/on_accent</item>
-        <item name="colorPrimaryContainer">@color/accent_soft</item>
-        <item name="colorOnPrimaryContainer">@color/ink</item>
-        <item name="colorSecondaryContainer">@color/accent_soft</item>
-        <item name="colorOnSecondaryContainer">@color/ink</item>
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorSurfaceContainerHigh">@color/surface</item>
-        <item name="colorOnSurface">@color/ink</item>
-        <item name="colorOnSurfaceVariant">@color/muted</item>
-        <item name="colorOutline">@color/control</item>
-        <item name="android:colorAccent">@color/accent</item>
-        <item name="android:windowBackground">@color/ground</item>
+        <item name="colorPrimary">#115E55</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#172E29</item>
+        <item name="colorOutline">#71877E</item>
+        <item name="android:colorAccent">#115E55</item>
+        <item name="android:windowBackground">#F3F5EF</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="materialButtonStyle">@style/AlltagshubButton</item>
-        <item name="android:textViewStyle">@style/AlltagshubText</item>
-        <item name="android:textColorPrimary">@color/ink</item>
-        <item name="android:textColorSecondary">@color/muted</item>
-    </style>
-    <!-- The same shape as in the rest of Alltagshub. -->
-    <style name="AlltagshubButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="cornerRadius">12dp</item>
-        <item name="shapeAppearance">@null</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:textColor">@color/accent</item>
-        <item name="strokeColor">@color/control</item>
-    </style>
-    <style name="AlltagshubText" parent="Widget.MaterialComponents.TextView">
-        <item name="android:textColor">@color/ink</item>
+        <item name="materialButtonStyle">@style/Widget.Material3.Button.OutlinedButton</item>
     </style>
 </resources>

@@ -2,21 +2,12 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
-## 0.90.0
+## 0.89.3
 
-Die Android-App ist jetzt der ganze Alltagshub. Du verbindest sie einmal mit deinem Home Assistant, danach passiert alles in der App. Sie ist weiter eine Testversion und nicht im Play Store.
-
-### Handlungsbedarf
-
-- **Android-App:** Entferne die alte Test-App. Die neue Version hat eine neue App-Kennung und ersetzt sie nicht. Sie braucht außerdem Alltagshub 0.90.0 auf deinem Home Assistant. Wer die Android-Test-App nicht nutzt, muss nichts tun.
+Eine Statistik für eure Einkäufe, ein ruhigerer Kochmodus und einfachere Seiten auf dem Handy. An Feiertagen begrüßt euch Alltagshub passend.
 
 ### Neu
 
-- **Android-App:** Gib einmal die Adresse deines Home Assistant ein und melde dich an. Danach öffnet die App direkt Alltagshub mit allen Bereichen und eigener Navigation. Kein Menü und kein Knopf führt mehr zu Home Assistant.
-- **Android-App:** Ohne Verbindung siehst du weiter die Aufgaben und das Essen von heute und nutzt die Einkaufsliste. Änderungen werden später gesendet, und Alltagshub öffnet sich wieder von selbst.
-- **Android-App:** Auf Wunsch bekommst du eine Mitteilung am Tag mit Aufgaben und Abendessen. Ein Widget zeigt Aufgaben und Einkauf auf dem Startbildschirm.
-- **Android-App:** Teile eine Notiz aus einer anderen App und wähle, welche Zeilen auf die Einkaufsliste kommen.
-- **Android-App:** Startbereich, Tagesüberblick, Werkzeuge und Abmelden findest du unter „App-Einstellungen“ im Menü von Alltagshub.
 - **Startseite:** An besonderen Tagen begrüßt dich Alltagshub passend, zum Beispiel mit „Frohe Weihnachten, Alex“ oder „Frohes neues Jahr, Alex“. Ostern, Advent und weitere Anlässe sind dabei. Ausschalten kannst du das unter Einstellungen → Allgemein → Module & Zeiterfassung.
 - **Einkaufsliste:** Die neue Einkaufsstatistik zeigt, wo ihr was gekauft habt, was ein Einkauf im Schnitt kostet und was Artikel je Stück, Kilo oder Liter kosten. Sie nutzt alle bestätigten Bons, auch ältere.
 - **Fahrzeuge:** Ein Diagramm zeigt Verbrauch, Preis und Kosten der letzten zwölf Monate. Für die Startseite gibt es das Widget „Tankverlauf“.
@@ -27,8 +18,6 @@ Die Android-App ist jetzt der ganze Alltagshub. Du verbindest sie einmal mit dei
 - **Tempo:** Alltagshub lädt gleichzeitig mit Home Assistant statt danach und fragt euren Haushalt sofort ab. Geräte, die Alltagshub nutzen, holen eine neue Version im Hintergrund. Der erste Start nach einem Update dauert dadurch etwa halb so lang.
 - **Belohnungen:** Nach dem Anzeigen des WLAN-Zugangs bleiben Tastatur und Screenreader an der richtigen Stelle.
 - **Handy:** Auf sehr schmalen Handys brechen die Beschriftungen der unteren Leiste nicht mehr mitten im Wort um.
-- **Android-App:** Neue Gestaltung in den Farben von Alltagshub, hell und dunkel. Die Zurück-Geste schließt, was offen ist, und führt dann zur Startseite.
-- **Finanzen:** Wenn du ein Bankkonto aus der App heraus verbindest, führt dich der Browser danach zurück zur App.
 - **Kochmodus:** Im Mittelpunkt stehen der aktuelle Schritt und die Zutaten. Zeiten aus dem Schritt startest du direkt dort, alles andere ist eingeklappt.
 - **Rezepte:** Der Import aus Mela, Paprika und Tandoor gleicht mit euren Rezepten ab und nimmt nur neue auf, auch wenn ein Rezept vorher auf anderem Weg dazukam.
 - **Rezepte:** Alltagshub erkennt die Originalmenge auch aus Angaben wie „für 4 Personen“ im Rezept. Der Importdialog ist auf dem Handy übersichtlicher.
@@ -50,9 +39,7 @@ Die Android-App ist jetzt der ganze Alltagshub. Du verbindest sie einmal mit dei
 
 ### Technisches
 
-- Alltagshub hat eine eigene Startseite für die App. Sie enthält keine Daten, führt nur eigene Skripte aus und ist die einzige Seite, die mit der App sprechen kann.
-- Die App sieht dein Passwort nie und behält nur eine verschlüsselte Sitzung.
-- Die Android-App wird gegen ein erfundenes Home Assistant über eine verschlüsselte Verbindung getestet, am Rechner und im Android-Emulator.
+- Einkaufsstatistik, Tankverlauf, Rezeptabgleich, Kochmodus und Seitenköpfe haben eigene automatische Tests.
 
 ## 0.89.2
 

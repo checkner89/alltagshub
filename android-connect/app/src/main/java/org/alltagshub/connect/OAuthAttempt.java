@@ -10,7 +10,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
-/** One sign-in with PKCE. Pure protocol: the caller shows the page and sends the request. */
+/** Pure protocol prototype; no network, callback handler or credential exchange. */
 public final class OAuthAttempt {
     private final URI server, client, callback;
     private final String state, verifier, challenge;
@@ -50,7 +50,7 @@ public final class OAuthAttempt {
             +"&redirect_uri="+enc(callback.toASCIIString())
             +"&code_challenge="+enc(challenge)+"&code_challenge_method=S256&state="+enc(state));
     }
-    /** The one request that turns the code into a session. Send it once and never log it. */
+    /** Internal request description; never sent until verified App Link and live HA acceptance. */
     public synchronized HaTokenRequest exchange(URI result,long nowMillis){
         return HaTokenRequest.exchange(server,client,consume(result,nowMillis),verifier);
     }

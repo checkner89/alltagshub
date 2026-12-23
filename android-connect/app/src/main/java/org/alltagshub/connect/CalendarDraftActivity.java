@@ -1,6 +1,7 @@
 package org.alltagshub.connect;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
@@ -50,11 +51,11 @@ public final class CalendarDraftActivity extends Activity {
     private void openEditor(){
         String name=title.getText().toString().trim();if(name.isEmpty()||name.codePoints().anyMatch(Character::isISOControl)){title.setError(getString(R.string.calendar_event_invalid));return;}
         long begin=start.getTimeInMillis(),finish=end(begin,duration);
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(R.string.calendar_handoff_confirm).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->{
+        new AlertDialog.Builder(this).setMessage(R.string.calendar_handoff_confirm).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->{
             Intent i=new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI).putExtra(CalendarContract.Events.TITLE,name).putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME,begin).putExtra(CalendarContract.EXTRA_EVENT_END_TIME,finish);
-            try{startActivity(i);}catch(RuntimeException e){new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(R.string.native_unavailable).setPositiveButton(android.R.string.ok,null).show();}
+            try{startActivity(i);}catch(RuntimeException e){new AlertDialog.Builder(this).setMessage(R.string.native_unavailable).setPositiveButton(android.R.string.ok,null).show();}
         }).show();
     }
-    private void leave(){if(title.length()==0)finish();else new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(R.string.native_exit_confirm).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->finish()).show();}
+    private void leave(){if(title.length()==0)finish();else new AlertDialog.Builder(this).setMessage(R.string.native_exit_confirm).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->finish()).show();}
     @Override public void onBackPressed(){leave();}
 }

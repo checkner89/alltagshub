@@ -20,20 +20,4 @@ public class CredentialVaultTest {
             try { vault.open("https://ha.example.org","fixture",encrypted);fail("Deleted key accepted"); } catch (IllegalStateException expected) {}
         } finally { vault.clear(); }
     }
-    @Test public void filesAreEncryptedOutsideBackupsAndGoneAfterClear() throws Exception {
-        android.content.Context context=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
-        LocalFiles files=new LocalFiles(context);files.clear();
-        try {
-            byte[] fixture="synthetic household".getBytes(StandardCharsets.UTF_8);
-            files.write("session",fixture);files.write("home",fixture);
-            java.io.File stored=new java.io.File(new java.io.File(context.getNoBackupFilesDir(),"household"),"session");
-            String raw=new String(java.nio.file.Files.readAllBytes(stored.toPath()),StandardCharsets.ISO_8859_1);
-            assertFalse(raw.contains("synthetic"));
-            assertArrayEquals(fixture,new LocalFiles(context).read("session"));
-            // A file cannot be passed off as another one.
-            java.nio.file.Files.copy(stored.toPath(),new java.io.File(stored.getParentFile(),"home").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            assertNull(files.read("home"));
-            files.clear();assertNull(files.read("session"));assertFalse(stored.exists());
-        } finally { files.clear(); }
-    }
 }

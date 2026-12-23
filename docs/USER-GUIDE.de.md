@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.90.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.89.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -1278,27 +1278,11 @@ Wähle vorhandene Ernährungsprofile freiwillig im Essensplan (entsperrte Admin-
 
 Die Smartphone-Navigation bleibt im Hoch- und Querformat verfügbar. Beim Drehen sollen Rezeptfilter, Suchtext und Entwürfe erhalten bleiben. Auf Startseite und im Familienbereich zeigt **Meine Woche & gemeinsame Ziele** den Fortschritt der eigenen verknüpften Haushaltsaufgaben, gegebenenfalls eigene Belohnungspunkte und aggregierte gemeinsame Ziele. Die Kinderansicht enthält ausschließlich eigene Aufgabenfortschritte. Gemeinsame Termine werden auf Abruf über eine minimale serverseitige Agenda angezeigt; persönliche Profile, Notizen und Schulnoten sind ausgeschlossen. Bestehende Profilfreigaben bleiben maßgeblich. Physische Geräteabnahme steht noch aus.
 
-### Android-App (Testversion)
+### Android Connect (Testversion)
 
-Die Android-App ist der ganze Alltagshub auf dem Handy oder Tablet. Du verbindest sie einmal mit deinem Home Assistant, danach passiert alles in der App. Sie ist eine Testversion und nicht im Play Store. Du brauchst Android 8 oder neuer, Alltagshub ab 0.90.0 und eine https-Adresse, unter der dein Home Assistant erreichbar ist.
+Die separate Android-Test-App öffnet dein vorhandenes Alltagshub in einem Browser-Tab. Du meldest dich dort an, nicht in der App. 19 Bereiche lassen sich direkt starten, deine Freigaben gelten wie gewohnt.
 
-**Einmal verbinden:** Gib die Adresse deines Home Assistant ein und melde dich auf der Seite deines Servers an. Die App sieht dein Passwort nie. Sie behält eine verschlüsselte Sitzung auf diesem Gerät, deshalb musst du das nur einmal machen. Deine Freigaben gelten wie gewohnt, auch für Kinder.
-
-**Danach** öffnet die App direkt Alltagshub mit allen Bereichen, so wie du ihn kennst. Das Menü von Home Assistant gibt es in der App nicht, und Kacheln zu Home-Assistant-Dashboards sind dort ausgeblendet. Die Zurück-Geste schließt, was offen ist, und führt dann zur Startseite.
-
-**App-Einstellungen** findest du in Alltagshub unter **Mehr** ganz unten oder über die drei Punkte oben. Dort wählst du, womit Alltagshub öffnet, schaltest den Tagesüberblick ein, legst einen Bereich auf den Startbildschirm und meldest dich ab.
-
-**Ohne Verbindung** zeigt die App die Aufgaben und das Essen von heute und deine Einkaufsliste. Einträge hinzufügen und abhaken klappt weiter. Die Änderungen warten auf dem Handy und werden gesendet, sobald euer Zuhause erreichbar ist. Hat jemand anderes den Eintrag inzwischen geändert, zeigt die App das an, statt etwas zu überschreiben. Aufgaben abhaken braucht eine Verbindung. Sobald sie zurück ist, öffnet sich Alltagshub von selbst.
-
-**Tagesüberblick:** eine Mitteilung am Tag mit deinen Aufgaben, dem Abendessen und dem Einkauf. Du wählst die Uhrzeit, Android kann sie etwas später zustellen. Auf dem Sperrbildschirm steht kein Inhalt. Am Anfang ist er aus.
-
-**Startbildschirm:** Das Widget „Alltagshub heute“ zeigt offene Aufgaben und den Einkauf. Es aktualisiert sich beim Öffnen der App und etwa stündlich.
-
-**Teilen:** Teile eine Einkaufsnotiz aus einer anderen App mit Alltagshub und wähle, welche Zeilen auf die Liste sollen.
-
-**Werkzeuge auf diesem Gerät** (in den App-Einstellungen) funktionieren ohne Anmeldung: Codes lesen, einfache Erinnerungen und Entwürfe. Entwürfe bleiben auf dem Gerät und werden nicht automatisch übertragen. Zum verschlüsselten Speichern braucht das Gerät eine sichere Displaysperre.
-
-Die App verbindet sich nur verschlüsselt. Adressen mit http:// und selbst ausgestellte Zertifikate nimmt sie nicht an. Installation und Datenschutz stehen in der [Anleitung zur Android-App](../android-connect/README.md) (englisch).
+Über **Gerätefunktionen öffnen** liest die App Barcodes und QR-Codes, übernimmt geteilte Texte als Entwurf und stellt einfache Erinnerungen. Entwürfe bleiben auf dem Gerät und werden nicht automatisch übertragen. Zum verschlüsselten Speichern braucht das Gerät eine sichere Displaysperre. Installation und Datenschutz stehen in der [Anleitung zur Test-App](../android-connect/README.md) (englisch).
 
 Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst. Tippe auf „Meine Woche & gemeinsame Ziele“ oder „Haushalt im Überblick“, um Details einzublenden. Bei Warnungen ist die Haushaltsübersicht anfangs geöffnet. Im Essensplan liest der Screenreader beim Plus den Tag vor.
 
@@ -1317,7 +1301,7 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 - **Benachrichtigungscenter:** nach Kategorie filtern, bei Bedarf weitere 30 Einträge laden. „Erinnerung planen“ übernimmt Titel und Datum aus einem sichtbaren Eintrag als bearbeitbaren Entwurf; erst Speichern legt eine eigenständige Erinnerung an. Änderungen am Ursprungseintrag aktualisieren diese Kopie nicht.
 - **Einstellungen → Benachrichtigungen → Person → Intelligente Haushaltsregeln:** fünf optionale Regeln zur gewählten täglichen Versandzeit (fällige gemeinsame Erinnerungen, in 30 Tagen endende Garantien, fehlendes Mittag-/Abendessen, fällige nicht zugewiesene Aufgaben, offene Einkaufsartikel). Sie senden nur Anzahlen oder Hinweise, keine Titel oder privaten Notizen. Vorhandene separat aktivierte Regeln können weiterhin Titel senden. Ruhezeiten und Abwesenheiten werden beachtet, verpasste Versandzeiten nicht nachgeholt. Push setzt einen eingerichteten Companion-App-Benachrichtigungsdienst voraus.
 - **HA-Automationen:** neue Entitäten (vorgeschlagene IDs, tatsächliche IDs in HA prüfen): `sensor.alltagshub_erinnerungen_bis_heute` (datumsbasierte offene Erinnerungen einschließlich später am heutigen Tag geplanter Uhrzeiten), `sensor.alltagshub_aufgaben_ohne_zuweisung`, `sensor.alltagshub_garantien_30_tage`, `binary_sensor.alltagshub_essensplan_lucke`. Sie stellen nur Zustände bereit; eine Automation und deren Aktionen musst du separat konfigurieren. HA-Entitätsberechtigungen gelten unabhängig von Alltagshub-Rollen.
-- **Tablet-Hinweise:** weiterhin nur bei geöffnetem Alltagshub auf dem jeweiligen Gerät; keine zusätzliche Push-Infrastruktur.
+- **Tablet-Hinweise:** weiterhin nur bei geöffnetem Alltagshub auf dem jeweiligen Gerät; keine zusätzliche Push-Infrastruktur. Android nutzt die verbundene HA-Weboberfläche.
 
 ## Ferienkalender und Haushaltsanalysen
 
@@ -1325,7 +1309,7 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 - **Statistiken → Haushalt im Überblick:** laufender Monat bis heute plus drei vorherige Monate, basierend auf erhaltenen Aufgabeneinträgen. Persönliche Auswertung nur bei verknüpfter Person, gemeinsame Auswertung bei entsprechender Berechtigung. Plan-Ist-Differenz nur für erledigte Aufgaben mit erfasster Ist-Zeit. Keine Messung der tatsächlich durch die App eingesparten Zeit, keine Bewertung von Fairness oder unsichtbarer mentaler Arbeit.
 - **Einkaufsübersicht:** aktuell gespeicherte offene und abgehakte Listenpositionen je Kategorie; keine vollständige Kaufhistorie oder Ausgabenstatistik.
 - **Vorräte → Entsorgung:** tatsächlich entsorgte Menge ausdrücklich buchen, getrennt von Verbrauch und Korrekturen. Monatsanalyse summiert nur dokumentierte Buchungen, kg/g und l/ml werden vereinheitlicht, Stück und Packungen getrennt. Die letzten 1.000 Verlaufseinträge bleiben einzeln erhalten. Ältere Verbrauchs- und Entsorgungsmengen werden als Monatssummen (bis zu fünf Jahre) aufbewahrt und in der Monatsauswertung und im Backup berücksichtigt. Ein abgelaufenes MHD bedeutet nicht automatisch verdorbene Lebensmittel.
-- **Analyseansicht anpassen:** Aufgaben, Küche, Optimierungshinweise ein-/ausblenden; optional eine Monatskarte auf der Startseite anzeigen. Einstellungen gelten pro Konto und Browser.
+- **Analyseansicht anpassen:** Aufgaben, Küche, Optimierungshinweise ein-/ausblenden; optional eine Monatskarte auf der Startseite anzeigen. Einstellungen gelten pro Konto und Browser. Android verwendet dieselbe verbundene HA-Weboberfläche.
 
 ## Familienleben
 
@@ -1335,6 +1319,7 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 - **Geplante Familienaktivitäten:** bestehende Ausflüge, Spaziergänge und andere Aktivitäten können vor dem Termin bearbeitet werden. Komoot-Links bleiben auf öffentliche Touren-URLs begrenzt; keine automatische Tourensuche.
 - **Familie → berechtigtes Profil → Stundenplan / Regelmäßige Aktivität / Ferienbetreuung:** Titel, Beginn, optionales Ende, ggf. Schulfach und einmalige, tägliche, wöchentliche oder zweiwöchentliche Wiederholung erfassen. Wiederholungen gelten in HA-Ortszeit und bis zur manuellen Änderung; Optionale Ferienkennzeichnung siehe unten; einzelne Ausnahmetage werden nicht automatisch ausgesetzt. Für längere Ferienbetreuung einen Zeitraum eintragen. Private Notizen bleiben im Profil.
 - **Familienwoche:** eigener sieben Tage umfassender Profilkalender mit bis zu 100 Vorkommen; bestehende Vorschau der nächsten Termine bleibt auf zwölf begrenzt. Die profilübergreifende Übersicht zeigt auf Abruf maximal 40 berechtigte Termine aus bis zu acht nichtpersönlichen Profilen, ohne Notizen oder Gesundheitsdaten. Private Profil-Backups enthalten die neuen Termintypen über den vorhandenen validierten Export/Import; gemeinsame Plan-Daten liegen weiterhin im Zugriffsspeicher, nicht im normalen Haushaltsbackup.
+- Android nutzt dieselbe verbundene HA-Weboberfläche; keine neue native Synchronisation oder Store-Veröffentlichung.
 
 ## Automatische Ferienkennzeichnung im Stundenplan
 
