@@ -1,7 +1,8 @@
 import re
 import unittest
 from pathlib import Path
-from custom_components.haushalt_planer import bank_import, currency, finance, household_sources, planner
+from test_planner import package
+from household_test import bank_import, currency, finance, household_sources, planner
 
 STATIC=Path(__file__).parents[1]/'custom_components/haushalt_planer/static'
 
