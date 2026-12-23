@@ -95,6 +95,9 @@
       },
       "meal_plan_gap": {
         "name": "Alltagshub Geen lunch of diner gepland"
+      },
+      "may_get_up": {
+        "name": "{person} mag opstaan"
       }
     },
     "todo": {

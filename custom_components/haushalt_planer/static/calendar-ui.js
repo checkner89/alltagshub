@@ -1,9 +1,9 @@
-import {showSettingsGroup} from './task-workspace.js?v=0.89.3';
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.89.3';
-import {holidayRegions} from './holiday-regions.js?v=0.89.3';
-import {displayDate} from './design-system.js?v=0.89.3';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.89.3';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.89.3';
+import {showSettingsGroup} from './task-workspace.js?v=0.89.4';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.89.4';
+import {holidayRegions} from './holiday-regions.js?v=0.89.4';
+import {displayDate} from './design-system.js?v=0.89.4';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.89.4';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.89.4';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -560,7 +560,7 @@ export function installCalendarUI(Panel,locale){
  const baseEditor=Panel.prototype.hasActiveEditor;Panel.prototype.hasActiveEditor=function(){return calendarPlannerHasDraft(this)||baseEditor.call(this)};
  Panel.prototype.calendarSelection=function(){return safeScope(this)?calendarSources(record(this).ids,this.platformClient.entityStates('calendar')):[]};
  Panel.prototype.calendarTodayPreview=function(){return dashboardPreview(this)};
- Panel.prototype.setCalendarSelection=function(ids,dashboard){const s=record(this);s.ids=cleanSelection(ids);s.kinds=cleanCalendarKinds(s.kinds,s.ids);s.dashboard=dashboard===true;clear(s);s.week=null;persist(s)};
+ Panel.prototype.setCalendarSelection=function(ids,dashboard,people=null){const s=record(this);if(people&&this.dashboardLayout)this.dashboardLayout={...this.dashboardLayout,calendars:{...this.dashboardLayout.calendars,people:{...this.dashboardLayout.calendars?.people,...people}}};s.ids=cleanSelection(ids);s.kinds=cleanCalendarKinds(s.kinds,s.ids);s.dashboard=dashboard===true;clear(s);s.week=null;persist(s)};
  Panel.prototype.renderRegionalSetup=function(details){renderRegionalSetup(this,(de,en)=>locale==='de'?de:en,details)};
  Panel.prototype.retryCalendar=function(){const s=record(this);if(!safeScope(this)||s.busy||!this.platformClient.isOnline())return;s.expires=1;return load(this,s)};
  Panel.prototype.calendarDashboardStatus=function(){const s=record(this);if(!safeScope(this)||!dashboardAllowed(this,s)||!s.ids.length)return 'disabled';if(!this.platformClient.isOnline())return 'offline';if(s.error||s.failed.length||!calendarSources(s.ids,this.platformClient.entityStates('calendar')).length)return 'unavailable';if(!Array.isArray(s.events)||s.busy)return 'loading';return 'ready'};

@@ -219,6 +219,68 @@ class PlannerTests(unittest.TestCase):
         # An overdue open occurrence blocks new planning in later weeks.
         self.assertEqual(planner.generate(self.data,date(2026,12,7),[],date(2026,12,7)),[])
 
+    def test_task_done_over_several_days_counts_from_its_start(self):
+        from datetime import datetime
+        people=[{'id':'a','name':'A','days':list(range(7))}]
+        task={'id':'b','name':'Bathroom','minutes':30,'days':list(range(7)),'fixed':'','mode':'after','after_every':7,'after_unit':'days','start_date':'2026-11-30','checklist':['Shower','Mirror']}
+        def finished(first,last,**extra):
+            data={**planner.initial(),'weeks':{}}
+            data['people'],data['tasks']=planner.clean(people,[{**task,**extra}],self.week)
+            planner.ensure(data,date(2026,11,30)); row=data['weeks']['2026-11-30'][0]
+            planner.toggle_checklist(row,'Shower',True,first); planner.toggle_checklist(row,'Mirror',True,last)
+            planner.toggle_done(row,True,datetime(last.year,last.month,last.day,18),data)
+            return data,row
+        # Started on Monday, mirror on Friday: due again next Monday.
+        data,row=finished(date(2026,11,30),date(2026,12,4))
+        self.assertEqual(row['checklist_days'],{'Shower':'2026-11-30','Mirror':'2026-12-04'})
+        self.assertEqual(planner.after_due(data,data['tasks'][0]),date(2026,12,7))
+        # The household can choose the completion instead.
+        data,_=finished(date(2026,11,30),date(2026,12,4),count_from='done')
+        self.assertEqual(planner.after_due(data,data['tasks'][0]),date(2026,12,11))
+        # Finished later than a whole interval: never due again on the same day or in the past.
+        data,_=finished(date(2026,11,30),date(2026,12,10))
+        self.assertEqual(planner.after_due(data,data['tasks'][0]),date(2026,12,11))
+        # Nothing ticked, or a tick that was taken back: the completion counts as before.
+        data,row=finished(date(2026,12,4),date(2026,12,4))
+        planner.toggle_done(row,False,datetime(2026,12,4,19),data)
+        planner.toggle_checklist(row,'Shower',False,date(2026,12,4)); planner.toggle_checklist(row,'Mirror',False,date(2026,12,4))
+        self.assertNotIn('checklist_days',row)
+        planner.toggle_done(row,True,datetime(2026,12,5,9),data)
+        self.assertEqual(planner.after_due(data,data['tasks'][0]),date(2026,12,12))
+        with self.assertRaises(ValueError): planner.clean(people,[{**task,'count_from':'middle'}],self.week)
+        self.assertNotIn('count_from',planner.clean(people,[{**task,'checklist':[],'count_from':'done'}],self.week)[1][0])
+
+    def test_minimum_gap_counts_from_the_start_too(self):
+        from datetime import datetime
+        people=[{'id':'a','name':'A','days':list(range(7))}]
+        task={'id':'b','name':'Bathroom','minutes':30,'days':list(range(7)),'count':7,'fixed':'','mode':'daily','min_gap_days':5,'checklist':['Shower','Mirror']}
+        for choice,skipped in ((None,['02','03','04']),('done',['02','03','04','05','06'])):
+            data={**planner.initial(),'weeks':{}}
+            data['people'],data['tasks']=planner.clean(people,[{**task,**({'count_from':choice} if choice else {})}],self.week)
+            planner.ensure(data,date(2026,11,30)); rows=data['weeks']['2026-11-30']; first=rows[0]
+            planner.toggle_checklist(first,'Shower',True,date(2026,11,30))
+            planner.toggle_done(first,True,datetime(2026,12,2,18),data)
+            self.assertEqual([r['date'][-2:] for r in rows if r.get('skipped') and r['date']>'2026-12-01'],skipped,choice)
+
+    def test_open_points_show_when_they_were_done_after_the_last_start(self):
+        from datetime import datetime
+        people=[{'id':'a','name':'A','days':list(range(7))}]
+        task={'id':'b','name':'Bathroom','minutes':30,'days':list(range(7)),'fixed':'','mode':'after','after_every':7,'after_unit':'days','start_date':'2026-11-30','checklist':['Shower','Mirror']}
+        data={**planner.initial(),'weeks':{}}
+        data['people'],data['tasks']=planner.clean(people,[task],self.week)
+        planner.ensure(data,date(2026,11,30)); row=data['weeks']['2026-11-30'][0]
+        planner.toggle_checklist(row,'Shower',True,date(2026,11,30)); planner.toggle_checklist(row,'Mirror',True,date(2026,12,4))
+        planner.toggle_done(row,True,datetime(2026,12,4,18),data)
+        self.assertEqual(planner.recent_points(data),{'b':{'Mirror':'2026-12-04'}})
+        planner.ensure(data,date(2026,12,7)); follow=data['weeks']['2026-12-07']
+        self.assertEqual([r['date'] for r in follow],['2026-12-07'])
+        shown=planner.with_recent_points(follow,planner.recent_points(data))[0]
+        self.assertEqual(shown['checklist_recent'],{'Mirror':'2026-12-04'}); self.assertNotIn('checklist_recent',follow[0])
+        # Ticked points need no hint, and a replan keeps the day.
+        planner.toggle_checklist(follow[0],'Mirror',True,date(2026,12,7))
+        self.assertNotIn('checklist_recent',planner.with_recent_points(follow,planner.recent_points(data))[0])
+        self.assertEqual(planner.checklist_fields(data['tasks'][0],follow[0])['checklist_days'],{'Mirror':'2026-12-07'})
+
     def test_repeat_after_completion_months_clamp(self):
         self.assertEqual(planner.add_interval(date(2026,1,31),1,'months'),date(2026,2,28))
         self.assertEqual(planner.add_interval(date(2026,11,15),3,'months'),date(2027,2,15))

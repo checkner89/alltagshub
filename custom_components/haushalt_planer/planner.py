@@ -37,7 +37,7 @@ WALL_EXTRA_SWITCHES=tuple('wall_'+k for k in WALL_WIDGETS[4:])
 WALL_SWITCHES=('wall_season','wall_clock','wall_date','wall_tasks','wall_empty_people','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast',*WALL_EXTRA_SWITCHES)
 
 def preferences(data):
-    return {'seasonal_greetings':True,'facts_enabled':True,'recall_recipient':'','receipt_ai':False,'recalls_enabled':False,'recall_region':'','warning_entities':[],'forecast_entity':'','progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,**{k:False for k in WALL_EXTRA_SWITCHES},'wall_layout':{},'wall_background':{},'wall_profile_switch':True,'wall_calendar_view':{},'reward_events':False,'celebrations':dict(CELEBRATION_DEFAULTS),'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('seasonal_greetings','facts_enabled','reward_events','celebrations','recall_recipient','receipt_ai','recalls_enabled','recall_region','warning_entities','forecast_entity','progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_layout','wall_background','wall_profile_switch','wall_calendar_view',*WALL_EXTRA_SWITCHES,'wall_profiles','wall_experience','wall_accessibility')}}
+    return {'seasonal_greetings':True,'facts_enabled':True,'recall_recipient':'','receipt_ai':False,'recalls_enabled':False,'recall_region':'','warning_entities':[],'forecast_entity':'','progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'medicine_enabled':False,'cycle_enabled':False,'todos_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,**{k:False for k in WALL_EXTRA_SWITCHES},'wall_layout':{},'wall_background':{},'wall_profile_switch':True,'wall_calendar_view':{},'reward_events':False,'celebrations':dict(CELEBRATION_DEFAULTS),'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in data.get('settings',{}).items() if k in ('seasonal_greetings','facts_enabled','reward_events','celebrations','recall_recipient','receipt_ai','recalls_enabled','recall_region','warning_entities','forecast_entity','progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','medicine_enabled','cycle_enabled','todos_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_layout','wall_background','wall_profile_switch','wall_calendar_view',*WALL_EXTRA_SWITCHES,'wall_profiles','wall_experience','wall_accessibility')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 def clean_avatar(value):
@@ -699,14 +699,20 @@ def clean_checklist(value):
 def checklist_fields(task,row=None):
     points=list(task.get('checklist',[]))
     checked=(row or {}).get('checklist_done',[])
-    return {'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked],**({'routine_period':task.get('routine_period','')} if 'routine_period' in task or 'routine_period' in (row or {}) else {}),**{key:task.get(key,0) for key in ('xp_difficulty','xp_responsibility') if key in task or key in (row or {})},**({'reward_points':task.get('reward_points',-1)} if 'reward_points' in task or 'reward_points' in (row or {}) else {})}
+    days={x:v for x,v in ((row or {}).get('checklist_days') or {}).items() if x in points and x in checked}
+    return {**({'checklist_days':days} if days else {}),'priority':task.get('priority','normal'),'project':task.get('project',''),'checklist':points,'checklist_done':[x for x in points if x in checked],**({'routine_period':task.get('routine_period','')} if 'routine_period' in task or 'routine_period' in (row or {}) else {}),**{key:task.get(key,0) for key in ('xp_difficulty','xp_responsibility') if key in task or key in (row or {})},**({'reward_points':task.get('reward_points',-1)} if 'reward_points' in task or 'reward_points' in (row or {}) else {})}
 
-def toggle_checklist(row,item,done):
+def toggle_checklist(row,item,done,today=None):
+    """Remember the day of every ticked point: the first one is the day the task was started."""
     if row.get('review_pending') or closed(row) or type(done) is not bool or not isinstance(item,str) or item not in row.get('checklist',[]): raise ValueError('Ungültiger Checklistenpunkt oder geschlossene Aufgabe.')
     checked=set(row.get('checklist_done',[]))
     if done: checked.add(item)
     else: checked.discard(item)
     row['checklist_done']=[x for x in row['checklist'] if x in checked]
+    days={x:v for x,v in (row.get('checklist_days') or {}).items() if x in checked}
+    if done and today is not None: days.setdefault(item,today.isoformat())
+    if days: row['checklist_days']=days
+    else: row.pop('checklist_days',None)
 
 def clean_food(value):
     """Optional admin-managed dietary instructions, stored locally; no diagnosis fields."""
@@ -804,6 +810,8 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
         planned=is_planned(x)
         if type(planned) is not bool: raise ValueError('Ungültiger Planungsstatus.')
         base={'id':ident(x),'name':label(x.get('name')),'description':description.strip(),'priority':clean_priority(x.get('priority','normal')),'project':clean_project(x.get('project','')),'checklist':clean_checklist(x.get('checklist',[])),'planned':planned,**task_room_fields(x)}
+        if x.get('count_from','start') not in ('start','done'): raise ValueError('Ungültiger Zählbeginn für die Wiederholung.')
+        if x.get('count_from')=='done' and base['checklist']: base['count_from']='done'
         points=x.get('reward_points',-1)
         if type(points) is not int or not -1<=points<=1000: raise ValueError('Invalid reward points')
         if points!=-1: base['reward_points']=points
@@ -995,15 +1003,51 @@ def completion_day(row):
     try: return date.fromisoformat(str(row.get('completed_at') or '')[:10])
     except ValueError: return date.fromisoformat(row['date'])
 
+def round_start(row):
+    """Day the first checklist point was ticked; without ticked points the day of completion."""
+    return min([completion_day(row),*(date.fromisoformat(v) for v in (row.get('checklist_days') or {}).values())])
+
+def next_after(t,row,every,unit='days'):
+    """Earliest next date after a completion. A task done over several days counts from its start,
+    unless the household chose the completion, but never returns on the day it was finished."""
+    end=completion_day(row)
+    if t.get('count_from')=='done': return add_interval(end,every,unit)
+    return max(add_interval(round_start(row),every,unit),end+timedelta(days=1))
+
+def last_round(data,t):
+    done=[r for rows in data['weeks'].values() for r in rows if r['task']==t['id'] and r.get('done') and not r.get('skipped')]
+    return max(done,key=lambda r:(completion_day(r),round_start(r)),default=None)
+
 def after_due(data,t):
     """Next due date of a task that repeats a fixed time after its last completion (#186)."""
-    done=[completion_day(r) for rows in data['weeks'].values() for r in rows if r['task']==t['id'] and r.get('done') and not r.get('skipped')]
-    if done: return add_interval(max(done),t.get('after_every',1),t.get('after_unit','days'))
+    if row:=last_round(data,t): return next_after(t,row,t.get('after_every',1),t.get('after_unit','days'))
     return date.fromisoformat(t.get('start_date') or t.get('anchor'))
 
-def last_completion(data,t):
-    done=[completion_day(r) for rows in data['weeks'].values() for r in rows if r['task']==t['id'] and r.get('done') and not r.get('skipped')]
-    return max(done,default=None)
+def recent_points(data):
+    """Checklist points per task that were done after the last finished round had started.
+
+    These are the stragglers, for example the mirror cleaned four days after the rest,
+    and the points of a started round that a newer one replaced."""
+    tasks={t['id'] for t in data.get('tasks',[]) if t.get('checklist')}; starts={}; last={}
+    for rows in data['weeks'].values():
+        for r in rows:
+            tid=r.get('task')
+            if tid not in tasks: continue
+            days=dict(r.get('checklist_days') or {})
+            if r.get('done') and not r.get('skipped'):
+                starts[tid]=max(starts.get(tid,''),round_start(r).isoformat())
+                for x in r.get('checklist_done') or []: days.setdefault(x,completion_day(r).isoformat())
+            points=last.setdefault(tid,{})
+            for x,v in days.items(): points[x]=max(points.get(x,''),v)
+    return {tid:found for tid,points in last.items() if (found:={x:v for x,v in points.items() if v>starts.get(tid,'')})}
+
+def with_recent_points(rows,recent):
+    """Show at open points when they were last done, so nobody cleans the same mirror twice."""
+    result=[]
+    for r in rows:
+        found={} if closed(r) else {x:v for x,v in recent.get(r.get('task'),{}).items() if x in (r.get('checklist') or []) and x not in (r.get('checklist_done') or [])}
+        result.append({**r,'checklist_recent':found} if found else r)
+    return result
 
 def settle_gap(data,row,done):
     """Drop open occurrences that would follow too soon; undoing the completion brings them back."""
@@ -1012,9 +1056,9 @@ def settle_gap(data,row,done):
         for r in rows:
             if r.get('gap_skip')==row['id']: r['skipped']=False; r.pop('gap_skip')
         return
-    gap=next((t.get('min_gap_days',0) for t in data.get('tasks',[]) if t['id']==row['task']),0)
+    task=next((t for t in data.get('tasks',[]) if t['id']==row['task']),{}); gap=task.get('min_gap_days',0)
     if not gap: return
-    limit=(completion_day(row)+timedelta(days=gap)).isoformat()
+    limit=next_after(task,row,gap).isoformat()
     for r in rows:
         if row['date']<=r['date']<limit and not closed(r) and not r.get('manual') and not r.get('review_pending') and not r.get('backlog_archived'):
             r['skipped']=True; r['gap_skip']=row['id']
@@ -1248,8 +1292,8 @@ def generate(data,week,existing=None,start=None):
         allowed,count=after_days(data,t,week,start,preview) if t.get('mode')=='after' else schedule(t,week)
         if t.get('mode')!='once' and not t.get('vacation_keep'):
             allowed=[d for d in allowed if not on_vacation(data,week+timedelta(days=d))]
-        if t.get('min_gap_days') and (last:=last_completion(data,t)):
-            allowed=[d for d in allowed if week+timedelta(days=d)>=last+timedelta(days=t['min_gap_days'])]
+        if t.get('min_gap_days') and (last:=last_round(data,t)):
+            free=next_after(t,last,t['min_gap_days']); allowed=[d for d in allowed if week+timedelta(days=d)>=free]
         return allowed,min(count,len(allowed))
     old_by_id={r['id']:r for r in existing or []}
     completed_once={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time') and closed(r)}
@@ -1297,7 +1341,7 @@ def generate(data,week,existing=None,start=None):
                 rows[-1]['allocation_info']={'choices':len(candidates),'week_before':load[who]-t['minutes'],
                     'day_before':daily[who,d]-t['minutes'],'rotations':rotations.get(who,0),'budget':p.get('budget',0)}
     return sorted(rows,key=lambda x:(x['date'],x['name'],x['id']))
-MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthly_unit','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit','overdue_policy','min_gap_days')
+MEMBER_TASK_FIELDS=('name','description','priority','project','checklist','planned','room_id','room_ids','days','count','fixed','mode','every','monthly_unit','monthday','due_date','start_date','vacation_keep','monthly_flexible','minutes','after_every','after_unit','overdue_policy','min_gap_days','count_from')
 
 def add_task(data,task,today):
     """Add one task for household members without settings rights.

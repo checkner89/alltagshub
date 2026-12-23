@@ -1,22 +1,22 @@
-import {paintAvatar,personStack} from './person-photo.js?v=0.89.3';
-import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.89.3';
-import {marketChoices} from './kitchen-studio.js?v=0.89.3';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.89.3';
-import {progressLayout} from './progress-ui.js?v=0.89.3';
-import {SETTINGS_CSS} from './design-rules.js?v=0.89.3';
-import {installTaskWorkspace,showSettingsGroup,sharedTaskPage} from './task-workspace.js?v=0.89.3';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.89.3';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.89.3';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.89.3';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.89.3';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS} from './design-rules.js?v=0.89.3';
-import {FUEL_CHART_CSS} from './fuel-chart.js?v=0.89.3';
-import {renderShoppingStats,SHOPPING_STATS_CSS} from './shopping-stats.js?v=0.89.3';
-import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.89.3';
-import {seasonalGreeting} from './seasonal-greetings.js?v=0.89.3';
-import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.89.3';
-import {phoneViewport} from './mobile-ui.js?v=0.89.3';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.89.3';
+import {paintAvatar,personStack} from './person-photo.js?v=0.89.4';
+import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.89.4';
+import {marketChoices} from './kitchen-studio.js?v=0.89.4';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.89.4';
+import {progressLayout} from './progress-ui.js?v=0.89.4';
+import {SETTINGS_CSS} from './design-rules.js?v=0.89.4';
+import {installTaskWorkspace,showSettingsGroup,sharedTaskPage} from './task-workspace.js?v=0.89.4';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.89.4';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.89.4';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.89.4';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.89.4';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS} from './design-rules.js?v=0.89.4';
+import {FUEL_CHART_CSS} from './fuel-chart.js?v=0.89.4';
+import {renderShoppingStats,SHOPPING_STATS_CSS} from './shopping-stats.js?v=0.89.4';
+import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.89.4';
+import {seasonalGreeting} from './seasonal-greetings.js?v=0.89.4';
+import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.89.4';
+import {phoneViewport} from './mobile-ui.js?v=0.89.4';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.89.4';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -1099,10 +1099,10 @@ function workspaceSidebar(p,t,main,demo=false){
  applyCompact();
  const item=(key)=>{if(!items.has(key)||used.has(key))return null;used.add(key);const b=btn(p,'',()=>{if(p.busy||p.activeDialog)return;const target=[...nav.querySelectorAll('button[data-action]')].find(x=>demo?x.dataset.id===key:x.dataset.action===key);target?.click()});b.dataset.workspaceRoute=key;const label=aliases[key]||items.get(key);b.title=label;b.setAttribute('aria-label',label);b.append(workspaceSvg(p,key),el(p,'span',label));if(current===key)b.setAttribute('aria-current','page');b.disabled=p.busy;return b};
  const group=(title,keys)=>{const buttons=keys.map(item).filter(Boolean);if(buttons.length){const h=el(p,'div',title);h.className='workspace-sidebar-label';inner.append(h,...buttons)}};
- group(t('Alltag','Everyday'),['dashboard','my-tasks',demo?'tasks':'catalog',demo?'calendar':'week','search','notifications']);
+ group(t('Alltag','Everyday'),['dashboard','my-tasks','todos',demo?'tasks':'catalog',demo?'calendar':'week','search','notifications']);
  group(t('Küche & Einkauf','Kitchen & shopping'),['shopping','meals','recipes','pantry']);
  group(t('Zuhause','Home'),['maintenance','projects','inventory','vehicles','finance']);
- group(t('Familie','Family'),['family','people-view','challenges','rewards','stats']);
+ group(t('Familie','Family'),['family','medicine','cycle','people-view','challenges','rewards','stats']);
  group(t('Meine Seiten','My pages'),[...items.keys()].filter(k=>k.startsWith('mypage')));
  group(t('Verwaltung','Manage'),['edit-ai']);
  const rest=[...items.keys()].filter(k=>!used.has(k)&&!['edit-general','settings'].includes(k));
@@ -1181,7 +1181,7 @@ function dashboard(p,t,main){
  if(available.has('week')){const agenda=el(p,'div');agenda.className='experience-agenda experience-today-calendar';const h=el(p,'div');h.className='head';const preview=p.calendarTodayPreview?.();h.append(el(p,'h3',t('Termine','Appointments')+(preview?' · '+preview.count:'')),btn(p,t('Kalender öffnen','Open calendar'),()=>go(p,'week')));agenda.append(h);if(preview){const entries=preview.entries||[];for(const item of entries){const row=el(p,'div');row.className='experience-agenda-row';const copy=el(p,'div');copy.className='workspace-row-copy';let time=t('Ganztägig','All day');if(!item.allDay)try{const fmt=new Intl.DateTimeFormat(t('de-DE','en-GB'),{hour:'2-digit',minute:'2-digit',timeZone:p.platformClient.timeZone()});time=fmt.format(new Date(item.start))}catch{time=''}if(item.status==='ongoing'&&!preview.stale)time=t('Jetzt','Now');const when=el(p,'span',time);when.className='event-time';copy.className='event-copy';copy.append(el(p,'strong',item.title||t('Termin','Event')));row.append(when,copy);agenda.append(row)}if(!entries.length)agenda.append(el(p,'small',t('Heute keine Termine','No appointments today')));else if(preview.count>entries.length){const more=btn(p,'+ '+(preview.count-entries.length)+' '+t('weitere','more'),()=>go(p,'week'));more.className='today-calendar-more';agenda.append(more)}}if(!preview){const status=p.calendarDashboardStatus?.()||'disabled';const text={disabled:'',offline:t('Offline · Termine nicht verfügbar','Offline · events unavailable'),unavailable:t('Kalender vorübergehend nicht verfügbar','Calendars temporarily unavailable'),loading:t('Termine werden geladen …','Loading events …'),ready:t('Kalendervorschau nicht verfügbar','Calendar preview unavailable')}[status];const note=el(p,'small',text);note.className=status==='disabled'?'experience-calendar-disabled':'calendar-preview-status';note.setAttribute('role','status');agenda.append(note);if(status==='disabled'&&typeof p.openCalendarSetup==='function'){const setup=btn(p,t('Kalender einrichten','Set up calendar'),()=>p.openCalendarSetup());setup.className='workspace-add calendar-setup-action';agenda.append(setup)}}if(preview?.stale)agenda.append(el(p,'small',t('Zuletzt geladene Termine','Previously loaded appointments')));p.renderDashboardCalendarSetup?.(agenda);const holidays=main.querySelector('.regional-holidays');if(holidays)agenda.append(holidays);grid.append(agenda)}
  const externalMeals=available.has('meals')&&(cards.meals||cards.hints)?externalTodayMeals(p,data):{ready:true,items:[]};
  if(cards.meals&&available.has('meals')&&((data.today_meals?.items||[]).length||externalMeals.items.length))mealDashboard(p,t,grid,data,available,externalMeals.items);
- if(cards.shopping&&available.has('shopping')){const shop=el(p,'div');shop.className='experience-agenda experience-today-shopping';const list=(data.shopping||[]).filter(x=>!x.done),h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Einkauf','Shopping')),btn(p,t('Liste öffnen','Open list'),()=>go(p,'shopping')));shop.append(h);for(const item of list.slice(0,3)){const row=el(p,'div'),label=el(p,'label'),check=el(p,'input'),copy=el(p,'div');row.className='experience-agenda-row';label.className='workspace-row-check';check.type='checkbox';check.setAttribute('aria-label',String(item.name||''));check.disabled=p.demoActive||!p.accessAllowed?.('shopping_toggle');check.checked=item.done===true;check.dataset.todayShoppingToggle=item.id;check.addEventListener('change',async()=>{const previous=p.shoppingSource;p.shoppingSource='local';try{await p.shoppingWrite('shopping_toggle',{id:item.id,done:check.checked})}finally{if(p.shoppingSource==='local')p.shoppingSource=previous;p.render()}});label.append(check);copy.className='workspace-row-copy';copy.append(el(p,'strong',String(item.name||'')),el(p,'small',String(item.quantity||'')));row.append(label,copy);shop.append(row)}shop.append(el(p,'small',list.length?String(list.length)+' '+t('offene Artikel','open items'):t('Keine offenen Artikel.','No open items.')));grid.append(shop)}
+ if(cards.shopping&&available.has('shopping')){const shop=el(p,'div');shop.className='experience-agenda experience-today-shopping';const list=(data.shopping||[]).filter(x=>!x.done),h=el(p,'div');h.className='head';h.append(el(p,'h3',t('Einkauf','Shopping')),btn(p,t('Liste öffnen','Open list'),()=>go(p,'shopping')));shop.append(h);for(const item of list.slice(0,3)){const row=el(p,'div'),label=el(p,'label'),check=el(p,'input'),copy=el(p,'div');row.className='experience-agenda-row';label.className='workspace-row-check';check.type='checkbox';check.setAttribute('aria-label',String(item.name||''));check.disabled=p.demoActive||!p.accessAllowed?.('shopping_toggle');check.checked=item.done===true;check.dataset.todayShoppingToggle=item.id;check.addEventListener('change',async()=>{const previous=p.shoppingSource;p.shoppingSource='local';try{await p.shoppingWrite('shopping_toggle',{id:item.id,done:check.checked})}finally{if(p.shoppingSource==='local')p.shoppingSource=previous;p.render()}});label.append(check);copy.className='workspace-row-copy';copy.append(el(p,'strong',String(item.name||'')),el(p,'small',String(item.quantity||'')));row.append(label,copy);shop.append(row)}shop.append(el(p,'small',list.length?String(list.length)+' '+t('offene Artikel','open items'):t('Keine offenen Artikel.','No open items.')));if(list.length)shop.append(btn(p,t('Einkauf starten','Start shopping'),()=>startShopping(p)));grid.append(shop)}
  grid.dataset.cardCount=String(grid.children.length);
  const primary=el(p,'div'),secondary=el(p,'div');primary.className='today-primary';secondary.className='today-secondary';for(const child of [...grid.children])if(child!==tasks)secondary.append(child);primary.append(tasks);grid.append(primary,secondary);
  const actions=el(p,'div');actions.className='experience-quick';const choices=p.quickOptions?.()||[];
@@ -1451,6 +1451,14 @@ function shopping(p,t,main){
 }
 
 const CART_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg>';
+// Opens the shopping list directly in shopping mode, for example from the start page.
+function startShopping(p){
+ if(!permitted(p)||p.busy||p.activeDialog||p.hasActiveEditor?.())return;
+ // Take the list that has something open when the chosen one is empty.
+ const open=(p.data.shopping||[]).filter(x=>!x.done).map(x=>x.list_id||''),now=p.kitchenListId();if(open.length&&!open.includes(now))p.kitchenList=open[0];
+ p.shoppingSource='local';p.tab='shopping';record(p).shoppingFocus={scope:JSON.stringify([p.hass.user.id,p.accessEpoch,p.kitchenListId()]),on:true};p.render();
+ const page=p.ownerDocument.scrollingElement;p.shadowRoot.querySelector('.shopping-mode-bar .experience-shopping-mode')?.focus({preventScroll:true});if(page)page.scrollTop=0;
+}
 // Presentation-only shopping mode; account and list changes clear it.
 function shoppingFocus(p,t,main){
  const r=record(p);
@@ -1563,7 +1571,7 @@ function kitchenJourney(p,t,main){
   const actions=el(p,'div');actions.className='experience-journey';const open=btn(p,t('Zum Essensplan','Open meal plan'),()=>{if(!permitted(p)||p.busy||p.hasActiveEditor?.()||p.tab!=='recipes'||p.recipeCooking)return;go(p,'meals')});open.dataset.intelligentJourney='meals';actions.append(open);main.append(actions);
  }else if(p.tab==='shopping'){
   const actions=el(p,'div');actions.className='experience-journey';actions.setAttribute('role','group');actions.setAttribute('aria-label',t('Nächste Schritte in der Küche','Next steps in the kitchen'));
-  if(available.has('pantry'))actions.append(link('pantry',t('Vorräte nach dem Einkauf aktualisieren','Update pantry after shopping')));
+  if(available.has('pantry'))actions.append(link('pantry',t('Vorräte aktualisieren','Update pantry')));
   if(available.has('meals'))actions.append(link('meals',t('Essensplan öffnen','Open meal plan')));
   if(actions.children.length){const follow=el(p,'section');follow.className='kitchen-followup';follow.append(el(p,'h2',t('Nach dem Einkauf','After shopping')),actions);main.append(follow)}
  }
@@ -2495,25 +2503,44 @@ function renderAutomationRecipes(p,t){
 }
 
 // Shopping budget (AH-036): totals people type in after shopping. No bank data, no price estimates.
-const budgetOpen=new WeakMap();
+const budgetOpen=new WeakMap(),budgetLimitOpen=new WeakMap();
 export function parseMoney(value){const s=String(value??'').trim().replace(/\s|€/g,'');if(!/^-?\d{1,7}([.,]\d{1,2})?$/.test(s))return null;return Math.round(Number(s.replace(',','.'))*100)}
 function renderBudget(p,t){
  const b=p.data?.shopping_budget,main=p.shadowRoot?.querySelector('main');
  if(p.tab!=='shopping'||!b||!main||p.data.access?.restricted||p.demoActive||p.shoppingSource&&p.shoppingSource!=='local'||main.querySelector('.shopping-budget'))return;
  const money=c=>new Intl.NumberFormat(t('de-DE','en-GB'),{style:'currency',currency:'EUR'}).format((c||0)/100);
  const box=el(p,'details');box.className='shopping-budget';box.open=budgetOpen.get(p)===true;box.addEventListener('toggle',()=>budgetOpen.set(p,box.open));
- box.append(el(p,'summary',t('Einkaufsbudget','Shopping budget')+' · '+money(b.spent_cents)+(b.budget_cents?' / '+money(b.budget_cents):'')));
- if(b.budget_cents){const bar=el(p,'progress');bar.max=b.budget_cents;bar.value=Math.max(0,Math.min(b.spent_cents,b.budget_cents));bar.setAttribute('aria-label',t('Budget verbraucht','Budget used'));box.append(bar);if(b.remaining_cents<0){const over=el(p,'p',t('Budget überschritten um','Over budget by')+' '+money(-b.remaining_cents));over.className='pantry-warning';box.append(over)}}
+ const head=el(p,'summary'),total=el(p,'span',money(b.spent_cents)+(b.budget_cents?' '+t('von','of')+' '+money(b.budget_cents):''));total.className='shopping-budget-total';
+ head.append(el(p,'span',t('Einkaufsbudget','Shopping budget')),total);
+ const body=el(p,'div');body.className='shopping-budget-body';box.append(head,body);
+ if(b.budget_cents){
+  const state=el(p,'div'),bar=el(p,'progress'),over=b.remaining_cents<0;state.className='shopping-budget-state';
+  bar.max=b.budget_cents;bar.value=Math.max(0,Math.min(b.spent_cents,b.budget_cents));bar.setAttribute('aria-label',t('Budget verbraucht','Budget used'));
+  const rest=el(p,'p',over?t('Budget überschritten um','Over budget by')+' '+money(-b.remaining_cents):t('Noch verfügbar:','Still available:')+' '+money(b.remaining_cents));rest.className=over?'pantry-warning':'caption';
+  state.append(bar,rest);body.append(state);
+ }
  const send=async(payload,done)=>{if(p.busy)return;p.busy=true;try{p.data=await p.request('change',payload);done?.()}catch(e){p.error=e.message||String(e)}finally{p.busy=false;p.render()}};
- const row=el(p,'div');row.className='fields';
- const amountLabel=el(p,'label',t('Betrag nach dem Einkauf (€)','Amount after shopping (€)')),amount=el(p,'input');amount.inputMode='decimal';amount.placeholder='85,50';amount.dataset.budgetAmount='true';amountLabel.append(amount);
+ // One field and its button share a line; Enter does the same as the button.
+ const entry=(text,value,action,primary,run)=>{
+  const row=el(p,'div'),label=el(p,'label',text),input=el(p,'input'),go=el(p,'button',action);row.className='shopping-budget-entry';input.inputMode='decimal';input.value=value;label.append(input);
+  go.type='button';if(primary)go.className='active';go.addEventListener('click',e=>{e.stopPropagation();run(input)});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();go.click()}});
+  row.append(label,go);return {row,input}};
  const refundLabel=el(p,'label'),refund=el(p,'input');refundLabel.className='checkline';refund.type='checkbox';refundLabel.append(refund,el(p,'span',t('Rückerstattung','Refund')));
- const add=el(p,'button',t('Einkauf eintragen','Log shopping'));add.type='button';add.className='active';add.addEventListener('click',e=>{e.stopPropagation();const c=parseMoney(amount.value);if(!c||c<=0){p.error=t('Bitte einen Betrag wie 85,50 eingeben.','Enter an amount like 85.50.');p.render();return}send({action:'shopping_spend_add',cents:refund.checked?-c:c})});
- row.append(amountLabel,refundLabel);box.append(row,add);
- for(const x of b.entries||[]){const line=el(p,'div');line.className='advice-row';line.append(el(p,'strong',money(x.cents)),el(p,'small',displayDate(x.date)+(x.actor?' · '+x.actor:'')));const del=el(p,'button','×');del.type='button';del.setAttribute('aria-label',t('Buchung löschen: ','Delete booking: ')+money(x.cents));del.dataset.action='budget-delete';del.addEventListener('click',async e=>{e.stopPropagation();if(await p.confirmDialog(t('Diese Buchung löschen?','Delete this booking?')))send({action:'shopping_spend_delete',id:x.id})});line.append(del);box.append(line)}
- const setLabel=el(p,'label',t('Monatsbudget (€, 0 = ohne)','Monthly budget (€, 0 = none)')),set=el(p,'input');set.inputMode='decimal';set.value=b.budget_cents?String(b.budget_cents/100).replace('.',t(',','.')):'0';setLabel.append(set);
- const save=el(p,'button',t('Budget speichern','Save budget'));save.type='button';save.addEventListener('click',e=>{e.stopPropagation();const c=parseMoney(set.value);if(c===null||c<0){p.error=t('Bitte einen Betrag wie 400 eingeben.','Enter an amount like 400.');p.render();return}send({action:'shopping_budget_set',monthly_cents:c})});
- const setRow=el(p,'div');setRow.className='fields';setRow.append(setLabel);box.append(setRow,save,el(p,'small',t('Nur Beträge, die ihr selbst eintragt. Keine Bankanbindung. Kinder und Gäste sehen das Budget nicht.','Only amounts you type in yourselves. No bank connection. Children and guests do not see the budget.')));
+ const spend=entry(t('Betrag nach dem Einkauf (€)','Amount after shopping (€)'),'',t('Einkauf eintragen','Log shopping'),true,input=>{const c=parseMoney(input.value);if(!c||c<=0){p.error=t('Bitte einen Betrag wie 85,50 eingeben.','Enter an amount like 85.50.');p.render();return}send({action:'shopping_spend_add',cents:refund.checked?-c:c})});
+ spend.input.placeholder=t('85,50','85.50');spend.input.dataset.budgetAmount='true';
+ const log=el(p,'div');log.className='shopping-budget-log';log.append(spend.row,refundLabel);body.append(log);
+ if(b.entries?.length){
+  const list=el(p,'div');list.className='shopping-budget-list';list.append(el(p,'h3',t('Einkäufe in diesem Monat','Purchases this month')));
+  for(const x of b.entries){const line=el(p,'div');line.className='advice-row';line.append(el(p,'strong',money(x.cents)),el(p,'small',displayDate(x.date)+(x.actor?' · '+x.actor:'')));const del=el(p,'button','×');del.type='button';del.setAttribute('aria-label',t('Buchung löschen: ','Delete booking: ')+money(x.cents));del.dataset.action='budget-delete';del.addEventListener('click',async e=>{e.stopPropagation();if(await p.confirmDialog(t('Diese Buchung löschen?','Delete this booking?')))send({action:'shopping_spend_delete',id:x.id})});line.append(del);list.append(line)}
+  body.append(list);
+ }
+ // The monthly amount is set once, so it stays folded and does not look like part of logging a purchase.
+ const limit=el(p,'details');limit.className='shopping-budget-limit';limit.open=budgetLimitOpen.get(p)===true;limit.addEventListener('toggle',()=>budgetLimitOpen.set(p,limit.open));
+ const set=entry(t('Monatsbudget (€, 0 = ohne)','Monthly budget (€, 0 = none)'),b.budget_cents?String(b.budget_cents/100).replace('.',t(',','.')):'0',t('Budget speichern','Save budget'),false,input=>{const c=parseMoney(input.value);if(c===null||c<0){p.error=t('Bitte einen Betrag wie 400 eingeben.','Enter an amount like 400.');p.render();return}send({action:'shopping_budget_set',monthly_cents:c},()=>budgetLimitOpen.set(p,false))});
+ limit.append(el(p,'summary',b.budget_cents?t('Monatsbudget ändern','Change monthly budget'):t('Monatsbudget festlegen','Set a monthly budget')),set.row);
+ const note=el(p,'p',t('Nur Beträge, die ihr selbst eintragt. Keine Bankanbindung. Kinder und Gäste sehen das Budget nicht.','Only amounts you type in yourselves. No bank connection. Children and guests do not see the budget.'));note.className='caption';
+ body.append(limit,note);
  main.append(box);
 }
 // Account-scoped in-memory feedback. Never replay a previous account's success.
@@ -2554,6 +2581,7 @@ function progressFeedback(p,t){
 }
 
 export function installExperienceUI(Panel,locale){
+ Panel.prototype.startShoppingMode=function(){startShopping(this)};
  installTaskWorkspace(Panel,locale);
  const originalEditor=Panel.prototype.hasActiveEditor;
  Panel.prototype.hasActiveEditor=function(ignoreStudio=false){return !ignoreStudio&&!!record(this).studioDraft||originalEditor.call(this)};
@@ -2563,12 +2591,14 @@ export function installExperienceUI(Panel,locale){
  Panel.prototype.familyHolidayLabel=function(event){return schoolBreakLabel(this,t,event)};
  // Ingredients sent from a recipe get the catalogue category of their name (0.62.0).
  const originalRecipeRows=Panel.prototype.recipeShoppingRows;if(typeof originalRecipeRows==='function')Panel.prototype.recipeShoppingRows=function(...args){const rows=originalRecipeRows.apply(this,args),known=new Set((this.shoppingCategories?.()||[]).map(x=>x[0]));return rows.map(row=>{if(row.category&&row.category!=='other')return row;const hit=grocerySearch(row.name,locale==='de'?'de':'en',this.data?.shopping_products||[],3).find(x=>known.has(x.category));return hit?{...row,category:hit.category}:row})};
- Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){stopChildSpeech(this);const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog&&['family','dashboard'].includes(this.tab))this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this);const w=this.ownerDocument.defaultView;if(w?.ResizeObserver){this._studioObserver=new w.ResizeObserver(()=>{const toolbar=this.shadowRoot?.querySelector('.studio-toolbar');if(!toolbar||this.tab!=='dashboard'||this.busy||this.activeDialog||this.hasActiveEditor?.()||record(this).studioDraft||this.shadowRoot.querySelector('.device-settings,.setup-progress,.mobile-more-panel,.access-panel,details.today-card-settings[open]'))return;
+ Panel.prototype.connectedCallback=function(){this._experienceNetwork=()=>{if(this.isConnected&&!this.activeDialog)this.render()};this._experienceVisibility=()=>{if(this.ownerDocument.hidden){stopChildSpeech(this);const r=states.get(this);if(r){delete r.familyOverview;delete r.schoolBreak}if(this.isConnected&&!this.activeDialog&&['family','dashboard'].includes(this.tab))this.render()}};this.ownerDocument.addEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.addEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.addEventListener('offline',this._experienceNetwork);this._wallClockTick=setInterval(()=>updateWallClock(this),15000);connect.call(this);const w=this.ownerDocument.defaultView;if(w?.ResizeObserver){let studioFrame=0;const followSize=()=>{studioFrame=0;if(!this.isConnected)return;const toolbar=this.shadowRoot?.querySelector('.studio-toolbar');if(!toolbar||this.tab!=='dashboard'||this.busy||this.activeDialog||this.hasActiveEditor?.()||record(this).studioDraft||this.shadowRoot.querySelector('.device-settings,.setup-progress,.mobile-more-panel,.access-panel,details.today-card-settings[open]'))return;
  const current=studioDevice(this);if(toolbar.dataset.studioDevice===current)return;
  // Without any custom layout, legacy CSS already handles the viewport. Avoid replacing
  // its DOM and focus during resize; the edit action resolves the current device itself.
  if(!this.shadowRoot.querySelector('.studio-grid')&&!Array.isArray(this.dashboardLayout?.studio?.[current])){toolbar.dataset.studioDevice=current;return}
- this.render()});this._studioObserver.observe(this)}};
+ this.render()};
+ // Drawing inside the observer changes sizes it is still reporting, which browsers raise as an error. The next frame is safe.
+ this._studioObserver=new w.ResizeObserver(()=>{if(!studioFrame)studioFrame=w.requestAnimationFrame(followSize)});this._studioObserver.observe(this)}};
  Panel.prototype.disconnectedCallback=function(){stopChildSpeech(this);this.ownerDocument.removeEventListener('visibilitychange',this._experienceVisibility);this.ownerDocument.defaultView?.removeEventListener('online',this._experienceNetwork);this.ownerDocument.defaultView?.removeEventListener('offline',this._experienceNetwork);clearInterval(this._wallClockTick);this._studioObserver?.disconnect();const r=states.get(this);if(r)stopTimer(r);states.delete(this);insightPrefs.delete(this);batchStates.delete(this);pictureReads.delete(this);disconnect.call(this)};
  Panel.prototype.render=function(){if(this.getAttribute('lang')!==(locale==='en'?'en':'de'))this.setAttribute('lang',locale==='en'?'en':'de');const focus=this.shadowRoot?.activeElement?.dataset?.workspaceRoute,oldTab=this.tab;const r=record(this);if(r.childSpeech&&(r.childSpeech.scope!==this.platformClient.requestScope()||this.data?.access?.role!=='child'||this.accessGate||this.accessAdmin||this.accessPersonal))stopChildSpeech(this);if(this.tab!=='family'||r.familyOverview&&sharedFamilyScope(this)!==r.familyOverview.scope)delete r.familyOverview;if(!schoolBreakScope(this))delete r.schoolBreak;r.disclosures??=Object.create(null);if(!this.activeDialog&&(permitted(this)||this.data?.access?.role==='child'&&!this.accessGate&&!this.accessAdmin&&!this.accessPersonal))for(const d of this.shadowRoot.querySelectorAll('details[data-experience-disclosure]'))r.disclosures[d.dataset.experienceDisclosure]=d.open;original.call(this);if(this.activeDialog)return;if(this.accessAdmin){childRewardAdminUI(this,t);if(this.hass?.user?.is_admin&&this.data?.settings_unlocked&&this.data.preferences?.family_enabled===true){const main=this.shadowRoot.querySelector('main');if(main)childHelpUI(this,t,main,true)}for(const profile of this.accessAdmin.profiles||[]){if(profile.role==='child'&&profile.child_wallet===true&&['adventure','explorer','teen'].includes(profile.child_dashboard)){const section=[...this.shadowRoot.querySelectorAll('[data-access-user]')].find(x=>x.dataset.accessUser===profile.id);if(section&&this.hass?.user?.is_admin&&this.data?.settings_unlocked)childWalletPanel(this,t,section,profile.id)}}return}if(!childDashboardSummary(this.data)||this.data?.access?.child_wallet!==true)delete r.walletViews;if(!(childDashboardSummary(this.data)&&this.data?.preferences?.child_family_plan_enabled===true)&&!(permitted(this)&&['dashboard','family'].includes(this.tab)&&this.data?.preferences?.family_enabled===true))delete r.sharedPlan;if(r.childRewardAdmin||!childDashboardSummary(this.data)||this.data?.preferences?.child_rewards_enabled!==true){delete r.childRewardAdmin;delete r.childRewardViews}if(!permitted(this)){stopTimer(r);batchStates.delete(this);delete r.shoppingFocus;childDashboardUI(this,t);childRewardAdminUI(this,t);if(this.demoActive){const main=this.shadowRoot.querySelector('main');if(main){workspaceSidebar(this,t,main,true);if(this.demoPage==='family')demoChildPreview(this,t,main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS))}}return}if(this.tab!=='shopping'||this.shoppingSource!=='local'){batchStates.delete(this);delete r.shoppingFocus;}const main=this.shadowRoot.querySelector('main');if(!main)return;this.shadowRoot.append(el(this,'style',css));if(discreetWall(this,t,main))return;if(this.ownerDocument.defaultView?.navigator.onLine===false){const notice=el(this,'div',t('Offline – angezeigte Daten können veraltet sein. Änderungen werden nicht zur späteren Übertragung gespeichert.','Offline – displayed data may be stale. Changes are not queued for later transmission.'));notice.className='experience-offline';notice.setAttribute('role','status');main.prepend(notice)}const today=dashboard(this,t,main);familyProgressUI(this,t,main);sharedFamilyPlanUI(this,t,main);familyRewardExamples(this,t,main);shopping(this,t,main);nativeImportUI(this,t,main);shoppingLayout(this,t,main);shoppingWorkspace(this,t,main);shoppingAmountUI(this,t,main);groceryAutocomplete(this,t,main);shoppingFormPolish(this,t,main);shoppingFocus(this,t,main);pantryWorkspace(this,t,main);stockReviewUI(this,t,main);recipeImportDialog(this,t,main);recipeLibraryLayout(this,t,main);kitchenJourney(this,t,main);mealImpactUI(this,t,main);weekCopyUI(this,t,main);kitchenWideLayout(this,t,main);visualWeekMeals(this,main);deviceLayout(this,t,main);family(this,t,main);familyLayout(this,t,main);financeOverviewLayout(this,t,main);progressLayout(this,t,main);familyAgendaUI(this,t,main);kitchen(this,r,t,main);tablet(this,t,main);refineOverview(this,t,main);workspaceSidebar(this,t,main);workspaceDashboard(this,t,main,today);insightView(this,t,main);contentFirst(this,t,main);dashboardStudio(this,t,main);this.shadowRoot.append(el(this,'style',STUDIO_CSS+FUEL_CHART_CSS+SHOPPING_STATS_CSS+AUDIT070_CSS+TASK_WORKSPACE_CSS+RELEASE077_CSS+KITCHEN081_CSS));formatVisibleDates(main);this.shadowRoot.append(el(this,'style',PREMIUM_VISUAL_CSS+AUDIT083_CSS+POLISH088_CSS+HOME089_CSS));if(focus&&oldTab===this.tab){const target=[...main.querySelectorAll('[data-workspace-route]')].find(x=>x.dataset.workspaceRoute===focus);if(target?.getClientRects().length&&!target.disabled)target.focus({preventScroll:true})}};
  {const rendered=Panel.prototype.render;Panel.prototype.render=function(){rendered.call(this);if(!this.activeDialog){renderAutomationRecipes(this,t);renderBudget(this,t);renderShoppingStats(this,t);progressFeedback(this,t)}}}

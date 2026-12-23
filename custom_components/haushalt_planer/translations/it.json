@@ -95,6 +95,9 @@
       },
       "meal_plan_gap": {
         "name": "Alltagshub Nessun pranzo o cena pianificati"
+      },
+      "may_get_up": {
+        "name": "{person} può alzarsi"
       }
     },
     "todo": {

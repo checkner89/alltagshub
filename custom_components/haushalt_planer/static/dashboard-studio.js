@@ -1,12 +1,16 @@
-import {paintAvatar} from './person-photo.js?v=0.89.3';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.89.3';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.89.3';
-import {renderDailyBrief} from './ai-ui.js?v=0.89.3';
+import {paintAvatar} from './person-photo.js?v=0.89.4';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.89.4';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.89.4';
+import {cycleCard} from './cycle-ui.js?v=0.89.4';
+import {todoCard,todoLists} from './todos-ui.js?v=0.89.4';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.89.4';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.89.4';
+import {renderDailyBrief} from './ai-ui.js?v=0.89.4';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.89.3';
+import {navIconSvg} from './design-system.js?v=0.89.4';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -41,6 +45,10 @@ export const STUDIO_WIDGETS=Object.freeze({
  maintenance:{group:'home',icon:'maintenance',size:'m',route:'maintenance',module:'maintenance',settings:['limit']},
  hints:{group:'home',icon:'notifications',size:'m',route:null,settings:[]},
  fuel:{group:'home',icon:'vehicles',size:'m',route:'vehicles',module:'fuel',multi:true,settings:['vehicle','metric']},
+ medicine:{group:'organize',icon:'medicine',size:'m',route:'medicine',module:'medicine',settings:[]},
+ cycle:{group:'organize',icon:'cycle',size:'m',route:'cycle',module:'cycle',settings:[]},
+ todos:{group:'organize',icon:'todos',size:'m',route:'todos',module:'todos',multi:true,settings:['list','limit']},
+ ...MODULE_WIDGETS,
  weather:{group:'home',icon:'sun',size:'s',route:null,module:'weather',settings:['weather']},
  waste:{group:'home',icon:'waste',size:'s',route:null,module:'waste',settings:['waste']},
  budget:{group:'kitchen',icon:'finance',size:'s',route:'shopping',module:'budget',settings:[]},
@@ -78,6 +86,7 @@ function cleanSettings(id,value,{personal=true}={}){
  if(!value||typeof value!=='object'||Array.isArray(value))return out;
  if(spec.includes('person')&&personal&&typeof value.person==='string'&&value.person.length<=64)out.person=value.person;
  if(spec.includes('vehicle')&&personal&&typeof value.vehicle==='string'&&value.vehicle.length<=64)out.vehicle=value.vehicle;
+ if(spec.includes('list')&&personal&&typeof value.list==='string'&&value.list&&value.list.length<=64)out.list=value.list;
  if(spec.includes('metric')&&FUEL_METRICS.includes(value.metric))out.metric=value.metric;
  if(spec.includes('range')&&['today','week'].includes(value.range))out.range=value.range;
  if(spec.includes('limit')&&LIMITS.includes(value.limit))out.limit=value.limit;
@@ -199,7 +208,9 @@ export function renderStudioScope(p,t,main,h,scope){
  const routes=new Set(p.navigationGroups().flatMap(g=>g[3]).map(([key])=>key));
  const prefs=data.preferences||{};
  const weatherStates=p.platformClient?.entityStates?.('weather')||{},calendarStates=p.platformClient?.entityStates?.('calendar')||{};
- const enabled={aiBrief:scope.key==='dashboard'&&prefs.ai_enabled===true&&!data.access?.restricted,weather:Object.keys(weatherStates).length>0,waste:Object.keys(calendarStates).length>0,budget:!!data.shopping_budget&&routes.has('shopping'),week:routes.has('week'),projects:routes.has('projects')||(data.projects||[]).length>0,meals:routes.has('meals'),shopping:routes.has('shopping'),pantry:routes.has('pantry'),maintenance:routes.has('maintenance'),fuel:routes.has('vehicles')&&(data.vehicles||[]).length>0,challenges:!!data.challenges&&prefs.challenges_enabled!==false};
+ const enabled={aiBrief:scope.key==='dashboard'&&prefs.ai_enabled===true&&!data.access?.restricted,weather:Object.keys(weatherStates).length>0,waste:Object.keys(calendarStates).length>0,budget:!!data.shopping_budget&&routes.has('shopping'),week:routes.has('week'),projects:routes.has('projects')||(data.projects||[]).length>0,meals:routes.has('meals'),shopping:routes.has('shopping'),pantry:routes.has('pantry'),maintenance:routes.has('maintenance'),fuel:routes.has('vehicles')&&(data.vehicles||[]).length>0,medicine:careOn(p)&&routes.has('medicine'),cycle:routes.has('cycle'),todos:routes.has('todos'),challenges:!!data.challenges&&prefs.challenges_enabled!==false};
+ Object.assign(enabled,moduleEnabled(p,routes));
+ const names=moduleNames(t);
  const game=data.challenges;
  const personal=enabled.challenges&&game.profile&&game.profile.options?.participating!==false&&!data.access?.restricted&&device!=='kiosk';
  const detailed=personal&&game.mode!=='minimal';
@@ -211,8 +222,8 @@ export function renderStudioScope(p,t,main,h,scope){
  });
  const allowed=new Set(Object.entries(STUDIO_WIDGETS).filter(([id,w])=>id==='section'?!!sections:!w.module||enabled[w.module]).map(([id])=>id));
  const familyRoute=routes.has('family')?'family':routes.has('people-view')?'people-view':null;
- const label=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),tomorrow:t('Morgen im Blick','Tomorrow at a glance'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),fuel:t('Tankverlauf','Fuel history'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),'ha-link':t('Home Assistant','Home Assistant'),section:t('Seitenbereich','Page section')})[id];
- const describe=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),tomorrow:t('Termine, Essen, Einkauf und Aufgaben für morgen','Appointments, meals, shopping and tasks for tomorrow'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),fuel:t('Verbrauch, Preis oder Kosten als Diagramm','Consumption, price or cost as a chart'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several'),'ha-link':t('Öffnet ein Home-Assistant-Dashboard','Opens a Home Assistant dashboard')})[id];
+ const label=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):names[id]?names[id][0]:({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),tomorrow:t('Morgen im Blick','Tomorrow at a glance'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),fuel:t('Tankverlauf','Fuel history'),medicine:t('Medikamente','Medicines'),cycle:t('Zyklus','Cycle'),todos:t('To-dos','To-dos'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),'ha-link':t('Home Assistant','Home Assistant'),section:t('Seitenbereich','Page section')})[id];
+ const describe=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):names[id]?names[id][1]:({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),tomorrow:t('Termine, Essen, Einkauf und Aufgaben für morgen','Appointments, meals, shopping and tasks for tomorrow'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),fuel:t('Verbrauch, Preis oder Kosten als Diagramm','Consumption, price or cost as a chart'),medicine:t('Was heute noch genommen wird','What is still to be taken today'),cycle:t('Zyklustag und nächste Periode, für alle sichtbar, die deine Startseite sehen','Cycle day and next period, visible to everyone who sees your start page'),todos:t('Eigene Listen, zum Beispiel für die Arbeit','Your own lists, for example for work'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several'),'ha-link':t('Öffnet ein Home-Assistant-Dashboard','Opens a Home Assistant dashboard')})[id];
  const groups=[['organize',t('Organisation','Organisation')],['kitchen',t('Küche & Einkauf','Kitchen & shopping')],['home',t('Zuhause','Home')],['motivation',t('Motivation & Schnellzugriff','Motivation & shortcuts')]];
  const deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet','Wall tablet')};
  const legacy=todayCards(p);
@@ -370,6 +381,7 @@ export function renderStudioScope(p,t,main,h,scope){
  const bar=(done,total)=>{const b=el(p,'progress');b.max=Math.max(1,total);b.value=Math.min(done,total);b.className='studio-progress';return b};
  const empty=text=>{const e=el(p,'p',text);e.className='studio-empty-text';return e};
  const renderers={
+  ...moduleRenderers(p,t,{el:(o,tag,text)=>el(o,tag,text),btn,metric,list,textRow,empty,bar,more,edit}),
   tomorrow(size,s,body){if(edit){body.append(empty(t('Termine, Essen, Einkauf und Aufgaben für morgen','Appointments, meals, shopping and tasks for tomorrow')));return}body.append(tomorrowCard(p,t,{calendars:p.calendarSelection?.()||[],wall:true}))},
   'ai-brief':(size,s,body)=>{if(edit){body.append(empty(t('Tagesbriefing auf Anfrage','Daily briefing on request')));return}renderDailyBrief(p,t,p.templateLanguage|| (t('de','en')),body);if(!body.children.length)body.append(empty(t('Bitte eine KI-Entität in den Einstellungen auswählen.','Choose an AI entity in settings.')))},
   tasks(size,s,body){
@@ -434,6 +446,7 @@ export function renderStudioScope(p,t,main,h,scope){
    const limit=size==='m'?4:s.limit||8,ul=list();
    for(const item of open.slice(0,limit)){const li=el(p,'li');li.className='studio-row';const label=el(p,'label');label.className='workspace-row-check';const check=el(p,'input');check.type='checkbox';check.dataset.shoppingToggle=item.id;check.disabled=!!edit;check.setAttribute('aria-label',String(item.name||''));label.append(check);const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(item.name||'')));if(item.quantity)copy.append(el(p,'small',String(item.quantity)));li.append(label,copy);ul.append(li)}
    body.append(ul);if(open.length>limit)body.append(more(open.length-limit,'shopping'));
+   if(routes.has('shopping')){const start=btn(p,t('Einkauf starten','Start shopping'),()=>p.startShoppingMode?.(),'studio-action');start.disabled=!!edit;body.append(start)}
   },
   pantry(size,s,body){
    const soon=new Date(String(data.today)+'T12:00:00');soon.setDate(soon.getDate()+3);const limitDay=soon.toISOString().slice(0,10);
@@ -448,6 +461,13 @@ export function renderStudioScope(p,t,main,h,scope){
    if(!due.length){body.append(empty(t('Gerade ist nichts fällig.','Nothing is due right now.')));return}
    const ul=list();for(const item of due.slice(0,size==='m'?3:s.limit||5))ul.append(textRow(item.name,[item.status==='overdue'?t('Überfällig','Overdue'):t('Bald fällig','Due soon'),item.due,item.room_name].filter(Boolean).join(' · ')));body.append(ul);
   },
+  medicine(size,s,body){
+   if(edit){body.append(empty(t('Was heute noch genommen wird','What is still to be taken today')));return}
+   if(size!=='s'){body.append(careCard(p,t,{limit:size==='m'?3:8}));return}
+   const open=openDoses(careList(p));body.append(metric(open.length,open.length?t('offen, als Nächstes um ','open, next at ')+open[0].dose.time:t('heute offen','open today')));
+  },
+  cycle(size,s,body){if(edit){body.append(empty(t('Zyklustag und nächste Periode','Cycle day and next period')));return}body.append(...cycleCard(p,t,size,{metric,empty,button:(name,run)=>btn(p,name,run,'studio-action')}))},
+  todos(size,s,body){if(edit){body.append(empty(t('Was heute fällig oder wichtig ist','What is due or important today')));return}body.append(...todoCard(p,t,size,s,{metric,empty,button:(name,run)=>btn(p,name,run,'studio-action')}))},
   fuel(size,s,body){
    const cars=data.vehicles||[],car=cars.find(x=>x.id===s.vehicle)||cars[0],kind=s.metric||'consumption',rows=car?fuelSeries(car,kind,data.today):[];
    if(!car){body.append(empty(t('Noch kein Fahrzeug','No vehicle yet')));return}
@@ -634,6 +654,7 @@ export function renderStudioScope(p,t,main,h,scope){
   const field=(labelText,control,fieldKey)=>{const l=el(p,'label');l.className='studio-option';control.dataset.studioFocus='opt-'+itemKey(item)+'-'+fieldKey;l.append(el(p,'span',labelText),control);box.append(l)};
   if(spec.includes('person')){const s=el(p,'select');for(const [v,text] of [['',t('Ich','Me')],['all',t('Alle','Everyone')],...(data.access?.others===true?(data.people||[]).map(x=>[x.id,x.name]):[])]){const o=el(p,'option',text);o.value=v;o.selected=(item.settings?.person||'')===v;s.append(o)}s.addEventListener('change',()=>set('person',s.value));field(t('Person','Person'),s,'person')}
   if(spec.includes('metric')){const s=el(p,'select');for(const [v,text] of Object.entries(fuelLabels(t))){const o=el(p,'option',text);o.value=v;o.selected=(item.settings?.metric||'consumption')===v;s.append(o)}s.addEventListener('change',()=>set('metric',s.value==='consumption'?'':s.value));field(t('Diagramm','Chart'),s,'metric')}
+  if(spec.includes('list')){const lists=todoLists(p)||[],s=el(p,'select');for(const [id,name] of [['',t('Heute, aus allen Listen','Today, from all lists')],...lists.map(x=>[x.id,x.name])]){const o=el(p,'option',name);o.value=id;o.selected=(item.settings?.list||'')===id;s.append(o)}s.addEventListener('change',()=>set('list',s.value));field(t('Liste','List'),s,'list')}
   if(spec.includes('vehicle')&&(data.vehicles||[]).length>1){const s=el(p,'select');for(const x of data.vehicles){const o=el(p,'option',x.name);o.value=x.id;o.selected=(item.settings?.vehicle||data.vehicles[0].id)===x.id;s.append(o)}s.addEventListener('change',()=>set('vehicle',s.value));field(t('Fahrzeug','Vehicle'),s,'vehicle')}
   if(spec.includes('range')){const s=el(p,'select');for(const [v,text] of [['today',t('Heute','Today')],['week',t('Diese Woche','This week')]]){const o=el(p,'option',text);o.value=v;o.selected=(item.settings?.range||'today')===v;s.append(o)}s.addEventListener('change',()=>set('range',s.value==='today'?'':s.value));field(t('Zeitraum','Period'),s,'range')}
   if(spec.includes('limit')){const s=el(p,'select');const auto=el(p,'option',t('Automatisch','Automatic'));auto.value='';s.append(auto);for(const n of LIMITS){const o=el(p,'option',String(n));o.value=String(n);o.selected=item.settings?.limit===n;s.append(o)}s.addEventListener('change',()=>set('limit',s.value?Number(s.value):''));field(t('Höchstens','At most'),s,'limit')}

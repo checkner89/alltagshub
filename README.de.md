@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.89.3-115e55" alt="Version 0.89.3">
+<img src="https://img.shields.io/badge/Version-0.89.4-115e55" alt="Version 0.89.4">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -19,6 +19,8 @@
 
 <h3 align="center">Ein Zuhause. Ein Plan.</h3>
 <p align="center"><b>Der Familien-Hub für Home Assistant.</b> Wie ein Familien-Wanddisplay oder eine Familien-App, nur auf dem Tablet, das du schon hast.<br>Privat, lokal und kostenlos.</p>
+
+Nach der Installation findest du Alltagshub in der Seitenleiste von Home Assistant. Ein Klick öffnet es, und der Assistent führt dich weiter.
 
 Euer Haushalt läuft über fünf Apps und viel „Wer wollte das noch mal machen?“. Alltagshub holt Aufgaben, Essen, Einkauf und Familienkalender dorthin, wo euer Zuhause sowieso läuft: in Home Assistant. Jeder sieht, was heute ansteht, Aufgaben werden fair verteilt, und die Einkaufsliste füllt sich aus dem Essensplan.
 
@@ -38,7 +40,9 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Zwei Wanddisplays: Aufgaben pro Person und ein Kalender mit eigenem Hintergrundbild"></p>
 
-**Wanddisplay.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Mit Profilen sieht jedes Tablet so aus, wie es passt, und du wechselst direkt neben dem Ausgang. Schaut niemand hin, wird es zum Fotorahmen. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant.
+**Wanddisplay.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Mit Profilen sieht jedes Tablet so aus, wie es passt, und du wechselst direkt neben dem Ausgang. Schaut niemand hin, wird es zum Fotorahmen. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
+
+**Am Bett.** Ein kleines Tablet wird zur Anzeige für eine Person. Kinder sehen, wann sie aufstehen dürfen. Großeltern sehen Uhr, Termine und Medikamente groß und rufen die Familie mit einem Tipp.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-de.jpg" width="100%" alt="Essensplan, Rezept und Einkaufsliste auf Smartphones"></p>
 
@@ -46,7 +50,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-de.jpg" width="100%" alt="Einkaufsliste am Laptop und im Einkaufsmodus auf dem Smartphone"></p>
 
-**Einkauf.** Eine Liste für den ganzen Haushalt, mit einem Abschnitt je Supermarkt und eigener Reihenfolge der Gänge. Tippe auf den Griff eines Artikels oder ziehe ihn, um ihn in einen anderen Markt zu verschieben. Der Einkaufsmodus zeigt große Zeilen und funktioniert auch ohne WLAN. Du scannst Barcodes, prüfst Kassenbons und aktualisierst die Vorräte in einem Schritt. Ein Gastkonto lässt sich auf eine einzelne Liste beschränken.
+**Einkauf.** Eine Liste für den ganzen Haushalt, mit einem Abschnitt je Supermarkt und eigener Reihenfolge der Gänge. Tippe auf den Griff eines Artikels oder ziehe ihn, um ihn in einen anderen Markt zu verschieben. Der Einkaufsmodus zeigt große Zeilen, startet direkt von der Startseite und funktioniert auch ohne WLAN. Du scannst Barcodes, fotografierst den Kassenbon und aktualisierst die Vorräte in einem Schritt. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern. Ein Gastkonto lässt sich auf eine einzelne Liste beschränken.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-de.jpg" width="100%" alt="Familienkalender mit Terminen, Essen und Ferien"></p>
 
@@ -59,6 +63,8 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-de.jpg" width="100%" alt="Ansichten für Kinder und Teens mit Routinen und Punkten"></p>
 
 **Familie.** Bildroutinen teilen das Zähneputzen in kleine Schritte. Große Bilder helfen Kindern, die noch nicht lesen, und ein Sparglas füllt sich für jeden Wunsch. Eine Aufgabe kann ein Foto verlangen, bevor Eltern sie freigeben. Teens bekommen eine ruhigere Liste. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
+
+**Nur für dich.** Eigene To-do-Listen, zum Beispiel für die Arbeit, siehst nur du, bis du sie teilst. Das Zyklustagebuch zeigt, wann die nächste Periode erwartet wird und an welchen Tagen es dir wie geht. Du entscheidest für jede Person, was sie sehen darf. Die Medikamenten-Erinnerung sagt, was ansteht, und zeigt, wer es wann gegeben hat.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
 
@@ -110,11 +116,11 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 - **Faire Aufgabenverteilung:** Plane Aufgaben zum Beispiel jeden zweiten Tag oder jede zweite Woche. Die Vorschau zeigt die nächsten Termine oder Zeiträume. Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt. Plane Abwesenheiten für einzelne Personen oder den gesamten Haushalt, prüfe die Neuplanung in einer Vorschau und lege fest, was mit überfälligen wiederkehrenden Aufgaben geschieht. Aufgaben wie Filter wechseln können sich eine feste Zeit nach der letzten Erledigung wiederholen.
 - **Vom Rezept zur Einkaufsliste:** Woche planen oder aus deinen Rezepten vorschlagen lassen, auch ohne KI, Portionen umrechnen, fehlende Zutaten auf die gemeinsame Liste. Rezepte aus Mela oder Mealie übernehmen, optional mit Mealie-Rezeptbildern.
 - **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer und 16 weitere Länder. Termine, die andere im Haushalt nicht sehen sollen, blendest du aus.
-- **Einfach umziehen:** Listen aus Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do oder jeder anderen HA-To-do-Liste übernehmen, oder eine aus Cozi kopierte Liste einfügen.
+- **Einfach umziehen:** Personen, Aufgaben, Punkte und Belohnungen aus KidsChores, ChoreOps oder Family Hub mitnehmen, mit Vorschau. Listen aus Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do oder jeder anderen HA-To-do-Liste übernehmen, oder eine aus Cozi kopierte Liste einfügen.
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **Leicht eingerichtet:** Ein kurzer Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender. Danach führen dich die ersten Schritte auf der Startseite durch die gewählten Bereiche.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Zyklustagebuch, Anzeigen am Bett, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
 
 ## Gemacht für Home Assistant
 

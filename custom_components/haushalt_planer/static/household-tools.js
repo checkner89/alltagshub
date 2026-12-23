@@ -1,13 +1,14 @@
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.89.3';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.89.3';
-import {photoUpload,readPhoto} from './photo-text.js?v=0.89.3';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.89.4';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.89.4';
+import {photoUpload,readPhoto} from './photo-text.js?v=0.89.4';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
  if(!/^-?\d{1,8}(?:\.\d{1,2})?$/.test(s))throw Error('amount');
  return Math.round(Number(s)*100);
 }
-const normalized=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+// Print loses the dots of an umlaut easily, so names are compared without them.
+const normalized=s=>String(s||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
 export function receiptMatch(name,market,products,aliases=[]){
  const key=normalized(name);
  const id=market&&[...aliases].reverse().find(([s,n])=>normalized(s)===normalized(market)&&normalized(n)===key)?.[2];
@@ -21,16 +22,34 @@ const AMOUNT='-?\\s?\\d{1,5}\\s?[.,:]\\s?\\d{2}(?!\\d)';
 const PRICED=new RegExp('^(.{1,140}?)\\s+(?:€|EUR)?\\s*('+AMOUNT+')(\\s?-)?\\s*(?:€|EUR)?(?:\\s*[*#+])*(?:\\s+[A-Z0-9]{1,2}|[A-D])?(?:\\s*[*#+])*$','i');
 // "2 Stk x 1,19", "0,898 kg x 1,99 EUR/kg", "3 x 0,95": belongs to the item above or below.
 const TIMES=new RegExp('^(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(kg|g|l|ml|stk\\.?|st\\.?|stück|pcs?)?\\s*[x×*]\\s*('+AMOUNT+')\\s*(?:€|EUR)?(?:\\s*/\\s*(?:kg|g|l|ml|stk\\.?|st\\.?))?$','i');
+// A weighed amount that slipped into the same line as a word next to it.
+const WEIGHED=/(?:^|\s)(\d{1,3}[.,]\d{3}\s*kg\s*[x×*]\s*\d{1,3}[.,]\d{2}\s*(?:€|EUR)?\s*\/\s*kg)$/i;
 const TOTAL=/^(?:gesamt(?!rabatt)(?:betrag|summe)?|summe|total|zu zahlen|endbetrag|zahlbetrag)(?![a-zäöüß])/i;
 const OTHER=/^(?:mwst|ust|netto(?!\s+\D{3})|brutto|rabatt gesamt|geg(?:eben|\.)|visa|mastercard|maestro|girocard|paypal|rückgeld|bar(?:zahlung)?(?![a-zäöüß])|karte(?:nzahlung)?(?![a-zäöüß])|ec[- ]|zahlung|zwischen|steuer|change|cash|subtotal|tax|vat|card|[a-d]\s*[=:])/i;
+const CANCELLED=/storno|storniert|cancelled|voided/i;
+// Two readings of the same print: the same numbers, and hardly any other letter.
+function alike(a,b){
+ const x=normalized(a),y=normalized(b);if(x===y)return true;if(Math.min(x.length,y.length)<5||Math.abs(x.length-y.length)>2||x.replace(/\D/g,'')!==y.replace(/\D/g,''))return false;
+ let row=Array.from({length:y.length+1},(_,i)=>i);for(let i=1;i<=x.length;i++){const next=[i];for(let j=1;j<=y.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(x[i-1]===y[j-1]?0:1));row=next}
+ return row.at(-1)<=Math.max(1,Math.floor(Math.max(x.length,y.length)/6));
+}
 const unitOf=u=>['g','kg','l','ml'].includes(u)?u:'piece';
+// Typical slips of the reader at the end of a name: l as ! or |, and the rest of an article number in front.
+const tidy=(name,coded)=>(coded?name.replace(/^(?:[A-Z\d]{1,3}\s)?[^\sa-zäöüß]{0,3}\d{3,}\S{0,2}\s+(?:\|\s*)?(?=\S*\p{L}{3})/u,''):name).replace(/ı/g,'i').replace(/üu/g,'ü').replace(/öo/g,'ö').replace(/äa/g,'ä').replace(/^[^\p{L}\d]+/u,'')
+ .replace(/(\d)\s?m[1!|\]I]$/,'$1ml').replace(/(\d)\s?[|!\]]$/,'$1 l').replace(/\sI[Ll]$/,' 1L').replace(/(\p{L}{4})[!|'’]$/u,'$1l').trim();
 export function parseReceipt(raw){
- const lines=[],unclear=[];let total=null,adjustment=0,waiting=null;
+ const coded=(String(raw||'').match(/^\W*\d{5,14}\s+\p{L}/gmu)||[]).length>1;
+ const lines=[],unclear=[];let total=null,adjustment=0,waiting=null,cancelled=false;
  const amount=s=>cents(s.replace(/\s/g,'').replace(':',',')),count=s=>Number(s.replace(',','.'));
  // Only when the sum is right: a misread line must never change the wrong item.
+ // A cancelled item was not bought: both lines go. Only a cancellation without its item stays as a deduction.
+ const cancel=(name,price)=>{
+  const own=[...lines].reverse(),each=x=>x.cents/x.quantity,hit=own.find(x=>x.cents===price&&alike(x.name,name))||own.find(x=>x.unit==='piece'&&x.quantity>1&&Math.abs(each(x)-price)<=1&&alike(x.name,name))||(lines.at(-1)?.cents===price?lines.at(-1):null);
+  if(!hit)return false;if(hit.cents===price)lines.splice(lines.indexOf(hit),1);else{hit.quantity--;hit.cents-=price}return true;
+ };
  const fits=(line,x)=>Math.abs(line.cents-x.quantity*x.price)<=1.5;
  for(const part of String(raw||'').split(/\r?\n/)){
-  const text=part.trim().replace(/\s+/g,' '),times=text.match(TIMES);
+  const text=part.trim().replace(/\s+/g,' '),times=(text.match(WEIGHED)?.[1]||text).match(TIMES);
   if(times){
    const x={quantity:count(times[1]),unit:unitOf((times[2]||'').toLowerCase()),price:amount(times[3])},last=lines.at(-1);
    if(last&&last.quantity===1&&last.unit==='piece'&&fits(last,x)){last.quantity=x.quantity;last.unit=x.unit}else{waiting=x;const open=unclear.at(-1);if(open?.at===lines.length&&fits(open.line,x))Object.assign(open.line,{quantity:x.quantity,unit:x.unit})}
@@ -38,35 +57,58 @@ export function parseReceipt(raw){
   }
   const m=text.match(PRICED);
   if(!m){
+   if(CANCELLED.test(text))cancelled=true;
    // The comma got lost: "2,85" was read as "285". Kept aside until the sum proves it.
    const bare=total==null&&text.match(/^(\D*[a-zäöüß]{3}.*?|\d{4,14}\s+\D.*?)\s+(\d{3,5})(?:\s+[a-z0-9]{1,2})?$/i);
-   if(bare&&!OTHER.test(bare[1])&&!TOTAL.test(bare[1]))unclear.push({at:lines.length,line:{name:bare[1].replace(/^\d{4,14}\s+(?=\D)/,''),quantity:1,unit:'piece',cents:Number(bare[2])}});
+   if(bare&&!OTHER.test(bare[1])&&!TOTAL.test(bare[1]))unclear.push({at:lines.length,line:{name:bare[1].replace(/^\d{4,14}\s+(?=\D)/,''),quantity:1,unit:'piece',cents:Number(bare[2]),...(/^\d/.test(bare[1])?{code:bare[1].match(/^\d+/)[0]}:{})}});
    continue;
   }
   const price=amount(m[2])*(m[3]?-1:1);
   let name=m[1].trim(),quantity=1,unit='piece';
   if(TOTAL.test(name)){total=price;continue}
+  // Shops that print the sum only with the payment.
+  if(/^\W*[bd]etrag(?![a-zäöüß])/i.test(name)){if(total==null&&price>0)total=price;continue}
   if(total!=null||OTHER.test(name))continue;
+  // An article number in front, as printed by some shops, and specks before it. It is kept: with it the
+  // same article is found again, even when its name is read differently next time.
+  const code=name.match(/^[^\p{L}\d]*(\d{4,14})[^\p{L}\d]*\s+(?=\D)/u)?.[1];
+  name=name.replace(/^[^\p{L}\d]*\d{4,14}[^\p{L}\d]*\s+(?=\D)/u,'').replace(/^[^\p{L}\d]+/u,'');name=tidy(name,coded);
+  const taken=cancelled||CANCELLED.test(name);if(taken){cancelled=false;name=name.replace(/^\p{L}*storno\p{L}*[\s:]*(?:\d{4,14}\s+)?/iu,'')||name;waiting=null;if(!cancel(name,Math.abs(price)))adjustment-=Math.abs(price);continue}
+  if(price<0&&cancel(name,-price))continue;
   if(price<0||/^(?:leergut|pfandrück|rabatt|nachlass|coupon|gutschein)/i.test(name)){adjustment-=Math.abs(price);continue}
-  // An article number in front, as printed by some shops.
-  name=name.replace(/^\d{4,14}\s+(?=\D)/,'');
   const each=name.match(new RegExp('^(.+?)\\s+('+AMOUNT+')\\s*[x×*]\\s*(\\d{1,3})$','i'));
   const q=!each&&(name.match(/^(\d+(?:[.,]\d+)?)\s*([x×]{1,2}|kg|g|l|ml|stk\.?)\s+(.+)$/i)||name.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*([x×]{1,2}|kg|g|l|ml|stk\.?)(?:\s+[\d,.]+)?$/i));
+  // "50 L" on a roll of bin bags is their size, not an amount.
+  const size=q&&/^\D/.test(name)&&/beutel|tüte|tute|sack|säcke/i.test(name);
   if(each){name=each[1];quantity=Number(each[3])||1}
-  else if(q){
+  else if(q&&!size){
    const first=/^\d+(?:[.,]\d+)?$/.test(q[1]);
    quantity=count(q[first?1:2]);name=q[first?3:1];unit=unitOf(q[first?2:3].toLowerCase());
   }
   if(price>0&&/[a-zäöüß]{2}/i.test(name)&&lines.length<80){
-   const line={name,quantity:quantity>0?quantity:1,unit,cents:price};
+   const line={name,quantity:quantity>0?quantity:1,unit,cents:price,...(code?{code}:{})};
    if(waiting&&quantity===1&&unit==='piece'&&fits(line,waiting)){line.quantity=waiting.quantity;line.unit=waiting.unit}
    lines.push(line);
   }
   waiting=null;
  }
+ // A lost minus: the sum proves which of two equal lines was the cancellation.
+ const over=total==null?0:lines.reduce((sum,x)=>sum+x.cents,adjustment)-total,twice=over>0?lines.filter((x,i)=>x.cents*2===over&&lines.slice(0,i).some(y=>y.cents===x.cents&&alike(y.name,x.name))):[];
+ if(twice.length===1){const first=lines.find(x=>x.cents===twice[0].cents&&alike(x.name,twice[0].name));lines.splice(lines.indexOf(twice[0]),1);lines.splice(lines.indexOf(first),1)}
  const missing=total==null?0:total-adjustment-lines.reduce((sum,x)=>sum+x.cents,0),proven=unclear.filter(x=>x.line.cents===missing);
  if(missing>0&&proven.length===1)lines.splice(proven[0].at,0,proven[0].line);
- return {lines,adjustment,total};
+ return {lines:together(lines),adjustment,total};
+}
+// Of two readings the one without stray signs, then the longer one.
+const better=(a,b)=>{const odd=s=>(s.match(/[^\p{L}\d\s.,&%+\-/]/gu)||[]).length;return odd(a)<odd(b)||odd(a)===odd(b)&&normalized(a).length>normalized(b).length};
+// The same item scanned several times becomes one line with its quantity.
+function together(lines){
+ const out=[];
+ for(const x of lines){
+  const same=out.find(y=>y.unit===x.unit&&Math.abs(y.cents/y.quantity-x.cents/x.quantity)<.01&&(x.unit==='piece'||y.last===x.quantity)&&alike(y.name,x.name));
+  if(same){same.quantity=Math.round((same.quantity+x.quantity)*1000)/1000;same.cents+=x.cents;if(better(x.name,same.name))same.name=x.name;if(x.code&&!same.code)same.code=x.code}else out.push({...x,last:x.quantity});
+ }
+ return out.map(({last,...x})=>x);
 }
 /** 1 when the items add up to the printed total, less when something is missing. */
 export function receiptQuality(text){
@@ -246,12 +288,15 @@ function openTools(panel,t,area,title,lang,initial=0){
    for(const item of entry.items)node(x,'p',[item.name,item.quantity,item.cents==null?'?':money(item.cents)].filter(Boolean).join(' · '));
   }
   const receipt=group(t('Kassenbon übernehmen','Import receipt'),1);
-  node(receipt,'small',t('Lege den Bon glatt hin und fotografiere ihn von oben. Er wird auf deinem Gerät gelesen, das Foto wird nicht gespeichert. Bestätigte Artikel sieht der ganze Haushalt.','Lay the receipt flat and take the photo from above. It is read on your device and the photo is not stored. The whole household sees confirmed items.'));
+  node(receipt,'small',t('Fotografiere den ganzen Bon von oben, am besten auf dunklem Untergrund. Er wird auf deinem Gerät gelesen, das Foto wird nicht gespeichert. Bestätigte Artikel sieht der ganze Haushalt.','Take a photo of the whole receipt from above, best on a dark surface. It is read on your device and the photo is not stored. The whole household sees confirmed items.'));
   const photo=field(receipt,t('Bon fotografieren oder auswählen','Take or choose receipt photo'),'file');photo.accept='image/jpeg,image/png';
   const raw=field(receipt,t('Bontext oder manuelle Eingabe','Receipt text or manual entry'),'textarea');
   const draft=node(receipt,'div');draft.className='hp-draft';
   const provider=prefs.ai_text_entity;
   const ai=prefs.receipt_ai&&prefs.ai_enabled&&provider&&((panel.hass.states?.[provider]?.attributes?.supported_features||0)&3)===3?field(receipt,t('Foto einmalig an KI senden','Send photo once to AI')+' · '+provider,'checkbox'):null;
+  // Separate pieces, so that every language can translate each of them.
+  const outcome=({count,gap},none)=>[...(count?[count+' '+(count===1?t('Artikel erkannt. Bitte prüfen.','item found. Please check it.'):t('Artikel erkannt. Bitte prüfen.','items found. Please check them.'))]:[none]),
+    ...(count&&gap?[' ',t('Die Preise passen nicht ganz zum Bonbetrag. Abweichung:','The prices do not quite match the receipt total. Difference:'),' '+money(Math.abs(gap))]:[])];
   const scan=async()=>{
    const f=photo.files[0];if(!f)fail(t('Wähle zuerst ein Foto.','Choose a photo first.'));
    const page=dialog.ownerDocument,consent=!!ai?.checked;if(ai)ai.checked=false;
@@ -263,23 +308,22 @@ function openTools(panel,t,area,title,lang,initial=0){
    }catch(e){if(['unauthorized','session_required'].includes(e?.code))throw e;aiFailed=true}
    check();
    if(!found&&!text)try{
-    text=await readPhoto(page,f,{server:file=>ask('recipe_document',{kind:'image',file,receipt:true,language:lang,consent:true}),rate:receiptQuality,
+    text=await readPhoto(page,f,{server:file=>ask('recipe_document',{kind:'image',file,receipt:true,language:lang,consent:true}),receipt:true,rate:receiptQuality,
      progress:part=>{if(active())status.textContent=t('Der Bon wird gelesen …','Reading the receipt …')+' '+Math.round(part*100)+' %'}});
    }catch(e){
     if(['unauthorized','session_required'].includes(e?.code))throw e;
     fail(e?.code==='photo_unreadable'?t('Dieses Foto lässt sich nicht öffnen. Nimm ein JPG oder PNG.','This photo cannot be opened. Use a JPG or PNG.'):t('Dieses Gerät kann das Foto nicht lesen. Füge den Bontext ein oder trage die Artikel von Hand ein.','This device cannot read the photo. Paste the receipt text or enter the items by hand.'));
    }
    check();photo.value='';raw.value=text;
-   const {count,gap}=review(found);if(count)draft.scrollIntoView?.({block:'start'});
-   // Separate pieces, so that every language can translate each of them.
+   const result=review(found);if(result.count)draft.scrollIntoView?.({block:'start'});
    return [...(aiFailed?[t('Die KI konnte den Bon nicht auswerten. Er wurde auf deinem Gerät gelesen.','The AI could not read the receipt. It was read on your device.'),' ']:[]),
-    ...(count?[count+' '+t('Artikel erkannt. Bitte prüfen.','items found. Please check them.')]:[t('Keine Artikel erkannt. Fotografiere den Bon noch einmal, glatt, hell und möglichst groß im Bild.','No items found. Take the photo again with the receipt flat, well lit and filling the picture.')]),
-    ...(count&&gap?[' ',t('Die Preise passen nicht ganz zum Bonbetrag. Abweichung:','The prices do not quite match the receipt total. Difference:'),' '+money(Math.abs(gap))]:[])];
+    ...outcome(result,t('Keine Artikel erkannt. Fotografiere den Bon noch einmal, glatt, hell und möglichst groß im Bild.','No items found. Take the photo again with the receipt flat, well lit and filling the picture.'))];
   };
-  act(receipt,ai?t('Foto auswerten','Read photo'):t('Foto lesen','Read photo'),scan);
+  const make=bar(receipt);
+  act(make,ai?t('Foto auswerten','Read photo'):t('Foto lesen','Read photo'),scan);
   // Without a choice to make, picking the photo is enough.
   if(!ai)photo.addEventListener('change',()=>{if(photo.files.length)void run(scan)});
-  button(receipt,t('Entwurf aus Text erstellen','Make draft from text'),()=>review());
+  act(make,t('Entwurf aus Text erstellen','Make draft from text'),()=>outcome(review(),t('Keine Artikel gefunden.','No items found.')));
   receipt.append(draft);
   function review(aiDraft){
    draft.replaceChildren();
@@ -288,29 +332,55 @@ function openTools(panel,t,area,title,lang,initial=0){
    const stamp=raw.value.match(/\b(\d{1,2})[./ ] ?(\d{1,2})[./] ?(20\d{2}|\d{2})\b/);
    if(parsed.date)date.value=parsed.date;
    else if(stamp)date.value=stamp[3].padStart(4,'20')+'-'+stamp[2].padStart(2,'0')+'-'+stamp[1].padStart(2,'0');
-   const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
+   const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI(?:\s*(?:S[ÜU]D|NORD))?|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
    store.value=d.stores.find(s=>normalized(parsed.store||raw.value.slice(0,200)).includes(normalized(s.name)))?.id||'';
-   const items=node(draft,'div'),lines=[];items.className='hp-draft';
+   const items=node(draft,'div'),lines=[];items.className='hp-receipt-items';
    const refresh=()=>lines.forEach(x=>x.match());store.onchange=market.onchange=refresh;
-   function add(item={}){
-    const row=node(items,'article'),name=field(row,t('Artikel','Item'),'text',item.name||''),line=bar(row),
+   // One short line per item, so that a long receipt stays easy to check. Tapping it opens the details.
+   function add(item={},open=!item.name){
+    const row=node(items,'article'),fold=node(row,'details',null,'hp-receipt-item'),head=node(fold,'summary'),label=node(head,'span',null,'hp-receipt-name'),more=node(label,'small'),sum=node(head,'span',null,'hp-receipt-price'),
+     name=field(fold,t('Artikel','Item'),'text',item.name||''),line=bar(fold),
      qty=number(line,t('Menge','Quantity'),item.quantity||1,.001,'0.001'),
      unit=select(line,t('Einheit','Unit'),[['piece',t('Stück','pieces')],['pack',t('Packung','pack')],...['kg','g','l','ml'].map(u=>[u,u])]),
-     cost=number(line,t('Positionspreis (€)','Line total (€)'),item.cents?price(item.cents):'',.01,'.01');
-    unit.value=item.unit||'piece';
-    const product=picker(row,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
-    const suggest=button(row,'',()=>{product.value=suggest.dataset.product;suggest.hidden=true});
+     cost=number(line,t('Preis (€)','Price (€)'),item.cents?price(item.cents):'',.01,'.01');
+    line.className='hp-receipt-numbers';unit.value=item.unit||'piece';
+    const article=field(fold,t('Artikelnummer (optional)','Article number (optional)'),'text',item.code||''),code=()=>article.value.replace(/\s/g,'');article.inputMode='numeric';article.maxLength=20;article.autocomplete='off';
+    const product=picker(fold,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
+    const suggest=button(fold,'',()=>{chosen=true;product.value=suggest.dataset.product;suggest.hidden=true;show();product.focus()});
+    // What someone chose stays, also when a field changes later.
+    let chosen=false;product.addEventListener('change',()=>{chosen=true;suggest.hidden=true});
+    // A number this shop printed before brings back the name and product that were confirmed then.
+    let read=name.value;
     function match(){
+     const shop=normalized(d.stores.find(s=>s.id===store.value)?.name||market.value),learned=code()&&shop?[...(d.codes||[])].reverse().find(x=>x[1]===code()&&normalized(x[0])===shop):null;
+     if(learned&&name.value===read){name.value=read=learned[2];const linked=(d.products||[]).find(x=>x.id===learned[3]);if(linked&&!chosen){product.value=linked.id;suggest.hidden=true;show();return}}
+     if(chosen){show();return}
      const {known,suggestion}=receiptMatch(name.value,store.value||market.value,d.products||[],d.aliases);
      product.value=known?.id||'';suggest.hidden=!suggestion;
-     if(suggestion){suggest.dataset.product=suggestion.id;suggest.textContent=t('Zuordnen','Match')+' · '+suggestion.name}
+     // Leaving a field runs this while the button is already pressed. Safari drops the tap when its text is replaced then.
+     if(suggestion){const text=t('Zuordnen','Match')+' · '+suggestion.name;suggest.dataset.product=suggestion.id;if(suggest.textContent!==text)suggest.textContent=text}
+     show();
     }
-    name.onchange=match;match();
-    lines.push({row,match,read:()=>({...(product.value?{product_id:product.value}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
-    button(row,t('Entfernen','Remove'),()=>{row.remove();calculate()});
+    function show(){
+     const part=(text,own)=>{if(more.childNodes.length)more.append(' · ');const n=node(more,'span',text);if(own)n.dataset.noI18n=''},title=name.value.trim(),linked=product.value&&product.selectedOptions[0]?.textContent;
+     label.replaceChildren(node(label,'span',title||t('Name fehlt','Name missing')),more);if(title)label.firstChild.dataset.noI18n='';more.replaceChildren();
+     part((Number(qty.value)||0).toLocaleString(lang==='de'?'de-DE':'en-GB',{maximumFractionDigits:3})+' '+unitName(unit.value,t));
+     if(code()){part(t('Nr.','No.'));more.append(' ');node(more,'span',code()).dataset.noI18n=''}
+     if(linked&&normalized(linked)!==normalized(title))part(linked,true);
+     const amount=Number(cost.value);sum.textContent=amount?money(Math.round(amount*100)):t('Preis fehlt','Price missing');row.classList.toggle('hp-incomplete',!title||!amount);
+    }
+    name.onchange=article.onchange=match;row.addEventListener('input',show);row.addEventListener('change',show);match();fold.open=open;
+    // Says what is wrong with this item and opens it at the right field.
+    const problem=()=>{
+     const [box,text]=!name.value.trim()?[name,t('Bitte den Namen des Artikels eintragen.','Please enter the name of the item.')]:!(Number(qty.value)>0)?[qty,t('Bitte die Menge prüfen.','Please check the quantity.')]:!(Number(cost.value)>0)?[cost,t('Bitte den Preis prüfen.','Please check the price.')]:code()&&!/^\d{4,14}$/.test(code())?[article,t('Eine Artikelnummer hat 4 bis 14 Ziffern.','An article number has 4 to 14 digits.')]:[];
+     if(box){fold.open=true;setTimeout(()=>box.isConnected&&box.focus())}return text;
+    };
+    lines.push({row,match,problem,read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
+    button(fold,t('Entfernen','Remove'),()=>{const next=row.nextElementSibling||row.previousElementSibling;row.remove();calculate();(next?.querySelector('summary')||extra).focus()});
+    return name;
    }
    for(const x of parsed.lines.length?parsed.lines:[{}])add(x);
-   button(draft,t('Artikel ergänzen','Add item'),()=>add());
+   const extra=button(draft,t('Artikel ergänzen','Add item'),()=>add().focus());
    const totals=bar(draft),adjust=number(totals,t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)'),price(parsed.total==null?parsed.adjustment:parsed.total-parsed.lines.reduce((sum,x)=>sum+x.cents,0)),-100000,'.01'),
     total=number(totals,t('Bonbetrag (€)','Receipt total (€)'),parsed.total?price(parsed.total):'',.01,'.01');
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
@@ -331,6 +401,7 @@ function openTools(panel,t,area,title,lang,initial=0){
     account.focus();
    });
    act(draft,t('Einkauf bestätigen','Confirm purchase'),async()=>{
+    for(const line of lines)if(line.row.isConnected){const wrong=line.problem();if(wrong)fail(wrong)}
     const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
     if(!rows.length||rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)fail(t('Bonbetrag und Positionen stimmen nicht überein.','Receipt and line totals differ.'));
     const target=account?.value;

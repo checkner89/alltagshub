@@ -15,7 +15,7 @@ const GROUPS=[
  ['access','general','Benutzer & Geräte','Users & devices','Rollen, Kinderkonten und wer was sehen darf','Roles, child accounts and who can see what'],
  ['wall','general','Wanddisplay','Wall display','Anzeige für das Tablet im Flur oder in der Küche','Display for the tablet in the hallway or kitchen'],
  ['backup','general','Datensicherung','Backup & restore','Daten herunterladen und wiederherstellen','Download and restore your data'],
- ['import','general','Daten übernehmen','Import data','Einkaufslisten und Rezepte aus anderen Apps','Shopping lists and recipes from other apps'],
+ ['import','general','Daten übernehmen','Import data','Umzug, Einkaufslisten und Rezepte aus anderen Apps','Moving, shopping lists and recipes from other apps'],
  ['security','general','Passwort & Sicherheit','Password & security','Einstellungen mit einem Passwort schützen','Protect the settings with a password'],
  ['help','general','Einrichtung & Demo','Setup & demo','Assistent noch einmal starten oder mit Beispielen üben','Run the assistant again or practise with examples'],
  ['support','general','Alltagshub unterstützen','Support Alltagshub','Freiwillig, alle Funktionen bleiben kostenlos','Voluntary, all features stay free'],
@@ -57,6 +57,7 @@ const ENTRIES=[
  ['wall','[data-pref="wall_idle"]','Bildschirmschoner','Screensaver','fotorahmen fotos video photo frame'],
  ['wall','[data-wall-pin]','Kindersperre (PIN)','Child lock (PIN)','sperre kiosk lock'],
  ['backup','','Sicherung herunterladen','Download a backup','export wiederherstellen restore'],
+ ['import','','Umzug aus einer anderen App','Moving from another app','umzug wechsel umstieg migration import move switch kidschores choreops family hub punkte aufgaben'],
  ['import','','Rezepte aus Mealie','Recipes from Mealie','import bring einkaufsliste todo'],
  ['calendar-link','','Eigene Kalender anzeigen','Show your own calendars','google apple outlook termine appointments'],
  ['calendar-link','[data-calendar-privacy]','Termine ausblenden','Hide events','privat datenschutz geheim verbergen kinder überraschung private secret surprise children'],
@@ -64,12 +65,16 @@ const ENTRIES=[
  ['ai','','KI-Anbieter wählen','Choose an AI service','chatgpt openai gemini claude künstliche intelligenz artificial'],
  ['','.local-appearance','Design und Farben','Design and colours','dunkelmodus dark mode theme schrift farbe color hell'],
  ['@vehicles','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel','vehicles_enabled'],
+ ['@medicine','','Medikamente und Erinnerungen','Medicines and reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
+ ['@cycle','','Zyklustagebuch','Cycle diary','periode menstruation zyklus regel eisprung fruchtbar stimmung period ovulation fertile mood tracker','cycle_enabled'],
+ ['@todos','','Eigene To-do-Listen','Personal to-do lists','todo arbeit beruf privat checkliste liste work job private checklist','todos_enabled'],
+ ['wall','[data-room-settings]','Anzeige im Zimmer','Display in a room','nachttisch schlafen aufstehen uhr kinderzimmer grosseltern oma opa hilfe knopf bedside clock sleep grandparents help'],
  ['@people','','Haushaltsmitglieder','Household members','person familie hinzufügen avatar profilbild add'],
  ['@tasks','','Aufgaben bearbeiten','Edit tasks','bibliothek vorlage library'],
  ['@planning','','Wiederholung und Zuständigkeit','Repeats and assignment','plan rhythmus wöchentlich schedule weekly']
 ];
 const PAGES={general:['Allgemein','General'],ai:['Integrationen','Integrations'],people:['Mitglieder','Members'],tasks:['Aufgaben','Tasks'],planning:['Planung','Scheduling']};
-const OTHER={vehicles:['Fahrzeuge','Vehicles']};
+const OTHER={vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],todos:['To-dos','To-dos']};
 const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 
 function open(p,page,group,field){

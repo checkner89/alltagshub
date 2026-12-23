@@ -53,6 +53,8 @@ function iconFor(item){
 const listOf=menu=>menu.querySelector(LISTS);
 const itemsOf=menu=>[...(listOf(menu)?.querySelectorAll('button:not(:disabled),a[href],select:not(:disabled)')||[])].filter(x=>x.getClientRects().length);
 export function decorateMenu(menu){
+ // The section chooser of the settings is a plain list with a tick, no icons.
+ if(menu.matches('.r5-settings-switcher'))return;
  for(const item of listOf(menu)?.querySelectorAll('button,a')||[]){
   if(item.querySelector('svg'))continue;
   const icon=iconFor(item);

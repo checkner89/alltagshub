@@ -4,6 +4,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
 SIGNAL='haushalt_planer_metrics_updated'
+CARE_SIGNAL='haushalt_planer_care_updated'
 
 class HouseholdMetric(Entity):
     _attr_should_poll=False

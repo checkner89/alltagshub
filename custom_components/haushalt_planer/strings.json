@@ -95,6 +95,9 @@
       },
       "meal_plan_gap": {
         "name": "Alltagshub No lunch or dinner planned"
+      },
+      "may_get_up": {
+        "name": "{person} may get up"
       }
     },
     "todo": {

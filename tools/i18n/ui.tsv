@@ -5088,7 +5088,6 @@ This photo cannot be opened. Use a JPG or PNG.	Impossible d’ouvrir cette photo
 This device cannot read the photo. Paste the receipt text or enter the items by hand.	Cet appareil ne peut pas lire la photo. Colle le texte du ticket ou saisis les articles à la main.	Dit apparaat kan de foto niet lezen. Plak de tekst van de bon of voer de artikelen met de hand in.
 Import unavailable. Check file type and size or paste the text.	Importation impossible. Vérifie le type et la taille du fichier ou colle le texte.	Importeren niet mogelijk. Controleer bestandstype en grootte of plak de tekst.
 No items found. Take the photo again with the receipt flat, well lit and filling the picture.	Aucun article reconnu. Reprends la photo : ticket à plat, bien éclairé et aussi grand que possible.	Geen artikelen herkend. Maak de foto opnieuw: bon plat, goed verlicht en zo groot mogelijk in beeld.
-Lay the receipt flat and take the photo from above. It is read on your device and the photo is not stored. The whole household sees confirmed items.	Pose le ticket à plat et prends la photo d’en haut. Il est lu sur ton appareil et la photo n’est pas enregistrée. Tout le foyer voit les articles confirmés.	Leg de bon plat neer en maak de foto van boven. Hij wordt op je apparaat gelezen en de foto wordt niet opgeslagen. Het hele huishouden ziet bevestigde artikelen.
 Choose a PDF up to 1.5 MiB, a JPEG or a PNG.	Choisis un PDF de 1,5 Mio maximum, un JPEG ou un PNG.	Kies een pdf tot 1,5 MiB, een JPEG of een PNG.
 Choose a photo first.	Choisis d’abord une photo.	Kies eerst een foto.
 More about tomorrow at a glance	Plus sur l’aperçu de demain	Meer over morgen in één oogopslag
@@ -5186,3 +5185,535 @@ Who can see what and the tablet on the wall	Qui peut voir quoi et la tablette au
 Backup, import, password and deletion	Sauvegarde, import, mot de passe et suppression	Back-up, import, wachtwoord en verwijderen
 Setup, demo and support	Configuration, démo et soutien	Instellen, demo en ondersteuning
 Show breakfast & snacks	Afficher petit-déjeuner et en-cas	Ontbijt en snacks tonen
+Count the next date from	Compter la prochaine date à partir de	Volgende datum tellen vanaf
+Start of the task	Début de la tâche	Begin van de taak
+Completion of the task	Fin de la tâche	Afronding van de taak
+The start is the day the first checklist point was ticked.	Le début est le jour où le premier point de la liste a été coché.	Het begin is de dag waarop het eerste punt van de checklist is afgevinkt.
+Still available:	Encore disponible :	Nog beschikbaar:
+Purchases this month	Achats de ce mois	Aankopen deze maand
+Change monthly budget	Modifier le budget mensuel	Maandbudget wijzigen
+Set a monthly budget	Définir un budget mensuel	Maandbudget instellen
+Update pantry	Mettre à jour les réserves	Voorraad bijwerken
+is coming to you.	vient te voir.	komt naar je toe.
++ Medicine	+ Médicament	+ Medicijn
++ Time	+ Heure	+ Tijd
+Medicine	Médicament	Medicijn
+Add medicine	Ajouter un médicament	Medicijn toevoegen
+Add what is taken regularly or only when needed. Alltagshub reminds you and shows who gave it and when.	Ajoute ce qui est pris régulièrement ou seulement au besoin. Alltagshub te le rappelle et montre qui l’a donné et quand.	Voeg toe wat regelmatig of alleen bij behoefte wordt ingenomen. Alltagshub herinnert je en laat zien wie het wanneer heeft gegeven.
+Address to append in the kiosk app	Adresse à ajouter dans l’app kiosque	Adres om toe te voegen in de kiosk-app
+All good again	Tout va bien	Alles weer goed
+All medicines	Tous les médicaments	Alle medicijnen
+Alltagshub only reminds and does not replace medical advice. For vital medicines, do not rely on a notification alone: phone, internet or Home Assistant can fail.	Alltagshub rappelle seulement et ne remplace pas un avis médical. Pour les médicaments vitaux, ne te fie pas à une seule notification : le téléphone, internet ou Home Assistant peuvent tomber en panne.	Alltagshub herinnert alleen en vervangt geen medisch advies. Vertrouw bij belangrijke medicijnen niet alleen op een melding: telefoon, internet of Home Assistant kunnen uitvallen.
+Amount per dose (optional)	Quantité par prise (facultatif)	Hoeveelheid per keer (optioneel)
+Announce bedtime	Annoncer l’heure du coucher	Bedtijd aankondigen
+Another idea	Une autre idée	Ander idee
+Appointments today	Rendez-vous du jour	Afspraken vandaag
+At most in 24 hours (0 = no limit)	Au plus en 24 heures (0 = sans limite)	Hoogstens in 24 uur (0 = geen grens)
+At weekends and in the holidays from	Le week-end et pendant les vacances à partir de	In het weekend en de vakantie vanaf
+Bedtime	Heure du coucher	Bedtijd
+Bedtime is near	C’est bientôt l’heure du coucher	Het is bijna bedtijd
+Before bed	Avant de dormir	Voor het slapen
+By your own limits again from	D’après vos propres limites, de nouveau à partir de	Volgens jullie eigen grens weer vanaf
+Can you come, please?	Tu peux venir, s’il te plaît ?	Kun je even komen?
+Choose person	Choisir la personne	Persoon kiezen
+Clock for my room	Horloge pour ma chambre	Klok voor mijn kamer
+Delete medicine	Supprimer le médicament	Medicijn verwijderen
+Delete this medicine and its history?	Supprimer ce médicament et son historique ?	Dit medicijn met geschiedenis verwijderen?
+Devices & inventory	Appareils et inventaire	Apparaten en inventaris
+Display in a room	Écran dans une chambre	Scherm in een kamer
+Edit display	Modifier l’écran	Scherm bewerken
+Edit medicine	Modifier le médicament	Medicijn bewerken
+Every few days	Tous les quelques jours	Om de paar dagen
+Every room is done for today.	Toutes les pièces sont terminées pour aujourd’hui.	Alle kamers zijn klaar voor vandaag.
+Every … days	Tous les … jours	Om de … dagen
+Everything is recorded for today.	Tout est noté pour aujourd’hui.	Voor vandaag is alles genoteerd.
+For a tablet by the bed: children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call for help.	Pour une tablette près du lit : les enfants voient quand ils peuvent se lever. Les grands-parents voient l’heure, les rendez-vous et les médicaments en grand et peuvent appeler à l’aide.	Voor een tablet naast het bed: kinderen zien wanneer ze mogen opstaan. Grootouders zien klok, afspraken en medicijnen groot en kunnen hulp roepen.
+For children	Pour les enfants	Voor kinderen
+For e-ink displays: black on white, without motion	Pour écrans e-ink : noir sur blanc, sans mouvement	Voor e-ink-schermen: zwart op wit, zonder beweging
+For grandparents	Pour les grands-parents	Voor grootouders
+Get up at	Lever à	Opstaan om
+Get up from	Lever à partir de	Opstaan vanaf
+Given	Donné	Gegeven
+Given at	Donné à	Gegeven om
+How about this?	Et pourquoi pas ça ?	Wat dacht je hiervan?
+How many devices are recorded and which warranty ends soon	Combien d’appareils sont enregistrés et quelle garantie se termine bientôt	Hoeveel apparaten zijn vastgelegd en welke garantie binnenkort afloopt
+It is night	C’est la nuit	Het is nacht
+It is morning	C’est le matin	Het is ochtend
+It is midday	C’est midi	Het is middag
+It is afternoon	C’est l’après-midi	Het is namiddag
+It is evening	C’est le soir	Het is avond
+Keep sleeping	Dors encore	Nog slapen
+Kind of display	Type d’écran	Soort scherm
+Last	Dernière fois	Laatst
+Let them tick it off	Laisser cocher soi-même	Zelf laten afvinken
+Meals this week	Repas de la semaine	Eten deze week
+Medicine deleted.	Médicament supprimé.	Medicijn verwijderd.
+Medicine saved.	Médicament enregistré.	Medicijn opgeslagen.
+Medicines	Médicaments	Medicijnen
+Message sent to	Message envoyé à	Bericht gestuurd naar
+Mileage and next service	Kilométrage et prochain entretien	Kilometerstand en volgende onderhoudsbeurt
+Morning is near	C’est bientôt le matin	Het is bijna ochtend
+My medicines	Mes médicaments	Mijn medicijnen
+Never mind	Non, finalement	Toch niet
+New pack with	Nouvelle boîte de	Nieuwe verpakking met
+Night from	Nuit à partir de	Nacht vanaf
+No calendar of their own	Pas de calendrier personnel	Geen eigen agenda
+No connection to Home Assistant. The clock keeps running.	Pas de connexion à Home Assistant. L’horloge continue.	Geen verbinding met Home Assistant. De klok loopt door.
+No medicine yet	Pas encore de médicament	Nog geen medicijn
+No notice	Ne pas annoncer	Niet aankondigen
+No open reminders.	Aucun rappel en attente.	Geen open herinneringen.
+No phone chosen yet	Aucun téléphone choisi	Nog geen telefoon gekozen
+No planned tasks with a duration yet.	Pas encore de tâches planifiées avec une durée.	Nog geen geplande taken met een tijdsduur.
+No service planned	Aucun entretien prévu	Geen onderhoud gepland
+No suggestion right now.	Pas de suggestion pour le moment.	Nu geen suggestie.
+No warranty ends in the next 90 days.	Aucune garantie ne se termine dans les 90 prochains jours.	In de komende 90 dagen loopt geen garantie af.
+Nobody could be reached.	Personne n’a pu être joint.	Niemand kon worden bereikt.
+Not set up yet	Pas encore configuré	Nog niet ingesteld
+Nothing is planned from today on.	Rien n’est prévu à partir d’aujourd’hui.	Vanaf vandaag is niets gepland.
+Nothing is waiting for a check.	Rien n’attend de vérification.	Niets wacht op controle.
+Nothing planned	Rien de prévu	Niets gepland
+Nothing planned today.	Rien de prévu aujourd’hui.	Vandaag niets gepland.
+Nothing recorded yet	Rien de noté pour l’instant	Nog niets genoteerd
+Off: the lock screen only says that it is time.	Désactivé : l’écran verrouillé dit seulement que c’est l’heure.	Uit: op het vergrendelscherm staat alleen dat het tijd is.
+On certain weekdays	Certains jours de la semaine	Op bepaalde weekdagen
+One suggestion a day from your own recipes	Une suggestion par jour tirée de vos recettes	Elke dag een suggestie uit jullie recepten
+Only enter what the package leaflet says or what your doctor or pharmacy told you.	Indique seulement ce que dit la notice ou ce que ton médecin ou ta pharmacie t’a dit.	Vul alleen in wat in de bijsluiter staat of wat je arts of apotheek heeft gezegd.
+Only when needed	Seulement au besoin	Alleen bij behoefte
+Optional. The calendar then appears under the person’s name in the family calendar.	Facultatif. Le calendrier apparaît alors sous le nom de la personne dans le calendrier familial.	Optioneel. De agenda verschijnt dan onder de naam van de persoon in de gezinsagenda.
+Planned time per person over the last four weeks	Temps prévu par personne sur les quatre dernières semaines	Geplande tijd per persoon in de laatste vier weken
+Please call out loud or go to someone.	Appelle à voix haute ou va voir quelqu’un.	Roep hardop of ga naar iemand toe.
+Please choose at least one person to notify.	Choisis au moins une personne à prévenir.	Kies minstens één persoon die bericht krijgt.
+Please choose at least one weekday.	Choisis au moins un jour de la semaine.	Kies minstens één weekdag.
+Please enter a name.	Indique un nom.	Vul een naam in.
+Please enter a start date.	Indique une date de début.	Vul een startdatum in.
+Please enter at least one time.	Indique au moins une heure.	Vul minstens één tijd in.
+Please phone someone yourself or get somebody.	Appelle toi-même quelqu’un ou va chercher de l’aide.	Bel zelf iemand of haal iemand.
+Recipe idea	Idée de recette	Receptidee
+Record	Noter	Noteren
+Recorded.	Noté.	Genoteerd.
+Remind on the phone	Rappeler sur le téléphone	Op de telefoon herinneren
+Remind when it lasts for … days only	Rappeler quand il ne reste que pour … jours	Herinneren als het nog voor … dagen reikt
+Reminders & timers	Rappels et minuteurs	Herinneringen en timers
+Remove display	Supprimer l’écran	Scherm verwijderen
+Remove the display in the room?	Supprimer l’écran dans la chambre ?	Scherm in de kamer verwijderen?
+Remove time	Supprimer l’heure	Tijd verwijderen
+Reported as done, but not confirmed yet	Signalé comme fait, mais pas encore confirmé	Als klaar gemeld, maar nog niet bevestigd
+Runs until	Court jusqu’à	Loopt tot
+Saved. Now open the display on the device in the room.	Enregistré. Ouvre maintenant l’écran sur l’appareil dans la chambre.	Opgeslagen. Open het scherm nu op het apparaat in de kamer.
+Sending …	Envoi …	Wordt verstuurd …
+Set up display	Configurer l’écran	Scherm instellen
+Shortest gap in hours (0 = none)	Intervalle minimal en heures (0 = aucun)	Kortste tussentijd in uren (0 = geen)
+Show the button "Can you come, please?"	Afficher le bouton « Tu peux venir, s’il te plaît ? »	Knop "Kun je even komen?" tonen
+Show the button "I need help"	Afficher le bouton « J’ai besoin d’aide »	Knop "Ik heb hulp nodig" tonen
+Show the medicine name in the notification	Afficher le nom du médicament dans la notification	Naam van het medicijn in de melding tonen
+Shows the dose in the child view and on the display in this person’s room.	Affiche la prise dans la vue enfant et sur l’écran dans la chambre de cette personne.	Toont de inname in de kinderweergave en op het scherm in de kamer van deze persoon.
+Skip this dose	Sauter cette prise	Deze keer overslaan
+Start (optional)	Début (facultatif)	Begin (optioneel)
+Start display	Lancer l’écran	Scherm starten
+Still open	Encore à prendre	Nog open
+Still open? Remind again	Pas encore pris ? Rappeler	Nog open? Opnieuw herinneren
+Still there (empty = do not count)	Reste (vide = ne pas compter)	Nog aanwezig (leeg = niet tellen)
+Stock updated.	Stock mis à jour.	Voorraad bijgewerkt.
+Taken	Pris	Ingenomen
+Tell the others	Prévenir les autres	Anderen informeren
+Tells your family. Not a replacement for emergency services.	Prévient ta famille. Ne remplace pas les secours.	Geeft je familie bericht. Geen vervanging voor het alarmnummer.
+The button sends a notification to the phone. It does not replace emergency services or a personal alarm.	Le bouton envoie une notification sur le téléphone. Il ne remplace ni les secours ni une téléalarme.	De knop stuurt een melding naar de telefoon. Hij vervangt geen alarmnummer en geen persoonlijk alarm.
+The day starts at	La journée commence à	De dag begint om
+The end is before the start.	La fin est avant le début.	Het einde ligt voor het begin.
+These people see the medicine and are told when a dose stays open.	Ces personnes voient le médicament et sont prévenues si une prise est oubliée.	Deze mensen zien het medicijn en krijgen bericht als een inname open blijft.
+They have been told.	Ils sont prévenus.	Ze weten het.
+This is sooner than the limit you set for this medicine. Record it anyway?	C’est plus tôt que la limite fixée pour ce médicament. Noter quand même ?	Dit is eerder dan jullie voor dit medicijn hebben ingesteld. Toch noteren?
+Times	Heures	Tijden
+Used per dose	Utilisé par prise	Verbruik per keer
+Waiting for a check	En attente de vérification	Wacht op controle
+We are about to tell the others …	Nous allons prévenir les autres …	We geven zo bericht …
+Weekdays	Jours de la semaine	Weekdagen
+What is planned from today on	Ce qui est prévu à partir d’aujourd’hui	Wat er vanaf vandaag gepland is
+What is still to be taken today	Ce qui reste à prendre aujourd’hui	Wat vandaag nog moet worden ingenomen
+When needed	Au besoin	Bij behoefte
+Where something is still to be done today	Où il reste quelque chose à faire aujourd’hui	Waar vandaag nog iets te doen is
+Who does what	Qui fait quoi	Wie doet wat
+Who gets the message?	Qui reçoit le message ?	Wie krijgt het bericht?
+Who helps to look after it?	Qui aide à s’en occuper ?	Wie let er mee op?
+Who is it for?	Pour qui ?	Voor wie?
+Whose calendar is whose?	À qui est quel calendrier ?	Van wie is welke agenda?
+You can get up	Tu peux te lever	Je mag opstaan
+You can get up soon	Tu pourras bientôt te lever	Je mag bijna opstaan
+You find it under Settings, Members, Reminders.	Tu le trouves dans Paramètres, Membres, Rappels.	Je vindt het onder Instellingen, Leden, Herinneringen.
+Your own reminders to tick off, and running timers	Tes rappels à cocher et les minuteurs en cours	Je eigen herinneringen om af te vinken en lopende timers
+after 1 hour	après 1 heure	na 1 uur
+after 2 hours	après 2 heures	na 2 uur
+after 4 hours	après 4 heures	na 4 uur
+after 10 minutes	après 10 minutes	na 10 minuten
+after 15 minutes	après 15 minutes	na 15 minuten
+after 30 minutes	après 30 minutes	na 30 minuten
+at least	au moins	minstens
+at most	au plus	hoogstens
+h apart	h d’intervalle	uur ertussen
+in 24 h	en 24 h	in 24 uur
+in	en	in
+lasts	suffit pour	reikt nog
+more day	jour	dag
+more days	jours	dagen
+minutes before	minutes avant	minuten vooraf
+e.g. 1 tablet	p. ex. 1 comprimé	bijv. 1 tablet
+e.g. with food	p. ex. pendant le repas	bijv. bij het eten
+meals planned	repas prévus	maaltijden gepland
+open, next at	à prendre, prochaine à	open, volgende om
+planned in 4 weeks	prévus en 4 semaines	gepland in 4 weken
+rooms with tasks	pièces avec des tâches	kamers met taken
+services due	entretiens à faire	onderhoud nodig
+to	à	tot
+to confirm	à confirmer	te bevestigen
+Medicines and reminders	Médicaments et rappels	Medicijnen en herinneringen
+Add the first medicine	Ajouter le premier médicament	Eerste medicijn toevoegen
+Alltagshub then reminds you at the right time and keeps count of the stock.	Alltagshub te le rappelle ensuite au bon moment et compte le stock.	Alltagshub herinnert je dan op tijd en telt de voorraad mee.
+Reminds you of medicines and shows who gave them and when.	Rappelle les médicaments et montre qui les a donnés et quand.	Herinnert aan medicijnen en laat zien wie ze wanneer heeft gegeven.
+Tick off a dose with "Taken".	Coche une prise avec « Pris ».	Vink een inname af met "Ingenomen".
+For medicines taken when needed you see when the last one was.	Pour les médicaments pris au besoin, tu vois quand était la dernière prise.	Bij medicijnen naar behoefte zie je wanneer de laatste keer was.
+Only the person, whoever added it and those who help can see a medicine.	Seules la personne, celle qui l’a ajouté et celles qui aident voient un médicament.	Alleen de persoon zelf, wie het toevoegde en wie mee oplet zien een medicijn.
+Reminders, stock and who gave what and when	Rappels, stock et qui a donné quoi et quand	Herinneringen, voorraad en wie wat wanneer gaf
+and	et	en
++ List	+ Liste	+ Lijst
+1 day before	1 jour avant	1 dag ervoor
+2 days before	2 jours avant	2 dagen ervoor
+3 days before	3 jours avant	3 dagen ervoor
+5 days before	5 jours avant	5 dagen ervoor
+Add an earlier period	Ajouter des règles plus anciennes	Eerdere menstruatie toevoegen
+Add today	Noter aujourd'hui	Vandaag invullen
+Anxious	Anxieuse	Angstig
+As soon as two periods are entered you see your cycles here. You can add earlier periods.	Dès que deux périodes de règles sont notées, tu vois tes cycles ici. Tu peux ajouter des règles plus anciennes.	Zodra er twee menstruaties zijn ingevuld, zie je hier je cycli. Je kunt eerdere menstruaties toevoegen.
+Ask daily how it is going (empty = never)	Demander chaque jour comment ça va (vide = jamais)	Dagelijks vragen hoe het gaat (leeg = nooit)
+Average cycle length	Durée moyenne du cycle	Gemiddelde cycluslengte
+Average per cycle day from your recent cycles. Day 1 is the first day of the period.	Moyenne par jour du cycle sur tes derniers cycles. Le jour 1 est le premier jour des règles.	Gemiddelde per cyclusdag uit je laatste cycli. Dag 1 is de eerste dag van de menstruatie.
+Back pain	Mal de dos	Rugpijn
+Back to the calendar	Retour au calendrier	Terug naar de kalender
+Balanced	Équilibrée	In balans
+Before the period	Avant les règles	Voor de menstruatie
+Bleeding	Saignement	Bloeding
+Bloating	Ballonnements	Opgeblazen gevoel
+Cervical fluid	Glaire cervicale	Baarmoederhalsslijm
+Change PIN	Changer le code	PIN wijzigen
+Comes up often	Revient souvent	Komt vaker voor
+Count again	Compter à nouveau	Weer meetellen
+Cramps	Crampes	Krampen
+Cravings	Fringales	Trek
+Creamy	Crémeuse	Romig
+Cycle	Cycle	Cyclus
+Cycle day	Jour du cycle	Cyclusdag
+Cycle day and next period	Jour du cycle et prochaines règles	Cyclusdag en volgende menstruatie
+Cycle day and next period, visible to everyone who sees your start page	Jour du cycle et prochaines règles, visibles par toute personne qui voit ta page d'accueil	Cyclusdag en volgende menstruatie, zichtbaar voor iedereen die je startpagina ziet
+Cycle diary	Journal du cycle	Cyclusdagboek
+Delete all done entries of this list?	Supprimer toutes les entrées terminées de cette liste ?	Alle afgeronde items van deze lijst verwijderen?
+Delete diary	Supprimer le journal	Dagboek verwijderen
+Delete done entries	Supprimer les entrées terminées	Afgeronde items verwijderen
+Delete period	Supprimer ces règles	Menstruatie verwijderen
+Delete the bleeding of this period? Other entries stay.	Supprimer les saignements de ces règles ? Les autres entrées restent.	De bloeding van deze menstruatie verwijderen? Andere gegevens blijven.
+Delete the list with all its entries?	Supprimer la liste avec toutes ses entrées ?	De lijst met alle items verwijderen?
+Delete the whole diary with all entries and shares? This cannot be undone.	Supprimer tout le journal avec ses entrées et partages ? C'est définitif.	Het hele dagboek met alle gegevens en delingen verwijderen? Dit kan niet ongedaan worden gemaakt.
+Delete this entry?	Supprimer cette entrée ?	Dit item verwijderen?
+Deleted.	Supprimé.	Verwijderd.
+Diary deleted.	Journal supprimé.	Dagboek verwijderd.
+Diary locked	Journal verrouillé	Dagboek vergrendeld
+Open diary	Ouvrir le journal	Dagboek openen
+Digestion	Digestion	Spijsvertering
+Dizziness	Vertiges	Duizeligheid
+Do not count	Ne pas compter	Niet meetellen
+Do not remind	Ne pas rappeler	Niet herinneren
+Dry	Sèche	Droog
+Edit list	Modifier la liste	Lijst bewerken
+Energy	Énergie	Energie
+Estimate fertile days	Estimer les jours fertiles	Vruchtbare dagen schatten
+Evaluation	Analyse	Overzicht
+Everything about the future is an estimate from your entries. It is not suitable as contraception and does not replace medical advice.	Tout ce qui concerne l'avenir est une estimation à partir de tes entrées. Cela ne convient pas comme contraception et ne remplace pas un avis médical.	Alles over de toekomst is een schatting op basis van je gegevens. Het is niet geschikt als anticonceptie en vervangt geen medisch advies.
+Feeling	Bien-être	Gevoel
+Feeling, bleeding and note are always included. For the pill, use the Medicines area.	Bien-être, saignement et note sont toujours inclus. Pour la pilule, utilise l'espace Médicaments.	Gevoel, bloeding en notitie zijn altijd aanwezig. Gebruik voor de pil het onderdeel Medicijnen.
+Fertile days	Jours fertiles	Vruchtbare dagen
+Fertile (estimate)	Fertile (estimation)	Vruchtbaar (schatting)
+ovulation (estimate)	ovulation (estimation)	eisprong (schatting)
+Fertile days (estimate)	Jours fertiles (estimation)	Vruchtbare dagen (schatting)
+Menstrual period	Règles	Menstruatie
+Menstrual period (estimate)	Règles (estimation)	Menstruatie (schatting)
+Between periods	Entre les règles	Tussen de menstruaties
+Shortly before the period	Juste avant les règles	Kort voor de menstruatie
+Later than estimated	Plus tard que prévu	Later dan geschat
+No estimate	Pas d'estimation	Geen schatting
+day later than estimated	jour plus tard que prévu	dag later dan geschat
+days later than estimated	jours plus tard que prévu	dagen later dan geschat
+First day	Premier jour	Eerste dag
+First day of your last period (optional)	Premier jour de tes dernières règles (facultatif)	Eerste dag van je laatste menstruatie (optioneel)
+Follow my cycle	Suivre mon cycle	Mijn cyclus volgen
+For everything that only concerns you, for example at work. These lists are no household tasks, earn no points and only you see them until you share them.	Pour tout ce qui ne concerne que toi, par exemple au travail. Ces listes ne sont pas des tâches du foyer, ne rapportent pas de points et ne sont visibles que par toi tant que tu ne les partages pas.	Voor alles wat alleen jou aangaat, bijvoorbeeld op het werk. Deze lijsten zijn geen huishoudtaken, leveren geen punten op en alleen jij ziet ze totdat je ze deelt.
+Forgot PIN	Code oublié	PIN vergeten
+Full of drive	Pleine d'élan	Vol energie
+Grey	Gris	Grijs
+Happy	Joyeuse	Vrolijk
+Headache	Mal de tête	Hoofdpijn
+Hide at the weekend	Masquer le week-end	In het weekend verbergen
+High desire	Beaucoup d'envie	Veel zin
+Low desire	Peu d'envie	Weinig zin
+Hot flushes	Bouffées de chaleur	Opvliegers
+How are you?	Comment ça va ?	Hoe gaat het?
+How you feel	Comment tu te sens	Hoe je je voelt
+How you feel on which days	Comment tu te sens selon les jours	Hoe je je op welke dagen voelt
+How you felt	Comment tu te sentais	Hoe je je voelde
+I am pregnant	Je suis enceinte	Ik ben zwanger
+I use hormonal contraception	J'utilise une contraception hormonale	Ik gebruik hormonale anticonceptie
+Pause without estimates	Pause sans estimations	Pauze zonder schattingen
+Important	Important	Belangrijk
+Intimacy	Intimité	Intimiteit
+Irritable	Irritable	Prikkelbaar
+It gets more precise after three cycles	Plus précis après trois cycles	Wordt nauwkeuriger na drie cycli
+Joint pain	Douleurs articulaires	Gewrichtspijn
+Keep the PIN	Garder le code	PIN behouden
+Keep this day to myself	Garder ce jour pour moi	Deze dag voor mezelf houden
+Last day (optional)	Dernier jour (facultatif)	Laatste dag (optioneel)
+Leave list	Quitter la liste	Lijst verlaten
+Length of the period	Durée des règles	Duur van de menstruatie
+Lists	Listes	Lijsten
+Lock now	Verrouiller maintenant	Nu vergrendelen
+Lonely	Seule	Eenzaam
+Masturbation	Masturbation	Masturbatie
+Mid-cycle pain	Douleur d'ovulation	Middenpijn
+Migraine	Migraine	Migraine
+Monday	Lundi	Maandag
+Monday to Friday	Du lundi au vendredi	Maandag tot en met vrijdag
+Mood	Humeur	Stemming
+Move to tomorrow	Reporter à demain	Naar morgen verplaatsen
+My period started today	Mes règles ont commencé aujourd'hui	Mijn menstruatie is vandaag begonnen
+Nausea	Nausée	Misselijkheid
+New PIN	Nouveau code	Nieuwe PIN
+New list	Nouvelle liste	Nieuwe lijst
+Next period	Prochaines règles	Volgende menstruatie
+Next period (estimate)	Prochaines règles (estimation)	Volgende menstruatie (schatting)
+estimate	estimation	schatting
+Earliest	Au plus tôt	Vroegst
+Latest	Au plus tard	Laatst
+No date	Sans date	Geen datum
+No diary yet.	Pas encore de journal.	Nog geen dagboek.
+No entry	Aucune entrée	Geen gegevens
+No phone is chosen for you yet.	Aucun téléphone n'est encore choisi pour toi.	Er is voor jou nog geen telefoon gekozen.
+No phone is chosen for this person yet.	Aucun téléphone n'est encore choisi pour cette personne.	Er is voor deze persoon nog geen telefoon gekozen.
+Not enough entries yet	Pas encore assez d'entrées	Nog te weinig gegevens
+Not sure? Leave the values as they are. They adapt to your entries.	Tu ne sais pas exactement ? Laisse les valeurs ainsi. Elles s'adaptent à tes entrées.	Weet je het niet precies? Laat de waarden staan. Ze passen zich aan je gegevens aan.
+Note when your period is and how you feel on which days. Alltagshub uses this to estimate the next period. Only you see the diary until you share a part of it.	Note tes règles et comment tu te sens selon les jours. Alltagshub en déduit une estimation des prochaines règles. Toi seule vois le journal tant que tu n'en partages rien.	Noteer wanneer je menstruatie is en hoe je je op welke dagen voelt. Alltagshub schat daaruit de volgende menstruatie. Alleen jij ziet het dagboek totdat je er iets van deelt.
+Notes, intimacy, temperature, cervical fluid, tests and your mode always stay with you. Of feelings and symptoms, at most the last 14 days are visible.	Les notes, l'intimité, la température, la glaire cervicale, les tests et ton mode restent toujours privés. Pour le bien-être et les symptômes, seuls les 14 derniers jours au plus sont visibles.	Notities, intimiteit, temperatuur, baarmoederhalsslijm, tests en je modus blijven altijd bij jou. Van gevoel en klachten zijn hooguit de laatste 14 dagen zichtbaar.
+Nothing is open for today.	Rien à faire pour aujourd'hui.	Voor vandaag staat niets open.
+Nothing is open for today. Entries that are due today, overdue or marked as important appear here.	Rien à faire pour aujourd'hui. Ici apparaît ce qui est dû aujourd'hui, en retard ou marqué comme important.	Voor vandaag staat niets open. Hier verschijnt wat vandaag moet, te laat is of als belangrijk is gemarkeerd.
+Off: the lock screen only says "Take a quick look at your diary".	Désactivé : l'écran verrouillé affiche seulement « Jette un œil à ton journal ».	Uit: op het vergrendelscherm staat alleen ‘Kijk even in je dagboek’.
+On Saturdays and Sundays the list does not show up under "Today" or on the start page.	Le samedi et le dimanche, la liste n'apparaît ni sous « Aujourd'hui » ni sur la page d'accueil.	Op zaterdag en zondag staat de lijst niet onder ‘Vandaag’ en niet op de startpagina.
+Only a rough calculation: ovulation is often about two weeks before the next period, but it can differ clearly. Not suitable as contraception.	Calcul approximatif : l'ovulation a souvent lieu environ deux semaines avant les règles suivantes, mais cela peut varier nettement. Ne convient pas comme contraception.	Slechts een ruwe berekening: de eisprong is vaak ongeveer twee weken voor de volgende menstruatie, maar dat kan duidelijk afwijken. Niet geschikt als anticonceptie.
+Only for you	Seulement pour toi	Alleen voor jou
+Ovulation test negative	Test d'ovulation négatif	Ovulatietest negatief
+Ovulation test positive	Test d'ovulation positif	Ovulatietest positief
+Own list	Liste personnelle	Eigen lijst
+PIN	Code	PIN
+PIN with 4 to 8 digits	Code de 4 à 8 chiffres	PIN van 4 tot 8 cijfers
+Period and cycle day	Règles et jour du cycle	Menstruatie en cyclusdag
+Personal to-do lists	Listes personnelles de choses à faire	Persoonlijke takenlijsten
+Plain words in notifications	Texte clair dans les notifications	Duidelijke tekst in meldingen
+Please enter a temperature between 34 and 42 degrees.	Indique une température entre 34 et 42 degrés.	Vul een temperatuur tussen 34 en 42 graden in.
+Pregnancy test negative	Test de grossesse négatif	Zwangerschapstest negatief
+Pregnancy test positive	Test de grossesse positif	Zwangerschapstest positief
+Protected by a PIN.	Protégé par un code.	Beveiligd met een PIN.
+Protection	Protection	Beveiliging
+Red	Rouge	Rood
+Violet	Violet	Violet
+Yellow	Jaune	Geel
+Sad	Triste	Verdrietig
+Save as a table (CSV)	Enregistrer en tableau (CSV)	Als tabel opslaan (CSV)
+Send a note to the phone shortly before the period is expected	Prévenir sur le téléphone peu avant les règles attendues	Een bericht naar de telefoon sturen kort voor de verwachte menstruatie
+Sensitive	Sensible	Gevoelig
+Set PIN	Définir le code	PIN instellen
+Sex with protection	Rapport protégé	Seks met bescherming
+Sex without protection	Rapport non protégé	Seks zonder bescherming
+Share	Partager	Delen
+Share with	Partager avec	Delen met
+Shared by	Partagée par	Gedeeld door
+Shared with	Partagée avec	Gedeeld met
+Shared with me	Partagé avec moi	Met mij gedeeld
+Shortest and longest	Le plus court et le plus long	Kortste en langste
+Show in calendar	Afficher dans le calendrier	In kalender tonen
+Skin blemishes	Imperfections de la peau	Onzuivere huid
+Someone chose "Forgot PIN" in your account.	Quelqu'un a choisi « Code oublié » dans ton compte.	Iemand heeft in je account ‘PIN vergeten’ gekozen.
+Spotting	Spotting	Spotting
+No bleeding	Pas de saignement	Geen bloeding
+Light bleeding	Saignement léger	Lichte bloeding
+Medium bleeding	Saignement moyen	Matige bloeding
+Heavy bleeding	Saignement abondant	Hevige bloeding
+Very bad	Très mal	Heel slecht
+Bad	Mal	Slecht
+So-so	Moyen	Gaat wel
+Good	Bien	Goed
+Very good	Très bien	Heel goed
+Very low	Très faible	Heel laag
+Very high	Très élevée	Heel hoog
+mild	léger	licht
+moderate	moyen	matig
+strong	fort	sterk
+Start the diary	Commencer le journal	Dagboek beginnen
+Start your own diary	Commencer ton propre journal	Je eigen dagboek beginnen
+Sticky	Collante	Plakkerig
+Stop showing this shared list?	Ne plus afficher cette liste partagée ?	Deze gedeelde lijst niet meer tonen?
+Stressed	Stressée	Gestrest
+Stretchy	Filante	Rekbaar
+Symptoms	Symptômes	Klachten
+Tap several times for mild, moderate or strong.	Touche plusieurs fois pour léger, moyen ou fort.	Tik meerdere keren voor licht, matig of sterk.
+Tap the day in the calendar and note the bleeding. You then see where you are in your cycle.	Touche le jour dans le calendrier et note le saignement. Tu verras ensuite où tu en es dans ton cycle.	Tik op de dag in de kalender en noteer de bloeding. Daarna zie je waar je in je cyclus zit.
+Tell me when the period is later	Prévenir si les règles sont en retard	Laten weten als de menstruatie later komt
+Tender breasts	Seins sensibles	Gevoelige borsten
+Tests	Tests	Tests
+The PIN is removed	Le code est supprimé	De PIN vervalt
+The PIN is removed after 24 hours. The wait protects you in case someone else presses this button. Entries are kept.	Le code est supprimé après 24 heures. Ce délai te protège si quelqu'un d'autre appuie sur ce bouton. Les entrées sont conservées.	De PIN vervalt na 24 uur. Die wachttijd beschermt je als iemand anders op deze knop drukt. Gegevens blijven bewaard.
+The PIN stays.	Le code reste.	De PIN blijft.
+The diary is stored only on your Home Assistant. It is not part of the Alltagshub household backup and goes to no AI. Whoever has access to the server or its backups could still read it there.	Le journal est stocké uniquement sur votre Home Assistant. Il ne fait pas partie de la sauvegarde du foyer d'Alltagshub et n'est envoyé à aucune IA. Une personne ayant accès au serveur ou à ses sauvegardes pourrait tout de même le lire.	Het dagboek staat alleen op jullie Home Assistant. Het zit niet in de huishoudback-up van Alltagshub en gaat naar geen enkele AI. Wie toegang heeft tot de server of de back-ups ervan, zou het daar toch kunnen lezen.
+The lengths only count until enough cycles of your own are entered.	Ces durées ne servent que tant que tu n'as pas assez de cycles notés.	De lengtes tellen alleen tot er genoeg eigen cycli zijn ingevuld.
+The period may start any day.	Les règles peuvent commencer d'un jour à l'autre.	De menstruatie kan elke dag beginnen.
+There are no entries in the last two weeks.	Aucune entrée ces deux dernières semaines.	Er zijn geen gegevens van de laatste twee weken.
+There is no estimate right now.	Pas d'estimation pour le moment.	Er is nu geen schatting.
+This is common and can be harmless. If you are unsure or have symptoms, mention it to your doctor.	C'est fréquent et souvent sans gravité. En cas de doute ou de symptômes, parles-en à ton médecin.	Dit komt vaak voor en kan onschuldig zijn. Twijfel je of heb je klachten, bespreek het dan met je arts.
+Your recent cycles were shorter than 24 days more than once.	Tes derniers cycles ont duré plusieurs fois moins de 24 jours.	Je laatste cycli waren meerdere keren korter dan 24 dagen.
+Your recent cycles were longer than 38 days more than once.	Tes derniers cycles ont duré plusieurs fois plus de 38 jours.	Je laatste cycli waren meerdere keren langer dan 38 dagen.
+Your recent cycles varied a lot in length.	La durée de tes derniers cycles a beaucoup varié.	Je laatste cycli verschilden sterk in lengte.
+Your recent periods lasted longer than 8 days more than once.	Tes dernières règles ont duré plusieurs fois plus de 8 jours.	Je laatste menstruaties duurden meerdere keren langer dan 8 dagen.
+Tiredness	Fatigue	Vermoeidheid
+Today, from all lists	Aujourd'hui, toutes listes confondues	Vandaag, uit alle lijsten
+Unfocused	Peu concentrée	Ongeconcentreerd
+Usual cycle length in days	Durée habituelle du cycle en jours	Gebruikelijke cycluslengte in dagen
+Usual period length in days	Durée habituelle des règles en jours	Gebruikelijke duur van de menstruatie in dagen
+Waking temperature	Température au réveil	Ochtendtemperatuur
+Waking temperature in °C	Température au réveil en °C	Ochtendtemperatuur in °C
+Watery	Aqueuse	Waterig
+What do you want to note?	Que veux-tu noter ?	Wat wil je bijhouden?
+What fits you?	Qu'est-ce qui te correspond ?	Wat past bij jou?
+What is due or important today	Ce qui est dû ou important aujourd'hui	Wat vandaag moet of belangrijk is
+What this person sees	Ce que voit cette personne	Wat deze persoon ziet
+When did your last period start?	Quand tes dernières règles ont-elles commencé ?	Wanneer begon je laatste menstruatie?
+With a PIN the diary stays closed even when someone holds your phone or a shared tablet. It closes again after 15 minutes without use.	Avec un code, le journal reste fermé même si quelqu'un tient ton téléphone ou une tablette partagée. Il se referme après 15 minutes sans utilisation.	Met een PIN blijft het dagboek dicht, ook als iemand je telefoon of een gedeelde tablet vasthoudt. Na 15 minuten zonder gebruik sluit het weer.
+With entry	Avec entrée	Met gegevens
+with an entry	avec une entrée	met gegevens
+Without a choice only you see the list. People you add can enter and tick off items.	Sans choix, toi seul vois la liste. Les personnes ajoutées peuvent écrire et cocher.	Zonder keuze zie alleen jij de lijst. Wie erbij is, kan items toevoegen en afvinken.
+Work	Travail	Werk
+You can keep noting how you feel. Estimates and period reminders are paused.	Tu peux continuer à noter comment tu te sens. Les estimations et rappels des règles sont en pause.	Je kunt blijven noteren hoe je je voelt. Schattingen en herinneringen zijn gepauzeerd.
+You can share with people who have their own Home Assistant account linked to them. Child accounts are excluded.	Tu peux partager avec les personnes liées à leur propre compte Home Assistant. Les comptes enfant sont exclus.	Je kunt delen met personen die aan een eigen Home Assistant-account zijn gekoppeld. Kinderaccounts zijn uitgesloten.
+You decide for each person what they see. Without a share nobody sees anything, not even whoever manages Alltagshub.	Tu décides pour chaque personne de ce qu'elle voit. Sans partage, personne ne voit rien, pas même la personne qui gère Alltagshub.	Je bepaalt per persoon wat die ziet. Zonder delen ziet niemand iets, ook niet wie Alltagshub beheert.
+Your cycle diary	Ton journal du cycle	Je cyclusdagboek
+Your cycles	Tes cycles	Je cycli
+Your data	Tes données	Je gegevens
+Your diary is ready.	Ton journal est prêt.	Je dagboek is klaar.
+Your first list	Ta première liste	Je eerste lijst
+Your own lists, for example for work	Tes propres listes, par exemple pour le travail	Je eigen lijsten, bijvoorbeeld voor het werk
+Worst	Pire	Slechtste
+bad	mal	slecht
+good	bien	goed
+cycle	cycle	cyclus
+cycles	cycles	cycli
+day	jour	dag
+of about	sur environ	van ongeveer
+e.g. Work	p. ex. Travail	bijv. Werk
+mostly	surtout	meestal
+not counted	non compté	telt niet mee
+not counted, an entry is probably missing	non compté, il manque sans doute une entrée	telt niet mee, waarschijnlijk ontbreekt een gegeven
+home	à la maison	thuis
+Create your own list for work or private things	Crée ta propre liste pour le travail ou la vie privée	Maak je eigen lijst voor werk of privé
+Only you see it until you share it.	Toi seul la vois tant que tu ne la partages pas.	Alleen jij ziet hem totdat je hem deelt.
+Note when your period is and how you feel.	Note tes règles et comment tu te sens.	Noteer wanneer je menstruatie is en hoe je je voelt.
+Tap a day and enter what fits.	Touche un jour et note ce qui convient.	Tik op een dag en vul in wat past.
+"Evaluation" shows how you feel on which days.	« Analyse » montre comment tu te sens selon les jours.	‘Overzicht’ laat zien hoe je je op welke dagen voelt.
+Only you see the diary. Use the three dots to share single parts.	Toi seule vois le journal. Les trois points permettent d'en partager des parties.	Alleen jij ziet het dagboek. Via de drie puntjes deel je losse onderdelen.
+Your own lists, for example for work.	Tes propres listes, par exemple pour le travail.	Je eigen lijsten, bijvoorbeeld voor het werk.
+Write down what needs doing and pick a day if you like.	Écris ce qu'il faut faire et choisis un jour si tu veux.	Schrijf op wat er moet gebeuren en kies eventueel een dag.
+"Today" collects everything that is due or important.	« Aujourd'hui » rassemble tout ce qui est dû ou important.	‘Vandaag’ verzamelt alles wat moet of belangrijk is.
+These lists do not count as household tasks.	Ces listes ne comptent pas comme tâches du foyer.	Deze lijsten tellen niet als huishoudtaken.
+For work and private things, only you see them	Pour le travail et le privé, visibles par toi seul	Voor werk en privé, alleen zichtbaar voor jou
+Period, how you feel and estimates, private for each person	Règles, bien-être et estimations, privé pour chaque personne	Menstruatie, gevoel en schattingen, privé per persoon
+Confirmation is missing.	La confirmation manque.	De bevestiging ontbreekt.
+Please check the text.	Vérifie le texte.	Controleer de tekst.
+Please check the period.	Vérifie la période.	Controleer de periode.
+Please choose another person to notify.	Choisis une autre personne à prévenir.	Kies een andere persoon om te waarschuwen.
+Please choose at least one person to be notified.	Choisis au moins une personne à prévenir.	Kies minstens één persoon om te waarschuwen.
+Please choose a date first.	Choisis d'abord une date.	Kies eerst een datum.
+The diary already exists.	Le journal existe déjà.	Het dagboek bestaat al.
+There is no diary yet.	Il n'y a pas encore de journal.	Er is nog geen dagboek.
+The day is in the future.	Ce jour est dans le futur.	De dag ligt in de toekomst.
+The day is too far back.	Ce jour est trop ancien.	De dag ligt te ver terug.
+The list has changed. Please try again.	La liste a changé. Réessaie.	De lijst is gewijzigd. Probeer het opnieuw.
+The PIN needs 4 to 8 digits.	Le code doit avoir 4 à 8 chiffres.	De PIN heeft 4 tot 8 cijfers nodig.
+The PIN is not correct.	Le code n'est pas correct.	De PIN klopt niet.
+Dose not found.	Prise introuvable.	Inname niet gevonden.
+Entry not found.	Entrée introuvable.	Item niet gevonden.
+No display is set up for this person.	Aucun écran n'est configuré pour cette personne.	Voor deze persoon is geen scherm ingesteld.
+A reminder needs a time.	Un rappel a besoin d'une heure.	Een herinnering heeft een tijd nodig.
+The help button is not set up.	Le bouton d'aide n'est pas configuré.	De hulpknop is niet ingesteld.
+List not found.	Liste introuvable.	Lijst niet gevonden.
+Medicine not found.	Médicament introuvable.	Medicijn niet gevonden.
+Person not found.	Personne introuvable.	Persoon niet gevonden.
+Sleeping and getting up need different times.	Le coucher et le lever ont besoin d'heures différentes.	Slapen en opstaan hebben verschillende tijden nodig.
+Too many displays.	Trop d'écrans.	Te veel schermen.
+Too many entries.	Trop d'entrées.	Te veel items.
+Too many lists.	Trop de listes.	Te veel lijsten.
+Too many medicines.	Trop de médicaments.	Te veel medicijnen.
+Too many attempts. Please try again in five minutes.	Trop d'essais. Réessaie dans cinq minutes.	Te veel pogingen. Probeer het over vijf minuten opnieuw.
+The cycle diary is switched off.	Le journal du cycle est désactivé.	Het cyclusdagboek staat uit.
+To-do lists are switched off.	Les listes de choses à faire sont désactivées.	Takenlijsten staan uit.
+Please check your input.	Vérifie ta saisie.	Controleer je invoer.
+Best day	Meilleur jour	Beste dag
+Worst day	Jour le plus difficile	Moeilijkste dag
+day left	jour restant	dag te gaan
+days left	jours restants	dagen te gaan
+Biggest price changes in 12 months	Plus fortes variations de prix en 12 mois	Grootste prijsveranderingen in 12 maanden
+Price over time	Évolution du prix	Prijsverloop
+Last paid	Dernier achat	Laatst betaald
+Take a photo of the whole receipt from above, best on a dark surface. It is read on your device and the photo is not stored. The whole household sees confirmed items.	Photographie tout le ticket d’en haut, de préférence sur un fond sombre. Il est lu sur ton appareil et la photo n’est pas enregistrée. Tout le foyer voit les articles confirmés.	Fotografeer de hele bon van boven, het liefst op een donkere ondergrond. De bon wordt op je apparaat gelezen en de foto wordt niet opgeslagen. Het hele huishouden ziet bevestigde artikelen.
+Price (€)	Prix (€)	Prijs (€)
+item found. Please check it.	article reconnu. Vérifie, s'il te plaît.	artikel herkend. Controleer het.
+No items found.	Aucun article trouvé.	Geen artikelen gevonden.
+Article number (optional)	Numéro d'article (facultatif)	Artikelnummer (optioneel)
+Name missing	Nom manquant	Naam ontbreekt
+Price missing	Prix manquant	Prijs ontbreekt
+No.	N°	Nr.
+Please enter the name of the item.	Indique le nom de l'article.	Vul de naam van het artikel in.
+Please check the quantity.	Vérifie la quantité.	Controleer de hoeveelheid.
+Please check the price.	Vérifie le prix.	Controleer de prijs.
+An article number has 4 to 14 digits.	Un numéro d'article comporte 4 à 14 chiffres.	Een artikelnummer heeft 4 tot 14 cijfers.
+Move from another app	Venir d'une autre application	Overstappen van een andere app
+Moving from another app	Passage depuis une autre application	Overstap van een andere app
+Moving, shopping lists and recipes from other apps	Passage, listes de courses et recettes d'autres applications	Overstap, boodschappenlijsten en recepten uit andere apps
+Please save or discard the open changes in the settings first.	Enregistre ou annule d'abord les modifications ouvertes dans les réglages.	Sla eerst de open wijzigingen in de instellingen op of verwijder ze.
+Becomes	Devient	Wordt
+Add as new	Créer	Nieuw toevoegen
+Leave out	Ne pas reprendre	Weglaten
+taking turns	à tour de rôle	om de beurt
+Whoever has time	Qui a le temps	Wie tijd heeft
+Choose tasks one by one	Choisir les tâches une par une	Taken één voor één kiezen
+Check what will be added. Your existing entries stay unchanged, and the other app keeps its data.	Vérifie ce qui sera ajouté. Vos entrées actuelles restent inchangées et l'autre application garde ses données.	Controleer wat erbij komt. Jullie bestaande gegevens blijven gelijk en de andere app houdt zijn gegevens.
+Who is who?	Qui est qui ?	Wie is wie?
+What should come along?	Que faut-il emporter ?	Wat moet er mee?
+With rhythm, people and points	Avec rythme, personnes et points	Met ritme, personen en punten
+Nothing new	Rien de nouveau	Niets nieuws
+Number	Nombre	Aantal
+Points balances	Soldes de points	Puntensaldo's
+As a credit for each person	En crédit pour chaque personne	Als tegoed voor elke persoon
+Name, description and link, without photos	Nom, description et lien, sans photos	Naam, beschrijving en link, zonder foto's
+Finished one-off tasks stay behind	Les tâches uniques terminées ne sont pas reprises	Afgeronde eenmalige taken gaan niet mee
+Please check the rhythm, it cannot be carried over exactly	Vérifie le rythme, il ne peut pas être repris exactement	Controleer het ritme, het kan niet exact worden overgenomen
+Missions and rewards will be switched on.	Les missions et récompenses seront activées.	Missies en beloningen worden ingeschakeld.
+Recipes will be switched on.	Les recettes seront activées.	Recepten worden ingeschakeld.
+Bring over now	Reprendre maintenant	Nu overnemen
+Brought over	Repris	Overgenomen
+Everything was already here.	Tout était déjà là.	Alles was er al.
+Switch the tasks off in the other app so nobody is reminded twice.	Désactive les tâches dans l'autre application pour que personne ne reçoive deux rappels.	Zet de taken in de andere app uit, zodat niemand dubbel wordt herinnerd.
+Looking for other apps …	Recherche d'autres applications …	Andere apps zoeken …
+Nothing found. KidsChores, ChoreOps and Family Hub are supported while they are set up in this Home Assistant.	Rien trouvé. KidsChores, ChoreOps et Family Hub sont pris en charge tant qu'ils sont configurés dans ce Home Assistant.	Niets gevonden. KidsChores, ChoreOps en Family Hub worden ondersteund zolang ze in deze Home Assistant zijn ingesteld.
+Take people, tasks, points and rewards with you. You see a preview first.	Emporte personnes, tâches, points et récompenses. Tu vois d'abord un aperçu.	Neem personen, taken, punten en beloningen mee. Je ziet eerst een voorbeeld.
+Reading …	Lecture …	Lezen …
+The other app has too much data.	L'autre application contient trop de données.	De andere app heeft te veel gegevens.
+The data of the other app cannot be read.	Les données de l'autre application sont illisibles.	De gegevens van de andere app zijn niet leesbaar.
+The data of the other app is no longer there.	Les données de l'autre application ne sont plus là.	De gegevens van de andere app zijn er niet meer.
+The other app has changed its data. Please check again.	L'autre application a modifié ses données. Vérifie encore une fois.	De andere app heeft de gegevens gewijzigd. Controleer het nog eens.
+Please assign each person only once.	N'attribue chaque personne qu'une seule fois.	Koppel elke persoon maar één keer.
+Only administrators can bring data over.	Seuls les administrateurs peuvent reprendre des données.	Alleen beheerders kunnen gegevens overnemen.
+Too many people.	Trop de personnes.	Te veel personen.
+Too many tasks.	Trop de tâches.	Te veel taken.
+At most 100 rewards are possible.	100 récompenses au maximum.	Maximaal 100 beloningen mogelijk.
+At most 2000 recipes are possible.	2000 recettes au maximum.	Maximaal 2000 recepten mogelijk.

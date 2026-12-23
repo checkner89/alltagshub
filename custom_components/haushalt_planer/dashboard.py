@@ -8,13 +8,13 @@ WIDGETS=(*PREVIOUS_WIDGETS,'challenges')
 
 # Optional studio layouts are independent of legacy dashboard preferences.
 PROGRESS_WIDGETS=('my-level', 'my-xp', 'weekly-goal', 'my-mission', 'household-level', 'my-badges', 'reward-balance', 'shared-mission', 'my-streak')
-STUDIO_WIDGETS=(*PROGRESS_WIDGETS,'tasks','calendar','tomorrow','family','overdue','projects','meals','shopping','pantry','maintenance','fuel','hints','challenges','quick','weather','waste','budget','notes','ai-brief','ha-link')
-STUDIO_MULTI=('tasks','fuel','notes','ha-link')
+STUDIO_WIDGETS=(*PROGRESS_WIDGETS,'tasks','calendar','tomorrow','family','overdue','projects','meals','shopping','pantry','maintenance','fuel','medicine','cycle','todos','reminders','approvals','balance','meal-week','recipe-idea','rooms','inventory','vehicles','hints','challenges','quick','weather','waste','budget','notes','ai-brief','ha-link')
+STUDIO_MULTI=('tasks','fuel','todos','notes','ha-link')
 STUDIO_DEVICES=('desktop','tablet','mobile','kiosk')
 STUDIO_SIZES=('s','m','l','xl')
 STUDIO_MAX=24
 STUDIO_LIMITS=(3,5,8,12)
-STUDIO_OPTIONS={'tasks':('person','range','limit'),'overdue':('person','limit'),'calendar':('limit',),'projects':('limit',),'shopping':('limit',),'pantry':('limit',),'maintenance':('limit',),'fuel':('vehicle','metric'),'weather':('entity',),'waste':('entity',),'notes':('text',),'ha-link':('path',)}
+STUDIO_OPTIONS={'tasks':('person','range','limit'),'overdue':('person','limit'),'calendar':('limit',),'projects':('limit',),'shopping':('limit',),'pantry':('limit',),'maintenance':('limit',),'fuel':('vehicle','metric'),'reminders':('limit',),'todos':('list','limit'),'approvals':('limit',),'rooms':('limit',),'inventory':('limit',),'weather':('entity',),'waste':('entity',),'notes':('text',),'ha-link':('path',)}
 # Older 0.63 drafts used these identifiers; they are dropped without error.
 STUDIO_RETIRED=('today','priority','unassigned')
 KEY=re.compile(r'^[a-z][a-z0-9-]{0,23}$')
@@ -22,7 +22,7 @@ KEY=re.compile(r'^[a-z][a-z0-9-]{0,23}$')
 HA_PATH=re.compile(r'^/(?:[a-z0-9_-]{1,100}(?:/[a-z0-9_-]{1,100}){0,3})?$')
 # 0.77: the same studio system on every page. Native page sections are ordered or hidden
 # with "section" items; custom pages hold their own widget layouts.
-PAGE_TABS=('my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles')
+PAGE_TABS=('my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles','medicine','cycle','todos')
 PAGE_MAX=32
 CUSTOM_PAGES_MAX=12
 CUSTOM_PAGE_ID=re.compile(r'^[a-z0-9]{4,16}$')
@@ -35,7 +35,7 @@ def clean_studio_settings(widget,value):
     for name,item in value.items():
         if name not in allowed: raise ValueError('Ungültige Widget-Optionen.')
         if name=='person' and isinstance(item,str) and len(item)<=64: out[name]=item
-        elif name=='vehicle' and isinstance(item,str) and len(item)<=64: out[name]=item
+        elif name in ('vehicle','list') and isinstance(item,str) and len(item)<=64: out[name]=item
         elif name=='metric' and item in ('consumption','price','cost'): out[name]=item
         elif name=='range' and item in ('today','week'): out[name]=item
         elif name=='limit' and type(item) is int and item in STUDIO_LIMITS: out[name]=item

@@ -1,0 +1,89 @@
+import sys,pathlib;sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]));sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
+import custom_components.haushalt_planer  # the test package brings its own custom_components folder; ours has to be found first
+from datetime import date,timedelta
+from pytest_homeassistant_custom_component.common import async_mock_service
+from homeassistant.util import dt as dt_util
+from test_care_live import start
+
+TODAY=date.today()
+def day(n): return (TODAY+timedelta(days=n)).isoformat()
+
+
+async def household(hass,admin,client,users):
+    """Two adults with their own accounts. The administrator is one of them."""
+    from homeassistant.auth.models import Credentials
+    await hass.config.async_set_time_zone('UTC')
+    other=await hass.auth.async_create_user('Erna',group_ids=['system-users'])
+    hass.states.async_set('person.alex','home',{'user_id':admin.id}); hass.states.async_set('person.erna','home',{'user_id':other.id})
+    pushes=async_mock_service(hass,'notify','mobile_app_erna')
+    rt,entry=await start(hass)
+    def seed(d,t):
+        from custom_components.haushalt_planer.planner import configure
+        base={'days':[0,1,2,3,4,5,6],'budget':0,'absences':[]}
+        configure(d,[{**base,'id':'alex','name':'Alex','entity':'person.alex'},{**base,'id':'erna','name':'Erna','entity':'person.erna','reminder':{'service':'mobile_app_erna','language':'de'}}],[],t)
+        d['settings'].update(cycle_enabled=True,todos_enabled=True)
+    await rt['apply'](seed,'test')
+    refresh=await hass.auth.async_create_refresh_token(other,'http://example.test'); token=hass.auth.async_create_access_token(refresh)
+    mine=await client(hass); hers=await client(hass,token)
+    def caller(ws):
+        async def call(kind,**payload):
+            await ws.send_json_auto_id({'type':'haushalt_planer/'+kind,'payload':payload}); return await ws.receive_json()
+        return call
+    return rt,entry,other,caller(mine),caller(hers),mine,pushes
+
+
+async def test_cycle_diary_is_private_and_shared_in_parts(hass,hass_ws_client,hass_admin_user):
+    rt,entry,erna,alex_calls,erna_calls,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
+    made=await erna_calls('cycle',action='start',settings={'cycle':28,'period':5},last=day(-10)); assert made['success'],made
+    assert (await erna_calls('cycle',action='day',date=day(-1),entry={'feel':2,'moods':['sad'],'note':'Secret note','intimate':['solo'],'body':{'cramps':2}}))['success']
+    # Nobody else sees it, not even the administrator, and it is in no household data.
+    seen=(await alex_calls('cycle',action='read'))['result']; assert seen['diary'] is None and seen['shared']==[]
+    from custom_components.haushalt_planer import diagnostics
+    await ws.send_json_auto_id({'type':'haushalt_planer/get'}); snap=await ws.receive_json()
+    assert 'Secret note' not in str(snap)+str(await diagnostics.async_get_config_entry_diagnostics(hass,entry))+str(rt['data'])
+    assert not (await alex_calls('cycle',action='day',date=day(-1),entry={'feel':1}))['success']
+    # One part released: only this part arrives.
+    assert (await erna_calls('cycle',action='shares',shares=[{'person':'alex','parts':['period'],'tell':False}]))['success']
+    part=(await alex_calls('cycle',action='read'))['result']['shared'][0]
+    assert part['name']=='Erna' and part['state']['day']==11 and 'days' not in part and 'Secret' not in str(part)
+    await erna_calls('cycle',action='shares',shares=[{'person':'alex','parts':['feeling'],'tell':False}])
+    part=(await alex_calls('cycle',action='read'))['result']['shared'][0]
+    assert part['days']==[{'date':day(-1),'feel':2,'moods':['sad']}] and 'state' not in part and 'solo' not in str(part)
+    # With a PIN the diary only opens with the key, and what is shared stays shared.
+    key=(await erna_calls('cycle',action='pin',pin='4711'))['result']['key']
+    closed=(await erna_calls('cycle',action='read'))['result']; assert closed['locked'] and 'diary' not in closed
+    assert (await erna_calls('cycle',action='day',date=day(0),entry={'feel':3}))['error']['message']=='locked'
+    assert (await erna_calls('cycle',action='read',key=key))['result']['diary']['pin'] is True
+    assert not (await erna_calls('cycle',action='unlock',pin='0000'))['success']
+    assert (await erna_calls('cycle',action='unlock',pin='4711'))['result']['diary']['days'][day(-1)]['note']=='Secret note'
+    # An account that is removed takes its diary with it.
+    from copy import deepcopy
+    guest=await hass.auth.async_create_user('Ida',group_ids=['system-users']); rt['cycle']['diaries'][guest.id]=deepcopy(rt['cycle']['diaries'][erna.id])
+    await hass.auth.async_remove_user(guest); await hass.async_block_till_done()
+    assert list(rt['cycle']['diaries'])==[erna.id]
+
+
+async def test_cycle_reminder_says_nothing_on_the_lock_screen(hass,hass_ws_client,hass_admin_user,freezer):
+    rt,entry,erna,alex_calls,erna_calls,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
+    await erna_calls('cycle',action='start',settings={'cycle':28,'period':5},last=day(-10))
+    assert (await erna_calls('cycle',action='settings',settings={'remind':True,'before':2,'time':'09:00'}))['success']
+    freezer.move_to(day(16)+' 09:00:20+00:00'); await rt['personal_tick'](dt_util.now()); await hass.async_block_till_done()
+    assert len(pushes)==1; assert not any(w in str(pushes[0].data).lower() for w in ('periode','zyklus','period','cycle diary'))
+    await rt['personal_tick'](dt_util.now()); await hass.async_block_till_done(); assert len(pushes)==1
+
+
+async def test_todo_lists_belong_to_one_person_until_shared(hass,hass_ws_client,hass_admin_user):
+    rt,entry,erna,alex_calls,erna_calls,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
+    made=(await erna_calls('todos',action='list_save',list={'name':'Work secret','colour':'blue','workdays':True}))['result']; lid=made['id']
+    assert (await erna_calls('todos',action='item_save',list=lid,item={'text':'Write report','due':day(0),'repeat':'weekly'}))['success']
+    assert (await alex_calls('todos',action='read'))['result']['lists']==[]
+    assert not (await alex_calls('todos',action='item_save',list=lid,item={'text':'x'}))['success']
+    await ws.send_json_auto_id({'type':'haushalt_planer/get'}); assert 'Work secret' not in str(await ws.receive_json())
+    assert (await erna_calls('todos',action='list_save',id=lid,list={'name':'Work secret','colour':'blue','workdays':True,'shared':['alex']}))['success']
+    got=(await alex_calls('todos',action='read'))['result']['lists'][0]; assert got['mine'] is False and got['owner_name']=='Erna'
+    item=got['items'][0]['id']; after=(await alex_calls('todos',action='item_done',list=lid,id=item,on=True))['result']['lists'][0]
+    # A repeated entry comes back for the next time.
+    assert sorted(bool(x['done']) for x in after['items'])==[False,True]
+    assert not (await alex_calls('todos',action='list_delete',list=lid,confirmation='DELETE_LIST'))['success']
+    assert (await alex_calls('todos',action='list_leave',list=lid))['result']['lists']==[]
+    assert len((await erna_calls('todos',action='read'))['result']['lists'])==1

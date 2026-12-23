@@ -95,6 +95,9 @@
       },
       "meal_plan_gap": {
         "name": "Alltagshub Kein Mittag- oder Abendessen geplant"
+      },
+      "may_get_up": {
+        "name": "{person} darf aufstehen"
       }
     },
     "todo": {

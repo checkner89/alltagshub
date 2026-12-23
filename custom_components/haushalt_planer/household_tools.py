@@ -92,9 +92,25 @@ def receipt_lines(rows):
             raise ValueError('Check quantity')
         result.append(dict(name=text(r['name'],120,True), quantity=qty, unit=r['unit'],
                            cents=integer(r['cents'],1,10000000)))
+        # The article number printed by some shops. It stays the same when the name is read differently.
+        if r.get('code'):
+            if not isinstance(r['code'],str) or not re.fullmatch('[0-9]{4,14}',r['code']):
+                raise ValueError('Check article number')
+            result[-1]['code']=r['code']
         if r.get('product_id') and r.get('receipt_name'):
             result[-1].update(product_id=text(r['product_id'],100,True),receipt_name=text(r['receipt_name'],120,True))
     return result
+
+
+def article_codes(data):
+    """The latest name and product for every article number of a shop."""
+    names={x['id']:x.get('name','') for x in data.get('shopping_stores',[])}
+    known={}
+    for spend in sorted(data.get('shopping_spend',[]),key=lambda x:x['date']):
+        shop=names.get(spend.get('store','')) or spend.get('note','')
+        for line in spend.get('lines',[]):
+            if line.get('code') and shop: known[(shop,line['code'])]=(line['name'],line.get('product_id',''))
+    return [[*key,*value] for key,value in list(known.items())[-2000:]]
 
 
 def checkout(data, p, today, actor, prefs):
@@ -270,6 +286,7 @@ def shared(data,p,today,user,actor,prefs):
     if area=='shopping':
         if op=='view':
             result['aliases']=[(s.get('store') or s.get('note',''),line['receipt_name'],line['product_id']) for s in data.get('shopping_spend',[]) for line in s.get('lines',[]) if line.get('receipt_name')][-2000:]
+            result['codes']=article_codes(data)
             result.update(prices=prices(data,p.get('list_id','')),stores=data.get('shopping_stores',[]),
                           lists=data.get('shopping_lists',[]),products=data.get('shopping_products',[]),
                           spend=data.get('shopping_spend',[])[-20:])

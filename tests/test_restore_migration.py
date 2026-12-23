@@ -30,6 +30,17 @@ def household():
     return data
 
 class RestoreMigrationTests(unittest.TestCase):
+    def test_checklist_days_and_counted_day_survive(self):
+        data=planner.initial()
+        data['people'],data['tasks']=planner.clean([{'id':'a','name':'Alex','days':list(range(7))}],[{'id':'b','name':'Bathroom','minutes':10,'days':list(range(7)),'fixed':'','mode':'after','after_every':7,'after_unit':'days','start_date':TODAY.isoformat(),'checklist':['Shower','Mirror'],'count_from':'done'}],TODAY)
+        planner.ensure(data,TODAY); row=next(r for rows in data['weeks'].values() for r in rows)
+        planner.toggle_checklist(row,'Shower',True,TODAY)
+        doc={'format':'alltagshub','schema':1,'scope':'all','data':json.loads(json.dumps(export_data(data,'all')))}
+        out,_,_=read_archive(archive(doc),planner.initial(),TODAY)
+        self.assertEqual(out['tasks'][0]['count_from'],'done')
+        self.assertEqual([r['checklist_days'] for rows in out['weeks'].values() for r in rows],[{'Shower':TODAY.isoformat()}])
+        for rows in doc['data']['weeks'].values(): rows[0]['checklist_days']={'Window':TODAY.isoformat()}
+        with self.assertRaises(ValueError): read_archive(archive(doc),planner.initial(),TODAY)
     def test_full_household_round_trip(self):
         data=household()
         doc={'format':'alltagshub','schema':1,'scope':'all','data':json.loads(json.dumps(export_data(data,'all')))}

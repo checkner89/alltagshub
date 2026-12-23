@@ -122,6 +122,17 @@ class PolicyTests(unittest.TestCase):
             self.assertNotIn("ingredient_week",repr(out))
             self.assertNotIn("private-destination",repr(out))
 
+    def test_only_children_learn_whether_medicines_are_switched_on(self):
+        data={"revision":1,"people":[{"id":"p","name":"P"}],"tasks":[],"settings":{"medicine_enabled":True}}
+        seen=lambda role: p.restricted_snapshot(data,date(2026,12,6),self.role(role),"p" if role=="child" else None)["preferences"]
+        self.assertIs(seen("child")["medicine_enabled"],True)
+        for role in ("guest","kiosk","display"): self.assertNotIn("medicine_enabled",seen(role))
+        data["settings"]={}; self.assertIs(seen("child")["medicine_enabled"],False)
+        # The private diary and personal lists never appear in a restricted view.
+        data["settings"]={"cycle_enabled":True,"todos_enabled":True}
+        for role in ("child","guest","kiosk","display"):
+            self.assertFalse({"cycle_enabled","todos_enabled"}&set(seen(role)))
+
     def test_child_dashboard_is_opt_in_and_does_not_change_permissions(self):
         default=self.role("child")
         self.assertEqual(default["child_dashboard"],"classic")
@@ -231,8 +242,9 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_blocked_account_cannot_read_or_write_any_endpoint(self):
         p.set_profile(self.policy,self.user,{"revision":0,"role":"blocked"})
         names=[n for n in self.functions if n.startswith("ws_") and n!="ws_access"]
-        self.assertEqual(len(names),26)
+        self.assertEqual(len(names),29)
         self.assertIn('ws_home',names)
+        self.assertIn("ws_care",names)
         self.assertIn('ws_spritmonitor',names)
         self.assertIn("ws_calendar_plan",names)
         self.assertIn('ws_bank',names)

@@ -464,6 +464,13 @@ export const STUDIO_CSS = String.raw`
 :host .studio-row{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:4px 0;flex-wrap:wrap}
 :host .studio-row .workspace-row-check{flex:none}
 :host .studio-row-copy{display:grid;gap:1px;min-width:0;flex:1}
+/* A small card needs its width for the title, not for the symbol. */
+:host .studio-widget[data-studio-size=s] .studio-widget-head .studio-widget-icon{display:none}
+:host .studio-widget[data-studio-size=s] .studio-widget-head h3{overflow-wrap:break-word;word-break:normal;hyphens:auto}
+:host .studio-widget[data-studio-size=s] .studio-widget-head .studio-open:not(#x){margin-inline-end:-10px;border-color:transparent}
+:host .studio-row-action:not(#x){flex:none;min-height:44px;padding:0 14px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:transparent;color:var(--ink);font-size:var(--fs-label,13px)}
+:host .studio-row-actions{display:flex;flex-wrap:wrap;gap:8px}
+:host .studio-share .studio-progress{width:100%;margin-top:4px}
 :host .studio-row-copy strong{font-size:var(--fs-body,15px);font-weight:600;line-height:1.3}
 :host .studio-row-copy small{color:var(--muted);font-size:var(--fs-caption,13px)}
 :host .studio-task.done .studio-row-copy strong{color:var(--muted);text-decoration:line-through}
@@ -998,6 +1005,11 @@ export const KITCHEN081_CSS = `
 :host main .shopping-workflow-toolbar>.experience-shopping-source[open]:not(#x){padding-bottom:14px}
 :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x){align-self:start;margin:0}
 :host main.experience-shopping-focus>.shopping-quick:not(#x){margin-top:16px}
+/* The shopping mode only moves up and down, never sideways. At every width on purpose: Safari 26.0 keeps the
+   old page margins when this switches on or off while a tablet turns. */
+:host main.experience-shopping-focus{overflow-x:clip}
+/* What follows the add field in shopping mode lies above the cover that hides rows below it. */
+:host main.experience-shopping-focus>.shopping-quick~:is(section,details,div):not(.notice,.error){position:relative;z-index:4}
 :host main .shopping-budget:not(#x){margin-bottom:14px}
 :host main .vehicle-avatar{width:88px;height:88px;object-fit:cover;border-radius:20px}
 :host main .vehicle-profile{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -1049,6 +1061,7 @@ export const KITCHEN081_CSS = `
 :host main .task-checklist-count{font-variant-numeric:tabular-nums;flex:none;color:var(--muted);font-weight:600}
 :host main .task-checklist-items:not(#x){padding:0;margin:0;border-top:1px solid var(--line)}
 :host main .task-checklist-items>label:not(#x){display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;margin:0;overflow-wrap:anywhere}
+:host main .task-checklist-items .checklist-recent:not(#x){display:block;margin:2px 0 0;font-size:13px;color:var(--muted)}
 :host main .task-checklist-items>label>input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
 :host main .task-workspace-actions>button[data-action=catalog]:not(#x){border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:650}
 :host .r5-settings-switcher>summary::before{content:none!important;display:none!important}
@@ -1255,7 +1268,28 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body>*{flex-shrink:0}
 .hp-dialog *{box-sizing:border-box;min-width:0;max-width:100%}
 .hp-dialog .hp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.hp-dialog>.hp-bar{justify-content:space-between}
+.hp-dialog>.hp-bar{justify-content:space-between;flex-wrap:nowrap}
+.hp-dialog>.hp-bar>:is(h2,h3){flex:1 1 auto}
+.hp-dialog>.hp-bar>button{flex:none;white-space:nowrap;overflow-wrap:normal}
+.hp-dialog .hp-receipt-numbers{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1fr);align-items:end;gap:8px}
+.hp-dialog .hp-receipt-numbers label{margin:0}
+.hp-dialog .hp-receipt-items{border:1px solid var(--line);border-radius:16px}
+.hp-dialog .hp-receipt-items:empty{display:none}
+.hp-dialog .hp-receipt-items>article{display:block;border:0;border-radius:0;padding:0}
+.hp-dialog .hp-receipt-items>article+article{border-top:1px solid var(--line)}
+.hp-dialog .hp-receipt-item{display:block}
+.hp-dialog .hp-receipt-item>:not(summary){margin:12px 12px 0}
+.hp-dialog .hp-receipt-item>:is(input,select,button){width:calc(100% - 24px)}
+.hp-dialog .hp-receipt-item[open]{padding-bottom:12px}
+.hp-dialog .hp-receipt-item>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;list-style:none;border-radius:16px}
+.hp-dialog .hp-receipt-item>summary::-webkit-details-marker{display:none}
+.hp-dialog .hp-receipt-item>summary::before{content:none!important;display:none!important}
+.hp-dialog .hp-receipt-item>summary::after{content:'';flex:none;width:8px;height:8px;margin:-4px 2px 0 0;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg)}
+.hp-dialog .hp-receipt-item[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.hp-dialog .hp-receipt-name{flex:1 1 auto;line-height:1.35}
+.hp-dialog .hp-receipt-name small{line-height:1.4}
+.hp-dialog .hp-receipt-price{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hp-dialog .hp-incomplete>details>summary>.hp-receipt-price{color:var(--danger)}
 .hp-dialog .hp-draft{display:grid;gap:12px}
 .hp-dialog .hp-draft>button{justify-self:start}
 .hp-dialog .hp-draft>:is(:empty,[hidden]){display:none}
@@ -1274,6 +1308,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);min-height:44px;padding:10px;border-radius:12px;margin-top:4px}
 .hp-dialog textarea{min-height:90px;resize:vertical}
 .hp-dialog .hp-bar label{flex:1 1 155px}
+.hp-dialog .hp-draft>.hp-bar{align-items:end}
 .hp-dialog .hp-check{display:flex;align-items:center;gap:12px;font-size:15px;min-height:44px}
 .hp-dialog .hp-check input{order:-1;width:22px;height:22px;min-height:0;flex:none;accent-color:var(--accent)}
 .hp-dialog button,.hp-entry button,.hp-dialog summary,.org-family-timers>summary{min-height:44px;cursor:pointer;font-size:15px;font-weight:600;white-space:normal;overflow-wrap:anywhere}
@@ -1301,7 +1336,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.89.3 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.89.4 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1459,7 +1494,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.89.3: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.89.4: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -1570,7 +1605,7 @@ export const POLISH088_CSS=String.raw`
 :host main .meal-list .meal-day-past:not(#x#y){opacity:1}
 :host main.kitchen-meal-page>.weekly-suggestions{margin-top:16px;scroll-margin-top:72px}
 :host main .hp-entry>button:not(#x#y){border-radius:999px;min-height:44px}
-@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% -12px auto;height:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 8px);background:var(--bg);pointer-events:none}}
+@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% 0 auto;height:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 24px);background:var(--bg);pointer-events:none}}
 
 /* Progress hub */
 :host main.progress-page>.challenge-profile.has-ring:not(#x#y){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px}
@@ -2067,6 +2102,15 @@ export const POLISH088_CSS=String.raw`
 :host .wall .wall-row:has(>.person-stack){align-items:center}
 :host .wall .wall-row-text{flex:1 1 auto;min-width:0}
 :host .wall .person-face{width:calc(32px*var(--wall-text-scale,1));height:calc(32px*var(--wall-text-scale,1));margin-inline-start:-5px;font-size:calc(15px*var(--wall-text-scale,1))}
+/* E-ink has no colours: tint, soft greys and shadows only turn into speckle there. */
+:host .wall[data-wall-eink=true] *{box-shadow:none!important;animation:none!important;transition:none!important;text-shadow:none!important}
+:host .wall[data-wall-eink=true]{--soft:#fff;--tonal:#fff;--on-accent:#fff;--btn-line:#000}
+:host .wall[data-wall-eink=true] .segmented:not(#x#y){background:#fff!important;border:1px solid #000}
+:host .wall[data-wall-eink=true] .segmented>button:not(#x#y){background:#fff!important;color:#000!important;border-color:transparent!important}
+:host .wall[data-wall-eink=true] .segmented>button:is([aria-pressed=true],.active):not(#x#y){background:#000!important;color:#fff!important}
+:host .wall[data-wall-eink=true] :is(.wall-cal-event,.wall-cal-person,.wall-cal-owner,.wall-cal-now){--wall-event:#000!important}
+:host .wall[data-wall-eink=true] .wall-cal-event:not(#x#y){background:#fff!important;color:#000!important;border:1px solid #000!important}
+:host .wall[data-wall-eink=true] .wall-check:not(#x#y){border-color:#000!important}
 :host .wall[data-wall-eink=true] .person-face{background:#fff;color:#000;border:1px solid #000;box-shadow:none}
 /* Which layout the display shows: symbol, caption and choice in one pill. */
 :host .wall-display-choice:not(#x#y){position:relative;display:inline-flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0;max-inline-size:min(260px,60vw);min-height:52px;box-sizing:border-box;margin:0;padding:4px 14px 4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
@@ -2091,7 +2135,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.89.3: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.89.4: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2345,4 +2389,251 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
+/* 0.89.4 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+:host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
+:host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
+:host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+:host main .shopping-budget-body:not(#x#y){display:grid;gap:16px;padding-top:4px}
+:host main .shopping-budget-state:not(#x#y){display:grid;gap:8px}
+:host main .shopping-budget-body p:not(#x#y){margin:0;font-size:13px;line-height:1.45}
+:host main .shopping-budget-log:not(#x#y){display:grid;gap:4px}
+:host main .shopping-budget-log .checkline:not(#x#y){display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:0;justify-self:start}
+:host main .shopping-budget-entry:not(#x#y){display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+:host main .shopping-budget-entry>label:not(#x#y){flex:1 1 130px;min-width:0;max-width:360px;margin:0;white-space:nowrap}
+:host main .shopping-budget-entry>button:not(#x#y){flex:none;margin:0;min-height:44px}
+:host main .shopping-budget-list>h3:not(#x#y){margin:0;font-size:15px;font-weight:600}
+:host main .shopping-budget-list>h3+.advice-row:not(#x#y){border-top:0}
+:host main .shopping-budget-limit:not(#x#y){margin:0;padding:0;border:0;border-top:1px solid var(--line);background:none}
+:host main .shopping-budget-limit>summary:not(#x#y){display:flex;align-items:center;gap:8px;min-height:48px;padding:0;font-size:15px;font-weight:600;cursor:pointer}
+:host main .shopping-budget-limit[open]:not(#x#y){padding-bottom:4px}
+/* A menu icon always has its size, wherever it is used. */
+:host .ah-menu-icon{flex:none;width:20px;height:20px}
+/* Header: only the plus button is filled, menu, theme and more look the same in light and dark. */
+:host header>button[data-action=menu]:not(#x#y),:host header .header-more>summary:not(#x#y){background:transparent;border-color:transparent;box-shadow:none}
+@media(hover:hover){:host header>button[data-action=menu]:not(#x#y):hover,:host header .header-more>summary:not(#x#y):hover,:host header .workspace-header-theme:not(#x#y):hover{background:var(--tonal)}}
+:host header .header-more[open]>summary:not(#x#y){background:var(--tonal)}
+/* Medicines, and the settings for the display in a room. */
+:host main .care-view{display:grid;gap:16px;min-width:0}
+:host main .care-view>:is(section,.pageintro,.segmented,p):not(#x#y){margin:0}
+:host main .care-section{display:grid;gap:0;padding:16px;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface)}
+:host main .care-section>h2:not(#x#y){margin:0 0 4px;font-size:var(--fs-title,18px)}
+:host main .care-section>.caption:not(#x#y){margin:8px 0}
+:host main .care-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-width:0;padding:12px 0}
+:host main .care-row+.care-row{border-top:1px solid var(--line)}
+:host main .care-time{flex:none;min-width:48px;font-size:var(--fs-body,15px);font-weight:600;font-variant-numeric:tabular-nums}
+:host main .care-copy{display:grid;gap:2px;flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+:host main .care-copy strong{font-size:var(--fs-body,15px);font-weight:600}
+:host main .care-copy small{color:var(--muted);font-size:var(--fs-label,13px);line-height:1.4}
+:host main .care-copy small.care-late:not(#x){color:var(--warning-ink,var(--danger));font-weight:600}
+:host main .care-row.is-done :is(strong,.care-time){color:var(--muted);font-weight:500}
+:host main .care-actions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+:host main .care-row>button{margin-inline-start:auto}
+:host main :is(.care-given,.care-log){flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host main .care-given label{flex:1 1 140px;min-width:0;display:grid;gap:6px;font-size:var(--fs-label,13px);font-weight:600}
+:host main .care-given input{width:100%;min-width:0;box-sizing:border-box}
+:host main .care-log{display:grid;justify-items:start;gap:6px;max-height:320px;overflow:auto}
+:host main .care-note:not(#x#y){margin:0;padding:12px 14px;border-radius:14px;background:var(--tonal,var(--soft));color:var(--ink);font-size:var(--fs-label,13px);line-height:1.5}
+:host main .care-empty{display:grid;justify-items:center;gap:12px;padding:clamp(20px,5vw,36px);text-align:center;border:1px solid var(--line);background:var(--surface)}
+:host main .care-empty>:is(h2,p):not(#x#y){margin:0;max-width:52ch}
+:host main .care-empty>.care-note{text-align:start}
+:host main .care-editor{display:grid;gap:20px;padding:16px;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface);max-width:820px}
+:host main .care-editor>h2:not(#x#y){margin:0}
+:host main .care-part{display:grid;gap:12px;min-width:0}
+:host main .care-part>h3:not(#x#y){margin:0;font-size:var(--fs-title,17px)}
+:host main .care-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;align-items:end}
+:host main .care-fields>label:not(#x#y){display:grid;gap:6px;min-width:0;margin:0;font-size:var(--fs-label,13px);font-weight:600}
+:host main .care-fields :is(input,select):not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .care-label{font-size:var(--fs-label,13px);font-weight:600}
+:host main .care-hint{color:var(--muted);font-size:var(--fs-label,13px);line-height:1.45}
+:host main .care-part>.care-hint{margin-top:-6px}
+:host main .care-chips{display:flex;flex-wrap:wrap;gap:8px}
+:host main .care-chips>button:not(#x#y){min-width:48px;border-radius:999px}
+:host main .care-chips>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent)!important;font-weight:600}
+:host main .care-times{display:flex;flex-wrap:wrap;gap:8px}
+:host main .care-clock{display:flex;align-items:center;gap:4px}
+:host main .care-clock input{width:auto;min-width:112px}
+:host main .care-remove:not(#x#y){border-radius:999px;width:44px;min-width:44px;padding:0;font-size:20px}
+:host main .care-more>summary:not(#x#y){min-height:44px;display:flex;align-items:center;gap:8px;font-size:var(--fs-body,15px);font-weight:600;cursor:pointer}
+:host main .care-more[open]>summary:not(#x#y){margin-bottom:8px}
+:host main .care-footer{display:flex;flex-wrap:wrap;gap:8px}
+:host main .care-footer>.danger{margin-inline-start:auto}
+/* Cycle diary. Colour is never the only sign: a filled day, a dashed day and a line below mean different things. */
+:host{--cycle:#a8324f;--cycle-soft:#f6dfe4;--cycle-fertile:#1f6f6b}
+:host([data-theme=dark]){--cycle:#f0a3b3;--cycle-soft:#54343b;--cycle-fertile:#8ccfc7}
+@media(prefers-color-scheme:dark){:host(:not([data-theme])){--cycle:#f0a3b3;--cycle-soft:#54343b;--cycle-fertile:#8ccfc7}}
+:host main .cyc-columns{display:grid;gap:16px;align-items:start;min-width:0}
+:host main .cyc-column{display:grid;gap:16px;min-width:0}
+@media(min-width:1100px){:host main .cyc-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+:host main .cycle-view .care-section{gap:12px;min-width:0}
+:host main .cycle-view .care-section>:is(h2,h3,p):not(#x#y){margin:0}
+:host main .cycle-view .care-section>h3:not(#x#y){font-size:var(--fs-title,17px);margin-top:8px}
+:host main .cyc-big{font-size:28px;font-weight:720;letter-spacing:-.02em;line-height:1.1}
+:host main .cyc-phase:not(#x){font-size:var(--fs-title,17px);font-weight:600}
+:host main .cyc-today>small{color:var(--muted);font-size:var(--fs-label,13px);margin-top:-8px}
+:host main .cyc-strip{display:flex;gap:2px;height:20px;align-items:center}
+:host main .cyc-strip i{flex:1 1 0;min-width:0;height:8px;border-radius:3px;background:var(--line)}
+:host main .cyc-strip i.is-past{background:color-mix(in srgb,var(--ink) 30%,var(--surface))}
+:host main .cyc-strip i.is-fertile{box-shadow:0 5px 0 -2px var(--cycle-fertile)}
+:host main .cyc-strip i.is-period{background:var(--cycle)}
+:host main .cyc-strip i.is-today{height:20px;outline:2px solid var(--ink);outline-offset:1px}
+:host main .cyc-month{display:grid;gap:12px;min-width:0}
+:host main .cyc-month-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;text-align:center}
+:host main .cyc-month-head h3:not(#x#y){margin:0;font-size:var(--fs-title,17px)}
+:host main .cyc-step:not(#x#y){width:44px;min-width:44px;padding:0;font-size:22px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:transparent}
+:host main .cyc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+:host main .cyc-weekday{text-align:center;color:var(--muted);font-size:12px;font-weight:600}
+:host main .cyc-day:not(#x#y){position:relative;display:grid;place-items:center;min-width:0;width:100%;min-height:44px;margin:0;padding:0;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font-size:var(--fs-body,15px);font-weight:500;font-variant-numeric:tabular-nums;box-shadow:none}
+:host main button.cyc-day:not(#x#y):not(:disabled):hover{background:var(--soft)}
+:host main .cyc-day:disabled:not(#x#y){opacity:1;color:var(--muted)}
+:host main .cyc-day.is-today:not(#x#y){font-weight:750;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+:host main .cyc-day.is-period:not(#x#y),:host main .cyc-key.is-period{background:var(--cycle-soft);border-color:var(--cycle)}
+:host main .cyc-day.is-spotting:not(#x#y){border:1px dotted var(--cycle)}
+:host main .cyc-day.is-expected:not(#x#y),:host main .cyc-key.is-expected{border:1.5px dashed var(--cycle)}
+:host main .cyc-day.is-fertile::before{content:'';position:absolute;inset:auto 20% 3px;height:3px;border-radius:3px;background:var(--cycle-fertile)}
+:host main .cyc-day.is-ovulation::before{inset:auto calc(50% - 4px) 2px;height:8px;border-radius:50%}
+:host main .cyc-day.has-entry::after{content:'';position:absolute;top:4px;inset-inline-end:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+:host main .cyc-day[aria-pressed=true]:not(#x#y){outline:3px solid var(--accent);outline-offset:-1px}
+:host main .cyc-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:var(--fs-label,13px);color:var(--muted)}
+:host main .cyc-legend>span{display:inline-flex;align-items:center;gap:6px}
+:host main .cyc-key{display:inline-block;box-sizing:border-box;width:16px;height:16px;border:1px solid transparent;border-radius:5px}
+:host main .cyc-key.is-fertile{height:3px;background:var(--cycle-fertile)}
+:host main .cyc-key.has-entry{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+:host main .cyc-entry{gap:20px!important}
+:host main .cyc-entry>h2:focus{outline:none}
+:host main .cyc-faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+:host main .cyc-faces>button:not(#x#y){display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:76px;margin:0;padding:10px 2px;border-radius:14px!important;font-size:12px;line-height:1.25;font-weight:600;white-space:normal}
+:host main .cyc-faces>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent)!important}
+:host main .cyc-face{flex:none;display:inline-grid}
+:host main .cyc-face svg{width:28px;height:28px;display:block}
+:host main .cyc-note textarea:not(#x#y){width:100%;box-sizing:border-box;min-height:72px;margin:0}
+:host main .cyc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+:host main .cyc-tiles .care-section{gap:4px}
+:host main .cyc-tiles small{color:var(--muted);font-size:var(--fs-label,13px)}
+:host main .cyc-tiles strong{font-size:22px;font-weight:700;letter-spacing:-.01em}
+:host main .cyc-bar{display:block;width:var(--length);height:10px;margin:4px 0;border-radius:4px;background:color-mix(in srgb,var(--ink) 16%,var(--surface));overflow:hidden}
+:host main .cyc-bar i{display:block;width:var(--period);height:100%;background:var(--cycle)}
+:host main .cyc-cycle.is-off :is(strong,.cyc-bar){opacity:.6}
+:host main .cyc-person+.cyc-person{padding-top:12px;border-top:1px solid var(--line)}
+:host main .care-view>.pageintro>.head:empty{display:none}
+:host main .cyc-back:not(#x#y){justify-self:start;margin:0;min-height:44px;padding:0 16px;border:1px solid var(--btn-line,var(--line));border-radius:999px;background:var(--surface);color:var(--ink);font-size:var(--fs-label,13px);font-weight:600}
+:host main .cyc-settings>.care-part+.care-part{margin-top:4px;padding-top:16px;border-top:1px solid var(--line)}
+:host main .todo-list-form>.care-hint{margin-top:-8px}
+:host main .cyc-lock .care-given{justify-content:center;background:none;padding:0}
+/* Personal to-do lists. */
+:host main .todo-dot{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+:host main .todo-dot[data-colour=sage]{background:#3f8f78}:host main .todo-dot[data-colour=blue]{background:#3f74c4}:host main .todo-dot[data-colour=violet]{background:#8a62bd}:host main .todo-dot[data-colour=amber]{background:#c08a1e}:host main .todo-dot[data-colour=rose]{background:#c4536b}:host main .todo-dot[data-colour=grey]{background:#80807a}
+:host main .todos-view .care-chips>button:not(#x#y){display:inline-flex;align-items:center;gap:8px;margin:0}
+:host main .todo-lists small{font-size:12px;font-weight:600;color:inherit;opacity:.85;font-variant-numeric:tabular-nums}
+:host main .todo-box{gap:4px}
+:host main .todo-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+:host main .todo-head h2:not(#x#y){margin:0;font-size:var(--fs-headline,20px)}
+:host main .todo-head>button{margin-inline-start:auto}
+:host main .todo-quick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 8px}
+:host main .todo-quick input:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .todo-quick>button:not(#x#y){margin:0}
+:host main .todo-quick .care-chips{grid-column:1/-1}
+:host main .todo-row:not(#x){flex-wrap:wrap;gap:4px 8px;padding:8px 0}
+:host main .todo-row>.care-copy{flex:1 1 120px}
+:host main .todo-row .care-actions{gap:0}
+:host main .todo-check:not(#x#y){flex:none;display:grid;place-items:center;width:44px;min-width:44px;height:44px;margin:0 0 0 -8px;padding:0;border:0;background:transparent!important;box-shadow:none}
+:host main .todo-check>span{display:grid;place-items:center;width:24px;height:24px;box-sizing:border-box;border:2px solid var(--control,var(--muted));border-radius:50%;color:transparent}
+:host main .todo-check svg{width:14px;height:14px}
+:host main .todo-check[aria-checked=true]>span{background:var(--accent);border-color:var(--accent);color:var(--onaccent,#fff)}
+:host main .todo-star:not(#x#y){display:grid;place-items:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;border:0;background:transparent!important;color:var(--muted);box-shadow:none}
+:host main .todo-star[aria-pressed=true]:not(#x#y){color:var(--accent)}
+:host main .todo-star svg{width:20px;height:20px}
+:host main .todo-row.is-done strong{text-decoration:line-through}
+:host main .todo-note{white-space:pre-line}
+:host main .todo-edit:not(#x){display:grid;align-items:stretch;gap:12px}
+:host main .todo-edit .care-fields>label.todo-wide{grid-column:1/-1}
+:host main .todo-edit textarea:not(#x#y){width:100%;box-sizing:border-box;min-height:72px;margin:0}
+:host main .todo-done>button{justify-self:start}
+:host main .care-card{display:grid;min-width:0}
+:host main .care-card>p:not(#x#y){margin:0}
+:host main .room-person{display:grid;gap:12px;padding:4px 0 12px;border-top:1px solid var(--line)}
+:host main .room-person>.care-row{padding:8px 0 0}
+:host main .room-form{display:grid;gap:12px;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host main .room-form .care-note:not(#x#y){background:var(--surface)}
+:host main .room-settings[open]{display:grid;gap:12px}
+:host main .child-medicine .care-row button{min-height:48px}
+:host main .child-room-start{min-height:44px}
+/* The Home Assistant app keeps a strip free at the screen edges and fills it with its own colour: continue the page colour there. */
+:host{box-shadow:0 var(--safe-area-inset-bottom,0px) 0 0 var(--bg),0 calc(-1*var(--safe-area-inset-top,0px)) 0 0 var(--bg)}
+`;
+
+// The display beside a bed. At night the page is black with warm, dim type: readable, but no lamp.
+export const ROOM_CSS=String.raw`
+:host .wall.is-room{grid-template-rows:minmax(0,1fr);transition:none}
+:host .wall.is-room>.wall-top{position:absolute;z-index:2;inset:clamp(10px,2vw,20px) clamp(10px,2vw,20px) auto auto}
+:host .wall.is-room .wall-exit{background:transparent;border-color:transparent;color:inherit;opacity:.7}
+:host .wall.is-room .room{display:flex;flex-direction:column;gap:clamp(14px,2.4vw,28px);min-height:0;overflow:auto;overscroll-behavior:contain}
+:host .room-head{display:grid;justify-items:center;align-content:center;gap:6px;text-align:center;flex:0 0 auto;padding:clamp(12px,2vw,24px);border-radius:28px;background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,90%),transparent)}
+:host .wall.is-room:has(:is([data-room-phase=sleep],[data-room-phase=soon])) .room-head{background:none}
+:host .room:not(:has(.room-cards)) .room-head{flex:1 0 auto}
+:host .room-icon svg{display:block;width:clamp(56px,11vw,120px);height:auto;color:var(--room-tone,var(--accent))}
+:host .room-clock{font-size:clamp(72px,min(17vw,21vh),220px);line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:host .room-copy{display:grid;gap:4px}
+:host .room-says{font-size:clamp(24px,4.4vw,48px);line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+:host .room-more{font-size:clamp(18px,2.6vw,30px);color:var(--muted)}
+:host .room-date{font-size:clamp(20px,3vw,36px);font-weight:500}
+:host .room-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(12px,1.6vw,20px);align-items:start}
+:host .room-card>.wall-card-title{margin:0 0 10px;letter-spacing:normal;text-transform:none;font-size:18px}
+:host .room[data-room-style=care] .room-card>.wall-card-title{font-size:24px;color:inherit}
+:host .room[data-room-style=care] .room-card :is(.wall-row,.wall-empty,.wall-task-name){font-size:clamp(20px,2.2vw,28px)}
+:host .room[data-room-style=care] .wall-row .wall-meta{min-width:84px;color:inherit;font-weight:600}
+:host .room-dose{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+:host .room-dose+.room-dose{border-top:1px solid var(--line)}
+:host .room-dose>div{display:grid;gap:2px;flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+:host .room-dose strong{font-size:clamp(19px,2.2vw,28px)}
+:host .room-dose span{font-size:clamp(16px,1.6vw,20px);color:var(--muted)}
+:host .room-dose .room-done{color:var(--success,#1f7a45);font-weight:600}
+:host .room-button{min-height:60px;padding:0 28px;border-radius:999px;border:1px solid var(--btn-line,var(--line));background:var(--surface);color:var(--ink);font:inherit;font-size:20px;font-weight:600;cursor:pointer;touch-action:manipulation}
+:host .room-button.is-take{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+:host .room-help{display:grid;justify-items:center;gap:10px;position:sticky;bottom:0;z-index:1;margin-top:auto;padding-top:4px;text-align:center;font-size:20px}
+:host .wall .room-button:not(#x#y):hover{filter:brightness(1.08)}
+:host .wall .room-button:not(.is-take,.is-help):not(#x#y):hover{background:var(--surface);color:var(--ink)}
+:host .wall .room-button.is-take:not(#x#y):hover{background:var(--accent);color:var(--on-accent,#fff)}
+:host .wall .room-button.is-help:not(#x#y):hover{background:var(--room-alarm,#a8321f);color:var(--room-alarm-ink,#fff)}
+:host .room-help small{padding:4px 14px;border-radius:999px;background:var(--surface);font-size:15px;color:var(--ink)}
+:host .room-button.is-help{width:min(560px,100%);min-height:76px;font-size:clamp(22px,2.8vw,32px);background:var(--room-alarm,#a8321f);border-color:var(--room-alarm-line,var(--room-alarm,#a8321f));color:var(--room-alarm-ink,#fff)}
+:host .room-help:is(.is-asking,.is-called,.is-failed){padding:20px;border-radius:24px;border:2px solid currentColor;background:var(--surface)}
+:host .room-help>strong{font-size:clamp(22px,2.8vw,32px)}
+:host .room-help-count{font-size:64px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+:host .room-offline{margin:0;padding:12px 16px;border-radius:16px;border:1px solid currentColor;font-size:18px;text-align:center}
+:host .wall.is-room:has([data-room-phase=up]){--room-tone:#1f7a45}
+:host .wall.is-room:has([data-room-phase=up],[data-room-phase=soon]) .room-says{color:var(--room-tone,inherit)}
+:host .wall.is-room:has(:is([data-room-phase=sleep],[data-room-phase=soon])){--bg:#000;--surface:#0d0906;--ink:#c98a5e;--muted:#a8774f;--line:#3a2718;--btn-line:#6b4830;--room-tone:#c98a5e;--room-alarm:#2b120b;--room-alarm-line:#8a4a2f;--room-alarm-ink:#e8a884;background:#000!important;color:#c98a5e}
+:host .wall.is-room:has([data-room-phase=soon]){--room-tone:#e0b36a}
+:host .wall.is-room:has(:is([data-room-phase=sleep],[data-room-phase=soon])) .wall-background{display:none}
+:host .wall.is-room[data-wall-eink=true]:not(#x){--bg:#fff;--surface:#fff;--ink:#000;--muted:#000;--line:#000;--btn-line:#000;--accent:#000;--on-accent:#fff;--success:#000;--room-tone:#000;--room-alarm:#000;--room-alarm-ink:#fff;background:#fff!important;color:#000!important}
+:host .wall.is-room[data-wall-eink=true] :is(.room-button,.room-card,.room-help,.wall-task):not(#x){background:#fff;border:2px solid #000;color:#000}
+:host .wall.is-room[data-wall-eink=true] .room-help:not(.is-asking,.is-called,.is-failed):not(#x){border:0}
+:host .wall.is-room[data-wall-eink=true] :is(.room-button.is-take,.room-button.is-help):not(#x){background:#000;color:#fff}
+@media(orientation:landscape) and (max-height:560px){:host .room-head{grid-template-columns:auto auto;justify-content:center;gap:4px 24px;align-items:center}:host .room-clock{font-size:clamp(56px,14vw,120px);grid-row:span 2}:host .room-icon{display:none}:host .room-head{padding-inline:56px}:host .room-says{font-size:clamp(22px,3.4vw,40px)}:host .room-help{padding:0}:host .room-button.is-help{min-height:56px}}
+/* Moving from another app: one list per question, every row 52px, controls on the right edge. */
+:host main .moving{gap:12px}
+:host main .moving>:is(p,h4,ul):not(#x){margin:0}
+:host main .moving>h4:not(#x){font-size:16px;font-weight:600;margin-top:8px}
+:host main .moving>:is(p,small):not(#x){color:var(--muted);font-size:15px;line-height:1.5}
+:host main .moving-list:not(#x){display:grid;border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0}
+:host main .moving-list>label:not(#x){display:flex;align-items:center;gap:12px;min-height:52px;margin:0;padding:8px 12px;border:0;border-radius:0;background:none;cursor:pointer}
+:host main .moving-list>label+label:not(#x){border-top:1px solid var(--line)}
+:host main .moving-text{display:grid;gap:2px;min-width:0;flex:1 1 0}
+:host main .moving-text strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+:host main .moving-text small:not(#x){font-size:13px;color:var(--muted);line-height:1.4}
+:host main .moving-list>.moving-person>select:not(#x#y#z){flex:0 1 200px;width:auto;min-width:0;min-height:44px;margin:0}
+:host main .moving-list input[type=checkbox]:not(#x){flex:none;margin:0;min-height:0}
+:host main .moving-task input[type=checkbox]:not(#x){width:22px;height:22px;accent-color:var(--accent)}
+:host main .moving-task:has(input:disabled){opacity:.6}
+:host main .moving-tasks:not(#x){margin:0;padding:0;border:0;background:none}
+:host main .moving-tasks>summary:not(#x){display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:var(--accent);cursor:pointer}
+:host main .moving-notes:not(#x){display:grid;gap:4px;padding-inline-start:20px;color:var(--muted);font-size:14px}
+:host main .moving-source:not(#x){align-items:center;min-height:52px}
+:host main .moving-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+:host main .moving-foot button:not(#x){min-height:48px;padding:0 20px;justify-self:auto}
+:host main .moving>.moving-error:not(#x){color:var(--danger,#a3392b)}
+:host main .setup-assistant .moving:not(#x){padding:0;border:0}
+:host main .setup-actions .setup-moving:not(#x){display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:8px 20px}
+:host main .setup-moving small{font-size:13px;font-weight:400;color:var(--muted)}
+@media(max-width:480px){:host main .moving-list>.moving-person>select:not(#x#y#z){flex-basis:60%;padding-inline-start:12px;padding-inline-end:32px}:host main .moving-foot button:not(#x){flex:1 1 auto}}
 `;

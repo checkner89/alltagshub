@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.89.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.89.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -183,11 +183,11 @@ In **Settings → General → Design & colours on this device** or **Device sett
 1. Open Home Assistant 2026.11 or newer. Under **Settings → Marketplace → Add from link**, add `https://github.com/checkner89/alltagshub` as an integration.
 2. Install Alltagshub and restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration**, select Alltagshub and confirm. You can set a settings password later under Password & security.
-4. Open the sidebar entry. On first open, the **setup assistant** takes four short steps:
+4. Open the sidebar entry. On first open, the **setup assistant** takes four short steps. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
    - **Who lives with you?** People from Home Assistant are preselected and linked; add further names directly.
-   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects and finance. Tasks and calendar are always included. Projects and finance start switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
+   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects, finance, medicines, personal to-do lists and the cycle diary. Tasks and calendar are always included. Everything beyond the basics starts switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
    - **What do you start with?** Tap from twelve common chores with a sensible rhythm and duration, e.g. tidy the kitchen daily or change bed sheets every two weeks. Alltagshub schedules them automatically and shares them between everyone.
-   - **Calendars & holidays:** choose a region for school breaks and public holidays and up to 20 HA calendars for the calendar and Today.
+   - **Calendars & holidays:** choose a region for school breaks and public holidays and up to 20 HA calendars for the calendar and Today. Under **Whose calendar is whose?** you can give every person their own calendar.
    Only **Done** saves, all at once. **Later** closes the assistant without changes, **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**.
 5. Change everything else, such as rooms, time tracking or single tasks, later in Settings.
 
@@ -199,7 +199,7 @@ Setup requires HA administrator rights. All settings live in the Alltagshub pane
 
 Use **Customize start page** to put your start page together. The former "Start options" button is part of it; the start view is under **More**. In everyday use you only see your cards; edit controls appear only in edit mode.
 
-- **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, shopping budget, pantry, maintenance, reminders, weather, collection, weekly goals, quick actions, note and Home Assistant. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
+- **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, shopping budget, pantry, maintenance, reminders, weather, collection, weekly goals, quick actions, note and Home Assistant. For more areas there are reminders & timers, waiting for a check, who does what, meals this week, recipe idea, rooms, devices & inventory, vehicles, fuel history, medicines, to-dos and cycle. Finance and the private family area have no widget on purpose, because others often look at the start page too. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
 - **Weather, collection, budget and note:** Weather shows a Home Assistant weather entity, by default the wall display one or the first available. Collection shows the next pickup from a calendar, by default the calendar from the waste collection setting, and a reminder the day before. Shopping budget shows what is left this month. Note shows your own text, entered with the gear; you can add several notes. Note texts are never exported.
 - **Home Assistant tile:** opens a Home Assistant dashboard, for example to get back from a wall tablet in kiosk mode. Choose the dashboard with the gear; without a choice the tile opens your default dashboard. Add several tiles if you want one per dashboard.
 
@@ -335,11 +335,25 @@ Open **Tasks → ⋯ → Plan tasks**. The **Planning rules** are there too, und
 
 **Minimum gap:** When a task is done earlier one week and later the next, two occurrences can follow each other quickly. Under **Recurrence** enter how many days should stay free after completion. Scheduling then takes the next allowed day. Without a value nothing changes.
 
+**Tasks over several days:** If a task has a checklist, "After completion" and the minimum gap count from the day you ticked the first point. Example: you clean the bathroom on Monday and the mirror on Friday. With seven days, the bathroom is due again next Monday, not on Friday. The next date is the day after completion at the earliest. If the last day should count, choose **Completion of the task** under **Count the next date from**. In the new round the mirror says, for example, "Last done 3 days ago". If it is still clean, just tick it.
+
 **Device as assignee:** Under **Scheduling rules → Assignee type**, choose "Device" instead of "Person", for example a robot vacuum, and pick the **Assigned device**. **Machine runtime (min)** records how long the device runs. **Human effort (min)** is the time a person still spends, such as clearing the floor. With 0 minutes nobody gets the task: it counts towards no time budget, does not show up as unassigned, and the plan shows the device name. With human effort, Alltagshub assigns that part to a person as usual. If the device is unavailable in Home Assistant, the assignment is kept and the task shows a note. The task is ticked off by hand or automatically through the device link (see below). Alltagshub does not start the device itself; use your own Home Assistant automation for that, see [Automation recipes](#automation-recipes).
 
 **Completed automatically:** When a linked device completes a task, the task shows “Completed automatically by …” with the device name. This happens once per occurrence; untick to undo.
 
 **Planning & organising:** In a household member's card, each person can optionally enter how many minutes per week they spend planning and organising, such as coordinating appointments or remembering birthdays. Statistics show this time separately next to planned tasks. There is no ranking and no rating.
+
+### Personal to-do lists
+
+Some things are no household task, for example what is waiting at work. For that everyone has their own lists. They are off at first: turn on **Personal to-do lists** under **Settings → Modules**, then open **To-dos** in the menu.
+
+- **Lists:** Choose Work, Personal or a name of your own. Each list has a colour. **Hide at the weekend** keeps a work list off "Today" and the start page on Saturdays and Sundays.
+- **Entries:** Type what needs doing, press Enter, done. If you like, add a day, a time, a repeat, a note and a reminder on your phone. Mark what matters as important.
+- **Today** collects from all lists what is due, overdue or important. **Move to tomorrow** is in the three-dot menu of every entry.
+- **Who sees it:** Only you, also when somebody else manages Alltagshub. You can share a list with single people. They can add and tick off entries.
+- These lists earn no points and do not count in the household statistics. The start page has the widget **To-dos** for one list or for today.
+
+![To-dos with Today from all lists](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-todos.png)
 
 ## 4. Calendar and collection events
 
@@ -393,7 +407,7 @@ Picking up a present or a doctor's appointment: not everyone has to see everythi
 
 Open **Shopping → Receipts, scanner and prices**. Choose a local list. The estimate covers open items with matching names and compatible units. Missing prices are counted separately. The comparison uses the list assigned to each store and the latest confirmed receipts. Stores sharing a list may show the same catalogue prices. Catalogue estimates round up to whole packs. Receipt prices are proportional to purchased quantities.
 
-In **Import receipt**, choose a photo or enter text. Lay the receipt flat and take a bright photo from above that fills the picture. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total and reconcile the sum with the receipt. **Confirm purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally post to ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
+In **Import receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Tap it to change its name, amount, price, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total and reconcile the sum with the receipt. **Confirm purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally post to ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
 
 **Scan multiple products** accepts known barcodes via a camera with BarcodeDetector, keyboard or external scanner. Move the code out of view briefly before scanning another unit. Check quantities and add up to 80 different products to the list or pantry. Pantry imports require readable pack sizes.
 
@@ -433,7 +447,7 @@ In shopping mode on small screens quick entry is arranged at the bottom. **…**
 
 In the pantry view, **Open shopping list** returns to the local list. This shortcut is available when no editor is open and does not update stock automatically.
 
-**Shopping mode:** Tap **Shopping mode** in a local shopping list. Items and quick entry stay visible; larger rows make checking off items easier. Counters, list management and the pantry shortcut are temporarily hidden. **Exit shopping mode** restores the full view. A coloured banner at the top shows that the mode is on and how many items are already in the cart. Changing list, account or area ends the mode. It never changes household data or saves an input automatically.
+**Shopping mode:** Tap **Shopping mode** in a local shopping list, or **Start shopping** in the shopping list widget on the start page. Items and quick entry stay visible; larger rows make checking off items easier. Counters, list management and the pantry shortcut are temporarily hidden. **Exit shopping mode** restores the full view. A coloured banner at the top shows that the mode is on and how many items are already in the cart. Changing list, account or area ends the mode. It never changes household data or saves an input automatically.
 
 ![Shopping mode on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-focus-mobile.png)
 
@@ -472,13 +486,41 @@ Item details including notes are stored locally without passwords or session cre
 
 **Offline conflicts:** Pending changes retain the selected list. If an item was removed or its name or quantity changed on another device, a queued check-off is rejected rather than overwriting it. Rejected items remain available for review. Please review the refreshed list and reapply if appropriate. Other queued changes can continue.
 
-**Shopping budget:** At the bottom of the shopping page, enter the amount after shopping, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. The price estimate is shown separately from confirmed expenses. Children, guests and displays do not see the budget.
+**Shopping budget:** At the bottom of the shopping page, enter the amount after shopping, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. Change the monthly budget in the same block under **Change monthly budget**. The price estimate is shown separately from confirmed expenses. Children, guests and displays do not see the budget.
 
 **Shopping statistics:** Right below the shopping budget you see where you bought what and how much a purchase cost on average. Choose **This month**, **3 months** or **12 months**. Alltagshub shows spending, number of purchases, the average per purchase, spending per month, stores and items with their average price per piece, pack, kilo or litre. Sort items by spending or frequency. Under **Purchases** you unfold every receipt with its items. It uses all confirmed receipts and logged amounts, older ones included. Items exist only for purchases with a receipt. The evaluation runs in your Home Assistant. Children, guests and displays do not see it.
 
+**Price changes:** The statistics name the articles whose price changed most in the last twelve months, always compared within one shop. Tap an article you bought on several days to see its price over time as a chart, and what you last paid in each shop. Alltagshub recognises an article by its product, by the article number on the receipt or by its name. Article numbers are only known from receipts you import from version 0.89.4 on.
+
+![Price of an article over time](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-price-history.png)
+
 ### Import data
 
-Under **Settings → Import data** you can bring data over from other tools:
+Under **Settings → Import data** you can bring data over from other tools.
+
+#### Moving from another app
+
+Have you been using **KidsChores**, **ChoreOps** or **Family Hub** in Home Assistant? Then take people, tasks, points and rewards with you. Administrators find this here and on the first page of the setup assistant. The other app still has to be set up in this Home Assistant.
+
+1. Tap **Preview** next to the app that was found. Nothing is changed yet.
+2. Under **Who is who?** you match every person: someone who is already here, **Add as new** or **Leave out**. The same account and the same name are suggested already. Parents who only manage the other app are not added by themselves.
+3. Under **What should come along?** you switch tasks, rewards, points balances and recipes on or off. Recipes only come from Family Hub, with name, description and link.
+4. Under **Choose tasks one by one** you leave out single tasks. Tasks whose name is already here are not selected.
+5. Tap **Bring over now**.
+
+![Moving from another app with people and tasks](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-moving.png)
+
+Good to know:
+
+- The other app and its data stay as they are. Switch its tasks off afterwards so nobody is reminded twice.
+- Your existing entries are not changed. Moving a second time creates nothing twice and only adds what is new.
+- Rhythm, people, description and points come along. If every child has to do a task themselves, every child gets their own. If only some of you take turns, they get a shared skill such as “Group Mila, Ben” so nobody else is assigned.
+- Tasks that need approval in the other app are approved by an administrator here too.
+- Overdue one-off tasks are planned from today. Finished one-off tasks, the history, badges and photos stay behind.
+- Fixed times and “several times a day” do not come along: they become a daily task. A rhythm such as “every second Tuesday of the month” becomes monthly on the date of the next one. The preview tells you how many tasks to check for this.
+- Points balances become a credit. Alltagshub switches missions and rewards on for this.
+
+#### Lists and recipes
 
 - **Shopping list from Home Assistant:** choose any HA to-do list, for example from Bring!, Mealie, Grocy, Google Tasks or Microsoft To Do, and tap **Import**. Open items are added once; items already on the list are skipped.
 - **Paste a list:** one item per line, for example copied out of Cozi or a note. “2 l milk”, “Eggs (10)” and “- [ ] Bread” become item and quantity.
@@ -547,7 +589,7 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 
 Show breakfast and snacks opens extra slots. Copy meals or drag them to another day or slot on desktop; both open a draft that must be saved explicitly. Local weekly suggestions support maximum cooking time, weekday rules, repetition limits and avoiding recently cooked recipes. Household vacation dates are skipped. Apply all suggestions saves only empty slots after confirmation; the shopping list is unchanged. Ingredient checks show the source recipe names.
 
-Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appear in the ingredient checklist as kitchen fractions; other quantities remain decimals. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Then use **Open selected shopping list** and **Update pantry after shopping** to continue. Shopping does not automatically alter stock. Save weeks as templates and append them without overwriting existing meals.
+Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appear in the ingredient checklist as kitchen fractions; other quantities remain decimals. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Then use **Open selected shopping list** and **Update pantry** to continue. Shopping does not automatically alter stock. Save weeks as templates and append them without overwriting existing meals.
 
 **Week view:** Each day is one row with fixed places for lunch and dinner. An empty place reads "+ Lunch" or "+ Dinner"; tapping it adds exactly that meal. Tapping a planned meal opens it for editing, "Recipe" opens the linked recipe, the bin deletes it. From Saturday the meal plan shows next week; "Today" jumps back. Past days without meals are hidden. Under **⋯** beside the title you show **breakfast & snacks** and **past days**. A tick marks what is shown.
 
@@ -621,6 +663,23 @@ The token is stored only in Home Assistant, never in backups. **Sync now** fetch
 Home → Notifications shows due and upcoming items for up to 30 days where underlying schedule data is available. Create a reminder with title, date and optional time. Reopen completed reminders if necessary. Enable optional tablet hints; exact times use HA's timezone. Hints appear only while Alltagshub is open; no built-in push service. Configure HA task notifications separately.
 
 ![Notification centre with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-notifications.png)
+
+### Medicines
+
+Alltagshub reminds you of medicines and shows who gave what and when, so nobody gives a dose twice. Turn on **Medicines** under **Settings → Modules** and open the page in the menu.
+
+1. Tap **+ Medicine**, enter a name and choose who it is for.
+2. Choose the schedule: every day, on certain weekdays, every few days or only when needed. Add one or more times.
+3. Under **Reminder** choose whether the phone reminds you, whether it reminds again after a while and after how long others are told that a dose is still open.
+4. Under **Stock** enter how much is left. Alltagshub counts along and tells you in time when it runs low.
+
+On the day itself you tick off every dose with **Taken** or skip it in the three-dot menu. For medicines you only take when needed, you can enter the shortest gap and the most doses in 24 hours. Alltagshub then shows when the next dose is possible and asks before you record one too early. Only enter limits from the package leaflet or from your doctor or pharmacy.
+
+**Privacy:** You see a medicine if it is for you, if you created it or if you help to look after it. By default the notification does not name the medicine, because others can read the lock screen. Children tick off their own medicine only if you allow it.
+
+**Please note:** Alltagshub only reminds and does not replace medical advice. A phone, the internet or Home Assistant can fail. For vital medicines, do not rely on a notification alone.
+
+![Medicines for today with stock](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-medicine.png)
 
 ## 9. Projects, motivation and statistics
 
@@ -748,6 +807,26 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 **Appointment from text:** With “Appointment from text” you paste a message, for example from a school email. Alltagshub reads title, date and time only in your browser and opens a draft that you check and save. If the time is missing or the text has several dates, a note above the draft says so. Nothing is created until you save.
 
 **Preparation task:** While editing an appointment, “Add preparation task” creates a shared task “Prepare: …” for the day before, after you confirm. The title becomes visible to the household; notes stay private. If the task already exists, no second one is created.
+
+### Cycle diary
+
+The cycle diary belongs to one person alone. Turn on **Cycle diary** under **Settings → Modules**, then open **Cycle** in the menu and tap **Start the diary**.
+
+**Enter:** Tap a day in the calendar and choose how you are, from very bad to very good. Add bleeding, mood, symptoms in three levels, energy, sleep and a note. In the settings of the page you choose whether intimacy, waking temperature, cervical fluid and tests appear too. You can add earlier periods later.
+
+**Estimate:** From your entries Alltagshub estimates the next period, with the earliest and latest day. After three cycles it gets more precise. If you like, it also shows fertile days. These are rough estimates. They are not suitable as contraception and do not replace medical advice. For pregnancy and breaks you pause the estimates.
+
+![Cycle diary with calendar and daily entry](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle.png)
+
+**Evaluation:** Here you see on which cycle days you feel good or bad, which symptoms come up often and how long your cycles were. Leave out single cycles if something was unusual. Save everything as a table (CSV) if you want to take it to a doctor.
+
+![How you feel on which days of the cycle](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle-evaluation.png)
+
+**Share:** In the three-dot menu under **Share** you choose for every person what they may see: your period and its estimate, fertile days, how you feel or your symptoms. A preview shows exactly what the person gets. They can have a note on their phone shortly before the period is expected. Notes, intimacy, temperature, cervical fluid and tests are never shared, and with **Keep this day to myself** a whole day stays out. You end a share at any time.
+
+![Choose for every person what they see](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle-share.png)
+
+**Protection:** Without a share nobody sees anything in Alltagshub, not even whoever manages the household. A PIN keeps the diary closed when someone else holds your phone. If you forget it, it is removed after 24 hours, and you see a notice about that. The diary is stored only on your Home Assistant, is not part of the Alltagshub household backup and goes to no AI. One limit remains: whoever has access to the Home Assistant server or its full backups could read the data there.
 
 ### Finance
 
@@ -889,12 +968,29 @@ For a photo, choose **Own picture** and upload it. **Soften picture** makes it c
 
 **Old and slow tablets:** Alltagshub draws only what is visible on the wall display and measures how long a page takes. If a device is clearly slow, motion and blur are switched off there. Choose it yourself under **Device settings → Effects**: Automatic, All or **Calm and fast**. The choice and the measurement stay in this browser.
 
+**E-ink displays:** Turn on **E-ink** in the wall display settings. Everything appears in pure black on white, without shadows, colours and motion, so the picture does not ghost.
+
 **Display options:** Configure high contrast, e-ink, shapes and patterns, font, text scale up to 160%, larger touch targets, reduced motion, background and card opacity. E-ink and high contrast force opaque cards. E-ink/reduced motion suppress video, external animated content and animations, with still images for cameras. Named wall profiles can override the shared options.
 
 **Child lock:** Set a PIN of 4 to 8 digits under **Child lock (PIN)**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role. Leaving the wall display always checks the lock status again. If Home Assistant is unavailable, the wall display stays active; select **Try again** after reconnecting. Account or access-session changes clear the wall display, PIN entry and cached calendar and photo data. Delayed responses from a previous session or media selection are discarded. Enter PIN digits using the keyboard, use Backspace to remove a digit, or Escape to cancel the PIN dialog without leaving wall mode. The browser may first use Escape to exit native fullscreen; wall mode and the PIN lock remain active. Tab stays in the active view. The screensaver can also be dismissed using the keyboard.
 
 **Recommended account:** Give the tablet its own non-admin Home Assistant account. Under **Users & access**, role **Member** with “may change other people's tasks” lets everyone tick off their chores on the wall. Role **Kiosk** or **Display** shows the view without ticking off.
 
+
+### Display in a room
+
+A small tablet by the bed becomes a display for one person. Set it up under **Settings → Wall tablet → Display in a room**, separately for every person.
+
+- **For children:** A calm clock with colours shows when it is still night, when morning is near and when they may get up. You set the times for weekdays and for weekends and holidays, and bedtime can be announced beforehand. In the evening it shows what is still to do before bed.
+- **For grandparents:** Clock, date, today's appointments, tasks and medicines in very large type, with one big button each.
+- **Call for help:** The buttons **Can you come, please?** and **I need help** send a notification to the phones you choose. You see on the display who answers. This does not replace emergency services or a personal alarm.
+- **E-ink:** The display also comes in black on white without motion, for e-ink devices.
+
+Then sign in on the device and tap **Start**. For a kiosk app, the settings show the address to append.
+
+![Display for a child: getting up](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-room-child.png)
+
+![Display for grandparents with medicines and help button](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-room-care.png)
 
 ## 12. Users and security
 

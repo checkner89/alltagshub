@@ -1,8 +1,8 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {readPhoto} from './photo-text.js?v=0.89.3';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.89.3';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.89.3';
+import {readPhoto} from './photo-text.js?v=0.89.4';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.89.4';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.89.4';
 const installed=new WeakSet();
 const records=new WeakMap();
 const TEMPLATES=[['oil','Ölwechsel','Oil change',12,15000],['inspection','Inspektion','Service inspection',24,30000],['mot','Hauptuntersuchung (TÜV)','Roadworthiness test',24,0],['tyres','Reifenwechsel','Tyre change',6,0],['brake_fluid','Bremsflüssigkeit','Brake fluid',24,0]];
@@ -132,7 +132,7 @@ function fuelReceipt(p,t,r,box,fields){
   scan.disabled=true;status.textContent=t('Lese Beleg …','Reading receipt…');
   const current=()=>records.get(p)===r&&r.draft===draft&&p.tab==='vehicles'&&enabled(p);
   try{
-   const text=await readPhoto(p.ownerDocument,photo.files[0],{server:file=>p.request('recipe_document',{kind:'image',file,fuel_receipt:true,consent:true,language:t('de','en')})});
+   const text=await readPhoto(p.ownerDocument,photo.files[0],{receipt:true,rate:text=>{const x=parseFuelReceipt(text);return (x.quantity?.5:0)+(x.price?.5:0)},server:file=>p.request('recipe_document',{kind:'image',file,fuel_receipt:true,consent:true,language:t('de','en')})});
    if(!current())return;
    raw.value=text;apply()
   }catch{status.textContent=t('Das Foto lässt sich nicht lesen. Füge den Bontext ein.','The photo cannot be read. Paste the receipt text.')}

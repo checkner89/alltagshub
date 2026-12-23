@@ -2,6 +2,46 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.89.4
+
+Medikamente, ein Zyklustagebuch, eigene To-do-Listen und eine Anzeige am Bett. Kassenbons werden auch aus größerer Entfernung gelesen und zeigen, wie sich Preise ändern.
+
+### Neu
+
+- **Zyklus:** Ein privates Tagebuch für Periode, Befinden an einzelnen Tagen, Beschwerden und mehr. Es schätzt die nächste Periode, zeigt deine Muster und lässt sich mit einer PIN schützen. Du entscheidest für jede Person, was sie sehen darf. Einschalten unter Einstellungen → Module.
+- **To-dos:** Eigene Listen, zum Beispiel für die Arbeit. Nur du siehst sie, bis du eine Liste teilst. „Heute“ sammelt, was fällig oder wichtig ist.
+- **Medikamente:** Erinnerungen mit Vorrat und Verlauf. Du siehst, wer was wann gegeben hat, und Alltagshub fragt nach, bevor etwas zu früh eingetragen wird.
+- **Anzeige im Zimmer:** Ein kleines Tablet am Bett zeigt Kindern, wann sie aufstehen dürfen. Großeltern sehen Uhr, Termine und Medikamente groß und haben einen Knopf, der die Familie ruft.
+- **Startseite:** Neue Widgets für Erinnerungen, Kontrolle, Aufgabenverteilung, Essen diese Woche, Rezept-Idee, Räume, Geräte, Fahrzeuge, Medikamente, To-dos und Zyklus.
+- **Einkaufsliste:** Den Einkaufsmodus startest du direkt von der Startseite.
+- **Einkaufsstatistik:** Du siehst, welche Preise sich in zwölf Monaten am stärksten geändert haben. Tippe auf einen Artikel für seinen Preisverlauf und den letzten Preis in jedem Markt.
+- **Daten übernehmen:** Ihr zieht von KidsChores, ChoreOps oder Family Hub um? Nimm Personen, Aufgaben, Punkte und Belohnungen mit. Du siehst zuerst eine Vorschau und wählst, was mitkommt. Die andere App bleibt, wie sie ist.
+- **Einrichtung:** Der Assistent fragt, wem welcher Kalender gehört, und bietet die neuen Bereiche an.
+- **Aufgaben:** Machst du eine Aufgabe über mehrere Tage, zählt der nächste Termin ab dem Tag, an dem du den ersten Punkt der Checkliste abgehakt hast. Putzt du am Montag das Bad und am Freitag den Spiegel, ist es am nächsten Montag wieder fällig. Das gilt für „Nach Erledigung“ und für den Mindestabstand. Unter „Nächsten Termin zählen ab“ wählst du stattdessen den Abschluss.
+- **Aufgaben:** Offene Punkte der Checkliste zeigen, wann sie zuletzt dran waren, wenn das nach dem Beginn der letzten Runde war, zum Beispiel „Zuletzt vor 3 Tagen“.
+
+### Verbessert
+
+- **Kassenbon:** Alltagshub sucht den Bon im Foto, zieht ihn gerade und gleicht Schatten aus. Er darf schief liegen oder weiter weg sein. Das hilft auch bei Tankbelegen.
+- **Kassenbon:** Artikelnummern werden erkannt und gemerkt. Ein Name, den du einmal korrigiert hast, steht beim nächsten Mal schon da, und mehrfach gescannte Artikel werden zu einer Zeile.
+- **Wanddisplay:** E-Ink-Displays zeigen reines Schwarz auf Weiß ohne Schatten und Bewegung.
+- **Kopfzeile:** Menü, Hell/Dunkel und „…“ sehen hell und dunkel gleich aus. Nur der Plus-Knopf ist gefüllt.
+- **Kassenbon:** Auch lange Bons bleiben übersichtlich. Jeder Artikel ist eine kurze Zeile, ein Tipp klappt die Details mit Menge, Preis und Artikelnummer zum Ändern auf. Die Meldung darüber zählt auch Artikel mit, die du als Text eingibst.
+- **Einkaufsliste:** Das Einkaufsbudget ist übersichtlicher. Summe und Rest stehen oben, Betrag und Knopf in einer Zeile, und das Monatsbudget ist eingeklappt.
+
+### Behoben
+
+- **Kassenbon:** Stornierte Artikel zählen nicht mehr als gekauft. Artikel und Storno fallen beide weg.
+- **Einkaufsmodus:** Die leere, abgeschnittene Karte unter dem Eingabefeld ist weg, und die Seite lässt sich nicht mehr seitlich verschieben.
+- **Einstellungen:** In der Bereichsauswahl steht „Planung“ wieder in einer Linie mit den anderen Einträgen. In manchen Browsern erschien dort eine riesige Uhr.
+- **iPhone-App:** Die hellen Streifen am oberen und unteren Bildschirmrand haben jetzt die Farbe der Seite.
+
+### Technisches
+
+- Medikamente, Zyklustagebuch, To-do-Listen, Anzeige im Zimmer, Bon-Fotos und Preisverlauf haben eigene automatische Tests.
+- Der Umzug aus einer anderen App ist mit erfundenen Daten und gegen ein echtes Home Assistant getestet.
+- Das Zyklustagebuch liegt in einer eigenen Datei und ist nicht in der Haushalts-Sicherung.
+
 ## 0.89.3
 
 Eine Statistik für eure Einkäufe, ein ruhigerer Kochmodus und einfachere Seiten auf dem Handy. An Feiertagen begrüßt euch Alltagshub passend.
