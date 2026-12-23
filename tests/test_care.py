@@ -180,6 +180,13 @@ class Rooms(unittest.TestCase):
         self.assertTrue(c.may_get_up(room,at('2026-12-22T19:29')))
         self.assertFalse(c.may_get_up(room,at('2026-12-22T19:30')))
 
+    def test_black_and_white_for_e_ink_is_a_choice_per_display(self):
+        self.room(); self.assertIs(c.room_view(self.store,'mia',MON)['eink'],False)
+        self.room(eink=True); self.assertIs(c.room_view(self.store,'mia',MON)['eink'],True)
+        # Displays saved before the choice existed stay in colour.
+        del self.store['rooms']['mia']['eink']; self.assertIs(c.room_view(self.store,'mia',MON)['eink'],False)
+        with self.assertRaises(ValueError): self.room(eink='yes')
+
     def test_sleep_after_midnight(self):
         room=self.room(sleep='00:30',wake='09:00',wake_free='10:00')
         self.assertTrue(c.may_get_up(room,at('2026-12-22T00:10')))

@@ -12,6 +12,23 @@ class DashboardStudioTests(unittest.TestCase):
         self.assertEqual(dashboard.user_layout({'a':clean},'a',[]),clean)
         self.assertNotIn('studio',dashboard.user_layout({'a':clean},'b',[]))
         self.assertNotIn('studio',dashboard.clean_layout(dashboard.default_layout(),[]))
+    def test_widgets_for_medicines_lists_cycle_and_more_areas(self):
+        ids=('medicine','cycle','todos','reminders','approvals','balance','meal-week','recipe-idea','rooms','inventory','vehicles')
+        self.assertEqual([x['id'] for x in dashboard.clean_studio({'desktop':[{'id':x,'size':'m'} for x in ids]})['desktop']],list(ids))
+        # One widget per list, so to-dos can be added more than once.
+        two=[{'id':'todos','size':'m','settings':{'list':'abc','limit':dashboard.STUDIO_LIMITS[0]}},{'id':'todos','size':'s','key':'todos-2'}]
+        self.assertEqual(dashboard.clean_studio({'mobile':two})['mobile'],two)
+        for bad in ({'list':3},{'list':'x'*65},{'person':'p'}):
+            with self.assertRaises(ValueError): dashboard.clean_studio({'mobile':[{'id':'todos','size':'m','settings':bad}]})
+        # Cycle shows the diary of whoever is signed in and offers nothing to choose.
+        with self.assertRaises(ValueError): dashboard.clean_studio({'mobile':[{'id':'cycle','size':'m','settings':{'person':'p'}}]})
+
+    def test_every_widget_that_can_repeat_is_accepted_by_the_server(self):
+        import pathlib,re
+        source=(pathlib.Path(dashboard.__file__).parent/'static'/'dashboard-studio.js').read_text(encoding='utf-8')
+        repeat=set(re.findall(r"^ '?([a-z-]+)'?:\{group:[^\n]*?multi:true",source,re.M))-{'section'}
+        self.assertIn('todos',repeat); self.assertEqual(repeat,set(dashboard.STUDIO_MULTI))
+
     def test_invalid_layouts(self):
         for value in (None, [], {'watch':[]}, {'mobile':None},
                       {'mobile':[{'id':'unknown'}]},
