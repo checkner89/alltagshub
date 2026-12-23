@@ -2671,7 +2671,11 @@ ${MESSAGES_CSS}
 :host main .link-section .todo-head{margin:0;flex-wrap:nowrap}
 :host main .link-section>.setting-switch{padding-block:4px}
 :host main .link-home .todo-head{flex-wrap:nowrap}
-:host main .link-state{display:flex;align-items:center;gap:6px}
+:host main .link-state{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+:host main .link-state .link-synced{white-space:nowrap}
+:host main .link-state .link-synced::before{content:"· "}
+:host main :is(.link-section,.link-home)>.care-footer{margin-top:4px}
+:host main .link-section .care-row:has(>.care-footer){row-gap:12px}
 :host main .link-state::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--muted)}
 :host main .link-state.is-online::before{background:var(--accent)}
 :host main .link-facts:not(#x#y){display:grid;gap:8px;margin:0;padding-inline-start:20px;max-width:60ch;text-align:start;color:var(--ink);line-height:1.5}

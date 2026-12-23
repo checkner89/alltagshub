@@ -76,7 +76,7 @@ def homes():
     a,A=c.new_key(); b,B=c.new_key(); one,two=l.initial(),l.initial()
     x=l.add_link(one,'host','',False,a,B,'Berg','Tal',NOW); y=l.add_link(two,'guest','https://berg.example',False,b,A,'Tal','Berg',NOW)
     for link in (x,y): link['me_ok']=link['peer_ok']=True; l.settle(link); link['last']=l.stamp(NOW)
-    l.set_member(x,'alex',True,'alex',['alex','kim'],{'alex':'Alex','kim':'Kim','mia':'Mia'}); l.set_member(y,'opa',True,'opa',['opa'],{'opa':'Opa'})
+    l.join(x,'alex','alex',['alex','kim'],{'alex':'Alex','kim':'Kim','mia':'Mia'}); l.join(y,'opa','opa',['opa'],{'opa':'Opa'})
     x['peers']=[{'id':y['members']['opa']['id'],'name':'Opa','child':False}]; y['peers']=[{'id':x['members']['alex']['id'],'name':'Alex','child':False}]
     return one,two,x,y
 
@@ -123,7 +123,7 @@ class Sharing(unittest.TestCase):
 
     def test_an_outage_is_unknown_and_never_open(self):
         self.share(); self.deliver(); evening=later(hours=12)  # 21:00, the line has been down since 9:00
-        states={d['time']:d['state'] for d in self.seen(evening,False)[0]['doses'] if d['day']=='2026-12-21'}; self.assertEqual(states,{'08:00':'open','20:00':'unknown'})
+        states={d['time']:d['state'] for d in self.seen(evening,False)[0]['doses'] if d['day']=='2026-12-21'}; self.assertEqual(states,{'08:00':'last','20:00':'unknown'})
         services={'alex':'mobile_app_alex'}; jobs=l.due_messages(self.one,evening,set(),services); self.assertIn('lost',[j['type'] for j in jobs]); self.assertNotIn('20:00',[j['time'] for j in jobs])
         self.assertNotIn('lost',[j['type'] for j in l.due_messages(self.one,evening+timedelta(minutes=5),set(),services)])
         for job in jobs: self.assertNotIn('Ramipril',' '.join(l.wording(job,'de',lambda lang,de,en:de)))
@@ -149,10 +149,10 @@ class Sharing(unittest.TestCase):
     def test_only_named_people_see_it(self):
         self.share(); self.deliver(); self.assertEqual(l.view(self.one,self.x,'user-kim','kim',['alex','kim'],{'alex':'Alex','kim':'Kim'},NOW,True,True)['inbox'],[])
         # Whoever stops taking part sees nothing any more, whatever still arrives.
-        l.set_member(self.x,'alex',False,'alex',['alex'],{'alex':'Alex'}); self.assertEqual(self.seen(),[])
+        l.leave(self.one,self.x,'alex','Alex',NOW); self.assertEqual(self.seen(),[])
 
     def test_adults_decide_for_themselves(self):
-        names={'alex':'Alex','kim':'Kim','mia':'Mia'}; self.assertRaises(ValueError,l.set_member,self.x,'kim',True,'alex',['alex','kim'],names); l.set_member(self.x,'mia',True,'alex',['alex','kim'],names); self.assertTrue(self.x['members']['mia']['child'])
+        names={'alex':'Alex','kim':'Kim','mia':'Mia'}; self.assertRaises(ValueError,l.join,self.x,'kim','alex',['alex','kim'],names); l.join(self.x,'mia','alex',['alex','kim'],names); self.assertTrue(self.x['members']['mia']['child'])
 
     def test_disconnect_needs_nobody_and_takes_everything_along(self):
         self.share(); self.deliver(); self.one['calls']['1'*24]={'link':self.x['id']}
@@ -327,7 +327,7 @@ class Lists(unittest.TestCase):
     def do(self,action,side='host',now=NOW,**payload): row,news=g.change(self.x if side=='host' else self.y,action,payload,side,'alex' if side=='host' else 'opa','Alex' if side=='host' else 'Opa',['alex','opa'],['p'],now); return row,news
     def across(self,back=False,now=NOW):
         import json
-        source,target=(self.y,self.x) if back else (self.x,self.y); row=source[self.row['id']]; return g.merge(target,json.loads(json.dumps(g.outgoing(row))),'host' if back else 'guest',['opa'],['p'],now)
+        source,target=(self.y,self.x) if back else (self.x,self.y); row=source[self.row['id']]; return g.merge(target,json.loads(json.dumps(g.outgoing(row,now))),'host' if back else 'guest',['opa'],['p'],now)
     def test_both_add_and_tick(self):
         rid=self.row['id']; self.assertEqual(self.across()[1],'list'); self.assertEqual(self.do('list_item',id=rid,item={'text':'Gans','who':'them'})[1],'list_for'); self.assertEqual(self.across()[1],'list_for'); self.assertEqual(self.across()[1],'')
         view=g.view(self.y[rid],'guest')['items'][0]; self.assertEqual((view['text'],view['who'],view['by']),('Gans','us','Alex')); self.do('list_done','guest',later(minutes=1),id=rid,item=view['id'],on=True); self.across(True); self.assertTrue(g.view(self.x[rid],'host')['items'][0]['done'])
@@ -349,7 +349,11 @@ class Stays(unittest.TestCase):
         plans,role,person,peer=(self.one,'host','alex',self.q) if home==1 else (self.two,'guest','kim',self.p); return s.change(plans,action,payload,role,person,['alex' if home==1 else 'kim'],[peer],now)
     def give(self,home,now=NOW):
         source,target,role,person=(self.one,self.two,'guest','kim') if home==1 else (self.two,self.one,'host','alex')
-        return [s.merge(target,deepcopy(s.outgoing(p)),role,[person],[self.p if home==1 else self.q],now)[1] for p in source.values()]
+        news=[]
+        for p in list(source.values()):
+            _,what,again=s.merge(target,deepcopy(s.outgoing(p,now)),role,[person],[self.p if home==1 else self.q],now); news.append(what)
+            if again: self.give(3-home,now)
+        return news
     def agreed(self):
         plan,_=self.do(1,'stay_save',plan={'child':'Mia','start':'2026-12-21','pattern':'h'*7+'g'*7,'time':'17:00','place':'Schule'},to=[self.q]); self.assertEqual(self.give(1),['plan'])
         there=self.two[plan['id']]; self.assertIsNone(there['base']); self.do(2,'stay_answer',id=plan['id'],v=there['next']['v'],yes=True); self.assertEqual(self.give(2),['plan_yes']); return plan['id']
@@ -360,10 +364,10 @@ class Stays(unittest.TestCase):
         self.assertEqual((here['handovers'][1]['date'],here['handovers'][1]['us'],here['handovers'][1]['place']),('2026-12-28',False,'Schule'))
 
     def test_nobody_agrees_for_the_other(self):
-        rid=self.agreed(); forged=s.outgoing(self.two[rid]); forged=deepcopy(forged); forged['base'].update(pattern='g'*14,v=forged['base']['v']+5)
+        rid=self.agreed(); forged=s.outgoing(self.two[rid],NOW); forged=deepcopy(forged); forged['base'].update(pattern='g'*14,v=forged['base']['v']+5)
         self.assertEqual(s.merge(self.one,forged,'host',['alex'],[self.q],NOW)[1],'plan'); self.assertEqual(self.one[rid]['base']['pattern'],'h'*7+'g'*7); self.assertEqual(self.one[rid]['next']['by'],'g')
         self.do(1,'stay_answer',id=rid,v=self.one[rid]['next']['v'],yes=False)
-        swap={'from':'2026-12-23','to':'2026-12-24','who':'g','note':'','by':'g','state':'yes','v':1}; s.merge(self.one,{**s.outgoing(self.two[rid]),'swaps':{'c'*16:swap}},'host',['alex'],[self.q],NOW); self.assertEqual(self.one[rid]['swaps']['c'*16]['state'],'asked')
+        swap={'from':'2026-12-23','to':'2026-12-24','who':'g','note':'','by':'g','p':'ok','pv':9,'a':'yes','av':9,'v':1}; s.merge(self.one,{**s.outgoing(self.two[rid],NOW),'swaps':{'c'*16:swap}},'host',['alex'],[self.q],NOW); self.assertEqual(s.state(self.one[rid]['swaps']['c'*16]),'asked')
 
     def test_swap(self):
         rid=self.agreed(); self.do(2,'stay_swap',id=rid,swap={'from':'2026-12-24','to':'2026-12-25','us':True,'note':'Heiligabend'}); self.assertEqual(self.give(2),['swap']); sid=next(iter(self.one[rid]['swaps']))
@@ -383,6 +387,230 @@ class Stays(unittest.TestCase):
         rid=self.agreed(); self.do(1,'stay_delete',id=rid,confirmation='DELETE_PLAN'); self.assertEqual(self.give(1),['plan_gone']); self.assertFalse(s.may_see(self.two[rid],'kim'))
         for bad in (None,{},{'id':'x'},{'id':'d'*24,'next':{'by':'g'}},{'id':'d'*24,'swaps':[1]},{'id':'d'*24,'items':{'x':{}}}): self.assertRaises((ValueError,AttributeError),s.merge,self.one,bad,'host',['alex'],[self.q],NOW)
         self.assertRaises(ValueError,s.clean_fields,{'child':'Mia','start':'2026-12-21','pattern':'hgh','time':''})
+
+
+class Review(unittest.TestCase):
+    """What an independent review found before 0.90.0, each case for good."""
+    NAMES={'alex':'Alex','kim':'Kim','opa':'Opa','mia':'Mia'}
+    reload=staticmethod(lambda store:__import__('json').loads(__import__('json').dumps(store)))
+
+    # Leaving -------------------------------------------------------------------------------------
+    def household(self):
+        """Alex and Opa share everything there is with each other."""
+        one,two,x,y=homes(); alex,opa=x['members']['alex']['id'],y['members']['opa']['id']; store,_=medicine()
+        l.save_share(y,{'kind':'care','person':'opa','to':[alex],'options':{}},'','user-opa','opa','Opa',NOW); l.save_share(y,{'kind':'help','person':'opa','to':[alex]},'','user-opa','opa','Opa',NOW)
+        l.take_shares(x,{'rows':l.outgoing(y,store,{'opa':'Opa'},NOW,None,('opa',)),'n':1},NOW)
+        for links_,role,who,name,peer in ((x,'host','alex','Alex',opa),(y,'guest','opa','Opa',alex)):
+            row,_=g.change(links_['lists'],'list_save',{'name':'Liste '+name,'kind':'tasks','to':[peer]},role,who,name,[who],[peer],NOW); plan,_=s.change(links_['stays'],'stay_save',{'plan':{'child':'Kind '+name,'start':'2026-12-21','pattern':'h'*7+'g'*7,'time':'','place':''},'to':[peer]},role,who,[who],[peer],NOW)
+            l.queue(links_,'lists',row['id'],'',NOW); l.queue(links_,'stays',plan['id'],'',NOW)
+        self.across(x,y); self.across(y,x); return one,two,x,y,store
+    def across(self,here,there,now=NOW):
+        for x in list(here['outbox']):
+            message=self.reload(l.render(here,x['m'],now)); part='stays' if x['m']['t']=='stay' else 'lists'
+            if x['m']['t']=='seen': l.take_seen(there,message)
+            else: (s if part=='stays' else g).merge(there[part],message['plan' if part=='stays' else 'list'],there['role'],[p for m_ in message['to'] if (p:=l.person_of(there,m_))],[message['from']],now)
+            l.answered(here,x['m'],True)
+        here['outbox']=[]
+    def seen_by(self,store,link,who): return l.view(store,link,'user-'+who,who,[who],self.NAMES,NOW,True,False)
+
+    def test_leaving_ends_everything_on_both_sides(self):
+        one,two,x,y,store=self.household(); before=self.seen_by(two,y,'opa'); self.assertEqual((len(before['shares']),len(before['stays']),len(before['lists'])),(2,2,2))
+        # Shown before anybody decides: every share, and what nobody here would see any more.
+        ends=before['members'][0]['ends']; self.assertEqual([q['kind'] for q in ends['shares']],['care','help']); self.assertEqual((sorted(ends['plans']),sorted(ends['lists'])),(['Kind Alex','Kind Opa'],['Liste Alex','Liste Opa']))
+        l.send_help(two,'opa','1'*24,'Opa',NOW); y['outbox']=[]; l.leave(two,y,'opa','Opa',NOW)
+        after=self.seen_by(two,y,'opa'); self.assertEqual([after[k] for k in ('joined','shares','stays','lists','inbox','log','about','calls')],[False,[],[],[],[],[],[],[]])
+        self.assertEqual(l.outgoing(y,store,{'opa':'Opa'},NOW),[]); self.assertEqual((y['shares'],l.help_links(two,'opa',NOW),l.shared_about(two,'opa',NOW)),({},[],[])); self.assertNotIn('Liste',str(y['lists'])+str(y['stays'])+str([l.render(y,q['m'],NOW) for q in y['outbox']]))
+        # The other home hears of it: nothing of Opa stays there.
+        self.across(y,x); l.take_info(x,{'people':[],'now':l.stamp(NOW)},NOW); l.take_shares(x,{'rows':l.outgoing(y,store,{'opa':'Opa'},NOW),'n':2},NOW); there=self.seen_by(one,x,'alex'); self.assertEqual((there['inbox'],there['stays'],there['lists'],there['peers']),([],[],[],[])); self.assertNotIn('Ramipril',str(one))
+
+    def test_nothing_new_after_leaving_and_nothing_back_after_joining_again(self):
+        one,two,x,y,store=self.household(); old=x['members']['alex']['id']; rows=l.outgoing(y,store,{'opa':'Opa'},NOW); l.leave(one,x,'alex','Alex',NOW); self.assertEqual(x['inbox'],{}); self.assertNotIn('Ramipril',str(one))
+        # The other home does not know yet and keeps sending: not shown and not even kept.
+        l.take_shares(x,{'rows':rows,'n':5},NOW); self.assertEqual(x['inbox'],{}); self.assertEqual(l.due_messages(one,later(hours=1),{x['id']},{'alex':'a'}),[])
+        l.join(x,'alex','alex',['alex'],self.NAMES); self.assertNotEqual(x['members']['alex']['id'],old); l.take_shares(x,{'rows':rows,'n':6},NOW); view=self.seen_by(one,x,'alex'); self.assertEqual((view['joined'],view['inbox'],view['shares'],view['stays'],view['lists']),(True,[],[],[],[]))
+        # With the new introduction the old shares over there have nobody to go to.
+        y['peers']=[{'id':x['members']['alex']['id'],'name':'Alex','child':False}]; self.assertEqual(l.outgoing(y,store,{'opa':'Opa'},NOW),[])
+
+    def test_shares_of_somebody_who_does_not_take_part_never_count(self):
+        one,two,x,y,store=self.household(); kept=deepcopy(y['shares']); l.leave(two,y,'opa','Opa',NOW); y['shares']=kept  # whatever is stored
+        self.assertEqual((l.outgoing(y,store,{'opa':'Opa'},NOW),l.help_links(two,'opa',NOW),l.shared_about(two,'opa',NOW),l.given(y,NOW)),([],[],[],[]))
+        self.assertIsNone(l.take_nudge(y,{'share':next(iter(kept)),'by':y['peers'][0]['id']},NOW)); self.assertRaises(ValueError,l.save_share,y,{'kind':'care','person':'opa','to':[y['peers'][0]['id']],'options':{}},'','user-opa','opa','Opa',NOW)
+
+    def test_others_keep_what_they_share_together(self):
+        one,two,x,y,store=self.household(); l.join(x,'kim','kim',['alex','kim'],self.NAMES)
+        for row in [*x['lists'].values(),*x['stays'].values()]: row['mine'].append('kim')
+        self.assertEqual(l.leaving(x,'alex',self.NAMES)['lists'],[]); l.leave(one,x,'alex','Alex',NOW); self.assertEqual((self.seen_by(one,x,'alex')['lists'],len(self.seen_by(one,x,'kim')['lists']),len(self.seen_by(one,x,'kim')['stays'])),([],2,2)); self.assertEqual(x['outbox'],[])
+
+    def test_unsent_words_stay_here_after_leaving(self):
+        one,two,x,y,store=self.household(); mid=x['members']['alex']['id']; l.enqueue(x,{'t':'msg','id':'1'*24,'from':mid,'text':'Geheim'},NOW,60); l.enqueue(x,{'t':'nudge','by':mid},NOW,60); one['calls']['1'*24]={'link':x['id'],'to':['alex'],'at':l.stamp(NOW)}
+        l.leave(one,x,'alex','Alex',NOW); self.assertEqual({q['m']['t'] for q in x['outbox']},{'stay','list'}); self.assertEqual(one['calls'],{})
+
+    def test_conversations_end_and_start_anew(self):
+        store=m.initial(); links_={'L':{'members':['alex','kim'],'peers':{'f'*16:'Opa'}}}; names={'alex':'Alex','kim':'Kim'}; m.sync(store,['alex','kim'],names,links_); room=store['rooms']['l-L']; m.receive(room,{'id':'1'*24,'at':m.stamp(NOW),'text':'Alt'},'f'*16,'Opa',0,NOW)
+        pair=m.start(store,{'link':'L','peer':'f'*16},'alex',['alex','kim'],links_); circle=m.start(store,{'people':['kim'],'far':[{'link':'L','peer':'f'*16}],'name':'Fest'},'alex',['alex','kim'],links_,names); key=m.key_of(circle,'alex')
+        self.assertEqual(m.leave_link(store,'L','alex'),{(circle['id'],key)}); self.assertNotIn(pair['id'],store['rooms']); self.assertEqual((room['members'],circle['members']),(['kim'],['kim'])); self.assertRaises(ValueError,m.find,store,'l-L','alex')
+        m.sync(store,['alex','kim'],names,links_); m.join_link(store,'L','alex',later(minutes=1)); self.assertEqual(m.rows_view(store,room,'alex',names,{'L':{}})['rows'],[]); self.assertEqual(len(m.rows_view(store,room,'kim',names,{'L':{}})['rows']),1)
+        links_['L']['members']=['kim']; m.sync(store,['alex','kim'],names,links_); m.leave_link(store,'L','kim'); self.assertNotIn('Alt',str(store))
+
+    # Disconnecting -------------------------------------------------------------------------------
+    def test_disconnecting_keeps_only_the_goodbye_while_the_other_home_is_away(self):
+        one,two,x,y,store=self.household(); g.change(x['lists'],'list_item',{'id':next(iter(x['lists'])),'item':{'text':'Probe'}},'host','alex','Alex',['alex'],[],NOW); x['info']={'version':'1'}
+        l.end(one,x,NOW); one=self.reload(one); text=str(one)
+        for word in ('Probe','Liste','Kind','Alex','Opa','Berg','Tal','Ramipril'): self.assertNotIn(word,text)
+        left=one['links'][x['id']]; self.assertEqual({k for k,v in left.items() if v},{'id','role','key','peer','created','ended','state'}); self.assertTrue(left['key'])
+        l.tidy_ended(one,later(days=29)); self.assertEqual(len(one['links']),1); l.tidy_ended(one,later(days=31)); self.assertEqual(one['links'],{})
+
+    def test_older_ended_connections_are_cleaned_too(self):
+        one,two,x,y,store=self.household(); x.update(state='ended',ended=l.stamp(NOW)); one=self.reload(one); self.assertIn('Liste Alex',str(one)); l.tidy_ended(one,later(minutes=1)); self.assertNotIn('Liste',str(one)); self.assertNotIn('Opa',str(one)); self.assertEqual(one['links'][x['id']]['ended'],l.stamp(NOW))
+
+    # Swaps ---------------------------------------------------------------------------------------
+    def plan(self):
+        t=Stays(); t.setUp(); return t,t.agreed()
+    def picture(self,t,home,now): return self.reload(s.outgoing(next(iter((t.one if home==1 else t.two).values())),now))
+    def deliver(self,t,home,picture,now):
+        """A picture of this home reaches the other one. Returns what it answers by itself."""
+        target,role,person,peer=(t.two,'guest','kim',t.p) if home==1 else (t.one,'host','alex',t.q); _,news,again=s.merge(target,self.reload(picture),role,[person],[peer],now); return news,again
+    def same(self,t,rid):
+        days=lambda plans,role:[(d['date'],d['us'] if role=='host' else not d['us']) for d in s.view(plans[rid],role,NOW)['days']]; self.assertEqual(days(t.one,'host'),days(t.two,'guest'))
+        self.assertEqual(s.handovers(t.one[rid],NOW.date(),28),s.handovers(t.two[rid],NOW.date(),28))
+
+    def test_a_yes_that_meets_a_withdrawal_is_a_clash_in_every_order(self):
+        import itertools
+        for order in itertools.permutations((1,2)):
+            for again in (1,3):
+                t,rid=self.plan(); usual=[d['us'] for d in s.view(t.one[rid],'host',NOW)['days']]
+                t.do(2,'stay_swap',id=rid,swap={'from':'2026-12-24','to':'2026-12-25','us':True}); t.give(2); sid=next(iter(t.one[rid]['swaps']))
+                t.do(2,'stay_swap_answer',later(minutes=1),id=rid,swap=sid,answer='gone'); t.do(1,'stay_swap_answer',later(minutes=2),id=rid,swap=sid,answer='yes')
+                # Said, but not confirmed: it does not count yet and says so.
+                self.assertEqual([d['us'] for d in s.view(t.one[rid],'host',NOW)['days']],usual); self.assertEqual(s.view(t.one[rid],'host',NOW)['swaps'][0]['state'],'said')
+                pictures={1:self.picture(t,1,later(minutes=3)),2:self.picture(t,2,later(minutes=3))}; news=[]
+                for home in order:
+                    for _ in range(again): news.append(self.deliver(t,home,pictures[home],later(minutes=4))[0])
+                    t.one,t.two=self.reload(t.one),self.reload(t.two)  # a restart in between
+                self.assertEqual(news.count('clash'),2)
+                for step in range(3): t.give(1,later(minutes=5+step)); t.give(2,later(minutes=5+step))
+                self.same(t,rid); self.assertEqual([d['us'] for d in s.view(t.one[rid],'host',NOW)['days']],usual)
+                for plans,role in ((t.one,'host'),(t.two,'guest')): self.assertEqual([x['state'] for x in s.view(plans[rid],role,NOW)['swaps']],['clash'])
+                # Agreed anew: now it counts on both sides, and the clash is gone.
+                t.do(1,'stay_swap',later(minutes=9),id=rid,swap={'from':'2026-12-24','to':'2026-12-25','us':False},again=sid); t.give(1,later(minutes=9)); fresh=next(k for k in t.two[rid]['swaps'] if k!=sid)
+                t.do(2,'stay_swap_answer',later(minutes=10),id=rid,swap=fresh,answer='yes'); t.do(2,'stay_seen',id=rid,swap=sid); t.give(2,later(minutes=10)); self.same(t,rid)
+                for plans,role,us in ((t.one,'host',False),(t.two,'guest',True)): view=s.view(plans[rid],role,NOW); self.assertEqual(([d['us'] for d in view['days'][3:5]],view['swaps']),([us,us],[]))
+
+    def test_an_accepted_swap_survives_repeats_old_pictures_and_a_restart(self):
+        t,rid=self.plan(); old=self.picture(t,2,NOW); t.do(2,'stay_swap',id=rid,swap={'from':'2026-12-24','to':'2026-12-25','us':True}); t.give(2); sid=next(iter(t.one[rid]['swaps'])); t.do(1,'stay_swap_answer',later(minutes=1),id=rid,swap=sid,answer='yes')
+        yes=self.picture(t,1,later(minutes=1)); self.assertEqual(self.deliver(t,1,yes,later(minutes=2)),('swap_yes',True)); done=self.picture(t,2,later(minutes=2)); self.deliver(t,2,done,later(minutes=2))
+        for picture,home in ((yes,1),(done,2),(old,2),(yes,1)): self.assertEqual(self.deliver(t,home,picture,later(minutes=3)),('',False))
+        t.one,t.two=self.reload(t.one),self.reload(t.two); self.same(t,rid); self.assertTrue(s.view(t.two[rid],'guest',NOW)['days'][3]['us']); self.assertRaises(ValueError,t.do,2,'stay_swap_answer',id=rid,swap=sid,answer='gone')
+
+    def test_a_changed_plan_clashes_the_same_way(self):
+        for order in ((1,2),(2,1)):
+            t,rid=self.plan(); new={'child':'Mia','start':'2026-12-21','pattern':'g'*14,'time':'','place':''}; t.do(2,'stay_save',id=rid,plan={**new,'pattern':'h'*14}); t.give(2); v=t.one[rid]['next']['v']
+            t.do(2,'stay_withdraw',later(minutes=1),id=rid); t.do(1,'stay_answer',later(minutes=2),id=rid,v=v,yes=True); self.assertEqual(s.view(t.one[rid],'host',NOW)['offer']['state'],'said'); self.assertRaises(ValueError,t.do,1,'stay_save',id=rid,plan=new)
+            pictures={1:self.picture(t,1,later(minutes=3)),2:self.picture(t,2,later(minutes=3))}
+            for home in (*order,*order): self.deliver(t,home,pictures[home],later(minutes=4))
+            for _ in range(2): t.give(1,later(minutes=5)); t.give(2,later(minutes=6))
+            self.same(t,rid); self.assertEqual(t.one[rid]['base'],t.two[rid]['base']); self.assertEqual(t.one[rid]['base']['pattern'],'h'*7+'g'*7); self.assertEqual(s.view(t.one[rid],'host',NOW)['offer']['state'],'clash')
+            # A newer proposal instead of the withdrawn one is asked again and never taken for agreed.
+            t.do(2,'stay_save',later(minutes=7),id=rid,plan={**new,'pattern':'h'*14,'time':'09:00'}); t.give(2,later(minutes=7)); t.do(1,'stay_answer',later(minutes=8),id=rid,v=t.one[rid]['next']['v'],yes=True); self.assertEqual(t.give(1,later(minutes=8)),['plan_yes']); self.same(t,rid); self.assertEqual((t.one[rid]['base'],t.one[rid]['next']),(t.two[rid]['base'],None)); self.assertEqual(t.one[rid]['base']['time'],'09:00')
+
+    def test_two_proposals_at_once_leave_one(self):
+        t,rid=self.plan(); plan={'child':'Mia','start':'2026-12-21','pattern':'h'*7+'g'*7,'time':'10:00','place':''}; t.do(1,'stay_save',id=rid,plan=plan); t.do(2,'stay_save',later(minutes=1),id=rid,plan={**plan,'time':'11:00'}); a,b=self.picture(t,1,later(minutes=2)),self.picture(t,2,later(minutes=2)); self.deliver(t,1,a,later(minutes=3)); self.deliver(t,2,b,later(minutes=3))
+        self.assertEqual([x[rid]['next']['time'] for x in (t.one,t.two)],['11:00','11:00']); t.do(1,'stay_answer',later(minutes=4),id=rid,v=t.one[rid]['next']['v'],yes=True); t.give(1,later(minutes=4)); self.same(t,rid); self.assertEqual(t.one[rid]['base'],t.two[rid]['base'])
+
+    # Long used lists -----------------------------------------------------------------------------
+    def lists(self):
+        t=Lists(); t.setUp(); return t,t.row['id']
+    def sync(self,t,rid,now):
+        """Both homes exchange their pictures and confirmations, as the service does."""
+        for source,target,side in ((t.x,t.y,'guest'),(t.y,t.x,'host')):
+            if rid not in source: continue
+            picture=self.reload(g.outgoing(source[rid],now)); self.assertLess(len(picture['items']),g.MAX_KEPT); g.merge(target,picture,side,['opa'],['p'],now); l.link_items.confirm(source[rid],target[rid]['seen'])
+    def bare(self,row): return {k:{f:v for f,v in x.items() if f!='n'} for k,x in row['items'].items()}
+
+    def test_a_thousand_entries_added_and_removed(self):
+        t,rid=self.lists(); self.sync(t,rid,NOW)
+        for i in range(1000):
+            now=later(seconds=i*10); side='host' if i%3 else 'guest'; home=t.x if side=='host' else t.y; t.do('list_item',side,now,id=rid,item={'text':'Eintrag '+str(i)}); self.sync(t,rid,now)
+            if i%50==0: t.do('list_item',side,now,id=rid,item={'text':'Bleibt '+str(i)}); self.sync(t,rid,now)
+            other=t.y if i%2 else t.x; key=next(k for k,x in other[rid]['items'].items() if x['text']=='Eintrag '+str(i)); t.do('list_remove','guest' if i%2 else 'host',later(seconds=i*10+5),id=rid,item=key); self.sync(t,rid,later(seconds=i*10+5))
+        t.do('list_item',now=later(hours=9),id=rid,item={'text':'Nummer 1001'}); self.sync(t,rid,later(hours=9)); self.sync(t,rid,later(hours=9,minutes=1))
+        self.assertEqual(self.bare(t.x[rid]),self.bare(t.y[rid])); self.assertEqual(sorted(x['text'] for x in t.y[rid]['items'].values()),sorted(['Nummer 1001',*('Bleibt '+str(i) for i in range(0,1000,50))])); self.assertFalse(any(x['gone'] for x in [*t.x[rid]['items'].values(),*t.y[rid]['items'].values()]))
+
+    def test_a_thousand_changes_while_the_other_home_is_away(self):
+        t,rid=self.lists(); t.do('list_item',id=rid,item={'text':'Alt'}); self.sync(t,rid,NOW); old=next(iter(t.x[rid]['items'])); t.do('list_remove',now=later(seconds=1),id=rid,item=old)
+        for i in range(1000): t.do('list_item',now=later(seconds=i+2),id=rid,item={'text':str(i)}); key=next(k for k,x in t.x[rid]['items'].items() if x['text']==str(i)); t.do('list_remove',now=later(seconds=i+2),id=rid,item=key)
+        self.assertEqual(len(t.x[rid]['items']),1); t.do('list_item',now=later(hours=1),id=rid,item={'text':'Neu'}); self.sync(t,rid,later(hours=2)); self.assertEqual([x['text'] for x in t.y[rid]['items'].values()],['Neu']); self.assertEqual(self.bare(t.x[rid]),self.bare(t.y[rid]))
+
+    def test_late_pictures_bring_nothing_back(self):
+        t,rid=self.lists(); t.do('list_item',id=rid,item={'text':'Gans'}); self.sync(t,rid,NOW); late=self.reload(g.outgoing(t.y[rid],later(minutes=1))); key=next(iter(t.x[rid]['items'])); t.do('list_remove',now=later(minutes=2),id=rid,item=key)
+        # Made before the other home heard of the deletion: it arrives first and changes nothing.
+        g.merge(t.x,late,'host',['alex'],['p'],later(minutes=2)); self.sync(t,rid,later(minutes=3)); self.assertEqual((t.x[rid]['items'],t.y[rid]['items']),({},{})); self.assertEqual(g.merge(t.x,late,'host',['alex'],['p'],later(minutes=4)),(None,'',False)); self.assertEqual(t.x[rid]['items'],{})
+
+    def test_an_old_backup_over_there_brings_nothing_back(self):
+        t,rid=self.lists(); t.do('list_item',id=rid,item={'text':'Gans'}); self.sync(t,rid,NOW); backup=self.reload(t.y); t.do('list_remove',now=later(minutes=2),id=rid,item=next(iter(t.x[rid]['items']))); t.do('list_item',now=later(minutes=2),id=rid,item={'text':'Ente'}); self.sync(t,rid,later(minutes=3)); self.assertEqual(len(t.x[rid]['items']),1)
+        t.y=backup; t.do('list_item','guest',later(minutes=9),id=rid,item={'text':'Klöße'}); _,_,again=g.merge(t.x,self.reload(g.outgoing(t.y[rid],later(minutes=9))),'host',['alex'],['p'],later(minutes=9)); self.assertTrue(again); self.sync(t,rid,later(minutes=10)); self.sync(t,rid,later(minutes=11)); self.assertEqual([sorted(x['text'] for x in z[rid]['items'].values()) for z in (t.x,t.y)],[['Ente','Klöße']]*2)
+
+    def test_a_refused_list_is_not_taken_for_delivered_and_starts_afresh(self):
+        one,two,x,y=homes(); peer=x['peers'][0]['id']; row,_=g.change(x['lists'],'list_save',{'name':'L','kind':'tasks','to':[peer]},'host','alex','Alex',['alex'],[peer],NOW); l.queue(x,'lists',row['id'],'',NOW); note=x['outbox'][0]
+        self.assertRaises(ValueError,g.merge,y['lists'],self.reload(l.render(x,note['m'],NOW))['list'],'guest',[],[],NOW)
+        for done in l.confirm(x,[note['id']]): l.answered(x,done['m'],False)
+        self.assertTrue(l.view(one,x,'u','alex',['alex'],self.NAMES,NOW,True,False)['lists'][0]['stuck'])
+        # Afresh: only what is really there, and the other home drops what it lost track of.
+        t,rid=self.lists(); t.do('list_item',id=rid,item={'text':'Gans'}); t.do('list_item',id=rid,item={'text':'Ente'}); self.sync(t,rid,NOW); t.do('list_item','guest',later(minutes=1),id=rid,item={'text':'Neu drüben'})
+        del t.x[rid]['items'][next(k for k,v in t.x[rid]['items'].items() if v['text']=='Gans')]; picture=self.reload(g.outgoing(t.x[rid],later(minutes=2),True)); g.merge(t.y,picture,'guest',['opa'],['p'],later(minutes=2)); self.assertEqual(sorted(v['text'] for v in t.y[rid]['items'].values()),['Ente','Neu drüben'])
+        l.queue(x,'lists',row['id'],'',NOW,True); l.queue(x,'lists',row['id'],'',NOW); self.assertEqual([q['m']['full'] for q in x['outbox']],[True])
+
+    def test_packing_lists_stay_small_too(self):
+        t,rid=self.plan()
+        for i in range(450):
+            now=later(minutes=i); t.do(1,'stay_item',now,id=rid,text=str(i)); t.give(1,now); key=next(iter(t.one[rid]['items'])); t.do(2,'stay_item_delete',now,id=rid,item=key); t.give(2,now); l.link_items.confirm(t.two[rid],t.one[rid]['seen'])
+        t.do(1,'stay_item',later(days=2),id=rid,text='Zahnbürste'); t.give(1,later(days=2)); self.assertEqual([x['text'] for x in t.two[rid]['items'].values()],['Zahnbürste'])
+
+    def test_any_order_of_changes_outages_repeats_and_restarts_ends_the_same(self):
+        import random
+        for seed in range(60):
+            dice=random.Random(seed); one,two,x,y=homes(); peers={'host':x['peers'][0]['id'],'guest':y['peers'][0]['id']}; sides={'host':['alex','Alex',one,x['id']],'guest':['opa','Opa',two,y['id']]}; clock=NOW
+            row,_=g.change(x['lists'],'list_save',{'name':'L','kind':'tasks','to':[peers['host']]},'host','alex','Alex',['alex'],[peers['host']],clock); l.queue(x,'lists',row['id'],'',clock)
+            plan,_=s.change(x['stays'],'stay_save',{'plan':{'child':'Mia','start':'2026-12-21','pattern':'h'*7+'g'*7,'time':'17:00','place':''},'to':[peers['host']]},'host','alex',['alex'],[peers['host']],clock); l.queue(x,'stays',plan['id'],'',clock)
+            link=lambda role:sides[role][2]['links'][sides[role][3]]
+            def carry(role,lost=False):
+                """Everything that waits in this home goes over once, in order. lost: the line breaks before the confirmations come back."""
+                here,there=link(role),link('guest' if role=='host' else 'host'); arrived=[]
+                for q in list(here['outbox']):
+                    message=self.reload(l.render(here,q['m'],clock)); arrived.append(q)
+                    if not l.first_time(there,q['id']): continue
+                    if message['t']=='seen': l.take_seen(there,message); continue
+                    part,rules,key=('stays',s,'plan') if message['t']=='stay' else ('lists',g,'list'); _,_,again=rules.merge(there[part],message[key],there['role'],[sides[there['role']][0]],[peers[there['role']]],clock); l.reply(there,part,message[key],again,clock)
+                if not lost:
+                    for q in arrived: l.confirm(here,[q['id']]); l.answered(here,q['m'],True)
+            carry('host'); carry('guest'); offer=link('guest')['stays'][plan['id']]['next']; s.change(link('guest')['stays'],'stay_answer',{'id':plan['id'],'v':offer['v'],'yes':True},'guest','opa',['opa'],[peers['guest']],clock); l.queue(link('guest'),'stays',plan['id'],'',clock)
+            for step in range(120):
+                clock+=timedelta(seconds=dice.choice((0,1,40))); role=dice.choice(('host','guest')); who,name,store,_=sides[role]; here=link(role); now=clock+timedelta(minutes=3 if role=='guest' else 0)  # clocks that differ
+                items=[k for k,v in here['lists'].get(row['id'],{'items':{}})['items'].items() if not v['gone']]; swaps=here['stays'].get(plan['id'],{'swaps':{}})['swaps']; what=dice.random()
+                try:
+                    if what<.35 and row['id'] in here['lists']:
+                        action,extra=dice.choice((('list_item',{'item':{'text':str(step)}}),('list_item',{'item_id':dice.choice(items or ['x']),'item':{'text':'neu '+str(step)}}),('list_done',{'item':dice.choice(items or ['x']),'on':dice.random()<.5}),('list_remove',{'item':dice.choice(items or ['x'])}),('list_clear',{}))); g.change(here['lists'],action,{'id':row['id'],**extra},role,who,name,[who],[peers[role]],now); l.queue(here,'lists',row['id'],'',clock)
+                    elif what<.7 and plan['id'] in here['stays']:
+                        n=dice.randrange(1,12); own=here['stays'][plan['id']]['next']; action,extra=dice.choice((('stay_swap',{'swap':{'from':'2026-12-%d'%(21+n%9),'to':'2026-12-%d'%(22+n%9),'us':dice.random()<.5}}),*[('stay_swap_answer',{'swap':dice.choice(list(swaps) or ['x']),'answer':dice.choice(('yes','yes','no','gone'))})]*4,('stay_save',{'plan':{'child':'Mia','start':'2026-12-21','pattern':dice.choice(('h'*7+'g'*7,'g'*14)),'time':'','place':''}}),('stay_answer',{'v':(own or {}).get('v'),'yes':dice.random()<.7}),('stay_withdraw',{}),('stay_item',{'text':str(step)})))
+                        if action!='stay_withdraw' or here['stays'][plan['id']]['base']: s.change(here['stays'],action,{'id':plan['id'],**extra},role,who,[who],[peers[role]],now); l.queue(here,'stays',plan['id'],'',clock)
+                    elif what<.95: carry(role,dice.random()<.3)
+                    else: sides[role][2]=self.reload(sides[role][2])
+                except ValueError: pass
+            for _ in range(6): carry('host'); carry('guest')
+            a,b=link('host'),link('guest'); self.assertEqual((a['outbox'],b['outbox']),([],[]),seed); self.assertEqual(self.bare(a['lists'][row['id']]),self.bare(b['lists'][row['id']]),seed); self.assertFalse(any(v['gone'] for z in (a,b) for v in z['lists'][row['id']]['items'].values()),seed)
+            p,q=a['stays'][plan['id']],b['stays'][plan['id']]; self.assertEqual(p['base'],q['base'],seed); self.assertEqual([s.holder(p,NOW.date()+timedelta(days=n)) for n in range(28)],[s.holder(q,NOW.date()+timedelta(days=n)) for n in range(28)],seed); self.assertEqual({k:s.state(v) for k,v in p['swaps'].items()},{k:s.state(v) for k,v in q['swaps'].items()},seed); self.assertNotIn('said',[s.state(v) for v in p['swaps'].values()],seed); self.assertEqual(self.bare(p),self.bare(q),seed)
+
+    # No connection -------------------------------------------------------------------------------
+    def test_nothing_looks_current_from_the_first_minute_without_a_connection(self):
+        h=Sharing(); h.setUp(); h.share(); contact=later(hours=10,minutes=59); h.deliver(contact); day=lambda now,online:{d['time']:d['state'] for d in h.seen(now,online)[0]['doses'] if d['day']=='2026-12-21'}  # last heard 19:59
+        self.assertEqual(day(later(hours=11,minutes=1),True),{'08:00':'open','20:00':'open'})
+        for minutes in (0,1,4,5,60): self.assertEqual(day(later(hours=11,minutes=minutes),False),{'08:00':'last','20:00':'unknown'})
+        view=l.view(h.one,h.x,'u','alex',['alex'],{'alex':'Alex'},later(hours=11),False,False); self.assertEqual((view['since'],view['last']),(l.stamp(contact),l.stamp(contact)))
+
+    def test_messages_wait_a_few_minutes_and_say_what_they_know(self):
+        h=Sharing(); h.setUp(); h.share(); h.deliver(later(minutes=10)); services={'alex':'a'}; tell=lambda now:[(j['type'],j['time']) for j in l.due_messages(h.one,now,set(),services)]
+        self.assertEqual(l.offline_since(h.x,later(minutes=14),False),None); self.assertIsNotNone(l.last_contact(h.x,False)); l.set_tell(h.x,h.seen()[0]['id'],'alex',{**l.TELL,'open':120})
+        jobs=l.due_messages(h.one,later(hours=1),set(),services); self.assertEqual([(j['type'],j['time']) for j in jobs],[('last','08:00')]); self.assertIn('zuletzt',l.wording(jobs[0],'de',lambda lang,de,en:de)[1]); self.assertEqual(tell(later(hours=2)),[])
 
 
 class Example(unittest.TestCase):

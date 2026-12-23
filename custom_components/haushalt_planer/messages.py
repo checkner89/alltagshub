@@ -83,6 +83,27 @@ def drop_link(store,lid):
                 if x['link']==lid: x['state']='out'
 
 
+def join_link(store,lid,person,now):
+    """Whoever starts taking part sees the conversation from here on, also after a break."""
+    room=store['rooms'].get('l-'+lid)
+    if room and person in room['members']: room['cleared'][person]=room['seen'][person]=stamp(now)
+
+
+def leave_link(store,lid,person):
+    """Everything this person wrote and read with this home ends here. Returns their places in circles."""
+    room=store['rooms'].get('l-'+lid); places=set()
+    if room:
+        room['members']=[p for p in room['members'] if p!=person]
+        for part in ('seen','cleared','mute'): room[part].pop(person,None)
+        if not room['members']: room['rows']=[]
+    for rid,room in list(store['rooms'].items()):
+        if room['kind']=='pair' and room['link']==lid and room['members']==[person]: del store['rooms'][rid]
+        elif room['kind']=='circle' and person in room['members'] and (room['link']==lid or any(x['link']==lid and x['state']!='out' for x in room['roster'].values())):
+            places|={(rid,k) for k,x in room['roster'].items() if x['person']==person}; _leave_circle(store,room,person)
+            if person in room['asked']: room['asked'].remove(person)
+    return places
+
+
 # ---- circles: one conversation across several homes --------------------------------------------
 # roster: {key: {name, home, link, peer, person, state asked|in|out}}. In the home that keeps the
 # circle everybody has a link and peer, or a person. Elsewhere only the own people have a person.

@@ -46,6 +46,9 @@ export function compile(raw){
   const who=core.match(/^(Done by|Linked to vehicle|Done today\?) (.+)$/);if(who&&start(who[1])!==null)return start(who[1])+who[2];
   const when=core.match(/^(until|from|Through|Cancel by|Suggested|Move to|Expenses compared with) ((?:\p{L}{2,12}\.?,? )?\d.{0,24})$/u)||core.match(/^(Expenses compared with) (\p{L}{3,12}\.? \d{4})$/u);if(when&&start(when[1])!==null)return start(when[1])+(piece(when[2],true)??when[2]);
   const next=core.match(/^(.+\.) Next due on (.+)\.$/);if(next&&start('Next due on')!==null)return (exact(next[1])??next[1])+' '+start('Next due on')+(piece(next[2],true)??next[2])+(next[2].endsWith('.')?'':'.');
+  // "Thu 24 Dec to Fri 25 Dec" and "17:00 to 18:30": days and times need different words in some languages.
+  const days=core.match(/^((?:\p{L}{2,12}\.?,? )?\d{1,2} \p{L}{3,12}\.?(?: \d{4})?) to ((?:\p{L}{2,12}\.?,? )?\d{1,2} \p{L}{3,12}\.?(?: \d{4})?)$/u);if(days&&strings.has('to a day'))return (piece(days[1],true)??days[1])+' '+strings.get('to a day')+' '+(piece(days[2],true)??days[2]);
+  const hours=core.match(/^(\d{1,2}[:.]\d{2}(?:\s?[AP]M)?) to (\d{1,2}[:.]\d{2}(?:\s?[AP]M)?)$/i);if(hours&&strings.has('to a time'))return hours[1]+' '+strings.get('to a time')+' '+hours[2];
   // Greeting with a name: only the greeting is ours.
   const hello=core.match(/^(Good (?:morning|afternoon|evening|night)|Hello|Hi|(?:Merry|Happy) [^,]+), (.+)$/);if(hello&&strings.has(hello[1]))return strings.get(hello[1])+', '+hello[2];
   const stripped=core.replace(/[\s:·…]+$/,'');if(stripped!==core&&strings.has(stripped))return strings.get(stripped)+core.slice(stripped.length);

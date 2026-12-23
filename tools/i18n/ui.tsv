@@ -5732,7 +5732,7 @@ is calling you.	t’appelle.	belt je.
 is calling.	appelle.	belt.
 is on the way.	arrive.	komt eraan.
 kindly reminds you of your medicines.	te rappelle gentiment tes médicaments.	herinnert je vriendelijk aan je medicijnen.
-Care plan	Planning de garde	Zorgplan
+Care plan	Planning de garde	Omgangsplan
 Share something	Partager quelque chose	Iets delen
 Shared list	Liste partagée	Gedeelde lijst
 A day stands for where the child spends the night.	Un jour indique où l’enfant passe la nuit.	Een dag staat voor de plek waar het kind slaapt.
@@ -5762,7 +5762,7 @@ Call for help: bell and buttons	Appel à l’aide : sonnette et boutons	Hulpopro
 Can call you for help.	Peut t’appeler à l’aide.	Kan jullie om hulp roepen.
 Cannot be played	Lecture impossible	Kan niet worden afgespeeld
 Change address	Modifier l’adresse	Adres wijzigen
-Change care plan	Modifier le planning de garde	Zorgplan wijzigen
+Change care plan	Modifier le planning de garde	Omgangsplan wijzigen
 Change plan	Modifier le planning	Plan wijzigen
 Choose a conversation.	Choisis une conversation.	Kies een gesprek.
 Choose a photo	Choisir une photo	Foto kiezen
@@ -5770,7 +5770,7 @@ Clear history	Vider l’historique	Geschiedenis wissen
 Clear the history for you? The others still see it.	Vider l’historique pour toi ? Les autres le voient encore.	Geschiedenis voor jou wissen? De anderen zien die nog.
 Code	Code	Code
 Confirmed. The other household still has to confirm.	Confirmé. L’autre foyer doit encore confirmer.	Bevestigd. Het andere huishouden moet nog bevestigen.
-Connect your Alltagshub with that of relatives or the other parent. Everyone decides what the other side sees: medicines, appointments, the care plan or just messages.	Relie ton Alltagshub à celui de proches ou de l’autre parent. Chacun décide de ce que l’autre côté voit : médicaments, rendez-vous, planning de garde ou seulement des messages.	Verbind jullie Alltagshub met die van familie of de andere ouder. Iedereen bepaalt wat de andere kant ziet: medicijnen, afspraken, het zorgplan of alleen berichten.
+Connect your Alltagshub with that of relatives or the other parent. Everyone decides what the other side sees: medicines, appointments, the care plan or just messages.	Relie ton Alltagshub à celui de proches ou de l’autre parent. Chacun décide de ce que l’autre côté voit : médicaments, rendez-vous, planning de garde ou seulement des messages.	Verbind jullie Alltagshub met die van familie of de andere ouder. Iedereen bepaalt wat de andere kant ziet: medicijnen, afspraken, het omgangsplan of alleen berichten.
 Connected	Connecté	Verbonden
 Connected households	Foyers connectés	Verbonden huishoudens
 Connecting …	Connexion …	Verbinden …
@@ -5940,7 +5940,7 @@ Still to come	À venir	Komt nog
 Stock is low	La réserve est basse	Voorraad is laag
 Stock is running low	La réserve s’épuise	De voorraad raakt op
 Stop sharing	Ne plus partager	Niet meer delen
-Suggest a care plan	Proposer un planning de garde	Zorgplan voorstellen
+Suggest a care plan	Proposer un planning de garde	Omgangsplan voorstellen
 Suggest a swap	Proposer un échange	Ruil voorstellen
 Swap suggested	Échange proposé	Ruil voorgesteld
 Take part	Participer	Meedoen
@@ -5980,7 +5980,6 @@ We are in the same network or connected by VPN	Nous sommes sur le même réseau 
 What connected households share with you right now	Ce que les foyers connectés partagent avec toi en ce moment	Wat verbonden huishoudens nu met jullie delen
 What does the other household see?	Que voit l’autre foyer ?	Wat ziet het andere huishouden?
 What for?	Pour quoi ?	Waarvoor?
-What happened since then is not known here.	Ce qui s’est passé depuis n’est pas connu ici.	Wat er sindsdien is gebeurd, is hier niet bekend.
 What should happen here?	Que doit-il se passer ici ?	Wat moet hier gebeuren?
 What you share	Ce que tu partages	Wat jullie delen
 What?	Quoi ?	Wat?
@@ -6106,8 +6105,28 @@ Count earlier points again?	Compter à nouveau les points précédents ?	Eerdere
 Earlier points count again.	Les points précédents comptent à nouveau.	Eerdere punten tellen weer mee.
 Started over on 	Recommencé le 	Opnieuw begonnen op 
 Set to zero	Remettre à zéro	Op nul zetten
-Please choose what to set to zero.	Choisissez ce qui doit être remis à zéro.	Kies wat op nul moet worden gezet.
+Please choose what to set to zero.	Choisis ce qui doit être remis à zéro.	Kies wat op nul moet worden gezet.
 Really set the points to zero?	Vraiment remettre les points à zéro ?	De punten echt op nul zetten?
 The points are back to zero.	Les points sont revenus à zéro.	De punten staan weer op nul.
 Invalid points.	Points non valides.	Ongeldige punten.
 The progress hub is switched off.	L’espace progression est désactivé.	De voortgangshub is uitgeschakeld.
+Conversations with this household are removed here. Whoever takes part again later starts afresh.	Les conversations avec ce foyer sont supprimées ici. Qui participe à nouveau plus tard repart de zéro.	Gesprekken met dit huishouden worden hier verwijderd. Wie later weer meedoet, begint opnieuw.
+Ended.	Terminé.	Beëindigd.
+Last seen open	À faire au dernier contact	Laatst nog open
+Last sync	Dernière synchronisation	Laatste synchronisatie
+Nobody over there takes part for this any more	Plus personne n’y participe là-bas	Daar doet hiervoor niemand meer mee
+Stop taking part?	Ne plus participer ?	Niet meer meedoen?
+Suggest again	Proposer à nouveau	Opnieuw voorstellen
+Sync afresh	Resynchroniser	Opnieuw synchroniseren
+Syncing afresh.	Resynchronisation en cours.	Wordt opnieuw gesynchroniseerd.
+The other household could not take over the latest state.	L’autre foyer n’a pas pu reprendre le dernier état.	Het andere huishouden kon de laatste stand niet overnemen.
+These shares end right away:	Ces partages prennent fin tout de suite :	Dit delen stopt meteen:
+This is deleted on both sides:	Ceci est supprimé des deux côtés :	Dit wordt aan beide kanten verwijderd:
+What happened since then is not known here. If in doubt, ask.	Ce qui s’est passé depuis n’est pas connu ici. En cas de doute, demande.	Wat er sindsdien is gebeurd, is hier niet bekend. Vraag het bij twijfel na.
+Your latest change has not arrived over there yet.	Ta dernière modification n’y est pas encore arrivée.	Je laatste wijziging is daar nog niet aangekomen.
+You agreed. It counts as soon as your answer has arrived over there.	Vous avez accepté. Cela vaut dès que votre réponse est arrivée là-bas.	Jullie hebben ingestemd. Het geldt zodra jullie antwoord daar is aangekomen.
+Your answers crossed. The previous plan still counts.	Vos réponses se sont croisées. Le plan précédent reste valable.	Jullie antwoorden hebben elkaar gekruist. Het vorige plan blijft gelden.
+Your answer has not arrived over there yet. Please wait until the connection is back.	Votre réponse n’y est pas encore arrivée. Attends que la connexion soit rétablie.	Jullie antwoord is daar nog niet aangekomen. Wacht tot de verbinding er weer is.
+Stop taking part	Ne plus participer	Niet meer meedoen
+to a day	au	tot
+to a time	à	tot

@@ -259,7 +259,7 @@
     },
     "call_help": {
       "name": "Kald på hjælp",
-      "description": "Kalder for en person ligesom hjælpeknappen på skærmen i værelset: kontakternes telefoner, forbundne hjem og de valgte enheder. God til en trådløs knap ved sengen.",
+      "description": "Kalder for en person ligesom hjælpeknappen på skærmen i værelset: kontakternes telefoner, forbundne husstande og de valgte enheder. God til en trådløs knap ved sengen.",
       "fields": {
         "person": {
           "name": "Person",

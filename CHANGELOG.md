@@ -8,9 +8,9 @@ Stay close when family lives in two homes: connect two Alltagshubs, write to eac
 
 ### New
 
-- **Connected households:** Link two Alltagshubs in two different homes with an invitation, encrypted and without a server in between. Everyone decides what the other home may see, and you can disconnect at any time. Turn it on under Settings → Modules.
-- **Medicines:** See from the other home whether a dose was taken, is still open or cannot be known because the connection is down. You decide whether the medicine's name is shown, and you can send a friendly reminder.
-- **Care plan:** Shows with whom the children are and when, with handover, packing list and proposals to swap days. Accepted changes appear in both homes.
+- **Connected households:** Link two Alltagshubs in two different homes with an invitation, encrypted and without a server in between. Everyone decides what the other home may see, and you can stop taking part or disconnect at any time. Your shares then end right away. Turn it on under Settings → Modules.
+- **Medicines:** See from the other home whether a dose was taken, is still open or cannot be known because the connection is down. The time of the last sync is always shown. You decide whether the medicine's name is shown, and you can send a friendly reminder.
+- **Care plan:** Shows with whom the children are and when, with handover, packing list and proposals to swap days. Accepted changes appear in both homes. If your answers cross, the previous plan counts until you agree again.
 - **Shared lists:** Keep a shopping or to-do list together with the other home.
 - **Messages:** A chat for your household and for connected homes, with photos, voice messages, groups, quick answers and search. Messages are deleted after 90 days, or earlier if you like.
 - **Display in a room:** Shows new messages in large type with buttons to answer.
@@ -21,6 +21,7 @@ Stay close when family lives in two homes: connect two Alltagshubs, write to eac
 
 - **Recipes:** The search field no longer shows two frames inside each other.
 - **Medicines:** Medicines in the child view have their proper layout again.
+- **Languages:** Periods such as 24 Dec to 25 Dec are now fully translated in all nine languages.
 
 ## 0.89.5
 

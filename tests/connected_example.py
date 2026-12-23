@@ -24,8 +24,8 @@ def _pair(l,here,there,lid,mine,theirs,own,far,names,far_names):
     x=l.add_link(here,'host','',False,'a'*64,lid*64,mine,theirs,at(days=20)); y=l.add_link(there,'guest','https://ha.example',False,'b'*64,lid*64,theirs,mine,at(days=20))
     y['id']=x['id']; there['links']={x['id']:y}
     for link in (x,y): link['number']='271828'; link['me_ok']=link['peer_ok']=True; l.settle(link); link['last']=l.stamp(NOW); link['info']={'caps':list(l.CAPS),'version':'','skew':0}
-    for p in own: l.set_member(x,p,True,p,list(own),names)
-    for p in far: l.set_member(y,p,True,p,[p],far_names)
+    for p in own: l.join(x,p,p,list(own),names)
+    for p in far: l.join(y,p,p,[p],far_names)
     x['peers']=[{'id':y['members'][p]['id'],'name':far_names[p],'child':False} for p in far]; y['peers']=[{'id':x['members'][p]['id'],'name':names[p],'child':False} for p in own]
     return x,y
 
@@ -48,8 +48,8 @@ def _build(tr,ident,care,c,g,l,m,s):
     # What Alex shares, one of them for so long that the page asks whether it is still right.
     l.save_share(y,{'kind':'calendar','to':[y['peers'][0]['id']],'options':{'calendars':['calendar.family'],'busy':True,'days':14}},'','care-admin','p','Alex',at(days=19))
     # Where Mila is, agreed on both sides, with one swap to decide.
-    plan,_=s.change(ry['stays'],'stay_save',{'plan':{'child':'Mila','start':'2026-11-30','pattern':'g'*7+'h'*7,'time':'17:00','place':tr('Schule','School')},'to':[alex2]},'guest','o',['o'],[alex2],at(days=10)); send=lambda now:s.merge(y['stays'],deepcopy(s.outgoing(ry['stays'][plan['id']])),'host',['p'],[y['peers'][0]['id']],now)
-    send(at(days=10)); mine=y['stays'][plan['id']]; s.change(y['stays'],'stay_answer',{'id':plan['id'],'v':mine['next']['v'],'yes':True},'host','p',['p'],[y['peers'][0]['id']],at(days=9)); s.merge(ry['stays'],deepcopy(s.outgoing(mine)),'guest',['o'],[alex2],at(days=9))
+    plan,_=s.change(ry['stays'],'stay_save',{'plan':{'child':'Mila','start':'2026-11-30','pattern':'g'*7+'h'*7,'time':'17:00','place':tr('Schule','School')},'to':[alex2]},'guest','o',['o'],[alex2],at(days=10)); send=lambda now:s.merge(y['stays'],deepcopy(s.outgoing(ry['stays'][plan['id']],now)),'host',['p'],[y['peers'][0]['id']],now)
+    send(at(days=10)); mine=y['stays'][plan['id']]; s.change(y['stays'],'stay_answer',{'id':plan['id'],'v':mine['next']['v'],'yes':True},'host','p',['p'],[y['peers'][0]['id']],at(days=9)); s.merge(ry['stays'],deepcopy(s.outgoing(mine,at(days=9))),'guest',['o'],[alex2],at(days=9)); send(at(days=9))
     for text in (tr('Kuscheltier','Cuddly toy'),tr('Turnbeutel','Gym bag')): s.change(ry['stays'],'stay_item',{'id':plan['id'],'text':text},'guest','o',['o'],[alex2],at(days=8))
     s.change(ry['stays'],'stay_swap',{'id':plan['id'],'swap':{'from':'2026-12-24','to':'2026-12-25','us':True,'note':tr('Heiligabend bei den Großeltern?','Christmas Eve at the grandparents?')}},'guest','o',['o'],[alex2],at(hours=3)); send(at(hours=3))
     # A list of both homes.

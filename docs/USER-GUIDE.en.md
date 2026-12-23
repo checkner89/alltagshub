@@ -871,19 +871,30 @@ Only the household that invites has to be reachable from outside, for example wi
 
 You can pause, change or end every share. When you end it, everything from it is deleted over there. After half a year Alltagshub asks whether it is still right. **History of your shares** shows when you changed what.
 
-**Being told:** For medicines, **When am I told?** sets whether and when you get a notification, for example one hour after the planned time. The phone never says which medicine it is about. At night the quiet hours from your reminders apply, a call for help always comes through.
+**Being told:** For medicines, **When am I told?** sets whether and when you get a notification, for example one hour after the planned time. The phone never says which medicine it is about. At night the quiet hours from your reminders apply. A call for help also comes through during quiet hours, as long as both households are connected.
 
 **Planning together:**
 
 - **Shared list:** For shopping or tasks, separate from your own shopping list. For tasks you enter who takes care of them and by when. One tap copies open items to your shopping list.
-- **Care plan:** Choose a rhythm, such as one week here and one week there, and adjust single days. The plan only counts once the other household agrees. It includes time and place of the handover, a packing list and swap suggestions for single days. You get a notification the day before a handover.
+- **Care plan:** Choose a rhythm, such as one week here and one week there, and adjust single days. The plan only counts once the other household agrees and the answer has arrived on both sides. It includes time and place of the handover, a packing list and swap suggestions for single days. You get a notification the day before a handover.
 - **Messages:** Every connection comes with a conversation between the households. A group can also include several households. Everyone is asked first whether they want to take part. The household that creates the group passes the messages on.
 
 ![Care plan with handovers and packing list](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected-family.png)
 
-**Without a connection:** If internet or power fails, Alltagshub shows "Unknown" instead of "open", so nobody thinks something was forgotten. Messages and changes go out as soon as the connection is back.
+**When answers cross:** If one household withdraws a proposal while the other one is agreeing to it, the previous plan stays in place on both sides. Both see a note and can make the proposal once more with **Suggest again**.
 
-**Privacy:** If you connect households, the data you share goes encrypted to that household. The people you chose see it there. Whoever runs Home Assistant in the other home could technically look into the stored data. So only share with people you trust. If you disconnect, what the other household shared is deleted as soon as it hears about it.
+![Without a connection: one answer is waiting, for another swap the answers crossed](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected-unsure.png)
+
+**Without a connection:** Every connection shows under **Last sync** when you last heard from each other. If internet or power fails, the page shows it right away, or within three minutes if the line breaks unnoticed. What has been due since then says "Unknown". What was already open before says "Last seen open". So nobody thinks something was forgotten. If in doubt, ask.
+
+- **Notifications on the phone** wait five minutes after a break, so that not every short outage sends one. The page itself does not wait.
+- **Messages and changes** go out as soon as the connection is back.
+- **A call for help** to the other household needs a connection. If it returns within 30 minutes, the call is still delivered, after that it is not. The phones in your own household ring anyway. So never rely on the other household alone.
+- **Sync afresh** appears when the other household could not take over a list or a plan. One tap sends the whole state again.
+
+**No longer taking part:** Clear your check mark under **Who takes part?**. Alltagshub first shows what ends with it: your shares, plus lists and plans that nobody else in your home uses. After that you see nothing from the other household, and what you shared disappears there. If the other household cannot be reached right now, that happens there at the next contact. If you take part again later, you start afresh. Old shares and conversations do not come back.
+
+**Privacy:** If you connect households, the data you share goes encrypted to that household. The people you chose see it there. Whoever runs Home Assistant in the other home could technically look into the stored data. So only share with people you trust. If you disconnect, everything from the connection is deleted in your home right away: shares, lists, plans, conversations and names. Only what is needed for the goodbye remains, for 30 days at most. The other household deletes its part as soon as it hears about it.
 
 **Backup:** Connections and messages are part of the Home Assistant backup, but not of the Alltagshub export. Do not restore a backup to a second device while the first one is still running.
 

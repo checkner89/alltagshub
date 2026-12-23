@@ -41,6 +41,7 @@ VERSION='0.90.0'
 WAITS=(5,15,60,300)
 MAX_GUESTS=20
 HELLO_SECONDS=10
+HEARD_SECONDS=100
 PER_MINUTE=400
 PAIR_TRIES=20
 CALENDAR_SECONDS=900
@@ -64,7 +65,7 @@ def client(private):
 
 class Line:
     """One open connection to one home."""
-    def __init__(self,lid,ws,session): self.lid,self.ws,self.session=lid,ws,session; self.lock=asyncio.Lock(); self.shares=''; self.info=''; self.queued=set(); self.introduced=self.greeted=False; self.count=0; self.minute=0; self.parts={}; self.fetching=False
+    def __init__(self,lid,ws,session): self.lid,self.ws,self.session=lid,ws,session; self.lock=asyncio.Lock(); self.shares=''; self.info=''; self.queued=set(); self.introduced=self.greeted=False; self.count=0; self.minute=0; self.parts={}; self.fetching=False; self.flushing=asyncio.Lock()
     async def send(self,message):
         async with self.lock:
             if not self.ws.closed: await self.ws.send_bytes(self.session.seal(message))
@@ -77,7 +78,7 @@ class Line:
 class LinkService:
     def __init__(self,hass,rt):
         self.hass,self.rt=hass,rt; self.lines={}; self.dialers={}; self.wake={}; self.invites=links.Invites(); self.listeners={}; self.guests=0
-        self.tries=[]; self.events={}; self.events_at={}; self.errors={}; self.stop_buttons=None; self.watched=(); self.closed=False; self.open=set(); self.files=None
+        self.tries=[]; self.events={}; self.events_at={}; self.errors={}; self.heard={}; self.stop_buttons=None; self.watched=(); self.closed=False; self.open=set(); self.files=None
 
     # ---- basics --------------------------------------------------------------------------------
     @property
@@ -86,6 +87,12 @@ class LinkService:
     def chat(self): return self.rt['messages']
     def enabled(self): return not self.closed and self.hass.data.get(DOMAIN) is self.rt and preferences(self.rt['data'])['connected_enabled']
     def online(self): return {k for k,x in self.lines.items() if x.greeted}
+    def fresh(self):
+        """Homes that were really heard just now. A line that broke without a word looks open for a while."""
+        edge=dt_util.utcnow()-timedelta(seconds=HEARD_SECONDS); return {k for k in self.online() if self.heard.get(k,edge)>edge}
+    def contact(self,link):
+        """The connection with the moment the other home was last heard, newer than what is written down."""
+        heard=self.heard.get(link['id']); return link if heard is None or link['last'] and links.moment(link['last'])>=heard.replace(microsecond=0) else {**link,'last':links.stamp(heard)}
     def names(self): return people_names(self.rt['data'])
     def spawn(self,coro,name):
         task=self.hass.async_create_background_task(coro,name); self.open.add(task); task.add_done_callback(self.open.discard); return task
@@ -128,9 +135,13 @@ class LinkService:
 
     # ---- lifecycle -----------------------------------------------------------------------------
     def start(self):
-        self.refresh(); self.watch_buttons()
+        self.spawn(self.tidy_ended(),'alltagshub ended links'); self.refresh(); self.watch_buttons()
         async def tidy(): await self.hass.async_add_executor_job((await self.storage()).sweep,messages.files(self.chat))
         if messages.files(self.chat): self.spawn(tidy(),'alltagshub message files')
+
+    async def tidy_ended(self):
+        async with self.rt['lock']:
+            store=deepcopy(self.store); links.tidy_ended(store,dt_util.now()); await self.commit(store)
 
     async def storage(self):
         """The folder for photos and voice messages. It only exists once somebody sent one."""
@@ -177,22 +188,20 @@ class LinkService:
         if self.hass.data.get(DOMAIN) is not self.rt: return
         clock=dt_util.now(); jobs=[]; again=[]; handover=[]
         async with self.rt['lock']:
-            store,chat=deepcopy(self.store),deepcopy(self.chat); prefs=preferences(self.rt['data']); names=self.names()
+            store,chat=deepcopy(self.store),deepcopy(self.chat); prefs=preferences(self.rt['data']); names=self.names(); links.tidy_ended(store,clock)
             if prefs['messages_enabled'] or prefs['connected_enabled']:
                 messages.sync(chat,await self.chat_people(),names,self.link_rooms(store))
                 for room in chat['rooms'].values(): messages.prune_room(room,clock)
             if prefs['connected_enabled']:
-                links.tidy_people(store,names); services=care_services(self.hass,self.rt['data'])
+                links.tidy_people(store,names,clock); services=care_services(self.hass,self.rt['data'])
                 for link in list(store['links'].values()):
-                    if link['id'] in self.online(): link['last']=links.stamp(clock)
+                    link['last']=self.contact(link)['last']
                     for late in links.expire(link,clock):
                         if late['m'].get('t')=='msg': messages.mark(chat,late['m']['id'],'failed',link['id'])
-                    old=links.moment(link['ended'] or link['created'])
-                    if link['state']=='ended' and dt_util.utcnow()-old>timedelta(days=links.FAREWELL_DAYS) or link['state']=='pending' and dt_util.utcnow()-old>timedelta(hours=links.PENDING_HOURS): del store['links'][link['id']]; continue
                     for plan in link['stays'].values():
                         found=stays.tomorrow(plan,clock)
-                        if found: handover.append((links.title(link),plan,found,found['who']==stays.SIDES[link['role']]))
-                jobs=links.due_messages(store,clock,self.online(),services); again=links.repeats(store,clock)
+                        if found: handover.append((links.title(link),{**plan,'mine':self.here(link,plan['mine'])},found,found['who']==stays.SIDES[link['role']]))
+                jobs=links.due_messages(store,clock,self.fresh(),services); again=links.repeats(store,clock)
             # Signs of life alone are written down only every few minutes.
             plain=lambda s:{**s,'links':{k:{**x,'last':''} for k,x in s['links'].items()}}
             if plain(store)!=plain(self.store) or clock.minute%5==0: await self.commit(store,chat)
@@ -217,6 +226,10 @@ class LinkService:
             await line.send({'t':'ping'})
             if line.info!=self.info_mark(self.store['links'][lid]): await self.greet(line)
             await self.flush(lid)
+
+    def here(self,link,people):
+        """Checked again before every message: only people who take part at this moment."""
+        return [p for p in people if p in link['members']]
 
     def phones(self,people):
         """Each phone once, also when two people share it."""
@@ -281,7 +294,7 @@ class LinkService:
         try:
             async for frame in line.ws:
                 if frame.type is not WSMsgType.BINARY: break
-                message=line.session.open(frame.data)
+                message=line.session.open(frame.data); self.heard[line.lid]=dt_util.utcnow()
                 if line.busy(): break
                 if not line.greeted:
                     # Only a message in the right key proves the other side. Now it may replace an older line.
@@ -306,8 +319,14 @@ class LinkService:
 
     async def flush(self,lid,everything=False):
         """Sends what changed: the current picture of all shares, then the waiting messages."""
-        line=self.lines.get(lid); link=self.store['links'].get(lid)
-        if line is None or not line.greeted or link is None or link['state']!='active': return
+        line=self.lines.get(lid)
+        if line is None or not line.greeted: return
+        # One after the other, so that nothing overtakes a picture that was made before it.
+        async with line.flushing: await self.flush_now(line,everything)
+
+    async def flush_now(self,line,everything):
+        lid=line.lid; link=self.store['links'].get(lid)
+        if link is None or link['state']!='active': return
         await self.read_calendars(link)
         async with self.rt['lock']:
             link=self.store['links'].get(lid)
@@ -316,7 +335,15 @@ class LinkService:
             if everything or mark!=line.shares:
                 store=deepcopy(self.store); mine=store['links'][lid]; mine['sent']=max(mine['sent']+1,int(dt_util.utcnow().timestamp()*1000)); send={'t':'shares','n':mine['sent'],'rows':rows}; await self.commit(store); line.shares=mark
             await self.tell_circles(lid)
-            waiting=[dict(x) for x in self.store['links'][lid]['outbox'] if x['id'] not in line.queued]; line.queued.update(x['id'] for x in waiting)
+            waiting=[]
+            if any(x['id'] not in line.queued for x in self.store['links'][lid]['outbox']):
+                store=deepcopy(self.store); mine=store['links'][lid]; clock=dt_util.now()
+                for x in [x for x in mine['outbox'] if x['id'] not in line.queued]:
+                    # Plans and lists are written down as they are now, not as they were when somebody changed them.
+                    message=links.render(mine,x['m'],clock); line.queued.add(x['id'])
+                    if message is None: links.confirm(mine,[x['id']])
+                    else: waiting.append({'id':x['id'],'m':message})
+                await self.commit(store)
         if send: await line.send(send)
         for x in waiting: await line.send({'t':'q','id':x['id'],'m':x['m']})
         if self.wanted(lid): self.spawn(self.fetch(lid),'alltagshub message files')
@@ -429,12 +456,22 @@ class LinkService:
                 elif kind=='got':
                     ids=message.get('ids')
                     for x in links.confirm(link,ids if isinstance(ids,list) else []):
+                        links.answered(link,x['m'],True)
                         if x['m'].get('t')=='msg': messages.mark(chat,x['m']['id'],'sent',lid)
+                elif kind=='no':
+                    # The other home could not take it over. It must not look as if it had arrived.
+                    ids=message.get('ids')
+                    for x in links.confirm(link,ids if isinstance(ids,list) else []):
+                        links.answered(link,x['m'],False)
+                        if x['m'].get('t')=='msg': messages.mark(chat,x['m']['id'],'failed',lid)
                 elif kind=='q' and links.ident(message.get('id')) and isinstance(message.get('m'),dict):
                     answer={'t':'got','ids':[message['id']]}
-                    if links.first_time(link,message['id']):
-                        try: after=await self.take(store,chat,link,message['m'],clock)
-                        except (ValueError,TypeError,KeyError,AttributeError): _LOGGER.debug('Alltagshub ignored an unreadable message from a connected household')
+                    if message['id'] not in link['seen']:
+                        try: after=await self.take(store,chat,link,message['m'],clock); links.first_time(link,message['id'])
+                        except (ValueError,TypeError,KeyError,AttributeError):
+                            # Said so, and nothing of it stays: confirmed is only what was really taken over.
+                            _LOGGER.debug('Alltagshub could not take over a message from a connected household')
+                            answer={'t':'no','ids':[message['id']]}; after=[]; store,chat=deepcopy(self.store),deepcopy(self.chat); store['links'][lid]['last']=links.stamp(clock)
             await self.commit(store,chat)
         if answer: await line.send(answer)
         if greet: await self.greet(line)
@@ -462,16 +499,17 @@ class LinkService:
                     for other,_ in links.help_links(store,who,clock):
                         if other['id']!=lid: links.enqueue(other,{'t':'help_state','call':token,'coming':updated['help'][who]['coming'],'kind':updated['help'][who]['kind']},clock,links.HELP_MINUTES)
             return []
+        if kind=='seen': links.take_seen(link,message); return []
         if kind=='stay':
             mine=[p for x in message.get('to',[]) if isinstance(x,str) and (p:=links.person_of(link,x))]; frm=message.get('from')
-            plan,news=stays.merge(link['stays'],message.get('plan'),link['role'],mine,[frm] if frm in peers else [],clock)
-            if news=='send': links.enqueue(link,self.stay_message(link,plan,''),clock,60*24*30)
-            return [self.push_stay(links.title(link),deepcopy(plan),news)] if plan and news not in ('','send') else []
+            told,news,again=stays.merge(link['stays'],message.get('plan'),link['role'],mine,[frm] if frm in peers else [],clock)
+            links.reply(link,'stays',message['plan'],again,clock)
+            return [self.push_stay(links.title(link),{'id':told['id'],'mine':self.here(link,told['mine'])},news),self.push_links([lid])] if news else [self.push_links([lid])]
         if kind=='list':
             mine=[p for x in message.get('to',[]) if isinstance(x,str) and (p:=links.person_of(link,x))]; frm=message.get('from')
-            row,news=link_lists.merge(link['lists'],message.get('list'),link['role'],mine,[frm] if frm in peers else [],clock)
-            if news=='send': links.enqueue(link,self.list_message(link,row,''),clock,60*24*30)
-            return [self.push_list(links.title(link),deepcopy(row),news)] if row and news not in ('','send') else []
+            told,news,again=link_lists.merge(link['lists'],message.get('list'),link['role'],mine,[frm] if frm in peers else [],clock)
+            links.reply(link,'lists',message['list'],again,clock)
+            return [self.push_list(links.title(link),{'id':told['id'],'name':told['name'],'mine':self.here(link,told['mine'])},news),self.push_links([lid])] if news else [self.push_links([lid])]
         if not preferences(self.rt['data'])['messages_enabled']: return []
         messages.sync(chat,await self.chat_people(),names,self.link_rooms(store))
         if kind=='circle':
@@ -576,7 +614,7 @@ class LinkService:
 
     def help_far(self,clock):
         """People whose call also goes to another home."""
-        return {s['person'] for link in self.store['links'].values() if link['state']=='active' for s in link['shares'].values() if s['kind']=='help' and not links.is_paused(s,clock)} if self.enabled() else set()
+        return {s['person'] for link in self.store['links'].values() for s in links.given(link,clock) if s['kind']=='help'} if self.enabled() else set()
 
     async def help_told(self,person,token,**fields):
         """Lets the other homes know that somebody answered or that all is well again."""
@@ -649,7 +687,8 @@ class LinkService:
 
     async def push_stay(self,home,plan,news):
         texts={'plan':('Neuer Vorschlag für den Betreuungsplan','New proposal for the care plan'),'plan_yes':('Der Betreuungsplan ist bestätigt','The care plan is confirmed'),'plan_no':('Der Vorschlag für den Betreuungsplan wurde abgelehnt','The proposal for the care plan was declined'),
-            'swap':('Anfrage für einen Tausch','Request for a swap'),'swap_yes':('Der Tausch ist bestätigt','The swap is confirmed'),'swap_no':('Der Tausch wurde abgelehnt','The swap was declined'),'plan_gone':('Der Betreuungsplan wurde beendet','The care plan was ended')}.get(news)
+            'swap':('Anfrage für einen Tausch','Request for a swap'),'swap_yes':('Der Tausch ist bestätigt','The swap is confirmed'),'swap_no':('Der Tausch wurde abgelehnt','The swap was declined'),'plan_gone':('Der Betreuungsplan wurde beendet','The care plan was ended'),
+            'clash':('Eure Antworten haben sich überschnitten. Es gilt der bisherige Plan, bitte stimmt euch neu ab','Your answers crossed. The previous plan still counts, please agree again')}.get(news)
         if not texts: return
         languages=person_languages(self.hass,self.rt['data'])
         for person,service in self.phones(plan['mine']): await care_push(self.hass,service,home,tx(languages.get(person,'en'),*texts),{'tag':'alltagshub-stay-'+plan['id']})
@@ -665,14 +704,12 @@ class LinkService:
         languages=person_languages(self.hass,self.rt['data'])
         for person,service in self.phones(people): await care_push(self.hass,service,home,tx(languages.get(person,'en'),'Einladung in die Gruppe ','Invitation to the group ')+name,{'tag':'alltagshub-circle','url':'/haushalt_planer','clickAction':'/haushalt_planer'})
 
-    def list_message(self,link,row,person): return {'t':'list','list':link_lists.outgoing(row),'to':list(row['to']),'from':links.member_id(link,person) or next((x['id'] for x in link['members'].values()),'')}
-    def stay_message(self,link,plan,person): return {'t':'stay','plan':stays.outgoing(plan),'to':list(plan['to']),'from':links.member_id(link,person) or next((x['id'] for x in link['members'].values()),'')}
 
     # ---- calendars -----------------------------------------------------------------------------
     async def read_calendars(self,link,force=False):
         """Events this account may read. Anything somebody hid from anyone never leaves the house."""
         for share in list(link['shares'].values()):
-            if share['kind']!='calendar' or not force and monotonic()-self.events_at.get(share['id'],-1e9)<CALENDAR_SECONDS: continue
+            if share['kind']!='calendar' or share.get('by') not in link['members'] or not force and monotonic()-self.events_at.get(share['id'],-1e9)<CALENDAR_SECONDS: continue
             self.events_at[share['id']]=monotonic(); opts=share['options']; user=await self.hass.auth.async_get_user(share['owner'])
             if not policy.valid_user(user) or policy.profile_for(self.rt['policy'],user)['role'] in policy.RESTRICTED: self.events.pop(share['id'],None); continue
             zone=dt_util.get_default_time_zone(); start=dt_util.now().date(); end=start+timedelta(days=opts['days']); rows=[]; good=True
@@ -780,12 +817,12 @@ MEMBER_ACTIONS=('read','member','share_save','share_pause','share_ok','share_end
 async def connected_view(service,user,person,admin,unlocked):
     hass,rt=service.hass,service.rt; clock=dt_util.now(); names=service.names(); adults=await share_people(hass,rt); store=service.store; data=rt['data']
     mine=[m for m in rt['care']['medicines'] if m['owner']==user.id or person and m['person']==person] if preferences(data)['medicine_enabled'] else []
-    out={'links':[links.view(store,x,user.id,person,adults,names,clock,x['id'] in service.online(),admin)|{'error':service.errors.get(x['id'],'') if x['id'] not in service.online() else ''} for x in store['links'].values() if x['state']!='ended'],
+    out={'links':[links.view(store,service.contact(x),user.id,person,adults,names,clock,x['id'] in service.fresh(),admin)|{'error':service.errors.get(x['id'],'') if x['id'] not in service.online() else ''} for x in store['links'].values() if x['state']!='ended'],
         'person':person,'people':[{'id':p['id'],'name':p['name'],'mine':links.may_decide(p['id'],person,adults)} for p in data['people']],'phones':sorted(care_services(hass,data)),
         'medicines':[{'id':m['id'],'person':m['person'],'name':m['name'],'own':m['owner']==user.id} for m in mine],'callers':sorted(service.help_people()),
         'messages':preferences(data)['messages_enabled'],'now':links.stamp(clock),'admin':admin}
     if admin:
-        invite=next(iter(service.invites.live(dt_util.utcnow())),None); out['notes']=[dict(x) for x in store['notes']]; out['unlocked']=unlocked; out['self']={**service.own_address(),'name':next((x['self_name'] for x in reversed(store['links'].values())),'') or ('' if hass.config.location_name in ('Home','Zuhause') else hass.config.location_name)}
+        invite=next(iter(service.invites.live(dt_util.utcnow())),None); out['notes']=[dict(x) for x in store['notes']]; out['unlocked']=unlocked; out['self']={**service.own_address(),'name':next((x['self_name'] for x in reversed(store['links'].values()) if x['self_name']),'') or ('' if hass.config.location_name in ('Home','Zuhause') else hass.config.location_name)}
         if invite and unlocked:
             text=crypto.pack_invite(invite['url'],invite['code'],invite['public'])
             out['invite']={'id':invite['id'],'url':invite['url'],'code':crypto.show_code(invite['code']),'text':text,'until':links.stamp(invite['until']),'qr':await hass.async_add_executor_job(qr_png,text)}
@@ -835,7 +872,14 @@ async def ws_connected(hass,connection,msg):
                     elif action=='disconnect':
                         if payload.get('confirmation')!='DISCONNECT_HOUSEHOLD': raise ValueError('Bestätigung fehlt.')
                         links.end(store,link,clock); messages.drop_link(chat,lid); greet=True
-                    elif action=='member': links.set_member(link,payload.get('person'),payload.get('on') is True,person,adults,names); greet=True
+                    elif action=='member':
+                        who=payload.get('person'); greet=True; touched=lid
+                        if payload.get('on') is True: links.join(link,who,person,adults,names); messages.sync(chat,await service.chat_people(),names,service.link_rooms(store)); messages.join_link(chat,lid,who,clock)
+                        else:
+                            if who not in names or not links.may_decide(who,person,adults): raise ValueError('Das entscheidet jede Person selbst.')
+                            if payload.get('confirmation')!='LEAVE_HOUSEHOLD': raise ValueError('Bestätigung fehlt.')
+                            places=messages.leave_link(chat,lid,who); links.leave(store,link,who,own,clock)
+                            link['outbox']=[x for x in link['outbox'] if (x['m'].get('circle'),x['m'].get('key')) not in places]
                     elif action=='share_save':
                         raw=payload.get('share') if isinstance(payload.get('share'),dict) else {}
                         if raw.get('kind') in ('care','help') and not payload.get('id') and not (raw.get('person') in names and links.may_decide(raw['person'],person,adults)): raise ValueError('Das entscheidet jede Person selbst.')
@@ -853,13 +897,13 @@ async def ws_connected(hass,connection,msg):
                     elif action in stays.ACTIONS:
                         if not links.member_id(link,person): raise ValueError('Bitte mach zuerst bei dieser Verbindung mit.')
                         plan,news=stays.change(link['stays'],action,payload,link['role'],person,list(link['members']),[x['id'] for x in link['peers']],clock); touched=lid
-                        if action!='stay_people': links.enqueue(link,service.stay_message(link,plan,person),clock,60*24*30)
+                        if action not in ('stay_people','stay_seen'): links.queue(link,'stays',plan['id'],links.member_id(link,person),clock,action=='stay_sync')
                         if action=='stay_save' and not payload.get('id'): extra={'plan':plan['id']}
                     elif action in link_lists.ACTIONS:
                         if not links.member_id(link,person): raise ValueError('Bitte mach zuerst bei dieser Verbindung mit.')
                         service.needs(store,[lid],'list')
                         row,news=link_lists.change(link['lists'],action,payload,link['role'],person,own,list(link['members']),[x['id'] for x in link['peers']],clock); touched=lid
-                        if action!='list_people': links.enqueue(link,service.list_message(link,row,person),clock,60*24*30)
+                        if action!='list_people': links.queue(link,'lists',row['id'],links.member_id(link,person),clock,action=='list_sync')
                         if action=='list_save' and not payload.get('id'): extra={'list':row['id']}
                 messages.sync(chat,await service.chat_people(),names,service.link_rooms(store)); await service.commit(store,chat)
         if greet: service.tell_all(); service.refresh(); [x.set() for x in service.wake.values()]

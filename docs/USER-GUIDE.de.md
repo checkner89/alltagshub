@@ -871,19 +871,30 @@ Nur der Haushalt, der einlädt, muss von außen erreichbar sein, zum Beispiel mi
 
 Jede Freigabe kannst du pausieren, ändern oder beenden. Beim Beenden wird drüben alles daraus gelöscht. Nach einem halben Jahr fragt Alltagshub, ob sie noch passt. **Verlauf deiner Freigaben** zeigt, wann du was geändert hast.
 
-**Bescheid bekommen:** Bei den Medikamenten legst du unter **Wann bekomme ich Bescheid?** fest, ob und wann du eine Mitteilung bekommst, zum Beispiel eine Stunde nach der geplanten Zeit. Auf dem Handy steht nie, um welches Medikament es geht. Nachts gilt die Ruhezeit aus deinen Erinnerungen, ein Hilferuf kommt immer.
+**Bescheid bekommen:** Bei den Medikamenten legst du unter **Wann bekomme ich Bescheid?** fest, ob und wann du eine Mitteilung bekommst, zum Beispiel eine Stunde nach der geplanten Zeit. Auf dem Handy steht nie, um welches Medikament es geht. Nachts gilt die Ruhezeit aus deinen Erinnerungen. Ein Hilferuf kommt auch während der Ruhezeit an, solange beide Haushalte verbunden sind.
 
 **Gemeinsam planen:**
 
 - **Gemeinsame Liste:** Für Einkauf oder Aufgaben, getrennt von eurer eigenen Einkaufsliste. Bei Aufgaben tragt ihr ein, wer sich kümmert und bis wann. Offenes übernimmst du mit einem Tipp auf eure Einkaufsliste.
-- **Betreuungsplan:** Wählt einen Rhythmus, etwa eine Woche hier und eine Woche dort, und passt einzelne Tage an. Der Plan gilt erst, wenn der andere Haushalt zustimmt. Dazu gehören Uhrzeit und Ort der Übergabe, eine Packliste und Tauschvorschläge für einzelne Tage. Am Tag vor einer Übergabe kommt eine Mitteilung.
+- **Betreuungsplan:** Wählt einen Rhythmus, etwa eine Woche hier und eine Woche dort, und passt einzelne Tage an. Der Plan gilt erst, wenn der andere Haushalt zustimmt und die Zusage bei beiden angekommen ist. Dazu gehören Uhrzeit und Ort der Übergabe, eine Packliste und Tauschvorschläge für einzelne Tage. Am Tag vor einer Übergabe kommt eine Mitteilung.
 - **Nachrichten:** Mit jeder Verbindung gibt es ein Gespräch zwischen den Haushalten. Eine Gruppe kann auch mehrere Haushalte umfassen. Alle werden zuerst gefragt, ob sie mitmachen möchten. Der Haushalt, der die Gruppe anlegt, gibt die Nachrichten weiter.
 
 ![Betreuungsplan mit Übergaben und Packliste](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected-family.png)
 
-**Ohne Verbindung:** Fällt Internet oder Strom aus, zeigt Alltagshub „Unbekannt“ statt „offen“. So glaubt niemand, es sei etwas vergessen worden. Nachrichten und Änderungen gehen raus, sobald die Verbindung wieder da ist.
+**Wenn sich Antworten überschneiden:** Zieht ein Haushalt einen Vorschlag zurück, während der andere gerade zustimmt, gilt auf beiden Seiten der bisherige Plan. Beide sehen einen Hinweis und können den Vorschlag mit **Neu vorschlagen** noch einmal stellen.
 
-**Datenschutz:** Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt. Dort sehen sie die Personen, die du ausgewählt hast. Wer im anderen Haushalt Home Assistant betreut, könnte technisch in die gespeicherten Daten schauen. Teile also nur mit Menschen, denen du vertraust. Trennst du die Verbindung, wird gelöscht, was der andere Haushalt geteilt hat, sobald er davon erfährt.
+![Ohne Verbindung: eine Zusage wartet, bei einem anderen Tausch haben sich die Antworten überschnitten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected-unsure.png)
+
+**Ohne Verbindung:** Bei jeder Verbindung steht unter **Letzter Abgleich**, wann ihr zuletzt voneinander gehört habt. Fällt Internet oder Strom aus, zeigt Alltagshub das auf der Seite sofort an, bei einer unbemerkt abgebrochenen Leitung nach höchstens drei Minuten. Was seitdem fällig war, steht auf „Unbekannt“. Was schon vorher offen war, steht auf „Zuletzt offen“. So glaubt niemand, es sei etwas vergessen worden. Frag im Zweifel nach.
+
+- **Mitteilungen aufs Handy** warten nach einem Abbruch fünf Minuten, damit nicht jede kurze Störung eine Mitteilung auslöst. Die Seite selbst wartet nicht.
+- **Nachrichten und Änderungen** gehen raus, sobald die Verbindung wieder da ist.
+- **Ein Hilferuf** in den anderen Haushalt braucht eine Verbindung. Kommt sie innerhalb von 30 Minuten zurück, wird er noch zugestellt, danach nicht mehr. Die Handys in eurem eigenen Haushalt klingeln trotzdem. Verlasst euch deshalb nie nur auf den anderen Haushalt.
+- **Neu abgleichen** erscheint, wenn der andere Haushalt eine Liste oder einen Plan nicht übernehmen konnte. Ein Tipp schickt den ganzen Stand noch einmal.
+
+**Nicht mehr mitmachen:** Nimm unter **Wer macht mit?** den Haken bei dir heraus. Alltagshub zeigt dir vorher, was damit endet: deine Freigaben, dazu Listen und Pläne, die sonst niemand bei euch nutzt. Danach siehst du nichts mehr aus dem anderen Haushalt, und dort verschwindet, was du geteilt hast. Ist der andere Haushalt gerade nicht erreichbar, geschieht das dort beim nächsten Kontakt. Machst du später wieder mit, fängst du neu an. Alte Freigaben und Gespräche kommen nicht zurück.
+
+**Datenschutz:** Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt. Dort sehen sie die Personen, die du ausgewählt hast. Wer im anderen Haushalt Home Assistant betreut, könnte technisch in die gespeicherten Daten schauen. Teile also nur mit Menschen, denen du vertraust. Trennst du die Verbindung, wird bei euch sofort alles daraus gelöscht: Freigaben, Listen, Pläne, Gespräche und Namen. Übrig bleibt nur, was für die Abmeldung nötig ist, längstens 30 Tage. Im anderen Haushalt wird gelöscht, sobald er davon erfährt.
 
 **Datensicherung:** Verbindungen und Nachrichten stecken im Backup von Home Assistant, aber nicht im Export von Alltagshub. Spiele ein Backup nicht auf ein zweites Gerät ein, solange das erste noch läuft.
 

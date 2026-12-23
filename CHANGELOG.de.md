@@ -8,9 +8,9 @@ Nah beieinander, auch wenn die Familie in zwei Zuhause lebt: Verbindet zwei Allt
 
 ### Neu
 
-- **Verbundene Haushalte:** Verbindet zwei Alltagshubs an zwei Orten per Einladung, verschlüsselt und ohne Server dazwischen. Jede Person entscheidet, was das andere Zuhause sieht, und trennen könnt ihr jederzeit. Einschalten unter Einstellungen → Module.
-- **Medikamente:** Seht vom anderen Zuhause aus, ob eine Dosis genommen wurde, noch offen ist oder gerade nicht bekannt ist, weil die Verbindung fehlt. Ihr entscheidet, ob der Name des Medikaments zu sehen ist, und könnt freundlich erinnern.
-- **Betreuungsplan:** Zeigt, bei wem die Kinder wann sind, mit Übergabe, Packliste und Tauschvorschlägen. Angenommene Änderungen stehen in beiden Haushalten.
+- **Verbundene Haushalte:** Verbindet zwei Alltagshubs an zwei Orten per Einladung, verschlüsselt und ohne Server dazwischen. Jede Person entscheidet, was das andere Zuhause sieht, und ihr könnt jederzeit aussteigen oder trennen. Eure Freigaben enden dann sofort. Einschalten unter Einstellungen → Module.
+- **Medikamente:** Seht vom anderen Zuhause aus, ob eine Dosis genommen wurde, noch offen ist oder gerade nicht bekannt ist, weil die Verbindung fehlt. Der letzte Abgleich steht immer dabei. Ihr entscheidet, ob der Name des Medikaments zu sehen ist, und könnt freundlich erinnern.
+- **Betreuungsplan:** Zeigt, bei wem die Kinder wann sind, mit Übergabe, Packliste und Tauschvorschlägen. Angenommene Änderungen stehen in beiden Haushalten. Überschneiden sich eure Antworten, gilt der bisherige Plan, bis ihr euch neu einigt.
 - **Gemeinsame Listen:** Führt eine Einkaufs- oder Aufgabenliste zusammen mit dem anderen Zuhause.
 - **Nachrichten:** Ein Chat für euren Haushalt und für verbundene Haushalte, mit Fotos, Sprachnachrichten, Gruppen, schnellen Antworten und Suche. Nachrichten werden nach 90 Tagen gelöscht, auf Wunsch früher.
 - **Anzeige im Zimmer:** Zeigt neue Nachrichten groß und mit Knöpfen zum Antworten.
@@ -21,6 +21,7 @@ Nah beieinander, auch wenn die Familie in zwei Zuhause lebt: Verbindet zwei Allt
 
 - **Rezepte:** Das Suchfeld zeigt nicht mehr zwei Rahmen ineinander.
 - **Medikamente:** Medikamente in der Kinderansicht sind wieder richtig gestaltet.
+- **Sprachen:** Zeiträume wie 24. Dez. bis 25. Dez. sind jetzt in allen neun Sprachen vollständig übersetzt.
 
 ## 0.89.5
 

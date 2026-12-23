@@ -114,3 +114,9 @@ test('names and dates behind a known start stay, only the start is translated',(
   for(const own of ['Move to storage','In the garden','from Oma','until we meet again','Suggested by Oma'])assert.equal(d.translate(own),null,lang+': '+own);
  }
 });
+
+test('spans of days and of times use the right word in every language',()=>{
+ const day={fr:'jeu. 24 déc. au ven. 25 déc.',nl:'do 24 dec tot vr 25 dec',pl:'do',da:'til',es:'al',it:'al',sv:'till'},time={fr:'à',nl:'tot',pl:'do',da:'til',es:'a',it:'alle',sv:'till'};
+ for(const [lang,raw] of Object.entries({fr,nl,pl,da,es,it,sv})){const d=compile(raw),span=d.translate('Thu 24 Dec to Fri 25 Dec')||'';assert.doesNotMatch(span,/ to /,lang+': '+span);assert.ok(day[lang].includes(' ')?span===day[lang]:span.includes(' '+day[lang]+' '),lang+': '+span);
+  assert.equal(d.translate('17:00 to 18:30'),'17:00 '+time[lang]+' 18:30');assert.equal(d.translate('Alex to Kim'),null)}
+});

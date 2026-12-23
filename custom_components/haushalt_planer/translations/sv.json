@@ -259,7 +259,7 @@
     },
     "call_help": {
       "name": "Ropa på hjälp",
-      "description": "Ropar för en person precis som hjälpknappen på rumsskärmen: kontakternas telefoner, anslutna hem och valda enheter. Bra för en trådlös knapp vid sängen.",
+      "description": "Ropar för en person precis som hjälpknappen på rumsskärmen: kontakternas telefoner, anslutna hushåll och valda enheter. Bra för en trådlös knapp vid sängen.",
       "fields": {
         "person": {
           "name": "Person",

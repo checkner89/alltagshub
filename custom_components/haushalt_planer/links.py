@@ -16,13 +16,14 @@ import re
 import secrets
 from urllib.parse import urlsplit
 from uuid import uuid4
-from . import care,link_crypto as crypto,link_lists,stays
+from . import care,link_crypto as crypto,link_items,link_lists,stays
 
 KINDS=('care','help','calendar')
 MAX_LINKS=10
 MAX_SHARES=60
 MAX_PEOPLE=30
 MAX_OUTBOX=2000
+KEEP_MINUTES=60*24*365*5
 INVITE_MINUTES=15
 INVITE_TRIES=5
 PENDING_HOURS=48
@@ -131,13 +132,18 @@ class Invites:
 def connected(store): return [x for x in store['links'].values() if x['state']!='ended']
 
 
+FAREWELL=('id','role','url','private','key','peer','created','ended')
+
+
+def _blank(): return {'number':'','self_name':'','name':'','peer_name':'','me_ok':False,'peer_ok':False,'members':{},'peers':[],'shares':{},'inbox':{},'got':0,'sent':0,'outbox':[],'seen':[],'nudges':[],'stays':{},'lists':{},'log':[],'last':'','lost_told':'','info':{}}
+
+
 def add_link(store,role,url,private_net,private,peer,name,peer_name,now):
     """role: "host" waits to be dialled, "guest" dials."""
     if len(connected(store))>=MAX_LINKS: raise ValueError('Es sind schon zu viele Haushalte verbunden.')
     own=crypto.public_of(private); lid=crypto.link_id(own,peer)
-    store['links'][lid]={'id':lid,'role':role,'url':url,'private':private_net is True,'key':private,'peer':peer,'number':crypto.compare_number(own,peer),
-        'self_name':name,'name':'','peer_name':clip(peer_name,60) or 'Alltagshub','state':'pending','me_ok':False,'peer_ok':False,'created':stamp(now),'ended':'',
-        'members':{},'peers':[],'shares':{},'inbox':{},'got':0,'sent':0,'outbox':[],'seen':[],'nudges':[],'stays':{},'lists':{},'log':[],'last':'','lost_told':'','info':{}}
+    store['links'][lid]={**_blank(),'id':lid,'role':role,'url':url,'private':private_net is True,'key':private,'peer':peer,'number':crypto.compare_number(own,peer),
+        'self_name':name,'peer_name':clip(peer_name,60) or 'Alltagshub','state':'pending','created':stamp(now),'ended':''}
     return store['links'][lid]
 
 
@@ -157,11 +163,31 @@ def settle(link):
 def end(store,link,now):
     """Ends at once, without asking the other side. What came from there is gone here at once.
 
-    Only the key stays for a while, so that the other home hears of it when it is back online.
+    Only what is needed to say goodbye stays for a while, so that the other home hears of it when it
+    is back online: the key, the address and two dates. No name, no list, no plan.
     """
-    for key,empty in (('members',{}),('shares',{}),('inbox',{}),('stays',{}),('peers',[]),('outbox',[]),('nudges',[]),('seen',[]),('log',[])): link[key]=empty
-    link.update(state='ended',ended=stamp(now))
+    link['ended']=stamp(now); _strip(link)
     store['calls']={k:v for k,v in store['calls'].items() if v['link']!=link['id']}
+
+
+def _strip(link):
+    bare={**_blank(),**{k:link[k] for k in FAREWELL},'state':'ended'}
+    if link!=bare: link.clear(); link.update(bare)
+
+
+def tidy_ended(store,now):
+    """Runs at every start and every minute, also while connected households are switched off.
+
+    Ended connections keep nothing but the goodbye, whichever version ended them, and go after a while.
+    """
+    for lid,link in list(store['links'].items()):
+        old=moment(link['ended'] or link['created'])
+        if link['state']=='ended':
+            _strip(link)
+            if utc(now)-old>timedelta(days=FAREWELL_DAYS): del store['links'][lid]
+        elif link['state']=='pending' and utc(now)-old>timedelta(hours=PENDING_HOURS): del store['links'][lid]
+        else:
+            for part in ('stays','lists'): link[part]={k:x for k,x in link[part].items() if not stays.forgotten(x,now)}
 
 
 def forget(store,link,now,note=True):
@@ -179,12 +205,43 @@ def may_decide(person,own,adults):
     return bool(person) and (person==own or person not in adults)
 
 
-def set_member(link,person,on,own,adults,names):
+def join(link,person,own,adults,names):
+    """Starts from nothing, also for somebody who took part before: with a new id, so that no old share fits."""
     if person not in names or not may_decide(person,own,adults): raise ValueError('Das entscheidet jede Person selbst.')
-    if not on:
-        link['members'].pop(person,None); return
     if len(link['members'])>=MAX_PEOPLE: raise ValueError('Zu viele Personen.')
     link['members'].setdefault(person,{'id':secrets.token_hex(8),'child':person not in adults})
+
+
+def _given_up(link,person): return [s for s in link['shares'].values() if person in (s.get('by'),s['person'])]
+
+
+def _alone(link,part,person): return [x for x in link[part].values() if not x['gone'] and x['mine']==[person]]
+
+
+def leaving(link,person,names):
+    """What ends when this person stops taking part. Shown before they decide."""
+    return {'shares':[{'kind':s['kind'],'name':names.get(s['person'],'')} for s in _given_up(link,person)],
+        'plans':[(x['base'] or x['next'] or {'child':''})['child'] for x in _alone(link,'stays',person)],'lists':[x['name'] for x in _alone(link,'lists',person)]}
+
+
+def leave(store,link,person,name,now):
+    """Ends everything this person shared here and everything they could see from there, for good."""
+    mid=member_id(link,person)
+    for share in _given_up(link,person): end_share(link,share,name,now)
+    for part in ('stays','lists'):
+        for row in _alone(link,part,person): stays.close(row,now); queue(link,part,row['id'],'',now)
+        for row in link[part].values(): row['mine']=[p for p in row['mine'] if p!=person]
+    link['members'].pop(person,None)
+    if mid:
+        for sid,row in list(link['inbox'].items()):
+            row['to']=[x for x in row['to'] if x!=mid]; row['tell'].pop(mid,None); row['told']={k:v for k,v in row['told'].items() if not k.startswith(mid)}
+            if not row['to']: del link['inbox'][sid]
+        # What this person wrote and what is still waiting here does not go out any more.
+        link['outbox']=[x for x in link['outbox'] if x['m'].get('t') in SHARED or mid not in (x['m'].get('from'),x['m'].get('by'))]
+    for token,call in list(store['calls'].items()):
+        if call['link']!=link['id']: continue
+        call['to']=[p for p in call['to'] if p!=person]
+        if not call['to']: del store['calls'][token]
 
 
 def member_id(link,person): return link['members'].get(person,{}).get('id','')
@@ -193,14 +250,19 @@ def member_id(link,person): return link['members'].get(person,{}).get('id','')
 def person_of(link,mid): return next((p for p,x in link['members'].items() if x['id']==mid),'') if mid else ''
 
 
-def tidy_people(store,names):
+def tidy_people(store,names,now):
     """People who no longer exist take their place and their shares along."""
     for link in store['links'].values():
-        for person in [p for p in link['members'] if p not in names]: del link['members'][person]
-        for sid in [k for k,s in link['shares'].items() if s['person'] and s['person'] not in names]: del link['shares'][sid]
+        gone={p for p in [*link['members'],*(p for s in link['shares'].values() for p in (s.get('by'),s['person'])),*(p for part in ('stays','lists') for x in link[part].values() for p in x['mine'])] if p and p not in names}
+        for person in gone: leave(store,link,person,'',now)
 
 
 # ---- sharing: what leaves this home ----------------------------------------------------------
+
+def given(link,now):
+    """The shares that count at this moment. Somebody who does not take part shares nothing, whatever is stored."""
+    return [s for s in link['shares'].values() if link['state']=='active' and s.get('by') in link['members'] and not is_paused(s,now)]
+
 
 def is_paused(share,now): return share['paused']=='open' or bool(share['paused']) and moment(share['paused'])>utc(now)
 
@@ -240,12 +302,13 @@ def _log(link,share,what,by,now): link['log']=[*link['log'][-199:],{'at':stamp(n
 
 def save_share(link,payload,rid,user_id,own,name,now):
     if link['state']!='active': raise ValueError('Verbindung nicht gefunden.')
+    if not member_id(link,own): raise ValueError('Bitte mach zuerst bei dieser Verbindung mit.')
     old=own_share(link,rid,user_id) if rid else None
     fields=clean_share(payload,link,old)
-    if old: old.update(fields,reviewed=stamp(now)); _log(link,old,'changed',name,now); return old
+    if old: old.update(fields,by=own,reviewed=stamp(now)); _log(link,old,'changed',name,now); return old
     if len(link['shares'])>=MAX_SHARES: raise ValueError('Zu viele Freigaben.')
     if any(s['owner']==user_id and s['kind']==fields['kind'] and s['person']==fields['person'] for s in link['shares'].values()): raise ValueError('Diese Freigabe gibt es schon. Du kannst sie bearbeiten.')
-    share={'id':secrets.token_hex(12),'owner':user_id,'own':bool(own) and own==fields['person'],**fields,'paused':'','created':stamp(now),'reviewed':stamp(now)}
+    share={'id':secrets.token_hex(12),'owner':user_id,'by':own,'own':own==fields['person'],**fields,'paused':'','created':stamp(now),'reviewed':stamp(now)}
     link['shares'][share['id']]=share; _log(link,share,'started',name,now); return share
 
 
@@ -288,6 +351,7 @@ def outgoing(link,store,names,now,events=None,callers=()):
     """Everything this home currently shares over one connection, as one complete message."""
     rows=[]
     for share in link['shares'].values():
+        if share.get('by') not in link['members']: continue
         to=[x for x in share['to'] if any(p['id']==x for p in link['peers'])]
         if not to: continue
         row={'id':share['id'],'kind':share['kind'],'to':to,'name':names.get(share['person'],'') if share['person'] else ''}
@@ -305,8 +369,56 @@ def digest(value): return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_
 def enqueue(link,message,now,minutes):
     """Kept until the other side confirms it or it is no longer of use."""
     if link['state']!='active': return ''
-    rid=secrets.token_hex(12); link['outbox']=[*link['outbox'][-(MAX_OUTBOX-1):],{'id':rid,'until':stamp(now+timedelta(minutes=minutes)),'m':message}]
+    if len(link['outbox'])>=MAX_OUTBOX:
+        first=next((x for x in link['outbox'] if x['m'].get('t') not in SHARED),link['outbox'][0]); link['outbox']=[x for x in link['outbox'] if x is not first]
+    rid=secrets.token_hex(12); link['outbox']=[*link['outbox'],{'id':rid,'until':stamp(now+timedelta(minutes=minutes)),'m':message}]
     return rid
+
+
+SHARED=('stay','list','seen')
+PARTS={'stays':'stay','lists':'list'}
+
+
+def queue(link,part,rid,by,now,full=False):
+    """A plan or a list changed here. Only a note waits: the picture is made when it goes out, see render()."""
+    kind=PARTS[part]; old=[x for x in link['outbox'] if x['m'].get('t')==kind and x['m']['id']==rid]
+    link['outbox']=[x for x in link['outbox'] if x not in old]
+    enqueue(link,{'t':kind,'id':rid,'by':by,'full':full or any(x['m']['full'] for x in old)},now,KEEP_MINUTES)
+
+
+def queue_seen(link,part,row,now):
+    """Tells the other home how far its picture was taken over. It may then forget what was deleted."""
+    kind=PARTS[part]; link['outbox']=[x for x in link['outbox'] if (x['m'].get('t'),x['m'].get('of'),x['m'].get('id'))!=('seen',kind,row['id'])]
+    enqueue(link,{'t':'seen','of':kind,'id':row['id'],'n':row['seen']},now,KEEP_MINUTES)
+
+
+def reply(link,part,raw,again,now):
+    """After a picture arrived: the own one where the other home needs it, otherwise a short confirmation when it deleted something."""
+    row=link[part].get(raw['id'])
+    if again: queue(link,part,raw['id'],'',now)
+    elif row and not row['gone'] and any(isinstance(x,dict) and x.get('gone') is True for x in raw.get('items',{}).values()): queue_seen(link,part,row,now)
+
+
+def render(link,message,now):
+    """What really goes out. None when there is nothing left to tell."""
+    part=next((k for k,x in PARTS.items() if x==message.get('t')),'')
+    if not part: return message
+    row=link[part].get(message['id'])
+    if row is None: return None
+    rules=stays if part=='stays' else link_lists; frm=message['by'] if person_of(link,message['by']) else next((x['id'] for x in link['members'].values()),'')
+    return {'t':message['t'],{'stays':'plan','lists':'list'}[part]:rules.outgoing(row,now,message['full']),'to':list(row['to']),'from':frm}
+
+
+def answered(link,message,good):
+    """The other home took a plan or a list over, or could not."""
+    part=next((k for k,x in PARTS.items() if x==message.get('t')),''); row=link[part].get(message['id']) if part else None
+    if row: row['stuck']=not good
+
+
+def take_seen(link,message):
+    part=next((k for k,x in PARTS.items() if x==message.get('of')),''); row=link[part].get(message.get('id')) if part and isinstance(message.get('id'),str) else None
+    # Nobody can confirm a picture that was never sent.
+    if row and not row['gone'] and type(message.get('n')) is int and 0<message['n']<=row['n']: link_items.confirm(row,message['n'])
 
 
 def expire(link,now):
@@ -377,10 +489,12 @@ def take_shares(link,message,now):
     if not isinstance(rows,list): raise ValueError('invalid')
     for row in rows[:MAX_SHARES]:
         if not isinstance(row,dict) or not ident(row.get('id')) or row.get('kind') not in KINDS or row.get('state') not in ('ok','paused') or not isinstance(row.get('data'),dict) or not isinstance(row.get('to'),list): continue
-        old=link['inbox'].get(row['id'],{}); kind=row['kind']
+        old=link['inbox'].get(row['id'],{}); kind=row['kind']; to=[x for x in row['to'] if any(m['id']==x for m in link['members'].values())]
+        # Not for anybody who takes part here: it is not even kept.
+        if not to: continue
         data={} if row['state']=='paused' else _clean_care(row['data']) if kind=='care' else _clean_calendar(row['data']) if kind=='calendar' else {'ready':row['data'].get('ready') is True}
         plan=digest([[m['id'],m['name'],m['dose'],m['paused']] for m in data['meds']]+sorted({(d['m'],d['time']) for d in data['doses']})) if kind=='care' and data else old.get('plan','')
-        found[row['id']]={'id':row['id'],'kind':kind,'name':clip(row.get('name'),60),'to':[x for x in row['to'] if any(m['id']==x for m in link['members'].values())],'state':row['state'],'at':stamp(now),'data':data,
+        found[row['id']]={'id':row['id'],'kind':kind,'name':clip(row.get('name'),60),'to':to,'state':row['state'],'at':stamp(now),'data':data,
             'plan':plan,'changed':stamp(now) if old.get('plan') and plan!=old['plan'] else old.get('changed',''),'tell':{k:v for k,v in old.get('tell',{}).items() if person_of(link,k)},'told':old.get('told',{})}
     link['inbox']=found; link['got']=count
     return True
@@ -394,18 +508,24 @@ def set_tell(link,sid,person,value):
     row['tell'][mid]=dict(value)
 
 
+def last_contact(link,online):
+    """When the other home was last heard, or None while it is there. Nothing is waited for: from this
+    moment on nobody here knows what happens over there."""
+    return None if online else moment(link['last']) or moment(link['created'])
+
+
 def offline_since(link,now,online):
-    """When the line went down, or None while everything is fine."""
-    last=moment(link['last'])
-    return None if online or last is None or utc(now)-last<timedelta(minutes=STALE_MINUTES) else last
+    """The same for messages on the phone, which wait a few minutes: a short break is no news."""
+    last=last_contact(link,online)
+    return None if last is None or utc(now)-last<timedelta(minutes=STALE_MINUTES) else last
 
 
 def dose_state(dose,now,down):
-    """taken, skipped, next, open, or unknown when the line was down at that time."""
+    """taken, skipped, next or open. Without a connection: unknown, or last when it was open before."""
     if dose['status']!='open': return dose['status']
     due=moment(dose['due'])
     if due>utc(now): return 'next'
-    return 'unknown' if down is not None and due>=down else 'open'
+    return 'open' if down is None else 'unknown' if due>=down else 'last'
 
 
 def due_messages(store,now,online,services,quiet=lambda person:False):
@@ -429,7 +549,7 @@ def due_messages(store,now,online,services,quiet=lambda person:False):
                     age=(utc(now)-moment(dose['due'])).total_seconds()/60
                     if not 0<=age<=24*60: continue
                     state=dose_state(dose,now,down); key=mid+dose['m']+dose['due']
-                    if state=='open' and tell['open'] and age>=tell['open'] and age<=tell['open']+240 and once(key+'o'): jobs.append({**base,'type':'open','time':dose['time']})
+                    if state in ('open','last') and tell['open'] and age>=tell['open'] and age<=tell['open']+240 and once(key+'o'): jobs.append({**base,'type':state,'time':dose['time']})
                     if state=='skipped' and tell['skipped'] and age<=12*60 and once(key+'s'): jobs.append({**base,'type':'skipped','time':dose['time']})
                     if state=='unknown' and tell['lost']: lost.append((person,service,row['name']))
                 today=[d for d in row['data']['doses'] if d['day']==row['data']['day']]
@@ -453,6 +573,7 @@ def wording(job,lang,tx):
     """No medicine is ever named on the lock screen, only the person."""
     who=job['name'] or job['home']
     if job['type']=='open': return who,tx(lang,'Einnahme noch offen, geplant um ','Dose still open, planned for ')+job['time']
+    if job['type']=='last': return who,tx(lang,'Keine Verbindung. Die Einnahme war zuletzt noch offen, geplant um ','No connection. The dose was last seen open, planned for ')+job['time']
     if job['type']=='skipped': return who,tx(lang,'Einnahme ausgelassen, geplant um ','Dose skipped, planned for ')+job['time']
     if job['type']=='taken': return who,tx(lang,'Für heute ist alles genommen.','Everything has been taken today.')
     if job['type']=='low': return who,tx(lang,'Ein Medikament geht zur Neige.','A medicine is running low.')
@@ -473,8 +594,8 @@ def nudge(link,sid,person,name,now):
 
 def take_nudge(link,message,now):
     share=link['shares'].get(message.get('share')) if isinstance(message.get('share'),str) else None
-    if share is None or share['kind']!='care' or is_paused(share,now) or not share['options']['nudge'] or message.get('by') not in share['to']: return None
-    name=next((x['name'] for x in link['peers'] if x['id']==message['by']),'')
+    name=next((x['name'] for x in link['peers'] if x['id']==message.get('by')),'')
+    if share not in given(link,now) or share['kind']!='care' or not share['options']['nudge'] or not name or message['by'] not in share['to']: return None
     link['nudges']=[x for x in link['nudges'] if moment(x['at'])>utc(now)-timedelta(minutes=NUDGE_MINUTES) and x['person']!=share['person']][-20:]+[{'person':share['person'],'name':name,'at':stamp(now)}]
     return {'person':share['person'],'name':name}
 
@@ -486,7 +607,7 @@ def nudges_for(store,person,now): return [{'name':x['name'],'at':x['at']} for li
 
 def help_links(store,person,now):
     """Every connection that gets a call for help from this person."""
-    return [(link,share) for link in store['links'].values() if link['state']=='active' for share in link['shares'].values() if share['kind']=='help' and share['person']==person and not is_paused(share,now)]
+    return [(link,share) for link in store['links'].values() for share in given(link,now) if share['kind']=='help' and share['person']==person]
 
 
 def send_help(store,person,token,name,now):
@@ -560,19 +681,19 @@ def inbox_view(link,row,mid,now,down):
 
 
 def view(store,link,user_id,person,adults,names,now,online,admin):
-    """One connection as this account may see it."""
-    mid=member_id(link,person); down=offline_since(link,now,online); active=link['state']=='active'
+    """One connection as this account may see it. Without taking part that is the connection and nothing in it."""
+    mid=member_id(link,person); down=last_contact(link,online); active=link['state']=='active'; waiting={x['m']['id'] for x in link['outbox'] if x['m'].get('t') in ('stay','list')}
     return {'id':link['id'],'name':title(link),'own_name':link['name'],'peer_name':link['peer_name'],'state':link['state'],'me_ok':link['me_ok'],'peer_ok':link['peer_ok'],'online':online,'since':stamp(down) if down else '','last':link['last'],
         'skew':abs(link['info'].get('skew',0))>120,'version':link['info'].get('version',''),'peers':[dict(x) for x in link['peers']] if active else [],'joined':bool(mid),
-        'members':[{'person':p,'name':names[p],'child':x['child'],'mine':may_decide(p,person,adults)} for p,x in link['members'].items() if p in names],
-        'shares':[share_view(link,s,names,now) for s in link['shares'].values() if s['owner']==user_id],
+        'members':[{'person':p,'name':names[p],'child':x['child'],'mine':may_decide(p,person,adults),'ends':leaving(link,p,names) if may_decide(p,person,adults) else None} for p,x in link['members'].items() if p in names],
+        'shares':[share_view(link,s,names,now) for s in link['shares'].values() if mid and s['owner']==user_id],
         # Everybody may know that something is shared about them, whoever set it up.
-        'about':sorted({s['kind'] for s in link['shares'].values() if person and s['person']==person and s['owner']!=user_id}),
+        'about':sorted({s['kind'] for s in link['shares'].values() if mid and s['person']==person and s['owner']!=user_id}),
         'inbox':[inbox_view(link,x,mid,now,down) for x in link['inbox'].values() if mid and mid in x['to']],
-        'log':[{k:x[k] for k in ('at','kind','what','by','to')}|{'name':names.get(x['person'],'')} for x in reversed(link['log']) if x['owner']==user_id][:50],
-        'stays':[stays.view(plan,link['role'],now) for plan in link['stays'].values() if stays.may_see(plan,person)],
-        'lists':[link_lists.view(x,link['role']) for x in link['lists'].values() if link_lists.may_see(x,person)],
-        'calls':[call_view(x,now) for x in store['calls'].values() if x['link']==link['id'] and person in x['to'] and call_active(x,now)],
+        'log':[{k:x[k] for k in ('at','kind','what','by','to')}|{'name':names.get(x['person'],'')} for x in reversed(link['log']) if mid and x['owner']==user_id][:50],
+        'stays':[stays.view(plan,link['role'],now)|{'waiting':plan['id'] in waiting} for plan in link['stays'].values() if mid and stays.may_see(plan,person)],
+        'lists':[link_lists.view(x,link['role'])|{'waiting':x['id'] in waiting} for x in link['lists'].values() if mid and link_lists.may_see(x,person)],
+        'calls':[call_view(x,now) for x in store['calls'].values() if mid and x['link']==link['id'] and person in x['to'] and call_active(x,now)],
         **({'number':link['number'][:3]+' '+link['number'][3:],'url':link['url'] if link['role']=='guest' else '','dials':link['role']=='guest','private':link['private']} if admin else {})}
 
 
@@ -581,4 +702,4 @@ def call_view(call,now): return {'id':call['id'],'token':call['token'],'name':ca
 
 def shared_about(store,person,now):
     """For the display beside the bed: which homes see something about this person."""
-    return sorted({title(link) for link in store['links'].values() if link['state']=='active' for s in link['shares'].values() if s['person']==person and not is_paused(s,now)})
+    return sorted({title(link) for link in store['links'].values() for s in given(link,now) if s['person']==person})

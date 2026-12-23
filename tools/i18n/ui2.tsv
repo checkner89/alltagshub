@@ -5732,7 +5732,7 @@ is calling you.	dzwoni do ciebie.	ringer til dig.	te está llamando.	ti sta chia
 is calling.	dzwoni.	ringer.	está llamando.	sta chiamando.	ringer.
 is on the way.	jest w drodze.	er på vej.	está en camino.	sta arrivando.	är på väg.
 kindly reminds you of your medicines.	życzliwie przypomina o twoich lekach.	minder dig venligt om din medicin.	te recuerda amablemente tus medicamentos.	ti ricorda gentilmente le tue medicine.	påminner dig vänligt om dina mediciner.
-Care plan	Plan opieki	Samværsplan	Plan de cuidado	Piano di affido	Omsorgsplan
+Care plan	Plan opieki	Samværsplan	Plan de custodia	Piano di affido	Boendeschema
 Share something	Udostępnij coś	Del noget	Compartir algo	Condividi qualcosa	Dela något
 Shared list	Wspólna lista	Fælles liste	Lista compartida	Lista condivisa	Delad lista
 A day stands for where the child spends the night.	Dzień oznacza miejsce, w którym dziecko nocuje.	En dag viser, hvor barnet sover.	Un día indica dónde pasa la noche el niño.	Un giorno indica dove il bambino passa la notte.	En dag visar var barnet sover.
@@ -5750,7 +5750,7 @@ After two hours	Po dwóch godzinach	Efter to timer	Después de dos horas	Dopo du
 Agree	Zgadzam się	Enig	De acuerdo	D’accordo	Godkänn
 Agree with whom?	Z kim uzgodnić?	Aftale med hvem?	¿Con quién acordarlo?	Con chi accordarsi?	Komma överens med vem?
 All, new ones too	Wszystkie, także nowe	Alle, også nye	Todos, también los nuevos	Tutti, anche i nuovi	Alla, även nya
-Always: time and whether it was taken, skipped or is open.	Zawsze: godzina oraz czy dawka została wzięta, pominięta czy jest otwarta.	Altid: tidspunkt, og om den er taget, sprunget over eller mangler.	Siempre: la hora y si se ha tomado, se ha omitido o está pendiente.	Sempre: l’orario e se è stata presa, saltata o è ancora da prendere.	Alltid: tid och om dosen är tagen, överhoppad eller återstår.
+Always: time and whether it was taken, skipped or is open.	Zawsze: godzina oraz czy dawka została przyjęta, pominięta, czy wciąż czeka.	Altid: tidspunkt, og om den er taget, sprunget over eller mangler.	Siempre: la hora y si se ha tomado, se ha omitido o está pendiente.	Sempre: l’orario e se è stata presa, saltata o è ancora da prendere.	Alltid: tid och om dosen är tagen, överhoppad eller återstår.
 Any button that Home Assistant knows: a wireless button by the bed, a wrist button, a key on the wall. Pressing it calls right away, without asking.	Każdy przycisk znany Home Assistant: bezprzewodowy przy łóżku, na nadgarstku, na ścianie. Naciśnięcie wzywa od razu, bez pytania.	Enhver knap, Home Assistant kender: en trådløs knap ved sengen, en armbåndsknap, en kontakt på væggen. Et tryk kalder straks, uden at spørge.	Cualquier botón que conozca Home Assistant: uno inalámbrico junto a la cama, una pulsera, un pulsador en la pared. Al pulsarlo llama enseguida, sin preguntar.	Qualsiasi pulsante che Home Assistant conosce: uno senza fili accanto al letto, uno da polso, uno a parete. Premendolo chiama subito, senza chiedere.	Vilken knapp som helst som Home Assistant känner till: en trådlös vid sängen, en på handleden, en på väggen. Ett tryck larmar direkt, utan fråga.
 Anyone	Obojętnie	Lige meget	Cualquiera	Chiunque	Vem som helst
 Appointments of	Terminy:	Aftaler fra	Citas de	Appuntamenti di	Möten från
@@ -5762,7 +5762,7 @@ Call for help: bell and buttons	Wezwanie pomocy: dzwonek i przyciski	Hjælpekald
 Can call you for help.	Może wezwać was na pomoc.	Kan kalde jer til hjælp.	Puede pediros ayuda.	Può chiamarvi in aiuto.	Kan larma er om hjälp.
 Cannot be played	Nie można odtworzyć	Kan ikke afspilles	No se puede reproducir	Impossibile riprodurre	Kan inte spelas upp
 Change address	Zmień adres	Skift adresse	Cambiar dirección	Cambia indirizzo	Ändra adress
-Change care plan	Zmień plan opieki	Skift samværsplan	Cambiar plan de cuidado	Cambia piano di affido	Ändra omsorgsplan
+Change care plan	Zmień plan opieki	Skift samværsplan	Cambiar plan de custodia	Cambia piano di affido	Ändra boendeschema
 Change plan	Zmień plan	Skift plan	Cambiar plan	Cambia piano	Ändra plan
 Choose a conversation.	Wybierz rozmowę.	Vælg en samtale.	Elige una conversación.	Scegli una conversazione.	Välj en konversation.
 Choose a photo	Wybierz zdjęcie	Vælg et foto	Elegir una foto	Scegli una foto	Välj ett foto
@@ -5770,7 +5770,7 @@ Clear history	Wyczyść historię	Ryd historik	Vaciar historial	Svuota cronologi
 Clear the history for you? The others still see it.	Wyczyścić historię u ciebie? Inni nadal ją widzą.	Ryd historikken for dig? De andre ser den stadig.	¿Vaciar el historial para ti? Los demás lo siguen viendo.	Svuotare la cronologia per te? Gli altri la vedono ancora.	Rensa historiken för dig? De andra ser den fortfarande.
 Code	Kod	Kode	Código	Codice	Kod
 Confirmed. The other household still has to confirm.	Potwierdzono. Drugi dom musi jeszcze potwierdzić.	Bekræftet. Den anden husstand mangler at bekræfte.	Confirmado. El otro hogar aún tiene que confirmar.	Confermato. L’altra casa deve ancora confermare.	Bekräftat. Det andra hushållet måste också bekräfta.
-Connect your Alltagshub with that of relatives or the other parent. Everyone decides what the other side sees: medicines, appointments, the care plan or just messages.	Połącz swój Alltagshub z Alltagshub bliskich lub drugiego rodzica. Każdy decyduje, co widzi druga strona: leki, terminy, plan opieki albo tylko wiadomości.	Forbind jeres Alltagshub med slægtninges eller den anden forælders. Alle bestemmer selv, hvad den anden side ser: medicin, aftaler, samværsplanen eller kun beskeder.	Conecta tu Alltagshub con el de familiares o el del otro progenitor. Cada uno decide qué ve la otra parte: medicamentos, citas, el plan de cuidado o solo mensajes.	Collega il tuo Alltagshub a quello dei parenti o dell’altro genitore. Ognuno decide cosa vede l’altra parte: medicine, appuntamenti, il piano di affido o solo messaggi.	Anslut er Alltagshub till släktingars eller den andra förälderns. Alla bestämmer vad den andra sidan ser: mediciner, möten, omsorgsplanen eller bara meddelanden.
+Connect your Alltagshub with that of relatives or the other parent. Everyone decides what the other side sees: medicines, appointments, the care plan or just messages.	Połącz swój Alltagshub z Alltagshub bliskich lub drugiego rodzica. Każdy decyduje, co widzi druga strona: leki, terminy, plan opieki albo tylko wiadomości.	Forbind jeres Alltagshub med slægtninges eller den anden forælders. Alle bestemmer selv, hvad den anden side ser: medicin, aftaler, samværsplanen eller kun beskeder.	Conecta tu Alltagshub con el de familiares o el del otro progenitor. Cada uno decide qué ve la otra parte: medicamentos, citas, el plan de custodia o solo mensajes.	Collega il tuo Alltagshub a quello dei parenti o dell’altro genitore. Ognuno decide cosa vede l’altra parte: medicine, appuntamenti, il piano di affido o solo messaggi.	Anslut er Alltagshub till släktingars eller den andra förälderns. Alla bestämmer vad den andra sidan ser: mediciner, möten, boendeschemat eller bara meddelanden.
 Connected	Połączono	Forbundet	Conectado	Collegato	Ansluten
 Connected households	Połączone domy	Forbundne husstande	Hogares conectados	Case collegate	Anslutna hushåll
 Connecting …	Łączenie …	Forbinder …	Conectando …	Collegamento …	Ansluter …
@@ -5940,7 +5940,7 @@ Still to come	Jeszcze przed nami	Kommer senere	Aún por venir	Ancora in arrivo	K
 Stock is low	Zapas jest niski	Lageret er lavt	Queda poca reserva	La scorta è bassa	Lagret är lågt
 Stock is running low	Zapas się kończy	Lageret er ved at slippe op	La reserva se acaba	La scorta sta finendo	Lagret börjar ta slut
 Stop sharing	Przestań udostępniać	Del ikke længere	Dejar de compartir	Non condividere più	Sluta dela
-Suggest a care plan	Zaproponuj plan opieki	Foreslå en samværsplan	Proponer un plan de cuidado	Proponi un piano di affido	Föreslå en omsorgsplan
+Suggest a care plan	Zaproponuj plan opieki	Foreslå en samværsplan	Proponer un plan de custodia	Proponi un piano di affido	Föreslå ett boendeschema
 Suggest a swap	Zaproponuj zamianę	Foreslå et bytte	Proponer un cambio	Proponi uno scambio	Föreslå ett byte
 Swap suggested	Zaproponowano zamianę	Bytte foreslået	Cambio propuesto	Scambio proposto	Byte föreslaget
 Take part	Weź udział	Vær med	Participar	Partecipa	Var med
@@ -5980,7 +5980,6 @@ We are in the same network or connected by VPN	Jesteśmy w tej samej sieci lub p
 What connected households share with you right now	Co połączone domy teraz wam udostępniają	Hvad forbundne husstande deler med jer lige nu	Lo que los hogares conectados comparten contigo ahora	Cosa condividono ora con voi le case collegate	Vad anslutna hushåll delar med er just nu
 What does the other household see?	Co widzi drugi dom?	Hvad ser den anden husstand?	¿Qué ve el otro hogar?	Cosa vede l’altra casa?	Vad ser det andra hushållet?
 What for?	Do czego?	Til hvad?	¿Para qué?	Per cosa?	Till vad?
-What happened since then is not known here.	Nie wiadomo tu, co działo się od tamtej pory.	Hvad der er sket siden, vides ikke her.	Aquí no se sabe qué ha pasado desde entonces.	Qui non si sa cosa è successo da allora.	Vad som har hänt sedan dess är inte känt här.
 What should happen here?	Co ma się tutaj stać?	Hvad skal der ske her?	¿Qué debe pasar aquí?	Cosa deve succedere qui?	Vad ska hända här?
 What you share	Co udostępniacie	Hvad I deler	Lo que compartes	Cosa condividete	Vad ni delar
 What?	Co?	Hvad?	¿Qué?	Cosa?	Vad?
@@ -5996,7 +5995,7 @@ Who sees it in our home?	Kto widzi to u nas?	Hvem ser det hos os?	¿Quién lo ve
 Who sees it over there?	Kto widzi to tam?	Hvem ser det derovre?	¿Quién lo ve allí?	Chi lo vede di là?	Vem ser det där?
 Who takes care of it?	Kto się tym zajmie?	Hvem tager sig af det?	¿Quién se encarga?	Chi se ne occupa?	Vem tar hand om det?
 Who takes part?	Kto bierze udział?	Hvem er med?	¿Quién participa?	Chi partecipa?	Vilka är med?
-Whose?	Czyje?	Hvis?	¿De quién?	Di chi?	Vems?
+Whose?	Czyje?	Hvem tilhører det?	¿De quién?	Di chi?	Vems?
 With text	Z treścią	Med tekst	Con texto	Con testo	Med text
 Withdraw invitation	Wycofaj zaproszenie	Træk invitation tilbage	Retirar invitación	Ritira invito	Dra tillbaka inbjudan
 Withdraw proposal	Wycofaj propozycję	Træk forslag tilbage	Retirar propuesta	Ritira proposta	Dra tillbaka förslag
@@ -6032,7 +6031,7 @@ not set	nie ustawiono	ikke angivet	sin definir	non impostato	inte angivet
 resumed	wznowiono	genoptaget	reanudado	ripreso	återupptogs
 started	rozpoczęto	startet	iniciado	iniziato	startades
 still on its way …	jeszcze w drodze …	stadig på vej …	aún en camino …	ancora in arrivo …	fortfarande på väg …
-still open at	jeszcze otwarte:	mangler stadig hos	aún pendiente en	ancora da prendere da	återstår hos
+still open at	jeszcze czeka:	mangler stadig hos	aún pendiente en	ancora da prendere da	återstår hos
 swapped	zamieniono	byttet	cambiado	scambiato	bytt
 there	tam	der	allí	di là	där
 unread	nieprzeczytane	ulæst	sin leer	non letto	oläst
@@ -6054,7 +6053,7 @@ Too many shares.	Zbyt wiele udostępnień.	For mange delinger.	Compartes demasia
 This share already exists. You can edit it.	To udostępnienie już istnieje. Możesz je edytować.	Denne deling findes allerede. Du kan redigere den.	Esto ya se comparte. Puedes editarlo.	Questa condivisione esiste già. Puoi modificarla.	Delningen finns redan. Du kan redigera den.
 Share not found.	Nie znaleziono udostępnienia.	Deling ikke fundet.	No se encuentra lo compartido.	Condivisione non trovata.	Delningen hittades inte.
 You have just sent a reminder. Please wait a few minutes.	Przypomnienie właśnie wysłano. Poczekaj kilka minut.	Du har lige sendt en påmindelse. Vent et par minutter.	Acabas de enviar un recordatorio. Espera unos minutos.	Hai appena inviato un promemoria. Aspetta qualche minuto.	Du har nyss skickat en påminnelse. Vänta några minuter.
-Nothing is open right now.	Teraz nic nie jest otwarte.	Der mangler intet lige nu.	Ahora no hay nada pendiente.	Al momento non c’è niente in sospeso.	Inget återstår just nu.
+Nothing is open right now.	Teraz nic nie czeka.	Der mangler intet lige nu.	Ahora no hay nada pendiente.	Al momento non c’è niente in sospeso.	Inget återstår just nu.
 Plan not found.	Nie znaleziono planu.	Plan ikke fundet.	Plan no encontrado.	Piano non trovato.	Planen hittades inte.
 Too many plans.	Zbyt wiele planów.	For mange planer.	Demasiados planes.	Troppi piani.	För många planer.
 Please choose at least one person.	Wybierz co najmniej jedną osobę.	Vælg mindst én person.	Elige al menos una persona.	Scegli almeno una persona.	Välj minst en person.
@@ -6111,3 +6110,23 @@ Really set the points to zero?	Na pewno wyzerować punkty?	Vil du virkelig sætt
 The points are back to zero.	Punkty są znów na zerze.	Pointene står igen på nul.	Los puntos vuelven a estar a cero.	I punti sono di nuovo a zero.	Poängen står på noll igen.
 Invalid points.	Nieprawidłowe punkty.	Ugyldige point.	Puntos no válidos.	Punti non validi.	Ogiltiga poäng.
 The progress hub is switched off.	Centrum postępów jest wyłączone.	Fremskridtsområdet er slået fra.	El espacio de progreso está desactivado.	L’area progressi è disattivata.	Framstegsvyn är avstängd.
+Conversations with this household are removed here. Whoever takes part again later starts afresh.	Rozmowy z tym domem zostaną tu usunięte. Kto dołączy później ponownie, zaczyna od nowa.	Samtaler med denne husstand fjernes her. Den, der er med igen senere, starter forfra.	Las conversaciones con este hogar se eliminan aquí. Quien vuelva a participar más tarde empieza de nuevo.	Le conversazioni con questa casa vengono rimosse qui. Chi partecipa di nuovo più tardi ricomincia da capo.	Samtal med det här hushållet tas bort här. Den som är med igen senare börjar om från början.
+Ended.	Zakończono.	Afsluttet.	Terminado.	Terminato.	Avslutat.
+Last seen open	Ostatnio nieprzyjęte	Manglede sidst	Pendiente en el último contacto	Da prendere all’ultimo contatto	Återstod senast
+Last sync	Ostatnia synchronizacja	Seneste synkronisering	Última sincronización	Ultima sincronizzazione	Senaste synkronisering
+Nobody over there takes part for this any more	Nikt tam już w tym nie uczestniczy	Ingen derovre er med i dette længere	Allí ya no participa nadie en esto	Di là nessuno partecipa più a questo	Ingen där är med i detta längre
+Stop taking part?	Zakończyć udział?	Vil du ikke være med længere?	¿Dejar de participar?	Non partecipare più?	Sluta vara med?
+Suggest again	Zaproponuj ponownie	Foreslå igen	Proponer de nuevo	Proponi di nuovo	Föreslå igen
+Sync afresh	Synchronizuj od nowa	Synkroniser forfra	Sincronizar de nuevo	Sincronizza da capo	Synka om
+Syncing afresh.	Trwa ponowna synchronizacja.	Synkroniserer forfra.	Sincronizando de nuevo.	Nuova sincronizzazione in corso.	Synkar om.
+The other household could not take over the latest state.	Drugi dom nie mógł przejąć najnowszego stanu.	Den anden husstand kunne ikke overtage den seneste status.	El otro hogar no pudo recibir el último estado.	L’altra casa non ha potuto ricevere l’ultimo stato.	Det andra hushållet kunde inte ta över det senaste läget.
+These shares end right away:	Te udostępnienia kończą się od razu:	Disse delinger slutter med det samme:	Estos elementos dejan de compartirse enseguida:	Queste condivisioni terminano subito:	De här delningarna upphör direkt:
+This is deleted on both sides:	To zostanie usunięte po obu stronach:	Dette slettes på begge sider:	Esto se elimina en ambos lados:	Questo viene eliminato da entrambe le parti:	Det här tas bort på båda sidor:
+What happened since then is not known here. If in doubt, ask.	Co działo się od tego czasu, nie jest tu znane. W razie wątpliwości zapytaj.	Hvad der er sket siden, vides ikke her. Spørg, hvis du er i tvivl.	Aquí no se sabe qué ha pasado desde entonces. En caso de duda, pregunta.	Qui non si sa cosa è successo da allora. Nel dubbio, chiedi.	Vad som har hänt sedan dess är inte känt här. Fråga om du är osäker.
+Your latest change has not arrived over there yet.	Twoja ostatnia zmiana jeszcze tam nie dotarła.	Din seneste ændring er ikke nået derover endnu.	Tu último cambio todavía no ha llegado allí.	La tua ultima modifica non è ancora arrivata di là.	Din senaste ändring har inte kommit fram dit än.
+You agreed. It counts as soon as your answer has arrived over there.	Zgodziliście się. Obowiązuje, gdy tylko wasza odpowiedź tam dotrze.	I har sagt ja. Det gælder, så snart jeres svar er nået derover.	Habéis aceptado. Vale en cuanto vuestra respuesta haya llegado allí.	Avete accettato. Vale appena la vostra risposta è arrivata di là.	Ni har sagt ja. Det gäller så snart ert svar har kommit fram dit.
+Your answers crossed. The previous plan still counts.	Wasze odpowiedzi się minęły. Nadal obowiązuje poprzedni plan.	Jeres svar krydsede hinanden. Den tidligere plan gælder stadig.	Vuestras respuestas se han cruzado. Sigue valiendo el plan anterior.	Le vostre risposte si sono incrociate. Vale ancora il piano precedente.	Era svar korsade varandra. Den tidigare planen gäller fortfarande.
+Your answer has not arrived over there yet. Please wait until the connection is back.	Wasza odpowiedź jeszcze tam nie dotarła. Poczekaj, aż połączenie wróci.	Jeres svar er ikke nået derover endnu. Vent, til forbindelsen er tilbage.	Vuestra respuesta todavía no ha llegado allí. Espera a que vuelva la conexión.	La vostra risposta non è ancora arrivata di là. Aspetta che torni il collegamento.	Ert svar har inte kommit fram dit än. Vänta tills anslutningen är tillbaka.
+Stop taking part	Zakończ udział	Vær ikke længere med	Dejar de participar	Non partecipare più	Sluta vara med
+to a day	do	til	al	al	till
+to a time	do	til	a	alle	till

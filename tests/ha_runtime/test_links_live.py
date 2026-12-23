@@ -281,3 +281,78 @@ async def test_a_circle_across_three_homes(tmp_path):
 
 
 def messages_in(home,rid): return [x for x in home.rt['messages']['rooms'][rid]['roster'].values() if x['state']=='in']
+
+
+@asynccontextmanager
+async def away(berg,tal,lid):
+    """The line is down for a while. Afterwards both find each other again."""
+    with patch.object(link_service.LinkService,'serve',lambda self,ws:asyncio.sleep(0)):
+        await berg.service.lines[lid].ws.close(); await until(lambda:not berg.service.online() and not tal.service.online(),'down'); yield
+    for event in tal.service.wake.values(): event.set()
+    await until(lambda:lid in berg.service.online() and lid in tal.service.online(),'back',12)
+
+
+def row_of(home,lid,part,rid): return home.rt['links']['links'][lid][part][rid]
+
+
+async def test_leaving_ends_shares_and_joining_again_starts_from_nothing():
+    async with two_homes() as (berg,tal):
+        lid=await pair(berg,tal); room='l-'+lid; await tal.do('otto','care',action='save',medicine={'person':'otto','name':'Ramipril','dose':'5 mg','times':['00:00','23:59']}); tal.rt['care']['medicines'][0]['since']='2020-01-01T00:00'
+        for kind in ('care','help'): await tal.do('otto','connected',action='share_save',link=lid,share={'kind':kind,'person':'otto','to':[peer(tal,lid)]})
+        rid=(await tal.do('otto','connected',action='list_save',link=lid,name='Einkauf Otto',kind='shopping',to=[peer(tal,lid)]))['list']; await tal.do('otto','connected',action='list_item',link=lid,id=rid,item={'text':'Birnen'}); await tal.do('otto','messages',action='send',room=room,text='Hallo Berg')
+        await until(lambda:'Birnen' in str(berg.rt['links']) and 'Ramipril' in str(berg.rt['links']) and 'Hallo Berg' in str(berg.rt['messages']),'everything arrived')
+        me=next(x for x in (await tal.do('otto','connected',action='read'))['links'][0]['members'] if x['person']=='otto'); assert [x['kind'] for x in me['ends']['shares']]==['care','help'] and me['ends']['lists']==['Einkauf Otto']
+        assert 'Bestätigung' in await tal.no('otto','connected',action='member',link=lid,person='otto',on=False); await tal.no('ria','connected',action='member',link=lid,person='otto',on=False,confirmation='LEAVE_HOUSEHOLD')
+        link=(await tal.do('otto','connected',action='member',link=lid,person='otto',on=False,confirmation='LEAVE_HOUSEHOLD'))['links'][0]; assert (link['joined'],link['shares'],link['lists'],link['stays'],link['inbox'],link['about'],link['log'])==(False,[],[],[],[],[],[])
+        await until(lambda:not any(x in str(berg.rt['links']) for x in ('Birnen','Ramipril','Otto')),'gone over there'); assert 'Birnen' not in str(tal.rt['links']); await tal.no('otto','messages',action='open',room=room); assert 'Hallo Berg' not in str(tal.rt['messages'])
+        # Nothing more is accepted, sent or pushed for somebody who left.
+        for action,extra in (('list_item',{'id':rid,'item':{'text':'x'}}),('share_save',{'share':{'kind':'care','person':'otto','to':[]}})): assert 'zuerst' in await tal.no('otto','connected',action=action,link=lid,**extra)
+        before=len(tal.pushes['otto']); await tal.do('otto','care',action='take',id=tal.rt['care']['medicines'][0]['id'],slot=dt_util.now().strftime('%Y-%m-%dT00:00')); await berg.do('alex','messages',action='send',room=room,text='Noch da?'); await asyncio.sleep(.2); assert 'Ramipril' not in str(berg.rt['links']) and len(tal.pushes['otto'])==before
+        await tal.do('otto','care',action='alarm_save',alarm={'run':[],'buttons':{'otto':{'entities':['event.bed'],'contacts':['ria']}}}); await tal.hass.services.async_call('haushalt_planer','call_help',{'person':'person.otto'},blocking=True); assert tal.rt['care']['help']['otto']['far']==[]
+        link=(await tal.do('otto','connected',action='member',link=lid,person='otto',on=True))['links'][0]; assert link['joined'] and (link['shares'],link['lists'],link['inbox'])==([],[],[]); await until(lambda:berg.rt['links']['links'][lid]['peers'],'introduced again'); assert (await tal.do('otto','messages',action='open',room=room))['open']['rows']==[]
+        await asyncio.sleep(.2); assert 'Ramipril' not in str(berg.rt['links'])
+
+
+async def test_answers_that_cross_end_the_same_in_both_homes():
+    async with two_homes() as (berg,tal):
+        lid=await pair(berg,tal); today=dt_util.now().date()
+        plan=(await berg.do('alex','connected',action='stay_save',link=lid,plan={'child':'Mia','start':today.isoformat(),'pattern':'h'*7+'g'*7,'time':'17:00','place':''},to=[peer(berg,lid)]))['plan']; await until(lambda:plan in tal.rt['links']['links'][lid]['stays'],'plan')
+        await tal.do('otto','connected',action='stay_answer',link=lid,id=plan,v=row_of(tal,lid,'stays',plan)['next']['v'],yes=True); await until(lambda:row_of(berg,lid,'stays',plan)['base'] and row_of(tal,lid,'stays',plan)['base'],'counts in both')
+        swap={'from':(today+timedelta(days=1)).isoformat(),'to':(today+timedelta(days=2)).isoformat(),'us':True}; await tal.do('otto','connected',action='stay_swap',link=lid,id=plan,swap=swap); sid=next(iter(row_of(tal,lid,'stays',plan)['swaps'])); await until(lambda:sid in row_of(berg,lid,'stays',plan)['swaps'],'swap')
+        async def seen(home,who): return (await home.do(who,'connected',action='read'))['links'][0]['stays'][0]
+        usual=[x['us'] for x in (await seen(berg,'alex'))['days']]
+        async with away(berg,tal,lid):
+            await tal.do('otto','connected',action='stay_swap_answer',link=lid,id=plan,swap=sid,answer='gone'); mine=(await berg.do('alex','connected',action='stay_swap_answer',link=lid,id=plan,swap=sid,answer='yes'))['links'][0]['stays'][0]
+            assert mine['swaps'][0]['state']=='said' and mine['waiting'] and [x['us'] for x in mine['days']]==usual
+        async def both(): return await seen(berg,'alex'),await seen(tal,'otto')
+        await until(lambda:not berg.rt['links']['links'][lid]['outbox'] and not tal.rt['links']['links'][lid]['outbox'] and link_service.stays.state(row_of(berg,lid,'stays',plan)['swaps'][sid])=='clash','settled')
+        one,two=await both(); assert [x['swaps'][0]['state'] for x in (one,two)]==['clash','clash']; assert [x['us'] for x in one['days']]==usual==[not x['us'] for x in two['days']]; assert [(x['date'],x['us']) for x in one['handovers']]==[(x['date'],not x['us']) for x in two['handovers']]
+        await until(lambda:any('überschnitten' in str(x.data) for x in berg.pushes['alex']) and any('überschnitten' in str(x.data) for x in tal.pushes['otto']),'told')
+        # Agreed anew.
+        await berg.do('alex','connected',action='stay_swap',link=lid,id=plan,swap={**swap,'us':False},again=sid); fresh=next(k for k in row_of(berg,lid,'stays',plan)['swaps'] if k!=sid); await until(lambda:fresh in row_of(tal,lid,'stays',plan)['swaps'],'again')
+        await tal.do('otto','connected',action='stay_swap_answer',link=lid,id=plan,swap=fresh,answer='yes'); await until(lambda:all(link_service.stays.state(row_of(h,lid,'stays',plan)['swaps'][fresh])=='yes' for h in (berg,tal)),'yes'); one,two=await both(); assert [x['us'] for x in one['days']]==[not x['us'] for x in two['days']]!=usual
+
+
+async def test_a_busy_list_a_refusal_and_a_silent_line():
+    async with two_homes() as (berg,tal):
+        lid=await pair(berg,tal); rid=(await berg.do('alex','connected',action='list_save',link=lid,name='Woche',kind='shopping',to=[peer(berg,lid)]))['list']; there=lambda:sorted(x['text'] for x in row_of(tal,lid,'lists',rid)['items'].values() if not x['gone'])
+        for i in range(25):
+            await berg.do('alex','connected',action='list_item',link=lid,id=rid,item={'text':'Nr %d'%i}); key=next(k for k,x in row_of(berg,lid,'lists',rid)['items'].items() if x['text']=='Nr %d'%i); await until(lambda:'Nr %d'%i in there(),'there'); await berg.do('alex','connected',action='list_remove',link=lid,id=rid,item=key)
+        await until(lambda:row_of(berg,lid,'lists',rid)['items']=={}==row_of(tal,lid,'lists',rid)['items'],'nothing left to remember')
+        # The other home cannot take it over: it does not count as delivered, and starting afresh repairs it.
+        with patch.object(link_service.link_lists,'merge',side_effect=ValueError('invalid')): await berg.do('alex','connected',action='list_item',link=lid,id=rid,item={'text':'Milch'}); await until(lambda:row_of(berg,lid,'lists',rid)['stuck'],'refused')
+        assert (await berg.do('alex','connected',action='read'))['links'][0]['lists'][0]['stuck'] and there()==[]; await berg.do('alex','connected',action='list_sync',link=lid,id=rid); await until(lambda:there()==['Milch'] and not row_of(berg,lid,'lists',rid)['stuck'],'afresh')
+        # A line that broke without a word looks open, but nobody was heard.
+        assert (await berg.do('alex','connected',action='read'))['links'][0]['online']; quiet=dt_util.utcnow()-timedelta(minutes=2); berg.service.heard[lid]=quiet; berg.rt['links']['links'][lid]['last']=links.stamp(quiet); view=(await berg.do('alex','connected',action='read'))['links'][0]; assert not view['online'] and view['since']==links.stamp(quiet)
+
+
+async def test_disconnecting_while_the_other_home_is_away_keeps_no_texts():
+    async with two_homes() as (berg,tal):
+        lid=await pair(berg,tal); rid=(await berg.do('alex','connected',action='list_save',link=lid,name='Woche',kind='shopping',to=[peer(berg,lid)]))['list']; await until(lambda:rid in tal.rt['links']['links'][lid]['lists'],'list')
+        with patch.object(link_service.LinkService,'serve',lambda self,ws:asyncio.sleep(0)):
+            await berg.service.lines[lid].ws.close(); await until(lambda:not berg.service.online(),'down'); await berg.do('alex','connected',action='list_item',link=lid,id=rid,item={'text':'Probe'}); await berg.do('alex','connected',action='disconnect',link=lid,confirmation='DISCONNECT_HOUSEHOLD')
+            saved=await berg.rt['links_store'].async_load(); assert saved['links'][lid]['state']=='ended' and not any(x in str(saved) for x in ('Probe','Woche','Otto','Tal'))
+            # What an earlier version left behind goes at the next start, even with the area switched off.
+            old=berg.rt['links']['links'][lid]; old['lists']={rid:{'name':'Probe'}}; await berg.rt['apply'](lambda d,t:d['settings'].update(connected_enabled=False),'test'); await berg.service.tidy_ended(); assert 'Probe' not in str(berg.rt['links'])+str(await berg.rt['links_store'].async_load()); await berg.rt['apply'](lambda d,t:d['settings'].update(connected_enabled=True),'test')
+        for event in tal.service.wake.values(): event.set()
+        await until(lambda:not tal.rt['links']['links'] and not berg.rt['links']['links'],'goodbye heard',12)

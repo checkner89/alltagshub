@@ -27,10 +27,12 @@ const since=(p,t,at)=>{const x=local(p,at);return x.day===p.data.today?x.clock:d
 // ---- data --------------------------------------------------------------------------------------
 function accept(r,x){r.view=x;r.at=Date.now();r.error='';if(!x.links.some(l=>l.id===r.link))r.link=x.links[0]?.id||''}
 const typing=r=>!!r.form&&r.form.kind!=='invite-open';
+// Asks once a minute as long as the page is there, so that a lost connection never looks current.
+function arm(p,r){clearTimeout(r.timer);r.timer=setTimeout(()=>{if(records.get(p)!==r||p.isConnected===false)return;if(p.ownerDocument.hidden)arm(p,r);else loadConnected(p,true)},TTL)}
 export function loadConnected(p,force=false){
  const r=record(p);if(!connectedOn(p)||r.pending||!force&&Date.now()-r.at<TTL)return r.pending;
- r.pending=p.request('connected',{action:'read',...(p.token?{token:p.token}:{})}).then(x=>{if(records.get(p)!==r)return;const plain=v=>v&&JSON.stringify({...v,now:'',links:v.links.map(l=>({...l,last:''}))}),before=plain(r.view);accept(r,x);if(plain(r.view)!==before){if(!typing(r)&&!p.activeDialog&&!p.hasActiveEditor?.())p.render();else banner(p)}})
-  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null;if(r.again){r.again=false;loadConnected(p,true)}});
+ r.pending=p.request('connected',{action:'read',...(p.token?{token:p.token}:{})}).then(x=>{if(records.get(p)!==r)return;arm(p,r);const plain=v=>v&&JSON.stringify({...v,now:'',links:v.links.map(l=>({...l,last:''}))}),before=plain(r.view);accept(r,x);if(plain(r.view)!==before){if(!typing(r)&&!p.activeDialog&&!p.hasActiveEditor?.())p.render();else banner(p)}else for(const l of x.links)for(const n of p.shadowRoot?.querySelectorAll('[data-link-last="'+l.id+'"]')||[])n.textContent=since(p,p.constructor.connectedWords,l.last)})
+  .catch(e=>{if(records.get(p)!==r)return;arm(p,r);r.at=Date.now();r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null;if(r.again){r.again=false;loadConnected(p,true)}});
  return r.pending;
 }
 async function send(p,payload,notice=''){
@@ -53,6 +55,7 @@ function row(p,title,lines=[],...actions){const x=el(p,'div',null,'care-row'),co
 function menu(p,name,entries){return rowMenu(p,name,entries.filter(Boolean).map(([text,icon,run,cls])=>{const b=button(p,text,run,cls||'');b.dataset.menuIcon=icon;return b}))}
 function section(p,title,cls=''){const s=el(p,'section',null,'care-section link-section '+cls);if(title)s.append(el(p,'h3',title));return s}
 const edit=(p,r,form)=>{r.form=form;r.error='';p.render();p.shadowRoot.querySelector('.link-form :is(input,select,button)')?.focus({preventScroll:true})};
+const synced=(p,t,link)=>{const n=el(p,'span',null,'link-synced'),at=el(p,'span',since(p,t,link.last));at.dataset.linkLast=link.id;n.append(el(p,'span',t('Letzter Abgleich','Last sync')),' ',at);return n};
 const names=(link,ids)=>link.peers.filter(x=>ids.includes(x.id)).map(x=>x.name).join(', ');
 
 // ---- connecting ------------------------------------------------------------------------------------
@@ -102,7 +105,7 @@ const another=(p,t,r,view)=>[[t('Weiteren Haushalt einladen','Invite another hou
 const PROBLEM={offline:['Der andere Haushalt ist gerade nicht erreichbar.','The other household cannot be reached right now.'],unknown:['Der andere Haushalt kennt diese Verbindung nicht mehr.','The other household no longer knows this connection.'],refused:['Die Gegenseite konnte sich nicht ausweisen.','The other side could not prove who it is.'],address:['Die Adresse zeigt in ein privates Netz. Bitte Adresse prüfen.','The address leads to a private network. Please check the address.']};
 function homeHead(p,t,r,link,view){
  const head=el(p,'section',null,'care-section link-home'),copy=el(p,'div',null,'care-copy'),line=el(p,'div',null,'todo-head'),state=el(p,'small',link.online?t('Verbunden','Connected'):link.last?t('Keine Verbindung, zuletzt ','No connection, last seen ')+since(p,t,link.last):t('Noch nicht verbunden','Not connected yet'),'link-state'+(link.online?' is-online':''));
- copy.append(own(el(p,'h2',link.name)),state);const entries=[];
+ copy.append(own(el(p,'h2',link.name)),state);if(link.online&&link.last)state.append(synced(p,t,link));const entries=[];
  if(view.admin&&view.unlocked)entries.push([t('Umbenennen','Rename'),'edit',()=>edit(p,r,{kind:'rename',name:link.own_name||link.peer_name})],link.dials&&[t('Adresse ändern','Change address'),'device',()=>edit(p,r,{kind:'address',url:link.url,private:link.private})],link.dials&&!link.online&&[t('Jetzt neu verbinden','Reconnect now'),'refresh',()=>send(p,{action:'retry'},t('Verbindung wird aufgebaut …','Connecting …'))],
   [t('Verbindung trennen','Disconnect'),'delete',async()=>{if(await p.confirmDialog(t('Verbindung trennen? Alles, was dieser Haushalt geteilt hat, wird hier gelöscht. Eure Freigaben enden sofort.','Disconnect? Everything this household shared is deleted here. Your shares end right away.')+'\n'+link.name))send(p,{action:'disconnect',link:link.id,confirmation:'DISCONNECT_HOUSEHOLD'},t('Verbindung getrennt.','Disconnected.'))},'danger']);
  if(view.admin&&view.unlocked&&!view.invite)entries.splice(-1,0,...another(p,t,r,view));
@@ -112,25 +115,33 @@ function homeHead(p,t,r,link,view){
  if(!link.joined){const me=view.people.find(x=>x.id===view.person);head.append(el(p,'p',t('Möchtest du mitmachen? Die anderen sehen dann deinen Namen und können dir etwas freigeben.','Would you like to take part? The others then see your name and can share something with you.')),me?foot(p,button(p,t('Mitmachen','Take part'),()=>send(p,{action:'member',link:link.id,person:view.person,on:true}),'active')):note(p,t('Dein Konto ist noch keiner Person im Haushalt zugeordnet. Das geht unter Einstellungen, Mitglieder.','Your account is not linked to a person in the household yet. You can do that under Settings, Members.')))}
  return head;
 }
+// Whoever stops taking part sees first what ends with it.
+async function leave(p,t,link,x){
+ const e=link.members.find(m=>m.person===x.id)?.ends||{shares:[],plans:[],lists:[]},lines=[x.name+' · '+link.name];
+ if(e.shares.length)lines.push(t('Diese Freigaben enden sofort:','These shares end right away:'),...e.shares.map(s=>t(...KIND[s.kind])+(s.name?' · '+s.name:'')));
+ if(e.lists.length||e.plans.length)lines.push(t('Das wird auf beiden Seiten gelöscht:','This is deleted on both sides:'),...e.lists,...e.plans);
+ lines.push(t('Gespräche mit diesem Haushalt werden hier entfernt. Wer später wieder mitmacht, fängt neu an.','Conversations with this household are removed here. Whoever takes part again later starts afresh.'));
+ if(await p.askDialog(lines.join('\n'),{title:t('Nicht mehr mitmachen?','Stop taking part?'),label:t('Mitmachen beenden','Stop taking part'),danger:true})===true)send(p,{action:'member',link:link.id,person:x.id,on:false,confirmation:'LEAVE_HOUSEHOLD'},t('Beendet.','Ended.'));else p.render();
+}
 function people(p,t,link,view){
  const s=section(p,t('Wer macht mit?','Who takes part?')),rows=view.people.filter(x=>x.mine||link.members.some(m=>m.person===x.id));
- for(const x of rows){const on=link.members.some(m=>m.person===x.id),l=el(p,'label',null,'checkline setting-switch'),i=el(p,'input');i.type='checkbox';i.setAttribute('role','switch');i.checked=on;i.disabled=!x.mine||p.busy;i.dataset.linkMember=x.id;i.addEventListener('change',e=>{e.stopPropagation();send(p,{action:'member',link:link.id,person:x.id,on:i.checked})});l.append(i,own(el(p,'span',x.name)));s.append(l)}
+ for(const x of rows){const on=link.members.some(m=>m.person===x.id),l=el(p,'label',null,'checkline setting-switch'),i=el(p,'input');i.type='checkbox';i.setAttribute('role','switch');i.checked=on;i.disabled=!x.mine||p.busy;i.dataset.linkMember=x.id;i.addEventListener('change',e=>{e.stopPropagation();if(i.checked)send(p,{action:'member',link:link.id,person:x.id,on:true});else leave(p,t,link,x)});l.append(i,own(el(p,'span',x.name)));s.append(l)}
  s.append(hint(p,t('Erwachsene entscheiden für sich selbst. Der andere Haushalt sieht nur die Namen von denen, die mitmachen.','Adults decide for themselves. The other household only sees the names of those who take part.')));
  s.append(el(p,'h4',t('Drüben machen mit','Taking part over there')),link.peers.length?own(el(p,'p',link.peers.map(x=>x.name).join(', '))):el(p,'p',t('Noch niemand.','Nobody yet.'),'caption'));return s;
 }
 
 // What a dose looks like: words first, colour second.
-export function doseText(t,x){return x.state==='taken'?t('Genommen','Taken')+(x.clock?' '+x.clock:''):x.state==='skipped'?t('Ausgelassen','Skipped'):x.state==='next'?t('Steht noch an','Still to come'):x.state==='unknown'?t('Unbekannt','Unknown'):t('Noch offen','Still open')}
+export function doseText(t,x){return x.state==='taken'?t('Genommen','Taken')+(x.clock?' '+x.clock:''):x.state==='skipped'?t('Ausgelassen','Skipped'):x.state==='next'?t('Steht noch an','Still to come'):x.state==='unknown'?t('Unbekannt','Unknown'):x.state==='last'?t('Zuletzt offen','Last seen open'):t('Noch offen','Still open')}
 export function dosesOfDay(share,today,online){return share.doses.filter(d=>online?d.day===share.day:d.day>=share.day&&d.day<=(today>share.day?today:share.day)).sort((a,b)=>a.due.localeCompare(b.due))}
 function doseRow(p,t,share,d){
  const med=share.meds.find(m=>m.id===d.m)||{name:'',dose:''},x=el(p,'div',null,'care-row link-dose'),copy=el(p,'div',null,'care-copy'),name=med.name?own(el(p,'strong',med.name)):el(p,'strong',t('Medikament','Medicine'));x.dataset.state=d.state;
  copy.append(name);if(med.dose)copy.append(own(el(p,'small',med.dose)));x.append(el(p,'time',d.time,'care-time'),copy,el(p,'span',doseText(t,d),'link-dose-state'));return x;
 }
 function careCard(p,t,r,link,x,compact=false){
- const s=section(p,'','link-care'),title=el(p,'div',null,'todo-head'),copy=el(p,'div',null,'care-copy');copy.append(own(el(p,'h3',x.name)),el(p,'small',t('Medikamente','Medicines')));title.append(copy);s.append(title);
+ const s=section(p,'','link-care'),title=el(p,'div',null,'todo-head'),copy=el(p,'div',null,'care-copy');copy.append(own(el(p,'h3',x.name)),el(p,'small',t('Medikamente','Medicines')));if(compact&&link.last){const at=el(p,'small');at.append(synced(p,t,link));copy.append(at)}title.append(copy);s.append(title);
  if(x.state==='paused'){s.append(el(p,'p',t('Gerade nicht geteilt.','Not shared right now.'),'caption'));return s}
  const doses=dosesOfDay(x,p.data.today,!link.since),open=doses.filter(d=>d.state==='open');
- if(link.since)s.append(note(p,t('Keine Verbindung seit ','No connection since ')+since(p,t,link.since)+'. '+t('Was seitdem war, ist hier unbekannt.','What happened since then is not known here.')));
+ if(link.since)s.append(note(p,t('Keine Verbindung seit ','No connection since ')+since(p,t,link.since)+'. '+t('Was seitdem war, ist hier unbekannt. Frag im Zweifel nach.','What happened since then is not known here. If in doubt, ask.')));
  if(x.plan_changed&&!compact)s.append(note(p,t('Der Plan wurde geändert. Bitte einmal ansehen.','The plan was changed. Please take a look.')));
  for(const d of doses)s.append(doseRow(p,t,x,d));
  for(const m of x.meds.filter(m=>m.needed))s.append(row(p,own(el(p,'strong',m.name||t('Medikament','Medicine'))),[el(p,'small',t('Bei Bedarf','When needed')+(m.last?' · '+t('zuletzt ','last ')+since(p,t,m.last):''))]));
@@ -161,7 +172,7 @@ function shares(p,t,r,link,view){
  if(!link.shares.length)s.append(el(p,'p',t('Noch nichts. Der andere Haushalt sieht nur, wer mitmacht.','Nothing yet. The other household only sees who takes part.'),'caption'));
  for(const x of link.shares){
   const title=el(p,'strong',t(...KIND[x.kind]));if(x.name){title.append(': ',own(el(p,'span',x.name)))}
-  const go=until=>send(p,{action:'share_pause',link:link.id,id:x.id,until}),line=row(p,title,[own(el(p,'small',names(link,x.to)||'-')),x.paused?el(p,'small',x.paused==='open'?t('Pausiert','Paused'):t('Pausiert bis ','Paused until ')+since(p,t,x.paused),'care-late'):null],
+  const go=until=>send(p,{action:'share_pause',link:link.id,id:x.id,until}),line=row(p,title,[names(link,x.to)?own(el(p,'small',names(link,x.to))):el(p,'small',t('Drüben macht dafür niemand mehr mit','Nobody over there takes part for this any more'),'care-late'),x.paused?el(p,'small',x.paused==='open'?t('Pausiert','Paused'):t('Pausiert bis ','Paused until ')+since(p,t,x.paused),'care-late'):null],
    menu(p,t('Weitere Aktionen: ','More actions: ')+t(...KIND[x.kind])+' '+x.name,[x.kind!=='help'||link.peers.length>1?[t('Bearbeiten','Edit'),'edit',()=>edit(p,r,{...newShare(view),...x.options,kind:'share',id:x.id,share:x.kind,person:x.person,to:x.to.filter(y=>link.peers.some(z=>z.id===y))})]:null,...(x.paused?[[t('Wieder teilen','Share again'),'play',()=>go('')]]:[[t('Eine Stunde pausieren','Pause for one hour'),'clock',()=>go('hour')],[t('Bis morgen pausieren','Pause until tomorrow'),'clock',()=>go('tomorrow')],[t('Pausieren, bis ich es ändere','Pause until I change it'),'hide',()=>go('open')]]),[t('Nicht mehr teilen','Stop sharing'),'delete',async()=>{if(await p.confirmDialog(t('Diese Freigabe beenden? Drüben wird alles davon gelöscht.','End this share? Everything from it is deleted over there.')))send(p,{action:'share_end',link:link.id,id:x.id},t('Freigabe beendet.','Share ended.'))},'danger']]));
   s.append(line);if(x.review)s.append(row(p,el(p,'small',t('Diese Freigabe läuft schon länger. Passt sie noch?','This share has been running for a while. Is it still right?')),[],button(p,t('Ja, passt','Yes, keep it'),()=>send(p,{action:'share_ok',link:link.id,id:x.id}))));
  }
@@ -203,14 +214,30 @@ function grid(p,t,link,days,flip){
 }
 const preview=(start,pattern,from,n=28)=>Array.from({length:n},(_,i)=>{const date=plus(from,i),k=Math.round((Date.parse(date)-Date.parse(start))/864e5);return {date,us:pattern[((k%pattern.length)+pattern.length)%pattern.length]==='h'}});
 const handover=(p,t,link,x)=>dayName(p,t,x.date)+(x.time?', '+x.time:'')+': '+(x.us?t('kommt zu uns','comes to us'):t('geht zu ','goes to ')+link.name)+(x.place?' · '+x.place:'');
+// What is not certain yet in a plan or a list that both homes keep.
+function unsure(p,t,link,x,action){
+ if(x.stuck)return [note(p,t('Der andere Haushalt konnte den letzten Stand nicht übernehmen.','The other household could not take over the latest state.')),foot(p,button(p,t('Neu abgleichen','Sync afresh'),()=>send(p,{action,link:link.id,id:x.id},t('Wird neu abgeglichen.','Syncing afresh.')),'active'))];
+ return x.waiting&&link.since?[hint(p,t('Deine letzte Änderung ist noch nicht drüben angekommen.','Your latest change has not arrived over there yet.'))]:[];
+}
+const OFFER={no:['Euer Vorschlag wurde abgelehnt.','Your proposal was declined.'],said:['Ihr habt zugestimmt. Es gilt, sobald die Zusage drüben angekommen ist.','You agreed. It counts as soon as your answer has arrived over there.'],clash:['Eure Antworten haben sich überschnitten. Es gilt der bisherige Plan.','Your answers crossed. The previous plan still counts.']};
 function stayCard(p,t,r,link,x){
- const s=section(p,'','stay-card'),head=el(p,'div',null,'todo-head'),copy=el(p,'div',null,'care-copy');copy.append(own(el(p,'h3',x.child)));if(x.today!==null)copy.append(el(p,'small',t('Heute Nacht ','Tonight ')+who(t,link,x.today)));head.append(copy,menu(p,t('Weitere Aktionen: ','More actions: ')+x.child,[!x.offer?[t('Plan ändern','Change plan'),'edit',()=>edit(p,r,{kind:'stay',id:x.id,...x.plan})]:null,x.plan&&[t('Tausch vorschlagen','Suggest a swap'),'move',()=>edit(p,r,{kind:'swap',id:x.id,from:p.data.today,to:p.data.today,us:true,note:''})],[t('Plan beenden','End plan'),'delete',async()=>{if(await p.confirmDialog(t('Diesen Plan auf beiden Seiten beenden?','End this plan on both sides?')+'\n'+x.child))send(p,{action:'stay_delete',link:link.id,id:x.id,confirmation:'DELETE_PLAN'})},'danger']]));s.append(head);
+ const s=section(p,'','stay-card'),head=el(p,'div',null,'todo-head'),copy=el(p,'div',null,'care-copy');copy.append(own(el(p,'h3',x.child)));if(x.today!==null)copy.append(el(p,'small',t('Heute Nacht ','Tonight ')+who(t,link,x.today)));head.append(copy,menu(p,t('Weitere Aktionen: ','More actions: ')+x.child,[!x.offer?[t('Plan ändern','Change plan'),'edit',()=>edit(p,r,{kind:'stay',id:x.id,...x.plan})]:null,x.plan&&[t('Tausch vorschlagen','Suggest a swap'),'move',()=>edit(p,r,{kind:'swap',id:x.id,from:p.data.today,to:p.data.today,us:true,note:''})],[t('Plan beenden','End plan'),'delete',async()=>{if(await p.confirmDialog(t('Diesen Plan auf beiden Seiten beenden?','End this plan on both sides?')+'\n'+x.child))send(p,{action:'stay_delete',link:link.id,id:x.id,confirmation:'DELETE_PLAN'})},'danger']]));s.append(head,...unsure(p,t,link,x,'stay_sync'));
  if(x.offer){
-  const box=el(p,'div',null,'link-offer');box.append(el(p,'strong',x.offer.state==='no'?t('Euer Vorschlag wurde abgelehnt.','Your proposal was declined.'):x.offer.mine?t('Euer Vorschlag wartet auf eine Antwort.','Your proposal is waiting for an answer.'):t('Neuer Vorschlag von ','New proposal from ')+link.name));
-  if(x.offer.state!=='no')box.append(grid(p,t,link,preview(x.offer.start,x.offer.pattern,monday(x.offer.start>p.data.today?x.offer.start:p.data.today))),el(p,'small',t('Übergabe','Handover')+': '+([x.offer.time,x.offer.place].filter(Boolean).join(', ')||t('nicht festgelegt','not set'))));
-  box.append(x.offer.mine?foot(p,button(p,x.offer.state==='no'?t('Verstanden','Got it'):t('Vorschlag zurückziehen','Withdraw proposal'),()=>send(p,{action:'stay_withdraw',link:link.id,id:x.id}))):foot(p,button(p,t('Ablehnen','Decline'),()=>send(p,{action:'stay_answer',link:link.id,id:x.id,v:x.offer.v,yes:false})),button(p,t('Einverstanden','Agree'),()=>send(p,{action:'stay_answer',link:link.id,id:x.id,v:x.offer.v,yes:true}),'active')));s.append(box);
+  const box=el(p,'div',null,'link-offer'),o=x.offer,again=button(p,t('Neu vorschlagen','Suggest again'),()=>edit(p,r,{kind:'stay',id:x.id,child:o.child,start:o.start,pattern:o.pattern,time:o.time,place:o.place}),'active');
+  box.append(el(p,'strong',OFFER[o.state]?t(...OFFER[o.state]):o.mine?t('Euer Vorschlag wartet auf eine Antwort.','Your proposal is waiting for an answer.'):t('Neuer Vorschlag von ','New proposal from ')+link.name));
+  if(o.state!=='no')box.append(grid(p,t,link,preview(o.start,o.pattern,monday(o.start>p.data.today?o.start:p.data.today))),el(p,'small',t('Übergabe','Handover')+': '+([o.time,o.place].filter(Boolean).join(', ')||t('nicht festgelegt','not set'))));
+  if(o.state==='clash')box.append(foot(p,button(p,t('Verstanden','Got it'),()=>send(p,{action:'stay_seen',link:link.id,id:x.id})),again));
+  else if(o.mine)box.append(foot(p,button(p,o.state==='no'?t('Verstanden','Got it'):t('Vorschlag zurückziehen','Withdraw proposal'),()=>send(p,{action:'stay_withdraw',link:link.id,id:x.id}))));
+  else if(o.state==='asked')box.append(foot(p,button(p,t('Ablehnen','Decline'),()=>send(p,{action:'stay_answer',link:link.id,id:x.id,v:o.v,yes:false})),button(p,t('Einverstanden','Agree'),()=>send(p,{action:'stay_answer',link:link.id,id:x.id,v:o.v,yes:true}),'active')));
+  s.append(box);
  }
- for(const w of x.swaps){const line=row(p,el(p,'strong',displayDate(w.from)+(w.to!==w.from?' '+t('bis','to')+' '+displayDate(w.to):'')+': '+who(t,link,w.us)),[w.note&&own(el(p,'small',w.note)),el(p,'small',w.state==='no'?t('Abgelehnt','Declined'):w.mine?t('Wartet auf eine Antwort','Waiting for an answer'):t('Tausch vorgeschlagen','Swap suggested'))]);const answer=a=>send(p,{action:'stay_swap_answer',link:link.id,id:x.id,swap:w.id,answer:a});if(!w.mine)line.append(foot(p,button(p,t('Ablehnen','Decline'),()=>answer('no')),button(p,t('Einverstanden','Agree'),()=>answer('yes'),'active')));else if(w.state==='asked')line.append(button(p,t('Zurückziehen','Withdraw'),()=>answer('gone')));s.append(line)}
+ for(const w of x.swaps){
+  const line=row(p,el(p,'strong',displayDate(w.from)+(w.to!==w.from?' '+t('bis','to')+' '+displayDate(w.to):'')+': '+who(t,link,w.us)),[w.note&&own(el(p,'small',w.note)),el(p,'small',OFFER[w.state]&&w.state!=='no'?t(...OFFER[w.state]):w.state==='no'?t('Abgelehnt','Declined'):w.mine?t('Wartet auf eine Antwort','Waiting for an answer'):t('Tausch vorgeschlagen','Swap suggested'),w.state==='clash'?'care-late':'')]);
+  const answer=a=>send(p,{action:'stay_swap_answer',link:link.id,id:x.id,swap:w.id,answer:a}),seen=()=>send(p,{action:'stay_seen',link:link.id,id:x.id,swap:w.id});
+  if(w.state==='clash')line.append(foot(p,button(p,t('Verstanden','Got it'),seen),button(p,t('Neu vorschlagen','Suggest again'),()=>edit(p,r,{kind:'swap',id:x.id,again:w.id,from:w.from<p.data.today?p.data.today:w.from,to:w.to,us:w.us,note:w.note}),'active')));
+  else if(w.state==='no')line.append(button(p,t('Verstanden','Got it'),seen));
+  else if(w.state==='asked')line.append(w.mine?button(p,t('Zurückziehen','Withdraw'),()=>answer('gone')):foot(p,button(p,t('Ablehnen','Decline'),()=>answer('no')),button(p,t('Einverstanden','Agree'),()=>answer('yes'),'active')));
+  s.append(line)}
  if(x.days.length){s.append(grid(p,t,link,x.days));const next=x.handovers.filter(h=>h.date>=p.data.today).slice(0,3);if(next.length){s.append(el(p,'h4',t('Nächste Übergaben','Next handovers')));for(const h of next)s.append(el(p,'p',handover(p,t,link,h),'stay-next'))}}
  if(x.plan){
   s.append(el(p,'h4',t('Packliste','Packing list')));for(const i of x.items){const b=button(p,'',()=>send(p,{action:'stay_item_done',link:link.id,id:x.id,item:i.id,on:!i.done}),'todo-check');b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(i.done));b.innerHTML='<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>';label(b,i.text);const line=row(p,own(el(p,'strong',i.text)),[],label(button(p,'×',()=>send(p,{action:'stay_item_delete',link:link.id,id:x.id,item:i.id}),'chat-x'),t('Entfernen: ','Remove: ')+i.text));line.classList.add('todo-row');line.classList.toggle('is-done',i.done);line.prepend(b);s.append(line)}
@@ -231,7 +258,7 @@ function swapForm(p,t,r,link){
  const f=r.form,box=el(p,'section',null,'care-editor link-form'),fields=el(p,'div',null,'care-fields'),from=input(p,f,'from','date',{required:true,min:p.data.today}),to=input(p,f,'to','date',{required:true,min:p.data.today});from.addEventListener('change',()=>{if(f.to<f.from){f.to=f.from;to.value=f.to}});fields.append(field(p,t('Von','From'),from),field(p,t('Bis','To'),to));
  box.append(el(p,'h2',t('Tausch vorschlagen','Suggest a swap')),fields);part(p,box,t('Wo ist das Kind in dieser Zeit?','Where is the child during this time?'),chips(p,t('Wo ist das Kind in dieser Zeit?','Where is the child during this time?'),[['us',who(t,link,true)],['them',who(t,link,false)]],id=>(id==='us')===f.us,id=>{f.us=id==='us'}));
  box.append(field(p,t('Nachricht (optional)','Message (optional)'),input(p,f,'note','text',{maxLength:200})));if(r.error)box.append(alert(p,r.error));
- box.append(foot(p,cancel(p,t,r),button(p,t('Vorschlag senden','Send proposal'),async()=>{const x=await send(p,{action:'stay_swap',link:link.id,id:f.id,swap:{from:f.from,to:f.to,us:f.us,note:f.note}},t('Vorschlag gesendet.','Proposal sent.'));if(x){r.form=null;p.render()}},'active')));return box;
+ box.append(foot(p,cancel(p,t,r),button(p,t('Vorschlag senden','Send proposal'),async()=>{const x=await send(p,{action:'stay_swap',link:link.id,id:f.id,...(f.again?{again:f.again}:{}),swap:{from:f.from,to:f.to,us:f.us,note:f.note}},t('Vorschlag gesendet.','Proposal sent.'));if(x){r.form=null;p.render()}},'active')));return box;
 }
 
 // ---- lists of both homes ----------------------------------------------------------------------------------------
@@ -241,7 +268,7 @@ function listCard(p,t,r,link,x){
  const s=section(p,'','link-list'),head=el(p,'div',null,'todo-head'),copy=el(p,'div',null,'care-copy'),open=x.items.filter(i=>!i.done),done=x.items.filter(i=>i.done),all=r.open['l'+x.id]===true;
  copy.append(own(el(p,'h3',x.name)),el(p,'small',(x.kind==='shopping'?t('Gemeinsame Einkaufsliste','Shared shopping list'):t('Gemeinsame Aufgaben','Shared tasks'))+' · '+t('offen: ','open: ')+open.length));
  head.append(copy,menu(p,t('Weitere Aktionen: ','More actions: ')+x.name,[x.kind==='shopping'&&open.length&&p.data.preferences?.shopping_enabled!==false&&p.accessAllowed?.('shopping_add_many')&&[t('Offenes auf unsere Einkaufsliste','Open items to our shopping list'),'add',()=>toShopping(p,t,open)],done.length&&[t('Erledigtes entfernen','Remove done items'),'delete',()=>send(p,{action:'list_clear',link:link.id,id:x.id})],[t('Name und Personen','Name and people'),'edit',()=>edit(p,r,{kind:'list',id:x.id,name:x.name,list:x.kind,people:[...x.people],to:x.to})],
-  [t('Liste beenden','End list'),'delete',async()=>{if(await p.confirmDialog(t('Diese Liste auf beiden Seiten löschen?','Delete this list on both sides?')+'\n'+x.name))send(p,{action:'list_delete',link:link.id,id:x.id,confirmation:'DELETE_LIST'})},'danger']]));s.append(head);
+  [t('Liste beenden','End list'),'delete',async()=>{if(await p.confirmDialog(t('Diese Liste auf beiden Seiten löschen?','Delete this list on both sides?')+'\n'+x.name))send(p,{action:'list_delete',link:link.id,id:x.id,confirmation:'DELETE_LIST'})},'danger']]));s.append(head,...unsure(p,t,link,x,'list_sync'));
  for(const i of [...open,...(all?done:done.slice(0,3))]){
   const b=button(p,'',()=>send(p,{action:'list_done',link:link.id,id:x.id,item:i.id,on:!i.done}),'todo-check');b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(i.done));b.innerHTML=TICK;label(b,i.text);
   const about=[i.due&&dayName(p,t,i.due),i.who&&mine(t,link,i.who)].filter(Boolean).join(' · '),small=about?el(p,'small',about,i.due&&i.due<p.data.today&&!i.done?'care-late':''):null;if(small&&i.who==='them')own(small);
@@ -320,7 +347,7 @@ export function connectedCard(p,t,size,s,{metric,empty,button:btn}){
   const cares=link.inbox.filter(x=>x.kind==='care'&&x.state!=='paused').map(x=>({x,doses:dosesOfDay(x,p.data.today,!link.since)})),open=cares.reduce((n,c)=>n+c.doses.filter(d=>d.state==='open').length,0);
   if(size==='s'){box.append(metric(link.since?'?':open,link.since?t('keine Verbindung','no connection'):t('noch offen bei ','still open at ')+link.name));continue}
   box.append(row(p,own(el(p,'strong',link.name)),[el(p,'small',link.since?t('Keine Verbindung seit ','No connection since ')+since(p,t,link.since):t('Verbunden','Connected'),link.since?'care-late':'')]));
-  for(const {x,doses} of cares){const bad=doses.find(d=>d.state==='open'),lost=doses.find(d=>d.state==='unknown'),next=doses.find(d=>d.state==='next'),taken=doses.filter(d=>d.state==='taken').length;box.append(row(p,own(el(p,'strong',x.name)),[el(p,'small',lost?t('Medikamente: unbekannt','Medicines: unknown'):bad?t('Medikamente: noch offen seit ','Medicines: open since ')+bad.time:doses.length?t('Medikamente genommen: ','Medicines taken: ')+taken+' / '+doses.length+(next?' · '+t('nächstes um ','next at ')+next.time:''):t('Heute steht nichts an.','Nothing is due today.'),bad||lost?'care-late':'')]))}
+  for(const {x,doses} of cares){const bad=doses.find(d=>d.state==='open'),lost=doses.find(d=>d.state==='unknown'||d.state==='last'),next=doses.find(d=>d.state==='next'),taken=doses.filter(d=>d.state==='taken').length;box.append(row(p,own(el(p,'strong',x.name)),[el(p,'small',lost?t('Medikamente: unbekannt','Medicines: unknown'):bad?t('Medikamente: noch offen seit ','Medicines: open since ')+bad.time:doses.length?t('Medikamente genommen: ','Medicines taken: ')+taken+' / '+doses.length+(next?' · '+t('nächstes um ','next at ')+next.time:''):t('Heute steht nichts an.','Nothing is due today.'),bad||lost?'care-late':'')]))}
   for(const x of link.stays.filter(x=>x.plan)){const next=x.handovers.find(h=>h.date>=p.data.today);box.append(row(p,own(el(p,'strong',x.child)),[el(p,'small',t('Heute Nacht ','Tonight ')+who(t,link,x.today)),next?el(p,'small',handover(p,t,link,next)):null]))}
   for(const x of link.lists||[]){const n=x.items.filter(i=>!i.done).length;if(n)box.append(row(p,own(el(p,'strong',x.name)),[el(p,'small',t('Gemeinsame Liste, offen: ','Shared list, open: ')+n)]))}
  }
