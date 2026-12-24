@@ -22,8 +22,8 @@ async def start(hass,data=None):
     return hass.data['haushalt_planer'],entry
 
 
-# A day ahead of the real clock: timers only fire forwards.
-DAY=(date.today()+timedelta(days=30)).isoformat()
+# A Monday ahead of the real clock: timers only fire forwards, and on free days the later wake-up time counts.
+DAY=(date.today()+timedelta(days=35-date.today().weekday())).isoformat()
 
 
 async def household(hass,admin,freezer,connect):

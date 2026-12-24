@@ -21,6 +21,7 @@ Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslüc
 
 - **Keine Verbindung:** Die rote Meldung „Keine Verbindung. Anfrage nicht gesendet.“ bleibt nicht mehr stehen, obwohl ihr nichts angetippt habt.
 - **Hilferuf:** Die Karte zeigt nicht mehr zwei Rahmen ineinander.
+- **Assist:** Fragen wie „Was gibt es heute zu essen?“ und „Was steht auf der Einkaufsliste?“ werden wieder beantwortet. Home Assistant 2026.11 hat geändert, wie Integrationen solche Sätze anmelden.
 - **Sprachen:** Rund 100 Texte, die noch auf Englisch waren, sind jetzt auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch übersetzt, zum Beispiel in der Einrichtung, bei Widget-Optionen und bei verbundenen Haushalten.
 
 ### Technisches

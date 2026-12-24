@@ -3348,8 +3348,6 @@ def register_voice(hass,rt,entry):
     """Assist answers: meals, tasks, shopping list and 'X ist erledigt'. Optional; never blocks setup."""
     try:
         from homeassistant.components.conversation.agent_manager import get_agent_manager
-        try: from homeassistant.components.conversation.trigger import TriggerDetails
-        except ImportError: from homeassistant.components.conversation.models import TriggerDetails
     except ImportError:
         _LOGGER.debug('Assist not available; voice sentences skipped'); return
     def german(user_input): return voice.language(getattr(user_input,'language','') or hass.config.language or 'en')
@@ -3424,9 +3422,9 @@ def register_voice(hass,rt,entry):
     try:
         manager=get_agent_manager(hass)
         for key,handler in (('meals',meals),('tasks',tasks),('person',person),('shopping',shopping),('overview',overview),('confirm',confirm),('complete',complete)):
-            entry.async_on_unload(manager.register_trigger(TriggerDetails(sentences=voice.SENTENCES[key],callback=handler)))
+            entry.async_on_unload(manager.register_trigger(voice.SENTENCES[key],handler))
     except Exception:  # noqa: BLE001 - Assist is optional; the integration works without it
-        _LOGGER.debug('Alltagshub voice sentences not registered',exc_info=True)
+        _LOGGER.warning('Alltagshub voice sentences not registered',exc_info=True)
 
 
 @websocket_api.websocket_command({'type':'haushalt_planer/wall',vol.Optional('session'):str,'payload':dict})

@@ -21,6 +21,7 @@ Connecting two homes is clearer and quicker, and a short gap in the connection n
 
 - **No connection:** The red message "Offline. Request not sent." no longer stays on the page although you did not tap anything.
 - **Call for help:** The card no longer shows two frames inside each other.
+- **Assist:** Questions such as "What's for dinner today" and "What's on the shopping list" are answered again. Home Assistant 2026.11 changed the way integrations register such sentences.
 - **Languages:** Around 100 texts that were still in English are now translated in French, Dutch, Polish, Danish, Spanish, Italian and Swedish, for example in setup, widget options and connected households.
 
 ### Under the hood
