@@ -1597,7 +1597,7 @@ On New Year’s Eve the start page shows the card **Your year together**. Tap **
 
 - **What you see:** finished tasks, the busiest month, what came up most often, your favourite dish, shopping trips and the distance you drove. Areas you do not use are simply left out.
 - **When:** on the start page from 31 December to 6 January. Under **Statistics** it is there from 1 December, as the year so far, until the end of January.
-- **Hide:** with the three dots on the card. This applies to this year, this account and this browser.
+- **Hide:** with the three dots on the card. This applies to this year, this account and this browser. In the child views the card stays until 6 January.
 - **Who sees what:** nobody is compared with anyone else. You see the household together and your own share. Children and people who may only see their own tasks get only their own task numbers. Children also see neither shopping nor costs. The review does not appear for guests or on the wall display.
 - **What is never in it:** private tasks, medicine, cycle, messages and finances.
 - **When it starts to make sense:** the review appears once at least ten tasks were finished in the year.

@@ -2750,7 +2750,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    await page.evaluate(async personal=>{window.answer=(v,d)=>{if(v.type.endsWith('/home'))return {year:2026,until:'2026-12-31',final:true,ready:true,household:null,personal,kitchen:null,shopping:null,vehicles:null};if(v.type.endsWith('/get'))return {today:'2026-12-31',revision:9,access:{role:'child',restricted:true,managed:false,person_id:'s',display_name:'Mila',actions:[],child_dashboard:'adventure'},preferences:{shopping_enabled:false},tasks:[],shopping:[],personal_week:{done:0,total:0}}};
     const p=window.panel;p._hass.user={id:'child-year-fixture',is_admin:false};await p.load(true);p.render()},{...data.household,goals:0,tasks:[{name:'Tisch decken',count:40}]});
    const card=page.locator('main.child-dashboard [data-year-card]');await card.waitFor();assert.match(await card.innerText(),/Dein Jahr 2026/);await card.locator('[data-year-open]').click();assert.match(await story.innerText(),/Das war dein Jahr/);
-   for(let i=0;i<4;i++)await story.locator('.year-next').click();assert.match(await story.innerText(),/Danke\s*Mila/);await page.keyboard.press('Escape');await card.locator('details.row-more>summary').click();await card.locator('[data-year-hide]').click();assert.equal(await card.count(),0);
+   for(let i=0;i<4;i++)await story.locator('.year-next').click();assert.match(await story.innerText(),/Danke\s*Mila/);await page.keyboard.press('Escape');await story.waitFor({state:'detached'});assert.equal(await card.locator('details').count(),0,'no menu that only gets in the way');
   }finally{await page.close()}
  });
 

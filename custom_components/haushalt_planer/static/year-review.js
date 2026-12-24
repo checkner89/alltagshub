@@ -100,7 +100,7 @@ function card(p,t,season,data,home){
  const title=el(p,'strong',us?t('Euer Jahr','Your year together'):t('Dein Jahr','Your year')),year=el(p,'span',String(season.year));title.append(' ',year);
  copy.append(title,el(p,'small',data.final?t('Der Jahresrückblick ist da.','Your year in review is here.'):t('So sieht das Jahr bis jetzt aus.','This is the year so far.')));
  box.setAttribute('aria-label',t('Jahresrückblick','Year in review')+' '+season.year);const badge=el(p,'span','’'+String(season.year).slice(-2),'year-card-badge');badge.setAttribute('aria-hidden','true');badge.dataset.noI18n='';box.append(badge,copy,open);
- if(home){const off=button(p,t('Ausblenden','Hide'),()=>{hide(p,season.year);box.remove();if(p.data.access.role!=='child'){p.notice=t('Ausgeblendet. Unter „Statistiken“ findest du den Rückblick noch bis Ende Januar.','Hidden. You can still find it under “Statistics” until the end of January.');p.render()}});off.dataset.yearHide='';box.append(rowMenu(p,t('Mehr zum Jahresrückblick','More about the year in review'),[off]))}
+ if(home&&p.data.access.role!=='child'){const off=button(p,t('Ausblenden','Hide'),()=>{hide(p,season.year);box.remove();p.notice=t('Ausgeblendet. Unter „Statistiken“ findest du den Rückblick noch bis Ende Januar.','Hidden. You can still find it under “Statistics” until the end of January.');p.render()});off.dataset.yearHide='';box.append(rowMenu(p,t('Mehr zum Jahresrückblick','More about the year in review'),[off]))}
  return box;
 }
 function place(p,t){

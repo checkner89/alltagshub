@@ -1597,7 +1597,7 @@ An Silvester wartet auf der Startseite die Karte **Euer Jahr**. Tippe auf **Anse
 
 - **Was ihr seht:** erledigte Aufgaben, den fleißigsten Monat, was am häufigsten dran war, euer Lieblingsessen, Einkäufe und gefahrene Strecke. Bereiche, die ihr nicht nutzt, fehlen einfach.
 - **Wann:** auf der Startseite vom 31. Dezember bis zum 6. Januar. Unter **Statistiken** gibt es ihn vom 1. Dezember als Zwischenstand bis Ende Januar.
-- **Ausblenden:** über die drei Punkte an der Karte. Das gilt für dieses Jahr, dieses Konto und diesen Browser.
+- **Ausblenden:** über die drei Punkte an der Karte. Das gilt für dieses Jahr, dieses Konto und diesen Browser. In den Kinderansichten bleibt die Karte bis zum 6. Januar stehen.
 - **Wer sieht was:** Niemand wird mit anderen verglichen. Du siehst den Haushalt zusammen und deinen eigenen Anteil. Kinder und Personen, die nur ihre eigenen Aufgaben sehen dürfen, bekommen nur ihre eigenen Aufgabenzahlen. Kinder sehen außerdem weder Einkäufe noch Kosten. Bei Gästen und auf dem Wanddisplay erscheint der Rückblick nicht.
 - **Was nie vorkommt:** private Aufgaben, Medikamente, Zyklus, Nachrichten und Finanzen.
 - **Ab wann es sich lohnt:** Der Rückblick erscheint, sobald mindestens zehn Aufgaben im Jahr erledigt sind.
