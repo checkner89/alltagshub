@@ -10,8 +10,10 @@ export function readDone(r){const back=!!(r.offline||r.error);clearTimeout(r.hea
 /** True when the connection is missing or broke while asking (3 in Home Assistant). again(): read once more. show(): it takes longer, say so. */
 export function readLost(p,r,e,again,show){
  r.at=Date.now();if(e?.code!=='offline'&&e?.code!==3){r.offline=0;return false}
- const first=!r.offline;r.offline||=Date.now();clearTimeout(r.healing);let told=!first&&Date.now()-r.offline>=PATIENCE;
- const look=()=>{if(p.isConnected===false||!r.offline)return;if(online(p)&&!p.ownerDocument.hidden){again();return}if(!told&&Date.now()-r.offline>=PATIENCE){told=true;show()}r.healing=setTimeout(look,1500)};
+ // The time the phone slept or showed something else does not count as waiting.
+ const awake=()=>{const now=Date.now();if(!r.offline||!r.told&&(p.ownerDocument.hidden||now-r.seen>5000))r.offline=now;r.seen=now};
+ if(!r.offline)r.told=false;awake();clearTimeout(r.healing);
+ const look=()=>{if(p.isConnected===false||!r.offline)return;awake();if(online(p)&&!p.ownerDocument.hidden){again();return}if(!r.told&&Date.now()-r.offline>=PATIENCE){r.told=true;show()}r.healing=setTimeout(look,1500)};
  r.healing=setTimeout(look,1500);return true;
 }
 export const offlineText=(r,t)=>r.offline&&Date.now()-r.offline>=PATIENCE?t('Keine Verbindung zu Home Assistant. Du siehst den letzten Stand.','No connection to Home Assistant. You see the last known state.'):'';

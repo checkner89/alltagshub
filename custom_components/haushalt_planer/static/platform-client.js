@@ -40,7 +40,7 @@ export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
         this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.pendingScope=null; this.generation=0; this.unsubscribe=null;
         this.connection=null; this.subscriptionScope=null; this.starting=false; this.dirty=false; this.timer=null;
-        this.status='polling'; this.recoveryEpoch=0; this.away=0; this.wake=null; this.calm=null; this.clock=0; this.confirmed=[]; this.drainAt=0; this.failures=0; this.retry=null; this.late=null; this.lateShown=false; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
+        this.status='polling'; this.recoveryEpoch=0; this.away=0; this.seen=0; this.wake=null; this.calm=null; this.clock=0; this.confirmed=[]; this.drainAt=0; this.failures=0; this.retry=null; this.late=null; this.lateShown=false; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
     }
     async request(type,payload,offlineMessage) {
         const p=this.panel;
@@ -145,9 +145,12 @@ export class PlatformClient {
     waitOut(error) {
         const p=this.panel;
         if(error?.code!=='offline'&&error?.code!==3||!p.data)return false;
-        this.away||=Date.now();clearTimeout(this.wake);
+        // The time the phone slept or showed something else does not count as waiting.
+        const awake=()=>{const now=Date.now();if(!this.away||this.calm===null&&(p.ownerDocument?.hidden||now-this.seen>5000))this.away=now;this.seen=now;};
+        awake();clearTimeout(this.wake);
         const look=()=>{
             if(p.isConnected===false||!this.away)return;
+            awake();
             const free=!p.ownerDocument?.hidden&&!p.busy&&!p.demoActive&&!p.activeDialog&&(p.data?.access?.restricted?!p.shadowRoot.activeElement:p.canAutoRefresh());
             if(free&&this.isOnline()){this.away=0;this.calm=null;p.load(true);return;}
             const text=this.queueMessage('Keine Verbindung zu Home Assistant. Du siehst den letzten Stand.','No connection to Home Assistant. You see the last known state.');

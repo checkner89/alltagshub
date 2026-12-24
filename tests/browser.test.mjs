@@ -5057,6 +5057,8 @@ for(const [tab,kind,ready,wrong] of [['connected','connected','.link-home',''],[
  const wake=async()=>{await page.evaluate(()=>{window.cut=true;document.activeElement?.blur?.();window.panel.shadowRoot.activeElement?.blur();return window.panel.load(true)});await draw();await page.clock.runFor(3000)};
  await wake();assert.equal(await main.locator('.error').count(),0,'no red message');assert.equal(await page.locator(ready).first().isVisible(),true);
  await page.evaluate(()=>{window.cut=false});await page.clock.runFor(2000);assert.equal(await main.locator('.error,.offline-note').count(),0,'back without a word');
+ // An hour in the pocket is not an hour of waiting.
+ await wake();await page.clock.fastForward(3600000);await draw();await page.clock.runFor(1600);assert.equal(await main.locator('.error,.offline-note').count(),0,'nothing right after sleeping');await page.evaluate(()=>{window.cut=false});await page.clock.runFor(2000);
  // Only when it lasts, a calm line says that this is the last known state.
  await wake();await page.clock.runFor(12000);const note=main.locator('.offline-note,.error');await note.waitFor();assert.equal(await note.count(),1,'said once');assert.match(await note.innerText(),/letzten Stand|last known state/);assert.equal(await main.locator('.error').count(),0,'calm, not red');if(wrong)assert.doesNotMatch(await main.innerText(),wrong);
  await page.evaluate(()=>{window.cut=false});await page.clock.runFor(2000);await note.waitFor({state:'detached'});assert.equal(await page.locator(ready).first().isVisible(),true);
