@@ -133,6 +133,7 @@ The week header has one row for moving between weeks and one row of equal button
 - Neighbours in one row: at least 8 px. Buttons and handles of one row share one line.
 - Columns next to each other start on one line. A heading above only one of them is for screen readers.
 - Browsers ignore the gap of a grid inside an open `details`. Set the distance on its parts.
+- On the pages for cycle, pets, medicine, to-dos, messages and connected homes: 12 px below the page heading, 16 px between cards. A card inside `.care-view` or `.cyc-column` has no margin of its own.
 - `0.88 spacing` and `0.88.1 cards` in the browser tests measure this on the main pages.
 
 ## Settings

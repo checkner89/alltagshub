@@ -2670,7 +2670,8 @@ ${CARE_CSS}
 :host main .cyc-columns{display:grid;gap:16px;align-items:start;min-width:0}
 :host main .cyc-column{display:grid;gap:16px;min-width:0}
 @media(min-width:1100px){:host main .cyc-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-:host main .cyc-column>:is(section,p,details):not(#x#y){margin:0}
+:host main :is(.cyc-column,.cyc-tiles)>:is(section,p,details):not(#x#y){margin:0}
+:host main .care-view>.studio-toolbar[hidden]:not(#x#y){position:absolute}
 :host main .care-view>.pageintro:not(#x#y){margin-bottom:-4px}
 :host main .cyc-status-text>.cyc-phase:not(#x#y#z){color:var(--ink)}
 :host main .search-controls>label:not(#x#y){margin:0}

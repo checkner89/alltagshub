@@ -5304,6 +5304,10 @@ async function petsHousehold(page,lang,{state='now',role='admin',prefs={},data={
   p.render()},{example:petsExample[lang],state,prefs,role});
 }
 const wcag=page=>page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}})).violations.filter(v=>!['document-title','html-has-lang'].includes(v.id)).map(v=>v.id+': '+v.nodes.slice(0,3).map(n=>JSON.stringify(n.target)+' '+n.failureSummary).join(' | ')));
+// Distances in the order of the page: 12 px below the heading, 16 px between cards, on every own page.
+const cardGaps=page=>page.evaluate(()=>{const view=window.panel.shadowRoot.querySelector('.care-view'),shown=box=>[...box.children].filter(e=>e.getBoundingClientRect().height>4),gaps=box=>shown(box).slice(1).map((e,i)=>Math.round(e.getBoundingClientRect().top-shown(box)[i].getBoundingClientRect().bottom));
+ return {page:gaps(view),cards:[...view.querySelectorAll('.cyc-column')].flatMap(gaps)}});
+const evenCards=async page=>{const x=await cardGaps(page);assert.equal(x.page[0],12,JSON.stringify(x));assert.ok([...x.page.slice(1),...x.cards].every(g=>g===16),JSON.stringify(x))};
 for(const lang of ['de','en'])await test(lang+' 0.90 pets: first profile, today, food, health, costs and the card for a sitter',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
  const last=()=>page.evaluate(()=>window.pets.calls.at(-1)),done=action=>page.waitForFunction(a=>window.pets.calls.at(-1)?.action===a&&!window.panel.busy,action),named=(root,name)=>root.getByRole('button',{name,exact:true}),menu=async name=>{await page.locator('.page-more>summary').click();await page.locator('.page-more').getByRole('button',{name}).click()};
@@ -5348,7 +5352,7 @@ for(const lang of ['de','en'])await test(lang+' 0.90 pets: heat with the lead no
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
  const last=()=>page.evaluate(()=>window.pets.calls.at(-1)),done=action=>page.waitForFunction(a=>window.pets.calls.at(-1)?.action===a&&!window.panel.busy,action),named=(root,name)=>root.getByRole('button',{name,exact:true}),view=page.locator('.pets-view'),leash=page.locator('.pet-leash');
  try{
-  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});await petsHousehold(page,lang,{state:'plain'});assert.equal(await leash.count(),0);await route(page,'pets');await view.locator('[data-pet-tab=heat]').click();
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});await petsHousehold(page,lang,{state:'plain'});assert.equal(await leash.count(),0);await route(page,'pets');await evenCards(page);await view.locator('[data-pet-tab=heat]').click();await evenCards(page);
   assert.match(await view.innerText(),de?/Nächste Läufigkeit ungefähr/:/Next heat around/);assert.match(await view.innerText(),/204/);
   await named(view,tr('Läufigkeit hat begonnen','The heat has started')).click();await named(view,tr('Gestern','Yesterday')).click();await done('pet_heat_start');assert.equal((await last()).start,'2026-12-05');
   assert.match(await view.locator('.pet-heat').innerText(),de?/Tag 6/:/Day 6/);assert.match(await view.locator('.pet-heat').innerText(),de?/Vor den Stehtagen/:/Before the fertile days/);
@@ -5390,7 +5394,7 @@ for(const lang of ['de','en'])await test(lang+' 0.90 cycle diary: record a perio
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
  const last=()=>page.evaluate(()=>window.personal.calls.filter(x=>x.action!=='read').at(-1)),named=(root,name)=>root.getByRole('button',{name,exact:true}),menu=async name=>{await page.locator('.page-more>summary').click();await page.locator('.page-more').getByRole('button',{name}).click()},done=action=>page.waitForFunction(a=>window.personal.calls.at(-1).action===a,action);
  try{
-  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});await personalHousehold(page,lang,{cycle:{diary:structuredClone(cycleExample)}});await route(page,'cycle');const view=page.locator('.cycle-view');await view.locator('.cyc-today').waitFor();
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});await personalHousehold(page,lang,{cycle:{diary:structuredClone(cycleExample)}});await route(page,'cycle');const view=page.locator('.cycle-view');await view.locator('.cyc-today').waitFor();await evenCards(page);
   // In the middle of the cycle one quiet button is enough. It leads to today, yesterday or any other day.
   await view.locator('[data-cycle-ask=open]').click();await named(view,tr('Anderer Tag','Another day')).click();await noOverflow(page);
   await page.evaluate(()=>{const d=window.personal.cycle.diary;d.state={day:3,phase:'period',late:0,start:'2026-12-04'};d.days['2026-12-04']={flow:3};delete d.days['2026-12-06']});await view.locator('.cyc-ask [data-cycle-day="2026-12-04"]').click();await done('period');
