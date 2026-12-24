@@ -18,6 +18,7 @@ The pets page gets tidier, and a photo can be added with one tap. An audit of th
 - **Pets:** The explanation of how Alltagshub calculates sits in a card. The arrow no longer sticks out, and links have the right colour.
 - **Languages:** Words with two meanings are translated correctly. In French, Spanish and other languages petrol was a colour and a light flow was called bright.
 - **Progress hub:** The level no longer stretches across the card on a wide screen, and one task is called one task.
+- **Three-dot menus:** The menu closes after you choose something. Before, it could cover what had just opened, for example the search in messages.
 - **Search:** The two fields are at the same height on a wide screen.
 - **Shopping list:** On a wide screen the amount stays on the right when an item comes from a recipe.
 

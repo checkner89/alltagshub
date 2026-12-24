@@ -85,6 +85,13 @@ function bind(panel){
   if(menu&&path.some(x=>x?.localName==='summary'&&x.parentElement===menu))decorateMenu(menu);
   for(const other of openMenus(root))if(other!==menu)other.open=false;
  },true);
+ // A chosen entry closes its row menu, otherwise the open list covers what the entry just opened.
+ // Before the entry acts: its handler may draw the page again, and that keeps an open menu open.
+ root.addEventListener('click',e=>{
+  const menu=e.target?.closest?.('.row-more-list button,.row-more-list a')?.closest('.row-more');if(!menu?.open)return;
+  const focused=menu.contains(root.activeElement);menu.open=false;
+  if(focused)menu.querySelector('summary')?.focus({preventScroll:true});
+ },true);
  root.addEventListener('toggle',e=>{if(e.target?.matches?.(MENUS)&&e.target.open){decorateMenu(e.target);place(e.target)}},true);
  root.addEventListener('keydown',e=>{
   const menu=e.target?.closest?.(MENUS);if(!menu||menu.matches('.header-more'))return;

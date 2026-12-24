@@ -18,6 +18,7 @@ Die Seite Haustiere ist aufgeräumter, und ein Foto ist mit einem Tipp hinzugef�
 - **Haustiere:** Die Erklärung, wie Alltagshub rechnet, steht in einer Karte. Der Pfeil ragt nicht mehr heraus, und Links haben die richtige Farbe.
 - **Sprachen:** Wörter mit zwei Bedeutungen sind richtig übersetzt. Auf Französisch, Spanisch und in weiteren Sprachen war Benzin eine Farbe und eine leichte Blutung hieß hell.
 - **Erfolgswelt:** Das Level zieht sich auf breiten Bildschirmen nicht mehr über die Karte, und eine Aufgabe heißt auch eine Aufgabe.
+- **Drei-Punkte-Menüs:** Das Menü schließt sich, sobald du etwas auswählst. Vorher konnte es verdecken, was gerade aufging, zum Beispiel die Suche in den Nachrichten.
 - **Suche:** Die beiden Felder stehen auf breiten Bildschirmen auf gleicher Höhe.
 - **Einkaufsliste:** Auf breiten Bildschirmen bleibt die Menge rechts stehen, wenn ein Artikel aus einem Rezept kommt.
 
