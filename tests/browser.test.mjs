@@ -5277,7 +5277,7 @@ for(const lang of ['de','en'])await test(lang+' 0.90 cycle diary: record a perio
   await menu(tr('Einstellungen','Settings'));const [saved]=await Promise.all([page.waitForEvent('download'),view.locator('[data-cycle-export]').click()]),csv=await readFile(await saved.path());
   const before=await page.evaluate(()=>{const d=window.personal.cycle.diary,was=structuredClone(d.days);d.days={};return was});
   await menu(tr('Aus anderer App übernehmen','Bring in from another app'));await view.locator('[data-cycle-file]').setInputFiles({name:'table.csv',mimeType:'text/csv',buffer:csv});await view.locator('.cyc-found').waitFor();
-  await page.setViewportSize({width:430,height:1300});await shoot(page,lang+'-cycle-import');await page.setViewportSize({width:320,height:844});await noOverflow(page);await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:430,height:1300});await page.evaluate(()=>{const p=window.panel;for(const x of p.shadowRoot.querySelectorAll('.notice'))x.hidden=true});await shoot(page,lang+'-cycle-import');await page.setViewportSize({width:320,height:844});await noOverflow(page);await page.setViewportSize({width:390,height:844});
   await named(view.locator('.cyc-found'),tr('Übernehmen','Bring in')).click();await done('import');const back=(await last()).days;
   for(const [day,e] of Object.entries(before))for(const key of ['flow','feel','energy','body','temp','note'])assert.deepEqual(back[day]?.[key],e[key],day+' '+key);
   // Something else than cycle data is refused with a reason.
@@ -5303,13 +5303,13 @@ for(const lang of ['de','en'])await test(lang+' 0.89 cycle diary: start, daily e
   assert.match(await view.locator('.care-note').last().innerText(),de?/nicht zur Verhütung/:/not suitable as contraception/);
   // Every day says in words what its colours mean.
   assert.match(await view.locator('[data-cycle-day="2026-12-01"]').getAttribute('aria-label'),/1/);await view.locator('.cyc-month .cyc-step').first().click();assert.match(await view.locator('[data-cycle-day="2026-11-18"]').getAttribute('aria-label'),de?/Periode/:/Menstrual period/);await view.locator('.cyc-month .cyc-step').last().click();
-  await page.setViewportSize({width:430,height:1500});await shoot(page,lang+'-cycle');await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:430,height:1500});await page.evaluate(()=>{const p=window.panel;for(const x of p.shadowRoot.querySelectorAll('.notice'))x.hidden=true});await shoot(page,lang+'-cycle');await page.setViewportSize({width:390,height:844});
   // How she feels, bleeding and symptoms with three levels. A tap never moves the page.
   const part=key=>view.locator('[data-cycle-part='+key+']'),stays=async node=>{await node.evaluate(n=>n.scrollIntoView({block:'center'}));await page.waitForTimeout(50);const y=()=>page.evaluate(()=>Math.round(scrollY)),before=await y();assert.ok(before>200);await node.click();await page.clock.runFor(400);assert.ok(Math.abs(await y()-before)<3,'jumped from '+before+' to '+await y())};
   await stays(part('feel').locator('[data-cycle-chip="4"]'));await part('body').locator('summary').click();await stays(part('body').locator('[data-cycle-chip=cramps]'));await stays(part('body').locator('[data-cycle-level=cramps2]'));
   assert.match(await part('body').locator('summary').innerText(),de?/Krämpfe \(mittel\)/:/Cramps \(moderate\)/);assert.equal(await part('body').locator('[data-cycle-level=cramps2]').getAttribute('aria-pressed'),'true');
   assert.match(await part('flow').innerText(),de?/zählt der Tag zur Periode/:/the day belongs to the period/);await stays(part('flow').locator('[data-cycle-chip="0"]'));assert.match(await part('flow').locator('.cyc-said').innerText(),de?/Periode vorbei/:/period is over/);
-  await page.setViewportSize({width:430,height:1500});await page.evaluate(()=>scrollTo(0,0));await view.locator('.cyc-day-head').evaluate(n=>scrollTo(0,n.getBoundingClientRect().top+scrollY-90));await shoot(page,lang+'-cycle-day');await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:430,height:1500});await page.evaluate(()=>scrollTo(0,0));await view.locator('.cyc-day-head').evaluate(n=>scrollTo(0,n.getBoundingClientRect().top+scrollY-90));await page.evaluate(()=>{const p=window.panel;for(const x of p.shadowRoot.querySelectorAll('.notice'))x.hidden=true});await shoot(page,lang+'-cycle-day');await page.setViewportSize({width:390,height:844});
   // Leaving with unsaved input is not silent.
   await part('note').locator('summary').click();await view.locator('[data-cycle=note]').fill(tr('Spaziergang tat gut','A walk helped'));assert.equal(await page.evaluate(()=>window.panel.hasActiveEditor()),true);
   await named(view.locator('.cyc-entry'),tr('Speichern','Save')).click();await page.waitForFunction(()=>window.personal.calls.at(-1).action==='day');
@@ -5317,10 +5317,10 @@ for(const lang of ['de','en'])await test(lang+' 0.89 cycle diary: start, daily e
   // Evaluation: averages, curve with keyboard and table, past cycles.
   await named(view.locator('.segmented'),tr('Auswertung','Evaluation')).click();await view.locator('.cyc-tiles').waitFor();assert.match(await view.locator('.cyc-tiles').innerText(),/28/);
   const chart=view.locator('.fuel-chart svg');await chart.focus();await page.keyboard.press('ArrowLeft');assert.match(await view.locator('.fuel-chart-tip').innerText(),de?/Zyklustag/:/Cycle day/);await chart.blur();
-  assert.equal(await view.locator('.cyc-cycle').count(),4);await noOverflow(page);await page.setViewportSize({width:430,height:1700});await shoot(page,lang+'-cycle-evaluation');await page.setViewportSize({width:390,height:844});
+  assert.equal(await view.locator('.cyc-cycle').count(),4);await noOverflow(page);await page.setViewportSize({width:430,height:1700});await page.evaluate(()=>{const p=window.panel;for(const x of p.shadowRoot.querySelectorAll('.notice'))x.hidden=true});await shoot(page,lang+'-cycle-evaluation');await page.setViewportSize({width:390,height:844});
   // Sharing: part by part, and what always stays private is said.
   await menu(tr('Teilen','Share'));const ruth=view.locator('[data-cycle-share=g]');await ruth.waitFor();assert.equal(await ruth.locator('[data-cycle-chip=period]').getAttribute('aria-pressed'),'true');
-  await page.setViewportSize({width:430,height:1500});await shoot(page,lang+'-cycle-share');await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:430,height:1500});await page.evaluate(()=>{const p=window.panel;for(const x of p.shadowRoot.querySelectorAll('.notice'))x.hidden=true});await shoot(page,lang+'-cycle-share');await page.setViewportSize({width:390,height:844});
   await ruth.locator('[data-cycle-chip=feeling]').click();await named(view,tr('Speichern','Save')).click();await page.waitForFunction(()=>window.personal.calls.at(-1).action==='shares');
   assert.deepEqual((await last()).shares,[{person:'g',tell:false,parts:['period']}]);
   // PIN: the diary closes, a wrong PIN is refused in the language of the page.

@@ -128,7 +128,7 @@ async function stage(key,lang){
  if(key==='room')return tablet(await img(L+'-room-night.png'),190,26,470,2)+tablet(await img(L+'-room-care.png'),10,312,500,-2);
  if(key==='medicine')return phone(await img(L+'-medicine.png'),390,110,4,L==='de'?300:250)+phone(await img(L+'-medicine.png'),90,90,-2);
  if(key==='connected')return phone(await img(L+'-messages-chat.png'),390,120,4)+phone(await img(L+'-connected.png'),90,90,-2);
- if(key==='personal')return phone(await img(L+'-todos.png'),10,120,-5)+phone(await img(L+'-cycle-evaluation.png'),450,120,5)+phone(await img(L+'-cycle.png'),230,90,0);
+ if(key==='personal')return phone(await img(L+'-todos.png'),10,120,-5)+phone(await img(L+'-cycle-day.png'),450,120,5)+phone(await img(L+'-cycle.png'),230,90,0);
  if(key==='prices')return phone(await img(L+'-receipt-review-mobile.png'),10,120,-5)+phone(await img(L+'-prices-overview.png'),450,120,5)+phone(await img(L+'-prices-article.png'),230,90,0);
  if(key==='units'){const own=L==='de'?'chf':'usd',other=L==='de'?'usd':'chf';return phone(await img(L+'-vehicles-'+other+'.png'),390,120,4)+phone(await img(L+'-vehicles-'+own+'.png'),90,90,-2);}
  if(key==='moving')return phone(await img(L+'-moving.png'),90,90,-2)+phone(await img(L+'-first-steps.png'),390,120,4);

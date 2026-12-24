@@ -74,7 +74,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 **Familie.** Bildroutinen teilen das Zähneputzen in kleine Schritte. Große Bilder helfen Kindern, die noch nicht lesen, und ein Sparglas füllt sich für jeden Wunsch. Eine Aufgabe kann ein Foto verlangen, bevor Eltern sie freigeben. Teens bekommen eine ruhigere Liste. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-personal-de.jpg" width="100%" alt="Drei Handys mit einer eigenen To-do-Liste, dem Zykluskalender und der Zyklusauswertung"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-personal-de.jpg" width="100%" alt="Drei Handys mit einer eigenen To-do-Liste, dem Zykluskalender und dem Tageseintrag"></p>
 
 **Nur für dich.** Eigene To-do-Listen, zum Beispiel für die Arbeit, siehst nur du, bis du sie teilst. Das Zyklustagebuch zeigt, wann die nächste Periode erwartet wird und an welchen Tagen es dir wie geht. Du entscheidest für jede Person, was sie sehen darf.
 
