@@ -2,6 +2,31 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.90.2
+
+Das Zyklustagebuch ist verständlicher, bleibt beim Antippen an seinem Platz und kommt besser mit verschieden langen Zyklen zurecht. Du kannst Daten aus anderen Apps übernehmen und Teile davon löschen.
+
+### Neu
+
+- **Zyklus:** Übernimm deine Daten aus einer anderen App. Alltagshub liest Exporte von Apple Health, Clue, Flo und drip., andere CSV-Tabellen und eingefügte Tage. Die Datei wird auf deinem Gerät gelesen, und du siehst vor dem Speichern, was gefunden wurde. Mit echten Exporten von Apple Health, Clue und Flo ist das noch nicht geprüft.
+- **Zyklus:** Lösche nur, was du auswählst, zum Beispiel Beschwerden oder Notizen, alles oder nur ältere Einträge. Ein einzelner Tag hat einen eigenen Löschknopf.
+- **Zyklus:** Gib an, dass dein Zyklus unregelmäßig ist, dann zeigt die Schätzung von Anfang an eine größere Spanne.
+
+### Verbessert
+
+- **Zyklus:** Ein Ring zeigt, wo du im Zyklus stehst, mit einem Satz zur Erklärung. Wird deine Periode erwartet, ersetzt eine klare Frage mit Heute, Gestern und Anderer Tag die zwei Knöpfe, die immer da waren.
+- **Zyklus:** Der Tageseintrag hat Bildkacheln für Befinden, Blutung, Energie und Schlaf, aufgeräumte Kacheln für Stimmung und Beschwerden und erklärt, was jede Stärke der Blutung bedeutet. Was du nicht brauchst, bleibt zugeklappt.
+- **Zyklus:** Die Schätzung nimmt die mittlere Länge deiner letzten sechs Zyklen. Dein kürzester und dein längster Zyklus bestimmen die Spanne. Sind deine Zyklen verschieden lang, siehst du einen Zeitraum statt eines Datums. Ein Zyklus, der ungefähr doppelt so lang ist wie sonst, zählt nicht mehr mit, weil vermutlich eine Periode fehlt.
+- **Zyklus:** Den ersten Tag deiner letzten Periode wählst du in einem Kalender, auch Wochen zurück.
+
+### Behoben
+
+- **Zyklus, To-dos, Medikamente, Nachrichten und Verbundene Haushalte:** Die Seite springt beim Antippen nicht mehr nach oben.
+
+### Technisches
+
+- Neue Tests für das Übernehmen, die Schätzung und die Scrollposition. Neue Texte in allen neun Sprachen. Die Bilder in README und Anleitungen zeigen die neue Optik.
+
 ## 0.90.1
 
 Ein Rückblick auf euer Jahr zu Silvester. Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslücke sieht nicht mehr wie ein Fehler aus.

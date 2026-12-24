@@ -1,7 +1,7 @@
 // Messages the server sends in German, for every other interface language. The translation layer
 // takes the English text further. Unknown messages stay as they are.
 const EN={
- 'Bestätigung fehlt.':'Confirmation is missing.','Bitte Text prüfen.':'Please check the text.','Bitte den Zeitraum prüfen.':'Please check the period.','Bitte ein Startdatum angeben.':'Please enter a start date.',
+ 'In der Datei wurden keine Einträge gefunden.':'No entries were found in the file.','Bestätigung fehlt.':'Confirmation is missing.','Bitte Text prüfen.':'Please check the text.','Bitte den Zeitraum prüfen.':'Please check the period.','Bitte ein Startdatum angeben.':'Please enter a start date.',
  'Bitte eine Temperatur zwischen 34 und 42 Grad eintragen.':'Please enter a temperature between 34 and 42 degrees.','Bitte eine andere Person zum Benachrichtigen wählen.':'Please choose another person to notify.',
  'Bitte mindestens eine Person wählen, die benachrichtigt wird.':'Please choose at least one person to be notified.','Bitte mindestens eine Uhrzeit angeben.':'Please enter at least one time.','Bitte mindestens einen Wochentag wählen.':'Please choose at least one weekday.',
  'Bitte zuerst ein Datum wählen.':'Please choose a date first.','Das Ende liegt vor dem Beginn.':'The end is before the start.','Das Tagebuch gibt es schon.':'The diary already exists.','Es gibt noch kein Tagebuch.':'There is no diary yet.',

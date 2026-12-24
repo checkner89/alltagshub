@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.90.1-115e55" alt="Version 0.90.1">
+<img src="https://img.shields.io/badge/Version-0.90.2-115e55" alt="Version 0.90.2">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -74,7 +74,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 **Family.** Picture routines split brushing teeth into small steps. Big pictures help children who cannot read yet, and a savings jar fills up for each wish. A task can ask for a photo before a parent approves it. Teens get a calmer list. Parents decide which profiles exist and what each child can see.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-personal-en.jpg" width="100%" alt="Three phones with a personal to-do list, the cycle calendar and the cycle evaluation"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-personal-en.jpg" width="100%" alt="Three phones with a personal to-do list, the cycle calendar and the daily entry"></p>
 
 **Just for you.** Your own to-do lists, for example for work, are visible only to you until you share them. The cycle diary shows when the next period is expected and how you feel on which days. You decide for each person what they may see.
 

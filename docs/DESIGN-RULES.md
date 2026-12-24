@@ -327,8 +327,12 @@ Align the shopping mode button with the top of the list selector even when the s
 
 - These pages share `.care-view`: 24 px between blocks, 16 px card padding, one main button in the title row, rare actions in the three-dot menu.
 - Private content never appears in a push notification, in a widget for others or in a shared view unless the person chose it. A preview shows exactly what somebody else sees.
-- Cycle colours always come with a second mark: a filled field for the period, a dashed one for the estimate, a line for fertile days, a dot for an entry. Every day has an accessible name that says the same in words.
-- Levels are chosen by tapping again and are written out (mild, moderate, strong), never shown by colour alone.
+- Cycle colours always come with a second mark: a filled field for the period, a dashed one for the estimate, a dotted one for possible days, a line for fertile days, a dot for an entry. Every day has an accessible name that says the same in words.
+- Cycle entry: five levels are picture tiles side by side (`.cyc-faces`), several answers are equal tiles with a tick (`.cyc-picks`), a strength is a labelled three-part switch below them. Everything that is not needed daily sits in a row that opens (`.cyc-fold`) and says its value while closed. Never a loose heap of chips.
+- One question at a time: the top card asks only when an answer is due and otherwise shows one quiet button.
+- Dates in the past are tapped in the own month grid, not typed into a native date field.
+- Levels are written out (mild, moderate, strong), never shown by colour alone.
+- A tap keeps the page where it is. Pages built with `ownPage` name the part they show with `place`; only another part opens at the top.
 - Texts a person wrote carry `data-no-i18n`, so they are never translated.
 
 ## Display in a room

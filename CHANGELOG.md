@@ -2,6 +2,31 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.90.2
+
+The cycle diary is easier to understand, stays where you tap and copes better with cycles of different length. You can bring in your data from other apps and delete parts of it.
+
+### New
+
+- **Cycle:** Bring in your data from another app. Alltagshub reads exports of Apple Health, Clue, Flo and drip., other CSV tables and pasted dates. The file is read on your device, and you see what was found before anything is stored. Not yet checked with real exports from Apple Health, Clue and Flo.
+- **Cycle:** Delete only what you choose, for example symptoms or notes, everything or only older entries. A single day has its own delete button.
+- **Cycle:** Say that your cycle is irregular, and the estimate shows a wider range from the start.
+
+### Improved
+
+- **Cycle:** A ring shows where you are in your cycle, with a sentence that explains it. When your period is expected, one clear question with Today, Yesterday and Another day replaces the two buttons that were always there.
+- **Cycle:** The daily entry has picture tiles for feeling, bleeding, energy and sleep, tidy tiles for mood and symptoms, and explains what each strength of bleeding means. What you do not need stays folded.
+- **Cycle:** The estimate uses the middle length of your last six cycles. Your shortest and longest cycle decide the range. If your cycles vary, you see a span instead of one date. A cycle that is about twice as long as usual no longer counts, because a period is probably missing.
+- **Cycle:** You choose the first day of your last period in a calendar, also weeks back.
+
+### Fixed
+
+- **Cycle, To-dos, Medicines, Messages and Connected households:** The page no longer jumps to the top when you tap something.
+
+### Under the hood
+
+- New tests for the import, the estimate and the scroll position. New texts in all nine languages. Pictures in the README and guides show the new look.
+
 ## 0.90.1
 
 A look back on your year together for New Year’s Eve. Connecting two homes is clearer and quicker, and a short gap in the connection no longer looks like an error.

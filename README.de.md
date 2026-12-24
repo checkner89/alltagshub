@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.90.1-115e55" alt="Version 0.90.1">
+<img src="https://img.shields.io/badge/Version-0.90.2-115e55" alt="Version 0.90.2">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -74,7 +74,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 **Familie.** Bildroutinen teilen das Zähneputzen in kleine Schritte. Große Bilder helfen Kindern, die noch nicht lesen, und ein Sparglas füllt sich für jeden Wunsch. Eine Aufgabe kann ein Foto verlangen, bevor Eltern sie freigeben. Teens bekommen eine ruhigere Liste. Eltern legen fest, welche Profile es gibt und was jedes Kind sieht.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-personal-de.jpg" width="100%" alt="Drei Handys mit einer eigenen To-do-Liste, dem Zykluskalender und der Zyklusauswertung"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-personal-de.jpg" width="100%" alt="Drei Handys mit einer eigenen To-do-Liste, dem Zykluskalender und dem Tageseintrag"></p>
 
 **Nur für dich.** Eigene To-do-Listen, zum Beispiel für die Arbeit, siehst nur du, bis du sie teilst. Das Zyklustagebuch zeigt, wann die nächste Periode erwartet wird und an welchen Tagen es dir wie geht. Du entscheidest für jede Person, was sie sehen darf.
 

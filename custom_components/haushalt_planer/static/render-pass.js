@@ -1,8 +1,9 @@
-import {setCurrency,currencyFor} from './money.js?v=0.90.1';
-import {setUnits,unitsFor} from './units.js?v=0.90.1';
-import {measureViewport} from './mobile-ui.js?v=0.90.1';
-import {wallStands,redrawWall} from './wall-ui.js?v=0.90.1';
-import {noteRedraw} from './device-ui.js?v=0.90.1';
+import {setCurrency,currencyFor} from './money.js?v=0.90.2';
+import {setUnits,unitsFor} from './units.js?v=0.90.2';
+import {measureViewport} from './mobile-ui.js?v=0.90.2';
+import {wallStands,redrawWall} from './wall-ui.js?v=0.90.2';
+import {holdScroll,resetScroll} from './page-studio.js?v=0.90.2';
+import {noteRedraw} from './device-ui.js?v=0.90.2';
 // Installed last, so it surrounds every other render step. It keeps one redraw cheap:
 // sizes are measured once before anything changes, and a standing wall display is drawn on its own.
 // Full redraws are timed on this device only, at most once every ten seconds, for the automatic calm mode.
@@ -16,6 +17,8 @@ export function installRenderPass(Panel,locale){
   if(wallStands(this)&&redrawWall(this,locale))return;
   const win=this.ownerDocument?.defaultView,now=()=>win.performance.now();
   const time=this.isConnected&&this.data&&!this.ownerDocument.hidden&&win?.requestAnimationFrame&&win.performance&&(!timed||now()-timed>10000);
+  // Same page, same part of it: it stays where it is. Another part of the page opens at its top.
+  const place=this.pagePlace||'',tab=this.tab,back=place&&this.isConnected?holdScroll(this):null;
   const start=time?now():0;if(time)timed=start||1;
   // Before the very first page there is no design yet and the empty element has no size of its own.
   const bare=this.isConnected&&!this.clientWidth&&!this.shadowRoot?.firstElementChild&&!this.style.display;
@@ -25,6 +28,7 @@ export function installRenderPass(Panel,locale){
   try{return render.apply(this,args)}
   finally{
    this.renderPass=null;
+   if(back&&this.tab===tab&&!this.activeDialog){if(this.pagePlace===place)back();else if(this.pagePlace)resetScroll(this)}
    if(time)win.requestAnimationFrame(()=>win.setTimeout(()=>{if(this.isConnected&&!this.ownerDocument.hidden)noteRedraw(this,now()-start)}));
   }
  };

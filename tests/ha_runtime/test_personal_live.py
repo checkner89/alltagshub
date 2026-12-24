@@ -63,6 +63,20 @@ async def test_cycle_diary_is_private_and_shared_in_parts(hass,hass_ws_client,ha
     assert list(rt['cycle']['diaries'])==[erna.id]
 
 
+async def test_cycle_import_and_partial_delete(hass,hass_ws_client,hass_admin_user):
+    rt,entry,erna,alex_calls,erna_calls,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
+    assert (await erna_calls('cycle',action='start',settings={'cycle':28,'period':5,'irregular':True},last=day(-10)))['success']
+    await erna_calls('cycle',action='day',date=day(-1),entry={'feel':2,'body':{'cramps':2},'note':'Mine'})
+    days={day(-38+n):{'flow':3} for n in range(4)}|{day(-1):{'body':{'headache':1},'note':'Other'}}
+    seen=(await erna_calls('cycle',action='import',days=days))['result']['diary']
+    assert seen['days'][day(-38)]=={'flow':3} and seen['days'][day(-1)]['note']=='Mine' and seen['usual']['recent']==[28]
+    # Nobody else can reach it, and nothing goes without the confirmation.
+    assert not (await alex_calls('cycle',action='erase',kinds=['note'],confirmation='ERASE'))['success']
+    assert not (await erna_calls('cycle',action='erase',kinds=['note']))['success']
+    left=(await erna_calls('cycle',action='erase',kinds=['note','body'],confirmation='ERASE'))['result']['diary']['days']
+    assert left[day(-1)]=={'feel':2} and left[day(-38)]=={'flow':3}
+    assert not (await erna_calls('cycle',action='import',days={}))['success']
+
 async def test_cycle_reminder_says_nothing_on_the_lock_screen(hass,hass_ws_client,hass_admin_user,freezer):
     rt,entry,erna,alex_calls,erna_calls,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
     await erna_calls('cycle',action='start',settings={'cycle':28,'period':5},last=day(-10))

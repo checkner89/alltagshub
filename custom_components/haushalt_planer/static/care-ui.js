@@ -1,11 +1,11 @@
 // Medicines: today's doses, medicines taken when needed, stock and who may see what. The data has
 // its own endpoint and never enters the household snapshot, so this file keeps it only in memory.
 // Alltagshub reminds. It does not judge doses and knows no active ingredients.
-import {serverMessage} from './server-messages.js?v=0.90.1';
-import {displayDate} from './design-system.js?v=0.90.1';
-import {rowMenu} from './menu-ui.js?v=0.90.1';
-import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.1';
-import {el,button} from './wall-widgets.js?v=0.90.1';
+import {serverMessage} from './server-messages.js?v=0.90.2';
+import {displayDate} from './design-system.js?v=0.90.2';
+import {rowMenu} from './menu-ui.js?v=0.90.2';
+import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.2';
+import {el,button} from './wall-widgets.js?v=0.90.2';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=45000;
 const scopeOf=p=>JSON.stringify([p.hass?.user?.id||'',p.accessEpoch||0,p.accessSession||'']);
@@ -249,11 +249,12 @@ export function installCareUI(Panel,lang){
  };
  Panel.prototype.render=function(...args){
   const old=records.get(this);if(old&&(old.scope!==scopeOf(this)||!careOn(this))){clearTimeout(old.timer);records.delete(this)}
-  else if(old&&this.tab!=='medicine'){old.draft=null;old.given=null;old.stock=null;old.log=null}
+  if(this.tab!=='medicine'&&this.pagePlace?.startsWith('medicine|'))this.pagePlace='';
+  if(old&&records.has(this)&&this.tab!=='medicine'){old.draft=null;old.given=null;old.stock=null;old.log=null}
   const out=original.apply(this,args);
   if(this.tab==='medicine'&&!on(this)){this.tab='dashboard';return original.apply(this,args)}
   if(this.activeDialog)return out;
-  try{const main=this.shadowRoot?.querySelector('main');if(this.tab==='medicine'&&main)render(this,t,main);else if(child(this))childCard(this,t)}catch(err){console.warn('Alltagshub medicines',err)}
+  try{const main=this.shadowRoot?.querySelector('main');if(this.tab==='medicine'&&main){render(this,t,main);this.pagePlace='medicine|'+(records.get(this)?.draft?'form':'list')}else if(child(this))childCard(this,t)}catch(err){console.warn('Alltagshub medicines',err)}
   const r=records.get(this);
   // Someone else may tick a dose off on another phone. Look again while this is on screen.
   if(r&&!r.timer)r.timer=setTimeout(()=>{r.timer=null;if(records.get(this)===r&&this.isConnected&&!this.ownerDocument.hidden&&this.shadowRoot?.querySelector('.care-view,.care-card,.child-medicine'))loadCare(this,true)},60000);

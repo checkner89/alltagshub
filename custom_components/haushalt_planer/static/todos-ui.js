@@ -1,10 +1,10 @@
 // Personal to-do lists, for example for work. No household tasks: they earn no points, are not
 // planned or counted and never appear on the wall display. The data has its own endpoint.
-import {serverMessage} from './server-messages.js?v=0.90.1';
-import {displayDate} from './design-system.js?v=0.90.1';
-import {rowMenu} from './menu-ui.js?v=0.90.1';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.1';
-import {el,button} from './wall-widgets.js?v=0.90.1';
+import {serverMessage} from './server-messages.js?v=0.90.2';
+import {displayDate} from './design-system.js?v=0.90.2';
+import {rowMenu} from './menu-ui.js?v=0.90.2';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.2';
+import {el,button} from './wall-widgets.js?v=0.90.2';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=60000;
 const on=p=>p.data?.preferences?.todos_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -152,5 +152,6 @@ export function installTodosUI(Panel,lang){
  if(installed.has(Panel))return;installed.add(Panel);
  installOwnPage(Panel,lang,{id:'todos',pref:'todos_enabled',label:['To-dos','To-dos'],setting:['Eigene To-do-Listen','Personal to-do lists'],group:['home','household'],render,
   editing:p=>{const r=records.get(p);return !!r&&busyTyping(r)},
+  place:p=>{const r=records.get(p);return r?.form?'form':r?.list||''},
   leave:(p,allowed)=>{const r=records.get(p);if(!r)return;if(!allowed||r.scope!==scopeOf(p)){records.delete(p);return}r.edit=null;r.form=null;r.quick=''}});
 }

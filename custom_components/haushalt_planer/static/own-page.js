@@ -22,8 +22,9 @@ export function offlineNote(p,r,t){const text=offlineText(r,t);if(!text||p.error
 export function clearPage(main){for(const node of [...main.children])if(!node.matches('nav,aside,.workspace-sidebar,.device-tools,.device-settings,.notice,.error,.error-actionable,style'))node.remove()}
 
 /** id: route. pref: preference that switches the area on. group/before: place in the navigation.
- *  render(panel,main): draws the page. editing(panel): unsaved input. leave(panel): page or access is gone. */
-export function installOwnPage(Panel,lang,{id,pref,label,setting,group,render,editing,leave,watch}){
+ *  render(panel,main): draws the page. place(panel): which part of the page is open, so that a redraw keeps the scroll position.
+ *  editing(panel): unsaved input. leave(panel): page or access is gone. */
+export function installOwnPage(Panel,lang,{id,pref,label,setting,group,render,place,editing,leave,watch}){
  const t=(de,en)=>lang==='de'?de:en,on=p=>p.data?.preferences?.[pref]===true&&!p.demoActive&&!p.data?.access?.restricted;
  const groups=Panel.prototype.navigationGroups,click=Panel.prototype.click,original=Panel.prototype.render,active=Panel.prototype.hasActiveEditor,target=Panel.prototype.editorNavigationTarget;
  Panel.prototype[id+'Settings']=function(){return `<label class="checkline"><input type="checkbox" data-pref="${pref}" ${this.draft?.preferences?.[pref]===true?'checked':''}> ${t(...setting)}</label>`};
@@ -38,11 +39,11 @@ export function installOwnPage(Panel,lang,{id,pref,label,setting,group,render,ed
   if(['family','finance'].includes(this.tab))this.privateClear?.();this.draft=null;this.tab=id;this.render();
  };
  Panel.prototype.render=function(...args){
-  if(!on(this)||this.tab!==id)leave(this,on(this));
+  if(!on(this)||this.tab!==id){leave(this,on(this));if(this.pagePlace?.startsWith(id+'|'))this.pagePlace=''}
   const out=original.apply(this,args);
   if(this.tab===id&&!on(this)){this.tab='dashboard';return original.apply(this,args)}
   if(this.activeDialog)return out;
-  if(this.tab===id){const main=this.shadowRoot?.querySelector('main');if(main)try{clearPage(main);render(this,t,main)}catch(err){console.warn('Alltagshub '+id,err)}}
+  if(this.tab===id){const main=this.shadowRoot?.querySelector('main');if(main)try{clearPage(main);render(this,t,main);this.pagePlace=id+'|'+(place?.(this)||'')}catch(err){console.warn('Alltagshub '+id,err)}}
   watch?.(this);return out;
  };
  return on;
