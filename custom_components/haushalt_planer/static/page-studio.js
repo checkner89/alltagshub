@@ -2,11 +2,11 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.90.2';
-import {studioHelpers} from './experience-ui.js?v=0.90.2';
-import {customNavIcons} from './design-system.js?v=0.90.2';
+import {renderStudioScope} from './dashboard-studio.js?v=0.90.3';
+import {studioHelpers} from './experience-ui.js?v=0.90.3';
+import {customNavIcons} from './design-system.js?v=0.90.3';
 
-export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles','medicine','cycle','todos','messages','connected']);
+export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles','medicine','cycle','pets','todos','messages','connected']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
 export const CUSTOM_PAGES_MAX=12;
 const FIXED=':is(.workspace-sidebar,nav,.pageintro,.vehicle-switch,.notice,.error,.error-actionable,.experience-offline,style,script,template,dialog,.device-tools,.device-settings,.studio-toolbar,.studio-grid,.org-popup)';
@@ -189,7 +189,7 @@ export function installPageLayoutUI(Panel,locale){
   const tab=this.tab;
   let actions=intro.querySelector(':scope>.page-studio-actions');
   const scope={
-   key:'tab:'+tab,hero:intro,presets:false,heroSelector:tab==='vehicles'?'.vehicles-view>.pageintro':['medicine','cycle','todos','messages','connected'].includes(tab)?'.care-view>.pageintro':'main>.pageintro',sections,
+   key:'tab:'+tab,hero:intro,presets:false,heroSelector:tab==='vehicles'?'.vehicles-view>.pageintro':['medicine','cycle','pets','todos','messages','connected'].includes(tab)?'.care-view>.pageintro':'main>.pageintro',sections,
    active:()=>this.tab===tab&&!focusedEditor(this),
    stored:()=>this.dashboardLayout?.pages?.[tab]||{},
    persist:(base,device,items)=>({...base,pages:{...(base.pages||{}),[tab]:{...(base.pages?.[tab]||{}),[device]:items}}}),

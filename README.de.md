@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.90.2-115e55" alt="Version 0.90.2">
+<img src="https://img.shields.io/badge/Version-0.90.3-115e55" alt="Version 0.90.3">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -82,6 +82,10 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 **Medikamente.** Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es für die nächste Gabe noch zu früh, fragt es nach. Es richtet sich nach euren eigenen Angaben und ersetzt keinen ärztlichen Rat.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-pets-de.jpg" width="100%" alt="Drei Handys mit den Aufgaben rund ums Haustier, der Läufigkeit und der Vorsorge"></p>
+
+**Haustiere.** Alle sehen, ob Futter und Gassi erledigt sind und wer es war. Impfung und Wurmkur kommen rechtzeitig dran, der Futtervorrat zeigt, wie viele Tage er reicht, und auf einer Karte steht alles für die Betreuung. Ist eine Hündin läufig, zeigt die Seite den Tag, und alle wissen, dass sie an der Leine bleiben soll. Eine Schätzung, kein tierärztlicher Rat.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-de.jpg" width="100%" alt="Zwei Handys mit einem verbundenen Haushalt, seinen Medikamenten von heute und einem Chat"></p>
 
 **Zwei Zuhause, ein Überblick.** Verbinde dein Alltagshub mit dem deiner Eltern oder des anderen Elternteils. Du siehst, ob die Medikamente genommen sind, ihr plant, wann das Kind wo ist, führt gemeinsame Listen und schreibt euch, auch mit Fotos und Sprachnachrichten. Drückt jemand dort den Hilfe-Knopf, klingelt es bei dir. Jeder bestimmt selbst, was der andere sieht, und kein fremder Server steht dazwischen.
@@ -92,7 +96,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="100%" alt="Wartungsliste und Projekte"></p>
 
-**Haus.** Filter, Heizungsservice und Rauchmelder-Test kommen rechtzeitig dran, nach Datum oder nach den Betriebsstunden eines Geräts. Größere Vorhaben werden zu Projekten mit Schritten, Budget und Fortschritt. Das Inventar hält Belege, Seriennummern und Garantien fest, und Haustiere haben ihr eigenes Pflegeprotokoll. Fürs Auto gibt es Tankbuch, Wartung und auf Wunsch den Abgleich mit Spritmonitor.
+**Haus.** Filter, Heizungsservice und Rauchmelder-Test kommen rechtzeitig dran, nach Datum oder nach den Betriebsstunden eines Geräts. Größere Vorhaben werden zu Projekten mit Schritten, Budget und Fortschritt. Das Inventar hält Belege, Seriennummern und Garantien fest, und Haustiere haben eine eigene Seite: Futter und Gassi abhaken, Impfungen, Läufigkeit, Futtervorrat und eine Karte für die Betreuung. Fürs Auto gibt es Tankbuch, Wartung und auf Wunsch den Abgleich mit Spritmonitor.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-units-de.jpg" width="100%" alt="Zwei Handys mit demselben Auto, einmal mit Kilometern, Litern und Schweizer Franken und einmal mit Meilen, mpg und Dollar"></p>
 
@@ -159,7 +163,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - **In deiner Währung:** 68 Währungen, aus Home Assistant übernommen oder selbst gewählt. Fahrzeuge rechnen auch in Meilen, Gallonen und mpg.
 - **Leicht eingerichtet:** Ein kurzer Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender. Danach führen dich die ersten Schritte auf der Startseite durch die gewählten Bereiche.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Zyklustagebuch, Nachrichten, verbundene Haushalte, Anzeigen am Bett, Haustiere, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Zyklustagebuch, Nachrichten, verbundene Haushalte, Anzeigen am Bett, Haustiere mit Läufigkeit und Futtervorrat, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
 
 ## Gemacht für Home Assistant
 
@@ -169,7 +173,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - `todo.alltagshub_einkaufsliste` und `todo.alltagshub_aufgaben`: Einkaufsliste und die Aufgaben dieser Woche als native To-do-Listen, für die eingebaute To-do-Karte, Assist und KI-Agenten. Neue Einträge auf beiden Listen landen in Alltagshub.
 - `calendar.alltagshub_haushaltsplan` und `calendar.alltagshub_essensplan` für jede Kalenderkarte.
 - **Assist antwortet ohne Einrichtung:** „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“, „Müll rausbringen ist erledigt“. Auch auf Englisch.
-- Aktionen `haushalt_planer.complete_task`, `add_task`, `add_shopping_item`, `add_recipe` und `plan_meal` (direkte Benutzeraufrufe benötigen uneingeschränkten gemeinsamen Zugriff; Systemautomationen bleiben unterstützt), Ereignisse `haushalt_planer_task_completed` und `haushalt_planer_shopping_item_added`: NFC-Tag an der Mülltonne, Taster an der Tür, „Saugroboter fertig“.
+- Aktionen `haushalt_planer.complete_task`, `add_task`, `add_shopping_item`, `add_recipe`, `plan_meal` und `log_pet` (direkte Benutzeraufrufe benötigen uneingeschränkten gemeinsamen Zugriff; Systemautomationen bleiben unterstützt), Ereignisse `haushalt_planer_task_completed` und `haushalt_planer_shopping_item_added`: NFC-Tag an der Mülltonne, Taster an der Tür, „Saugroboter fertig“.
 - **Deine Startseite:** aus den aktivierten Widgets, auch Wetter, Abfuhr, Notizen und einer Kachel zurück zu deinen Home-Assistant-Dashboards, in vier Größen zusammenstellen, mit Optionen je Widget, Vorlagen, Rückgängig und eigenem Layout für Desktop, Tablet, Smartphone und Wandtablet, gespeichert im HA-Konto.
 - Nutzt eure HA-Benutzer, Personen, Kalender, Bereiche und Medien, Sensoren für eigene Dashboards, Erinnerungen über die Companion App.
 

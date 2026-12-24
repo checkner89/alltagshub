@@ -69,6 +69,12 @@
       },
       "warranties_30d": {
         "name": "Alltagshub Garantier de næste 30 dage"
+      },
+      "pet_last_fed": {
+        "name": "{pet} sidst fodret"
+      },
+      "pet_last_walk": {
+        "name": "{pet} sidst luftet"
       }
     },
     "binary_sensor": {
@@ -101,6 +107,9 @@
       },
       "help_call": {
         "name": "Kald på hjælp"
+      },
+      "pet_on_lead": {
+        "name": "{pet} i snor"
       }
     },
     "todo": {
@@ -117,6 +126,14 @@
       },
       "essensplan": {
         "name": "Alltagshub Madplan"
+      }
+    },
+    "button": {
+      "pet_fed": {
+        "name": "{pet} fodret"
+      },
+      "pet_walked": {
+        "name": "{pet} luftet"
       }
     }
   },
@@ -264,6 +281,28 @@
         "person": {
           "name": "Person",
           "description": "Navn eller personentitet for den, der har brug for hjælp."
+        }
+      }
+    },
+    "log_pet": {
+      "name": "Notér pasning",
+      "description": "Noterer, at et dyr er fodret, luftet eller har fået sin medicin. Det samme noteres ikke to gange inden for tyve minutter.",
+      "fields": {
+        "pet": {
+          "name": "Kæledyr",
+          "description": "Navn som i Alltagshub."
+        },
+        "kind": {
+          "name": "Hvad",
+          "description": "Hvad der blev gjort."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Valgfrit: hvem gjorde det."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Valgfri kort note."
         }
       }
     }

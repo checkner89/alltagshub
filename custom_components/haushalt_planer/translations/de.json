@@ -69,6 +69,12 @@
       },
       "warranties_30d": {
         "name": "Alltagshub Garantien nächste 30 Tage"
+      },
+      "pet_last_fed": {
+        "name": "{pet} zuletzt gefüttert"
+      },
+      "pet_last_walk": {
+        "name": "{pet} zuletzt draußen"
       }
     },
     "binary_sensor": {
@@ -101,6 +107,9 @@
       },
       "help_call": {
         "name": "Hilferuf"
+      },
+      "pet_on_lead": {
+        "name": "{pet} an die Leine"
       }
     },
     "todo": {
@@ -117,6 +126,14 @@
       },
       "essensplan": {
         "name": "Alltagshub Essensplan"
+      }
+    },
+    "button": {
+      "pet_fed": {
+        "name": "{pet} gefüttert"
+      },
+      "pet_walked": {
+        "name": "{pet} war draußen"
       }
     }
   },
@@ -264,6 +281,28 @@
         "person": {
           "name": "Person",
           "description": "Name oder Personen-Entität der Person, die Hilfe braucht."
+        }
+      }
+    },
+    "log_pet": {
+      "name": "Tierpflege eintragen",
+      "description": "Trägt ein, dass ein Tier gefüttert wurde, draußen war oder sein Medikament bekam. Dasselbe wird innerhalb von zwanzig Minuten nicht doppelt eingetragen.",
+      "fields": {
+        "pet": {
+          "name": "Haustier",
+          "description": "Name wie in Alltagshub."
+        },
+        "kind": {
+          "name": "Was",
+          "description": "Was erledigt wurde."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Optional: wer es gemacht hat."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Optionale kurze Notiz."
         }
       }
     }

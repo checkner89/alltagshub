@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.90.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -806,11 +806,45 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 ![Family & baby – simplified demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-family.png)
 
-**Pets:** A family space can be of type “Pet”. It offers “Fed”, “Walk / exercise”, “Vet” and “Hand over care” plus a “Cared for today” overview. If someone logs “Fed” a second time within three hours, Alltagshub asks first. There is no medical advice.
+**Pet in the private area:** Food, walks, health and heat have a page of their own, [Pets](#pets), which the whole household sees. If something should stay private, a family space can still be of type “Pet”. It offers “Fed”, “Walk / exercise”, “Vet” and “Hand over care” plus a “Cared for today” overview. If someone logs “Fed” a second time within three hours, Alltagshub asks first. There is no medical advice.
 
 **Appointment from text:** With “Appointment from text” you paste a message, for example from a school email. Alltagshub reads title, date and time only in your browser and opens a draft that you check and save. If the time is missing or the text has several dates, a note above the draft says so. Nothing is created until you save.
 
 **Preparation task:** While editing an appointment, “Add preparation task” creates a shared task “Prepare: …” for the day before, after you confirm. The title becomes visible to the household; notes stay private. If the task already exists, no second one is created.
+
+### Pets
+
+The **Pets** page shows the whole household whether food and walks are done, what is coming up and how long the food lasts. Turn on **Pets** under **Settings → Modules**, open **Pets** in the menu and create a profile with **+ Pet**. Only the name is required. A photo is made smaller on your device before it is stored.
+
+![Pets with the fixed times of today](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets.png)
+
+**Today:** Under **Fixed times** you set when there is food, when you go out and which pill is due, with a last day if you like. Whoever does it taps **Fed**, **Done** or **Given**. Everybody then sees who it was and when. If there was food in the last three hours already, Alltagshub asks first. With **+ Entry** you also record unplanned things and notes. The history goes back 120 days.
+
+**Food stock:** Enter how much is eaten per day and how much there is. Then it says, for example, “Lasts for: 6 days”. If you like, the food goes on the shopping list by itself when it runs low. **New pack** fills up the stock and, with a price, counts towards the costs right away.
+
+**Heat cycle:** This area is there for female dogs that are not neutered. Tap **The heat has started** and choose Today, Yesterday or another day. You then see which day it is and when the fertile days are, roughly. The start page, the wall display and the child view say **Please keep on the lead**, so that those who only take her out quickly know it too. You can hide the note on your own device. Bleeding, behaviour and a note can be kept for every day, nothing is required. If you enter **Accepts males**, Alltagshub counts the fertile days from that day.
+
+![Heat with day, fertile days and daily entry](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-heat.png)
+
+Afterwards tap **The heat is over**. Alltagshub first estimates the next one roughly from the gap in the profile, and from the second one on from your own days. Add past ones under **Earlier heats**. Four to eight weeks after the end the page reminds you of the warning signs of a womb infection. Everything here is an estimate. It does not replace veterinary advice and is not suitable for preventing a pregnancy.
+
+**Health:** Vaccination, worming, tick protection, vet and grooming, once or at intervals. After **Done** Alltagshub works out the next date. Your vet knows the right interval. Below you see the weight over time.
+
+![Check-ups and weight](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-health.png)
+
+**Costs:** Food, vet, insurance and accessories for this year, with last year to compare. Enter regular payments once.
+
+**Card for the sitter:** Below the name of the pet you find **Card to share**. It holds food, walks, habits, intolerances, the vet and your number. You choose what goes on it. Chip number and insurance are off at first. Share, copy or print the card. Alltagshub never sends it by itself.
+
+![Card for the sitter](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-card.png)
+
+**Reminders:** In the three-dot menu you choose who gets reminders on the phone and for what: food or walk still open, appointments, low food and heat.
+
+**Start page, wall and children:** The **Pets** card shows one pet or all of them on the start page. On the wall display, switch on **Pets** in the wall settings and tick off with one tap. Children only see what is to do today and can tick it off. They do not see health, costs or the heat, only the note about the lead.
+
+**Earlier entries:** If you already have a pet in the inventory or in the private family area, bring it to the page with **Bring earlier entries along** in the three-dot menu. The original stays. Afterwards the whole household sees private entries, so Alltagshub asks first. This only works with areas of your own.
+
+**Door button and sensor:** Under **Buttons and sensors** you choose a device and what it records, for example a button by the door for “Walk” or a sensor on the food cupboard for “Feeding”. Within 20 minutes only the first time counts. Only whoever manages Home Assistant may do this. For automations of your own see [Home Assistant](#13-home-assistant-lovelace-and-automations).
 
 ### Cycle diary
 
@@ -1228,7 +1262,19 @@ data:
 
 `add_recipe` saves a recipe from a public web page (`url`) or from `title`, `ingredients` and `instructions`. With `url`, your Home Assistant fetches that page once. The same address is never saved twice. `plan_meal` adds a dish to the meal plan with `title` and optional `date`, `slot` and `servings`. A recipe of the same name is linked. All fields are described in Home Assistant under **Developer tools → Actions**.
 
-**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included. `alltagshub_help_requested` (`person`, and for a call from a connected household also `household` and `connected`) fires when somebody calls for help. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) tells your automations who redeemed what. It is off at first, because every automation can read these names. Switch it on under **Settings → General → Household → Devices, lights & voice → For your own automations**.
+`log_pet` records something for a pet:
+
+```yaml
+action: haushalt_planer.log_pet
+data:
+  pet: Luna        # name as in Alltagshub
+  kind: walk       # food, walk, medicine or other
+  person: Alex     # optional
+```
+
+Every pet also has entities of its own, for example `button.alltagshub_luna_fed`, `button.alltagshub_luna_walked`, `sensor.alltagshub_luna_last_fed`, `sensor.alltagshub_luna_last_walk` and `binary_sensor.alltagshub_luna_on_lead`. Use them, for example, for an announcement “Luna has not been out for eight hours”.
+
+**Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included. `haushalt_planer_pet_logged` (`pet`, `kind`, `person`, `time`, `source`) fires with every entry for a pet. `alltagshub_help_requested` (`person`, and for a call from a connected household also `household` and `connected`) fires when somebody calls for help. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) tells your automations who redeemed what. It is off at first, because every automation can read these names. Switch it on under **Settings → General → Household → Devices, lights & voice → For your own automations**.
 
 Native entities still follow Home Assistant permissions. Direct user calls to these actions also require an active Alltagshub account with unrestricted shared access and no personal session requirement. Restricted accounts and password-protected households must use the authorized panel. Home Assistant automations without a user context continue to work.
 

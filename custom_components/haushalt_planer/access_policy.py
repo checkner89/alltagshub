@@ -14,7 +14,10 @@ from .family_focus import personal_week
 
 ROLES=("legacy","member","child","guest","kiosk","display","blocked")
 RESTRICTED=frozenset(("child","guest","kiosk","display","blocked"))
-SHARED_ACTIONS=frozenset(("fuel_add","vehicle_service_done","toggle","task_add","absence_add","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
+PET_ACTIONS=("pet_add","pet_edit","pet_delete","pet_plan","pet_log","pet_log_delete","pet_care_save","pet_care_done","pet_care_undo","pet_care_delete",
+    "pet_weight_add","pet_weight_delete","pet_heat_start","pet_heat_end","pet_heat_edit","pet_heat_note","pet_heat_ok","pet_heat_delete",
+    "pet_food_save","pet_food_refill","pet_food_shop","pet_food_delete","pet_cost_save","pet_cost_delete","pet_remind","pet_import")
+SHARED_ACTIONS=frozenset((*PET_ACTIONS,"fuel_add","vehicle_service_done","toggle","task_add","absence_add","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
     "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard","pantry_thaw_reminder","pantry_inventory",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield","recipe_cooked","recipe_cook_consume","recipe_bulk_edit","recipe_cookbook_add","recipe_cookbook_delete","recipe_food_add","recipe_food_edit","recipe_food_merge",
@@ -22,13 +25,13 @@ SHARED_ACTIONS=frozenset(("fuel_add","vehicle_service_done","toggle","task_add",
     "list_add","list_edit","list_delete","store_add","store_edit","store_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_cancel","timer_ack"))
-ADMIN_ACTIONS=frozenset(("configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog","family_absence_add","overdue_recover","vehicle_add","vehicle_edit","vehicle_delete","fuel_edit","fuel_delete","vehicle_service_add","vehicle_service_edit","vehicle_service_delete"))
+ADMIN_ACTIONS=frozenset(("pet_triggers","configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog","family_absence_add","overdue_recover","vehicle_add","vehicle_edit","vehicle_delete","fuel_edit","fuel_delete","vehicle_service_add","vehicle_service_edit","vehicle_service_delete"))
 SHARED_ENDPOINTS=frozenset(("get","home","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","calendar_plan","ai_draft","wall","import","bank","care","cycle","todos","connected","messages"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup","spritmonitor"))
 LIMITED_ACTIONS={
-    "child":frozenset(("toggle","checklist_toggle","self_assign","shopping_add","shopping_toggle")),
+    "child":frozenset(("toggle","checklist_toggle","self_assign","shopping_add","shopping_toggle","pet_log","pet_log_delete")),
     "guest":frozenset(("shopping_add","shopping_toggle")),
-    "kiosk":frozenset(("shopping_add","shopping_toggle")),
+    "kiosk":frozenset(("shopping_add","shopping_toggle","pet_log")),
     "display":frozenset(),
     "blocked":frozenset(),
 }
@@ -242,6 +245,10 @@ def restricted_snapshot(data,today,profile,person):
         shopping=[{k:x.get(k) for k in ("id","name","quantity","done")} for x in data.get("shopping",[]) if role!="guest" or guest_list_available(data,profile) and x.get("list_id","")==profile.get("guest_list_id","")]
     progress={}
     settings=data.get('settings',{})
+    pets_on=role in ("child","kiosk","display") and settings.get("pets_enabled") is True
+    if pets_on:
+        from .pets import child_view
+        progress["pets"]=child_view(data,today,person if role=="child" else "")
     if (role=='child' and person and profile.get('child_dashboard') in ('adventure','explorer','teen')
         and settings.get('challenges_enabled') is True and settings.get('progress_mode')=='family'):
         from .challenges import challenge_summary
@@ -255,7 +262,7 @@ def restricted_snapshot(data,today,profile,person):
             progress['child_progress']['missions']=[{key:item[key] for key in ('id','title','current','target','status','end','shared')}
                 for item in summary['missions'] if item['status'] in ('proposed','active','waiting','completed','paused')]
     return {**progress,**({"circles_enabled":True} if role in ("guest","child") and data.get("settings",{}).get("family_enabled") else {}),**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.81.7","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
-            "tasks":tasks,"shopping":shopping,"preferences":{"currency":data.get("settings",{}).get("currency",""),"seasonal_greetings":data.get("settings",{}).get("seasonal_greetings",True),"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
+            "tasks":tasks,"shopping":shopping,"preferences":{**({"pets_enabled":True} if pets_on else {}),"currency":data.get("settings",{}).get("currency",""),"seasonal_greetings":data.get("settings",{}).get("seasonal_greetings",True),"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
                            **({"medicine_enabled":data.get("settings",{}).get("medicine_enabled") is True,**({"messages_enabled":data.get("settings",{}).get("messages_enabled") is True} if profile.get("child_messages") else {}),"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True and data.get('progress_preferences',{}).get(person,{}).get('participating',True)),
                                "child_family_plan_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("family_enabled") is True)} if role=="child" else {})},
             "protected":False,"settings_unlocked":False}

@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.90.2-115e55" alt="Version 0.90.2">
+<img src="https://img.shields.io/badge/Version-0.90.3-115e55" alt="Version 0.90.3">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -82,6 +82,10 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 **Medicines.** Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early for the next dose, it asks first. It follows the limits you enter and does not replace medical advice.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-pets-en.jpg" width="100%" alt="Three phones with the pet tasks of today, the heat cycle and the check-ups"></p>
+
+**Pets.** Everybody sees whether food and walks are done and who did it. Vaccinations and worming come up on time, the food stock says how many days it lasts, and a card holds everything the sitter needs. If a female dog is in heat, the page shows the day, and everybody knows to keep her on the lead. An estimate, not veterinary advice.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-en.jpg" width="100%" alt="Two phones with a connected household, its medicines for today and a chat"></p>
 
 **Two homes, one overview.** Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.
@@ -92,7 +96,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Maintenance list and projects"></p>
 
-**House.** Filters, heating service and smoke alarm tests come up on time, by date or by operating hours of a device. Bigger plans become projects with steps, budget and progress. The inventory keeps receipts, serial numbers and warranty dates, and pets have their own care log. Vehicles bring a fuel log, car maintenance and optional Spritmonitor sync.
+**House.** Filters, heating service and smoke alarm tests come up on time, by date or by operating hours of a device. Bigger plans become projects with steps, budget and progress. The inventory keeps receipts, serial numbers and warranty dates, and pets have a page of their own: tick off food and walks, vaccinations, heat, food stock and a card for the sitter. Vehicles bring a fuel log, car maintenance and optional Spritmonitor sync.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-units-en.jpg" width="100%" alt="Two phones with the same car, once with miles, mpg and dollars and once with kilometres, litres and Swiss francs"></p>
 
@@ -160,7 +164,7 @@ What that means on a normal Tuesday:
 - **In your currency:** 68 currencies, taken from Home Assistant or chosen by you. Vehicles also count in miles, gallons and mpg.
 - **Easy to set up:** a short assistant picks up your HA persons, features, starter chores and calendars. First steps on the start page then guide you through the areas you chose.
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
-- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, medicine reminders, personal to-do lists, cycle diary, messages, connected households, displays by the bed, pets, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
+- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, medicine reminders, personal to-do lists, cycle diary, messages, connected households, displays by the bed, pets with heat cycle and food stock, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
 
 ## Made for Home Assistant
 
@@ -170,7 +174,7 @@ What that means on a normal Tuesday:
 - `todo.alltagshub_einkaufsliste` and `todo.alltagshub_aufgaben`: shopping list and this week's chores as native to-do lists, for the built-in to-do card, Assist and AI agents. New entries on either list land in Alltagshub.
 - `calendar.alltagshub_haushaltsplan` and `calendar.alltagshub_essensplan` for any calendar card.
 - **Assist answers out of the box:** “What's for dinner today?”, “What does Mia have to do today?”, “What's on the shopping list?”, “Take out the trash is done”. In German too.
-- Actions `haushalt_planer.complete_task`, `add_task`, `add_shopping_item`, `add_recipe` and `plan_meal` (direct user calls require unrestricted shared access; system automations remain supported), events `haushalt_planer_task_completed` and `haushalt_planer_shopping_item_added`: NFC tag on the bin, a button at the door, “robot vacuum finished”.
+- Actions `haushalt_planer.complete_task`, `add_task`, `add_shopping_item`, `add_recipe`, `plan_meal` and `log_pet` (direct user calls require unrestricted shared access; system automations remain supported), events `haushalt_planer_task_completed` and `haushalt_planer_shopping_item_added`: NFC tag on the bin, a button at the door, “robot vacuum finished”.
 - Uses your HA users, persons, calendars, areas and media, sensors for your dashboards, reminders through the Companion App.
 
 ```yaml

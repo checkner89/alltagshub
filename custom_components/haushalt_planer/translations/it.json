@@ -69,6 +69,12 @@
       },
       "warranties_30d": {
         "name": "Alltagshub Garanzie nei prossimi 30 giorni"
+      },
+      "pet_last_fed": {
+        "name": "{pet} ultimo pasto"
+      },
+      "pet_last_walk": {
+        "name": "{pet} ultima passeggiata"
       }
     },
     "binary_sensor": {
@@ -101,6 +107,9 @@
       },
       "help_call": {
         "name": "Chiama aiuto"
+      },
+      "pet_on_lead": {
+        "name": "{pet} al guinzaglio"
       }
     },
     "todo": {
@@ -117,6 +126,14 @@
       },
       "essensplan": {
         "name": "Alltagshub Piano pasti"
+      }
+    },
+    "button": {
+      "pet_fed": {
+        "name": "{pet} ha mangiato"
+      },
+      "pet_walked": {
+        "name": "{pet} è uscito"
       }
     }
   },
@@ -264,6 +281,28 @@
         "person": {
           "name": "Persona",
           "description": "Nome o entità della persona che ha bisogno di aiuto."
+        }
+      }
+    },
+    "log_pet": {
+      "name": "Annota cura",
+      "description": "Annota che un animale ha mangiato, è uscito o ha preso la medicina. La stessa cosa non viene annotata due volte in venti minuti.",
+      "fields": {
+        "pet": {
+          "name": "Animale",
+          "description": "Nome come in Alltagshub."
+        },
+        "kind": {
+          "name": "Cosa",
+          "description": "Cosa è stato fatto."
+        },
+        "person": {
+          "name": "Persona",
+          "description": "Facoltativo: chi l’ha fatto."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Breve nota facoltativa."
         }
       }
     }

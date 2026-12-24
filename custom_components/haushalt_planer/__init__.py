@@ -77,7 +77,7 @@ from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points,distribute_reward
 from .child_wallet import wallet_view,change_wallet
-from . import reward_devices,celebrations,household_actions,care,cycle,todos,moving,links,messages
+from . import reward_devices,celebrations,household_actions,care,cycle,pets,todos,moving,links,messages
 from .tomorrow import tomorrow_view,apply_tomorrow
 from .year_review import year_review
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
@@ -92,13 +92,14 @@ from .wall_background import BackgroundError,WallBackgrounds,used as used_backgr
 from .wall_actions import action_key, action_lookup, clean_secret, action_response, prune_secrets
 from .importers import MAX_MEALIE,MAX_MEALIE_IMAGE,MAX_MEALIE_PHOTOS,add_recipes,clean_base_url,clean_token,mealie_image_path,mealie_recipe,shopping_rows
 from . import voice
-from .push_texts import push_language, tx
+from .push_texts import push_language, push_date, tx
+from functools import partial
 from .entity import SIGNAL
 from .availability import blocked_days,busy_intervals
 from .planner import create_occurrence,assign_arrival,set_done_by,reschedule_slot,ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
-PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR]
+PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR,Platform.BUTTON]
 
 def publish_metrics(hass,rt):
     if hass.data.get(DOMAIN) is not rt: return
@@ -124,6 +125,13 @@ def publish_metrics(hass,rt):
         event=household_milestone(rt,previous,current)
         if event:hass.bus.async_fire('alltagshub_household_milestone',event)
         async_dispatcher_send(hass,SIGNAL)
+def fire_pets(hass,before,after,source):
+    """Somebody fed a pet or went for a walk. Notes are not part of the event."""
+    known={x['id'] for pet in before.get('pets',[]) for x in pet['log']}
+    for pet in after.get('pets',[]):
+        for x in pet['log']:
+            if x['id'] not in known and x['kind']!='note': hass.bus.async_fire('haushalt_planer_pet_logged',{'pet':pet['name'],'kind':x['kind'],'person':x['by'],'time':x['at'],'source':source})
+
 def fire_changes(hass,before,after,source):
     """HA events for automations: completed tasks and new shopping items. No notes or private data."""
     for r in newly_completed(before,after):
@@ -132,6 +140,7 @@ def fire_changes(hass,before,after,source):
     for item in after.get('shopping',[]):
         if item.get('id') not in known:
             hass.bus.async_fire('haushalt_planer_shopping_item_added',{'name':item.get('name',''),'quantity':item.get('quantity',''),'source':source})
+    fire_pets(hass,before,after,source)
     rt=hass.data.get(DOMAIN)
     if rt and preferences(after)['celebrations']['enabled'] and (reached:=celebrations.finished(before,after,dt_util.now().date().isoformat())):
         celebrate(hass,rt,*reached)
@@ -233,7 +242,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.90.2')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.90.3')
     hass.http.register_view(FrontendFilesView(files))
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -473,6 +482,15 @@ async def async_setup(hass,config):
         vol.Optional('checklist'):vol.All(cv.ensure_list,[text(120,0)],vol.Length(max=50)),vol.Optional('repeat_days'):number(1,365),vol.Optional('skip_if_open',default=True):cv.boolean}),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,'add_recipe',add_recipe_action,schema=vol.Schema({vol.Optional('url'):text(2000),vol.Optional('title'):text(160),vol.Optional('ingredients'):text(16000,0),vol.Optional('instructions'):text(32000,0),vol.Optional('servings'):number(1,100),vol.Optional('minutes'):number(1,1440)}),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,'plan_meal',plan_meal_action,schema=vol.Schema({vol.Required('title'):text(160),vol.Optional('date'):cv.date,vol.Optional('slot'):vol.In(('breakfast','lunch','dinner','snack')),vol.Optional('servings'):number(1,100)}),supports_response=SupportsResponse.OPTIONAL)
+    async def log_pet_action(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up.')
+        def mutate(data,today):
+            if not preferences(data)['pets_enabled']: raise ValueError('Pets are switched off in Alltagshub.')
+            return pets.log_action(data,call.data,dt_util.now(),people_names(data))
+        try: return await rt['apply'](mutate,'action',guard=lambda:authorize_action(call,rt))
+        except ValueError as err: raise HomeAssistantError(str(err)) from err
+    hass.services.async_register(DOMAIN,'log_pet',log_pet_action,schema=vol.Schema({vol.Required('pet'):text(100),vol.Required('kind'):vol.In(pets.DUTIES),vol.Optional('person'):text(150,0),vol.Optional('note'):text(500,0)}),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,'log_care',log_care,schema=vol.Schema({vol.Required('profile_id'):str,vol.Required('kind'):vol.In(('diaper_wet','diaper_dirty','diaper_mixed','care'))}))
     return True
 async def async_setup_entry(hass,entry):
@@ -780,6 +798,16 @@ async def async_setup_entry(hass,entry):
                 updated=deepcopy(rt['todos']); jobs=todos.notices(updated,clock,services)
                 if updated!=rt['todos']: await rt['todos_store'].async_save(updated); rt['todos']=updated
                 out+=[(x['service'],x['title'],x['text']) for x in jobs]
+            if prefs['pets_enabled'] and rt['data'].get('pets'):
+                data=rt['data']; updated={**data,'pets':deepcopy(data['pets']),'shopping':list(data.get('shopping',[]))}
+                # First the shopping list, so that the message can say that the food is on it.
+                listed=pets.low_foods(updated,clock.date(),prefs['shopping_enabled']); jobs=pets.notices(updated,clock,services)
+                if listed or updated['pets']!=data['pets']:
+                    if listed: updated['revision']+=1
+                    await store.async_save(updated); rt['data']=updated
+                    if listed: publish_metrics(hass,rt); fire_changes(hass,data,updated,'app')
+                for x in jobs:
+                    lang=languages.get(x['to'],'en'); out.append((x['service'],*pets.message(x,lang,tx,partial(push_date,lang))))
         for service,title,text in out: await care_push(hass,service,title,text)
     async def forget_account(event):
         """A deleted Home Assistant account takes its diary and its own lists along."""
@@ -950,6 +978,18 @@ async def async_setup_entry(hass,entry):
                 existing=sum(row['status']=='existing' for row in preview)
                 rows=[{**row,'status':'created' if row['status']=='new' else row['status']} for row in preview[:10]]
                 return report('ok',found=len(preview),created=count,existing=existing,limited=limited,preview=rows)
+    async def pet_pressed(entity):
+        """A button at the door or a sensor at the cupboard writes down a walk or a meal."""
+        async with rt['lock']:
+            if hass.data.get(DOMAIN) is not rt: return
+            before=rt['data']; updated={**before,'pets':deepcopy(before['pets'])}; now=dt_util.now(); state=hass.states.get(entity)
+            label=(state.name if state else entity)[:80]; done=False
+            for pet in updated['pets']:
+                for x in pet['triggers']:
+                    if x['entity']==entity and not pet['archived'] and pets.press(pet,x['kind'],now,label): done=True
+            if not done: return
+            updated['revision']+=1; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
+            fire_changes(hass,before,updated,'device')
     async def state_changed(event):
         old=event.data.get('old_state'); new=event.data.get('new_state')
         if new is None: return
@@ -963,6 +1003,7 @@ async def async_setup_entry(hass,entry):
                     candidate['revision']+=1; await store.async_save(candidate); rt['data']=candidate; publish_metrics(hass,rt)
         watch_reading(entity,new.state)
         if old is None or old.state==new.state: return
+        if preferences(rt['data'])['pets_enabled'] and any(x['entity']==entity for pet in rt['data'].get('pets',[]) for x in pet['triggers']) and care.pressed(entity,old.state,new.state): await pet_pressed(entity)
         arrived=new.state=='home' and entity.startswith('person.') and any(r.get('wait_home') for items in rt['data']['weeks'].values() for r in items)
         if not arrived and not any(t.get('device',{}).get('entity')==entity or t.get('create_trigger',{}).get('entity')==entity for t in rt['data']['tasks']): return
         async with rt['lock']:
@@ -1036,8 +1077,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.90.2',require_admin=False)
-    start_url=URL+'/start.js?v=0.90.2'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.90.3',require_admin=False)
+    start_url=URL+'/start.js?v=0.90.3'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1275,7 +1316,7 @@ async def ws_change(hass,connection,msg):
     # Phones with little reception tick off without receiving the whole household each time.
     brief=action in ('shopping_add','shopping_toggle') and payload.get('brief') is True
     payload={k:v for k,v in payload.items() if k!='brief'}
-    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add',*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions,*vehicle_member_actions) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add',*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions,*vehicle_member_actions,*(x for x in pets.ACTIONS if x!='pet_triggers')) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -1339,6 +1380,20 @@ async def ws_change(hass,connection,msg):
                     try: value=sensor_km(float(sensor.state),sensor.attributes.get('unit_of_measurement'))
                     except (AttributeError,TypeError,ValueError,OverflowError): continue
                     if 0<=value<=5_000_000: vehicle['reported_odometer']=value
+            elif action in pets.ACTIONS:
+                if not preferences(data)['pets_enabled']: raise ValueError('Haustiere sind deaktiviert.')
+                now=dt_util.now(); names=people_names(data)
+                if action=='pet_import':
+                    source,ref=payload.get('source'),payload.get('ref')
+                    if source=='inventory': record=next((x for x in data.get('inventory',[]) if x['id']==ref and x['category']=='pet'),None)
+                    elif source=='family':
+                        # Only the owner may decide that the whole household sees this area from now on.
+                        record=private_hub.collection(rt['private_data'],'family').get(ref) if isinstance(ref,str) and preferences(data)['family_enabled'] else None
+                        if record and (record.get('owner')!=connection.user.id or record.get('profile_type')!='pet' or payload.get('confirmation')!='SHARE_WITH_HOUSEHOLD'): record=None
+                    else: record=None
+                    if not record: raise ValueError('Eintrag nicht gefunden.')
+                    await hass.async_add_executor_job(pets.bring,data,source,record,now,payload.get('id') or '')
+                else: await hass.async_add_executor_job(partial(pets.change_pets,data,payload,now,names.get(person) or connection.user.name or '',person or '',names,preferences(data)['shopping_enabled'],profile['role'] in policy.RESTRICTED))
             elif action in maintenance_actions:
                 if not preferences(data)['maintenance_enabled']: raise ValueError('Hauswartung ist deaktiviert.')
                 change_maintenance(data,payload,today,connection.user.name or '')
@@ -1515,7 +1570,7 @@ async def ws_change(hass,connection,msg):
         platform.record_receipt(data,connection.user.id,rid,payload)
         platform.record_audit(previous,data,action,connection.user.id,payload.get('id'),dt_util.now().astimezone(timezone.utc))
         await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
-        if action in ('toggle','shopping_add','shopping_add_many','meal_shop','pantry_consume','pantry_discard'): fire_changes(hass,previous,data,'app')
+        if action in ('pet_log','toggle','shopping_add','shopping_add_many','meal_shop','pantry_consume','pantry_discard'): fire_changes(hass,previous,data,'app')
         if action=='reset':
             await hass.async_add_executor_job(rt['wall_backgrounds'].clear)
             rt['calendar_privacy']=privacy.tighten(rt['calendar_privacy']); await rt['calendar_privacy_store'].async_save(rt['calendar_privacy'])
@@ -3003,7 +3058,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.90.2')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.90.3')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3024,7 +3079,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.90.2','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.90.3','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3070,7 +3125,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.90.2 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.90.3 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()

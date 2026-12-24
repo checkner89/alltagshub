@@ -1,23 +1,23 @@
-import {formatMoney,priced,withoutSign} from './money.js?v=0.90.2';
-import {paintAvatar,personStack} from './person-photo.js?v=0.90.2';
-import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.90.2';
-import {marketChoices} from './kitchen-studio.js?v=0.90.2';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.90.2';
-import {progressLayout} from './progress-ui.js?v=0.90.2';
-import {SETTINGS_CSS} from './design-rules.js?v=0.90.2';
-import {installTaskWorkspace,showSettingsGroup,sharedTaskPage} from './task-workspace.js?v=0.90.2';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.90.2';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.90.2';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.90.2';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.90.2';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS,CARE_CSS,MESSAGES_CSS} from './design-rules.js?v=0.90.2';
-import {FUEL_CHART_CSS} from './fuel-chart.js?v=0.90.2';
-import {renderShoppingStats,SHOPPING_STATS_CSS} from './shopping-stats.js?v=0.90.2';
-import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.90.2';
-import {seasonalGreeting} from './seasonal-greetings.js?v=0.90.2';
-import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.90.2';
-import {phoneViewport} from './mobile-ui.js?v=0.90.2';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.90.2';
+import {formatMoney,priced,withoutSign} from './money.js?v=0.90.3';
+import {paintAvatar,personStack} from './person-photo.js?v=0.90.3';
+import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.90.3';
+import {marketChoices} from './kitchen-studio.js?v=0.90.3';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.90.3';
+import {progressLayout} from './progress-ui.js?v=0.90.3';
+import {SETTINGS_CSS} from './design-rules.js?v=0.90.3';
+import {installTaskWorkspace,showSettingsGroup,sharedTaskPage} from './task-workspace.js?v=0.90.3';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.90.3';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.90.3';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.90.3';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.90.3';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS,CARE_CSS,MESSAGES_CSS,PETS_CSS} from './design-rules.js?v=0.90.3';
+import {FUEL_CHART_CSS} from './fuel-chart.js?v=0.90.3';
+import {renderShoppingStats,SHOPPING_STATS_CSS} from './shopping-stats.js?v=0.90.3';
+import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.90.3';
+import {seasonalGreeting} from './seasonal-greetings.js?v=0.90.3';
+import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.90.3';
+import {phoneViewport} from './mobile-ui.js?v=0.90.3';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.90.3';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -449,7 +449,7 @@ function childDashboardUI(p,t,sampleContainer=null){
  const shop=grid.querySelector(':scope > section:nth-child(2)');
  if(shop){const details=el(p,'details');details.className='child-shopping';details.open=record(p).disclosures?.['child-shopping']??false;details.dataset.experienceDisclosure='child-shopping';const summary=el(p,'summary',(playful?'🛒  ':'')+t('Beim Einkauf helfen','Help with shopping'));const h=shop.querySelector(':scope > h2');h?.remove();details.append(summary,...shop.children);shop.replaceWith(details)}
  if(linked&&p.data.access.child_help===true&&p.data.preferences?.child_family_plan_enabled===true)childHelpUI(p,t,main);
- if(p.data.preferences?.child_rewards_enabled===true&&linked)childRewardPanel(p,t,main);if(p.data.access.child_wallet===true&&linked)childWalletPanel(p,t,main);if(linked)sharedFamilyPlanUI(p,t,main,true);applyKidsTheme(p,t,main,model);p.shadowRoot.append(el(p,'style',childDashboardCSS),el(p,'style',CARE_CSS+MESSAGES_CSS),el(p,'style',KIDS_CSS),el(p,'style',KIDS_THEME_CSS));
+ if(p.data.preferences?.child_rewards_enabled===true&&linked)childRewardPanel(p,t,main);if(p.data.access.child_wallet===true&&linked)childWalletPanel(p,t,main);if(linked)sharedFamilyPlanUI(p,t,main,true);applyKidsTheme(p,t,main,model);p.shadowRoot.append(el(p,'style',childDashboardCSS),el(p,'style',CARE_CSS+MESSAGES_CSS+PETS_CSS),el(p,'style',KIDS_CSS),el(p,'style',KIDS_THEME_CSS));
 }
 // Fictional child snapshot, rendered with exactly the production dashboard
 // renderer and restricted task markup. Every write is handled locally.
@@ -1103,7 +1103,7 @@ function workspaceSidebar(p,t,main,demo=false){
  group(t('Alltag','Everyday'),['dashboard','my-tasks','todos','messages',demo?'tasks':'catalog',demo?'calendar':'week','search','notifications']);
  group(t('Küche & Einkauf','Kitchen & shopping'),['shopping','meals','recipes','pantry']);
  group(t('Zuhause','Home'),['maintenance','projects','inventory','vehicles','finance']);
- group(t('Familie','Family'),['family','connected','medicine','cycle','people-view','challenges','rewards','stats']);
+ group(t('Familie','Family'),['family','connected','medicine','pets','cycle','people-view','challenges','rewards','stats']);
  group(t('Meine Seiten','My pages'),[...items.keys()].filter(k=>k.startsWith('mypage')));
  group(t('Verwaltung','Manage'),['edit-ai']);
  const rest=[...items.keys()].filter(k=>!used.has(k)&&!['edit-general','settings'].includes(k));

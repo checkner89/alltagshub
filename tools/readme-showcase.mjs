@@ -51,6 +51,8 @@ const COPY={
           en:['Two homes, one overview','See whether Grandma has taken her medicine, and write to each other right there. Everyone decides what the other home sees.',['Encrypted','Messages','Care plan']]},
  personal:{de:['Manches ist nur für dich','Eigene To-do-Listen und ein privates Zyklustagebuch. Du entscheidest für jede Person, was sie sehen darf.',['To-dos','Zyklus','Privat']],
            en:['Some things are just for you','Your own to-do lists and a private cycle diary. You decide for each person what they may see.',['To-dos','Cycle','Private']]},
+ pets:{de:['Wer hat Luna gefüttert?','Ein Tipp, und alle wissen Bescheid. Dazu Impfungen, Futtervorrat, Läufigkeit und eine Karte für die Betreuung.',['Futter & Gassi','Läufigkeit','Gesundheit']],
+       en:['Who has fed Luna?','One tap and everybody knows. Plus vaccinations, food stock, heat cycle and a card for the sitter.',['Food & walks','Heat cycle','Health']]},
  prices:{de:['Sehen, was teurer wird','Bon fotografieren, kurz prüfen, fertig. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern.',['Bon-Scan','Preisverlauf','Ausgaben']],
          en:['See what gets more expensive','Take a photo of the receipt, check it, done. The statistics show what you buy where and how prices change.',['Receipt scan','Price history','Spending']]},
  units:{de:['Deine Währung, deine Einheiten','68 Währungen, dazu Kilometer und Liter oder Meilen und Gallonen. Alltagshub übernimmt, was in Home Assistant eingestellt ist.',['Franken bis Kronen','l/100 km','mpg']],
@@ -127,6 +129,7 @@ async function stage(key,lang){
  }
  if(key==='room')return tablet(await img(L+'-room-night.png'),190,26,470,2)+tablet(await img(L+'-room-care.png'),10,312,500,-2);
  if(key==='medicine')return phone(await img(L+'-medicine.png'),390,110,4,L==='de'?300:250)+phone(await img(L+'-medicine.png'),90,90,-2);
+ if(key==='pets')return phone(await img(L+'-pets-health.png'),10,120,-5)+phone(await img(L+'-pets-heat.png'),450,120,5)+phone(await img(L+'-pets.png'),230,90,0);
  if(key==='connected')return phone(await img(L+'-messages-chat.png'),390,120,4)+phone(await img(L+'-connected.png'),90,90,-2);
  if(key==='personal')return phone(await img(L+'-todos.png'),10,120,-5)+phone(await img(L+'-cycle-day.png'),450,120,5)+phone(await img(L+'-cycle.png'),230,90,0);
  if(key==='prices')return phone(await img(L+'-receipt-review-mobile.png'),10,120,-5)+phone(await img(L+'-prices-overview.png'),450,120,5)+phone(await img(L+'-prices-article.png'),230,90,0);

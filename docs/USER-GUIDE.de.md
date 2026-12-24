@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.90.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.90.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -806,11 +806,45 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 ![Familie & Baby – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-family.png)
 
-**Haustiere:** Ein Familienbereich kann vom Typ „Haustier“ sein. Dort gibt es „Gefüttert“, „Gassi / Auslauf“, „Tierarzt“ und „Betreuung übergeben“ sowie die Übersicht „Heute versorgt“. Trägt jemand innerhalb von drei Stunden ein zweites Mal „Gefüttert“ ein, fragt Alltagshub nach. Es gibt keine medizinischen Hinweise.
+**Haustier im privaten Bereich:** Für Futter, Gassi, Gesundheit und Läufigkeit gibt es die eigene Seite [Haustiere](#haustiere), die der ganze Haushalt sieht. Soll etwas privat bleiben, kann ein Familienbereich weiterhin vom Typ „Haustier“ sein. Dort gibt es „Gefüttert“, „Gassi / Auslauf“, „Tierarzt“ und „Betreuung übergeben“ sowie die Übersicht „Heute versorgt“. Trägt jemand innerhalb von drei Stunden ein zweites Mal „Gefüttert“ ein, fragt Alltagshub nach. Es gibt keine medizinischen Hinweise.
 
 **Termin aus Text:** Mit „Termin aus Text“ fügst du eine Nachricht ein, etwa aus einer Schul-E-Mail. Alltagshub liest Titel, Datum und Uhrzeit nur im Browser aus und öffnet einen Entwurf, den du prüfst und speicherst. Fehlt die Uhrzeit oder stehen mehrere Daten im Text, steht das als Hinweis über dem Entwurf. Ohne Speichern wird nichts angelegt.
 
 **Vorbereitung als Aufgabe:** Beim Bearbeiten eines Termins legt „Vorbereitung als Aufgabe anlegen“ nach Bestätigung eine gemeinsame Aufgabe „Vorbereiten: …“ für den Vortag an. Der Titel wird dabei für den Haushalt sichtbar, Notizen bleiben privat. Gibt es die Aufgabe schon, wird keine zweite angelegt.
+
+### Haustiere
+
+Die Seite **Haustiere** zeigt dem ganzen Haushalt, ob Futter und Gassi erledigt sind, was bald ansteht und wie lange das Futter reicht. Schalte unter **Einstellungen → Module** **Haustiere** ein, öffne im Menü **Haustiere** und lege mit **+ Haustier** ein Profil an. Pflicht ist nur der Name. Ein Foto wird auf deinem Gerät verkleinert, bevor es gespeichert wird.
+
+![Haustiere mit den festen Zeiten von heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets.png)
+
+**Heute:** Unter **Feste Zeiten** legst du fest, wann es Futter gibt, wann ihr rausgeht und welche Tablette dran ist, auf Wunsch mit letztem Tag. Wer es macht, tippt auf **Gefüttert**, **Erledigt** oder **Gegeben**. Alle sehen dann, wer es war und wann. Gab es in den letzten drei Stunden schon Futter, fragt Alltagshub nach. Mit **+ Eintrag** hältst du auch Ungeplantes und Notizen fest. Der Verlauf reicht 120 Tage zurück.
+
+**Futtervorrat:** Trage ein, wie viel am Tag gefressen wird und wie viel da ist. Dann steht dort zum Beispiel „Reicht noch: 6 Tage“. Auf Wunsch kommt das Futter von selbst auf die Einkaufsliste, wenn es knapp wird. **Neue Packung** füllt den Vorrat auf und zählt mit Preis gleich bei den Kosten mit.
+
+**Läufigkeit:** Diesen Bereich gibt es für Hündinnen, die nicht kastriert sind. Tippe auf **Läufigkeit hat begonnen** und wähle Heute, Gestern oder einen anderen Tag. Dann siehst du, welcher Tag heute ist und wann die Stehtage ungefähr sind. Auf der Startseite, am Wanddisplay und in der Kinderansicht steht **Bitte an der Leine lassen**, damit es auch die wissen, die nur schnell mit ihr rausgehen. Auf dem eigenen Gerät lässt sich der Hinweis ausblenden. Blutung, Verhalten und eine Notiz kannst du für jeden Tag festhalten, nichts davon ist Pflicht. Trägst du **Lässt Rüden zu** ein, rechnet Alltagshub die Stehtage ab diesem Tag.
+
+![Läufigkeit mit Tag, Stehtagen und Tageseintrag](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets-heat.png)
+
+Danach tippst du auf **Läufigkeit ist vorbei**. Die nächste schätzt Alltagshub zuerst grob nach dem Abstand im Profil, ab der zweiten nach euren eigenen Tagen. Frühere trägst du unter **Bisherige Läufigkeiten** nach. Vier bis acht Wochen nach dem Ende erinnert dich die Seite an die Warnzeichen einer Gebärmutterentzündung. Alles hier ist eine Schätzung. Sie ersetzt keinen tierärztlichen Rat und taugt nicht dazu, eine Trächtigkeit zu verhindern.
+
+**Gesundheit:** Impfung, Wurmkur, Zeckenschutz, Tierarzt und Fellpflege, einmalig oder mit Abstand. Nach **Erledigt** rechnet Alltagshub den nächsten Termin aus. Den richtigen Abstand kennt eure Tierarztpraxis. Darunter siehst du das Gewicht als Verlauf.
+
+![Vorsorge und Gewicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets-health.png)
+
+**Kosten:** Futter, Tierarzt, Versicherung und Zubehör für das laufende Jahr, mit dem Vorjahr zum Vergleich. Regelmäßige Zahlungen trägst du einmal ein.
+
+**Karte für die Betreuung:** Unter dem Namen des Tieres findest du **Karte zum Teilen**. Darauf stehen Futter, Gassi, Eigenheiten, Unverträglichkeiten, Tierarztpraxis und eure Nummer. Du wählst, was mit drauf soll. Chipnummer und Versicherung sind zuerst aus. Die Karte lässt sich teilen, kopieren oder drucken. Alltagshub verschickt sie nie von selbst.
+
+![Karte für die Betreuung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets-card.png)
+
+**Erinnerungen:** Im Drei-Punkte-Menü wählst du, wer Erinnerungen aufs Handy bekommt und wofür: Futter oder Gassi noch offen, Termine, knappes Futter und Läufigkeit.
+
+**Startseite, Wand und Kinder:** Die Karte **Haustiere** zeigt auf der Startseite ein Tier oder alle. Am Wanddisplay schaltest du **Haustiere** in den Einstellungen des Wandmodus ein und hakst mit einem Tipp ab. Kinder sehen in ihrer Ansicht nur, was heute zu tun ist, und können es abhaken. Gesundheit, Kosten und Läufigkeit sehen sie nicht, nur den Hinweis zur Leine.
+
+**Frühere Einträge:** Habt ihr ein Tier schon im Inventar oder im privaten Familienbereich, holst du es im Drei-Punkte-Menü mit **Frühere Einträge übernehmen** auf die Seite. Das Original bleibt. Private Einträge sieht danach der ganze Haushalt, deshalb fragt Alltagshub vorher. Das geht nur mit eigenen Bereichen.
+
+**Türknopf und Sensor:** Unter **Knöpfe und Sensoren** wählst du ein Gerät und was es einträgt, zum Beispiel ein Knopf an der Tür für „Gassi“ oder ein Sensor am Futterschrank für „Futter“. Innerhalb von 20 Minuten zählt nur das erste Mal. Das darf nur, wer Home Assistant verwaltet. Wie du eigene Automationen baust, steht unter [Home Assistant](#13-home-assistant-lovelace-und-automatisierungen).
 
 ### Zyklustagebuch
 
@@ -1228,7 +1262,19 @@ data:
 
 `add_recipe` speichert ein Rezept von einer öffentlichen Webseite (`url`) oder aus `title`, `ingredients` und `instructions`. Mit `url` ruft dein Home Assistant diese Seite einmal ab. Dieselbe Adresse wird nie doppelt gespeichert. `plan_meal` setzt ein Gericht in den Essensplan, mit `title` und optional `date`, `slot` und `servings`. Ein gleichnamiges Rezept wird verknüpft. Alle Felder sind in Home Assistant unter **Entwicklerwerkzeuge → Aktionen** beschrieben.
 
-**Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten. `alltagshub_help_requested` (`person`, bei einem Ruf aus einem verbundenen Haushalt auch `household` und `connected`) kommt, wenn jemand um Hilfe ruft. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) sagt deinen Automationen, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann. Einschalten kannst du es unter **Einstellungen → Allgemein → Haushalt → Geräte, Licht & Ansagen → Für eigene Automationen**.
+`log_pet` trägt bei einem Haustier etwas ein:
+
+```yaml
+action: haushalt_planer.log_pet
+data:
+  pet: Luna        # Name wie in Alltagshub
+  kind: walk       # food, walk, medicine oder other
+  person: Alex     # optional
+```
+
+Jedes Haustier hat außerdem eigene Entitäten, zum Beispiel `button.alltagshub_luna_fed`, `button.alltagshub_luna_walked`, `sensor.alltagshub_luna_last_fed`, `sensor.alltagshub_luna_last_walk` und `binary_sensor.alltagshub_luna_on_lead`. Damit baust du etwa eine Ansage „Luna war seit acht Stunden nicht draußen“.
+
+**Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten. `haushalt_planer_pet_logged` (`pet`, `kind`, `person`, `time`, `source`) kommt bei jedem Eintrag für ein Haustier. `alltagshub_help_requested` (`person`, bei einem Ruf aus einem verbundenen Haushalt auch `household` und `connected`) kommt, wenn jemand um Hilfe ruft. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) sagt deinen Automationen, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann. Einschalten kannst du es unter **Einstellungen → Allgemein → Haushalt → Geräte, Licht & Ansagen → Für eigene Automationen**.
 
 Native Entitäten nutzen weiterhin die Berechtigungen von Home Assistant. Direkte Benutzeraufrufe dieser Aktionen setzen zusätzlich ein aktives Alltagshub-Konto mit uneingeschränktem gemeinsamem Zugriff ohne persönliche Sitzungsanforderung voraus. Eingeschränkte Konten und passwortgeschützte Haushalte nutzen das autorisierte Panel. Home-Assistant-Automationen ohne Benutzerkontext funktionieren weiterhin.
 

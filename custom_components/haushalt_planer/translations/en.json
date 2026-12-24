@@ -69,6 +69,12 @@
       },
       "warranties_30d": {
         "name": "Alltagshub Warranties next 30 days"
+      },
+      "pet_last_fed": {
+        "name": "{pet} last fed"
+      },
+      "pet_last_walk": {
+        "name": "{pet} last walk"
       }
     },
     "binary_sensor": {
@@ -101,6 +107,9 @@
       },
       "help_call": {
         "name": "Call for help"
+      },
+      "pet_on_lead": {
+        "name": "{pet} on the lead"
       }
     },
     "todo": {
@@ -117,6 +126,14 @@
       },
       "essensplan": {
         "name": "Alltagshub Meal plan"
+      }
+    },
+    "button": {
+      "pet_fed": {
+        "name": "{pet} fed"
+      },
+      "pet_walked": {
+        "name": "{pet} walked"
       }
     }
   },
@@ -264,6 +281,28 @@
         "person": {
           "name": "Person",
           "description": "Name or person entity of the person who needs help."
+        }
+      }
+    },
+    "log_pet": {
+      "name": "Log pet care",
+      "description": "Writes down that a pet was fed, walked or got its medicine. The same thing is not written twice within twenty minutes.",
+      "fields": {
+        "pet": {
+          "name": "Pet",
+          "description": "Name as in Alltagshub."
+        },
+        "kind": {
+          "name": "What",
+          "description": "What was done."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Optional: who did it."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional short note."
         }
       }
     }
