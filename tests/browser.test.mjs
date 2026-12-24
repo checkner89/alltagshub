@@ -2508,6 +2508,30 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.deepEqual(errors,[]);
   }finally{await page.close()}
  });
+ // 0.90.4: the switch of the pets page was missing here. Every area of the assistant needs one, and the search finds it while it is off.
+ for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.90 every module has its switch '+(phone?'phone':'desktop'),async()=>{
+  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:900},hasTouch:phone,isMobile:phone}),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  try{
+   const own=['medicine','pets','cycle','todos','messages','connected'],all=[...[...(await readFile(new URL('../custom_components/haushalt_planer/static/setup-ui.js',import.meta.url),'utf8')).matchAll(/'([a-z]+_enabled)'/g)].map(x=>x[1])];assert.ok(all.length>=16);
+   await openSettingsPanel(page,lang,Object.fromEntries(own.map(k=>[k+'_enabled',false])));
+   const group=page.locator('[data-settings-group="modules"]');await group.waitFor();
+   assert.deepEqual(await page.evaluate(keys=>keys.filter(k=>window.panel.shadowRoot.querySelectorAll('[data-settings-group="modules"] .module-settings [data-pref="'+k+'"]').length!==1),[...new Set(all)]),[],'every area has exactly one switch');
+   const field=page.locator('[data-settings-search]'),results=page.locator('.settings-result:visible');
+   for(const [word,key] of [[de?'hund':'dog','pets'],[de?'läufig':'heat','pets'],[de?'tabletten':'pills','medicine'],['chat','messages']]){
+    await field.fill(word);const hit=results.filter({hasText:de?'Ausgeschaltet · Hier einschalten':'Switched off · Switch it on here'}).first();await hit.click();
+    await page.waitForFunction(k=>{const n=window.panel.shadowRoot.querySelector('[data-pref="'+k+'"]'),r=n?.closest('label').getBoundingClientRect();return n?.checkVisibility()&&r.bottom>0&&r.top<innerHeight},key+'_enabled');
+   }
+   const pets=group.locator('label:has([data-pref="pets_enabled"])');assert.match(await pets.innerText(),de?/^Haustiere$/:/^Pets$/);await pets.click();
+   assert.equal(await page.evaluate(()=>window.panel.draft.preferences.pets_enabled),true);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-action="save"]').click());await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='configure'));
+   assert.equal(await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='configure').payload.preferences.pets_enabled),true);
+   // The whole way a person takes: menu, page, first pet, then the card for the start page.
+   await page.waitForFunction(()=>!window.panel.busy&&window.panel.data.preferences.pets_enabled===true);await page.locator('dialog.app-dialog-success button').last().click();await route(page,'pets');
+   await page.locator('[data-pet-add]').first().waitFor();assert.ok(await page.locator('[data-pet-add]').first().isVisible());
+   await route(page,'edit-general');const wall=await openGroup(page,'wall');await wall.locator('[data-wall-live]').click();await page.locator('[data-wall-show="wall_pets"]').first().waitFor({state:'attached'});
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
  // 0.88: every setting can be found by an everyday word and is reached with one click.
  for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.88 settings search '+(phone?'phone':'desktop'),async()=>{
   const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:900},hasTouch:phone,isMobile:phone}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
@@ -5339,6 +5363,8 @@ for(const lang of ['de','en'])await test(lang+' 0.90 pets: start page card, wall
   await page.evaluate(()=>{const p=window.panel,mk=()=>[{id:'pets',size:'m'},{id:'pets',key:'pets-2',size:'l',settings:{pet:p.data.pets[1].id}}];p.dashboardLayout={...p.dashboardLayout,studio:{desktop:mk(),tablet:mk(),mobile:mk()}};p.render()});
   const card=page.locator('.studio-widget[data-studio-id=pets]');await card.first().waitFor();assert.equal(await card.count(),2);assert.match(await card.first().innerText(),/Luna/);assert.doesNotMatch(await card.last().innerText(),/Luna/);if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+lang+'-card.png'});
   await card.first().locator('.pet-duty button').first().click();await page.waitForFunction(()=>window.pets.calls.at(-1)?.action==='pet_log');for(const width of [320,1280]){await page.setViewportSize({width,height:800});await noOverflow(page)}
+  // Whoever customizes the start page finds the card in the library and can place it once more.
+  await page.locator('[data-studio-edit]').click();await page.locator('[data-studio-panel="library"]').click();await page.locator('.studio-panel [data-studio-search]').fill(lang==='de'?'Haustiere':'Pets');await page.locator('[data-studio-add="pets"]').click();await page.waitForFunction(()=>window.panel.shadowRoot.querySelectorAll('.studio-widget[data-studio-id=pets]').length===3);await page.locator('.studio-panel-close').click();await page.locator('[data-studio-undo]').click();await page.locator('[data-studio-done]').click();await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('.studio-editbar'));
   // The wall shows the lead note next to the clock and ticks a duty with one tap.
   const before=await calls();await page.evaluate(()=>{Element.prototype.requestFullscreen=async()=>{};const p=window.panel;Object.assign(p.data.preferences,{wall_pets:true,wall_idle:0});p.data.access.actions=['toggle','pet_log'];p.wallMode=true;p.render()});
   const wall=page.locator('.wall [data-wall-widget=pets]');await wall.waitFor();assert.match(await page.locator('.wall-leash').innerText(),de?/an der Leine/:/on the lead/);await wall.locator('.pet-wall-duty:not([disabled])').first().click();await page.waitForFunction(n=>window.pets.calls.length>n,before);

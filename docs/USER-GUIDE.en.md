@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.90.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -814,7 +814,7 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 ### Pets
 
-The **Pets** page shows the whole household whether food and walks are done, what is coming up and how long the food lasts. Turn on **Pets** under **Settings → Modules**, open **Pets** in the menu and create a profile with **+ Pet**. Only the name is required. A photo is made smaller on your device before it is stored.
+The **Pets** page shows the whole household whether food and walks are done, what is coming up and how long the food lasts. Turn on **Pets** under **Settings → General → Household → Modules & time tracking** and save. Or search the settings for “dog”. Then open **Pets** in the menu and create a profile with **+ Pet**. Only the name is required. A photo is made smaller on your device before it is stored.
 
 ![Pets with the fixed times of today](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets.png)
 

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.90.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.90.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -814,7 +814,7 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 ### Haustiere
 
-Die Seite **Haustiere** zeigt dem ganzen Haushalt, ob Futter und Gassi erledigt sind, was bald ansteht und wie lange das Futter reicht. Schalte unter **Einstellungen → Module** **Haustiere** ein, öffne im Menü **Haustiere** und lege mit **+ Haustier** ein Profil an. Pflicht ist nur der Name. Ein Foto wird auf deinem Gerät verkleinert, bevor es gespeichert wird.
+Die Seite **Haustiere** zeigt dem ganzen Haushalt, ob Futter und Gassi erledigt sind, was bald ansteht und wie lange das Futter reicht. Schalte unter **Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung** **Haustiere** ein und speichere. Oder suche in den Einstellungen nach „Hund“. Öffne danach im Menü **Haustiere** und lege mit **+ Haustier** ein Profil an. Pflicht ist nur der Name. Ein Foto wird auf deinem Gerät verkleinert, bevor es gespeichert wird.
 
 ![Haustiere mit den festen Zeiten von heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets.png)
 

@@ -28,6 +28,8 @@ export function installOwnPage(Panel,lang,{id,pref,label,setting,group,render,pl
  const t=(de,en)=>lang==='de'?de:en,on=p=>p.data?.preferences?.[pref]===true&&!p.demoActive&&!p.data?.access?.restricted;
  const groups=Panel.prototype.navigationGroups,click=Panel.prototype.click,original=Panel.prototype.render,active=Panel.prototype.hasActiveEditor,target=Panel.prototype.editorNavigationTarget;
  Panel.prototype[id+'Settings']=function(){return `<label class="checkline"><input type="checkbox" data-pref="${pref}" ${this.draft?.preferences?.[pref]===true?'checked':''}> ${t(...setting)}</label>`};
+ // The settings list shows every page that is installed here, so a new one cannot be forgotten.
+ Panel.prototype.ownModules=[...new Set([...(Panel.prototype.ownModules||[]),id+'Settings'])];
  Panel.prototype.navigationGroups=function(){const g=groups.call(this);if(on(this)){const home=group.map(k=>g.find(x=>x[0]===k)).find(Boolean)||g[0];if(home&&!g.some(x=>x[3].some(y=>y[0]===id)))home[3].push([id,t(...label)])}return g};
  if(target)Panel.prototype.editorNavigationTarget=function(a){return a===id?a:target.call(this,a)};
  Panel.prototype.hasActiveEditor=function(...args){return this.tab===id&&editing(this)||active.apply(this,args)};

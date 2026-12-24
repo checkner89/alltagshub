@@ -10,7 +10,10 @@ AREA='0123456789abcdef0123456789abcdef'
 async def test_pets_from_the_page_to_home_assistant(hass,hass_ws_client,hass_admin_user):
     rt,entry,erna,alex_calls,erna_calls,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
     denied=await alex_calls('change',action='pet_add',name='Luna'); assert not denied['success']
-    await rt['apply'](lambda d,t:d['settings'].update(pets_enabled=True,shopping_enabled=True,family_enabled=True),'test')
+    # Switched on the way the settings page does it, with everything it sends along.
+    await ws.send_json_auto_id({'type':'haushalt_planer/get'}); now=(await ws.receive_json())['result']; assert now['preferences']['pets_enabled'] is False
+    saved=await alex_calls('change',action='configure',revision=now['revision'],people=now['people'],tasks=now['tasks'],preferences={**now['preferences'],'pets_enabled':True,'shopping_enabled':True,'family_enabled':True}); assert saved['success'],saved
+    assert saved['result']['preferences']['pets_enabled'] is True and saved['result']['pets']==[]
     events=[]; hass.bus.async_listen('haushalt_planer_pet_logged',lambda e:events.append(dict(e.data)))
     made=await alex_calls('change',action='pet_add',name='Luna',species='dog',sex='female'); assert made['success'],made
     luna=made['result']['pets'][0]; assert luna['remind']['people']==['alex']

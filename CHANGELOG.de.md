@@ -2,6 +2,22 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.90.4
+
+Die Seite Haustiere lässt sich jetzt in den Einstellungen einschalten. In 0.90.3 fehlte der Schalter.
+
+### Verbessert
+
+- **Einstellungen:** Die Suche findet auch ausgeschaltete Bereiche, zum Beispiel mit „Hund“, „Tabletten“ oder „Chat“, und bringt dich direkt zum Schalter.
+
+### Behoben
+
+- **Haustiere:** Der Schalter fehlte unter Einstellungen, Module & Zeiterfassung. Jetzt ist er da.
+
+### Technisches
+
+- Ein neuer Test geht den ganzen Weg durch die Einstellungen und prüft, dass jeder Bereich seinen Schalter hat.
+
 ## 0.90.3
 
 Haustiere bekommen eine eigene Seite. Alle sehen, ob Futter und Gassi erledigt sind, was beim Tierarzt ansteht, wie lange das Futter reicht und wann die Hündin läufig ist.
