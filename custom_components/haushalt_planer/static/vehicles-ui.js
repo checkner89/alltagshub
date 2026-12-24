@@ -58,7 +58,7 @@ function profileFields(p,t,d,box,name,odometer){
  const states=p.hass.states||{},registry=p.hass.entities||{};
  const options=Object.keys(states).filter(id=>/^(sensor|binary_sensor|device_tracker|image|lock|switch|number|button|climate)\./.test(id));
  const controls={};
- for(const [key,label] of [['profile_entity',t('Auto aus Home Assistant','Car from Home Assistant')],['range_entity',t('Reichweite','Range')],['level_entity',t('Tank oder Akku','Fuel or battery')],['status_entity',t('Status','Status')]]){
+ for(const [key,label] of [['profile_entity',t('Auto aus Home Assistant','Car from Home Assistant')],['range_entity',t('Reichweite','Driving range')],['level_entity',t('Tank oder Akku','Fuel or battery')],['status_entity',t('Status','Status')]]){
   const ids=options.filter(id=>key==='profile_entity'||key==='status_entity'||id.startsWith('sensor.'));
   if(d[key]&&!ids.includes(d[key]))ids.push(d[key]);
   const control=select(p,[['','–'],...ids.map(id=>[id,(states[id]?.attributes?.friendly_name||id)+' · '+id])],d[key]||'');
@@ -94,7 +94,7 @@ function showProfile(p,t,v,name,card){
   name.classList.add('vehicle-profile');name.prepend(img);
  }
  const info=el(p,'div',null,'vehicle-profile');
- for(const [key,label] of [['range_entity',t('Reichweite','Range')],['level_entity',t('Füllstand','Level')],['status_entity','Status']]){
+ for(const [key,label] of [['range_entity',t('Reichweite','Driving range')],['level_entity',t('Füllstand','Level')],['status_entity','Status']]){
   const state=states[v[key]];if(!state)continue;
   info.append(el(p,'small',label+' · '+state.state+' '+(state.attributes?.unit_of_measurement||'')));
  }
@@ -181,7 +181,7 @@ function fuelOptions(p,t,d,box,v,fill){
   fill.addEventListener('change',sync);sync();
   numeric('charging_power',t('Ladeleistung (kW)','Charging power (kW)'),10000);
   numeric('charging_duration',t('Ladedauer (Min.)','Charging duration (min)'),100000);
-  choice('current',t('Stromart','Current'),[['ac','AC'],['dc','DC']]);
+  choice('current',t('Stromart','Current type'),[['ac','AC'],['dc','DC']]);
   choice('source',t('Messung','Measurement'),[['source_wallbox','Wallbox'],['source_vehicle',t('Fahrzeug','Vehicle')]])
  }
 }

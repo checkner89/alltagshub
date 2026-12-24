@@ -24,7 +24,7 @@ async def test_devices_of_a_room_are_found_without_a_warning(hass,hass_admin_use
 @pytest.mark.parametrize('kind,payload',[
     ('change',{'action':'device_records'}),('change',{'action':'move'}),('change',{'action':'shopping_edit','id':[]}),
     ('care',{'action':'room_read','room':['x']}),('care',{'action':'list','room':['x']}),
-    ('wall',{'action':'background_delete','id':['x']}),('wall',{'action':'background_delete'}),
+    ('wall',{'action':'background_delete','id':['x']}),('wall',{'action':'background_delete'}),('wall',{'action':'background_read','id':['x']}),
 ])
 async def test_broken_requests_get_a_clear_answer(hass,hass_ws_client,kind,payload,caplog):
     rt,entry=await start(hass); rt['data']['settings']['medicine_enabled']=True; client=await hass_ws_client(hass); before=rt['data']['revision']; caplog.clear()
@@ -32,3 +32,9 @@ async def test_broken_requests_get_a_clear_answer(hass,hass_ws_client,kind,paylo
     answer=await client.receive_json()
     assert answer['success'] or answer['error']['code']!='unknown_error',answer
     assert rt['data']['revision']==before and 'Traceback' not in caplog.text
+
+
+async def test_a_member_asking_for_a_broken_picture_gets_a_clear_answer(hass,hass_ws_client,hass_read_only_access_token,caplog):
+    await start(hass); client=await hass_ws_client(hass,hass_read_only_access_token); caplog.clear()
+    await client.send_json_auto_id({'type':'haushalt_planer/wall','payload':{'action':'background_read','id':['x']}})
+    assert (await client.receive_json())['error']['code']=='unauthorized' and 'Traceback' not in caplog.text

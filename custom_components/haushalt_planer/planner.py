@@ -1099,7 +1099,6 @@ def ensure_after(data,today,*,settle_progress=True):
         if day is None or (t.get('start_date') and week+timedelta(days=day)<date.fromisoformat(t['start_date'])): continue
         when=week+timedelta(days=day)
         if not t.get('vacation_keep') and on_vacation(data,when): continue
-        device_only=t.get('assignment_kind')=='device' and not t['minutes']
         load={i:sum(r['minutes'] for r in rows if r['person']==i and not r.get('skipped')) for i in people}
         options=[p for _,p in choose_candidates(t,people,[day],week,load)]
         rotations=rotation_counts(data,t,week,rows)
@@ -1196,7 +1195,6 @@ def toggle_done(row,done,now,data=None):
             cfg=preferences(data)
             if not data.get('progress_preferences',{}).get(row.get('done_by') or row.get('person'),{}).get('participating',True):
                 cfg['challenges_enabled']=False
-            minutes=row.get('minutes',0)
             if not cfg['challenges_enabled']:
                 # A non-participating completion is not credited. Retain
                 # any earlier occurrence basis so toggling the mode cannot

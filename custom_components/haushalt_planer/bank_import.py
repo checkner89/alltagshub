@@ -161,7 +161,7 @@ def _text(node, *path):
 
 def parse_camt(content):
     # No DTDs or entities: a statement never needs them, and refusing them blocks entity attacks.
-    if re.search(r"<!DOCTYPE|<!ENTITY", content[:4096], re.I):
+    if re.search(r"<!DOCTYPE|<!ENTITY", content, re.I):
         raise ValueError("Invalid statement")
     try:
         root = ElementTree.fromstring(content)

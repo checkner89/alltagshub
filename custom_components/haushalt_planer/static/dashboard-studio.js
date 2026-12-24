@@ -495,7 +495,7 @@ export function renderStudioScope(p,t,main,h,scope){
   weather(size,s,body){
    const id=s.entity||p.wallPreferences?.().weather||Object.keys(weatherStates)[0],state=id?weatherStates[id]:null;
    if(!state||['unknown','unavailable'].includes(state.state)){body.append(empty(t('Kein Wetter verfügbar. Wähle eine Wetter-Entität über das Zahnrad.','No weather available. Pick a weather entity with the gear.')));return}
-   const a=state.attributes||{},names={'clear-night':t('Klar','Clear'),cloudy:t('Bewölkt','Cloudy'),exceptional:t('Unwetter','Severe weather'),fog:t('Nebel','Fog'),hail:t('Hagel','Hail'),lightning:t('Gewitter','Thunderstorm'),'lightning-rainy':t('Gewitter mit Regen','Thunder and rain'),partlycloudy:t('Teils bewölkt','Partly cloudy'),pouring:t('Starkregen','Heavy rain'),rainy:t('Regen','Rain'),snowy:t('Schnee','Snow'),'snowy-rainy':t('Schneeregen','Sleet'),sunny:t('Sonnig','Sunny'),windy:t('Windig','Windy'),'windy-variant':t('Windig und bewölkt','Windy and cloudy')};
+   const a=state.attributes||{},names={'clear-night':t('Klar','Clear night'),cloudy:t('Bewölkt','Cloudy'),exceptional:t('Unwetter','Severe weather'),fog:t('Nebel','Fog'),hail:t('Hagel','Hail'),lightning:t('Gewitter','Thunderstorm'),'lightning-rainy':t('Gewitter mit Regen','Thunder and rain'),partlycloudy:t('Teils bewölkt','Partly cloudy'),pouring:t('Starkregen','Heavy rain'),rainy:t('Regen','Rain'),snowy:t('Schnee','Snow'),'snowy-rainy':t('Schneeregen','Sleet'),sunny:t('Sonnig','Sunny'),windy:t('Windig','Windy'),'windy-variant':t('Windig und bewölkt','Windy and cloudy')};
    const temp=Number.isFinite(a.temperature)?Math.round(a.temperature)+' '+(a.temperature_unit||'°C'):'–';
    body.append(metric(temp,names[state.state]||state.state));
    if(size==='s')return;

@@ -580,7 +580,7 @@ function familyLifeSections(p,t,body,d,admin,child,send,field,remove,state){
   const form=el(p,'div');form.className='family-life-fields';
   const [nameLabel,name]=field(t('Reise / Ausflug','Trip / outing'),'text',item?.title||''),[startLabel,start]=field(t('Von','From'),'date',item?.start||p.data.today),[endLabel,end]=field(t('Bis einschließlich','Through'),'date',item?.end||p.data.today);
   if(!item)start.min=p.data.today;
-  const template=select([['',t('Leere Packliste','Empty packing list')],['daytrip',t('Tagesausflug','Day trip')],['weekend',t('Wochenende','Weekend')],['holiday',t('Urlaub','Holiday')],['departure_return',t('Abreise & Rückkehr','Departure & return')]],'');template.setAttribute('aria-label',t('Packlistenvorlage','Packing list template'));
+  const template=select([['',t('Leere Packliste','Empty packing list')],['daytrip',t('Tagesausflug','Day trip')],['weekend',t('Wochenende','Weekend')],['holiday',t('Urlaub','Vacation')],['departure_return',t('Abreise & Rückkehr','Departure & return')]],'');template.setAttribute('aria-label',t('Packlistenvorlage','Packing list template'));
   form.append(nameLabel,startLabel,endLabel);if(!item)form.append(template);
   form.append(btn(p,item?t('Änderung speichern','Save changes'):t('Reise planen','Plan trip'),()=>{if(name.value.trim()&&start.value&&end.value&&start.value<=end.value)send(item?'family_trip_edit':'family_trip_add',{...(item?{id:item.id}:{}),title:name.value.trim(),start:start.value,end:end.value,...(!item?{template:template.value}:{})})},'active'));
   if(item)form.append(btn(p,t('Abbrechen','Cancel'),()=>form.remove()));parent.append(form)

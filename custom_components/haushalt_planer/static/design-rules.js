@@ -2670,6 +2670,13 @@ ${CARE_CSS}
 :host main .cyc-columns{display:grid;gap:16px;align-items:start;min-width:0}
 :host main .cyc-column{display:grid;gap:16px;min-width:0}
 @media(min-width:1100px){:host main .cyc-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+:host main .cyc-column>:is(section,p,details):not(#x#y){margin:0}
+:host main .care-view>.pageintro:not(#x#y){margin-bottom:-4px}
+:host main .cyc-status-text>.cyc-phase:not(#x#y#z){color:var(--ink)}
+:host main .search-controls>label:not(#x#y){margin:0}
+:host main .challenge-profile .head>.level-pill:not(#x#y#z){flex:none;background:none}
+:host main :is(.finance-secondary-add,.catalog-edit-action):not(#x#y#z){font-size:var(--fs-body,15px);font-weight:600;min-height:44px}
+@media(min-width:701px){:host main.kitchen-shopping-page .shopping-item-text>small{grid-column:1}:host main.kitchen-shopping-page .shopping-item-text>.shopping-item-quantity{grid-column:2;grid-row:1/span 2}}
 :host main .cycle-view .care-section{gap:12px;min-width:0}
 :host main .cycle-view .care-section>:is(h2,h3,p):not(#x#y){margin:0}
 :host main .cycle-view .care-section>h3:not(#x#y){font-size:var(--fs-title,17px);margin-top:8px}

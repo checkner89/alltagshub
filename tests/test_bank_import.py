@@ -40,6 +40,8 @@ class BankImportTests(unittest.TestCase):
         rows=bi.parse_statement(CAMT)
         self.assertEqual(len(rows),1);self.assertEqual((rows[0]['amount'],rows[0]['direction'],rows[0]['note']),(4250,'expense','REWE · Einkauf'))
         with self.assertRaises(ValueError): bi.parse_statement('<!DOCTYPE x [<!ENTITY a "b">]><Document/>')
+        # Also when a long comment pushes it further down the file.
+        with self.assertRaises(ValueError): bi.parse_statement('<!--'+'x'*9000+'--><!DOCTYPE Document [<!ENTITY a "b">]><Document>&a;</Document>')
         with self.assertRaises(ValueError): bi.parse_statement('no table here')
     def test_preview_commit_is_idempotent_and_keeps_import_key(self):
         preview=bi.preview(self.data,self.user,{'book_id':self.book_id,'document':CSV})

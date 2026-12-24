@@ -3575,7 +3575,7 @@ async def ws_wall(hass,connection,msg):
         store=rt['wall_backgrounds']
         try:
             if action=='background_read':
-                if not connection.user.is_admin and p.get('id') not in used_backgrounds(rt['data'].get('settings',{})): raise PermissionError()
+                if not connection.user.is_admin and (not isinstance(p.get('id'),str) or p['id'] not in used_backgrounds(rt['data'].get('settings',{}))): raise PermissionError()
                 result={'image':await hass.async_add_executor_job(store.read,p.get('id'))}
             else:
                 if not connection.user.is_admin or not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError()

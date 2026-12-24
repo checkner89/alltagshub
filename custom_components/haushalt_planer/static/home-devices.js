@@ -230,6 +230,6 @@ function networkAccess(p,t,x){
 export function rewardSessions(p,t,sessions,stop=null){
  const running=(sessions||[]).filter(x=>Date.parse(x.until)>Date.now());if(!running.length)return null;
  const box=el(p,'div',null,'reward-running');box.setAttribute('role','status');
- for(const x of running){const row=el(p,'div'),left=Math.max(1,Math.ceil((Date.parse(x.until)-Date.now())/60000)),copy=el(p,'div');copy.append(el(p,'strong',x.title),el(p,'small',t('Noch','Left')+': '+left+' '+t('Min.','min')+' · '+t('bis','until')+' '+clock(p,x.until)));row.append(copy);if(stop){const b=button(p,t('Jetzt beenden','Stop now'),()=>stop(x.id));b.dataset.rewardStop=x.id;row.append(b)}else if(x.wifi===true)row.append(networkAccess(p,t,x));box.append(row)}
+ for(const x of running){const row=el(p,'div'),left=Math.max(1,Math.ceil((Date.parse(x.until)-Date.now())/60000)),copy=el(p,'div');copy.append(el(p,'strong',x.title),el(p,'small',t('Noch','Remaining')+': '+left+' '+t('Min.','min')+' · '+t('bis','until')+' '+clock(p,x.until)));row.append(copy);if(stop){const b=button(p,t('Jetzt beenden','Stop now'),()=>stop(x.id));b.dataset.rewardStop=x.id;row.append(b)}else if(x.wifi===true)row.append(networkAccess(p,t,x));box.append(row)}
  return box;
 }

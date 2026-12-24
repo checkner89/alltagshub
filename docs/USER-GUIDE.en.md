@@ -555,7 +555,7 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 **Units:** Structured ingredients can use g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp and US tsp. Amounts also display an approximate alternative unit, without modifying the original. Pantry matching uses explicit conversions, never inferred density or ambiguous cups/fl oz.
 
-**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or Shopping statistics on a local list. Cooking days come only from recorded history of existing recipes across the whole library. Shopping statistics count open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
+**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or **List by category** on a local list. Cooking days come only from recorded history of existing recipes across the whole library. List by category counts open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
 
 **Month view:** Choose Month view in the meal plan. Browse months or jump to Today. Saved meals and linked external meal-calendar entries appear in a calendar grid or day list on small screens. Select a day to edit its week. Partial loading errors are shown; the monthly overview makes no changes.
 
@@ -854,7 +854,7 @@ The cycle diary belongs to one person alone. Turn on **Cycle diary** under **Set
 
 **Record a period:** At the top you see which day of the cycle you are on. When your period is expected, Alltagshub asks there when it started: **Today**, **Yesterday** or **Another day**. It fills in the usual days up to today. During the period, one tap on **Yes, still bleeding** or **No, it is over** is enough. The rest of the time there is only **Record the start of a period**. If a day is wrong, tap it in the calendar and change it.
 
-**How you are:** Tap a day in the calendar or move with the arrows. Feeling and bleeding are always open, with a sentence on what the chosen strength means. From **Light** on, the day belongs to the period, spotting does not count. Open mood, symptoms, energy, sleep and note when you need them. For symptoms you first choose what you feel, and below that how strong it is. Nothing is required. In the settings of the page you choose whether intimacy, waking temperature, cervical fluid and tests appear too. Add earlier periods under **Evaluation**: first day, last day, done.
+**How you are:** Tap a day in the calendar or move with the arrows. Feeling and bleeding are always open, with a sentence on what the chosen strength means. From **Light flow** on, the day belongs to the period, spotting does not count. Open mood, symptoms, energy, sleep and note when you need them. For symptoms you first choose what you feel, and below that how strong it is. Nothing is required. In the settings of the page you choose whether intimacy, waking temperature, cervical fluid and tests appear too. Add earlier periods under **Evaluation**: first day, last day, done.
 
 ![Daily entry with feeling, bleeding and symptoms](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle-day.png)
 

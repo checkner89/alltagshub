@@ -555,7 +555,7 @@ Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt K
 
 **Einheiten:** Strukturierte Zutaten können g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp und US tsp verwenden. Die Mengenanzeige ergänzt eine ungefähre alternative Einheit. Die Originalangabe bleibt erhalten. Der Vorratsabgleich verwendet eindeutige Umrechnungen, keine Dichteannahmen oder unbestimmten cups/fl oz.
 
-**Koch- und Einkaufsstatistik:** Öffne Kochstatistik in der Rezeptbibliothek oder Einkaufsstatistik in einer lokalen Einkaufsliste. Kochtage stammen ausschließlich aus der erfassten Kochhistorie vorhandener Rezepte und berücksichtigen die gesamte Bibliothek. Die Einkaufsstatistik zählt offene und abgehakte Positionen, Kategorien und Rezeptbezug der ausgewählten Liste. Gelöschte Positionen und tatsächliche Kosten werden nicht erfasst.
+**Koch- und Einkaufsstatistik:** Öffne Kochstatistik in der Rezeptbibliothek oder **Liste nach Kategorie** in einer lokalen Einkaufsliste. Kochtage stammen ausschließlich aus der erfassten Kochhistorie vorhandener Rezepte und berücksichtigen die gesamte Bibliothek. Die Liste nach Kategorie zählt offene und abgehakte Positionen, Kategorien und Rezeptbezug der ausgewählten Liste. Gelöschte Positionen und tatsächliche Kosten werden nicht erfasst.
 
 **Monatsansicht:** Wähle im Essensplan Monatsansicht. Blättere durch die Monate oder springe zu Heute. Gespeicherte Mahlzeiten und Einträge des verknüpften externen Essenskalenders erscheinen in einem Monatsraster bzw. auf kleinen Geräten als Tagesliste. Wähle einen Tag, um die zugehörige Woche zu bearbeiten. Ladefehler einzelner Wochen oder Kalender werden angezeigt; in der Monatsansicht werden keine Daten geändert.
 
