@@ -2,9 +2,9 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.90.1';
-import {studioHelpers} from './experience-ui.js?v=0.90.1';
-import {customNavIcons} from './design-system.js?v=0.90.1';
+import {renderStudioScope} from './dashboard-studio.js?v=0.90.2';
+import {studioHelpers} from './experience-ui.js?v=0.90.2';
+import {customNavIcons} from './design-system.js?v=0.90.2';
 
 export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles','medicine','cycle','todos','messages','connected']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
@@ -144,6 +144,17 @@ export function resetScroll(p){
  const main=p.shadowRoot?.querySelector('main');if(main?.scrollTop)main.scrollTop=0;
  for(let n=p;n;n=n.parentElement||n.getRootNode?.()?.host||null)if(n.scrollTop)n.scrollTop=0;
  const view=p.ownerDocument?.defaultView;if(view?.scrollY)view.scrollTo({top:0,left:view.scrollX,behavior:'instant'});
+}
+// The page is drawn from scratch each time. While it is short for a moment, a phone moves to the top.
+// Remember where it stood and put it back, for everything that can scroll around the page.
+export function holdScroll(p){
+ const view=p.ownerDocument?.defaultView,main=p.shadowRoot?.querySelector('main'),inside=main?.scrollTop||0,outside=view?.scrollY||0,around=[];
+ for(let n=p;n;n=n.parentElement||n.getRootNode?.()?.host||null)if(n.scrollTop)around.push([n,n.scrollTop]);
+ return ()=>{
+  const now=p.shadowRoot?.querySelector('main');if(inside&&now&&now.scrollTop!==inside)now.scrollTop=inside;
+  for(const [n,top] of around)if(n.isConnected&&n.scrollTop!==top)n.scrollTop=top;
+  if(outside&&view.scrollY!==outside)view.scrollTo({top:outside,left:view.scrollX,behavior:'instant'});
+ };
 }
 export function installPageLayoutUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render;

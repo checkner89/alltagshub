@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.90.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -816,9 +816,17 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 The cycle diary belongs to one person alone. Turn on **Cycle diary** under **Settings → Modules**, then open **Cycle** in the menu and tap **Start the diary**.
 
-**Enter:** Tap a day in the calendar and choose how you are, from very bad to very good. Add bleeding, mood, symptoms in three levels, energy, sleep and a note. In the settings of the page you choose whether intimacy, waking temperature, cervical fluid and tests appear too. You can add earlier periods later.
+**Start:** Tap the first day of your last period in the calendar. It may be weeks ago, ‹ takes you to earlier months. Not sure about the usual length? Leave the values as they are. If your period comes very differently each time, switch on **My cycle is irregular**.
 
-**Estimate:** From your entries Alltagshub estimates the next period, with the earliest and latest day. After three cycles it gets more precise. If you like, it also shows fertile days. These are rough estimates. They are not suitable as contraception and do not replace medical advice. For pregnancy and breaks you pause the estimates.
+**Record a period:** At the top you see which day of the cycle you are on. When your period is expected, Alltagshub asks there when it started: **Today**, **Yesterday** or **Another day**. It fills in the usual days up to today. During the period, one tap on **Yes, still bleeding** or **No, it is over** is enough. The rest of the time there is only **Record the start of a period**. If a day is wrong, tap it in the calendar and change it.
+
+**How you are:** Tap a day in the calendar or move with the arrows. Feeling and bleeding are always open, with a sentence on what the chosen strength means. From **Light** on, the day belongs to the period, spotting does not count. Open mood, symptoms, energy, sleep and note when you need them. For symptoms you first choose what you feel, and below that how strong it is. Nothing is required. In the settings of the page you choose whether intimacy, waking temperature, cervical fluid and tests appear too. Add earlier periods under **Evaluation**: first day, last day, done.
+
+![Daily entry with feeling, bleeding and symptoms](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle-day.png)
+
+**Estimate:** From your entries Alltagshub estimates the next period, with the earliest and latest day. It uses the middle length of your last six cycles. A single unusual one hardly moves it. Your shortest and your longest cycle decide how wide the range is. If your cycles vary, you see the span instead of one single date, and the possible days are marked in the calendar. If a cycle is about twice as long as usual, a period was probably not entered, and it is not counted. **How the estimate works** shows your own numbers. Until three cycles are entered, Alltagshub uses what you told it.
+
+If you like, it also shows fertile days. These are rough estimates. They are not suitable as contraception and do not replace medical advice. For pregnancy and breaks you pause the estimates.
 
 ![Cycle diary with calendar and daily entry](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle.png)
 
@@ -829,6 +837,12 @@ The cycle diary belongs to one person alone. Turn on **Cycle diary** under **Set
 **Share:** In the three-dot menu under **Share** you choose for every person what they may see: your period and its estimate, fertile days, how you feel or your symptoms. A preview shows exactly what the person gets. They can have a note on their phone shortly before the period is expected. Notes, intimacy, temperature, cervical fluid and tests are never shared, and with **Keep this day to myself** a whole day stays out. You end a share at any time.
 
 ![Choose for every person what they see](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle-share.png)
+
+**Bring in from another app:** Choose **Bring in from another app** in the three-dot menu and then the file. Alltagshub reads the export of Apple Health, files from Clue and Flo, CSV tables from drip. and other apps, and its own table. You can also simply paste the days of your periods, one line per period. The file stays on your device, only the days found go to your Home Assistant. You see what was found first. What you already entered stays. This has not been checked with real exports from Clue, Flo and Apple Health yet. If your file is not recognised, paste the days and feel free to report it on GitHub, without attaching your file.
+
+![Preview before bringing data in](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle-import.png)
+
+**Delete data:** In the three-dot menu under **Delete data** you choose what should go, for example only symptoms or notes, and from which time. You delete a single day below its entry and a single period with the three dots in the evaluation. **Delete diary** removes everything including shares and the PIN.
 
 **Protection:** Without a share nobody sees anything in Alltagshub, not even whoever manages the household. A PIN keeps the diary closed when someone else holds your phone. If you forget it, it is removed after 24 hours, and you see a notice about that. The diary is stored only on your Home Assistant, is not part of the Alltagshub household backup and goes to no AI. One limit remains: whoever has access to the Home Assistant server or its full backups could read the data there.
 

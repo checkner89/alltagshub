@@ -37,22 +37,23 @@ class Cycles(Base):
 
     def test_estimate_follows_the_own_cycles(self):
         for ago in (100,72,42,14): self.bleed(ago)
-        use=c.usual(self.diary,TODAY); self.assertEqual((use['cycle'],use['period'],use['known'],use['margin']),(28,5,3,1))
+        use=c.usual(self.diary,TODAY); self.assertEqual((use['cycle'],use['period'],use['known'],use['low'],use['high'],use['varies']),(28,5,3,1,2,False))
         first=c.forecast(self.diary,TODAY)[0]
         self.assertEqual(first['start'],(TODAY+timedelta(days=14)).isoformat()); self.assertNotIn('fertile',first)
         self.assertEqual(c.state(self.diary,TODAY),{'day':15,'phase':'middle','late':0,'start':back(14)})
 
     def test_fertile_days_only_when_wanted_and_only_when_tracking(self):
         self.bleed(14); self.set(fertile=True); row=c.forecast(self.diary,TODAY)[0]
-        self.assertEqual(row['ovulation'],back(0)); self.assertEqual(row['fertile'],[back(5),(TODAY+timedelta(days=1)).isoformat()])
+        self.assertEqual(row['ovulation'],back(0)); self.assertEqual(row['fertile'],[back(7),(TODAY+timedelta(days=3)).isoformat()],'wider while there are no cycles to go by')
         self.assertEqual(c.state(self.diary,TODAY)['phase'],'fertile')
         self.set(mode='hormonal'); self.assertNotIn('fertile',c.forecast(self.diary,TODAY)[0])
         for mode in ('pregnant','pause'):
             self.set(mode=mode); self.assertEqual(c.forecast(self.diary,TODAY),[]); self.assertEqual(c.state(self.diary,TODAY)['phase'],'none')
 
     def test_late_and_long_silence(self):
-        self.bleed(31); now=c.state(self.diary,TODAY)
-        self.assertEqual((now['phase'],now['late']),('late',3)); self.assertEqual(c.forecast(self.diary,TODAY)[0]['start'],back(0))
+        # Up to the latest estimated day a period is expected, only then it is late.
+        self.bleed(31); now=c.state(self.diary,TODAY); self.assertEqual((now['phase'],now['late']),('before',0)); self.assertEqual(c.forecast(self.diary,TODAY)[0]['to'],back(0))
+        now=c.state(self.diary,TODAY+timedelta(days=2)); self.assertEqual((now['phase'],now['late']),('late',2)); self.assertEqual(c.forecast(self.diary,TODAY)[0]['start'],back(0))
         self.assertEqual(c.state(self.diary,TODAY+timedelta(days=70))['phase'],'none'); self.assertEqual(c.forecast(self.diary,TODAY+timedelta(days=70)),[])
 
     def test_period_ends_with_the_first_entry_without_bleeding(self):
@@ -65,6 +66,31 @@ class Cycles(Base):
         c.change(self.diary,'skip',{'start':back(172),'on':True},PEOPLE,'lena',TODAY)
         self.assertEqual(c.usual(self.diary,TODAY)['cycle'],28); self.assertEqual(c.statistics(self.diary,TODAY)['counted'],2)
         c.change(self.diary,'period_remove',{'start':back(172)},PEOPLE,'lena',TODAY); self.assertEqual(self.diary['skip'],[])
+
+    def starts(self,*lengths,last=10):
+        ago=last+sum(lengths)
+        for n in (*lengths,0): self.bleed(ago); ago-=n
+
+    def test_irregular_cycles_give_an_honest_range(self):
+        self.starts(26,41,29,35); use=c.usual(self.diary,TODAY); row=c.forecast(self.diary,TODAY)[0]
+        self.assertEqual((use['cycle'],use['low'],use['high'],use['varies'],use['recent']),(32,6,9,True,[26,41,29,35]))
+        # The shortest cycle gives the earliest day and the longest the latest one.
+        self.assertEqual((row['from'],row['to']),((TODAY+timedelta(days=16)).isoformat(),(TODAY+timedelta(days=31)).isoformat()))
+        self.assertEqual(c.state(self.diary,TODAY+timedelta(days=31))['phase'],'before'); self.assertEqual(c.state(self.diary,TODAY+timedelta(days=32))['late'],1)
+
+    def test_irregular_can_be_said_before_there_are_cycles(self):
+        self.bleed(10); self.set(irregular=True); use=c.usual(self.diary,TODAY); self.assertEqual((use['low'],use['high'],use['varies']),(7,7,True))
+        self.starts(28,28,29); use=c.usual(self.diary,TODAY); self.assertEqual((use['low'],use['high'],use['varies']),(1,1,False),'own cycles count more')
+
+    def test_a_period_not_entered_does_not_spoil_the_estimate(self):
+        self.starts(28,29,57,28,27); rows=c.cycles(self.diary); self.assertEqual([x['gap'] for x in rows],[False,False,True,False,False])
+        self.assertEqual((c.usual(self.diary,TODAY)['cycle'],c.usual(self.diary,TODAY)['high']),(28,1)); start=rows[2]['start']
+        # The owner knows better: it can count after all, and be left out again.
+        c.change(self.diary,'skip',{'start':start,'on':False},PEOPLE,'lena',TODAY); self.assertIn(57,c.usual(self.diary,TODAY)['recent'])
+        c.change(self.diary,'skip',{'start':start,'on':True},PEOPLE,'lena',TODAY); self.assertNotIn(57,c.usual(self.diary,TODAY)['recent'])
+
+    def test_long_cycles_are_no_gaps(self):
+        self.starts(45,60,38,52); self.assertFalse(any(x['gap'] for x in c.cycles(self.diary)))
 
     def test_statistics_describe_and_do_not_judge(self):
         for ago in (140,100,60,20): self.bleed(ago)
@@ -91,6 +117,21 @@ class Entries(Base):
         self.assertEqual([self.diary['days'][back(i)]['flow'] for i in (31,30,29,28)],[3,4,3,3])
         for bad in ({'start':back(1),'end':back(2)},{'start':back(60),'end':back(30)}): self.assertRaises(ValueError,c.change,self.diary,'period',bad,PEOPLE,'lena',TODAY)
         c.change(self.diary,'period_remove',{'start':back(31)},PEOPLE,'lena',TODAY); self.assertEqual(self.diary['days'],{back(30):{'note':'x'}})
+
+    def test_import_fills_gaps_only(self):
+        self.diary['days'][back(3)]={'flow':2,'note':'mine'}; days={back(3):{'flow':4,'feel':2},back(2):{'flow':3},(TODAY+timedelta(days=3)).isoformat():{'flow':3},back(1):{}}
+        c.change(self.diary,'import',{'days':days},PEOPLE,'lena',TODAY); self.assertEqual(self.diary['days'],{back(3):{'flow':2,'note':'mine','feel':2},back(2):{'flow':3}})
+        for bad in (None,{},[],{back(1):{'x':1}}):
+            with self.assertRaises(ValueError): c.change(self.diary,'import',{'days':bad},PEOPLE,'lena',TODAY)
+
+    def test_erase_by_kind_and_time(self):
+        self.diary['days']={back(400):{'flow':3,'note':'old'},back(5):{'flow':3,'feel':2,'note':'new','keep':True},back(4):{'note':'x','keep':True}}
+        with self.assertRaises(ValueError): c.change(self.diary,'erase',{'kinds':['note']},PEOPLE,'lena',TODAY)
+        c.change(self.diary,'erase',{'kinds':['note'],'before':back(300),'confirmation':'ERASE'},PEOPLE,'lena',TODAY); self.assertEqual(self.diary['days'][back(400)],{'flow':3}); self.assertEqual(self.diary['days'][back(5)]['note'],'new')
+        c.change(self.diary,'erase',{'kinds':['note'],'confirmation':'ERASE'},PEOPLE,'lena',TODAY); self.assertEqual(self.diary['days'],{back(400):{'flow':3},back(5):{'flow':3,'feel':2,'keep':True}})
+        c.change(self.diary,'erase',{'kinds':list(c.KINDS),'confirmation':'ERASE'},PEOPLE,'lena',TODAY); self.assertEqual(self.diary['days'],{})
+        for bad in ([],['shares'],None):
+            with self.assertRaises(ValueError): c.change(self.diary,'erase',{'kinds':bad,'confirmation':'ERASE'},PEOPLE,'lena',TODAY)
 
     def test_settings_are_checked(self):
         for bad in ({'mode':'x'},{'cycle':10},{'period':0},{'before':4},{'fertile':1},{'track':['x']},{'log':'25:00'},{'x':1}):
@@ -158,7 +199,7 @@ class Messages(Base):
         self.assertEqual(c.notices(self.store,self.at(12,'09:01'),phones),[]); self.assertEqual(c.notices(self.store,self.at(13),phones),[])
         for job in jobs: self.assertNotIn('eriod',str(c.message(job,'en',PEOPLE,tx)))
         self.assertEqual(c.message({**jobs[1],'plain':True},'en',PEOPLE,tx)[1],'Lena: Days until the next period (estimate): 2')
-        self.assertEqual([x['type'] for x in c.notices(self.store,self.at(16),phones)],['late'])
+        self.assertEqual([x['type'] for x in c.notices(self.store,self.at(17),phones)],[]); self.assertEqual([x['type'] for x in c.notices(self.store,self.at(18),phones)],['late'])
 
     def test_daily_question_only_when_nothing_was_entered(self):
         self.set(remind=True,log='20:00'); phones={'lena':'p'}

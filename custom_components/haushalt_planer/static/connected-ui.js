@@ -1,13 +1,13 @@
 // Connected households: two Alltagshubs that share exactly what somebody released. The data has its
 // own endpoint and stays in memory here. After an outage nothing is guessed: what is not known is
 // called unknown.
-import {serverMessage} from './server-messages.js?v=0.90.1';
-import {displayDate} from './design-system.js?v=0.90.1';
-import {rowMenu} from './menu-ui.js?v=0.90.1';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.1';
-import {el,button} from './wall-widgets.js?v=0.90.1';
-import {canScan,scanQR} from './qr-scan.js?v=0.90.1';
-import {showRoom,messagesOn} from './messages-ui.js?v=0.90.1';
+import {serverMessage} from './server-messages.js?v=0.90.2';
+import {displayDate} from './design-system.js?v=0.90.2';
+import {rowMenu} from './menu-ui.js?v=0.90.2';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.2';
+import {el,button} from './wall-widgets.js?v=0.90.2';
+import {canScan,scanQR} from './qr-scan.js?v=0.90.2';
+import {showRoom,messagesOn} from './messages-ui.js?v=0.90.2';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=60000;
 export const connectedOn=p=>p.data?.preferences?.connected_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -371,6 +371,7 @@ export function installConnectedUI(Panel,locale){
  if(installed.has(Panel))return;installed.add(Panel);const t=(de,en)=>locale==='de'?de:en;Panel.connectedWords=t;Panel.connectedNews=p=>{if(!connectedOn(p))return;const r=record(p);if(r.pending)r.again=true;else loadConnected(p,true)};
  installOwnPage(Panel,locale,{id:'connected',pref:'connected_enabled',label:['Verbundene Haushalte','Connected households'],setting:['Verbundene Haushalte','Connected households'],group:['home','household'],render,
   editing:p=>{const r=records.get(p);return !!r&&typing(r)},
+  place:p=>{const r=records.get(p);return (r?.link||'')+(r?.form?.kind||'')},
   leave:(p,allowed)=>{const r=records.get(p);if(!r)return;if(!allowed||r.scope!==scopeOf(p)){clearTimeout(r.timer);r.scan?.stop();records.delete(p);return}r.scan?.stop();r.form=null},
   watch:p=>{if(!connectedOn(p))return;loadConnected(p);banner(p)}});
 }

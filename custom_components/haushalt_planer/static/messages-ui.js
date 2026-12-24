@@ -1,12 +1,12 @@
 // Messages inside the household and with connected households. The data has its own endpoint, stays
 // in memory here and is redrawn in place, so that nobody loses the sentence they are writing.
-import {serverMessage} from './server-messages.js?v=0.90.1';
-import {displayDate} from './design-system.js?v=0.90.1';
-import {rowMenu} from './menu-ui.js?v=0.90.1';
-import {paintAvatar} from './person-photo.js?v=0.90.1';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineText} from './own-page.js?v=0.90.1';
-import {el,button} from './wall-widgets.js?v=0.90.1';
-import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.90.1';
+import {serverMessage} from './server-messages.js?v=0.90.2';
+import {displayDate} from './design-system.js?v=0.90.2';
+import {rowMenu} from './menu-ui.js?v=0.90.2';
+import {paintAvatar} from './person-photo.js?v=0.90.2';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineText} from './own-page.js?v=0.90.2';
+import {el,button} from './wall-widgets.js?v=0.90.2';
+import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.90.2';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=30000,LIMIT=2000;
 const isChild=p=>p.data?.access?.role==='child';
@@ -294,6 +294,7 @@ export function installMessagesUI(Panel,locale){
  if(installed.has(Panel))return;installed.add(Panel);const t=(de,en)=>locale==='de'?de:en;Panel.messageWords=t;
  installOwnPage(Panel,locale,{id:'messages',pref:'messages_enabled',label:['Nachrichten','Messages'],setting:['Nachrichten im Haushalt','Messages in the household'],group:['home','household'],render,
   editing:p=>{const r=records.get(p);return !!r&&(r.typing||!!r.mic||!!r.attach||['prefs','circle'].includes(r.mode))},
+  place:p=>{const r=records.get(p);return (r?.room||'')+'|'+(r?.mode||'')},
   leave:(p,allowed)=>{const r=records.get(p);if(!r)return;if(!allowed&&!messagesOn(p)||r.scope!==scopeOf(p)){drop(p,r);records.delete(p);return}if(isChild(p))return;discard(p,r);stopVoice(p);r.nodes.clear();r.mode='';r.picked='';r.typing=false;r.auto=false},
   watch:p=>{if(!messagesOn(p)){if(p.data?.preferences?.connected_enabled===true&&!p.demoActive&&!p.data?.access?.restricted)listen(p,record(p));return}const r=record(p);listen(p,r);loadMessages(p);childSection(p,t);badge(p)}});
  const gone=Panel.prototype.disconnectedCallback;Panel.prototype.disconnectedCallback=function(...args){const r=records.get(this);if(r){drop(this,r);r.cancel=null;r.mic=null;r.nodes.clear()}return gone?.apply(this,args)};

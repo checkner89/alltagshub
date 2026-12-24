@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.90.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.90.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -816,9 +816,17 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 Das Zyklustagebuch gehört einer Person ganz allein. Schalte unter **Einstellungen → Module** **Zyklustagebuch** ein, öffne im Menü **Zyklus** und tippe auf **Tagebuch beginnen**.
 
-**Eintragen:** Tippe im Kalender auf einen Tag und wähle, wie es dir geht, von sehr schlecht bis sehr gut. Dazu kommen Blutung, Stimmung, Beschwerden in drei Stufen, Energie, Schlaf und eine Notiz. In den Einstellungen der Seite wählst du, ob auch Intimes, Aufwachtemperatur, Zervixschleim und Tests erscheinen. Frühere Perioden kannst du nachtragen.
+**Beginnen:** Tippe im Kalender auf den ersten Tag deiner letzten Periode. Er darf auch Wochen zurückliegen, mit ‹ gehst du in frühere Monate. Weißt du die übliche Länge nicht genau, lass die Werte stehen. Kommt deine Periode sehr verschieden, schalte **Mein Zyklus ist unregelmäßig** ein.
 
-**Schätzung:** Aus deinen Einträgen schätzt Alltagshub die nächste Periode, mit frühestem und spätestem Tag. Nach drei Zyklen wird es genauer. Wenn du magst, zeigt es auch fruchtbare Tage. Das sind grobe Schätzungen. Sie eignen sich nicht zur Verhütung und ersetzen keinen ärztlichen Rat. Für Schwangerschaft und Pausen lässt du die Schätzung ruhen.
+**Periode eintragen:** Oben siehst du, an welchem Zyklustag du bist. Wird deine Periode erwartet, fragt Alltagshub dort, wann sie begonnen hat: **Heute**, **Gestern** oder **Anderer Tag**. Bis heute füllt es die üblichen Tage aus. Während der Periode genügt ein Tipp auf **Ja, ich blute noch** oder **Nein, sie ist vorbei**. In der übrigen Zeit steht dort nur **Beginn der Periode eintragen**. Stimmt ein Tag nicht, tippe ihn im Kalender an und ändere ihn.
+
+**Wie es dir geht:** Tippe im Kalender auf einen Tag oder blättere mit den Pfeilen. Befinden und Blutung stehen immer offen, mit einem Satz dazu, was die gewählte Stärke bedeutet. Ab **Leicht** zählt der Tag zur Periode, Schmierblutungen zählen nicht. Stimmung, Beschwerden, Energie, Schlaf und Notiz klappst du bei Bedarf auf. Bei Beschwerden wählst du erst, was du spürst, und darunter, wie stark. Nichts davon ist Pflicht. In den Einstellungen der Seite wählst du, ob auch Intimes, Aufwachtemperatur, Zervixschleim und Tests erscheinen. Frühere Perioden trägst du unter **Auswertung** nach: erster Tag, letzter Tag, fertig.
+
+![Tageseintrag mit Befinden, Blutung und Beschwerden](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-cycle-day.png)
+
+**Schätzung:** Aus deinen Einträgen schätzt Alltagshub die nächste Periode, mit frühestem und spätestem Tag. Es nimmt dafür die mittlere Länge deiner letzten sechs Zyklen. Ein einzelner Ausreißer verschiebt sie kaum. Dein kürzester und dein längster Zyklus bestimmen, wie groß die Spanne ist. Sind deine Zyklen verschieden lang, siehst du statt eines einzelnen Datums den Zeitraum, und im Kalender sind die möglichen Tage markiert. Ist ein Zyklus ungefähr doppelt so lang wie sonst, wurde vermutlich eine Periode vergessen, und er zählt nicht mit. Unter **So entsteht die Schätzung** stehen deine eigenen Zahlen. Bis drei Zyklen eingetragen sind, rechnet Alltagshub mit deiner Angabe.
+
+Wenn du magst, zeigt es auch fruchtbare Tage. Das sind grobe Schätzungen. Sie eignen sich nicht zur Verhütung und ersetzen keinen ärztlichen Rat. Für Schwangerschaft und Pausen lässt du die Schätzung ruhen.
 
 ![Zyklustagebuch mit Kalender und Tageseintrag](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-cycle.png)
 
@@ -829,6 +837,12 @@ Das Zyklustagebuch gehört einer Person ganz allein. Schalte unter **Einstellung
 **Teilen:** Im Drei-Punkte-Menü unter **Teilen** wählst du für jede Person, was sie sehen darf: deine Periode mit Schätzung, fruchtbare Tage, dein Befinden oder deine Beschwerden. Eine Vorschau zeigt genau, was bei der Person ankommt. Auf Wunsch bekommt sie kurz vor der erwarteten Periode Bescheid aufs Handy. Notizen, Intimes, Temperatur, Zervixschleim und Tests werden nie geteilt, und mit **Diesen Tag für mich behalten** bleibt ein ganzer Tag außen vor. Eine Freigabe beendest du jederzeit.
 
 ![Für jede Person einzeln wählen, was sie sieht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-cycle-share.png)
+
+**Aus anderer App übernehmen:** Wähle im Drei-Punkte-Menü **Aus anderer App übernehmen** und dann die Datei. Gelesen werden der Export von Apple Health, Dateien von Clue und Flo, CSV-Tabellen von drip. und anderen Apps sowie die eigene Tabelle von Alltagshub. Du kannst die Tage deiner Perioden auch einfach einfügen, eine Zeile je Periode. Die Datei bleibt auf deinem Gerät, nur die gefundenen Tage gehen an euren Home Assistant. Vorher siehst du, was gefunden wurde. Was du schon eingetragen hast, bleibt. Mit echten Exporten von Clue, Flo und Apple Health ist das noch nicht geprüft. Wird deine Datei nicht erkannt, füge die Tage ein und melde es gern auf GitHub, ohne deine Datei anzuhängen.
+
+![Vorschau vor dem Übernehmen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-cycle-import.png)
+
+**Daten löschen:** Im Drei-Punkte-Menü unter **Daten löschen** wählst du, was weg soll, zum Beispiel nur Beschwerden oder Notizen, und aus welcher Zeit. Einen einzelnen Tag löschst du unter seinem Eintrag, eine einzelne Periode über die drei Punkte in der Auswertung. **Tagebuch löschen** entfernt alles samt Freigaben und PIN.
 
 **Schutz:** Ohne Freigabe sieht in Alltagshub niemand etwas, auch nicht, wer den Haushalt verwaltet. Mit einer PIN bleibt das Tagebuch zu, wenn jemand anderes dein Handy in der Hand hat. Hast du sie vergessen, wird sie nach 24 Stunden entfernt, und du siehst einen Hinweis darauf. Das Tagebuch liegt nur auf eurem Home Assistant, ist nicht in der Haushalts-Sicherung von Alltagshub und geht an keine KI. Eine Grenze bleibt: Wer Zugriff auf den Home-Assistant-Server oder dessen vollständige Sicherungen hat, könnte die Daten dort lesen.
 
