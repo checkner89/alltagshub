@@ -266,7 +266,6 @@ export function installTaskWorkspace(Panel,locale){
     row.classList.add('r5-task');const claim=row.querySelector(':scope>.claim-button');if(!claim)continue;
     let options=row.querySelector(':scope>.task-options:not(.task-overdue)');
     if(!options){options=this.ownerDocument.createElement('details');options.className='task-options';const summary=this.ownerDocument.createElement('summary');summary.textContent='⋯';summary.setAttribute('aria-label',t('Aufgabenaktionen','Task actions'));options.append(summary);row.append(options)}
-    options.querySelector('summary')?.setAttribute('aria-label',t('Aufgabenaktionen','Task actions'));
     let menu=options.querySelector(':scope>.task-menu');if(!menu){menu=this.ownerDocument.createElement('div');menu.className='task-menu';options.append(menu)}menu.append(claim);
    }
   }

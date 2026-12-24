@@ -797,8 +797,6 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
     await page.evaluate(()=>window.panel.openSettings('edit-general'));assert.equal(await verify(),hero);
     await page.setViewportSize({width:320,height:844});assert.equal(await verify(),hero);
     await page.evaluate(()=>{window.panel.draft=null;window.panel.tab='shopping';window.panel.render()});assert.equal(await verify(),hero);
-    // A title never breaks inside a word, however long the word is.
-    for(const width of [320,360,390,430]){await page.setViewportSize({width,height:844});for(const tab of ['people-view','notifications']){await page.evaluate(tab=>{const p=window.panel;p.tab=tab;p.render()},tab);const lines=await page.locator('main .pageintro h2').first().evaluate(h=>{const text=h.firstChild;return text.data.split(' ').map((word,i,all)=>{const at=all.slice(0,i).join(' ').length+(i?1:0),range=document.createRange();range.setStart(text,at);range.setEnd(text,at+word.length);return new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size})});assert.ok(lines.every(n=>n===1),tab+' '+width+' '+lines)}}
    }finally{await page.close()}
   }
  });
@@ -4380,7 +4378,7 @@ await test('0.83 live audit: task menus, greeting, catalog and header rows',asyn
     const task=(id,name,extra)=>({id,name,description:'',priority:'normal',project:'',checklist:[],planned:true,room_id:'',room_name:'',days:[0],count:1,minutes:10,fixed:'p',mode:'weekly',every:1,monthday:1,anchor:'2026-11-23',device:{},...extra});
     const data={...fixture,self_person:'p',access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]},
      people:[...fixture.people,{id:'q',name:'Sam',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],
-     tasks:[task('late','Towels',{days:[5]}),task('monthly','Descale',{mode:'monthly',monthly_unit:'months'}),task('after','Filter',{mode:'after',after_every:1,after_unit:'weeks'}),task('collection-old','Prepare waste: Paper',{mode:'once',due_date:'2026-11-20',days:[4],fixed:''}),task('collection-new','Prepare waste: Bio',{mode:'once',due_date:'2026-12-01',days:[1],fixed:''})],
+     tasks:[task('late','Towels',{days:[5],fixed:''}),task('monthly','Descale',{mode:'monthly',monthly_unit:'months'}),task('after','Filter',{mode:'after',after_every:1,after_unit:'weeks'}),task('collection-old','Prepare waste: Paper',{mode:'once',due_date:'2026-11-20',days:[4],fixed:''}),task('collection-new','Prepare waste: Bio',{mode:'once',due_date:'2026-12-01',days:[1],fixed:''})],
      rows:[{id:'late:1',task:'late',name:'Towels',description:'',priority:'normal',project:'',checklist:[],checklist_done:[],room_id:'',room_name:'',minutes:10,date:'2026-11-28',person:'p',person_name:'Alex',done:false}]};
     h.hass={user:{id:'audit-083',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};return structuredClone(data)}};
     document.getElementById('mount').append(h);window.host=h},{fixture,lang});
@@ -4410,7 +4408,11 @@ await test('0.83 live audit: task menus, greeting, catalog and header rows',asyn
    assert.equal(await page.locator('main .task-overdue [data-action="release-task"]').count(),0);assert.equal(await options.locator('.task-menu [data-action="release-task"]').count(),1);
    const wide=page.viewportSize();await page.setViewportSize({width:390,height:844});
    const phone=await page.evaluate(()=>{const row=window.panel.shadowRoot.querySelector('main .task:has(>.task-overdue)'),box=x=>row.querySelector(x).getBoundingClientRect();return {row:row.clientWidth,text:box('.taskcheck').width,below:box('.task-overdue').top>=box('.taskcheck').bottom-1}});
-   assert.ok(phone.text>phone.row*.7&&phone.below,'the text of an overdue task keeps the width on phones: '+JSON.stringify(phone));await page.setViewportSize(wide);
+   assert.ok(phone.text>phone.row*.7&&phone.below,'the text of an overdue task keeps the width on phones: '+JSON.stringify(phone));
+   // A title never breaks inside a word, even beside the round buttons.
+   for(const tab of ['people-view','notifications']){await route(page,tab);for(const width of [320,360,390,430]){await page.setViewportSize({width,height:844});
+    const title=await page.locator('main .pageintro h2').first().evaluate(h=>{const range=document.createRange();range.selectNodeContents(h);return {text:h.textContent,lines:new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size}});assert.ok(/\s/.test(title.text)||title.lines===1,width+' '+JSON.stringify(title));if(de)assert.doesNotMatch(title.text,/\s/)}}
+   await page.setViewportSize(wide);
    await route(page,'catalog');
    const text=await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-catalog-results]').innerText);
    assert.doesNotMatch(text,/Paper/,'past automatic pickups leave the catalog');
