@@ -4,16 +4,17 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {canMove,movingBlock} from './moving-ui.js?v=0.90.2';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.90.2';
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.90.2';
-import {ROOM_CSS,WALL_ACCESS_CSS} from './design-rules.js?v=0.90.2';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.90.2';
-import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.90.2';
-import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.90.2';
-import {openWallEditor,mountWallPreview} from './wall-editor.js?v=0.90.2';
-import {bindPointsReset} from './points-reset.js?v=0.90.2';
-import {bindRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.90.2';
+import {canMove,movingBlock} from './moving-ui.js?v=0.90.3';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.90.3';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.90.3';
+import {ROOM_CSS,WALL_ACCESS_CSS} from './design-rules.js?v=0.90.3';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.90.3';
+import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.90.3';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.90.3';
+import {openWallEditor,mountWallPreview} from './wall-editor.js?v=0.90.3';
+import {bindPointsReset} from './points-reset.js?v=0.90.3';
+import {leashLines,petWall} from './pets-card.js?v=0.90.3';
+import {bindRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.90.3';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -454,6 +455,7 @@ function refreshWarnings(p,t,root){
    const banner=el(p,'strong',level+' · '+title);banner.setAttribute('role','alert');alerts.append(banner)
   }
  }
+ if(!alerts.childElementCount)alerts.classList.add('is-calm');alerts.append(...leashLines(p,t));
  const old=host.querySelector('.wall-alerts');
  if(old?.textContent===alerts.textContent)return;
  old?.remove();if(alerts.childElementCount)host.prepend(alerts)
@@ -479,6 +481,7 @@ function wallWidget(p,t,id){
   card.append(tomorrowCard(p,t,{calendars:calendarIds(p),extra:wallRequest(p,state(p)),wall:true,readOnly:!!preview(p)||access.kiosk===true||access.privacy!=='off',discreet:access.privacy==='discreet',people:Array.isArray(chosen)?chosen:null,redraw:()=>redraw(p)}));
   return card;
  }
+ if(id==='pets')return petWall(p,t,{allowed:()=>!preview(p)&&!lockedKind(p,state(p))&&(typeof p.accessAllowed==='function'?p.accessAllowed('pet_log')!==false:true),extra:()=>{state(p).lastInput=Date.now();return wallRequest(p,state(p))}});
  const people=activeProfile(p)?.people;return dataWidget(p,t,id,Array.isArray(people)?people:null);
 }
 // Task columns and main widgets on one side, the widget column on the other.

@@ -26,7 +26,7 @@ async def household(hass,admin,client,users):
     refresh=await hass.auth.async_create_refresh_token(other,'http://example.test'); token=hass.auth.async_create_access_token(refresh)
     mine=await client(hass); hers=await client(hass,token)
     def caller(ws):
-        async def call(kind,**payload):
+        async def call(kind,/,**payload):
             await ws.send_json_auto_id({'type':'haushalt_planer/'+kind,'payload':payload}); return await ws.receive_json()
         return call
     return rt,entry,other,caller(mine),caller(hers),mine,pushes

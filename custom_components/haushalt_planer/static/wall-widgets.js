@@ -3,7 +3,7 @@
 export function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
 export function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
 
-import {personStack} from './person-photo.js?v=0.90.2';
+import {personStack} from './person-photo.js?v=0.90.3';
 
 // id, German, English, shown by default, module that must be switched on
 const WIDGETS=[
@@ -18,9 +18,10 @@ const WIDGETS=[
  ['unassigned','Freie Aufgaben','Unassigned tasks',false,''],
  ['pantry','Niedrige Vorräte','Low stock',false,'pantry_enabled'],
  ['maintenance','Hauswartung','Maintenance',false,'maintenance_enabled'],
- ['projects','Projekte','Projects',false,'projects_enabled']
+ ['projects','Projekte','Projects',false,'projects_enabled'],
+ ['pets','Haustiere','Pets',true,'pets_enabled']
 ];
-const OPT_IN=new Set(['challenges_enabled']);
+const OPT_IN=new Set(['challenges_enabled','pets_enabled']);
 export const WALL_WIDGETS=WIDGETS.map(w=>w[0]);
 export const WALL_WIDGET_LABELS=Object.fromEntries(WIDGETS.map(([id,de,en])=>[id,[de,en]]));
 // [preference, German, English, default]: header, task area, then every widget.

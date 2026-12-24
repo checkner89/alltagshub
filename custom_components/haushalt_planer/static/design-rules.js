@@ -1338,7 +1338,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.90.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.90.3 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1496,7 +1496,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.90.2: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.90.3: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2140,7 +2140,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.90.2: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.90.3: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2477,9 +2477,81 @@ export const MESSAGES_CSS=String.raw`
 :host main .chat-x:not(#x#y){flex:none;display:grid;place-items:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--muted);font-size:22px;line-height:1}
 :host main .message-card .nav-count{margin:0}
 :host main .child-messages .chat-room{height:clamp(360px,70dvh,560px)}
-:host main[data-kid-theme] :is(.child-messages,.child-medicine){--ink:var(--kid-ink);--muted:var(--kid-muted);--surface:var(--kid-card);--accent:var(--kid-strong);--onaccent:var(--kid-onstrong);--accent-soft:color-mix(in srgb,var(--kid-strong) 14%,var(--kid-card));--line:color-mix(in srgb,var(--kid-ink) 16%,transparent);--control:var(--kid-muted);--page-card-radius:18px;color:var(--kid-ink)}
+:host main[data-kid-theme] :is(.child-messages,.child-medicine,.child-pets,.pet-leash){--ink:var(--kid-ink);--muted:var(--kid-muted);--surface:var(--kid-card);--accent:var(--kid-strong);--onaccent:var(--kid-onstrong);--accent-soft:color-mix(in srgb,var(--kid-strong) 14%,var(--kid-card));--line:color-mix(in srgb,var(--kid-ink) 16%,transparent);--control:var(--kid-muted);--page-card-radius:18px;color:var(--kid-ink)}
 @media(max-width:999px){:host main .messages-view:not(.child-messages):has(>.chat.has-room .chat-room)>.pageintro:not(#x#y#z#w){display:none!important}:host main .messages-view:not(.child-messages) .chat-room{height:clamp(420px,calc(100dvh - 176px),900px)}}
 @media(min-width:1000px){:host main .messages-view:not(.child-messages) .chat:has(>.chat-side){grid-template-columns:minmax(260px,340px) minmax(0,1fr);align-items:start}:host main .messages-view:not(.child-messages) .chat.has-room>.chat-side{display:block}:host main .messages-view:not(.child-messages) .chat>.chat-hint:not(#x#y){display:grid;place-items:center;min-height:320px;margin:0;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface);color:var(--muted)}:host main .messages-view:not(.child-messages) .chat-back:not(#x#y){display:none}}
+`;
+export const PETS_CSS=String.raw`
+:host{--cycle:#a8324f;--cycle-soft:#f6dfe4;--cycle-fertile:#1f6f6b}
+:host([data-theme=dark]){--cycle:#f0a3b3;--cycle-soft:#54343b;--cycle-fertile:#8ccfc7}
+@media(prefers-color-scheme:dark){:host(:not([data-theme])){--cycle:#f0a3b3;--cycle-soft:#54343b;--cycle-fertile:#8ccfc7}}
+/* Pets: profile, duties of today, heat, health, food, costs and the card for a sitter. */
+:host main .pet-photo{flex:none;display:inline-grid;place-items:center;overflow:hidden;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+:host main .pet-photo :is(img,svg){display:block;width:100%;height:100%;object-fit:cover}
+:host main .pet-photo svg{width:68%;height:68%}
+:host main .pet-photo>span{font-size:18px;line-height:1}
+:host main .pet-photo.is-large{width:72px;height:72px;border-radius:22px}
+:host main .pet-hero{display:flex;align-items:center;gap:12px 16px;padding:16px;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface)}
+:host main .pet-facts>span{display:inline-block;max-width:100%}
+:host main .pet-hero h2:not(#x#y){margin:0;font-size:22px;letter-spacing:-.01em;overflow-wrap:anywhere}
+:host main .pet-hero .pet-facts:not(#x#y){margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+:host main .pet-hero .pet-card-link:not(#x#y){justify-self:start;margin:6px 0 0;min-height:44px;padding:0 16px;border-radius:999px;border-color:var(--line);font-size:var(--fs-label,13px)}
+:host main .pet-duty>.care-copy{flex-basis:110px}
+:host main .pet-switch>button:not(#x#y){display:inline-flex;align-items:center;gap:8px;margin:0;padding-inline:6px 16px}
+:host main .pets-view .segmented.pet-tabs:not(#x#y){display:flex;max-width:640px}
+:host main .pets-view .pet-tabs>button:not(#x#y){flex:1 1 auto;min-width:0;padding-inline:8px}
+:host main .pets-view .care-section>.care-footer:not(:first-child){margin-top:12px}
+:host main .pets-view .care-section>.cyc-status{margin-top:8px}
+:host main .pets-view .cyc-status-text>p:not(.cyc-phase):not(#x#y){font-size:14px;line-height:1.5}
+:host main .pets-view .cyc-facts{margin-top:12px}
+:host main .pets-view .cyc-facts dt{flex:1 1 160px}
+:host main .pets-view .care-section>.cyc-ask{margin-top:12px}
+:host main .pets-view .care-section>.cyc-ask>button:not(.cyc-quiet){justify-self:start}
+:host main .pets-view .care-section>p:not(.caption):not(.error):not(#x#y){margin:4px 0;font-size:14px;line-height:1.5}
+:host main .pets-view .care-section>.care-chips{margin:8px 0}
+:host main .pets-view .pet-form:not(#x#y){display:grid;gap:12px;align-items:stretch}
+:host main .pets-view .pet-form>.care-chips>button:not(#x#y){background:var(--surface)}
+:host main .pets-view :is(.care-fields,.care-given) textarea:not(#x#y){width:100%;box-sizing:border-box;min-height:88px;margin:6px 0 0}
+:host main .pets-view .pet-form:not(#x#y){margin-top:12px}
+:host main .pets-view .care-fields small{color:var(--muted);font-weight:400;line-height:1.4}
+:host main .pet-plan{position:relative;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host main .pet-plan>.care-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+:host main .pet-plan>.care-fields>:first-child:not(#x#y){grid-column:1/-1;width:auto;margin-inline-end:52px}
+:host main .pet-plan>.care-fields>:last-child:nth-child(even){grid-column:1/-1}
+:host main .pet-plan>.care-remove:not(#x#y){position:absolute;inset-block-start:32px;inset-inline-end:12px;margin:0;background:var(--surface)}
+:host main .pet-picture{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+:host main .pet-weight{display:grid;gap:2px;margin:4px 0 12px}
+:host main .pet-weight small{color:var(--muted);font-size:var(--fs-label,13px)}
+:host main .pet-cost{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;font-size:14px}
+:host main .pet-bar{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 10%,var(--surface));overflow:hidden}
+:host main .pet-bar::before{content:'';display:block;width:var(--share);height:100%;border-radius:4px;background:var(--accent)}
+:host main .pet-amount{font-size:var(--fs-body,15px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+:host main .pet-fold{flex:1 0 100%}
+:host main .pet-notes small{line-height:1.5;overflow-wrap:anywhere}
+:host main .pet-sheet{display:grid;gap:16px;margin:12px 0 4px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+:host main .pet-sheet-head{display:flex;align-items:center;gap:12px}
+:host main .pet-sheet :is(h3,h4,p):not(#x#y){margin:0}
+:host main .pet-sheet h3:not(#x#y){font-size:20px}
+:host main .pet-sheet h4:not(#x#y){font-size:var(--fs-label,13px);color:var(--muted);font-weight:600}
+:host main .pet-sheet p:not(#x#y){font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+:host main .pet-bring select:not(#x#y){min-width:0;width:auto;max-width:100%;margin:0}
+@media(max-width:620px){:host main .pet-bring .care-actions{flex:1 1 100%;flex-wrap:wrap}:host main .pet-bring .care-actions>*{flex:1 1 140px}}
+:host main .pet-leash:not(#x#y){display:flex;align-items:center;gap:8px 12px;margin:0 0 16px;padding:12px 8px 12px 16px;border:1px solid color-mix(in srgb,var(--cycle) 28%,var(--cycle-soft));border-radius:var(--page-card-radius);background:var(--cycle-soft);color:var(--ink);box-shadow:none}
+:host main[data-kid-theme] .pet-leash:not(#x#y){background:var(--kid-card);border-color:var(--cycle)}
+:host main .pets-view>.pet-leash:not(#x#y){margin:0;padding-inline-end:16px}
+:host main .pet-leash-text{display:grid;gap:2px;flex:1 1 0;min-width:0;font-size:var(--fs-body,15px);line-height:1.35;overflow-wrap:anywhere}
+:host main .pet-leash-text small{font-size:var(--fs-label,13px)}
+:host main .pet-leash>button:not(#x#y){margin:0;background:var(--surface)}
+:host main .pet-leash>.pet-leash-close:not(#x#y){width:44px;min-width:44px;padding:0;border-color:transparent;background:transparent;font-size:20px}
+:host main .child-pets .child-pet{display:flex;align-items:center;gap:10px;padding-top:12px}
+:host main .child-pets .care-row{padding-block:10px}
+:host main .child-pets .child-pet h3:not(#x#y){margin:0;font-size:18px}
+:host .wall-top>.wall-when{order:0}
+:host .wall-top>.wall-alerts.is-calm{order:1;margin-inline-end:auto}
+:host .wall-top>.wall-alerts.is-calm~:not(.wall-when){order:2}
+:host .wall-leash{display:flex;flex-wrap:wrap;gap:0 10px;padding:10px 16px;border-radius:16px;background:var(--cycle-soft);color:var(--ink,#1d1d1f);font-size:calc(clamp(17px,1.4vw,20px)*var(--wall-text-scale,1))}
+:host .wall-leash>span+span{font-weight:500}
+:host .wall[data-wall-eink=true] .wall-leash{background:#fff;color:#000;border:2px solid #000}
 `;
 export const HOME089_CSS=String.raw`
 /* Points back to zero: people below each other, the way back on the right. */
@@ -2558,7 +2630,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.90.2 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.90.3 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -2583,9 +2655,6 @@ ${REWARD089_CSS}
 :host header .header-more[open]>summary:not(#x#y){background:var(--tonal)}
 ${CARE_CSS}
 /* Cycle diary. Colour is never the only sign: a filled day, a dashed day and a line below mean different things. */
-:host{--cycle:#a8324f;--cycle-soft:#f6dfe4;--cycle-fertile:#1f6f6b}
-:host([data-theme=dark]){--cycle:#f0a3b3;--cycle-soft:#54343b;--cycle-fertile:#8ccfc7}
-@media(prefers-color-scheme:dark){:host(:not([data-theme])){--cycle:#f0a3b3;--cycle-soft:#54343b;--cycle-fertile:#8ccfc7}}
 :host main .cyc-columns{display:grid;gap:16px;align-items:start;min-width:0}
 :host main .cyc-column{display:grid;gap:16px;min-width:0}
 @media(min-width:1100px){:host main .cyc-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -2596,7 +2665,7 @@ ${CARE_CSS}
 :host main .cyc-phase:not(#x){font-size:var(--fs-title,17px);font-weight:600}
 :host main .cyc-status{display:flex;align-items:center;gap:20px;min-width:0}
 :host main .cyc-status-text{display:grid;gap:6px;flex:1 1 0;min-width:0}
-:host main .cycle-view :is(.cyc-status-text,.cyc-next,.cyc-ask,.cyc-day-head,.cyc-fold-body,.cyc-found,.care-part)>:is(p,h3,h4):not(#x#y){margin:0}
+:host main :is(.cycle-view,.pets-view) :is(.cyc-status-text,.cyc-next,.cyc-ask,.cyc-day-head,.cyc-fold-body,.cyc-found,.care-part)>:is(p,h3,h4):not(#x#y){margin:0}
 :host main .cyc-ring{position:relative;flex:none;width:144px;height:144px}
 :host main .cyc-ring-pic,:host main .cyc-ring-pic svg{display:block;width:100%;height:100%}
 :host main .cyc-ring circle{stroke-width:11}
@@ -2738,6 +2807,7 @@ ${CARE_CSS}
 :host main .todo-row.is-done strong{text-decoration:line-through}
 :host main .todo-note{white-space:pre-line}
 ${MESSAGES_CSS}
+${PETS_CSS}
 /* Connected households */
 :host main .link-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px;align-items:start;min-width:0}
 :host main .link-column{display:grid;gap:16px;min-width:0;align-content:start}
@@ -2805,7 +2875,7 @@ ${MESSAGES_CSS}
 :host main .room-form{display:grid;gap:12px;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
 :host main .room-form .care-note:not(#x#y){background:var(--surface)}
 :host main .room-settings[open]{display:grid;gap:12px}
-:host main .child-medicine .care-row button{min-height:48px}
+:host main :is(.child-medicine,.child-pets) .care-row button{min-height:48px}
 :host main .child-room-start{min-height:44px}
 /* The Home Assistant app keeps a strip free at the screen edges and fills it with its own colour: continue the page colour there. */
 :host{box-shadow:0 var(--safe-area-inset-bottom,0px) 0 0 var(--bg),0 calc(-1*var(--safe-area-inset-top,0px)) 0 0 var(--bg)}

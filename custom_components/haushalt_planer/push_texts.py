@@ -8,6 +8,28 @@ PUSH_LANGUAGES=('de','en','fr','nl','pl','da','es','it','sv')
 
 #        English key: (fr, nl, pl, da, es, it, sv)
 _TEXTS={
+ 'Feeding':('Repas', 'Voeren', 'Karmienie', 'Fodring', 'Comida', 'Pappa', 'Matning'),
+ 'Walk':('Promenade', 'Uitlaten', 'Spacer', 'Gåtur', 'Paseo', 'Passeggiata', 'Promenad'),
+ 'Pill':('Comprimé', 'Tablet', 'Tabletka', 'Tablet', 'Pastilla', 'Compressa', 'Tablett'),
+ 'Duty':('Tâche', 'Taak', 'Zadanie', 'Opgave', 'Tarea', 'Compito', 'Uppgift'),
+ 'Vaccination':('Vaccin', 'Vaccinatie', 'Szczepienie', 'Vaccination', 'Vacuna', 'Vaccino', 'Vaccination'),
+ 'Worming':('Vermifuge', 'Ontworming', 'Odrobaczanie', 'Ormekur', 'Desparasitación', 'Sverminazione', 'Avmaskning'),
+ 'Tick protection':('Protection contre les tiques', 'Tekenbescherming', 'Ochrona przed kleszczami', 'Flåtbeskyttelse', 'Protección contra garrapatas', 'Protezione dalle zecche', 'Fästingskydd'),
+ 'Medicine':('Médicament', 'Medicijn', 'Lek', 'Medicin', 'Medicamento', 'Medicina', 'Medicin'),
+ 'Vet':('Vétérinaire', 'Dierenarts', 'Weterynarz', 'Dyrlæge', 'Veterinario', 'Veterinario', 'Veterinär'),
+ 'Grooming':('Toilettage', 'Vachtverzorging', 'Pielęgnacja sierści', 'Pelspleje', 'Peluquería', 'Toelettatura', 'Pälsvård'),
+ 'Appointment':('Rendez-vous', 'Afspraak', 'Termin', 'Aftale', 'Cita', 'Appuntamento', 'Tid'),
+ 'Still open for ':('À faire pour ', 'Nog te doen voor ', 'Do zrobienia dla: ', 'Mangler for ', 'Pendiente para ', 'Da fare per ', 'Kvar att göra för '),
+ 'Due today':('À faire aujourd’hui', 'Vandaag', 'Na dziś', 'I dag', 'Toca hoy', 'Previsto oggi', 'Dags i dag'),
+ 'Was due on ':('Prévu le ', 'Was gepland op ', 'Termin minął ', 'Skulle være gjort ', 'Tocaba el ', 'Era previsto il ', 'Skulle ha gjorts '),
+ 'Due on ':('Prévu pour le ', 'Gepland op ', 'Termin: ', 'Skal gøres ', 'Toca el ', 'Previsto il ', 'Dags '),
+ 'Heat cycle':('Chaleurs', 'Loopsheid', 'Cieczka', 'Løbetid', 'Celo', 'Calore', 'Löp'),
+ 'Is it over? Please enter the last day.':('Est-ce fini ? Note le dernier jour.', 'Is het voorbij? Vul de laatste dag in.', 'Czy już po wszystkim? Wpisz ostatni dzień.', 'Er den forbi? Notér den sidste dag.', '¿Ha terminado? Anota el último día.', 'È finito? Segna l’ultimo giorno.', 'Är det över? Fyll i sista dagen.'),
+ 'please keep an eye on her':('à surveiller de près', 'graag goed in de gaten houden', 'proszę ją obserwować', 'hold godt øje med hende', 'obsérvala bien, por favor', 'da tenere d’occhio', 'håll koll på henne'),
+ 'Some weeks after the heat the womb can get infected. If she drinks a lot, eats badly or has discharge, take her to the vet right away.':('Quelques semaines après les chaleurs, l’utérus peut s’infecter. Si elle boit beaucoup, mange mal ou a des écoulements, va tout de suite chez le vétérinaire.', 'Een paar weken na de loopsheid kan de baarmoeder ontsteken. Drinkt ze veel, eet ze slecht of heeft ze afscheiding, ga dan meteen naar de dierenarts.', 'Kilka tygodni po cieczce może dojść do zapalenia macicy. Jeśli dużo pije, źle je lub ma upławy, od razu jedź do weterynarza.', 'Nogle uger efter løbetiden kan livmoderen blive betændt. Drikker hun meget, spiser dårligt eller har udflåd, så tag straks til dyrlægen.', 'Unas semanas después del celo el útero puede infectarse. Si bebe mucho, come mal o tiene flujo, llévala enseguida al veterinario.', 'Qualche settimana dopo il calore l’utero può infettarsi. Se beve molto, mangia male o ha perdite, portala subito dal veterinario.', 'Några veckor efter löpet kan livmodern bli inflammerad. Om hon dricker mycket, äter dåligt eller har flytningar, åk direkt till veterinären.'),
+ 'It may start soon, estimated around ':('Elles pourraient bientôt commencer, vers le ', 'Ze kan binnenkort beginnen, naar schatting rond ', 'Może wkrótce się zacząć, orientacyjnie około ', 'Den kan snart begynde, anslået omkring ', 'Podría empezar pronto, hacia el ', 'Potrebbe iniziare presto, intorno al ', 'Det kan börja snart, ungefär '),
+ 'Days left: ':('Jours restants : ', 'Resterende dagen: ', 'Pozostało dni: ', 'Dage tilbage: ', 'Días restantes: ', 'Giorni rimasti: ', 'Dagar kvar: '),
+ 'It is on the shopping list.':('C’est sur la liste de courses.', 'Het staat op de boodschappenlijst.', 'Jest na liście zakupów.', 'Det står på indkøbslisten.', 'Está en la lista de la compra.', 'È nella lista della spesa.', 'Det står på inköpslistan.'),
  'Dose still open, planned for ':('Prise encore en attente, prévue à ', 'Inname nog open, gepland om ', 'Dawka jeszcze nieodhaczona, zaplanowana na ', 'Dosis mangler stadig, planlagt kl. ', 'Toma pendiente, prevista a las ', 'Dose ancora da prendere, prevista alle ', 'Dos återstår, planerad kl. '),
  'Dose skipped, planned for ':('Prise sautée, prévue à ', 'Inname overgeslagen, gepland om ', 'Dawka pominięta, zaplanowana na ', 'Dosis sprunget over, planlagt kl. ', 'Toma omitida, prevista a las ', 'Dose saltata, prevista alle ', 'Dos överhoppad, planerad kl. '),
  'Everything has been taken today.':('Tout est pris pour aujourd’hui.', 'Voor vandaag is alles ingenomen.', 'Na dziś wszystko wzięto.', 'Alt er taget i dag.', 'Hoy ya se ha tomado todo.', 'Per oggi è stato preso tutto.', 'Allt är taget för idag.'),
@@ -84,6 +106,12 @@ _ORDER=('fr','nl','pl','da','es','it','sv')
 def push_language(value):
     code=str(value or '').lower()[:2]
     return code if code in PUSH_LANGUAGES else 'en'
+
+
+def push_date(lang,value):
+    """Day and month the way the language writes them. The year is not needed in a message."""
+    year,month,day=value.split('-')
+    return {'de':f'{int(day)}.{int(month)}.','da':f'{int(day)}.{int(month)}.','pl':f'{int(day)}.{month}','nl':f'{int(day)}-{int(month)}','sv':f'{int(day)}/{int(month)}'}.get(lang,f'{int(day)}/{int(month)}' if lang!='en' else f'{int(day)} '+('January','February','March','April','May','June','July','August','September','October','November','December')[int(month)-1])
 
 
 def tx(lang,de,en):

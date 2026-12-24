@@ -2,6 +2,26 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.90.3
+
+Haustiere bekommen eine eigene Seite. Alle sehen, ob Futter und Gassi erledigt sind, was beim Tierarzt ansteht, wie lange das Futter reicht und wann die Hündin läufig ist.
+
+### Neu
+
+- **Haustiere:** Ein Profil je Tier mit Foto, festen Zeiten für Futter, Gassi und Tabletten und einem Tipp zum Abhaken. Alle sehen, wer es war. Gab es in den letzten drei Stunden schon Futter, fragt Alltagshub nach. Einschalten unter Einstellungen, Module.
+- **Haustiere:** Ein kleiner Tracker für die Läufigkeit einer Hündin. Er zeigt den Tag und die ungefähren Stehtage, schätzt die nächste und erinnert in den Wochen danach an Warnzeichen. Startseite, Wanddisplay und Kinderansicht sagen, dass sie an der Leine bleiben soll. Das ist eine Schätzung und taugt nicht dazu, eine Trächtigkeit zu verhindern.
+- **Haustiere:** Impfung, Wurmkur, Zeckenschutz und Tierarzt mit Erinnerung, dazu das Gewicht als Verlauf.
+- **Haustiere:** Der Futtervorrat zeigt, wie viele Tage er reicht, und setzt neues Futter auf Wunsch von selbst auf die Einkaufsliste.
+- **Haustiere:** Eine Karte für die Betreuung mit Futter, Eigenheiten, Tierarztpraxis und eurer Nummer, zum Teilen, Kopieren oder Drucken. Du wählst, was drauf soll.
+- **Haustiere:** Kosten im Jahr für Futter, Tierarzt, Versicherung und Zubehör.
+- **Haustiere:** Tiere aus dem Inventar oder aus deinem privaten Familienbereich übernehmen. Das Original bleibt, wie es ist.
+- **Startseite, Wanddisplay und Kinderansicht:** Eine neue Karte Haustiere mit dem, was heute zu tun ist.
+- **Home Assistant:** Knöpfe, Sensoren, die Aktion `log_pet` und ein Ereignis für jedes Tier. Ein Knopf an der Tür trägt Gassi ein, ein Sensor am Schrank das Füttern.
+
+### Technisches
+
+- Neue Tests für die Regeln, die Entitäten und die Seite. Neue Texte in allen neun Sprachen. Die Bilder in den Anleitungen zeigen die neue Seite.
+
 ## 0.90.2
 
 Das Zyklustagebuch ist verständlicher, bleibt beim Antippen an seinem Platz und kommt besser mit verschieden langen Zyklen zurecht. Du kannst Daten aus anderen Apps übernehmen und Teile davon löschen.

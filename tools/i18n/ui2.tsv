@@ -6393,3 +6393,246 @@ The ZIP file is protected by a password. Unpack it first and then choose the fil
 This ZIP file cannot be opened here. Unpack it first and then choose the file inside.	Tego pliku ZIP nie da się tu otworzyć. Najpierw go rozpakuj, a potem wybierz plik ze środka.	ZIP-filen kan ikke åbnes her. Pak den ud først, og vælg så filen i den.	Este archivo ZIP no se puede abrir aquí. Descomprímelo primero y elige el archivo que contiene.	Questo file ZIP non si può aprire qui. Estrailo prima e poi scegli il file all’interno.	ZIP-filen kan inte öppnas här. Packa upp den först och välj sedan filen i den.
 Period and bleeding	Miesiączka i krwawienie	Menstruation og blødning	Regla y sangrado	Mestruazioni e sanguinamento	Mens och blödning
 No entries were found in the file.	W pliku nie znaleziono wpisów.	Der blev ikke fundet noteringer i filen.	No se han encontrado entradas en el archivo.	Nel file non sono state trovate voci.	Inga anteckningar hittades i filen.
+Heat cycle	Cieczka	Løbetid	Celo	Calore	Löp
+Pet food	Karma	Dyrefoder	Comida para mascotas	Cibo per animali	Djurmat
++ Pet food	+ Karma	+ Foder	+ Comida	+ Cibo	+ Foder
+Pill	Tabletka	Tablet	Pastilla	Compressa	Tablett
+Pills	Tabletki	Tabletter	Pastillas	Compresse	Tabletter
+Slight	Lekkie	Let	Leve	Lieve	Lätt
+Not done yet	Jeszcze niezrobione	Ikke gjort endnu	Aún sin hacer	Non ancora fatto	Inte gjort än
+Have a look	Zobacz	Se mere	Ver	Guarda	Visa
+Dog	Pies	Hund	Perro	Cane	Hund
+Cat	Kot	Kat	Gato	Gatto	Katt
+Rabbit	Królik	Kanin	Conejo	Coniglio	Kanin
+Rodent	Gryzoń	Gnaver	Roedor	Roditore	Gnagare
+Bird	Ptak	Fugl	Pájaro	Uccello	Fågel
+Reptile	Gad	Krybdyr	Reptil	Rettile	Reptil
+Horse	Koń	Hest	Caballo	Cavallo	Häst
+Other animal	Inne zwierzę	Andet dyr	Otro animal	Altro animale	Annat djur
+Sex	Płeć	Køn	Sexo	Sesso	Kön
+Who?	Kto?	Hvem?	¿Quién?	Chi?	Vem?
+Breed	Rasa	Race	Raza	Razza	Ras
+Ends on	Kończy się	Slutter	Termina el	Termina il	Slutar
+Female	Samica	Hun	Hembra	Femmina	Hona
+Male	Samiec	Han	Macho	Maschio	Hane
+Neutered	Po kastracji	Kastreret	Castrado	Sterilizzato	Kastrerad
+Species	Gatunek	Dyreart	Especie	Specie	Djurart
+Worming	Odrobaczanie	Ormekur	Desparasitación	Sverminazione	Avmaskning
+Tick protection	Ochrona przed kleszczami	Flåtbeskyttelse	Protección contra garrapatas	Protezione dalle zecche	Fästingskydd
+Grooming	Pielęgnacja sierści	Pelspleje	Peluquería	Toelettatura	Pälsvård
+Grooming and sitting	Pielęgnacja i opieka	Pleje og pasning	Cuidado y guardería	Cura e pet sitting	Skötsel och passning
+Insurance	Ubezpieczenie	Forsikring	Seguro	Assicurazione	Försäkring
+Accessories	Akcesoria	Tilbehør	Accesorios	Accessori	Tillbehör
+Every three months	Co trzy miesiące	Hver tredje måned	Cada tres meses	Ogni tre mesi	Var tredje månad
+Paler now	Jaśniejsze	Lysere nu	Más claro	Più chiaro	Ljusare nu
+Swollen vulva	Obrzmiały srom	Hævet vulva	Vulva hinchada	Vulva gonfia	Svullen vulva
+Restless	Niespokojna	Urolig	Inquieta	Irrequieta	Orolig
+Clingy	Przymilna	Kælen	Mimosa	Affettuosa	Klängig
+Tired	Zmęczona	Træt	Cansada	Stanca	Trött
+Eats little	Je mało	Spiser lidt	Come poco	Mangia poco	Äter lite
+Accepts males	Dopuszcza psy	Tager imod hanner	Acepta machos	Accetta i maschi	Tar emot hanar
+Behaviour	Zachowanie	Adfærd	Comportamiento	Comportamento	Beteende
+Before the fertile days	Przed dniami płodnymi	Før de frugtbare dage	Antes de los días fértiles	Prima dei giorni fertili	Före de fertila dagarna
+She often bleeds now and males are already interested. This takes 9 days on average, 2 days to 3 weeks are possible.	Teraz często krwawi, a psy już się nią interesują. Trwa to średnio 9 dni, możliwe są od 2 dni do 3 tygodni.	Hun bløder ofte nu, og hanner er allerede interesserede. Det varer i gennemsnit 9 dage, 2 dage til 3 uger er muligt.	Ahora suele sangrar y los machos ya se interesan por ella. Dura 9 días de media, entre 2 días y 3 semanas.	Ora spesso sanguina e i maschi sono già interessati. Dura in media 9 giorni, da 2 giorni a 3 settimane.	Hon blöder ofta nu och hanar är redan intresserade. Det varar i snitt 9 dagar, 2 dagar till 3 veckor är möjligt.
+She accepts males now and can become pregnant. The bleeding is often paler or already over.	Teraz dopuszcza psy i może zajść w ciążę. Krwawienie jest często jaśniejsze albo już się skończyło.	Hun tager imod hanner nu og kan blive drægtig. Blødningen er ofte lysere eller allerede forbi.	Ahora acepta machos y puede quedar preñada. El sangrado suele ser más claro o ya ha terminado.	Ora accetta i maschi e può restare incinta. Il sanguinamento è spesso più chiaro o già finito.	Hon tar emot hanar nu och kan bli dräktig. Blödningen är ofta ljusare eller redan över.
+Fading out	Dobiega końca	Klinger af	Terminando	Verso la fine	Klingar av
+Males may still be interested for some days. Keep her on the lead until it is over.	Psy mogą się nią interesować jeszcze przez kilka dni. Trzymaj ją na smyczy, aż się skończy.	Hanner kan stadig være interesserede i nogle dage. Hold hende i snor, til det er forbi.	Los machos pueden seguir interesados unos días. Llévala con correa hasta que termine.	I maschi possono essere ancora interessati per qualche giorno. Tienila al guinzaglio finché non è finito.	Hanar kan vara intresserade i några dagar till. Ha henne i koppel tills det är över.
+She is in heat. Please always keep her on the lead and away from males.	Ma cieczkę. Zawsze trzymaj ją na smyczy i z dala od psów.	Hun er i løbetid. Hold hende altid i snor og væk fra hanner.	Está en celo. Llévala siempre con correa y lejos de los machos.	È in calore. Tienila sempre al guinzaglio e lontana dai maschi.	Hon löper. Ha henne alltid i koppel och borta från hanar.
+In heat, day	Cieczka, dzień	I løbetid, dag	En celo, día	In calore, giorno	Löper, dag
+Please keep on the lead.	Proszę trzymać na smyczy.	Hold venligst i snor.	Llevar con correa, por favor.	Tenere al guinzaglio.	Ha i koppel, tack.
+Please keep on the lead	Proszę trzymać na smyczy	Hold venligst i snor	Llevar con correa, por favor	Tenere al guinzaglio	Ha i koppel, tack
+Hide this note on this device	Ukryj tę informację na tym urządzeniu	Skjul beskeden på denne enhed	Ocultar el aviso en este dispositivo	Nascondi l’avviso su questo dispositivo	Dölj meddelandet på den här enheten
+Everyone is looked after.	Wszystkie zwierzęta są zaopiekowane.	Alle er passet.	Todos están atendidos.	Tutti sono accuditi.	Alla är omhändertagna.
+Everything is done for today.	Na dziś wszystko zrobione.	Alt er klaret for i dag.	Todo hecho por hoy.	Per oggi è tutto fatto.	Allt är klart för idag.
+Look after the pets	Zajmij się zwierzętami	Pas kæledyrene	Cuidar de las mascotas	Accudire gli animali	Ta hand om djuren
+All pets	Wszystkie zwierzęta	Alle kæledyr	Todas las mascotas	Tutti gli animali	Alla djur
+Feeding, walks and what is coming up	Karmienie, spacery i to, co nadchodzi	Fodring, gåture og det næste	Comidas, paseos y lo que viene	Pappa, passeggiate e cosa c’è in arrivo	Matning, promenader och vad som är på gång
+Feeding, walks, heat, health, food stock and costs	Karmienie, spacery, cieczka, zdrowie, zapas karmy i koszty	Fodring, gåture, løbetid, sundhed, foderlager og udgifter	Comidas, paseos, celo, salud, reserva de comida y gastos	Pappa, passeggiate, calore, salute, scorta di cibo e costi	Matning, promenader, löp, hälsa, foderlager och kostnader
+Pets and heat	Zwierzęta i cieczka	Kæledyr og løbetid	Mascotas y celo	Animali e calore	Husdjur och löp
+Add the first pet	Dodaj pierwsze zwierzę	Tilføj det første kæledyr	Añadir la primera mascota	Aggiungi il primo animale	Lägg till det första husdjuret
+Then you tick off food and walks together.	Potem razem odhaczacie karmienie i spacery.	Så krydser I fodring og gåture af sammen.	Después marcáis juntos comidas y paseos.	Poi spuntate insieme pappa e passeggiate.	Sedan bockar ni av mat och promenader tillsammans.
+Everything about your pets, visible to the whole household.	Wszystko o waszych zwierzętach, widoczne dla całego domu.	Alt om jeres kæledyr, synligt for hele husstanden.	Todo sobre vuestras mascotas, visible para todo el hogar.	Tutto sui vostri animali, visibile a tutta la casa.	Allt om era husdjur, synligt för hela hushållet.
+Tick off food and walks, then nobody feeds twice.	Odhaczaj karmienie i spacery, wtedy nikt nie nakarmi dwa razy.	Kryds fodring og gåture af, så fodrer ingen to gange.	Marca comidas y paseos, así nadie da de comer dos veces.	Spunta pappa e passeggiate, così nessuno dà da mangiare due volte.	Bocka av mat och promenader, så matar ingen två gånger.
+For a female dog, "Heat cycle" counts the days and reminds everybody of the lead.	U suki „Cieczka” liczy dni i przypomina wszystkim o smyczy.	Hos en tæve tæller „Løbetid“ dagene og minder alle om snoren.	En una perra, «Celo» cuenta los días y recuerda a todos la correa.	Per una cagna, «Calore» conta i giorni e ricorda a tutti il guinzaglio.	För en tik räknar ”Löp” dagarna och påminner alla om kopplet.
+Behind the three dots you find fixed times, reminders and the card for the sitter.	Pod trzema kropkami znajdziesz stałe pory, przypomnienia i kartę dla opiekuna.	Bag de tre prikker finder du faste tider, påmindelser og kortet til pasningen.	En los tres puntos están las horas fijas, los recordatorios y la ficha para quien cuida.	Dietro i tre puntini trovi gli orari fissi, i promemoria e la scheda per chi se ne occupa.	Bakom de tre prickarna finns fasta tider, påminnelser och kortet till passningen.
+There was food in the last three hours already. Record it anyway?	W ciągu ostatnich trzech godzin było już karmienie. Mimo to zapisać?	Der er allerede fodret inden for de sidste tre timer. Notér alligevel?	Ya ha comido en las últimas tres horas. ¿Anotarlo de todos modos?	Ha già mangiato nelle ultime tre ore. Segnarlo comunque?	Det har redan matats de senaste tre timmarna. Anteckna ändå?
+No pet yet	Nie ma jeszcze zwierzęcia	Intet kæledyr endnu	Aún no hay mascotas	Ancora nessun animale	Inget husdjur än
+Create a profile. Then everybody sees whether the pet has been fed, when the next vaccination is due and how long the food lasts.	Utwórz profil. Wtedy każdy widzi, czy zwierzę dostało jeść, kiedy jest następne szczepienie i na ile starczy karmy.	Opret en profil. Så kan alle se, om der er fodret, hvornår næste vaccination er, og hvor længe foderet rækker.	Crea un perfil. Así todos ven si ya ha comido, cuándo toca la próxima vacuna y cuánto dura la comida.	Crea un profilo. Così tutti vedono se ha già mangiato, quando è il prossimo vaccino e quanto dura il cibo.	Skapa en profil. Då ser alla om djuret fått mat, när nästa vaccination är och hur länge fodret räcker.
+Add a pet	Dodaj zwierzę	Tilføj kæledyr	Añadir mascota	Aggiungi animale	Lägg till husdjur
+Choose a pet	Wybierz zwierzę	Vælg kæledyr	Elegir mascota	Scegli un animale	Välj husdjur
+Where would you like to start?	Od czego chcesz zacząć?	Hvor vil du begynde?	¿Por dónde quieres empezar?	Da dove vuoi iniziare?	Var vill du börja?
+Added. Set fixed times now if you like.	Dodano. Jeśli chcesz, ustaw teraz stałe pory.	Tilføjet. Læg faste tider ind nu, hvis du vil.	Añadida. Si quieres, pon ahora horas fijas.	Aggiunto. Se vuoi, imposta ora gli orari fissi.	Tillagt. Ställ in fasta tider nu om du vill.
+Card to share	Karta do udostępnienia	Kort til deling	Ficha para compartir	Scheda da condividere	Kort att dela
+Card for the sitter	Karta dla opiekuna	Kort til pasningen	Ficha para quien cuida	Scheda per chi se ne occupa	Kort till passningen
+Fixed times	Stałe pory	Faste tider	Horas fijas	Orari fissi	Fasta tider
+Change fixed times	Zmień stałe pory	Ændr faste tider	Cambiar las horas fijas	Modifica gli orari fissi	Ändra fasta tider
+Set fixed times	Ustaw stałe pory	Læg faste tider ind	Poner horas fijas	Imposta orari fissi	Ställ in fasta tider
+Set fixed times for food and walks. Whoever does it ticks it off and everybody sees it.	Ustaw stałe pory karmienia i spacerów. Kto to zrobi, odhacza, a wszyscy to widzą.	Læg faste tider ind for mad og gåture. Den, der gør det, krydser af, og alle kan se det.	Pon horas fijas para comidas y paseos. Quien lo haga lo marca y todos lo ven.	Imposta orari fissi per pappa e passeggiate. Chi lo fa lo spunta e tutti lo vedono.	Ställ in fasta tider för mat och promenader. Den som gör det bockar av och alla ser det.
+The same every day. Pills that are only for some days get a last day.	Codziennie tak samo. Tabletki tylko na kilka dni mają ostatni dzień.	Det samme hver dag. Tabletter til kun nogle dage får en sidste dag.	Igual cada día. Las pastillas de solo unos días llevan un último día.	Uguale ogni giorno. Le compresse solo per alcuni giorni hanno un ultimo giorno.	Samma varje dag. Tabletter för bara några dagar får en sista dag.
+Please enter a time everywhere.	Podaj wszędzie godzinę.	Angiv et klokkeslæt alle steder.	Pon una hora en todas partes.	Inserisci un orario ovunque.	Ange en tid överallt.
+Buttons and sensors	Przyciski i czujniki	Knapper og sensorer	Botones y sensores	Pulsanti e sensori	Knappar och sensorer
+A button by the door records "Walk", a sensor on the food cupboard "Fed". Within 20 minutes only the first time counts.	Przycisk przy drzwiach zapisuje „Spacer”, czujnik przy szafce z karmą „Nakarmione”. W ciągu 20 minut liczy się tylko pierwszy raz.	En knap ved døren noterer „Gåtur“, en sensor på foderskabet „Fodret“. Inden for 20 minutter tæller kun første gang.	Un botón en la puerta anota «Paseo», un sensor en el armario de la comida «Alimentado». En 20 minutos solo cuenta la primera vez.	Un pulsante alla porta segna «Passeggiata», un sensore all’armadio del cibo «Nutrito». Entro 20 minuti conta solo la prima volta.	En knapp vid dörren antecknar ”Promenad”, en sensor på foderskåpet ”Matad”. Inom 20 minuter räknas bara första gången.
+It works the other way round, too: in Home Assistant every pet has buttons and sensors of its own for cards, automations and voice.	Działa to też w drugą stronę: w Home Assistant każde zwierzę ma własne przyciski i czujniki do kart, automatyzacji i głosu.	Det virker også den anden vej: i Home Assistant har hvert dyr sine egne knapper og sensorer til kort, automatiseringer og stemme.	También funciona al revés: en Home Assistant cada mascota tiene sus propios botones y sensores para tarjetas, automatizaciones y voz.	Funziona anche al contrario: in Home Assistant ogni animale ha pulsanti e sensori propri per schede, automazioni e voce.	Det går också åt andra hållet: i Home Assistant har varje djur egna knappar och sensorer för kort, automationer och röst.
+Remove device	Usuń urządzenie	Fjern enhed	Quitar dispositivo	Rimuovi dispositivo	Ta bort enhet
+Records	Zapisuje	Noterer	Anota	Segna	Antecknar
+Please choose	Wybierz	Vælg	Elige	Scegli	Välj
+Bring earlier entries along	Przenieś wcześniejsze wpisy	Tag tidligere noteringer med	Traer entradas anteriores	Riprendi le voci precedenti	Ta med tidigare anteckningar
+The entries are copied. The original stays as it is.	Wpisy zostaną skopiowane. Oryginał się nie zmieni.	Noteringerne kopieres. Originalen forbliver, som den er.	Las entradas se copian. El original se queda como está.	Le voci vengono copiate. L’originale resta com’è.	Anteckningarna kopieras. Originalet är kvar som det är.
+From the inventory	Z inwentarza	Fra inventaret	Del inventario	Dall’inventario	Från inventariet
+From your private family area	Z twojej prywatnej strefy rodzinnej	Fra dit private familieområde	De tu área familiar privada	Dalla tua area famiglia privata	Från ditt privata familjeområde
+Bring into:	Przenieś do:	Overfør til:	Traer a:	Riprendi in:	Ta med till:
+New profile	Nowy profil	Ny profil	Nuevo perfil	Nuovo profilo	Ny profil
+After that the whole household sees these entries.	Potem te wpisy zobaczy cały dom.	Derefter kan hele husstanden se noteringerne.	Después todo el hogar verá estas entradas.	Dopo, tutta la casa vede queste voci.	Sedan ser hela hushållet de här anteckningarna.
+Make these private entries visible to the whole household?	Udostępnić te prywatne wpisy całemu domowi?	Gøre disse private noteringer synlige for hele husstanden?	¿Hacer visibles estas entradas privadas para todo el hogar?	Rendere queste voci private visibili a tutta la casa?	Göra de här privata anteckningarna synliga för hela hushållet?
+Done. Please check the species in the profile.	Gotowe. Sprawdź gatunek w profilu.	Færdig. Tjek dyrearten i profilen.	Hecho. Comprueba la especie en el perfil.	Fatto. Controlla la specie nel profilo.	Klart. Kontrollera djurarten i profilen.
+There is nothing to bring along here.	Nie ma tu nic do przeniesienia.	Der er ikke noget at tage med her.	Aquí no hay nada que traer.	Qui non c’è niente da riprendere.	Här finns inget att ta med.
+Delete entry	Usuń wpis	Slet notering	Borrar entrada	Elimina voce	Ta bort anteckning
+Delete pet	Usuń zwierzę	Slet kæledyr	Borrar mascota	Elimina animale	Ta bort husdjur
+Delete this pet with all its entries? This cannot be undone.	Usunąć to zwierzę ze wszystkimi wpisami? Tego nie da się cofnąć.	Slet dette dyr med alle noteringer? Det kan ikke fortrydes.	¿Borrar esta mascota con todas sus entradas? No se puede deshacer.	Eliminare questo animale con tutte le voci? Non si può annullare.	Ta bort djuret med alla anteckningar? Det går inte att ångra.
+Delete this appointment and its history?	Usunąć ten termin wraz z historią?	Slet denne aftale og dens historik?	¿Borrar esta cita y su historial?	Eliminare questo appuntamento e la sua cronologia?	Ta bort tiden och dess historik?
+Delete this expense?	Usunąć ten wydatek?	Slet denne udgift?	¿Borrar este gasto?	Eliminare questa spesa?	Ta bort utgiften?
+Delete this food?	Usunąć tę karmę?	Slet dette foder?	¿Borrar esta comida?	Eliminare questo cibo?	Ta bort fodret?
+Delete this heat with all its notes?	Usunąć tę cieczkę ze wszystkimi notatkami?	Slet denne løbetid med alle noter?	¿Borrar este celo con todas sus notas?	Eliminare questo calore con tutte le note?	Ta bort löpet med alla anteckningar?
+Take back the last entry	Cofnij ostatni wpis	Fortryd seneste notering	Deshacer la última entrada	Annulla l’ultima voce	Ångra senaste anteckningen
+Taken back.	Cofnięto.	Fortrudt.	Deshecho.	Annullato.	Ångrat.
+Food lasts for:	Karmy starczy na:	Foderet rækker til:	Queda comida para:	Cibo per ancora:	Fodret räcker i:
+Lasts for:	Starczy na:	Rækker til:	Dura aún:	Dura ancora:	Räcker i:
+Per day:	Dziennie:	Om dagen:	Al día:	Al giorno:	Per dag:
+Food stock	Zapas karmy	Foderlager	Reserva de comida	Scorta di cibo	Foderlager
+Enter the stock and the daily amount, then Alltagshub keeps count.	Podaj zapas i dzienną ilość, a Alltagshub będzie liczyć.	Angiv lager og mængde pr. dag, så tæller Alltagshub med.	Indica la reserva y la cantidad diaria, y Alltagshub lleva la cuenta.	Inserisci la scorta e la quantità al giorno, poi conta Alltagshub.	Ange lager och mängd per dag, så räknar Alltagshub.
+Tell Alltagshub how much there is and what is eaten per day. Then you see how long it lasts.	Powiedz Alltagshub, ile jest karmy i ile znika dziennie. Wtedy widać, na jak długo starczy.	Fortæl Alltagshub, hvor meget der er, og hvad der spises om dagen. Så ser I, hvor længe det rækker.	Dile a Alltagshub cuánto hay y cuánto se come al día. Así veis cuánto dura.	Di’ ad Alltagshub quanto ce n’è e quanto ne mangia al giorno. Così vedete quanto dura.	Berätta för Alltagshub hur mycket som finns och vad som äts per dag. Då ser ni hur länge det räcker.
+It is on the shopping list.	Jest na liście zakupów.	Det står på indkøbslisten.	Está en la lista de la compra.	È nella lista della spesa.	Det står på inköpslistan.
+New pack	Nowe opakowanie	Ny pakke	Nuevo paquete	Nuova confezione	Nytt paket
+Add food	Dodaj karmę	Tilføj foder	Añadir comida	Aggiungi cibo	Lägg till foder
+Edit food	Edytuj karmę	Rediger foder	Editar comida	Modifica cibo	Redigera foder
+Eaten per day	Zużycie dzienne	Spises pr. dag	Consumo al día	Consumo al giorno	Äts per dag
+There now	Jest teraz	Er der nu	Hay ahora	Disponibile ora	Finns nu
+When it runs low	Gdy się kończy	Når det er ved at slippe op	Cuando quede poco	Quando sta per finire	När det tar slut
+Tell us when it lasts for	Powiadom, gdy starczy na	Giv besked, når der er til	Avisar cuando quede para	Avvisa quando basta per	Säg till när det räcker i
+Then put it on the shopping list	Wtedy dodaj do listy zakupów	Sæt det så på indkøbslisten	Entonces ponerla en la lista de la compra	Poi mettilo nella lista della spesa	Sätt det sedan på inköpslistan
+Leave empty if nothing changed.	Zostaw puste, jeśli nic się nie zmieniło.	Lad stå tomt, hvis intet er ændret.	Déjalo vacío si no ha cambiado nada.	Lascia vuoto se non è cambiato nulla.	Lämna tomt om inget har ändrats.
+Counts towards the costs.	Wlicza się do kosztów.	Tæller med i udgifterne.	Cuenta en los gastos.	Conta nei costi.	Räknas med i kostnaderna.
+Amount	Ilość	Mængde	Cantidad	Quantità	Mängd
+Please check the amount.	Sprawdź ilość.	Tjek mængden.	Comprueba la cantidad.	Controlla la quantità.	Kontrollera mängden.
+Please check the amounts.	Sprawdź ilości.	Tjek mængderne.	Comprueba las cantidades.	Controlla le quantità.	Kontrollera mängderna.
+Please check amount and price.	Sprawdź ilość i cenę.	Tjek mængde og pris.	Comprueba la cantidad y el precio.	Controlla quantità e prezzo.	Kontrollera mängd och pris.
+Please check amount and date.	Sprawdź kwotę i datę.	Tjek beløb og dato.	Comprueba el importe y la fecha.	Controlla importo e data.	Kontrollera belopp och datum.
+Please check the weight.	Sprawdź wagę.	Tjek vægten.	Comprueba el peso.	Controlla il peso.	Kontrollera vikten.
+Please enter a note.	Wpisz notatkę.	Skriv en note.	Escribe una nota.	Scrivi una nota.	Skriv en anteckning.
+Please enter the interval as a whole number.	Podaj odstęp jako liczbę całkowitą.	Angiv intervallet som et helt tal.	Pon el intervalo como número entero.	Inserisci l’intervallo come numero intero.	Ange intervallet som ett heltal.
+Leave open	Zostaw puste	Lad stå åbent	Dejar sin indicar	Lascia vuoto	Lämna öppet
+Health	Zdrowie	Sundhed	Salud	Salute	Hälsa
+Check-ups and appointments	Profilaktyka i wizyty	Forebyggelse og aftaler	Prevención y citas	Prevenzione e appuntamenti	Förebyggande och tider
+Add appointment	Dodaj termin	Tilføj aftale	Añadir cita	Aggiungi appuntamento	Lägg till tid
+Edit appointment	Edytuj termin	Rediger aftale	Editar cita	Modifica appuntamento	Redigera tid
+Next date	Następny termin	Næste dato	Próxima fecha	Prossima data	Nästa datum
+Remind before	Przypomnij wcześniej	Påmind før	Recordar antes	Ricorda prima	Påminn före
+Only on the day	Tylko w tym dniu	Kun på dagen	Solo el mismo día	Solo il giorno stesso	Bara samma dag
+1 week before	1 tydzień wcześniej	1 uge før	1 semana antes	1 settimana prima	1 vecka innan
+2 weeks before	2 tygodnie wcześniej	2 uger før	2 semanas antes	2 settimane prima	2 veckor innan
+30 days before	30 dni wcześniej	30 dage før	30 días antes	30 giorni prima	30 dagar innan
+Overdue since	Zaległe od	Forfaldent siden	Pendiente desde	In ritardo dal	Försenat sedan
+Unchanged since	Bez zmian od	Uændret siden	Sin cambios desde	Invariato dal	Oförändrat sedan
+Next heat around	Następna cieczka około	Næste løbetid omkring	Próximo celo hacia el	Prossimo calore intorno al	Nästa löp omkring
+Before:	Wcześniej:	Før:	Antes:	Prima:	Innan:
+Weight	Waga	Vægt	Peso	Peso	Vikt
++ Weight	+ Waga	+ Vægt	+ Peso	+ Peso	+ Vikt
+Your vet knows the right interval. After "Done" Alltagshub works out the next date.	Właściwy odstęp zna weterynarz. Po „Gotowe” Alltagshub wyliczy następny termin.	Dyrlægen kender det rette interval. Efter „Færdig“ beregner Alltagshub næste dato.	Tu veterinario conoce el intervalo adecuado. Tras «Hecho», Alltagshub calcula la próxima fecha.	Il veterinario conosce l’intervallo giusto. Dopo «Fatto» Alltagshub calcola la prossima data.	Veterinären vet rätt intervall. Efter ”Klar” räknar Alltagshub ut nästa datum.
+Alltagshub only reminds and does not replace veterinary advice.	Alltagshub tylko przypomina i nie zastępuje porady weterynarza.	Alltagshub minder kun om ting og erstatter ikke dyrlægens råd.	Alltagshub solo recuerda y no sustituye el consejo veterinario.	Alltagshub ricorda soltanto e non sostituisce il parere del veterinario.	Alltagshub påminner bara och ersätter inte veterinärens råd.
+Costs	Koszty	Udgifter	Gastos	Costi	Kostnader
+Costs in	Koszty w roku	Udgifter i	Gastos en	Costi nel	Kostnader
+Up to today	Do dziś	Til i dag	Hasta hoy	Fino a oggi	Till idag
+Last year:	W zeszłym roku:	Sidste år:	El año pasado:	L’anno scorso:	Förra året:
+Add expense	Dodaj wydatek	Tilføj udgift	Añadir gasto	Aggiungi spesa	Lägg till utgift
+Edit expense	Edytuj wydatek	Rediger udgift	Editar gasto	Modifica spesa	Redigera utgift
+How often?	Jak często?	Hvor ofte?	¿Cada cuánto?	Quanto spesso?	Hur ofta?
+First payment	Pierwsza płatność	Første betaling	Primer pago	Primo pagamento	Första betalningen
+Enter what food, vet and insurance cost. Regular payments only need to be entered once.	Wpisz, ile kosztują karma, weterynarz i ubezpieczenie. Stałe płatności wpisujesz tylko raz.	Notér, hvad foder, dyrlæge og forsikring koster. Faste betalinger skal kun noteres én gang.	Anota lo que cuestan comida, veterinario y seguro. Los pagos fijos solo se anotan una vez.	Segna quanto costano cibo, veterinario e assicurazione. I pagamenti regolari si inseriscono una volta sola.	Anteckna vad foder, veterinär och försäkring kostar. Återkommande betalningar anges bara en gång.
+Another photo	Inne zdjęcie	Andet foto	Otra foto	Altra foto	Annat foto
+The photo cannot be read.	Nie można odczytać zdjęcia.	Fotoet kan ikke læses.	No se puede leer la foto.	La foto non è leggibile.	Fotot går inte att läsa.
+The birthday is in the future.	Data urodzin jest w przyszłości.	Fødselsdagen ligger i fremtiden.	El cumpleaños está en el futuro.	Il compleanno è nel futuro.	Födelsedagen ligger i framtiden.
+A female dog that is not neutered gets the "Heat cycle" area.	Suka, która nie jest po kastracji, ma dział „Cieczka”.	En tæve, der ikke er kastreret, får området „Løbetid“.	Una perra sin castrar tiene la sección «Celo».	Una cagna non sterilizzata ha la sezione «Calore».	En tik som inte är kastrerad får området ”Löp”.
+In heat about every	Cieczka mniej więcej co	I løbetid cirka hver	En celo más o menos cada	In calore circa ogni	Löper ungefär var
+From the second recorded heat on your own days count.	Od drugiej zapisanej cieczki liczą się wasze własne dni.	Fra den anden noterede løbetid tæller jeres egne dage.	A partir del segundo celo anotado cuentan vuestros propios días.	Dal secondo calore segnato contano i vostri giorni.	Från det andra antecknade löpet räknas era egna dagar.
+For everyone who helps	Dla wszystkich, którzy pomagają	Til alle, der hjælper	Para quienes ayudan	Per chi dà una mano	För alla som hjälper till
+This is on the card you can share or print.	To znajdzie się na karcie, którą możesz udostępnić lub wydrukować.	Det står på kortet, som du kan dele eller printe.	Aparece en la ficha que puedes compartir o imprimir.	È sulla scheda che puoi condividere o stampare.	Det står på kortet som du kan dela eller skriva ut.
+Habits	Zwyczaje	Vaner	Costumbres	Abitudini	Vanor
+e.g. does not like cyclists	np. nie lubi rowerzystów	f.eks. kan ikke lide cyklister	p. ej. no le gustan los ciclistas	es. non ama i ciclisti	t.ex. gillar inte cyklister
+e.g. lead in the hall, food in the cellar	np. smycz w korytarzu, karma w piwnicy	f.eks. snor i gangen, foder i kælderen	p. ej. correa en la entrada, comida en el sótano	es. guinzaglio all’ingresso, cibo in cantina	t.ex. koppel i hallen, foder i källaren
+e.g. dry food	np. sucha karma	f.eks. tørfoder	p. ej. pienso	es. crocchette	t.ex. torrfoder
+e.g. rabies	np. wścieklizna	f.eks. rabies	p. ej. rabia	es. rabbia	t.ex. rabies
+e.g. 1 pill	np. 1 tabletka	f.eks. 1 tablet	p. ej. 1 pastilla	es. 1 compressa	t.ex. 1 tablett
+Health and intolerances	Zdrowie i nietolerancje	Sundhed og intolerancer	Salud e intolerancias	Salute e intolleranze	Hälsa och intoleranser
+Where is what?	Gdzie co jest?	Hvor er hvad?	¿Dónde está cada cosa?	Dove si trova cosa?	Var finns vad?
+Phone of the vet	Telefon do weterynarza	Dyrlægens telefon	Teléfono del veterinario	Telefono del veterinario	Veterinärens telefon
+How to reach you	Jak się z wami skontaktować	Sådan får man fat i jer	Cómo contactaros	Come raggiungervi	Så når man er
+How to reach us	Jak się z nami skontaktować	Sådan får man fat i os	Cómo contactarnos	Come raggiungerci	Så når du oss
+Chip number	Numer czipa	Chipnummer	Número de chip	Numero di microchip	Chipnummer
+The pet disappears from the start page, wall display and reminders. All entries stay.	Zwierzę zniknie ze strony startowej, ekranu ściennego i przypomnień. Wszystkie wpisy zostają.	Dyret forsvinder fra startsiden, vægskærmen og påmindelserne. Alle noteringer bliver.	La mascota desaparece del inicio, la pantalla de pared y los recordatorios. Todas las entradas se quedan.	L’animale sparisce dalla pagina iniziale, dal display a parete e dai promemoria. Tutte le voci restano.	Djuret försvinner från startsidan, väggskärmen och påminnelserna. Alla anteckningar finns kvar.
+Add details in the profile	Uzupełnij profil	Tilføj i profilen	Completar el perfil	Completa il profilo	Komplettera profilen
+Choose what goes on the card. It is only shared when you tap the button.	Wybierz, co ma być na karcie. Udostępnisz ją dopiero po dotknięciu przycisku.	Vælg, hvad der skal på kortet. Det deles først, når du trykker på knappen.	Elige qué va en la ficha. Solo se comparte cuando tocas el botón.	Scegli cosa va sulla scheda. Si condivide solo quando tocchi il pulsante.	Välj vad som ska stå på kortet. Det delas först när du trycker på knappen.
+What should be on it?	Co ma na niej być?	Hvad skal stå på det?	¿Qué debe llevar?	Cosa deve esserci?	Vad ska stå på det?
+There is nothing for the card yet. Enter in the profile what others should know.	Na kartę nie ma jeszcze nic. Wpisz w profilu, co inni powinni wiedzieć.	Der er ikke noget til kortet endnu. Skriv i profilen, hvad andre bør vide.	Aún no hay nada para la ficha. Pon en el perfil lo que otros deben saber.	Non c’è ancora nulla per la scheda. Scrivi nel profilo cosa devono sapere gli altri.	Det finns inget till kortet än. Skriv i profilen vad andra bör veta.
+Also	Poza tym	Desuden	Además	Inoltre	Dessutom
+Walks	Spacery	Gåture	Paseos	Passeggiate	Promenader
+Print	Drukuj	Print	Imprimir	Stampa	Skriv ut
+Sharing does not work here. Copy the card instead.	Udostępnianie tu nie działa. Skopiuj kartę.	Deling virker ikke her. Kopiér kortet i stedet.	Aquí no se puede compartir. Copia la ficha.	La condivisione qui non funziona. Copia la scheda.	Delning fungerar inte här. Kopiera kortet i stället.
+Copying does not work here.	Kopiowanie tu nie działa.	Kopiering virker ikke her.	Aquí no se puede copiar.	La copia qui non funziona.	Kopiering fungerar inte här.
+Printing does not work here. Share or copy the card.	Drukowanie tu nie działa. Udostępnij lub skopiuj kartę.	Print virker ikke her. Del eller kopiér kortet.	Aquí no se puede imprimir. Comparte o copia la ficha.	La stampa qui non funziona. Condividi o copia la scheda.	Utskrift fungerar inte här. Dela eller kopiera kortet.
+Who gets them on the phone?	Kto dostaje je na telefon?	Hvem får dem på telefonen?	¿Quién los recibe en el móvil?	Chi li riceve sul telefono?	Vem får dem i mobilen?
+Which phone belongs to whom is set under Settings, Members, Reminders.	Czyj jest który telefon, ustawisz w Ustawienia, Domownicy, Przypomnienia.	Hvilken telefon der hører til hvem, indstilles under Indstillinger, Medlemmer, Påmindelser.	Qué móvil es de quién se indica en Ajustes, Miembros, Recordatorios.	Quale telefono è di chi si imposta in Impostazioni, Membri, Promemoria.	Vilken mobil som är vems anges under Inställningar, Medlemmar, Påminnelser.
+Food or walk still open	Karmienie lub spacer wciąż do zrobienia	Fodring eller gåtur mangler stadig	Comida o paseo pendientes	Pappa o passeggiata ancora da fare	Mat eller promenad inte gjord än
+Vaccination, worming and other appointments	Szczepienie, odrobaczanie i inne terminy	Vaccination, ormekur og andre aftaler	Vacuna, desparasitación y otras citas	Vaccino, sverminazione e altri appuntamenti	Vaccination, avmaskning och andra tider
+Food runs low	Karma się kończy	Foderet er ved at slippe op	Queda poca comida	Il cibo sta finendo	Fodret tar slut
+Heat and the weeks after it	Cieczka i tygodnie po niej	Løbetid og ugerne efter	El celo y las semanas siguientes	Il calore e le settimane dopo	Löpet och veckorna efter
+The heat has started	Cieczka się zaczęła	Løbetiden er begyndt	El celo ha empezado	Il calore è iniziato	Löpet har börjat
+The heat is over	Cieczka się skończyła	Løbetiden er forbi	El celo ha terminado	Il calore è finito	Löpet är över
+Is the heat over?	Czy cieczka się skończyła?	Er løbetiden forbi?	¿Ha terminado el celo?	Il calore è finito?	Är löpet över?
+When did the heat start?	Kiedy zaczęła się cieczka?	Hvornår begyndte løbetiden?	¿Cuándo empezó el celo?	Quando è iniziato il calore?	När började löpet?
+Which day was the last one?	Który dzień był ostatni?	Hvilken dag var den sidste?	¿Qué día fue el último?	Qual è stato l’ultimo giorno?	Vilken dag var den sista?
+Recorded. Everybody now sees the note about the lead.	Zapisano. Teraz wszyscy widzą informację o smyczy.	Noteret. Alle ser nu beskeden om snoren.	Anotado. Ahora todos ven el aviso de la correa.	Segnato. Ora tutti vedono l’avviso del guinzaglio.	Antecknat. Alla ser nu meddelandet om kopplet.
+Recorded. The note about the lead is gone.	Zapisano. Informacja o smyczy zniknęła.	Noteret. Beskeden om snoren er væk.	Anotado. El aviso de la correa ha desaparecido.	Segnato. L’avviso del guinzaglio è sparito.	Antecknat. Meddelandet om kopplet är borta.
+Fertile days, roughly	Dni płodne, orientacyjnie	Frugtbare dage, cirka	Días fértiles, aproximados	Giorni fertili, circa	Fertila dagar, ungefär
+Fertile days by your entry	Dni płodne według twojego wpisu	Frugtbare dage efter din notering	Días fértiles según tu anotación	Giorni fertili secondo la tua nota	Fertila dagar enligt din anteckning
+Over, roughly	Koniec, orientacyjnie	Forbi, cirka	Fin, aproximado	Fine, circa	Över, ungefär
+Note what you see. Nothing here is required.	Zapisz, co zauważysz. Nic tu nie jest obowiązkowe.	Notér, hvad du ser. Intet her er påkrævet.	Anota lo que notes. Nada es obligatorio.	Segna quello che noti. Niente è obbligatorio.	Anteckna det du ser. Inget här är obligatoriskt.
+Alltagshub now counts the fertile days from the first day this is noted.	Alltagshub liczy teraz dni płodne od pierwszego dnia z tym wpisem.	Alltagshub tæller nu de frugtbare dage fra den første dag, det er noteret.	Alltagshub cuenta ahora los días fértiles desde el primer día anotado.	Alltagshub conta ora i giorni fertili dal primo giorno in cui è segnato.	Alltagshub räknar nu de fertila dagarna från första dagen det antecknats.
+It may start any day.	Może zacząć się w każdej chwili.	Den kan begynde når som helst.	Puede empezar cualquier día.	Può iniziare da un giorno all’altro.	Det kan börja när som helst.
+Estimated from your last entries. Gap:	Oszacowane z waszych ostatnich wpisów. Odstęp:	Anslået ud fra jeres seneste noteringer. Afstand:	Calculado con vuestras últimas entradas. Intervalo:	Stimato dalle vostre ultime voci. Intervallo:	Uppskattat från era senaste anteckningar. Mellanrum:
+Still rough, from the gap in the profile. From the second heat on Alltagshub uses your own days.	Jeszcze orientacyjnie, według odstępu z profilu. Od drugiej cieczki Alltagshub liczy z waszych dni.	Stadig groft, efter afstanden i profilen. Fra den anden løbetid bruger Alltagshub jeres egne dage.	Aún aproximado, según el intervalo del perfil. Desde el segundo celo, Alltagshub usa vuestros propios días.	Ancora approssimativo, secondo l’intervallo nel profilo. Dal secondo calore Alltagshub usa i vostri giorni.	Fortfarande ungefärligt, enligt mellanrummet i profilen. Från det andra löpet använder Alltagshub era egna dagar.
+Enter the first day. Then Alltagshub keeps count and reminds everybody to keep her on the lead.	Wpisz pierwszy dzień. Alltagshub będzie liczyć i przypomni wszystkim o smyczy.	Notér den første dag. Så tæller Alltagshub med og minder alle om at holde hende i snor.	Anota el primer día. Alltagshub lleva la cuenta y recuerda a todos que vaya con correa.	Segna il primo giorno. Poi Alltagshub conta e ricorda a tutti di tenerla al guinzaglio.	Anteckna första dagen. Sedan räknar Alltagshub och påminner alla om att ha henne i koppel.
+After the heat	Po cieczce	Efter løbetiden	Después del celo	Dopo il calore	Efter löpet
+Keep a close eye on her now: the womb can become infected in these weeks. That is an emergency.	Teraz uważnie ją obserwuj: w tych tygodniach może dojść do zapalenia macicy. To nagły przypadek.	Hold godt øje med hende nu: livmoderen kan blive betændt i disse uger. Det er en nødsituation.	Obsérvala bien ahora: en estas semanas el útero puede infectarse. Es una urgencia.	Osservala bene ora: in queste settimane l’utero può infettarsi. È un’emergenza.	Håll extra koll på henne nu: livmodern kan bli inflammerad de här veckorna. Det är akut.
+Some weeks later the womb can become infected. Alltagshub reminds you in time.	Kilka tygodni później może dojść do zapalenia macicy. Alltagshub przypomni na czas.	Nogle uger senere kan livmoderen blive betændt. Alltagshub minder dig om det i tide.	Unas semanas después el útero puede infectarse. Alltagshub te avisa a tiempo.	Qualche settimana dopo l’utero può infettarsi. Alltagshub te lo ricorda in tempo.	Några veckor senare kan livmodern bli inflammerad. Alltagshub påminner dig i tid.
+If she drinks a lot, eats badly, is weak, vomits or has discharge, call the vet right away.	Jeśli dużo pije, źle je, jest osłabiona, wymiotuje lub ma upławy, od razu zadzwoń do weterynarza.	Drikker hun meget, spiser dårligt, er slap, kaster op eller har udflåd, så ring straks til dyrlægen.	Si bebe mucho, come mal, está débil, vomita o tiene flujo, llama enseguida al veterinario.	Se beve molto, mangia male, è debole, vomita o ha perdite, chiama subito il veterinario.	Om hon dricker mycket, äter dåligt, är slapp, kräks eller har flytningar, ring veterinären direkt.
+Pay special attention:	Szczególna uwaga:	Vær ekstra opmærksom:	Especial atención:	Attenzione particolare:	Var extra uppmärksam:
+All is well	Wszystko dobrze	Alt er godt	Todo bien	Tutto bene	Allt är bra
+Good. The note is gone.	Dobrze. Informacja zniknęła.	Godt. Beskeden er væk.	Bien. El aviso ha desaparecido.	Bene. L’avviso è sparito.	Bra. Meddelandet är borta.
+Read more	Czytaj więcej (po angielsku)	Læs mere (engelsk)	Más información (en inglés)	Leggi di più (in inglese)	Läs mer (engelska)
+Earlier heats	Wcześniejsze cieczki	Tidligere løbetider	Celos anteriores	Calori precedenti	Tidigare löp
+Length:	Długość:	Varighed:	Duración:	Durata:	Längd:
+Going on now	Trwa	I gang nu	En curso	In corso	Pågår nu
+Change the days	Zmień dni	Ændr dagene	Cambiar los días	Modifica i giorni	Ändra dagarna
++ Add an earlier one	+ Dodaj wcześniejszą	+ Tilføj en tidligere	+ Añadir uno anterior	+ Aggiungi uno precedente	+ Lägg till ett tidigare
+None yet. Earlier dates make the estimate better sooner.	Jeszcze żadnej. Wcześniejsze daty szybciej poprawią szacunek.	Ingen endnu. Med tidligere datoer bliver skønnet hurtigere præcist.	Aún ninguno. Con fechas anteriores el cálculo mejora antes.	Ancora nessuno. Con date precedenti la stima migliora prima.	Inga än. Med tidigare datum blir uppskattningen snabbare bra.
+How does Alltagshub calculate?	Jak liczy Alltagshub?	Hvordan regner Alltagshub?	¿Cómo calcula Alltagshub?	Come calcola Alltagshub?	Hur räknar Alltagshub?
+Until there is data of your own, averages from the Merck manual for pet owners apply: about 9 days before the fertile days, about 9 fertile days, every 7 months, 4 to 13 are possible. Large dogs are often in heat less often.	Dopóki nie ma własnych danych, obowiązują średnie z podręcznika Merck dla opiekunów zwierząt: około 9 dni do dni płodnych, około 9 dni płodnych, co 7 miesięcy, możliwe od 4 do 13. Duże suki często mają cieczkę rzadziej.	Indtil der er egne data, gælder gennemsnit fra Merck-håndbogen for dyreejere: cirka 9 dage til de frugtbare dage, cirka 9 frugtbare dage, hver 7. måned, 4 til 13 er muligt. Store tæver er ofte sjældnere i løbetid.	Hasta que haya datos propios se usan medias del manual Merck para dueños de mascotas: unos 9 días hasta los días fértiles, unos 9 días fértiles, cada 7 meses, son posibles de 4 a 13. Las perras grandes suelen entrar en celo con menos frecuencia.	Finché non ci sono dati vostri valgono le medie del manuale Merck per proprietari di animali: circa 9 giorni prima dei giorni fertili, circa 9 giorni fertili, ogni 7 mesi, da 4 a 13 possibili. Le cagne grandi vanno spesso in calore più di rado.	Tills det finns egna data gäller genomsnitt från Mercks handbok för djurägare: cirka 9 dagar till de fertila dagarna, cirka 9 fertila dagar, var 7:e månad, 4 till 13 är möjligt. Stora tikar löper ofta mer sällan.
+To the Merck manual	Do podręcznika Merck (po angielsku)	Til Merck-håndbogen (engelsk)	Al manual Merck (en inglés)	Al manuale Merck (in inglese)	Till Mercks handbok (engelska)
+Everything here is an estimate and does not replace veterinary advice. It is not suitable for preventing a pregnancy.	Wszystko tutaj to szacunek i nie zastępuje porady weterynarza. Nie nadaje się do zapobiegania ciąży.	Alt her er et skøn og erstatter ikke dyrlægens råd. Det er ikke egnet til at forhindre drægtighed.	Todo esto es una estimación y no sustituye el consejo veterinario. No sirve para evitar una gestación.	Qui è tutto una stima e non sostituisce il parere del veterinario. Non è adatto a evitare una gravidanza.	Allt här är en uppskattning och ersätter inte veterinärens råd. Det duger inte för att förhindra dräktighet.
+The last day is before the first one.	Ostatni dzień jest przed pierwszym.	Den sidste dag ligger før den første.	El último día es anterior al primero.	L’ultimo giorno è prima del primo.	Sista dagen ligger före den första.
+In between or afterwards	W międzyczasie lub później	Ind imellem eller bagefter	Entre medias o después	Nel frattempo o dopo	Emellan eller efteråt
+Please also give the last day.	Podaj też ostatni dzień.	Angiv også den sidste dag.	Indica también el último día.	Indica anche l’ultimo giorno.	Ange även sista dagen.
+The date is in the future.	Data jest w przyszłości.	Datoen ligger i fremtiden.	La fecha está en el futuro.	La data è nel futuro.	Datumet ligger i framtiden.
+The date is too far back.	Data jest zbyt odległa.	Datoen ligger for langt tilbage.	La fecha queda demasiado atrás.	La data è troppo lontana.	Datumet ligger för långt tillbaka.
+The profile has been changed. Please reload.	Profil został zmieniony. Odśwież stronę.	Profilen er ændret. Genindlæs.	El perfil ha cambiado. Vuelve a cargar.	Il profilo è cambiato. Ricarica.	Profilen har ändrats. Ladda om.
+The day is outside this heat.	Ten dzień jest poza tą cieczką.	Dagen ligger uden for denne løbetid.	El día queda fuera de este celo.	Il giorno è fuori da questo calore.	Dagen ligger utanför det här löpet.
+The time is in the future.	Godzina jest w przyszłości.	Klokkeslættet ligger i fremtiden.	La hora está en el futuro.	L’orario è nel futuro.	Tiden ligger i framtiden.
+This time no longer exists.	Tej pory już nie ma.	Dette tidspunkt findes ikke længere.	Esta hora ya no existe.	Questo orario non esiste più.	Den här tiden finns inte längre.
+This pet has been brought in already.	To zwierzę jest już przeniesione.	Dette dyr er allerede overført.	Esta mascota ya se ha traído.	Questo animale è già stato ripreso.	Djuret är redan med.
+The shopping list is switched off.	Lista zakupów jest wyłączona.	Indkøbslisten er slået fra.	La lista de la compra está desactivada.	La lista della spesa è disattivata.	Inköpslistan är avstängd.
+A heat is already going on.	Cieczka już trwa.	Der er allerede en løbetid i gang.	Ya hay un celo en curso.	C’è già un calore in corso.	Ett löp pågår redan.
+A heat is already recorded for this time.	W tym czasie cieczka jest już zapisana.	Der er allerede noteret en løbetid i denne periode.	Ya hay un celo anotado en estas fechas.	In questo periodo è già segnato un calore.	Ett löp är redan antecknat för den här tiden.
+Heat only applies to a female dog that is not neutered.	Cieczka dotyczy tylko suki, która nie jest po kastracji.	Løbetid gælder kun en tæve, der ikke er kastreret.	El celo solo se aplica a una perra sin castrar.	Il calore riguarda solo una cagna non sterilizzata.	Löp gäller bara en tik som inte är kastrerad.
+Too many pets.	Za dużo zwierząt.	For mange kæledyr.	Demasiadas mascotas.	Troppi animali.	För många husdjur.
+Pet not found.	Nie znaleziono zwierzęcia.	Kæledyr ikke fundet.	Mascota no encontrada.	Animale non trovato.	Husdjuret hittades inte.
+Food not found.	Nie znaleziono karmy.	Foder ikke fundet.	Comida no encontrada.	Cibo non trovato.	Fodret hittades inte.

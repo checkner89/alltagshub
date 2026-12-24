@@ -1,7 +1,7 @@
 // Photos and voice messages: made small before they leave the phone, loaded only when somebody
 // looks at the conversation, and never given an address of their own.
-import {shrinkPhoto} from './photo-proof.js?v=0.90.2';
-import {el,button} from './wall-widgets.js?v=0.90.2';
+import {shrinkPhoto} from './photo-proof.js?v=0.90.3';
+import {el,button} from './wall-widgets.js?v=0.90.3';
 
 const caches=new WeakMap(),MAX=60;
 export const MAX_SECONDS=180;

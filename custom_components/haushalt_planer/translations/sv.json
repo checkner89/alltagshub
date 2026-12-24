@@ -69,6 +69,12 @@
       },
       "warranties_30d": {
         "name": "Alltagshub Garantier kommande 30 dagar"
+      },
+      "pet_last_fed": {
+        "name": "{pet} senast matad"
+      },
+      "pet_last_walk": {
+        "name": "{pet} senast ute"
       }
     },
     "binary_sensor": {
@@ -101,6 +107,9 @@
       },
       "help_call": {
         "name": "Ropa på hjälp"
+      },
+      "pet_on_lead": {
+        "name": "{pet} i koppel"
       }
     },
     "todo": {
@@ -117,6 +126,14 @@
       },
       "essensplan": {
         "name": "Alltagshub Matsedel"
+      }
+    },
+    "button": {
+      "pet_fed": {
+        "name": "{pet} matad"
+      },
+      "pet_walked": {
+        "name": "{pet} har varit ute"
       }
     }
   },
@@ -264,6 +281,28 @@
         "person": {
           "name": "Person",
           "description": "Namn eller personentitet för den som behöver hjälp."
+        }
+      }
+    },
+    "log_pet": {
+      "name": "Anteckna skötsel",
+      "description": "Antecknar att ett djur har matats, varit ute eller fått sin medicin. Samma sak antecknas inte två gånger inom tjugo minuter.",
+      "fields": {
+        "pet": {
+          "name": "Husdjur",
+          "description": "Namn som i Alltagshub."
+        },
+        "kind": {
+          "name": "Vad",
+          "description": "Vad som gjordes."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Valfritt: vem som gjorde det."
+        },
+        "note": {
+          "name": "Anteckning",
+          "description": "Valfri kort anteckning."
         }
       }
     }

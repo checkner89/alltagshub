@@ -2,6 +2,26 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.90.3
+
+Pets get a page of their own. Everybody sees whether food and walks are done, what is coming up at the vet, how long the food lasts and when the dog is in heat.
+
+### New
+
+- **Pets:** One profile per animal with photo, fixed times for food, walks and pills, and one tap to tick them off. Everybody sees who did it. If there was food in the last three hours already, Alltagshub asks first. Switch it on under Settings, Modules.
+- **Pets:** A small tracker for the heat of a female dog. It shows the day and the rough fertile days, estimates the next one and reminds you of warning signs in the weeks after. Start page, wall display and child view say to keep her on the lead. It is an estimate and not suitable for preventing a pregnancy.
+- **Pets:** Vaccination, worming, tick protection and vet visits with reminders, and the weight over time.
+- **Pets:** The food stock says how many days it lasts and can put new food on the shopping list by itself.
+- **Pets:** A card for the sitter with food, habits, vet and your number, to share, copy or print. You choose what goes on it.
+- **Pets:** Costs per year for food, vet, insurance and accessories.
+- **Pets:** Bring in pets from the inventory or from your own private family area. The original stays as it is.
+- **Start page, Wall display and Child view:** A new Pets card with the duties of today.
+- **Home Assistant:** Buttons, sensors, the action `log_pet` and an event for every pet. A button by the door can record a walk, a sensor on the cupboard a feeding.
+
+### Under the hood
+
+- New tests for the pet rules, the entities and the page. New texts in all nine languages. The pictures in the guides show the new page.
+
 ## 0.90.2
 
 The cycle diary is easier to understand, stays where you tap and copes better with cycles of different length. You can bring in your data from other apps and delete parts of it.

@@ -323,6 +323,14 @@ Align the shopping mode button with the top of the list selector even when the s
 - Rows with a text button beside the dots wrap the button below the text at 360 px and less.
 - Text from the server that is not user content goes through a translation, for example the name of a task without a person.
 
+## Pets
+
+- One profile per pet: photo or paw (`.pet-photo`, round 32 px in lists, 72 px with a 22 px radius in the profile), name, one line of facts, then four tabs at most.
+- Duties of the day use the same row everywhere (`dutyRow`): time, what, amount, one button. Who did it and when replaces the button's reason, and "Undo" stays next to it.
+- The lead note (`.pet-leash`, on the wall `.wall-leash`) is calm: soft cycle colour, no alert role, one sentence. It never names the heat to children or on the wall.
+- Heat reuses the ring, the question with Today, Yesterday and Another day, and the tiles of the cycle diary. No second set of colours.
+- Forms with several equal rows (`.pet-plan`) keep the kind on top with the remove button beside it, and the short fields two by two below.
+
 ## Personal pages: medicines, cycle diary and to-do lists
 
 - These pages share `.care-view`: 24 px between blocks, 16 px card padding, one main button in the title row, rare actions in the three-dot menu.

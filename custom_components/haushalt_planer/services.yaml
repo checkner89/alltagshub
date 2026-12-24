@@ -13,6 +13,31 @@ log_care:
             - diaper_dirty
             - diaper_mixed
             - care
+log_pet:
+  fields:
+    pet:
+      required: true
+      example: Luna
+      selector:
+        text:
+    kind:
+      required: true
+      selector:
+        select:
+          options:
+            - food
+            - walk
+            - medicine
+            - other
+    person:
+      required: false
+      example: Alex
+      selector:
+        text:
+    note:
+      required: false
+      selector:
+        text:
 complete_task:
   fields:
     task:

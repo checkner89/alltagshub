@@ -5,13 +5,15 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util, slugify
-from . import care,links
+from . import care,links,pets
 from .entity import CARE_SIGNAL, HouseholdMetric
 from .metrics import BINARY_DEFS
+from .pet_entities import PetEntity,follow
 
 async def async_setup_entry(hass,entry,async_add_entities):
     rt=hass.data['haushalt_planer']
     async_add_entities([HouseholdBinarySensor(rt,entry,*definition) for definition in BINARY_DEFS])
+    follow(hass,entry,rt,'binary_sensor',async_add_entities,lambda pet:[OnLead] if pets.can_season(pet) else [])
     shown=set()
     @callback
     def rooms_changed():
@@ -41,6 +43,15 @@ class HouseholdBinarySensor(HouseholdMetric,BinarySensorEntity):
     @property
     def is_on(self):
         return self.metric_value
+
+class OnLead(PetEntity,BinarySensorEntity):
+    """On while the dog is in heat and should stay on the lead."""
+    domain='binary_sensor'; key='pet_on_lead'
+    _attr_icon='mdi:dog-service'
+    @property
+    def is_on(self):
+        pet=self.pet; heat=pets.heat_view(pet,dt_util.now().date()) if pet else None
+        return bool(heat and heat['now'] and heat['now']['leash'])
 
 class HelpCall(BinarySensorEntity):
     """On while somebody called for help and nobody answered yet, here or in a connected household."""

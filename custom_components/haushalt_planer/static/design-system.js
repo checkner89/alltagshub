@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.90.2';
+import {PREMIUM_CSS} from './premium-design.js?v=0.90.3';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -80,6 +80,7 @@ export const NAV_ICON_PATHS=Object.freeze({
   "inventory": "M3 7l9-4 9 4-9 4zm0 0v10l9 4 9-4V7m-9 4v10M7.5 5l9 4",
   "medicine": "M9.5 4.5a4.2 4.2 0 0 1 6 0l4 4a4.2 4.2 0 0 1-6 6l-4-4a4.2 4.2 0 0 1 0-6M11.5 12.5l4-4M8.5 13.5l-3 3a3.5 3.5 0 0 0 5 5l3-3",
   "cycle": "M12 4a8 8 0 1 0 8 8M20 5v5h-5M12 8.5c1.8 2 2.7 3.3 2.7 4.5a2.7 2.7 0 0 1-5.4 0c0-1.2.9-2.5 2.7-4.5",
+  "pets": "M12 12.500c-2.600 0-5 2.500-5 4.900 0 1.700 1.300 2.600 2.700 2.400.9-.1 1.500-.4 2.300-.4s1.400.3 2.300.4c1.400.2 2.700-.7 2.700-2.400 0-2.400-2.400-4.900-5-4.900ZM4.7 9a1.500 2 0 1 0 0 4 1.500 2 0 1 0 0-4ZM9.2 4.2a1.500 2 0 1 0 0 4 1.500 2 0 1 0 0-4ZM14.8 4.2a1.500 2 0 1 0 0 4 1.500 2 0 1 0 0-4ZM19.3 9a1.500 2 0 1 0 0 4 1.500 2 0 1 0 0-4Z",
   "messages": "M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5",
   "connected": "M2 11l5-4 5 4v8H2zM12 19h10v-8l-5-4-2.500 2M7 19v-4",
   "todos": "M5 3h14v18H5zM8.5 8.5l1 1 2-2M14 8.5h2M8.5 14.5l1 1 2-2M14 14.5h2",

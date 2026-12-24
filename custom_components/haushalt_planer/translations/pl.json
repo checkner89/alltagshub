@@ -69,6 +69,12 @@
       },
       "warranties_30d": {
         "name": "Alltagshub Gwarancje w ciągu 30 dni"
+      },
+      "pet_last_fed": {
+        "name": "{pet} ostatnie karmienie"
+      },
+      "pet_last_walk": {
+        "name": "{pet} ostatni spacer"
       }
     },
     "binary_sensor": {
@@ -101,6 +107,9 @@
       },
       "help_call": {
         "name": "Wezwij pomoc"
+      },
+      "pet_on_lead": {
+        "name": "{pet} na smyczy"
       }
     },
     "todo": {
@@ -117,6 +126,14 @@
       },
       "essensplan": {
         "name": "Alltagshub Plan posiłków"
+      }
+    },
+    "button": {
+      "pet_fed": {
+        "name": "{pet} nakarmiony"
+      },
+      "pet_walked": {
+        "name": "{pet} po spacerze"
       }
     }
   },
@@ -264,6 +281,28 @@
         "person": {
           "name": "Osoba",
           "description": "Imię lub encja osoby, która potrzebuje pomocy."
+        }
+      }
+    },
+    "log_pet": {
+      "name": "Zapisz opiekę",
+      "description": "Zapisuje, że zwierzę zostało nakarmione, było na spacerze lub dostało lek. To samo nie jest zapisywane dwa razy w ciągu dwudziestu minut.",
+      "fields": {
+        "pet": {
+          "name": "Zwierzę",
+          "description": "Imię jak w Alltagshub."
+        },
+        "kind": {
+          "name": "Co",
+          "description": "Co zostało zrobione."
+        },
+        "person": {
+          "name": "Osoba",
+          "description": "Opcjonalnie: kto to zrobił."
+        },
+        "note": {
+          "name": "Notatka",
+          "description": "Opcjonalna krótka notatka."
         }
       }
     }

@@ -2,10 +2,23 @@
 from homeassistant.components.sensor import SensorEntity,SensorDeviceClass,SensorStateClass
 from .entity import HouseholdMetric
 from .metrics import SENSOR_DEFS
+from .pet_entities import PetTime,follow,walks
 
 async def async_setup_entry(hass,entry,async_add_entities):
     rt=hass.data['haushalt_planer']
     async_add_entities([HouseholdSensor(rt,entry,*definition) for definition in SENSOR_DEFS])
+    follow(hass,entry,rt,'sensor',async_add_entities,lambda pet:[LastFed,*([LastWalk] if walks(pet) else [])])
+
+class LastFed(PetTime,SensorEntity):
+    key='pet_last_fed'
+    _attr_device_class=SensorDeviceClass.TIMESTAMP
+    _attr_icon='mdi:food-drumstick'
+
+class LastWalk(PetTime,SensorEntity):
+    key='pet_last_walk'
+    kind='walk'
+    _attr_device_class=SensorDeviceClass.TIMESTAMP
+    _attr_icon='mdi:dog-side'
 
 class HouseholdSensor(HouseholdMetric,SensorEntity):
     def __init__(self,rt,entry,key,slug,icon,state_class):

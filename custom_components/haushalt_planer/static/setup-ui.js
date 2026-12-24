@@ -1,6 +1,6 @@
-import {movingBlock,movingSources} from './moving-ui.js?v=0.90.2';
-import {holidayRegions} from './holiday-regions.js?v=0.90.2';
-import {startFirstSteps} from './first-steps.js?v=0.90.2';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.90.3';
+import {holidayRegions} from './holiday-regions.js?v=0.90.3';
+import {startFirstSteps} from './first-steps.js?v=0.90.3';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".
@@ -28,6 +28,7 @@ const MODULES=[
  ['family',['family_enabled'],'Familie','Family','Schule, Termine, Taschengeld und Ziele','School, events, pocket money and goals',false],
  ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
  ['medicine',['medicine_enabled'],'Medikamente','Medicines','Erinnerung, Vorrat und wer was wann gegeben hat','Reminders, stock and who gave what and when',false],
+ ['pets',['pets_enabled'],'Haustiere','Pets','Füttern, Gassi, Läufigkeit, Gesundheit, Futtervorrat und Kosten','Feeding, walks, heat, health, food stock and costs',false],
  ['todos',['todos_enabled'],'Eigene To-do-Listen','Personal to-do lists','Für Arbeit und Privates, nur für dich sichtbar','For work and private things, only you see them',false],
  ['messages',['messages_enabled'],'Nachrichten','Messages','Kurze Absprachen im Haushalt, ohne fremden Dienst','Quick arrangements in the household, without another service',false],
  ['connected',['connected_enabled'],'Verbundene Haushalte','Connected households','Medikamente, Termine und Betreuungsplan mit einem anderen Alltagshub teilen','Share medicines, appointments and the care plan with another Alltagshub',false],
