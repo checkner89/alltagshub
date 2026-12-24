@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.90.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -814,7 +814,7 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 ### Pets
 
-The **Pets** page shows the whole household whether food and walks are done, what is coming up and how long the food lasts. Turn on **Pets** under **Settings → General → Household → Modules & time tracking** and save. Or search the settings for “dog”. Then open **Pets** in the menu and create a profile with **+ Pet**. Only the name is required. A photo is made smaller on your device before it is stored.
+The **Pets** page shows the whole household whether food and walks are done, what is coming up and how long the food lasts. Turn on **Pets** under **Settings → General → Household → Modules & time tracking** and save. Or search the settings for “dog”. Then open **Pets** in the menu and create a profile with **+ Pet**. Only the name is required. You can add a photo at any time: in the profile tap the picture with the small camera. It is saved at once. To remove it, open **⋯ → Edit profile**. The photo is made smaller on your device before it is stored.
 
 ![Pets with the fixed times of today](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets.png)
 
@@ -822,7 +822,7 @@ The **Pets** page shows the whole household whether food and walks are done, wha
 
 **Food stock:** Enter how much is eaten per day and how much there is. Then it says, for example, “Lasts for: 6 days”. If you like, the food goes on the shopping list by itself when it runs low. **New pack** fills up the stock and, with a price, counts towards the costs right away.
 
-**Heat cycle:** This area is there for female dogs that are not neutered. Tap **The heat has started** and choose Today, Yesterday or another day. You then see which day it is and when the fertile days are, roughly. The start page, the wall display and the child view say **Please keep on the lead**, so that those who only take her out quickly know it too. You can hide the note on your own device. Bleeding, behaviour and a note can be kept for every day, nothing is required. If you enter **Accepts males**, Alltagshub counts the fertile days from that day.
+**Heat cycle:** This area is there for female dogs that are not neutered. Tap **The heat has started** and choose Today, Yesterday or another day. You then see which day it is and when the fertile days are, roughly. The start page, the wall display and the child view say **Please keep on the lead**, so that those who only take her out quickly know it too. You can hide the note on your own device. Bleeding, signs and a note can be kept for every day, nothing is required. If you enter **Accepts males**, Alltagshub counts the fertile days from that day.
 
 ![Heat with day, fertile days and daily entry](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-heat.png)
 

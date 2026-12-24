@@ -329,6 +329,9 @@ Align the shopping mode button with the top of the list selector even when the s
 - Duties of the day use the same row everywhere (`dutyRow`): time, what, amount, one button. Who did it and when replaces the button's reason, and "Undo" stays next to it.
 - The lead note (`.pet-leash`, on the wall `.wall-leash`) is calm: soft cycle colour, no alert role, one sentence. It never names the heat to children or on the wall.
 - Heat reuses the ring, the question with Today, Yesterday and Another day, and the tiles of the cycle diary. No second set of colours.
+- The picture in the profile (`.pet-face`) is the button for the photo, with a small camera badge. A photo is saved at once.
+- Answers and starting points fill whole rows of equal width (`.pet-level` three columns, `.pet-start` two columns). The last one takes the rest of its row.
+- Explanations that open (`.pet-how`) sit in a card like everything else, and links use the accent colour with a 44 px target.
 - Forms with several equal rows (`.pet-plan`) keep the kind on top with the remove button beside it, and the short fields two by two below.
 
 ## Personal pages: medicines, cycle diary and to-do lists

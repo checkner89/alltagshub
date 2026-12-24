@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.90.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.90.5 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -814,7 +814,7 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 ### Haustiere
 
-Die Seite **Haustiere** zeigt dem ganzen Haushalt, ob Futter und Gassi erledigt sind, was bald ansteht und wie lange das Futter reicht. Schalte unter **Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung** **Haustiere** ein und speichere. Oder suche in den Einstellungen nach „Hund“. Öffne danach im Menü **Haustiere** und lege mit **+ Haustier** ein Profil an. Pflicht ist nur der Name. Ein Foto wird auf deinem Gerät verkleinert, bevor es gespeichert wird.
+Die Seite **Haustiere** zeigt dem ganzen Haushalt, ob Futter und Gassi erledigt sind, was bald ansteht und wie lange das Futter reicht. Schalte unter **Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung** **Haustiere** ein und speichere. Oder suche in den Einstellungen nach „Hund“. Öffne danach im Menü **Haustiere** und lege mit **+ Haustier** ein Profil an. Pflicht ist nur der Name. Ein Foto kannst du jederzeit ergänzen: Tippe im Profil auf das Bild mit der kleinen Kamera. Es wird sofort gespeichert. Entfernen kannst du es unter **⋯ → Profil bearbeiten**. Das Foto wird auf deinem Gerät verkleinert, bevor es gespeichert wird.
 
 ![Haustiere mit den festen Zeiten von heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets.png)
 
@@ -822,7 +822,7 @@ Die Seite **Haustiere** zeigt dem ganzen Haushalt, ob Futter und Gassi erledigt 
 
 **Futtervorrat:** Trage ein, wie viel am Tag gefressen wird und wie viel da ist. Dann steht dort zum Beispiel „Reicht noch: 6 Tage“. Auf Wunsch kommt das Futter von selbst auf die Einkaufsliste, wenn es knapp wird. **Neue Packung** füllt den Vorrat auf und zählt mit Preis gleich bei den Kosten mit.
 
-**Läufigkeit:** Diesen Bereich gibt es für Hündinnen, die nicht kastriert sind. Tippe auf **Läufigkeit hat begonnen** und wähle Heute, Gestern oder einen anderen Tag. Dann siehst du, welcher Tag heute ist und wann die Stehtage ungefähr sind. Auf der Startseite, am Wanddisplay und in der Kinderansicht steht **Bitte an der Leine lassen**, damit es auch die wissen, die nur schnell mit ihr rausgehen. Auf dem eigenen Gerät lässt sich der Hinweis ausblenden. Blutung, Verhalten und eine Notiz kannst du für jeden Tag festhalten, nichts davon ist Pflicht. Trägst du **Lässt Rüden zu** ein, rechnet Alltagshub die Stehtage ab diesem Tag.
+**Läufigkeit:** Diesen Bereich gibt es für Hündinnen, die nicht kastriert sind. Tippe auf **Läufigkeit hat begonnen** und wähle Heute, Gestern oder einen anderen Tag. Dann siehst du, welcher Tag heute ist und wann die Stehtage ungefähr sind. Auf der Startseite, am Wanddisplay und in der Kinderansicht steht **Bitte an der Leine lassen**, damit es auch die wissen, die nur schnell mit ihr rausgehen. Auf dem eigenen Gerät lässt sich der Hinweis ausblenden. Blutung, Anzeichen und eine Notiz kannst du für jeden Tag festhalten, nichts davon ist Pflicht. Trägst du **Lässt Rüden zu** ein, rechnet Alltagshub die Stehtage ab diesem Tag.
 
 ![Läufigkeit mit Tag, Stehtagen und Tageseintrag](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets-heat.png)
 

@@ -2,6 +2,23 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.90.5
+
+The pets page gets tidier, and a photo can be added with one tap.
+
+### Improved
+
+- **Pets:** Tap the picture in the profile to add or change the photo. It is saved at once. Before, this was hidden in the menu under Edit profile.
+- **Pets:** The buttons for the first vaccination, worming and other appointments are the same width. The answers for bleeding fill whole rows, and the list below is now called Signs.
+
+### Fixed
+
+- **Pets:** The explanation of how Alltagshub calculates sits in a card. The arrow no longer sticks out, and links have the right colour.
+
+### Under the hood
+
+- Choosing a photo is tested in the browser and with Home Assistant, also when the page is drawn again in the meantime.
+
 ## 0.90.4
 
 The pets page can now be switched on in the settings. In 0.90.3 its switch was missing.

@@ -2,6 +2,23 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.90.5
+
+Die Seite Haustiere ist aufgeräumter, und ein Foto ist mit einem Tipp hinzugefügt.
+
+### Verbessert
+
+- **Haustiere:** Tippe im Profil auf das Bild, um ein Foto hinzuzufügen oder zu ändern. Es wird sofort gespeichert. Vorher war das im Menü unter Profil bearbeiten versteckt.
+- **Haustiere:** Die Knöpfe für die erste Impfung, Wurmkur und andere Termine sind gleich breit. Die Antworten zur Blutung füllen ganze Reihen, und die Liste darunter heißt jetzt Anzeichen.
+
+### Behoben
+
+- **Haustiere:** Die Erklärung, wie Alltagshub rechnet, steht in einer Karte. Der Pfeil ragt nicht mehr heraus, und Links haben die richtige Farbe.
+
+### Technisches
+
+- Die Auswahl eines Fotos ist im Browser und mit Home Assistant getestet, auch wenn die Seite zwischendurch neu gezeichnet wird.
+
 ## 0.90.4
 
 Die Seite Haustiere lässt sich jetzt in den Einstellungen einschalten. In 0.90.3 fehlte der Schalter.

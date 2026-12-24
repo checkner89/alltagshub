@@ -37,7 +37,7 @@ from .push_texts import tx
 
 _LOGGER=logging.getLogger(__name__)
 PATH='/api/haushalt_planer/link'
-VERSION='0.90.4'
+VERSION='0.90.5'
 WAITS=(5,15,60,300)
 MAX_GUESTS=20
 HELLO_SECONDS=10

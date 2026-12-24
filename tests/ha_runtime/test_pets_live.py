@@ -36,6 +36,12 @@ async def test_pets_from_the_page_to_home_assistant(hass,hass_ws_client,hass_adm
     hass.states.async_set('binary_sensor.cupboard','unavailable'); await hass.async_block_till_done(); hass.states.async_set('binary_sensor.cupboard','on'); await hass.async_block_till_done(); assert len(rt['data']['pets'][0]['log'])==2
     hass.states.async_set('binary_sensor.cupboard','off',{'friendly_name':'Cupboard'}); hass.states.async_set('binary_sensor.cupboard','on',{'friendly_name':'Cupboard'}); await hass.async_block_till_done()
     assert rt['data']['pets'][0]['log'][-1]['by']=='Cupboard'
+    # A photo added later. It is stored small, and everything else in the profile stays.
+    import base64,io
+    from PIL import Image
+    shot=io.BytesIO(); Image.effect_noise((256,256),80).convert('RGB').save(shot,format='JPEG',quality=85); now=rt['data']['pets'][0]
+    seen=await alex_calls('change',action='pet_edit',id=luna['id'],version=now['version'],photo=base64.b64encode(shot.getvalue()).decode(),**{k:now[k] for k in ('name','species','breed','sex','neutered','birthday','interval_months','archived','card')}); assert seen['success'],seen
+    kept=seen['result']['pets'][0]; assert Image.open(io.BytesIO(base64.b64decode(kept['photo']))).size==(128,128) and len(kept['photo'])<=90000 and kept['heat']['now'] and kept['name']=='Luna'
     # Food runs low: it goes on the shopping list by itself, and the chosen person hears about it once.
     assert (await alex_calls('change',action='pet_remind',id=luna['id'],remind={'people':['erna']}))['success']
     assert (await alex_calls('change',action='pet_food_save',id=luna['id'],food={'name':'Dry food','per_day':300,'pack':12000,'auto':True},stock=600))['result']['shopping'][0]['name']=='Dry food'

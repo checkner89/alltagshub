@@ -4,7 +4,7 @@
 // including texts that are added later by modules. Dictionaries live in i18n-<lang>.js.
 // User content stays untouched unless it is exactly a known interface phrase.
 
-import {priced,unpriced} from './money.js?v=0.90.4';
+import {priced,unpriced} from './money.js?v=0.90.5';
 export const EXTRA_LANGUAGES=['fr','nl','pl','da','es','it','sv'];
 
 export function uiLanguage(hass){

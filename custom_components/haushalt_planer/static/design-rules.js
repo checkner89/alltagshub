@@ -1338,7 +1338,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.90.4 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.90.5 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1496,7 +1496,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.90.4: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.90.5: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2140,7 +2140,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.90.4: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.90.5: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2491,6 +2491,9 @@ export const PETS_CSS=String.raw`
 :host main .pet-photo svg{width:68%;height:68%}
 :host main .pet-photo>span{font-size:18px;line-height:1}
 :host main .pet-photo.is-large{width:72px;height:72px;border-radius:22px}
+:host main .pet-face:not(#x#y){position:relative;flex:none;width:72px;height:72px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:22px;background:transparent;box-shadow:none}
+:host main .pet-face-badge{position:absolute;inset-block-end:-6px;inset-inline-end:-6px;display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;border:2px solid var(--surface);border-radius:50%;background:var(--accent);color:var(--onaccent,#fff)}
+:host main .pet-face-badge svg{width:15px;height:15px}
 :host main .pet-hero{display:flex;align-items:center;gap:12px 16px;padding:16px;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface)}
 :host main .pet-facts>span{display:inline-block;max-width:100%}
 :host main .pet-hero h2:not(#x#y){margin:0;font-size:22px;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -2509,6 +2512,15 @@ export const PETS_CSS=String.raw`
 :host main .pets-view .care-section>.cyc-ask>button:not(.cyc-quiet){justify-self:start}
 :host main .pets-view .care-section>p:not(.caption):not(.error):not(#x#y){margin:4px 0;font-size:14px;line-height:1.5}
 :host main .pets-view .care-section>.care-chips{margin:8px 0}
+:host main .pets-view .pet-level{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+:host main .pets-view .pet-level>button:not(#x#y){min-width:0;margin:0;padding-inline:8px}
+:host main .pets-view .pet-level>button:last-child:not(#x#y){grid-column:span 2}
+:host main .pets-view .pet-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+:host main .pets-view .pet-start>button:not(#x#y){min-width:0;margin:0;padding-inline:8px}
+:host main .pets-view .pet-start>button:last-child:nth-child(odd):not(#x#y){grid-column:1/-1}
+:host main .pets-view :is(.care-section,.cyc-entry) a:not(#x#y){display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:14px;font-weight:600;text-underline-offset:3px}
+:host main .pets-view .pet-how:not(#x#y){padding-block:8px}
+:host main .pets-view .pet-how .care-hint:not(#x#y){margin:0;font-size:14px;line-height:1.5}
 :host main .pets-view .pet-form:not(#x#y){display:grid;gap:12px;align-items:stretch}
 :host main .pets-view .pet-form>.care-chips>button:not(#x#y){background:var(--surface)}
 :host main .pets-view :is(.care-fields,.care-given) textarea:not(#x#y){width:100%;box-sizing:border-box;min-height:88px;margin:6px 0 0}
@@ -2630,7 +2642,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.90.4 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.90.5 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
