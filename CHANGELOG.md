@@ -2,6 +2,22 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.90.4
+
+The pets page can now be switched on in the settings. In 0.90.3 its switch was missing.
+
+### Improved
+
+- **Settings:** The search also finds areas that are switched off, for example with "dog", "pills" or "chat", and takes you straight to the switch.
+
+### Fixed
+
+- **Pets:** The switch was missing under Settings, Modules & time tracking. It is there now.
+
+### Under the hood
+
+- A new test takes the whole way through the settings and checks that every area has its switch.
+
 ## 0.90.3
 
 Pets get a page of their own. Everybody sees whether food and walks are done, what is coming up at the vet, how long the food lasts and when the dog is in heat.

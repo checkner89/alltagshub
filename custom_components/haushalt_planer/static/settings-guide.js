@@ -112,7 +112,11 @@ function search(p,t,anchor){
   const b=el('button','settings-result');b.type='button';b.append(el('strong','',title),el('small','',path));b.dataset.words=plain(words);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!p.busy)open(p,page,group,field)});list.append(b);
  };
  for(const [group,field,de,en,words,needs] of ENTRIES){
-  if(needs&&prefs[needs]!==true&&!(needs==='shopping_enabled'&&prefs[needs]!==false))continue;
+  if(needs&&prefs[needs]!==true&&!(needs==='shopping_enabled'&&prefs[needs]!==false)){
+   // A switched off module is found as well and leads to its switch.
+   if(group[0]==='@')add('general','modules',t(de,en),t('Ausgeschaltet · Hier einschalten','Switched off · Switch it on here'),de+' '+en+' '+words,'[data-pref="'+needs+'"]');
+   continue;
+  }
   if(group[0]==='@'){add(group.slice(1),'',t(de,en),t(...(PAGES[group.slice(1)]||OTHER[group.slice(1)])),de+' '+en+' '+words,'');continue}
   const g=GROUPS.find(x=>x[0]===group);add(g?g[1]:'general',group,t(de,en),g?t(g[2],g[3]):t(...PAGES.general),de+' '+en+' '+words,field);
  }

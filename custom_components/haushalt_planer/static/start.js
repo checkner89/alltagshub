@@ -1,8 +1,8 @@
 // Home Assistant loads this small file with its own start. It fetches Alltagshub at the same time instead of
 // afterwards. On other pages only devices that use Alltagshub get a new version, once and in the background.
-import {askEarly,download,watchVersion} from './early-data.js?v=0.90.3';
+import {askEarly,download,watchVersion} from './early-data.js?v=0.90.4';
 const FILES={de:[],en:[]}/* filled in by the server, see frontend_files.py */;
-const VERSION='0.90.3',KEY='alltagshub-start',win=window;
+const VERSION='0.90.4',KEY='alltagshub-start',win=window;
 const read=key=>{try{return JSON.parse(win.localStorage.getItem(key))}catch{return null}};
 const used=read(KEY),here=/^\/haushalt_planer(\/|$)/.test(win.location.pathname);
 const language=String(read('selectedLanguage')||used?.lang||win.navigator.language).toLowerCase().startsWith('de')?'de':'en';

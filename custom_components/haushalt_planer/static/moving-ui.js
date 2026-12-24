@@ -1,8 +1,8 @@
 // Moving house from another household app: look at what it left in Home Assistant, choose what
 // comes over, then take it over in one step. The other app and its data stay as they are.
-import {serverMessage} from './server-messages.js?v=0.90.3';
-import {scopeOf} from './own-page.js?v=0.90.3';
-import {el,button} from './wall-widgets.js?v=0.90.3';
+import {serverMessage} from './server-messages.js?v=0.90.4';
+import {scopeOf} from './own-page.js?v=0.90.4';
+import {el,button} from './wall-widgets.js?v=0.90.4';
 
 const records=new WeakMap();
 const own=n=>{n.dataset.noI18n='';return n};

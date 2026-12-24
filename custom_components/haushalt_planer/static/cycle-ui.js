@@ -1,14 +1,14 @@
 // Cycle diary: calendar, daily entry, evaluation, sharing in parts and settings.
 // The data has its own endpoint and stays in memory only: never in localStorage, never in the
 // household snapshot. Every date in the future is an estimate and is shown as one.
-import {serverMessage} from './server-messages.js?v=0.90.3';
-import {displayDate} from './design-system.js?v=0.90.3';
-import {fuelChart,fuelTable} from './fuel-chart.js?v=0.90.3';
-import {loadDictionary,uiLanguage} from './i18n.js?v=0.90.3';
-import {rowMenu} from './menu-ui.js?v=0.90.3';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.3';
-import {el,button} from './wall-widgets.js?v=0.90.3';
-import {Found,readFile,readText} from './cycle-import.js?v=0.90.3';
+import {serverMessage} from './server-messages.js?v=0.90.4';
+import {displayDate} from './design-system.js?v=0.90.4';
+import {fuelChart,fuelTable} from './fuel-chart.js?v=0.90.4';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.90.4';
+import {rowMenu} from './menu-ui.js?v=0.90.4';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.4';
+import {el,button} from './wall-widgets.js?v=0.90.4';
+import {Found,readFile,readText} from './cycle-import.js?v=0.90.4';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=120000;
 const on=p=>p.data?.preferences?.cycle_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;

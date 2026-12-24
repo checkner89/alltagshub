@@ -1,8 +1,8 @@
 // Start again at zero with Hubits and reward points. Tasks, statistics, badges and rewards stay, and
 // the server only keeps a mark, so a reset can be taken back.
-import {serverMessage} from './server-messages.js?v=0.90.3';
-import {displayDate} from './design-system.js?v=0.90.3';
-import {el,button} from './wall-widgets.js?v=0.90.3';
+import {serverMessage} from './server-messages.js?v=0.90.4';
+import {displayDate} from './design-system.js?v=0.90.4';
+import {el,button} from './wall-widgets.js?v=0.90.4';
 
 const drafts=new WeakMap();
 export function bindPointsReset(p,t,host){
