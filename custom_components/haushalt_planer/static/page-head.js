@@ -7,6 +7,7 @@ const SKIP='.settings-pageintro,.calendar-pageintro,.private-focus-intro,.custom
 function pageHead(p,t){
  const root=p.shadowRoot,main=root?.querySelector('main');if(!main||p.activeDialog)return;
  const intro=main.querySelector(':scope>.pageintro,:scope>.organization-view>.pageintro,:scope>:is(.vehicles-view,.care-view)>.pageintro');
+ const title=intro?.querySelector('h2');if(title&&title.textContent.split(/[\s-]+/).some(word=>word.length>15))intro.dataset.longTitle='true';
  if(!intro||intro.matches(SKIP)||intro.querySelector(':scope>.page-actions'))return;
  // The switch between two related pages belongs under the title, not above it.
  const before=intro.previousElementSibling;if(before?.matches('section.segmented'))intro.after(before);

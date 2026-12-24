@@ -402,7 +402,7 @@ def ringing(store,now):
 
 
 def room_view(store,person,now,breaks=()):
-    room=store['rooms'].get(person)
+    room=store['rooms'].get(person) if isinstance(person,str) else None
     if room is None: raise ValueError('Für diese Person ist keine Anzeige eingerichtet.')
     today=now.date(); tomorrow=today+timedelta(days=1)
     return {'person':person,**{k:room[k] for k in ('style','sleep','winddown','help')},'eink':room.get('eink') is True,'messages_on':room.get('messages') is True,'wake_today':wake_time(room,today,breaks),'wake_tomorrow':wake_time(room,tomorrow,breaks),

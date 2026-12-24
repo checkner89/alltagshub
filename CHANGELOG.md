@@ -17,6 +17,8 @@ Connecting two homes is clearer and quicker, and a short gap in the connection n
 - **Connected households:** The page now says clearly that only the home that invites has to be reachable from outside, and that either of you can be the one. If yours has no address from outside, "Accept invitation" is suggested first.
 - **Buttons on the phone:** Buttons that belong together share one full row in medicines, lists, messages and connected households.
 - **No connection:** After waking up the phone, Alltagshub tries again by itself. If the connection stays away, a calm note says that you see the last known state.
+- **Tasks on the phone:** The text of an overdue task uses the full width, with "Catch up" below it.
+- **Messages:** The buttons in the page title look and behave like on every other page.
 
 ### Fixed
 
@@ -24,10 +26,14 @@ Connecting two homes is clearer and quicker, and a short gap in the connection n
 - **Call for help:** The card no longer shows two frames inside each other.
 - **Assist:** Questions such as "What's for dinner today" and "What's on the shopping list" are answered again. Home Assistant 2026.11 changed the way integrations register such sentences.
 - **Languages:** Around 100 texts that were still in English are now translated in French, Dutch, Polish, Danish, Spanish, Italian and Swedish, for example in setup, widget options and connected households.
+- **Tasks:** "Release" is in the three-dot menu of an overdue task again, not under "Catch up", and phones no longer show a drag handle that touch cannot use.
+- **Phone view:** Long page titles such as "Notifications" in other languages and names in the statistics no longer break inside a word.
 
 ### Under the hood
 
 - A new check finds texts that are missing in one of the other languages.
+- Rooms read the device list in the way Home Assistant asks for from 2027.9 on, so the warning in the log is gone.
+- Incomplete or malformed requests get a clear answer instead of an unknown error.
 
 ## 0.90.0
 

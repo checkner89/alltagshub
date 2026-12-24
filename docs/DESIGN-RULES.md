@@ -46,6 +46,7 @@ No other sizes. No hyphenation in buttons, labels or headings.
 
 - Keep recurring actions in the everyday module. Put infrequent configuration and external imports in settings; retain a direct settings shortcut where useful.
 - Place supermarket management in household settings and the aisle-order selector on the shopping list. Calendar source selection belongs in settings; personal selection remains available in device settings.
+- On phones, the text of an overdue task keeps the full row width. **Catch up** follows below on the right, everything else (person, day, swap, release) is in the three-dot menu. Drag handles only appear for a mouse or trackpad.
 - On phones, meal rows keep the title in a flexible column and allow action buttons to wrap at 44 px minimum touch size. Horizontal filter strips scroll rather than truncate labels.
 
 ## Fields
@@ -72,7 +73,7 @@ One format, made by `displayDate`, `displayMonth`, `displayDateTime` and `format
 
 ## Page header
 
-Every page uses the same header, built by `page-head.js`: title and one sentence left, then secondary actions, the page settings (gear) and the primary action last on the right. On phones a single action becomes a round 44 px icon button in the title line (plus or pencil, the text stays as its accessible name). Several actions form one row below the title. Actions and view options that are needed once in a while go into the "…" menu; an option that is switched on has a tick there. Two views of the same thing share one page and one menu entry with a segmented switch below the title, for example My tasks and All tasks.
+Every page uses the same header, built by `page-head.js`: title and one sentence left, then secondary actions, the page settings (gear) and the primary action last on the right. On phones a single action becomes a round 44 px icon button in the title line (plus or pencil, the text stays as its accessible name). Several actions form one row below the title. Actions and view options that are needed once in a while go into the "…" menu; an option that is switched on has a tick there. A title never breaks inside a word: titles with a word of more than 15 letters get 22 px on phones. Two views of the same thing share one page and one menu entry with a segmented switch below the title, for example My tasks and All tasks.
 
 - One primary action per page. Its label is a plus and the thing it creates, for example **+ Recipe** or **+ Reminder**.
 - Page switches such as Progress and Rewards sit below the header, never inside it.

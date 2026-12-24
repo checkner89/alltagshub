@@ -314,7 +314,7 @@ Open **Tasks → ⋯ → Plan tasks**. The **Planning rules** are there too, und
 
 **Overdue recurring tasks:** In the full task editor under scheduling, choose **When overdue**: **Keep open** (default), **Reschedule** (same person), **Redistribute** (an eligible person) or **Skip** (not counted as completed). Automatic rescheduling tries available, allowed days in the current week without duplicating an occurrence; when no safe slot is available, the task stays open. Manually adjusted occurrences are not automatically changed. One-time tasks and device-only triggers do not use automatic recovery. When the same task is due again, it replaces the older open occurrence, so "Sweep the stairs" never appears twice. The older one stays in the history as skipped and can be reactivated.
 
-**Task menus:** **Catch up** and **⋯** open a small menu next to the task, and the row stays where it is. A click elsewhere closes it. For overdue tasks, skipping lives only under **Catch up**, not twice in the **⋯** menu.
+**Task menus:** **Catch up** and **⋯** open a small menu next to the task, and the row stays where it is. A click elsewhere closes it. For overdue tasks, skipping lives only under **Catch up**, not twice in the **⋯** menu. Person, day, swapping and **Release** are under **⋯**.
 
 **Rooms:** Settings → General → Household → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms. For a task, select one or more rooms under Rooms (optional). The task is scheduled once and appears in filters for every selected room.
 

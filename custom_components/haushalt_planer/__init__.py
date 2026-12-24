@@ -1506,6 +1506,7 @@ async def ws_change(hass,connection,msg):
                 edit_occurrence(data,week,today,payload)
             else: raise ValueError('Unbekannte Aktion.')
         except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+        except (LookupError,ArithmeticError): connection.send_error(msg['id'],'invalid_input','Ungültige Eingabe.'); return
         from .challenges import reconcile_missions
         await hass.async_add_executor_job(reconcile_missions,data,today)
         data['revision']+=1
@@ -3521,6 +3522,7 @@ async def ws_wall(hass,connection,msg):
                 async with rt['wall_background_lock']:
                     added=await hass.async_add_executor_job(store.add,p.get('image')) if action=='background_add' else ''
                     if action=='background_delete':
+                        if not isinstance(p.get('id'),str): raise BackgroundError('image_missing')
                         if p.get('id') in used_backgrounds(rt['data'].get('settings',{})): raise BackgroundError('image_in_use')
                         await hass.async_add_executor_job(store.remove,p.get('id'))
                     result={'items':await hass.async_add_executor_job(store.list),**({'id':added} if added else {})}

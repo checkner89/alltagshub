@@ -797,6 +797,8 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
     await page.evaluate(()=>window.panel.openSettings('edit-general'));assert.equal(await verify(),hero);
     await page.setViewportSize({width:320,height:844});assert.equal(await verify(),hero);
     await page.evaluate(()=>{window.panel.draft=null;window.panel.tab='shopping';window.panel.render()});assert.equal(await verify(),hero);
+    // A title never breaks inside a word, however long the word is.
+    for(const width of [320,360,390,430]){await page.setViewportSize({width,height:844});for(const tab of ['people-view','notifications']){await page.evaluate(tab=>{const p=window.panel;p.tab=tab;p.render()},tab);const lines=await page.locator('main .pageintro h2').first().evaluate(h=>{const text=h.firstChild;return text.data.split(' ').map((word,i,all)=>{const at=all.slice(0,i).join(' ').length+(i?1:0),range=document.createRange();range.setStart(text,at);range.setEnd(text,at+word.length);return new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size})});assert.ok(lines.every(n=>n===1),tab+' '+width+' '+lines)}}
    }finally{await page.close()}
   }
  });
@@ -4404,6 +4406,11 @@ await test('0.83 live audit: task menus, greeting, catalog and header rows',asyn
    assert.equal(await options.locator('[data-action="skip"]').count(),0,'overdue rows skip through Catch up only');
    await page.locator('main h2').first().click();
    assert.equal(await options.evaluate(d=>d.open),false,'a click outside closes the menu');
+   // Giving a task back belongs behind the dots, not under Catch up, and the row does not grow for it.
+   assert.equal(await page.locator('main .task-overdue [data-action="release-task"]').count(),0);assert.equal(await options.locator('.task-menu [data-action="release-task"]').count(),1);
+   const wide=page.viewportSize();await page.setViewportSize({width:390,height:844});
+   const phone=await page.evaluate(()=>{const row=window.panel.shadowRoot.querySelector('main .task:has(>.task-overdue)'),box=x=>row.querySelector(x).getBoundingClientRect();return {row:row.clientWidth,text:box('.taskcheck').width,below:box('.task-overdue').top>=box('.taskcheck').bottom-1}});
+   assert.ok(phone.text>phone.row*.7&&phone.below,'the text of an overdue task keeps the width on phones: '+JSON.stringify(phone));await page.setViewportSize(wide);
    await route(page,'catalog');
    const text=await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-catalog-results]').innerText);
    assert.doesNotMatch(text,/Paper/,'past automatic pickups leave the catalog');
@@ -5115,7 +5122,7 @@ for(const target of ['fr','nl','pl','da','es','it','sv'])test(target+' connected
  }finally{await page.close()}
 });
 farPage('messages: conversation, photo, voice message and answer',async(page,lang,tr,last)=>{
- await connectedHousehold(page,lang);await route(page,'messages');const view=page.locator('.messages-view'),entry=view.locator('.chat-entry');await entry.first().waitFor();await noOverflow(page);await shoot(page,lang+'-messages');assert.equal(await entry.count(),4);
+ await connectedHousehold(page,lang);await route(page,'messages');const view=page.locator('.messages-view'),entry=view.locator('.chat-entry');await entry.first().waitFor();await noOverflow(page);assert.equal(await view.locator('.pageintro>.page-single button').count(),1);assert.equal(await view.locator('.pageintro>.page-more .row-more-list button').count(),2);await shoot(page,lang+'-messages');assert.equal(await entry.count(),4);
  await page.evaluate(()=>{const r=window.far.messages.rooms.find(x=>x.kind==='link'&&x.title.includes('Ruth'));window.panel.shadowRoot.querySelector('[data-chat-entry="'+r.id+'"]').click()});const photo=view.locator('.chat-photo');await photo.locator('img[src]').waitFor();await page.waitForFunction(()=>window.far.calls.some(x=>x.action==='seen'));
  for(const width of [320,1280,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}await shoot(page,lang+'-messages-chat');await page.setViewportSize({width:1280,height:900});await shoot(page,lang+'-messages-desktop');await page.setViewportSize({width:390,height:844});
  // Nothing hides behind the navigation at the bottom.

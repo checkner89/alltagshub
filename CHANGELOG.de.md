@@ -17,6 +17,8 @@ Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslüc
 - **Verbundene Haushalte:** Die Seite sagt jetzt klar, dass nur der Haushalt von außen erreichbar sein muss, der einlädt, und dass es egal ist, wer von euch das ist. Hat euer Zuhause keine Adresse von außen, wird „Einladung annehmen“ zuerst vorgeschlagen.
 - **Knöpfe auf dem Handy:** Knöpfe, die zusammengehören, teilen sich eine volle Zeile, bei Medikamenten, Listen, Nachrichten und verbundenen Haushalten.
 - **Keine Verbindung:** Nach dem Aufwecken des Handys versucht Alltagshub es von selbst noch einmal. Fehlt die Verbindung länger, sagt ein ruhiger Hinweis, dass ihr den letzten Stand seht.
+- **Aufgaben auf dem Handy:** Der Text einer überfälligen Aufgabe nutzt die volle Breite, „Nachholen“ steht darunter.
+- **Nachrichten:** Die Knöpfe im Seitentitel sehen aus und funktionieren wie auf allen anderen Seiten.
 
 ### Behoben
 
@@ -24,10 +26,14 @@ Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslüc
 - **Hilferuf:** Die Karte zeigt nicht mehr zwei Rahmen ineinander.
 - **Assist:** Fragen wie „Was gibt es heute zu essen?“ und „Was steht auf der Einkaufsliste?“ werden wieder beantwortet. Home Assistant 2026.11 hat geändert, wie Integrationen solche Sätze anmelden.
 - **Sprachen:** Rund 100 Texte, die noch auf Englisch waren, sind jetzt auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch übersetzt, zum Beispiel in der Einrichtung, bei Widget-Optionen und bei verbundenen Haushalten.
+- **Aufgaben:** „Freigeben“ steht bei überfälligen Aufgaben wieder im Drei-Punkte-Menü und nicht unter „Nachholen“. Auf dem Handy gibt es keinen Ziehgriff mehr, der sich mit dem Finger nicht nutzen lässt.
+- **Handyansicht:** Lange Seitentitel wie „Haushaltsmitglieder“ und Namen in den Statistiken brechen nicht mehr mitten im Wort um.
 
 ### Technisches
 
 - Eine neue Prüfung findet Texte, die in einer der anderen Sprachen fehlen.
+- Räume lesen die Geräteliste so, wie Home Assistant es ab 2027.9 verlangt. Die Warnung im Protokoll ist damit weg.
+- Unvollständige oder fehlerhafte Anfragen bekommen eine klare Antwort statt eines unbekannten Fehlers.
 
 ## 0.90.0
 

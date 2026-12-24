@@ -101,7 +101,7 @@ async def test_room_display_help_and_sensor(hass,hass_ws_client,hass_admin_user,
     assert sensor.state=='off'
     await tick(hass,freezer,DAY+' 08:00:00+00:00'); assert hass.states.get(sensor.entity_id).state=='on'
     events=[]; hass.bus.async_listen('alltagshub_help_requested',lambda e:events.append(e.data))
-    asked=(await call(action='help',person='erna'))['result']
+    asked=(await call(action='help',person='erna'))['result']; await hass.async_block_till_done()
     # Mia has no phone, and the display says who really got the message.
     assert asked['call']['sent']==['Alex'] and 'token' not in asked['call'] and events==[{'person':'Erna'}]
     again=await call(action='help',person='erna'); assert again['success'] and len(pushes['alex'])==1

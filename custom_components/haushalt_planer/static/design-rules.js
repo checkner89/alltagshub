@@ -1364,7 +1364,7 @@ export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-dropdown button.selected:not(#x):not(#y),:host nav.group-nav .nav-dropdown button[aria-current=page]:not(#x):not(#y){background:var(--accent-soft)!important;color:var(--accent)!important}
 :host :is(main,dialog) .task-options.task-overdue>summary:not(#x):not(#y){min-height:44px;padding:0 16px}
 :host main .task.r5-task>:is(.task-options,.draghandle,.actual-button,.claim-button){align-self:flex-start}
-:host main .task.r5-task .draghandle:not(#x){display:grid;place-items:center;width:28px;height:44px;line-height:1;color:var(--muted);cursor:grab}
+@media(hover:hover) and (pointer:fine){:host main .task.r5-task .draghandle:not(#x){display:grid;place-items:center;width:28px;height:44px;line-height:1;color:var(--muted);cursor:grab}}
 :host .studio-controls :is(.studio-grip,.studio-gear,.studio-remove):not(#x):not(#y){display:grid!important;place-items:center;flex:none;width:44px!important;min-width:44px!important;max-width:44px;height:44px!important;min-height:44px!important;max-height:44px;padding:0!important;line-height:1!important;aspect-ratio:1}
 :host .studio-controls :is(.studio-gear,.studio-remove):not(#x):not(#y){border-radius:50%!important}
 :host .studio-controls .studio-remove:not(#x):not(#y){font-size:18px}
@@ -1904,6 +1904,9 @@ export const POLISH088_CSS=String.raw`
 /* One page head everywhere (page-head.js): title and gear in the first line, actions behind the title or, on phones, below it. */
 :host main .pageintro:not(.settings-pageintro,.calendar-pageintro,.custom-page-hero,.private-focus-intro,[data-season-stage]):not(#x#y){display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 10px;min-height:44px;padding:8px 4px 4px!important}
 :host main .pageintro:not(.settings-pageintro,.custom-page-hero,.private-focus-intro) h2:not(#x#y){font-size:clamp(26px,2.4vw,30px);line-height:1.2;letter-spacing:-.01em;margin:0}
+/* A title never breaks inside a word. Very long words get one size less on phones. */
+:host main .pageintro:not(.custom-page-hero) h2:not(#x#y){overflow-wrap:break-word}
+@media(max-width:430px){:host main .pageintro[data-long-title] h2:not(#x#y#z){font-size:22px}}
 :host main .pageintro:has(>.page-actions)>:first-child:not(#x#y),:host main .pageintro:not(.settings-pageintro,.calendar-pageintro,.custom-page-hero):has(>.page-studio-actions)>:first-child:not(#x#y){flex:1 1 0;min-width:min-content;order:0}
 :host main .pageintro>.page-actions:not(#x#y){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;order:1;flex:0 1 auto;min-width:0;max-width:100%;margin:0}
 :host main .pageintro:not(.calendar-pageintro)>.page-studio-actions:not(#x#y){order:2;margin:0;align-self:center}
@@ -2278,12 +2281,17 @@ export const POLISH088_CSS=String.raw`
 :host dialog.experience-import-dialog .recipe-import-option>.import-options:not(#x){display:flex;align-items:center;gap:12px;min-height:44px;padding:0}
 :host dialog.experience-import-dialog .recipe-import-option>small:empty{display:none}
 :host main .task:has(>.task-overdue)>:is(.draghandle,.claim-button):not(#x#y){align-self:center}
-/* Overdue row that also needs a decision: the text keeps the full width on phones, the buttons follow on the right. */
+/* A name in the evaluation gets the whole line on phones, the numbers follow below it. */
+@media(max-width:480px){
+ :host main .insight-people .insight-row:not(#x#y){grid-template-columns:minmax(0,1fr);gap:4px}
+ :host main .insight-people .insight-row>:is(small,progress):not(#x#y){grid-column:auto;grid-row:auto;text-align:start}
+}
+/* Overdue row on phones: the text keeps the full width, the buttons follow on the right. */
 @media(max-width:600px){
- :host main .task:has(>.task-overdue):has(>.claim-button):not(#x#y){flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
- :host main .task:has(>.task-overdue):has(>.claim-button)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
- :host main .task:has(>.task-overdue):has(>.claim-button)>.task-overdue:not(#x#y){order:2}
- :host main .task:has(>.task-overdue):has(>.claim-button)>.claim-button:not(#x#y){order:3}
+ :host main .task:has(>.task-overdue):not(#x#y){flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
+ :host main .task:has(>.task-overdue)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
+ :host main .task:has(>.task-overdue)>.task-overdue:not(#x#y){order:2}
+ :host main .task:has(>.task-overdue)>.claim-button:not(#x#y){order:3}
 }
 :host main .calendar .calendar-view-toolbar .calendar-event-views>button .calendar-label-short:not(#x#y){font-size:12px!important}
 /* On the tinted card of today, events and meals stand on a plain surface. */
@@ -2471,7 +2479,6 @@ export const MESSAGES_CSS=String.raw`
 :host main .child-messages .chat-room{height:clamp(360px,70dvh,560px)}
 :host main[data-kid-theme] :is(.child-messages,.child-medicine){--ink:var(--kid-ink);--muted:var(--kid-muted);--surface:var(--kid-card);--accent:var(--kid-strong);--onaccent:var(--kid-onstrong);--accent-soft:color-mix(in srgb,var(--kid-strong) 14%,var(--kid-card));--line:color-mix(in srgb,var(--kid-ink) 16%,transparent);--control:var(--kid-muted);--page-card-radius:18px;color:var(--kid-ink)}
 @media(max-width:999px){:host main .messages-view:not(.child-messages):has(>.chat.has-room .chat-room)>.pageintro:not(#x#y#z#w){display:none!important}:host main .messages-view:not(.child-messages) .chat-room{height:clamp(420px,calc(100dvh - 176px),900px)}}
-@media(max-width:620px){:host main .messages-view>.pageintro>.head:not(#x#y#z){justify-content:flex-end}:host main .messages-view>.pageintro>.head>*{margin-inline-start:0!important}}
 @media(min-width:1000px){:host main .messages-view:not(.child-messages) .chat:has(>.chat-side){grid-template-columns:minmax(260px,340px) minmax(0,1fr);align-items:start}:host main .messages-view:not(.child-messages) .chat.has-room>.chat-side{display:block}:host main .messages-view:not(.child-messages) .chat>.chat-hint:not(#x#y){display:grid;place-items:center;min-height:320px;margin:0;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface);color:var(--muted)}:host main .messages-view:not(.child-messages) .chat-back:not(#x#y){display:none}}
 `;
 export const HOME089_CSS=String.raw`

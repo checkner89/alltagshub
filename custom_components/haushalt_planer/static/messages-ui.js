@@ -264,7 +264,9 @@ function chat(p,t,r){
 function tools(p,t,r){
  const go=mode=>()=>{if(!r.view?.person)return;r.mode=mode;r.error='';r.form=mode==='start'?{people:[],far:[],name:''}:mode==='prefs'?{...r.view.prefs,quick:r.view.prefs.quick.join('\n')}:null;redraw(p,r);p.shadowRoot.querySelector('.chat :is(input,button,textarea)')?.focus({preventScroll:true})};
  const search=button(p,t('Suchen','Search'),go('search')),prefs=button(p,t('Einstellungen','Settings'),go('prefs'));search.dataset.menuIcon='list';prefs.dataset.menuIcon='bell';
- return [button(p,t('+ Gespräch','+ Conversation'),go('start'),'active'),rowMenu(p,t('Weitere Aktionen','More actions'),[search,prefs])];
+ // The page head puts these two behind the dots, like on every other page.
+ search.dataset.pageMore=prefs.dataset.pageMore='true';
+ return [button(p,t('+ Gespräch','+ Conversation'),go('start'),'active'),search,prefs];
 }
 function render(p,t,main){
  const r=record(p);const view=el(p,'div',null,'care-view messages-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),text=el(p,'div');text.append(el(p,'h2',t('Nachrichten','Messages')),el(p,'p',''));head.append(...tools(p,t,r));intro.append(text,head);
