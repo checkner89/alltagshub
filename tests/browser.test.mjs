@@ -2521,7 +2521,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
     await field.fill(word);const hit=results.filter({hasText:de?'Ausgeschaltet · Hier einschalten':'Switched off · Switch it on here'}).first();await hit.click();
     await page.waitForFunction(k=>{const n=window.panel.shadowRoot.querySelector('[data-pref="'+k+'"]'),r=n?.closest('label').getBoundingClientRect();return n?.checkVisibility()&&r.bottom>0&&r.top<innerHeight},key+'_enabled');
    }
-   const pets=group.locator('label:has([data-pref="pets_enabled"])');assert.match(await pets.innerText(),de?/^Haustiere$/:/^Pets$/);await pets.click();
+   const pets=group.locator('label:has([data-pref="pets_enabled"])');assert.match((await pets.innerText()).trim(),de?/^Haustiere$/:/^Pets$/);await pets.click();
    assert.equal(await page.evaluate(()=>window.panel.draft.preferences.pets_enabled),true);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-action="save"]').click());await page.waitForFunction(()=>window.calls.some(v=>v.payload?.action==='configure'));
    assert.equal(await page.evaluate(()=>window.calls.find(v=>v.payload?.action==='configure').payload.preferences.pets_enabled),true);
