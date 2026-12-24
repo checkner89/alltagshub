@@ -1,12 +1,12 @@
 // Messages inside the household and with connected households. The data has its own endpoint, stays
 // in memory here and is redrawn in place, so that nobody loses the sentence they are writing.
-import {serverMessage} from './server-messages.js?v=0.90.0';
-import {displayDate} from './design-system.js?v=0.90.0';
-import {rowMenu} from './menu-ui.js?v=0.90.0';
-import {paintAvatar} from './person-photo.js?v=0.90.0';
-import {installOwnPage,scopeOf} from './own-page.js?v=0.90.0';
-import {el,button} from './wall-widgets.js?v=0.90.0';
-import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.90.0';
+import {serverMessage} from './server-messages.js?v=0.90.1';
+import {displayDate} from './design-system.js?v=0.90.1';
+import {rowMenu} from './menu-ui.js?v=0.90.1';
+import {paintAvatar} from './person-photo.js?v=0.90.1';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineText} from './own-page.js?v=0.90.1';
+import {el,button} from './wall-widgets.js?v=0.90.1';
+import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.90.1';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=30000,LIMIT=2000;
 const isChild=p=>p.data?.access?.role==='child';
@@ -38,10 +38,10 @@ function accept(p,r,x){
  r.view=x;r.at=Date.now();r.error='';if(r.room&&!x.rooms.some(y=>y.id===r.room)){r.room='';r.open=null}
 }
 export function loadMessages(p,force=false){
- const r=record(p);if(!messagesOn(p)||r.pending||!force&&Date.now()-r.at<TTL)return r.pending;
+ const r=record(p);if(!messagesOn(p)||r.pending||!readDue(p,r,TTL,force))return r.pending;
  const before=unreadCount(p),first=!r.view;
- r.pending=p.request('messages',r.room?{action:'open',room:r.room}:{action:'read'}).then(x=>{if(records.get(p)!==r)return;accept(p,r,x);refresh(p,r,first||before!==unreadCount(p))})
-  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=serverMessage(p,e);if(r.room&&!r.open)r.room='';refresh(p,r)}).finally(()=>{r.pending=null;if(r.again){r.again=false;loadMessages(p,true)}});
+ r.pending=p.request('messages',r.room?{action:'open',room:r.room}:{action:'read'}).then(x=>{if(records.get(p)!==r)return;readDone(r);accept(p,r,x);refresh(p,r,first||before!==unreadCount(p))})
+  .catch(e=>{if(records.get(p)!==r||readLost(p,r,e,()=>loadMessages(p,true),()=>{r.error=offlineText(r,words(p));refresh(p,r)}))return;r.error=serverMessage(p,e);if(r.room&&!r.open)r.room='';refresh(p,r)}).finally(()=>{r.pending=null;if(r.again){r.again=false;loadMessages(p,true)}});
  return r.pending;
 }
 async function send(p,payload){
@@ -264,7 +264,9 @@ function chat(p,t,r){
 function tools(p,t,r){
  const go=mode=>()=>{if(!r.view?.person)return;r.mode=mode;r.error='';r.form=mode==='start'?{people:[],far:[],name:''}:mode==='prefs'?{...r.view.prefs,quick:r.view.prefs.quick.join('\n')}:null;redraw(p,r);p.shadowRoot.querySelector('.chat :is(input,button,textarea)')?.focus({preventScroll:true})};
  const search=button(p,t('Suchen','Search'),go('search')),prefs=button(p,t('Einstellungen','Settings'),go('prefs'));search.dataset.menuIcon='list';prefs.dataset.menuIcon='bell';
- return [button(p,t('+ Gespräch','+ Conversation'),go('start'),'active'),rowMenu(p,t('Weitere Aktionen','More actions'),[search,prefs])];
+ // The page head puts these two behind the dots, like on every other page.
+ search.dataset.pageMore=prefs.dataset.pageMore='true';
+ return [button(p,t('+ Gespräch','+ Conversation'),go('start'),'active'),search,prefs];
 }
 function render(p,t,main){
  const r=record(p);const view=el(p,'div',null,'care-view messages-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),text=el(p,'div');text.append(el(p,'h2',t('Nachrichten','Messages')),el(p,'p',''));head.append(...tools(p,t,r));intro.append(text,head);

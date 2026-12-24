@@ -2,6 +2,42 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.90.1
+
+Ein Rückblick auf euer Jahr zu Silvester. Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslücke sieht nicht mehr wie ein Fehler aus.
+
+### Neu
+
+- **Jahresrückblick:** Vom 31. Dezember bis zum 6. Januar erzählt die Startseite euer Jahr: erledigte Aufgaben, der fleißigste Monat, euer Lieblingsessen, Einkäufe und gefahrene Strecke. Er kommt jedes Jahr von selbst wieder. Kinder bekommen ihren eigenen. Private Aufgaben, Medikamente, Zyklus, Nachrichten und Finanzen kommen nie vor, und niemand wird mit anderen verglichen. Unter **Statistiken** seht ihr im Dezember schon den Zwischenstand.
+- **Verbundene Haushalte:** Scannt die Einladung beim Annehmen als QR-Code, in der Home-Assistant-App oder in einem Browser, der QR-Codes lesen kann. Die Kamera startet erst, wenn ihr auf den Knopf tippt. Den Text einfügen geht weiterhin.
+- **Aufgaben in Home Assistant:** Legt Aufgaben direkt über die To-do-Liste von Alltagshub in Home Assistant an, auf einem Dashboard, per Sprache oder über einen KI-Agenten, auf Wunsch mit Fälligkeit. Sie werden fair verteilt, und dieselbe offene Aufgabe kommt nicht doppelt. Auch auf einen anderen Tag dieser Woche könnt ihr sie dort legen.
+
+### Verbessert
+
+- **Verbundene Haushalte:** „Einladen“ und „Einladung annehmen“ stehen nebeneinander, und „Zurückziehen“ steht oben an der Einladung, getrennt von Kopieren und Teilen.
+- **Verbundene Haushalte:** Die Seite sagt jetzt klar, dass nur der Haushalt von außen erreichbar sein muss, der einlädt, und dass es egal ist, wer von euch das ist. Hat euer Zuhause keine Adresse von außen, wird „Einladung annehmen“ zuerst vorgeschlagen.
+- **Knöpfe auf dem Handy:** Knöpfe, die zusammengehören, teilen sich eine volle Zeile, bei Medikamenten, Listen, Nachrichten und verbundenen Haushalten.
+- **Keine Verbindung:** Nach dem Aufwecken des Handys versucht Alltagshub es von selbst noch einmal. Fehlt die Verbindung länger, sagt ein ruhiger Hinweis, dass ihr den letzten Stand seht.
+- **Aufgaben auf dem Handy:** Der Text einer überfälligen Aufgabe nutzt die volle Breite, „Nachholen“ steht darunter.
+- **Nachrichten:** Die Knöpfe im Seitentitel sehen aus und funktionieren wie auf allen anderen Seiten.
+
+### Behoben
+
+- **Keine Verbindung:** Die rote Meldung „Keine Verbindung. Anfrage nicht gesendet.“ bleibt nicht mehr stehen, obwohl ihr nichts angetippt habt.
+- **Hilferuf:** Die Karte zeigt nicht mehr zwei Rahmen ineinander.
+- **Assist:** Fragen wie „Was gibt es heute zu essen?“ und „Was steht auf der Einkaufsliste?“ werden wieder beantwortet. Home Assistant 2026.11 hat geändert, wie Integrationen solche Sätze anmelden.
+- **Sprachen:** Rund 100 Texte, die noch auf Englisch waren, sind jetzt auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch übersetzt, zum Beispiel in der Einrichtung, bei Widget-Optionen und bei verbundenen Haushalten.
+- **Aufgaben:** „Freigeben“ steht bei überfälligen Aufgaben wieder im Drei-Punkte-Menü und nicht unter „Nachholen“. Auf dem Handy gibt es keinen Ziehgriff mehr, der sich mit dem Finger nicht nutzen lässt.
+- **Handyansicht:** Lange Seitentitel wie „Haushaltsmitglieder“ und Namen in den Statistiken brechen nicht mehr mitten im Wort um.
+
+### Technisches
+
+- Werden alte Wochen aufgeräumt, bleibt für den Jahresrückblick eine kleine Zählung pro Jahr. Sie wird drei Jahre aufbewahrt und ist Teil der Sicherung.
+- Der Diagnosebericht nennt wieder die installierte Version.
+- Eine neue Prüfung findet Texte, die in einer der anderen Sprachen fehlen.
+- Räume lesen die Geräteliste so, wie Home Assistant es ab 2027.9 verlangt. Die Warnung im Protokoll ist damit weg.
+- Unvollständige oder fehlerhafte Anfragen bekommen eine klare Antwort statt eines unbekannten Fehlers.
+
 ## 0.90.0
 
 Nah beieinander, auch wenn die Familie in zwei Zuhause lebt: Verbindet zwei Alltagshubs, schreibt euch und seht, ob Opa seine Medikamente genommen hat.

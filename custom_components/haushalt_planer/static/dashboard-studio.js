@@ -1,19 +1,19 @@
-import {formatMoney} from './money.js?v=0.90.0';
-import {paintAvatar} from './person-photo.js?v=0.90.0';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.90.0';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.90.0';
-import {cycleCard} from './cycle-ui.js?v=0.90.0';
-import {todoCard,todoLists} from './todos-ui.js?v=0.90.0';
-import {messageCard} from './messages-ui.js?v=0.90.0';
-import {connectedCard} from './connected-ui.js?v=0.90.0';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.90.0';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.90.0';
-import {renderDailyBrief} from './ai-ui.js?v=0.90.0';
+import {formatMoney} from './money.js?v=0.90.1';
+import {paintAvatar} from './person-photo.js?v=0.90.1';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.90.1';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.90.1';
+import {cycleCard} from './cycle-ui.js?v=0.90.1';
+import {todoCard,todoLists} from './todos-ui.js?v=0.90.1';
+import {messageCard} from './messages-ui.js?v=0.90.1';
+import {connectedCard} from './connected-ui.js?v=0.90.1';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.90.1';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.90.1';
+import {renderDailyBrief} from './ai-ui.js?v=0.90.1';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.90.0';
+import {navIconSvg} from './design-system.js?v=0.90.1';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);

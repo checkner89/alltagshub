@@ -1,13 +1,13 @@
 // Cycle diary: calendar, daily entry, evaluation, sharing in parts and settings.
 // The data has its own endpoint and stays in memory only: never in localStorage, never in the
 // household snapshot. Every date in the future is an estimate and is shown as one.
-import {serverMessage} from './server-messages.js?v=0.90.0';
-import {displayDate} from './design-system.js?v=0.90.0';
-import {fuelChart,fuelTable} from './fuel-chart.js?v=0.90.0';
-import {loadDictionary,uiLanguage} from './i18n.js?v=0.90.0';
-import {rowMenu} from './menu-ui.js?v=0.90.0';
-import {installOwnPage,scopeOf} from './own-page.js?v=0.90.0';
-import {el,button} from './wall-widgets.js?v=0.90.0';
+import {serverMessage} from './server-messages.js?v=0.90.1';
+import {displayDate} from './design-system.js?v=0.90.1';
+import {fuelChart,fuelTable} from './fuel-chart.js?v=0.90.1';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.90.1';
+import {rowMenu} from './menu-ui.js?v=0.90.1';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.1';
+import {el,button} from './wall-widgets.js?v=0.90.1';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=120000;
 const on=p=>p.data?.preferences?.cycle_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -40,9 +40,9 @@ function accept(p,r,x){
  if(x.diary&&!r.dirty)r.draft=null;
 }
 function load(p,force=false){
- const r=record(p);if(!on(p)||r.pending||!force&&Date.now()-r.at<TTL)return r.pending;
- r.pending=p.request('cycle',{action:'read',...(r.key?{key:r.key}:{})}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view);accept(p,r,x);if(JSON.stringify(r.view)!==before&&!r.dirty&&!r.formDirty&&!p.activeDialog)p.render()})
-  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
+ const r=record(p);if(!on(p)||r.pending||!readDue(p,r,TTL,force))return r.pending;
+ r.pending=p.request('cycle',{action:'read',...(r.key?{key:r.key}:{})}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view),back=readDone(r);accept(p,r,x);if((back||JSON.stringify(r.view)!==before)&&!r.dirty&&!r.formDirty&&!p.activeDialog)p.render()})
+  .catch(e=>{if(records.get(p)!==r||readLost(p,r,e,()=>load(p,true),()=>{if(!r.dirty&&!r.formDirty&&!p.activeDialog)p.render()}))return;r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
  return r.pending;
 }
 async function send(p,payload,notice=''){
@@ -283,7 +283,7 @@ function locked(p,t,r,view){
 // ---- page ---------------------------------------------------------------------------------------------------------------------
 function render(p,t,main){
  const r=record(p);load(p);
- const view=el(p,'div',null,'care-view cycle-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),text=el(p,'div');text.append(el(p,'h2',t('Zyklus','Cycle')),el(p,'p',''));intro.append(text,head);view.append(intro);main.append(view);
+ const view=el(p,'div',null,'care-view cycle-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),text=el(p,'div');text.append(el(p,'h2',t('Zyklus','Cycle')),el(p,'p',''));intro.append(text,head);view.append(intro,...offlineNote(p,r,t));main.append(view);
  if(!r.view){view.append(r.error?Object.assign(el(p,'p',r.error,'error'),{role:'alert'}):el(p,'p',t('Wird geladen …','Loading …'),'caption'));return}
  const d=r.view.diary;
  if(d){

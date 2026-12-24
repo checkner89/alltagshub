@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.90.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -314,7 +314,7 @@ Open **Tasks → ⋯ → Plan tasks**. The **Planning rules** are there too, und
 
 **Overdue recurring tasks:** In the full task editor under scheduling, choose **When overdue**: **Keep open** (default), **Reschedule** (same person), **Redistribute** (an eligible person) or **Skip** (not counted as completed). Automatic rescheduling tries available, allowed days in the current week without duplicating an occurrence; when no safe slot is available, the task stays open. Manually adjusted occurrences are not automatically changed. One-time tasks and device-only triggers do not use automatic recovery. When the same task is due again, it replaces the older open occurrence, so "Sweep the stairs" never appears twice. The older one stays in the history as skipped and can be reactivated.
 
-**Task menus:** **Catch up** and **⋯** open a small menu next to the task, and the row stays where it is. A click elsewhere closes it. For overdue tasks, skipping lives only under **Catch up**, not twice in the **⋯** menu.
+**Task menus:** **Catch up** and **⋯** open a small menu next to the task, and the row stays where it is. A click elsewhere closes it. For overdue tasks, skipping lives only under **Catch up**, not twice in the **⋯** menu. Person, day, swapping and **Release** are under **⋯**.
 
 **Rooms:** Settings → General → Household → Rooms & HA areas. Add rooms and optionally map them to HA areas. Assign tasks and inventory objects to rooms. For a task, select one or more rooms under Rooms (optional). The task is scheduled once and appears in filters for every selected room.
 
@@ -854,12 +854,16 @@ Two Alltagshubs in two homes can connect. You see, for example, whether a parent
 
 **Connecting:** Switch on **Connected households** under **Settings → Modules** in both homes. In each home, someone with administrator rights sets up the connection.
 
-1. One household taps **Create invitation** and sends the text or shows the QR code. The invitation is valid for 15 minutes and works only once.
-2. The other household taps **Accept invitation** and pastes the text.
+1. One household taps **Invite**, then **Create invitation**. It sends the text or shows the QR code. The invitation is valid for 15 minutes and works only once. **Withdraw** at the top right makes it invalid right away.
+2. The other household taps **Accept invitation** and pastes the text. If you are in the same place, **Scan QR code** works too. The button is there in the Home Assistant app and in browsers that can read QR codes. The camera only starts when you tap it, and the picture never leaves your device.
 3. A number appears on both sides. Phone each other and compare it. The connection only counts once both confirm.
 4. Every adult decides under **Who takes part?** whether to join.
 
-Only the household that invites has to be reachable from outside, for example with Home Assistant Cloud or your own https address. The other one needs no open port. If you are in the same network or connected by VPN, it also works without an address from outside.
+**Who has to be reachable from outside?** Only the household that invites, for example with Home Assistant Cloud or your own https address. It does not matter which of you that is. If only one of the two can be reached, that one invites and the other accepts. The other one needs no open port. If you are in the same network or connected by VPN, it also works without an address from outside.
+
+![First connection with the buttons Invite and Accept invitation](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected-start.png)
+
+![Accept an invitation by scanning the QR code](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected-join.png)
 
 ![Grandma's medicines, a shared shopping list and shares](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected.png)
 
@@ -1170,13 +1174,21 @@ Alltagshub provides four native entities. Switch them off under **Settings → I
 | Entity | What it does |
 |---|---|
 | `todo.alltagshub_einkaufsliste` | The shared shopping list. Adding, checking, renaming and deleting works directly in Alltagshub. “Milk (2 litres)” becomes item and quantity. |
-| `todo.alltagshub_aufgaben` | All tasks of this week with due date and person. Checking one marks it done in Alltagshub. |
+| `todo.alltagshub_aufgaben` | All tasks of this week with due date and person. You can add new ones, tick them off and move them to another day of this week. |
 | `calendar.alltagshub_haushaltsplan` | Scheduled tasks as all-day events (“Vacuuming · Alex”). |
 | `calendar.alltagshub_essensplan` | Planned meals (“Dinner: Soup”). |
 
 **Dashboards:** For wall tablets and dashboards use Home Assistant's built-in cards, such as the to-do list card with `todo.alltagshub_einkaufsliste` or the calendar card with both calendars.
 
-**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work. Questions such as “What's for dinner today?” work without setup, see [Voice questions with Assist](#voice-questions-with-assist).
+**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work. The task list works the same way: with the alias “Tasks” you can say “Add take out the trash to the tasks list”. Questions such as “What's for dinner today?” work without setup, see [Voice questions with Assist](#voice-questions-with-assist).
+
+**Adding tasks from Home Assistant:** Whatever you add to `todo.alltagshub_aufgaben`, on a dashboard, by voice or through an AI agent, becomes a one-time task in Alltagshub.
+
+- Without a date it is due today. A task for a later week shows up in the list once that week begins, and in Alltagshub right away.
+- It is shared out fairly like any other task and gets 15 minutes. For a certain person, another duration or a repeat, use the action `add_task`.
+- The same open task is not added twice.
+- Names, repeats and deleting stay in Alltagshub, so nothing gets lost by accident.
+- Restricted accounts, such as those of children, cannot add or move tasks here while signed in. Voice does not tell Alltagshub who is speaking. If only some people should add tasks by voice, do not expose the list to Assist.
 
 **Actions for automations:**
 
@@ -1345,6 +1357,8 @@ The setup assistant only enables the modules you pick in “What do you want to 
 **AI interface:** The assistant refers to the selected AI Task entity as the AI provider. Contextual input hints are examples only, are not inserted into the input, and are never sent to a provider automatically.
 
 **AI prompt templates:** Two generic prompts per supported AI mode populate only an empty text field. They contain no household data. Your own text remains intact; each request still requires explicit confirmation.
+
+**No connection for a moment:** When the phone wakes up or changes networks, Alltagshub tries again by itself. Only if the connection stays away does it say "No connection to Home Assistant. You see the last known state." Once it is back, the note disappears and everything is up to date. If you tap something that has to be saved while there is no connection, Alltagshub tells you that it was not sent.
 
 **Calendars and connectivity interruptions:** Weekly and family calendars suppress requests when offline connectivity is detected. Previously loaded, still authorized events remain visible while refreshing. When automatic refresh is enabled, reconnection triggers a read on the next eligible refresh cycle; manual mode remains manual. Profile, account, week, source or permission changes discard the affected cache. Event content is not persisted. In family profiles, filter already loaded upcoming calendar events by source and title. Searches are not stored and are discarded on profile or account changes. **Copy as draft** requires current, authorized event data and edit permission. The action is disabled when offline or refreshing.
 
@@ -1572,6 +1586,22 @@ Open **Task for today**, enter a title, and select **Tomorrow** if needed. The a
 On special days the start page greets you to match, for example with "Merry Christmas, Alex" or "Happy New Year, Alex". This covers New Year, Valentine’s Day, Easter, Pentecost, Halloween, the Sundays of Advent, St Nicholas Day, Christmas (24 to 26 December) and New Year’s Eve, also in the child views. On all other days it stays with "Good morning", "Hello" and "Good evening".
 
 To turn it off for the whole household: **Settings → General → Household → Modules & time tracking → Seasonal greetings**.
+
+### Year in review
+
+On New Year’s Eve the start page shows the card **Your year together**. Tap **Take a look** and go through your year with a tap, a swipe, the arrow keys or **Next**. The review comes back every year by itself.
+
+![Year in review card on the start page](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-year-review-card.png)
+
+![One page of the year in review](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-year-review-months.png)
+
+- **What you see:** finished tasks, the busiest month, what came up most often, your favourite dish, shopping trips and the distance you drove. Areas you do not use are simply left out.
+- **When:** on the start page from 31 December to 6 January. Under **Statistics** it is there from 1 December, as the year so far, until the end of January.
+- **Hide:** with the three dots on the card. This applies to this year, this account and this browser. In the child views the card stays until 6 January.
+- **Who sees what:** nobody is compared with anyone else. You see the household together and your own share. Children and people who may only see their own tasks get only their own task numbers. Children also see neither shopping nor costs. The review does not appear for guests or on the wall display.
+- **What is never in it:** private tasks, medicine, cycle, messages and finances.
+- **When it starts to make sense:** the review appears once at least ten tasks were finished in the year.
+- **Counted since:** Alltagshub used to keep the names of finished tasks for only about twelve weeks. That is why **Most often** may show a later date in 2026. Since 0.90.1 a small count stays for three years, locally in Home Assistant and in your backup.
 
 ### Seasonal themes
 

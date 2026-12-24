@@ -10,6 +10,9 @@ def area_catalog(hass):
             for a in ar.async_get(hass).async_list_areas()}
 
 def area_entities(hass,user,ids):
-    devices={d.id:d.area_id for d in dr.async_get(hass).devices.values()}
-    return grouped_entity_ids(er.async_get(hass).entities.values(),devices,
+    # Look devices up one by one. Home Assistant 2026.12 warns when `devices` is read like a mapping.
+    entries=list(er.async_get(hass).entities.values()); registry=dr.async_get(hass)
+    found=((i,registry.async_get(i)) for i in {e.device_id for e in entries if e.device_id})
+    devices={i:d.area_id for i,d in found if d is not None}
+    return grouped_entity_ids(entries,devices,
         lambda eid: hass.states.get(eid) is not None and user.permissions.check_entity(eid,POLICY_READ),ids)

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.90.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.90.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -314,7 +314,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 **Überfällige wiederkehrende Aufgaben:** Im vollständigen Aufgabeneditor wählst du unter den Planungsregeln bei **Wenn nicht rechtzeitig erledigt**: **Offen halten** (Standard), **Verschieben** (gleiche Person), **Neu verteilen** (geeignete Person) oder **Überspringen** (zählt nicht als erledigt). Die automatische Neuplanung sucht verfügbare, erlaubte Tage in der aktuellen Woche, ohne eine Ausführung zu verdoppeln. Gibt es keinen passenden Termin, bleibt die Aufgabe offen. Manuell geänderte Ausführungen werden nicht automatisch verändert. Einmalige Aufgaben und Aufgaben mit Geräteauslöser nutzen keine automatische Rückstandsregel. Ist dieselbe Aufgabe wieder fällig, ersetzt sie die ältere offene Ausführung. So steht zum Beispiel „Treppe abfegen“ nie zweimal in der Liste. Die ältere bleibt im Verlauf als übersprungen stehen und lässt sich wieder aktivieren.
 
-**Aufgabenmenüs:** **Nachholen** und **⋯** öffnen ein kleines Menü neben der Aufgabe, die Zeile bleibt dabei stehen. Ein Klick daneben schließt es. Bei überfälligen Aufgaben steht Überspringen nur noch unter **Nachholen**, nicht doppelt im **⋯**-Menü.
+**Aufgabenmenüs:** **Nachholen** und **⋯** öffnen ein kleines Menü neben der Aufgabe, die Zeile bleibt dabei stehen. Ein Klick daneben schließt es. Bei überfälligen Aufgaben steht Überspringen nur noch unter **Nachholen**, nicht doppelt im **⋯**-Menü. Person, Tag, Tauschen und **Freigeben** findest du unter **⋯**.
 
 **Räume:** Bei einer Aufgabe kannst du unter Räume (optional) mehrere Räume markieren. Die Aufgabe bleibt einmalig und ist über alle gewählten Räume auffindbar.  Einstellungen → Allgemein → Haushalt → Räume & HA-Bereiche. Räume anlegen und optional zu HA-Bereichen zuordnen. Damit lassen sich Aufgaben und Inventargegenstände strukturiert zuweisen.
 
@@ -854,12 +854,16 @@ Zwei Alltagshubs in zwei Wohnungen können sich verbinden. So siehst du zum Beis
 
 **Verbinden:** Schalte in beiden Haushalten unter **Einstellungen → Module** **Verbundene Haushalte** ein. Das Verbinden übernimmt jeweils jemand mit Administratorrechten.
 
-1. Ein Haushalt tippt auf **Einladung erstellen** und schickt den Text oder zeigt den QR-Code. Die Einladung gilt 15 Minuten und nur einmal.
-2. Der andere Haushalt tippt auf **Einladung annehmen** und fügt den Text ein.
+1. Ein Haushalt tippt auf **Einladen**, dann auf **Einladung erstellen**. Er schickt den Text oder zeigt den QR-Code. Die Einladung gilt 15 Minuten und nur einmal. Mit **Zurückziehen** oben rechts machst du sie sofort ungültig.
+2. Der andere Haushalt tippt auf **Einladung annehmen** und fügt den Text ein. Seid ihr am selben Ort, geht es auch mit **QR-Code scannen**. Den Knopf gibt es in der Home-Assistant-App und in Browsern, die QR-Codes lesen können. Die Kamera startet erst, wenn du darauf tippst, und das Bild verlässt dein Gerät nicht.
 3. Auf beiden Seiten erscheint eine Zahl. Ruft euch an und vergleicht sie. Erst wenn beide bestätigen, gilt die Verbindung.
 4. Jede erwachsene Person entscheidet unter **Wer macht mit?** selbst, ob sie dabei ist.
 
-Nur der Haushalt, der einlädt, muss von außen erreichbar sein, zum Beispiel mit Home Assistant Cloud oder einer eigenen https-Adresse. Der andere braucht keinen offenen Port. Seid ihr im selben Netzwerk oder per VPN verbunden, geht es auch ohne Adresse von außen.
+**Wer muss von außen erreichbar sein?** Nur der Haushalt, der einlädt, zum Beispiel mit Home Assistant Cloud oder einer eigenen https-Adresse. Wer von euch das ist, ist egal. Ist nur einer der beiden Haushalte erreichbar, lädt dieser ein und der andere nimmt an. Der andere braucht keinen offenen Port. Seid ihr im selben Netzwerk oder per VPN verbunden, geht es auch ohne Adresse von außen.
+
+![Erste Verbindung mit den Knöpfen Einladen und Einladung annehmen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected-start.png)
+
+![Einladung annehmen mit QR-Code scannen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected-join.png)
 
 ![Medikamente von Oma, gemeinsame Einkaufsliste und Freigaben](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected.png)
 
@@ -1170,13 +1174,21 @@ Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter 
 | Entität | Was sie kann |
 |---|---|
 | `todo.alltagshub_einkaufsliste` | Die gemeinsame Einkaufsliste. Hinzufügen, abhaken, umbenennen und löschen wirkt direkt in Alltagshub. „Milch (2 Liter)“ wird zu Artikel und Menge. |
-| `todo.alltagshub_aufgaben` | Alle Aufgaben dieser Woche mit Fälligkeit und Person. Abhaken markiert sie in Alltagshub als erledigt. |
+| `todo.alltagshub_aufgaben` | Alle Aufgaben dieser Woche mit Fälligkeit und Person. Du kannst neue anlegen, sie abhaken und auf einen anderen Tag dieser Woche legen. |
 | `calendar.alltagshub_haushaltsplan` | Die geplanten Aufgaben als ganztägige Termine („Staubsaugen · Alex“). |
 | `calendar.alltagshub_essensplan` | Die geplanten Mahlzeiten („Abendessen: Suppe“). |
 
 **Dashboard:** Für Wandtablet und Dashboards nimmst du die eingebauten Karten von Home Assistant, etwa die To-do-Listen-Karte mit `todo.alltagshub_einkaufsliste` oder die Kalenderkarte mit beiden Kalendern. Sie sind schneller und schöner als jede eigene Karte.
 
-**Sprache (Assist):** Gib der Einkaufsliste in den Entitätseinstellungen einen Alias wie „Einkaufsliste“ und stelle sie für Assist bereit. Dann funktionieren die eingebauten Sätze wie „Setze Milch auf die Einkaufsliste“ oder „Was steht auf der Einkaufsliste?“. Fragen wie „Was gibt es heute zu essen?“ funktionieren ohne Einrichtung, siehe [Sprachfragen mit Assist](#sprachfragen-mit-assist).
+**Sprache (Assist):** Gib der Einkaufsliste in den Entitätseinstellungen einen Alias wie „Einkaufsliste“ und stelle sie für Assist bereit. Dann funktionieren die eingebauten Sätze wie „Setze Milch auf die Einkaufsliste“ oder „Was steht auf der Einkaufsliste?“. Mit der Aufgabenliste geht es genauso: Mit dem Alias „Aufgaben“ sagst du „Setze Müll rausbringen auf die Aufgabenliste“. Fragen wie „Was gibt es heute zu essen?“ funktionieren ohne Einrichtung, siehe [Sprachfragen mit Assist](#sprachfragen-mit-assist).
+
+**Aufgaben aus Home Assistant anlegen:** Was du zu `todo.alltagshub_aufgaben` hinzufügst, auf einem Dashboard, per Sprache oder über einen KI-Agenten, wird in Alltagshub eine einmalige Aufgabe.
+
+- Ohne Datum ist sie heute fällig. Eine Aufgabe für eine spätere Woche steht in der Liste, sobald diese Woche beginnt, in Alltagshub sofort.
+- Sie wird wie jede andere Aufgabe fair verteilt und zählt 15 Minuten. Für eine bestimmte Person, eine andere Dauer oder eine Wiederholung nimmst du die Aktion `add_task`.
+- Dieselbe offene Aufgabe wird nicht doppelt angelegt.
+- Umbenennen, Wiederholungen und Löschen bleiben in Alltagshub, damit nichts aus Versehen verloren geht.
+- Eingeschränkte Konten, etwa von Kindern, können hier angemeldet keine Aufgaben anlegen oder verschieben. Bei Sprache erfährt Alltagshub nicht, wer spricht. Sollen nur manche per Sprache Aufgaben anlegen, gib die Liste nicht für Assist frei.
 
 **Aktionen für Automationen:**
 
@@ -1345,6 +1357,8 @@ Der Einrichtungsassistent schaltet nur die Module ein, die du im Schritt „Was 
 **KI-Bedienung:** Im Assistenten wird die ausgewählte AI-Task-Entität als KI-Anbieter bezeichnet. Kontextbezogene Eingabehinweise sind nur Beispiele, werden nicht in die Eingabe übernommen und nie automatisch an einen Anbieter übermittelt.
 
 **KI-Textvorlagen:** Zwei allgemeine Textvorlagen je unterstütztem KI-Bereich füllen ausschließlich ein leeres Eingabefeld. Sie enthalten keine Daten aus deinem Haushalt. Eigene Eingaben bleiben erhalten; jede Anfrage benötigt weiterhin deine ausdrückliche Bestätigung.
+
+**Kurz keine Verbindung:** Wacht das Handy gerade auf oder wechselt es das Netz, versucht Alltagshub es von selbst noch einmal. Erst wenn die Verbindung länger fehlt, steht dort „Keine Verbindung zu Home Assistant. Du siehst den letzten Stand.“ Sobald sie wieder da ist, verschwindet der Hinweis und alles ist aktuell. Tippst du ohne Verbindung auf etwas, das gespeichert werden müsste, sagt dir Alltagshub, dass es nicht gesendet wurde.
 
 **Kalender und Verbindungsunterbrechungen:** Wochen- und Familienkalender unterdrücken Abfragen bei erkannter Offline-Verbindung. Bereits geladene, weiterhin freigegebene Termine werden während der Aktualisierung als bisheriger Stand angezeigt. Ist die automatische Aktualisierung aktiv, wird nach Wiederverbindung beim nächsten geeigneten Aktualisierungszyklus erneut geladen; bei manueller Aktualisierung bleibt die Entscheidung bei dir. Bei Profil-, Konten-, Wochen-, Quellen- oder Berechtigungswechsel wird der betroffene Cache verworfen. Termine werden nicht dauerhaft gespeichert. In Familienprofilen filterst du die bereits geladenen anstehenden Kalendertermine nach Kalender und Titel. Die Suche wird nicht gespeichert und bei Profil- oder Kontowechsel verworfen. **Als Entwurf übernehmen** steht nur für aktuell freigegebene, frisch geladene Termine und bei vorhandener Bearbeitungsberechtigung zur Verfügung. Bei Offline-Verbindung oder laufender Aktualisierung bleibt die Schaltfläche deaktiviert.
 
@@ -1572,6 +1586,22 @@ In Projekte durchsucht das Suchfeld Projekt- und Aufgabennamen. Die Filter Offen
 An besonderen Tagen begrüßt dich die Startseite passend, zum Beispiel mit „Frohe Weihnachten, Alex“ oder „Frohes neues Jahr, Alex“. Das gilt an Neujahr, Valentinstag, Ostern, Pfingsten, Halloween, den Adventssonntagen, Nikolaus, Weihnachten (24. bis 26. Dezember) und Silvester, auch in den Kinderansichten. An allen anderen Tagen bleibt es bei „Guten Morgen“, „Hallo“ und „Guten Abend“.
 
 Für den ganzen Haushalt ausschalten: **Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung → Saisonale Begrüßungen**.
+
+### Jahresrückblick
+
+An Silvester wartet auf der Startseite die Karte **Euer Jahr**. Tippe auf **Ansehen** und blättere mit einem Tipp, einem Wisch, den Pfeiltasten oder mit **Weiter** durch euer Jahr. Der Rückblick kommt jedes Jahr von selbst wieder.
+
+![Karte zum Jahresrückblick auf der Startseite](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-year-review-card.png)
+
+![Eine Seite aus dem Jahresrückblick](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-year-review-months.png)
+
+- **Was ihr seht:** erledigte Aufgaben, den fleißigsten Monat, was am häufigsten dran war, euer Lieblingsessen, Einkäufe und gefahrene Strecke. Bereiche, die ihr nicht nutzt, fehlen einfach.
+- **Wann:** auf der Startseite vom 31. Dezember bis zum 6. Januar. Unter **Statistiken** gibt es ihn vom 1. Dezember als Zwischenstand bis Ende Januar.
+- **Ausblenden:** über die drei Punkte an der Karte. Das gilt für dieses Jahr, dieses Konto und diesen Browser. In den Kinderansichten bleibt die Karte bis zum 6. Januar stehen.
+- **Wer sieht was:** Niemand wird mit anderen verglichen. Du siehst den Haushalt zusammen und deinen eigenen Anteil. Kinder und Personen, die nur ihre eigenen Aufgaben sehen dürfen, bekommen nur ihre eigenen Aufgabenzahlen. Kinder sehen außerdem weder Einkäufe noch Kosten. Bei Gästen und auf dem Wanddisplay erscheint der Rückblick nicht.
+- **Was nie vorkommt:** private Aufgaben, Medikamente, Zyklus, Nachrichten und Finanzen.
+- **Ab wann es sich lohnt:** Der Rückblick erscheint, sobald mindestens zehn Aufgaben im Jahr erledigt sind.
+- **Gezählt seit:** Die Namen erledigter Aufgaben hat Alltagshub früher nur rund zwölf Wochen behalten. Darum steht 2026 bei **Am häufigsten** eventuell ein späteres Datum. Seit 0.90.1 bleibt eine kleine Zählung für drei Jahre, lokal in Home Assistant und in eurer Sicherung.
 
 ### Saisonale Designs
 

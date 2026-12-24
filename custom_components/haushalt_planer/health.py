@@ -4,7 +4,11 @@ Only counts, versions and entity ids that the household configured. No titles, n
 amounts or private records leave this module.
 """
 
-VERSION = "0.77.1"
+import json
+from pathlib import Path
+
+# The manifest is the only place that holds the version.
+VERSION = json.loads(Path(__file__).with_name("manifest.json").read_text(encoding="utf-8"))["version"]
 
 
 def _missing(states, entity):

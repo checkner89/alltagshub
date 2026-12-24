@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.90.0-115e55" alt="Version 0.90.0">
+<img src="https://img.shields.io/badge/Version-0.90.1-115e55" alt="Version 0.90.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -82,9 +82,9 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 **Medicines.** Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early for the next dose, it asks first. It follows the limits you enter and does not replace medical advice.
 
-**Two homes, one overview.** Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.
-
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-en.jpg" width="100%" alt="Two phones with a connected household, its medicines for today and a chat"></p>
+
+**Two homes, one overview.** Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
 
@@ -128,12 +128,26 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 | Price | free | device plus subscription for extras | often a subscription |
 | Your data | stays in your Home Assistant | vendor cloud | vendor cloud |
 | Smart home | the washer creates the task, the robot vacuum ticks it off, a reward turns on the TV | no | no |
+| Account | your Home Assistant user, no extra sign-up | usually with the vendor | usually one per person |
+| Internet connection | not needed at home for tasks, lists and plans | often needed | often needed |
+| Family in two homes | two Alltagshubs talk directly, everyone decides what to share | through the vendor, if at all | through the vendor, if at all |
+| Source code | open, Apache 2.0 | usually closed | usually closed |
+
+What that means on a normal Tuesday:
+
+- **Nobody has to keep it all in their head.** The bins, the school trip, the filter for the kitchen hood: it is written down where everyone looks, and Alltagshub reminds the person whose turn it is.
+- **One thing leads to the next.** You plan lasagne for Thursday, the missing ingredients go on the shopping list, and whoever passes the shop ticks them off.
+- **The house helps.** The washing machine is done, so someone who is at home gets the task. No one has to think of it.
+- **Everyone gets their own view.** Children see pictures and their routines, adults the full plan, and the tablet on the wall shows what matters to all of you. Private lists stay private.
+- **It fits your family.** Start with tasks and shopping and switch on the rest when you need it: medicines, the care plan for two homes, finances or the car. What you don't use stays out of sight.
+- **It stays yours.** Household data is stored locally in Home Assistant. Optional AI services and imports you start yourself contact those services. There is no subscription and no locked feature.
 
 ## What you get
 
 - **Your start page:** put it together from the available widgets including weather, waste collection, notes and a tile back to your Home Assistant dashboards in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
 - **Tomorrow at a glance:** appointments, dinner, missing ingredients and tasks for tomorrow in the evening if you like, with a suggestion from your own recipes. One tap plans it. Without AI, on the start page, the wall display and as a reminder.
+- **Your year in review:** around New Year’s Eve, a story of your year together with finished tasks, your favourite dish and more. Every year again, and only from data in your own Home Assistant.
 - **Devices that join in:** the washing machine is done and someone at home gets the task, no YAML needed. A reward such as 30 minutes of TV turns the device on and off again, and it can unlock your guest Wi-Fi with a QR code too. Celebrate finished days with lights and an announcement if you like.
 - **Every page your way:** rearrange the start page and every other page with "Customize page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween, subtle, festive or playful with small animations.
@@ -153,7 +167,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 - **Plan tasks** brings together the inbox, assignments, approvals, bundles, attachments and on-demand status sync with HA to-do lists. Time windows account for calendar conflicts.
 - **Family circles** separate contacts, messages and encrypted files. Grant temporary access or set up a child display with a wake-up clock and routines.
 - Eight cards with visual editors bring your tasks, family calendar, meal plan, shopping list, family progress, pantry, maintenance and family overview to your HA dashboard.
-- `todo.alltagshub_einkaufsliste` and `todo.alltagshub_aufgaben`: shopping list and this week's chores as native to-do lists, for the built-in to-do card and Assist.
+- `todo.alltagshub_einkaufsliste` and `todo.alltagshub_aufgaben`: shopping list and this week's chores as native to-do lists, for the built-in to-do card, Assist and AI agents. New entries on either list land in Alltagshub.
 - `calendar.alltagshub_haushaltsplan` and `calendar.alltagshub_essensplan` for any calendar card.
 - **Assist answers out of the box:** “What's for dinner today?”, “What does Mia have to do today?”, “What's on the shopping list?”, “Take out the trash is done”. In German too.
 - Actions `haushalt_planer.complete_task`, `add_task`, `add_shopping_item`, `add_recipe` and `plan_meal` (direct user calls require unrestricted shared access; system automations remain supported), events `haushalt_planer_task_completed` and `haushalt_planer_shopping_item_added`: NFC tag on the bin, a button at the door, “robot vacuum finished”.

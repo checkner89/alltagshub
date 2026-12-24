@@ -1,12 +1,13 @@
 // The same page head everywhere: title, settings gear and one row of actions with the main action last.
 // Existing buttons are moved, never copied, so permissions, handlers and focus stay where they were.
-import {rowMenu} from './menu-ui.js?v=0.90.0';
+import {rowMenu} from './menu-ui.js?v=0.90.1';
 // Rarely needed entries stand behind the dots next to the gear, the everyday action stays a button.
 const RARE='[data-household-tools],.org-related-link,[data-page-more],[data-household-plan=tasks],[data-action=edit-planning]';
 const SKIP='.settings-pageintro,.calendar-pageintro,.private-focus-intro,.custom-page-hero';
 function pageHead(p,t){
  const root=p.shadowRoot,main=root?.querySelector('main');if(!main||p.activeDialog)return;
  const intro=main.querySelector(':scope>.pageintro,:scope>.organization-view>.pageintro,:scope>:is(.vehicles-view,.care-view)>.pageintro');
+ const title=intro?.querySelector('h2');if(title&&title.textContent.split(/[\s-]+/).some(word=>word.length>15))intro.dataset.longTitle='true';
  if(!intro||intro.matches(SKIP)||intro.querySelector(':scope>.page-actions'))return;
  // The switch between two related pages belongs under the title, not above it.
  const before=intro.previousElementSibling;if(before?.matches('section.segmented'))intro.after(before);

@@ -1,8 +1,8 @@
-import {setCurrency,currencyFor} from './money.js?v=0.90.0';
-import {setUnits,unitsFor} from './units.js?v=0.90.0';
-import {measureViewport} from './mobile-ui.js?v=0.90.0';
-import {wallStands,redrawWall} from './wall-ui.js?v=0.90.0';
-import {noteRedraw} from './device-ui.js?v=0.90.0';
+import {setCurrency,currencyFor} from './money.js?v=0.90.1';
+import {setUnits,unitsFor} from './units.js?v=0.90.1';
+import {measureViewport} from './mobile-ui.js?v=0.90.1';
+import {wallStands,redrawWall} from './wall-ui.js?v=0.90.1';
+import {noteRedraw} from './device-ui.js?v=0.90.1';
 // Installed last, so it surrounds every other render step. It keeps one redraw cheap:
 // sizes are measured once before anything changes, and a standing wall display is drawn on its own.
 // Full redraws are timed on this device only, at most once every ten seconds, for the automatic calm mode.

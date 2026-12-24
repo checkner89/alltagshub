@@ -1,4 +1,4 @@
-import {displayDate,settingInfo} from './design-system.js?v=0.90.0';
+import {displayDate,settingInfo} from './design-system.js?v=0.90.1';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -264,9 +264,9 @@ export function installTaskWorkspace(Panel,locale){
   if(this.tab==='my-tasks'&&!this.taskFocusId){
    for(const row of this.shadowRoot?.querySelectorAll?.('main .task')||[]){
     row.classList.add('r5-task');const claim=row.querySelector(':scope>.claim-button');if(!claim)continue;
-    let options=row.querySelector(':scope>.task-options');
+    let options=row.querySelector(':scope>.task-options:not(.task-overdue)');
     if(!options){options=this.ownerDocument.createElement('details');options.className='task-options';const summary=this.ownerDocument.createElement('summary');summary.textContent='⋯';summary.setAttribute('aria-label',t('Aufgabenaktionen','Task actions'));options.append(summary);row.append(options)}
-    options.querySelector('summary')?.setAttribute('aria-label',t('Aufgabenaktionen','Task actions'));options.append(claim);
+    let menu=options.querySelector(':scope>.task-menu');if(!menu){menu=this.ownerDocument.createElement('div');menu.className='task-menu';options.append(menu)}menu.append(claim);
    }
   }
   // Reorder only existing settings groups; keep their original form, permissions and bindings.

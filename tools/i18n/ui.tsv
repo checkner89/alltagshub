@@ -6130,3 +6130,157 @@ Your answer has not arrived over there yet. Please wait until the connection is 
 Stop taking part	Ne plus participer	Niet meer meedoen
 to a day	au	tot
 to a time	à	tot
+Both need Alltagshub. Only the household that invites has to be reachable from outside, for example through Home Assistant Cloud. It does not matter which of you that is.	Les deux ont besoin d’Alltagshub. Seul le foyer qui invite doit être joignable de l’extérieur, par exemple via Home Assistant Cloud. Peu importe lequel de vous c’est.	Beide hebben Alltagshub nodig. Alleen het huishouden dat uitnodigt moet van buitenaf bereikbaar zijn, bijvoorbeeld via Home Assistant Cloud. Wie van jullie dat is, maakt niet uit.
+Invite	Inviter	Uitnodigen
+Code read.	Code lu.	Code gelezen.
+Hold the other household’s code in front of the camera.	Tiens le code de l’autre foyer devant la caméra.	Houd de code van het andere huishouden voor de camera.
+Hold the code in front of the camera.	Tiens le code devant la caméra.	Houd de code voor de camera.
+No connection to Home Assistant. You see the last known state.	Pas de connexion à Home Assistant. Tu vois le dernier état connu.	Geen verbinding met Home Assistant. Je ziet de laatst bekende stand.
+Number differs	Autre nombre	Ander getal
+Number matches	Même nombre	Getal klopt
+Scan QR code	Scanner le code QR	QR-code scannen
+Scan invitation	Scanner l’invitation	Uitnodiging scannen
+This is not an Alltagshub invitation.	Ce n’est pas une invitation Alltagshub.	Dit is geen uitnodiging van Alltagshub.
+You can scan the code in the Home Assistant app on a phone. Here you paste the text.	Tu peux scanner le code dans l’app Home Assistant sur un téléphone. Ici, tu colles le texte.	Je kunt de code scannen in de Home Assistant-app op een telefoon. Hier plak je de tekst.
+Your Home Assistant has no address from outside yet. The easiest way is to let the other household invite you.	Votre Home Assistant n’a pas encore d’adresse externe. Le plus simple est que l’autre foyer vous invite.	Jullie Home Assistant heeft nog geen adres van buitenaf. Het makkelijkst is dat het andere huishouden jullie uitnodigt.
+Paste the text	Coller le texte	Tekst plakken
+Camera picture	Image de la caméra	Camerabeeld
+The camera cannot be opened. Allow access or paste the text.	La caméra ne s’ouvre pas. Autorise l’accès ou colle le texte.	De camera gaat niet open. Geef toegang of plak de tekst.
+Directly from home to home with extra encryption, no server in between.	Directement de foyer à foyer avec un chiffrement supplémentaire, sans serveur entre les deux.	Rechtstreeks van huis naar huis en extra versleuteld, zonder server ertussen.
+Nothing is shared at the start. You can disconnect at any time, without asking.	Rien n’est partagé au début. Tu peux couper la connexion à tout moment, sans demander.	In het begin wordt niets gedeeld. Verbreken kan altijd, zonder te vragen.
+The other household no longer knows this connection.	L’autre foyer ne connaît plus cette connexion.	Het andere huishouden kent deze verbinding niet meer.
+The other side could not prove who it is.	L’autre côté n’a pas pu prouver son identité.	De andere kant kon niet aantonen wie hij is.
+The address leads to a private network. Please check the address.	L’adresse mène à un réseau privé. Vérifie l’adresse.	Het adres leidt naar een privénetwerk. Controleer het adres.
+Quick recipe	Recette rapide	Snel recept
+Vegetarian	Végétarien	Vegetarisch
+Weekly ideas	Idées pour la semaine	Weekideeën
+Quick dinners	Dîners rapides	Snelle avondmaaltijden
+Pantry basics	Provisions de base	Basisvoorraad
+Prepare the weekend	Préparer le week-end	Weekend voorbereiden
+Plan a party	Préparer une fête	Feest plannen
+Family calendar	Calendrier familial	Gezinskalender
+Family progress	Progrès de la famille	Voortgang van het gezin
+All lists	Toutes les listes	Alle lijsten
+My everyday level	Mon niveau du quotidien	Mijn dagelijks niveau
+Hubits to next everyday level	Hubits jusqu’au prochain niveau	Hubits tot het volgende niveau
+My mission	Ma mission	Mijn missie
+Household level	Niveau du foyer	Niveau van het huishouden
+Recent achievements	Derniers succès	Laatste successen
+Reward balance	Solde de récompenses	Beloningssaldo
+Shared mission	Mission commune	Gezamenlijke missie
+Routine pro	Pro de la routine	Routineprof
+Organiser	Talent d’organisation	Organisatietalent
+Household hero	Héros du foyer	Huishoudheld
+Everyday expert	As du quotidien	Kampioen van alledag
+Household legend	Légende du foyer	Huishoudlegende
+Home & design	Accueil et apparence	Startpagina en ontwerp
+Tasks & home	Tâches et maison	Taken en huis
+Family & goals	Famille et objectifs	Gezin en doelen
+Connect a second household	Connecter un deuxième foyer	Tweede huishouden verbinden
+For example the grandparents or the other parent.	Par exemple les grands-parents ou l’autre parent.	Bijvoorbeeld de grootouders of de andere ouder.
+Write to each other about what matters, at home and with connected households.	Écrivez-vous ce qui compte, à la maison et avec les foyers connectés.	Schrijf elkaar wat belangrijk is, thuis en met verbonden huishoudens.
+Tap a message to reply or react.	Touche un message pour répondre ou réagir.	Tik op een bericht om te antwoorden of te reageren.
+The history is deleted after 90 days, or earlier if you like.	L’historique est supprimé après 90 jours, ou plus tôt si tu veux.	De geschiedenis wordt na 90 dagen verwijderd, of eerder als je wilt.
+Two Alltagshubs that only share what you release.	Deux Alltagshubs qui ne partagent que ce que vous autorisez.	Twee Alltagshubs die alleen delen wat jullie vrijgeven.
+Connect another household with an invitation.	Connecte un autre foyer avec une invitation.	Verbind een ander huishouden met een uitnodiging.
+Under "What you share" you decide who sees what.	Sous « Ce que tu partages », tu décides qui voit quoi.	Onder ‘Wat jullie delen’ bepaal je wie wat ziet.
+You can pause or disconnect at any time.	Tu peux mettre en pause ou couper la connexion à tout moment.	Pauzeren en verbreken kan altijd.
+The household that creates the group passes the messages on. The other households need no connection with each other.	Le foyer qui crée le groupe transmet les messages. Les autres foyers n’ont pas besoin d’être connectés entre eux.	Het huishouden dat de groep maakt, geeft de berichten door. De andere huishoudens hebben onderling geen verbinding nodig.
+Notices	Avis	Meldingen
+Electronics	Électronique	Elektronica
+Furniture	Meubles	Meubels
+Replace filter	Changer le filtre	Filter vervangen
+Descale	Détartrer	Ontkalken
+Annual maintenance	Entretien annuel	Jaarlijks onderhoud
+Check battery	Vérifier la pile	Batterij controleren
+Next planned meal date	Prochain repas prévu	Volgende geplande maaltijd
+Summary	Résumé	Samenvatting
+Wait for the pending changes to sync.	Attends d’abord la synchronisation des modifications.	Wacht eerst tot de wijzigingen zijn gesynchroniseerd.
+Not saved offline. Check storage space, item and pending changes.	Non enregistré hors ligne. Vérifie l’espace, l’article et les modifications en attente.	Niet offline opgeslagen. Controleer opslagruimte, artikel en wachtende wijzigingen.
+Shared list with catalog and quantities	Liste commune avec catalogue et quantités	Gedeelde lijst met catalogus en hoeveelheden
+Meal plan & recipes	Menus et recettes	Maaltijdplan en recepten
+Plan the week, ingredients straight to the list	Planifier la semaine, ingrédients directement sur la liste	Plan de week, ingrediënten direct op de lijst
+Stock levels and best-before dates	Stocks et dates de péremption	Voorraad en houdbaarheid
+Filters, smoke alarms, heating and deadlines	Filtres, détecteurs de fumée, chauffage et échéances	Filters, rookmelders, verwarming en termijnen
+School, events, pocket money and goals	École, rendez-vous, argent de poche et objectifs	School, afspraken, zakgeld en doelen
+Missions & rewards	Missions et récompenses	Missies en beloningen
+Points for completed tasks	Des points pour les tâches terminées	Punten voor voltooide taken
+Quick arrangements in the household, without another service	S’organiser vite à la maison, sans autre service	Snel iets afspreken in huis, zonder andere dienst
+Share medicines, appointments and the care plan with another Alltagshub	Partager médicaments, rendez-vous et planning de garde avec un autre Alltagshub	Medicijnen, afspraken en omgangsplan delen met een andere Alltagshub
+Finance	Finances	Financiën
+Clear night	Nuit claire	Heldere nacht
+Lightning	Orage	Onweer
+Windy, cloudy	Venteux et nuageux	Winderig, bewolkt
+Exceptional	Exceptionnel	Uitzonderlijk
+Guided introduction	Introduction guidée	Begeleide start
+Kids mission	Mission des enfants	Kindermissie
+Daily overview	Aperçu du jour	Dagoverzicht
+Wide	Large	Breed
+This week and overdue	Cette semaine et en retard	Deze week en achterstallig
+Next seven days	Sept prochains jours	Komende zeven dagen
+All stock	Tout le stock	Hele voorraad
+All pending maintenance	Tous les entretiens ouverts	Al het openstaande onderhoud
+Exclude absent people	Sans les absents	Zonder afwezigen
+Total and by person	Total et par personne	Totaal en per persoon
+Total only	Total seulement	Alleen totaal
+Protein (g)	Protéines (g)	Eiwit (g)
+Carbohydrates (g)	Glucides (g)	Koolhydraten (g)
+Fibre (g)	Fibres (g)	Vezels (g)
+Sugar (g)	Sucre (g)	Suiker (g)
+Salt (g)	Sel (g)	Zout (g)
+Kitchen tools (comma)	Ustensiles (virgule)	Keukengerei (komma)
+Group (e.g. dough)	Groupe (p. ex. pâte)	Groep (bijv. deeg)
+US cup	Tasse US	US-cup
+US tsp	Cuillère à café US	US-theelepel
+US tbsp	Cuillère à soupe US	US-eetlepel
+Kitchen tools	Ustensiles	Keukengerei
+Maximum rain probability (%)	Probabilité de pluie maximale (%)	Maximale kans op regen (%)
+Minimum °C	Minimum °C	Minimaal °C
+Maximum °C	Maximum °C	Maximaal °C
+Maximum wind km/h	Vent maximal km/h	Maximale wind km/u
+Maximum gusts km/h	Rafales maximales km/h	Maximale windstoten km/u
+Electric	Électrique	Elektrisch
+Hydrogen	Hydrogène	Waterstof
+More room for tasks	Plus de place pour les tâches	Meer ruimte voor taken
+More room for widgets	Plus de place pour les widgets	Meer ruimte voor widgets
+Year in review	Rétrospective de l’année	Jaaroverzicht
+That was your year together.	C’était votre année.	Dat was jullie jaar.
+That was your year.	C’était ton année.	Dat was jouw jaar.
+With you since	Avec vous depuis	Bij jullie sinds
+The year is still running. The review is complete on 31 December.	L’année n’est pas finie. La rétrospective sera complète le 31 décembre.	Het jaar loopt nog. Op 31 december is het overzicht compleet.
+tasks you finished together.	tâches accomplies ensemble.	taken hebben jullie samen gedaan.
+tasks you finished.	tâches accomplies.	taken heb je gedaan.
+Done by you	Dont par toi	Waarvan door jou
+Shared goals reached	Objectifs communs atteints	Gezamenlijke doelen gehaald
+Month by month	Mois par mois	Maand voor maand
+was the busiest month.	a été le mois le plus actif.	was de drukste maand.
+Most in one day	Record en un jour	Meeste op één dag
+Most often	Le plus souvent	Het vaakst
+came up most often.	est revenu le plus souvent.	kwam het vaakst voor.
+Counted since	Compté depuis le	Geteld sinds
+From the kitchen	Côté cuisine	Uit de keuken
+was your favourite dish.	a été votre plat préféré.	was jullie favoriete gerecht.
+times you cooked from your recipes.	fois, vous avez cuisiné vos recettes.	keer kookten jullie uit eigen recepten.
+days with a meal plan.	jours avec un menu prévu.	dagen met een maaltijdplan.
+Times cooked	Nombre de fois cuisiné	Zo vaak gekookt
+Times on the meal plan	Nombre de fois au menu	Zo vaak op het menu
+Different recipes	Recettes différentes	Verschillende recepten
+Days with a meal plan	Jours avec un menu prévu	Dagen met een maaltijdplan
+shopping trips you noted down.	achats notés.	boodschappenrondes genoteerd.
+Most often at	Le plus souvent chez	Het vaakst bij
+Most often in the trolley	Le plus souvent dans le caddie	Het vaakst in het karretje
+In total	Au total	In totaal
+On the road	Sur la route	Onderweg
+you have driven.	parcourus ensemble.	hebben jullie gereden.
+times you refuelled or charged.	pleins ou recharges.	keer getankt of geladen.
+Refuelled or charged	Pleins ou recharges	Getankt of geladen
+Thank you	Merci	Dank je wel
+Here’s to a good new year!	À une belle nouvelle année !	Op een goed nieuw jaar!
+See you on 31 December!	Rendez-vous le 31 décembre !	Tot 31 december!
+Take a look	Découvrir	Bekijken
+Your year together	Votre année	Jullie jaar
+Your year	Ton année	Jouw jaar
+Your year in review is here.	La rétrospective est là.	Het jaaroverzicht is er.
+This is the year so far.	Voici l’année jusqu’ici.	Zo ziet het jaar er tot nu toe uit.
+Hidden. You can still find it under “Statistics” until the end of January.	Masqué. Tu le retrouves dans « Statistiques » jusqu’à fin janvier.	Verborgen. Tot eind januari vind je het nog bij “Statistieken”.
+More about the year in review	Plus sur la rétrospective	Meer over het jaaroverzicht

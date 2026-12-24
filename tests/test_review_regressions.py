@@ -134,6 +134,8 @@ class ReviewEndpointTests(unittest.IsolatedAsyncioTestCase):
         self.namespace.update(ensure=Mock(), ensure_after=Mock(), publish_metrics=Mock(), fire_changes=Mock(),
                               split_summary=split_summary, change_shopping=Mock(),
                               find_task_id=Mock(return_value={"id": "row", "done": True}))
+        shared = ast.parse((MODULE.parent / "bridge_entity.py").read_text(encoding="utf-8"))
+        compile_function(function("shared_identity", shared), self.namespace)
         for name in ("connected_identity", "authorize_action", "add_shopping_item", "complete_task"):
             compile_function(function(name, setup), self.namespace)
         self.runtime["apply"] = compile_function(function("apply_change", function("async_setup_entry")), self.namespace)

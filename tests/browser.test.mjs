@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets|own-page|server-messages|cycle-ui|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -2687,6 +2687,73 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   }finally{await page.close()}
  });
 
+ // 0.90.1: the look back on the year, every year around New Year's Eve.
+ const yearData=de=>({year:2026,until:'2026-12-31',final:true,ready:true,
+  household:{total:1284,months:[88,94,101,97,110,104,92,85,113,121,146,133],best:{date:'2026-11-14',count:14},first:'2026-01-02',goals:7,since:'',tasks:[{name:de?'Spülmaschine ausräumen':'Empty the dishwasher',count:212},{name:de?'Müll rausbringen':'Take out the bins',count:98},{name:de?'Bad putzen':'Clean the bathroom',count:51}]},
+  personal:{total:412,months:[30,31,33,32,38,34,31,28,36,40,42,37],best:null,first:'2026-01-02',goals:7,since:'',tasks:[]},
+  kitchen:{planned_days:246,cooked:131,recipes:38,top:{name:de?'Spinatnudeln':'Spinach pasta',count:17}},shopping:{count:96,cents:512340,store:{name:de?'Wochenmarkt':'Farmers market',count:41},item:{name:de?'Milch':'Milk',count:58}},vehicles:{stops:24,cents:153200,km:11840}});
+ for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.90 year in review '+(phone?'phone':'desktop'),async()=>{
+  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:900},hasTouch:phone,isMobile:phone}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  const capture=name=>process.env.ALLTAGSHUB_CAPTURE==='1'?page.screenshot({path:new URL('../assets/screenshots/'+lang+'-'+name+'.png',import.meta.url).pathname,animations:'disabled'}):null;
+  try{
+   await openSettingsPanel(page,lang);
+   await page.evaluate(data=>{window.day='2026-12-30';window.yearCalls=0;window.year=data;window.answer=(v,d)=>{d.today=window.day;if(v.type.endsWith('/home')&&v.payload.action==='year_review'){window.yearCalls++;return structuredClone(window.year)}}},yearData(de));
+   const open=async(day,tab='dashboard')=>{await page.evaluate(async([day,tab])=>{window.day=day;const p=window.panel;p.draft=null;p.tab=tab;await p.load(true);p.render()},[day,tab]);await page.waitForTimeout(80)};
+   const card=page.locator('main [data-year-card]');
+   for(const [day,tab,count] of [['2026-11-30','stats',0],['2026-12-30','dashboard',0],['2026-12-30','stats',1],['2027-01-07','dashboard',0],['2027-01-06','dashboard',1],['2026-12-31','dashboard',1]]){await open(day,tab);assert.equal(await card.count(),count,day+' '+tab)}
+   const asked=await page.evaluate(()=>window.yearCalls);await page.evaluate(()=>{window.panel.render();window.panel.render()});assert.equal(await card.count(),1,'one card however often the page is drawn');assert.equal(await page.evaluate(()=>window.yearCalls),asked);
+   assert.match(await card.innerText(),de?/Euer Jahr 2026/:/Your year together 2026/);await noOverflow(page);if(!phone)await capture('year-review-card');
+   const start=card.locator('[data-year-open]');assert.ok((await start.boundingBox()).height>=44);await start.click();
+   const story=page.locator('dialog.year-review');await story.waitFor();assert.match(await story.innerText(),de?/2026\s*Das war euer Jahr\./:/2026\s*That was your year together\./);
+   await page.addScriptTag({path:new URL('../node_modules/axe-core/axe.min.js',import.meta.url).pathname});
+   const seen=[],next=story.locator('.year-next');
+   for(let i=0;i<12;i++){
+    const id=await story.getAttribute('data-page');seen.push(id);await page.waitForTimeout(750);
+    const state=await story.evaluate(n=>({wide:n.scrollWidth-n.clientWidth,stage:n.querySelector('.year-stage').scrollWidth-n.querySelector('.year-stage').clientWidth,focus:n.getRootNode().activeElement?.className}));assert.deepEqual([state.wide<=1,state.stage<=1],[true,true],id);assert.equal(state.focus,i?'year-head':'year-head',id);
+    // axe measures against the page behind a modal dialog, so the contrast is worked out here: white text on the lightest spot of the gradient.
+    const contrast=await story.evaluate(n=>{const c=getComputedStyle(n),rgb=k=>c.getPropertyValue(k).trim().match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16)/255),a=rgb('--glow'),b=rgb('--tone'),l=a.map((v,i)=>v*.6+b[i]*.4).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4),text=[...n.querySelectorAll('.year-page,.year-page *')];
+     return {ratio:1.05/(l[0]*.2126+l[1]*.7152+l[2]*.0722+.05),white:text.every(x=>getComputedStyle(x).color==='rgb(255, 255, 255)'),clear:text.filter(x=>!x.matches('.year-months i')).every(x=>getComputedStyle(x).backgroundColor==='rgba(0, 0, 0, 0)')}});
+    assert.ok(contrast.ratio>=4.5,id+' '+contrast.ratio);assert.deepEqual([contrast.white,contrast.clear],[true,true],id);
+    const bad=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'rule',values:['button-name','list','listitem','definition-list','dlitem','empty-heading']}})).violations.map(v=>v.id+' '+v.nodes.map(n=>n.target.flat().join(' ')+' '+n.failureSummary).join()));assert.deepEqual(bad,[],id);
+    if(!phone&&id==='months')await capture('year-review-'+id);
+    if(id==='end')break;await next.click();
+   }
+   assert.deepEqual(seen,['start','tasks','months','habits','kitchen','shopping','car','end']);
+   // Keys, swipe and tap do what the buttons do.
+   await page.keyboard.press('ArrowLeft');assert.equal(await story.getAttribute('data-page'),'car');assert.match(await story.innerText(),de?/11\.840 km/:/11,840 km/);
+   const box=await story.locator('.year-stage').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+   await page.mouse.move(x-60,y);await page.mouse.down();await page.mouse.move(x+60,y);await page.mouse.up();assert.equal(await story.getAttribute('data-page'),'shopping');await page.mouse.click(x,y);assert.equal(await story.getAttribute('data-page'),'car');
+   // A change in the household does not close the story.
+   await page.evaluate(()=>window.panel.render());assert.equal(await story.count(),1);await page.keyboard.press('Escape');await story.waitFor({state:'detached'});assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.yearOpen),'');
+   // Hidden on the start page for this year, still in the statistics, and back next year.
+   await card.locator('details.row-more>summary').click();await card.locator('[data-year-hide]').click();assert.equal(await card.count(),0);await open('2027-01-02');assert.equal(await card.count(),0);await open('2027-01-02','stats');assert.equal(await card.count(),1);
+   await page.evaluate(()=>{window.year={...window.year,year:2027}});await open('2027-12-31');assert.equal(await card.count(),1,'comes back every year');
+   // Nothing worth telling and somebody else's year: no card.
+   await page.evaluate(()=>{window.year={...window.year,ready:false,year:2028}});await open('2028-12-31');assert.equal(await card.count(),0);
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ await test('de 0.90 year in review leaves out what did not happen, for one person and long names',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  try{
+   await openSettingsPanel(page,'de');
+   const r=await page.evaluate(async()=>{const {reviewPages,reviewSeason}=await import('/year-review.js?v='+new URL([...performance.getEntriesByType('resource')].find(x=>x.name.includes('/year-review.js')).name).searchParams.get('v')),t=a=>a,p=window.panel;
+    const personal={total:12,months:[0,0,0,0,0,0,0,0,0,0,0,12],best:null,first:'2026-12-01',goals:0,since:'2026-10-05',tasks:[{name:'Waschmaschinenflusensieb gründlich reinigen',count:3}]},pages=reviewPages(p,t,{year:2026,final:false,household:null,personal,kitchen:null,shopping:null,vehicles:null});
+    return {ids:pages.map(x=>x.id),start:pages[0],habit:pages[2],seasons:['2026-12-01','2026-12-31','2027-01-31','2027-02-01','',undefined].map(d=>reviewSeason(d))}});
+   assert.deepEqual(r.ids,['start','tasks','habits','end']);assert.equal(r.start.title,'Das war dein Jahr.');assert.equal(r.start.lines.length,2);assert.equal(r.habit.note[1],'5. Oktober');
+   assert.deepEqual(r.seasons,[{year:2026,home:false,stats:true},{year:2026,home:true,stats:true},{year:2026,home:false,stats:true},null,null,null]);
+   const data=yearData(true);data.household.tasks[0].name='Waschmaschinenflusensieb gründlich reinigen und trocknen';
+   await page.evaluate(async data=>{window.answer=(v,d)=>{d.today='2026-12-31';if(v.type.endsWith('/home'))return data};const p=window.panel;p.draft=null;p.tab='dashboard';await p.load(true);p.render()},data);
+   await page.locator('[data-year-open]').click();const story=page.locator('dialog.year-review');for(let i=0;i<8;i++){assert.ok(await story.evaluate(n=>[n,...n.querySelectorAll('.year-stage,.year-foot')].every(x=>x.scrollWidth-x.clientWidth<=1)),'page '+i);assert.ok((await story.locator('.year-next').boundingBox()).y+44<=568);await story.locator('.year-next').click()}
+   await story.waitFor({state:'detached'});
+   // A child gets the look back on the own dashboard, only with what they did themselves.
+   await page.evaluate(async personal=>{window.answer=(v,d)=>{if(v.type.endsWith('/home'))return {year:2026,until:'2026-12-31',final:true,ready:true,household:null,personal,kitchen:null,shopping:null,vehicles:null};if(v.type.endsWith('/get'))return {today:'2026-12-31',revision:9,access:{role:'child',restricted:true,managed:false,person_id:'s',display_name:'Mila',actions:[],child_dashboard:'adventure'},preferences:{shopping_enabled:false},tasks:[],shopping:[],personal_week:{done:0,total:0}}};
+    const p=window.panel;p._hass.user={id:'child-year-fixture',is_admin:false};await p.load(true);p.render()},{...data.household,goals:0,tasks:[{name:'Tisch decken',count:40}]});
+   const card=page.locator('main.child-dashboard [data-year-card]');await card.waitFor();assert.match(await card.innerText(),/Dein Jahr 2026/);await card.locator('[data-year-open]').click();assert.match(await story.innerText(),/Das war dein Jahr/);
+   for(let i=0;i<4;i++)await story.locator('.year-next').click();assert.match(await story.innerText(),/Danke\s*Mila/);await page.keyboard.press('Escape');await story.waitFor({state:'detached'});assert.equal(await card.locator('details').count(),0,'no menu that only gets in the way');
+  }finally{await page.close()}
+ });
+
  // 0.89: devices, lights and rewards in everyday words.
  const homeStates=de=>({'sensor.washer_status':{state:'running',attributes:{friendly_name:de?'Waschmaschine Status':'Washing machine status',options:['running','finished']}},'sensor.dryer_power':{state:'640',attributes:{friendly_name:de?'Trockner Leistung':'Dryer power',unit_of_measurement:'W',device_class:'power'}},'light.living':{state:'on',attributes:{friendly_name:de?'Wohnzimmer':'Living room'}},'light.hall':{state:'off',attributes:{friendly_name:de?'Flur':'Hallway'}},'media_player.kitchen':{state:'idle',attributes:{friendly_name:de?'Küche':'Kitchen'}},'tts.local':{state:'unknown',attributes:{friendly_name:'Piper'}},'switch.tv':{state:'off',attributes:{friendly_name:de?'Fernseher':'TV'}}});
  for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.89 devices, lights and voice '+(phone?'phone':'desktop'),async()=>{
@@ -4378,7 +4445,7 @@ await test('0.83 live audit: task menus, greeting, catalog and header rows',asyn
     const task=(id,name,extra)=>({id,name,description:'',priority:'normal',project:'',checklist:[],planned:true,room_id:'',room_name:'',days:[0],count:1,minutes:10,fixed:'p',mode:'weekly',every:1,monthday:1,anchor:'2026-11-23',device:{},...extra});
     const data={...fixture,self_person:'p',access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]},
      people:[...fixture.people,{id:'q',name:'Sam',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],
-     tasks:[task('late','Towels',{days:[5]}),task('monthly','Descale',{mode:'monthly',monthly_unit:'months'}),task('after','Filter',{mode:'after',after_every:1,after_unit:'weeks'}),task('collection-old','Prepare waste: Paper',{mode:'once',due_date:'2026-11-20',days:[4],fixed:''}),task('collection-new','Prepare waste: Bio',{mode:'once',due_date:'2026-12-01',days:[1],fixed:''})],
+     tasks:[task('late','Towels',{days:[5],fixed:''}),task('monthly','Descale',{mode:'monthly',monthly_unit:'months'}),task('after','Filter',{mode:'after',after_every:1,after_unit:'weeks'}),task('collection-old','Prepare waste: Paper',{mode:'once',due_date:'2026-11-20',days:[4],fixed:''}),task('collection-new','Prepare waste: Bio',{mode:'once',due_date:'2026-12-01',days:[1],fixed:''})],
      rows:[{id:'late:1',task:'late',name:'Towels',description:'',priority:'normal',project:'',checklist:[],checklist_done:[],room_id:'',room_name:'',minutes:10,date:'2026-11-28',person:'p',person_name:'Alex',done:false}]};
     h.hass={user:{id:'audit-083',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};return structuredClone(data)}};
     document.getElementById('mount').append(h);window.host=h},{fixture,lang});
@@ -4404,6 +4471,15 @@ await test('0.83 live audit: task menus, greeting, catalog and header rows',asyn
    assert.equal(await options.locator('[data-action="skip"]').count(),0,'overdue rows skip through Catch up only');
    await page.locator('main h2').first().click();
    assert.equal(await options.evaluate(d=>d.open),false,'a click outside closes the menu');
+   // Giving a task back belongs behind the dots, not under Catch up, and the row does not grow for it.
+   assert.equal(await page.locator('main .task-overdue [data-action="release-task"]').count(),0);assert.equal(await options.locator('.task-menu [data-action="release-task"]').count(),1);
+   const wide=page.viewportSize();await page.setViewportSize({width:390,height:844});
+   const phone=await page.evaluate(()=>{const row=window.panel.shadowRoot.querySelector('main .task:has(>.task-overdue)'),box=x=>row.querySelector(x).getBoundingClientRect();return {row:row.clientWidth,text:box('.taskcheck').width,below:box('.task-overdue').top>=box('.taskcheck').bottom-1}});
+   assert.ok(phone.text>phone.row*.7&&phone.below,'the text of an overdue task keeps the width on phones: '+JSON.stringify(phone));
+   // A title never breaks inside a word, even beside the round buttons.
+   for(const tab of ['people-view','notifications']){await route(page,tab);for(const width of [320,360,390,430]){await page.setViewportSize({width,height:844});
+    const title=await page.locator('main .pageintro h2').first().evaluate(h=>{const range=document.createRange();range.selectNodeContents(h);return {text:h.textContent,lines:new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size}});assert.ok(/\s/.test(title.text)||title.lines===1,width+' '+JSON.stringify(title));if(de)assert.doesNotMatch(title.text,/\s/)}}
+   await page.setViewportSize(wide);
    await route(page,'catalog');
    const text=await page.evaluate(()=>window.panel.shadowRoot.querySelector('[data-catalog-results]').innerText);
    assert.doesNotMatch(text,/Paper/,'past automatic pickups leave the catalog');
@@ -4999,7 +5075,7 @@ farPage('connected households: overview, medicines and shared list',async(page,l
  const list=view.locator('.link-list');await list.locator('[data-list-item]').fill('Milch');await list.locator('[data-list-item]').press('Enter');await list.getByText('Milch').waitFor();assert.deepEqual((await last('list_item')).item,{text:'Milch'});assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.listItem!==undefined),true,'the next entry can be typed right away');
  await list.getByRole('checkbox',{name:'Milch'}).click();await list.locator('.is-done').waitFor();assert.equal((await last('list_done')).on,true);
  await pick(page,list.locator('.todo-head'),tr('Offenes auf unsere Einkaufsliste','Open items to our shopping list'));await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='shopping_add_many'));assert.deepEqual((await page.evaluate(()=>window.careCalls.find(x=>x.action==='shopping_add_many'))).items.map(x=>x.name),lang==='de'?['Sahne','Kerzen']:['Cream','Candles']);
- await view.getByRole('button',{name:tr('+ Gemeinsame Liste','+ Shared list')}).click();const form=view.locator('.link-form');await form.locator('[data-link-field=name]').fill(tr('Urlaub','Holiday'));await form.getByRole('button',{name:tr('Aufgaben','Tasks')}).click();await noOverflow(page);await form.getByRole('button',{name:tr('Liste anlegen','Create list')}).click();await form.waitFor({state:'detached'});const made=await last('list_save');assert.deepEqual([made.kind,made.name,made.to.length],['tasks',tr('Urlaub','Holiday'),1]);
+ await view.getByRole('button',{name:tr('+ Liste','+ List')}).click();const form=view.locator('.link-form');await form.locator('[data-link-field=name]').fill(tr('Urlaub','Holiday'));await form.getByRole('button',{name:tr('Aufgaben','Tasks')}).click();await noOverflow(page);await form.getByRole('button',{name:tr('Liste anlegen','Create list')}).click();await form.waitFor({state:'detached'});const made=await last('list_save');assert.deepEqual([made.kind,made.name,made.to.length],['tasks',tr('Urlaub','Holiday'),1]);
  // A mistake is told in the form and nothing typed is lost.
  await view.getByRole('button',{name:tr('+ Etwas teilen','+ Share something')}).click();await form.waitFor();await noOverflow(page);await page.evaluate(()=>{window.far.fail='Bitte mindestens ein Medikament auswählen.'});await form.getByRole('button',{name:tr('Teilen','Share'),exact:true}).click();await form.locator('.error').waitFor();if(lang==='en')assert.doesNotMatch(await form.locator('.error').innerText(),/Bitte/);
  await form.getByRole('button',{name:tr('Teilen','Share'),exact:true}).click();await form.waitFor({state:'detached'});const shared=await last('share_save');assert.deepEqual([shared.share.kind,shared.share.person,shared.share.options.names],['care','p',true]);
@@ -5011,10 +5087,61 @@ farPage('connected households: care plan, swap and desktop',async(page,lang,tr,l
 },{width:1280,height:900});
 farPage('connected households: first connection and invitation',async(page,lang,tr,last)=>{
  await connectedHousehold(page,lang,{empty:true});await route(page,'connected');const view=page.locator('.connected-view');await view.locator('.link-facts').waitFor();await noOverflow(page);
- await view.getByRole('button',{name:tr('Einladung erstellen','Create invitation')}).click();await view.locator('.link-form').getByRole('button',{name:tr('Einladung erstellen','Create invitation')}).click();await view.locator('.link-invite').waitFor();assert.deepEqual([(await last('invite')).url,(await last('invite')).private],['https://berg.example',false]);await noOverflow(page);
+ // On a phone the two ways in sit side by side, and the text says who has to be reachable.
+ const row=async(...names)=>{const b=await Promise.all(names.map(name=>view.getByRole('button',{name,exact:true}).boundingBox()));assert.ok(b.every(x=>x.height===44&&Math.abs(x.y-b[0].y)<1),names.join(' | '));assert.ok(b[1].x>b[0].x)};
+ await row(tr('Einladen','Invite'),tr('Einladung annehmen','Accept invitation'));assert.match(await view.locator('.link-facts').innerText(),lang==='de'?/Nur wer einlädt, muss von außen erreichbar sein/:/Only the household that invites/);await shoot(page,lang+'-connected-start');
+ await view.getByRole('button',{name:tr('Einladen','Invite'),exact:true}).click();await row(tr('Abbrechen','Cancel'),tr('Einladung erstellen','Create invitation'));await view.locator('.link-form').getByRole('button',{name:tr('Einladung erstellen','Create invitation')}).click();await view.locator('.link-invite').waitFor();assert.deepEqual([(await last('invite')).url,(await last('invite')).private],['https://berg.example',false]);await noOverflow(page);
+ // Withdrawing sits at the top beside the title, away from copying.
+ const back=view.getByRole('button',{name:tr('Einladung zurückziehen','Withdraw invitation')});assert.ok((await back.boundingBox()).y<(await view.locator('.link-invite img').boundingBox()).y);assert.equal(await view.locator('.link-invite .danger').count(),0);
  // Before the first connection counts, both homes compare a number.
  await page.evaluate(lang=>{const c=window.far.connected;c.invite=null;c.links=[{id:'x',name:'Tal',own_name:'',peer_name:'Tal',state:'pending',me_ok:false,peer_ok:false,online:true,number:'271 828',peers:[],members:[],shares:[],about:[],inbox:[],log:[],stays:[],lists:[],calls:[],joined:false,since:'',last:''}];window.panel.constructor.connectedNews(window.panel)},lang);
- await view.locator('.link-check').waitFor();assert.match(await view.locator('.link-check').innerText(),/271 828/);await view.getByRole('button',{name:tr('Ja, die Zahl stimmt','Yes, the number matches')}).click();assert.equal((await last('confirm')).yes,true);
+ await view.locator('.link-check').waitFor();assert.match(await view.locator('.link-check').innerText(),/271 828/);await row(tr('Zahl ist anders','Number differs'),tr('Zahl stimmt','Number matches'));await view.getByRole('button',{name:tr('Zahl stimmt','Number matches')}).click();assert.equal((await last('confirm')).yes,true);
+});
+farPage('connected households: without an address from outside being invited comes first',async(page,lang,tr)=>{
+ await connectedHousehold(page,lang,{empty:true,change:st=>{st.connected.self={...st.connected.self,url:'',kind:''}}});await route(page,'connected');const view=page.locator('.connected-view');await view.locator('.care-note').waitFor();
+ assert.match(await view.locator('.care-note').innerText(),lang==='de'?/lädt euch der andere Haushalt ein/:/let the other household invite you/);assert.equal(await view.locator('.care-footer .active').innerText(),tr('Einladung annehmen','Accept invitation'));
+});
+farPage('connected households: the invitation can be scanned in the app',async(page,lang,tr,last)=>{
+ await connectedHousehold(page,lang,{empty:true});await route(page,'connected');const view=page.locator('.connected-view'),join=view.getByRole('button',{name:tr('Einladung annehmen','Accept invitation')}),go=view.locator('[data-link-scan]');
+ // Without a scanner there is a hint instead of a button that does nothing.
+ await page.evaluate(()=>{delete window.BarcodeDetector;Object.defineProperty(window,'BarcodeDetector',{value:undefined,configurable:true})});await join.click();await view.locator('.link-form').waitFor();assert.equal(await go.count(),0);assert.match(await view.innerText(),/Home-Assistant-App|Home Assistant app/);await view.getByRole('button',{name:tr('Abbrechen','Cancel')}).click();
+ await page.evaluate(()=>{window.bus=[];window.other=[];window.externalBus=m=>{window.other.push(m)};window.panel._hass.auth={external:{config:{hasBarCodeScanner:1},fireMessage:m=>window.bus.push(m)}}});
+ await join.click();await go.waitFor();assert.equal(await page.evaluate(()=>window.bus.length),0,'nothing starts by itself');await noOverflow(page);await shoot(page,lang+'-connected-join');
+ const sent=type=>page.evaluate(type=>window.bus.filter(x=>x.type===type).length,type),answer=(command,payload)=>page.evaluate(m=>window.externalBus(m),{id:7,type:'command',command,payload}),text=view.locator('textarea');
+ // Closing the scanner changes nothing, and the text field is still there.
+ await go.click();assert.equal(await sent('bar_code/scan'),1);await answer('bar_code/aborted',{reason:'canceled'});await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('[data-link-scan]').disabled);assert.equal(await text.inputValue(),'');
+ // Another code is refused in the scanner. Messages about something else reach Home Assistant.
+ await go.click();await answer('bar_code/scan_result',{rawValue:'https://example.com',format:'qr_code'});assert.equal(await sent('bar_code/notify'),1);assert.equal(await text.inputValue(),'');await page.evaluate(()=>window.externalBus({type:'result',id:3}));assert.equal(await page.evaluate(()=>window.other.length),1);
+ await answer('bar_code/scan_result',{rawValue:'AH1.aHR0cHM6Ly9iZXJnLmV4YW1wbGU',format:'qr_code'});await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.link-form textarea')?.value.startsWith('AH1.'));assert.equal(await sent('bar_code/close'),2);
+ await page.evaluate(()=>window.externalBus({type:'command',id:9,command:'bar_code/scan_result',payload:{}}));assert.equal(await page.evaluate(()=>window.other.length),2,'the listener is gone');
+ assert.equal(await last('join'),undefined,'connecting stays a step of its own');await view.getByRole('button',{name:tr('Verbinden','Connect'),exact:true}).click();await page.waitForFunction(()=>window.far.calls.some(x=>x.action==='join'));assert.equal((await last('join')).invite,'AH1.aHR0cHM6Ly9iZXJnLmV4YW1wbGU');
+});
+farPage('connected households: the invitation can be scanned with the camera of the browser',async(page,lang,tr)=>{
+ await connectedHousehold(page,lang,{empty:true});
+ await page.evaluate(()=>{window.seen='';window.tracks=[];Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:class{async detect(){return window.seen?[{rawValue:window.seen}]:[]}}});Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{if(window.denied)throw Error('denied');const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').fillRect(0,0,64,64);const s=c.captureStream(5);window.tracks.push(...s.getTracks());return s}}})});
+ // Safari does not recognise codes itself and plays a still canvas only late. There the picture is taken as running.
+ if(process.env.ALLTAGSHUB_BROWSER==='webkit')await page.evaluate(()=>{HTMLMediaElement.prototype.play=async()=>{}});
+ // The camera starts in real time, the page looks for a code in page time. So both move on until it has seen it.
+ const until=async done=>{for(let i=0;i<40&&!await done();i++){await page.clock.runFor(400);await new Promise(r=>setTimeout(r,50))}};
+ await route(page,'connected');const view=page.locator('.connected-view'),go=view.locator('[data-link-scan]'),live=()=>page.evaluate(()=>window.tracks.filter(x=>x.readyState==='live').length);await view.getByRole('button',{name:tr('Einladung annehmen','Accept invitation')}).click();
+ await go.click();await view.locator('.qr-scan video').waitFor();await page.waitForFunction(()=>window.tracks.length===1);await noOverflow(page);await view.getByRole('button',{name:tr('Kamera aus','Stop camera')}).click();await view.locator('.qr-scan').waitFor({state:'detached'});assert.equal(await live(),0);
+ await go.click();await page.waitForFunction(()=>window.tracks.length===2);await page.evaluate(()=>{window.seen='something else'});const other=/keine Einladung|not an Alltagshub/;await until(async()=>other.test(await view.locator('.qr-scan').innerText()));assert.match(await view.locator('.qr-scan').innerText(),other);
+ await page.evaluate(()=>{window.seen='AH1.aHR0cHM6Ly9iZXJnLmV4YW1wbGU'});const filled=()=>page.evaluate(()=>!!window.panel.shadowRoot.querySelector('.link-form textarea')?.value.startsWith('AH1.'));await until(filled);assert.equal(await filled(),true);assert.equal(await live(),0);
+ // Leaving the form switches the camera off, and a refused camera says what to do instead.
+ await page.evaluate(()=>{window.seen=''});await go.click();await page.waitForFunction(()=>window.tracks.length===3);await view.getByRole('button',{name:tr('Abbrechen','Cancel')}).click();assert.equal(await live(),0);
+ await page.evaluate(()=>{window.denied=true});await view.getByRole('button',{name:tr('Einladung annehmen','Accept invitation')}).click();await go.click();await page.waitForFunction(()=>/füge den Text ein|paste the text/.test(window.panel.shadowRoot.querySelector('.qr-scan')?.textContent||''));
+});
+for(const [tab,kind,ready,wrong] of [['connected','connected','.link-home',''],['medicine','care','.care-row',/Noch kein Medikament|No medicine yet/]])farPage(tab+' page: a short break after waking up shows no error and heals by itself',async(page,lang)=>{
+ await connectedHousehold(page,lang);await page.evaluate(kind=>{const p=window.panel,was=p.request.bind(p);window.cut=false;p.platformClient.isOnline=()=>!window.cut;p.request=(k,x)=>window.cut&&['get',kind].includes(k)?Promise.reject(Object.assign(Error('Offline. Request not sent.'),{code:'offline'})):was(k,x)},kind);
+ await route(page,tab);await page.locator(ready).first().waitFor();const main=page.locator('main.workspace-main'),draw=()=>page.evaluate(()=>window.panel.render());
+ const wake=async()=>{await page.evaluate(()=>{window.cut=true;document.activeElement?.blur?.();window.panel.shadowRoot.activeElement?.blur();return window.panel.load(true)});await draw();await page.clock.runFor(3000)};
+ await wake();assert.equal(await main.locator('.error').count(),0,'no red message');assert.equal(await page.locator(ready).first().isVisible(),true);
+ await page.evaluate(()=>{window.cut=false});await page.clock.runFor(2000);assert.equal(await main.locator('.error,.offline-note').count(),0,'back without a word');
+ // An hour in the pocket is not an hour of waiting.
+ await wake();await page.clock.fastForward(3600000);await draw();await page.clock.runFor(1600);assert.equal(await main.locator('.error,.offline-note').count(),0,'nothing right after sleeping');await page.evaluate(()=>{window.cut=false});await page.clock.runFor(2000);
+ // Only when it lasts, a calm line says that this is the last known state.
+ await wake();await page.clock.runFor(12000);const note=main.locator('.offline-note,.error');await note.waitFor();assert.equal(await note.count(),1,'said once');assert.match(await note.innerText(),/letzten Stand|last known state/);assert.equal(await main.locator('.error').count(),0,'calm, not red');if(wrong)assert.doesNotMatch(await main.innerText(),wrong);
+ await page.evaluate(()=>{window.cut=false});await page.clock.runFor(2000);await note.waitFor({state:'detached'});assert.equal(await page.locator(ready).first().isVisible(),true);
 });
 farPage('connected households: outage is unknown, a call for help is on every page',async(page,lang,tr,last)=>{
  await connectedHousehold(page,lang,{change:st=>{const l=st.connected.links[0];l.online=false;l.since='2026-12-06T07:20:00+01:00';l.last=l.since;for(const d of l.inbox[0].doses)if(d.state!=='taken')d.state='unknown';l.calls=[{id:'c',token:'t0',name:'Ruth',at:'2026-12-06T08:29:00+01:00',coming:'',kind:'',late:false}]}});await route(page,'dashboard');
@@ -5053,18 +5180,22 @@ for(const target of ['fr','nl','pl','da','es','it','sv'])test(target+' connected
    // A visible text that is still a known English phrase was missed, unless the word is the same in this language.
    window.english=()=>{const root=window.panel.shadowRoot,scope=root.querySelector('dialog[open]')||root.querySelector('main'),out=[],w=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
     for(let n=w.nextNode();n;n=w.nextNode()){const v=n.nodeValue.trim(),e=n.parentElement;if(!v||!e||e.closest('[data-no-i18n],style,script,textarea')||!e.getClientRects().length)continue;
-     if(raw.strings[v]!==undefined&&raw.strings[v]!==v||(target==='pl'?/(?<!\p{L})(the|your|you|and|this|with|has|have|is|are|not|yet|of|for|who|what)(?!\p{L})/iu:/(?<!\p{L})(the|your|you|and|this|with|has|have|is|are|not|yet|to|of|for|who|what)(?!\p{L})/iu).test(v)&&!Object.values(raw.strings).some(x=>x.includes(v)))out.push(v)}return [...new Set(out)]}},target);
+     if(raw.strings[v]!==undefined&&raw.strings[v]!==v||(target==='nl'?/(?<!\p{L})(the|your|you|and|this|with|has|have|are|not|yet|to|for|who|what)(?!\p{L})/iu:target==='pl'?/(?<!\p{L})(the|your|you|and|this|with|has|have|is|are|not|yet|of|for|who|what)(?!\p{L})/iu:/(?<!\p{L})(the|your|you|and|this|with|has|have|is|are|not|yet|to|of|for|who|what)(?!\p{L})/iu).test(v)&&!Object.values(raw.strings).some(x=>x.includes(v)))out.push(v)}return [...new Set(out)]}},target);
   await route(page,'connected');const view=page.locator('.connected-view');await view.locator('[data-link-member=p]').waitFor();
   const check=async where=>{await page.waitForTimeout(60);assert.deepEqual(await page.evaluate(()=>window.english()),[],where);await noOverflow(page)};
   await check('overview');
   await view.getByRole('button',{name:/^\+ /}).first().click();await view.locator('.link-form').waitFor();await check('share');await view.locator('.link-form .care-footer button').first().click();await view.locator('.link-form').waitFor({state:'detached'});
   await view.locator('[data-link-member=p]').click();await page.locator('dialog[open]').waitFor();await check('leaving');await page.locator('dialog[open] [data-dialog-cancel]').click();await page.locator('dialog[open]').waitFor({state:'detached'});
   await view.locator('.todo-lists button').nth(1).click();await view.locator('.stay-card').waitFor();await check('care plan');
+  // The way in, with both ways of scanning.
+  await page.evaluate(()=>{window.kept=window.far.connected;window.far.connected={...structuredClone(window.kept),links:[],self:{...window.kept.self,url:'',kind:''}};window.panel.constructor.connectedNews(window.panel)});await view.locator('.link-facts').waitFor();await check('start');
+  const buttons=view.locator('.care-empty .care-footer button');await buttons.nth(1).click();await view.locator('.link-form').waitFor();await check('accept');await view.locator('.link-form .care-footer button').first().click();await buttons.first().click();await view.locator('.link-form').waitFor();await check('invite');await view.locator('.link-form .care-footer button').last().click();await view.locator('.link-invite').waitFor();await check('invitation');
+  await page.evaluate(()=>{window.far.connected={...window.kept,invite:null};window.panel.constructor.connectedNews(window.panel)});await view.locator('.todo-lists').waitFor();
   await route(page,'messages');await page.locator('main .chat-side').waitFor();await check('messages');await page.locator('main .chat-entry').first().click();await page.locator('main .chat-room').waitFor();await check('conversation');assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
 farPage('messages: conversation, photo, voice message and answer',async(page,lang,tr,last)=>{
- await connectedHousehold(page,lang);await route(page,'messages');const view=page.locator('.messages-view'),entry=view.locator('.chat-entry');await entry.first().waitFor();await noOverflow(page);await shoot(page,lang+'-messages');assert.equal(await entry.count(),4);
+ await connectedHousehold(page,lang);await route(page,'messages');const view=page.locator('.messages-view'),entry=view.locator('.chat-entry');await entry.first().waitFor();await noOverflow(page);assert.equal(await view.locator('.pageintro>.page-single button').count(),1);assert.equal(await view.locator('.pageintro>.page-more .row-more-list button').count(),2);await shoot(page,lang+'-messages');assert.equal(await entry.count(),4);
  await page.evaluate(()=>{const r=window.far.messages.rooms.find(x=>x.kind==='link'&&x.title.includes('Ruth'));window.panel.shadowRoot.querySelector('[data-chat-entry="'+r.id+'"]').click()});const photo=view.locator('.chat-photo');await photo.locator('img[src]').waitFor();await page.waitForFunction(()=>window.far.calls.some(x=>x.action==='seen'));
  for(const width of [320,1280,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}await shoot(page,lang+'-messages-chat');await page.setViewportSize({width:1280,height:900});await shoot(page,lang+'-messages-desktop');await page.setViewportSize({width:390,height:844});
  // Nothing hides behind the navigation at the bottom.

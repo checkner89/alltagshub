@@ -2,6 +2,42 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.90.1
+
+A look back on your year together for New Year’s Eve. Connecting two homes is clearer and quicker, and a short gap in the connection no longer looks like an error.
+
+### New
+
+- **Year in review:** From 31 December to 6 January the start page tells the story of your year: finished tasks, the busiest month, your favourite dish, shopping and the distance you drove. It comes back every year by itself. Children get their own. Private tasks, medicine, cycle, messages and finances are never part of it, and nobody is compared with anyone else. Under **Statistics** you can already see the year so far in December.
+- **Connected households:** Scan the invitation as a QR code when you accept it, in the Home Assistant app or in a browser that can read QR codes. The camera only starts when you tap the button. Pasting the text still works.
+- **Tasks in Home Assistant:** Add tasks straight to the Alltagshub to-do list in Home Assistant, on a dashboard, by voice or through an AI agent, with a due date if you like. They are shared out fairly, and the same open task is not added twice. You can also move a task to another day of this week there.
+
+### Improved
+
+- **Connected households:** "Invite" and "Accept invitation" sit next to each other, and "Withdraw" is at the top of the invitation, away from Copy and Share.
+- **Connected households:** The page now says clearly that only the home that invites has to be reachable from outside, and that either of you can be the one. If yours has no address from outside, "Accept invitation" is suggested first.
+- **Buttons on the phone:** Buttons that belong together share one full row in medicines, lists, messages and connected households.
+- **No connection:** After waking up the phone, Alltagshub tries again by itself. If the connection stays away, a calm note says that you see the last known state.
+- **Tasks on the phone:** The text of an overdue task uses the full width, with "Catch up" below it.
+- **Messages:** The buttons in the page title look and behave like on every other page.
+
+### Fixed
+
+- **No connection:** The red message "Offline. Request not sent." no longer stays on the page although you did not tap anything.
+- **Call for help:** The card no longer shows two frames inside each other.
+- **Assist:** Questions such as "What's for dinner today" and "What's on the shopping list" are answered again. Home Assistant 2026.11 changed the way integrations register such sentences.
+- **Languages:** Around 100 texts that were still in English are now translated in French, Dutch, Polish, Danish, Spanish, Italian and Swedish, for example in setup, widget options and connected households.
+- **Tasks:** "Release" is in the three-dot menu of an overdue task again, not under "Catch up", and phones no longer show a drag handle that touch cannot use.
+- **Phone view:** Long page titles such as "Notifications" in other languages and names in the statistics no longer break inside a word.
+
+### Under the hood
+
+- A new check finds texts that are missing in one of the other languages.
+- When old weeks are cleared away, a small count per year stays for the year in review. It is kept for three years and is part of the backup.
+- The diagnostics report names the installed version again.
+- Rooms read the device list in the way Home Assistant asks for from 2027.9 on, so the warning in the log is gone.
+- Incomplete or malformed requests get a clear answer instead of an unknown error.
+
 ## 0.90.0
 
 Stay close when family lives in two homes: connect two Alltagshubs, write to each other and see whether Grandpa has taken his medicine.

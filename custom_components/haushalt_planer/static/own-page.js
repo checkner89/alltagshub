@@ -2,7 +2,24 @@
 // Registers the page in the navigation, guards unsaved input and draws it after the panel.
 export const scopeOf=p=>JSON.stringify([p.hass?.user?.id||'',p.accessEpoch||0,p.accessSession||'']);
 
-export function clearPage(main){for(const node of [...main.children])if(!node.matches('nav,aside,.workspace-sidebar,.device-tools,.device-settings,.notice,.error,style'))node.remove()}
+// Right after the phone wakes up, Home Assistant is often not connected yet. A read that fails for that
+// reason alone is nothing a person did wrong: the page keeps what it has and asks again by itself.
+const online=p=>p.platformClient?.isOnline?.()!==false,PATIENCE=8000;
+export const readDue=(p,r,ttl,force)=>force||(r.offline?online(p):Date.now()-r.at>=ttl);
+export function readDone(r){const back=!!(r.offline||r.error);clearTimeout(r.healing);r.offline=0;return back}
+/** True when the connection is missing or broke while asking (3 in Home Assistant). again(): read once more. show(): it takes longer, say so. */
+export function readLost(p,r,e,again,show){
+ r.at=Date.now();if(e?.code!=='offline'&&e?.code!==3){r.offline=0;return false}
+ // The time the phone slept or showed something else does not count as waiting.
+ const awake=()=>{const now=Date.now();if(!r.offline||!r.told&&(p.ownerDocument.hidden||now-r.seen>5000))r.offline=now;r.seen=now};
+ if(!r.offline)r.told=false;awake();clearTimeout(r.healing);
+ const look=()=>{if(p.isConnected===false||!r.offline)return;awake();if(online(p)&&!p.ownerDocument.hidden){again();return}if(!r.told&&Date.now()-r.offline>=PATIENCE){r.told=true;show()}r.healing=setTimeout(look,1500)};
+ r.healing=setTimeout(look,1500);return true;
+}
+export const offlineText=(r,t)=>r.offline&&Date.now()-r.offline>=PATIENCE?t('Keine Verbindung zu Home Assistant. Du siehst den letzten Stand.','No connection to Home Assistant. You see the last known state.'):'';
+export function offlineNote(p,r,t){const text=offlineText(r,t);if(!text||p.error===text)return [];const n=p.ownerDocument.createElement('p');n.className='care-note offline-note';n.textContent=text;n.setAttribute('role','status');return [n]}
+
+export function clearPage(main){for(const node of [...main.children])if(!node.matches('nav,aside,.workspace-sidebar,.device-tools,.device-settings,.notice,.error,.error-actionable,style'))node.remove()}
 
 /** id: route. pref: preference that switches the area on. group/before: place in the navigation.
  *  render(panel,main): draws the page. editing(panel): unsaved input. leave(panel): page or access is gone. */
