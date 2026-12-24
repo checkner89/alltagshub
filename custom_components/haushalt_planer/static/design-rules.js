@@ -2837,4 +2837,57 @@ export const ROOM_CSS=String.raw`
 :host main .setting-choice>label:not(#x#y){display:grid;gap:8px;margin:0;min-width:0}
 :host main .setting-choice>label>select:not(#x#y){width:100%;margin:0}
 :host main .setting-choice>small:not(#x){margin:0;line-height:1.45;color:var(--muted)}
+/* Look back on the year: a card around New Year and a story with one big number per page. */
+:host .year-card:not(#x#y){display:flex;align-items:center;gap:12px;min-width:0;margin:0 0 16px;padding:16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--page-card-radius,20px);background:var(--surface);color:var(--ink)}
+:host .year-card-badge{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#115e55,#5c2850);color:#fff;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+:host .year-card-copy{display:grid;gap:2px;flex:1;min-width:0}
+:host .year-card-copy strong{font-size:var(--fs-title,17px);line-height:1.3;font-weight:650}
+:host .year-card-copy small{font-size:var(--fs-caption,13px);line-height:1.4;color:var(--muted)}
+:host .year-card .year-open:not(#x#y){flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--onaccent,#fff);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+:host dialog.year-review:not(#x#y){--tone:#115e55;--glow:#2f8f7f;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;width:min(460px,100vw);max-width:none;height:min(820px,100dvh);max-height:none;margin:auto;padding:max(16px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom));border:0;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--glow) 60%,transparent),transparent 55%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--glow) 40%,transparent),transparent 50%),var(--tone);color:#fff;transition:background-color .3s}
+:host dialog.year-review:not([open]):not(#x#y){display:none}
+:host dialog.year-review::backdrop{background:rgba(20,18,15,.6)}
+:host dialog.year-review[data-tone=plum]:not(#x#y){--tone:#5c2850;--glow:#8d4a7d}
+:host dialog.year-review[data-tone=blue]:not(#x#y){--tone:#1b4468;--glow:#3f739f}
+:host dialog.year-review[data-tone=clay]:not(#x#y){--tone:#7a3216;--glow:#a85a35}
+:host dialog.year-review[data-tone=green]:not(#x#y){--tone:#2c5528;--glow:#547f45}
+:host .year-top{display:flex;align-items:center;gap:12px}
+:host .year-bar{display:flex;gap:4px;flex:1;min-width:0}
+:host .year-bar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+:host .year-bar i[data-seen=true]{background:#fff}
+:host dialog.year-review .year-close:not(#x#y){flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin-inline-end:-12px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+:host .year-stage{display:grid;align-items:center;min-height:0;overflow:auto;touch-action:pan-y;cursor:pointer}
+:host .year-page{display:grid;gap:20px;min-width:0;padding-block:16px}
+:host .year-page>*:not(#x#y){margin:0;min-width:0}
+:host .year-kicker:not(#x#y){font-size:15px;font-weight:600;color:#fff;opacity:.9}
+:host dialog.year-review .year-head:not(#x#y){display:grid;gap:8px;color:#fff;font-weight:700;outline:0;box-shadow:none}
+:host .year-big{font-size:76px;line-height:1;letter-spacing:-.03em;font-weight:760;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+:host .year-big[data-long=word]{font-size:56px;line-height:1.05}
+:host .year-big[data-long=true]{font-size:44px;line-height:1.1}
+:host .year-big[data-long=very]{font-size:32px;line-height:1.15}
+:host .year-title{font-size:22px;line-height:1.3;font-weight:600;letter-spacing:0}
+:host .year-facts{display:grid}
+:host .year-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid rgba(255,255,255,.28);font-size:15px;line-height:1.4}
+:host .year-facts :is(dt,dd):not(#x#y){margin:0;color:#fff;font-size:15px;overflow-wrap:anywhere}
+:host .year-facts dd:not(#x#y){font-weight:700}
+:host .year-list{display:grid;padding:0;list-style:none;counter-reset:year}
+:host .year-list li{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.28);font-size:17px;line-height:1.35;counter-increment:year}
+:host .year-list li::before{content:counter(year);flex:none;width:16px;font-weight:700}
+:host .year-list li span{flex:1;min-width:0;overflow-wrap:anywhere}
+:host .year-list li b{flex:none;font-variant-numeric:tabular-nums}
+:host .year-note:not(#x#y){font-size:13px;line-height:1.4;color:#fff}
+:host .year-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:180px;padding:0;list-style:none}
+:host .year-months li{display:grid;grid-template-rows:20px minmax(0,1fr) 20px;justify-items:center;align-items:end;gap:4px;min-width:0}
+:host .year-months li i{width:100%;height:max(4px,calc(var(--h)*100%));border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.45)}
+:host .year-months li[data-top] i{background:#fff}
+:host .year-months li b{font-size:13px;white-space:nowrap}
+:host .year-months li small:not(#x#y){font-size:13px;color:#fff;margin:0}
+:host .year-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px}
+:host dialog.year-review .year-foot>button:not(#x#y){min-height:48px;padding:0 18px;border:0;border-radius:999px;background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+:host dialog.year-review .year-foot>button.year-next:not(#x#y){background:#fff;color:#2b2620}
+:host dialog.year-review .year-foot>button[disabled]:not(#x#y){visibility:hidden}
+:host dialog.year-review button:focus-visible:not(#x#y){outline:3px solid #fff;outline-offset:2px;box-shadow:none}
+@media(max-width:600px){:host dialog.year-review:not(#x#y){width:100vw;height:100dvh;border-radius:0}}
+@media(max-height:640px){:host .year-big{font-size:56px}:host .year-page{gap:12px}:host .year-months{height:120px}}
+@media(prefers-reduced-motion:no-preference){:host .year-page>*{animation:year-in .45s cubic-bezier(.2,.7,.2,1) both}:host .year-page>:nth-child(2){animation-delay:.08s}:host .year-page>:nth-child(n+3){animation-delay:.2s}:host .year-months li i{animation:year-grow .6s .2s ease-out both;transform-origin:bottom}@keyframes year-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@keyframes year-grow{from{transform:scaleY(0)}to{transform:none}}}
 `;

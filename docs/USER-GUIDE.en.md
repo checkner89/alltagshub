@@ -1587,6 +1587,22 @@ On special days the start page greets you to match, for example with "Merry Chri
 
 To turn it off for the whole household: **Settings → General → Household → Modules & time tracking → Seasonal greetings**.
 
+### Year in review
+
+On New Year’s Eve the start page shows the card **Your year together**. Tap **Take a look** and go through your year with a tap, a swipe, the arrow keys or **Next**. The review comes back every year by itself.
+
+![Year in review card on the start page](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-year-review-card.png)
+
+![One page of the year in review](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-year-review-months.png)
+
+- **What you see:** finished tasks, the busiest month, what came up most often, your favourite dish, shopping trips and the distance you drove. Areas you do not use are simply left out.
+- **When:** on the start page from 31 December to 6 January. Under **Statistics** it is there from 1 December, as the year so far, until the end of January.
+- **Hide:** with the three dots on the card. This applies to this year, this account and this browser.
+- **Who sees what:** nobody is compared with anyone else. You see the household together and your own share. Children and people who may only see their own tasks get only their own task numbers. Children also see neither shopping nor costs. The review does not appear for guests or on the wall display.
+- **What is never in it:** private tasks, medicine, cycle, messages and finances.
+- **When it starts to make sense:** the review appears once at least ten tasks were finished in the year.
+- **Counted since:** Alltagshub used to keep the names of finished tasks for only about twelve weeks. That is why **Most often** may show a later date in 2026. Since 0.90.1 a small count stays for three years, locally in Home Assistant and in your backup.
+
 ### Seasonal themes
 
 Under Settings → General → Design & colours you find **Seasonal themes**: Christmas, New Year’s Eve, Winter, Easter and Summer. Every preview shows the theme's own motif in its real colours, and the chosen one is also marked "✓ Active". All themes work with Light, Dark or System.

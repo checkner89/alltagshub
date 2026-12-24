@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -2684,6 +2684,73 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    for(let i=0;i<8&&!/12:00/.test(await card.innerText());i++)await page.clock.runFor(400);
    assert.doesNotMatch(await card.innerText(),/Secret/);assert.match(await card.innerText(),/12:00/);assert.equal(await card.locator('[data-tomorrow-go]').count(),0);
    assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+
+ // 0.90.1: the look back on the year, every year around New Year's Eve.
+ const yearData=de=>({year:2026,until:'2026-12-31',final:true,ready:true,
+  household:{total:1284,months:[88,94,101,97,110,104,92,85,113,121,146,133],best:{date:'2026-11-14',count:14},first:'2026-01-02',goals:7,since:'',tasks:[{name:de?'Spülmaschine ausräumen':'Empty the dishwasher',count:212},{name:de?'Müll rausbringen':'Take out the bins',count:98},{name:de?'Bad putzen':'Clean the bathroom',count:51}]},
+  personal:{total:412,months:[30,31,33,32,38,34,31,28,36,40,42,37],best:null,first:'2026-01-02',goals:7,since:'',tasks:[]},
+  kitchen:{planned_days:246,cooked:131,recipes:38,top:{name:de?'Spinatnudeln':'Spinach pasta',count:17}},shopping:{count:96,cents:512340,store:{name:de?'Wochenmarkt':'Farmers market',count:41},item:{name:de?'Milch':'Milk',count:58}},vehicles:{stops:24,cents:153200,km:11840}});
+ for(const lang of ['de','en'])for(const phone of [false,true])await test(lang+' 0.90 year in review '+(phone?'phone':'desktop'),async()=>{
+  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:900},hasTouch:phone,isMobile:phone}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const de=lang==='de';
+  const capture=name=>process.env.ALLTAGSHUB_CAPTURE==='1'?page.screenshot({path:new URL('../assets/screenshots/'+lang+'-'+name+'.png',import.meta.url).pathname,animations:'disabled'}):null;
+  try{
+   await openSettingsPanel(page,lang);
+   await page.evaluate(data=>{window.day='2026-12-30';window.yearCalls=0;window.year=data;window.answer=(v,d)=>{d.today=window.day;if(v.type.endsWith('/home')&&v.payload.action==='year_review'){window.yearCalls++;return structuredClone(window.year)}}},yearData(de));
+   const open=async(day,tab='dashboard')=>{await page.evaluate(async([day,tab])=>{window.day=day;const p=window.panel;p.draft=null;p.tab=tab;await p.load(true);p.render()},[day,tab]);await page.waitForTimeout(80)};
+   const card=page.locator('main [data-year-card]');
+   for(const [day,tab,count] of [['2026-11-30','stats',0],['2026-12-30','dashboard',0],['2026-12-30','stats',1],['2027-01-07','dashboard',0],['2027-01-06','dashboard',1],['2026-12-31','dashboard',1]]){await open(day,tab);assert.equal(await card.count(),count,day+' '+tab)}
+   const asked=await page.evaluate(()=>window.yearCalls);await page.evaluate(()=>{window.panel.render();window.panel.render()});assert.equal(await card.count(),1,'one card however often the page is drawn');assert.equal(await page.evaluate(()=>window.yearCalls),asked);
+   assert.match(await card.innerText(),de?/Euer Jahr 2026/:/Your year together 2026/);await noOverflow(page);if(!phone)await capture('year-review-card');
+   const start=card.locator('[data-year-open]');assert.ok((await start.boundingBox()).height>=44);await start.click();
+   const story=page.locator('dialog.year-review');await story.waitFor();assert.match(await story.innerText(),de?/2026\s*Das war euer Jahr\./:/2026\s*That was your year together\./);
+   await page.addScriptTag({path:new URL('../node_modules/axe-core/axe.min.js',import.meta.url).pathname});
+   const seen=[],next=story.locator('.year-next');
+   for(let i=0;i<12;i++){
+    const id=await story.getAttribute('data-page');seen.push(id);await page.waitForTimeout(750);
+    const state=await story.evaluate(n=>({wide:n.scrollWidth-n.clientWidth,stage:n.querySelector('.year-stage').scrollWidth-n.querySelector('.year-stage').clientWidth,focus:n.getRootNode().activeElement?.className}));assert.deepEqual([state.wide<=1,state.stage<=1],[true,true],id);assert.equal(state.focus,i?'year-head':'year-head',id);
+    // axe measures against the page behind a modal dialog, so the contrast is worked out here: white text on the lightest spot of the gradient.
+    const contrast=await story.evaluate(n=>{const c=getComputedStyle(n),rgb=k=>c.getPropertyValue(k).trim().match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16)/255),a=rgb('--glow'),b=rgb('--tone'),l=a.map((v,i)=>v*.6+b[i]*.4).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4),text=[...n.querySelectorAll('.year-page,.year-page *')];
+     return {ratio:1.05/(l[0]*.2126+l[1]*.7152+l[2]*.0722+.05),white:text.every(x=>getComputedStyle(x).color==='rgb(255, 255, 255)'),clear:text.filter(x=>!x.matches('.year-months i')).every(x=>getComputedStyle(x).backgroundColor==='rgba(0, 0, 0, 0)')}});
+    assert.ok(contrast.ratio>=4.5,id+' '+contrast.ratio);assert.deepEqual([contrast.white,contrast.clear],[true,true],id);
+    const bad=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'rule',values:['button-name','list','listitem','definition-list','dlitem','empty-heading']}})).violations.map(v=>v.id+' '+v.nodes.map(n=>n.target.flat().join(' ')+' '+n.failureSummary).join()));assert.deepEqual(bad,[],id);
+    if(!phone&&id==='months')await capture('year-review-'+id);
+    if(id==='end')break;await next.click();
+   }
+   assert.deepEqual(seen,['start','tasks','months','habits','kitchen','shopping','car','end']);
+   // Keys, swipe and tap do what the buttons do.
+   await page.keyboard.press('ArrowLeft');assert.equal(await story.getAttribute('data-page'),'car');assert.match(await story.innerText(),de?/11\.840 km/:/11,840 km/);
+   const box=await story.locator('.year-stage').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+   await page.mouse.move(x-60,y);await page.mouse.down();await page.mouse.move(x+60,y);await page.mouse.up();assert.equal(await story.getAttribute('data-page'),'shopping');await page.mouse.click(x,y);assert.equal(await story.getAttribute('data-page'),'car');
+   // A change in the household does not close the story.
+   await page.evaluate(()=>window.panel.render());assert.equal(await story.count(),1);await page.keyboard.press('Escape');await story.waitFor({state:'detached'});assert.equal(await page.evaluate(()=>window.panel.shadowRoot.activeElement?.dataset.yearOpen),'');
+   // Hidden on the start page for this year, still in the statistics, and back next year.
+   await card.locator('details.row-more>summary').click();await card.locator('[data-year-hide]').click();assert.equal(await card.count(),0);await open('2027-01-02');assert.equal(await card.count(),0);await open('2027-01-02','stats');assert.equal(await card.count(),1);
+   await page.evaluate(()=>{window.year={...window.year,year:2027}});await open('2027-12-31');assert.equal(await card.count(),1,'comes back every year');
+   // Nothing worth telling and somebody else's year: no card.
+   await page.evaluate(()=>{window.year={...window.year,ready:false,year:2028}});await open('2028-12-31');assert.equal(await card.count(),0);
+   assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+ });
+ await test('de 0.90 year in review leaves out what did not happen, for one person and long names',async()=>{
+  const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  try{
+   await openSettingsPanel(page,'de');
+   const r=await page.evaluate(async()=>{const {reviewPages,reviewSeason}=await import('/year-review.js?v='+new URL([...performance.getEntriesByType('resource')].find(x=>x.name.includes('/year-review.js')).name).searchParams.get('v')),t=a=>a,p=window.panel;
+    const personal={total:12,months:[0,0,0,0,0,0,0,0,0,0,0,12],best:null,first:'2026-12-01',goals:0,since:'2026-10-05',tasks:[{name:'Waschmaschinenflusensieb gründlich reinigen',count:3}]},pages=reviewPages(p,t,{year:2026,final:false,household:null,personal,kitchen:null,shopping:null,vehicles:null});
+    return {ids:pages.map(x=>x.id),start:pages[0],habit:pages[2],seasons:['2026-12-01','2026-12-31','2027-01-31','2027-02-01','',undefined].map(d=>reviewSeason(d))}});
+   assert.deepEqual(r.ids,['start','tasks','habits','end']);assert.equal(r.start.title,'Das war dein Jahr.');assert.equal(r.start.lines.length,2);assert.equal(r.habit.note[1],'5. Oktober');
+   assert.deepEqual(r.seasons,[{year:2026,home:false,stats:true},{year:2026,home:true,stats:true},{year:2026,home:false,stats:true},null,null,null]);
+   const data=yearData(true);data.household.tasks[0].name='Waschmaschinenflusensieb gründlich reinigen und trocknen';
+   await page.evaluate(async data=>{window.answer=(v,d)=>{d.today='2026-12-31';if(v.type.endsWith('/home'))return data};const p=window.panel;p.draft=null;p.tab='dashboard';await p.load(true);p.render()},data);
+   await page.locator('[data-year-open]').click();const story=page.locator('dialog.year-review');for(let i=0;i<8;i++){assert.ok(await story.evaluate(n=>[n,...n.querySelectorAll('.year-stage,.year-foot')].every(x=>x.scrollWidth-x.clientWidth<=1)),'page '+i);assert.ok((await story.locator('.year-next').boundingBox()).y+44<=568);await story.locator('.year-next').click()}
+   await story.waitFor({state:'detached'});
+   // A child gets the look back on the own dashboard, only with what they did themselves.
+   await page.evaluate(async personal=>{window.answer=(v,d)=>{if(v.type.endsWith('/home'))return {year:2026,until:'2026-12-31',final:true,ready:true,household:null,personal,kitchen:null,shopping:null,vehicles:null};if(v.type.endsWith('/get'))return {today:'2026-12-31',revision:9,access:{role:'child',restricted:true,managed:false,person_id:'s',display_name:'Mila',actions:[],child_dashboard:'adventure'},preferences:{shopping_enabled:false},tasks:[],shopping:[],personal_week:{done:0,total:0}}};
+    const p=window.panel;p._hass.user={id:'child-year-fixture',is_admin:false};await p.load(true);p.render()},{...data.household,goals:0,tasks:[{name:'Tisch decken',count:40}]});
+   const card=page.locator('main.child-dashboard [data-year-card]');await card.waitFor();assert.match(await card.innerText(),/Dein Jahr 2026/);await card.locator('[data-year-open]').click();assert.match(await story.innerText(),/Das war dein Jahr/);
+   for(let i=0;i<4;i++)await story.locator('.year-next').click();assert.match(await story.innerText(),/Danke\s*Mila/);await page.keyboard.press('Escape');await card.locator('details.row-more>summary').click();await card.locator('[data-year-hide]').click();assert.equal(await card.count(),0);
   }finally{await page.close()}
  });
 

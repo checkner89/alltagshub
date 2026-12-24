@@ -57,6 +57,7 @@ No other sizes. No hyphenation in buttons, labels or headings.
 
 - Page: `--bg`. Cards: `--surface`, 20 px radius (16 px on phones), hairline border. Every card that lies directly on the page takes `--page-card-radius`; boxes inside a card use 12 px.
 - Accent only for the primary action, the active state and links.
+- The year in review (`.year-review`) is the one place with full-colour pages: sage, plum, blue, clay and green gradients with white text of at least 4.5:1, one big number or name per page (76, 56, 44 or 32 px depending on its length). Do not reuse these colours for everyday pages.
 - Success, warning and danger only for status, always with text, never colour alone.
 - No coloured side or top stripes on cards.
 

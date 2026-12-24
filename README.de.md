@@ -146,6 +146,7 @@ Was das an einem ganz normalen Dienstag heißt:
 
 - **Heute auf einen Blick:** deine Aufgaben, heutige Termine, was es zu essen gibt und was fehlt. Abhaken direkt dort.
 - **Morgen im Blick:** auf Wunsch abends Termine, Abendessen, fehlende Zutaten und Aufgaben für morgen, mit einem Vorschlag aus deinen eigenen Rezepten. Ein Tipp plant alles. Ohne KI, auf der Startseite, dem Wanddisplay und als Erinnerung.
+- **Euer Jahresrückblick:** rund um Silvester eine Geschichte über euer Jahr mit erledigten Aufgaben, eurem Lieblingsessen und mehr. Jedes Jahr wieder und nur aus Daten in eurem eigenen Home Assistant.
 - **Geräte, die mitmachen:** Die Waschmaschine ist fertig, und jemand zu Hause bekommt die Aufgabe, ganz ohne YAML. Eine Belohnung wie 30 Minuten Fernsehen schaltet das Gerät ein und wieder aus, auf Wunsch auch euer Gäste-WLAN samt QR-Code. Geschaffte Tage feiert ihr auf Wunsch mit Licht und Ansage.
 - **Jede Seite nach deinem Geschmack:** Startseite und jede andere Seite mit „Seite anpassen“ umordnen, Bereiche ausblenden und Widgets ergänzen. Eigene Unterseiten mit Namen, Symbol und Widgets anlegen.
 - **Saisonale Designs:** Weihnachten, Silvester, Winter, Ostern, Sommer, Herbst und Halloween, wahlweise dezent, festlich oder verspielt mit kleinen Animationen.

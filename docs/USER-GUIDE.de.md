@@ -1587,6 +1587,22 @@ An besonderen Tagen begrüßt dich die Startseite passend, zum Beispiel mit „F
 
 Für den ganzen Haushalt ausschalten: **Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung → Saisonale Begrüßungen**.
 
+### Jahresrückblick
+
+An Silvester wartet auf der Startseite die Karte **Euer Jahr**. Tippe auf **Ansehen** und blättere mit einem Tipp, einem Wisch, den Pfeiltasten oder mit **Weiter** durch euer Jahr. Der Rückblick kommt jedes Jahr von selbst wieder.
+
+![Karte zum Jahresrückblick auf der Startseite](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-year-review-card.png)
+
+![Eine Seite aus dem Jahresrückblick](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-year-review-months.png)
+
+- **Was ihr seht:** erledigte Aufgaben, den fleißigsten Monat, was am häufigsten dran war, euer Lieblingsessen, Einkäufe und gefahrene Strecke. Bereiche, die ihr nicht nutzt, fehlen einfach.
+- **Wann:** auf der Startseite vom 31. Dezember bis zum 6. Januar. Unter **Statistiken** gibt es ihn vom 1. Dezember als Zwischenstand bis Ende Januar.
+- **Ausblenden:** über die drei Punkte an der Karte. Das gilt für dieses Jahr, dieses Konto und diesen Browser.
+- **Wer sieht was:** Niemand wird mit anderen verglichen. Du siehst den Haushalt zusammen und deinen eigenen Anteil. Kinder und Personen, die nur ihre eigenen Aufgaben sehen dürfen, bekommen nur ihre eigenen Aufgabenzahlen. Kinder sehen außerdem weder Einkäufe noch Kosten. Bei Gästen und auf dem Wanddisplay erscheint der Rückblick nicht.
+- **Was nie vorkommt:** private Aufgaben, Medikamente, Zyklus, Nachrichten und Finanzen.
+- **Ab wann es sich lohnt:** Der Rückblick erscheint, sobald mindestens zehn Aufgaben im Jahr erledigt sind.
+- **Gezählt seit:** Die Namen erledigter Aufgaben hat Alltagshub früher nur rund zwölf Wochen behalten. Darum steht 2026 bei **Am häufigsten** eventuell ein späteres Datum. Seit 0.90.1 bleibt eine kleine Zählung für drei Jahre, lokal in Home Assistant und in eurer Sicherung.
+
 ### Saisonale Designs
 
 Unter Einstellungen → Allgemein → Design & Farben findest du **Saisonale Designs**: Weihnachten, Silvester, Winter, Ostern und Sommer. Jede Vorschau zeigt das eigene Motiv in den echten Farben, das gewählte Design ist zusätzlich mit „✓ Aktiv“ markiert. Alle Designs sind mit Hell, Dunkel oder System kombinierbar.

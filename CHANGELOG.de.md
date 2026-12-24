@@ -4,10 +4,11 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.90.1
 
-Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslücke sieht nicht mehr wie ein Fehler aus.
+Ein Rückblick auf euer Jahr zu Silvester. Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslücke sieht nicht mehr wie ein Fehler aus.
 
 ### Neu
 
+- **Jahresrückblick:** Vom 31. Dezember bis zum 6. Januar erzählt die Startseite euer Jahr: erledigte Aufgaben, der fleißigste Monat, euer Lieblingsessen, Einkäufe und gefahrene Strecke. Er kommt jedes Jahr von selbst wieder. Kinder bekommen ihren eigenen. Private Aufgaben, Medikamente, Zyklus, Nachrichten und Finanzen kommen nie vor, und niemand wird mit anderen verglichen. Unter **Statistiken** seht ihr im Dezember schon den Zwischenstand.
 - **Verbundene Haushalte:** Scannt die Einladung beim Annehmen als QR-Code, in der Home-Assistant-App oder in einem Browser, der QR-Codes lesen kann. Die Kamera startet erst, wenn ihr auf den Knopf tippt. Den Text einfügen geht weiterhin.
 - **Aufgaben in Home Assistant:** Legt Aufgaben direkt über die To-do-Liste von Alltagshub in Home Assistant an, auf einem Dashboard, per Sprache oder über einen KI-Agenten, auf Wunsch mit Fälligkeit. Sie werden fair verteilt, und dieselbe offene Aufgabe kommt nicht doppelt. Auch auf einen anderen Tag dieser Woche könnt ihr sie dort legen.
 
@@ -31,6 +32,8 @@ Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslüc
 
 ### Technisches
 
+- Werden alte Wochen aufgeräumt, bleibt für den Jahresrückblick eine kleine Zählung pro Jahr. Sie wird drei Jahre aufbewahrt und ist Teil der Sicherung.
+- Der Diagnosebericht nennt wieder die installierte Version.
 - Eine neue Prüfung findet Texte, die in einer der anderen Sprachen fehlen.
 - Räume lesen die Geräteliste so, wie Home Assistant es ab 2027.9 verlangt. Die Warnung im Protokoll ist damit weg.
 - Unvollständige oder fehlerhafte Anfragen bekommen eine klare Antwort statt eines unbekannten Fehlers.

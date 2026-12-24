@@ -147,6 +147,7 @@ What that means on a normal Tuesday:
 - **Your start page:** put it together from the available widgets including weather, waste collection, notes and a tile back to your Home Assistant dashboards in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
 - **Today at a glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
 - **Tomorrow at a glance:** appointments, dinner, missing ingredients and tasks for tomorrow in the evening if you like, with a suggestion from your own recipes. One tap plans it. Without AI, on the start page, the wall display and as a reminder.
+- **Your year in review:** around New Year’s Eve, a story of your year together with finished tasks, your favourite dish and more. Every year again, and only from data in your own Home Assistant.
 - **Devices that join in:** the washing machine is done and someone at home gets the task, no YAML needed. A reward such as 30 minutes of TV turns the device on and off again, and it can unlock your guest Wi-Fi with a QR code too. Celebrate finished days with lights and an announcement if you like.
 - **Every page your way:** rearrange the start page and every other page with "Customize page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween, subtle, festive or playful with small animations.

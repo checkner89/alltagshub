@@ -79,6 +79,7 @@ from .rewards import reward_summary,change_reward,child_reward_summary,change_ch
 from .child_wallet import wallet_view,change_wallet
 from . import reward_devices,celebrations,household_actions,care,cycle,todos,moving,links,messages
 from .tomorrow import tomorrow_view,apply_tomorrow
+from .year_review import year_review
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
 from . import private_hub, ai_assistant, access_policy as policy
 from .finance_templates import generate_due
@@ -2367,7 +2368,7 @@ async def stop_reward(hass,data,p,person):
 @websocket_api.websocket_command({'type':'haushalt_planer/home',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_home(hass,connection,msg):
-    """Tomorrow at a glance and the celebration test."""
+    """Tomorrow at a glance, the look back on the year and the celebration test."""
     rt=hass.data.get(DOMAIN); p=msg['payload']; action=p.get('action')
     if not rt: connection.send_error(msg['id'],'not_ready','Integration not ready'); return
     async with rt['lock']:
@@ -2382,6 +2383,10 @@ async def ws_home(hass,connection,msg):
                 if not profile['others']:
                     mine=linked_person(hass,data,connection.user)
                     result['tasks']=[r for r in result['tasks'] if not r['person'] or r['person']==mine]; result.pop('away_tasks',None)
+            elif action=='year_review':
+                child=profile['role'] in policy.RESTRICTED
+                mine=linked_person(hass,data,connection.user)
+                result=await hass.async_add_executor_job(lambda:year_review(data,today,mine or '',household=not child and bool(profile['others']),shared=not child))
             elif action=='tomorrow_plan':
                 if type(p.get('revision')) is not int or p['revision']!=data['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 if p.get('recipe_id') and not policy.can_change(profile,'meal_add') or p.get('shop') is True and not policy.can_change(profile,'shopping_add'): raise PermissionError()

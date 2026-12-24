@@ -1653,5 +1653,7 @@ def ensure(data,today):
                 if mission['status'] in ('active','paused'):
                     mission['archived']=min(7000,mission['archived']+mission_count(mission,scored_rows(data['weeks'][old],old),today.isoformat()))
             archive_week(data,old)
+            from .year_review import archive_year
+            archive_year(data,old)
             del data['weeks'][old]; changed=True
     return changed

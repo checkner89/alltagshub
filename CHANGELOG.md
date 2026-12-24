@@ -4,10 +4,11 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.90.1
 
-Connecting two homes is clearer and quicker, and a short gap in the connection no longer looks like an error.
+A look back on your year together for New Year’s Eve. Connecting two homes is clearer and quicker, and a short gap in the connection no longer looks like an error.
 
 ### New
 
+- **Year in review:** From 31 December to 6 January the start page tells the story of your year: finished tasks, the busiest month, your favourite dish, shopping and the distance you drove. It comes back every year by itself. Children get their own. Private tasks, medicine, cycle, messages and finances are never part of it, and nobody is compared with anyone else. Under **Statistics** you can already see the year so far in December.
 - **Connected households:** Scan the invitation as a QR code when you accept it, in the Home Assistant app or in a browser that can read QR codes. The camera only starts when you tap the button. Pasting the text still works.
 - **Tasks in Home Assistant:** Add tasks straight to the Alltagshub to-do list in Home Assistant, on a dashboard, by voice or through an AI agent, with a due date if you like. They are shared out fairly, and the same open task is not added twice. You can also move a task to another day of this week there.
 
@@ -32,6 +33,8 @@ Connecting two homes is clearer and quicker, and a short gap in the connection n
 ### Under the hood
 
 - A new check finds texts that are missing in one of the other languages.
+- When old weeks are cleared away, a small count per year stays for the year in review. It is kept for three years and is part of the backup.
+- The diagnostics report names the installed version again.
 - Rooms read the device list in the way Home Assistant asks for from 2027.9 on, so the warning in the log is gone.
 - Incomplete or malformed requests get a clear answer instead of an unknown error.
 
