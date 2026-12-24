@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.90.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -854,12 +854,16 @@ Two Alltagshubs in two homes can connect. You see, for example, whether a parent
 
 **Connecting:** Switch on **Connected households** under **Settings → Modules** in both homes. In each home, someone with administrator rights sets up the connection.
 
-1. One household taps **Create invitation** and sends the text or shows the QR code. The invitation is valid for 15 minutes and works only once.
-2. The other household taps **Accept invitation** and pastes the text.
+1. One household taps **Invite**, then **Create invitation**. It sends the text or shows the QR code. The invitation is valid for 15 minutes and works only once. **Withdraw** at the top right makes it invalid right away.
+2. The other household taps **Accept invitation** and pastes the text. If you are in the same place, **Scan QR code** works too. The button is there in the Home Assistant app and in browsers that can read QR codes. The camera only starts when you tap it, and the picture never leaves your device.
 3. A number appears on both sides. Phone each other and compare it. The connection only counts once both confirm.
 4. Every adult decides under **Who takes part?** whether to join.
 
-Only the household that invites has to be reachable from outside, for example with Home Assistant Cloud or your own https address. The other one needs no open port. If you are in the same network or connected by VPN, it also works without an address from outside.
+**Who has to be reachable from outside?** Only the household that invites, for example with Home Assistant Cloud or your own https address. It does not matter which of you that is. If only one of the two can be reached, that one invites and the other accepts. The other one needs no open port. If you are in the same network or connected by VPN, it also works without an address from outside.
+
+![First connection with the buttons Invite and Accept invitation](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected-start.png)
+
+![Accept an invitation by scanning the QR code](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected-join.png)
 
 ![Grandma's medicines, a shared shopping list and shares](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-connected.png)
 
@@ -1345,6 +1349,8 @@ The setup assistant only enables the modules you pick in “What do you want to 
 **AI interface:** The assistant refers to the selected AI Task entity as the AI provider. Contextual input hints are examples only, are not inserted into the input, and are never sent to a provider automatically.
 
 **AI prompt templates:** Two generic prompts per supported AI mode populate only an empty text field. They contain no household data. Your own text remains intact; each request still requires explicit confirmation.
+
+**No connection for a moment:** When the phone wakes up or changes networks, Alltagshub tries again by itself. Only if the connection stays away does it say "No connection to Home Assistant. You see the last known state." Once it is back, the note disappears and everything is up to date. If you tap something that has to be saved while there is no connection, Alltagshub tells you that it was not sent.
 
 **Calendars and connectivity interruptions:** Weekly and family calendars suppress requests when offline connectivity is detected. Previously loaded, still authorized events remain visible while refreshing. When automatic refresh is enabled, reconnection triggers a read on the next eligible refresh cycle; manual mode remains manual. Profile, account, week, source or permission changes discard the affected cache. Event content is not persisted. In family profiles, filter already loaded upcoming calendar events by source and title. Searches are not stored and are discarded on profile or account changes. **Copy as draft** requires current, authorized event data and edit permission. The action is disabled when offline or refreshing.
 

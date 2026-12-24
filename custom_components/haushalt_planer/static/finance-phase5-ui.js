@@ -1,6 +1,6 @@
 // Private finance enhancements; all writes use the existing scoped finance API.
-import {priced} from './money.js?v=0.90.0';
-import {displayMonth,displayDate} from './design-system.js?v=0.90.0';
+import {priced} from './money.js?v=0.90.1';
+import {displayMonth,displayDate} from './design-system.js?v=0.90.1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function installFinanceUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,originalView=Panel.prototype.privateFinanceView,form=Panel.prototype.privateForm,act=Panel.prototype.privateAct,save=Panel.prototype.privateSave,rows=Panel.prototype.privateRows,render=Panel.prototype.render;

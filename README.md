@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.90.0-115e55" alt="Version 0.90.0">
+<img src="https://img.shields.io/badge/Version-0.90.1-115e55" alt="Version 0.90.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -82,9 +82,9 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 **Medicines.** Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early for the next dose, it asks first. It follows the limits you enter and does not replace medical advice.
 
-**Two homes, one overview.** Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.
-
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-en.jpg" width="100%" alt="Two phones with a connected household, its medicines for today and a chat"></p>
+
+**Two homes, one overview.** Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
 
@@ -128,6 +128,19 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 | Price | free | device plus subscription for extras | often a subscription |
 | Your data | stays in your Home Assistant | vendor cloud | vendor cloud |
 | Smart home | the washer creates the task, the robot vacuum ticks it off, a reward turns on the TV | no | no |
+| Account | your Home Assistant user, no extra sign-up | usually with the vendor | usually one per person |
+| Internet connection | not needed at home for tasks, lists and plans | often needed | often needed |
+| Family in two homes | two Alltagshubs talk directly, everyone decides what to share | through the vendor, if at all | through the vendor, if at all |
+| Source code | open, Apache 2.0 | usually closed | usually closed |
+
+What that means on a normal Tuesday:
+
+- **Nobody has to keep it all in their head.** The bins, the school trip, the filter for the kitchen hood: it is written down where everyone looks, and Alltagshub reminds the person whose turn it is.
+- **One thing leads to the next.** You plan lasagne for Thursday, the missing ingredients go on the shopping list, and whoever passes the shop ticks them off.
+- **The house helps.** The washing machine is done, so someone who is at home gets the task. No one has to think of it.
+- **Everyone gets their own view.** Children see pictures and their routines, adults the full plan, and the tablet on the wall shows what matters to all of you. Private lists stay private.
+- **It fits your family.** Start with tasks and shopping and switch on the rest when you need it: medicines, the care plan for two homes, finances or the car. What you don't use stays out of sight.
+- **It stays yours.** Household data is stored locally in Home Assistant. Optional AI services and imports you start yourself contact those services. There is no subscription and no locked feature.
 
 ## What you get
 

@@ -1,12 +1,13 @@
 // Connected households: two Alltagshubs that share exactly what somebody released. The data has its
 // own endpoint and stays in memory here. After an outage nothing is guessed: what is not known is
 // called unknown.
-import {serverMessage} from './server-messages.js?v=0.90.0';
-import {displayDate} from './design-system.js?v=0.90.0';
-import {rowMenu} from './menu-ui.js?v=0.90.0';
-import {installOwnPage,scopeOf} from './own-page.js?v=0.90.0';
-import {el,button} from './wall-widgets.js?v=0.90.0';
-import {showRoom,messagesOn} from './messages-ui.js?v=0.90.0';
+import {serverMessage} from './server-messages.js?v=0.90.1';
+import {displayDate} from './design-system.js?v=0.90.1';
+import {rowMenu} from './menu-ui.js?v=0.90.1';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.1';
+import {el,button} from './wall-widgets.js?v=0.90.1';
+import {canScan,scanQR} from './qr-scan.js?v=0.90.1';
+import {showRoom,messagesOn} from './messages-ui.js?v=0.90.1';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=60000;
 export const connectedOn=p=>p.data?.preferences?.connected_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -30,9 +31,9 @@ const typing=r=>!!r.form&&r.form.kind!=='invite-open';
 // Asks once a minute as long as the page is there, so that a lost connection never looks current.
 function arm(p,r){clearTimeout(r.timer);r.timer=setTimeout(()=>{if(records.get(p)!==r||p.isConnected===false)return;if(p.ownerDocument.hidden)arm(p,r);else loadConnected(p,true)},TTL)}
 export function loadConnected(p,force=false){
- const r=record(p);if(!connectedOn(p)||r.pending||!force&&Date.now()-r.at<TTL)return r.pending;
- r.pending=p.request('connected',{action:'read',...(p.token?{token:p.token}:{})}).then(x=>{if(records.get(p)!==r)return;arm(p,r);const plain=v=>v&&JSON.stringify({...v,now:'',links:v.links.map(l=>({...l,last:''}))}),before=plain(r.view);accept(r,x);if(plain(r.view)!==before){if(!typing(r)&&!p.activeDialog&&!p.hasActiveEditor?.())p.render();else banner(p)}else for(const l of x.links)for(const n of p.shadowRoot?.querySelectorAll('[data-link-last="'+l.id+'"]')||[])n.textContent=since(p,p.constructor.connectedWords,l.last)})
-  .catch(e=>{if(records.get(p)!==r)return;arm(p,r);r.at=Date.now();r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null;if(r.again){r.again=false;loadConnected(p,true)}});
+ const r=record(p);if(!connectedOn(p)||r.pending||!readDue(p,r,TTL,force))return r.pending;
+ r.pending=p.request('connected',{action:'read',...(p.token?{token:p.token}:{})}).then(x=>{if(records.get(p)!==r)return;arm(p,r);const plain=v=>v&&JSON.stringify({...v,now:'',links:v.links.map(l=>({...l,last:''}))}),before=plain(r.view),back=readDone(r);accept(r,x);if(back||plain(r.view)!==before){if(!typing(r)&&!p.activeDialog&&!p.hasActiveEditor?.())p.render();else banner(p)}else for(const l of x.links)for(const n of p.shadowRoot?.querySelectorAll('[data-link-last="'+l.id+'"]')||[])n.textContent=since(p,p.constructor.connectedWords,l.last)})
+  .catch(e=>{if(records.get(p)!==r)return;arm(p,r);if(readLost(p,r,e,()=>loadConnected(p,true),()=>{if(!typing(r)&&!p.activeDialog&&!p.hasActiveEditor?.())p.render()}))return;r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null;if(r.again){r.again=false;loadConnected(p,true)}});
  return r.pending;
 }
 async function send(p,payload,notice=''){
@@ -50,7 +51,7 @@ function chips(p,name,options,has,flip,mine=false){const g=el(p,'div',null,'care
 function part(p,box,name,...n){const s=el(p,'div',null,'care-part');s.append(el(p,'h3',name),...n);box.append(s);return s}
 const hint=(p,text)=>el(p,'small',text,'care-hint'),note=(p,text)=>el(p,'p',text,'care-note');
 function foot(p,...buttons){const f=el(p,'div',null,'care-footer');f.append(...buttons.filter(Boolean));return f}
-const cancel=(p,t,r)=>button(p,t('Abbrechen','Cancel'),()=>{r.form=null;r.error='';p.render()});
+const cancel=(p,t,r)=>button(p,t('Abbrechen','Cancel'),()=>{r.scan?.stop();r.form=null;r.error='';p.render()});
 function row(p,title,lines=[],...actions){const x=el(p,'div',null,'care-row'),copy=el(p,'div',null,'care-copy');copy.append(title,...lines.filter(Boolean));x.append(copy);if(actions.length){const a=el(p,'div',null,'care-actions');a.append(...actions);x.append(a)}return x}
 function menu(p,name,entries){return rowMenu(p,name,entries.filter(Boolean).map(([text,icon,run,cls])=>{const b=button(p,text,run,cls||'');b.dataset.menuIcon=icon;return b}))}
 function section(p,title,cls=''){const s=el(p,'section',null,'care-section link-section '+cls);if(title)s.append(el(p,'h3',title));return s}
@@ -61,12 +62,14 @@ const names=(link,ids)=>link.peers.filter(x=>ids.includes(x.id)).map(x=>x.name).
 // ---- connecting ------------------------------------------------------------------------------------
 function start(p,t,r,view){
  const box=el(p,'section',null,'care-empty');box.append(el(p,'h2',t('Zwei Haushalte, ein Überblick','Two households, one overview')),el(p,'p',t('Verbinde dein Alltagshub mit dem von Angehörigen oder dem anderen Elternteil. Jeder entscheidet selbst, was der andere sieht: Medikamente, Termine, Betreuungsplan oder nur Nachrichten.','Connect your Alltagshub with that of relatives or the other parent. Everyone decides what the other side sees: medicines, appointments, the care plan or just messages.')));
- const list=el(p,'ul',null,'link-facts');for(const [de,en] of [['Direkt von Haus zu Haus und zusätzlich verschlüsselt, ohne Server dazwischen.','Directly from home to home with extra encryption, no server in between.'],['Beide brauchen Alltagshub. Ein Haushalt muss von außen erreichbar sein, zum Beispiel über Home Assistant Cloud.','Both need Alltagshub. One household has to be reachable from outside, for example through Home Assistant Cloud.'],['Am Anfang ist nichts geteilt. Trennen geht jederzeit und ohne Zustimmung.','Nothing is shared at the start. You can disconnect at any time, without asking.']])list.append(el(p,'li',t(de,en)));box.append(list);
- if(!view.admin)box.append(note(p,t('Bitte jemanden mit Administratorrechten, die Verbindung einzurichten.','Ask someone with administrator rights to set up the connection.')));else box.append(connectButtons(p,t,r,view));return box;
+ const list=el(p,'ul',null,'link-facts');for(const [de,en] of [['Direkt von Haus zu Haus und zusätzlich verschlüsselt, ohne Server dazwischen.','Directly from home to home with extra encryption, no server in between.'],['Beide brauchen Alltagshub. Nur wer einlädt, muss von außen erreichbar sein, zum Beispiel über Home Assistant Cloud. Wer von euch das ist, ist egal.','Both need Alltagshub. Only the household that invites has to be reachable from outside, for example through Home Assistant Cloud. It does not matter which of you that is.'],['Am Anfang ist nichts geteilt. Trennen geht jederzeit und ohne Zustimmung.','Nothing is shared at the start. You can disconnect at any time, without asking.']])list.append(el(p,'li',t(de,en)));box.append(list);
+ if(!view.admin)box.append(note(p,t('Bitte jemanden mit Administratorrechten, die Verbindung einzurichten.','Ask someone with administrator rights to set up the connection.')));else{if(view.unlocked&&(view.self.kind==='internal'||!view.self.url))box.append(note(p,t('Euer Home Assistant hat noch keine Adresse von außen. Am einfachsten lädt euch der andere Haushalt ein.','Your Home Assistant has no address from outside yet. The easiest way is to let the other household invite you.')));box.append(connectButtons(p,t,r,view))}return box;
 }
 function connectButtons(p,t,r,view){
  if(!view.unlocked)return foot(p,button(p,t('Einstellungen entsperren','Unlock settings'),()=>p.openSettings('edit-general'),'active'));
- return foot(p,button(p,t('Einladung erstellen','Create invitation'),()=>edit(p,r,{kind:'invite',name:view.self.name,url:view.self.url,private:view.self.kind==='internal'}),'active'),button(p,t('Einladung annehmen','Accept invitation'),()=>edit(p,r,{kind:'join',name:view.self.name,invite:'',url:'',code:'',private:false})));
+ // Without an address from outside, being invited is the way that works.
+ const shut=view.self.kind==='internal'||!view.self.url;
+ return foot(p,button(p,t('Einladen','Invite'),()=>edit(p,r,{kind:'invite',name:view.self.name,url:view.self.url,private:view.self.kind==='internal'}),shut?'':'active'),button(p,t('Einladung annehmen','Accept invitation'),()=>edit(p,r,{kind:'join',name:view.self.name,invite:'',url:'',code:'',private:false}),shut?'active':''));
 }
 function inviteForm(p,t,r,view){
  const f=r.form,box=el(p,'section',null,'care-editor link-form');box.append(el(p,'h2',t('Haushalt einladen','Invite a household')));
@@ -76,17 +79,27 @@ function inviteForm(p,t,r,view){
  box.append(foot(p,cancel(p,t,r),button(p,t('Einladung erstellen','Create invitation'),async()=>{const x=await send(p,{action:'invite',name:f.name,url:f.url,private:f.private});if(x){r.form=null;p.render()}},'active')));return box;
 }
 function inviteCard(p,t,r,invite){
- const box=el(p,'section',null,'care-editor link-invite'),copy=el(p,'div',null,'care-part'),img=el(p,'img');img.src='data:image/png;base64,'+invite.qr;img.alt=t('Einladung als QR-Code','Invitation as a QR code');img.width=img.height=220;
+ const box=el(p,'section',null,'care-editor'),top=el(p,'div',null,'link-top'),body=el(p,'div',null,'link-invite'),copy=el(p,'div',null,'care-part'),img=el(p,'img');img.src='data:image/png;base64,'+invite.qr;img.alt=t('Einladung als QR-Code','Invitation as a QR code');img.width=img.height=220;
  const text=el(p,'textarea');text.readOnly=true;text.rows=3;text.value=invite.text;own(text);label(text,t('Einladung als Text','Invitation as text'));text.addEventListener('focus',()=>text.select());
  const nav=p.ownerDocument.defaultView.navigator,buttons=[];
  if(nav.clipboard)buttons.push(button(p,t('Kopieren','Copy'),async()=>{try{await nav.clipboard.writeText(invite.text);p.notice=t('Kopiert.','Copied.');p.render()}catch{text.focus()}},'active'));
  if(nav.share)buttons.push(button(p,t('Teilen','Share'),()=>nav.share({text:invite.text}).catch(()=>{})));
- copy.append(el(p,'h2',t('Deine Einladung','Your invitation')),el(p,'p',t('Schick diesen Text an den anderen Haushalt oder lass den Code abfotografieren. Dort: Verbundene Haushalte, Einladung annehmen.','Send this text to the other household or let them scan the code. There: Connected households, Accept invitation.')),text,el(p,'p',t('Oder zum Vorlesen: ','Or to read out: ')),own(el(p,'strong',invite.code,'link-code')),hint(p,t('Gültig bis ','Valid until ')+local(p,invite.until).clock+'. '+t('Sie funktioniert nur einmal.','It works only once.')),foot(p,...buttons,button(p,t('Einladung zurückziehen','Withdraw invitation'),()=>send(p,{action:'invite_cancel',id:invite.id}),'danger')));
- box.append(img,copy);return box;
+ top.append(el(p,'h2',t('Deine Einladung','Your invitation')),label(button(p,t('Zurückziehen','Withdraw'),()=>send(p,{action:'invite_cancel',id:invite.id}),'danger'),t('Einladung zurückziehen','Withdraw invitation')));
+ copy.append(el(p,'p',t('Schick diesen Text an den anderen Haushalt oder lass den Code scannen. Dort: Verbundene Haushalte, Einladung annehmen.','Send this text to the other household or let them scan the code. There: Connected households, Accept invitation.')),text,el(p,'p',t('Oder zum Vorlesen: ','Or to read out: ')),own(el(p,'strong',invite.code,'link-code')),hint(p,t('Gültig bis ','Valid until ')+local(p,invite.until).clock+'. '+t('Sie funktioniert nur einmal.','It works only once.')),foot(p,...buttons));
+ body.append(img,copy);box.append(top,body);return box;
+}
+// The camera is an offer: it only starts after a tap, and the text field always works.
+function scanPart(p,t,r){
+ const f=r.form,box=el(p,'div',null,'care-part');if(!canScan(p)){box.append(hint(p,t('Der Code lässt sich in der Home-Assistant-App auf dem Handy scannen. Hier fügst du den Text ein.','You can scan the code in the Home Assistant app on a phone. Here you paste the text.')));return box}
+ const go=button(p,t('QR-Code scannen','Scan QR code'),async()=>{
+  r.scan?.stop();const wrong=t('Das ist keine Einladung von Alltagshub.','This is not an Alltagshub invitation.'),scan=r.scan=scanQR(p,t,box,{title:t('Einladung scannen','Scan invitation'),text:t('Halte den Code des anderen Haushalts vor die Kamera.','Hold the other household’s code in front of the camera.'),wrong,fits:x=>/^AH1\.[\w-]{8,2000}$/.test(x)});
+  go.disabled=true;const value=await scan.result;if(r.scan!==scan)return;r.scan=null;if(records.get(p)!==r||r.form!==f)return;go.disabled=false;
+  if(value){f.invite=value;p.notice=t('Code gelesen.','Code read.');p.render();p.shadowRoot.querySelector(f.name?'.link-form .care-footer .active':'.link-form [data-link-field=name]')?.focus({preventScroll:true})}
+ });go.dataset.linkScan='';box.append(go);return box;
 }
 function joinForm(p,t,r){
  const f=r.form,box=el(p,'section',null,'care-editor link-form'),area=el(p,'textarea');area.rows=4;area.value=f.invite;area.dataset.linkField='invite';area.placeholder='AH1.…';own(area);hold(area,()=>{f.invite=area.value});
- box.append(el(p,'h2',t('Einladung annehmen','Accept invitation')),field(p,t('Text der Einladung','Text of the invitation'),area));
+ box.append(el(p,'h2',t('Einladung annehmen','Accept invitation')),scanPart(p,t,r),field(p,t('Text der Einladung','Text of the invitation'),area));
  const more=el(p,'details',null,'care-more');more.open=!!f.manual;more.addEventListener('toggle',()=>{f.manual=more.open});more.append(el(p,'summary',t('Adresse und Code von Hand eingeben','Enter address and code by hand')),field(p,t('Adresse','Address'),input(p,f,'url','url',{placeholder:'https://',autocomplete:'off'})),field(p,t('Code','Code'),input(p,f,'code','text',{autocomplete:'off',spellcheck:false})));
  box.append(more,field(p,t('So heißt euer Haushalt für die anderen','Name of your household for the others'),input(p,f,'name','text',{maxLength:60,placeholder:t('z. B. Familie Berg','e.g. Berg family')})),toggle(p,f,'private',t('Wir sind im selben Netz oder per VPN verbunden','We are in the same network or connected by VPN')));if(r.error)box.append(alert(p,r.error));
  box.append(foot(p,cancel(p,t,r),button(p,p.busy?t('Wird verbunden …','Connecting …'):t('Verbinden','Connect'),async()=>{const x=await send(p,{action:'join',name:f.name,private:f.private,...(f.invite.trim()?{invite:f.invite}:{url:f.url,code:f.code})});if(x){r.form=null;r.link=x.joined;p.render()}},'active')));return box;
@@ -96,7 +109,7 @@ function pending(p,t,r,link,view){
  if(!view.admin){box.append(note(p,t('Bestätigen kann das nur jemand mit Administratorrechten.','Only someone with administrator rights can confirm this.')));return box}
  box.append(own(el(p,'strong',link.number,'link-code')),own(el(p,'p',link.peer_name)));
  if(link.me_ok)box.append(note(p,t('Bestätigt. Es fehlt noch die Bestätigung vom anderen Haushalt.','Confirmed. The other household still has to confirm.')),foot(p,button(p,t('Abbrechen','Cancel'),()=>send(p,{action:'confirm',link:link.id,yes:false}),'danger')));
- else box.append(foot(p,button(p,t('Die Zahl ist anders','The number is different'),()=>send(p,{action:'confirm',link:link.id,yes:false},t('Die Verbindung wurde verworfen.','The connection was discarded.')),'danger'),button(p,t('Ja, die Zahl stimmt','Yes, the number matches'),()=>send(p,{action:'confirm',link:link.id,yes:true}),'active')));
+ else box.append(foot(p,button(p,t('Zahl ist anders','Number differs'),()=>send(p,{action:'confirm',link:link.id,yes:false},t('Die Verbindung wurde verworfen.','The connection was discarded.')),'danger'),button(p,t('Zahl stimmt','Number matches'),()=>send(p,{action:'confirm',link:link.id,yes:true}),'active')));
  if(r.error)box.append(alert(p,r.error));return box;
 }
 
@@ -307,7 +320,7 @@ function smallForm(p,t,r,link){
 
 // ---- the page --------------------------------------------------------------------------------------------------
 function render(p,t,main){
- const r=record(p);loadConnected(p);const view=el(p,'div',null,'care-view connected-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),text=el(p,'div');text.append(el(p,'h2',t('Verbundene Haushalte','Connected households')),el(p,'p',''));intro.append(text,head);view.append(intro);main.append(view);
+ const r=record(p);loadConnected(p);const view=el(p,'div',null,'care-view connected-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),text=el(p,'div');text.append(el(p,'h2',t('Verbundene Haushalte','Connected households')),el(p,'p',''));intro.append(text,head);view.append(intro,...offlineNote(p,r,t));main.append(view);
  const x=r.view;if(!x){view.append(r.error?alert(p,r.error):el(p,'p',t('Wird geladen …','Loading …'),'caption'));return}
  const link=x.links.find(l=>l.id===r.link),forms={invite:()=>inviteForm(p,t,r,x),join:()=>joinForm(p,t,r),share:()=>shareForm(p,t,r,link,x),stay:()=>stayForm(p,t,r,link),swap:()=>swapForm(p,t,r,link),list:()=>listForm(p,t,r,link),item:()=>itemForm(p,t,r,link),rename:()=>smallForm(p,t,r,link),address:()=>smallForm(p,t,r,link)};
  if(r.form&&(link||['invite','join'].includes(r.form.kind))){view.append(forms[r.form.kind]());return}
@@ -327,7 +340,7 @@ function render(p,t,main){
  for(const s of link.lists||[])cards.append(listCard(p,t,r,link,s));
  for(const s of link.inbox.filter(s=>s.kind==='calendar'))cards.append(calendarCard(p,t,r,link,s));
  side.append(shares(p,t,r,link,x));
- if(link.peers.length){const s=section(p,t('Gemeinsam planen','Plan together'));s.append(el(p,'p',t('Eine Liste für Einkauf oder Aufgaben, zum Beispiel für den Urlaub. Oder ein Plan, wann das Kind wo ist, mit Übergaben und Packliste.','A list for shopping or tasks, for example for a holiday. Or a plan of when the child is where, with handovers and a packing list.')),foot(p,button(p,t('+ Gemeinsame Liste','+ Shared list'),()=>edit(p,r,{kind:'list',id:'',name:'',list:'shopping',people:[],to:link.peers.map(y=>y.id)})),button(p,t('+ Betreuungsplan','+ Care plan'),()=>edit(p,r,{kind:'stay',id:'',child:'',start:monday(p.data.today),pattern:PATTERNS[0][3],time:'',place:'',to:link.peers.length===1?[link.peers[0].id]:[]}))));side.append(s)}
+ if(link.peers.length){const s=section(p,t('Gemeinsam planen','Plan together'));s.append(el(p,'p',t('Eine Liste für Einkauf oder Aufgaben, zum Beispiel für den Urlaub. Oder ein Plan, wann das Kind wo ist, mit Übergaben und Packliste.','A list for shopping or tasks, for example for a holiday. Or a plan of when the child is where, with handovers and a packing list.')),foot(p,button(p,t('+ Liste','+ List'),()=>edit(p,r,{kind:'list',id:'',name:'',list:'shopping',people:[],to:link.peers.map(y=>y.id)})),button(p,t('+ Betreuungsplan','+ Care plan'),()=>edit(p,r,{kind:'stay',id:'',child:'',start:monday(p.data.today),pattern:PATTERNS[0][3],time:'',place:'',to:link.peers.length===1?[link.peers[0].id]:[]}))));side.append(s)}
  side.append(people(p,t,link,x));if(cards.childElementCount)both.append(cards);both.append(side);view.append(both);
 }
 
@@ -358,6 +371,6 @@ export function installConnectedUI(Panel,locale){
  if(installed.has(Panel))return;installed.add(Panel);const t=(de,en)=>locale==='de'?de:en;Panel.connectedWords=t;Panel.connectedNews=p=>{if(!connectedOn(p))return;const r=record(p);if(r.pending)r.again=true;else loadConnected(p,true)};
  installOwnPage(Panel,locale,{id:'connected',pref:'connected_enabled',label:['Verbundene Haushalte','Connected households'],setting:['Verbundene Haushalte','Connected households'],group:['home','household'],render,
   editing:p=>{const r=records.get(p);return !!r&&typing(r)},
-  leave:(p,allowed)=>{const r=records.get(p);if(!r)return;if(!allowed||r.scope!==scopeOf(p)){clearTimeout(r.timer);records.delete(p);return}r.form=null},
+  leave:(p,allowed)=>{const r=records.get(p);if(!r)return;if(!allowed||r.scope!==scopeOf(p)){clearTimeout(r.timer);r.scan?.stop();records.delete(p);return}r.scan?.stop();r.form=null},
   watch:p=>{if(!connectedOn(p))return;loadConnected(p);banner(p)}});
 }

@@ -2,6 +2,31 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.90.1
+
+Connecting two homes is clearer and quicker, and a short gap in the connection no longer looks like an error.
+
+### New
+
+- **Connected households:** Scan the invitation as a QR code when you accept it, in the Home Assistant app or in a browser that can read QR codes. The camera only starts when you tap the button. Pasting the text still works.
+
+### Improved
+
+- **Connected households:** "Invite" and "Accept invitation" sit next to each other, and "Withdraw" is at the top of the invitation, away from Copy and Share.
+- **Connected households:** The page now says clearly that only the home that invites has to be reachable from outside, and that either of you can be the one. If yours has no address from outside, "Accept invitation" is suggested first.
+- **Buttons on the phone:** Buttons that belong together share one full row in medicines, lists, messages and connected households.
+- **No connection:** After waking up the phone, Alltagshub tries again by itself. If the connection stays away, a calm note says that you see the last known state.
+
+### Fixed
+
+- **No connection:** The red message "Offline. Request not sent." no longer stays on the page although you did not tap anything.
+- **Call for help:** The card no longer shows two frames inside each other.
+- **Languages:** Around 100 texts that were still in English are now translated in French, Dutch, Polish, Danish, Spanish, Italian and Swedish, for example in setup, widget options and connected households.
+
+### Under the hood
+
+- A new check finds texts that are missing in one of the other languages.
+
 ## 0.90.0
 
 Stay close when family lives in two homes: connect two Alltagshubs, write to each other and see whether Grandpa has taken his medicine.

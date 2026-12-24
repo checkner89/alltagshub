@@ -38,6 +38,9 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - Row menus (`details.task-options`) open as a popover anchored to their trigger (`.task-menu`). The row never reflows, the trigger stays in place, a click outside closes it, and only one row menu is open at a time.
 - Action buttons in one row share the same height (44 px), including text pills like **Catch up**, icon buttons and the drag handle.
 - Dropdown menus in the top navigation are plain lists: no fill per entry, a tonal hover and the accent only on the current page.
+- On a phone, two or more buttons of one `.care-footer` share the full width of the row. What does not fit moves to a full line of its own, so no button stands alone at the edge.
+- An action that ends something the card is about, such as **Withdraw** for an invitation, sits in the title line (`.link-top`) and not next to Copy, Share or Save. In a footer, a danger button is the last one and stands apart on the right.
+- A missing connection is not an error of the person. A refresh that nobody asked for repeats itself and stays silent for eight seconds. After that a calm note (`.offline-note`) says that this is the last known state. Red is only for something the person tapped that was not sent.
 
 ## Everyday views and configuration
 

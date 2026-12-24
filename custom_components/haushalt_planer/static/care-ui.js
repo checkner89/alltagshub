@@ -1,10 +1,11 @@
 // Medicines: today's doses, medicines taken when needed, stock and who may see what. The data has
 // its own endpoint and never enters the household snapshot, so this file keeps it only in memory.
 // Alltagshub reminds. It does not judge doses and knows no active ingredients.
-import {serverMessage} from './server-messages.js?v=0.90.0';
-import {displayDate} from './design-system.js?v=0.90.0';
-import {rowMenu} from './menu-ui.js?v=0.90.0';
-import {el,button} from './wall-widgets.js?v=0.90.0';
+import {serverMessage} from './server-messages.js?v=0.90.1';
+import {displayDate} from './design-system.js?v=0.90.1';
+import {rowMenu} from './menu-ui.js?v=0.90.1';
+import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.1';
+import {el,button} from './wall-widgets.js?v=0.90.1';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=45000;
 const scopeOf=p=>JSON.stringify([p.hass?.user?.id||'',p.accessEpoch||0,p.accessSession||'']);
@@ -18,9 +19,9 @@ const number=(p,v)=>new Intl.NumberFormat(p.getAttribute?.('lang')==='en'?'en-GB
 function accept(p,r,result){r.list=result?.medicines||[];if(result?.phones){r.phones=result.phones;r.person=result.person||''}r.at=Date.now();r.error=''}
 // Reads quietly in the background. Something that is being typed is never interrupted.
 export function loadCare(p,force=false){
- const r=record(p);if(!careOn(p)||r.pending||!force&&Date.now()-r.at<TTL)return r.pending;
- r.pending=p.request('care',{action:'list'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.list);accept(p,r,x);if(JSON.stringify(r.list)!==before&&!r.draft&&!p.activeDialog)p.render()})
-  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=serverMessage(p,e);if(!r.list){r.list=[];r.failed=true;p.render()}}).finally(()=>{r.pending=null});
+ const r=record(p);if(!careOn(p)||r.pending||!readDue(p,r,TTL,force))return r.pending;
+ r.pending=p.request('care',{action:'list'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.list),back=readDone(r);accept(p,r,x);if((back||JSON.stringify(r.list)!==before)&&!r.draft&&!p.activeDialog)p.render()})
+  .catch(e=>{if(records.get(p)!==r||readLost(p,r,e,()=>loadCare(p,true),()=>{if(!r.draft&&!p.activeDialog)p.render()}))return;r.error=serverMessage(p,e);if(!r.list){r.list=[];r.failed=true;p.render()}}).finally(()=>{r.pending=null});
  return r.pending;
 }
 async function send(p,t,payload,notice=''){
@@ -188,12 +189,13 @@ function close(p,r){r.draft=null;r.error='';r.span=undefined;r.stockOpen=undefin
 function section(p,title,rows,cls=''){const s=el(p,'section',null,'care-section '+cls);s.append(el(p,'h2',title),...rows);return s}
 function render(p,t,main){
  const r=record(p);loadCare(p);
- for(const node of [...main.children])if(!node.matches('nav,aside,.workspace-sidebar,.device-tools,.device-settings,.notice,.error,style'))node.remove();
+ for(const node of [...main.children])if(!node.matches('nav,aside,.workspace-sidebar,.device-tools,.device-settings,.notice,.error,.error-actionable,style'))node.remove();
  const view=el(p,'div',null,'care-view'),intro=el(p,'div',null,'pageintro'),copy=el(p,'div'),head=el(p,'div',null,'head');
  copy.append(el(p,'h2',t('Medikamente','Medicines')),el(p,'p',''));intro.append(copy,head);view.append(intro);main.append(view);
  const add=cls=>{const b=button(p,t('+ Medikament','+ Medicine'),()=>{r.draft=blank(p,r);r.error='';p.render();p.shadowRoot.querySelector('[data-care=name]')?.focus({preventScroll:true})},cls);b.dataset.careAdd='';return b};
  if(r.draft){editor(p,t,r,view);return}
  if(r.error){const err=el(p,'p',r.error,'error');err.setAttribute('role','alert');view.append(err)}
+ view.append(...offlineNote(p,r,t));
  if(!r.list){view.append(el(p,'p',t('Wird geladen …','Loading …'),'caption'));return}
  if(!r.list.length){
   const empty=el(p,'section',null,'care-empty');empty.append(el(p,'h2',t('Noch kein Medikament','No medicine yet')),el(p,'p',t('Lege an, was regelmäßig oder nur bei Bedarf genommen wird. Alltagshub erinnert daran und zeigt, wer es wann gegeben hat.','Add what is taken regularly or only when needed. Alltagshub reminds you and shows who gave it and when.')),add('active'),note(p,t));

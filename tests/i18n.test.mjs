@@ -8,7 +8,7 @@ import da from '../custom_components/haushalt_planer/static/i18n-da.js';
 import es from '../custom_components/haushalt_planer/static/i18n-es.js';
 import it from '../custom_components/haushalt_planer/static/i18n-it.js';
 import sv from '../custom_components/haushalt_planer/static/i18n-sv.js';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 
 test('language detection picks the build and the extra language',()=>{
  assert.equal(uiLanguage({locale:{language:'de-AT'}}),'de');
@@ -119,4 +119,17 @@ test('spans of days and of times use the right word in every language',()=>{
  const day={fr:'jeu. 24 déc. au ven. 25 déc.',nl:'do 24 dec tot vr 25 dec',pl:'do',da:'til',es:'al',it:'al',sv:'till'},time={fr:'à',nl:'tot',pl:'do',da:'til',es:'a',it:'alle',sv:'till'};
  for(const [lang,raw] of Object.entries({fr,nl,pl,da,es,it,sv})){const d=compile(raw),span=d.translate('Thu 24 Dec to Fri 25 Dec')||'';assert.doesNotMatch(span,/ to /,lang+': '+span);assert.ok(day[lang].includes(' ')?span===day[lang]:span.includes(' '+day[lang]+' '),lang+': '+span);
   assert.equal(d.translate('17:00 to 18:30'),'17:00 '+time[lang]+' 18:30');assert.equal(d.translate('Alex to Kim'),null)}
+});
+
+test('every German and English pair in the interface is known in the other languages',()=>{
+ // Suggestions that become the household's own text (starter tasks, reward ideas, vehicle dates, AI prompts) are
+ // saved as they are and not covered here. The tour brings its own texts.
+ const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url),known=compile(fr),draft=/^(Create a|Suggest (a|five|three|shopping)) /,fixed=new Set(['ArrowUp']),missing=[];
+ for(const file of readdirSync(root).filter(f=>f.endsWith('.js')&&!/^(i18n|guided-tour|star-hint|server-messages|grocery-catalog|seasonal-greetings)/.test(f))){
+  for(const [,de,raw] of readFileSync(new URL(file,root),'utf8').replace(/const (?:FAMILY_REWARD_EXAMPLES|STARTERS|TEMPLATES)=[^;]*?\]\)?;/g,'').matchAll(/'((?:[^'\\\n]|\\.){3,})',(?= ?'((?:[^'\\\n]|\\.){3,})'\s*[\],)])/g)){
+   const en=raw.replace(/\\'/g,"'").trim();if(!/^[A-ZÄÖÜ+]/.test(de)||!/^[A-Z+]/.test(en)||!/[a-z]{3}/.test(en)||/[äöüß<>{}=]|(?<!\p{L})(und|der|die|das|dem|den|oder|mit|für|nach|ist|auf|nur|dich|legt|alle|Welche|Kurze|Nur|Wer)(?!\p{L})/u.test(en)||de===raw||draft.test(en)||fixed.has(en)||/\.b\+$/.test(en))continue;
+   if(known.translate(en)===null&&known.translate(en+' 5')===null)missing.push(file+': '+en);
+  }
+ }
+ assert.deepEqual([...new Set(missing)],[]);
 });

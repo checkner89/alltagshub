@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.90.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.90.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -854,12 +854,16 @@ Zwei Alltagshubs in zwei Wohnungen können sich verbinden. So siehst du zum Beis
 
 **Verbinden:** Schalte in beiden Haushalten unter **Einstellungen → Module** **Verbundene Haushalte** ein. Das Verbinden übernimmt jeweils jemand mit Administratorrechten.
 
-1. Ein Haushalt tippt auf **Einladung erstellen** und schickt den Text oder zeigt den QR-Code. Die Einladung gilt 15 Minuten und nur einmal.
-2. Der andere Haushalt tippt auf **Einladung annehmen** und fügt den Text ein.
+1. Ein Haushalt tippt auf **Einladen**, dann auf **Einladung erstellen**. Er schickt den Text oder zeigt den QR-Code. Die Einladung gilt 15 Minuten und nur einmal. Mit **Zurückziehen** oben rechts machst du sie sofort ungültig.
+2. Der andere Haushalt tippt auf **Einladung annehmen** und fügt den Text ein. Seid ihr am selben Ort, geht es auch mit **QR-Code scannen**. Den Knopf gibt es in der Home-Assistant-App und in Browsern, die QR-Codes lesen können. Die Kamera startet erst, wenn du darauf tippst, und das Bild verlässt dein Gerät nicht.
 3. Auf beiden Seiten erscheint eine Zahl. Ruft euch an und vergleicht sie. Erst wenn beide bestätigen, gilt die Verbindung.
 4. Jede erwachsene Person entscheidet unter **Wer macht mit?** selbst, ob sie dabei ist.
 
-Nur der Haushalt, der einlädt, muss von außen erreichbar sein, zum Beispiel mit Home Assistant Cloud oder einer eigenen https-Adresse. Der andere braucht keinen offenen Port. Seid ihr im selben Netzwerk oder per VPN verbunden, geht es auch ohne Adresse von außen.
+**Wer muss von außen erreichbar sein?** Nur der Haushalt, der einlädt, zum Beispiel mit Home Assistant Cloud oder einer eigenen https-Adresse. Wer von euch das ist, ist egal. Ist nur einer der beiden Haushalte erreichbar, lädt dieser ein und der andere nimmt an. Der andere braucht keinen offenen Port. Seid ihr im selben Netzwerk oder per VPN verbunden, geht es auch ohne Adresse von außen.
+
+![Erste Verbindung mit den Knöpfen Einladen und Einladung annehmen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected-start.png)
+
+![Einladung annehmen mit QR-Code scannen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected-join.png)
 
 ![Medikamente von Oma, gemeinsame Einkaufsliste und Freigaben](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-connected.png)
 
@@ -1345,6 +1349,8 @@ Der Einrichtungsassistent schaltet nur die Module ein, die du im Schritt „Was 
 **KI-Bedienung:** Im Assistenten wird die ausgewählte AI-Task-Entität als KI-Anbieter bezeichnet. Kontextbezogene Eingabehinweise sind nur Beispiele, werden nicht in die Eingabe übernommen und nie automatisch an einen Anbieter übermittelt.
 
 **KI-Textvorlagen:** Zwei allgemeine Textvorlagen je unterstütztem KI-Bereich füllen ausschließlich ein leeres Eingabefeld. Sie enthalten keine Daten aus deinem Haushalt. Eigene Eingaben bleiben erhalten; jede Anfrage benötigt weiterhin deine ausdrückliche Bestätigung.
+
+**Kurz keine Verbindung:** Wacht das Handy gerade auf oder wechselt es das Netz, versucht Alltagshub es von selbst noch einmal. Erst wenn die Verbindung länger fehlt, steht dort „Keine Verbindung zu Home Assistant. Du siehst den letzten Stand.“ Sobald sie wieder da ist, verschwindet der Hinweis und alles ist aktuell. Tippst du ohne Verbindung auf etwas, das gespeichert werden müsste, sagt dir Alltagshub, dass es nicht gesendet wurde.
 
 **Kalender und Verbindungsunterbrechungen:** Wochen- und Familienkalender unterdrücken Abfragen bei erkannter Offline-Verbindung. Bereits geladene, weiterhin freigegebene Termine werden während der Aktualisierung als bisheriger Stand angezeigt. Ist die automatische Aktualisierung aktiv, wird nach Wiederverbindung beim nächsten geeigneten Aktualisierungszyklus erneut geladen; bei manueller Aktualisierung bleibt die Entscheidung bei dir. Bei Profil-, Konten-, Wochen-, Quellen- oder Berechtigungswechsel wird der betroffene Cache verworfen. Termine werden nicht dauerhaft gespeichert. In Familienprofilen filterst du die bereits geladenen anstehenden Kalendertermine nach Kalender und Titel. Die Suche wird nicht gespeichert und bei Profil- oder Kontowechsel verworfen. **Als Entwurf übernehmen** steht nur für aktuell freigegebene, frisch geladene Termine und bei vorhandener Bearbeitungsberechtigung zur Verfügung. Bei Offline-Verbindung oder laufender Aktualisierung bleibt die Schaltfläche deaktiviert.
 

@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.90.0-115e55" alt="Version 0.90.0">
+<img src="https://img.shields.io/badge/Version-0.90.1-115e55" alt="Version 0.90.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -82,9 +82,9 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 **Medikamente.** Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es für die nächste Gabe noch zu früh, fragt es nach. Es richtet sich nach euren eigenen Angaben und ersetzt keinen ärztlichen Rat.
 
-**Zwei Zuhause, ein Überblick.** Verbinde dein Alltagshub mit dem deiner Eltern oder des anderen Elternteils. Du siehst, ob die Medikamente genommen sind, ihr plant, wann das Kind wo ist, führt gemeinsame Listen und schreibt euch, auch mit Fotos und Sprachnachrichten. Drückt jemand dort den Hilfe-Knopf, klingelt es bei dir. Jeder bestimmt selbst, was der andere sieht, und kein fremder Server steht dazwischen.
-
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-de.jpg" width="100%" alt="Zwei Handys mit einem verbundenen Haushalt, seinen Medikamenten von heute und einem Chat"></p>
+
+**Zwei Zuhause, ein Überblick.** Verbinde dein Alltagshub mit dem deiner Eltern oder des anderen Elternteils. Du siehst, ob die Medikamente genommen sind, ihr plant, wann das Kind wo ist, führt gemeinsame Listen und schreibt euch, auch mit Fotos und Sprachnachrichten. Drückt jemand dort den Hilfe-Knopf, klingelt es bei dir. Jeder bestimmt selbst, was der andere sieht, und kein fremder Server steht dazwischen.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
 
@@ -128,6 +128,19 @@ Der Name sagt es schon: Alltagshub ist der Hub für euren Alltag. Ein Zuhause, e
 | Preis | kostenlos | Gerät plus Abo für Extras | oft ein Abo |
 | Eure Daten | bleiben in Home Assistant | Cloud des Anbieters | Cloud des Anbieters |
 | Smart Home | die Waschmaschine legt die Aufgabe an, der Saugroboter hakt sie ab, eine Belohnung schaltet den Fernseher ein | nein | nein |
+| Konto | euer Benutzer in Home Assistant, keine weitere Anmeldung | meist beim Hersteller | meist eines pro Person |
+| Internet | zu Hause für Aufgaben, Listen und Pläne nicht nötig | oft nötig | oft nötig |
+| Familie in zwei Zuhause | zwei Alltagshubs sprechen direkt miteinander, jeder bestimmt, was er teilt | wenn, dann über den Anbieter | wenn, dann über den Anbieter |
+| Quellcode | offen, Apache 2.0 | meist nicht offen | meist nicht offen |
+
+Was das an einem ganz normalen Dienstag heißt:
+
+- **Niemand muss alles im Kopf behalten.** Die Tonnen, der Schulausflug, der Filter der Dunstabzugshaube: Es steht dort, wo alle hinschauen, und Alltagshub erinnert die Person, die dran ist.
+- **Eins führt zum anderen.** Du planst Lasagne für Donnerstag, die fehlenden Zutaten kommen auf die Einkaufsliste, und wer am Laden vorbeikommt, hakt sie ab.
+- **Das Haus hilft mit.** Die Waschmaschine ist fertig, also bekommt jemand die Aufgabe, der gerade zu Hause ist. Daran denken muss niemand.
+- **Jeder hat seine Ansicht.** Kinder sehen Bilder und ihre Routinen, Erwachsene den ganzen Plan, und das Tablet an der Wand zeigt, was euch alle angeht. Private Listen bleiben privat.
+- **Es passt zu eurer Familie.** Fangt mit Aufgaben und Einkauf an und schaltet den Rest ein, wenn ihr ihn braucht: Medikamente, den Betreuungsplan für zwei Zuhause, Finanzen oder das Auto. Was ihr nicht nutzt, ist auch nicht zu sehen.
+- **Es gehört euch.** Haushaltsdaten liegen lokal in Home Assistant. Optionale KI-Dienste und Importe, die ihr selbst startet, sprechen mit den jeweiligen Diensten. Es gibt kein Abo und keine gesperrten Funktionen.
 
 ## Was du bekommst
 

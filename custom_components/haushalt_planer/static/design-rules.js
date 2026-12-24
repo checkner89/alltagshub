@@ -1338,7 +1338,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.90.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.90.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1496,7 +1496,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.90.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.90.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2137,7 +2137,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.90.0: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.90.1: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2356,7 +2356,7 @@ export const CARE_CSS=String.raw`
 :host main .care-hint{color:var(--muted);font-size:var(--fs-label,13px);line-height:1.45}
 :host main .care-part>.care-hint{margin-top:-6px}
 :host main .care-chips{display:flex;flex-wrap:wrap;gap:8px}
-:host main .care-chips>button:not(#x#y){min-width:48px;border-radius:999px}
+:host main .care-chips>button:not(#x#y){min-width:48px;border-radius:999px;padding-inline:16px}
 :host main .care-chips>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent)!important;font-weight:600}
 :host main .care-times{display:flex;flex-wrap:wrap;gap:8px}
 :host main .care-clock{display:flex;align-items:center;gap:4px}
@@ -2365,7 +2365,9 @@ export const CARE_CSS=String.raw`
 :host main .care-more>summary:not(#x#y){min-height:44px;display:flex;align-items:center;gap:8px;font-size:var(--fs-body,15px);font-weight:600;cursor:pointer}
 :host main .care-more[open]>summary:not(#x#y){margin-bottom:8px}
 :host main .care-footer{display:flex;flex-wrap:wrap;gap:8px}
-:host main .care-footer>.danger{margin-inline-start:auto}
+:host main .care-footer>.danger:last-child{margin-inline-start:auto}
+/* On a phone the buttons of one row share the whole width. What does not fit gets a full line. */
+@media(max-width:620px){:host main .care-footer:has(>button+button)>button:not(#x#y){flex:1 1 auto;padding-inline:14px;margin:0}:host main .care-empty>.care-footer{justify-self:stretch}}
 `;
 export const MESSAGES_CSS=String.raw`
 /* Messages: list and conversation side by side on wide screens, one after the other on a phone */
@@ -2548,7 +2550,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.90.0 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.90.1 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -2680,13 +2682,19 @@ ${MESSAGES_CSS}
 :host main .link-state.is-online::before{background:var(--accent)}
 :host main .link-facts:not(#x#y){display:grid;gap:8px;margin:0;padding-inline-start:20px;max-width:60ch;text-align:start;color:var(--ink);line-height:1.5}
 :host main .link-code{display:block;font-size:clamp(24px,7vw,34px);font-weight:650;letter-spacing:.06em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-:host main .link-invite{grid-template-columns:auto minmax(0,1fr);align-items:start}
+:host main .connected-view>.care-row{padding:12px 16px;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface)}
+:host main .link-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+:host main .link-invite{display:grid;gap:20px;grid-template-columns:auto minmax(0,1fr);align-items:start}
 :host main .link-invite img{width:220px;height:220px;border-radius:14px;background:#fff}
 :host main .link-invite textarea:not(#x#y),:host main .link-form textarea:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:var(--fs-label,13px);line-height:1.4;word-break:break-all}
-:host main .link-invite h2:not(#x#y),:host main .link-invite p:not(#x#y),:host main .link-check p:not(#x#y){margin:0}
+:host main .link-top h2:not(#x#y),:host main .link-invite p:not(#x#y),:host main .link-check p:not(#x#y){margin:0}
 :host main .link-form>label:not(.checkline):not(#x#y),:host main .link-form .care-more>label:not(#x#y){display:grid;gap:6px;margin:0;font-size:var(--fs-label,13px);font-weight:600}
 :host main .link-form>label:not(.checkline)>input:not(#x#y),:host main .link-form .care-more>label>input:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
 :host main .link-form .care-more>label+label:not(#x#y){margin-top:12px}
+:host main .link-form [data-link-scan]:not(#x#y){justify-self:start}
+:host main .qr-scan{display:grid;gap:12px;justify-items:start}
+:host main .qr-scan video{width:100%;max-width:420px;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#000}
+:host main .qr-scan p:not(#x#y){margin:0}
 :host main .link-section .care-more>label:not(.checkline):not(#x#y){display:grid;gap:6px;margin:0 0 8px;font-size:var(--fs-label,13px);font-weight:600}
 @media(max-width:620px){:host main .link-invite{grid-template-columns:1fr;justify-items:center}:host main .link-invite>.care-part{justify-self:stretch}}
 :host main .link-dose{padding:10px 0;flex-wrap:nowrap}
@@ -2705,8 +2713,10 @@ ${MESSAGES_CSS}
 :host main .stay-day[data-us=true]:not(#x#y){border-color:transparent;background:var(--accent-soft)}
 :host main .stay-day.is-today:not(#x#y){outline:2px solid var(--accent);outline-offset:-2px}
 :host main .stay-day.is-past:not(#x#y){opacity:.6}
-:host main .far-calls{display:grid;gap:8px;margin:0 0 16px}
+:host main .far-calls:not(#x#y){display:grid;gap:8px;margin:0 0 16px;padding:0;border:0;background:none;box-shadow:none}
 :host main .far-call{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px;border-radius:var(--page-card-radius);border:2px solid var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+:host main .far-call>.care-footer{flex:0 1 auto}
+@media(max-width:620px){:host main .far-call>.care-footer{flex:1 1 100%}}
 :host main .far-call strong{font-size:var(--fs-title,18px)}
 :host main .todo-edit:not(#x){display:grid;align-items:stretch;gap:12px}
 :host main .todo-edit .care-fields>label.todo-wide{grid-column:1/-1}

@@ -1,10 +1,10 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.90.0';
-import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.90.0';
-import {readPhoto} from './photo-text.js?v=0.90.0';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.90.0';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.90.0';
+import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.90.1';
+import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.90.1';
+import {readPhoto} from './photo-text.js?v=0.90.1';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.90.1';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.90.1';
 const TOTAL_PAID=new RegExp('(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\\s*[:=]?\\s*'+MONEY_MARK+'?\\s*(\\d{1,5}[.,]\\d{2})\\b','i');
 const MARKED_AMOUNT=new RegExp('\\b(\\d{1,5}[.,]\\d{2})\\s*'+MONEY_MARK+'(?!\\s*\\/)','i');
 const installed=new WeakSet();
@@ -307,7 +307,7 @@ function historySection(p,t,r,v){
 
 function render(p,t,main){
  const r=record(p),list=p.data.vehicles||[];
- for(const node of [...main.children])if(!node.matches('nav,aside,.workspace-sidebar,.device-tools,.device-settings,.notice,.error,style'))node.remove();
+ for(const node of [...main.children])if(!node.matches('nav,aside,.workspace-sidebar,.device-tools,.device-settings,.notice,.error,.error-actionable,style'))node.remove();
  const view=el(p,'div',null,'vehicles-view');
  const intro=el(p,'div',null,'pageintro'),copy=el(p,'div');copy.append(el(p,'h2',t('Fahrzeuge','Vehicles')),el(p,'p',''));intro.append(copy);
  const head=el(p,'div',null,'head');

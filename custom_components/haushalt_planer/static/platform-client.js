@@ -1,5 +1,5 @@
-import {sendFirst} from './early-data.js?v=0.90.0';
-import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.90.0';
+import {sendFirst} from './early-data.js?v=0.90.1';
+import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.90.1';
 // An injected adapter is a transport seam, not an authorization boundary.
 export class HAPlatformAdapter {
     constructor(panel){this.panel=panel;}
@@ -40,7 +40,7 @@ export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
         this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.pendingScope=null; this.generation=0; this.unsubscribe=null;
         this.connection=null; this.subscriptionScope=null; this.starting=false; this.dirty=false; this.timer=null;
-        this.status='polling'; this.recoveryEpoch=0; this.clock=0; this.confirmed=[]; this.drainAt=0; this.failures=0; this.retry=null; this.late=null; this.lateShown=false; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
+        this.status='polling'; this.recoveryEpoch=0; this.away=0; this.wake=null; this.calm=null; this.clock=0; this.confirmed=[]; this.drainAt=0; this.failures=0; this.retry=null; this.late=null; this.lateShown=false; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
     }
     async request(type,payload,offlineMessage) {
         const p=this.panel;
@@ -129,7 +129,7 @@ export class PlatformClient {
         if(cancel)Promise.resolve().then(()=>cancel()).catch(()=>{});
         this.connection?.removeEventListener?.('ready',this.online);
         this.connection?.removeEventListener?.('disconnected',this.offline);
-        globalThis.removeEventListener?.('online',this.online);globalThis.removeEventListener?.('offline',this.offline);
+        clearTimeout(this.wake);this.away=0;this.calm=null;globalThis.removeEventListener?.('online',this.online);globalThis.removeEventListener?.('offline',this.offline);
         this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear){this.pending.clear();this.pendingScope=null;this.outbox=null;this.queueScope=null;this.confirmed=[];}clearTimeout(this.retry);clearTimeout(this.late);this.setStatus('polling');
     }
     reconnect() {
@@ -139,6 +139,22 @@ export class PlatformClient {
         // HA's websocket client restores its existing subscription after reconnect.
         this.setStatus(this.connection===conn&&this.unsubscribe?'live':'polling');
         this.drainAt=0;this.start();this.dirty=true;this.schedule();
+    }
+    // Right after the phone wakes up the connection is often a moment away. A refresh nobody asked for then
+    // shows no error: it is repeated, and only when the connection stays away does the page say so.
+    waitOut(error) {
+        const p=this.panel;
+        if(error?.code!=='offline'&&error?.code!==3||!p.data)return false;
+        this.away||=Date.now();clearTimeout(this.wake);
+        const look=()=>{
+            if(p.isConnected===false||!this.away)return;
+            const free=!p.ownerDocument?.hidden&&!p.busy&&!p.demoActive&&!p.activeDialog&&(p.data?.access?.restricted?!p.shadowRoot.activeElement:p.canAutoRefresh());
+            if(free&&this.isOnline()){this.away=0;this.calm=null;p.load(true);return;}
+            const text=this.queueMessage('Keine Verbindung zu Home Assistant. Du siehst den letzten Stand.','No connection to Home Assistant. You see the last known state.');
+            if(free&&this.calm===null&&Date.now()-this.away>=8000&&!this.isOnline()&&!p.error){p.error=this.calm=text;p.render();}
+            this.wake=setTimeout(look,1500);
+        };
+        this.wake=setTimeout(look,1500);return true;
     }
     schedule(wait=250) {
         if(this.timer!==null)return;

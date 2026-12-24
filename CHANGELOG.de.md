@@ -2,6 +2,31 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.90.1
+
+Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslücke sieht nicht mehr wie ein Fehler aus.
+
+### Neu
+
+- **Verbundene Haushalte:** Scannt die Einladung beim Annehmen als QR-Code, in der Home-Assistant-App oder in einem Browser, der QR-Codes lesen kann. Die Kamera startet erst, wenn ihr auf den Knopf tippt. Den Text einfügen geht weiterhin.
+
+### Verbessert
+
+- **Verbundene Haushalte:** „Einladen“ und „Einladung annehmen“ stehen nebeneinander, und „Zurückziehen“ steht oben an der Einladung, getrennt von Kopieren und Teilen.
+- **Verbundene Haushalte:** Die Seite sagt jetzt klar, dass nur der Haushalt von außen erreichbar sein muss, der einlädt, und dass es egal ist, wer von euch das ist. Hat euer Zuhause keine Adresse von außen, wird „Einladung annehmen“ zuerst vorgeschlagen.
+- **Knöpfe auf dem Handy:** Knöpfe, die zusammengehören, teilen sich eine volle Zeile, bei Medikamenten, Listen, Nachrichten und verbundenen Haushalten.
+- **Keine Verbindung:** Nach dem Aufwecken des Handys versucht Alltagshub es von selbst noch einmal. Fehlt die Verbindung länger, sagt ein ruhiger Hinweis, dass ihr den letzten Stand seht.
+
+### Behoben
+
+- **Keine Verbindung:** Die rote Meldung „Keine Verbindung. Anfrage nicht gesendet.“ bleibt nicht mehr stehen, obwohl ihr nichts angetippt habt.
+- **Hilferuf:** Die Karte zeigt nicht mehr zwei Rahmen ineinander.
+- **Sprachen:** Rund 100 Texte, die noch auf Englisch waren, sind jetzt auf Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch übersetzt, zum Beispiel in der Einrichtung, bei Widget-Optionen und bei verbundenen Haushalten.
+
+### Technisches
+
+- Eine neue Prüfung findet Texte, die in einer der anderen Sprachen fehlen.
+
 ## 0.90.0
 
 Nah beieinander, auch wenn die Familie in zwei Zuhause lebt: Verbindet zwei Alltagshubs, schreibt euch und seht, ob Opa seine Medikamente genommen hat.

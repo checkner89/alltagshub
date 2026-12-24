@@ -1,10 +1,10 @@
 // Personal to-do lists, for example for work. No household tasks: they earn no points, are not
 // planned or counted and never appear on the wall display. The data has its own endpoint.
-import {serverMessage} from './server-messages.js?v=0.90.0';
-import {displayDate} from './design-system.js?v=0.90.0';
-import {rowMenu} from './menu-ui.js?v=0.90.0';
-import {installOwnPage,scopeOf} from './own-page.js?v=0.90.0';
-import {el,button} from './wall-widgets.js?v=0.90.0';
+import {serverMessage} from './server-messages.js?v=0.90.1';
+import {displayDate} from './design-system.js?v=0.90.1';
+import {rowMenu} from './menu-ui.js?v=0.90.1';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.1';
+import {el,button} from './wall-widgets.js?v=0.90.1';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=60000;
 const on=p=>p.data?.preferences?.todos_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -19,9 +19,9 @@ const REPEATS=[['','Nie','Never'],['daily','Jeden Tag','Every day'],['workdays',
 
 function accept(p,r,x){r.view=x;r.at=Date.now();r.error='';if(r.list!=='today'&&!x.lists.some(l=>l.id===r.list))r.list='today'}
 function load(p,force=false){
- const r=record(p);if(!on(p)||r.pending||!force&&Date.now()-r.at<TTL)return r.pending;
- r.pending=p.request('todos',{action:'read'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view);accept(p,r,x);if(JSON.stringify(r.view)!==before&&!busyTyping(r)&&!p.activeDialog)p.render()})
-  .catch(e=>{if(records.get(p)!==r)return;r.at=Date.now();r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
+ const r=record(p);if(!on(p)||r.pending||!readDue(p,r,TTL,force))return r.pending;
+ r.pending=p.request('todos',{action:'read'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view),back=readDone(r);accept(p,r,x);if((back||JSON.stringify(r.view)!==before)&&!busyTyping(r)&&!p.activeDialog)p.render()})
+  .catch(e=>{if(records.get(p)!==r||readLost(p,r,e,()=>load(p,true),()=>{if(!busyTyping(r)&&!p.activeDialog)p.render()}))return;r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
  return r.pending;
 }
 const busyTyping=r=>!!(r.edit||r.form||r.quick.trim());
@@ -107,7 +107,7 @@ function quickAdd(p,t,r,list){
 
 function render(p,t,main){
  const r=record(p);load(p);
- const view=el(p,'div',null,'care-view todos-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),text=el(p,'div');text.append(el(p,'h2',t('To-dos','To-dos')),el(p,'p',''));intro.append(text,head);view.append(intro);main.append(view);
+ const view=el(p,'div',null,'care-view todos-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),text=el(p,'div');text.append(el(p,'h2',t('To-dos','To-dos')),el(p,'p',''));intro.append(text,head);view.append(intro,...offlineNote(p,r,t));main.append(view);
  if(!r.view){view.append(r.error?Object.assign(el(p,'p',r.error,'error'),{role:'alert'}):el(p,'p',t('Wird geladen …','Loading …'),'caption'));return}
  if(r.form){listForm(p,t,r,view);return}
  const lists=r.view.lists,newList=(name,work)=>{r.form=blankList(name,work);r.error='';p.render();p.shadowRoot.querySelector('[data-todo-list=name]')?.focus({preventScroll:true})};

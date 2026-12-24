@@ -1,4 +1,4 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.90.0';
+import {PREMIUM_CSS} from './premium-design.js?v=0.90.1';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -683,9 +683,9 @@ nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
  .pageintro.settings-pageintro>div:first-child{flex:1 1 180px;min-width:0}
  .pageintro.settings-pageintro .head{flex:0 1 auto;width:auto;max-width:100%;margin-inline-start:auto}
 }
-.error.error-actionable{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.error.error-actionable span{min-width:0;overflow-wrap:anywhere}
-.error.error-actionable button{flex:none;min-width:44px;min-height:44px;width:44px;padding:4px;border:0;background:transparent;color:inherit}
+:is(.error,.offline-note).error-actionable{display:flex;align-items:center;gap:10px;justify-content:space-between}
+:is(.error,.offline-note).error-actionable span{min-width:0;overflow-wrap:anywhere}
+:is(.error,.offline-note).error-actionable button{flex:none;min-width:44px;min-height:44px;width:44px;padding:4px;border:0;background:transparent;color:inherit}
 
 
 /* Explicit disclosure geometry avoids hidden content reserving space on WebKit rotation. */

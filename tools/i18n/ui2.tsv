@@ -6130,3 +6130,116 @@ Your answer has not arrived over there yet. Please wait until the connection is 
 Stop taking part	Zakończ udział	Vær ikke længere med	Dejar de participar	Non partecipare più	Sluta vara med
 to a day	do	til	al	al	till
 to a time	do	til	a	alle	till
+Both need Alltagshub. Only the household that invites has to be reachable from outside, for example through Home Assistant Cloud. It does not matter which of you that is.	Oba domy potrzebują Alltagshub. Tylko dom, który zaprasza, musi być dostępny z zewnątrz, na przykład przez Home Assistant Cloud. Nie ma znaczenia, który to z was.	Begge skal bruge Alltagshub. Kun den husstand, der inviterer, skal kunne nås udefra, for eksempel via Home Assistant Cloud. Det er lige meget, hvem af jer det er.	Ambos necesitan Alltagshub. Solo el hogar que invita debe ser accesible desde fuera, por ejemplo con Home Assistant Cloud. Da igual cuál de los dos sea.	Entrambi hanno bisogno di Alltagshub. Solo la casa che invita deve essere raggiungibile dall’esterno, per esempio con Home Assistant Cloud. Non importa quale delle due sia.	Båda behöver Alltagshub. Bara hushållet som bjuder in måste kunna nås utifrån, till exempel via Home Assistant Cloud. Det spelar ingen roll vilket av er det är.
+Invite	Zaproś	Inviter	Invitar	Invita	Bjud in
+Code read.	Kod odczytany.	Koden er læst.	Código leído.	Codice letto.	Koden är läst.
+Hold the other household’s code in front of the camera.	Przytrzymaj kod drugiego domu przed aparatem.	Hold den anden husstands kode foran kameraet.	Pon el código del otro hogar delante de la cámara.	Tieni il codice dell’altra casa davanti alla fotocamera.	Håll det andra hushållets kod framför kameran.
+Hold the code in front of the camera.	Przytrzymaj kod przed aparatem.	Hold koden foran kameraet.	Pon el código delante de la cámara.	Tieni il codice davanti alla fotocamera.	Håll koden framför kameran.
+No connection to Home Assistant. You see the last known state.	Brak połączenia z Home Assistant. Widzisz ostatni znany stan.	Ingen forbindelse til Home Assistant. Du ser den senest kendte status.	Sin conexión con Home Assistant. Ves el último estado conocido.	Nessuna connessione a Home Assistant. Vedi l’ultimo stato noto.	Ingen anslutning till Home Assistant. Du ser det senast kända läget.
+Number differs	Inna liczba	Tallet er et andet	Es otro número	Numero diverso	Annat nummer
+Number matches	Liczba się zgadza	Tallet passer	El número coincide	Numero uguale	Numret stämmer
+Scan QR code	Zeskanuj kod QR	Scan QR-kode	Escanear código QR	Scansiona codice QR	Skanna QR-kod
+Scan invitation	Zeskanuj zaproszenie	Scan invitation	Escanear invitación	Scansiona l’invito	Skanna inbjudan
+This is not an Alltagshub invitation.	To nie jest zaproszenie Alltagshub.	Det er ikke en invitation fra Alltagshub.	Esto no es una invitación de Alltagshub.	Questo non è un invito di Alltagshub.	Det här är ingen inbjudan från Alltagshub.
+You can scan the code in the Home Assistant app on a phone. Here you paste the text.	Kod zeskanujesz w aplikacji Home Assistant na telefonie. Tutaj wklejasz tekst.	Du kan scanne koden i Home Assistant-appen på en telefon. Her indsætter du teksten.	Puedes escanear el código en la app de Home Assistant en un móvil. Aquí pegas el texto.	Puoi scansionare il codice nell’app Home Assistant su un telefono. Qui incolli il testo.	Du kan skanna koden i Home Assistant-appen på en telefon. Här klistrar du in texten.
+Your Home Assistant has no address from outside yet. The easiest way is to let the other household invite you.	Wasz Home Assistant nie ma jeszcze adresu z zewnątrz. Najprościej, gdy zaprosi was drugi dom.	Jeres Home Assistant har endnu ingen adresse udefra. Det nemmeste er, at den anden husstand inviterer jer.	Vuestro Home Assistant aún no tiene una dirección externa. Lo más fácil es que os invite el otro hogar.	Il vostro Home Assistant non ha ancora un indirizzo esterno. La cosa più semplice è farvi invitare dall’altra casa.	Ert Home Assistant har ingen adress utifrån ännu. Enklast är att det andra hushållet bjuder in er.
+Paste the text	Wklej tekst	Indsæt teksten	Pegar el texto	Incolla il testo	Klistra in texten
+Camera picture	Obraz z aparatu	Kamerabillede	Imagen de la cámara	Immagine della fotocamera	Kamerabild
+The camera cannot be opened. Allow access or paste the text.	Nie można otworzyć aparatu. Zezwól na dostęp lub wklej tekst.	Kameraet kan ikke åbnes. Giv adgang, eller indsæt teksten.	No se puede abrir la cámara. Permite el acceso o pega el texto.	La fotocamera non si apre. Consenti l’accesso o incolla il testo.	Kameran går inte att öppna. Tillåt åtkomst eller klistra in texten.
+Directly from home to home with extra encryption, no server in between.	Bezpośrednio z domu do domu, dodatkowo szyfrowane, bez serwera pośrodku.	Direkte fra hjem til hjem og ekstra krypteret, uden en server imellem.	Directo de hogar a hogar y con cifrado adicional, sin ningún servidor en medio.	Direttamente da casa a casa con crittografia aggiuntiva, senza server in mezzo.	Direkt från hem till hem och extra krypterat, utan server emellan.
+Nothing is shared at the start. You can disconnect at any time, without asking.	Na początku nic nie jest udostępnione. Możesz rozłączyć w każdej chwili, bez pytania.	Fra starten er intet delt. Du kan afbryde når som helst uden at spørge.	Al principio no se comparte nada. Puedes desconectar en cualquier momento, sin pedir permiso.	All’inizio non è condiviso nulla. Puoi scollegarti in qualsiasi momento, senza chiedere.	I början är inget delat. Du kan koppla från när som helst, utan att fråga.
+The other household no longer knows this connection.	Drugi dom nie zna już tego połączenia.	Den anden husstand kender ikke længere denne forbindelse.	El otro hogar ya no conoce esta conexión.	L’altra casa non conosce più questo collegamento.	Det andra hushållet känner inte längre till anslutningen.
+The other side could not prove who it is.	Druga strona nie mogła potwierdzić, kim jest.	Den anden side kunne ikke bevise, hvem den er.	El otro lado no pudo demostrar quién es.	L’altra parte non ha potuto dimostrare chi è.	Den andra sidan kunde inte visa vem den är.
+The address leads to a private network. Please check the address.	Adres prowadzi do sieci prywatnej. Sprawdź adres.	Adressen fører til et privat netværk. Kontrollér adressen.	La dirección lleva a una red privada. Comprueba la dirección.	L’indirizzo porta a una rete privata. Controlla l’indirizzo.	Adressen leder till ett privat nätverk. Kontrollera adressen.
+Quick recipe	Szybki przepis	Hurtig opskrift	Receta rápida	Ricetta veloce	Snabbt recept
+Vegetarian	Wegetariańskie	Vegetarisk	Vegetariano	Vegetariano	Vegetariskt
+Weekly ideas	Pomysły na tydzień	Ideer til ugen	Ideas para la semana	Idee per la settimana	Idéer för veckan
+Quick dinners	Szybkie kolacje	Hurtige aftensmåltider	Cenas rápidas	Cene veloci	Snabba middagar
+Pantry basics	Podstawowe zapasy	Basisvarer	Despensa básica	Scorte di base	Basvaror
+Prepare the weekend	Przygotuj weekend	Forbered weekenden	Preparar el fin de semana	Prepara il fine settimana	Förbered helgen
+Plan a party	Zaplanuj przyjęcie	Planlæg en fest	Planear una fiesta	Organizza una festa	Planera en fest
+Family calendar	Kalendarz rodzinny	Familiekalender	Calendario familiar	Calendario di famiglia	Familjekalender
+Family progress	Postępy rodziny	Familiens fremskridt	Progreso de la familia	Progressi della famiglia	Familjens framsteg
+All lists	Wszystkie listy	Alle lister	Todas las listas	Tutte le liste	Alla listor
+My everyday level	Mój poziom codzienny	Mit hverdagsniveau	Mi nivel diario	Il mio livello quotidiano	Min vardagsnivå
+Hubits to next everyday level	Hubity do następnego poziomu	Hubits til næste niveau	Hubits hasta el siguiente nivel	Hubit al prossimo livello	Hubits till nästa nivå
+My mission	Moja misja	Min mission	Mi misión	La mia missione	Mitt uppdrag
+Household level	Poziom domu	Husstandens niveau	Nivel del hogar	Livello della casa	Hushållets nivå
+Recent achievements	Ostatnie osiągnięcia	Seneste resultater	Últimos logros	Ultimi traguardi	Senaste framgångar
+Reward balance	Saldo nagród	Belønningssaldo	Saldo de recompensas	Saldo premi	Belöningssaldo
+Shared mission	Wspólna misja	Fælles mission	Misión compartida	Missione condivisa	Gemensamt uppdrag
+Routine pro	Mistrz rutyny	Rutineprof	Experto en rutinas	Esperto di routine	Rutinproffs
+Organiser	Talent organizacyjny	Organisationstalent	Talento organizativo	Talento organizzativo	Organisationstalang
+Household hero	Domowy bohater	Hjemmets helt	Héroe del hogar	Eroe della casa	Hushållshjälte
+Everyday expert	Mistrz codzienności	Hverdagsmester	Maestro del día a día	Campione del quotidiano	Vardagsmästare
+Household legend	Legenda domu	Hjemmets legende	Leyenda del hogar	Leggenda della casa	Hushållslegend
+Home & design	Strona startowa i wygląd	Startside og design	Inicio y diseño	Pagina iniziale e aspetto	Startsida och design
+Tasks & home	Zadania i dom	Opgaver og hjem	Tareas y casa	Attività e casa	Uppgifter och hem
+Family & goals	Rodzina i cele	Familie og mål	Familia y objetivos	Famiglia e obiettivi	Familj och mål
+Connect a second household	Połącz drugi dom	Forbind en husstand mere	Conectar un segundo hogar	Collega una seconda casa	Anslut ett andra hushåll
+For example the grandparents or the other parent.	Na przykład dziadkowie lub drugi rodzic.	For eksempel bedsteforældrene eller den anden forælder.	Por ejemplo, los abuelos o el otro progenitor.	Per esempio i nonni o l’altro genitore.	Till exempel mor- och farföräldrar eller den andra föräldern.
+Write to each other about what matters, at home and with connected households.	Piszcie do siebie o tym, co ważne, w domu i z połączonymi domami.	Skriv til hinanden om det vigtige, hjemme og med forbundne husstande.	Escribíos lo importante, en casa y con los hogares conectados.	Scrivetevi ciò che conta, a casa e con le case collegate.	Skriv till varandra om det som är viktigt, hemma och med anslutna hushåll.
+Tap a message to reply or react.	Dotknij wiadomości, aby odpowiedzieć lub zareagować.	Tryk på en besked for at svare eller reagere.	Toca un mensaje para responder o reaccionar.	Tocca un messaggio per rispondere o reagire.	Tryck på ett meddelande för att svara eller reagera.
+The history is deleted after 90 days, or earlier if you like.	Historia jest usuwana po 90 dniach, a jeśli chcesz, wcześniej.	Historikken slettes efter 90 dage, eller tidligere hvis du vil.	El historial se borra a los 90 días, o antes si quieres.	La cronologia viene eliminata dopo 90 giorni, o prima se vuoi.	Historiken raderas efter 90 dagar, eller tidigare om du vill.
+Two Alltagshubs that only share what you release.	Dwa Alltagshuby, które udostępniają tylko to, na co pozwolicie.	To Alltagshubs, der kun deler det, I frigiver.	Dos Alltagshubs que solo comparten lo que vosotros permitís.	Due Alltagshub che condividono solo ciò che autorizzate.	Två Alltagshubs som bara delar det ni släpper fram.
+Connect another household with an invitation.	Połącz inny dom za pomocą zaproszenia.	Forbind en anden husstand med en invitation.	Conecta otro hogar con una invitación.	Collega un’altra casa con un invito.	Anslut ett annat hushåll med en inbjudan.
+Under "What you share" you decide who sees what.	W części „Co udostępniacie” decydujesz, kto co widzi.	Under »Hvad I deler« bestemmer du, hvem der ser hvad.	En «Lo que compartes» decides quién ve qué.	In «Cosa condividete» decidi chi vede cosa.	Under ”Vad ni delar” bestämmer du vem som ser vad.
+You can pause or disconnect at any time.	Możesz wstrzymać lub rozłączyć w każdej chwili.	Du kan sætte på pause eller afbryde når som helst.	Puedes pausar o desconectar en cualquier momento.	Puoi mettere in pausa o scollegare in qualsiasi momento.	Du kan pausa eller koppla från när som helst.
+The household that creates the group passes the messages on. The other households need no connection with each other.	Dom, który tworzy grupę, przekazuje wiadomości. Pozostałe domy nie muszą być ze sobą połączone.	Den husstand, der opretter gruppen, sender beskederne videre. De andre husstande behøver ingen indbyrdes forbindelse.	El hogar que crea el grupo reenvía los mensajes. Los demás hogares no necesitan estar conectados entre sí.	La casa che crea il gruppo inoltra i messaggi. Le altre case non devono essere collegate tra loro.	Hushållet som skapar gruppen skickar meddelandena vidare. De andra hushållen behöver ingen anslutning till varandra.
+Notices	Powiadomienia	Beskeder	Avisos	Avvisi	Aviseringar
+Electronics	Elektronika	Elektronik	Electrónica	Elettronica	Elektronik
+Furniture	Meble	Møbler	Muebles	Mobili	Möbler
+Replace filter	Wymień filtr	Skift filter	Cambiar el filtro	Cambia filtro	Byt filter
+Descale	Odkamień	Afkalk	Descalcificar	Decalcifica	Avkalka
+Annual maintenance	Przegląd roczny	Årligt eftersyn	Mantenimiento anual	Manutenzione annuale	Årlig service
+Check battery	Sprawdź baterię	Tjek batteri	Comprobar la batería	Controlla la batteria	Kontrollera batteriet
+Next planned meal date	Następny zaplanowany posiłek	Næste planlagte måltid	Próxima comida planificada	Prossimo pasto pianificato	Nästa planerade måltid
+Summary	Podsumowanie	Oversigt	Resumen	Riepilogo	Sammanfattning
+Wait for the pending changes to sync.	Najpierw poczekaj na synchronizację zmian.	Vent først på, at ændringerne er synkroniseret.	Espera primero a que se sincronicen los cambios.	Attendi prima la sincronizzazione delle modifiche.	Vänta först tills ändringarna har synkroniserats.
+Not saved offline. Check storage space, item and pending changes.	Nie zapisano offline. Sprawdź miejsce, artykuł i oczekujące zmiany.	Ikke gemt offline. Tjek lagerplads, vare og ventende ændringer.	No guardado sin conexión. Comprueba el espacio, el artículo y los cambios pendientes.	Non salvato offline. Controlla spazio, articolo e modifiche in attesa.	Inte sparat offline. Kontrollera utrymme, artikel och väntande ändringar.
+Shared list with catalog and quantities	Wspólna lista z katalogiem i ilościami	Fælles liste med katalog og mængder	Lista compartida con catálogo y cantidades	Lista condivisa con catalogo e quantità	Gemensam lista med katalog och mängder
+Meal plan & recipes	Plan posiłków i przepisy	Madplan og opskrifter	Plan de comidas y recetas	Piano pasti e ricette	Matplan och recept
+Plan the week, ingredients straight to the list	Zaplanuj tydzień, składniki od razu na listę	Planlæg ugen, ingredienser direkte på listen	Planifica la semana, ingredientes directos a la lista	Pianifica la settimana, ingredienti subito in lista	Planera veckan, ingredienser direkt på listan
+Stock levels and best-before dates	Zapasy i daty przydatności	Beholdning og holdbarhed	Existencias y fechas de caducidad	Scorte e scadenze	Lager och bäst före-datum
+Filters, smoke alarms, heating and deadlines	Filtry, czujniki dymu, ogrzewanie i terminy	Filtre, røgalarmer, varme og frister	Filtros, detectores de humo, calefacción y plazos	Filtri, rilevatori di fumo, riscaldamento e scadenze	Filter, brandvarnare, värme och tidsfrister
+School, events, pocket money and goals	Szkoła, terminy, kieszonkowe i cele	Skole, aftaler, lommepenge og mål	Colegio, citas, paga y objetivos	Scuola, appuntamenti, paghetta e obiettivi	Skola, händelser, veckopeng och mål
+Missions & rewards	Misje i nagrody	Missioner og belønninger	Misiones y recompensas	Missioni e premi	Uppdrag och belöningar
+Points for completed tasks	Punkty za wykonane zadania	Point for udførte opgaver	Puntos por tareas hechas	Punti per le attività completate	Poäng för klara uppgifter
+Quick arrangements in the household, without another service	Szybkie ustalenia w domu, bez obcej usługi	Hurtige aftaler i husstanden, uden en anden tjeneste	Acuerdos rápidos en casa, sin otro servicio	Accordi veloci in casa, senza altri servizi	Snabba överenskommelser hemma, utan annan tjänst
+Share medicines, appointments and the care plan with another Alltagshub	Udostępniaj leki, terminy i plan opieki innemu Alltagshubowi	Del medicin, aftaler og samværsplan med en anden Alltagshub	Comparte medicamentos, citas y el plan de custodia con otro Alltagshub	Condividi farmaci, appuntamenti e piano di affido con un altro Alltagshub	Dela mediciner, händelser och boendeschema med en annan Alltagshub
+Finance	Finanse	Økonomi	Finanzas	Finanze	Ekonomi
+Clear night	Pogodna noc	Klar nat	Noche despejada	Notte serena	Klar natt
+Lightning	Burza	Tordenvejr	Tormenta	Temporale	Åska
+Windy, cloudy	Wietrznie, pochmurno	Blæsende, skyet	Ventoso y nublado	Ventoso, nuvoloso	Blåsigt, molnigt
+Exceptional	Wyjątkowo	Usædvanligt	Excepcional	Eccezionale	Ovanligt
+Guided introduction	Wprowadzenie	Guidet introduktion	Introducción guiada	Introduzione guidata	Guidad introduktion
+Kids mission	Misja dla dzieci	Børnemission	Misión infantil	Missione per bambini	Barnuppdrag
+Daily overview	Przegląd dnia	Dagsoverblik	Resumen del día	Panoramica del giorno	Dagsöversikt
+Wide	Szeroki	Bred	Ancho	Largo	Bred
+This week and overdue	Ten tydzień i zaległe	Denne uge og forfaldne	Esta semana y atrasadas	Questa settimana e in ritardo	Den här veckan och försenade
+Next seven days	Następne siedem dni	De næste syv dage	Próximos siete días	Prossimi sette giorni	Kommande sju dagar
+All stock	Wszystkie zapasy	Hele beholdningen	Todas las existencias	Tutte le scorte	Hela lagret
+All pending maintenance	Wszystkie otwarte przeglądy	Al åben vedligeholdelse	Todo el mantenimiento pendiente	Tutta la manutenzione aperta	All öppen service
+Exclude absent people	Bez nieobecnych	Uden fraværende	Sin personas ausentes	Senza gli assenti	Utan frånvarande
+Total and by person	Łącznie i według osoby	I alt og pr. person	Total y por persona	Totale e per persona	Totalt och per person
+Total only	Tylko łącznie	Kun i alt	Solo el total	Solo il totale	Bara totalt
+Protein (g)	Białko (g)	Protein (g)	Proteínas (g)	Proteine (g)	Protein (g)
+Carbohydrates (g)	Węglowodany (g)	Kulhydrater (g)	Carbohidratos (g)	Carboidrati (g)	Kolhydrater (g)
+Fibre (g)	Błonnik (g)	Fibre (g)	Fibra (g)	Fibre (g)	Fibrer (g)
+Sugar (g)	Cukier (g)	Sukker (g)	Azúcar (g)	Zuccheri (g)	Socker (g)
+Salt (g)	Sól (g)	Salt (g)	Sal (g)	Sale (g)	Salt (g)
+Kitchen tools (comma)	Przybory kuchenne (przecinek)	Køkkenredskaber (komma)	Utensilios (coma)	Utensili (virgola)	Köksredskap (komma)
+Group (e.g. dough)	Grupa (np. ciasto)	Gruppe (f.eks. dej)	Grupo (p. ej. masa)	Gruppo (es. impasto)	Grupp (t.ex. deg)
+US cup	Kubek US	US-kop	Taza US	Tazza US	US-kopp
+US tsp	Łyżeczka US	US-teskefuld	Cucharadita US	Cucchiaino US	US-tesked
+US tbsp	Łyżka US	US-spiseskefuld	Cucharada US	Cucchiaio US	US-matsked
+Kitchen tools	Przybory kuchenne	Køkkenredskaber	Utensilios	Utensili	Köksredskap
+Maximum rain probability (%)	Maksymalna szansa deszczu (%)	Højeste risiko for regn (%)	Probabilidad máxima de lluvia (%)	Probabilità massima di pioggia (%)	Högsta risk för regn (%)
+Minimum °C	Minimum °C	Mindst °C	Mínimo °C	Minimo °C	Lägst °C
+Maximum °C	Maksimum °C	Højst °C	Máximo °C	Massimo °C	Högst °C
+Maximum wind km/h	Maksymalny wiatr km/h	Højeste vind km/t	Viento máximo km/h	Vento massimo km/h	Högsta vind km/h
+Maximum gusts km/h	Maksymalne porywy km/h	Højeste vindstød km/t	Rachas máximas km/h	Raffiche massime km/h	Högsta vindbyar km/h
+Electric	Elektryczny	El	Eléctrico	Elettrico	El
+Hydrogen	Wodór	Brint	Hidrógeno	Idrogeno	Vätgas
+More room for tasks	Więcej miejsca na zadania	Mere plads til opgaver	Más espacio para tareas	Più spazio per le attività	Mer plats för uppgifter
+More room for widgets	Więcej miejsca na widżety	Mere plads til widgets	Más espacio para widgets	Più spazio per i widget	Mer plats för widgetar
