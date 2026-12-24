@@ -82,6 +82,10 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 **Medicines.** Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early for the next dose, it asks first. It follows the limits you enter and does not replace medical advice.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-pets-en.jpg" width="100%" alt="Three phones with the pet tasks of today, the heat cycle and the check-ups"></p>
+
+**Pets.** Everybody sees whether food and walks are done and who did it. Vaccinations and worming come up on time, the food stock says how many days it lasts, and a card holds everything the sitter needs. If a female dog is in heat, the page shows the day, and everybody knows to keep her on the lead. An estimate, not veterinary advice.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-en.jpg" width="100%" alt="Two phones with a connected household, its medicines for today and a chat"></p>
 
 **Two homes, one overview.** Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.

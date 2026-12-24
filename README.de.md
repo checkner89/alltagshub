@@ -82,6 +82,10 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 **Medikamente.** Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es für die nächste Gabe noch zu früh, fragt es nach. Es richtet sich nach euren eigenen Angaben und ersetzt keinen ärztlichen Rat.
 
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-pets-de.jpg" width="100%" alt="Drei Handys mit den Aufgaben rund ums Haustier, der Läufigkeit und der Vorsorge"></p>
+
+**Haustiere.** Alle sehen, ob Futter und Gassi erledigt sind und wer es war. Impfung und Wurmkur kommen rechtzeitig dran, der Futtervorrat zeigt, wie viele Tage er reicht, und auf einer Karte steht alles für die Betreuung. Ist eine Hündin läufig, zeigt die Seite den Tag, und alle wissen, dass sie an der Leine bleiben soll. Eine Schätzung, kein tierärztlicher Rat.
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-de.jpg" width="100%" alt="Zwei Handys mit einem verbundenen Haushalt, seinen Medikamenten von heute und einem Chat"></p>
 
 **Zwei Zuhause, ein Überblick.** Verbinde dein Alltagshub mit dem deiner Eltern oder des anderen Elternteils. Du siehst, ob die Medikamente genommen sind, ihr plant, wann das Kind wo ist, führt gemeinsame Listen und schreibt euch, auch mit Fotos und Sprachnachrichten. Drückt jemand dort den Hilfe-Knopf, klingelt es bei dir. Jeder bestimmt selbst, was der andere sieht, und kein fremder Server steht dazwischen.
