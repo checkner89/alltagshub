@@ -166,7 +166,7 @@ What that means on a normal Tuesday:
 - **Plan tasks** brings together the inbox, assignments, approvals, bundles, attachments and on-demand status sync with HA to-do lists. Time windows account for calendar conflicts.
 - **Family circles** separate contacts, messages and encrypted files. Grant temporary access or set up a child display with a wake-up clock and routines.
 - Eight cards with visual editors bring your tasks, family calendar, meal plan, shopping list, family progress, pantry, maintenance and family overview to your HA dashboard.
-- `todo.alltagshub_einkaufsliste` and `todo.alltagshub_aufgaben`: shopping list and this week's chores as native to-do lists, for the built-in to-do card and Assist.
+- `todo.alltagshub_einkaufsliste` and `todo.alltagshub_aufgaben`: shopping list and this week's chores as native to-do lists, for the built-in to-do card, Assist and AI agents. New entries on either list land in Alltagshub.
 - `calendar.alltagshub_haushaltsplan` and `calendar.alltagshub_essensplan` for any calendar card.
 - **Assist answers out of the box:** “What's for dinner today?”, “What does Mia have to do today?”, “What's on the shopping list?”, “Take out the trash is done”. In German too.
 - Actions `haushalt_planer.complete_task`, `add_task`, `add_shopping_item`, `add_recipe` and `plan_meal` (direct user calls require unrestricted shared access; system automations remain supported), events `haushalt_planer_task_completed` and `haushalt_planer_shopping_item_added`: NFC tag on the bin, a button at the door, “robot vacuum finished”.

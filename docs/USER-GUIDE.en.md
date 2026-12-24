@@ -1174,13 +1174,21 @@ Alltagshub provides four native entities. Switch them off under **Settings → I
 | Entity | What it does |
 |---|---|
 | `todo.alltagshub_einkaufsliste` | The shared shopping list. Adding, checking, renaming and deleting works directly in Alltagshub. “Milk (2 litres)” becomes item and quantity. |
-| `todo.alltagshub_aufgaben` | All tasks of this week with due date and person. Checking one marks it done in Alltagshub. |
+| `todo.alltagshub_aufgaben` | All tasks of this week with due date and person. You can add new ones, tick them off and move them to another day of this week. |
 | `calendar.alltagshub_haushaltsplan` | Scheduled tasks as all-day events (“Vacuuming · Alex”). |
 | `calendar.alltagshub_essensplan` | Planned meals (“Dinner: Soup”). |
 
 **Dashboards:** For wall tablets and dashboards use Home Assistant's built-in cards, such as the to-do list card with `todo.alltagshub_einkaufsliste` or the calendar card with both calendars.
 
-**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work. Questions such as “What's for dinner today?” work without setup, see [Voice questions with Assist](#voice-questions-with-assist).
+**Voice (Assist):** Give the shopping list an alias such as “shopping list” in the entity settings and expose it to Assist. Built-in sentences like “Add milk to the shopping list” then work. The task list works the same way: with the alias “Tasks” you can say “Add take out the trash to the tasks list”. Questions such as “What's for dinner today?” work without setup, see [Voice questions with Assist](#voice-questions-with-assist).
+
+**Adding tasks from Home Assistant:** Whatever you add to `todo.alltagshub_aufgaben`, on a dashboard, by voice or through an AI agent, becomes a one-time task in Alltagshub.
+
+- Without a date it is due today. A task for a later week shows up in the list once that week begins, and in Alltagshub right away.
+- It is shared out fairly like any other task and gets 15 minutes. For a certain person, another duration or a repeat, use the action `add_task`.
+- The same open task is not added twice.
+- Names, repeats and deleting stay in Alltagshub, so nothing gets lost by accident.
+- Restricted accounts, such as those of children, cannot add or move tasks here while signed in. Voice does not tell Alltagshub who is speaking. If only some people should add tasks by voice, do not expose the list to Assist.
 
 **Actions for automations:**
 

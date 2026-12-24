@@ -1174,13 +1174,21 @@ Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter 
 | Entität | Was sie kann |
 |---|---|
 | `todo.alltagshub_einkaufsliste` | Die gemeinsame Einkaufsliste. Hinzufügen, abhaken, umbenennen und löschen wirkt direkt in Alltagshub. „Milch (2 Liter)“ wird zu Artikel und Menge. |
-| `todo.alltagshub_aufgaben` | Alle Aufgaben dieser Woche mit Fälligkeit und Person. Abhaken markiert sie in Alltagshub als erledigt. |
+| `todo.alltagshub_aufgaben` | Alle Aufgaben dieser Woche mit Fälligkeit und Person. Du kannst neue anlegen, sie abhaken und auf einen anderen Tag dieser Woche legen. |
 | `calendar.alltagshub_haushaltsplan` | Die geplanten Aufgaben als ganztägige Termine („Staubsaugen · Alex“). |
 | `calendar.alltagshub_essensplan` | Die geplanten Mahlzeiten („Abendessen: Suppe“). |
 
 **Dashboard:** Für Wandtablet und Dashboards nimmst du die eingebauten Karten von Home Assistant, etwa die To-do-Listen-Karte mit `todo.alltagshub_einkaufsliste` oder die Kalenderkarte mit beiden Kalendern. Sie sind schneller und schöner als jede eigene Karte.
 
-**Sprache (Assist):** Gib der Einkaufsliste in den Entitätseinstellungen einen Alias wie „Einkaufsliste“ und stelle sie für Assist bereit. Dann funktionieren die eingebauten Sätze wie „Setze Milch auf die Einkaufsliste“ oder „Was steht auf der Einkaufsliste?“. Fragen wie „Was gibt es heute zu essen?“ funktionieren ohne Einrichtung, siehe [Sprachfragen mit Assist](#sprachfragen-mit-assist).
+**Sprache (Assist):** Gib der Einkaufsliste in den Entitätseinstellungen einen Alias wie „Einkaufsliste“ und stelle sie für Assist bereit. Dann funktionieren die eingebauten Sätze wie „Setze Milch auf die Einkaufsliste“ oder „Was steht auf der Einkaufsliste?“. Mit der Aufgabenliste geht es genauso: Mit dem Alias „Aufgaben“ sagst du „Setze Müll rausbringen auf die Aufgabenliste“. Fragen wie „Was gibt es heute zu essen?“ funktionieren ohne Einrichtung, siehe [Sprachfragen mit Assist](#sprachfragen-mit-assist).
+
+**Aufgaben aus Home Assistant anlegen:** Was du zu `todo.alltagshub_aufgaben` hinzufügst, auf einem Dashboard, per Sprache oder über einen KI-Agenten, wird in Alltagshub eine einmalige Aufgabe.
+
+- Ohne Datum ist sie heute fällig. Eine Aufgabe für eine spätere Woche steht in der Liste, sobald diese Woche beginnt, in Alltagshub sofort.
+- Sie wird wie jede andere Aufgabe fair verteilt und zählt 15 Minuten. Für eine bestimmte Person, eine andere Dauer oder eine Wiederholung nimmst du die Aktion `add_task`.
+- Dieselbe offene Aufgabe wird nicht doppelt angelegt.
+- Umbenennen, Wiederholungen und Löschen bleiben in Alltagshub, damit nichts aus Versehen verloren geht.
+- Eingeschränkte Konten, etwa von Kindern, können hier angemeldet keine Aufgaben anlegen oder verschieben. Bei Sprache erfährt Alltagshub nicht, wer spricht. Sollen nur manche per Sprache Aufgaben anlegen, gib die Liste nicht für Assist frei.
 
 **Aktionen für Automationen:**
 

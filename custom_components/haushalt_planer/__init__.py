@@ -22,7 +22,7 @@ from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
 from . import calendar_privacy as privacy
 from .calendar_read import clean_calendar_ids,clean_days,calendar_events,CalendarReadSlots,MAX_CALENDAR_SOURCES
 from . import calendar_planning as cp
-from .bridge_entity import DATA_SIGNAL
+from .bridge_entity import DATA_SIGNAL,shared_identity
 from .entity import CARE_SIGNAL
 import homeassistant.helpers.config_validation as cv
 from .ha_bridge import find_open_row,find_task_id,newly_completed,split_summary
@@ -315,14 +315,7 @@ async def async_setup(hass,config):
         try: return await rt['apply'](lambda data,today:household_actions.create_meal(data,call.data,today),'action',guard=lambda:authorize_action(call,rt))
         except (ValueError,TypeError) as err: raise HomeAssistantError(str(err)) from err
     async def connected_identity(call,rt):
-        user=await hass.auth.async_get_user(call.context.user_id) if call.context.user_id else None
-        if not policy.valid_user(user): raise HomeAssistantError('Authenticated account required')
-        role=policy.profile_for(rt['policy'],user)
-        if role['role'] in policy.RESTRICTED or role['managed'] or not role['others']:
-            raise HomeAssistantError('Use authorized personal session in Alltagshub')
-        if rt['data'].get('settings',{}).get('password_hash'):
-            raise HomeAssistantError('Protected household: use Alltagshub panel')
-        return user,role
+        return await shared_identity(hass,rt,call.context.user_id)
     async def connected_overview(call):
         rt=hass.data.get(DOMAIN)
         if not rt: raise HomeAssistantError('Alltagshub is not set up')

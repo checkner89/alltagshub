@@ -165,7 +165,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - **Aufgaben planen** bündelt Eingang, Zuteilung, Freigaben, Pakete, Anhänge und den manuellen Statusabgleich mit HA-Aufgabenlisten. Zeitfenster berücksichtigen Kalenderbelegungen.
 - **Familienkreise** trennen Kontakte, Nachrichten und verschlüsselte Dokumente. Vergib befristete Gastrechte oder richte ein Kinderdisplay mit Aufstehzeit und Routinen ein.
 - Acht eigene Karten mit visuellem Editor bringen Aufgaben, Familienkalender, Essensplanung, Einkauf, Familienfortschritt, Vorräte, Wartung und Familienübersicht auf dein HA-Dashboard.
-- `todo.alltagshub_einkaufsliste` und `todo.alltagshub_aufgaben`: Einkaufsliste und die Aufgaben dieser Woche als native To-do-Listen, für die eingebaute To-do-Karte und Assist.
+- `todo.alltagshub_einkaufsliste` und `todo.alltagshub_aufgaben`: Einkaufsliste und die Aufgaben dieser Woche als native To-do-Listen, für die eingebaute To-do-Karte, Assist und KI-Agenten. Neue Einträge auf beiden Listen landen in Alltagshub.
 - `calendar.alltagshub_haushaltsplan` und `calendar.alltagshub_essensplan` für jede Kalenderkarte.
 - **Assist antwortet ohne Einrichtung:** „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“, „Müll rausbringen ist erledigt“. Auch auf Englisch.
 - Aktionen `haushalt_planer.complete_task`, `add_task`, `add_shopping_item`, `add_recipe` und `plan_meal` (direkte Benutzeraufrufe benötigen uneingeschränkten gemeinsamen Zugriff; Systemautomationen bleiben unterstützt), Ereignisse `haushalt_planer_task_completed` und `haushalt_planer_shopping_item_added`: NFC-Tag an der Mülltonne, Taster an der Tür, „Saugroboter fertig“.

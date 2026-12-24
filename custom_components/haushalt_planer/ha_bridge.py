@@ -1,6 +1,7 @@
 """Pure helpers that map Alltagshub data onto native Home Assistant concepts:
 to-do lists, calendars, actions and events. No HA imports, so they stay testable."""
 from datetime import date, timedelta
+from .planner import edit_occurrence
 
 SLOT_ORDER=('breakfast','lunch','dinner','snack')
 SLOT_NAMES={'breakfast':('Frühstück','Breakfast'),'lunch':('Mittagessen','Lunch'),'dinner':('Abendessen','Dinner'),'snack':('Snack','Snack')}
@@ -47,6 +48,16 @@ def task_todo_items(data,today):
         person=r.get('person_name') or ''
         out.append({'uid':r['id'],'summary':r.get('name',''),'done':bool(r.get('done')),'due':r.get('date'),'description':person or None})
     return out
+
+
+def move_todo_item(data,today,row,due):
+    """Another day for one occurrence, within the rest of this week. The rhythm of the task stays."""
+    if due==date.fromisoformat(row['date']): return
+    week=today-timedelta(days=today.weekday())
+    if not today<=due<week+timedelta(days=7): raise ValueError('Choose a day from today to Sunday. Set other dates in Alltagshub.')
+    if row not in data.get('weeks',{}).get(week.isoformat(),[]): raise ValueError('Task not found.')
+    try: edit_occurrence(data,week,today,{'action':'move','id':row['id'],'date':due.isoformat(),'single_occurrence':True})
+    except ValueError as err: raise ValueError('This day does not work: the person is away or the task is already planned or done.') from err
 
 
 def find_task_id(data, task_id):

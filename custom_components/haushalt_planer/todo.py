@@ -5,7 +5,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 from datetime import date
 from .bridge_entity import BridgeEntity
-from .ha_bridge import shopping_todo_items, split_summary, task_todo_items
+from .ha_bridge import shopping_todo_items, move_todo_item, split_summary, task_todo_items
+from .household_actions import create_task
 from .shopping import change_shopping
 from .planner import toggle_done,complete_checked
 
@@ -54,7 +55,7 @@ class ShoppingTodo(BridgeEntity,TodoListEntity):
 
 class TaskTodo(BridgeEntity,TodoListEntity):
     _attr_icon='mdi:format-list-checks'
-    _attr_supported_features=TodoListEntityFeature.UPDATE_TODO_ITEM
+    _attr_supported_features=TodoListEntityFeature.CREATE_TODO_ITEM|TodoListEntityFeature.UPDATE_TODO_ITEM|TodoListEntityFeature.SET_DUE_DATE_ON_ITEM
 
     def __init__(self,rt,entry):
         super().__init__(rt,entry,'aufgaben','todo')
@@ -63,13 +64,22 @@ class TaskTodo(BridgeEntity,TodoListEntity):
     def todo_items(self):
         return [_item(x) for x in task_todo_items(self.data,dt_util.now().date())] if self.available else None
 
+    async def async_create_todo_item(self,item):
+        """A one-time task, due today without a date and shared out fairly. The same open task is not added twice."""
+        call={'name':item.summary or '','date':item.due}
+        await self.apply(lambda data,today:create_task(data,call,today),'todo',guard=self.caller_guard(),in_executor=True)
+
     async def async_update_todo_item(self,item):
+        guard=self.caller_guard()
+        shown=next((x for x in self.todo_items or [] if x.uid==item.uid),None)
+        moved=item.due is not None and shown is not None and item.due!=shown.due
         def mutate(data,today):
             row=next((r for rows in data.get('weeks',{}).values() for r in rows if r.get('id')==item.uid),None)
             if row is None: raise ValueError('Task not found.')
             if item.summary and item.summary!=row.get('name'): raise ValueError('Rename tasks in Alltagshub.')
+            if moved: move_todo_item(data,today,row,item.due)
             done=item.status==TodoItemStatus.COMPLETED
             if done!=bool(row.get('done')):
                 complete_checked(data,row,done,dt_util.now())
                 if done: row['completion_source']='todo'
-        await self.apply(mutate,'todo')
+        await self.apply(mutate,'todo',**({'guard':guard} if moved else {}))

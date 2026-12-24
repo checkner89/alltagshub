@@ -9,6 +9,7 @@ Zwei Zuhause verbinden geht klarer und schneller, und eine kurze Verbindungslüc
 ### Neu
 
 - **Verbundene Haushalte:** Scannt die Einladung beim Annehmen als QR-Code, in der Home-Assistant-App oder in einem Browser, der QR-Codes lesen kann. Die Kamera startet erst, wenn ihr auf den Knopf tippt. Den Text einfügen geht weiterhin.
+- **Aufgaben in Home Assistant:** Legt Aufgaben direkt über die To-do-Liste von Alltagshub in Home Assistant an, auf einem Dashboard, per Sprache oder über einen KI-Agenten, auf Wunsch mit Fälligkeit. Sie werden fair verteilt, und dieselbe offene Aufgabe kommt nicht doppelt. Auch auf einen anderen Tag dieser Woche könnt ihr sie dort legen.
 
 ### Verbessert
 

@@ -9,6 +9,7 @@ Connecting two homes is clearer and quicker, and a short gap in the connection n
 ### New
 
 - **Connected households:** Scan the invitation as a QR code when you accept it, in the Home Assistant app or in a browser that can read QR codes. The camera only starts when you tap the button. Pasting the text still works.
+- **Tasks in Home Assistant:** Add tasks straight to the Alltagshub to-do list in Home Assistant, on a dashboard, by voice or through an AI agent, with a due date if you like. They are shared out fairly, and the same open task is not added twice. You can also move a task to another day of this week there.
 
 ### Improved
 
