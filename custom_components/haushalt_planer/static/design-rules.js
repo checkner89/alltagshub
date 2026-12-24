@@ -2345,6 +2345,7 @@ export const CARE_CSS=String.raw`
 :host main .care-empty{display:grid;justify-items:center;gap:12px;padding:clamp(20px,5vw,36px);text-align:center;border:1px solid var(--line);background:var(--surface)}
 :host main .care-empty>:is(h2,p):not(#x#y){margin:0;max-width:52ch}
 :host main .care-empty>.care-note{text-align:start}
+:host main .care-empty>ul+.care-footer:not(#x#y){margin-top:8px}
 :host main .care-editor{display:grid;gap:20px;padding:16px;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface);max-width:820px}
 :host main .care-editor>h2:not(#x#y){margin:0}
 :host main .care-part{display:grid;gap:12px;min-width:0}
