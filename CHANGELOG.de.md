@@ -2,6 +2,32 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.90.5
+
+Die Seite Haustiere ist aufgeräumter, und ein Foto ist mit einem Tipp hinzugefügt. Bei einer Prüfung der ganzen App sind außerdem kleine Fehler in Anordnung und Übersetzungen verschwunden.
+
+### Verbessert
+
+- **Haustiere:** Tippe im Profil auf das Bild, um ein Foto hinzuzufügen oder zu ändern. Es wird sofort gespeichert. Vorher war das im Menü unter Profil bearbeiten versteckt.
+- **Haustiere:** Die Knöpfe für die erste Impfung, Wurmkur und andere Termine sind gleich breit. Die Antworten zur Blutung füllen ganze Reihen, und die Liste darunter heißt jetzt Anzeichen.
+- **Zyklus, Haustiere, Medikamente, To-dos und verbundene Haushalte:** Die Abstände zwischen den Karten sind so groß wie auf allen anderen Seiten.
+- **Einkaufsliste:** Die Übersicht der offenen und abgehakten Artikel heißt jetzt Liste nach Kategorie. Vorher gab es zwei Bereiche mit dem Namen Einkaufsstatistik.
+
+### Behoben
+
+- **Haustiere:** Die Erklärung, wie Alltagshub rechnet, steht in einer Karte. Der Pfeil ragt nicht mehr heraus, und Links haben die richtige Farbe.
+- **Sprachen:** Wörter mit zwei Bedeutungen sind richtig übersetzt. Auf Französisch, Spanisch und in weiteren Sprachen war Benzin eine Farbe und eine leichte Blutung hieß hell.
+- **Erfolgswelt:** Das Level zieht sich auf breiten Bildschirmen nicht mehr über die Karte, und eine Aufgabe heißt auch eine Aufgabe.
+- **Drei-Punkte-Menüs:** Das Menü schließt sich, sobald du etwas auswählst. Vorher konnte es verdecken, was gerade aufging, zum Beispiel die Suche in den Nachrichten.
+- **Suche:** Die beiden Felder stehen auf breiten Bildschirmen auf gleicher Höhe.
+- **Einkaufsliste:** Auf breiten Bildschirmen bleibt die Menge rechts stehen, wenn ein Artikel aus einem Rezept kommt.
+
+### Technisches
+
+- Kontoauszüge mit einer Dokumenttyp-Angabe werden abgelehnt, egal wo sie in der Datei steht.
+- Eine kaputte Anfrage nach einem Bild fürs Wanddisplay bekommt eine klare Antwort und hinterlässt keinen Fehler mehr im Protokoll.
+- Die Auswahl eines Fotos ist im Browser und mit Home Assistant getestet, auch wenn die Seite zwischendurch neu gezeichnet wird.
+
 ## 0.90.4
 
 Die Seite Haustiere lässt sich jetzt in den Einstellungen einschalten. In 0.90.3 fehlte der Schalter.

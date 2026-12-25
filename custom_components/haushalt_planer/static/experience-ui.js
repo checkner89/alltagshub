@@ -1,23 +1,23 @@
-import {formatMoney,priced,withoutSign} from './money.js?v=0.90.4';
-import {paintAvatar,personStack} from './person-photo.js?v=0.90.4';
-import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.90.4';
-import {marketChoices} from './kitchen-studio.js?v=0.90.4';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.90.4';
-import {progressLayout} from './progress-ui.js?v=0.90.4';
-import {SETTINGS_CSS} from './design-rules.js?v=0.90.4';
-import {installTaskWorkspace,showSettingsGroup,sharedTaskPage} from './task-workspace.js?v=0.90.4';
-import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.90.4';
-import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.90.4';
-import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.90.4';
-import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.90.4';
-import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS,CARE_CSS,MESSAGES_CSS,PETS_CSS} from './design-rules.js?v=0.90.4';
-import {FUEL_CHART_CSS} from './fuel-chart.js?v=0.90.4';
-import {renderShoppingStats,SHOPPING_STATS_CSS} from './shopping-stats.js?v=0.90.4';
-import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.90.4';
-import {seasonalGreeting} from './seasonal-greetings.js?v=0.90.4';
-import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.90.4';
-import {phoneViewport} from './mobile-ui.js?v=0.90.4';
-import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.90.4';
+import {formatMoney,priced,withoutSign} from './money.js?v=0.90.5';
+import {paintAvatar,personStack} from './person-photo.js?v=0.90.5';
+import {applyKidsTheme,KIDS_THEME_CSS} from './kids-themes.js?v=0.90.5';
+import {marketChoices} from './kitchen-studio.js?v=0.90.5';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.90.5';
+import {progressLayout} from './progress-ui.js?v=0.90.5';
+import {SETTINGS_CSS} from './design-rules.js?v=0.90.5';
+import {installTaskWorkspace,showSettingsGroup,sharedTaskPage} from './task-workspace.js?v=0.90.5';
+import {navIconSvg,formatVisibleDates,displayDate,displayMonth,formatDuration,progressAvatarPath} from './design-system.js?v=0.90.5';
+import {readRegionalOptions,calendarLocalDate} from './calendar-ui.js?v=0.90.5';
+import {OFF_GROCERY_CATALOG} from './grocery-catalog-off.js?v=0.90.5';
+import {PREMIUM_VISUAL_CSS} from './premium-design.js?v=0.90.5';
+import {KIDS_CSS,suggestModeSwitch,STUDIO_CSS,AUDIT070_CSS,TASK_WORKSPACE_CSS,RELEASE077_CSS,KITCHEN081_CSS,AUDIT083_CSS,POLISH088_CSS,HOME089_CSS,REWARD089_CSS,CARE_CSS,MESSAGES_CSS,PETS_CSS} from './design-rules.js?v=0.90.5';
+import {FUEL_CHART_CSS} from './fuel-chart.js?v=0.90.5';
+import {renderShoppingStats,SHOPPING_STATS_CSS} from './shopping-stats.js?v=0.90.5';
+import {rewardDeviceFields,rewardSessions} from './home-devices.js?v=0.90.5';
+import {seasonalGreeting} from './seasonal-greetings.js?v=0.90.5';
+import {tomorrowCard,isEvening} from './tomorrow-ui.js?v=0.90.5';
+import {phoneViewport} from './mobile-ui.js?v=0.90.5';
+import {renderStudio,studioDevice as studioDeviceOf,STUDIO_PRESETS,studioPreset,studioTransferItems,studioTransferExport,studioTransferImport} from './dashboard-studio.js?v=0.90.5';
 // Shared experience helpers. No independent household writes or private-data persistence.
 const states=new WeakMap(),pictureReads=new WeakMap();
 export function coalescedRead(owner,key,read){
@@ -580,7 +580,7 @@ function familyLifeSections(p,t,body,d,admin,child,send,field,remove,state){
   const form=el(p,'div');form.className='family-life-fields';
   const [nameLabel,name]=field(t('Reise / Ausflug','Trip / outing'),'text',item?.title||''),[startLabel,start]=field(t('Von','From'),'date',item?.start||p.data.today),[endLabel,end]=field(t('Bis einschließlich','Through'),'date',item?.end||p.data.today);
   if(!item)start.min=p.data.today;
-  const template=select([['',t('Leere Packliste','Empty packing list')],['daytrip',t('Tagesausflug','Day trip')],['weekend',t('Wochenende','Weekend')],['holiday',t('Urlaub','Holiday')],['departure_return',t('Abreise & Rückkehr','Departure & return')]],'');template.setAttribute('aria-label',t('Packlistenvorlage','Packing list template'));
+  const template=select([['',t('Leere Packliste','Empty packing list')],['daytrip',t('Tagesausflug','Day trip')],['weekend',t('Wochenende','Weekend')],['holiday',t('Urlaub','Vacation')],['departure_return',t('Abreise & Rückkehr','Departure & return')]],'');template.setAttribute('aria-label',t('Packlistenvorlage','Packing list template'));
   form.append(nameLabel,startLabel,endLabel);if(!item)form.append(template);
   form.append(btn(p,item?t('Änderung speichern','Save changes'):t('Reise planen','Plan trip'),()=>{if(name.value.trim()&&start.value&&end.value&&start.value<=end.value)send(item?'family_trip_edit':'family_trip_add',{...(item?{id:item.id}:{}),title:name.value.trim(),start:start.value,end:end.value,...(!item?{template:template.value}:{})})},'active'));
   if(item)form.append(btn(p,t('Abbrechen','Cancel'),()=>form.remove()));parent.append(form)

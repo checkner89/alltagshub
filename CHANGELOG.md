@@ -2,6 +2,32 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.90.5
+
+The pets page gets tidier, and a photo can be added with one tap. An audit of the whole app also removed small flaws in layout and translations.
+
+### Improved
+
+- **Pets:** Tap the picture in the profile to add or change the photo. It is saved at once. Before, this was hidden in the menu under Edit profile.
+- **Pets:** The buttons for the first vaccination, worming and other appointments are the same width. The answers for bleeding fill whole rows, and the list below is now called Signs.
+- **Cycle, pets, medicines, to-dos and connected homes:** The distances between cards are the same as on all other pages.
+- **Shopping list:** The overview of open and checked items is now called List by category. There were two sections called Shopping statistics before.
+
+### Fixed
+
+- **Pets:** The explanation of how Alltagshub calculates sits in a card. The arrow no longer sticks out, and links have the right colour.
+- **Languages:** Words with two meanings are translated correctly. In French, Spanish and other languages petrol was a colour and a light flow was called bright.
+- **Progress hub:** The level no longer stretches across the card on a wide screen, and one task is called one task.
+- **Three-dot menus:** The menu closes after you choose something. Before, it could cover what had just opened, for example the search in messages.
+- **Search:** The two fields are at the same height on a wide screen.
+- **Shopping list:** On a wide screen the amount stays on the right when an item comes from a recipe.
+
+### Under the hood
+
+- Bank statements with a document type definition are refused wherever it stands in the file.
+- A broken request for a wall display picture gets a clear answer and no longer leaves an error in the log.
+- Choosing a photo is tested in the browser and with Home Assistant, also when the page is drawn again in the meantime.
+
 ## 0.90.4
 
 The pets page can now be switched on in the settings. In 0.90.3 its switch was missing.

@@ -1,4 +1,4 @@
-import {RULES_CSS,SETTINGS_CSS} from './design-rules.js?v=0.90.4';
+import {RULES_CSS,SETTINGS_CSS} from './design-rules.js?v=0.90.5';
 /* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
    https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
    Existing routes, palette values, permission checks and native controls are retained. */

@@ -1,5 +1,5 @@
-import {priced} from './money.js?v=0.90.4';
-import {storeBadgeHTML} from './store-badges.js?v=0.90.4';
+import {priced} from './money.js?v=0.90.5';
+import {storeBadgeHTML} from './store-badges.js?v=0.90.5';
 // Optional structured recipe editor, compatible with the legacy text representation.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -209,7 +209,7 @@ function cookingStatisticsContent(s,t){
 export function shoppingStatisticsMarkup(rows,categories,t){
  const groups=new Map(),labels=new Map(categories);for(const row of rows){const key=row.custom_category||labels.get(row.category)||t('Sonstiges','Other');const n=groups.get(key)||[0,0];n[row.done?1:0]++;groups.set(key,n)}
  const linked=rows.filter(x=>x.recipe_sources?.length).length;
- return '<section class="kitchen-statistics"><details><summary>'+e(t('Einkaufsstatistik','Shopping statistics'))+'</summary><p>'+e(t('Nur Positionen der aktuell ausgewählten Liste. Entfernte Artikel und tatsächliche Ausgaben werden nicht erfasst.','Only items retained in the selected list. Removed items and actual spending are not tracked.'))+'</p><p><strong>'+linked+'</strong> '+e(t('Positionen mit Rezeptbezug','items linked to recipes'))+'</p>'+[...groups].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,[open,done]])=>'<div class="kitchen-stats-row"><span>'+e(name)+'</span><span>'+open+' '+e(t('offen','open'))+' · '+done+' '+e(t('im Wagen','in cart'))+'</span></div>').join('')+'</details></section>';
+ return '<section class="kitchen-statistics"><details><summary>'+e(t('Liste nach Kategorie','List by category'))+'</summary><p>'+e(t('Nur Positionen der aktuell ausgewählten Liste. Entfernte Artikel und tatsächliche Ausgaben werden nicht erfasst.','Only items retained in the selected list. Removed items and actual spending are not tracked.'))+'</p><p><strong>'+linked+'</strong> '+e(t('Positionen mit Rezeptbezug','items linked to recipes'))+'</p>'+[...groups].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,[open,done]])=>'<div class="kitchen-stats-row"><span>'+e(name)+'</span><span>'+open+' '+e(t('offen','open'))+' · '+done+' '+e(t('im Wagen','in cart'))+'</span></div>').join('')+'</details></section>';
 }
 export function cookbookToolbar(p,t){
  const s=collectionState(p),books=p.data.recipe_cookbooks||[];

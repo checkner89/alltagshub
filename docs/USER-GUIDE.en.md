@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.90.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.90.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -555,7 +555,7 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 **Units:** Structured ingredients can use g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp and US tsp. Amounts also display an approximate alternative unit, without modifying the original. Pantry matching uses explicit conversions, never inferred density or ambiguous cups/fl oz.
 
-**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or Shopping statistics on a local list. Cooking days come only from recorded history of existing recipes across the whole library. Shopping statistics count open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
+**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or **List by category** on a local list. Cooking days come only from recorded history of existing recipes across the whole library. List by category counts open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
 
 **Month view:** Choose Month view in the meal plan. Browse months or jump to Today. Saved meals and linked external meal-calendar entries appear in a calendar grid or day list on small screens. Select a day to edit its week. Partial loading errors are shown; the monthly overview makes no changes.
 
@@ -814,7 +814,7 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 ### Pets
 
-The **Pets** page shows the whole household whether food and walks are done, what is coming up and how long the food lasts. Turn on **Pets** under **Settings → General → Household → Modules & time tracking** and save. Or search the settings for “dog”. Then open **Pets** in the menu and create a profile with **+ Pet**. Only the name is required. A photo is made smaller on your device before it is stored.
+The **Pets** page shows the whole household whether food and walks are done, what is coming up and how long the food lasts. Turn on **Pets** under **Settings → General → Household → Modules & time tracking** and save. Or search the settings for “dog”. Then open **Pets** in the menu and create a profile with **+ Pet**. Only the name is required. You can add a photo at any time: in the profile tap the picture with the small camera. It is saved at once. To remove it, open **⋯ → Edit profile**. The photo is made smaller on your device before it is stored.
 
 ![Pets with the fixed times of today](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets.png)
 
@@ -822,7 +822,7 @@ The **Pets** page shows the whole household whether food and walks are done, wha
 
 **Food stock:** Enter how much is eaten per day and how much there is. Then it says, for example, “Lasts for: 6 days”. If you like, the food goes on the shopping list by itself when it runs low. **New pack** fills up the stock and, with a price, counts towards the costs right away.
 
-**Heat cycle:** This area is there for female dogs that are not neutered. Tap **The heat has started** and choose Today, Yesterday or another day. You then see which day it is and when the fertile days are, roughly. The start page, the wall display and the child view say **Please keep on the lead**, so that those who only take her out quickly know it too. You can hide the note on your own device. Bleeding, behaviour and a note can be kept for every day, nothing is required. If you enter **Accepts males**, Alltagshub counts the fertile days from that day.
+**Heat cycle:** This area is there for female dogs that are not neutered. Tap **The heat has started** and choose Today, Yesterday or another day. You then see which day it is and when the fertile days are, roughly. The start page, the wall display and the child view say **Please keep on the lead**, so that those who only take her out quickly know it too. You can hide the note on your own device. Bleeding, signs and a note can be kept for every day, nothing is required. If you enter **Accepts males**, Alltagshub counts the fertile days from that day.
 
 ![Heat with day, fertile days and daily entry](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-heat.png)
 
@@ -854,7 +854,7 @@ The cycle diary belongs to one person alone. Turn on **Cycle diary** under **Set
 
 **Record a period:** At the top you see which day of the cycle you are on. When your period is expected, Alltagshub asks there when it started: **Today**, **Yesterday** or **Another day**. It fills in the usual days up to today. During the period, one tap on **Yes, still bleeding** or **No, it is over** is enough. The rest of the time there is only **Record the start of a period**. If a day is wrong, tap it in the calendar and change it.
 
-**How you are:** Tap a day in the calendar or move with the arrows. Feeling and bleeding are always open, with a sentence on what the chosen strength means. From **Light** on, the day belongs to the period, spotting does not count. Open mood, symptoms, energy, sleep and note when you need them. For symptoms you first choose what you feel, and below that how strong it is. Nothing is required. In the settings of the page you choose whether intimacy, waking temperature, cervical fluid and tests appear too. Add earlier periods under **Evaluation**: first day, last day, done.
+**How you are:** Tap a day in the calendar or move with the arrows. Feeling and bleeding are always open, with a sentence on what the chosen strength means. From **Light flow** on, the day belongs to the period, spotting does not count. Open mood, symptoms, energy, sleep and note when you need them. For symptoms you first choose what you feel, and below that how strong it is. Nothing is required. In the settings of the page you choose whether intimacy, waking temperature, cervical fluid and tests appear too. Add earlier periods under **Evaluation**: first day, last day, done.
 
 ![Daily entry with feeling, bleeding and symptoms](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cycle-day.png)
 

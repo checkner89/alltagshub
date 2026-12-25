@@ -1,20 +1,20 @@
-import {formatMoney} from './money.js?v=0.90.4';
-import {paintAvatar} from './person-photo.js?v=0.90.4';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.90.4';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.90.4';
-import {cycleCard} from './cycle-ui.js?v=0.90.4';
-import {petCard} from './pets-card.js?v=0.90.4';
-import {todoCard,todoLists} from './todos-ui.js?v=0.90.4';
-import {messageCard} from './messages-ui.js?v=0.90.4';
-import {connectedCard} from './connected-ui.js?v=0.90.4';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.90.4';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.90.4';
-import {renderDailyBrief} from './ai-ui.js?v=0.90.4';
+import {formatMoney} from './money.js?v=0.90.5';
+import {paintAvatar} from './person-photo.js?v=0.90.5';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.90.5';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.90.5';
+import {cycleCard} from './cycle-ui.js?v=0.90.5';
+import {petCard} from './pets-card.js?v=0.90.5';
+import {todoCard,todoLists} from './todos-ui.js?v=0.90.5';
+import {messageCard} from './messages-ui.js?v=0.90.5';
+import {connectedCard} from './connected-ui.js?v=0.90.5';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.90.5';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.90.5';
+import {renderDailyBrief} from './ai-ui.js?v=0.90.5';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.90.4';
+import {navIconSvg} from './design-system.js?v=0.90.5';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -495,7 +495,7 @@ export function renderStudioScope(p,t,main,h,scope){
   weather(size,s,body){
    const id=s.entity||p.wallPreferences?.().weather||Object.keys(weatherStates)[0],state=id?weatherStates[id]:null;
    if(!state||['unknown','unavailable'].includes(state.state)){body.append(empty(t('Kein Wetter verfügbar. Wähle eine Wetter-Entität über das Zahnrad.','No weather available. Pick a weather entity with the gear.')));return}
-   const a=state.attributes||{},names={'clear-night':t('Klar','Clear'),cloudy:t('Bewölkt','Cloudy'),exceptional:t('Unwetter','Severe weather'),fog:t('Nebel','Fog'),hail:t('Hagel','Hail'),lightning:t('Gewitter','Thunderstorm'),'lightning-rainy':t('Gewitter mit Regen','Thunder and rain'),partlycloudy:t('Teils bewölkt','Partly cloudy'),pouring:t('Starkregen','Heavy rain'),rainy:t('Regen','Rain'),snowy:t('Schnee','Snow'),'snowy-rainy':t('Schneeregen','Sleet'),sunny:t('Sonnig','Sunny'),windy:t('Windig','Windy'),'windy-variant':t('Windig und bewölkt','Windy and cloudy')};
+   const a=state.attributes||{},names={'clear-night':t('Klar','Clear night'),cloudy:t('Bewölkt','Cloudy'),exceptional:t('Unwetter','Severe weather'),fog:t('Nebel','Fog'),hail:t('Hagel','Hail'),lightning:t('Gewitter','Thunderstorm'),'lightning-rainy':t('Gewitter mit Regen','Thunder and rain'),partlycloudy:t('Teils bewölkt','Partly cloudy'),pouring:t('Starkregen','Heavy rain'),rainy:t('Regen','Rain'),snowy:t('Schnee','Snow'),'snowy-rainy':t('Schneeregen','Sleet'),sunny:t('Sonnig','Sunny'),windy:t('Windig','Windy'),'windy-variant':t('Windig und bewölkt','Windy and cloudy')};
    const temp=Number.isFinite(a.temperature)?Math.round(a.temperature)+' '+(a.temperature_unit||'°C'):'–';
    body.append(metric(temp,names[state.state]||state.state));
    if(size==='s')return;

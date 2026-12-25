@@ -4637,7 +4637,7 @@ Interval in weeks	Odstęp w tygodniach	Interval i uger	Intervalo en semanas	Inte
 Large touch targets	Duże pola dotyku	Store trykflader	Zonas táctiles grandes	Aree tattili grandi	Stora tryckytor
 Lavender	Lawenda	Lavendel	Lavanda	Lavanda	Lavendel
 Link a room to the corresponding area in Home Assistant.	Powiąż pokój z odpowiednim obszarem w Home Assistant.	Knyt et rum til det tilsvarende område i Home Assistant.	Vincula una habitación con el área correspondiente de Home Assistant.	Collega una stanza all’area corrispondente in Home Assistant.	Koppla ett rum till motsvarande område i Home Assistant.
-Petrol	Morski	Petrol	Azul petróleo	Petrolio	Petrol
+Petrol	Benzyna	Benzin	Gasolina	Benzina	Bensin
 Monospace	Stała szerokość	Fast bredde	Ancho fijo	Larghezza fissa	Fast bredd
 Move this occurrence	Przesuń to wystąpienie	Flyt denne forekomst	Mover esta ocasión	Sposta questa occorrenza	Flytta det här tillfället
 New Year’s Eve	Sylwester	Nytårsaften	Nochevieja	San Silvestro	Nyårsafton
@@ -6377,7 +6377,7 @@ No day chosen yet. You can also add this later.	Nie wybrano jeszcze dnia. Możes
 Tap the first day of bleeding. Use ‹ to go to earlier months.	Dotknij pierwszego dnia krwawienia. Znak ‹ prowadzi do wcześniejszych miesięcy.	Tryk på den første dag med blødning. Med ‹ går du til tidligere måneder.	Toca el primer día de sangrado. Con ‹ vas a meses anteriores.	Tocca il primo giorno di sanguinamento. Con ‹ vai ai mesi precedenti.	Tryck på första dagen med blödning. Med ‹ går du till tidigare månader.
 What is usual for you?	Jak jest u ciebie zwykle?	Hvad er normalt for dig?	¿Qué es lo habitual en ti?	Cosa è abituale per te?	Hur är det vanligtvis för dig?
 The cycle length runs from the first day of a period to the day before the next one. Not sure? Leave the values as they are. They adapt to your entries.	Długość cyklu liczy się od pierwszego dnia miesiączki do dnia przed następną. Nie masz pewności? Zostaw te wartości. Dostosują się do twoich wpisów.	Cykluslængden går fra den første dag i en menstruation til dagen før den næste. Er du i tvivl? Lad værdierne stå. De tilpasser sig dine noteringer.	La duración del ciclo va del primer día de la regla al día antes de la siguiente. ¿No lo sabes seguro? Deja los valores. Se adaptan a tus entradas.	La durata del ciclo va dal primo giorno delle mestruazioni al giorno prima delle successive. Non lo sai di preciso? Lascia i valori così. Si adattano a quello che annoti.	Cykellängden räknas från mensens första dag till dagen före nästa. Osäker? Låt värdena stå. De anpassar sig efter dina anteckningar.
-From "Light bleeding" on, the day belongs to the period.	Od „Lekkiego krwawienia” dzień należy do miesiączki.	Fra „Let blødning“ hører dagen til menstruationen.	A partir de «Sangrado leve» el día cuenta como regla.	Da «Sanguinamento leggero» in su, il giorno conta come mestruazione.	Från ”Lätt blödning” räknas dagen till mensen.
+From "Light flow" on, the day belongs to the period.	Od „Lekkie” dzień należy do miesiączki.	Fra „Let“ hører dagen til menstruationen.	A partir de «Leve» el día cuenta como regla.	Da «Leggero» in su, il giorno conta come mestruazione.	Från ”Lätt” räknas dagen till mensen.
 No blood on this day. This tells Alltagshub that the period is over.	Brak krwi tego dnia. Alltagshub wie wtedy, że miesiączka się skończyła.	Intet blod den dag. Så ved Alltagshub, at menstruationen er slut.	Sin sangre ese día. Así Alltagshub sabe que la regla ha terminado.	Niente sangue in quel giorno. Così Alltagshub sa che le mestruazioni sono finite.	Inget blod den dagen. Då vet Alltagshub att mensen är slut.
 Only traces. The day does not count as a period.	Tylko ślady. Dzień nie liczy się jako miesiączka.	Kun spor. Dagen tæller ikke som menstruation.	Solo restos. El día no cuenta como regla.	Solo tracce. Il giorno non conta come mestruazione.	Bara spår. Dagen räknas inte som mens.
 A little blood. The day belongs to the period.	Mało krwi. Dzień należy do miesiączki.	Lidt blod. Dagen hører til menstruationen.	Poca sangre. El día cuenta como regla.	Poco sangue. Il giorno conta come mestruazione.	Lite blod. Dagen räknas till mensen.
@@ -6637,3 +6637,15 @@ Too many pets.	Za dużo zwierząt.	For mange kæledyr.	Demasiadas mascotas.	Trop
 Pet not found.	Nie znaleziono zwierzęcia.	Kæledyr ikke fundet.	Mascota no encontrada.	Animale non trovato.	Husdjuret hittades inte.
 Food not found.	Nie znaleziono karmy.	Foder ikke fundet.	Comida no encontrada.	Cibo non trovato.	Fodret hittades inte.
 Switched off · Switch it on here	Wyłączone · Włącz tutaj	Slået fra · Slå til her	Desactivado · Activarlo aquí	Disattivato · Attivalo qui	Avstängt · Slå på här
+Signs	Objawy	Tegn	Señales	Segni	Tecken
++ Other appointment	+ Inny termin	+ Anden aftale	+ Otra cita	+ Altro appuntamento	+ Annan tid
+Add a photo	Dodaj zdjęcie	Tilføj foto	Añadir una foto	Aggiungi una foto	Lägg till foto
+Change photo	Zmień zdjęcie	Skift foto	Cambiar la foto	Cambia foto	Byt foto
+Photo saved.	Zdjęcie zapisane.	Foto gemt.	Foto guardada.	Foto salvata.	Fotot är sparat.
+List by category	Lista według kategorii	Liste efter kategori	Lista por categoría	Lista per categoria	Lista per kategori
+min planned	min zaplanowano	min planlagt	min previstos	min previsti	min planerat
+Light flow	Lekkie	Let	Leve	Leggero	Lätt
+Current type	Rodzaj prądu	Strømtype	Tipo de corriente	Tipo di corrente	Strömtyp
+Driving range	Zasięg	Rækkevidde	Autonomía	Autonomia	Räckvidd
+Parents	Rodzice	Forældre	Padres	Genitori	Föräldrar
+relatives	krewni	pårørende	familiares	parenti	släktingar

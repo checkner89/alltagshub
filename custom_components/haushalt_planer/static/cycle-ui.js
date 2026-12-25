@@ -1,14 +1,14 @@
 // Cycle diary: calendar, daily entry, evaluation, sharing in parts and settings.
 // The data has its own endpoint and stays in memory only: never in localStorage, never in the
 // household snapshot. Every date in the future is an estimate and is shown as one.
-import {serverMessage} from './server-messages.js?v=0.90.4';
-import {displayDate} from './design-system.js?v=0.90.4';
-import {fuelChart,fuelTable} from './fuel-chart.js?v=0.90.4';
-import {loadDictionary,uiLanguage} from './i18n.js?v=0.90.4';
-import {rowMenu} from './menu-ui.js?v=0.90.4';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.4';
-import {el,button} from './wall-widgets.js?v=0.90.4';
-import {Found,readFile,readText} from './cycle-import.js?v=0.90.4';
+import {serverMessage} from './server-messages.js?v=0.90.5';
+import {displayDate} from './design-system.js?v=0.90.5';
+import {fuelChart,fuelTable} from './fuel-chart.js?v=0.90.5';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.90.5';
+import {rowMenu} from './menu-ui.js?v=0.90.5';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.90.5';
+import {el,button} from './wall-widgets.js?v=0.90.5';
+import {Found,readFile,readText} from './cycle-import.js?v=0.90.5';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=120000;
 const on=p=>p.data?.preferences?.cycle_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -32,7 +32,7 @@ const MODES=[['track','Zyklus beobachten','Follow my cycle'],['hormonal','Ich ve
 const PARTS=[['period','Periode und Zyklustag','Period and cycle day'],['fertile','Fruchtbare Tage','Fertile days'],['feeling','Wie es dir geht','How you feel'],['body','Beschwerden','Symptoms']];
 const PHASES={period:['Periode','Menstrual period'],middle:['Zwischen den Perioden','Between periods'],before:['Kurz vor der Periode','Shortly before the period'],fertile:['Fruchtbare Tage (geschätzt)','Fertile days (estimate)'],late:['Später als geschätzt','Later than estimated'],none:['Keine Schätzung','No estimate']};
 // What each strength of bleeding means for the diary.
-const FLOW_HELP={none:['Ab „Leicht“ zählt der Tag zur Periode.','From "Light bleeding" on, the day belongs to the period.'],0:['Heute kein Blut. So weiß Alltagshub, dass die Periode vorbei ist.','No blood on this day. This tells Alltagshub that the period is over.'],1:['Nur Spuren. Der Tag zählt nicht als Periode.','Only traces. The day does not count as a period.'],2:['Wenig Blut. Der Tag zählt zur Periode.','A little blood. The day belongs to the period.'],3:['Normal viel Blut. Der Tag zählt zur Periode.','A normal amount of blood. The day belongs to the period.'],4:['Viel Blut. Der Tag zählt zur Periode.','A lot of blood. The day belongs to the period.']};
+const FLOW_HELP={none:['Ab „Leicht“ zählt der Tag zur Periode.','From "Light flow" on, the day belongs to the period.'],0:['Heute kein Blut. So weiß Alltagshub, dass die Periode vorbei ist.','No blood on this day. This tells Alltagshub that the period is over.'],1:['Nur Spuren. Der Tag zählt nicht als Periode.','Only traces. The day does not count as a period.'],2:['Wenig Blut. Der Tag zählt zur Periode.','A little blood. The day belongs to the period.'],3:['Normal viel Blut. Der Tag zählt zur Periode.','A normal amount of blood. The day belongs to the period.'],4:['Viel Blut. Der Tag zählt zur Periode.','A lot of blood. The day belongs to the period.']};
 const PHASE_HELP={period:['Tag 1 ist der erste Tag mit Blutung.','Day 1 is the first day of bleeding.'],middle:['Deine Periode ist vorbei, die nächste dauert noch etwas.','Your period is over, the next one is still some time away.'],before:['Deine nächste Periode ist nicht mehr weit weg.','Your next period is not far away.'],fertile:['In diesen Tagen ist eine Schwangerschaft am ehesten möglich.','A pregnancy is most likely on these days.'],late:['So lange hat es in deinen letzten Zyklen nicht gedauert.','It did not take this long in your recent cycles.']};
 const KINDS=[['flow','Periode und Blutung','Period and bleeding'],['feel','Befinden','Feeling'],['moods','Stimmung','Mood'],['body','Beschwerden','Symptoms'],['energy','Energie','Energy'],['sleep','Schlaf','Sleep'],['intimate','Intimes','Intimacy'],['mucus','Zervixschleim','Cervical fluid'],['temp','Aufwachtemperatur','Waking temperature'],['tests','Tests','Tests'],['note','Notizen','Notes']];
 const word=(t,list,id)=>{const x=list.find(x=>x[0]===id);return x?t(x[1],x[2]):''};
@@ -151,7 +151,7 @@ function dayForm(p,t,r,d){
  const one=(key,id)=>{if(e[key]===id)delete e[key];else e[key]=id;redraw(key,chip(id))},many=(key,id)=>{const v=e[key]||[];e[key]=v.includes(id)?v.filter(x=>x!==id):[...v,id];if(!e[key].length)delete e[key];redraw(key,chip(id))};
  const texts=list=>list.map(x=>[x[0],t(x[1],x[2])]),none=t('Noch nichts eingetragen','Nothing entered yet'),names=(list,ids)=>(ids||[]).map(id=>word(t,list,id)).join(' · ');
  part('feel',t('Wie geht es dir?','How are you?'),steps(p,t('Wie geht es dir?','How are you?'),texts(FEEL),e.feel,id=>one('feel',id),face));
- const short={0:t('Keine','None'),1:t('Schmier-blutung','Spotting'),2:t('Leicht','Light'),3:t('Mittel','Medium'),4:t('Stark','Heavy')},help=el(p,'p',t(...FLOW_HELP[e.flow??'none']),'cyc-said');help.setAttribute('role','status');
+ const short={0:t('Keine','None'),1:t('Schmier-blutung','Spotting'),2:t('Leicht','Light flow'),3:t('Mittel','Medium'),4:t('Stark','Heavy')},help=el(p,'p',t(...FLOW_HELP[e.flow??'none']),'cyc-said');help.setAttribute('role','status');
  part('flow',t('Blutest du?','Are you bleeding?'),steps(p,t('Blutung','Bleeding'),FLOW.map(x=>[x[0],short[x[0]].replace('-','\u00ad')]),e.flow,id=>one('flow',id),drop),help);
  const list=el(p,'div',null,'cyc-folds'),add=(key,title,value,...nodes)=>list.append(fold(p,r,key,ICON[key],title,value||none,...nodes));
  if(track.includes('moods'))add('moods',t('Stimmung','Mood'),names(MOODS,e.moods),el(p,'p',t('Mehreres ist möglich.','You can choose several.'),'care-hint'),picks(p,t('Stimmung','Mood'),texts(MOODS),id=>e.moods?.includes(id),id=>many('moods',id)));

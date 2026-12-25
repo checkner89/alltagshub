@@ -133,3 +133,10 @@ test('every German and English pair in the interface is known in the other langu
  }
  assert.deepEqual([...new Set(missing)],[]);
 });
+test('one English word never stands for two German meanings',()=>{
+ // The other languages are translated from English, so "Light" for bright and for a light flow would come out the same.
+ const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url),read=f=>readFileSync(new URL(f,root),'utf8');
+ for(const [file,pair] of [['cycle-ui.js',"'Leicht','Light'"],['vehicles-ui.js',"'Stromart','Current'"],['vehicles-ui.js',"'Reichweite','Range'"],['dashboard-studio.js',"'Klar','Clear'"],['home-devices.js',"'Noch','Left'"],['experience-ui.js',"'Urlaub','Holiday'"]])assert.ok(!read(file).includes(pair),file+': '+pair);
+ const french=compile(fr);assert.equal(french.translate('Petrol'),'Essence');assert.equal(french.translate('Light flow'),'Léger');assert.equal(french.translate('Light'),'Clair');
+ assert.equal(french.translate('Leo · Parents / relatives'),'Leo · Parents / proches');
+});

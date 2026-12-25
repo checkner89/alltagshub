@@ -4637,7 +4637,7 @@ Interval in weeks	Intervalle en semaines	Interval in weken
 Large touch targets	Grandes zones tactiles	Grote aanraakvlakken
 Lavender	Lavande	Lavendel
 Link a room to the corresponding area in Home Assistant.	Associez une pièce à la zone correspondante dans Home Assistant.	Koppel een kamer aan het bijbehorende gebied in Home Assistant.
-Petrol	Bleu pétrole	Petrol
+Petrol	Essence	Benzine
 Monospace	Chasse fixe	Vaste breedte
 Move this occurrence	Déplacer cette occurrence	Deze keer verplaatsen
 New Year’s Eve	Saint-Sylvestre	Oudejaarsavond
@@ -6377,7 +6377,7 @@ No day chosen yet. You can also add this later.	Aucun jour choisi. Tu peux aussi
 Tap the first day of bleeding. Use ‹ to go to earlier months.	Touche le premier jour de saignement. Avec ‹, tu vas aux mois précédents.	Tik op de eerste dag met bloeding. Met ‹ ga je naar eerdere maanden.
 What is usual for you?	Qu’est-ce qui est habituel pour toi ?	Wat is bij jou gebruikelijk?
 The cycle length runs from the first day of a period to the day before the next one. Not sure? Leave the values as they are. They adapt to your entries.	La durée du cycle va du premier jour des règles à la veille des suivantes. Tu ne sais pas exactement ? Laisse les valeurs. Elles s’adaptent à tes entrées.	De cycluslengte loopt van de eerste dag van een menstruatie tot de dag voor de volgende. Weet je het niet precies? Laat de waarden staan. Ze passen zich aan je invoer aan.
-From "Light bleeding" on, the day belongs to the period.	À partir de « Saignement léger », le jour compte dans les règles.	Vanaf ‘Lichte bloeding’ hoort de dag bij de menstruatie.
+From "Light flow" on, the day belongs to the period.	À partir de « Léger », le jour compte dans les règles.	Vanaf ‘Licht’ hoort de dag bij de menstruatie.
 No blood on this day. This tells Alltagshub that the period is over.	Pas de sang ce jour-là. Alltagshub sait ainsi que les règles sont finies.	Geen bloed op deze dag. Zo weet Alltagshub dat de menstruatie voorbij is.
 Only traces. The day does not count as a period.	Seulement des traces. Le jour ne compte pas dans les règles.	Alleen sporen. De dag telt niet als menstruatie.
 A little blood. The day belongs to the period.	Peu de sang. Le jour compte dans les règles.	Weinig bloed. De dag hoort bij de menstruatie.
@@ -6637,3 +6637,15 @@ Too many pets.	Trop d’animaux.	Te veel huisdieren.
 Pet not found.	Animal introuvable.	Huisdier niet gevonden.
 Food not found.	Nourriture introuvable.	Voer niet gevonden.
 Switched off · Switch it on here	Désactivé · L’activer ici	Uitgeschakeld · Hier inschakelen
+Signs	Signes	Tekenen
++ Other appointment	+ Autre rendez-vous	+ Andere afspraak
+Add a photo	Ajouter une photo	Foto toevoegen
+Change photo	Changer la photo	Foto wijzigen
+Photo saved.	Photo enregistrée.	Foto opgeslagen.
+List by category	Liste par catégorie	Lijst per categorie
+min planned	min prévues	min gepland
+Light flow	Léger	Licht
+Current type	Type de courant	Stroomsoort
+Driving range	Autonomie	Actieradius
+Parents	Parents	Ouders
+relatives	proches	familie

@@ -1,14 +1,14 @@
 // Pets: one profile per animal with the duties of today, the heat of a dog, health, food, costs and a card for
 // whoever looks after the animal. Everything belongs to the household and is changed through the shared endpoint.
-import {el,button} from './wall-widgets.js?v=0.90.4';
-import {rowMenu} from './menu-ui.js?v=0.90.4';
-import {displayDate} from './design-system.js?v=0.90.4';
-import {installOwnPage,scopeOf} from './own-page.js?v=0.90.4';
-import {fuelChart} from './fuel-chart.js?v=0.90.4';
-import {formatMoney,currencySign,withoutSign} from './money.js?v=0.90.4';
-import {unitSystem} from './units.js?v=0.90.4';
-import {uiLanguage,loadDictionary} from './i18n.js?v=0.90.4';
-import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,leashNote,nowAt,own,petChild,petPhoto,petSend,petsOn,word} from './pets-card.js?v=0.90.4';
+import {el,button} from './wall-widgets.js?v=0.90.5';
+import {rowMenu} from './menu-ui.js?v=0.90.5';
+import {displayDate} from './design-system.js?v=0.90.5';
+import {installOwnPage,scopeOf} from './own-page.js?v=0.90.5';
+import {fuelChart} from './fuel-chart.js?v=0.90.5';
+import {formatMoney,currencySign,withoutSign} from './money.js?v=0.90.5';
+import {unitSystem} from './units.js?v=0.90.5';
+import {uiLanguage,loadDictionary} from './i18n.js?v=0.90.5';
+import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,leashNote,nowAt,own,petChild,petPhoto,petSend,petsOn,word} from './pets-card.js?v=0.90.5';
 
 const installed=new WeakSet(),records=new WeakMap();
 const BLEEDING=[['none','Keine','None'],['light','Leicht','Slight'],['medium','Mittel','Medium'],['strong','Stark','Heavy'],['pale','Heller geworden','Paler now']];
@@ -176,7 +176,7 @@ function heatDay(p,t,r,pet){
  const move=async n=>{if(d.dirty&&!await saveNote(p,t,r,pet,true))return;r.note={heat:heat.id,date:plus(d.date,n)};p.render()},prev=label(button(p,'‹',()=>move(-1),'cyc-step'),t('Einen Tag zurück','One day back')),next=label(button(p,'›',()=>move(1),'cyc-step'),t('Einen Tag weiter','One day forward'));prev.disabled=d.date<=heat.start;next.disabled=d.date>=today;
  mid.append(el(p,'h2',name||displayDate(d.date)),name?el(p,'small',displayDate(d.date)):'');head.append(prev,mid,next);box.append(head,hint(p,t('Trag ein, was dir auffällt. Nichts davon ist Pflicht.','Note what you see. Nothing here is required.')));
  const write=n=>{for(const type of ['input','change'])n.addEventListener(type,()=>{d.dirty=true;save.disabled=false});return n},save=button(p,t('Speichern','Save'),()=>saveNote(p,t,r,pet),'active');save.disabled=!d.dirty;
- box.append(m.part(t('Blutung','Bleeding'),m.chips(t('Blutung','Bleeding'),texts(t,BLEEDING),v=>d.bleeding===v,v=>{d.bleeding=d.bleeding===v?'':v;d.dirty=true})),m.part(t('Verhalten','Behaviour'),m.chips(t('Verhalten','Behaviour'),texts(t,SIGNS),v=>d.signs.includes(v),v=>{d.signs=d.signs.includes(v)?d.signs.filter(x=>x!==v):[...d.signs,v];d.dirty=true},'cyc-picks'),d.signs.includes('accepts')?hint(p,t('Damit rechnet Alltagshub die Stehtage ab dem ersten Tag, an dem das eingetragen ist.','Alltagshub now counts the fertile days from the first day this is noted.')):null),m.part('',m.grid(m.field(t('Notiz (optional)','Note (optional)'),write(m.input('note','text',{maxLength:500}))))),...problem(p,r),foot(p,save));return box;
+ box.append(m.part(t('Blutung','Bleeding'),m.chips(t('Blutung','Bleeding'),texts(t,BLEEDING),v=>d.bleeding===v,v=>{d.bleeding=d.bleeding===v?'':v;d.dirty=true},'care-chips pet-level')),m.part(t('Anzeichen','Signs'),m.chips(t('Anzeichen','Signs'),texts(t,SIGNS),v=>d.signs.includes(v),v=>{d.signs=d.signs.includes(v)?d.signs.filter(x=>x!==v):[...d.signs,v];d.dirty=true},'cyc-picks'),d.signs.includes('accepts')?hint(p,t('Damit rechnet Alltagshub die Stehtage ab dem ersten Tag, an dem das eingetragen ist.','Alltagshub now counts the fertile days from the first day this is noted.')):null),m.part('',m.grid(m.field(t('Notiz (optional)','Note (optional)'),write(m.input('note','text',{maxLength:500}))))),...problem(p,r),foot(p,save));return box;
 }
 const saveNote=(p,t,r,pet,quiet=false)=>{const d=r.note;return petSend(p,t,{action:'pet_heat_note',id:pet.id,heat_id:d.heat,date:d.date,bleeding:d.bleeding,signs:d.signs,note:d.note.trim()},{notice:quiet?'':t('Gespeichert.','Saved.'),after:()=>{d.dirty=false}})};
 function noteLines(p,t,heat){const box=el(p,'div',null,'care-log pet-notes');for(const x of [...heat.notes].reverse()){const line=el(p,'small',displayDate(x.date));for(const s of [x.bleeding&&t('Blutung: ','Bleeding: ')+word(t,BLEEDING,x.bleeding),...x.signs.map(s=>word(t,SIGNS,s))].filter(Boolean))line.append(' · ',el(p,'span',s));if(x.note)line.append(' · ',own(el(p,'span',x.note)));box.append(line)}return box}
@@ -199,7 +199,7 @@ function heatView(p,t,r,pet,view){
   if(r.inline?.kind==='heat_edit'&&r.inline.id===x.id)line.append(heatDates(p,t,r,pet,x));if(x.notes.length){const fold=el(p,'details',null,'care-more pet-fold');fold.open=r.open.has(x.id);fold.addEventListener('toggle',()=>{if(fold.isConnected)fold.open?r.open.add(x.id):r.open.delete(x.id)});fold.append(el(p,'summary',t('Notizen: ','Notes: ')+x.notes.length),noteLines(p,t,x));line.append(fold)}past.append(line)}
  if(!heats.length)past.append(el(p,'p',t('Noch keine eingetragen. Mit früheren Daten wird die Schätzung schneller genau.','None yet. Earlier dates make the estimate better sooner.'),'caption'));
  past.append(r.inline?.kind==='heat_past'?heatDates(p,t,r,pet):foot(p,button(p,t('+ Frühere eintragen','+ Add an earlier one'),()=>{r.inline={kind:'heat_past',start:'',end:''};p.render()})));side.append(past);
- const why=el(p,'details',null,'care-more');why.append(el(p,'summary',t('Wie rechnet Alltagshub?','How does Alltagshub calculate?')),hint(p,t('Bis zu euren eigenen Daten gelten Durchschnittswerte aus dem Merck-Handbuch für Tierhalter: etwa 9 Tage bis zu den Stehtagen, etwa 9 Stehtage, alle 7 Monate, möglich sind 4 bis 13. Große Hündinnen sind oft seltener läufig.','Until there is data of your own, averages from the Merck manual for pet owners apply: about 9 days before the fertile days, about 9 fertile days, every 7 months, 4 to 13 are possible. Large dogs are often in heat less often.')),link(p,t('Zum Merck-Handbuch (englisch)','To the Merck manual'),MERCK));side.append(why);
+ const how=section(p,''),why=el(p,'details',null,'care-more');how.classList.add('pet-how');why.append(el(p,'summary',t('Wie rechnet Alltagshub?','How does Alltagshub calculate?')),hint(p,t('Bis zu euren eigenen Daten gelten Durchschnittswerte aus dem Merck-Handbuch für Tierhalter: etwa 9 Tage bis zu den Stehtagen, etwa 9 Stehtage, alle 7 Monate, möglich sind 4 bis 13. Große Hündinnen sind oft seltener läufig.','Until there is data of your own, averages from the Merck manual for pet owners apply: about 9 days before the fertile days, about 9 fertile days, every 7 months, 4 to 13 are possible. Large dogs are often in heat less often.')),link(p,t('Zum Merck-Handbuch (englisch)','To the Merck manual'),MERCK));how.append(why);side.append(how);
  view.append(said(p,t('Alles hier ist eine Schätzung und ersetzt keinen tierärztlichen Rat. Sie taugt nicht dazu, eine Trächtigkeit zu verhindern.','Everything here is an estimate and does not replace veterinary advice. It is not suitable for preventing a pregnancy.')));
 }
 function heatDates(p,t,r,pet,x=null){
@@ -236,7 +236,7 @@ function healthView(p,t,r,pet,view){
  for(const x of pet.care)care.append(careRow(p,t,r,pet,x));
  if(!pet.care.length)care.append(el(p,'p',t('Womit möchtest du anfangen?','Where would you like to start?'),'caption'));
  const free=CARES.filter(x=>['vaccination','worming','ticks','vet'].includes(x[0])&&!pet.care.some(y=>y.kind===x[0])&&(x[0]!=='ticks'||['dog','cat','horse'].includes(pet.species)));
- const f=foot(p,...(pet.care.length?[]:free.map(x=>button(p,'+ '+t(x[1],x[2]),()=>careEdit(p,r,null,x[0])))),button(p,t('+ Termin','+ Appointment'),()=>careEdit(p,r,null,pet.care.length?free[0]?.[0]||'vet':'other'),pet.care.length?'active':''));care.append(f);main.append(care);
+ const f=foot(p,...(pet.care.length?[]:free.map(x=>button(p,'+ '+t(x[1],x[2]),()=>careEdit(p,r,null,x[0])))),button(p,pet.care.length?t('+ Termin','+ Appointment'):t('+ Anderer Termin','+ Other appointment'),()=>careEdit(p,r,null,pet.care.length?free[0]?.[0]||'vet':'other'),pet.care.length?'active':''));if(!pet.care.length)f.classList.add('pet-start');care.append(f);main.append(care);
  const tiny=small(pet),unit=unitOf(tiny)[0],weights=pet.weights,last=weights.at(-1),box=section(p,t('Gewicht','Weight'));
  if(last){const before=weights.at(-2),delta=before?last.grams-before.grams:0,n=el(p,'div',null,'pet-weight');n.append(el(p,'strong',shown(p,last.grams,tiny),'cyc-big'),el(p,'small',displayDate(last.date)));if(before)n.append(el(p,'small',delta?(delta>0?'+ ':'− ')+shown(p,Math.abs(delta),tiny)+' · '+t('Davor: ','Before: ')+displayDate(before.date):t('Unverändert seit ','Unchanged since ')+displayDate(before.date)));box.append(n)}
  if(weights.length>1){const f=v=>num(p,v,unitOf(tiny)[2]);box.append(fuelChart(p,t,null,'weight',{height:180,rows:weights.map(x=>({at:x.date,value:x.grams/unitOf(tiny)[1]})),label:t('Gewicht','Weight'),format:{value:v=>f(v)+' '+unit,tick:(v,ticks)=>num(p,v,ticks[1]-ticks[0]>=1?0:ticks[1]-ticks[0]>=.1?1:2),date:(x,short)=>short?new Intl.DateTimeFormat(p.hass?.locale?.language||places(p),{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(x+'T12:00:00Z')):displayDate(x)}}))}
@@ -265,10 +265,19 @@ function costsView(p,t,r,pet,view){
 
 // ---- profile -------------------------------------------------------------------------------------------------------------------
 const CARD=['about','health','chip','insurance','vet','vet_phone','contact','home'];
-const petEdit=(p,r,x=null)=>show(p,r,'edit',{id:x?.id||'',version:x?.version||0,name:x?.name||'',species:x?.species||'dog',breed:x?.breed||'',sex:x?.sex||'',neutered:x?.neutered||false,birthday:x?.birthday||'',photo:x?.photo||'',interval_months:x?.interval_months||7,archived:x?.archived||false,own:!!x?.heat?.gap,card:Object.fromEntries(CARD.map(k=>[k,x?.card?.[k]||'']))});
+const profile=x=>({id:x?.id||'',version:x?.version||0,name:x?.name||'',species:x?.species||'dog',breed:x?.breed||'',sex:x?.sex||'',neutered:x?.neutered||false,birthday:x?.birthday||'',photo:x?.photo||'',interval_months:x?.interval_months||7,archived:x?.archived||false,card:Object.fromEntries(CARD.map(k=>[k,x?.card?.[k]||'']))});
+const petEdit=(p,r,x=null)=>show(p,r,'edit',{...profile(x),own:!!x?.heat?.gap});
+// The chooser lives outside the page: the page may be drawn again while the photo library is open.
+let chooser=null;
+function choosePicture(p,t,use,fail){
+ chooser?.remove();const file=chooser=el(p,'input');file.type='file';file.accept='image/*';file.hidden=true;file.dataset.petPicture='';for(const x of ['click','input'])file.addEventListener(x,e=>e.stopPropagation());
+ file.addEventListener('cancel',()=>file.remove());
+ file.addEventListener('change',async e=>{e.stopPropagation();const x=file.files?.[0];file.remove();if(!x)return;let photo;try{photo=await readPicture(p,x)}catch{fail(t('Das Foto lässt sich nicht lesen.','The photo cannot be read.'));return}use(photo)});
+ p.ownerDocument.body.append(file);file.click();
+}
 async function readPicture(p,file){
- const bitmap=await createImageBitmap(file);
- try{const c=p.ownerDocument.createElement('canvas'),side=Math.min(bitmap.width,bitmap.height);c.width=c.height=256;c.getContext('2d').drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,256,256);return c.toDataURL('image/jpeg',.85).split(',')[1]}finally{bitmap.close?.()}
+ const url=URL.createObjectURL(file),image=el(p,'img');
+ try{await new Promise((ok,bad)=>{image.onload=ok;image.onerror=bad;image.src=url});const w=image.naturalWidth,h=image.naturalHeight,side=Math.min(w,h),c=el(p,'canvas');if(!side)throw new Error('empty');c.width=c.height=256;const x=c.getContext('2d',{alpha:false});x.fillStyle='#ffffff';x.fillRect(0,0,256,256);x.drawImage(image,(w-side)/2,(h-side)/2,side,side,0,0,256,256);return c.toDataURL('image/jpeg',.85).split(',')[1]}finally{URL.revokeObjectURL(url)}
 }
 function petForm(p,t,r,view){
  const d=r.form,m=maker(p,t,r,d),card=d.card,female=d.species==='dog'&&d.sex==='female',sexes=d.species==='dog'?[['female',t('Hündin','Female')],['male',t('Rüde','Male')]]:[['female',t('Weiblich','Female')],['male',t('Männlich','Male')]];
@@ -276,10 +285,9 @@ function petForm(p,t,r,view){
   if(!d.name.trim()){wrong(p,r,t('Bitte einen Namen eintragen.','Please enter a name.'));return}if(d.birthday&&d.birthday>p.data.today){wrong(p,r,t('Der Geburtstag liegt in der Zukunft.','The birthday is in the future.'));return}
   const {id,version,own:_,...x}=d;petSend(p,t,{action:id?'pet_edit':'pet_add',...(id?{id,version}:{}),...x,name:x.name.trim()},{notice:id?t('Gespeichert.','Saved.'):t('Angelegt. Lege jetzt feste Zeiten fest, wenn du magst.','Added. Set fixed times now if you like.'),after:()=>{done(r)();if(!id){r.pet=p.data.pets.at(-1)?.id||'';r.tab='today'}}});
  },{remove:d.id?button(p,t('Haustier löschen','Delete pet'),async()=>{if(await p.confirmDialog(t('Dieses Tier mit allen Einträgen löschen? Das lässt sich nicht rückgängig machen.','Delete this pet with all its entries? This cannot be undone.')+'\n'+d.name))petSend(p,t,{action:'pet_delete',id:d.id,confirmation:'DELETE_PET'},{notice:t('Gelöscht.','Deleted.'),after:()=>{done(r)();r.pet=''}})},'danger'):null});
- const picture=el(p,'div',null,'pet-picture'),file=el(p,'input'),pick=button(p,d.photo?t('Anderes Foto','Another photo'):t('Foto auswählen','Choose a photo'),()=>file.click());file.type='file';file.accept='image/jpeg,image/png,image/webp';file.hidden=true;file.setAttribute('aria-hidden','true');
- file.addEventListener('change',async ev=>{ev.stopPropagation();if(!file.files[0])return;try{d.photo=await readPicture(p,file.files[0]);d.fresh=true;r.dirty=true;r.error='';p.render()}catch{wrong(p,r,t('Das Foto lässt sich nicht lesen.','The photo cannot be read.'))}});
+ const picture=el(p,'div',null,'pet-picture'),choose=()=>choosePicture(p,t,photo=>{if(records.get(p)!==r||r.form!==d)return;d.photo=photo;r.dirty=true;r.error='';p.render()},text=>{if(r.form===d)wrong(p,r,text)});
  let preview=petPhoto(p,{...d,photo:''},{cls:'is-large'});if(d.photo){preview=el(p,'span',null,'pet-photo is-large');const img=el(p,'img');img.alt='';img.src='data:image/'+(d.photo.startsWith('/9j')?'jpeg':'png')+';base64,'+d.photo;preview.append(img)}
- picture.append(preview,foot(p,pick,d.photo?button(p,t('Foto entfernen','Remove photo'),()=>{d.photo='';r.dirty=true;p.render()}):null),file);
+ picture.append(preview,foot(p,button(p,d.photo?t('Anderes Foto','Another photo'):t('Foto auswählen','Choose a photo'),choose),d.photo?button(p,t('Foto entfernen','Remove photo'),()=>{d.photo='';r.dirty=true;p.render()}):null));
  e.box.append(picture,m.part('',m.grid(m.field(t('Name','Name'),m.input('name','text',{maxLength:60,autocomplete:'off'})),m.field(t('Tierart','Species'),m.select('species',texts(t,SPECIES),true)),m.field(t('Rasse (optional)','Breed (optional)'),m.input('breed','text',{maxLength:80})),m.field(t('Geburtstag (optional)','Birthday (optional)'),m.input('birthday','date',{max:p.data.today})))),
   m.part('',el(p,'span',t('Geschlecht','Sex'),'care-label'),m.chips(t('Geschlecht','Sex'),sexes,v=>d.sex===v,v=>{d.sex=d.sex===v?'':v}),m.toggle('neutered',t('Kastriert','Neutered'),'',true),female&&!d.neutered?hint(p,t('Für eine Hündin, die nicht kastriert ist, gibt es den Bereich „Läufigkeit“.','A female dog that is not neutered gets the "Heat cycle" area.')):null,female&&!d.neutered&&!d.own?m.grid(m.field(t('Läufig ungefähr alle','In heat about every'),m.select('interval_months',Array.from({length:10},(_,i)=>[i+4,t((i+4)+' Monate',(i+4)+' months')])),t('Ab der zweiten eingetragenen Läufigkeit zählen eure eigenen Tage.','From the second recorded heat on your own days count.'))):null));
  const text=(key,name,ph='')=>m.field(name,m.area(key,{maxLength:1000,placeholder:ph},card)),line=(key,name,attrs={})=>m.field(name,m.input(key,attrs.type||'text',{maxLength:160,...attrs},card)),fold=el(p,'details',null,'care-more');fold.open=r.open.has('card')||Object.values(card).some(Boolean);fold.addEventListener('toggle',()=>{if(fold.isConnected)fold.open?r.open.add('card'):r.open.delete('card')});
@@ -340,10 +348,14 @@ function bringView(p,t,r,view){
 }
 
 // ---- page ----------------------------------------------------------------------------------------------------------------------------------
+const CAMERA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.500h3l1.600-2.500h6.800L17 8.500h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.500a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.500" r="3.200"/></svg>';
 function hero(p,t,r,pet){
  const box=el(p,'section',null,'pet-hero'),copy=el(p,'div',null,'care-copy'),kind=pet.breed||'';copy.append(own(el(p,'h2',pet.name)));
  const facts=el(p,'p',null,'pet-facts'),put=(text,mine)=>{if(!text)return;if(facts.childNodes.length)facts.append(' · ');const s=el(p,'span',text);if(mine)own(s);facts.append(s)};put(word(t,SPECIES,pet.species));put(kind,true);put(age(t,pet.birthday,p.data.today));if(pet.weights.length)put(shown(p,pet.weights.at(-1).grams,small(pet)));copy.append(facts);
- if(pet.archived)copy.append(el(p,'small',t('Im Archiv','Archived')));copy.append(button(p,t('Karte zum Teilen','Card to share'),()=>show(p,r,'card',{off:['chip','insurance']}),'pet-card-link'));box.append(petPhoto(p,pet,{cls:'is-large'}),copy);return box;
+ if(pet.archived)copy.append(el(p,'small',t('Im Archiv','Archived')));copy.append(button(p,t('Karte zum Teilen','Card to share'),()=>show(p,r,'card',{off:['chip','insurance']}),'pet-card-link'));
+ // The picture itself is the way to a photo. It is saved at once.
+ const face=label(button(p,'',()=>choosePicture(p,t,photo=>{const now=(p.data?.pets||[]).find(x=>x.id===pet.id);if(records.get(p)===r&&now)petSend(p,t,{action:'pet_edit',...profile(now),photo},{notice:t('Foto gespeichert.','Photo saved.')})},text=>{p.error=text;p.render()}),'pet-face'),pet.photo?t('Foto ändern','Change photo'):t('Foto hinzufügen','Add a photo')),badge=el(p,'span',null,'pet-face-badge');
+ badge.setAttribute('aria-hidden','true');badge.innerHTML=CAMERA;face.append(petPhoto(p,pet,{cls:'is-large'}),badge);box.append(face,copy);return box;
 }
 function render(p,t,main){
  const r=record(p),view=el(p,'div',null,'care-view pets-view'),intro=el(p,'div',null,'pageintro'),head=el(p,'div',null,'head'),copy=el(p,'div'),pets=p.data.pets||[];copy.append(el(p,'h2',t('Haustiere','Pets')),el(p,'p',''));intro.append(copy,head);view.append(intro);main.append(view);

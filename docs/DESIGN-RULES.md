@@ -133,6 +133,7 @@ The week header has one row for moving between weeks and one row of equal button
 - Neighbours in one row: at least 8 px. Buttons and handles of one row share one line.
 - Columns next to each other start on one line. A heading above only one of them is for screen readers.
 - Browsers ignore the gap of a grid inside an open `details`. Set the distance on its parts.
+- On the pages for cycle, pets, medicine, to-dos, messages and connected homes: 12 px below the page heading, 16 px between cards. A card inside `.care-view` or `.cyc-column` has no margin of its own.
 - `0.88 spacing` and `0.88.1 cards` in the browser tests measure this on the main pages.
 
 ## Settings
@@ -329,6 +330,9 @@ Align the shopping mode button with the top of the list selector even when the s
 - Duties of the day use the same row everywhere (`dutyRow`): time, what, amount, one button. Who did it and when replaces the button's reason, and "Undo" stays next to it.
 - The lead note (`.pet-leash`, on the wall `.wall-leash`) is calm: soft cycle colour, no alert role, one sentence. It never names the heat to children or on the wall.
 - Heat reuses the ring, the question with Today, Yesterday and Another day, and the tiles of the cycle diary. No second set of colours.
+- The picture in the profile (`.pet-face`) is the button for the photo, with a small camera badge. A photo is saved at once.
+- Answers and starting points fill whole rows of equal width (`.pet-level` three columns, `.pet-start` two columns). The last one takes the rest of its row.
+- Explanations that open (`.pet-how`) sit in a card like everything else, and links use the accent colour with a 44 px target.
 - Forms with several equal rows (`.pet-plan`) keep the kind on top with the remove button beside it, and the short fields two by two below.
 
 ## Personal pages: medicines, cycle diary and to-do lists
