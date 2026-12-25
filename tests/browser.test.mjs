@@ -6240,7 +6240,8 @@ async function tabbedUnderBar(page){
   await page.keyboard.press('Tab');const seen=await page.evaluate(async()=>{for(let i=0;i<2;i++)await new Promise(r=>requestAnimationFrame(()=>r()));const root=window.panel.shadowRoot,n=root.activeElement;if(!n?.closest('main'))return null;const b=n.getBoundingClientRect(),top=root.querySelector('.mobile-dock').getBoundingClientRect().top;return b.height<innerHeight/2&&b.bottom>top+1?(n.getAttribute('aria-label')||n.textContent||n.tagName).trim().slice(0,40):''});
   if(seen===null)break;if(seen)bad.add('under the bar: '+seen);
  }
- assert.ok(steps>5,'only '+steps+' controls');return [...bad];
+ // Safari leaves buttons out of the Tab order unless its owner wants them, so there may be few steps.
+ if(process.env.ALLTAGSHUB_BROWSER!=='webkit')assert.ok(steps>5,'only '+steps+' controls');return [...bad];
 }
 for(const look of ['','new'])await test('0.91 the bottom bar covers no control at 320 px '+(look||'old look'),async()=>{
  const page=await browser.newPage({viewport:{width:320,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
