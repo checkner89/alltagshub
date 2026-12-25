@@ -129,6 +129,7 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  ['main .settings-group[open]:has(>.settings-content>.setting-info)>summary>span:first-child','padding-inline-end:36px'],
  ['main .experience-shopping-source>:not(summary) button:not(.icon-button,.primary,.active)','justify-content:flex-start;text-align:start;padding-inline:0'],
  ['main .calendar-visibility','margin-block-end:12px'],
+ ['main .studio-grid','margin-block-end:var(--look-gap)'],
  // Recipe: picture, text and portions on the same edges as everything else
  ['main .recipe-toolbar','background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin-block:0 8px'],
  ['main .recipe-hero-body','padding-inline:0;padding-block:0'],
@@ -155,6 +156,8 @@ export function installLook(Panel,locale){
   applyLook(this);const root=this.shadowRoot,on=readLook()==='new',name=on?t('Bisheriges Design','Previous look'):t('Neues Design testen','Try the new look');
   if(on){
    root.append(el(this,'style','',LOOK_CSS));const before=root.activeElement;try{arrangePages(this,t)}catch(err){console.warn('Alltagshub new look',err)}
+   // Under load Chromium can keep the page edge from before this sheet for a moment. Touching the element makes it look again.
+   root.querySelector('main')?.style.setProperty('--look-ready','1');
    // Moving an element drops its focus. Inside a closed row the row itself takes it.
    if(before?.isConnected&&root.activeElement!==before){const row=before.closest('details:not([open])');(row&&!row.querySelector(':scope>summary')?.contains(before)?row.querySelector(':scope>summary'):before)?.focus({preventScroll:true})}
   }
