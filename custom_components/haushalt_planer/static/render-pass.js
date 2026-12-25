@@ -21,7 +21,8 @@ export function installRenderPass(Panel,locale){
   const win=this.ownerDocument?.defaultView,now=()=>win.performance.now();
   const time=this.isConnected&&this.data&&!this.ownerDocument.hidden&&win?.requestAnimationFrame&&win.performance&&(!timed||now()-timed>10000);
   // Same page, same part of it: it stays where it is. Another part of the page opens at its top.
-  const place=this.pagePlace||'',tab=this.tab,back=place&&this.isConnected?holdScroll(this):null,form=this.isConnected?holdForm(this):null,focus=this.isConnected?holdFocus(this):null;
+  // Safari goes to the top while the new page is still empty, other browsers only when it ends up shorter.
+  const place=this.pagePlace||'',tab=this.tab,route=this._renderedRoute,back=this.isConnected?holdScroll(this):null,form=this.isConnected?holdForm(this):null,focus=this.isConnected?holdFocus(this):null;
   keepRows(this);
   const start=time?now():0;if(time)timed=start||1;
   // Before the very first page there is no design yet and the empty element has no size of its own.
@@ -32,7 +33,7 @@ export function installRenderPass(Panel,locale){
   try{return render.apply(this,args)}
   finally{
    this.renderPass=null;
-   if(back&&this.tab===tab&&!this.activeDialog){if(this.pagePlace===place)back();else if(this.pagePlace)resetScroll(this)}
+   if(back&&this.tab===tab&&!this.activeDialog){if((this.pagePlace||'')===place){if(place||this._renderedRoute===route)back()}else if(this.pagePlace)resetScroll(this)}
    form?.();focus?.();scrollHints(this);
    if(time)win.requestAnimationFrame(()=>win.setTimeout(()=>{if(this.isConnected&&!this.ownerDocument.hidden)noteRedraw(this,now()-start)}));
   }

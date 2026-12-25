@@ -34,6 +34,7 @@ Die fünfte Vorabversion ist auf dem Handy schneller, schreibt mit, was du ins M
 ### Behoben
 
 - **Aufgaben:** Die Seite springt beim Eintippen nicht mehr nach oben.
+- **Alle Seiten:** Auf iPhone und iPad bleibt eine Seite stehen, wenn sie sich aktualisiert. Safari ging bisher zurück nach oben.
 - **Untere Leiste:** Auf kleinen Handys verdeckt sie keine Knöpfe am Seitenende mehr.
 - **Tastatur:** Der Fokus bleibt nach einer Änderung auf demselben Element.
 - **Wanddisplay:** Beim QR-Code steht, ob er gerade lädt oder nicht geladen werden kann. Die Adresse bleibt nutzbar.

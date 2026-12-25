@@ -34,6 +34,7 @@ The fifth pre-release is quicker on phones, takes what you say by microphone and
 ### Fixed
 
 - **Tasks:** The page no longer jumps to the top while you type.
+- **All pages:** On iPhone and iPad a page stays where it is when it updates itself. Safari used to go back to the top.
 - **Bottom bar:** It no longer covers buttons at the end of a page on small phones.
 - **Keyboard:** The focus stays on the same control after a change.
 - **Wall display:** The QR code says when it is loading or cannot be loaded, and the address stays usable.

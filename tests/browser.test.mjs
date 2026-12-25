@@ -6287,14 +6287,33 @@ for(const lang of ['de','en'])await test(lang+' 0.91 timetable keeps the day, th
  }finally{await page.close()}
 });
 
+// Safari moves to the top while a page is drawn from scratch. Every page has to put itself back where it stood.
+for(const look of ['','new'])await test('0.91 every page stays in place when it is drawn again '+(look||'old look'),async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:480}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await openHost077(page,'de',{data:lookData,finance:lookFinance});await page.evaluate(look=>{if(look)localStorage.setItem('alltagshub:look:v1',look);window.panel.render()},look);
+  const seen=[];
+  for(const tab of ['dashboard','my-tasks','week','shopping','meals','recipes','pantry','vehicles','statistics','settings']){
+   await page.evaluate(tab=>{const p=window.panel;p.draft=tab==='settings'?structuredClone(p.data):null;p.tab=tab;p.render()},tab);await page.waitForFunction(()=>!window.panel.busy);await page.waitForTimeout(400);
+   const [before,after]=await page.evaluate(async()=>{const frame=()=>new Promise(r=>requestAnimationFrame(()=>r())),p=window.panel;p.render();await frame();scrollTo(0,Math.min(400,document.documentElement.scrollHeight-innerHeight));await frame();const y=scrollY;p.render();await frame();await frame();return [y,scrollY]});
+   if(before>50)seen.push(tab);assert.equal(after,before,tab+' stays');
+  }
+  assert.ok(seen.length>=6,'only '+seen);
+  // Another page still opens at its top.
+  await page.evaluate(()=>{scrollTo(0,300);const p=window.panel;p.draft=null;p.tab='shopping';p.render()});assert.equal(await page.evaluate(()=>scrollY),0);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
 // 500 items: quick to draw, quick to tick, and the place on the page stays.
 const longShopping=(page,n,markets=false)=>page.evaluate(({n,markets})=>{const p=window.panel,c=['produce','dairy','bakery','frozen','drinks','household','other'];p.tab='shopping';p.shoppingSource='local';p.data={...p.data,shopping:Array.from({length:n},(_,i)=>({id:'long'+i,name:i%11?'Artikel '+i:'Artikel mit einem besonders langen Namen '+i,quantity:i%3?'':'2 Stück',category:c[i%7],custom_category:'',note:i%5?'':'Bio',done:i%10===0,list_id:p.kitchenListId(),supermarket:markets&&i%2?'Aldi':''}))};p.render()},{n,markets});
 for(const look of ['','new'])await test('0.91 a shopping list with 500 items stays quick and in place '+(look||'old look'),async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  try{
   await openHost077(page,'de',{data:lookData,finance:lookFinance});await page.evaluate(look=>{if(look)localStorage.setItem('alltagshub:look:v1',look);window.panel.render()},look);await longShopping(page,500);
+  // Safari's engine takes several times as long for the same rules on a machine without a graphics card.
   const median=async f=>{const all=[];for(let i=0;i<5;i++)all.push(await page.evaluate(f));return all.sort((a,b)=>a-b)[2]};
-  const draw=await median(async()=>{const a=performance.now();window.panel.render();window.panel.shadowRoot.querySelector('main').getBoundingClientRect();return performance.now()-a}),limit=Number(process.env.ALLTAGSHUB_SLOW||1)*(process.env.CI?500:200);
+  const draw=await median(async()=>{const a=performance.now();window.panel.render();window.panel.shadowRoot.querySelector('main').getBoundingClientRect();return performance.now()-a}),limit=Number(process.env.ALLTAGSHUB_SLOW||1)*(process.env.CI?500:200)*(process.env.ALLTAGSHUB_BROWSER==='webkit'?3:1);
   console.log('500 items '+(look||'old look')+': '+Math.round(draw)+' ms');assert.ok(draw<limit,'drawn in '+draw);
   // Far down the list nothing moves when the page is drawn again.
   await page.evaluate(async()=>{for(let y=0;y<9000;y+=600){scrollTo(0,y);await new Promise(r=>requestAnimationFrame(()=>r()))}scrollTo(0,7000);await new Promise(r=>requestAnimationFrame(()=>r()))});

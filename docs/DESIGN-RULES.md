@@ -343,7 +343,7 @@ A page has one filled button. Adding becomes the filled one only once something 
 - A page change is laid out once. Never measure in the middle of a redraw: take the width from `renderPass`, remember it, or let an observer correct it afterwards. A browser test fails when a page is laid out twice.
 - What the first screen does not need is loaded after it (`later-pages.js`). Such a page shows one sentence while it loads and "Try again" when it did not arrive. Every new try uses a new address, because many browsers never ask again for one that failed.
 - Rows far outside the screen are skipped by the browser (`data-long-list`). Ticking an item moves this one row, the whole page follows when it is quiet.
-- After a redraw the keyboard focus stays on the same control and the page stays where it is.
+- After a redraw the keyboard focus stays on the same control and the page stays where it is. Safari goes to the top while the new page is still empty, so the redraw puts the position back on every page. Check new pages with the test for staying in place.
 
 ## Pets
 
