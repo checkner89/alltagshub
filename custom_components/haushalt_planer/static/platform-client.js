@@ -1,5 +1,5 @@
-import {sendFirst} from './early-data.js?v=0.91.0-beta.3';
-import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.91.0-beta.3';
+import {sendFirst} from './early-data.js?v=0.91.0-beta.4';
+import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.91.0-beta.4';
 // An injected adapter is a transport seam, not an authorization boundary.
 export class HAPlatformAdapter {
     constructor(panel){this.panel=panel;}

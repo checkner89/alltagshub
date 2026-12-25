@@ -347,6 +347,28 @@ Align the shopping mode button with the top of the list selector even when the s
 - A tap keeps the page where it is. Pages built with `ownPage` name the part they show with `place`; only another part opens at the top.
 - Texts a person wrote carry `data-no-i18n`, so they are never translated.
 
+## Timetable
+
+- The week is a grid on wide screens and one day with a day strip on phones. Both show the same words: subject, time, room, then what is different.
+- A subject keeps its colour everywhere. The colour is a quiet fill, never a stripe, and the name always stands next to it.
+- A change says in words what happened (cancelled, room 12, substitute). The usual lesson stays readable below it.
+- Rare actions (details, times, import, copy, print, delete) wait behind the three dots. Next to the title there is only the one thing people do often.
+- Tests and homework are rows with a date in words. The study plan opens below its test and shows one line of progress while closed.
+- Grades are private by default. Every place that could show them says who can see them.
+
+## Working from home
+
+- A person's week is one row of seven equal days. Selected days are filled, and a week that differs from the usual one says so in words with a way back beside it.
+- A tap saves at once and changes only that week. The usual days are changed in their own form.
+
+## Setting up wall displays
+
+- The list shows every display with a small live picture. A new display starts from a purpose (family, kitchen, calendar, picture frame, children, by the bed), never from an empty form.
+- Each display has the same five rows: Content, Appearance, Idle and night, Lock, Open on the tablet. A row tells its present value in one line.
+- What applies to every display has its own page and never stands between the settings of one display.
+- No address is typed by hand: folders are picked, and the tablet gets a QR code.
+- Finished tasks shrink to one line, and a card that does not fit says how much is left.
+
 ## Display in a room
 
 - One person, one screen. Clock first, then at most four blocks, each with one button of at least 64 px.
@@ -373,6 +395,7 @@ A second appearance next to the rules above. It is off by default and belongs to
 - In a list the first action stays visible, the others move behind the three dots of the entry. The dots sit at the height of the entry's title.
 - Empty states are left aligned: one heading, one sentence, one button.
 - Explanations in the settings stand as one sentence below the heading. No info button.
+- A connection to another service is set up under Settings, Integrations. The page that uses it links there as long as nothing is connected.
 - Colour and theme tiles hold symbol and name in the middle, a check in the corner marks the active one.
 - The header sticks below the status bar of the phone (`--safe-area-inset-top`) and covers the area behind it.
 - The wall display starts from a labelled link in the greeting, on phones held upright from the three dots.
@@ -383,5 +406,5 @@ A second appearance next to the rules above. It is off by default and belongs to
 - Buttons have a 10 px radius. The primary one is filled, all others are tonal without a border. Edit and delete in lists move behind the three dots.
 - Colours come only from the theme (`--accent`, `--accent-soft`, `--surface`, `--ink`), so every palette, the seasonal themes and dark mode work.
 - Lights: at most eight windows. With more tasks the windows share them. Overdue tasks count as open.
-- The wall display and the display in a room keep the current look. On a phone held sideways (up to 520 px high) the head of the wall display is one line in both looks.
+- The wall display uses the same calm panels: no frame, no shadow, one radius, more space inside than between lines. On a phone held sideways (up to 520 px high) the head of the wall display is one line in both looks.
 - Browser tests check the edges, the gaps, the page heads, the rows for further actions, the header below the status bar, the greeting with every seasonal theme and the head of the wall display.

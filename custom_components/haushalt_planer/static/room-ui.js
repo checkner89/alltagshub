@@ -2,11 +2,11 @@
 // is time to get up, for older people a large clock with appointments, medicines and a button that
 // calls the family. It runs inside the wall mode, which brings the wake lock, the full screen and
 // the PIN for leaving.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.3';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.3';
-import {eventsOn,nextDay} from './tomorrow-ui.js?v=0.91.0-beta.3';
-import {speak} from './kids-plus.js?v=0.91.0-beta.3';
-import {forgetMedia,mediaNode} from './message-media.js?v=0.91.0-beta.3';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.4';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.4';
+import {eventsOn,nextDay} from './tomorrow-ui.js?v=0.91.0-beta.4';
+import {speak} from './kids-plus.js?v=0.91.0-beta.4';
+import {forgetMedia,mediaNode} from './message-media.js?v=0.91.0-beta.4';
 
 const TTL=60000,CALL_TTL=5000,COUNTDOWN=5,SOON=15,FRESH=60;
 const SVG={
@@ -177,11 +177,14 @@ export function roomTick(p){
 // ---- settings: one display per person ------------------------------------------------------------------------
 const drafts=new WeakMap();
 const EMPTY=style=>style==='child'?{style,sleep:'19:30',wake:'06:45',wake_free:'08:00',winddown:30,help:false,contacts:[],eink:false,messages:false}:{style,sleep:'22:00',wake:'07:00',wake_free:'07:00',winddown:0,help:true,contacts:[],eink:false,messages:false};
-export function bindRooms(p,t,host,start){
- if(!host||!p.hass?.user?.is_admin||!p.data?.settings_unlocked||host.querySelector('[data-room-settings]'))return;
+/** The rooms with a display of their own, for the list in the setup. */
+export async function loadRooms(p){const x=await p.request('care',{action:'room_list',...(p.token?{token:p.token}:{})});return x.rooms||{}}
+/** only: {person,done,changed} for the display of one person, {alarm,changed} for the bell and the help buttons. */
+export function bindRooms(p,t,host,start,only){
+ if(!host||!p.hass?.user?.is_admin||!p.data?.settings_unlocked||host.querySelector('.room-settings'))return;
  let s=drafts.get(p);if(!s){s={rooms:null,alarm:{run:[],buttons:{}},far:[],phones:[],id:'',draft:null,error:'',note:'',open:false};drafts.set(p,s)}
- const box=el(p,'details',null,'wall-experience-editor room-settings');box.dataset.roomSettings='';box.open=s.open;host.append(box);
- const send=async payload=>{s.error='';try{const x=await p.request('care',{...payload,...(p.token?{token:p.token}:{})});s.rooms=x.rooms;s.alarm=x.alarm||{run:[],buttons:{}};s.far=x.far||[];s.phones=x.phones||[];return true}catch(e){s.error=serverMessage(p,e);return false}finally{draw()}};
+ const box=el(p,'div',null,'room-settings');host.append(box);
+ const send=async payload=>{s.error='';try{const x=await p.request('care',{...payload,...(p.token?{token:p.token}:{})});s.rooms=x.rooms;s.alarm=x.alarm||{run:[],buttons:{}};s.far=x.far||[];s.phones=x.phones||[];only.changed?.(s.rooms);return true}catch(e){s.error=serverMessage(p,e);return false}finally{draw()}};
  const people=()=>p.data?.people||[];
  const hold=(node,set,again)=>{for(const type of ['input','change'])node.addEventListener(type,e=>{e.stopPropagation();set();if(s.error){s.error='';box.querySelector('.error')?.remove()}if(again&&type==='change'){draw();box.querySelector('[data-room="'+node.dataset.room+'"]')?.focus({preventScroll:true})}});return node};
  function form(person){
@@ -207,8 +210,8 @@ export function bindRooms(p,t,host,start){
   f.append(toggle('eink',t('Für E-Ink-Displays: schwarz auf weiß, ohne Bewegung','For e-ink displays: black on white, without motion')));
   if(s.error)f.append(Object.assign(el(p,'p',s.error,'error'),{role:'alert'}));
   const actions=el(p,'div',null,'care-footer'),saved=!!s.rooms?.[person.id];
-  actions.append(button(p,t('Abbrechen','Cancel'),()=>{s.draft=null;s.id='';s.error='';draw()}),button(p,t('Anzeige speichern','Save display'),async()=>{if(d.help&&!d.contacts.length&&!s.far.includes(person.id)){s.error=t('Bitte mindestens eine Person wählen, die benachrichtigt wird.','Please choose at least one person to notify.');draw();return}if(await send({action:'room_save',person:person.id,room:d})){s.draft=null;s.id='';s.note=t('Gespeichert. Öffne die Anzeige jetzt auf dem Gerät im Zimmer.','Saved. Now open the display on the device in the room.');draw()}},'active'));
-  if(saved)actions.append(button(p,t('Anzeige entfernen','Remove display'),async()=>{if(await p.confirmDialog(t('Anzeige im Zimmer entfernen?','Remove the display in the room?')+'\n'+person.name)&&await send({action:'room_delete',person:person.id})){s.draft=null;s.id='';draw()}},'danger'));
+  actions.append(button(p,t('Anzeige speichern','Save display'),async()=>{if(d.help&&!d.contacts.length&&!s.far.includes(person.id)){s.error=t('Bitte mindestens eine Person wählen, die benachrichtigt wird.','Please choose at least one person to notify.');draw();return}if(await send({action:'room_save',person:person.id,room:d})){s.draft=null;s.id='';s.note=t('Gespeichert. Öffne die Anzeige jetzt auf dem Gerät im Zimmer.','Saved. Now open the display on the device in the room.');draw()}},'active'),button(p,t('Abbrechen','Cancel'),()=>{s.draft=null;s.id='';s.error='';only.done()}));
+  if(saved)actions.append(button(p,t('Anzeige entfernen','Remove display'),async()=>{if(await p.confirmDialog(t('Anzeige im Zimmer entfernen?','Remove the display in the room?')+'\n'+person.name)&&await send({action:'room_delete',person:person.id})){s.draft=null;s.id='';only.done()}},'danger'));
   f.append(actions);return f;
  }
  const entities=domains=>Object.entries(p.hass?.states||{}).filter(([id])=>domains.includes(id.split('.')[0])).map(([id,x])=>[id,x.attributes?.friendly_name||id]).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -238,23 +241,13 @@ export function bindRooms(p,t,host,start){
   sec.append(el(p,'small',t('Kein Ersatz für den Notruf oder ein Hausnotrufgerät.','Not a replacement for emergency services or a personal alarm.'),'care-hint'));if(s.error&&!s.draft)sec.append(Object.assign(el(p,'p',s.error,'error'),{role:'alert'}));return sec;
  }
  function draw(){
-  if(!box.isConnected&&p.shadowRoot?.querySelector('[data-room-settings]')!==box)return;
-  box.replaceChildren(el(p,'summary',t('Anzeige im Zimmer','Display in a room')));if(!s.open)return;
-  box.append(el(p,'small',t('Für ein Tablet am Bett: Kinder sehen, wann sie aufstehen dürfen. Großeltern sehen Uhr, Termine und Medikamente groß und können Hilfe rufen.','For a tablet by the bed: children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call for help.')));
+  if(!host.isConnected&&box.dataset.drawn)return;box.dataset.drawn='1';box.replaceChildren();
   if(!s.rooms){box.append(el(p,'p',s.error||t('Wird geladen …','Loading …'),s.error?'error':'caption'));return}
   if(s.note)box.append(Object.assign(el(p,'p',s.note,'care-note'),{role:'status'}));
-  for(const person of people()){
-   const room=s.rooms[person.id],row=el(p,'div',null,'room-person'),line=el(p,'div',null,'care-row'),copy=el(p,'div',null,'care-copy'),actions=el(p,'div',null,'care-actions');row.dataset.roomPerson=person.id;
-   copy.append(el(p,'strong',person.name),el(p,'small',room?(room.style==='child'?t('Für Kinder','For children'):t('Für Großeltern','For grandparents'))+' · '+room.sleep+' '+t('bis','to')+' '+room.wake:t('Noch nicht eingerichtet','Not set up yet')));
-   if(s.id!==person.id){
-    const edit=button(p,room?t('Bearbeiten','Edit'):t('Einrichten','Set up'),()=>{s.id=person.id;s.note='';s.error='';s.draft=room?structuredClone({...EMPTY(room.style),...room}):EMPTY('child');draw()});edit.setAttribute('aria-label',(room?t('Anzeige bearbeiten: ','Edit display: '):t('Anzeige einrichten: ','Set up display: '))+person.name);actions.append(edit);
-    if(room){const go=button(p,t('Starten','Start'),()=>start(person.id),'active');go.setAttribute('aria-label',t('Anzeige starten: ','Start display: ')+person.name);actions.append(go)}
-   }
-   line.append(copy,actions);row.append(line);
-   if(room&&s.id!==person.id){const url=el(p,'input');url.readOnly=true;url.value='?wall=1&wall_room='+person.id;url.addEventListener('focus',()=>url.select());const l=el(p,'label',t('Adresse zum Anhängen in der Kiosk-App','Address to append in the kiosk app'),'settings-field');l.append(url);row.append(l)}
-   if(s.id===person.id)row.append(form(person));box.append(row);
-  }
-  box.append(alarm());
+  if(only.alarm){box.append(alarm());return}
+  const person=people().find(x=>x.id===only.person);if(!person)return;const room=s.rooms[person.id];
+  if(s.id!==person.id||!s.draft){s.id=person.id;s.error='';s.draft=room?structuredClone({...EMPTY(room.style),...room}):EMPTY('child')}
+  box.append(form(person));
  }
- box.addEventListener('toggle',()=>{if(s.open===box.open)return;s.open=box.open;draw();if(box.open&&!s.rooms)send({action:'room_list'})});draw();
+ if(s.shown!==(only.person||'')){s.shown=only.person||'';s.note='';s.draft=null}draw();if(!s.rooms)send({action:'room_list'});
 }

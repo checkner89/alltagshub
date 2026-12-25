@@ -1,16 +1,16 @@
 // Live editor for the wall display. It shows the real wall with the unsaved settings and lets
 // you arrange it directly: drag a card, use the arrow keys or the buttons next to it.
 // Nothing is stored here. Every change lands in the settings draft and is saved from there.
-import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,widgetZone,wallSwitch} from './wall-widgets.js?v=0.91.0-beta.3';
-import {calendarOnly,calendarOwners,calendarView} from './wall-calendar.js?v=0.91.0-beta.3';
-import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.91.0-beta.3';
+import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,widgetZone,wallSwitch} from './wall-widgets.js?v=0.91.0-beta.4';
+import {calendarOnly,calendarOwners,calendarView} from './wall-calendar.js?v=0.91.0-beta.4';
+import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.91.0-beta.4';
 
 const DEVICES={landscape:[1280,800],portrait:[800,1280]};
 const SIZES=['compact','normal','large'];
 const LAYOUT_KEYS=['order','size','width_percent','card_sizes','density','zones','side'];
 
 // ---- the scaled picture ----------------------------------------------------
-function createStage(p,device){
+export function createStage(p,device){
  const stage=el(p,'div',null,'wall-stage'),scaler=el(p,'div',null,'wall-stage-scale');stage.append(scaler);
  const resize=()=>{
   const [width,height]=DEVICES[stage.dataset.device],scale=stage.clientWidth/width;if(!scale)return;
@@ -22,18 +22,6 @@ function createStage(p,device){
  stage.setDevice(device);
  const View=p.ownerDocument.defaultView;if(View?.ResizeObserver)new View.ResizeObserver(resize).observe(stage);
  return stage;
-}
-
-// ---- small picture in the settings -----------------------------------------
-export function mountWallPreview(p,t,api,{draft,profileId,open}){
- const box=el(p,'div',null,'wall-profile-preview'),stage=createStage(p,'landscape'),cover=button(p,'',open,'wall-preview-open');
- cover.setAttribute('aria-label',t('Wanddisplay live anpassen','Arrange the wall display live'));box.append(stage,cover);
- const refresh=()=>{if(p.wallMode||!box.isConnected)return;const root=api.picture(false);root.inert=true;root.setAttribute('aria-hidden','true');stage.show(root)};
- p.wallPreview={draft,profileId,refresh};
- // The picture needs calendar data. Load it only once the settings group is open.
- const group=()=>box.closest('details');
- queueMicrotask(()=>{const details=group();if(!details||details.open)refresh();else details.addEventListener('toggle',()=>refresh(),{once:true})});
- return box;
 }
 
 // ---- the editor -------------------------------------------------------------

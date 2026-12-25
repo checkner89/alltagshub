@@ -4,7 +4,7 @@
 // including texts that are added later by modules. Dictionaries live in i18n-<lang>.js.
 // User content stays untouched unless it is exactly a known interface phrase.
 
-import {priced,unpriced} from './money.js?v=0.91.0-beta.3';
+import {priced,unpriced} from './money.js?v=0.91.0-beta.4';
 export const EXTRA_LANGUAGES=['fr','nl','pl','da','es','it','sv'];
 
 export function uiLanguage(hass){
@@ -42,6 +42,8 @@ export function compile(raw){
   const tick=core.match(/^(✓\s+)(.+)$/);if(tick){const v=exact(tick[2])??piece(tick[2],true);if(v!=null)return tick[1]+v}
   // "Help for tasks", "Type of entry": a fixed start with a known word behind it.
   const lead=core.match(/^(Help for|Type of|Hidden from) (.+)$/);if(lead&&strings.has(lead[1]))return strings.get(lead[1])+' '+(exact(lead[2])??lead[2]);
+  // "Week A", "Only in week B": the letter of a week that takes turns.
+  const turn=core.match(/^(Week|Only in week) ([A-D])$/);if(turn){const head=start(turn[1])??(words[turn[1]]?words[turn[1]]+' ':null);if(head!==null)return head+turn[2]}
   // "Done by Alex": the name stays as it is. "Move to Tue 5 Jan": only in front of a date, never in front of other words.
   const who=core.match(/^(Done by|Linked to vehicle|Done today\?) (.+)$/);if(who&&start(who[1])!==null)return start(who[1])+who[2];
   const when=core.match(/^(until|from|Through|Cancel by|Suggested|Move to|Expenses compared with|Due on|Overdue since|Unchanged since|Next heat around|Last) ((?:\p{L}{2,12}\.?,? )?\d.{0,24})$/u)||core.match(/^(Expenses compared with) (\p{L}{3,12}\.? \d{4})$/u);if(when&&start(when[1])!==null)return start(when[1])+(piece(when[2],true)??when[2]);

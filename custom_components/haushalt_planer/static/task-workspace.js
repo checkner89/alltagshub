@@ -1,4 +1,5 @@
-import {displayDate,settingInfo} from './design-system.js?v=0.91.0-beta.3';
+import {canPrefer} from './homeoffice-days.js?v=0.91.0-beta.4';
+import {displayDate,settingInfo} from './design-system.js?v=0.91.0-beta.4';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -134,6 +135,7 @@ function planningFields(panel,t,editor,task){
  });
  fields.append(create('small',t('Beide Zeiten leer lassen oder ein Zeitfenster für den gesamten Aufwand wählen. Freigaben können auch andere Administratoren übernehmen.','Leave both times empty or allow enough time for the whole task. Another administrator can also review it.')));
  select(t('Verteilungsart','Assignment mode'),[['fair',t('Faire automatische Verteilung','Fair automatic assignment')],['rotation',t('Rotation','Rotation')],['pool',t('Freiwilliger Aufgabenpool','Voluntary task pool')],['home',t('Wer gerade zu Hause ist','Whoever is home')]],task.allocation||'fair',(e,v)=>{change(e,'allocation',v);if(v==='pool'){task.fixed='';task.substitutes=[];panel.render()}});
+ if(canPrefer(task)&&(panel.draft?.preferences?.homeoffice_enabled===true||task.prefer_home)){const label=create('label'),check=create('input');label.className='checkline';check.type='checkbox';check.checked=task.prefer_home===true;check.dataset.preferHome='';check.addEventListener('input',e=>e.stopPropagation());check.addEventListener('change',e=>change(e,'prefer_home',check.checked));label.append(check,doc.createTextNode(' '+t('Zuerst an Personen im Homeoffice','First to people working from home')));fields.append(label)}
  const hint=create('small',t('Rotation berücksichtigt die letzten zwölf Wochen. Vertretungen greifen nur, wenn die feste Person nicht verfügbar ist oder ihr Budget nicht reicht.','Rotation considers the last twelve weeks. Substitutes are used only when the fixed person is unavailable or over budget.'));fields.append(hint);
  const skills=create('label',t('Benötigte Fähigkeiten (kommagetrennt)','Required skills (comma separated)')),input=create('input');input.type='text';input.maxLength=800;input.value=(task.required_skills||[]).join(', ');input.addEventListener('input',e=>change(e,'required_skills',input.value.split(',').map(x=>x.trim()).filter(Boolean)));input.addEventListener('change',e=>e.stopPropagation());skills.append(input);fields.append(skills);
  if(task.fixed&&task.assignment_kind!=='device'){fields.append(create('strong',t('Vertretungen','Substitutes')));for(const person of panel.draft?.people||[]){if(person.id===task.fixed)continue;const label=create('label');label.className='checkline';const check=create('input');check.type='checkbox';check.checked=(task.substitutes||[]).includes(person.id);check.addEventListener('input',e=>e.stopPropagation());check.addEventListener('change',e=>change(e,'substitutes',check.checked?[...new Set([...(task.substitutes||[]),person.id])]:(task.substitutes||[]).filter(x=>x!==person.id)));label.append(check,doc.createTextNode(' '+person.name));fields.append(label)}}
@@ -201,7 +203,6 @@ function settingsHelp(p,t){
   vacations:t('Die Simulation zeigt, was sich für diesen Zeitraum im gespeicherten Plan ändern würde. Erst Speichern übernimmt eure Abwesenheit.','Simulate to see how this period would affect the saved plan. Save to apply the absence.'),
   rooms:t('Verknüpft einen Raum mit einem Bereich aus Home Assistant, damit beide denselben Ort bezeichnen.','Link a room to the corresponding area in Home Assistant.'),
   sources:t('Alle Quellen sind optional. Eingeschaltete Dienste werden direkt von Home Assistant abgefragt.','All sources are optional. Home Assistant queries the services you turn on directly.'),
-  wall:t('Hier legt ihr die Inhalte der Wandansicht fest. Den Tabletmodus wählt ihr auf dem jeweiligen Gerät unter Geräteeinstellungen.','Choose what appears on the wall display here. Select tablet mode in Device settings on each tablet.'),
   access:t('Hier entscheidet ihr, wer welche Inhalte sehen darf. Der Gerätemodus ändert diese Rechte nicht.','Choose who can see each area. Device mode leaves these permissions unchanged.'),
   ai:t('KI ist optional. Wählt für Text und Bilder die Dienste, die ihr in Home Assistant eingerichtet habt.','AI is optional. Choose text and image services configured in Home Assistant.'),
   'calendar-link':t('Wählt die Kalender aus Home Assistant, deren Termine ihr im Alltagshub sehen möchtet.','Choose which Home Assistant calendars to show in Alltagshub.'),
@@ -280,7 +281,8 @@ export function installTaskWorkspace(Panel,locale){
     for(const heading of parent.querySelectorAll(':scope > .settings-category'))heading.remove();
     if(this.editTab==='ai')for(const [title,keys] of [
      [t('Home Assistant','Home Assistant'),['integration','calendar-link','automations']],
-     [t('KI & Importe','AI & imports'),['ai','external-imports']]
+     [t('KI & Importe','AI & imports'),['ai','external-imports']],
+     [t('Fahrzeuge','Vehicles'),['spritmonitor']]
     ]){const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;const heading=doc.createElement('h3');heading.className='settings-category';heading.textContent=title;parent.append(heading,...nodes)}
     else for(const [key,de,en,hintDe,hintEn,keys] of AREAS){
      const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;

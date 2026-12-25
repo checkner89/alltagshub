@@ -1,6 +1,7 @@
-import {navIconSvg,displayDate} from './design-system.js?v=0.91.0-beta.3';
-import {calendarLocalDate} from './calendar-ui.js?v=0.91.0-beta.3';
-import {eventClock} from './wall-calendar.js?v=0.91.0-beta.3';
+import {navIconSvg,displayDate} from './design-system.js?v=0.91.0-beta.4';
+import {calendarLocalDate} from './calendar-ui.js?v=0.91.0-beta.4';
+import {eventClock} from './wall-calendar.js?v=0.91.0-beta.4';
+import {schoolTomorrow} from './timetable-card.js?v=0.91.0-beta.4';
 // Tomorrow at a glance: appointments, dinner, what is missing, what has to be used up and who has
 // what to do. Everything but the appointments comes from the server's household rules. Appointments
 // are read with the rights of this account and only decide here whether the evening needs a quick
@@ -73,6 +74,8 @@ export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=fals
   if(s.events.length>shown.length)shown.push(el(p,'small','+ '+(s.events.length-shown.length)+' '+t('weitere','more')));
   row('events',t('Termine','Appointments'),...(shown.length?shown:[line(s.eventsFailed?t('Gerade nicht verfügbar.','Not available right now.'):t('Keine Termine','No appointments'))]));
  }
+ const school=schoolTomorrow(p,t,{people});
+ if(school.length)row('school',t('Schule','School'),...school.map(x=>line([x.name,x.text].filter(Boolean).join(': '),[x.bring.length?t('Mitnehmen: ','Take along: ')+x.bring.join(', '):'',...x.changed,...x.due].filter(Boolean).join(' · '))));
  const minutes=n=>n?n+' '+t('Min.','min'):'',dish=v.suggestion;
  const slots={breakfast:t('Frühstück','Breakfast'),lunch:t('Mittag','Lunch'),dinner:t('Abend','Dinner'),snack:'Snack'};
  if(v.meals.length||dish){

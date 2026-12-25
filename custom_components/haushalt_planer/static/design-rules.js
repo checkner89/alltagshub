@@ -594,7 +594,7 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall-body[data-wall-size=stacked]{overflow:auto;align-content:start}
 :host .wall-body[data-wall-size=stacked] :is(.wall-main,.wall-side){overflow:visible}
 :host .wall-forecast{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-:host .wall-forecast-day{display:grid;gap:4px;text-align:center;min-width:0;font-size:var(--fs-caption,13px)}
+:host .wall-forecast-day{display:grid;align-content:start;gap:4px;text-align:center;min-width:0;font-size:var(--fs-caption,13px)}
 :host .wall-forecast-day strong{font-size:var(--fs-title,17px)}
 :host .wall-forecast-day small{overflow-wrap:anywhere;color:var(--muted)}
 :host .wall-profile-editor{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-control,12px);min-width:0}
@@ -1365,7 +1365,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0-beta.3 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0-beta.4 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1523,7 +1523,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0-beta.3: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0-beta.4: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -1723,7 +1723,7 @@ export const POLISH088_CSS=String.raw`
 :host .wall-stage-scale{position:absolute;inset:0;overflow:hidden}
 :host .wall-stage .wall:not(#x){position:absolute;inset:auto;left:0;top:0;z-index:0;width:var(--wall-stage-width);height:var(--wall-stage-height);box-sizing:border-box;transform:scale(var(--wall-stage-scale));transform-origin:0 0;transition:none}
 :host .wall-stage[data-device=landscape] .wall-body:not(.wall-single):not(#x){grid-template-columns:var(--wall-columns)}
-:host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]):not(#x){overflow:visible}
+:host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]):not(#x){grid-template-rows:minmax(0,1fr);overflow:visible}
 :host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]) :is(.wall-main,.wall-side):not(#x){overflow:auto}
 :host .wall-stage[data-device=landscape] .wall-people:not(#x){grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 :host .wall-stage[data-device=portrait] .wall-body:not(#x){grid-template-columns:minmax(0,1fr);overflow:auto}
@@ -1851,7 +1851,6 @@ export const POLISH088_CSS=String.raw`
 :host main .pageintro :is(.studio-customize,.wall-launch):not(#x#y#z){font-size:var(--fs-body);font-weight:600}
 /* In shopping mode the message sits above the add form instead of covering it. */
 @media(max-width:899px){:host main.experience-shopping-focus~.notice:not(#x#y),:host main.experience-shopping-focus .notice:not(#x#y){bottom:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 116px)!important}}
-:host main .vehicle-sm>summary:not(#x#y){min-height:44px;display:flex;align-items:center}
 
 /* Calendar: one switcher, one date header, one kind of row in every view. */
 :host main .calendar .calendar-view-toolbar:not(#x#y#z){display:flex!important;justify-content:space-between!important;flex-wrap:wrap!important}
@@ -2085,6 +2084,10 @@ export const POLISH088_CSS=String.raw`
 :host .wall-cal-cell .wall-cal-event{flex-wrap:nowrap;padding:1px 6px;font-size:13px}
 :host .wall-cal-cell .wall-cal-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
 :host .wall-calendar .segmented:not(#x#y),:host .wall-calendar .segmented button:not(#x#y){border-radius:999px}
+:host([data-look=new]) .wall-calendar .segmented:not(#x#y#z),:host([data-look=new]) .wall-calendar button:not(#x#y#z):not(.wall-cal-event,.wall-cal-cell){border-radius:12px}
+:host([data-look=new]) .wall-calendar .segmented button:not(#x#y#z#w){border-radius:10px}
+/* Upright tablets have narrow days. The tick goes above the text, so words keep their width. */
+@media(max-width:1000px){:host .wall-calendar .wall-cal-event.is-task:not(#x){flex-direction:column;gap:2px;padding:4px 5px}:host .wall-calendar .wall-cal-event.is-task .wall-cal-name{max-width:100%}}
 :host .wall-cal-more{white-space:nowrap;font-size:13px;color:var(--muted)}
 @media(max-width:560px){:host .wall-cal-cell .wall-cal-event{block-size:8px;padding:0;background:var(--wall-event)}:host .wall-cal-cell .wall-cal-name,:host .wall-cal-more{display:none}:host .wall-calendar{padding:12px}}
 /* Hidden appointments */
@@ -2167,7 +2170,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0-beta.3: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0-beta.4: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2586,10 +2589,13 @@ export const PETS_CSS=String.raw`
 :host main .child-pets .care-row{padding-block:10px}
 :host main .child-pets .child-pet h3:not(#x#y){margin:0;font-size:18px}
 :host .wall-top>.wall-when{order:0}
+:host .wall-saver .wall-alerts.is-calm{padding:0;border-radius:0;background:none}
+:host .wall-saver .wall-alerts.is-calm>.wall-leash{justify-self:start;align-self:flex-start}
 :host .wall-top>.wall-alerts.is-calm{order:1;margin-inline-end:auto}
 :host .wall-top>.wall-alerts.is-calm~:not(.wall-when){order:2}
 :host .wall-leash{display:flex;flex-wrap:wrap;gap:0 10px;padding:10px 16px;border-radius:16px;background:var(--cycle-soft);color:var(--ink,#1d1d1f);font-size:calc(clamp(17px,1.4vw,20px)*var(--wall-text-scale,1))}
 :host .wall-leash>span+span{font-weight:500}
+:host .room>.wall-leash{justify-self:center;align-self:center}
 :host .wall[data-wall-eink=true] .wall-leash{background:#fff;color:#000;border:2px solid #000}
 `;
 export const HOME089_CSS=String.raw`
@@ -2669,7 +2675,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0-beta.3 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0-beta.4 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -3075,4 +3081,396 @@ export const ROOM_CSS=String.raw`
 @media(max-width:600px){:host dialog.year-review:not(#x#y){width:100vw;height:100dvh;border-radius:0}}
 @media(max-height:640px){:host .year-big{font-size:56px}:host .year-page{gap:12px}:host .year-months{height:120px}}
 @media(prefers-reduced-motion:no-preference){:host .year-page>*{animation:year-in .45s cubic-bezier(.2,.7,.2,1) both}:host .year-page>:nth-child(2){animation-delay:.08s}:host .year-page>:nth-child(n+3){animation-delay:.2s}:host .year-months li i{animation:year-grow .6s .2s ease-out both;transform-origin:bottom}@keyframes year-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@keyframes year-grow{from{transform:scaleY(0)}to{transform:none}}}
+/* Working from home: one line per person, seven days that fit a phone. The day buttons are those of the timetable. */
+:host main .ho-week{gap:0}
+:host main .ho-week>.tt-bar{margin-bottom:8px}
+:host main .ho-person{display:grid;gap:8px;padding:16px 0;border-top:1px solid var(--line);min-width:0}
+:host main .ho-who{display:flex;align-items:center;gap:12px;min-width:0}
+:host main .ho-who>.care-copy{flex:1 1 auto;min-width:0}
+:host main .ho-who>button:not(#x#y){flex:none;margin:0}
+:host main .ho-who>.ho-undo:not(#x#y){color:var(--accent);font-weight:600}
+:host main .ho-person .tt-days>button[aria-current=date]>span{color:var(--accent);font-weight:700}
+:host main .ho-person .tt-days>button[disabled]:not(#x#y){opacity:.5}
+:host main .ho-week>.care-hint:not(#x#y){margin:0;padding-top:16px;border-top:1px solid var(--line)}
+:host main .ho-days:not(#x#y){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:480px}
+:host main .ho-days>button:not(#x#y#z){min-width:0;margin:0;padding-inline:0}
+:host main .ho-tasks:not(#x#y){display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+:host main .ho-tasks>li{padding:6px 12px;border-radius:999px;background:var(--tonal,var(--soft));font-size:14px;overflow-wrap:anywhere}
+:host main .ho-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));column-gap:24px}
+:host main .ho-choices>.checkline:not(#x#y){display:flex;align-items:center;gap:12px;min-height:56px;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(min-width:760px){:host main .ho-person{grid-template-columns:minmax(200px,1fr) minmax(0,420px);align-items:center;gap:16px}:host main .ho-who{flex-wrap:wrap}:host main .ho-who>.ho-undo:not(#x#y#z){margin-inline-start:44px;padding-inline:0}}
+/* Timetable: the colour belongs to the subject and is always joined by its name. Tables scroll inside their card, never the page. */
+:host [data-color]{--tt:#6b7280}
+:host [data-color=sage]{--tt:#2f7d6b}:host [data-color=ocean]{--tt:#2f6fb3}:host [data-color=sky]{--tt:#3fa0c8}:host [data-color=violet]{--tt:#7a5cc0}:host [data-color=rose]{--tt:#cc5c92}:host [data-color=red]{--tt:#c4493d}:host [data-color=orange]{--tt:#d9772b}:host [data-color=amber]{--tt:#c9a01e}:host [data-color=lime]{--tt:#7fa32c}:host [data-color=teal]{--tt:#1f9494}:host [data-color=brown]{--tt:#8a6242}
+:host .tt-dot{flex:none;width:12px;height:12px;border-radius:4px;background:var(--tt)}
+:host main .tt-columns{display:grid;gap:16px;align-items:start;min-width:0}
+@media(min-width:1100px){:host main .tt-columns:not(.is-single){grid-template-columns:minmax(0,1fr) minmax(260px,320px)}}
+:host main .timetable-view .tt-week{gap:12px;min-width:0}
+:host main .tt-bar{display:flex;align-items:center;gap:8px;min-width:0}
+:host main .tt-title{flex:1 1 auto;min-width:0;text-align:center}
+:host main .tt-title h2:not(#x#y){margin:0;font-size:var(--fs-title,18px);line-height:1.3;overflow-wrap:anywhere}
+:host main .tt-title small{color:var(--muted);font-size:var(--fs-label,13px)}
+:host main .tt-bar>.tt-step:not(#x#y){flex:none;display:grid;place-items:center;width:48px;min-width:48px;height:48px;min-height:48px;margin:0;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font-size:22px;line-height:1}
+:host main .tt-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:host main .tt-tools>.segmented:not(#x#y){flex:1 1 200px;display:flex;max-width:320px;margin:0}
+:host main .tt-tools>.segmented>button:not(#x#y){flex:1 1 0;min-width:0;margin:0}
+:host main .tt-tools>button:not(#x#y){margin:0 0 0 auto}
+:host main .tt-scroll{overflow-x:auto;min-width:0;max-width:100%}
+:host main .tt-table:not(#x#y){width:100%;margin:0;border-collapse:separate;border-spacing:4px;table-layout:fixed;font-size:14px}
+:host main .tt-table :is(th,td):not(#x#y){padding:0;border:0;background:none;text-align:start;vertical-align:top;height:1px}
+:host main .tt-table :is(thead td,th[scope=row]):not(#x#y){width:92px}
+:host main .tt-table thead th:not(#x#y){padding:4px 8px 8px;color:var(--muted);font-weight:600;text-align:center;text-transform:none;letter-spacing:0;font-size:13px}
+:host main .tt-table thead th>small{display:block;color:var(--ink);font-size:16px;font-weight:600;line-height:1.5}
+:host main .tt-table thead th.is-today>small{display:grid;place-items:center;margin:-4px auto;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--onaccent,#fff)}
+:host main .tt-table tbody th:not(#x#y){padding:4px 4px 4px 0;color:var(--muted);font-weight:500;line-height:1.3;font-size:13px}
+:host main .tt-table tbody th>small{display:block;font-size:12px;font-variant-numeric:tabular-nums}
+:host main .tt-table .tt-number{display:block;color:var(--ink);font-size:15px;font-weight:600;overflow-wrap:anywhere}
+:host main .tt-table .tt-break th:not(#x#y){padding-block:2px}
+:host main .tt-table .tt-break :is(span,small){font-size:12px;font-weight:400}
+:host main .tt-table .tt-gap:not(#x#y){background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--ink) 5%,transparent) 6px 7px);border-radius:8px}
+:host main .tt-table .tt-cell:not(#x#y){display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;box-sizing:border-box;width:100%;min-width:0;height:100%;min-height:58px;margin:0;padding:8px;border:1px solid transparent;border-radius:10px;background:color-mix(in srgb,var(--tt) 18%,var(--surface));color:var(--ink);font-weight:400;line-height:1.25;text-align:start;box-shadow:none;white-space:normal}
+:host main .tt-table .tt-cell[disabled]:not(#x#y){opacity:1;cursor:default}
+:host main .tt-table .tt-cell strong{max-width:100%;font-size:14px;font-weight:600;overflow-wrap:anywhere;hyphens:auto}
+:host main .tt-table .tt-cell small{max-width:100%;color:var(--ink);opacity:.8;font-size:12px;overflow-wrap:anywhere}
+:host main .tt-table .tt-cell.is-free:not(#x#y){background:transparent;border:1px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
+:host main .tt-table .tt-cell.is-changed:not(#x#y){border-color:var(--tt)}
+:host main .tt-table .tt-cell.is-cancelled:not(#x#y){background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+:host main .is-cancelled strong{text-decoration:line-through;text-decoration-thickness:1px}
+:host main .tt-table .tt-whole:not(#x#y){padding:12px 8px;border-radius:10px;background:var(--tonal,var(--soft));color:var(--muted);text-align:center;font-size:14px;line-height:1.35;overflow-wrap:anywhere;hyphens:auto}
+:host main .tt-table .tt-whole.is-event:not(#x#y){background:var(--accent-soft);color:var(--ink);font-weight:600}
+:host main .tt-table .tt-whole small{display:block;font-weight:400;margin-top:4px}
+:host .tt-short{display:none}
+:host .tt-flag{display:inline-block;color:var(--ink);font-size:12px;font-style:normal;font-weight:600;line-height:1.4}
+:host main .tt-days{display:flex;gap:4px}
+:host main .tt-days>button:not(#x#y){position:relative;flex:1 1 0;display:grid;justify-items:center;gap:0;min-width:0;min-height:56px;margin:0;padding:6px 0;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--ink);box-shadow:none}
+:host main .tt-days>button>span{color:var(--muted);font-size:13px;font-weight:500}
+:host main .tt-days>button>strong{font-size:17px;font-weight:600}
+:host main .tt-days>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;border-color:var(--accent)!important}
+:host main .tt-days>button>i{position:absolute;inset-block-start:8px;inset-inline-end:22%;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+:host .tt-list:not(#x#y){display:grid;gap:0;margin:0;padding:0;list-style:none}
+:host .tt-lesson:not(#x#y){position:relative;display:flex;align-items:flex-start;gap:12px;min-width:0;margin:0;padding:10px 0}
+:host .tt-lesson+.tt-lesson:not(#x#y){border-top:1px solid var(--line)}
+:host .tt-lesson .tt-time{flex:none;width:44px;color:var(--ink);font-size:15px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
+:host .tt-lesson .tt-time:empty{display:none}
+:host .tt-lesson .tt-time small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+:host .tt-lesson .tt-dot{margin-top:4px}
+:host .tt-lesson .tt-copy{display:grid;gap:2px;flex:1 1 auto;min-width:0;line-height:1.35}
+:host .tt-lesson .tt-copy strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+:host .tt-lesson .tt-copy small{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+:host .tt-lesson.is-cancelled .tt-copy strong{color:var(--muted);font-weight:500}
+:host .tt-lesson.is-cancelled .tt-dot{background:transparent;box-shadow:inset 0 0 0 2px var(--tt)}
+:host .tt-lesson.is-now:not(#x#y){margin-inline:-10px;padding-inline:10px;border-radius:12px;border-top-color:transparent;background:var(--accent-soft)}
+:host .tt-lesson.is-now+.tt-lesson:not(#x#y){border-top-color:transparent}
+:host .wall:is([data-wall-eink=true],[data-wall-contrast=true]) .tt-lesson.is-now:not(#x#y){background:none;outline:2px solid #000;outline-offset:-1px}
+:host main .tt-lesson>.tt-open:not(#x#y){position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:none}
+:host main .tt-lesson:has(>.tt-open)::after{content:'';flex:none;align-self:center;width:8px;height:8px;margin-inline:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+:host .tt-more:not(#x#y){padding:8px 0;color:var(--muted);font-size:14px}
+:host :is(.tt-rest,.tt-note,.tt-event):not(#x#y){margin:0;padding:8px 0;color:var(--muted);font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+:host .tt-event:not(#x#y){display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--ink)}
+:host .tt-bring:not(#x#y){display:flex;flex-wrap:wrap;gap:0 8px;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--tonal,var(--soft));color:var(--ink);font-size:15px;line-height:1.4}
+:host .tt-bring span{color:var(--muted)}
+:host .tt-bring strong{font-weight:600;overflow-wrap:anywhere}
+:host main .timetable-view .tt-next p:not(#x#y){margin:0}
+:host main .tt-next .tt-span:not(#x#y){color:var(--ink);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.4}
+:host main .tt-next .tt-bring:not(#x#y){margin-top:8px}
+:host main .timetable-view .tt-week>h3:not(#x#y){margin:4px 0 0;font-size:15px}
+:host main .tt-packs:not(#x#y){display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px;line-height:1.4}
+:host main .tt-packs :is(dt,dd):not(#x#y){margin:0;padding:0;border:0}
+:host main .tt-packs dt{color:var(--muted)}
+:host main .timetable-view>.tt-facts:not(#x#y){margin:0;color:var(--muted);font-size:14px}
+:host main .timetable-view .care-chips>button:not(#x#y){display:inline-flex;align-items:center;gap:8px;margin:0}
+:host main .timetable-view .tt-paint:not(#x#y){max-width:none}
+:host main .timetable-view .care-editor>.care-hint:not(#x#y){margin:0}
+:host main .tt-newsubject{display:grid;gap:12px;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host main .tt-inline{display:flex;align-items:end;gap:8px;min-width:0}
+:host main .tt-inline>label:not(#x#y){display:grid;gap:6px;flex:1 1 0;min-width:0;margin:0;font-size:var(--fs-label,13px);font-weight:600}
+:host main .tt-inline>label>:is(input,select):not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .tt-inline>button:not(#x#y){flex:none;margin:0}
+:host main .tt-detail:not(#x#y){display:grid;gap:12px;align-items:stretch}
+:host main .tt-detail h3:not(#x#y){margin:0;font-size:16px}
+:host main .tt-subject:not(#x#y){flex-wrap:nowrap}
+:host main .tt-grid{display:grid;gap:8px;min-width:0}
+:host main .tt-slot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) minmax(0,150px) 48px;gap:8px;align-items:end;min-width:0}
+:host main .tt-slot>label:not(#x#y){display:grid;gap:4px;min-width:0;margin:0;font-size:var(--fs-label,13px);font-weight:600}
+:host main .tt-slot>label>input:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .tt-slot:not(:first-child)>label:not(#x#y){font-size:0;gap:0}
+:host main .tt-slot.is-break{padding-inline-start:16px}
+:host main .timetable-view .care-row .care-copy>button:not(#x#y){justify-self:start;margin:8px 0 0}
+:host main .timetable-view .tt-found:not(#x#y){margin:0;color:var(--ink);font-weight:600}
+:host main .timetable-view textarea:not(#x#y){width:100%;box-sizing:border-box;margin:6px 0 0}
+:host main .timetable-view .care-fields small{color:var(--muted);font-weight:400;line-height:1.4}
+:host .tt-card{display:grid;gap:12px;min-width:0}
+:host .tt-child{min-width:0}
+:host .tt-card .tt-child+.tt-child{padding-top:12px;border-top:1px solid var(--line)}
+:host .tt-card-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;min-width:0}
+:host .tt-card-head>strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+:host main .tt-card-head>.tt-card-name:not(#x#y){min-height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--ink);box-shadow:none;font-size:16px;text-align:start}
+:host .tt-card-when{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+:host .tt-strip:not(#x#y){display:grid;gap:0;margin:0;padding:0;list-style:none}
+:host .tt-strip>li:not(#x#y){display:flex;align-items:baseline;gap:12px;min-width:0;margin:0;padding:8px 0;font-size:15px}
+:host .tt-strip>li+li:not(#x#y){border-top:1px solid var(--line)}
+:host .tt-strip>li>strong{flex:none;width:36px;font-weight:600}
+:host .tt-strip>li>span{display:grid;flex:1 1 auto;min-width:0;font-variant-numeric:tabular-nums}
+:host .tt-strip>li>span>span{overflow-wrap:anywhere}
+:host .tt-strip small{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+:host main .child-school .tt-card-head h2:not(#x#y){margin:0}
+:host main .child-school .tt-lesson{align-items:center}
+:host main .child-school .tt-lesson>button:not(#x#y){flex:none;min-height:48px;margin:0}
+:host .tt-wall-children{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:4px 24px;min-width:0}
+@media(max-width:700px){
+ :host main .tt-table .tt-long{display:none}:host main .tt-table .tt-short{display:block}
+ :host main .tt-table:not(#x#y){border-spacing:3px}
+ :host main .tt-table :is(thead td,th[scope=row]):not(#x#y){width:44px}
+ :host main .tt-table thead th:not(#x#y){padding-inline:0}
+ :host main .tt-table .tt-cell:not(#x#y){min-height:52px;padding:6px 5px}
+ :host main .tt-table :is(.tt-end,.tt-kind){display:none}
+ :host main .tt-table .tt-flag{font-size:11px;overflow-wrap:anywhere}
+ :host main .tt-table .tt-break th>span{display:none}
+ :host main .tt-table .tt-break th>small{white-space:nowrap}
+ :host main .tt-slot{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px}
+ :host main .tt-slot>label:first-child{grid-column:1/-1}
+ :host main .tt-slot input[type=time]::-webkit-calendar-picker-indicator{display:none}
+ :host main .tt-slot:not(:first-child)>label:not(#x#y){font-size:var(--fs-label,13px);gap:4px}
+ :host main .tt-slot,:host main .tt-slot.is-break{padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+}
+:host main .timetable-view>.tt-tabs:not(#x#y){display:flex;width:100%;max-width:560px;margin:0;box-sizing:border-box}
+:host main .timetable-view>.tt-tabs>button:not(#x#y){flex:1 1 auto;min-width:0;margin:0;padding-inline:8px;white-space:normal;line-height:1.2}
+:host .tt-link:not(#x#y){justify-self:start;display:inline-flex;align-items:center;min-height:44px;position:relative;z-index:1;color:var(--accentink,var(--accent));font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+:host .tt-tick:not(#x#y){flex:none;position:relative;display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;margin:-8px -8px -8px -10px;padding:0;border:0;border-radius:50%;background:transparent!important;box-shadow:none}
+:host .tt-tick::before{content:'';width:22px;height:22px;box-sizing:border-box;border:2px solid var(--muted);border-radius:50%}
+:host .tt-tick[aria-checked=true]::before{border-color:var(--accent);background:var(--accent)}
+:host .tt-tick[aria-checked=true]::after{content:'';position:absolute;width:5px;height:10px;margin-top:-2px;border:solid var(--onaccent,#fff);border-width:0 2px 2px 0;transform:rotate(45deg)}
+:host .tt-card .tt-work:not(#x#y){margin-top:8px;border-top:1px solid var(--line)}
+:host .tt-work .tt-lesson:not(#x#y){align-items:center}
+:host .tt-work .tt-lesson>.tt-dot{margin-top:0}
+:host main .timetable-view .care-row .care-copy strong>.tt-dot{display:inline-block;margin-inline-end:8px}
+:host main .timetable-view .tt-exam:not(#x#y)>.tt-dot{align-self:start;margin:5px 8px 0 6px}
+:host main .tt-when:not(#x#y){color:var(--ink);font-weight:600}
+:host main .tt-when.is-late:not(#x#y){color:var(--danger,#a4392f)}
+:host main .tt-progress{display:flex;align-items:center;gap:8px;max-width:320px}
+:host main .tt-progress progress{flex:1 1 auto;min-width:60px;height:6px;border:0;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,transparent);accent-color:var(--accent);appearance:none}
+:host main .tt-progress progress::-webkit-progress-bar{background:transparent}
+:host main .tt-progress progress::-webkit-progress-value{background:var(--accent);border-radius:3px}
+:host main .tt-progress progress::-moz-progress-bar{background:var(--accent);border-radius:3px}
+:host main .tt-progress small{flex:none}
+:host main .tt-grade{min-width:44px;font-size:18px;font-weight:600;text-align:end;font-variant-numeric:tabular-nums}
+:host main .tt-totals{display:flex;flex-wrap:wrap;gap:8px 32px;padding-bottom:8px}
+:host main .tt-totals>div{display:grid}
+:host main .tt-totals strong{font-size:28px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+:host main .tt-totals small{color:var(--muted);font-size:14px}
+:host main .tt-steps .tt-slot{grid-template-columns:minmax(0,1fr) minmax(0,160px) 88px 48px}
+:host main .tt-steps .is-done input{text-decoration:line-through;color:var(--muted)}
+:host main .child-school h3:not(#x#y){margin:12px 0 0;font-size:17px}
+:host main .tt-homework{margin-top:12px}
+:host main .tt-homework>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--accentink,var(--accent))}
+:host main .tt-homework>label:not(#x#y){display:grid;gap:6px;margin:0 0 12px}
+:host main .tt-homework :is(input,select):not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+@media(max-width:700px){:host main .tt-steps .tt-slot{grid-template-columns:minmax(0,1fr) 88px 48px}}
+`;
+
+// ---- the wall display since 0.91: new cards in every design, and the calmer wall of the new design ----
+export const WALL_CARDS_CSS=String.raw`
+/* ---- every design ---- */
+:host .wall [hidden]{display:none!important}
+:host .wall .wall-row{justify-content:flex-start}
+:host .wall .wall-row>.wall-row-text{flex:1 1 auto;min-width:0}
+:host .wall .wall-end{flex:none;margin-inline-start:auto;color:var(--muted);font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+:host .wall .wall-card-hint{margin:12px 0 0;font-size:calc(15px*var(--wall-text-scale,1));color:var(--muted)}
+:host .wall :is(.wall-more,.wall-done):not(#x#y){display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:44px;margin:4px 0 0;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--muted);font:inherit;font-size:calc(16px*var(--wall-text-scale,1));font-weight:500;text-align:start;cursor:pointer}
+:host .wall .wall-done:not(#x#y){margin:0;padding-inline:14px}
+:host .wall .wall-done .wall-check{width:22px;height:22px;margin-inline:6px;border:0;background:none;color:var(--success,#1f8a4c)}
+:host .wall .wall-done .wall-check svg{width:22px;height:22px}
+:host([data-look=new]) .wall .wall-card>.wall-empty:not(#x#y){padding:4px 0;text-align:start}
+:host .wall .wall-forecast-temp{display:flex;align-items:baseline;justify-content:center;gap:6px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+:host .wall .wall-forecast-temp strong{color:var(--ink)}
+/* More below: the last lines fade instead of ending in the middle of a word. */
+:host .wall :is(.wall-main,.wall-side,.wall-body).is-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+:host .wall .wall-note{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(clamp(18px,1.7vw,24px)*var(--wall-text-scale,1));line-height:1.4}
+:host .wall .wall-countdowns{display:grid;gap:12px}
+:host .wall .wall-countdown{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+:host .wall .wall-countdown-copy{display:grid;gap:2px;min-width:0}
+:host .wall .wall-countdown-copy strong{font-size:calc(clamp(17px,1.4vw,20px)*var(--wall-text-scale,1));font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+:host .wall .wall-countdown-copy .wall-meta{font-size:calc(15px*var(--wall-text-scale,1));color:var(--muted)}
+:host .wall .wall-countdown-days{display:flex;align-items:baseline;gap:6px;flex:none;color:var(--muted);font-size:calc(15px*var(--wall-text-scale,1))}
+:host .wall .wall-countdown-days strong{font-size:calc(clamp(28px,2.6vw,38px)*var(--wall-text-scale,1));font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+:host .wall .wall-countdown-near{flex:none;font-size:calc(clamp(20px,1.8vw,26px)*var(--wall-text-scale,1));font-weight:700}
+:host .wall .wall-devices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--wall-text-scale,1))),1fr));gap:10px}
+:host .wall .wall-device:not(#x#y){display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-width:0;min-height:64px;margin:0;padding:10px 12px;border:0;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:none;color:var(--ink);font:inherit;text-align:start}
+:host .wall button.wall-device{cursor:pointer;touch-action:manipulation}
+:host .wall .wall-device.is-on:not(#x#y){background:var(--accent-soft,color-mix(in srgb,var(--accent) 18%,transparent))}
+:host .wall .wall-device-icon{display:grid;flex:none;width:24px;height:24px;color:var(--muted)}
+:host .wall .wall-device.is-on .wall-device-icon{color:var(--accent)}
+:host .wall .wall-device-copy{display:grid;gap:1px;min-width:0}
+:host .wall .wall-device-name{font-size:calc(14px*var(--wall-text-scale,1));line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+:host .wall .wall-device-copy strong{font-size:calc(16px*var(--wall-text-scale,1));font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:host .wall[data-wall-eink=true] .wall-device:not(#x#y){background:#fff;border:1px solid #000}
+:host .wall[data-wall-eink=true] .wall-device.is-on:not(#x#y){border-width:3px}
+:host .wall .wall-main-widgets>:is(.is-wide,.is-wide:first-child+.wall-card:last-child,.wall-card:first-child:has(+.is-wide:last-child)){grid-column:1/-1}
+:host .wall .tt-wall .tt-card-head{margin-bottom:6px}
+:host .wall .tt-wall .is-past{opacity:.55}
+:host .wall .wall-done[aria-expanded]:not(#x#y)::after{margin-inline-start:auto!important;margin-inline-end:4px!important}
+:host .wall .tt-wall .tt-card-head strong{font-size:calc(18px*var(--wall-text-scale,1))}
+/* Upright, time and controls share the first line. A second line under the clock is only for what is needed. */
+@media(orientation:portrait) and (max-width:900px){
+ :host .wall:not(.is-room)>.wall-top{align-items:center}
+ :host .wall:not(.is-room)>.wall-top>.wall-when{flex:1 1 0;min-width:min-content}
+ :host .wall:not(.is-room)>.wall-top .wall-clock{font-size:calc(clamp(40px,9vw,76px)*var(--wall-clock-scale,1))}
+ :host .wall:not(.is-room)>.wall-top>.wall-season{display:none}
+ :host .wall:not(.is-room)>.wall-top>:is(.wall-alerts,.wall-quick-actions){order:3;flex:1 1 100%;max-width:none;margin:0;justify-content:flex-start}
+ :host .wall:not(.is-room)>.wall-top .wall-profile-hint{display:none}
+ :host .wall:not(.is-room)>.wall-top>.wall-session{flex:0 1 auto;gap:8px}
+}
+/* On a phone the choice of display is one symbol, so everything stays in one line. */
+@media(orientation:portrait) and (max-width:480px){
+ :host .wall:not(.is-room)>.wall-top .wall-display-choice:not(#x#y#z){width:52px;height:52px;padding:0;justify-content:center;flex:none}
+ :host .wall:not(.is-room)>.wall-top .wall-display-choice .wall-display-field:not(#x#y){position:absolute;inset:0;opacity:0}
+ :host .wall:not(.is-room)>.wall-top .wall-display-choice>.wall-display-field>.wall-display-pick:not(#x#y#z){position:absolute;inset:0;width:100%;max-width:none;height:100%;margin:0}
+ :host .wall:not(.is-room)>.wall-top .wall-date{font-size:16px}
+}
+/* ---- the new design ---- */
+:host([data-look=new]) .wall:not(.is-room){--wall-tint:color-mix(in srgb,var(--ink) 6%,transparent);--wall-line:color-mix(in srgb,var(--ink) 11%,transparent)}
+:host([data-look=new]) .wall:not(.is-room) :is(.wall-card,.wall-person):not(#x){border:0;border-radius:20px;box-shadow:none;padding:clamp(16px,1.6vw,22px)}
+:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=compact] :is(.wall-card,.wall-person):not(#x){padding:14px 16px}
+:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=spacious] :is(.wall-card,.wall-person):not(#x){padding:28px}
+:host([data-look=new]) .wall:not(.is-room) .wall-card-title:not(#x){margin:0 0 12px;font-size:calc(clamp(18px,1.5vw,21px)*var(--wall-text-scale,1));line-height:1.25;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+:host([data-look=new]) .wall:not(.is-room) .wall-list{gap:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-row{align-items:baseline;padding:9px 0}
+:host([data-look=new]) .wall:not(.is-room) .wall-row+.wall-row{border-top:1px solid var(--wall-line)}
+:host([data-look=new]) .wall:not(.is-room) .wall-row:first-child{padding-top:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-row:last-child{padding-bottom:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-more:not(#x#y){margin-top:8px;border-top:1px solid var(--wall-line);border-radius:0;margin-bottom:-10px;color:var(--accent);font-weight:600}
+:host([data-look=new]) .wall:not(.is-room) .wall-tasks{gap:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-task:not(#x#y){min-height:60px;padding:8px 0;border:0;border-top:1px solid var(--wall-line);border-radius:0;background:none}
+:host([data-look=new]) .wall:not(.is-room) .wall-done:not(#x#y){min-height:52px;padding:0;border-top:1px solid var(--wall-line);border-radius:0;gap:14px}
+:host([data-look=new]) .wall:not(.is-room) .wall-done .wall-check{margin-inline:5px}
+:host([data-look=new]) .wall:not(.is-room) .wall-tasks>:last-child:not(#x#y){margin-bottom:-8px}
+:host([data-look=new]) .wall:not(.is-room) .wall-check{width:32px;height:32px;border-width:2px;box-sizing:border-box}
+:host([data-look=new]) .wall:not(.is-room) .wall-done .wall-check{width:22px;height:22px}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdowns{gap:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdown{padding:10px 0}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdown+.wall-countdown{border-top:1px solid var(--wall-line)}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdown:first-child{padding-top:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdown:last-child{padding-bottom:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-weather-symbol{font-size:clamp(30px,3.6vw,46px)}
+:host([data-look=new]) .wall:not(.is-room) :is(.wall-exit,.wall-display-choice,.wall-profile-switch,.wall-top .wall-action-button):not(#x#y#z){min-height:52px;border:0;border-radius:14px;background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,100%),transparent);box-shadow:none}
+:host([data-look=new]) .wall:not(.is-room) .wall-exit:not(#x#y#z){display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;color:var(--ink)}
+:host([data-look=new]) .wall:not(.is-room) .wall-profile-switch:not(#x#y#z){padding:4px 16px 4px 6px}
+:host([data-look=new]) .wall:not(.is-room) .wall-meter{height:8px;border:0;border-radius:999px;background:var(--wall-tint);overflow:hidden}
+:host([data-look=new]) .wall:not(.is-room)[data-wall-eink=true] :is(.wall-card,.wall-person):not(#x),:host([data-look=new]) .wall:not(.is-room)[data-wall-contrast=true] :is(.wall-card,.wall-person):not(#x){border:1px solid #000}
+`;
+
+// ---- setting up the wall displays (wall-setup.js) ----
+export const WALL_SETUP_CSS=String.raw`
+:host main .wall-settings:not(#x#y){margin:0;padding:0;border:0}
+:host main .wall-setup{display:grid;gap:20px;min-width:0;max-width:960px;padding-block:4px 12px}
+:host main .wall-setup :is(h2,h3,p,ol):not(#x#y#z){margin:0}
+:host main .wall-setup-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+:host main .wall-setup-head h2:not(#x#y#z){grid-column:2;font-size:var(--fs-title,18px);line-height:1.3;font-weight:700;text-align:center;overflow-wrap:anywhere;outline:0}
+:host main .wall-setup-head h2>small{display:block;color:var(--muted);font-size:var(--fs-label,13px);font-weight:400}
+:host main .wall-setup-back:not(#x#y#z){display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;margin-inline-start:-10px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--accent)}
+:host main .wall-setup-head>.row-more:not(#x#y){justify-self:end;margin:0;margin-inline-end:-6px}
+:host main .wall-setup-list{display:grid;min-width:0;border-block:1px solid var(--line)}
+:host main .wall-setup-row:not(#x#y#z){position:relative;display:flex;align-items:center;gap:16px;box-sizing:border-box;width:100%;min-width:0;min-height:64px;margin:0;padding:12px 28px 12px 0;padding-inline:0 28px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:start;white-space:normal;cursor:pointer}
+:host main .wall-setup-row+.wall-setup-row::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--line)}
+:host main .wall-setup-row::after{content:"";position:absolute;inset-inline-end:3px;top:50%;width:8px;height:8px;border:solid var(--muted);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+:host([dir=rtl]) main .wall-setup-row::after{transform:translateY(-50%) rotate(-135deg)}
+:host main .wall-setup-copy{display:grid;gap:2px;flex:1 1 auto;min-width:0}
+:host main .wall-setup-copy strong{font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+:host main .wall-setup-copy small{color:var(--muted);font-size:14px;font-weight:400;line-height:1.4;overflow-wrap:anywhere}
+:host main .wall-setup-thumb{flex:none;width:112px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;pointer-events:none}
+:host main .wall-setup-thumb .wall-stage:not(#x#y){width:100%;height:100%;border-radius:10px}
+:host main .wall-setup-thumb svg{display:block;width:100%;height:100%}
+:host main .wall-setup-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;min-width:0}
+:host main .wall-setup-actions>button:not(#x#y#z){box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin:0;padding:10px 12px;border-radius:12px;font-size:16px;font-weight:600;white-space:normal;line-height:1.25}
+:host main .wall-setup>.wall-setup-actions>.wall-setup-main:only-child:not(#x#y#z){max-width:360px}
+:host main .wall-setup .room-form:not(#x#y#z){margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+:host main .wall-setup-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:700px){:host main .wall-setup-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:host main .wall-setup-tile:not(#x#y#z){display:grid;grid-template-rows:auto auto 1fr;align-content:start;justify-items:start;gap:2px;box-sizing:border-box;width:100%;min-width:0;height:100%;margin:0;padding:12px;border:0;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:inset 0 0 0 1px transparent;color:var(--ink);font:inherit;text-align:start;white-space:normal;cursor:pointer}
+:host main .wall-setup-tile[aria-checked=true]:not(#x#y#z){background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+:host main .wall-setup-tile strong{margin-top:8px;font-size:16px;font-weight:600;line-height:1.35}
+:host main .wall-setup-tile small{color:var(--muted);font-size:14px;font-weight:400;line-height:1.35}
+:host main .wall-setup-art{display:block;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+:host main .wall-setup-art svg{display:block;width:100%;height:100%}
+:host main .wall-setup svg .ws-a{fill:color-mix(in srgb,#115e55 26%,var(--surface))}
+:host main .wall-setup svg .ws-b{fill:color-mix(in srgb,#c79a4b 38%,var(--surface))}
+:host main .wall-setup svg .ws-sky{fill:#f0c89a}
+:host main .wall-setup svg .ws-hill{fill:#7fa08f}
+:host main .wall-setup svg .ws-hill2{fill:#4f7d6c}
+:host main .wall-setup svg .ws-night{fill:#1f2436}
+:host main .wall-setup svg :is(.ws-light,.ws-glow){font:700 17px/1 inherit;font-family:inherit;fill:#fff}
+:host main .wall-setup svg .ws-glow{font-size:27px;fill:#ffd98a}
+:host main .wall-setup-both{display:grid;gap:20px;min-width:0}
+:host main .wall-setup-stage{display:grid;align-content:start;gap:16px;min-width:0}
+:host main .wall-setup-rows{display:grid;align-content:start;gap:20px;min-width:0}
+:host main .wall-setup-preview{position:relative;min-width:0;align-self:start}
+:host main .wall-setup-preview.is-aside{display:none}
+:host main .wall-setup-form{display:grid;align-content:start;gap:28px;min-width:0}
+:host main .wall-setup-form.is-alone{width:100%;max-width:560px;margin-inline:auto}
+:host main .wall-setup>.wall-setup-hint:not(#x#y#z){max-width:560px}
+:host main .wall-setup-part{display:grid;gap:12px;min-width:0;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+:host main .wall-setup-part>h3:not(#x#y#z){font-size:16px;font-weight:700;line-height:1.35}
+:host main .wall-setup-hint:empty{display:none}
+:host main .wall-setup-hint:not(#x#y#z){color:var(--muted);font-size:14px;line-height:1.45}
+:host main .wall-setup-label{color:var(--ink);font-size:14px;font-weight:600;line-height:1.4}
+:host main .wall-setup-sub{display:grid;gap:12px;min-width:0;margin-bottom:8px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+:host main .wall-setup .setting-switch:not(#x#y#z){display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin:0;padding:4px 0;border:0;font-size:15px;font-weight:400;line-height:1.4}
+:host main .wall-setup .setting-switch>span:not(#x#y){order:1;flex:1 1 auto;min-width:0}
+:host main .wall-setup .setting-switch>input:not(#x#y){order:2;flex:none;margin:0}
+:host main .wall-setup .setting-switch small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+:host main .wall-setup .settings-field:not(#x#y#z){display:grid;gap:6px;min-width:0;margin:0;color:var(--ink);font-size:14px;font-weight:600;line-height:1.4}
+:host main .wall-setup .settings-field>small{color:var(--muted);font-size:13px;font-weight:400}
+:host main .wall-setup .settings-field>:is(input,select,textarea):not([type=range]):not(#x#y#z){box-sizing:border-box;width:100%;min-width:0;max-width:none;margin:0}
+:host main .wall-setup-slider-head{display:flex;justify-content:space-between;gap:12px}
+:host main .wall-setup-slider-head output{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+:host main .wall-setup input[type=range]:not(#x#y#z){width:100%;min-height:32px;margin:0;padding:0;border:0;background:none;box-shadow:none;accent-color:var(--accent)}
+:host main .wall-setup-choice{display:grid;gap:6px;min-width:0}
+:host main .wall-setup-choice>.segmented:not(#x#y#z){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:none;margin:0}
+:host main .wall-setup-choice>.segmented>button:not(#x#y#z){min-width:0;margin:0;padding-inline:8px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+:host main .wall-setup-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:host main .wall-setup .care-chips>button:not(#x#y#z){min-width:0;min-height:44px;margin:0;padding:8px 14px;font-size:14px}
+:host main .wall-setup-x:not(#x#y#z){display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;font-size:18px;line-height:1}
+:host main .wall-setup-count{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:end;gap:10px;min-width:0}
+:host main .wall-setup-count>:is(label:nth-of-type(1),.setting-switch):not(#x#y#z){grid-column:1/-1}
+:host main .wall-setup-count+.wall-setup-count{padding-top:14px;border-top:1px solid var(--line)}
+:host main .wall-setup-more:not(#x#y#z){justify-self:start;min-height:44px;margin:0}
+:host main .wall-setup-device{display:flex;align-items:center;gap:8px;min-width:0}
+:host main .wall-setup-device>span{flex:1 1 auto;min-width:0;font-size:15px;overflow-wrap:anywhere}
+:host main .wall-setup-found{display:grid;min-width:0}
+:host main .wall-setup-found:empty{display:none}
+:host main .wall-setup-hit:not(#x#y#z){display:grid;gap:1px;width:100%;min-height:48px;margin:0;padding:8px 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:start;white-space:normal}
+:host main .wall-setup-hit+.wall-setup-hit:not(#x#y#z){border-top:1px solid var(--line)}
+:host main .wall-setup-hit strong{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+:host main .wall-setup-hit small{color:var(--muted);font-size:13px;font-weight:400;overflow-wrap:anywhere}
+:host main .wall-setup-place{display:grid;gap:8px}
+:host main .wall-setup-place>.wall-position-grid:not(#x#y){max-width:220px;margin:0}
+:host main .wall-setup-place>.wall-position-grid>button:not(#x#y#z){min-width:0;margin:0;padding:0;border:0;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,var(--surface));box-shadow:none}
+:host main .wall-setup-place>.wall-position-grid>button[aria-pressed=true]:not(#x#y#z){background:var(--accent)!important}
+:host main .wall-setup-path{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+:host main .wall-setup-steps:not(#x#y#z){display:grid;gap:14px;padding:0;list-style:none;counter-reset:step;font-size:16px;line-height:1.45}
+:host main .wall-setup-steps>li{position:relative;min-height:32px;padding-inline-start:46px;display:flex;align-items:center;counter-increment:step}
+:host main .wall-setup-steps>li::before{content:counter(step);position:absolute;inset-inline-start:0;top:50%;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:15px;font-weight:700;transform:translateY(-50%)}
+:host main .wall-setup-code{display:grid;place-items:center;justify-self:center;width:232px;height:232px;border-radius:16px;background:#fff}
+:host main .wall-setup-code img{display:block;width:216px;height:216px;image-rendering:pixelated}
+:host main .wall-setup-pin{display:grid;gap:12px}
+:host main .wall-setup-person{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:56px;padding:6px 0;box-sizing:border-box}
+:host main .wall-setup-person+.wall-setup-person{border-top:1px solid var(--line)}
+:host main .wall-setup-person>strong{flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+:host main .wall-setup-person>button:not(#x#y#z){margin:0;min-height:44px}
+:host main .wall-setup-person>:is(.settings-field,.wall-setup-actions,.wall-setup-hint){flex:1 1 100%}
+:host main .wall-setup-person>.wall-setup-hint:empty{display:none}
+:host main .wall-setup-fold:not(#x#y){margin:0;padding:0;border:0;border-block:1px solid var(--line);border-radius:0;background:none}
+:host main .wall-setup-fold>summary:not(#x#y){min-height:56px}
+:host main .wall-setup-fold[open]:not(#x#y){padding-bottom:16px}
+:host main .wall-setup-fold .wall-experience-fields{display:grid;gap:12px}
+:host main .wall-setup .room-settings:not(#x#y){margin:0;padding:0;border:0}
+@media(min-width:1000px){
+ :host main .wall-setup-both{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+ :host main .wall-setup-rows>.wall-setup-list:first-child{border-top:0}
+ :host main .wall-setup-rows>.wall-setup-list:first-child>.wall-setup-row:first-child:not(#x#y#z){padding-top:0}
+ :host main .wall-setup-preview.is-aside{display:block;position:sticky;top:88px}
+ :host main .wall-setup-thumb{width:144px}
+}
+/* On a phone the look of a display is judged by its picture, so it stays above the fields. */
+@media(max-width:999px){:host main [data-wall-at=look] .wall-setup-preview.is-aside{display:block}}
 `;

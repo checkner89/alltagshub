@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.3-115e55" alt="Version 0.91.0-beta.3">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.4-115e55" alt="Version 0.91.0-beta.4">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Zwei Wanddisplays: Aufgaben pro Person und ein Kalender mit eigenem Hintergrundbild"></p>
 
-**Wanddisplay.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Mit Profilen sieht jedes Tablet so aus, wie es passt, und du wechselst direkt neben dem Ausgang. Schaut niemand hin, wird es zum Fotorahmen. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
+**Wanddisplay.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Für jedes Tablet wählst du eine Vorlage, etwa für die Küche oder das Kinderzimmer, und öffnest sie dort per QR-Code. Morgens zeigt es auf Wunsch andere Karten als abends. Schaut niemand hin, wird es zum Fotorahmen. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-room-de.jpg" width="100%" alt="Zwei Tablets am Bett: eine dunkle Aufsteh-Uhr für ein Kind und eine Tagesanzeige in großer Schrift für Großeltern"></p>
 
@@ -154,7 +154,9 @@ Was das an einem ganz normalen Dienstag heißt:
 - **Geräte, die mitmachen:** Die Waschmaschine ist fertig, und jemand zu Hause bekommt die Aufgabe, ganz ohne YAML. Eine Belohnung wie 30 Minuten Fernsehen schaltet das Gerät ein und wieder aus, auf Wunsch auch euer Gäste-WLAN samt QR-Code. Geschaffte Tage feiert ihr auf Wunsch mit Licht und Ansage.
 - **Jede Seite nach deinem Geschmack:** Startseite und jede andere Seite mit „Seite anpassen“ umordnen, Bereiche ausblenden und Widgets ergänzen. Eigene Unterseiten mit Namen, Symbol und Widgets anlegen.
 - **Saisonale Designs:** Weihnachten, Silvester, Winter, Ostern, Sommer, Herbst und Halloween, wahlweise dezent, festlich oder verspielt mit kleinen Animationen.
-- **Wanddisplay:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste, auf Wunsch auch mit Hubits, Missionen, Vorräten, Hauswartung und Projekten. Du ordnest alles live per Ziehen an. Oder du zeigst nur den Kalender, nach Personen oder gemeinsam. Sechs gezeichnete Landschaften oder eigene Hintergrundbilder, Fotorahmen, nachts dunkler, Kindersperre mit PIN.
+- **Wanddisplay:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste, auf Wunsch auch mit Stundenplan, Müllabfuhr, Geräten, Vorräten und mehr. Sechs Vorlagen für den Anfang, und du ordnest alles live per Ziehen an. Oder du zeigst nur den Kalender, nach Personen oder gemeinsam. Sechs gezeichnete Landschaften oder eigene Hintergrundbilder, Fotorahmen, nachts dunkler, Kindersperre mit PIN.
+- **Stundenplan:** Schule und Studium mit wechselnden Wochen, Ausfall, Klassenarbeiten und Klausuren, Lernplan und Noten. Abends erinnert er daran, was morgen in die Tasche muss.
+- **Homeoffice:** Feste Tage oder jede Woche neu. Wäsche und Pakete bekommt dann, wer zu Hause arbeitet, und die übrigen Aufgaben gleichen es aus.
 - **Faire Aufgabenverteilung:** Plane Aufgaben zum Beispiel jeden zweiten Tag oder jede zweite Woche. Die Vorschau zeigt die nächsten Termine oder Zeiträume. Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt. Plane Abwesenheiten für einzelne Personen oder den gesamten Haushalt, prüfe die Neuplanung in einer Vorschau und lege fest, was mit überfälligen wiederkehrenden Aufgaben geschieht. Aufgaben wie Filter wechseln können sich eine feste Zeit nach der letzten Erledigung wiederholen.
 - **Vom Rezept zur Einkaufsliste:** Woche planen oder aus deinen Rezepten vorschlagen lassen, auch ohne KI, Portionen umrechnen, fehlende Zutaten auf die gemeinsame Liste. Rezepte aus Mela oder Mealie übernehmen, optional mit Mealie-Rezeptbildern.
 - **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer und 16 weitere Länder. Termine, die andere im Haushalt nicht sehen sollen, blendest du aus.
@@ -163,7 +165,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - **In deiner Währung:** 68 Währungen, aus Home Assistant übernommen oder selbst gewählt. Fahrzeuge rechnen auch in Meilen, Gallonen und mpg.
 - **Leicht eingerichtet:** Ein kurzer Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender. Danach führen dich die ersten Schritte auf der Startseite durch die gewählten Bereiche.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Zyklustagebuch, Nachrichten, verbundene Haushalte, Anzeigen am Bett, Haustiere mit Läufigkeit und Futtervorrat, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Stundenplan, Homeoffice, Zyklustagebuch, Nachrichten, verbundene Haushalte, Anzeigen am Bett, Haustiere mit Läufigkeit und Futtervorrat, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
 
 ## Gemacht für Home Assistant
 
@@ -201,7 +203,7 @@ Unter **Verwaltung → Einstellungen** richtet ihr euren Haushalt ein. Das Suchf
 3. Oben auf **Integration hinzufügen** klicken, oder **Einstellungen → Geräte & Dienste → Integration hinzufügen → Alltagshub**.
 4. Alltagshub in der Seitenleiste öffnen. Der Einrichtungsassistent startet von selbst. Oder zuerst den Demo-Haushalt ansehen.
 
-**Wandtablet:** Auf dem Tablet mit einem eigenen HA-Konto anmelden, Alltagshub öffnen und auf **Wandmodus** tippen. Für ein festes Wandtablet die Adresse mit `?wall=1` am Ende öffnen. Details stehen in der [Anleitung](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md#wandmodus). Unter **Einstellungen → Allgemein → Wandtablet** wählst du ein Profil für jedes Display. Im Wandmodus wechselst du die Person direkt neben dem Ausgang.
+**Wandtablet:** Auf dem Tablet mit einem eigenen HA-Konto anmelden, Alltagshub öffnen und auf **Wandmodus** tippen. Für ein festes Wandtablet den QR-Code aus **Einstellungen → Allgemein → Zugriff & Wandansicht → Wanddisplay → Auf dem Tablet öffnen** scannen. Details stehen in der [Anleitung](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md#wandmodus). Jedes Display kann eigene Karten, Personen und ein eigenes Aussehen haben. Im Wandmodus wechselst du die Person direkt neben dem Ausgang.
 
 <details><summary>Weitere Screenshots</summary>
 

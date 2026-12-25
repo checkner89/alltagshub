@@ -77,7 +77,7 @@ from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points,distribute_reward
 from .child_wallet import wallet_view,change_wallet
-from . import reward_devices,celebrations,household_actions,care,cycle,pets,todos,moving,links,messages
+from . import reward_devices,celebrations,household_actions,care,cycle,pets,timetable,todos,moving,links,messages
 from .tomorrow import tomorrow_view,apply_tomorrow
 from .year_review import year_review
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
@@ -89,14 +89,14 @@ from .private_records import require
 from .wall import PinGuard,check_pin,clean_pin,hash_pin
 from .wall_identity import WallSessions, wall_options, redact_calendar, kiosk_pin, append_wall_audit
 from .wall_background import BackgroundError,WallBackgrounds,used as used_backgrounds
-from .wall_actions import action_key, action_lookup, clean_secret, action_response, prune_secrets
+from .wall_actions import address_qr, action_key, action_lookup, clean_secret, action_response, prune_secrets
 from .importers import MAX_MEALIE,MAX_MEALIE_IMAGE,MAX_MEALIE_PHOTOS,add_recipes,clean_base_url,clean_token,mealie_image_path,mealie_recipe,shopping_rows
 from . import voice
 from .push_texts import push_language, push_date, tx
 from functools import partial
 from .entity import SIGNAL
 from .availability import blocked_days,busy_intervals
-from .planner import create_occurrence,assign_arrival,set_done_by,reschedule_slot,ensure_after,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
+from .planner import create_occurrence,assign_arrival,set_done_by,reschedule_slot,ensure_after,set_homeoffice,set_homeoffice_tasks,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR,Platform.BUTTON]
@@ -242,7 +242,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.91.0-beta.3')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.91.0-beta.4')
     hass.http.register_view(FrontendFilesView(files))
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -554,6 +554,8 @@ async def async_setup_entry(hass,entry):
     rt['cycle']=cycle_data; rt['cycle_store']=cycle_store; rt['cycle_lock']=cycle.Lock(); rt['todos']=todo_data; rt['todos_store']=todo_store
     rt['links']=links_data; rt['links_store']=links_store; rt['messages']=messages_data; rt['messages_store']=messages_store
     rt['wall_backgrounds']=WallBackgrounds(hass.config.path('alltagshub_media','wall'))
+    # The last confirmed school holidays survive a restart, so that lessons pause without opening the calendar first.
+    rt['school_breaks']=[{'start':x['start'],'end':x['end']} for x in timetable.free_of(data)['school']]
     hass.data[DOMAIN]=rt
     async def apply_change(mutate,source,with_media=False,guard=None,*,in_executor=False):
         """Single entry point for changes from HA (to-do lists, actions); same lock and storage as the panel."""
@@ -618,6 +620,23 @@ async def async_setup_entry(hass,entry):
                 rt['data']=updated
             publish_metrics(hass,rt)
     await refresh_week(dt_util.now())
+    async def refresh_free_days():
+        """School and public holidays for the timetables, once a day. Only the region chosen in the settings is sent."""
+        today=dt_util.now().date(); region=preferences(rt['data'])['holiday_region']; tried=rt.setdefault('free_tried',{})
+        for kind in timetable.wants_free(rt['data'],today):
+            key=(region,kind); last=tried.get(key)
+            if last and last[0]==today and (last[1] or monotonic()-last[2]<3600): continue
+            tried[key]=(today,False,monotonic())
+            try: found=await fetch_holidays(hass,{'region':region,'kind':kind,'consent':True},today)
+            except HOLIDAY_ERRORS: continue
+            tried[key]=(today,True,monotonic())
+            async with rt['lock']:
+                if hass.data.get(DOMAIN) is not rt: return
+                data=rt['data']; free=timetable.learn_free(data.get('free_days') or {},region,kind,found)
+                if free==data.get('free_days') or preferences(data)['holiday_region']!=region: continue
+                updated={**data,'free_days':free,'revision':data['revision']+1}; await store.async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
+                if kind=='school': rt['school_breaks']=[{'start':x['start'],'end':x['end']} for x in free['school']]
+    rt['free_tick']=refresh_free_days
     async def refresh_sources(now):
         if rt.get('sources_busy') or hass.data.get(DOMAIN) is not rt:return
         rt['sources_busy']=True
@@ -659,6 +678,7 @@ async def async_setup_entry(hass,entry):
                             rt['data']=updated
                             publish_metrics(hass,rt)
                             fire_changes(hass,before,updated,'device')
+            await refresh_free_days()
             if cfg['recalls_enabled'] and monotonic()-rt.get('feed_at',-21601)>=21600:
                 rt['feed_at']=monotonic()
                 region=cfg['recall_region']
@@ -808,6 +828,11 @@ async def async_setup_entry(hass,entry):
                     if listed: publish_metrics(hass,rt); fire_changes(hass,data,updated,'app')
                 for x in jobs:
                     lang=languages.get(x['to'],'en'); out.append((x['service'],*pets.message(x,lang,tx,partial(push_date,lang))))
+            if prefs['timetable_enabled'] and rt['data'].get('timetables'):
+                data=rt['data']; updated={**data,'timetables':deepcopy(data['timetables'])}; jobs=timetable.notices(updated,clock,services,timetable.free_of(data))
+                if updated['timetables']!=data['timetables']: await store.async_save(updated); rt['data']=updated
+                for x in jobs:
+                    lang=languages.get(x['to'],'en'); out.append((x['service'],*timetable.message(x,lang,tx,partial(push_date,lang))))
         for service,title,text in out: await care_push(hass,service,title,text)
     async def forget_account(event):
         """A deleted Home Assistant account takes its diary and its own lists along."""
@@ -1077,8 +1102,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.91.0-beta.3',require_admin=False)
-    start_url=URL+'/start.js?v=0.91.0-beta.3'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+'/panel.js?v=0.91.0-beta.4',require_admin=False)
+    start_url=URL+'/start.js?v=0.91.0-beta.4'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1316,7 +1341,7 @@ async def ws_change(hass,connection,msg):
     # Phones with little reception tick off without receiving the whole household each time.
     brief=action in ('shopping_add','shopping_toggle') and payload.get('brief') is True
     payload={k:v for k,v in payload.items() if k!='brief'}
-    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add',*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions,*vehicle_member_actions,*(x for x in pets.ACTIONS if x!='pet_triggers')) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add','homeoffice_set',*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions,*vehicle_member_actions,*(x for x in pets.ACTIONS if x!='pet_triggers'),*timetable.ACTIONS) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -1350,7 +1375,7 @@ async def ws_change(hass,connection,msg):
         try:
             protected=bool(data.get('settings',{}).get('password_hash'))
             unlocked=rt['access'].allowed(connection.user,payload.get('token'),protected)
-            if action in ('configure','password','reset','collection_config','archive_backlog','family_absence_add','overdue_recover') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
+            if action in ('configure','password','reset','collection_config','archive_backlog','family_absence_add','overdue_recover','homeoffice_tasks') and not unlocked: raise ValueError('Einstellungen sind gesperrt.')
             if action in organization_actions:
                 if action.startswith('inventory_') and not preferences(data)['maintenance_enabled']: raise ValueError('Maintenance disabled')
                 change_organization(data,payload,today,connection.user.name or '',now=dt_util.now())
@@ -1394,6 +1419,15 @@ async def ws_change(hass,connection,msg):
                     if not record: raise ValueError('Eintrag nicht gefunden.')
                     await hass.async_add_executor_job(pets.bring,data,source,record,now,payload.get('id') or '')
                 else: await hass.async_add_executor_job(partial(pets.change_pets,data,payload,now,names.get(person) or connection.user.name or '',person or '',names,preferences(data)['shopping_enabled'],profile['role'] in policy.RESTRICTED))
+            elif action in timetable.ACTIONS:
+                if not preferences(data)['timetable_enabled']: raise ValueError('Der Stundenplan ist deaktiviert.')
+                now=dt_util.now(); names=people_names(data); options={'user':connection.user.id,'person':person or '','people':set(names)}
+                if action=='timetable_family':
+                    ref=payload.get('ref'); record=private_hub.collection(rt['private_data'],'family').get(ref) if isinstance(ref,str) and preferences(data)['family_enabled'] else None
+                    # Only the owner may decide that others see these lessons from now on.
+                    if not record or record.get('owner')!=connection.user.id or payload.get('confirmation')!='SHARE_WITH_HOUSEHOLD': raise ValueError('Eintrag nicht gefunden.')
+                    await hass.async_add_executor_job(partial(timetable.from_family,data,record,now,zone=now.tzinfo,**options))
+                else: await hass.async_add_executor_job(partial(timetable.change_timetables,data,payload,now,child=profile['role'] in policy.RESTRICTED,**options))
             elif action in maintenance_actions:
                 if not preferences(data)['maintenance_enabled']: raise ValueError('Hauswartung ist deaktiviert.')
                 change_maintenance(data,payload,today,connection.user.name or '')
@@ -1524,6 +1558,10 @@ async def ws_change(hass,connection,msg):
                 await hass.async_add_executor_job(add_family_absence,data,payload.get('start'),payload.get('end'),today)
             elif action=='absence_add':
                 await hass.async_add_executor_job(add_absence,data,linked_person(hass,data,connection.user),payload.get('start'),payload.get('end'),today)
+            elif action=='homeoffice_set':
+                await hass.async_add_executor_job(set_homeoffice,data,payload,today,linked_person(hass,data,connection.user),connection.user.is_admin)
+            elif action=='homeoffice_tasks':
+                await hass.async_add_executor_job(set_homeoffice_tasks,data,payload.get('ids'),today)
             elif action=='task_add':
                 await hass.async_add_executor_job(add_task,data,payload.get('task'),today)
             elif action=='configure':
@@ -3058,7 +3096,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.91.0-beta.3')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.91.0-beta.4')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3079,7 +3117,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.91.0-beta.3','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.91.0-beta.4','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3125,7 +3163,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.91.0-beta.3 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.91.0-beta.4 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()
@@ -3139,6 +3177,19 @@ async def ws_product_lookup(hass,connection,msg):
             connection.send_error(msg['id'],'unauthorized','Module disabled'); return
         connection.send_result(msg['id'],result)
 
+HOLIDAY_ERRORS=(ValueError,TypeError,KeyError,OverflowError,ClientError,asyncio.TimeoutError)
+async def fetch_holidays(hass,payload,start):
+    """One bounded request for a region and a kind of free days. No household data leaves Home Assistant."""
+    endpoint,params=holiday_window(payload,start)
+    async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get('https://openholidaysapi.org/'+endpoint,params=params,headers={'Accept':'application/json','User-Agent':'Alltagshub/0.51 (https://github.com/checkner89/alltagshub)'},timeout=ClientTimeout(total=10),allow_redirects=False) as response:
+        if response.status!=200: raise ValueError('Holiday provider unavailable')
+        chunks=bytearray()
+        async for chunk in response.content.iter_chunked(8192):
+            chunks.extend(chunk)
+            if len(chunks)>524288: raise ValueError('Holiday response limit')
+        doc=await hass.async_add_executor_job(json.loads,chunks)
+        return await hass.async_add_executor_job(holiday_all,doc,payload['kind'])
+
 async def async_regional_holidays(hass,connection,msg,rt):
     payload=msg['payload']
     async with rt['lock']:
@@ -3146,7 +3197,7 @@ async def async_regional_holidays(hass,connection,msg,rt):
         try:
             today=dt_util.now().date()
             start=rolling_school_start(payload,today) if 'period' in payload else week_start(payload.get('week'),today)
-            endpoint,params=holiday_window(payload,start)
+            holiday_window(payload,start)
         except (ValueError,TypeError):
             connection.send_error(msg['id'],'invalid_input','Invalid holiday selection or missing consent'); return
         key=(payload['region'],payload['kind'],str(start.year))
@@ -3159,18 +3210,11 @@ async def async_regional_holidays(hass,connection,msg,rt):
         if not cache.acquire(key,connection.user.id,now):
             connection.send_error(msg['id'],'busy','Holiday lookup busy; retry shortly');return
     try:
-        async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client, client.get('https://openholidaysapi.org/'+endpoint,params=params,headers={'Accept':'application/json','User-Agent':'Alltagshub/0.51 (https://github.com/checkner89/alltagshub)'},timeout=ClientTimeout(total=10),allow_redirects=False) as response:
-            if response.status!=200: raise ValueError('Holiday provider unavailable')
-            chunks=bytearray()
-            async for chunk in response.content.iter_chunked(8192):
-                chunks.extend(chunk)
-                if len(chunks)>524288: raise ValueError('Holiday response limit')
-            doc=await hass.async_add_executor_job(json.loads,chunks)
-            rows=await hass.async_add_executor_job(holiday_all,doc,payload['kind'])
+        rows=await fetch_holidays(hass,payload,start)
         cache.put(key,rows,monotonic())
         # Public school-break dates (no household data) let lesson reminders pause on confirmed break days.
         if payload['kind']=='school': rt['school_breaks']=[{'start':r['start'],'end':r['end']} for r in rows if isinstance(r,dict)][:200]
-    except (ValueError,TypeError,KeyError,OverflowError,ClientError,asyncio.TimeoutError):
+    except HOLIDAY_ERRORS:
         connection.send_error(msg['id'],'unavailable','Regional holidays unavailable');return
     finally:
         cache.release(key)
@@ -3571,6 +3615,12 @@ async def ws_wall(hass,connection,msg):
             connection.send_result(msg['id'],{'ok':True,**response}); return
         except PermissionError: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
         except (ValueError,TypeError,KeyError): connection.send_error(msg['id'],'invalid_input','Geschützte Aktion nicht verfügbar.'); return
+    if action=='address_qr':
+        # The address of a display as a picture, so that nobody has to type it on the tablet.
+        if not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+        try: qr=await hass.async_add_executor_job(address_qr,p.get('url'))
+        except ValueError: connection.send_error(msg['id'],'invalid_input','Ungültige Adresse.'); return
+        connection.send_result(msg['id'],{'qr':qr}); return
     if action in ('background_list','background_read','background_add','background_delete'):
         store=rt['wall_backgrounds']
         try:

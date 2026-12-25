@@ -126,6 +126,9 @@
       },
       "essensplan": {
         "name": "Alltagshub Plan posiłków"
+      },
+      "stundenplan": {
+        "name": "{plan}: plan lekcji"
       }
     },
     "button": {

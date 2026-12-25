@@ -126,6 +126,9 @@
       },
       "essensplan": {
         "name": "Alltagshub Piano pasti"
+      },
+      "stundenplan": {
+        "name": "{plan}: orario"
       }
     },
     "button": {

@@ -2,6 +2,41 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.4
+
+The fourth pre-release brings a timetable for school and university, days at home that count when tasks are shared out, and a wall display you set up in a few steps.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5 and your timetables stay. But if you save the settings in 0.90.5, days at home entered per week and the choice of tasks for people at home are lost.
+
+### New
+
+- **Timetable:** A page of its own for school, training and university. Alternating weeks, cancelled and changed lessons, days off and what to pack. A table or a calendar file can be brought in (#234).
+- **Tests and exams:** Enter what is coming up. The study plan spreads the material over the days before, and grades give an average per subject, weighted by ECTS for university.
+- **Timetable everywhere:** A widget for the start page, a view for children, a card on the wall display, a calendar in Home Assistant and reminders on the phone. You decide who sees what.
+- **Working from home:** Everybody has usual days or sets them new every week. Single days change with a tap. You choose which tasks go first to whoever works from home.
+- **Setting up a wall display:** Choose what the display is for, and it is ready. After that there are five clear areas with a picture of your display, and the tablet opens it with a QR code.
+- **New cards on the wall display:** Timetable, waste collection, note, countdown and devices, which you can switch with a tap if you like.
+- **Morning and evening:** The wall display shows other cards at certain times.
+
+### Improved
+
+- **Wall display:** Calm surfaces, finished tasks in one line, and full cards say how much is left.
+- **Picture frame:** You pick the photo folder instead of typing an address. You decide how long a photo stays and can start with photos right away.
+- **Dimmer at night:** Start, end and brightness are up to you.
+- **Spritmonitor:** The connection is now under Settings, Integrations. The vehicle page takes you there as long as nothing is connected.
+
+### Fixed
+
+- **Wall display:** The chosen position for the clock and details is visible in the current look, too.
+- **Settings:** The search jumps to the start of a long page instead of its middle.
+
+### Under the hood
+
+- New tests for timetable, working from home and wall display, also against a real Home Assistant. Every page test now checks that no left-overs from the code appear in the text.
+- The way back to 0.90.5 was checked with a copy of the test data.
+
 ## 0.91.0-beta.3
 
 The third pre-release makes the pages of the new look agree with each other: the same head everywhere, short number lines and rows instead of scattered buttons.

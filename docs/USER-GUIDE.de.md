@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -66,9 +66,8 @@ Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wäh
 ## Aufgaben, Wanddisplay und Kalender
 
 - **Rückgängig** öffnet die gerade abgehakte Aufgabe wieder. Bei Wiederholung ab Erledigung kann der nächste Termin sofort erscheinen.
-- Schalte im Wandprofil Uhrzeit, Datum und Jahreszeiten einzeln ein. Die animierten Symbole erscheinen nur bei ausreichend Platz und ohne Nachtmodus, E-Ink, hohen Kontrast oder reduzierte Bewegung.
+- Schalte beim Wanddisplay unter **Inhalt → Oben am Rand** Uhrzeit, Datum und Jahreszeiten einzeln ein. Die animierten Symbole erscheinen nur bei ausreichend Platz und ohne Nachtmodus, E-Ink, hohen Kontrast oder reduzierte Bewegung.
 - Wähle unter **Einstellungen → Allgemein → Termine & Erinnerungen → Kalender** ein deutsches Bundesland oder ein weiteres Land. OpenHolidays liefert je nach Land unterschiedliche Daten. Landesweite Abfragen können mehrere Regionen enthalten. Prüfe Termine vor der Übernahme in die Schulplanung.
-- Beim App-Wechsel bleibt der Spritmonitor-Token während der offenen Fahrzeugsitzung im Arbeitsspeicher. Beim Neuladen musst du ungespeicherte Eingaben erneut eingeben.
 
 ## Haushalt und Gerät einrichten
 
@@ -352,6 +351,21 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 **Automatisch erledigt:** Erledigt ein verknüpftes Gerät eine Aufgabe, steht in der Aufgabe „Automatisch erledigt durch …“ mit dem Gerätenamen. Pro Termin passiert das nur einmal; mit dem Haken nimmst du es zurück.
 
 **Planung & Organisation:** In der Karte eines Haushaltsmitglieds kann jede Person freiwillig eintragen, wie viele Minuten pro Woche sie mit Planen und Organisieren verbringt, etwa Termine abstimmen oder an Geburtstage denken. Die Statistik zeigt diese Zeit getrennt neben den geplanten Aufgaben. Es gibt keine Rangliste und keine Bewertung.
+
+### Homeoffice
+
+Wer zu Hause arbeitet, kann nebenbei die Wäsche anstellen oder ein Paket annehmen. Schalte unter **Einstellungen → Allgemein → Haushalt → Module** das **Homeoffice** ein. Habt ihr schon feste Homeoffice-Tage eingetragen, ist es von Anfang an da. Du findest die Seite im Menü unter **Homeoffice**.
+
+- **Immer gleich:** Wähle unter **Feste Tage → Ändern** die Wochentage, zum Beispiel Dienstag und Donnerstag.
+- **Jede Woche neu:** Wechseln deine Tage, tippst du sie jede Woche an. Auf Wunsch fragt dich Alltagshub sonntags nach der nächsten Woche. Dafür braucht die Person unter **Mitglieder → Erinnerungen** ein Handy.
+- **Einzelne Tage ändern:** Tippe in der Wochenansicht auf einen Tag. Das gilt nur für diese Woche, und deine festen Tage bleiben. **Wie immer** holt sie zurück. Du kannst bis zu 26 Wochen vorausplanen, vergangene Tage lassen sich nicht mehr ändern.
+- **Welche Aufgaben ins Homeoffice gehören:** Unter **Zuerst ins Homeoffice → Aufgaben auswählen** hakst du sie an. Dasselbe geht bei jeder Aufgabe in den Planungsregeln. Diese Aufgaben bekommt, wer an dem Tag zu Hause arbeitet. Die übrigen gleichen aus, damit es fair bleibt. Ist niemand zu Hause, wird verteilt wie sonst.
+- **Feste Zuständigkeit:** Gehört eine Aufgabe fest zu einer Person, landet sie möglichst auf einem ihrer Tage zu Hause.
+- **Wer darf was?** Jede Person ändert ihre eigenen Tage. Administratoren ändern alle Tage und wählen die Aufgaben.
+
+Nach einer Änderung verteilt Alltagshub die offenen Aufgaben der betroffenen Woche neu. Erledigtes bleibt, wie es ist. Auf der Startseite und am Wanddisplay steht bei der Person **Homeoffice**, wenn sie heute zu Hause arbeitet.
+
+![Homeoffice mit einer abweichenden Woche](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-homeoffice.png)
 
 ### Eigene To-do-Listen
 
@@ -659,14 +673,14 @@ Schalte unter **Einstellungen → Allgemein → Haushalt → Module & Zeiterfass
 - **Finanzen:** Ist das Finanzmodul an, kannst du pro Fahrzeug **Tankungen auch im Finanzbuch buchen** einschalten. Beim Erfassen wählst du dann eines deiner Finanzbücher; die Tankung wird dort als Ausgabe mit der Kategorie Auto gebucht.
 - **Rechte:** Alle Haushaltsmitglieder können Tankungen erfassen und Wartungen als erledigt markieren. Fahrzeuge anlegen, Einträge bearbeiten und löschen dürfen Administratoren.
 
-**Spritmonitor (optional):** Unter dem Fahrzeug öffnet **Spritmonitor** die Verbindung. Die App-ID ist hinterlegt, du brauchst nur deinen persönlichen Token:
+**Spritmonitor (optional):** Du verbindest es einmal unter **Einstellungen → Integrationen → Spritmonitor**. Solange nichts verbunden ist, führt dich auf der Fahrzeugseite **In den Einstellungen verbinden** dorthin. Die App-ID ist hinterlegt, du brauchst nur deinen persönlichen Token:
 
 1. Öffne bei Spritmonitor [Passwort ändern](https://www.spritmonitor.de/en/my_account/change_password.html) und melde dich an.
 2. Erstelle dort einen persönlichen Token, auch Bearer-Token genannt, und kopiere ihn. Dein Passwort musst du nicht ändern.
 3. Füge den Token in Alltagshub ein, bestätige den Hinweis und tippe auf **Verbinden**.
-4. Wähle dein Auto und den Tank in der Liste und tippe auf **Verknüpfen**. Eine Fahrzeug-ID musst du nicht suchen.
+4. Wähle für jedes deiner Fahrzeuge sein Gegenstück aus der Liste. Eine Fahrzeug-ID musst du nicht suchen.
 
-Der Token wird nur in Home Assistant gespeichert, nicht in Sicherungen. **Jetzt abgleichen** holt bis zu 500 Tankungen von Spritmonitor und schickt neue Tankungen aus Alltagshub dorthin. Doppelte Einträge entstehen nicht, auch nicht bei Wiederholungen. Änderungen und Löschungen werden nicht abgeglichen.
+Der Token wird nur in Home Assistant gespeichert, nicht in Sicherungen. **Jetzt abgleichen** beim Fahrzeug holt bis zu 500 Tankungen von Spritmonitor und schickt neue Tankungen aus Alltagshub dorthin. Doppelte Einträge entstehen nicht, auch nicht bei Wiederholungen. Änderungen und Löschungen werden nicht abgeglichen.
 
 ## 8. Erinnerungen und Benachrichtigungen
 
@@ -821,6 +835,53 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 **Termin aus Text:** Mit „Termin aus Text“ fügst du eine Nachricht ein, etwa aus einer Schul-E-Mail. Alltagshub liest Titel, Datum und Uhrzeit nur im Browser aus und öffnet einen Entwurf, den du prüfst und speicherst. Fehlt die Uhrzeit oder stehen mehrere Daten im Text, steht das als Hinweis über dem Entwurf. Ohne Speichern wird nichts angelegt.
 
 **Vorbereitung als Aufgabe:** Beim Bearbeiten eines Termins legt „Vorbereitung als Aufgabe anlegen“ nach Bestätigung eine gemeinsame Aufgabe „Vorbereiten: …“ für den Vortag an. Der Titel wird dabei für den Haushalt sichtbar, Notizen bleiben privat. Gibt es die Aufgabe schon, wird keine zweite angelegt.
+
+### Stundenplan
+
+Für Schule, Ausbildung und Studium: wer wann Unterricht hat, was ausfällt, was mitkommt und was für die nächste Klausur zu lernen ist. Schalte unter **Einstellungen → Allgemein → Haushalt → Module** den **Stundenplan** ein und öffne danach die Seite **Stundenplan** im Menü.
+
+![Stundenplan einer Woche](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-timetable.png)
+
+**Plan anlegen**
+
+1. Tippe auf **+ Stundenplan** und wähle **Schule oder Ausbildung** oder **Studium**.
+2. Wähle, für wen der Plan ist, und trage ein, ab wann er gilt. Mit einem Enddatum kann der Plan für das nächste Halbjahr schon bereitliegen.
+3. Stelle Wochentage und Zeiten ein. Wechselnde Wochen gibt es im Rhythmus von zwei (A und B), drei oder vier Wochen.
+4. Unter **⋯ → Stunden eintragen** wählst du ein Fach und tippst auf die Stunden. Farbe, Raum, Lehrkraft und alles, was an dem Tag mitkommt, gehören zum Fach.
+
+Du hast den Plan schon? **⋯ → Tabelle einfügen** liest eine kopierte Tabelle aus Excel, Numbers oder einer Webseite. **⋯ → Kalenderdatei übernehmen** liest eine .ics-Datei, wie sie viele Hochschulen anbieten. Beides geschieht nur auf deinem Gerät. **⋯ → Plan kopieren** hilft beim nächsten Halbjahr oder für ein Geschwisterkind, **⋯ → Drucken** bringt ihn auf Papier. Wiederkehrender Unterricht aus einem Familienbereich lässt sich ebenfalls übernehmen.
+
+**Einzelne Tage**
+
+Tippe in der Woche auf eine Stunde oder auf **+ Änderung**: Die Stunde fällt aus, Raum oder Lehrkraft sind anders, der ganze Tag ist frei oder es steht etwas Besonderes an, etwa ein Wandertag. Der normale Plan bleibt dabei, wie er ist. Schulferien und Feiertage kommen auf Wunsch von selbst, sobald unter **Kalender** eure Region steht.
+
+**Klassenarbeiten, Klausuren und Hausaufgaben**
+
+Unter **Arbeiten & Lernen** trägst du ein, was ansteht: Klassenarbeit, Test, mündliche Prüfung, Referat, Hausaufgabe oder Abgabe. Im Studium heißt der Bereich **Klausuren & Lernen**.
+
+![Klassenarbeit mit Lernplan](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-timetable-tests.png)
+
+- **Lernplan:** Schreib auf, was drankommt, ein Thema pro Zeile. Alltagshub verteilt den Stoff auf die Tage davor. Du bestimmst Lerntage, Minuten je Schritt und ob am letzten Tag alles wiederholt wird. Jeder Schritt lässt sich verschieben und abhaken.
+- **Noten:** Trage Note oder Punkte ein und wie viel sie zählen. Alltagshub rechnet den Schnitt je Fach. Die Noten sehen nur die Person, für die der Plan ist, und wer ihn angelegt hat, solange du nichts anderes einstellst. Am Wanddisplay stehen sie nie.
+
+**Studium**
+
+Ein Studienplan hat Kurse statt Fächer, mit Art der Veranstaltung, ECTS und Link zum Online-Raum. Unter **Noten** siehst du die geschafften ECTS bis zum Abschluss und den nach ECTS gewichteten Schnitt. Die vorlesungsfreie Zeit trägst du als freie Tage ein.
+
+![Studium mit Klausur und Abgabe](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-timetable-study.png)
+
+**Sichtbarkeit und Erinnerungen**
+
+Alles Weitere steht unter **⋯ → Angaben, Sichtbarkeit und Erinnerungen**:
+
+- **Was zu sehen ist:** Uhrzeiten, Räume, Lehrkräfte und Pausen einzeln.
+- **Wer den Plan sieht:** alle im Haushalt oder nur bestimmte Personen. Pläne für alle können am Wanddisplay erscheinen und als Kalender in Home Assistant stehen, zum Beispiel für Automationen. Diesen Kalender sehen alle Konten in Home Assistant.
+- **Kinder:** Ein Konto mit der Rolle Kind sieht den eigenen Plan in seiner Ansicht. Wenn du es erlaubst, trägt es Ausfälle, Hausaufgaben und Arbeiten selbst ein.
+- **Erinnerungen aufs Handy:** am Abend vorher mit Beginn, Ende und was mitkommt, bei Änderungen, vor Arbeiten und wenn laut Lernplan etwas dran ist.
+
+Für die Startseite gibt es das Widget **Stundenplan**. **Morgen im Blick** nennt den Unterrichtsbeginn und was in die Tasche muss.
+
+![Ein Schultag auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-timetable-phone.png)
 
 ### Haustiere
 
@@ -1012,7 +1073,7 @@ Ab 0.91.0-beta.1 kannst du ein ruhigeres Design ausprobieren. Ausgeschaltet ist 
 - **Finanzen:** Oben siehst du, was bis Monatsende bleibt. Budgets und Haushaltsbuch folgen, der Rest liegt in Zeilen zum Aufklappen. Bearbeiten und Löschen stehen hinter den drei Punkten.
 - **Kinderansicht:** Ein Baumhaus in den Farben des gewählten Kinderdesigns, die nächste Aufgabe groß darunter und danach die übrigen.
 
-Das Wanddisplay und die Anzeige im Zimmer sehen vorerst aus wie bisher. Auf einem quer gehaltenen Handy stehen Uhrzeit, Datum, Anzeige und Person dort in einer Zeile, damit mehr Platz für Aufgaben und Termine bleibt.
+Auch das Wanddisplay hat im neuen Design ruhige Flächen ohne Rahmen. Auf einem quer gehaltenen Handy stehen Uhrzeit, Datum, Anzeige und Person dort in einer Zeile, damit mehr Platz für Aufgaben und Termine bleibt.
 
 ![Heute im neuen Design](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-today.png)
 
@@ -1052,29 +1113,46 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 ![Wandmodus mit Beispieldaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall.png)
 
-**Starten:** Auf einem Tablet auf der Startseite **Wandmodus** antippen oder **Einstellungen → Wanddisplay → Wandmodus starten** öffnen. Der Browser wechselt in den Vollbildmodus und hält den Bildschirm an, wo er das unterstützt. Für ein festes Wandtablet die Alltagshub-Adresse mit `?wall=1` am Ende öffnen, zum Beispiel `http://homeassistant.local:8123/haushalt_planer?wall=1`. Dann startet der Wandmodus nach jedem Neuladen von selbst.
+**Starten:** Auf einem Tablet auf der Startseite **Wandmodus** antippen oder in den Einstellungen beim Display auf **Hier starten**. Der Browser wechselt in den Vollbildmodus und hält den Bildschirm an, wo er das unterstützt. Für ein festes Wandtablet zeigt **Auf dem Tablet öffnen** einen QR-Code. Mit dieser Adresse startet das Display nach jedem Neuladen von selbst.
 
-**Fotorahmen:** Unter **Einstellungen → Wanddisplay** festlegen, nach wie vielen Minuten ohne Berührung der Fotorahmen startet (oder nie), und einen Ordner aus **Medien** in Home Assistant eintragen, zum Beispiel `media-source://media_source/local/fotos` für den Ordner `fotos` in den lokalen Medien. Die Fotos wechseln alle 20 Sekunden, darüber stehen Uhr und offene Aufgaben. Eine Berührung führt zurück zur Tagesansicht. Ohne Ordner zeigt der Bildschirmschoner die Uhr.
+**Erledigtes macht Platz:** Abgehakte Aufgaben rücken bei jeder Person in eine Zeile, zum Beispiel **3 erledigt**. Ein Tipp darauf zeigt sie wieder. Passt eine Karte nicht ganz auf den Bildschirm, steht am Ende, wie viel noch kommt, und ein Tipp öffnet den Rest.
+
+**Displays einrichten**
+
+Öffne **Einstellungen → Allgemein → Zugriff & Wandansicht → Wanddisplay**. Dort steht für jedes Display eine Zeile mit einem kleinen Bild davon.
+
+1. Tippe auf **Neues Display** und wähle, wofür es ist: **Familie**, **Küche**, **Kalender**, **Bilderrahmen**, **Kinder** oder **Am Bett**. Danach ist es fertig eingerichtet, und du kannst alles ändern.
+2. Speichere und öffne **Auf dem Tablet öffnen**. Melde dich am Tablet bei Home Assistant an und scanne den Code mit der Kamera.
+
+![Vorlagen für ein neues Display](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-setup-new.png)
+
+**Standard** ist das Display ohne eigenen Namen. Was du bei einem anderen Display nicht änderst, folgt dem Standard. Mit **Wie beim Standard** nimmst du eigene Werte zurück. Umbenennen, kopieren und entfernen stehen hinter den drei Punkten. Jedes Display hat fünf Bereiche:
+
+![Ein Display mit seinen fünf Bereichen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-setup.png)
+
+- **Inhalt:** welche Karten erscheinen, für welche Personen und welche Kalender. Neu sind **Stundenplan**, **Müllabfuhr**, **Notiz**, **Countdown** und **Geräte**. Bei den Geräten zeigst du zum Beispiel Licht und Temperatur und schaltest sie auf Wunsch mit einem Tipp. Es gelten die Rechte des Kontos auf dem Tablet. Unter **Morgens und abends** wechseln die Karten mit der Tageszeit, etwa Stundenplan und Aufgaben vor der Schule.
+- **Aussehen:** Hintergrund, Größe der Uhr, Textgröße, Schrift, Aufteilung und Abstände. Dazu alles, was das Sehen und Tippen leichter macht.
+- **Ruhe und Nacht:** wann der Bildschirmschoner kommt, was er zeigt und wann es dunkler wird.
+- **Sperre:** wer Termine sieht und ob sich Personen mit ihrer PIN anmelden.
+- **Auf dem Tablet öffnen:** QR-Code und Adresse für dieses Display.
+
+Kindersperre, persönliche PINs und die Klingel für den Hilferuf gelten überall. Sie stehen unter **Für alle Displays**.
+
+![Display für die Küche](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-editor.png)
+
+**Bilderrahmen:** Unter **Ruhe und Nacht** legst du fest, nach wie vielen Minuten ohne Berührung der Bildschirmschoner startet. Den Fotoordner wählst du aus den **Medien** in Home Assistant, ohne eine Adresse einzutippen. Du bestimmst, wie lange ein Foto bleibt, was dabeisteht und wo. Mit **Gleich als Bilderrahmen starten** zeigt das Display zuerst Fotos. Eine Berührung führt zur Tagesansicht. Ohne Ordner erscheint die Uhr.
 
 ![Fotorahmen mit Beispielbild](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-photo.png)
 
-**Nachts** (22 bis 6 Uhr) wird die Anzeige dunkler. Das lässt sich unter **Nachts dunkler** ausschalten.
-
-**Wanddisplay-Profile**
-
-1. Öffne **Einstellungen → Allgemein → Zugriff & Wandansicht → Wanddisplay**. Unter **Standard für alle Geräte** legst du die gemeinsamen Vorgaben fest. Wähle dort auch die Wetterentität für bis zu vier Tage Vorhersage.
-2. Wähle oben ein Profil oder **+ Profil**. Gib dem Display einen Namen, zum Beispiel Küche.
-3. Unter **Inhalte** wählst du Aufgaben, Personen, Kalender und Widgets. Darüber steht das Display als verkleinertes Bild mit den Inhalten deines Haushalts. Tippe darauf oder auf **Live anpassen**, um es direkt zu gestalten.
-4. Über **Bildschirmschoner** und **Datenschutz & Bedienhilfen** kannst du für dieses Display eigene Vorgaben verwenden. Die Kontoberechtigungen bleiben gleich.
-5. Speichere die Änderungen. Wähle das Profil erneut und starte es oder hänge den angezeigten Zusatz `?wall=1&wall_profile=…` an die Alltagshub-Adresse an. Mit `?wall=1` gelten die gemeinsamen Vorgaben.
+**Nachts** wird die Anzeige dunkler, von Anfang an zwischen 22 und 6 Uhr. Uhrzeiten und Helligkeit änderst du unter **Ruhe und Nacht**.
 
 **Display live gestalten**
 
-Der Editor zeigt das echte Wanddisplay, so wie es am Tablet aussieht. Aufgaben werden dabei nicht abgehakt und nichts startet versehentlich.
+Tippe beim Display auf **Gestalten** oder auf das kleine Bild. Der Editor zeigt das echte Wanddisplay, so wie es am Tablet aussieht. Aufgaben werden dabei nicht abgehakt und nichts startet versehentlich.
 
 - **Verschieben:** Ziehe eine Karte mit Finger oder Maus an ihren Platz. Das geht innerhalb der Seitenspalte und zwischen Seitenspalte und Hauptbereich. Ziehst du die Aufgaben auf die andere Seite, tauschen beide Bereiche.
 - **Größe und Breite:** Tippe eine Karte an und wähle **Klein**, **Normal** oder **Groß**. Die Breite der Seitenspalte stellst du an der Trennlinie ein.
-- **Inhalte:** Unter **Inhalte** schaltest du Karten ein und aus. Neben Terminen, Essen, Einkauf und Wetter gibt es Hubits und Wochenziel, Missionen, überfällige Aufgaben, Aufgaben ohne Zuständigkeit, Vorräte, Hauswartung und Projekte. Karten ausgeschalteter Module stehen darunter als Hinweis.
+- **Inhalte:** Unter **Inhalte** schaltest du Karten ein und aus. Neben Terminen, Essen, Einkauf und Wetter gibt es Stundenplan, Müllabfuhr, Notiz, Countdown, Geräte, Hubits und Wochenziel, Missionen, überfällige Aufgaben, Aufgaben ohne Zuständigkeit, Vorräte, Hauswartung und Projekte. Karten ausgeschalteter Module stehen darunter als Hinweis.
 - **Ansicht:** Prüfe Quer- und Hochformat. Passt nicht alles auf einen Blick, sagt der Editor das.
 - **Tastatur:** Wähle eine Karte mit Tab. Pfeiltasten verschieben, Plus und Minus ändern die Größe, Entf blendet aus.
 - **Zurück:** **Rückgängig** nimmt den letzten Schritt zurück, **Anordnung zurücksetzen** stellt die Standardanordnung her und behält Inhalte und Personen.
@@ -1083,13 +1161,11 @@ Der Editor zeigt das echte Wanddisplay, so wie es am Tablet aussieht. Aufgaben w
 
 **Fertig** schließt den Editor. Gespeichert wird erst mit den Einstellungen. Der Fortschritt einzelner Personen erscheint nur in Prozent und nur, wenn die Person dem Teilen im eigenen Profil zugestimmt hat.
 
-![Profil für die Küche bearbeiten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-editor.png)
-
 **Profilbilder der Mitglieder:** Unter **Einstellungen → Mitglieder** je Haushaltsperson eine JPEG-, PNG- oder WebP-Datei bis 10 MB auswählen oder ein vorhandenes Bild entfernen. Der Browser verkleinert das Foto auf 128×128 Pixel, der Server prüft es und speichert es ohne Metadaten neu. Wie gewohnt den Einstellungsentwurf speichern oder verwerfen. Die Bilder erscheinen als runde Avatare im Wandmodus und in der Mitgliederübersicht, sind für berechtigte Haushaltsansichten sichtbar und in der Haushaltssicherung enthalten. Verknüpfte lokale HA-Personenbilder oder Initialen dienen als Fallback. Eingeschränkte Konten können keine Haushaltsprofile bearbeiten.
 
 **Nur Kalender**
 
-Das Display kann auch nur einen Familienkalender zeigen, zum Beispiel im Flur. Öffne **Live anpassen** und wähle unter **Ansicht** den Punkt **Nur Kalender**.
+Das Display kann auch nur einen Familienkalender zeigen, zum Beispiel im Flur. Wähle die Vorlage **Kalender** oder bei einem Display unter **Inhalt** den Punkt **Nur Kalender**. Zeitraum und Aufteilung stehen gleich darunter, die Zuordnung der Kalender unter **Gestalten**.
 
 - **Zeitraum:** Tag, Woche oder Monat. Am Display wechselst du jederzeit. Nach drei Minuten ohne Berührung erscheint wieder die eingestellte Ansicht mit dem heutigen Tag.
 - **Aufteilung:** **Nach Personen** gibt jeder Person eine eigene Spalte oder Zeile. **Gemeinsam** zeigt alles in einem Zeitplan.
@@ -1101,15 +1177,15 @@ Das Display kann auch nur einen Familienkalender zeigen, zum Beispiel im Flur. �
 
 ![Ein Tag nach Personen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-calendar-day.png)
 
-Jedes Profil kann eine eigene Ansicht haben: in der Küche Karten, im Flur nur der Kalender.
+Jedes Display kann eine eigene Ansicht haben: in der Küche Karten, im Flur nur der Kalender.
 
 **Hintergrund: Motiv oder eigenes Bild**
 
-Unter **Einstellungen → Allgemein → Zugriff & Wandansicht → Wanddisplay → Hintergrund** gibt es unter **Motiv von Alltagshub** sechs fertige Landschaften: Hügel, Berge, Meer, Wald, Abendrot und Winter. Du musst nichts hochladen. Im dunklen Design zeigt das Display das Motiv bei Nacht.
+Beim Display gibt es unter **Aussehen → Hintergrund** mit **Motiv von Alltagshub** sechs fertige Landschaften: Hügel, Berge, Meer, Wald, Abendrot und Winter. Du musst nichts hochladen. Im dunklen Design zeigt das Display das Motiv bei Nacht.
 
 ![Motive für das Wanddisplay](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-scenes.png)
 
-Für ein Foto wählst du **Eigenes Bild** und lädst es hoch. **Bild abschwächen** macht es ruhiger, damit die Karten gut lesbar bleiben. Ein Profil kann ein eigenes Bild haben oder dem Standard folgen.
+Für ein Foto wählst du **Eigenes Bild** und lädst es hoch. **Bild abschwächen** macht es ruhiger, damit die Karten gut lesbar bleiben. Jedes Display kann ein eigenes Bild haben oder dem Standard folgen.
 
 ![Eigenes Hintergrundbild](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-background.png)
 
@@ -1118,44 +1194,46 @@ Für ein Foto wählst du **Eigenes Bild** und lädst es hoch. **Bild abschwäche
 - Bei hohem Kontrast und E-Ink erscheint kein Bild.
 - Die Bilder sind nicht in der Alltagshub-Sicherung enthalten. Eine Sicherung von Home Assistant enthält sie.
 
-**Profil am Display wechseln:** Gibt es mehrere Profile, steht oben rechts direkt neben dem Ausgang die Auswahl **Anzeige**. Sie legt fest, welchen Aufbau dieses Display zeigt. **Standard** ist der Aufbau ohne eigenes Profil. Mit der Person daneben hat die Auswahl nichts zu tun. Zeigt das neue Profil mehr als das aktuelle, etwa normal statt diskret, fragt das Display nach der Wand-PIN, sofern eine gesetzt ist. Unter **Einstellungen → Wanddisplay → Profil direkt am Display wechseln** schaltest du die Auswahl aus.
+**Am Display wechseln:** Gibt es mehrere Displays, steht oben rechts direkt neben dem Ausgang die Auswahl **Anzeige**. Sie legt fest, welchen Aufbau dieses Display zeigt. **Standard** ist der Aufbau ohne eigenen Namen. Mit der Person daneben hat die Auswahl nichts zu tun. Zeigt die neue Anzeige mehr als die aktuelle, etwa normal statt diskret, fragt das Display nach der Wand-PIN, sofern eine gesetzt ist. Unter **Für alle Displays → Zwischen den Displays wechseln** schaltest du die Auswahl aus.
 
-**Bildschirmschoner & Schnellaktionen:** In den regulären Einstellungen unter Wanddisplay Fotos, ein Video aus HA-Medien, eine Kamera, eine sandbox-geschützte HTTPS-Webseite oder nur Uhr und Widgets auswählen. Die Kamera nutzt den nativen HA-Player, sofern geladen, oder einen lokalen MJPEG-Stream; bei reduzierter Bewegung oder einem Streamfehler bleiben Standbilder möglich. Mediengröße, Einpassung, eine von neun Overlay-Positionen und sichtbare Widgets festlegen. Je Wandprofil sind abweichende Optionen möglich. Externe Seiten müssen die Einbettung erlauben; eine leere Anzeige kann jederzeit durch Antippen verlassen werden. Bis zu acht benannte Buttons für öffentliche Haushaltsinformationen, Notfallkontakte, Babysitter-Hinweise, HTTPS-Links, eine vorhandene HA-Bildentität (`image.*`) mit Gäste-WLAN-QR-Code, selbst erzeugte QR-Codes oder geschützte Notizen hinzufügen. Bei aktiver Kindersperre sind externe Links nur zur Ansicht verfügbar. Die Einstellungen erscheinen nie auf dem Wanddisplay selbst.
+**Bildschirmschoner:** Unter **Ruhe und Nacht** wählst du Fotos, ein Video aus HA-Medien, eine Kamera, eine sandbox-geschützte HTTPS-Webseite oder nur die Uhr. Die Kamera nutzt den nativen HA-Player, sofern geladen, oder einen lokalen MJPEG-Stream; bei reduzierter Bewegung oder einem Streamfehler bleiben Standbilder möglich. Bildgröße, Ausschnitt, eine von neun Positionen für die Angaben und was dabeisteht, legst du dort ebenfalls fest, für jedes Display einzeln. Externe Seiten müssen die Einbettung erlauben; eine leere Anzeige kann jederzeit durch Antippen verlassen werden. Die Einstellungen erscheinen nie auf dem Wanddisplay selbst.
 
-**Geschützte Inhalte:** Zuerst eine Wand-PIN setzen, dann unter „Bildschirmschoner & Schnellaktionen“ einen Button „Geschützte Notiz“ oder „Gäste-WLAN QR-Code erstellen“ hinzufügen und die allgemeinen Einstellungen speichern. Anschließend den Button in den regulären Einstellungen erneut öffnen und als HA-Administrator den geschützten Text bzw. den WLAN-Namen und das Passwort separat hinterlegen. Bestehende Geheimnisse werden nicht erneut in das Einstellungsformular geladen. Auf dem Wall Display ist zum Anzeigen die PIN erforderlich; geschützte Notizen erfordern zusätzlich ein HA-Administratorkonto. Nach 60 Sekunden, Schließen oder Verlassen des Modus wird der Inhalt ausgeblendet. QR-Codes entstehen lokal, ohne externen QR-Dienst. Zugangsdaten und private Texte werden in der lokalen HA-Speicherung hinterlegt, nicht in gewöhnliche Alltagshub-Datenansichten oder Haushaltsexporte übernommen; nach Wiederherstellung eines Haushaltsexports müssen sie erneut hinterlegt werden. Systembackups von Home Assistant können die lokale Speicherung enthalten. Die PIN ist kein Ersatz für die HA-Kontoberechtigungen. Öffentliche Buttons sowie Button-Titel bleiben sichtbar; keine Geheimnisse dort eintragen.
+**Eigene Knöpfe:** Unter **Inhalt → Eigene Knöpfe** bis zu acht benannte Buttons für öffentliche Haushaltsinformationen, Notfallkontakte, Babysitter-Hinweise, HTTPS-Links, eine vorhandene HA-Bildentität (`image.*`) mit Gäste-WLAN-QR-Code, selbst erzeugte QR-Codes oder geschützte Notizen hinzufügen. Bei aktiver Kindersperre sind externe Links nur zur Ansicht verfügbar.
 
-**Datenschutz & Bedienhilfen:** Unter **Einstellungen → Wanddisplay** den normalen, diskreten oder privaten Modus auswählen. Diskret zeigt Termine nur als belegte Zeiten mit farbigen Markierungen; Titel werden für diesen Wand-Kalender serverseitig nicht ausgeliefert. Privat startet mit gesperrtem Display und verlangt die bestehende Wand-PIN. Die Anzeige lässt sich manuell sperren und sperrt nach Ablauf der eingestellten Sitzungsdauer von 1–30 Minuten oder beim Wechsel in einen anderen Browser-Tab erneut. Die reguläre HA-Anmeldung und ihre Rechte bleiben unverändert. Die HA-Kontodaten selbst werden durch diesen Sichtschutz nicht zusätzlich verschlüsselt oder eingeschränkt.
+**Geschützte Inhalte:** Zuerst eine Wand-PIN setzen, dann unter **Inhalt → Eigene Knöpfe** einen Button „Geschützte Notiz“ oder „Gäste-WLAN QR-Code erstellen“ hinzufügen und die allgemeinen Einstellungen speichern. Anschließend den Button in den regulären Einstellungen erneut öffnen und als HA-Administrator den geschützten Text bzw. den WLAN-Namen und das Passwort separat hinterlegen. Bestehende Geheimnisse werden nicht erneut in das Einstellungsformular geladen. Auf dem Wall Display ist zum Anzeigen die PIN erforderlich; geschützte Notizen erfordern zusätzlich ein HA-Administratorkonto. Nach 60 Sekunden, Schließen oder Verlassen des Modus wird der Inhalt ausgeblendet. QR-Codes entstehen lokal, ohne externen QR-Dienst. Zugangsdaten und private Texte werden in der lokalen HA-Speicherung hinterlegt, nicht in gewöhnliche Alltagshub-Datenansichten oder Haushaltsexporte übernommen; nach Wiederherstellung eines Haushaltsexports müssen sie erneut hinterlegt werden. Systembackups von Home Assistant können die lokale Speicherung enthalten. Die PIN ist kein Ersatz für die HA-Kontoberechtigungen. Öffentliche Buttons sowie Button-Titel bleiben sichtbar; keine Geheimnisse dort eintragen.
 
-**Persönliche Kiosk-Anmeldung:** Als Administrator unter „Persönliche Kiosk-PINs“ je Haushaltsperson eine eigene PIN mit 4–8 Ziffern speichern. Anschließend die persönliche Anmeldung unter Datenschutz & Bedienhilfen aktivieren. Am Display eine Person auswählen und ihre PIN eingeben. Die Anmeldung ist zeitlich begrenzt; Abmelden beendet sie. Aufgabenaktionen werden mit Haushaltsperson, HA-Konto, Aufgabe und Zeitpunkt im lokalen Protokoll festgehalten. Administratoren sehen die letzten 100 Aktionen in den Einstellungen. PINs und Protokoll sind nicht Teil gewöhnlicher Alltagshub-Exporte. Keine HA-Berechtigungen werden durch eine Personen-PIN erweitert.
+**Wer darf was sehen?** Unter **Sperre** wählst du **Alles sichtbar**, **Termine nur als Zeiten** oder **Erst nach der Wand-PIN**. Termine nur als Zeiten zeigt belegte Zeiten mit farbigen Markierungen; Titel werden für diesen Wand-Kalender serverseitig nicht ausgeliefert. Erst nach der Wand-PIN startet mit gesperrtem Display. Die Anzeige lässt sich manuell sperren und sperrt nach Ablauf der eingestellten Sitzungsdauer von 1–30 Minuten oder beim Wechsel in einen anderen Browser-Tab erneut. Die reguläre HA-Anmeldung und ihre Rechte bleiben unverändert. Die HA-Kontodaten selbst werden durch diesen Sichtschutz nicht zusätzlich verschlüsselt oder eingeschränkt.
 
-**Schneller Profilwechsel:** Für ein gemeinsames Wandtablet mit einem Konto wie „Familie“ zusätzlich **Schneller Profilwechsel ohne PIN für Personen ohne persönliche PIN** einschalten. Im Wandmodus steht der Profilwechsel direkt links neben dem Ausgang. Ein Tipp darauf öffnet die Auswahl, ein Tipp auf ein Profil wechselt sofort. Wer eine persönliche PIN hat, gibt sie weiter ein, zum Beispiel die Erwachsenen, damit Kinder sich nicht als jemand anderes ausgeben. Erledigt die aktive Person eine Aufgabe, die jemand anderem zugeteilt war, zählen Statistik, Hubits und Belohnungen für sie. Am Wandtablet und im Verlauf der Statistik steht dann „Erledigt von …“. Wer die Aufgabe ursprünglich hatte, bleibt unverändert sichtbar. Hakt jemand am eigenen Handy eine fremde Aufgabe ab, etwa ein Elternteil für sein Kind, bleibt die Gutschrift wie bisher bei der zugeteilten Person.
+**Persönliche Anmeldung:** Als Administrator unter **Für alle Displays → Persönliche PINs** je Haushaltsperson eine eigene PIN mit 4 bis 8 Ziffern speichern. Danach beim Display unter **Sperre** die **Persönliche Anmeldung** einschalten. Am Display eine Person auswählen und ihre PIN eingeben. Die Anmeldung ist zeitlich begrenzt; Abmelden beendet sie. Aufgabenaktionen werden mit Haushaltsperson, HA-Konto, Aufgabe und Zeitpunkt im lokalen Protokoll festgehalten. Administratoren sehen die letzten 100 Aktionen in den Einstellungen. PINs und Protokoll sind nicht Teil gewöhnlicher Alltagshub-Exporte. Keine HA-Berechtigungen werden durch eine Personen-PIN erweitert.
+
+**Schneller Wechsel der Person:** Für ein gemeinsames Wandtablet mit einem Konto wie „Familie“ zusätzlich **Wechsel ohne PIN, wenn jemand keine hat** einschalten. Im Wandmodus steht der Wechsel direkt links neben dem Ausgang. Ein Tipp darauf öffnet die Auswahl, ein Tipp auf ein Profil wechselt sofort. Wer eine persönliche PIN hat, gibt sie weiter ein, zum Beispiel die Erwachsenen, damit Kinder sich nicht als jemand anderes ausgeben. Erledigt die aktive Person eine Aufgabe, die jemand anderem zugeteilt war, zählen Statistik, Hubits und Belohnungen für sie. Am Wandtablet und im Verlauf der Statistik steht dann „Erledigt von …“. Wer die Aufgabe ursprünglich hatte, bleibt unverändert sichtbar. Hakt jemand am eigenen Handy eine fremde Aufgabe ab, etwa ein Elternteil für sein Kind, bleibt die Gutschrift wie bisher bei der zugeteilten Person.
 
 ![Profilwechsel neben dem Ausgang](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-switch.png)
 
 **Alte und langsame Tablets:** Alltagshub zeichnet auf dem Wanddisplay nur, was zu sehen ist, und misst, wie lange eine Seite braucht. Ist ein Gerät deutlich zu langsam, gehen dort Bewegungen und Unschärfe aus. Selbst wählen kannst du es unter **Geräteeinstellungen → Effekte**: Automatisch, Alle oder **Ruhig und schnell**. Auswahl und Messung bleiben in diesem Browser.
 
-**E-Ink-Displays:** Schalte in den Einstellungen des Wanddisplays **E-Ink** ein. Alles erscheint rein schwarz auf weiß, ohne Schatten, Farben und Bewegung. So bleiben keine Schatten vom letzten Bild stehen.
+**E-Ink-Displays:** Schalte unter **Aussehen** den Punkt **Für E-Ink-Displays** ein. Alles erscheint rein schwarz auf weiß, ohne Schatten, Farben und Bewegung. So bleiben keine Schatten vom letzten Bild stehen.
 
-**Anzeige:** Je Display sind hoher Kontrast, E-Ink, zusätzliche Muster und Formen, Schriftart, Textgröße bis 160 %, größere Touch-Ziele, reduzierte Bewegung, Hintergrund und Kartendeckkraft einstellbar. E-Ink und hoher Kontrast erzwingen undurchsichtige Karten. E-Ink/reduzierte Bewegung unterdrücken Videos und externe bewegte Inhalte sowie Animationen; Kameras zeigen Standbilder. Für ein benanntes Wandprofil lassen sich die gemeinsamen Einstellungen überschreiben.
+**Aussehen:** Je Display sind hoher Kontrast, E-Ink, zusätzliche Muster und Formen, Schriftart, Textgröße bis 160 %, größere Touch-Ziele, reduzierte Bewegung, Hintergrund und Kartendeckkraft einstellbar. E-Ink und hoher Kontrast erzwingen undurchsichtige Karten. E-Ink/reduzierte Bewegung unterdrücken Videos und externe bewegte Inhalte sowie Animationen; Kameras zeigen Standbilder.
 
-**Kindersperre:** Unter **Kindersperre (PIN)** eine PIN mit 4 bis 8 Ziffern setzen. Wer den Wandmodus verlassen will, muss sie dann eingeben. Home Assistant prüft die PIN, gespeichert wird nur ein gesalzener Hash, und nach fünf Fehlversuchen wartet das Tablet eine Minute. Die PIN hält Kinder in der Wandansicht. Sie ist keine Zugriffskontrolle: Was das Tablet-Konto ändern darf, entscheiden sein Home-Assistant-Konto und seine Alltagshub-Rolle. Beim Verlassen wird der Sperrstatus stets neu abgefragt. Ist Home Assistant nicht erreichbar, bleibt der Wandmodus aktiv; über **Erneut versuchen** kannst du den Status nach Wiederverbindung prüfen. Beim Wechsel des Kontos oder der Zugriffssitzung werden Wandmodus, PIN-Eingabe und zwischengespeicherte Kalender- und Fotodaten verworfen. Ein verzögertes Ergebnis aus einer früheren Sitzung oder Medienauswahl wird nicht mehr angezeigt. Die PIN lässt sich auch über die Tastatur eingeben; Rücktaste löscht eine Ziffer, Escape schließt den PIN-Dialog, ohne den Wandmodus zu verlassen. Im Browser-Vollbild kann Escape zuerst das Vollbild beenden; der Wandmodus bleibt dabei aktiv und die PIN-Sperre bleibt bestehen. Tab bleibt in der geöffneten Ansicht. Der Bildschirmschoner lässt sich auch per Tastatur beenden.
+**Kindersperre:** Unter **Für alle Displays → Kindersperre** eine PIN mit 4 bis 8 Ziffern setzen. Wer den Wandmodus verlassen will, muss sie dann eingeben. Home Assistant prüft die PIN, gespeichert wird nur ein gesalzener Hash, und nach fünf Fehlversuchen wartet das Tablet eine Minute. Die PIN hält Kinder in der Wandansicht. Sie ist keine Zugriffskontrolle: Was das Tablet-Konto ändern darf, entscheiden sein Home-Assistant-Konto und seine Alltagshub-Rolle. Beim Verlassen wird der Sperrstatus stets neu abgefragt. Ist Home Assistant nicht erreichbar, bleibt der Wandmodus aktiv; über **Erneut versuchen** kannst du den Status nach Wiederverbindung prüfen. Beim Wechsel des Kontos oder der Zugriffssitzung werden Wandmodus, PIN-Eingabe und zwischengespeicherte Kalender- und Fotodaten verworfen. Ein verzögertes Ergebnis aus einer früheren Sitzung oder Medienauswahl wird nicht mehr angezeigt. Die PIN lässt sich auch über die Tastatur eingeben; Rücktaste löscht eine Ziffer, Escape schließt den PIN-Dialog, ohne den Wandmodus zu verlassen. Im Browser-Vollbild kann Escape zuerst das Vollbild beenden; der Wandmodus bleibt dabei aktiv und die PIN-Sperre bleibt bestehen. Tab bleibt in der geöffneten Ansicht. Der Bildschirmschoner lässt sich auch per Tastatur beenden.
 
 **Empfohlenes Konto:** Dem Tablet ein eigenes Home-Assistant-Konto ohne Administratorrechte geben. Unter **Benutzer & Zugriff** erlaubt die Rolle **Mitglied** mit „darf Aufgaben anderer ändern“, dass alle ihre Aufgaben an der Wand abhaken. Die Rollen **Kiosk** oder **Anzeige** zeigen die Ansicht ohne Abhaken.
 
 
 ### Anzeige im Zimmer
 
-Ein kleines Tablet am Bett wird zur Anzeige für eine Person. Du richtest sie unter **Einstellungen → Wandtablet → Anzeige im Zimmer** ein, für jede Person einzeln.
+Ein kleines Tablet am Bett wird zur Anzeige für eine Person. Du richtest sie unter **Einstellungen → Wanddisplay → Neues Display → Am Bett** ein, für jede Person einzeln.
 
 - **Für Kinder:** Eine ruhige Uhr mit Farben zeigt, wann noch Nacht ist, wann bald Morgen ist und wann sie aufstehen dürfen. Du legst die Zeiten für Schultage und für Wochenenden und Ferien fest, und die Schlafenszeit lässt sich vorher ankündigen. Abends steht dort, was vor dem Schlafen noch zu tun ist.
 - **Für Großeltern:** Uhr, Datum, Termine von heute, Aufgaben und Medikamente in sehr großer Schrift, mit je einem großen Knopf.
 - **Hilfe rufen:** Die Knöpfe **Kommst du bitte?** und **Ich brauche Hilfe** schicken eine Mitteilung an die Handys, die du auswählst. Auf der Anzeige steht, wer antwortet. Das ersetzt keinen Notruf und kein Hausnotrufgerät.
-- **Echte Knöpfe:** Unter **Hilferuf: Klingel und Knöpfe** verbindest du für jede Person einen Knopf aus Home Assistant, zum Beispiel einen Funkknopf am Bett oder am Handgelenk. Er ruft sofort, ohne Rückfrage.
+- **Echte Knöpfe:** Unter **Für alle Displays → Hilferuf: Klingel und Knöpfe** verbindest du für jede Person einen Knopf aus Home Assistant, zum Beispiel einen Funkknopf am Bett oder am Handgelenk. Er ruft sofort, ohne Rückfrage.
 - **Hier klingelt etwas:** An derselben Stelle wählst du, was bei euch passieren soll, wenn jemand Hilfe ruft, auch aus einem verbundenen Haushalt: eine Türklingel, ein Licht, eine Szene oder ein Skript.
 - **Nachrichten:** Auf Wunsch erscheinen neue Nachrichten in großer Schrift, mit Antwortknöpfen und zum Vorlesen. Wer im Raum ist, kann sie lesen.
 - **E-Ink:** Die Anzeige gibt es auch schwarz auf weiß und ohne Bewegung, für E-Ink-Geräte.
 
-Melde dich danach auf dem Gerät an und tippe auf **Starten**. Für eine Kiosk-App zeigen die Einstellungen die Adresse zum Anhängen.
+Tippe danach auf **QR-Code zeigen** und scanne ihn mit dem Gerät, auf dem du dich bei Home Assistant angemeldet hast. **Hier starten** öffnet die Anzeige auf diesem Gerät.
 
 ![Anzeige für ein Kind: Aufstehen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-room-child.png)
 
@@ -1625,6 +1703,8 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 - Android nutzt dieselbe verbundene HA-Weboberfläche; keine neue native Synchronisation oder Store-Veröffentlichung.
 
 ## Automatische Ferienkennzeichnung im Stundenplan
+
+Dieser Abschnitt gilt für Unterricht, der in einem privaten Familienbereich steht. Für den Plan, den alle sehen, nimm die eigene Seite [Stundenplan](#stundenplan). Sie übernimmt den vorhandenen Unterricht auf Wunsch.
 
 1. **Einstellungen → Allgemein → Termine & Erinnerungen → Kalender:** Region wählen und **Schulferien** einschalten. Die Einstellung gilt für den ganzen Haushalt.
 2. **Familie → berechtigtes Kinderprofil → Stundenplan:** Unterricht anlegen oder bearbeiten und im Feld „Ferienpause“ die Option „In Schulferien entfällt der Unterricht“ wählen. Vorhandene Unterrichtseinträge sind standardmäßig nicht aktiviert; Ferienbetreuung und andere Aktivitäten werden nicht verändert.

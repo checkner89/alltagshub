@@ -9,14 +9,16 @@ from .bridge_entity import DATA_SIGNAL,BridgeEntity
 from .planner import preferences
 
 
-def follow(hass,entry,rt,domain,async_add_entities,wanted):
-    """Add and remove entities together with the pets. wanted(pet) lists the entity classes of one pet."""
+def follow(hass,entry,rt,domain,async_add_entities,wanted,rows='pets'):
+    """Add and remove entities together with the pets. wanted(pet) lists the entity classes of one pet.
+
+    Timetables use the same rule for their calendars, with rows='timetables'."""
     known={}
     @callback
     def changed():
         data=rt['data']; now={}
         # Switched off means unavailable. Only a deleted pet takes its entities along.
-        for pet in data.get('pets',[]):
+        for pet in data.get(rows,[]):
             for cls in wanted(pet): now[(pet['id'],cls)]=pet
         for key in [x for x in known if x not in now]:
             registry=er.async_get(hass); entity=registry.async_get_entity_id(domain,'haushalt_planer',known.pop(key))

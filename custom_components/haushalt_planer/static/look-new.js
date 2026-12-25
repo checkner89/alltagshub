@@ -1,4 +1,4 @@
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.3';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.4';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
 // It is a layer over the existing pages. Off by default, chosen per browser, no change to stored household data.
 const KEY='alltagshub:look:v1';
@@ -79,7 +79,7 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  ['.app-dialog button:not(.active,.primary,.danger-button)','border-color:transparent;border-radius:10px;background:var(--look-tint);box-shadow:none'],
  ['.app-dialog button','border-radius:10px'],
  ['main details.task-room-picker','border:1px solid var(--btn-line);border-radius:12px;padding-inline:12px'],
- ['main :is(.appearance-modes,.appearance-decor,.wall-position-grid)>[aria-pressed=true]','background:var(--accent-soft);border-color:var(--accent);border-radius:10px'],
+ ['main :is(.appearance-modes,.appearance-decor)>[aria-pressed=true]','background:var(--accent-soft);border-color:var(--accent);border-radius:10px'],
  ['main .shopping-row button,main .icon-button','background:none;border-color:transparent'],
  ['main .segmented,main .calendar-planner-tabs,main .my-task-filters','border:0;border-radius:12px;background:var(--look-tint);margin-block:0 var(--look-gap)'],
  ['main .segmented button,main .calendar-planner-tabs button,main .my-task-filters button','border-radius:9px;box-shadow:none'],

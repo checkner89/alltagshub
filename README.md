@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.3-115e55" alt="Version 0.91.0-beta.3">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.4-115e55" alt="Version 0.91.0-beta.4">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Two wall displays: chores per person and a calendar with an own background picture"></p>
 
-**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. Profiles give every tablet its own look, and you switch between them right next to the exit button. When nobody is looking, it turns into a photo frame. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
+**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. For every tablet you choose a template, such as kitchen or children's room, and open it there with a QR code. It can show other cards in the morning than in the evening. When nobody is looking, it turns into a photo frame. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-room-en.jpg" width="100%" alt="Two tablets by the bed: a dark wake-up clock for a child and a day display in large type for grandparents"></p>
 
@@ -155,7 +155,9 @@ What that means on a normal Tuesday:
 - **Devices that join in:** the washing machine is done and someone at home gets the task, no YAML needed. A reward such as 30 minutes of TV turns the device on and off again, and it can unlock your guest Wi-Fi with a QR code too. Celebrate finished days with lights and an announcement if you like.
 - **Every page your way:** rearrange the start page and every other page with "Customize page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween, subtle, festive or playful with small animations.
-- **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list, plus Hubits, missions, pantry, maintenance and projects if you like. Arrange everything live by dragging. Or show only the calendar, by person or together. Six drawn landscapes or your own background pictures, photo frame, dimmer at night, child lock with a PIN.
+- **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list, plus timetable, waste collection, devices, pantry and more if you like. Six templates to start with, and you arrange everything live by dragging. Or show only the calendar, by person or together. Six drawn landscapes or your own background pictures, photo frame, dimmer at night, child lock with a PIN.
+- **Timetable:** school and university with alternating weeks, cancelled lessons, tests and exams, a study plan and grades. In the evening it reminds you what has to go into the bag.
+- **Working from home:** usual days or new every week. Laundry and parcels then go to whoever works from home, and the other tasks even it out.
 - **Fair chores:** schedule tasks every other day or every other week and preview upcoming dates or periods. Recurring tasks are shared by availability, absences and a weekly time budget. Plan absences for one person or the whole household, preview rescheduling and decide what happens to overdue recurring tasks. Tasks like changing a filter can repeat a set time after they were last done.
 - **From recipe to shopping list:** plan the week or let it be suggested from your own recipes, no AI needed, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie, optionally with Mealie recipe photos.
 - **One calendar:** your HA calendars, meal plan, tasks, and school holidays and public holidays for all 16 German states and 16 more countries. Filter appointments by calendar or title, as a week plan, a list or by calendar. Hide events that others in your household should not see.
@@ -164,7 +166,7 @@ What that means on a normal Tuesday:
 - **In your currency:** 68 currencies, taken from Home Assistant or chosen by you. Vehicles also count in miles, gallons and mpg.
 - **Easy to set up:** a short assistant picks up your HA persons, features, starter chores and calendars. First steps on the start page then guide you through the areas you chose.
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
-- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, medicine reminders, personal to-do lists, cycle diary, messages, connected households, displays by the bed, pets with heat cycle and food stock, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
+- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, medicine reminders, personal to-do lists, timetable, working from home, cycle diary, messages, connected households, displays by the bed, pets with heat cycle and food stock, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
 
 ## Made for Home Assistant
 
@@ -201,7 +203,7 @@ Use **Administration → Settings** to set up your household. The search field a
 3. Click **Add integration** above, or open **Settings → Devices & services → Add integration → Alltagshub**.
 4. Open Alltagshub in the sidebar. The setup assistant starts by itself. Or try the demo household first.
 
-**Wall tablet:** sign in on the tablet with its own HA account, open Alltagshub and tap **Wall display**. For a fixed wall tablet, open the address with `?wall=1` at the end. Details are in the [guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md#wall-display). In **Settings → General → Wall tablet**, choose a profile for each display. Switch people next to the exit button in wall mode.
+**Wall tablet:** sign in on the tablet with its own HA account, open Alltagshub and tap **Wall display**. For a fixed wall tablet, scan the QR code from **Settings → General → Access & wall display → Wall display → Open on the tablet**. Details are in the [guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md#wall-display). Every display can have its own cards, people and look. Switch people next to the exit button in wall mode.
 
 <details><summary>More screenshots</summary>
 

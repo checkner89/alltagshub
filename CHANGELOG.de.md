@@ -2,6 +2,41 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.4
+
+Die vierte Vorabversion bringt einen Stundenplan für Schule und Studium, Homeoffice-Tage, die beim Verteilen der Aufgaben mitzählen, und ein Wanddisplay, das du in wenigen Schritten einrichtest.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Du kannst zu 0.90.5 zurück, eure Stundenpläne bleiben dabei erhalten. Speicherst du in 0.90.5 aber die Einstellungen, gehen wochenweise Homeoffice-Tage und die Auswahl der Aufgaben fürs Homeoffice verloren.
+
+### Neu
+
+- **Stundenplan:** Eigene Seite für Schule, Ausbildung und Studium. Wechselnde Wochen, Ausfall und Vertretung, freie Tage und was mitkommt. Eine Tabelle oder Kalenderdatei lässt sich übernehmen (#234).
+- **Klassenarbeiten und Klausuren:** Eintragen, was ansteht. Der Lernplan verteilt den Stoff auf die Tage davor, und Noten ergeben einen Schnitt je Fach, im Studium nach ECTS.
+- **Stundenplan überall dabei:** Widget für die Startseite, eigene Ansicht für Kinder, Karte am Wanddisplay, Kalender in Home Assistant und Erinnerungen aufs Handy. Du legst fest, wer was sieht.
+- **Homeoffice:** Jede Person hat feste Tage oder stellt sie jede Woche neu ein. Einzelne Tage änderst du mit einem Tipp. Du wählst, welche Aufgaben zuerst an die Person gehen, die zu Hause arbeitet.
+- **Wanddisplay einrichten:** Wähle, wofür das Display ist, und es ist fertig. Danach gibt es fünf klare Bereiche mit einem Bild deines Displays, und das Tablet öffnet es per QR-Code.
+- **Neue Karten am Wanddisplay:** Stundenplan, Müllabfuhr, Notiz, Countdown und Geräte, die du auf Wunsch mit einem Tipp schaltest.
+- **Morgens und abends:** Das Wanddisplay zeigt zu bestimmten Zeiten andere Karten.
+
+### Verbessert
+
+- **Wanddisplay:** Ruhige Flächen, erledigte Aufgaben in einer Zeile, und volle Karten sagen, wie viel noch kommt.
+- **Bilderrahmen:** Den Fotoordner wählst du aus, statt eine Adresse einzutippen. Du bestimmst, wie lange ein Foto bleibt, und kannst gleich mit Fotos starten.
+- **Nachts dunkler:** Beginn, Ende und Helligkeit sind frei wählbar.
+- **Spritmonitor:** Die Verbindung liegt jetzt unter Einstellungen, Integrationen. Die Fahrzeugseite führt dich dorthin, solange nichts verbunden ist.
+
+### Behoben
+
+- **Wanddisplay:** Die gewählte Position für Uhr und Angaben ist auch im bisherigen Design zu erkennen.
+- **Einstellungen:** Die Suche springt an den Anfang einer langen Seite statt in die Mitte.
+
+### Technisches
+
+- Neue Tests für Stundenplan, Homeoffice und Wanddisplay, auch gegen ein echtes Home Assistant. Jeder Seitentest prüft jetzt, dass keine Reste aus dem Code im Text stehen.
+- Der Rückweg zu 0.90.5 wurde mit einer Kopie der Testdaten geprüft.
+
 ## 0.91.0-beta.3
 
 Die dritte Vorabversion bringt die Seiten des neuen Designs auf einen Nenner: überall derselbe Seitenkopf, kurze Zahlenzeilen und Zeilen statt verstreuter Knöpfe.

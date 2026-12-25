@@ -1,6 +1,6 @@
-import {movingBlock,movingSources} from './moving-ui.js?v=0.91.0-beta.3';
-import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.3';
-import {startFirstSteps} from './first-steps.js?v=0.91.0-beta.3';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.91.0-beta.4';
+import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.4';
+import {startFirstSteps} from './first-steps.js?v=0.91.0-beta.4';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".
@@ -26,6 +26,8 @@ const MODULES=[
  ['pantry',['pantry_enabled'],'Vorräte','Pantry','Bestände und Mindesthaltbarkeit','Stock levels and best-before dates',false],
  ['maintenance',['maintenance_enabled'],'Hauswartung','Home maintenance','Filter, Rauchmelder, Heizung und Fristen','Filters, smoke alarms, heating and deadlines',false],
  ['family',['family_enabled'],'Familie','Family','Schule, Termine, Taschengeld und Ziele','School, events, pocket money and goals',false],
+ ['timetable',['timetable_enabled'],'Stundenplan','Timetable','Unterricht oder Vorlesungen, Hausaufgaben, Klassenarbeiten und Klausuren, Lernplan und was mitkommt','Lessons or lectures, homework, tests and exams, a study plan and what to pack',false],
+ ['homeoffice',['homeoffice_enabled'],'Homeoffice','Working from home','Wer arbeitet wann zu Hause, und welche Aufgaben passen dann','Who works from home on which day, and which tasks fit then',false],
  ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
  ['medicine',['medicine_enabled'],'Medikamente','Medicines','Erinnerung, Vorrat und wer was wann gegeben hat','Reminders, stock and who gave what and when',false],
  ['pets',['pets_enabled'],'Haustiere','Pets','Füttern, Gassi, Läufigkeit, Gesundheit, Futtervorrat und Kosten','Feeding, walks, heat, health, food stock and costs',false],

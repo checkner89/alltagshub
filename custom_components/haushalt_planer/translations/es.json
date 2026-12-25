@@ -126,6 +126,9 @@
       },
       "essensplan": {
         "name": "Alltagshub Plan de comidas"
+      },
+      "stundenplan": {
+        "name": "{plan}: horario"
       }
     },
     "button": {

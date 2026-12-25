@@ -126,6 +126,9 @@
       },
       "essensplan": {
         "name": "Alltagshub Matsedel"
+      },
+      "stundenplan": {
+        "name": "{plan}: schema"
       }
     },
     "button": {

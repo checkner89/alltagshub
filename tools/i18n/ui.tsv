@@ -6659,3 +6659,490 @@ Choose a person	Choisir une personne	Persoon kiezen
 After that	Ensuite	Daarna
 left until the end of the month	restants jusqu’à la fin du mois	over tot het einde van de maand
 more tasks and every window is lit.	tâches encore et toutes les fenêtres seront allumées.	taken nog en achter elk raam brandt licht.
+When school is on, what is cancelled and what to pack	Quand il y a école, ce qui est annulé et ce qu’il faut emporter	Wanneer er school is, wat uitvalt en wat er mee moet
+When school is on and what to pack	Quand il y a école et ce qu’il faut emporter	Wanneer er school is en wat er mee moet
+Lessons or lectures, homework, tests and exams, a study plan and what to pack	Cours, devoirs, contrôles et examens, planning de révision et affaires à emporter	Lessen of colleges, huiswerk, toetsen en examens, een leerplan en wat er mee moet
+Then everybody sees when school is on and what to pack.	Tout le monde voit alors quand il y a école et ce qu’il faut emporter.	Dan ziet iedereen wanneer er school is en wat er mee moet.
+Class test	Contrôle	Proefwerk
+days ago	jours (passés)	dagen geleden
+No classes	Pas de cours	Geen colleges
+No school	Pas d’école	Geen school
+The plan does not apply on this day.	L’emploi du temps ne s’applique pas ce jour-là.	Het rooster geldt niet op deze dag.
+Join online	Rejoindre en ligne	Online meedoen
+Take along	À emporter	Meenemen
+Take along: 	À emporter : 	Meenemen: 
+To study today	À réviser aujourd’hui	Vandaag leren
+No timetable yet	Pas encore d’emploi du temps	Nog geen rooster
+University	Université	Studie
+Coming up	À venir	Binnenkort
+Add homework	Ajouter un devoir	Huiswerk toevoegen
+Choose a subject	Choisir une matière	Vak kiezen
+What is to be done?	Que faut-il faire ?	Wat moet er gebeuren?
+By when?	Pour quand ?	Tegen wanneer?
+Takes place	A lieu	Gaat door
+Is this lesson cancelled?	Ce cours est-il annulé ?	Valt deze les uit?
+lesson	heure	lesuur
+lessons	heures	lesuren
+Lesson	Heure de cours	Lesuur
+Break	Pause	Pauze
+Choose a day	Choisir un jour	Dag kiezen
+free	libre	vrij
+School and public holidays: OpenHolidays API (ODbL 1.0)	Vacances et jours fériés : OpenHolidays API (ODbL 1.0)	Schoolvakanties en feestdagen: OpenHolidays API (ODbL 1.0)
+School and public holidays	Vacances et jours fériés	Schoolvakanties en feestdagen
+OpenHolidays API	OpenHolidays API	OpenHolidays API
+See all	Tout voir	Alles bekijken
+Whole day off	Journée entière libre	Hele dag vrij
+Edit change	Modifier le changement	Wijziging bewerken
+What is different?	Qu’est-ce qui change ?	Wat is er anders?
+Please enter a date.	Indique une date.	Vul een datum in.
+Please choose a lesson.	Choisis une heure de cours.	Kies een lesuur.
+Please enter what is different.	Indique ce qui change.	Vul in wat er anders is.
+Back to usual	Revenir à l’habituel	Weer zoals gewoonlijk
+No lessons are entered for this day.	Aucun cours n’est prévu ce jour-là.	Voor deze dag zijn geen lessen ingevuld.
+What is on?	Qu’y a-t-il ?	Wat is er te doen?
+e.g. class trip	p. ex. sortie scolaire	bijv. schoolreisje
+e.g. staff training day	p. ex. journée pédagogique	bijv. studiedag
+e.g. school ends at 11:30	p. ex. fin des cours à 11:30	bijv. school uit om 11:30
+Only enter what is different. The rest stays as usual.	Indique seulement ce qui change. Le reste ne bouge pas.	Vul alleen in wat anders is. De rest blijft zoals altijd.
+As usual: 	Comme d’habitude : 	Zoals altijd: 
+Or another name	Ou un autre nom	Of een andere naam
+Teacher	Professeur	Docent
+Teachers	Professeurs	Docenten
+Teacher (if different)	Professeur (si différent)	Docent (indien anders)
+if different	si différent	indien anders
+Starts at	Début	Begint om
+Ends at	Fin	Eindigt om
+Starts at (if different)	Début (si différent)	Begint om (indien anders)
+Ends at (if different)	Fin (si différente)	Eindigt om (indien anders)
+Change it always, not only on this day	Modifier pour toujours, pas seulement ce jour-là	Altijd wijzigen, niet alleen deze dag
+Enter a lesson here every week	Prévoir un cours ici chaque semaine	Hier elke week een les invullen
+Only in week 	Seulement en semaine 	Alleen in week 
+Kind	Type	Soort
+Please choose a subject.	Choisis une matière.	Kies een vak.
+Clear lesson	Vider l’heure	Lesuur leegmaken
+Fill in the lessons	Remplir les cours	Lessen invullen
+Choose a subject, then tap the lessons. Tapping again clears the lesson.	Choisis une matière, puis touche les heures. Toucher à nouveau vide l’heure.	Kies een vak en tik op de lesuren. Nog een keer tikken maakt het uur leeg.
+New subject	Nouvelle matière	Nieuw vak
+Common subjects	Matières courantes	Veelvoorkomende vakken
+For which week?	Pour quelle semaine ?	Voor welke week?
+All weeks	Toutes les semaines	Alle weken
+Varies by week	Varie selon la semaine	Verschilt per week
+Courses	Cours suivis	Vakken
+Subjects	Matières	Vakken
+subjects	matières	vakken
+No subject yet. Add one or fill in the lessons right away.	Pas encore de matière. Ajoutes-en une ou remplis tout de suite les cours.	Nog geen vak. Voeg er een toe of vul meteen de lessen in.
+Delete this subject?	Supprimer cette matière ?	Dit vak verwijderen?
+The lessons of this subject are taken out of the plan.	Les cours de cette matière sont retirés de l’emploi du temps.	De lessen van dit vak verdwijnen uit het rooster.
+Edit subject	Modifier la matière	Vak bewerken
+Please enter grade and ECTS as numbers.	Indique la note et les ECTS en chiffres.	Vul cijfer en ECTS in als getal.
+Please enter an address that starts with https://.	Indique une adresse qui commence par https://.	Vul een adres in dat met https:// begint.
+Shown in the week view on a phone.	Affiché dans la vue semaine sur téléphone.	Te zien in de weekweergave op een telefoon.
+e.g. PE kit	p. ex. affaires de sport	bijv. gymspullen
+Alltagshub mentions it the evening before when the reminder is on.	Alltagshub le rappelle la veille au soir si le rappel est activé.	Alltagshub noemt het de avond ervoor als de herinnering aanstaat.
+ECTS and grade	ECTS et note	ECTS en cijfer
+Without an entry Alltagshub works with the grades of the exams.	Sans indication, Alltagshub utilise les notes des examens.	Zonder invoer rekent Alltagshub met de cijfers van de examens.
+Passed	Validé	Gehaald
+First lesson starts	Début du premier cours	Eerste lesuur begint
+Lessons per day	Cours par jour	Lesuren per dag
+after lesson 	après l’heure 	na lesuur 
+Long break	Longue pause	Lange pauze
+Remove break	Retirer la pause	Pauze verwijderen
+Please check the times.	Vérifie les horaires.	Controleer de tijden.
+Lessons and breaks	Cours et pauses	Lesuren en pauzes
+Times overlap or are missing.	Des horaires se chevauchent ou manquent.	Tijden overlappen of ontbreken.
+Please add at least one lesson.	Ajoute au moins une heure de cours.	Voeg minstens één lesuur toe.
+There are lessons in the removed rows. They are deleted as well.	Il y a des cours dans les lignes retirées. Ils seront supprimés aussi.	In de verwijderde rijen staan lessen. Die worden ook verwijderd.
+Work out from a few numbers	Calculer à partir de quelques chiffres	Laten berekenen uit een paar getallen
++ Lesson	+ Heure de cours	+ Lesuur
++ Break	+ Pause	+ Pauze
++ Long break	+ Longue pause	+ Lange pauze
+School and public holidays come from the region set in the settings under Calendar.	Les vacances et jours fériés viennent de la région choisie dans les réglages, sous Calendrier.	Vakanties en feestdagen komen uit de regio die in de instellingen onder Kalender staat.
+For this Alltagshub needs to know your region. Until then the plan runs on during holidays, too.	Pour cela, Alltagshub doit connaître ta région. D’ici là, l’emploi du temps continue aussi pendant les vacances.	Hiervoor moet Alltagshub jullie regio kennen. Tot dan loopt het rooster ook in de vakantie door.
+Choose region	Choisir la région	Regio kiezen
+About this timetable	À propos de cet emploi du temps	Over dit rooster
+New timetable	Nouvel emploi du temps	Nieuw rooster
+Please enter when the plan starts.	Indique quand l’emploi du temps commence.	Vul in wanneer het rooster begint.
+Please choose the days.	Choisis les jours.	Kies de dagen.
+Please choose who the plan is for or give it a name.	Choisis pour qui est l’emploi du temps ou donne-lui un nom.	Kies voor wie het rooster is of geef het een naam.
+What is the plan for?	À quoi sert cet emploi du temps ?	Waarvoor is het rooster?
+School or training	École ou formation	School of opleiding
+Not a household member	Hors du foyer	Geen huisgenoot
+e.g. 3rd semester	p. ex. 3e semestre	bijv. 3e semester
+e.g. class 3b	p. ex. classe 3b	bijv. klas 3b
+Valid from	Valable à partir du	Geldig vanaf
+That way the plan for the next term can wait ready.	Ainsi, l’emploi du temps du prochain semestre peut déjà être prêt.	Zo kan het rooster voor het volgende halfjaar al klaarstaan.
+On which days?	Quels jours ?	Op welke dagen?
+Days of the week	Jours de la semaine	Weekdagen
+Alternating weeks	Semaines alternées	Wisselende weken
+The same every week	Identique chaque semaine	Elke week hetzelfde
+Two weeks in turn (A and B)	Deux semaines en alternance (A et B)	Twee weken om en om (A en B)
+A and B	A et B	A en B
+Two weeks in turn	Deux semaines en alternance	Twee weken om en om
+two weeks in turn	deux semaines en alternance	twee weken om en om
+Three weeks in turn	Trois semaines en alternance	Drie weken om en om
+Four weeks in turn	Quatre semaines en alternance	Vier weken om en om
+This week is	Cette semaine est	Deze week is
+When are the classes?	Quand ont lieu les cours ?	Wanneer zijn de colleges?
+When are the lessons?	Quand ont lieu les cours ?	Wanneer zijn de lesuren?
+You enter the break between lectures with "+ Change" and "Whole day off", with a start and an end.	Tu saisis l’interruption des cours avec « + Changement » et « Journée entière libre », avec un début et une fin.	De collegevrije periode vul je in met "+ Wijziging" en "Hele dag vrij", met een begin en een einde.
+Off during school holidays	Libre pendant les vacances	Vrij in de schoolvakantie
+Off on public holidays	Libre les jours fériés	Vrij op feestdagen
+What should be shown?	Que faut-il afficher ?	Wat moet er te zien zijn?
+Study goal	Objectif d’études	Studiedoel
+ECTS until graduation (0 = no goal)	ECTS jusqu’au diplôme (0 = sans objectif)	ECTS tot het diploma (0 = geen doel)
+Who sees the plan?	Qui voit l’emploi du temps ?	Wie ziet het rooster?
+Everybody at home	Tout le foyer	Iedereen thuis
+Only certain people	Seulement certaines personnes	Alleen bepaalde personen
+You and the person the plan is for always see it. It is then not on the wall display and not in the Home Assistant calendar.	Toi et la personne concernée le voyez toujours. Il n’apparaît alors ni sur l’affichage mural ni dans le calendrier de Home Assistant.	Jij en de persoon van het rooster zien het altijd. Het staat dan niet op het wanddisplay en niet in de kalender van Home Assistant.
+Show on the wall display	Afficher sur l’écran mural	Op het wanddisplay tonen
+Provide as a calendar in Home Assistant	Proposer comme calendrier dans Home Assistant	Als kalender in Home Assistant aanbieden
+Then you can use the lessons in cards and automations. Every Home Assistant account can see this calendar.	Tu peux alors utiliser les cours dans des cartes et des automatisations. Chaque compte Home Assistant voit ce calendrier.	Dan kun je de lessen in kaarten en automatiseringen gebruiken. Elk account van Home Assistant ziet deze kalender.
+Everybody who sees the plan also sees the grades	Toute personne qui voit l’emploi du temps voit aussi les notes	Wie het rooster ziet, ziet ook de cijfers
+The child may enter cancelled lessons, homework and tests	L’enfant peut noter cours annulés, devoirs et contrôles	Het kind mag uitval, huiswerk en toetsen invullen
+Applies to an account with the role child.	Valable pour un compte avec le rôle enfant.	Geldt voor een account met de rol kind.
+Reminders on the phone	Rappels sur le téléphone	Herinneringen op de telefoon
+The evening before: start, end and what to pack	La veille au soir : début, fin et affaires à emporter	De avond ervoor: begin, einde en wat er mee moet
+Time in the evening	Heure le soir	Tijd in de avond
+Before every school day	Avant chaque jour d’école	Voor elke schooldag
+Only when something has to be packed	Seulement s’il faut emporter quelque chose	Alleen als er iets mee moet
+Only when something is different	Seulement si quelque chose change	Alleen als er iets anders is
+When somebody enters a change	Quand quelqu’un note un changement	Als iemand een wijziging invult
+Before tests, exams and deadlines	Avant contrôles, examens et échéances	Voor toetsen, examens en deadlines
+When the study plan has something for today	Quand le planning de révision prévoit quelque chose aujourd’hui	Als het leerplan iets voor vandaag heeft
+Time for studying	Heure de révision	Tijd om te leren
+Who gets them?	Qui les reçoit ?	Wie krijgt ze?
+What is coming up?	Qu’est-ce qui arrive ?	Wat komt eraan?
+Please choose a subject or enter a name.	Choisis une matière ou saisis un nom.	Kies een vak of vul een naam in.
+Please enter the grade as a number, for example 1.7.	Indique la note en chiffres, par exemple 1.7.	Vul het cijfer in als getal, bijvoorbeeld 1.7.
+Course	Cours suivi	Vak
+Without a subject	Sans matière	Zonder vak
+e.g. fractions	p. ex. les fractions	bijv. breuken
+e.g. page 12, exercise 3	p. ex. page 12, exercice 3	bijv. bladzijde 12, opgave 3
+Remind	Rappeler	Herinneren
+Only the day before	Seulement la veille	Alleen de dag ervoor
+There is always another reminder the day before.	Un autre rappel arrive toujours la veille.	De dag ervoor komt er altijd nog een herinnering.
+Reminders are off. You switch them on under "Details, visibility and reminders".	Les rappels sont désactivés. Tu les actives sous « Détails, visibilité et rappels ».	Herinneringen staan uit. Je zet ze aan onder "Gegevens, zichtbaarheid en herinneringen".
+How much does it count?	Quel est son coefficient ?	Hoe zwaar telt het mee?
+1 is normal, 2 counts twice.	1 est normal, 2 compte double.	1 is normaal, 2 telt dubbel.
+Study plan	Planning de révision	Leerplan
+Study plan: 	Planning de révision : 	Leerplan: 
+Please enter a day and a topic for every step.	Indique un jour et un thème pour chaque étape.	Vul voor elke stap een dag en een onderwerp in.
+Repeat everything	Tout revoir	Alles herhalen
+There is no free day left until then. Please choose other days.	Il ne reste plus de jour libre d’ici là. Choisis d’autres jours.	Tot dan is er geen vrije dag meer. Kies andere dagen.
+First write down what will come up.	Note d’abord ce qui sera demandé.	Schrijf eerst op wat er aan bod komt.
+Spread the material over the days	Répartir la matière sur les jours	Stof over de dagen verdelen
+What will come up? One topic per line.	Que faut-il réviser ? Un thème par ligne.	Wat komt er aan bod? Eén onderwerp per regel.
+Reducing fractions	Simplifier des fractions	Breuken vereenvoudigen
+Adding fractions	Additionner des fractions	Breuken optellen
+Word problems	Problèmes	Redactiesommen
+Starting on	À partir du	Vanaf
+Minutes per step	Minutes par étape	Minuten per stap
+Study on which days?	Réviser quels jours ?	Op welke dagen leren?
+Repeat everything on the last day	Tout revoir le dernier jour	Laatste dag alles herhalen
+Spread	Répartir	Verdelen
+Enter exams, deadlines and presentations. Alltagshub spreads the material over the days before and reminds you.	Note examens, échéances et exposés. Alltagshub répartit la matière sur les jours précédents et te rappelle de réviser.	Vul examens, deadlines en presentaties in. Alltagshub verdeelt de stof over de dagen ervoor en herinnert je eraan.
+Enter class tests and homework. Alltagshub spreads the material over the days before and reminds you.	Note contrôles et devoirs. Alltagshub répartit la matière sur les jours précédents et te rappelle de réviser.	Vul toetsen en huiswerk in. Alltagshub verdeelt de stof over de dagen ervoor en herinnert je eraan.
+Studied: 	Révisé : 	Geleerd: 
+studied	révisé	geleerd
+Make a study plan	Créer un planning de révision	Leerplan maken
+Enter grade	Saisir la note	Cijfer invullen
+Open again: 	Rouvrir : 	Weer openen: 
+Courses and grades	Cours et notes	Vakken en cijfers
+Average	Moyenne	Gemiddelde
+weighted by ECTS	pondérée par ECTS	gewogen naar ECTS
+ECTS earned	ECTS obtenus	ECTS behaald
+No subject yet.	Pas encore de matière.	Nog geen vak.
+Everybody who sees this plan also sees the grades.	Toute personne qui voit cet emploi du temps voit aussi les notes.	Wie dit rooster ziet, ziet ook de cijfers.
+Grades are only visible to the person the plan is for and whoever created it. They are never on the wall display.	Les notes ne sont visibles que pour la personne concernée et pour qui a créé l’emploi du temps. Elles ne sont jamais sur l’écran mural.	Cijfers zijn alleen zichtbaar voor de persoon van het rooster en wie het heeft gemaakt. Ze staan nooit op het wanddisplay.
+Bring in a calendar file	Importer un fichier de calendrier	Kalenderbestand overnemen
+Please choose a calendar file first.	Choisis d’abord un fichier de calendrier.	Kies eerst een kalenderbestand.
+The present lessons are replaced. Continue?	Les cours actuels sont remplacés. Continuer ?	De huidige lessen worden vervangen. Doorgaan?
+Done.	C’est fait.	Klaar.
+Many universities and schools offer the timetable as a calendar file (.ics), for example to subscribe to or export. Download it and choose it here. It is only read on this device.	Beaucoup d’universités et d’écoles proposent l’emploi du temps comme fichier de calendrier (.ics), par exemple à exporter. Télécharge-le et choisis-le ici. Il n’est lu que sur cet appareil.	Veel universiteiten en scholen bieden het rooster aan als kalenderbestand (.ics), bijvoorbeeld om te exporteren. Download het en kies het hier. Het wordt alleen op dit apparaat gelezen.
+No lessons were found in this file.	Aucun cours trouvé dans ce fichier.	In dit bestand zijn geen lessen gevonden.
+Calendar file	Fichier de calendrier	Kalenderbestand
+lessons per week	cours par semaine	lessen per week
+Also bring in exams and deadlines	Importer aussi examens et échéances	Ook examens en deadlines overnemen
+Overlaps with something else and is therefore left out: 	Chevauche autre chose et n’est donc pas repris : 	Overlapt met iets anders en wordt daarom weggelaten: 
+Single dates that do not repeat were not brought in: 	Dates isolées sans répétition, non importées : 	Losse data zonder herhaling zijn niet overgenomen: 
+Copy the plan	Copier l’emploi du temps	Rooster kopiëren
+Subjects, times and lessons come along, changes for single days do not. Good for the next term or a brother or sister.	Matières, horaires et cours sont repris, pas les changements de certains jours. Pratique pour le prochain semestre ou pour un frère ou une sœur.	Vakken, tijden en lessen gaan mee, wijzigingen voor losse dagen niet. Handig voor het volgende halfjaar of een broer of zus.
+Paste a table	Coller un tableau	Tabel plakken
+No lessons were found in it.	Aucun cours n’y a été trouvé.	Er zijn geen lessen in gevonden.
+Copy the table from Excel, Numbers or a web page and paste it here. Rows are lessons, columns are days. Times and days of the week may be included, and so may a room in brackets.	Copie le tableau depuis Excel, Numbers ou une page web et colle-le ici. Les lignes sont les heures, les colonnes les jours. Horaires, jours de la semaine et salle entre parenthèses peuvent y figurer.	Kopieer de tabel uit Excel, Numbers of een webpagina en plak hem hier. Rijen zijn lesuren, kolommen zijn dagen. Tijden, weekdagen en een lokaal tussen haakjes mogen erbij staan.
+Table	Tableau	Tabel
+Take over the times from the table	Reprendre les horaires du tableau	Tijden uit de tabel overnemen
+Lessons from the family area	Cours de l’espace famille	Lessen uit het gezinsgedeelte
+Lessons entered there that repeat become a timetable. The original stays as it is.	Les cours répétés qui y sont notés deviennent un emploi du temps. L’original ne change pas.	Lessen die daar herhalend staan, worden een rooster. Het origineel blijft zoals het is.
+After that the whole household sees these lessons.	Ensuite, tout le foyer voit ces cours.	Daarna ziet het hele huishouden deze lessen.
+Make these private lessons visible to the whole household?	Rendre ces cours privés visibles pour tout le foyer ?	Deze privélessen zichtbaar maken voor het hele huishouden?
+Printing does not work here. Please allow windows for this page.	L’impression ne fonctionne pas ici. Autorise les fenêtres pour cette page.	Afdrukken werkt hier niet. Sta vensters toe voor deze pagina.
+For school, training and university: lessons, cancellations, what to pack, tests and exams with a study plan, and grades.	Pour l’école, la formation et l’université : cours, annulations, affaires à emporter, contrôles et examens avec planning de révision, et notes.	Voor school, opleiding en studie: lessen, uitval, wat er mee moet, toetsen en examens met leerplan, en cijfers.
+Bring lessons from the family area along	Reprendre les cours de l’espace famille	Lessen uit het gezinsgedeelte overnemen
+Details, visibility and reminders	Détails, visibilité et rappels	Gegevens, zichtbaarheid en herinneringen
+Another timetable	Autre emploi du temps	Nog een rooster
+Delete timetable	Supprimer l’emploi du temps	Rooster verwijderen
+Delete this timetable with all lessons?	Supprimer cet emploi du temps avec tous ses cours ?	Dit rooster met alle lessen verwijderen?
+Whose plan?	L’emploi du temps de qui ?	Wiens rooster?
+Which period?	Quelle période ?	Welke periode?
+Exams & study	Examens et révisions	Examens en leren
+Tests & study	Contrôles et révisions	Toetsen en leren
+Now fill in the lessons	Remplis maintenant les cours	Vul nu de lessen in
+Choose a subject and tap the lessons. Or paste a table you already have.	Choisis une matière et touche les heures. Ou colle un tableau que tu as déjà.	Kies een vak en tik op de lesuren. Of plak een tabel die je al hebt.
+This plan has ended. Copy it for the next period or delete it.	Cet emploi du temps est terminé. Copie-le pour la prochaine période ou supprime-le.	Dit rooster is afgelopen. Kopieer het voor de volgende periode of verwijder het.
+Countdown	Compte à rebours	Aftellen
+Another countdown	Autre compte à rebours	Nog een keer aftellen
+No note yet	Pas encore de note	Nog geen notitie
+Choose the collection calendar in the setup	Choisis le calendrier de collecte dans la configuration	Kies de afvalkalender bij het inrichten
+No pickup planned	Aucune collecte prévue	Geen ophaaldag gepland
+Put it out tonight	À sortir ce soir	Vanavond buiten zetten
+Run	Lancer	Starten
+Running	En cours	Actief
+Closed	Fermé	Gesloten
+Locked	Verrouillé	Op slot
+Choose lamps, temperatures and other devices in the setup	Choisis lampes, températures et autres appareils dans la configuration	Kies lampen, temperaturen en andere apparaten bij het inrichten
+Clock and date only	Seulement l’heure et la date	Alleen klok en datum
+Scene	Motif	Motief
+normal text	texte normal	normale tekst
+Always stays on	Reste toujours allumé	Blijft altijd aan
+dimmer from	plus sombre dès	donkerder vanaf
+Opens with PIN only	S’ouvre uniquement avec le PIN	Opent alleen met pincode
+With a personal PIN	Avec un PIN personnel	Met een persoonlijke pincode
+No PIN	Sans PIN	Zonder pincode
+appointments as times only	rendez-vous en horaires seulement	afspraken alleen als tijden
+appointments visible	rendez-vous visibles	afspraken zichtbaar
+By the bed, get up from	Près du lit, lever à partir de	Naast het bed, opstaan vanaf
+By the bed, the day starts at	Près du lit, la journée commence à	Naast het bed, de dag begint om
+Room of	Chambre de	Kamer van
+New display	Nouvel écran	Nieuw display
+For all displays	Pour tous les écrans	Voor alle displays
+PIN, privacy and call for help	PIN, vie privée et appel à l’aide	Pincode, privacy en hulproep
+What is it for?	À quoi sert-il ?	Waar is het voor?
+Who does what today	Qui fait quoi aujourd’hui	Wie doet wat vandaag
+Meals, shopping, pantry	Repas, courses, réserves	Eten, boodschappen, voorraad
+Picture frame	Cadre photo	Fotolijst
+Photos and clock	Photos et horloge	Foto’s en klok
+Large pictures, little text	Grandes images, peu de texte	Grote plaatjes, weinig tekst
+By the bed	Près du lit	Naast het bed
+Clock and time to get up	Horloge et heure du lever	Klok en opstaantijd
+Twelve displays are possible. Remove one first.	Douze écrans sont possibles. Retires-en un d’abord.	Er zijn twaalf displays mogelijk. Verwijder er eerst een.
+Children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call for help.	Les enfants voient quand ils peuvent se lever. Les grands-parents voient en grand l’heure, les rendez-vous et les médicaments, et peuvent appeler à l’aide.	Kinderen zien wanneer ze mogen opstaan. Grootouders zien klok, afspraken en medicijnen groot en kunnen hulp roepen.
+Arrange	Agencer	Indelen
+Start here	Lancer ici	Hier starten
+The name appears in the choice on the display.	Le nom apparaît dans le choix sur l’écran.	De naam staat in de keuzelijst op het display.
+Rename display	Renommer l’écran	Display hernoemen
+Make a copy	Créer une copie	Kopie maken
+Remove this display?	Retirer cet écran ?	Dit display verwijderen?
+Choose photos	Choisir des photos	Foto’s kiezen
+No folder chosen yet	Aucun dossier choisi	Nog geen map gekozen
+Idle and night	Repos et nuit	Rust en nacht
+Open on the tablet	Ouvrir sur la tablette	Op de tablet openen
+QR code and address	Code QR et adresse	QR-code en adres
+In one line	Sur une ligne	Op één regel
+Weather from	Météo de	Weer van
+Forecast for four days	Prévisions sur quatre jours	Verwachting voor vier dagen
+As in the settings: 	Comme dans les réglages : 	Zoals in de instellingen: 
+Heading	Titre	Kop
+Everybody in the room can read this.	Tout le monde dans la pièce peut le lire.	Iedereen in de kamer kan dit lezen.
+What	Quoi	Wat
+For example summer holidays	Par exemple vacances d’été	Bijvoorbeeld zomervakantie
+When	Quand	Wanneer
+Every year again	Chaque année	Elk jaar opnieuw
+Search a name, for example light	Chercher un nom, par exemple lampe	Zoek een naam, bijvoorbeeld lamp
+Add a device	Ajouter un appareil	Apparaat toevoegen
+Tap to switch	Toucher pour allumer ou éteindre	Tikken om te schakelen
+Lamps, switches, scenes and scripts. The rights of the account on the tablet apply.	Lampes, interrupteurs, scènes et scripts. Les droits du compte utilisé sur la tablette s’appliquent.	Lampen, schakelaars, scènes en scripts. De rechten van het account op de tablet gelden.
+Under Arrange you set which calendar belongs to whom.	Sous Agencer, tu indiques quel calendrier appartient à qui.	Onder Indelen stel je in welke kalender van wie is.
+Size and order are changed under Arrange.	La taille et l’ordre se changent sous Agencer.	Grootte en volgorde wijzig je onder Indelen.
+Modules switched off: 	Modules désactivés : 	Uitgeschakelde modules: 
+Show during this time	Afficher pendant ce temps	In deze tijd tonen
+Morning and evening	Matin et soir	Ochtend en avond
+Other cards in the morning	D’autres cartes le matin	’s Ochtends andere kaarten
+For example timetable and tasks before school	Par exemple emploi du temps et tâches avant l’école	Bijvoorbeeld rooster en taken voor school
+Other cards in the evening	D’autres cartes le soir	’s Avonds andere kaarten
+For example a look at tomorrow	Par exemple un aperçu de demain	Bijvoorbeeld een blik op morgen
+For whom	Pour qui	Voor wie
+Calendars	Calendriers	Kalenders
+Like the dashboard	Comme l’accueil	Zoals de startpagina
+At the top	En haut	Bovenaan
+Your own buttons	Tes propres boutons	Eigen knoppen
+Clock and text	Horloge et texte	Klok en tekst
+Clock size	Taille de l’horloge	Grootte van de klok
+Easy to read	Facile à lire	Goed leesbaar
+Serif	Avec empattements	Met schreven
+Narrow column	Colonne étroite	Smalle kolom
+Width of the narrow column	Largeur de la colonne étroite	Breedte van de smalle kolom
+Tight	Serré	Krap
+Opacity in front of the background	Opacité devant l’arrière-plan	Dekking voor de achtergrond
+Easier to see and tap	Plus facile à voir et à toucher	Beter te zien en aan te tikken
+Large buttons	Grands boutons	Grote knoppen
+Shapes and patterns in addition to colours	Formes et motifs en plus des couleurs	Vormen en patronen naast kleuren
+No motion	Sans mouvement	Geen beweging
+For e-ink displays	Pour écrans e-ink	Voor e-ink-displays
+Black on white, without motion	Noir sur blanc, sans mouvement	Zwart op wit, zonder beweging
+seconds	secondes	seconden
+1 hour	1 heure	1 uur
+Switch on	Démarrer	Inschakelen
+What it shows	Ce qu’il affiche	Wat hij toont
+Photos	Photos	Foto’s
+Clock only	Horloge seule	Alleen de klok
+A camera	Une caméra	Een camera
+A video	Une vidéo	Een video
+A website	Un site web	Een website
+Choose a folder	Choisir un dossier	Map kiezen
+From the media of Home Assistant	Depuis les médias de Home Assistant	Uit de media van Home Assistant
+Next photo after	Photo suivante après	Volgende foto na
+Choose a video	Choisir une vidéo	Video kiezen
+No video chosen yet	Aucune vidéo choisie	Nog geen video gekozen
+Camera	Caméra	Camera
+The site must permit embedding. Do not enter credentials.	Le site doit autoriser l’intégration. N’indique aucun identifiant.	De site moet insluiten toestaan. Vul geen inloggegevens in.
+Start as a picture frame right away	Démarrer directement en cadre photo	Meteen als fotolijst starten
+A tap shows the display.	Un toucher montre l’écran.	Een tik toont het display.
+Shown with it	Affiché en plus	Dit staat erbij
+Where the details appear	Emplacement des informations	Waar de gegevens staan
+Fills the screen	Remplit l’écran	Vult het scherm
+Fully visible	Entièrement visible	Volledig te zien
+Picture size	Taille de l’image	Beeldgrootte
+Dimmer at night	Plus sombre la nuit	’s Nachts donkerder
+How much dimmer	Degré d’assombrissement	Hoeveel donkerder
+Media	Médias	Media
+Folder	Dossier	Map
+Use this folder	Prendre ce dossier	Deze map gebruiken
+1 photo in this folder	1 photo dans ce dossier	1 foto in deze map
+photos in this folder	photos dans ce dossier	foto’s in deze map
+There are no photos here. Open a folder.	Il n’y a pas de photos ici. Ouvre un dossier.	Hier staan geen foto’s. Open een map.
+There are no photos here. Upload some under Media in Home Assistant.	Il n’y a pas de photos ici. Ajoutes-en sous Médias dans Home Assistant.	Hier staan geen foto’s. Upload er een paar onder Media in Home Assistant.
+There is no video here.	Il n’y a pas de vidéo ici.	Hier staat geen video.
+The media of Home Assistant cannot be reached right now.	Les médias de Home Assistant sont injoignables pour le moment.	De media van Home Assistant zijn nu niet bereikbaar.
+Switch without a PIN if somebody has none	Changer sans PIN si quelqu’un n’en a pas	Wisselen zonder pincode als iemand er geen heeft
+Who may see what?	Qui peut voir quoi ?	Wie mag wat zien?
+Appointments and display	Rendez-vous et affichage	Afspraken en weergave
+Everything visible	Tout est visible	Alles zichtbaar
+Only after the wall PIN	Seulement après le PIN mural	Pas na de wandpincode
+The whole display stays closed until somebody enters the PIN. This is display privacy and changes no rights in Home Assistant.	Tout l’affichage reste fermé jusqu’à la saisie du PIN. Cela protège la vue et ne change aucun droit dans Home Assistant.	Het hele scherm blijft dicht tot iemand de pincode invoert. Dit schermt alleen af en verandert geen rechten in Home Assistant.
+Who is tapping?	Qui touche l’écran ?	Wie tikt er?
+Personal sign-in	Connexion personnelle	Persoonlijk aanmelden
+Each person picks their name and enters their PIN.	Chaque personne choisit son nom et saisit son PIN.	Iedereen kiest de eigen naam en voert de eigen pincode in.
+Lock again after	Reverrouiller après	Weer vergrendelen na
+Set PINs	Définir les PIN	Pincodes instellen
+Apply to all displays	Valables pour tous les écrans	Gelden voor alle displays
+Sign in to Home Assistant on the tablet.	Connecte-toi à Home Assistant sur la tablette.	Meld je op de tablet aan bij Home Assistant.
+Scan the code with the camera.	Scanne le code avec l’appareil photo.	Scan de code met de camera.
+Done. With this address the display always starts by itself.	C’est prêt. Avec cette adresse, l’écran démarre toujours tout seul.	Klaar. Met dit adres start het display altijd vanzelf.
+A tablet without a camera? Tap Wall display there and choose	Une tablette sans appareil photo ? Touche Mode mural et choisis	Een tablet zonder camera? Tik daar op Wandmodus en kies
+Save and continue	Enregistrer et continuer	Opslaan en verder
+Save your display once, then you get the code.	Enregistre ton écran une fois, puis tu obtiens le code.	Sla je display één keer op, dan krijg je de code.
+Copy address	Copier l’adresse	Adres kopiëren
+Address copied.	Adresse copiée.	Adres gekopieerd.
+Select the address and copy it.	Sélectionne l’adresse et copie-la.	Selecteer het adres en kopieer het.
+QR code for this display	Code QR de cet écran	QR-code voor dit display
+Show QR code	Afficher le code QR	QR-code tonen
+Child lock	Sécurité enfants	Kinderslot
+With a PIN nobody leaves the wall display by accident.	Avec un PIN, personne ne quitte le mode mural par erreur.	Met een pincode verlaat niemand per ongeluk het wanddisplay.
+On the display	Sur l’écran	Op het display
+Switch between the displays	Passer d’un écran à l’autre	Tussen de displays wisselen
+Shows a choice at the top.	Affiche un choix en haut.	Toont bovenaan een keuzelijst.
+Personal PINs	PIN personnels	Persoonlijke pincodes
+This tells the display who is ticking off a task. Rights in Home Assistant do not change.	L’écran sait ainsi qui coche une tâche. Les droits dans Home Assistant ne changent pas.	Zo weet het display wie een taak afvinkt. Rechten in Home Assistant veranderen niet.
+Save the settings first.	Enregistre d’abord les réglages.	Sla eerst de instellingen op.
+The PIN could not be saved.	Le PIN n’a pas pu être enregistré.	De pincode kon niet worden opgeslagen.
+Recent actions on the display	Dernières actions sur l’écran	Laatste acties op het display
+Up to eight buttons at the top of the display, for example for emergency numbers or the guest Wi-Fi. Protected notes and generated Wi-Fi codes open with a PIN only.	Jusqu’à huit boutons en haut de l’écran, par exemple pour les numéros d’urgence ou le Wi-Fi des invités. Les notes protégées et les codes Wi-Fi créés ne s’ouvrent qu’avec un PIN.	Tot acht knoppen bovenaan het display, bijvoorbeeld voor noodnummers of de gastenwifi. Beveiligde notities en gemaakte wificodes openen alleen met een pincode.
+Dim the wall display at night	Assombrir l’écran mural la nuit	Wanddisplay ’s nachts dimmen
+Cards on the wall display	Cartes sur l’écran mural	Kaarten op het wanddisplay
+Open the wall display on the tablet	Ouvrir l’écran mural sur la tablette	Wanddisplay op de tablet openen
+All children	Tous les enfants	Alle kinderen
+Add the first timetable	Créer le premier emploi du temps	Eerste rooster maken
+Who has school when, what is cancelled and what has to be packed?	Qui a école et quand, qu’est-ce qui est annulé et que faut-il emporter ?	Wie heeft wanneer school, wat valt uit en wat moet er mee?
+Tap a lesson when it is cancelled or different.	Touche une heure de cours si elle est annulée ou modifiée.	Tik op een lesuur als het uitvalt of anders is.
+Under "Details, visibility and reminders" you set who sees the plan and who is told the evening before.	Sous « Détails, visibilité et rappels », tu choisis qui voit l’emploi du temps et qui est prévenu la veille au soir.	Onder "Gegevens, zichtbaarheid en herinneringen" kies je wie het rooster ziet en wie de avond ervoor bericht krijgt.
+Lecture	Cours magistral	Hoorcollege
+Exercise	Travaux dirigés	Werkcollege
+Tutorial	Tutorat	Tutorgroep
+Oral exam	Examen oral	Mondeling examen
+Presentation	Exposé	Presentatie
+Deadline	Date de remise	Inleverdatum
+Light blue	Bleu clair	Lichtblauw
+Light green	Vert clair	Lichtgroen
+Turquoise	Turquoise	Turquoise
+Brown	Marron	Bruin
+Maths	Maths	Wiskunde
+English	Anglais	Engels
+PE kit	Affaires de sport	Gymspullen
+Art supplies	Matériel d’arts plastiques	Tekenspullen
+Music	Musique	Muziek
+General studies	Découverte du monde	Wereldoriëntatie
+Biology	Biologie	Biologie
+Physics	Physique	Natuurkunde
+Chemistry	Chimie	Scheikunde
+Geography	Géographie	Aardrijkskunde
+Computing	Informatique	Informatica
+Swimming	Natation	Zwemmen
+Swimming kit	Affaires de piscine	Zwemspullen
+Support lesson	Soutien scolaire	Bijles op school
+After-school care	Garderie	Buitenschoolse opvang
+Lesson cancelled	Cours annulé	Les valt uit
+Lesson changed	Cours modifié	Les gewijzigd
+Special day	Jour particulier	Bijzondere dag
+Only in week	Seulement en semaine	Alleen in week
+Background like Alltagshub	Arrière-plan comme Alltagshub	Achtergrond zoals Alltagshub
+Calm background	Arrière-plan discret	Rustige achtergrond
+Plain colour	Couleur unie	Effen kleur
+Devices	Appareils	Apparaten
+Working from home	Télétravail	Thuiswerken
+Who works from home on which day? Alltagshub shares out the tasks accordingly.	Qui est en télétravail, et quel jour ? Alltagshub répartit les tâches en conséquence.	Wie werkt op welke dag thuis? Alltagshub verdeelt de taken daarnaar.
+Tap a day to switch it on or off. This only counts for that week.	Touche un jour pour l’activer ou le désactiver. Cela ne vaut que pour cette semaine.	Tik op een dag om hem aan of uit te zetten. Dit geldt alleen voor die week.
+Under "Usual days" you set whether it is always the same or new every week.	Sous « Jours habituels », tu choisis si c’est toujours pareil ou nouveau chaque semaine.	Bij "Vaste dagen" stel je in of het altijd hetzelfde is of elke week nieuw.
+"First to whoever is at home" are tasks like the laundry: they go to the person who is at home.	« D’abord à la personne en télétravail » regroupe des tâches comme la lessive : elles vont à la personne qui est à la maison.	"Eerst naar wie thuis werkt" zijn taken zoals de was: die gaan naar wie thuis is.
+Saved. Open tasks of this week are shared out again.	Enregistré. Les tâches ouvertes de cette semaine sont réparties à nouveau.	Opgeslagen. Open taken van deze week zijn opnieuw verdeeld.
+Not entered yet	Pas encore renseigné	Nog niet ingevuld
+Not working from home	Pas de télétravail	Niet thuis aan het werk
+different from usual	différent de d’habitude	anders dan anders
+Tap the days somebody works from home.	Touche les jours où quelqu’un est en télétravail.	Tik op de dagen waarop iemand thuis werkt.
+Usual days	Jours habituels	Vaste dagen
+New every week	Nouveau chaque semaine	Elke week nieuw
+No usual days	Pas de jours habituels	Geen vaste dagen
+Change usual days	Modifier les jours habituels	Vaste dagen wijzigen
+Another person	Autre personne	Nog een persoon
+How does this person work from home?	Comment cette personne télétravaille-t-elle ?	Hoe werkt deze persoon thuis?
+Always the same	Toujours pareil	Altijd hetzelfde
+Single weeks and days can still be changed.	Tu peux quand même changer des semaines ou des jours précis.	Losse weken en dagen kun je toch wijzigen.
+You tap the days every week on this page.	Chaque semaine, vous touchez les jours sur cette page.	Je tikt de dagen elke week op deze pagina aan.
+Ask on Sunday about the next week	Demander le dimanche pour la semaine suivante	Op zondag naar de volgende week vragen
+Arrives on the phone when reminders are switched on for this person.	Arrive sur le téléphone si les rappels sont activés pour cette personne.	Komt op de telefoon als herinneringen voor deze persoon aanstaan.
+First to whoever is at home	D’abord à la personne en télétravail	Eerst naar wie thuis werkt
+These tasks go to whoever works from home that day. The other tasks even it out, so it stays fair.	Ces tâches vont à la personne en télétravail ce jour-là. Les autres tâches compensent, pour que cela reste juste.	Deze taken gaan naar wie die dag thuis werkt. De andere taken vullen aan, zodat het eerlijk blijft.
+Choose tasks	Choisir les tâches	Taken kiezen
+Which tasks go to whoever is at home first?	Quelles tâches vont d’abord à la personne en télétravail ?	Welke taken gaan eerst naar wie thuis werkt?
+For example laundry, the dishwasher or parcels.	Par exemple la lessive, le lave-vaisselle ou les colis.	Bijvoorbeeld de was, de vaatwasser of pakketjes.
+When a person is set for good, the task lands on one of their days at home. When nobody is at home, it is shared out as usual.	Si une personne est fixée, la tâche tombe sur un de ses jours à la maison. Si personne n’est à la maison, la répartition se fait comme d’habitude.	Staat er een vaste persoon, dan komt de taak op een van diens thuisdagen. Is er niemand thuis, dan wordt er zoals altijd verdeeld.
+Enter my days	Saisir mes jours	Mijn dagen invullen
+Who works from home and when?	Qui est en télétravail, et quand ?	Wie werkt wanneer thuis?
+Alltagshub plans with it: whoever is at home gets the laundry first, for example.	Alltagshub en tient compte : la personne à la maison reçoit par exemple d’abord la lessive.	Alltagshub plant ermee: wie thuis is, krijgt bijvoorbeeld eerst de was.
+Working from home, so it comes here first	En télétravail, donc d’abord ici	Werkt thuis, dus eerst hier
+First to people working from home	D’abord aux personnes en télétravail	Eerst naar mensen die thuis werken
+Who works from home on which day, and which tasks fit then	Qui télétravaille quel jour, et quelles tâches conviennent alors	Wie werkt op welke dag thuis, en welke taken passen dan
+Usual days at home	Jours de télétravail habituels	Vaste thuiswerkdagen
+New every week. The days are on the page Working from home.	Nouveau chaque semaine. Les jours sont sur la page Télétravail.	Elke week nieuw. De dagen staan op de pagina Thuiswerken.
+Change single weeks on the page Working from home.	Les semaines particulières se changent sur la page Télétravail.	Losse weken wijzig je op de pagina Thuiswerken.
+Go to Working from home	Aller à Télétravail	Naar Thuiswerken
+after	après	na
+after lesson	après le cours	na les
+Fuel-ups are synced in both directions.	Les pleins sont synchronisés dans les deux sens.	Tankbeurten worden in beide richtingen gesynchroniseerd.
+Sync fuel-ups with your account	Synchroniser les pleins avec ton compte	Tankbeurten met je account synchroniseren
+Connect in the settings	Connecter dans les réglages	In de instellingen verbinden
+First switch on the vehicles module and save.	Active d’abord le module Véhicules et enregistre.	Zet eerst de module Voertuigen aan en sla op.
+Go to the modules	Aller aux modules	Naar de modules
+Connected. Match every vehicle with its counterpart at Spritmonitor.	Connecté. Associe chaque véhicule à son équivalent chez Spritmonitor.	Verbonden. Koppel elk voertuig aan zijn tegenhanger bij Spritmonitor.
+No vehicle yet.	Aucun véhicule pour l’instant.	Nog geen voertuig.
+Go to the vehicles	Aller aux véhicules	Naar de voertuigen
+You can only change your own days at home.	Tu ne peux modifier que tes propres jours de télétravail.	Je kunt alleen je eigen thuiswerkdagen wijzigen.
+This week can no longer be changed.	Cette semaine ne peut plus être modifiée.	Deze week kan niet meer worden gewijzigd.
+Switch on Working from home under "Modules" for this.	Active Télétravail dans « Modules » pour cela.	Zet hiervoor Thuiswerken aan bij "Modules".
+No household member linked.	Aucun membre du foyer associé.	Geen gezinslid gekoppeld.
+Children	Enfants	Kinderen
+Lab	TP	Practicum
+Orange	Orange	Oranje
+Seminar	Séminaire	Werkcollege
+Test	Contrôle	Toets
+Lessons	Cours	Lessen

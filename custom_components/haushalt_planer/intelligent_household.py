@@ -7,7 +7,7 @@ from datetime import date
 from fractions import Fraction
 import re
 import unicodedata
-from .planner import effective_people, available_on, closed, monday, eligible_for, presence_status, preferences, on_vacation, dependency_blockers
+from .planner import effective_people, available_on, closed, monday, eligible_for, home_on, prefers_home, presence_status, preferences, on_vacation, dependency_blockers
 from .ingredients import ingredient_report
 
 def normalize(text):
@@ -86,6 +86,8 @@ def task_advice(data,today,limit=20,presence=None):
                 if pid==r.get('person') or not eligible_for(t,p,due,True): continue
                 if due==today and p.get('presence_planning') and presence_status(p,presence)!='home': continue
                 if t.get('fixed') and current and eligible_for(t,current,due) and not (due==today and current.get('presence_planning') and presence_status(current,presence)=='away'): continue
+                # A task that belongs to somebody at home is not moved away for a fairer sum.
+                if prefers_home(t) and current and home_on(current,due) and not home_on(p,due) and available_on(current,due): continue
                 after=loads[pid]+r["minutes"]
                 if p.get("budget") and after>p["budget"]: continue
                 target_score=score(p,after)

@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0-beta.3';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.91.0-beta.3';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0-beta.4';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.91.0-beta.4';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);
@@ -189,6 +189,7 @@ function openPanel(p,t,family){
    const extra=section(el,t('Zuteilung und Anhänge','Assignment and files')+' ('+x.files.length+')');
    node(extra,'p',reasons[x.reason]||x.reason);
    const a=x.allocation_info;
+   if(a?.home&&!x.manual)node(extra,'p',t('Im Homeoffice, deshalb zuerst hier','Working from home, so it comes here first'));
    if(a&&!x.manual)node(extra,'small',t('Passende Kombinationen aus Person und Tag','Eligible person and day combinations')+' · '+a.choices+' · '+t('Zuvor verplant','Already planned')+' '+a.day_before+' min '+t('am Tag','that day')+', '+a.week_before+(a.budget?'/'+a.budget:'')+' min '+t('in der Woche','this week')+(x.reason==='rotation'?' · '+a.rotations+' '+t('bisherige Einsätze','previous turns'):''));
    for(const file of x.files){
     const line=bar(extra);

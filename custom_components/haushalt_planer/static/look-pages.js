@@ -1,7 +1,7 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.3';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.3';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.4';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.4';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 

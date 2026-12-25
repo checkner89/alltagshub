@@ -4,24 +4,27 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {canMove,movingBlock} from './moving-ui.js?v=0.91.0-beta.3';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.3';
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.91.0-beta.3';
-import {ROOM_CSS,WALL_ACCESS_CSS} from './design-rules.js?v=0.91.0-beta.3';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.91.0-beta.3';
-import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.91.0-beta.3';
-import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.91.0-beta.3';
-import {openWallEditor,mountWallPreview} from './wall-editor.js?v=0.91.0-beta.3';
-import {bindPointsReset} from './points-reset.js?v=0.91.0-beta.3';
-import {leashLines,petWall} from './pets-card.js?v=0.91.0-beta.3';
-import {bindRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.91.0-beta.3';
+import {homeOn} from './homeoffice-days.js?v=0.91.0-beta.4';
+import {canMove,movingBlock} from './moving-ui.js?v=0.91.0-beta.4';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.4';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.91.0-beta.4';
+import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.91.0-beta.4';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.91.0-beta.4';
+import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.91.0-beta.4';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.91.0-beta.4';
+import {openWallEditor} from './wall-editor.js?v=0.91.0-beta.4';
+import {bindPointsReset} from './points-reset.js?v=0.91.0-beta.4';
+import {leashLines,petWall} from './pets-card.js?v=0.91.0-beta.4';
+import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.91.0-beta.4';
+import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.91.0-beta.4';
+import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.91.0-beta.4';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const SCREEN='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const CALENDAR_HOME=180000;
 const EXIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const PHOTO_MS=20000,PHOTO_TTL=30*60*1000,CALENDAR_TTL=10*60*1000,FORECAST_TTL=30*60*1000;
+const PHOTO_TTL=30*60*1000,CALENDAR_TTL=10*60*1000,FORECAST_TTL=30*60*1000;
 
 const pad=n=>String(n).padStart(2,'0');
 const isoDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -56,6 +59,11 @@ function basePrefs(p){return preview(p)?.draft||p.data?.preferences||{}}
 function activeProfile(p){const id=preview(p)?preview(p).profileId:p.wallProfileId??urlProfile(p);return (basePrefs(p).wall_profiles||[]).find(x=>x.id===id)||null}
 function prefs(p){return {...basePrefs(p),...(activeProfile(p)?.settings||{})}}
 function wallLayout(p){return activeProfile(p)||basePrefs(p).wall_layout||{}}
+// Everything one display decides for itself, on top of what applies to all of them.
+function options(p){return wallOptions(basePrefs(p),activeProfile(p))}
+const clockNow=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+// The settings can ask for the picture of a time of day. The running wall follows the clock.
+function partNow(p){const view=preview(p);return view?view.part||'':dayPart(options(p),clockNow())}
 function redraw(p){if(preview(p))preview(p).refresh();else p.render()}
 function allowedRows(p){const selected=activeProfile(p)?.people;const all=p.data?.people||[];return todayRows(p).filter(r=>!Array.isArray(selected)||!all.some(x=>x.id===r.person)||selected.includes(r.person))}
 function setWallCardSize(card,layout){if(card){const size=layout?.card_sizes?.[card.dataset.wallWidget];card.dataset.wallCardSize=['compact','normal','large'].includes(size)?size:'normal'}}
@@ -69,7 +77,6 @@ function experience(p){return {mode:'photos',source:'',position:'bottom-left',fi
 function safeHttps(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u.href:''}catch{return ''}}
 function localMedia(p,raw){try{const base=p.ownerDocument.defaultView.location.origin,u=new URL(raw,base);return u.origin===base&&['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}}
 function entityMedia(p,id,domain){if(typeof id!=='string'||!id.startsWith(domain+'.'))return '';const entity=p.hass?.states?.[id],raw=entity?.attributes?.entity_picture;if(!entity||['unknown','unavailable'].includes(entity.state)||typeof raw!=='string'||!/^\/(?:api\/(?:camera_proxy\/|image_proxy\/|image\/serve\/)|local\/)[^\s\\]+$/.test(raw))return '';return localMedia(p,raw)}
-const ACCESS_DEFAULTS={privacy:'off',kiosk:false,kiosk_quick:false,idle_lock:5,contrast:false,eink:false,patterns:false,font:'system',text_scale:100,reduced_motion:false,large_targets:false,opacity:100,background:'theme'};
 function wallAccess(p){return {...ACCESS_DEFAULTS,...(basePrefs(p).wall_accessibility||{}),...(activeProfile(p)?.accessibility||{})}}
 function background(p){return effectiveBackground(basePrefs(p),activeProfile(p))}
 function privacyScope(p){return activeProfile(p)?.id||''}
@@ -121,7 +128,7 @@ export function startWall(p,fromClick=true,room=''){
    if(!p.wallMode&&p.ownerDocument?.fullscreenElement===p)p.ownerDocument.exitFullscreen()?.catch?.(()=>{});
   },()=>{});
  }catch{}
- keepAwake(p);p.render();
+ keepAwake(p);if(!room&&options(p).rest_first&&!lockedKind(p,s))startSaver(p);else p.render();
  loadPinStatus(p).then(()=>{if(current(p,s)&&p.wallMode)p.render()});
 }
 function stopWall(p){clearWall(p);p.render()}
@@ -231,6 +238,14 @@ async function loadEvents(p){
  }catch{if(valid()){s.events=[];s.eventsError=true}}
  finally{const refresh=valid();if(s.eventsPending===token)s.eventsPending=null;if(refresh)redraw(p)}
 }
+// The pickups of the next four weeks, from the calendar that holds them.
+async function loadWaste(p){
+ const s=state(p),id=wasteCalendar(p,options(p)),part=partCards(options(p),partNow(p),prefs(p)),key=JSON.stringify([id,today(p),privacyScope(p)]);
+ if(!current(p,s)||!live(p)||lockedKind(p,s)||p.wallRoom||p.data?.access?.restricted||s.eventsPending||!id||!p.hass?.states?.[id]||!(part?part.includes('waste'):widgetVisible(prefs(p),'waste')))return;
+ if(s.wasteKey!==key){s.wasteKey=key;s.waste=null;s.wasteAt=0}
+ if(s.wasteAt&&Date.now()-s.wasteAt<CALENDAR_TTL)return;s.wasteAt=Date.now();
+ try{const r=await p.request('calendar_read',{calendars:[id],rolling:true,days:28,...wallRequest(p,s)});if(!current(p,s)||s.wasteKey!==key||lockedKind(p,s))return;s.waste=(r?.events||[]).filter(e=>e?.calendar===id&&typeof e.start==='string');redraw(p)}catch{s.wasteAt=Date.now()-CALENDAR_TTL+20000}
+}
 function eventTime(e,t,zone){
  const start=String(e.start||'');if(start.length<=10)return t('Ganztägig','All day');
  return isNaN(new Date(start))?'':eventClock(start,zone||'UTC');
@@ -245,13 +260,13 @@ async function loadSaverVideo(p,t){
  finally{const update=valid();if(s.videoPending===token)s.videoPending=null;if(update)p.render()}
 }
 async function loadPhotos(p){
- const s=state(p),folder=prefs(p).wall_photos;
+ const s=state(p),folder=options(p).photos;
  if(!current(p,s)||!p.wallMode)return;
  if(s.photosFolder!==folder){s.photosFolder=folder;s.photos=null;s.photosAt=0;s.photoIndex=0;s.photoUrl='';s.photosPending=null}
  if(!folder||!p.hass?.callWS){s.photos=[];return}
  if(s.photos&&Date.now()-s.photosAt<PHOTO_TTL)return;
  if(s.photosPending)return s.photosPending;
- const valid=()=>current(p,s)&&p.wallMode&&prefs(p).wall_photos===folder;
+ const valid=()=>current(p,s)&&p.wallMode&&options(p).photos===folder;
  const run=(async()=>{
   try{
    const tree=await p.hass.callWS({type:'media_source/browse_media',media_content_id:folder});
@@ -264,8 +279,8 @@ async function loadPhotos(p){
  s.photosPending=run;try{await run}finally{if(s.photosPending===run)s.photosPending=null}
 }
 async function nextPhoto(p){
- const s=state(p),folder=prefs(p).wall_photos;
- const valid=()=>current(p,s)&&p.wallMode&&s.saver&&experience(p).mode==='photos'&&prefs(p).wall_photos===folder;
+ const s=state(p),folder=options(p).photos;
+ const valid=()=>current(p,s)&&p.wallMode&&s.saver&&experience(p).mode==='photos'&&options(p).photos===folder;
  if(!valid())return;await loadPhotos(p);if(!valid())return;
  if(!s.photos?.length){s.photoUrl='';return}
  const id=s.photos[s.photoIndex++%s.photos.length];
@@ -279,9 +294,9 @@ async function nextPhoto(p){
 }
 
 // ---- rendering --------------------------------------------------------------
-function clockText(locale){const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function clockText(locale){return clockNow()}
 function dateText(locale){return new Date().toLocaleDateString(locale==='de'?'de-DE':'en-GB',{weekday:'long',day:'numeric',month:'long'})}
-function night(p){const h=new Date().getHours();return prefs(p).wall_night!==false&&(h>=22||h<6)}
+function night(p){const o=options(p);return o.night&&within(o.night_from,o.night_to,clockNow())}
 
 function taskButton(p,t,r){
  const s=state(p),allowed=!lockedKind(p,s)&&(typeof p.accessAllowed==='function'?p.accessAllowed('toggle',r):true);
@@ -298,9 +313,13 @@ function personColumn(p,t,c,i=0){
  const head=el(p,'div',null,'wall-person-head');const avatar=el(p,'span',(c.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');
  col.dataset.wallPattern=String(i%6);paintAvatar(p,avatar,c);
  const open=c.rows.filter(r=>!r.done).length;
- const name=el(p,'div');name.append(el(p,'span',c.name,'wall-person-name'),el(p,'span',open?open+' '+t('offen','open'):t('Alles erledigt','All done'),'wall-person-count'));
+ const name=el(p,'div');name.append(el(p,'span',c.name,'wall-person-name'),el(p,'span',open?open+' '+t('offen','open'):t('Alles erledigt','All done'),'wall-person-count'));if(p.data.preferences?.homeoffice_enabled===true&&homeOn((p.data.people||[]).find(x=>x.id===c.id),p.data.today))name.lastChild.append(el(p,'span',' · '),el(p,'span',t('Homeoffice','Working from home')));
  head.append(avatar,name);col.append(head);
- const list=el(p,'div',null,'wall-tasks');for(const r of c.rows)list.append(taskButton(p,t,r));col.append(list);
+ const list=el(p,'div',null,'wall-tasks'),s=state(p),how=options(p).done_tasks,done=c.rows.filter(r=>r.done),all=how==='list'||(s.doneOpen||(s.doneOpen=new Set())).has(c.id);
+ for(const r of c.rows)if(!r.done||all)list.append(taskButton(p,t,r));
+ // What is done makes room for what is left. One tap brings it back, for example to undo a slip.
+ if(done.length&&how==='line'){const line=button(p,'',()=>{if(preview(p))return;s.lastInput=Date.now();if(!s.doneOpen.delete(c.id))s.doneOpen.add(c.id);s.focusAfter='done-'+c.id;p.render()},'wall-done');line.dataset.wallFocus='done-'+c.id;line.setAttribute('aria-expanded',String(all));const mark=el(p,'span',null,'wall-check');mark.innerHTML=CHECK;line.append(mark,el(p,'span',done.length+' '+t('erledigt','done')));list.append(line)}
+ if(list.childElementCount)col.append(list);
  if(!open)col.classList.add('is-complete');
  return col;
 }
@@ -333,7 +352,7 @@ async function loadForecast(p,t){
   if(!valid())return;const rows=result?.response?.[id]?.forecast;
   s.forecast=Array.isArray(rows)?rows.filter(r=>typeof r?.datetime==='string'&&Number.isFinite(Date.parse(r.datetime))&&(Number.isFinite(r.temperature)||Number.isFinite(r.templow))).slice(0,4):[];
  }catch{if(valid())s.forecast=[]}
- finally{const update=valid();if(s.forecastPending===token)s.forecastPending=null;if(update)refreshWeather(p,t)}
+ finally{const update=valid();if(s.forecastPending===token)s.forecastPending=null;if(update){if(s.forecast?.length&&!preview(p))redraw(p);else refreshWeather(p,t)}}
 }
 function weatherCondition(value){return ({
  'clear-night':['Klare Nacht','Clear night','☾'],cloudy:['Bewölkt','Cloudy','☁'],fog:['Nebel','Fog','≋'],hail:['Hagel','Hail','❄'],lightning:['Gewitter','Lightning','ϟ'],'lightning-rainy':['Gewitter mit Regen','Thunderstorm','ϟ'],partlycloudy:['Teilweise bewölkt','Partly cloudy','⛅'],pouring:['Starkregen','Heavy rain','☔'],rainy:['Regen','Rain','☔'],snowy:['Schnee','Snow','❄'],'snowy-rainy':['Schneeregen','Sleet','❄'],sunny:['Sonnig','Sunny','☀'],windy:['Windig','Windy','≋'],'windy-variant':['Windig, bewölkt','Windy, cloudy','≋'],exceptional:['Außergewöhnlich','Exceptional','!']
@@ -352,7 +371,7 @@ function weatherCard(p,t){
  if(prefs(p).wall_forecast!==false){
   const s=state(p),rows=s.forecastKey===id?s.forecast:null;
   if(rows?.length){const list=el(p,'div',null,'wall-forecast');let format;try{format=new Intl.DateTimeFormat(p.hass?.locale?.language||'en',{weekday:'short',timeZone:p.hass?.config?.time_zone||undefined})}catch{format=new Intl.DateTimeFormat('en',{weekday:'short'})}
-   for(const r of rows){const item=el(p,'div',null,'wall-forecast-day');item.append(el(p,'span',format.format(new Date(r.datetime))));const temp=Number.isFinite(r.temperature)?Math.round(r.temperature)+'°':'—',low=Number.isFinite(r.templow)?' / '+Math.round(r.templow)+'°':'';item.append(el(p,'strong',temp+low));if(typeof r.condition==='string'){const c=weatherCondition(r.condition);const icon=el(p,'span',c[2],'wall-forecast-icon');icon.setAttribute('aria-hidden','true');item.append(icon,el(p,'small',t(c[0],c[1])))}list.append(item)}card.append(list)
+   for(const r of rows){const item=el(p,'div',null,'wall-forecast-day');item.append(el(p,'span',format.format(new Date(r.datetime))));const temp=Number.isFinite(r.temperature)?Math.round(r.temperature)+'°':'—',temps=el(p,'span',null,'wall-forecast-temp');temps.append(el(p,'strong',temp));if(Number.isFinite(r.templow))temps.append(el(p,'span',Math.round(r.templow)+'°'));item.append(temps);if(typeof r.condition==='string'){const c=weatherCondition(r.condition);const icon=el(p,'span',c[2],'wall-forecast-icon');icon.setAttribute('aria-hidden','true');item.append(icon,el(p,'small',t(c[0],c[1])))}list.append(item)}card.append(list)
   }else if(Array.isArray(rows))card.append(el(p,'small',t('Keine Tagesvorhersage verfügbar','Daily forecast unavailable'),'wall-weather-source'));
  }
  return card;
@@ -455,7 +474,7 @@ function refreshWarnings(p,t,root){
    const banner=el(p,'strong',level+' · '+title);banner.setAttribute('role','alert');alerts.append(banner)
   }
  }
- if(!alerts.childElementCount)alerts.classList.add('is-calm');alerts.append(...leashLines(p,t));
+ if(!alerts.childElementCount)alerts.classList.add('is-calm');if(!p.wallRoom)alerts.append(...leashLines(p,t));
  const old=host.querySelector('.wall-alerts');
  if(old?.textContent===alerts.textContent)return;
  old?.remove();if(alerts.childElementCount)host.prepend(alerts)
@@ -482,8 +501,11 @@ function wallWidget(p,t,id){
   return card;
  }
  if(id==='pets')return petWall(p,t,{allowed:()=>!preview(p)&&!lockedKind(p,state(p))&&(typeof p.accessAllowed==='function'?p.accessAllowed('pet_log')!==false:true),extra:()=>{state(p).lastInput=Date.now();return wallRequest(p,state(p))}});
- const people=activeProfile(p)?.people;return dataWidget(p,t,id,Array.isArray(people)?people:null);
+ const chosen=activeProfile(p)?.people,people=Array.isArray(chosen)?chosen:null;
+ return newCard(p,t,id,{options:options(p),people,part:partNow(p),waste:state(p).waste,api:deviceApi(p,t)})||dataWidget(p,t,id,people);
 }
+// Lamps follow the rights of the signed-in account. A locked or previewed wall switches nothing.
+function deviceApi(p,t){return {allowed:()=>!preview(p)&&!lockedKind(p,state(p))&&p.data?.access?.restricted!==true,touched:()=>{state(p).lastInput=Date.now()},refresh:()=>refreshDevices(p,t,options(p),deviceApi(p,t),card=>{card.dataset.wallWidget='devices';setWallCardSize(card,wallLayout(p))})}}
 // Task columns and main widgets on one side, the widget column on the other.
 // The editor asks for both areas even when they are empty, so cards can be dropped there.
 function calendarBody(p,t,locale){
@@ -498,23 +520,28 @@ function calendarBody(p,t,locale){
 function wallBody(p,t,edit=false,locale=p.hass?.locale?.language||'en'){
  if(p.wallRoom&&!preview(p)){
   const s=state(p),own=p.data?.access?.restricted,rows=own?(p.data.tasks||[]):todayRows(p).filter(r=>r.person===p.wallRoom);
-  return roomBody(p,t,{tasks:rows,task:r=>taskButton(p,t,r),calendars:calendarIds(p),events:s.events,error:s.eventsError});
+  const room=roomBody(p,t,{tasks:rows,task:r=>taskButton(p,t,r),calendars:calendarIds(p),events:s.events,error:s.eventsError});
+  room.querySelector('.room-head')?.after(...leashLines(p,t));return room;
  }
  if(calendarOnly(wallView(p)))return calendarBody(p,t,locale);
  const settings=prefs(p),layout=wallLayout(p),body=el(p,'div',null,'wall-body'),main=el(p,'div',null,'wall-main'),side=el(p,'div',null,'wall-side'),more=el(p,'div',null,'wall-main-widgets');
  applyWallLayout(body,layout);
- if(wallSwitch(settings,'wall_tasks')){
+ // In the morning and in the evening a display can show other cards, in the order chosen for them.
+ const part=edit?null:partCards(options(p),partNow(p),settings);if(part)body.dataset.wallPart=partNow(p);
+ if(part?part.includes('tasks'):wallSwitch(settings,'wall_tasks')){
   const people=el(p,'div',null,'wall-people'),cols=columns(p,t);
   if(cols.length)cols.forEach((c,i)=>people.append(personColumn(p,t,c,i)));
   else{const done=el(p,'div',null,'wall-person wall-free');done.append(el(p,'span',t('Heute steht nichts an','Nothing planned today')));people.append(done)}
   main.append(people);
  }
- for(const id of widgetOrder(layout)){
-  if(!widgetVisible(settings,id))continue;
+ for(const id of part?part.filter(x=>x!=='tasks'):widgetOrder(layout)){
+  if(!part&&!widgetVisible(settings,id))continue;
   let card=wallWidget(p,t,id);
   if(!card){if(!edit)continue;card=sideCard(p,t(...WALL_WIDGET_LABELS[id]),[],t('Wähle zuerst Kalender für die Startseite oder dieses Profil.','Choose calendars for the dashboard or this profile first.'))}
   card.dataset.wallWidget=id;setWallCardSize(card,layout);(widgetZone(layout,id)==='main'?more:side).append(card);
  }
+ // Without tasks, the first card of a time of day takes the large column.
+ if(part&&!main.childElementCount&&!more.childElementCount&&side.childElementCount>1)more.append(side.firstElementChild);
  if(more.childElementCount||edit)main.append(more);
  if(main.childElementCount)body.append(main);
  if(side.childElementCount||edit)body.append(side);
@@ -522,21 +549,22 @@ function wallBody(p,t,edit=false,locale=p.hass?.locale?.language||'en'){
  if(!body.childElementCount)body.append(el(p,'div',t('Keine Widgets ausgewählt','No widgets selected'),'wall-empty'));
  return body;
 }
+const clockSize=(p,root)=>{const o=options(p);root.style.setProperty('--wall-clock-scale',String(o.clock_size/100));root.style.setProperty('--wall-night',String(1-o.night_dim/100))};
 // The unsaved wall for the settings preview and the live editor.
 function wallPicture(p,t,locale,edit=false){
  const root=el(p,'div',null,'wall'),top=el(p,'div',null,'wall-top'),strip=seasonStrip(p);
  decorateWall(p,root);top.append(wallWhen(p,locale));if(strip)top.append(strip);
- root.append(top,wallBody(p,t,edit,locale));loadEvents(p);loadForecast(p,t);return root;
+ clockSize(p,root);root.append(top,wallBody(p,t,edit,locale));if(!preview(p)?.quiet){loadEvents(p);loadWaste(p);loadForecast(p,t)}return root;
 }
 function renderWall(p,t,locale){
  const s=state(p);const sr=p.shadowRoot;if(!sr||!current(p,s))return;
  // Never render cached content from a previous calendar selection or media folder.
  if(s.eventsKey!==eventsKey(p)){s.events=null;s.eventsError=false}
- if(s.photosFolder!==prefs(p).wall_photos)s.photoUrl='';
+ if(s.photosFolder!==options(p).photos)s.photoUrl='';
  const lockKind=lockedKind(p,s);if(lockKind){s.events=null;s.eventsKey='';s.eventsPending=null;s.saver=false;clearAction(s)}
  const actions=lockKind?[]:experience(p).actions||[],activeAction=actions.find(a=>a.id===s.actionId);if(!activeAction)clearAction(s);
  sr.querySelector('.wall')?.remove();
- const room=!!p.wallRoom&&!lockKind,root=el(p,'div',null,'wall'+(room?' is-room':night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));root.tabIndex=-1;decorateWall(p,root);
+ const room=!!p.wallRoom&&!lockKind,root=el(p,'div',null,'wall'+(room?' is-room':night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));root.tabIndex=-1;decorateWall(p,root);clockSize(p,root);
  if(room){root.classList.remove('is-calendar');if(roomRecord(p).view?.eink)root.dataset.wallEink=root.dataset.wallMotion='true'}
  const top=el(p,'div',null,'wall-top');const when=wallWhen(p,locale,lockKind);
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
@@ -569,6 +597,7 @@ function renderWall(p,t,locale){
  if(s.pinOpen){const saver=root.querySelector('.wall-saver');if(saver)saver.inert=true}
  if(!sr.querySelector('style[data-wall-mode]')){const style=el(p,'style');style.dataset.wallMode='';style.textContent=WALL_STYLE;sr.append(style)}
  sr.append(root);refreshWarnings(p,t,root);
+ if(!lockKind&&!room&&!root.classList.contains('is-calendar')){const open=s.moreOpen||(s.moreOpen=new Set());fitWall(p,t,root,{open,fixed:new Set(Object.keys(wallLayout(p).zones||{})),expand:id=>{open.add(id);s.lastInput=Date.now();s.focusAfter='exit';p.render()}})}
  // A column that scrolls but holds nothing to press is otherwise out of reach for the keyboard.
  for(const [selector,name] of [['.wall-main',t('Aufgaben','Tasks')],['.wall-side',t('Weitere Inhalte','More content')]]){const n=root.querySelector(selector);if(n&&n.scrollHeight>n.clientHeight+1&&!n.querySelector('button,a[href],input,select')){n.tabIndex=0;n.dataset.wallFocus=selector.slice(1);n.setAttribute('role','group');n.setAttribute('aria-label',name)}}
  const scope=s.pinOpen?root.querySelector('.wall-pin'):lockKind?root.querySelector('.wall-identity-lock'):s.saver?root.querySelector('.wall-saver'):activeAction?root.querySelector('.wall-action-overlay'):root;
@@ -597,25 +626,35 @@ function renderWall(p,t,locale){
   p.ownerDocument?.addEventListener('fullscreenchange',s.fullscreenListener,true)
  }
  if(!s.visibilityListener){s.visibilityListener=()=>{if(current(p,s)&&p.wallMode&&p.ownerDocument.hidden){dropWallLeases(p,s);clearAction(s);s.videoUrl='';s.videoPending=null;s.saver=false;p.render()}};p.ownerDocument.addEventListener('visibilitychange',s.visibilityListener,true)}
- if(!p.wallTimer)p.wallTimer=setInterval(()=>tick(p,t,locale),15000);
- loadEvents(p);loadForecast(p,t);if(s.saver&&experience(p).mode==='video')loadSaverVideo(p,t);
+ if(!p.wallTimer)p.wallTimer=setInterval(()=>{const s=p.wallState;if(!s||Date.now()-(s.tickAt||0)>=14500){if(s)s.tickAt=Date.now();tick(p,t,locale)}else if(!lockedKind(p,s)){if(s.saver)nextPicture(p);else deviceApi(p,t).refresh()}},5000);
+ loadEvents(p);loadWaste(p);loadForecast(p,t);if(s.saver&&experience(p).mode==='video')loadSaverVideo(p,t);
 }
+// The screensaver moves on: the next photo, or a fresh still of the camera.
+function nextPicture(p){
+ const s=state(p),cfg=experience(p);if(Date.now()-(s.photoAt||0)<(cfg.mode==='photos'?options(p).photo_seconds:20)*1000-400)return;s.photoAt=Date.now();
+ if(cfg.mode==='photos')nextPhoto(p);
+ if(cfg.mode==='camera'){const img=p.shadowRoot?.querySelector('[data-wall-camera]'),src=entityMedia(p,cfg.source,'camera');if(img&&src){const u=new URL(src);u.searchParams.set('_wall',String(Date.now()));img.src=u.href}}
+}
+function startSaver(p){const s=state(p);s.saver=true;s.photoAt=Date.now();p.render();if(experience(p).mode==='photos')nextPhoto(p)}
 function tick(p,t,locale){
  if(!p.wallMode||!p.isConnected||!canWall(p)){clearWall(p);return}
- const s=state(p);const idle=Number(prefs(p).wall_idle??5),a=wallAccess(p);
+ const s=state(p);const idle=options(p).idle,a=wallAccess(p),part=partNow(p);
  if((s.privacyLease&&!leaseValid(p,s,'privacy'))||(s.kioskLease&&!leaseValid(p,s,'kiosk'))||((s.privacyLease||s.kioskLease)&&Date.now()-s.lastInput>=a.idle_lock*60000)){dropWallLeases(p,s);p.render()}
  if(s.actionResult&&Date.now()>=s.actionExpires){s.actionResult=null;s.actionExpires=0;s.focusAfter='action-pin';p.render()}
  // Left alone for a while, the calendar returns to today and the chosen view.
  if(s.calendar&&Date.now()-s.lastInput>=CALENDAR_HOME){s.calendar=null;p.render()}
+ if(!p.wallRoom&&s.part!==part){const first=s.part===undefined;s.part=part;if(!first&&!s.pinOpen&&!s.actionId)p.render()}
+ // Left alone, folded lists and finished tasks fold again.
+ if((s.doneOpen?.size||s.moreOpen?.size)&&Date.now()-s.lastInput>=CALENDAR_HOME){s.doneOpen?.clear();s.moreOpen?.clear();p.render()}
  if(p.wallRoom&&!lockedKind(p,s)){roomTick(p);loadEvents(p);keepAwake(p);return}
  for(const n of p.shadowRoot.querySelectorAll('.wall-clock'))n.textContent=clockText(locale);
  for(const n of p.shadowRoot.querySelectorAll('.wall-date'))n.textContent=dateText(locale);
  p.shadowRoot.querySelector('.wall')?.classList.toggle('is-night',night(p));
  if(lockedKind(p,s)){keepAwake(p);return}
- if(!s.saver&&!s.pinOpen&&!s.actionId&&idle>0&&Date.now()-s.lastInput>=idle*60000){s.saver=true;s.photoAt=Date.now();p.render();if(experience(p).mode==='photos')nextPhoto(p);return}
- if(s.saver&&Date.now()-(s.photoAt||0)>=PHOTO_MS){s.photoAt=Date.now();const cfg=experience(p);if(cfg.mode==='photos')nextPhoto(p);if(cfg.mode==='camera'){const img=p.shadowRoot?.querySelector('[data-wall-camera]'),src=entityMedia(p,cfg.source,'camera');if(img&&src){const u=new URL(src);u.searchParams.set('_wall',String(Date.now()));img.src=u.href}}}
+ if(!s.saver&&!s.pinOpen&&!s.actionId&&idle>0&&Date.now()-s.lastInput>=idle*60000){startSaver(p);return}
+ if(s.saver)nextPicture(p);else deviceApi(p,t).refresh();
  refreshWarnings(p,t,p.shadowRoot.querySelector('.wall'));refreshWeather(p,t);loadForecast(p,t);
- loadEvents(p);keepAwake(p);
+ loadEvents(p);loadWaste(p);keepAwake(p);
 }
 
 // ---- settings: wall group and import group ---------------------------------
@@ -652,42 +691,17 @@ function bindMemberAvatars(p,t){
   label.append(input);row.append(label,remove,status);card.querySelector('.person-card-heading')?.after(row)
  }
 }
-// All setup controls stay in the regular settings view, never inside .wall.
-// Profiles use a flat page picker. Only the shared settings need disclosures.
-function wallEditorFields(p,host,profile,key,title){
- const fields=el(p,'div',null,'wall-experience-fields');
- if(profile)host.append(fields);
- else{
-  const details=el(p,'details',null,'wall-experience-editor');
-  details.dataset[key]='';
-  details.append(el(p,'summary',title),fields);host.append(details);
- }
- return fields;
-}
-function bindExperienceEditor(p,t,host,value,save,profile=false,inherited=null,profileId=''){
- const body=wallEditorFields(p,host,profile,'wallExperienceEditor',t('Bildschirmschoner & Schnellaktionen','Screensaver & quick actions'));
- const defaults={mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[]};
- let config={...defaults,...structuredClone(value||inherited||{})};
- const changed=()=>{save(structuredClone(config));p.updateSettingsSavebar?.()};
+// The setup itself lives in wall-setup.js. What follows are its parts that need the wall: buttons, PINs, sources.
+function quickActions(p,t,host,{config:read,save:store,profileId=''}){
+ const body=el(p,'div',null,'wall-experience-fields'),profile=!!profileId;host.append(body);
+ let config={actions:structuredClone(read().actions||[])};
+ const changed=()=>{store(structuredClone(config.actions));p.updateSettingsSavebar?.()};
  const draw=()=>{
   body.replaceChildren();
-  if(profile){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=!!value;i.addEventListener('change',e=>{e.stopPropagation();if(i.checked){value=structuredClone(config);changed()}else{value=null;save(null);config={...defaults,...structuredClone(inherited||{})};p.updateSettingsSavebar?.()}draw()});l.append(i,p.ownerDocument.createTextNode(' '+t('Eigene Einstellungen für dieses Profil','Override settings for this profile')));body.append(l);if(!value)return}
   const select=(title,choices,current,onChange)=>{const label=el(p,'label',title,'settings-field'),input=el(p,'select');for(const [v,name] of choices){const option=el(p,'option',name);option.value=v;input.append(option)}input.value=current;input.addEventListener('change',e=>{e.stopPropagation();onChange(input.value)});label.append(input);body.append(label);return input};
   const textField=(title,current,onChange,placeholder='',multiline=false)=>{const label=el(p,'label',title,'settings-field'),input=el(p,multiline?'textarea':'input');if(!multiline)input.type='text';else input.rows=3;input.maxLength=multiline?2000:500;input.value=current||'';input.placeholder=placeholder;input.addEventListener('input',e=>{e.stopPropagation();onChange(input.value);changed()});input.addEventListener('change',e=>e.stopPropagation());label.append(input);body.append(label);return input};
   const entities=(domain,current,onChange)=>{const ids=Object.keys(p.hass?.states||{}).filter(x=>x.startsWith(domain+'.')).sort();if(current&&!ids.includes(current))ids.push(current);return select(t('Entität','Entity'),[['',t('Auswählen','Choose')],...ids.map(id=>[id,p.hass?.states?.[id]?.attributes?.friendly_name||id])],current,onChange)};
-  select(t('Bildschirmschoner','Screensaver'),[['photos',t('Fotos aus Medienordner','Photos from media folder')],['video',t('Video aus HA-Medien','Video from HA media')],['camera',t('Kamera (Live-Stream)','Camera (live stream)')],['website',t('Externe HTTPS-Webseite','External HTTPS website')],['clock',t('Nur Uhr / Widgets','Clock / widgets only')]],config.mode,v=>{config.mode=v;config.source='';changed();draw()});
-  if(config.mode==='video')textField(t('Video-Medien-ID','Video media ID'),config.source,v=>config.source=v,'media-source://media_source/local/video.mp4');
-  if(config.mode==='camera')entities('camera',config.source,v=>{config.source=v;changed()});
-  if(config.mode==='website'){textField(t('HTTPS-Adresse','HTTPS address'),config.source,v=>config.source=v,'https://photos.example.local/frame');body.append(el(p,'small',t('Webseiten müssen Einbettung erlauben. Keine Zugangsdaten, Tokens oder privaten URLs eintragen.','Sites must permit embedding. Do not enter credentials, tokens or private URLs.')))}
-  if(config.mode!=='clock'){
-   select(t('Medienformat','Media fit'),[['cover',t('Füllend','Cover')],['contain',t('Einpassen','Contain')]],config.fit,v=>{config.fit=v;changed()});
-   const label=el(p,'label',t('Mediengröße','Media size'),'settings-field'),range=el(p,'input'),amount=el(p,'small',config.scale+' %');range.type='range';range.min='40';range.max='100';range.value=String(config.scale);range.addEventListener('input',e=>{e.stopPropagation();config.scale=Number(range.value);amount.textContent=range.value+' %';changed()});range.addEventListener('change',e=>e.stopPropagation());label.append(range,amount);body.append(label)
-  }
-  body.append(el(p,'h3',t('Widgets im Bildschirmschoner','Screensaver widgets')));
-  const positions=[['top-left','Oben links','Top left'],['top-center','Oben mittig','Top center'],['top-right','Oben rechts','Top right'],['center-left','Mitte links','Center left'],['center','Mitte','Center'],['center-right','Mitte rechts','Center right'],['bottom-left','Unten links','Bottom left'],['bottom-center','Unten mittig','Bottom center'],['bottom-right','Unten rechts','Bottom right']];
-  const grid=el(p,'div',null,'wall-position-grid');for(const [v,de,en] of positions){const b=button(p,'',()=>{config.position=v;changed();draw()});b.setAttribute('aria-label',t(de,en));b.setAttribute('aria-pressed',String(config.position===v));grid.append(b)}body.append(grid);
-  for(const [key,de,en] of [['clock','Uhrzeit und Datum','Clock and date'],['tasks','Offene Aufgaben','Open tasks'],['weather','Wetter','Weather'],['next','Nächster Termin','Next appointment']]){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=config.overlays.includes(key);i.addEventListener('change',e=>{e.stopPropagation();config.overlays=i.checked?[...new Set([...config.overlays,key])]:config.overlays.filter(x=>x!==key);changed()});l.append(i,p.ownerDocument.createTextNode(' '+t(de,en)));body.append(l)}
-  body.append(el(p,'h3',t('Schnellaktionen','Quick actions')),el(p,'small',t('Öffentliche Inhalte sind für alle berechtigten Betrachter sichtbar. Geschützte Notizen und eigene WLAN-QR-Codes werden separat gespeichert und benötigen eine PIN.','Public content is visible to authorized viewers. Protected notes and generated Wi-Fi QR codes are stored separately and require a PIN.')));
+  body.append(el(p,'small',t('Bis zu acht Knöpfe oben am Display, zum Beispiel für Notfallnummern oder das Gäste-WLAN. Geschützte Notizen und erstellte WLAN-Codes öffnen sich nur mit PIN.','Up to eight buttons at the top of the display, for example for emergency numbers or the guest Wi-Fi. Protected notes and generated Wi-Fi codes open with a PIN only.')));
   const add=button(p,t('Button hinzufügen','Add button'),()=>{if(config.actions.length>=8)return;config.actions.push({id:'action-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join(''),kind:'info',title:t('Information','Information'),content:''});changed();draw()});add.disabled=config.actions.length>=8;body.append(add);
   for(const action of config.actions){
    const item=el(p,'div',null,'wall-quick-editor'),title=textField(t('Button-Titel','Button title'),action.title,v=>action.title=v);title.maxLength=60;item.append(title.parentNode);
@@ -712,149 +726,17 @@ function bindExperienceEditor(p,t,host,value,save,profile=false,inherited=null,p
  };
  draw();return body
 }
-// Named profiles are part of the existing settings draft, not a second wall mode.
-function bindAccessibility(p,t,host,value,save,inherited=null,profile=false){
- const body=wallEditorFields(p,host,profile,'wallAccessibilityEditor',t('Datenschutz & Bedienhilfen','Privacy & accessibility'));
- let cfg={...ACCESS_DEFAULTS,...(value||inherited||{})};
- const change=(key,v)=>{cfg[key]=v;save({...cfg});p.updateSettingsSavebar?.()};
- const draw=()=>{body.replaceChildren();if(profile){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=!!value;i.addEventListener('change',e=>{e.stopPropagation();value=i.checked?{...cfg}:null;save(value);if(!value)cfg={...ACCESS_DEFAULTS,...(inherited||{})};p.updateSettingsSavebar?.();draw()});l.append(i,p.ownerDocument.createTextNode(' '+t('Eigene Bedienhilfen und Privatsphäre','Override privacy and accessibility')));body.append(l);if(!value)return}
- const select=(title,key,options)=>{const l=el(p,'label',title,'settings-field'),i=el(p,'select');for(const [v,de,en] of options){const o=el(p,'option',t(de,en));o.value=v;i.append(o)}i.value=cfg[key];i.addEventListener('change',e=>{e.stopPropagation();change(key,i.value)});l.append(i);body.append(l)};
- select(t('Kalender und Privatsphäre','Calendar and privacy'),'privacy',[['off','Normal','Normal'],['discreet','Diskret – nur Zeiten','Discreet – times only'],['locked','Privat – Wand-PIN','Private – wall PIN']]);
- body.append(el(p,'small',t('Privat sperrt die gesamte Anzeige. Eine Wand-PIN ist erforderlich. Das ist Sichtschutz, keine Änderung der HA-Berechtigungen.','Private mode locks the entire display. A wall PIN is required. This is display privacy, not a change to HA permissions.')));
- for(const [key,de,en] of [['kiosk','Persönliche Kiosk-Anmeldung','Personal kiosk sign-in'],['kiosk_quick','Schneller Profilwechsel ohne PIN für Personen ohne persönliche PIN','Quick profile switch without PIN for people without a personal PIN'],['contrast','Hoher Kontrast','High contrast'],['eink','E-Ink','E-ink'],['patterns','Formen und Muster','Shapes and patterns'],['reduced_motion','Reduzierte Bewegung','Reduced motion'],['large_targets','Große Schaltflächen','Large touch targets']]){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=cfg[key];i.addEventListener('change',e=>{e.stopPropagation();change(key,i.checked)});l.append(i,p.ownerDocument.createTextNode(' '+t(de,en)));body.append(l)}
- select(t('Schriftart','Font'),'font',[['system','System','System'],['sans','Gut lesbare Sans-Serif','Readable sans-serif'],['serif','Serif','Serif'],['mono','Feste Zeichenbreite','Monospace']]);
- for(const [key,de,en,min,max,step,suffix] of [['idle_lock','Sperren nach (Minuten)','Lock after (minutes)',1,30,1,' min'],['text_scale','Textgröße','Text size',100,160,5,' %'],['opacity','Kartendeckkraft','Card opacity',70,100,5,' %']]){const l=el(p,'label',t(de,en),'settings-field'),i=el(p,'input'),amount=el(p,'small',cfg[key]+suffix);i.type='range';i.min=String(min);i.max=String(max);i.step=String(step);i.value=String(cfg[key]);i.addEventListener('input',e=>{e.stopPropagation();amount.textContent=i.value+suffix;change(key,Number(i.value))});i.addEventListener('change',e=>e.stopPropagation());l.append(i,amount);body.append(l)}
- };draw();return body
-}
-function bindKioskPins(p,t,host){
- if(!p.hass?.user?.is_admin||!p.data?.settings_unlocked||host.querySelector('[data-wall-kiosk-admin]'))return;
- const details=el(p,'details',null,'wall-experience-editor');details.dataset.wallKioskAdmin='';details.append(el(p,'summary',t('Persönliche Kiosk-PINs','Personal kiosk PINs')));
- details.append(el(p,'small',t('Die PINs identifizieren Haushaltspersonen am Wanddisplay, ohne HA-Rechte zu ändern.','PINs identify household members at the wall display without changing HA permissions.')));
- for(const person of p.data?.people||[]){const row=el(p,'div',null,'wall-secret-fields'),label=el(p,'label',person.name,'settings-field'),input=el(p,'input'),status=el(p,'small','');input.type='password';input.inputMode='numeric';input.maxLength=8;input.autocomplete='off';input.addEventListener('input',e=>e.stopPropagation());input.addEventListener('change',e=>e.stopPropagation());label.append(input);row.append(label);
- const update=async(clear)=>{if(!clear&&!/^\d{4,8}$/.test(input.value)){status.textContent=t('4–8 Ziffern erforderlich.','4–8 digits required.');return}if(p.settingsDirty?.()){status.textContent=t('Zuerst Einstellungen speichern.','Save settings first.');return}const pin=clear?'':input.value;input.value='';try{await p.request('wall',{action:'kiosk_pin_set',person:person.id,pin,token:p.token||''});status.textContent=clear?t('PIN entfernt.','PIN removed.'):t('PIN gespeichert.','PIN saved.');p.load?.(true)}catch{status.textContent=t('PIN konnte nicht gespeichert werden.','Unable to save PIN.')}};
- row.append(button(p,t('PIN speichern','Save PIN'),()=>update(false)),button(p,t('PIN entfernen','Remove PIN'),async()=>{if(await p.confirmDialog(t('Persönliche PIN entfernen?','Remove personal PIN?')))update(true)},'danger'),status);details.append(row)}
- const audit=el(p,'div',null,'wall-kiosk-audit');details.append(button(p,t('Letzte Aufgabenaktionen anzeigen','Show recent task actions'),async()=>{audit.replaceChildren();try{const r=await p.request('wall',{action:'kiosk_audit',token:p.token||''});for(const event of (r?.events||[]).slice().reverse()){const person=(p.data?.people||[]).find(x=>x.id===event.person),task=(p.data?.rows||[]).find(x=>x.id===event.task);audit.append(el(p,'p',[new Date(event.at).toLocaleString(),person?.name||event.person,task?.name||event.task,event.done?t('Erledigt','Completed'):t('Wieder geöffnet','Reopened')].join(' · ')))}if(!audit.childElementCount)audit.append(el(p,'small',t('Keine Aktionen','No actions')))}catch{audit.append(el(p,'small',t('Protokoll nicht verfügbar','Audit unavailable')))}}),audit);host.append(details)
-}
-// Keep UI selection scoped to this draft, outside the persisted preferences.
-const profileEditors=new WeakMap();
-function bindWallProfiles(p,t,host,draft,locale){
- if(!host||host.querySelector('[data-wall-profiles]'))return;
- const section=el(p,'div',null,'wall-content-settings');section.dataset.wallProfiles='';
- const profiles=Array.isArray(draft.wall_profiles)?draft.wall_profiles:[];
- const ui=profileEditors.get(draft)||{id:'',page:'content'};
- profileEditors.set(draft,ui);
- const profile=profiles.find(x=>x.id===ui.id);
- const head=el(p,'div',null,'wall-profiles-head');
- const picker=el(p,'label',t('Wanddisplay-Profil','Wall display profile')),selectProfile=el(p,'select');
- selectProfile.dataset.wallProfilePicker='';
- for(const item of [{id:'',name:t('Standard für alle Geräte','Default for all devices')},...profiles]){
-  const option=el(p,'option',item.name);option.value=item.id;selectProfile.append(option);
- }
- selectProfile.value=profile?.id||'';
- selectProfile.addEventListener('change',e=>{
-  e.stopPropagation();ui.id=selectProfile.value;ui.page='content';rerender();
-  host.querySelector('[data-wall-profile-picker]')?.focus({preventScroll:true});
- });
- picker.append(selectProfile);head.append(picker);section.append(head);
- if(profiles.length){
-  const line=el(p,'label',null,'checkline setting-switch'),input=el(p,'input');input.type='checkbox';input.setAttribute('role','switch');input.dataset.wallProfileSwitch='';input.checked=draft.wall_profile_switch!==false;
-  input.addEventListener('change',e=>{e.stopPropagation();draft.wall_profile_switch=input.checked;p.updateSettingsSavebar?.()});line.append(input,el(p,'span',t('Profil direkt am Display wechseln','Switch profiles on the display')));section.append(line);
- }
- host.classList.toggle('editing-wall-profile',!!profile);
- // What the display shows right now, with the unsaved changes. A tap opens the live editor.
- const profileId=profile?.id||'',api={picture:edit=>wallPicture(p,t,locale,edit),calendars:()=>calendarIds(p)},edit=()=>openWallEditor(p,t,api,{draft,profileId});
- const live=button(p,t('Live anpassen','Arrange live'),edit,'active');live.dataset.wallLive='';
- const actions=el(p,'div',null,'wall-live-actions'),start=profile?null:host.querySelector('[data-wall-start]');actions.append(live);if(start)actions.append(start);
- if(!profiles.length)section.append(el(p,'small',t('Mehrere Tablets? Mit + Profil bekommt jedes seine eigene Anzeige, zum Beispiel im Kinderzimmer.','Several tablets? With + Profile each one gets its own display, for example in a child’s room.')));
- section.append(mountWallPreview(p,t,api,{draft,profileId,open:edit}),actions);
- // The background belongs next to the picture of the display, for the default and for each profile.
- const scene=el(p,'details',null,'wall-experience-editor wall-background-editor');scene.dataset.wallBackgroundEditor='';scene.open=!!ui.scene;scene.addEventListener('toggle',()=>{ui.scene=scene.open});
- scene.append(el(p,'summary',t('Hintergrund','Background')),backgroundPicker(p,t,{value:profile?profile.background:effectiveBackground(draft,null),fallback:profile?effectiveBackground(draft,null):null,change:next=>{if(!profile)draft.wall_background=next||{};else if(next)profile.background=next;else delete profile.background;p.updateSettingsSavebar?.();p.wallPreview?.refresh()}}));
- section.append(scene);
- const labels=Object.fromEntries(WALL_WIDGETS.map(id=>[id,t(...WALL_WIDGET_LABELS[id])]));
- const rerender=()=>{const start=section.querySelector('[data-wall-start]');if(start)host.prepend(start);section.remove();bindWallProfiles(p,t,host,draft,locale);p.updateSettingsSavebar?.()};
- const add=button(p,t('+ Profil','+ Profile'),()=>{if(profiles.length>=12)return;if(!Array.isArray(draft.wall_profiles))draft.wall_profiles=profiles;const id='wall-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('');ui.id=id;ui.page='content';profiles.push({id,name:t('Wanddisplay','Wall display')+' '+(profiles.length+1),settings:{},order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal',people:null,calendars:null});rerender()});add.disabled=profiles.length>=12;add.setAttribute('aria-label',t('Profil hinzufügen','Add profile'));head.append(add);
- if(profile){
-  const card=el(p,'div',null,'wall-profile-editor');
-  const content=el(p,'div',null,'wall-profile-content'),layout=el(p,'div',null,'wall-profile-layout');
-  const tabs=el(p,'div',null,'wall-profile-tabs');
-  tabs.setAttribute('role','group');tabs.setAttribute('aria-label',t('Profil bearbeiten','Edit profile'));
-  const switches=el(p,'div',null,'wall-profile-switches');
-  const filters=el(p,'div',null,'wall-profile-filters');content.append(switches);
-  const fields=el(p,'div',null,'wall-profile-fields');layout.append(fields);
-  const nameLabel=el(p,'label',t('Profilname','Profile name'),'settings-field'),name=el(p,'input');name.type='text';name.maxLength=60;name.value=profile.name;name.addEventListener('input',e=>{e.stopPropagation();profile.name=name.value;selectProfile.selectedOptions[0].textContent=name.value;p.updateSettingsSavebar?.()});name.addEventListener('change',e=>e.stopPropagation());nameLabel.append(name);card.append(nameLabel);
-  const settings=profile.settings||{};
-  const refreshPreview=()=>{p.updateSettingsSavebar?.();p.wallPreview?.refresh()};
-  for(const [key,de,en] of WALL_SWITCHES){
-   if(key==='wall_forecast'&&!(settings.wall_weather??draft.wall_weather)||key==='wall_empty_people'&&(settings.wall_tasks??draft.wall_tasks)===false||WALL_WIDGETS.includes(key.slice(5))&&!widgetAvailable(draft,key.slice(5)))continue;
-   const label=el(p,'label',null,'checkline setting-switch'),input=el(p,'input');input.type='checkbox';input.setAttribute('role','switch');input.checked=wallSwitch({...draft,...settings},key);input.addEventListener('change',e=>{e.stopPropagation();profile.settings=settings;settings[key]=input.checked;if(key==='wall_weather'||key==='wall_tasks')rerender();else refreshPreview()});label.append(el(p,'span',t(de,en)),input);switches.append(label)}
-  if(settings.wall_weather??draft.wall_weather){const label=el(p,'label',t('Wetterentität','Weather entity'),'settings-field'),select=el(p,'select');
-   const empty=el(p,'option',t('Entität auswählen','Choose entity'));empty.value='';select.append(empty);
-   for(const id of Object.keys(p.hass?.states||{}).filter(x=>x.startsWith('weather.')).sort()){const o=el(p,'option',p.hass.states[id]?.attributes?.friendly_name||id);o.value=id;select.append(o)}
-   select.value=settings.wall_weather_entity??draft.wall_weather_entity??'';select.addEventListener('change',e=>{e.stopPropagation();profile.settings=settings;settings.wall_weather_entity=select.value;p.updateSettingsSavebar?.()});label.append(select);content.append(label)}
-  const sizeLabel=el(p,'label',t('Layout','Layout'),'settings-field'),size=el(p,'select');
-  for(const [value,de,en] of [['balanced','Ausgewogen','Balanced'],['tasks','Mehr Platz für Aufgaben','More room for tasks'],['widgets','Mehr Platz für Widgets','More room for widgets'],['stacked','Untereinander','Stacked']]){const o=el(p,'option',t(de,en));o.value=value;size.append(o)}size.value=profile.size||'balanced';size.addEventListener('change',e=>{e.stopPropagation();profile.size=size.value;profile.width_percent=null;width.value=String(size.value==='widgets'?45:size.value==='tasks'?24:30);widthValue.textContent=t('Automatisch','Automatic');widthLabel.hidden=size.value==='stacked';refreshPreview()});sizeLabel.append(size);fields.append(sizeLabel);
-  const widthLabel=el(p,'label',t('Widgetspalte: Breite','Widget column width'),'settings-field'),width=el(p,'input'),widthValue=el(p,'small',profile.width_percent==null?t('Automatisch','Automatic'):profile.width_percent+' %');width.type='range';width.min='24';width.max='60';width.step='1';width.value=String(profile.width_percent??(profile.size==='widgets'?45:profile.size==='tasks'?24:30));width.addEventListener('input',e=>{e.stopPropagation();profile.width_percent=Number(width.value);widthValue.textContent=width.value+' %';refreshPreview()});width.addEventListener('change',e=>e.stopPropagation());widthLabel.hidden=size.value==='stacked';widthLabel.append(width,widthValue);fields.append(widthLabel);
-  const densityLabel=el(p,'label',t('Anzeigedichte','Display density'),'settings-field'),density=el(p,'select');
-  for(const [value,de,en] of [['compact','Kompakt','Compact'],['normal','Normal','Normal'],['spacious','Großzügig','Spacious']]){const o=el(p,'option',t(de,en));o.value=value;density.append(o)}density.value=profile.density||'normal';density.addEventListener('change',e=>{e.stopPropagation();profile.density=density.value;refreshPreview()});densityLabel.append(density);fields.append(densityLabel);
-  const filter=(key,title,options)=>{const column=el(p,'div');filters.append(column);const label=el(p,'label',null,'checkline'),input=el(p,'input');input.type='checkbox';input.checked=Array.isArray(profile[key]);input.addEventListener('change',e=>{e.stopPropagation();profile[key]=input.checked?options.map(x=>x[0]):null;rerender()});label.append(input,p.ownerDocument.createTextNode(' '+title));column.append(label);
-   if(Array.isArray(profile[key]))for(const [id,title] of options){const l=el(p,'label',null,'checkline'),i=el(p,'input');i.type='checkbox';i.checked=profile[key].includes(id);i.addEventListener('change',e=>{e.stopPropagation();profile[key]=i.checked?[...new Set([...profile[key],id])]:profile[key].filter(x=>x!==id);refreshPreview()});l.append(i,p.ownerDocument.createTextNode(' '+title));column.append(l)}};
-  filter('people',t('Personen auswählen','Choose people'),(p.draft?.people||p.data?.people||[]).slice(0,100).map(x=>[x.id,x.name]));
-  filter('calendars',t('Kalender auswählen','Choose calendars'),Object.keys(p.hass?.states||{}).filter(id=>id.startsWith('calendar.')).sort().slice(0,20).map(id=>[id,p.hass.states[id]?.attributes?.friendly_name||id]));
-  content.append(filters);
-  const order=widgetOrder(profile),sizes=profile.card_sizes||{};layout.append(el(p,'small',t('Widget-Reihenfolge','Widget order')));
-  order.forEach((id,index)=>{if(!widgetAvailable(draft,id))return;const row=el(p,'div',null,'wall-profile-order');row.append(el(p,'span',labels[id]||id));const select=el(p,'select');select.setAttribute('aria-label',(labels[id]||id)+' '+t('Kartengröße','Card size'));for(const [v,de,en] of [['compact','Klein','Small'],['normal','Normal','Normal'],['large','Groß','Large']]){const o=el(p,'option',t(de,en));o.value=v;select.append(o)}select.value=sizes[id]||'normal';select.addEventListener('change',e=>{e.stopPropagation();profile.card_sizes=sizes;sizes[id]=select.value;refreshPreview()});row.append(select);for(const delta of [-1,1]){const b=button(p,delta<0?'↑':'↓',()=>{const dest=index+delta;if(dest<0||dest>=order.length)return;profile.order=order;[order[index],order[dest]]=[order[dest],order[index]];rerender()});b.disabled=index+delta<0||index+delta>=order.length;b.setAttribute('aria-label',(labels[id]||id)+' '+(delta<0?t('nach oben','move up'):t('nach unten','move down')));row.append(b)}layout.append(row)});
-  const reset=button(p,t('Layout zurücksetzen','Reset layout'),()=>{delete profile.zones;delete profile.side;Object.assign(profile,{order:[...WALL_WIDGETS],size:'balanced',width_percent:null,card_sizes:{},density:'normal'});rerender()});layout.append(reset);
-  card.append(tabs,content,layout);
-  const url=el(p,'input');url.readOnly=true;url.setAttribute('aria-label',t('Profiladresse','Profile address'));url.value='?wall=1&wall_profile='+profile.id;
-  const saved=(p.data?.preferences?.wall_profiles||[]).some(x=>x.id===profile.id);const start=button(p,t('Gespeichertes Profil starten','Start saved profile'),()=>{p.wallProfileId=profile.id;startWall(p)});start.disabled=!saved;
-  const remove=button(p,t('Profil entfernen','Remove profile'),()=>{const i=profiles.indexOf(profile);if(i>=0)profiles.splice(i,1);ui.id='';rerender()},'danger');
-  const saver=bindExperienceEditor(p,t,card,profile.experience,v=>{if(v)profile.experience=v;else delete profile.experience},true,draft.wall_experience,profile.id);
-  const privacy=bindAccessibility(p,t,card,profile.accessibility,v=>{if(v)profile.accessibility=v;else delete profile.accessibility},draft.wall_accessibility,true);
-  const pages=[
-   ['content',t('Inhalte','Content'),content],['layout',t('Layout','Layout'),layout],
-   ['saver',t('Bildschirmschoner','Screensaver'),saver],['privacy',t('Datenschutz & Bedienhilfen','Privacy & accessibility'),privacy]
-  ];
-  const show=key=>{
-   ui.page=key;
-   pages.forEach(([id,,node],i)=>{
-    node.hidden=id!==key;
-    tabs.children[i].setAttribute('aria-pressed',String(id===key));
-   });
-  };
-  for(const [key,title] of pages)tabs.append(button(p,title,()=>show(key)));
-  const actions=el(p,'div',null,'wall-profile-actions');
-  if(saved)actions.append(start);
-  else actions.append(el(p,'small',t('Speichere die Änderungen, um das Profil zu starten.','Save changes to start this profile.')));
-  actions.append(remove);
-  const address=el(p,'label',t('Adresse für dieses Display','Address for this display'));address.append(url);
-  card.append(address,actions);show(ui.page);section.append(card)
- }
- host.prepend(section)
+function kioskAudit(p,t,host){
+ const audit=el(p,'div',null,'wall-kiosk-audit');host.append(audit);
+ host.addEventListener('toggle',async()=>{if(!host.open)return;audit.replaceChildren(el(p,'small',t('Wird geladen …','Loading …')));try{const r=await p.request('wall',{action:'kiosk_audit',token:p.token||''});audit.replaceChildren();for(const event of (r?.events||[]).slice().reverse()){const person=(p.data?.people||[]).find(x=>x.id===event.person),task=(p.data?.rows||[]).find(x=>x.id===event.task);audit.append(el(p,'p',[new Date(event.at).toLocaleString(),person?.name||event.person,task?.name||event.task,event.done?t('Erledigt','Completed'):t('Wieder geöffnet','Reopened')].join(' · ')))}if(!audit.childElementCount)audit.append(el(p,'small',t('Keine Aktionen','No actions')))}catch{audit.replaceChildren(el(p,'small',t('Protokoll nicht verfügbar','Audit unavailable')))}});
 }
 function bindSettings(p,t,locale){
  const sr=p.shadowRoot;
  const hostSettings=sr.querySelector('.wall-settings'),draft=p.draft?.preferences;
  if(p.tab==='settings'&&draft?.challenges_enabled)bindPointsReset(p,t,sr.querySelector('fieldset.progress-settings')?.parentElement);
- if(hostSettings&&draft&&!hostSettings.querySelector('[data-wall-content-settings]')){
-  const group=el(p,'details',null,'settings-part wall-content-settings');group.dataset.wallContentSettings='';group.dataset.part='wall-content';
-  group.append(el(p,'summary',t('Angezeigte Inhalte','Displayed content')));
-  for(const [key,de,en,defaultValue] of WALL_SWITCHES){
-   if(WALL_WIDGETS.includes(key.slice(5))&&!widgetAvailable(draft,key.slice(5)))continue;
-   const label=el(p,'label',null,'checkline setting-switch'),input=el(p,'input');input.type='checkbox';input.setAttribute('role','switch');input.dataset.pref=key;input.checked=draft[key]??defaultValue;
-   label.append(input,el(p,'span',t(de,en)));group.append(label);
-  }
-  if(draft.wall_weather===true){
-   const label=el(p,'label',t('Wetterentität','Weather entity'),'settings-field'),select=el(p,'select');select.dataset.pref='wall_weather_entity';
-   const empty=el(p,'option',t('Entität auswählen','Choose entity'));empty.value='';select.append(empty);
-   const ids=Object.keys(p.hass?.states||{}).filter(id=>id.startsWith('weather.')).sort();
-   if(draft.wall_weather_entity&&!ids.includes(draft.wall_weather_entity))ids.push(draft.wall_weather_entity);
-   for(const id of ids){const option=el(p,'option',p.hass?.states?.[id]?.attributes?.friendly_name||id);option.value=id;select.append(option)}
-   select.value=draft.wall_weather_entity||'';label.append(select);group.append(label);
-   if(!ids.length)group.append(el(p,'small',t('Richte zuerst eine Wetterintegration in Home Assistant ein.','Set up a weather integration in Home Assistant first.')));
-  }
-  hostSettings.append(group);
-  const grid=el(p,'div',null,'wall-content-settings');sr.querySelector('[data-sources]')?.append(grid);
+ const sources=sr.querySelector('[data-sources]');
+ if(sources&&draft&&!sources.querySelector('.wall-content-settings')){
+  const grid=el(p,'div',null,'wall-content-settings');sources.append(grid);
   function source(key,title,{options=null,last='',note=''}={}){
    const label=el(p,'label',title),i=el(p,options?'select':'input');i.dataset.pref=key;
    if(options){label.className='settings-field';for(const [v,name] of options){const o=el(p,'option',name);o.value=v;i.append(o)}i.value=draft[key]||''}
@@ -879,22 +761,20 @@ function bindSettings(p,t,locale){
   for(const id of ids.filter(x=>/^(binary_)?sensor\./.test(x)).sort((a,b)=>warning(b)-warning(a))){const o=el(p,'option',friendly(id));o.value=id;o.title=id;o.selected=draft.warning_entities?.includes(id)||false;sel.append(o)}
   sel.addEventListener('input',e=>{e.stopPropagation();draft.warning_entities=Array.from(sel.selectedOptions,o=>o.value);p.updateSettingsSavebar?.()});label.append(sel);grid.append(label);
  }
- if(hostSettings&&draft){if(!hostSettings.querySelector(':scope > [data-wall-experience-editor]'))bindExperienceEditor(p,t,hostSettings,draft.wall_experience,v=>{draft.wall_experience=v});if(!hostSettings.querySelector(':scope > [data-wall-accessibility-editor]'))bindAccessibility(p,t,hostSettings,draft.wall_accessibility,v=>{draft.wall_accessibility=v});bindKioskPins(p,t,hostSettings);bindRooms(p,t,hostSettings,id=>startWall(p,true,id));bindWallProfiles(p,t,hostSettings,draft,locale);if(!hostSettings.dataset.wallPreviewBound){hostSettings.dataset.wallPreviewBound='1';hostSettings.addEventListener('change',()=>setTimeout(()=>p.wallPreview?.refresh()))}}
- // What it shows, then the screensaver, then the child lock.
- const saver=hostSettings?.querySelector('select[data-pref="wall_idle"]')?.closest('label'),lock=hostSettings?.querySelector('.wall-pin-row');
- if(saver&&lock&&!hostSettings.querySelector('.wall-part-title')){
-  const title=text=>el(p,'h3',text,'wall-part-title'),content=hostSettings.querySelector('[data-wall-content-settings]'),more=hostSettings.querySelector(':scope > [data-wall-experience-editor]');
-  if(content)saver.before(content);saver.before(title(t('Bildschirmschoner','Screensaver')));if(more)lock.before(more);lock.before(title(t('Sperren und Datenschutz','Lock and privacy')));
- }
- const start=sr.querySelector('[data-wall-start]');if(start&&!start.dataset.bound){start.dataset.bound='1';start.addEventListener('click',e=>{e.preventDefault();p.wallProfileId='';startWall(p)})}
- const status=sr.querySelector('[data-wall-pin-status]');const s=state(p);
- const pinLabel=()=>s.pin===null?t('Sperrstatus nicht verfügbar','Lock status unavailable'):s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set');
- if(status){if(s.pin===null){status.textContent=t('Sperrstatus wird geprüft …','Checking lock status …');loadPinStatus(p).then(()=>{if(status.isConnected&&current(p,s))status.textContent=pinLabel()})}else status.textContent=pinLabel()}
- const save=sr.querySelector('[data-wall-pin-save]'),clear=sr.querySelector('[data-wall-pin-clear]'),input=sr.querySelector('[data-wall-pin]');
- const setPin=async pin=>{if(!current(p,s))return;try{const r=await p.request('wall',{action:'set',pin});if(!current(p,s))return;if(typeof r?.pin!=='boolean')throw Error('Invalid PIN status');s.pin=r.pin;p.notice=s.pin?t('PIN gespeichert.','PIN saved.'):t('PIN entfernt.','PIN removed.');p.error=''}catch(e){if(!current(p,s))return;p.error=String(e?.message||e)}p.render()};
- if(save&&!save.dataset.bound){save.dataset.bound='1';save.addEventListener('click',e=>{e.preventDefault();setPin(input?.value||'')})}
- if(clear&&!clear.dataset.bound){clear.dataset.bound='1';clear.addEventListener('click',e=>{e.preventDefault();setPin('')})}
+ if(hostSettings&&draft)bindWallSetup(p,t,hostSettings,draft,{
+  picture:edit=>wallPicture(p,t,locale,edit),fit:root=>{if(!root.classList.contains('is-calendar'))fitWall(p,t,root,{open:new Set(),fixed:new Set(Object.keys(wallLayout(p).zones||{})),expand(){}})},calendars:()=>calendarIds(p),start:room=>startWall(p,true,room),pin:root=>bindPin(p,t,root),
+  actions:(host,values)=>quickActions(p,t,host,values),audit:host=>kioskAudit(p,t,host),
+  rooms:(host,only)=>bindRooms(p,t,host,id=>startWall(p,true,id),only),loadRooms:()=>loadRooms(p)
+ });
  const host=sr.querySelector('[data-import-ui]');if(host&&!host.childElementCount)renderImport(p,t,host);
+}
+// The child lock for every display of the household.
+function bindPin(p,t,root){
+ const s=state(p),status=root.querySelector('[data-wall-pin-status]'),input=root.querySelector('[data-wall-pin]'),save=root.querySelector('[data-wall-pin-save]'),clear=root.querySelector('[data-wall-pin-clear]');
+ const show=()=>{status.textContent=s.pin===null?t('Sperrstatus nicht verfügbar','Lock status unavailable'):s.pin?t('Kindersperre ist aktiv','Child lock is on'):t('Keine PIN gesetzt','No PIN set');clear.hidden=!s.pin};
+ if(s.pin===null){status.textContent=t('Sperrstatus wird geprüft …','Checking lock status …');clear.hidden=true;loadPinStatus(p).then(()=>{if(status.isConnected&&current(p,s))show()})}else show();
+ const set=async pin=>{if(!current(p,s))return;try{const r=await p.request('wall',{action:'set',pin});if(!current(p,s))return;if(typeof r?.pin!=='boolean')throw Error('Invalid PIN status');s.pin=r.pin;p.notice=s.pin?t('PIN gespeichert.','PIN saved.'):t('PIN entfernt.','PIN removed.');p.error=''}catch(e){if(!current(p,s))return;p.error=String(e?.message||e)}p.render()};
+ save.addEventListener('click',()=>set(input.value||''));clear.addEventListener('click',()=>set(''));
 }
 function renderImport(p,t,host){
  const scope=p.platformClient?.requestScope?.()||String(p.hass?.user?.id||'');
@@ -964,13 +844,13 @@ export function installWallUI(Panel,locale){
   try{
    if(this.wallState&&(this.wallState.scope!==wallScope(this)||!canWall(this)))clearWall(this);
    if(this.data&&!this.wallAutoChecked&&wantedByUrl()){const room=urlRoom();if(room&&(this.data.people?.some(x=>x.id===room)||this.data.room_display===room))this.wallRoom=room}
-   if(canWall(this)&&!this.wallAutoChecked){this.wallAutoChecked=true;if(wantedByUrl()){this.wallMode=true;const s=state(this);keepAwake(this);loadPinStatus(this).then(()=>{if(current(this,s)&&this.wallMode)this.render()})}}
+   if(canWall(this)&&!this.wallAutoChecked){this.wallAutoChecked=true;if(wantedByUrl()){this.wallMode=true;const s=state(this);if(!this.wallRoom&&options(this).rest_first&&!lockedKind(this,s)){s.saver=true;s.photoAt=Date.now();if(experience(this).mode==='photos')queueMicrotask(()=>nextPhoto(this))}keepAwake(this);loadPinStatus(this).then(()=>{if(current(this,s)&&this.wallMode)this.render()})}}
    if(this.wallMode&&canWall(this)){renderWall(this,t,locale);if(this.wallState)this.wallState.standing=true}
    else{
     this.shadowRoot?.querySelector('.wall')?.remove();
     const main=this.shadowRoot?.querySelector('main');if(main&&!main.querySelector('style[data-wall-style]')){const st=el(this,'style');st.dataset.wallStyle='';st.textContent=WALL_STYLE;main.append(st)}
     if(canWall(this)&&this.tab==='settings')bindSettings(this,t,locale);
-    else this.wallPreview=null;
+    else{this.wallPreview=null;if(this.tab!=='settings')forgetWallSetup(this)}
     if(canWall(this))bindMemberAvatars(this,t);
     if(canWall(this)&&this.tab==='dashboard')launchButton(this,t);
     childRoomButton(this,t);
@@ -991,10 +871,10 @@ export function redrawWall(p,locale){
 
 const WALL_CSS=`
 :host .wall{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(12px,2vw,24px);padding:clamp(16px,2.6vw,36px);background:var(--bg,var(--primary-background-color,#f6f5f2));color:var(--ink,#1d1d1f);font-family:inherit;overflow:hidden;-webkit-user-select:none;user-select:none;transition:filter .6s}
-:host .wall.is-night{filter:brightness(.55)}
+:host .wall.is-night{filter:brightness(var(--wall-night,.55))}
 :host .wall-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 :host .wall-when{display:grid;gap:2px}
-:host .wall-top .wall-clock{display:block;font-size:clamp(56px,8vw,112px);line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:host .wall-top .wall-clock{display:block;font-size:calc(clamp(56px,8vw,112px)*var(--wall-clock-scale,1));line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 :host .wall-top .wall-date{display:block;font-size:clamp(18px,2vw,26px);color:var(--muted,#6e6e73);font-weight:500}
 :host .wall-exit{width:52px;height:52px;border-radius:999px;border:1px solid var(--tile-hairline,var(--line,#ddd));background:var(--surface,#fff);color:var(--muted,#6e6e73);display:grid;place-items:center;padding:0;cursor:pointer}
 :host .wall-exit svg{width:24px;height:24px}
@@ -1045,7 +925,7 @@ const WALL_CSS=`
 :host .wall-saver{position:absolute;inset:0;z-index:2;background:#000;color:#fff;cursor:pointer}
 :host .wall-saver-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:wallFade 1.2s ease}
 :host .wall-saver-info{color:#fff;position:absolute;left:clamp(20px,4vw,56px);bottom:clamp(20px,4vw,56px);display:grid;gap:4px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
-:host .wall-saver .wall-clock{display:block;color:#fff;font-size:clamp(72px,11vw,150px);line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:host .wall-saver .wall-clock{display:block;color:#fff;font-size:calc(clamp(72px,11vw,150px)*var(--wall-clock-scale,1));line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 :host .wall-saver .wall-date{display:block;font-size:clamp(20px,2.4vw,32px);font-weight:500;color:#fff}
 :host .wall-saver-info>span:last-child:not(.wall-date){font-size:clamp(16px,1.6vw,22px);color:#fff;opacity:.9}
 @keyframes wallFade{from{opacity:0}to{opacity:1}}
@@ -1076,4 +956,4 @@ const WALL_CSS=`
 :host main .wall-settings button{min-height:44px;border-radius:999px;padding:0 18px}
 `;
 // Viewport units go through one variable, so the scaled preview can stand in for a real tablet.
-export const WALL_STYLE=(WALL_CSS+WALL_ACCESS_CSS+ROOM_CSS).replace(/([\d.]+)vw/g,'calc(var(--wall-vw,1vw)*$1)');
+export const WALL_STYLE=(WALL_CSS+WALL_ACCESS_CSS+ROOM_CSS+WALL_CARDS_CSS+WALL_SETUP_CSS).replace(/([\d.]+)vw/g,'calc(var(--wall-vw,1vw)*$1)');

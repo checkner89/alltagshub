@@ -1,18 +1,20 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.3';
-import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.3';
-import {readPhoto} from './photo-text.js?v=0.91.0-beta.3';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.3';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.3';
+import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.4';
+import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.4';
+import {readPhoto} from './photo-text.js?v=0.91.0-beta.4';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.4';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.4';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.4';
 const TOTAL_PAID=new RegExp('(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\\s*[:=]?\\s*'+MONEY_MARK+'?\\s*(\\d{1,5}[.,]\\d{2})\\b','i');
 const MARKED_AMOUNT=new RegExp('\\b(\\d{1,5}[.,]\\d{2})\\s*'+MONEY_MARK+'(?!\\s*\\/)','i');
 const installed=new WeakSet();
 const records=new WeakMap();
+const accounts=new WeakMap();
 const TEMPLATES=[['oil','Ölwechsel','Oil change',12,15000],['inspection','Inspektion','Service inspection',24,30000],['mot','Hauptuntersuchung (TÜV)','Roadworthiness test',24,0],['tyres','Reifenwechsel','Tyre change',6,0],['brake_fluid','Bremsflüssigkeit','Brake fluid',24,0]];
 const FUELS=[['petrol','Benzin','Petrol'],['diesel','Diesel','Diesel'],['electric','Strom','Electric'],['lpg','Autogas (LPG)','LPG'],['cng','Erdgas (CNG)','CNG'],['hydrogen','Wasserstoff','Hydrogen'],['other','Sonstiges','Other']];
 
-function record(p){let r=records.get(p);if(!r){r={vehicle:'',draft:null,error:'',books:null,sm:null,remote:null,report:null};records.set(p,r)}return r}
+function record(p){let r=records.get(p);if(!r){r={vehicle:'',draft:null,error:'',books:null,report:null};records.set(p,r)}return r}
 function el(p,tag,text,cls){const n=p.ownerDocument.createElement(tag);if(text!=null)n.textContent=String(text);if(cls)n.className=cls;return n}
 function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
 function bindDraft(draft,fields){
@@ -255,42 +257,64 @@ function serviceEditor(p,t,r,view,v){
  box.append(actions);view.append(box);title.focus({preventScroll:true});
 }
 
-function spritmonitorPanel(p,t,r,box,v){
- const details=el(p,'details',null,'vehicle-sm');details.open=!!r.smOpen;details.append(el(p,'summary','Spritmonitor'));box.append(details);
- details.addEventListener('toggle',()=>{r.smOpen=details.open;if(details.open&&!r.sm)sm(p,{action:'status'}).then(s=>{r.sm=s;p.render()}).catch(e=>{r.error=e.message||String(e);p.render()})});
- if(!details.open)return;
- const body=el(p,'div',null,'vehicle-sm-body');details.append(body);
- const s=r.sm;if(!s){body.append(el(p,'small',t('Wird geladen …','Loading …')));return}
+function account(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let r=accounts.get(p);if(r?.scope!==scope){r={scope,sm:null,remote:null};accounts.set(p,r)}return r}
+async function fetchAccount(p,r){try{r.sm=await sm(p,{action:'status'});if(r.sm.enabled)r.remote=(await sm(p,{action:'vehicles'})).vehicles||[]}catch(e){r.sm??={failed:true};r.smError=e.message||String(e)}}
+
+/** On the vehicle itself: sync when it is linked, otherwise the way to the settings. */
+function spritmonitorRow(p,t,r,box,v){
+ const row=el(p,'div',null,'vehicle-sm'),copy=el(p,'div',null,'vehicle-sm-copy'),actions=el(p,'div',null,'vehicle-actions'),linked=!!v.spritmonitor?.vehicle;
+ const report=r.report&&r.reportFor===v.id?r.report:null;
+ copy.append(el(p,'strong','Spritmonitor'),el(p,'small',report?t('Importiert: ','Imported: ')+report.imported+' · '+t('Gesendet: ','Sent: ')+report.sent+(report.failed?' · '+t('Fehlgeschlagen: ','Failed: ')+report.failed:''):linked?t('Tankungen werden in beide Richtungen abgeglichen.','Fuel-ups are synced in both directions.'):t('Tankungen mit deinem Konto abgleichen','Sync fuel-ups with your account')));
+ const settings=button(p,linked?t('Einstellungen','Settings'):t('In den Einstellungen verbinden','Connect in the settings'),async()=>{if(p.busy||settings.disabled)return;settings.disabled=true;const r=account(p);await fetchAccount(p,r);if(p.tab!=='vehicles')return;accounts.set(p,r);openSetting(p,'ai','spritmonitor')});settings.dataset.smSettings='';
+ if(linked)actions.append(button(p,t('Jetzt abgleichen','Sync now'),async()=>{if(p.busy)return;p.busy=true;p.render();let ok=false;try{r.report=await sm(p,{action:'sync',vehicle:v.id});r.reportFor=v.id;r.error='';ok=true}catch(e){r.error=e.message||String(e)}finally{p.busy=false}if(ok)await p.load(true);p.render()}));
+ actions.append(settings);row.append(copy,actions);box.append(row);
+}
+
+/** Settings, Integrations: account on top, below it which vehicle belongs to which. */
+function spritmonitorSettings(p,t,host){
+ const r=account(p),fail=e=>{r.smError=e.message||String(e)};
+ if(p.data?.preferences?.vehicles_enabled!==true){
+  host.append(el(p,'p',t('Schalte zuerst das Modul Fahrzeuge ein und speichere.','First switch on the vehicles module and save.')),button(p,t('Zu den Modulen','Go to the modules'),()=>{if(!p.busy)openSetting(p,'general','modules','[data-pref="vehicles_enabled"]')}));return;
+ }
+ const load=async()=>{if(r.smLoading)return;r.smLoading=true;await fetchAccount(p,r);r.smLoading=false;p.render()};
+ const s=r.sm,error=()=>{if(r.smError)host.append(Object.assign(el(p,'p',r.smError,'error'),{role:'alert'}))};
+ if(!s||s.failed){
+  error();
+  if(s?.failed)host.append(button(p,t('Erneut versuchen','Try again'),()=>{r.sm=null;r.smError='';p.render()}));
+  else{host.append(el(p,'small',t('Wird geladen …','Loading …')));if(host.closest('details')?.open)load();else host.closest('details')?.addEventListener('toggle',load,{once:true})}
+  return;
+ }
  if(!s.enabled){
-  const token=input(p,'password',r.pendingToken||'',{autocomplete:'off',maxlength:'500'}),app=input(p,'text','',{autocomplete:'off',maxlength:'200'});
-  token.addEventListener('input',()=>{r.pendingToken=token.value});
-  const consent=input(p,'checkbox','');const consentLabel=el(p,'label',null,'checkline');consentLabel.append(consent,p.ownerDocument.createTextNode(' '+t('Token dauerhaft in Home Assistant speichern','Store the token in Home Assistant')));
+  const token=input(p,'password',r.pendingToken||'',{autocomplete:'off',maxlength:'500'}),app=input(p,'text',r.pendingApp||'',{autocomplete:'off',maxlength:'200'});
+  token.addEventListener('input',()=>{r.pendingToken=token.value});app.addEventListener('input',()=>{r.pendingApp=app.value});
+  const consent=input(p,'checkbox','');consent.checked=!!r.pendingConsent;consent.addEventListener('change',()=>{r.pendingConsent=consent.checked});
+  const consentLabel=el(p,'label',null,'checkline');consentLabel.append(consent,p.ownerDocument.createTextNode(' '+t('Token dauerhaft in Home Assistant speichern','Store the token in Home Assistant')));
   // The vehicle ID is never typed in: with the token Alltagshub lists the vehicles itself.
   const steps=el(p,'ol',null,'step-help'),first=el(p,'li',t('Öffne bei Spritmonitor die Seite Passwort ändern und melde dich an: ','Open the change password page at Spritmonitor and sign in: ')),link=el(p,'a',t('Seite öffnen','Open page'));
   link.href=TOKEN_PAGE;link.target='_blank';link.rel='noopener noreferrer';link.dataset.smTokenPage='';first.append(link);
   steps.append(first,el(p,'li',t('Erstelle dort einen persönlichen Token (auch Bearer Token genannt) und kopiere ihn. Dein Passwort musst du dafür nicht ändern.','Create a personal token there (also called bearer token) and copy it. You do not have to change your password.')),el(p,'li',t('Füge den Token hier ein und tippe auf Verbinden.','Paste the token here and tap Connect.')),el(p,'li',t('Wähle danach dein Auto aus der Liste. Eine Fahrzeug-ID musst du nicht suchen.','Then pick your car from the list. You do not need to look up a vehicle ID.')));
-  body.append(el(p,'strong',t('So verbindest du dein Fahrzeug','How to connect your vehicle')),steps,field(p,t('Persönlicher Token','Personal token'),token));
-  if(!s.app_id_builtin)body.append(field(p,t('App-ID','Application ID'),app));
-  body.append(consentLabel,button(p,t('Verbinden','Connect'),async()=>{if(p.busy)return;p.busy=true;try{r.sm=await sm(p,{action:'configure',token:token.value,app_id:app.value,confirmed:consent.checked,token_unlock:p.token});delete r.pendingToken;r.error='';if(!v.spritmonitor?.vehicle)r.remote=(await sm(p,{action:'vehicles'})).vehicles||[]}catch(e){r.error=e.message||String(e)}finally{p.busy=false;p.render()}},'active'));
+  host.append(steps,field(p,t('Persönlicher Token','Personal token'),token));
+  if(!s.app_id_builtin)host.append(field(p,t('App-ID','Application ID'),app));
+  host.append(consentLabel);error();
+  host.append(button(p,t('Verbinden','Connect'),async()=>{if(p.busy)return;p.busy=true;r.smError='';try{r.sm=await sm(p,{action:'configure',token:token.value,app_id:app.value,confirmed:consent.checked,token_unlock:p.token});delete r.pendingToken;delete r.pendingApp;delete r.pendingConsent;r.remote=(await sm(p,{action:'vehicles'})).vehicles||[]}catch(e){fail(e)}finally{p.busy=false;p.render()}},'active'));
   return;
  }
- const link=v.spritmonitor||{};
- if(link.vehicle){
-  body.append(el(p,'p',t('Verknüpft mit Fahrzeug ','Linked to vehicle ')+link.vehicle+' · '+t('Tank ','tank ')+link.tank));
-  if(r.report)body.append(el(p,'small',t('Importiert: ','Imported: ')+r.report.imported+' · '+t('Gesendet: ','Sent: ')+r.report.sent+(r.report.failed?' · '+t('Fehlgeschlagen: ','Failed: ')+r.report.failed:'')));
-  const row=el(p,'div',null,'vehicle-actions');
-  row.append(button(p,t('Jetzt abgleichen','Sync now'),async()=>{if(p.busy)return;p.busy=true;p.render();let ok=false;try{r.report=await sm(p,{action:'sync',vehicle:v.id});r.error='';ok=true}catch(e){r.error=e.message||String(e)}finally{p.busy=false}if(ok)await p.load(true);p.render()},'active'),
-   button(p,t('Verknüpfung lösen','Unlink'),async()=>{try{await sm(p,{action:'unlink',vehicle:v.id});await p.load(true)}catch(e){r.error=e.message||String(e)}p.render()}));
-  body.append(row);
- }else{
-  if(!r.remote){body.append(button(p,t('Spritmonitor-Fahrzeuge laden','Load Spritmonitor vehicles'),async()=>{try{r.remote=(await sm(p,{action:'vehicles'})).vehicles||[];r.error=''}catch(e){r.error=e.message||String(e)}p.render()}));}
-  else{
-   const options=r.remote.flatMap(x=>x.tanks.map(tk=>[x.id+':'+tk.id,x.name+' · '+tk.name]));
-   const pick=select(p,[['',t('Fahrzeug und Tank wählen','Choose vehicle and tank')],...options],'');
-   body.append(field(p,t('Spritmonitor-Fahrzeug','Spritmonitor vehicle'),pick),button(p,t('Verknüpfen','Link'),async()=>{const [a,b]=pick.value.split(':').map(Number);if(!a||!b)return;try{await sm(p,{action:'link',vehicle:v.id,remote_vehicle:a,tank:b});await p.load(true);r.error=''}catch(e){r.error=e.message||String(e)}p.render()},'active'));
-  }
+ const dirty=!!p.settingsDirty?.();
+ // Linking raises the plan revision, so the unchanged settings draft starts again from the new state.
+ const change=async payload=>{if(p.busy)return;p.busy=true;r.smError='';try{await sm(p,payload);p.data=await p.request('get');if(p.tab==='settings'&&p.draft&&p.data.settings_unlocked)p.draft=p.beginDraft(p.data)}catch(e){fail(e)}finally{p.busy=false;p.render()}};
+ host.append(el(p,'p',t('Verbunden. Ordne jedem Fahrzeug sein Gegenstück bei Spritmonitor zu.','Connected. Match every vehicle with its counterpart at Spritmonitor.')));
+ const options=(r.remote||[]).flatMap(x=>x.tanks.map(tk=>[x.id+':'+tk.id,x.name+' · '+tk.name])),list=el(p,'div',null,'sm-vehicles');host.append(list);
+ for(const v of p.data.vehicles||[]){
+  const now=v.spritmonitor?.vehicle?v.spritmonitor.vehicle+':'+v.spritmonitor.tank:'';
+  const pick=select(p,[['',t('Nicht verknüpft','Not linked')],...(now&&!options.some(o=>o[0]===now)?[[now,'#'+v.spritmonitor.vehicle]]:[]),...options],now);
+  pick.dataset.smLink=v.id;pick.disabled=dirty||p.busy;
+  pick.addEventListener('change',()=>{const [a,b]=pick.value.split(':').map(Number);change(a&&b?{action:'link',vehicle:v.id,remote_vehicle:a,tank:b}:{action:'unlink',vehicle:v.id})});
+  const label=field(p,v.name,pick);label.firstChild.before(el(p,'span',v.name));label.childNodes[1].remove();label.firstChild.dataset.noI18n='';list.append(label);
  }
- body.append(button(p,t('Spritmonitor trennen','Disconnect Spritmonitor'),async()=>{if(!await p.confirmDialog(t('Spritmonitor trennen und Token löschen?','Disconnect Spritmonitor and delete the token?')))return;try{r.sm=await sm(p,{action:'disable'});r.remote=null}catch(e){r.error=e.message||String(e)}p.render()},'danger'));
+ if(!(p.data.vehicles||[]).length)list.append(el(p,'p',t('Noch kein Fahrzeug angelegt.','No vehicle yet.')));
+ error();
+ if(dirty)host.append(el(p,'small',t('Speichere oder verwirf zuerst deine geänderten Einstellungen.','Save or discard your changed settings first.')));
+ const foot=el(p,'div',null,'vehicle-actions');foot.append(button(p,t('Zu den Fahrzeugen','Go to the vehicles'),()=>{if(!p.busy)openSetting(p,'vehicles')}),button(p,t('Spritmonitor trennen','Disconnect Spritmonitor'),async()=>{if(!await p.confirmDialog(t('Spritmonitor trennen und Token löschen?','Disconnect Spritmonitor and delete the token?')))return;try{r.sm=await sm(p,{action:'disable'});r.remote=null}catch(e){fail(e)}p.render()},'danger'));host.append(foot);
 }
 
 function historySection(p,t,r,v){
@@ -330,7 +354,7 @@ function render(p,t,main){
  const metrics=el(p,'div',null,'vehicle-metrics');
  for(const [label,value] of [[t('Kilometerstand','Odometer'),odo==null?'–':far(odo)],[t('Ø Verbrauch','Avg. consumption'),v.average_per_100==null?'–':used(v.average_per_100)],[t('Kosten 12 Monate','Cost 12 months'),money(p,v.year_cost_cents)],[t('Ø Preis','Avg. price'),v.average_price_cents==null?'–':money(p,perVolume(v.average_price_cents,v.unit))+'/'+unit]]){const m=el(p,'div');m.append(el(p,'small',label),el(p,'strong',value));metrics.append(m)}
  card.append(metrics);
- if(admin(p))spritmonitorPanel(p,t,r,card,v);
+ if(admin(p))spritmonitorRow(p,t,r,card,v);
  view.append(card);
  if(v.fuelings.length)view.append(historySection(p,t,r,v));
  const services=el(p,'section',null,'vehicle-services');const sh=el(p,'div',null,'head');sh.append(el(p,'h2',t('Wartung','Maintenance')));
@@ -362,6 +386,7 @@ function render(p,t,main){
  view.append(log);main.append(view);formatVisibleDates(view);
 }
 
+const SPRITMONITOR_CSS=`.sm-settings{display:grid;gap:12px;justify-items:start}.sm-settings>label,.sm-vehicles{width:100%;max-width:520px}.sm-vehicles{display:grid;gap:12px}.sm-settings p,.sm-settings ol{margin:0}.sm-settings .vehicle-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}`;
 export const VEHICLES_CSS=FUEL_CHART_CSS+String.raw`
 .vehicles-view{display:grid;gap:16px}
 .vehicles-view>section{margin:0}
@@ -377,7 +402,7 @@ export const VEHICLES_CSS=FUEL_CHART_CSS+String.raw`
 .vehicle-overdue{color:var(--danger)!important;font-weight:650}.vehicle-soon{color:var(--warning,var(--ink))!important;font-weight:650}
 .vehicle-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
 .vehicle-fields label{display:grid;gap:6px;min-width:0}
-.vehicle-sm{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.vehicle-sm-body{display:grid;gap:12px;padding-top:8px}
+.vehicle-sm{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}.vehicle-sm-copy{display:grid;gap:2px;flex:1 1 220px;min-width:0}.vehicle-sm .vehicle-actions{margin:0}
 .vehicle-switch{display:flex;flex-wrap:wrap;gap:4px}
 .vehicles-empty{text-align:center;padding:clamp(20px,5vw,36px)}
 .vehicle-card>.head,.vehicle-services>.head,.vehicle-log>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -398,6 +423,9 @@ export function installVehiclesUI(Panel,lang){
   const prev=records.get(this);
   if(prev&&(prev.scope!==undefined&&prev.scope!==scope||this.tab!=='vehicles'||!enabled(this)))records.delete(this);
   if(this.tab==='vehicles')record(this).scope=scope;
-  const out=original.apply(this,args);if(this.tab!=='vehicles')return out;if(!enabled(this)){this.tab='dashboard';original.apply(this,args);return out}const main=this.shadowRoot?.querySelector('main');if(!main||this.activeDialog)return out;
+  const out=original.apply(this,args);
+  if(this.tab==='settings'&&this.editTab==='ai'&&admin(this)&&!this.activeDialog){const host=this.shadowRoot?.querySelector('[data-spritmonitor]:empty');if(host){spritmonitorSettings(this,t,host);const s=el(this,'style',SPRITMONITOR_CSS);host.append(s)}}
+  else if(this.tab!=='settings')accounts.delete(this);
+  if(this.tab!=='vehicles')return out;if(!enabled(this)){this.tab='dashboard';original.apply(this,args);return out}const main=this.shadowRoot?.querySelector('main');if(!main||this.activeDialog)return out;
   try{render(this,t,main);if(!this.shadowRoot.querySelector('style[data-vehicles]')){const s=el(this,'style',VEHICLES_CSS);s.dataset.vehicles='';this.shadowRoot.append(s)}}catch(err){console.warn('Alltagshub vehicles',err)}return out};
 }

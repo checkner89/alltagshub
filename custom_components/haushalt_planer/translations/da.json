@@ -126,6 +126,9 @@
       },
       "essensplan": {
         "name": "Alltagshub Madplan"
+      },
+      "stundenplan": {
+        "name": "{plan}: skoleskema"
       }
     },
     "button": {

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -66,9 +66,8 @@ Use **+ Another dish** for a second dish at the same time. Select diners and ser
 ## Tasks, wall display and calendar
 
 - **Undo** reopens the task you just checked off. Completion-based schedules can show the next occurrence immediately.
-- Toggle the clock, date and seasonal effects separately in each wall profile. Animated symbols require enough space and stay off in night, e-ink, high contrast and reduced motion modes.
+- For the wall display, toggle the clock, date and seasonal effects separately under **Content → At the top**. Animated symbols require enough space and stay off in night, e-ink, high contrast and reduced motion modes.
 - Under **Settings → General → Dates & reminders → Calendar**, select a German state or another country. OpenHolidays coverage varies by country. Country results can include multiple regions. Check the dates before using them for school planning.
-- The unsaved Spritmonitor token stays in memory while the vehicle session remains open. Reloading clears it.
 
 ## Household and device settings
 
@@ -352,6 +351,21 @@ Open **Tasks → ⋯ → Plan tasks**. The **Planning rules** are there too, und
 **Completed automatically:** When a linked device completes a task, the task shows “Completed automatically by …” with the device name. This happens once per occurrence; untick to undo.
 
 **Planning & organising:** In a household member's card, each person can optionally enter how many minutes per week they spend planning and organising, such as coordinating appointments or remembering birthdays. Statistics show this time separately next to planned tasks. There is no ranking and no rating.
+
+### Working from home
+
+Whoever works from home can start the laundry or take in a parcel. Switch on **Working from home** under **Settings → General → Household → Modules**. If you have already entered usual days at home, it is there from the start. You find the page in the menu under **Working from home**.
+
+- **Always the same:** Choose the weekdays under **Usual days → Change**, for example Tuesday and Thursday.
+- **New every week:** If your days change, tap them every week. If you like, Alltagshub asks you on Sunday about the next week. For that the person needs a phone under **Members → Reminders**.
+- **Change single days:** Tap a day in the week view. This only counts for that week, and your usual days stay. **As usual** brings them back. You can plan up to 26 weeks ahead, days that are over cannot be changed.
+- **Which tasks belong at home:** Tick them under **First to whoever is at home → Choose tasks**. You can do the same for every task in its planning rules. These tasks go to whoever works from home that day. The other tasks even it out, so it stays fair. When nobody is at home, they are shared out as usual.
+- **Fixed responsibility:** If a task always belongs to one person, it lands on one of their days at home where possible.
+- **Who may do what?** Everybody changes their own days. Administrators change all days and choose the tasks.
+
+After a change, Alltagshub shares out the open tasks of that week again. What is done stays as it is. The start page and the wall display show **Working from home** next to a person who is at home today.
+
+![Working from home with a different week](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-homeoffice.png)
 
 ### Personal to-do lists
 
@@ -659,14 +673,14 @@ Use the **Customize page** gear to reorder the vehicle overview, maintenance and
 - **Finance:** With the finance module on, turn on **Also book fuel ups in a finance book** per vehicle. When you add a fuel up you pick one of your finance books; it is booked there as an expense in the category Car.
 - **Permissions:** All household members can add fuel ups and mark maintenance as done. Adding vehicles, editing and deleting entries is for administrators.
 
-**Spritmonitor (optional):** Under the vehicle, **Spritmonitor** opens the connection. The application ID is built in, you only need your personal token:
+**Spritmonitor (optional):** You connect it once under **Settings → Integrations → Spritmonitor**. As long as nothing is connected, **Connect in the settings** on the vehicle page takes you there. The application ID is built in, you only need your personal token:
 
 1. Open [Change password](https://www.spritmonitor.de/en/my_account/change_password.html) at Spritmonitor and sign in.
-2. Create a personal token there, also called bearer token, and copy it. You do not have to change your password.
-3. Paste the token in Alltagshub, confirm the notice and tap **Connect**.
-4. Pick your car and tank from the list and tap **Link**. You do not need to look up a vehicle ID.
+2. Create a personal token there, also called a bearer token, and copy it. You do not have to change your password.
+3. Paste the token into Alltagshub, confirm the note and tap **Connect**.
+4. Pick the counterpart of each of your vehicles from the list. You do not need to look up a vehicle ID.
 
-The token is stored only in Home Assistant, never in backups. **Sync now** fetches up to 500 fuel ups from Spritmonitor and sends new fuel ups from Alltagshub there. No duplicates are created, not even on retries. Edits and deletions are not synced.
+The token is stored only in Home Assistant, never in backups. **Sync now** on the vehicle fetches up to 500 fuel ups from Spritmonitor and sends new fuel ups from Alltagshub there. No duplicates are created, not even on retries. Edits and deletions are not synced.
 
 ## 8. Reminders and notifications
 
@@ -821,6 +835,53 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 **Appointment from text:** With “Appointment from text” you paste a message, for example from a school email. Alltagshub reads title, date and time only in your browser and opens a draft that you check and save. If the time is missing or the text has several dates, a note above the draft says so. Nothing is created until you save.
 
 **Preparation task:** While editing an appointment, “Add preparation task” creates a shared task “Prepare: …” for the day before, after you confirm. The title becomes visible to the household; notes stay private. If the task already exists, no second one is created.
+
+### Timetable
+
+For school, training and university: who has lessons when, what is cancelled, what to pack and what to study for the next exam. Switch on the **Timetable** under **Settings → General → Household → Modules** and open the page **Timetable** in the menu.
+
+![Timetable of one week](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-timetable.png)
+
+**Create a timetable**
+
+1. Tap **+ Timetable** and choose **School or training** or **University**.
+2. Choose who it is for and enter when it starts. With an end date, the timetable for the next term can wait ready.
+3. Set the weekdays and times. Alternating weeks come in turns of two (A and B), three or four weeks.
+4. Under **⋯ → Fill in the lessons** choose a subject and tap the lessons. Colour, room, teacher and everything to pack for that day belong to the subject.
+
+You already have the timetable? **⋯ → Paste a table** reads a table copied from Excel, Numbers or a web page. **⋯ → Bring in a calendar file** reads an .ics file, which many universities offer. Both happen only on your device. **⋯ → Copy the plan** helps with the next term or for a brother or sister, and **⋯ → Print** puts it on paper. Repeating lessons from a family area can be brought along as well.
+
+**Single days**
+
+Tap a lesson in the week or **+ Change**: the lesson is cancelled, the room or teacher is different, the whole day is off, or something special is on, such as a day out. The usual timetable stays as it is. School and public holidays come by themselves if you like, as soon as your region is set under **Calendar**.
+
+**Tests, exams and homework**
+
+Under **Tests & study** you enter what is coming up: exam, test, oral exam, presentation, homework or deadline. For university the area is called **Exams & study**.
+
+![Test with a study plan](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-timetable-tests.png)
+
+- **Study plan:** Write down what will come up, one topic per line. Alltagshub spreads the material over the days before. You decide on the study days, the minutes per step and whether everything is repeated on the last day. Every step can be moved and ticked off.
+- **Grades:** Enter a grade or points and how much they count. Alltagshub works out the average per subject. Grades are only visible to the person the plan is for and whoever created it, unless you choose otherwise. They are never on the wall display.
+
+**University**
+
+A university timetable has courses instead of subjects, with the type of class, ECTS and a link to the online room. **Grades** shows the ECTS earned towards your degree and the average weighted by ECTS. You enter the break between lectures as days off.
+
+![University with an exam and a deadline](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-timetable-study.png)
+
+**Visibility and reminders**
+
+Everything else is under **⋯ → Details, visibility and reminders**:
+
+- **What is shown:** times, rooms, teachers and breaks, each on its own.
+- **Who sees the timetable:** everybody at home or only certain people. Timetables for everybody can appear on the wall display and be provided as a calendar in Home Assistant, for example for automations. Every Home Assistant account can see that calendar.
+- **Children:** An account with the role child sees its own timetable in its view. If you allow it, the child enters cancelled lessons, homework and tests.
+- **Reminders on the phone:** the evening before with start, end and what to pack, when something changes, before tests and when the study plan has something for today.
+
+There is a **Timetable** widget for the start page. **Tomorrow at a glance** names when lessons start and what has to go into the bag.
+
+![One school day on the phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-timetable-phone.png)
 
 ### Pets
 
@@ -1012,7 +1073,7 @@ From 0.91.0-beta.1 you can try a calmer look. It is off at the start. Open **…
 - **Finances:** The top shows what is left until the end of the month. Budgets and the ledger follow, the rest waits in rows that open. Edit and delete are behind the three dots.
 - **Child view:** A tree house in the colours of the chosen child design, the next task large below it and the others after that.
 
-The wall display and the display in a room look as before for now. On a phone held sideways, time, date, display and person share one line there, so tasks and appointments get more space.
+The wall display has calm surfaces without borders in the new look as well. On a phone held sideways, time, date, display and person share one line there, so tasks and appointments get more space.
 
 ![Today in the new look](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-today.png)
 
@@ -1052,29 +1113,46 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 ![Wall display with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall.png)
 
-**Start:** On a tablet, tap **Wall display** on the Today page, or open **Settings → Wall display → Start wall display**. The browser switches to fullscreen and keeps the screen on where it supports that. For a fixed wall tablet, open the Alltagshub address with `?wall=1` at the end, for example `http://homeassistant.local:8123/haushalt_planer?wall=1`; the wall display then starts by itself after every reload.
+**Start:** On a tablet, tap **Wall display** on the Today page, or tap **Start here** at the display in the settings. The browser switches to fullscreen and keeps the screen on where it supports that. For a fixed wall tablet, **Open on the tablet** shows a QR code. With that address the display starts by itself after every reload.
 
-**Photo frame:** Under **Settings → Wall display**, choose after how many minutes without a touch the photo frame starts (or never) and enter a folder from **Media** in Home Assistant, for example `media-source://media_source/local/fotos` for the folder `fotos` in your local media. Photos change every 20 seconds, with clock and open tasks on top. A touch returns to the day view. Without a folder the screensaver shows the clock.
+**Done makes room:** Ticked off tasks move into one line per person, for example **3 done**. A tap brings them back. If a card does not fit on the screen, its end says how much is left, and a tap opens the rest.
+
+**Set up displays**
+
+Open **Settings → General → Access & wall display → Wall display**. Every display has a row with a small picture of it.
+
+1. Tap **New display** and choose what it is for: **Family**, **Kitchen**, **Calendar**, **Picture frame**, **Children** or **By the bed**. It is ready to use then, and you can change everything.
+2. Save and open **Open on the tablet**. Sign in to Home Assistant on the tablet and scan the code with the camera.
+
+![Templates for a new display](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-setup-new.png)
+
+**Default** is the display without a name of its own. Whatever you do not change on another display follows the default. **Same as default** takes back values of its own. Rename, copy and remove are behind the three dots. Every display has five areas:
+
+![A display with its five areas](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-setup.png)
+
+- **Content:** which cards appear, for which people and which calendars. New cards are **Timetable**, **Waste collection**, **Note**, **Countdown** and **Devices**. With devices you show lights and temperatures, for example, and switch them with a tap if you like. The rights of the account on the tablet apply. Under **Morning and evening** the cards change with the time of day, such as timetable and tasks before school.
+- **Appearance:** background, size of the clock, text size, font, layout and spacing, plus everything that makes seeing and tapping easier.
+- **Idle and night:** when the screensaver starts, what it shows and when the display gets dimmer.
+- **Lock:** who sees appointments and whether people sign in with their PIN.
+- **Open on the tablet:** QR code and address for this display.
+
+The child lock, personal PINs and the bell for the call for help apply everywhere. They are under **For all displays**.
+
+![Display for the kitchen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-editor.png)
+
+**Picture frame:** Under **Idle and night** you choose after how many minutes without a touch the screensaver starts. Pick the photo folder from **Media** in Home Assistant, without typing an address. You decide how long a photo stays, what is shown with it and where. With **Start as a picture frame right away** the display shows photos first. A touch leads to the day view. Without a folder the clock appears.
 
 ![Photo frame with a sample picture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-photo.png)
 
-**At night** (10 pm to 6 am) the display gets dimmer; switch that off under **Dimmer at night**.
-
-**Wall display profiles**
-
-1. Open **Settings → General → Access & wall display → Wall display**. Select **Default for all devices** for shared settings. Choose a weather entity there for up to four forecast days.
-2. Choose a profile at the top or select **+ Profile**. Give the display a name such as Kitchen.
-3. Use **Content** to choose tasks, people, calendars and widgets. Above it you see the display as a small picture with your household's content. Tap it or **Arrange live** to arrange it directly.
-4. Choose **Screensaver** or **Privacy & accessibility** to override shared settings for this display. Account permissions stay the same.
-5. Save changes. Select the profile again to start it or append the displayed suffix `?wall=1&wall_profile=…` to the Alltagshub address. Use `?wall=1` for the shared defaults.
+**At night** the display gets dimmer, from the start between 10 pm and 6 am. Change the times and the brightness under **Idle and night**.
 
 **Arrange the display live**
 
-The editor shows the real wall display as it looks on the tablet. It never ticks off tasks or starts anything by accident.
+Tap **Arrange** at the display or its small picture. The editor shows the real wall display as it looks on the tablet. It never ticks off tasks or starts anything by accident.
 
 - **Move:** Drag a card to its place with a finger or the mouse. This works within the side column and between the side column and the main area. Drag the tasks to the other side to swap both areas.
 - **Size and width:** Tap a card and choose **Small**, **Normal** or **Large**. Use the divider to set the width of the side column.
-- **Content:** Turn cards on and off under **Content**. Besides appointments, meals, shopping and weather there are Hubits and weekly goal, missions, overdue tasks, unassigned tasks, pantry, home maintenance and projects. Cards of modules that are switched off are listed below.
+- **Content:** Turn cards on and off under **Content**. Besides appointments, meals, shopping and weather there are timetable, waste collection, note, countdown, devices, Hubits and weekly goal, missions, overdue tasks, unassigned tasks, pantry, home maintenance and projects. Cards of modules that are switched off are listed below.
 - **View:** Check landscape and portrait. If not everything fits at a glance, the editor tells you.
 - **Keyboard:** Select a card with Tab. Arrow keys move it, plus and minus change the size, Delete hides it.
 - **Going back:** **Undo** reverts the last step, **Reset layout** restores the default arrangement and keeps content and people.
@@ -1083,13 +1161,11 @@ The editor shows the real wall display as it looks on the tablet. It never ticks
 
 **Done** closes the editor. Nothing is stored until you save the settings. The progress of individual people appears as a percentage only, and only if they agreed to share it in their own profile.
 
-![Edit a kitchen display profile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-editor.png)
-
 **Member profile photos:** In **Settings → Members**, select a JPEG, PNG or WebP (up to 10 MB) for each household member or remove the current upload. The browser resizes the photo to 128×128 pixels and the server validates and re-encodes it without metadata. Save or cancel the settings draft as usual. Photos are shared with authorized household views, appear as round avatars on the wall and member views and are included in household backups; linked local HA person images or initials are used as fallback. Restricted accounts cannot edit household profiles.
 
 **Calendar only**
 
-The display can also show nothing but a family calendar, for example in the hallway. Open **Arrange live** and choose **Calendar only** under **View**.
+The display can also show nothing but a family calendar, for example in the hallway. Choose the template **Calendar**, or **Calendar only** under **Content** of a display. Range and arrangement are right below, the assignment of calendars is under **Arrange**.
 
 - **Range:** day, week or month. You can switch on the display at any time. After three minutes without a touch it returns to the chosen view and today.
 - **Arrangement:** **By person** gives everyone their own column or row. **Together** shows everything in one schedule.
@@ -1101,15 +1177,15 @@ The display can also show nothing but a family calendar, for example in the hall
 
 ![One day by person](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-calendar-day.png)
 
-Every profile can have its own view: cards in the kitchen, only the calendar in the hallway.
+Every display can have its own view: cards in the kitchen, only the calendar in the hallway.
 
 **Background: a scene or your own picture**
 
-Under **Settings → General → Access & wall display → Wall display → Background**, **Alltagshub scene** offers six ready-made landscapes: hills, mountains, sea, forest, sunset and winter. There is nothing to upload. With the dark theme, the display shows the scene at night.
+Under **Appearance → Background** of a display, **Alltagshub scene** offers six ready-made landscapes: hills, mountains, sea, forest, sunset and winter. There is nothing to upload. With the dark theme, the display shows the scene at night.
 
 ![Scenes for the wall display](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-scenes.png)
 
-For a photo, choose **Own picture** and upload it. **Soften picture** makes it calmer so the cards stay easy to read. A profile can have its own picture or follow the default.
+For a photo, choose **Own picture** and upload it. **Soften picture** makes it calmer so the cards stay easy to read. Every display can have its own picture or follow the default.
 
 ![Own background picture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-background.png)
 
@@ -1118,44 +1194,46 @@ For a photo, choose **Own picture** and upload it. **Soften picture** makes it c
 - High contrast and e-ink show no picture.
 - Pictures are not part of the Alltagshub backup. A Home Assistant backup contains them.
 
-**Switch profiles on the display:** With several profiles, the **Layout** choice sits at the top right, directly next to the exit button. It decides which layout this display shows. **Default** is the layout without a profile of its own. It has nothing to do with the person next to it. If the new profile shows more than the current one, for example normal instead of discreet, the display asks for the wall PIN if one is set. Turn the choice off under **Settings → Wall display → Switch profiles on the display**.
+**Switch on the display:** With several displays, the **Layout** choice sits at the top right, directly next to the exit button. It decides which layout this display shows. **Default** is the layout without a name of its own. It has nothing to do with the person next to it. If the new layout shows more than the current one, for example normal instead of discreet, the display asks for the wall PIN if one is set. Turn the choice off under **For all displays → Switch between the displays**.
 
-**Screensaver & quick actions:** In the regular settings under Wall display, choose photos, a video from HA media, a camera, a sandboxed HTTPS website or clock-only mode. Cameras use the native HA player when loaded, or a local MJPEG stream, with still-image fallback on errors or reduced motion. Choose media size, fit, one of nine overlay positions and visible overlay widgets. A display profile may override the shared options. External sites must permit framing; a blank frame can always be dismissed by tapping. Add up to eight named quick buttons for public household information, emergency contacts, babysitter notes, HTTPS links, an existing HA `image.*` guest Wi-Fi QR image, a locally generated QR code or a protected note. With an active child lock, external links are view-only. Settings are never shown on the wall surface itself.
+**Screensaver:** Under **Idle and night**, choose photos, a video from HA media, a camera, a sandboxed HTTPS website or only the clock. Cameras use the native HA player when loaded, or a local MJPEG stream, with still-image fallback on errors or reduced motion. You set the picture size, the fit, one of nine positions for the details and what is shown there as well, for every display on its own. External sites must permit framing; a blank frame can always be dismissed by tapping.
 
-**Protected content:** Set a wall PIN, then add a Protected note or Generate guest Wi-Fi QR code button in Screensaver & quick actions and save the general settings. Reopen the button configuration and, as an HA administrator, enter the protected text or network name and password separately. Existing secrets are never loaded back into the settings form. Revealing the content on the wall requires the PIN; protected notes also require an HA administrator account. Content is hidden after 60 seconds, on dismissal or leaving the mode. QR codes are generated locally without an external QR service. Credentials and private text are kept in local HA storage, excluded from ordinary Alltagshub projections and household exports, and must be re-entered after restoring a household export. Home Assistant system backups may contain local storage. The PIN is not a substitute for HA account permissions. Public buttons and button titles remain visible; do not put secrets there.
+**Your own buttons:** Under **Content → Your own buttons**, add up to eight named buttons for public household information, emergency contacts, babysitter notes, HTTPS links, an existing HA `image.*` guest Wi-Fi QR image, a locally generated QR code or a protected note. With an active child lock, external links are view-only. Settings are never shown on the wall surface itself.
 
-**Privacy & accessibility:** Under **Settings → Wall display**, choose normal, discreet or private mode. Discreet displays calendar times and colored markers only; event titles are omitted server-side from the wall calendar response. Private starts with the display locked and requires the existing wall PIN. Lock manually or allow the configured 1–30 minute session to expire; hiding the browser tab locks it again. The HA account and permissions remain unchanged. This display privacy is not additional encryption or restriction of the underlying HA account data.
+**Protected content:** Set a wall PIN, then add a Protected note or Generate guest Wi-Fi QR code button under **Content → Your own buttons** and save the general settings. Reopen the button configuration and, as an HA administrator, enter the protected text or network name and password separately. Existing secrets are never loaded back into the settings form. Revealing the content on the wall requires the PIN; protected notes also require an HA administrator account. Content is hidden after 60 seconds, on dismissal or leaving the mode. QR codes are generated locally without an external QR service. Credentials and private text are kept in local HA storage, excluded from ordinary Alltagshub projections and household exports, and must be re-entered after restoring a household export. Home Assistant system backups may contain local storage. The PIN is not a substitute for HA account permissions. Public buttons and button titles remain visible; do not put secrets there.
 
-**Personal kiosk sign-in:** As an administrator, set a separate 4–8 digit PIN for each household member in Personal kiosk PINs. Enable personal sign-in under Privacy & accessibility. At the display choose a person and enter the PIN. The session is time limited; sign out to end it. Wall task actions record household member, HA account, task and timestamp in a local audit. Administrators can view the last 100 actions in settings. PINs and audit are excluded from ordinary Alltagshub exports. A person's PIN never grants additional HA permissions.
+**Who may see what?** Under **Lock** you choose **Everything visible**, **Appointments as times only** or **Only after the wall PIN**. Appointments as times only shows calendar times and colored markers; event titles are omitted server-side from the wall calendar response. Only after the wall PIN starts with the display locked. Lock manually or allow the configured 1–30 minute session to expire; hiding the browser tab locks it again. The HA account and permissions remain unchanged. This display privacy is not additional encryption or restriction of the underlying HA account data.
 
-**Quick profile switch:** For a shared wall tablet with one account such as "Family", also turn on **Quick profile switch without PIN for people without a personal PIN**. The profile switch sits immediately to the left of the exit button. Tap it to open the picker, tap a profile to switch right away. People with a personal PIN still enter it, for example the adults, so children cannot pose as someone else. If the active person completes a task assigned to someone else, statistics, Hubits and rewards count for them. The wall display and the statistics history show "Done by …". The original assignee stays visible. If someone ticks off another person's task on their own phone, for example a parent for their child, credit stays with the assigned person as before.
+**Personal sign-in:** As an administrator, set a separate PIN of 4 to 8 digits for each household member under **For all displays → Personal PINs**. Then switch on **Personal sign-in** under **Lock** of the display. At the display choose a person and enter the PIN. The session is time limited; sign out to end it. Wall task actions record household member, HA account, task and timestamp in a local audit. Administrators can view the last 100 actions in settings. PINs and audit are excluded from ordinary Alltagshub exports. A person's PIN never grants additional HA permissions.
+
+**Quick switch between people:** For a shared wall tablet with one account such as "Family", also turn on **Switch without a PIN if somebody has none**. The switch sits immediately to the left of the exit button. Tap it to open the picker, tap a profile to switch right away. People with a personal PIN still enter it, for example the adults, so children cannot pose as someone else. If the active person completes a task assigned to someone else, statistics, Hubits and rewards count for them. The wall display and the statistics history show "Done by …". The original assignee stays visible. If someone ticks off another person's task on their own phone, for example a parent for their child, credit stays with the assigned person as before.
 
 ![Switch profiles next to the exit button](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-switch.png)
 
 **Old and slow tablets:** Alltagshub draws only what is visible on the wall display and measures how long a page takes. If a device is clearly slow, motion and blur are switched off there. Choose it yourself under **Device settings → Effects**: Automatic, All or **Calm and fast**. The choice and the measurement stay in this browser.
 
-**E-ink displays:** Turn on **E-ink** in the wall display settings. Everything appears in pure black on white, without shadows, colours and motion, so the picture does not ghost.
+**E-ink displays:** Turn on **For e-ink displays** under **Appearance**. Everything appears in pure black on white, without shadows, colours and motion, so the picture does not ghost.
 
-**Display options:** Configure high contrast, e-ink, shapes and patterns, font, text scale up to 160%, larger touch targets, reduced motion, background and card opacity. E-ink and high contrast force opaque cards. E-ink/reduced motion suppress video, external animated content and animations, with still images for cameras. Named wall profiles can override the shared options.
+**Appearance:** For every display, configure high contrast, e-ink, shapes and patterns, font, text scale up to 160%, larger touch targets, reduced motion, background and card opacity. E-ink and high contrast force opaque cards. E-ink/reduced motion suppress video, external animated content and animations, with still images for cameras.
 
-**Child lock:** Set a PIN of 4 to 8 digits under **Child lock (PIN)**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role. Leaving the wall display always checks the lock status again. If Home Assistant is unavailable, the wall display stays active; select **Try again** after reconnecting. Account or access-session changes clear the wall display, PIN entry and cached calendar and photo data. Delayed responses from a previous session or media selection are discarded. Enter PIN digits using the keyboard, use Backspace to remove a digit, or Escape to cancel the PIN dialog without leaving wall mode. The browser may first use Escape to exit native fullscreen; wall mode and the PIN lock remain active. Tab stays in the active view. The screensaver can also be dismissed using the keyboard.
+**Child lock:** Set a PIN of 4 to 8 digits under **For all displays → Child lock**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role. Leaving the wall display always checks the lock status again. If Home Assistant is unavailable, the wall display stays active; select **Try again** after reconnecting. Account or access-session changes clear the wall display, PIN entry and cached calendar and photo data. Delayed responses from a previous session or media selection are discarded. Enter PIN digits using the keyboard, use Backspace to remove a digit, or Escape to cancel the PIN dialog without leaving wall mode. The browser may first use Escape to exit native fullscreen; wall mode and the PIN lock remain active. Tab stays in the active view. The screensaver can also be dismissed using the keyboard.
 
 **Recommended account:** Give the tablet its own non-admin Home Assistant account. Under **Users & access**, role **Member** with “may change other people's tasks” lets everyone tick off their chores on the wall. Role **Kiosk** or **Display** shows the view without ticking off.
 
 
 ### Display in a room
 
-A small tablet by the bed becomes a display for one person. Set it up under **Settings → Wall tablet → Display in a room**, separately for every person.
+A small tablet by the bed becomes a display for one person. Set it up under **Settings → Wall display → New display → By the bed**, separately for every person.
 
 - **For children:** A calm clock with colours shows when it is still night, when morning is near and when they may get up. You set the times for weekdays and for weekends and holidays, and bedtime can be announced beforehand. In the evening it shows what is still to do before bed.
 - **For grandparents:** Clock, date, today's appointments, tasks and medicines in very large type, with one big button each.
 - **Call for help:** The buttons **Can you come, please?** and **I need help** send a notification to the phones you choose. You see on the display who answers. This does not replace emergency services or a personal alarm.
-- **Real buttons:** Under **Call for help: bell and buttons** you connect a button from Home Assistant for each person, for example a wireless button by the bed or on the wrist. It calls right away, without asking.
+- **Real buttons:** Under **For all displays → Call for help: bell and buttons** you connect a button from Home Assistant for each person, for example a wireless button by the bed or on the wrist. It calls right away, without asking.
 - **Something rings here:** In the same place you choose what should happen in your home when someone calls for help, from a connected household too: a doorbell, a light, a scene or a script.
 - **Messages:** If you like, new messages appear in large type, with reply buttons and read aloud. Whoever is in the room can read them.
 - **E-ink:** The display also comes in black on white without motion, for e-ink devices.
 
-Then sign in on the device and tap **Start**. For a kiosk app, the settings show the address to append.
+Then tap **Show QR code** and scan it with the device on which you signed in to Home Assistant. **Start here** opens the display on this device.
 
 ![Display for a child: getting up](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-room-child.png)
 
@@ -1625,6 +1703,8 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 - Android uses the same connected HA browser interface; no new native sync or store release.
 
 ## Automatic school holiday status in the timetable
+
+This section is about lessons in a private family area. For the timetable everybody sees, use the page [Timetable](#timetable). It can bring the existing lessons along.
 
 1. **Settings → General → Dates & reminders → Calendar:** select a region and switch on **School breaks**. The setting applies to the whole household.
 2. **Family → authorized child profile → Timetable:** create or edit a lesson and choose “Cancel during school holidays” in the school holiday pause field. Existing lessons are off by default; holiday childcare and other activities are unchanged.
