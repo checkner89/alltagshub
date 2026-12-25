@@ -324,7 +324,7 @@ Align the shopping mode button with the top of the list selector even when the s
 - Rows with a text button beside the dots wrap the button below the text at 360 px and less.
 - Text from the server that is not user content goes through a translation, for example the name of a task without a person.
 
-- The bottom bar covers nothing: the page ends above it, and a focused control scrolls clear of it. A browser test checks the lowest control of every page at 320 px.
+- The bottom bar covers nothing: the page ends above it, and a focused control scrolls clear of it. A browser test walks through the pages at 320 px, with the Tab key too, because older browsers ignore the space kept for the bar.
 - Every tap area is at least 44 x 44 px, also at 320 px. If the room is missing, a second way to the same thing gives way (dragging next to an edit button), never the size.
 - Filters wrap into a second line instead of being cut off.
 - The plus of a page says what it adds as soon as title and label fit in one line (`page-labelled`). Below that it is a round icon and keeps its name for screen readers.
@@ -341,7 +341,7 @@ A page has one filled button. Adding becomes the filled one only once something 
 ## Speed
 
 - A page change is laid out once. Never measure in the middle of a redraw: take the width from `renderPass`, remember it, or let an observer correct it afterwards. A browser test fails when a page is laid out twice.
-- What the first screen does not need is loaded after it (`later-pages.js`). Such a page shows one sentence while it loads and "Try again" when it did not arrive.
+- What the first screen does not need is loaded after it (`later-pages.js`). Such a page shows one sentence while it loads and "Try again" when it did not arrive. Every new try uses a new address, because many browsers never ask again for one that failed.
 - Rows far outside the screen are skipped by the browser (`data-long-list`). Ticking an item moves this one row, the whole page follows when it is quiet.
 - After a redraw the keyboard focus stays on the same control and the page stays where it is.
 

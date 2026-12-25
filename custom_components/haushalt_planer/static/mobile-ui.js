@@ -159,6 +159,17 @@ function mobileSettings(p,r,t,section){
  const status={active:t('Bildschirm bleibt aktiv.','Screen wake lock active.'),unsupported:t('Dieser Browser unterstützt die Funktion nicht.','This browser does not support screen wake lock.'),denied:t('Browser hat die Funktion abgelehnt.','Browser denied screen wake lock.'),released:t('Bildschirmfreigabe beendet.','Screen wake lock released.')};
  const text=node(p,'small',status[r.status]||t('Nur bei sichtbarer Ansicht und unterstütztem Browser.','Only while visible and supported by the browser.'));text.className='mobile-wake-status';text.setAttribute('role','status');box.append(text);section.append(box);
 }
+// Not every browser keeps the space above the bar when somebody walks through the page with the Tab key.
+// Only then, and only when the bar really covers the control, the page moves by the missing bit. Touch is never affected.
+const walked=new WeakSet();
+function keepAboveBar(p){
+ const root=p.shadowRoot,win=p.ownerDocument?.defaultView;if(!root?.addEventListener||!win||walked.has(root))return;walked.add(root);let tab=0;
+ root.addEventListener('keydown',e=>{tab=e.key==='Tab'?e.timeStamp:0},true);
+ root.addEventListener('focusin',e=>{
+  const n=e.target;if(!tab||e.timeStamp-tab>500||n.closest('.mobile-dock,.mobile-more-panel,dialog'))return;
+  win.requestAnimationFrame(()=>{const bar=root.querySelector('.mobile-dock')?.getBoundingClientRect();if(!bar?.height||root.activeElement!==n)return;const b=n.getBoundingClientRect(),over=b.bottom-bar.top;if(over>0&&b.height<bar.top/2)win.scrollBy(0,over+20)});
+ });
+}
 export function installMobileUI(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,original=Panel.prototype.render,connect=Panel.prototype.connectedCallback,disconnect=Panel.prototype.disconnectedCallback;
  Panel.prototype.connectedCallback=function(){this._mobileVisibility=()=>{const r=record(this);if(this.ownerDocument.hidden){const was=r.more;r.more=false;release(r);if(was&&!this.activeDialog)this.render()}else{syncViewport(this);syncWake(this,r,true)}};this.ownerDocument.addEventListener('visibilitychange',this._mobileVisibility);startViewport(this);connect.call(this)};
@@ -167,7 +178,7 @@ export function installMobileUI(Panel,locale){
  if(!visible(this)){r.more=false;release(r);return}
  syncWake(this,r,true);const main=root.querySelector('main');if(!main)return;
  root.append(node(this,'style',css+sheetCSS+landscapeCSS));const settings=root.querySelector('.device-settings');if(settings)mobileSettings(this,r,t,settings);
- if(!r.pref.mobile)return;this.setAttribute('data-mobile-dock','on');
+ if(!r.pref.mobile)return;this.setAttribute('data-mobile-dock','on');keepAboveBar(this);
  const avail=available(this),keys=mobileTabs(r.pref,new Set(avail.keys())),dock=node(this,'div');dock.className='mobile-dock';dock.setAttribute('role','navigation');dock.setAttribute('aria-label',t('Smartphone-Schnellnavigation','Phone shortcuts'));dock.style.setProperty('--mobile-columns',String(keys.length+1));
  const currentTab=this.demoActive?(this.demoPage==='calendar'?'week':this.demoPage):this.tab==='catalog'&&(keys.includes('my-tasks')||sharedTaskPage(this))?'my-tasks':this.tab;
  for(const key of keys){const b=btn(this,'',()=>action(this,r,key));b.dataset.mobileNav=key;b.append(node(this,'span',t(...labels[key])));addIcon(this,b,key);b.disabled=this.busy;if(currentTab===key)b.setAttribute('aria-current','page');dock.append(b)}

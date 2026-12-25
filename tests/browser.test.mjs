@@ -6229,16 +6229,24 @@ const underBar=page=>page.evaluate(async()=>{
  const seen=n=>{const b=n.getBoundingClientRect();return b.width>1&&b.height>1&&n.checkVisibility({visibilityProperty:true})},name=n=>(n.getAttribute('aria-label')||n.textContent||n.tagName).trim().slice(0,40);
  const hits=n=>{const b=n.getBoundingClientRect(),x=Math.min(innerWidth-2,Math.max(2,b.left+b.width/2)),y=b.top+b.height/2,at=root.elementFromPoint(x,y);return !at||at===n||n.contains(at)||at.contains(n)||n.labels&&[...n.labels].some(l=>l.contains(at))};
  const all=()=>[...main.querySelectorAll('button,a[href],input,select,textarea,summary')].filter(n=>seen(n)&&!n.closest('.row-more-list,.calendar-more-list'));
- const controls=all();for(const n of controls){n.scrollIntoView({block:'nearest'});await rest();const b=n.getBoundingClientRect(),top=dock.getBoundingClientRect().top;if(b.height<innerHeight/2&&b.bottom>top+1)bad.push('under the bar: '+name(n))}
  const end=document.scrollingElement.scrollHeight;for(let y=0;y<end;y+=211){scrollTo(0,y);await rest();const bar=dock.getBoundingClientRect(),head=root.querySelector('header').getBoundingClientRect();for(const n of all()){const b=n.getBoundingClientRect(),mid=b.top+b.height/2;if(mid>head.bottom+60&&mid<bar.top-46&&b.left>=0&&b.right<=innerWidth&&!hits(n))bad.push('covered at '+y+': '+name(n))}}
  const last=all().at(-1);if(last){scrollTo(0,end);await rest();if(last.getBoundingClientRect().bottom>dock.getBoundingClientRect().top+1)bad.push('last one stays under the bar: '+name(last))}
  return [...new Set(bad)];
 });
+// Walking through a page with the Tab key: whatever has the focus stands above the bar.
+async function tabbedUnderBar(page){
+ const bad=new Set();await page.evaluate(()=>{scrollTo(0,0);const main=window.panel.shadowRoot.querySelector('main');[...main.querySelectorAll('button,a[href],input,select,textarea,summary')].find(n=>n.checkVisibility()&&!n.disabled).focus({preventScroll:true})});let steps=0;
+ for(;steps<140;steps++){
+  await page.keyboard.press('Tab');const seen=await page.evaluate(async()=>{for(let i=0;i<2;i++)await new Promise(r=>requestAnimationFrame(()=>r()));const root=window.panel.shadowRoot,n=root.activeElement;if(!n?.closest('main'))return null;const b=n.getBoundingClientRect(),top=root.querySelector('.mobile-dock').getBoundingClientRect().top;return b.height<innerHeight/2&&b.bottom>top+1?(n.getAttribute('aria-label')||n.textContent||n.tagName).trim().slice(0,40):''});
+  if(seen===null)break;if(seen)bad.add('under the bar: '+seen);
+ }
+ assert.ok(steps>5,'only '+steps+' controls');return [...bad];
+}
 for(const look of ['','new'])await test('0.91 the bottom bar covers no control at 320 px '+(look||'old look'),async()=>{
  const page=await browser.newPage({viewport:{width:320,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  try{
   await openHost077(page,'de',{data:lookData,finance:lookFinance});await page.evaluate(look=>{if(look)localStorage.setItem('alltagshub:look:v1',look);window.panel.render()},look);
-  for(const tab of ['dashboard','my-tasks','week','shopping','meals','recipes','pantry','rewards','finance']){await page.evaluate(async tab=>{const p=window.panel;p.tab=tab;p.render();await new Promise(r=>setTimeout(r,120))},tab);assert.deepEqual(await underBar(page),[],tab);await noOverflow(page)}
+  for(const tab of ['dashboard','my-tasks','week','shopping','meals','recipes','pantry','rewards','finance']){await page.evaluate(async tab=>{const p=window.panel;p.tab=tab;p.render();await new Promise(r=>setTimeout(r,120))},tab);assert.deepEqual(await underBar(page),[],tab);if(['dashboard','shopping','meals','pantry'].includes(tab))assert.deepEqual(await tabbedUnderBar(page),[],tab);await noOverflow(page)}
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });

@@ -4,13 +4,14 @@ import {installOwnPage} from './own-page.js?v=0.91.0-beta.5';
 import {timetableChild,timetableOn} from './timetable-card.js?v=0.91.0-beta.5';
 import {leashNote,petChild,petsOn} from './pets-card.js?v=0.91.0-beta.5';
 import {loadGroceries} from './experience-ui.js?v=0.91.0-beta.5';
+// Many browsers remember that an address failed and never ask for it again, so every new try has an address of its own.
 const LOAD={
- timetable:()=>import('./timetable-ui.js?v=0.91.0-beta.5'),
- pets:()=>import('./pets-ui.js?v=0.91.0-beta.5'),
- homeoffice:()=>import('./homeoffice-ui.js?v=0.91.0-beta.5')
+ timetable:again=>import('./timetable-ui.js?v=0.91.0-beta.5'+again),
+ pets:again=>import('./pets-ui.js?v=0.91.0-beta.5'+again),
+ homeoffice:again=>import('./homeoffice-ui.js?v=0.91.0-beta.5'+again)
 };
-const QUIET=1800,installed=new WeakSet(),quiet=new WeakSet(),ready={},coming={};
-export function loadPage(id){return coming[id]??=LOAD[id]().then(m=>ready[id]=m.page).catch(e=>{delete coming[id];throw e})}
+const QUIET=1800,installed=new WeakSet(),quiet=new WeakSet(),ready={},coming={},failed={};
+export function loadPage(id){return coming[id]??=LOAD[id](failed[id]?'&again='+failed[id]:'').then(m=>ready[id]=m.page).catch(e=>{delete coming[id];failed[id]=(failed[id]||0)+1;throw e})}
 function waiting(p,t,id,name,main){
  const doc=p.ownerDocument,box=doc.createElement('section'),head=doc.createElement('h2'),text=doc.createElement('p');box.className='later-page';head.textContent=name;text.setAttribute('role','status');text.textContent=t('Lädt …','Loading …');box.append(head,text);main.append(box);
  const show=()=>{if(p.tab===id&&p.isConnected!==false)p.render()};
