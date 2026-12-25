@@ -28,7 +28,7 @@ Die achte Vorabversion hilft, wenn jemand krank ist, wenn du nur ein paar Minute
 ### Behoben
 
 - **Antippen:** Hat die App gerade im Hintergrund aktualisiert, ging ein Tipper verloren. Jetzt zählt er.
-- **Kassenbons und Rezeptfotos:** Auf iPhones blieb das Lesen eines Fotos ab und zu hängen. Alltagshub merkt das und fängt von selbst neu an.
+- **Kassenbons und Rezeptfotos:** In Safari konnte das Lesen eines Fotos hängen bleiben. Alltagshub merkt das und fängt von selbst neu an.
 - **Homeoffice:** Tage, an denen jemand verreist oder krank ist, sind in der Woche in beiden Designs gekennzeichnet.
 
 ### Technisches

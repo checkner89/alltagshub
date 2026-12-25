@@ -140,7 +140,7 @@ function turned(doc,from){
 }
 /** `progress` receives 0 to 1. With `receipt` the paper is looked for in the photo first. `rate` judges a text
  * from 0 to 1; below 1 the photo is read again in another way and the best text wins.
- * Now and then a reader gets stuck, mostly on iPhones. When nothing is heard of it for `quiet` milliseconds,
+ * Now and then a reader gets stuck, seen in Safari. When nothing is heard of it for `quiet` milliseconds,
  * a fresh one takes over, once. Fails with `reader_unavailable` on devices that cannot run the reader. */
 export async function photoText(doc,file,progress=()=>{},rate=()=>1,receipt=false,quiet=QUIET){
  const photo=await photoCanvas(doc,file,receipt?(w,h)=>readingSize(w,h,RECEIPT_PIXELS):readingSize),made=[photo],keep=canvas=>{if(canvas)made.push(canvas);return canvas};
