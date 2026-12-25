@@ -250,6 +250,7 @@ ${H}.org-reminder-row>.org-actions${W}{display:flex!important;flex:none;flex-wra
 ${H}:is(.module-empty,.org-inventory-empty,.care-empty)${W}{text-align:start!important;justify-items:start!important;align-items:flex-start!important}
 ${H}:is(.module-empty,.org-inventory-empty,.care-empty)>*${W}{margin-inline:0!important;text-align:start!important}
 ${H}.look-home .wall-launch svg${W}{width:20px;height:20px;flex:none}
+@media(min-width:740px){${H}.task:has(>.task-overdue)>.task-options:not(.task-overdue)${W}{margin-block-start:0!important}}
 @media(min-width:768px){${H}.look-home [data-wall-launch]${W}{display:none!important}}
 @media(max-width:767px){${H}.look-home .wall-launch${W}{display:none!important}}
 ${H}:is(.experience-agenda-row,.workspace-row):has(+.look-link)${W}{border-bottom:0!important}
@@ -270,6 +271,7 @@ ${H}.family-plan-shortcut:has(>.look-link)>div${W}{display:none!important}
 ${H}.family-plan-shortcut${W}{padding:0!important}
 ${H}.pd-stat${W}{border:0!important;margin:0!important;padding:0!important}
 ${H}.task:not(.done-today-compact)>:is(.task-options:not(.task-overdue),.actual-button.icon-button)${W}{align-self:start!important;margin-block-start:-12px!important}
+${H}.task.r5-task>.draghandle${W}{align-self:start!important;margin-block-start:-12px!important}
 ${H}.workspace-card-heading h3${W}{font-size:18px!important;font-weight:700!important}
 ${H}.look-tally${W}{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:2px 16px!important;margin:0 0 14px!important;padding:0!important;background:none!important;border:0!important;width:auto!important}
 ${H}.look-tally>*${W}{display:flex!important;align-items:baseline;gap:5px;width:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;text-align:start}

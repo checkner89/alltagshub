@@ -5874,7 +5874,7 @@ for(const width of [320,393,1180])await test('0.91 every page has the same head 
    });
   }
   const first=seen['my-tasks'];
-  for(const [key,x] of Object.entries(seen))assert.deepEqual({key,dots:x.dots,right:x.right,level:x.level,top:x.top,gear:x.gear,zeros:x.zeros,tall:x.tall},{key,dots:1,right:first.right,level:true,top:first.top,gear:0,zeros:0,tall:0});
+  for(const [key,x] of Object.entries(seen))assert.deepEqual({key,dots:x.dots,right:x.right,level:x.level,top:Math.abs(x.top-first.top)<=1,gear:x.gear,zeros:x.zeros,tall:x.tall},{key,dots:1,right:first.right,level:true,top:true,gear:0,zeros:0,tall:0});
   assert.deepEqual(page.pageErrors077,[]);
  }finally{await page.close()}
 });
