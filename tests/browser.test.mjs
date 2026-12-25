@@ -4671,8 +4671,8 @@ for(const lang of ['de','en'])await test(lang+' 0.91 leased car: enter the contr
   const form=page.locator('[data-contract-editor]'),f=key=>form.locator('[data-contract-field="'+key+'"]');
   assert.equal(await form.locator('[data-contract-kind="lease"]').getAttribute('aria-pressed'),'true');
   // Months fill the last day, and the last day fills the months. Switching the kind keeps what was typed.
-  await f('start').fill('2026-01-01');await f('months').fill('36');assert.equal(await f('end').inputValue(),'2028-12-31');
-  await f('end').fill('2027-12-31');await f('end').dispatchEvent('change');assert.equal(await f('months').inputValue(),'24');
+  await f('start').fill('2025-03-01');await f('months').fill('24');assert.equal(await f('end').inputValue(),'2027-02-28');
+  await f('end').fill('2028-02-29');await f('end').dispatchEvent('change');assert.equal(await f('months').inputValue(),'36');
   await f('partner').fill('Autohaus Beispiel');await form.locator('[data-contract-kind="finance"]').click();
   await f('final').waitFor();assert.equal(await f('partner').inputValue(),'Autohaus Beispiel');await form.locator('[data-contract-kind="lease"]').click();
   await f('km').fill('10000');await f('start_odometer').fill('10');await f('tolerance').fill('2500');await f('extra').fill(de?'0,125':'0.125');await f('rate').fill(de?'299,00':'299.00');
@@ -4681,12 +4681,13 @@ for(const lang of ['de','en'])await test(lang+' 0.91 leased car: enter the contr
   await f('rate').fill('x');await save.click();await page.locator('.vehicles-view .error').waitFor();assert.equal(await f('km').inputValue(),'10000');
   await f('rate').fill(de?'299,00':'299.00');await save.click();
   const box=page.locator('[data-vehicle-contract]');await box.waitFor();
-  const sent=await page.evaluate(()=>window.cCalls[0]);assert.equal(sent.action,'vehicle_contract');assert.deepEqual([sent.contract.kind,sent.contract.end,sent.contract.km,sent.contract.km_per,sent.contract.extra_cents,sent.contract.rate_cents,sent.contract.share_costs],['lease','2027-12-31',10000,'year',12.5,29900,false]);
-  const text=await box.innerText();assert.match(text,de?/Am Ende etwa zu viel: \d/:/Too much at the end, about: \d/);assert.match(text,de?/Hochrechnung am Ende/:/Forecast at the end/);assert.match(text,de?/21\.500 \/ 20\.000 km/:/21,500 \/ 20,000 km/);assert.match(text,/299[.,]00/);
+  const sent=await page.evaluate(()=>window.cCalls[0]);assert.equal(sent.action,'vehicle_contract');assert.deepEqual([sent.contract.kind,sent.contract.end,sent.contract.km,sent.contract.km_per,sent.contract.extra_cents,sent.contract.rate_cents,sent.contract.share_costs],['lease','2028-02-29',10000,'year',12.5,29900,false]);
+  const text=await box.innerText();assert.match(text,de?/Am Ende etwa zu viel: \d/:/Too much at the end, about: \d/);assert.match(text,de?/Hochrechnung am Ende/:/Forecast at the end/);assert.match(text,de?/21\.500 \/ 30\.000 km/:/21,500 \/ 30,000 km/);assert.match(text,/299[.,]00/);
   assert.equal(await box.locator('progress').count(),2);
   await box.locator('.contract-return summary').click();await box.locator('[data-contract-check="keys"]').check();await page.waitForFunction(()=>window.cCalls.at(-1).key==='keys'&&!window.panel.busy);
   assert.equal(await box.locator('.contract-return').getAttribute('open'),'','the list stays open after a tick');assert.equal(await box.locator('[data-contract-check="keys"]').isChecked(),true);
-  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-vehicle-contract.png',import.meta.url).pathname,fullPage:true});
+  if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.evaluate(()=>window.scrollTo(0,0));await settledNavigation(page)}
+  if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-vehicle-contract.png',import.meta.url).pathname,fullPage:true,animations:'disabled'});
   // Close to the end there is one reminder. It stays quiet after somebody has seen it.
   await page.evaluate(()=>{const c=window.cData.vehicles[0].contract;c.end=new Date(Date.parse(window.cData.today+'T12:00:00Z')+40*864e5).toISOString().slice(0,10);c.remind_days=90;return window.panel.load(true)});
   await box.locator('.contract-note').waitFor();await box.locator('.contract-note button').click();await page.waitForFunction(()=>window.cCalls.at(-1).key==='noted'&&!window.panel.busy);assert.equal(await box.locator('.contract-note').count(),0);
@@ -4720,7 +4721,7 @@ await test('0.84 vehicles: fuel log, maintenance and notifications',async()=>{
    assert.match(text,/29[.,]610 km/,'the live odometer from Home Assistant wins');
    assert.match(text,de?/Bald fällig/:/Due soon/);
    assert.match(text,de?/Tankbuch/:/Fuel log/);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-vehicles.png',import.meta.url).pathname,fullPage:true});
+   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:new URL('../assets/screenshots/'+lang+'-vehicles.png',import.meta.url).pathname,fullPage:true,animations:'disabled'});
    await view.locator('[data-studio-edit]').click();
    const blocks=view.locator('.studio-section-card');
    assert.equal(await blocks.count(),4,'overview, maintenance, history and fuel log');

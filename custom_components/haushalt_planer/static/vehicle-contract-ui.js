@@ -154,7 +154,7 @@ export const CONTRACT_CSS=String.raw`
 .vehicle-contract>.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .vehicle-contract>.head>div{display:grid;gap:2px;min-width:0}.vehicle-contract>.head h2{margin:0}.vehicle-contract small{color:var(--muted)}
 .contract-verdict,.contract-note>div{display:grid;gap:2px}
-.contract-verdict strong{font-size:20px;line-height:1.3}
+.contract-verdict strong{font-size:20px;line-height:1.3;text-wrap:balance}
 .contract-verdict[data-verdict=over] strong{color:var(--danger)}
 .contract-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 16px;border-radius:16px;background:var(--tonal,var(--soft))}
 .contract-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px 24px}
