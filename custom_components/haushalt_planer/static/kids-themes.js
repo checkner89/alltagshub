@@ -100,7 +100,7 @@ export function applyKidsTheme(p,t,main,model){
 export const KIDS_THEME_CSS=String.raw`
 :host .child-dashboard[data-kid-theme]{--ink:var(--kid-ink);--muted:var(--kid-muted);--surface:var(--kid-card);--soft:var(--kid-paper);--tonal:var(--kid-paper);--line:color-mix(in srgb,var(--kid-ink) 16%,transparent);--btn-line:color-mix(in srgb,var(--kid-ink) 45%,transparent);--accent:var(--kid-strong);--onaccent:var(--kid-onstrong);--on-accent:var(--kid-onstrong);color:var(--kid-ink);background:var(--kid-bg)}
 :host .child-dashboard[data-kid-theme] small{color:var(--kid-muted)}
-:host .child-dashboard[data-kid-theme] .child-hero :is(small,p,strong,label){color:#fff}
+:host .child-dashboard[data-kid-theme] .child-hero small,:host .child-dashboard[data-kid-theme] .child-hero p,:host .child-dashboard[data-kid-theme] .child-hero strong,:host .child-dashboard[data-kid-theme] .child-hero label{color:#fff}
 :host .child-dashboard[data-kid-theme] .child-hero{position:relative;overflow:hidden}
 :host .child-dashboard[data-kid-theme] .child-task-icon{background:color-mix(in srgb,var(--kid-c) 35%,var(--kid-paper))}
 :host .child-dashboard[data-kid-theme] .child-task-card[data-completed="true"]{background:color-mix(in srgb,#2ecc71 16%,var(--kid-card))}

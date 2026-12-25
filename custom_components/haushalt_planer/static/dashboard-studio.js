@@ -1,23 +1,23 @@
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.7';
-import {formatMoney} from './money.js?v=0.91.0-beta.7';
-import {paintAvatar} from './person-photo.js?v=0.91.0-beta.7';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.7';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.91.0-beta.7';
-import {cycleCard} from './cycle-ui.js?v=0.91.0-beta.7';
-import {petCard} from './pets-card.js?v=0.91.0-beta.7';
-import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.91.0-beta.7';
-import {todoCard,todoLists} from './todos-ui.js?v=0.91.0-beta.7';
-import {messageCard} from './messages-ui.js?v=0.91.0-beta.7';
-import {connectedCard} from './connected-ui.js?v=0.91.0-beta.7';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.91.0-beta.7';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.91.0-beta.7';
-import {renderDailyBrief} from './ai-ui.js?v=0.91.0-beta.7';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.8';
+import {formatMoney} from './money.js?v=0.91.0-beta.8';
+import {paintAvatar} from './person-photo.js?v=0.91.0-beta.8';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.8';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.91.0-beta.8';
+import {cycleCard} from './cycle-ui.js?v=0.91.0-beta.8';
+import {petCard} from './pets-card.js?v=0.91.0-beta.8';
+import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.91.0-beta.8';
+import {todoCard,todoLists} from './todos-ui.js?v=0.91.0-beta.8';
+import {messageCard} from './messages-ui.js?v=0.91.0-beta.8';
+import {connectedCard} from './connected-ui.js?v=0.91.0-beta.8';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.91.0-beta.8';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.91.0-beta.8';
+import {renderDailyBrief} from './ai-ui.js?v=0.91.0-beta.8';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.7';
-import {navIconSvg} from './design-system.js?v=0.91.0-beta.7';
+import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.8';
+import {navIconSvg} from './design-system.js?v=0.91.0-beta.8';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -433,7 +433,7 @@ export function renderStudioScope(p,t,main,h,scope){
    if(size==='s'){body.append(metric([...counts.values()].reduce((a,b)=>a+b,0),t('offen in der Familie','open in the family')));return}
    if(!people.length){body.append(empty(t('Keine Personen verfügbar.','No people available.')));return}
    const ul=list();ul.classList.add('studio-people');
-   for(const person of people.slice(0,size==='m'?4:12)){const li=el(p,'li');li.className='studio-row studio-person';const avatar=el(p,'span',String(person.name||'?').trim().charAt(0).toLocaleUpperCase());avatar.className='studio-avatar';paintAvatar(p,avatar,person);const n=counts.get(person.id)||0;const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(person.name||'')),el(p,'small',n?n+' '+t('offen heute','open today'):t('Heute nichts mehr offen','Nothing else due today')));if(prefs.homeoffice_enabled===true){const off=timeOff(person,data.today,prefs.vacations);if(off||homeOn(person,data.today))copy.lastChild.append(el(p,'span',' · '),el(p,'span',off==='away'?t('Verreist','Away'):off?t('Frei','Day off'):t('Homeoffice','Working from home')))}li.append(avatar,copy);ul.append(li)}
+   for(const person of people.slice(0,size==='m'?4:12)){const li=el(p,'li');li.className='studio-row studio-person';const avatar=el(p,'span',String(person.name||'?').trim().charAt(0).toLocaleUpperCase());avatar.className='studio-avatar';paintAvatar(p,avatar,person);const n=counts.get(person.id)||0;const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(person.name||'')),el(p,'small',n?n+' '+t('offen heute','open today'):t('Heute nichts mehr offen','Nothing else due today')));if(prefs.homeoffice_enabled===true){const off=timeOff(person,data.today,prefs.vacations);if(off||homeOn(person,data.today))copy.lastChild.append(el(p,'span',' · '),el(p,'span',off==='away'?t('Verreist','Away'):off==='sick'?t('Krank','Ill'):off?t('Frei','Day off'):t('Homeoffice','Working from home')))}li.append(avatar,copy);ul.append(li)}
    body.append(ul);
   },
   projects(size,s,body){

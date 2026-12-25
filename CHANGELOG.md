@@ -2,6 +2,40 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.8
+
+The eighth pre-release helps when somebody is ill, when you only have a few minutes and when you tapped the wrong thing.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home and sick days, as with the last pre-releases.
+
+### New
+
+- **Call in sick:** Two taps and your tasks go to the others. What always belongs to you appears for them under Help wanted. Streaks go on afterwards.
+- **Got a moment?** Tap 15, 30 or 60 minutes under Tasks and see what fits.
+- **Why me?** Every open task tells you why it went to you, with the minutes behind it.
+- **Real durations:** If a task usually takes longer or shorter than entered, administrators get a suggestion. Nothing changes on its own.
+- **Pantry:** Alltagshub works out from your own records how long something lasts, shows what runs out soon and suggests how much to buy.
+- **Undo:** Works for the shopping list, the pantry, meals and reminders, and when you skip, move or hand over a task.
+
+### Improved
+
+- **Fewer questions:** Deleting something from the shopping list, the pantry or the meal plan no longer asks first. You can take it back instead.
+- **Speed:** The browser needs clearly less time to work out the design of a page, most of all on older phones.
+- **Messages:** A note at the bottom goes away when you change the page and covers nothing there.
+
+### Fixed
+
+- **Taps:** A tap while the app was quietly refreshing did nothing. Now it counts.
+- **Working from home:** Days when you are away or ill are marked in the week in both designs.
+
+### Under the hood
+
+- New tests measure how fast the app opens and that nothing moves while it does.
+- New tests for undo, sick days, durations and the pantry forecast.
+- All new texts are available in nine languages.
+
 ## 0.91.0-beta.7
 
 The seventh pre-release knows whether your car is paid, financed or leased, and tells you early whether the distance will last.

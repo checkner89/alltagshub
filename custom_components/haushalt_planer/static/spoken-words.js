@@ -1,5 +1,5 @@
 // Turns a spoken sentence into something the forms understand. Works only here in the browser.
-import {parseAppointmentText} from './design-system.js?v=0.91.0-beta.7';
+import {parseAppointmentText} from './design-system.js?v=0.91.0-beta.8';
 
 const DAYS={
  today:['heute','today',"aujourd'hui",'aujourd’hui','vandaag','dzisiaj','dziś','i dag','idag','hoy','oggi'],

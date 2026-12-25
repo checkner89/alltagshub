@@ -2,6 +2,40 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.8
+
+Die achte Vorabversion hilft, wenn jemand krank ist, wenn du nur ein paar Minuten hast und wenn du dich vertippt hast.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen Urlaub zu Hause und Krankheitstage verloren, wie bei den letzten Vorabversionen.
+
+### Neu
+
+- **Krank melden:** Zwei Tipper, und deine Aufgaben gehen an die anderen. Was fest zu dir gehört, steht bei ihnen unter Hilfe gesucht. Serien laufen danach weiter.
+- **Kurz Zeit?** Tippe unter Aufgaben auf 15, 30 oder 60 Minuten und sieh, was da hineinpasst.
+- **Warum ich?** Jede offene Aufgabe sagt dir, warum sie bei dir gelandet ist, mit den Minuten dahinter.
+- **Echte Dauer:** Dauert eine Aufgabe meistens länger oder kürzer als eingetragen, bekommen Administratoren einen Vorschlag. Von selbst ändert sich nichts.
+- **Vorräte:** Alltagshub rechnet aus euren eigenen Einträgen aus, wie lange etwas reicht, zeigt, was bald ausgeht, und schlägt vor, wie viel ihr nachkauft.
+- **Rückgängig:** Geht jetzt bei Einkaufsliste, Vorräten, Essen und Erinnerungen und wenn du eine Aufgabe auslässt, verschiebst oder umverteilst.
+
+### Verbessert
+
+- **Weniger Rückfragen:** Löschst du etwas aus Einkaufsliste, Vorräten oder Essensplan, fragt Alltagshub nicht mehr vorher. Dafür kannst du es zurückholen.
+- **Tempo:** Der Browser braucht deutlich weniger Zeit, um das Aussehen einer Seite zu berechnen, vor allem auf älteren Handys.
+- **Meldungen:** Ein Hinweis am unteren Rand verschwindet, wenn du die Seite wechselst, und verdeckt dort nichts mehr.
+
+### Behoben
+
+- **Antippen:** Hat die App gerade im Hintergrund aktualisiert, ging ein Tipper verloren. Jetzt zählt er.
+- **Homeoffice:** Tage, an denen jemand verreist oder krank ist, sind in der Woche in beiden Designs gekennzeichnet.
+
+### Technisches
+
+- Neue Tests messen, wie schnell die App öffnet und dass sich dabei nichts verschiebt.
+- Neue Tests für Rückgängig, Krankheitstage, Dauer und Vorratsprognose.
+- Alle neuen Texte gibt es in neun Sprachen.
+
 ## 0.91.0-beta.7
 
 Die siebte Vorabversion weiß, ob euer Auto bezahlt, finanziert oder geleast ist, und sagt früh, ob die Kilometer reichen.

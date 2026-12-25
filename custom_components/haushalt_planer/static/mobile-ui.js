@@ -1,5 +1,5 @@
-import {sharedTaskPage} from './task-workspace.js?v=0.91.0-beta.7';
-import {navIconSvg} from './design-system.js?v=0.91.0-beta.7';
+import {sharedTaskPage} from './task-workspace.js?v=0.91.0-beta.8';
+import {navIconSvg} from './design-system.js?v=0.91.0-beta.8';
 // Optional compact mobile navigation and screen wake lock; never changes authorization.
 export const MOBILE_DEFAULTS=['dashboard','my-tasks','shopping','week'];
 export const MOBILE_KEYS=['dashboard','my-tasks','shopping','week','pantry','meals','recipes','maintenance','inventory','finance','notifications','search'];
@@ -88,7 +88,7 @@ function stopViewport(p){observers.get(p)?.();observers.delete(p)}
 const landscapeCSS=`
 :host([data-mobile-layout=tablet]) main{padding-inline:clamp(16px,3vw,32px)}
 :host([data-mobile-dock=on][data-mobile-layout]) main{padding-bottom:calc(var(--mobile-bar-height,72px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 32px);scroll-padding-bottom:calc(var(--mobile-bar-height,72px) + 24px)}
-:host([data-mobile-layout]) :is(input,select,textarea,button){scroll-margin-bottom:calc(var(--mobile-bar-height,72px) + 20px)}
+:host([data-mobile-layout]) input,:host([data-mobile-layout]) select,:host([data-mobile-layout]) textarea,:host([data-mobile-layout]) button{scroll-margin-bottom:calc(var(--mobile-bar-height,72px) + 20px)}
 :host([data-mobile-dock=on][data-mobile-layout=landscape]) header{padding-block:4px}
 :host([data-mobile-dock=on][data-mobile-layout=landscape]) .pageintro{padding-block:6px;margin-block:0 6px}
 :host([data-mobile-dock=on][data-mobile-layout=landscape]) .recipe-library-actions{gap:4px}

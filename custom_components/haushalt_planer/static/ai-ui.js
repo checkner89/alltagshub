@@ -1,5 +1,5 @@
-import {priced} from './money.js?v=0.91.0-beta.7';
-import {suggestModeSwitch} from './design-rules.js?v=0.91.0-beta.7';
+import {priced} from './money.js?v=0.91.0-beta.8';
+import {suggestModeSwitch} from './design-rules.js?v=0.91.0-beta.8';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
@@ -358,7 +358,7 @@ export function weeklyBriefCounts(data){
  const dateAt=i=>new Date(start+i*86400000).toISOString().slice(0,10),rows=new Map();
  for(const x of [...(data.rows||[]),...(data.next_rows||[])])if(x?.id&&!x.done&&!x.skipped&&typeof x.date==='string')rows.set(x.id,x);
  const result={days:Array.from({length:7},(_,i)=>{const date=dateAt(i),open=[...rows.values()].filter(x=>x.date===date);const day={open_tasks:open.length,unassigned:open.filter(x=>!x.person).length,planned_minutes:open.reduce((n,x)=>n+(Number.isInteger(x.minutes)&&x.minutes>=0?x.minutes:0),0),preview:data.next_week&&date>=data.next_week?1:0};
- if(Array.isArray(data.people)&&data.people.every(p=>Array.isArray(p.days))){const weekday=(new Date(date+'T12:00:00Z').getUTCDay()+6)%7;day.available_members=data.people.filter(p=>p.days.includes(weekday)&&!(p.calendar_blocked||[]).includes(date)&&!(p.absences||[]).some(a=>a.start<=date&&date<=a.end)).length}return day})};
+ if(Array.isArray(data.people)&&data.people.every(p=>Array.isArray(p.days))){const weekday=(new Date(date+'T12:00:00Z').getUTCDay()+6)%7;day.available_members=data.people.filter(p=>p.days.includes(weekday)&&!(p.calendar_blocked||[]).includes(date)&&![...(p.absences||[]),...(p.sick||[])].some(a=>a.start<=date&&date<=a.end)).length}return day})};
  if(data.preferences?.shopping_enabled!==false&&Array.isArray(data.shopping))result.open_shopping=data.shopping.filter(x=>!x.done).length;
  if(data.preferences?.pantry_enabled!==false&&Array.isArray(data.pantry))result.expiring_lots=data.pantry.filter(x=>x.quantity>0&&x.expiry&&x.expiry<=dateAt(6)).length;
  return result

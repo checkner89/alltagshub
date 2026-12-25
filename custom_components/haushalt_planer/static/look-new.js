@@ -1,4 +1,5 @@
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.7';
+import {weightless} from './quick-rules.js?v=0.91.0-beta.8';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.8';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
 // It is a layer over the existing pages. Off by default, chosen per browser, no change to stored household data.
 const KEY='alltagshub:look:v1';
@@ -8,7 +9,7 @@ export function applyLook(p){if(readLook()==='new')p.setAttribute('data-look','n
 
 // Every rule weighs the same and stands above the older ones, so inside this sheet simply the later one counts.
 const strong=css=>css.split(';').filter(Boolean).map(x=>x+'!important').join(';');
-const rule=([selector,css])=>':host([data-look=new]) :where('+selector+'):not(#a#b#c#d#e#f){'+strong(css)+'}';
+const rule=([selector,css])=>weightless(selector).map(x=>':host([data-look=new]) :where('+x+'):not(#a#b#c#d#e#f)').join(',')+'{'+strong(css)+'}';
 const sheet=(rows,media)=>media?'@media('+media+'){'+rows.map(rule).join('')+'}':rows.map(rule).join('');
 
 // Everything that used to be a card directly on the page.

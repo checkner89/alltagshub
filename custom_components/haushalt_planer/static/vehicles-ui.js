@@ -1,12 +1,12 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.7';
-import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.7';
-import {readPhoto} from './photo-text.js?v=0.91.0-beta.7';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.7';
-import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.91.0-beta.7';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.7';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.7';
+import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.8';
+import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.8';
+import {readPhoto} from './photo-text.js?v=0.91.0-beta.8';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.8';
+import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.91.0-beta.8';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.8';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.8';
 const TOTAL_PAID=new RegExp('(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\\s*[:=]?\\s*'+MONEY_MARK+'?\\s*(\\d{1,5}[.,]\\d{2})\\b','i');
 const MARKED_AMOUNT=new RegExp('\\b(\\d{1,5}[.,]\\d{2})\\s*'+MONEY_MARK+'(?!\\s*\\/)','i');
 const installed=new WeakSet();
@@ -416,7 +416,7 @@ export const VEHICLES_CSS=FUEL_CHART_CSS+CONTRACT_CSS+String.raw`
 .vehicle-overdue{color:var(--danger)!important;font-weight:650}.vehicle-soon{color:var(--warning,var(--ink))!important;font-weight:650}
 .vehicle-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
 .vehicle-fields label{display:grid;gap:6px;min-width:0}
-:is(.vehicle-sm,.vehicle-line){margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}:is(.vehicle-sm-copy,.vehicle-line-copy){display:grid;gap:2px;flex:1 1 220px;min-width:0}:is(.vehicle-sm,.vehicle-line) .vehicle-actions{margin:0}
+.vehicle-sm,.vehicle-line{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}.vehicle-sm-copy,.vehicle-line-copy{display:grid;gap:2px;flex:1 1 220px;min-width:0}:is(.vehicle-sm,.vehicle-line) .vehicle-actions{margin:0}
 .vehicle-switch{display:flex;flex-wrap:wrap;gap:4px}
 .vehicles-empty{text-align:center;padding:clamp(20px,5vw,36px)}
 .vehicle-card>.head,.vehicle-services>.head,.vehicle-log>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}

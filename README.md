@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.7-115e55" alt="Version 0.91.0-beta.7">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.8-115e55" alt="Version 0.91.0-beta.8">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -157,7 +157,7 @@ What that means on a normal Tuesday:
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween, subtle, festive or playful with small animations.
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list, plus timetable, waste collection, devices, pantry and more if you like. Six templates to start with, and you arrange everything live by dragging. Or show only the calendar, by person or together. Six drawn landscapes or your own background pictures, photo frame, dimmer at night, child lock with a PIN.
 - **Timetable:** school and university with alternating weeks, cancelled lessons, tests and exams, a study plan and grades. Parents’ evenings, school trips and closing days for several children are in the family calendar too. In the evening it reminds you what has to go into the bag.
-- **Home office & time off:** usual days or new every week. Laundry and parcels then go to whoever works from home, and the other tasks even it out. For time off you say whether you are at home or away.
+- **Home office & time off:** usual days or new every week. Laundry and parcels then go to whoever works from home, and the other tasks even it out. For time off you say whether you are at home or away. And whoever is ill signs off with two taps, and the others see where help is wanted.
 - **Dictation:** just say "milk and bread" or "dentist tomorrow at 3 pm", on your phone and on the wall display. Alltagshub uses the speech recognition you have set up in Home Assistant.
 - **Fair chores:** schedule tasks every other day or every other week and preview upcoming dates or periods. Recurring tasks are shared by availability, absences and a weekly time budget. Plan absences for one person or the whole household, preview rescheduling and decide what happens to overdue recurring tasks. Tasks like changing a filter can repeat a set time after they were last done.
 - **From recipe to shopping list:** plan the week or let it be suggested from your own recipes, no AI needed, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie, optionally with Mealie recipe photos.

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.7 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.8 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -66,6 +66,12 @@ Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wäh
 ## Aufgaben, Wanddisplay und Kalender
 
 - **Rückgängig** öffnet die gerade abgehakte Aufgabe wieder. Bei Wiederholung ab Erledigung kann der nächste Termin sofort erscheinen.
+- **Rückgängig für mehr:** Auch wenn du einen Artikel, einen Vorrat oder ein Essen löschst, änderst oder verbrauchst, eine Aufgabe auslässt, verschiebst oder umverteilst, steht unten für einige Sekunden **Rückgängig**. Deshalb fragt Alltagshub bei der Einkaufsliste, bei Vorräten und beim Essen nicht mehr vorher nach. Hat inzwischen jemand anderes denselben Eintrag geändert, bleibt dessen Änderung bestehen und du bekommst einen Hinweis.
+- **Kurz Zeit?** Tippe unter **Aufgaben** auf 15, 30 oder 60 Minuten. Alltagshub zeigt, was da hineinpasst: zuerst Überfälliges und Wichtiges von dir, dann freie Aufgaben. Noch ein Tipp zeigt wieder alles.
+- **Warum ich?** Im Drei-Punkte-Menü einer Aufgabe steht, warum sie bei dieser Person gelandet ist, zum Beispiel feste Zuständigkeit, Abwechseln, Homeoffice oder die wenigste Zeit in dieser Woche, mit den Minuten dahinter.
+- **Dauert meistens anders:** Tragt ihr bei einer Aufgabe öfter die echte Zeit ein und weicht sie deutlich ab, schlägt Alltagshub Administratoren unter **Alle Aufgaben** die übliche Dauer vor. **Übernehmen** ändert sie, **So lassen** blendet den Vorschlag aus. Von selbst ändert sich nichts.
+
+![Jemand ist krank, darunter Kurz Zeit? und Hilfe gesucht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-help.png)
 - Schalte beim Wanddisplay unter **Inhalt → Oben am Rand** Uhrzeit, Datum und Jahreszeiten einzeln ein. Die animierten Symbole erscheinen nur bei ausreichend Platz und ohne Nachtmodus, E-Ink, hohen Kontrast oder reduzierte Bewegung.
 - Wähle unter **Einstellungen → Allgemein → Termine & Erinnerungen → Kalender** ein deutsches Bundesland oder ein weiteres Land. OpenHolidays liefert je nach Land unterschiedliche Daten. Landesweite Abfragen können mehrere Regionen enthalten. Prüfe Termine vor der Übernahme in die Schulplanung.
 
@@ -372,7 +378,9 @@ Nach einer Änderung verteilt Alltagshub die offenen Aufgaben der betroffenen Wo
 - **Frei, zu Hause:** kein Homeoffice an diesen Tagen. Aufgaben und Essen laufen weiter wie sonst.
 - **Verreist:** kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter.
 
-Jede Person trägt ihren eigenen Urlaub ein, Administratoren auch den der anderen. In der Woche sind freie Tage gekennzeichnet.
+**Krank melden:** Unter **Aufgaben** steht **Krank melden** im Drei-Punkte-Menü der Seite, unter **Homeoffice & Urlaub** direkt in der Karte. Sag nur, wie lange es ungefähr dauert. Bis dahin bekommst du keine Aufgaben. Was sich verteilen lässt, übernehmen die anderen. Aufgaben, die fest zu dir gehören, stehen bei ihnen unter **Hilfe gesucht**, und wer mag, tippt auf **Übernehmen**. Essen bleibt eingeplant, Medikamente erinnern weiter und Serien laufen danach weiter. Mit **Wieder gesund** ist es vorbei. Der ganze Haushalt sieht, dass jemand krank ist. Was die Person hat, fragt Alltagshub nicht.
+
+Jede Person trägt ihren eigenen Urlaub und ihre eigenen Krankheitstage ein, Administratoren auch die der anderen. In der Woche sind freie Tage gekennzeichnet.
 
 ![Urlaub eintragen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-homeoffice-leave.png)
 
@@ -570,6 +578,8 @@ Mela-Dateien importierst du unter **Rezepte**.
 Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Bedarf Ablaufdatum erfassen. Warn-, Einkaufs- und Zielbestand getrennt konfigurieren. Beim Verbrauch die Menge explizit abbuchen oder den Bestand korrigieren. Optionales automatisches Ergänzen der Einkaufsliste muss aktiviert werden; bereits offene gleichnamige Artikel werden nicht dupliziert. Wiederhergestellte Vorräte aktivieren die Automatik nicht von selbst. Wochenvorschläge reservieren jede Charge nur einmal und berücksichtigen dabei den geplanten Kochtag. Geeignete Chargen mit dem frühesten eingetragenen Datum werden zuerst verwendet. Die Verbrauchsvorschau beim Kochen schließt Chargen nach ihrem erfassten Datum aus; beim Bestätigen wird dies erneut geprüft. Manuelle Bestandsbuchungen bleiben möglich. Das Datum allein sagt nichts über die Genießbarkeit aus.
 
 **Gesamtbestand:** Erfasse unterschiedliche Packungen, Daten und Lagerorte als separate Einträge. Für Nachkaufvorschläge werden gleichnamige Artikel lagerortübergreifend zusammengefasst (g/kg und ml/l werden umgerechnet; Stück und Packungen bleiben getrennt). Einträge nach ihrem erfassten Datum zählen nicht zum Gesamtbestand; dies ist keine Aussage zur Genießbarkeit. Jede konfigurierte Warn-, Einkaufs- und Zielgrenze gilt für den Gesamtbestand in ihrer jeweiligen Einheit; Grenzen werden nicht addiert. Die Zeile zeigt weiterhin ihre Chargenmenge und bei Abweichung den datumsbereinigten Gesamtbestand. Aktivierte Automatik prüft nach Anlegen, Bearbeiten oder Verbrauch den größten kompatiblen Fehlbestand; bei widersprüchlichen Einkaufslisten wird nichts automatisch hinzugefügt. Offene Einkaufsartikel werden nicht überschrieben. Ein Datumswechsel allein löst keinen automatischen Nachkaufvorschlag aus.
+
+**Wie lange reicht das noch?** Habt ihr einen Artikel ein paar Mal über einige Zeit als verbraucht gebucht, rechnet Alltagshub aus euren eigenen Einträgen aus, wie lange der Vorrat hält, zum Beispiel „Reicht noch etwa 12 Tage“. Der Filter **Geht bald aus** zeigt, was innerhalb einer Woche aufgebraucht ist. Der Nachkaufen-Knopf schlägt dann eine Menge für etwa vier Wochen vor. Ohne genug Einträge gibt es keine Schätzung.
 
 **Gefrierschrank und Auftauerinnerungen:** Im Vorratseditor **Lagerart → Gefrierschrank** wählen, optional Einfrierdatum und Lagerort (z. B. Schublade) erfassen und speichern. Mit dem Filter **Gefrierschrank** siehst du diese Chargen. Bei einer Charge mit Bestand **Auftauerinnerung** wählen, Datum, Uhrzeit und optionalen Hinweis eingeben. Die gemeinsame Erinnerung enthält Charge und Menge zum Erstellungszeitpunkt, bleibt separat bearbeitbar und wird bei Bestandsänderungen nicht automatisch aktualisiert. Sie bucht keinen Bestand ab und berechnet keine sichere Auftaudauer. Bestehende Einträge erhalten keine automatisch abgeleitete Lagerart.
 

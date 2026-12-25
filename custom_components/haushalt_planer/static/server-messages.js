@@ -1,6 +1,7 @@
 // Messages the server sends in German, for every other interface language. The translation layer
 // takes the English text further. Unknown messages stay as they are.
 const EN={
+ 'Inzwischen hat jemand etwas daran geändert. Rückgängig geht hier nicht mehr.':'Somebody has changed this in the meantime. It can no longer be undone.','Rückgängig geht nur kurz danach.':'Undo only works for a short while.','Der Vorschlag passt nicht mehr. Bitte neu laden.':'This suggestion no longer fits. Please reload.',
  'Du kannst nur deinen eigenen Urlaub ändern.':'You can only change your own time off.','Der Zeitraum wurde inzwischen geändert. Bitte neu laden.':'This period has been changed in the meantime. Please reload.','Abwesenheitsende liegt vor dem Beginn.':'The last day is before the first.','Haushaltsmitglied nicht gefunden.':'Household member not found.','Maximal 100 Abwesenheiten je Person.':'100 entries of time off per person are the limit.','Ungültiger Zeitraum.':'Please check your input.',
  'Kein Haushaltsmitglied verknüpft.':'No household member linked.',
  'Du kannst nur deine eigenen Homeoffice-Tage ändern.':'You can only change your own days at home.','Diese Woche lässt sich nicht mehr ändern.':'This week can no longer be changed.',

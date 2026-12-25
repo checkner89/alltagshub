@@ -2,6 +2,7 @@
 from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
+from statistics import median
 from .planner import preferences
 
 def _bucket():
@@ -18,6 +19,23 @@ def _add(bucket,row):
         if type(actual) is int and actual>=0:
             bucket['actual']+=actual;bucket['matched_planned']+=minutes;bucket['recorded']+=1
     else: bucket['open']+=1
+
+def duration_hints(data,today):
+    """Planned tasks that keep taking clearly longer or shorter than entered: the median of what people recorded."""
+    if not preferences(data).get('actual_time',True): return []
+    since=(today-timedelta(days=180)).isoformat(); recorded=defaultdict(list)
+    for rows in data.get('weeks',{}).values():
+        for r in rows:
+            actual=r.get('actual_minutes')
+            if r.get('done') and type(actual) is int and actual>0 and since<=r['date']<=today.isoformat(): recorded[r.get('task')].append((r['date'],actual))
+    result=[]
+    for t in data.get('tasks',[]):
+        rows=sorted(recorded.get(t['id'],[]))[-8:]; planned=t.get('minutes',0)
+        if len(rows)<3 or t.get('assignment_kind')=='device' or t.get('mode')=='once': continue
+        middle=median(x for _,x in rows); usual=max(1,round(middle) if middle<10 else round(middle/5)*5)
+        if abs(usual-planned)<max(5,planned*.25) or data.get('durations_kept',{}).get(t['id'])==usual: continue
+        result.append({'task':t['id'],'name':t['name'],'minutes':planned,'usual':usual,'times':len(rows)})
+    return sorted(result,key=lambda x:(-abs(x['usual']-x['minutes']),x['name']))
 
 def _months(today,count=4):
     result=[];cursor=today.replace(day=1)
@@ -73,11 +91,11 @@ def _kitchen(data,today):
 
 def household_insights(data,today,person_id=''):
     valid=bool(person_id and any(p['id']==person_id for p in data.get('people',[])))
-    return {'household':_workload(data,today),'personal':_workload(data,today,person_id) if valid else None,'kitchen':_kitchen(data,today)}
+    return {'durations':duration_hints(data,today)[:20],'household':_workload(data,today),'personal':_workload(data,today,person_id) if valid else None,'kitchen':_kitchen(data,today)}
 
 def project_insights(insights,profile):
     if profile.get('role') in ('child','guest','kiosk','display','blocked'):return {}
     # Do not expose household workload breakdown to personal-only members.
     if profile.get('role')!='admin' and profile.get('others') is not True:
         return {'personal':insights.get('personal'),'kitchen':insights.get('kitchen',{})}
-    return insights
+    return insights if profile.get('role')=='admin' else {k:v for k,v in insights.items() if k!='durations'}

@@ -5,6 +5,7 @@ export function taskMutationNotice(payload,{focused=false,created=false,deleted=
  if(action==='task_add')return t('Aufgabe angelegt.','Task created.');
  if(action==='toggle')return payload.done?t('Aufgabe erledigt.','Task completed.'):t('Aufgabe wieder geöffnet.','Task reopened.');
  if(action==='task_skip_occurrence')return t('Termin ausgelassen.','Occurrence skipped.');
+ if(action==='undo')return t('Rückgängig gemacht.','Taken back.');
  if(action==='homeoffice_set')return t('Gespeichert.','Saved.');
  if(action==='absence_add')return t('Abwesenheit eingetragen.','Away time added.');
  if(action==='move'||action==='task_postpone')return t('Aufgabe verschoben.','Task moved.');

@@ -354,6 +354,8 @@ A page has one filled button. Adding becomes the filled one only once something 
 - A page change is laid out once. Never measure in the middle of a redraw: take the width from `renderPass`, remember it, or let an observer correct it afterwards. A browser test fails when a page is laid out twice.
 - What the first screen does not need is loaded after it (`later-pages.js`). Such a page shows one sentence while it loads and "Try again" when it did not arrive. Every new try uses a new address, because many browsers never ask again for one that failed.
 - Rows far outside the screen are skipped by the browser (`data-long-list`). Ticking an item moves this one row, the whole page follows when it is quiet.
+- Selectors end in a class or a tag the browser can sort by. `:is(.a,.b)` at the end is tried on every element, so `node tools/quick-css.mjs` writes it out with the same weight. A test fails when a design text still holds one.
+- A tap during a quiet refresh waits for it (`idle()`), it is never dropped. The app opens within its limit and nothing moves while it does, a browser test measures both.
 - After a redraw the keyboard focus stays on the same control and the page stays where it is. Safari goes to the top while the new page is still empty, so the redraw puts the position back on every page. Check new pages with the test for staying in place.
 
 ## Pets

@@ -1,7 +1,7 @@
-import {navIconSvg,displayDate} from './design-system.js?v=0.91.0-beta.7';
-import {calendarLocalDate} from './calendar-ui.js?v=0.91.0-beta.7';
-import {eventClock} from './wall-calendar.js?v=0.91.0-beta.7';
-import {schoolTomorrow} from './timetable-card.js?v=0.91.0-beta.7';
+import {navIconSvg,displayDate} from './design-system.js?v=0.91.0-beta.8';
+import {calendarLocalDate} from './calendar-ui.js?v=0.91.0-beta.8';
+import {eventClock} from './wall-calendar.js?v=0.91.0-beta.8';
+import {schoolTomorrow} from './timetable-card.js?v=0.91.0-beta.8';
 // Tomorrow at a glance: appointments, dinner, what is missing, what has to be used up and who has
 // what to do. Everything but the appointments comes from the server's household rules. Appointments
 // are read with the rights of this account and only decide here whether the evening needs a quick

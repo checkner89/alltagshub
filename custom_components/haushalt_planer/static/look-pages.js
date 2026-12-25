@@ -1,7 +1,7 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.7';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.7';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.8';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.8';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -284,6 +284,9 @@ ${H}.look-tally b${W}{order:-1;margin:0!important;font-size:15px!important;font-
 ${H}.look-tally b span${W}{font-size:inherit!important;font-weight:inherit!important;color:inherit!important}
 ${H}.look-tally small${W}{margin:0!important;font-size:15px!important;font-weight:400!important;line-height:1.5!important;color:var(--muted)!important}
 ${H}.my-task-filters>button${W}{flex:1 1 auto!important}
+${H}.ho-person .tt-days>button[data-off]${W}{background:transparent!important;border:1px dashed var(--muted)!important;color:var(--muted)!important;opacity:1!important}
+${H}.ho-person .tt-days>button[data-off=away]${W}{background:repeating-linear-gradient(135deg,var(--accent-soft) 0 5px,transparent 5px 10px)!important}
+${H}.task-help-wanted .claim-button${W}{padding-inline:16px!important;background:var(--accent-soft)!important;color:var(--accent)!important}
 ${H}.shopping-list-content>h2${W}{margin:12px 0 0!important}
 ${H}.shopping-completed-stack>section${W}{margin:0!important;padding:0!important;background:none!important}
 ${H}.hp-entry.shopping-tools>button${W}{align-content:start!important;justify-content:start!important}

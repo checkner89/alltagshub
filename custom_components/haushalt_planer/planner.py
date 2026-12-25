@@ -787,12 +787,15 @@ def self_assign(data,row_id,person_id,release,today):
     row=next((r for rows in data['weeks'].values() for r in rows if r['id']==row_id),None)
     if not person or not row or closed(row) or row.get('review_pending') or row.get('backlog_archived') or (row.get('assignment_kind')=='device' and not row['minutes']) or row['date']> (monday(today)+timedelta(days=6)).isoformat(): raise ValueError('Offene Aufgabe nicht gefunden.')
     task=next((t for t in data['tasks'] if t['id']==row['task']),None)
-    if not task or (task.get('fixed') and task['fixed']!=person_id and person_id not in task.get('substitutes',[])): raise ValueError('Aufgabe ist fest zugeteilt.')
+    day=max(today,date.fromisoformat(row['date'])); owner=people.get(task.get('fixed','')) if task else None
+    # Somebody ill or away cannot do their own tasks. Then everybody may help out.
+    helping=not release and owner is not None and time_off(owner,day) in ('away','sick')
+    if not task or (task.get('fixed') and task['fixed']!=person_id and person_id not in task.get('substitutes',[]) and not helping): raise ValueError('Aufgabe ist fest zugeteilt.')
     if release:
         if row['person']!=person_id or task.get('fixed'): raise ValueError('Nur eigene flexibel zugeteilte Aufgaben können freigegeben werden.')
         row.update(person='',person_name='Nicht zugeteilt',manual=True)
     else:
-        if row['person'] or not eligible_for(task,person,max(today,date.fromisoformat(row['date'])),True): raise ValueError('Aufgabe bereits vergeben oder Person nicht verfügbar.')
+        if row['person'] or not eligible_for({**task,'fixed':''} if helping else task,person,day,True): raise ValueError('Aufgabe bereits vergeben oder Person nicht verfügbar.')
         row.update(person=person_id,person_name=person['name'],manual=True)
     reschedule_slot(data,row,data['weeks'].get(monday(date.fromisoformat(row['date'])).isoformat(),[]))
 
@@ -890,10 +893,14 @@ def homeoffice_fields(x,days):
     return {**({'homeoffice_mode':'weekly'} if x.get('homeoffice_mode')=='weekly' else {}),**({'homeoffice_weeks':dict(sorted(clean_weeks.items()))} if clean_weeks else {}),**({'homeoffice_ask':True} if x.get('homeoffice_ask') is True else {})}
 
 def time_off(person,day):
-    """'away' when the person is not there, 'home' for days off spent at home, otherwise empty."""
+    """'away' when the person is not there, 'sick' when ill at home, 'home' for days off spent at home, otherwise empty."""
     stamp=day.isoformat()
     def inside(rows): return any(x['start']<=stamp<=x['end'] for x in rows)
-    return 'away' if inside(person.get('absences',[])) else 'home' if inside(person.get('leave',[])) else ''
+    return 'away' if inside(person.get('absences',[])) else 'sick' if inside(person.get('sick',[])) else 'home' if inside(person.get('leave',[])) else ''
+
+def resting(person):
+    """Days without tasks: away or ill. Streaks go on afterwards. Somebody ill still eats at home and takes medicine."""
+    return [*person.get('absences',[]),*person.get('sick',[])]
 
 def home_on(person,day):
     """Works from home on this day: a week entered on its own wins over the usual days, time off over both."""
@@ -902,7 +909,8 @@ def home_on(person,day):
     if entered is not None: return day.weekday() in entered
     return person.get('homeoffice_mode')!='weekly' and day.weekday() in person.get('homeoffice',[])
 
-TIME_OFF={'away':'absences','home':'leave'}
+TIME_OFF={'away':'absences','home':'leave','sick':'sick'}
+SICK_KEPT=timedelta(days=400)
 def set_time_off(data,payload,today,own,admin=False):
     """Add, change or remove time off. 'away' plans nothing for the person, 'home' only means no work from home."""
     who=payload.get('people') or [own]
@@ -923,6 +931,7 @@ def set_time_off(data,payload,today,own,admin=False):
         if old:
             if old[1] not in person.get(old[0],[]): raise ValueError('Der Zeitraum wurde inzwischen geändert. Bitte neu laden.')
             person[old[0]]=[x for x in person[old[0]] if x!=old[1]]
+        if person.get('sick'): person['sick']=[x for x in person['sick'] if x['end']>=(today-SICK_KEPT).isoformat()]
         if new and new[1] not in person.get(new[0],[]): person[new[0]]=sorted([*person.get(new[0],[]),new[1]],key=lambda x:(x['start'],x['end']))
     configure(data,people,data['tasks'],today)
 
@@ -953,6 +962,17 @@ def set_homeoffice_tasks(data,ids,today):
     known={t['id'] for t in data['tasks'] if prefers_home(t,True)}
     if not set(ids)<=known: raise ValueError('Ungültige Aufgaben.')
     configure(data,data['people'],[{**{k:v for k,v in t.items() if k!='prefer_home'},**({'prefer_home':True} if t['id'] in ids else {})} for t in data['tasks']],today)
+
+def set_task_duration(data,payload,today):
+    """Take over the time a task really needs, or keep the entered one and stop asking."""
+    from .insights import duration_hints
+    hint=next((x for x in duration_hints(data,today) if x['task']==payload.get('id')),None)
+    if not hint or payload.get('minutes')!=hint['usual']: raise ValueError('Der Vorschlag passt nicht mehr. Bitte neu laden.')
+    if payload.get('keep') is True:
+        ids={t['id'] for t in data['tasks']}
+        data['durations_kept']={**{k:v for k,v in data.get('durations_kept',{}).items() if k in ids},hint['task']:hint['usual']}
+        return
+    configure(data,data['people'],[{**t,'minutes':hint['usual']} if t['id']==hint['task'] else t for t in data['tasks']],today)
 
 def prefers_home(task,possible=False):
     """Only planned tasks for people. A pool has no assignee and a device needs nobody."""
@@ -991,10 +1011,10 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
                 if end<start: raise ValueError('Abwesenheitsende liegt vor dem Beginn.')
                 result.append({'start':start,'end':end})
             return result
-        periods,leave=spans(x.get('absences',[])),spans(x.get('leave',[]))
+        periods,leave,sick=(spans(x.get(k,[])) for k in ('absences','leave','sick'))
         entity=x.get('entity','')
         if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
-        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'leave':leave} if leave else {}),**homeoffice_fields(x,days),**({'skills':planning_tags(x['skills'])} if x.get('skills') else {}),**({'task_preferences':planning_tags(x['task_preferences'])} if x.get('task_preferences') else {}),**({'presence_planning':True} if x.get('presence_planning') is True else {}),**({'avatar':avatar(x)} if x.get('avatar') else {}),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'leave':leave} if leave else {}),**({'sick':sick} if sick else {}),**homeoffice_fields(x,days),**({'skills':planning_tags(x['skills'])} if x.get('skills') else {}),**({'task_preferences':planning_tags(x['task_preferences'])} if x.get('task_preferences') else {}),**({'presence_planning':True} if x.get('presence_planning') is True else {}),**({'avatar':avatar(x)} if x.get('avatar') else {}),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
     p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
@@ -1302,7 +1322,7 @@ def ensure_after(data,today,*,settle_progress=True):
     return changed
 
 def available_on(person,day):
-    return day.weekday() in person['days'] and day.isoformat() not in person.get('calendar_blocked',[]) and not any(a['start']<=day.isoformat()<=a['end'] for a in person.get('absences',[]))
+    return day.weekday() in person['days'] and day.isoformat() not in person.get('calendar_blocked',[]) and not any(a['start']<=day.isoformat()<=a['end'] for a in resting(person))
 
 def closed(row):
     return row['done'] or row.get('skipped',False)

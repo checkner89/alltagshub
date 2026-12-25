@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.7';
-import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.7';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.8';
+import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.8';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -133,7 +133,7 @@ button:disabled{filter:none;box-shadow:none}button:not(:disabled):active{filter:
 @media(max-width:360px){header .header-more-menu{width:212px}}
 .group-nav .nav-dropdown button{flex:none;min-height:var(--touch-target);gap:10px}
 .group-nav .nav-dropdown button span:first-child{min-width:0;overflow-wrap:anywhere}
-.group-nav .nav-dropdown button:focus-visible,header .header-more-menu :is(button,a):focus-visible{outline-offset:-3px}
+.group-nav .nav-dropdown button:focus-visible,header .header-more-menu button:focus-visible,header .header-more-menu a:focus-visible{outline-offset:-3px}
 .group-nav summary,.group-nav .nav-single,header .header-more>summary{touch-action:manipulation}
 @media(max-width:600px){
  nav.group-nav{gap:3px;padding:4px;margin-bottom:12px}
@@ -618,14 +618,14 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
 
 /* 0.21 shared interaction and layout primitives */
 main :is(section,article,.head,.fields,.private-actions,.private-row-actions){min-width:0}
-main :is(input[type=date],input[type=datetime-local],input[type=time]){box-sizing:border-box;min-inline-size:0;max-inline-size:100%;-webkit-appearance:none;appearance:none;text-align:start}
-main :is(input[type=date],input[type=datetime-local],input[type=time])::-webkit-date-and-time-value{min-width:0;text-align:start}
-main label> :is(input:not([type=checkbox]):not([type=radio]),select,textarea){box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
+main input[type=date],main input[type=datetime-local],main input[type=time]{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;-webkit-appearance:none;appearance:none;text-align:start}
+main input[type=date]::-webkit-date-and-time-value,main input[type=datetime-local]::-webkit-date-and-time-value,main input[type=time]::-webkit-date-and-time-value{min-width:0;text-align:start}
+main label> input:not([type=checkbox]):not([type=radio]),main label> select:not(._._),main label> textarea:not(._._){box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
 main .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:end}
 main .fields label{min-width:0;overflow-wrap:anywhere}
-main :is(.private-actions,.private-row-actions,.org-actions,.experience-quick,.meal-actions){align-items:stretch}
+main .private-actions,main .private-row-actions,main .org-actions,main .experience-quick,main .meal-actions{align-items:stretch}
 main :is(.private-actions,.private-row-actions,.org-actions,.experience-quick,.meal-actions) button{min-height:44px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-main :is(input,textarea,select,button,summary){scroll-margin-block:96px 90px}
+main input,main textarea,main select,main button,main summary{scroll-margin-block:96px 90px}
 main .task-editor-card{display:grid;gap:12px;border:1px solid var(--line);border-radius:var(--radius-card);padding:16px;margin-block:16px;background:var(--surface)}
 main .task-editor-card>.head{margin:0;align-items:flex-end}
 main .task-editor-card>.head label{margin:0}
@@ -635,7 +635,7 @@ main .task-library-card>.task-library-heading{display:flex;flex-wrap:nowrap;alig
 main .task-library-heading h3{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
 main .task-library-heading button{width:44px;min-height:44px;flex:0 0 44px;margin:0}
 main .task-library-card>label,main .task-library-metadata>label{display:grid;gap:8px;min-width:0;margin:0}
-main .task-library-card>label>input,main .task-library-card>label>textarea,main .task-library-metadata :is(input,select){width:100%;min-width:0;box-sizing:border-box;margin:0}
+main .task-library-card>label>input,main .task-library-card>label>textarea,main .task-library-metadata input,main .task-library-metadata select{width:100%;min-width:0;box-sizing:border-box;margin:0}
 main .task-library-metadata{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;min-width:0}
 main .task-editor-card details{border-top:1px solid var(--line);padding-top:8px}
 main .task-editor-card summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--accent);cursor:pointer}
@@ -686,7 +686,7 @@ nav.group-nav .nav-group:not([open])>.nav-dropdown{display:none}
  .pageintro.settings-pageintro>div:first-child{flex:1 1 180px;min-width:0}
  .pageintro.settings-pageintro .head{flex:0 1 auto;width:auto;max-width:100%;margin-inline-start:auto}
 }
-:is(.error,.offline-note).error-actionable{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.error.error-actionable,.offline-note.error-actionable{display:flex;align-items:center;gap:10px;justify-content:space-between}
 :is(.error,.offline-note).error-actionable span{min-width:0;overflow-wrap:anywhere}
 :is(.error,.offline-note).error-actionable button{flex:none;min-width:44px;min-height:44px;width:44px;padding:4px;border:0;background:transparent;color:inherit}
 

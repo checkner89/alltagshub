@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.7 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.8 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -66,6 +66,12 @@ Use **+ Another dish** for a second dish at the same time. Select diners and ser
 ## Tasks, wall display and calendar
 
 - **Undo** reopens the task you just checked off. Completion-based schedules can show the next occurrence immediately.
+- **Undo for more:** When you delete, change or use up a shopping item, something in the pantry or a meal, or skip, move or hand over a task, **Undo** stays at the bottom for a few seconds. That is why Alltagshub no longer asks first for the shopping list, the pantry and meals. If somebody else has changed the same entry in the meantime, their change stays and you get a note.
+- **Got a moment?** Under **Tasks**, tap 15, 30 or 60 minutes. Alltagshub shows what fits: your overdue and important tasks first, then free ones. Another tap shows everything again.
+- **Why me?** The three-dot menu of a task says why it went to this person, for example a fixed responsibility, taking turns, working from home or the least to do this week, with the minutes behind it.
+- **Usually takes a different time:** If you often record the real time of a task and it differs clearly, Alltagshub suggests the usual duration to administrators under **All tasks**. **Use it** changes it, **Keep it** hides the suggestion. Nothing changes on its own.
+
+![Somebody is ill, below it Got a moment? and Help wanted](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-help.png)
 - For the wall display, toggle the clock, date and seasonal effects separately under **Content → At the top**. Animated symbols require enough space and stay off in night, e-ink, high contrast and reduced motion modes.
 - Under **Settings → General → Dates & reminders → Calendar**, select a German state or another country. OpenHolidays coverage varies by country. Country results can include multiple regions. Check the dates before using them for school planning.
 
@@ -372,7 +378,9 @@ After a change, Alltagshub shares out the open tasks of that week again. What is
 - **Off, at home:** no work from home on these days. Tasks and meals go on as usual.
 - **Away:** no work from home, no tasks and not planned for meals. Streaks go on after the trip.
 
-Everybody enters their own time off, administrators also that of others. Days off are marked in the week.
+**Call in sick:** Under **Tasks**, **Call in sick** is in the three-dot menu of the page, on the page for working from home it is right in the card. Just say how long it will take, roughly. Until then you get no tasks. What can be shared out goes to the others. Tasks that always belong to you appear for them under **Help wanted**, and whoever likes taps **Claim**. Meals stay planned, medicine reminders go on and streaks continue afterwards. **Well again** ends it. The whole household can see that somebody is ill. Alltagshub does not ask what it is.
+
+Everybody enters their own time off and sick days, administrators also those of others. Days off are marked in the week.
 
 ![Enter time off](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-homeoffice-leave.png)
 
@@ -570,6 +578,8 @@ Mela files are imported under **Recipes**.
 Under Shopping → Pantry, enter product, quantity, unit, storage location and optional expiry. Configure separate warning, reorder and target stock levels. Record consumption explicitly or correct the quantity. Automatic shopping list replenishment is opt-in and avoids duplicate open items with the same name. Restoring pantry data does not re-enable automation automatically. Weekly suggestions reserve each lot only once, considering the actual planned meal date; eligible lots with the earliest recorded date are used first. Cooking consumption suggestions exclude lots past their recorded date, checked again when confirming. Manual stock bookings are still available; the recorded date does not determine food safety.
 
 **Combined stock:** Create separate entries for different packages, dates or locations. For replenishment, equal normalized names are grouped across locations (g/kg and ml/l are converted; pieces and packs remain separate). Past recorded dates are excluded without judging food safety. Each configured warning, reorder and target level applies to the combined stock in its own unit; do not add up thresholds. The row still shows its own lot quantity and, where different, the date-adjusted total. Opt-in automation runs after adding, editing or consuming stock, uses the largest compatible shortfall and skips conflicting list destinations. Existing open shopping items are not overwritten. A date passing alone does not trigger a scheduled purchase suggestion.
+
+**How long it lasts:** Once you have recorded a few uses of an item over some time, Alltagshub works out from your own records how long the stock lasts, for example “Lasts about 12 more days”. The filter **Runs out soon** shows what is used up within a week. The restock button then suggests an amount for about four weeks. Without enough records there is no estimate.
 
 **Freezer and thaw reminders:** In the pantry editor choose **Storage type → Freezer**, enter the optional freezing date and location (e.g. drawer), then save. Filter by **Freezer** to see those lots. Select **Thaw reminder** on a nonempty lot, enter date, time and an optional note. The shared reminder records the lot and quantity at creation and remains independently editable; subsequent stock changes do not update it. It does not deduct stock or calculate a safe thawing time. Existing entries have no inferred storage type.
 

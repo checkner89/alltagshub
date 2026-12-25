@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|vehicle-contract-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|vehicle-contract-ui|quick-rules|task-help)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -6499,6 +6499,71 @@ if(process.env.ALLTAGSHUB_BROWSER!=='webkit')for(const look of ['','new'])await 
    assert.deepEqual(early,[],tab+' is measured while it is still being built');times.push(tab+' '+Math.round(ms[1]));assert.ok(ms[1]<Number(process.env.ALLTAGSHUB_SLOW||1)*(process.env.CI?600:300),tab+' took '+ms[1]);
   }
   console.log('page changes '+(look||'old look')+' in ms: '+times.join(', '));
+ }finally{await page.close()}
+});
+
+// Small helpers on the task page: a short break, the reason behind a task, calling in sick and tasks nobody can do right now.
+for(const lang of ['de','en'])await test(lang+' 0.91 tasks: a short break, why me, ill and help wanted',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ const last=()=>page.evaluate(()=>window.careCalls.at(-1)),sent=n=>page.waitForFunction(n=>window.careCalls.length===n&&!window.panel.busy,n),day='2026-12-06',main=page.locator('main');
+ try{
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});
+  const task=(id,name,x={})=>({...fixture.tasks[0],id,name,minutes:10,enabled:true,planned:true,allocation:'fair',fixed:'',...x}),row=(id,task,name,x={})=>({...fixture.rows[0],id,task,name,date:day,person:'p',person_name:'Alex',minutes:10,done:false,skipped:false,room_ids:[],room_names:[],...x});
+  const tasks=[task('t','Tisch'),task('b','Bad',{minutes:35}),task('w','Wäsche'),task('a','Altpapier',{fixed:'m'})],names=de?['Tisch abwischen','Bad putzen','Wäsche falten','Altpapier rausbringen']:['Wipe the table','Clean the bathroom','Fold the laundry','Take out the paper'];
+  const info={week_before:25,day_before:10,rotations:1,choices:2},rows=[row('1','t',names[0],{allocation_info:info}),row('2','b',names[1],{minutes:35,allocation_info:info}),row('3','w',names[2],{date:'2026-12-06',minutes:15,allocation_info:info}),row('4','a',names[3],{person:'',person_name:tr('Nicht zugeteilt','Unassigned'),minutes:5})];
+  await careHousehold(page,lang,{data:{self_person:'p',tasks,rows,calendar_rows:rows,overdue:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['toggle','configure','time_off_set','self_assign']}}});await route(page,'my-tasks');
+  // What fits into half an hour. Ticking keeps the choice as it is.
+  await page.getByRole('button',{name:tr('30 Min.','30 min'),exact:true}).click();const box=page.locator('.task-break-list');await box.waitFor();
+  assert.deepEqual(await box.locator('.task').evaluateAll(all=>all.map(x=>x.querySelector('strong,b')?.textContent.trim())),[names[0],names[2]]);assert.equal(await page.locator('.task-break [aria-pressed=true]').count(),1);
+  for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+  await page.getByRole('button',{name:tr('30 Min.','30 min'),exact:true}).click();await box.waitFor({state:'detached'});
+  // The reason stands in the menu of the task.
+  const own=page.locator('main .task').filter({has:page.locator('[data-action="why-task"][data-id="1"]')});await own.locator('.task-options>summary').click();await own.locator('[data-action="why-task"]').click();const why=page.locator('.task-why');await why.waitFor();
+  assert.match(await why.innerText(),de?/am wenigsten vor[\s\S]*25 Min\./:/least to do[\s\S]*25 min/);await why.getByRole('button').click();await why.waitFor({state:'detached'});
+  // Somebody is ill: their task is offered to the others with a button that can be seen.
+  assert.equal(await page.locator('.task-help-wanted').count(),0);
+  await page.evaluate(()=>{const p=window.panel,d=window.careData,was=p.request.bind(p);d.people[1].sick=[{start:d.today,end:'2026-12-08'}];p.data=structuredClone(d);p.request=async(kind,x)=>{const out=await was(kind,x);if(x?.action==='time_off_set'){const who=d.people.find(y=>y.id===x.people[0]);who.sick=x.new?[{start:x.new.start,end:x.new.end}]:[];return structuredClone(d)}return out};p.render()});
+  const help=page.locator('.task-help-wanted');await help.waitFor();assert.match(await help.innerText(),new RegExp(names[3]));assert.ok((await help.locator('.claim-button').boundingBox()).height>=43.5);
+  await page.setViewportSize({width:430,height:1060});await page.evaluate(()=>scrollTo(0,0));await shoot(page,lang+'-tasks-help');await page.setViewportSize({width:390,height:844});
+  // Calling in sick for oneself, and back again.
+  await main.locator('.page-more>summary,[data-action="sick-report"]').first().click();if(await page.getByRole('button',{name:tr('Krank melden','Call in sick')}).first().isVisible())await page.getByRole('button',{name:tr('Krank melden','Call in sick')}).first().click();
+  const dialog=page.locator('dialog[open]');await dialog.getByRole('button',{name:'Alex'}).click();await dialog.getByRole('button',{name:tr('Bis morgen','Until tomorrow')}).click();await sent(1);
+  assert.deepEqual(await last(),{action:'time_off_set',people:['p'],new:{kind:'sick',start:day,end:'2026-12-07'}});await page.getByText(tr('Gute Besserung!','Get well soon!'),{exact:true}).waitFor();
+  for(const x of ['','new']){await page.evaluate(x=>{localStorage.setItem('alltagshub:look:v1',x);window.panel.render()},x);for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:900});await noOverflow(page)}}
+  await page.evaluate(()=>{localStorage.removeItem('alltagshub:look:v1');window.panel.render()});
+  await page.locator('[data-action="sick-over"][data-id="p"]').click();await sent(2);assert.deepEqual(await last(),{action:'time_off_set',people:['p'],old:{kind:'sick',start:day,end:'2026-12-07'}});
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// Deleting needs no question when it can be taken back. A tap during a quiet refresh is not lost, and a message stays on its page.
+for(const look of ['','new'])await test('0.91 deleting can be undone, also while the page refreshes '+(look||'old look'),async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  const items=['Milch','Brot','Äpfel'].map((name,i)=>({id:'i'+i,name,quantity:'',category:'other',custom_category:'',note:'',done:false,list_id:'',supermarket:''}));
+  await careHousehold(page,'de',{data:{shopping:items,shopping_lists:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['toggle','shopping_toggle','shopping_add','shopping_edit','shopping_delete']},preferences:{...fixture.preferences,shopping_enabled:true}}});
+  await page.evaluate(look=>{if(look)localStorage.setItem('alltagshub:look:v1',look);const p=window.panel,d=window.careData,was=p.hass.callWS,all=[...d.shopping];window.slow=0;
+   p.hass={...p.hass,callWS:async v=>{const out=await was(v),x=v.payload;if(v.type.endsWith('/get')&&window.slow)await new Promise(r=>setTimeout(r,window.slow));
+    if(v.type.endsWith('/change')){d.revision=(d.revision||0)+1;if(x.action==='shopping_delete'){d.shopping=d.shopping.filter(y=>y.id!==x.id);return {...structuredClone(d),undo:'token-'+x.id}}if(x.action==='undo'){d.shopping=[...all];return structuredClone(d)}}return out}};p.render()},look);
+  await route(page,'shopping');const names=()=>page.evaluate(()=>window.panel.data.shopping.length),undo=page.locator('.notice [data-action="undo-task"]');
+  await page.locator('[data-action="shopping-delete"][data-id="i1"]').first().evaluate(n=>n.click());await undo.waitFor();assert.equal(await page.locator('dialog[open]').count(),0);assert.equal(await names(),2);
+  // The tap comes in the middle of a refresh.
+  await page.evaluate(()=>{window.slow=400;window.panel.load(true)});assert.equal(await page.evaluate(()=>window.panel.busy),true);await undo.click();await page.evaluate(()=>{window.slow=0});await page.waitForFunction(()=>window.panel.data.shopping.length===3);
+  assert.deepEqual(await page.evaluate(()=>window.careCalls.filter(x=>x.action).map(x=>[x.action,x.token||x.id])),[['shopping_delete','i1'],['undo','token-i1']]);
+  await page.getByText('Rückgängig gemacht.').waitFor();assert.equal(await undo.count(),0,'one step back, not two');
+  await page.evaluate(()=>{const p=window.panel;p.tab='my-tasks';p.render()});assert.equal(await page.locator('.notice[role=status]').count(),0,'the message belongs to its page');
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// Nothing jumps while the app builds up, and it opens within its limit.
+if(process.env.ALLTAGSHUB_BROWSER!=='webkit')for(const look of ['','new'])await test('0.91 the first screen comes quickly and stays in place '+(look||'old look'),async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  await page.addInitScript(look=>{if(look)localStorage.setItem('alltagshub:look:v1',look);window.shifts=[];new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.shifts.push(e.value)}).observe({type:'layout-shift',buffered:true})},look);
+  const starts=[];for(let i=0;i<4;i++){const a=Date.now();await openHost077(page,'de',{data:lookData,finance:lookFinance});await page.waitForFunction(()=>window.panel?.data&&window.panel.shadowRoot.querySelector('main section'));starts.push(Date.now()-a);if(!i)continue;
+   await page.waitForTimeout(400);assert.ok(await page.evaluate(()=>window.shifts.reduce((a,b)=>a+b,0))<0.1,'the page moves while it opens')}
+  const warm=starts.slice(1).sort((a,b)=>a-b)[1];console.log('warm start '+(look||'old look')+': '+warm+' ms');assert.ok(warm<Number(process.env.ALLTAGSHUB_SLOW||1)*(process.env.CI?3000:1500),'opened in '+warm);
  }finally{await page.close()}
 });
 

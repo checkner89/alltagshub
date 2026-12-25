@@ -2,8 +2,8 @@
 // Decoration only: aria-hidden, no pointer events, no images from the network and nothing
 // over amounts or calendar numbers. Motion runs only when the device allows it and never
 // with reduced motion. Re-renders continue the motion instead of restarting it.
-import {devicePresentation} from './device-ui.js?v=0.91.0-beta.7';
-import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.91.0-beta.7';
+import {devicePresentation} from './device-ui.js?v=0.91.0-beta.8';
+import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.91.0-beta.8';
 
 export const SCENE_KEYS=Object.freeze([...SEASONAL_PALETTE_KEYS]);
 const BURST_MS=2600,COMPACT_PX=560;
@@ -159,7 +159,7 @@ export const SEASONAL_SCENE_CSS=String.raw`
 /* Motion, only when allowed. Negative delays from a shared clock keep re-renders seamless. */
 @media(prefers-reduced-motion:no-preference){
  :host([data-scene-motion=on]) main .scene-flake{animation:scene-fall var(--dur) linear infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
- :host([data-scene-motion=on]) main :is(.scene-petal,.scene-leaf,.scene-ember){animation:scene-fall var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
+ :host([data-scene-motion=on]) main .scene-petal,:host([data-scene-motion=on]) main .scene-leaf,:host([data-scene-motion=on]) main .scene-ember{animation:scene-fall var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
  :host([data-scene-motion=on]) main .scene-bubble{animation:scene-rise var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
  :host([data-scene-motion=on]) main .scene-spark{animation:scene-twinkle var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
  :host([data-scene-motion=on]) main .scene-bulb{animation:scene-glow 2.4s ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}

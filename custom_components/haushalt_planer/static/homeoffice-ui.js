@@ -1,17 +1,18 @@
 // Who works from home on which day: the usual days, a new choice every week and single weeks that differ.
 // Time off is entered here too: at home (no work, tasks go on) or away (nothing is planned for the person).
 // Everybody taps their own days, administrators those of others as well. The server plans with it and checks every change.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.7';
-import {paintAvatar} from './person-photo.js?v=0.91.0-beta.7';
-import {displayDate} from './design-system.js?v=0.91.0-beta.7';
-import {uiLanguage} from './i18n.js?v=0.91.0-beta.7';
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.7';
-import {scopeOf} from './own-page.js?v=0.91.0-beta.7';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.7';
-import {fields,foot,hint,label,problem,row,section} from './page-kit.js?v=0.91.0-beta.7';
-import {isoWeek,monday,plus} from './timetable-days.js?v=0.91.0-beta.7';
-import {canPrefer,homeDays,timeOff,usesHome as uses} from './homeoffice-days.js?v=0.91.0-beta.7';
-import {dateOf,dayLabel,own,planSend} from './timetable-card.js?v=0.91.0-beta.7';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.8';
+import {paintAvatar} from './person-photo.js?v=0.91.0-beta.8';
+import {displayDate} from './design-system.js?v=0.91.0-beta.8';
+import {uiLanguage} from './i18n.js?v=0.91.0-beta.8';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.8';
+import {scopeOf} from './own-page.js?v=0.91.0-beta.8';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.8';
+import {fields,foot,hint,label,problem,row,section} from './page-kit.js?v=0.91.0-beta.8';
+import {isoWeek,monday,plus} from './timetable-days.js?v=0.91.0-beta.8';
+import {canPrefer,homeDays,timeOff,usesHome as uses} from './homeoffice-days.js?v=0.91.0-beta.8';
+import {wellAgain} from './task-help.js?v=0.91.0-beta.8';
+import {dateOf,dayLabel,own,planSend} from './timetable-card.js?v=0.91.0-beta.8';
 
 const records=new WeakMap(),VIEW='homeoffice-view',WEEK=[0,1,2,3,4,5,6],AHEAD=26;
 const record=p=>{let r=records.get(p);if(!r||r.scope!==scopeOf(p)){r={scope:scopeOf(p),week:'',screen:'',form:null,dirty:false,error:'',taps:new Map(),timer:0,extra:''};records.set(p,r)}return r};
@@ -39,15 +40,15 @@ function tap(p,t,r,x,week,n){
 // ---- week ------------------------------------------------------------------------------------------------------------------
 const family=p=>p.data.preferences?.vacations||[];
 const offDays=(p,x,week)=>WEEK.map(n=>timeOff(x,plus(week,n),family(p)));
-const KIND={away:['Verreist','Away'],home:['Frei, zu Hause','Off, at home']};
+const KIND={away:['Verreist','Away'],sick:['Krank','Ill'],home:['Frei, zu Hause','Off, at home']};
 function state(p,t,r,x,week){
  const off=offDays(p,x,week),days=daysOf(r,x,week).filter(n=>!off[n]),usual=x.homeoffice_mode==='weekly'?null:x.homeoffice||[],entered=x.homeoffice_weeks?.[week]!==undefined||r.taps.has(key(x.id,week)),line=el(p,'small',null,'ho-state');
  if(!usual&&!entered)line.append(el(p,'span',t('Noch nicht eingetragen','Not entered yet')));
  else if(!days.length&&off.some(Boolean));
  else if(!days.length)line.append(el(p,'span',t('Nicht im Homeoffice','Not working from home')));
  else line.append(own(el(p,'span',dayNames(p,days))));
- if(usual&&entered&&!same(daysOf(r,x,week),usual))line.append(el(p,'span',' · '),el(p,'span',t('anders als sonst','different from usual')));
- for(const kind of ['home','away']){const list=WEEK.filter(n=>off[n]===kind);if(!list.length)continue;if(line.childNodes.length)line.append(el(p,'span',' · '));line.append(el(p,'span',t(...KIND[kind])));if(list.length<7)line.append(el(p,'span',': '),own(el(p,'span',dayNames(p,list))))}
+ if(usual&&entered&&!same(daysOf(r,x,week),usual))line.append(...(line.childNodes.length?[el(p,'span',' · ')]:[]),el(p,'span',t('anders als sonst','different from usual')));
+ for(const kind of ['home','sick','away']){const list=WEEK.filter(n=>off[n]===kind);if(!list.length)continue;if(line.childNodes.length)line.append(el(p,'span',' · '));line.append(el(p,'span',t(...KIND[kind])));if(list.length<7)line.append(el(p,'span',': '),own(el(p,'span',dayNames(p,list))))}
  return {line,changed:!!usual&&entered&&!same(daysOf(r,x,week),usual)};
 }
 function weekCard(p,t,r,people){
@@ -69,34 +70,36 @@ function weekCard(p,t,r,people){
 }
 
 // ---- time off ----------------------------------------------------------------------------------------------------------------
-const periods=x=>[['away',x.absences],['home',x.leave]].flatMap(([kind,rows])=>(rows||[]).map(y=>({kind,start:y.start,end:y.end})));
-const leave=(p,r,x,old)=>{const today=p.data.today;Object.assign(r,{screen:'leave',dirty:false,error:'',form:{people:x?[x.id]:[],old:old||null,kind:old?.kind||'home',start:old?.start||today,end:old?.end||today}});p.render()};
+const periods=x=>[['away',x.absences],['sick',x.sick],['home',x.leave]].flatMap(([kind,rows])=>(rows||[]).map(y=>({kind,start:y.start,end:y.end})));
+const leave=(p,r,x,old,kind='home')=>{const today=p.data.today;Object.assign(r,{screen:'leave',dirty:false,error:'',form:{people:x?[x.id]:[],old:old||null,kind:old?.kind||kind,start:old?.start||today,end:old?.end||today}});p.render()};
 function leaveCard(p,t,r){
- const all=p.data.people||[],self=all.find(x=>mine(p,x)),who=admin(p)?all:self&&may(p,self)?[self]:[],today=p.data.today,box=section(p,t('Urlaub','Time off'));
+ const all=p.data.people||[],self=all.find(x=>mine(p,x)),who=admin(p)?all:self&&may(p,self)?[self]:[],today=p.data.today,box=section(p,t('Urlaub und krank','Time off and sick days'));
  const rows=[...family(p).map(y=>({...y,kind:'away'})),...all.flatMap(x=>periods(x).map(y=>({...y,x})))].filter(y=>y.end>=today).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
  for(const y of rows.slice(0,20)){
   const small=el(p,'small');small.append(own(el(p,'span',y.start===y.end?displayDate(y.start):span(p,y.start,y.end))),el(p,'span',' · '),el(p,'span',t(...KIND[y.kind])));
   const b=y.x&&may(p,y.x)?label(button(p,t('Ändern','Change'),()=>leave(p,r,y.x,{kind:y.kind,start:y.start,end:y.end})),t('Urlaub ändern: ','Change time off: ')+y.x.name):null;if(b)b.dataset.homeLeave=y.x.id;
-  box.append(row(p,[y.x?own(el(p,'strong',y.x.name)):el(p,'strong',t('Ganze Familie','Whole family')),small],[b]));
+  const well=b&&y.kind==='sick'&&y.start<=today?label(button(p,t('Wieder gesund','Well again'),()=>save(p,r,wellAgain(y.x.id,y,today),t('Schön, dass es wieder geht. Neue Aufgaben kommen wieder dazu.','Good to have you back. New tasks come in again.'))),t('Wieder gesund: ','Well again: ')+y.x.name):null;if(well)well.dataset.homeWell=y.x.id;
+  box.append(row(p,[y.x?own(el(p,'strong',y.x.name)):el(p,'strong',t('Ganze Familie','Whole family')),small],[well,b]));
  }
- if(!rows.length)box.append(hint(p,t('An freien Tagen ist niemand im Homeoffice. Wer verreist ist, bekommt auch keine Aufgaben.','Nobody works from home on days off. Whoever is away gets no tasks either.')));
+ if(!rows.length)box.append(hint(p,t('An freien Tagen ist niemand im Homeoffice. Wer verreist oder krank ist, bekommt auch keine Aufgaben.','Nobody works from home on days off. Whoever is away or ill gets no tasks either.')));
  if(!who.length&&!rows.length)return null;
- if(who.length){const b=button(p,t('Urlaub eintragen','Enter time off'),()=>leave(p,r,who.length===1?who[0]:self));b.dataset.homeLeaveNew='';box.append(foot(p,b))}
+ if(who.length){const b=button(p,t('Urlaub eintragen','Enter time off'),()=>leave(p,r,who.length===1?who[0]:self));b.dataset.homeLeaveNew='';const ill=button(p,t('Krank melden','Call in sick'),()=>leave(p,r,who.length===1?who[0]:self,null,'sick'));ill.dataset.homeSick='';box.append(foot(p,ill,b))}
  return box;
 }
 function leaveForm(p,t,r,view){
- const d=r.form,m=fields(p,r,d,VIEW),box=el(p,'section',null,'care-editor'),all=p.data.people||[],one=d.old||!admin(p)||all.length<2,name=id=>all.find(x=>x.id===id)?.name||'';
- box.append(el(p,'h2',d.old?t('Urlaub ändern','Change time off'):t('Urlaub eintragen','Enter time off')));
+ const d=r.form,m=fields(p,r,d,VIEW),box=el(p,'section',null,'care-editor'),all=p.data.people||[],one=d.old||!admin(p)||all.length<2,name=id=>all.find(x=>x.id===id)?.name||'',ill=d.kind==='sick',ask=ill?t('Wer ist krank?','Who is ill?'):t('Wer hat frei?','Who has time off?');
+ box.append(el(p,'h2',ill?d.old?t('Krankmeldung ändern','Change sick days'):t('Krank melden','Call in sick'):d.old?t('Urlaub ändern','Change time off'):t('Urlaub eintragen','Enter time off')));
  if(one)box.append(own(el(p,'p',name(d.people[0]))));
- else{const chips=m.chips(t('Wer hat frei?','Who has time off?'),all.map(x=>[x.id,x.name]),v=>d.people.includes(v),v=>{d.people=d.people.includes(v)?d.people.filter(x=>x!==v):[...d.people,v]});own(chips);box.append(m.part(t('Wer hat frei?','Who has time off?'),chips))}
- box.append(m.part(t('Wo seid ihr?','Where are you?'),m.chips(t('Wo seid ihr?','Where are you?'),['home','away'].map(k=>[k,t(...KIND[k])]),v=>d.kind===v,v=>{d.kind=v}),hint(p,d.kind==='home'?t('Kein Homeoffice an diesen Tagen. Aufgaben und Essen laufen weiter wie sonst.','No work from home on these days. Tasks and meals go on as usual.'):t('Kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter.','No work from home, no tasks and not planned for meals. Streaks go on after the trip.'))));
+ else{const chips=m.chips(ask,all.map(x=>[x.id,x.name]),v=>d.people.includes(v),v=>{d.people=d.people.includes(v)?d.people.filter(x=>x!==v):[...d.people,v]});own(chips);box.append(m.part(ask,chips))}
+ if(ill)box.append(hint(p,t('Keine Aufgaben und kein Homeoffice. Die anderen übernehmen oder sehen, wo Hilfe fehlt. Essen bleibt eingeplant, Medikamente erinnern weiter, Serien laufen danach weiter. Der ganze Haushalt sieht das.','No tasks and no work from home. The others take over or see where help is wanted. Meals stay planned, medicine reminders go on and streaks continue afterwards. The whole household can see it.')));
+ else box.append(m.part(t('Wo seid ihr?','Where are you?'),m.chips(t('Wo seid ihr?','Where are you?'),['home','away'].map(k=>[k,t(...KIND[k])]),v=>d.kind===v,v=>{d.kind=v}),hint(p,d.kind==='home'?t('Kein Homeoffice an diesen Tagen. Aufgaben und Essen laufen weiter wie sonst.','No work from home on these days. Tasks and meals go on as usual.'):t('Kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter.','No work from home, no tasks and not planned for meals. Streaks go on after the trip.'))));
  const start=m.input('start','date',{required:true}),end=m.input('end','date',{required:true,min:d.start});start.addEventListener('change',()=>{end.min=d.start;if(d.end<d.start){d.end=d.start;end.value=d.start}});
  box.append(m.grid(m.field(t('Erster Tag','First day'),start),m.field(t('Letzter Tag','Last day'),end)));
  const payload=x=>({action:'time_off_set',people:d.people,...(d.old?{old:d.old}:{}),...x}),store=()=>{
   if(!d.people.length||!d.start||!d.end||d.end<d.start){r.error=!d.people.length?t('Wähle mindestens eine Person.','Choose at least one person.'):t('Der letzte Tag liegt vor dem ersten.','The last day is before the first.');p.render();return}
   save(p,r,payload({new:{kind:d.kind,start:d.start,end:d.end}}),t('Gespeichert. Offene Aufgaben sind neu verteilt.','Saved. Open tasks are shared out again.'));
  };
- const remove=d.old?button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Diesen Urlaub löschen?','Delete this time off?')))save(p,r,payload({}),t('Gelöscht.','Deleted.'))},'danger'):null;
+ const remove=d.old?button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(ill?t('Diese Krankmeldung löschen?','Delete these sick days?'):t('Diesen Urlaub löschen?','Delete this time off?')))save(p,r,payload({}),t('Gelöscht.','Deleted.'))},'danger'):null;
  box.append(...problem(p,r.error),foot(p,remove,button(p,t('Abbrechen','Cancel'),()=>close(p,t,r)),button(p,t('Speichern','Save'),store,'active')));view.append(box);
 }
 
