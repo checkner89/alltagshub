@@ -2,6 +2,31 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.1
+
+A pre-release for testers with a new, calmer look for all pages. It is off by default, and you can switch between the new and the previous look at any time.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. This version does not change how your data is stored, so you can go back to 0.90.5.
+
+### New
+
+- **New look:** Choose Try the new look in the menu at the top right. It applies to this browser only, everyone else keeps the previous look. All colours, light and dark and the seasonal themes work with it.
+- **Today:** A house stands at the top. Every finished task switches on another light.
+- **Family:** People stand at the top, their week follows below. Everything new goes in through one button.
+- **Finances:** The page starts with what is left until the end of the month. Rarely used sections wait in rows that open.
+- **Child view:** A tree house in the colours of the chosen design and the next task large below it.
+
+### Improved
+
+- **All pages in the new look:** Fewer frames, larger headings and more room for content. Every function is still there, some moved behind the three dots.
+
+### Under the hood
+
+- The version tool, the tests and the versioning guide know pre-releases.
+- A browser test compares the functions of every page in both looks and checks contrast in light and dark.
+
 ## 0.90.5
 
 The pets page gets tidier, and a photo can be added with one tap. An audit of the whole app also removed small flaws in layout and translations.

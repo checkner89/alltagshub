@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.90.5 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -192,6 +192,16 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 5. Alles Weitere, etwa Räume, Zeiterfassung oder einzelne Aufgaben, änderst du später in den Einstellungen.
 
 Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im Alltagshub-Panel. **Konfigurieren** bei der Integration in den HA-Einstellungen führt direkt dorthin. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen. Sie zeigt einen Beispielhaushalt mit drei Personen (Alex, Sam und Kind Mia), 18 Aufgaben über die Woche, acht Einkaufsartikeln, neun Vorräten, fünf Rezepten, sechs geplanten Mahlzeiten, vier Wartungen und vier Belohnungen. Unter dem Demo-Banner steht auf jeder Seite ein kurzer Hinweis, was du dort ausprobieren kannst. Mit ↻ setzt du die Demo zurück.
+
+### Vorabversionen testen
+
+Manchmal gibt es eine Vorabversion mit dem Zusatz **beta**, zum Beispiel 0.91.0-beta.1. Sie wird niemandem von selbst angeboten.
+
+1. Lege in Home Assistant ein Backup an.
+2. Öffne **Einstellungen → Geräte & Dienste → Marketplace** und dort Alltagshub. Aktiviere die ausgeschaltete Entität **Vorabversion** und schalte sie ein.
+3. Installiere das Update im Marketplace und starte Home Assistant neu.
+
+Zurück zur letzten fertigen Version kommst du, wenn du den Schalter wieder ausschaltest und im Marketplace die gewünschte Version erneut herunterlädst. Danach startest du Home Assistant neu.
 
 ## 2. Navigation und Startseite
 
@@ -991,6 +1001,25 @@ Checkboxen, Beschriftungen und Hilfetexte folgen einem gemeinsamen Abstands­ras
 In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar. Beim Verlassen mit ungespeicherten Änderungen erscheint eine Rückfrage; „Fertig“ schließt eine unveränderte Ansicht. Bei gesperrtem Zugriff bleibt die Navigation ausgeblendet. KI-Vorschläge werden anhand eines strukturierten Antwortformats geprüft. Bei weiterhin verweigertem Zugriff das angemeldete HA-Konto, die Sitzung und gegebenenfalls Entitätsrechte prüfen.
 
 **Barrierefreiheit:** Jedes Bedienelement zeigt beim Arbeiten mit der Tastatur einen deutlichen Rahmen. Texte und Akzentfarbe erreichen in allen Farbschemata, hell und dunkel, mindestens das Kontrastverhältnis 4,5:1. Ist „Bewegung reduzieren“ im System aktiv, laufen keine Animationen.
+
+### Neues Design testen (Beta)
+
+Ab 0.91.0-beta.1 kannst du ein ruhigeres Design ausprobieren. Ausgeschaltet ist es von Anfang an. Öffne oben rechts **… → Neues Design testen**. Zurück geht es am selben Platz mit **Bisheriges Design**. Du findest den Schalter auch unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät**, und Kinder finden ihn am Ende ihrer Ansicht. Die Auswahl gilt nur für diesen Browser. Alle anderen sehen weiter das bisherige Design, und an euren Daten ändert sich nichts.
+
+- **Alle Seiten:** weniger Rahmen, größere Überschriften, eine feste Leiste unten. Deine Farbe, Hell und Dunkel und die saisonalen Designs gelten wie gewohnt.
+- **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an.
+- **Familie:** Wähle oben eine Person, darunter steht ihre Woche. Alles Neue trägst du über **Eintragen** ein.
+- **Finanzen:** Oben siehst du, was bis Monatsende bleibt. Budgets und Haushaltsbuch folgen, der Rest liegt in Zeilen zum Aufklappen. Bearbeiten und Löschen stehen hinter den drei Punkten.
+- **Kinderansicht:** Ein Baumhaus in den Farben des gewählten Kinderdesigns, die nächste Aufgabe groß darunter und danach die übrigen.
+
+Das Wanddisplay und die Anzeige im Zimmer sehen vorerst aus wie bisher.
+
+![Heute im neuen Design](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-today.png)
+
+![Finanzen im neuen Design](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-finance.png)
+
+![Kinderansicht im neuen Design](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-child.png)
+
 
 ### Sprachen
 

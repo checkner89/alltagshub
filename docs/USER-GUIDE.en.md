@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.90.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -192,6 +192,16 @@ In **Settings → General → Design & colours on this device** or **Device sett
 5. Change everything else, such as rooms, time tracking or single tasks, later in Settings.
 
 Setup requires HA administrator rights. All settings live in the Alltagshub panel; **Configure** on the integration in HA settings links straight there. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**. It shows a sample household with three people (Alex, Sam and child Mia), 18 tasks across the week, eight shopping items, nine pantry items, five recipes, six planned meals, four maintenance items and four rewards. Below the demo banner each page shows a short hint on what to try. ↻ resets the demo.
+
+### Testing pre-releases
+
+Sometimes there is a pre-release marked **beta**, for example 0.91.0-beta.1. Nobody is offered it automatically.
+
+1. Create a backup in Home Assistant.
+2. Open **Settings → Devices & services → Marketplace** and choose Alltagshub there. Enable the disabled entity **Pre-release** and switch it on.
+3. Install the update in the Marketplace and restart Home Assistant.
+
+To return to the last finished version, switch it off again and download the version you want once more in the Marketplace. Then restart Home Assistant.
 
 ## 2. Navigation and dashboard
 
@@ -991,6 +1001,25 @@ Checkboxes, labels and supporting text share a consistent spacing scale; phone a
 The phone dock remains visible in regular settings. Leaving with unsaved edits requires confirmation; Done closes an unchanged view. Navigation stays hidden in locked access views. AI suggestions are validated against a structured response format. If access remains denied, check the signed-in HA account, session and relevant entity permissions.
 
 **Accessibility:** Every control shows a clear outline when you use the keyboard. Text and the accent colour reach at least a 4.5:1 contrast ratio in every colour scheme, light and dark. With “reduce motion” on in your system, there are no animations.
+
+### Try the new look (beta)
+
+From 0.91.0-beta.1 you can try a calmer look. It is off at the start. Open **… → Try the new look** at the top right. **Previous look** in the same place takes you back. You also find the switch under **Settings → General → Design & colours on this device**, and children find it at the end of their view. The choice applies to this browser only. Everyone else keeps the previous look, and your data does not change.
+
+- **All pages:** fewer frames, larger headings, a fixed bar at the bottom. Your colour, light and dark and the seasonal themes work as usual.
+- **Today:** There is a house at the top. Every finished task switches on another light.
+- **Family:** Choose a person at the top, their week follows below. Everything new goes in through **Add**.
+- **Finances:** The top shows what is left until the end of the month. Budgets and the ledger follow, the rest waits in rows that open. Edit and delete are behind the three dots.
+- **Child view:** A tree house in the colours of the chosen child design, the next task large below it and the others after that.
+
+The wall display and the display in a room look as before for now.
+
+![Today in the new look](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-today.png)
+
+![Finances in the new look](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-finance.png)
+
+![Child view in the new look](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-child.png)
+
 
 ### Languages
 

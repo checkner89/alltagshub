@@ -1,9 +1,9 @@
 // Live editor for the wall display. It shows the real wall with the unsaved settings and lets
 // you arrange it directly: drag a card, use the arrow keys or the buttons next to it.
 // Nothing is stored here. Every change lands in the settings draft and is saved from there.
-import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,widgetZone,wallSwitch} from './wall-widgets.js?v=0.90.5';
-import {calendarOnly,calendarOwners,calendarView} from './wall-calendar.js?v=0.90.5';
-import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.90.5';
+import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,widgetZone,wallSwitch} from './wall-widgets.js?v=0.91.0-beta.1';
+import {calendarOnly,calendarOwners,calendarView} from './wall-calendar.js?v=0.91.0-beta.1';
+import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.91.0-beta.1';
 
 const DEVICES={landscape:[1280,800],portrait:[800,1280]};
 const SIZES=['compact','normal','large'];

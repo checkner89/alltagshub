@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -2023,7 +2023,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
     const result=await page.evaluate(()=>{const p=window.panel,h=p.shadowRoot.querySelector('header'),button=h.querySelector('button'),mount=document.getElementById('mount');mount.style.paddingTop='59px';const rect=h.getBoundingClientRect(),host=p.getBoundingClientRect(),control=button.getBoundingClientRect();return {top:rect.top-host.top,padding:parseFloat(getComputedStyle(h).paddingTop),buttonGap:control.top-rect.top,buttonHeight:control.height}});
     assert.ok(Math.abs(result.top)<=1&&result.padding<=10&&result.buttonGap<=12&&result.buttonHeight>=44,JSON.stringify(result));await noOverflow(page);
    }
-   await page.locator('.header-more summary').click();const link=page.locator('[data-beta-feedback]');await link.waitFor({state:'visible'});const u=new URL(await link.getAttribute('href'));assert.equal(u.origin,'https://github.com');assert.equal(u.pathname,'/checkner89/alltagshub/issues/new');assert.equal(u.searchParams.get('template'),'beta-feedback.yml');assert.match(u.searchParams.get('version'),/^\d+\.\d+\.\d+$/);assert.deepEqual([...u.searchParams.keys()].sort(),['template','version']);assert.equal(await link.getAttribute('target'),'_blank');
+   await page.locator('.header-more summary').click();const link=page.locator('[data-beta-feedback]');await link.waitFor({state:'visible'});const u=new URL(await link.getAttribute('href'));assert.equal(u.origin,'https://github.com');assert.equal(u.pathname,'/checkner89/alltagshub/issues/new');assert.equal(u.searchParams.get('template'),'beta-feedback.yml');assert.match(u.searchParams.get('version'),/^\d+\.\d+\.\d+(?:-beta\.\d+)?$/);assert.deepEqual([...u.searchParams.keys()].sort(),['template','version']);assert.equal(await link.getAttribute('target'),'_blank');
   }finally{await page.close()}
  });
 
@@ -5772,6 +5772,68 @@ for(const scheme of ['light','dark'])await test('recipe search shows a single fo
   const mouse=await rings();assert.ok(mouse.frame>=2,'the frame shows the focus');assert.deepEqual([mouse.field,mouse.shadow,mouse.border],[0,'none',0]);
   await input.press('Shift+Tab');await page.keyboard.press('Tab');const keys=await rings();assert.ok(keys.frame>=2);assert.equal(keys.field,0);
   if(process.env.LOOK)await page.screenshot({path:process.env.LOOK+scheme+'.png',clip:{x:0,y:0,width:1100,height:500}});
+ }finally{await page.close()}
+});
+
+// The new look is a second appearance of the same pages: off by default, per browser, and nothing may get lost in it.
+const lookData={tasks:[{id:'a',name:'Spülmaschine',minutes:10,enabled:true},{id:'b',name:'Müll',minutes:5,enabled:true}],preferences:{recipes_enabled:true,meals_enabled:true,pantry_enabled:true,maintenance_enabled:true,projects_enabled:true,inventory_enabled:true,vehicles_enabled:true}};
+const lookFinance={totals:{booked:{income:320000,expense:185000,balance:135000},planned:{income:0,expense:0,balance:0}},total:2,rows:[{id:'e1',amount:6480,direction:'expense',status:'booked',date:'2026-11-27',category:'Lebensmittel',note:'Wochenmarkt'},{id:'e2',amount:3200,direction:'expense',status:'booked',date:'2026-11-24',category:'Freizeit',note:'Schwimmbad'}]};
+const actions=page=>page.evaluate(()=>[...new Set([...window.panel.shadowRoot.querySelectorAll('header [data-action],main [data-action],main [data-experience-action],main [data-family-action],main form,main select')].map(n=>n.localName==='form'?'form '+(n.name||n.dataset.form||''):n.localName==='select'?'select '+(n.getAttribute('aria-label')||n.name||''):n.dataset.action||n.dataset.experienceAction||n.dataset.familyAction))].sort());
+for(const lang of ['de','en'])await test(lang+' 0.91 new look is off by default, belongs to this browser and can be switched back',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  await openHost077(page,lang,{data:lookData});const de=lang==='de',tryIt=de?'Neues Design testen':'Try the new look',back=de?'Bisheriges Design':'Previous look';
+  const look=()=>page.evaluate(()=>window.panel.getAttribute('data-look'));assert.equal(await look(),null);assert.equal(await page.locator('.look-home').count(),0);
+  await page.locator('.header-more>summary').click();await page.getByRole('button',{name:tryIt,exact:true}).or(page.getByRole('menuitem',{name:tryIt,exact:true})).first().click();
+  assert.equal(await look(),'new');await page.locator('.look-home .look-house svg').waitFor();
+  assert.equal(await page.evaluate(()=>window.calls.filter(v=>/change|save/.test(v.type)||v.payload?.action==='save').length),0,'the choice stays in the browser');
+  await page.evaluate(()=>window.panel.render());assert.equal(await look(),'new');assert.equal(await page.locator('.look-home').count(),1);await noOverflow(page);
+  await page.locator('.header-more>summary').click();await page.getByRole('button',{name:back,exact:true}).or(page.getByRole('menuitem',{name:back,exact:true})).first().click();
+  assert.equal(await look(),null);assert.equal(await page.locator('.look-home,.look-house').count(),0);
+  // The same switch sits next to the colours in the settings.
+  await page.evaluate(()=>window.panel.openSettings('edit-general'));const choice=page.locator('.look-choice');await choice.waitFor({state:'attached'});assert.equal(await choice.count(),1);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+for(const [width,scheme] of [[390,'light'],[1280,'dark']])await test('0.91 every page keeps its functions in the new look '+width+' '+scheme,async()=>{
+ const page=await browser.newPage({viewport:{width,height:844},colorScheme:scheme});
+ try{
+  await openHost077(page,'de',{data:lookData,finance:lookFinance});await page.addScriptTag({path:new URL('../node_modules/axe-core/axe.min.js',import.meta.url).pathname});
+  const show=async(key,value)=>{await page.evaluate(([key,value])=>{if(value)localStorage.setItem('alltagshub:look:v1',value);else localStorage.removeItem('alltagshub:look:v1');window.panel.tab=key;window.panel.render()},[key,value]);await page.waitForFunction(()=>!window.panel.busy);await page.waitForTimeout(150)};
+  for(const key of ['dashboard','my-tasks','week','shopping','meals','recipes','pantry','maintenance','projects','inventory','vehicles','finance','family','challenges','rewards','stats','search']){
+   await show(key,'');const before=await actions(page);await show(key,'new');const after=await actions(page);
+   assert.deepEqual(before.filter(x=>!after.includes(x)),[],key+' lost a function');await noOverflow(page);
+   const bad=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}})).violations.filter(v=>!['document-title','html-has-lang'].includes(v.id)).map(v=>v.id+' '+v.nodes.slice(0,2).map(n=>n.target.flat().at(-1)+' '+n.failureSummary.slice(0,160))));
+   assert.deepEqual(bad,[],key);
+  }
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.91 finances and family show the important part first',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),de=lang==='de';
+ try{
+  await openHost077(page,lang,{data:lookData,finance:lookFinance});await page.evaluate(()=>localStorage.setItem('alltagshub:look:v1','new'));
+  await page.evaluate(()=>window.panel.render());await page.evaluate(de=>{const p=window.panel,today=p.data.today,row=(id,name,done)=>({id,task_id:id,name,date:today,done,minutes:10,person:'p',person_name:'Alex',checklist:[],checklist_done:[]});p.data.rows=[row('a',de?'Frühstück wegräumen':'Clear breakfast',true),row('b',de?'Wäsche aufhängen':'Hang up laundry',true),row('c',de?'Müll rausbringen':'Take out the rubbish',false),row('d',de?'Hausaufgaben ansehen':'Look at homework',false)];p.render()},de);await page.locator('.look-home').waitFor();await page.waitForTimeout(200);await shoot(page,lang+'-look-today');
+  await route(page,'finance');const band=page.locator('.look-band');await band.waitFor();assert.match(await band.innerText(),de?/bleiben bis Monatsende/:/left until the end of the month/);assert.match(await band.innerText(),/1[.,]350/);
+  const fold=page.locator('.look-fold').first();assert.equal(await fold.evaluate(n=>n.open),false);await fold.locator(':scope>summary').click();assert.equal(await fold.evaluate(n=>n.open),true);
+  await page.evaluate(()=>window.panel.render());assert.equal(await page.locator('.look-fold').first().evaluate(n=>n.open),true,'an opened row stays open');
+  await page.locator('.look-fold').first().locator(':scope>summary').click();await page.evaluate(()=>window.scrollTo(0,0));await shoot(page,lang+'-look-finance');
+  await noOverflow(page);assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.91 children see one task first and the house lights up',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  await openHost077(page,lang);
+  await page.evaluate(de=>{const p=window.panel,today=p.data.today;localStorage.setItem('alltagshub:look:v1','new');p.data={...p.data,access:{role:'child',restricted:true,managed:false,others:false,person_id:'p',display_name:'Mila',actions:['toggle','checklist_toggle'],child_dashboard:'adventure'},tasks:[{id:'b',name:de?'Bett machen':'Make bed',date:today,done:true},{id:'one',name:de?'Zähne putzen':'Brush teeth',date:today,done:false},{id:'c',name:de?'Tisch decken':'Set the table',date:today,done:false}],shopping:[],personal_week:{done:3,total:7}};p.tab='dashboard';window.toggled=[];
+   p.request=async(type,v)=>{if(v?.action!=='toggle')return p.data;window.toggled.push(v.id);const next=structuredClone(p.data);next.tasks.find(x=>x.id===v.id).done=v.done;return next};p.render()},lang==='de');
+  const now=page.locator('.look-now');await now.waitFor();assert.equal(await now.count(),1);assert.match(await now.innerText(),lang==='de'?/Zähne putzen/:/Brush teeth/);
+  assert.ok((await now.boundingBox()).y<700,'the first task is visible without scrolling');await shoot(page,lang+'-look-child');
+  const lit=()=>page.locator('.look-scene .kid-scene').innerHTML();const before=await lit();
+  await now.locator('[data-action="access-task-toggle"]').first().click();await page.waitForFunction(()=>window.toggled.length===1&&!window.panel.accessWorking);
+  assert.deepEqual(await page.evaluate(()=>window.toggled),['one']);assert.match(await page.locator('.look-now').innerText(),lang==='de'?/Tisch decken/:/Set the table/);assert.notEqual(await lit(),before);
+  for(const width of [320,844]){await page.setViewportSize({width,height:800});await noOverflow(page)}
+  assert.deepEqual(page.pageErrors077,[]);
  }finally{await page.close()}
 });
 

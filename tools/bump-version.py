@@ -6,6 +6,7 @@ Usage:
   python3 tools/bump-version.py minor        # 0.81.8 -> 0.82.0
   python3 tools/bump-version.py major        # 0.81.8 -> 1.0.0
   python3 tools/bump-version.py 0.82.0       # explicit version
+  python3 tools/bump-version.py 0.83.0-beta.1  # pre-release for testers
   python3 tools/bump-version.py patch --dry-run
   python3 tools/bump-version.py --check      # exit 1 when a shipped reference disagrees
 
@@ -26,7 +27,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT / 'custom_components' / 'haushalt_planer'
 MANIFEST = COMPONENT / 'manifest.json'
-SEMVER = re.compile(r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$')
+# x.y.z, or x.y.z-beta.n for a pre-release that testers switch on themselves.
+SEMVER = re.compile(r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.([1-9]\d*))?$')
+VERSION = r'(\d+\.\d+\.\d+(?:-beta\.\d+)?)'
 # A feature marker names the release that introduced something. It must survive every bump.
 MARKER = re.compile(r'\((?:ab|seit|from|since)\s+\d+\.\d+\.\d+\)', re.I)
 
@@ -51,30 +54,46 @@ def targets() -> list[tuple[Path, int | None]]:
 def current() -> str:
     version = json.loads(MANIFEST.read_text(encoding='utf-8'))['version']
     if not SEMVER.match(version):
-        sys.exit(f'manifest version {version!r} is not MAJOR.MINOR.PATCH')
+        sys.exit(f'manifest version {version!r} is not MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-beta.N')
     return version
+
+
+# A finished release comes after every one of its pre-releases.
+FINAL = 10 ** 6
+
+
+def order(version: str) -> tuple[int, int, int, int]:
+    major, minor, patch, beta = SEMVER.match(version).groups()
+    return int(major), int(minor), int(patch), int(beta) if beta else FINAL
 
 
 def next_version(old: str, part: str) -> str:
     if SEMVER.match(part):
         return part
-    major, minor, patch = (int(x) for x in old.split('.'))
+    major, minor, patch, beta = order(old)
     if part == 'major':
         return f'{major + 1}.0.0'
     if part == 'minor':
         return f'{major}.{minor + 1}.0'
+    if part == 'patch' and beta != FINAL:
+        sys.exit(f'{old} is a pre-release; give the next version explicitly')
     if part == 'patch':
         return f'{major}.{minor}.{patch + 1}'
-    sys.exit(f'unknown version part {part!r}; use major, minor, patch or X.Y.Z')
+    sys.exit(f'unknown version part {part!r}; use major, minor, patch, X.Y.Z or X.Y.Z-beta.N')
 
 
 def version_code(version: str) -> int:
-    major, minor, patch = (int(x) for x in version.split('.'))
+    major, minor, patch, _ = order(version)
     return major * 10000 + minor * 100 + patch
 
 
+def shield(version: str) -> str:
+    # shields.io reads a doubled dash as a dash inside the label.
+    return version.replace('-', '--')
+
+
 def replace_text(text: str, old: str, new: str, limit: int | None) -> tuple[str, int]:
-    pattern = re.compile(r'(?<![\d.])' + re.escape(old) + r'(?![\d])')
+    pattern = re.compile(r'(?<![\d.])' + re.escape(old) + r'(?![\d]|-beta\.\d)')
     lines = text.split('\n')
     count = 0
     for index, line in enumerate(lines):
@@ -98,12 +117,13 @@ def bump(new: str, dry_run: bool) -> int:
     if new == old:
         print(f'Version is already {old}.')
         return 0
-    if tuple(int(x) for x in new.split('.')) < tuple(int(x) for x in old.split('.')):
+    if order(new) < order(old):
         sys.exit(f'refusing to go back from {old} to {new}')
     changed = 0
     for path, limit in targets():
         text = path.read_text(encoding='utf-8')
-        updated, count = replace_text(text, old, new, limit)
+        badge = text.replace(f'badge/Version-{shield(old)}-', f'badge/Version-{shield(new)}-')
+        updated, count = replace_text(badge, old, new, limit)
         if path.name == 'build.gradle':
             updated, codes = re.subn(r'versionCode\s+\d+', f'versionCode {version_code(new)}', updated)
             count += codes
@@ -118,18 +138,20 @@ def bump(new: str, dry_run: bool) -> int:
     return 0
 
 
+BADGE = r'(\d+\.\d+\.\d+(?:--beta\.\d+)?)'
+
 CHECKS = [
-    (re.compile(r'\?v=(\d+\.\d+\.\d+)'), 'frontend import'),
-    (re.compile(r'badge/Version-(\d+\.\d+\.\d+)-'), 'README badge'),
-    (re.compile(r'protocol_status\(\'(\d+\.\d+\.\d+)\'\)'), 'protocol status'),
-    (re.compile(r"'version':'(\d+\.\d+\.\d+)'"), 'backend version'),
-    (re.compile(r"^VERSION='(\d+\.\d+\.\d+)'", re.M), 'version told to connected households'),
-    (re.compile(r'Frontend (\d+\.\d+\.\d+)'), 'frontend label'),
-    (re.compile(r"versionName '(\d+\.\d+\.\d+)-connect-beta'"), 'Android versionName'),
-    (re.compile(r'android-connect-development-(\d+\.\d+\.\d+)-debug'), 'Android artifact'),
-    (re.compile(r'^(?:Stand: )?Version (\d+\.\d+\.\d+)', re.M), 'user guide header'),
-    (re.compile(r'Alltagshub/(\d+\.\d+\.\d+) '), 'user agent'),
-    (re.compile(r"loadDictionary\(lang,'(\d+\.\d+\.\d+)'\)"), 'translation cache key'),
+    (re.compile(r'\?v=' + VERSION), 'frontend import'),
+    (re.compile(r'badge/Version-' + BADGE + r'-'), 'README badge'),
+    (re.compile(r'protocol_status\(\'' + VERSION + r'\'\)'), 'protocol status'),
+    (re.compile(r"'version':'" + VERSION + r"'"), 'backend version'),
+    (re.compile(r"^VERSION='" + VERSION + r"'", re.M), 'version told to connected households'),
+    (re.compile(r'Frontend ' + VERSION), 'frontend label'),
+    (re.compile(r"versionName '" + VERSION + r"-connect-beta'"), 'Android versionName'),
+    (re.compile(r'android-connect-development-' + VERSION + r'-debug'), 'Android artifact'),
+    (re.compile(r'^(?:Stand: )?Version ' + VERSION, re.M), 'user guide header'),
+    (re.compile(r'Alltagshub/' + VERSION + r' '), 'user agent'),
+    (re.compile(r"loadDictionary\(lang,'" + VERSION + r"'\)"), 'translation cache key'),
 ]
 
 
@@ -142,7 +164,7 @@ def check() -> int:
             text = '\n'.join(text.split('\n')[:limit])
         for pattern, label in CHECKS:
             for match in pattern.finditer(text):
-                if match.group(1) != version:
+                if match.group(1).replace('--', '-') != version:
                     line = text.count('\n', 0, match.start()) + 1
                     problems.append(f'{path.relative_to(ROOT)}:{line}: {label} says {match.group(1)}')
     gradle = ROOT / 'android-connect' / 'app' / 'build.gradle'

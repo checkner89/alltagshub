@@ -357,3 +357,15 @@ Align the shopping mode button with the top of the list selector even when the s
 ## Price history
 
 Compare prices within one shop only. Show the change as a signed percentage in the text colour, without red or green, because a higher price is no error.
+
+## New look (beta, from 0.91.0)
+
+A second appearance next to the rules above. It is off by default and belongs to one browser (`alltagshub:look:v1`). Code: `look-new.js` (switch and calm surfaces for every page), `look-pages.js` (Today, Family, Finance, page heads), `look-kids.js` (child view).
+
+- `data-look="new"` on the panel turns it on. Without it nothing changes, neither in the page nor in the styles.
+- Parts are moved, never rebuilt. Every button keeps its handler and its permission check. A browser test compares the functions of each page in both looks.
+- One surface instead of cards: a hairline between sections, 28 px / 800 page titles, numbers without boxes. Colour carries meaning, for example the band on Today and Finance.
+- Buttons have a 10 px radius. The primary one is filled, all others are tonal without a border. Edit and delete in lists move behind the three dots.
+- Colours come only from the theme (`--accent`, `--accent-soft`, `--surface`, `--ink`), so every palette, the seasonal themes and dark mode work.
+- Lights: at most eight windows. With more tasks the windows share them. Overdue tasks count as open.
+- The wall display and the display in a room keep the current look.

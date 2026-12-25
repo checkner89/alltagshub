@@ -1,8 +1,8 @@
 // Fuel history as a chart: consumption, price and cost per month of one vehicle.
 // Used on the vehicles page and as a widget. One measure at a time, so there is one scale and one colour.
-import {formatMoney} from './money.js?v=0.90.5';
-import {economy,economyUnit,meanEconomy,perVolume,volumeUnit} from './units.js?v=0.90.5';
-import {displayDate} from './design-system.js?v=0.90.5';
+import {formatMoney} from './money.js?v=0.91.0-beta.1';
+import {economy,economyUnit,meanEconomy,perVolume,volumeUnit} from './units.js?v=0.91.0-beta.1';
+import {displayDate} from './design-system.js?v=0.91.0-beta.1';
 
 export const FUEL_METRICS=Object.freeze(['consumption','price','cost']);
 const NS='http://www.w3.org/2000/svg';

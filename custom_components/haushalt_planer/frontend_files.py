@@ -14,7 +14,7 @@ SMALLER={'.js','.css','.svg','.json','.wasm'}
 
 def _stamp(path):
     stat=path.stat(); return stat.st_mtime_ns,stat.st_size
-IMPORT=re.compile(rb"""(?:from|import)\s*['"]\./([\w.-]+\.js)\?v=[\d.]+['"]""")
+IMPORT=re.compile(rb"""(?:from|import)\s*['"]\./([\w.-]+\.js)\?v=[\w.-]+['"]""")
 
 class FrontendFiles:
     """Only files that were there at the start can be asked for, so an address can never leave the folder."""

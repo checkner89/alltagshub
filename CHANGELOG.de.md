@@ -2,6 +2,31 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.1
+
+Eine Vorabversion für Tester mit einem neuen, ruhigeren Design für alle Seiten. Es ist zu Beginn ausgeschaltet, und du kannst jederzeit zwischen dem neuen und dem bisherigen Design wechseln.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Diese Version ändert nicht, wie eure Daten gespeichert sind. Du kannst also zu 0.90.5 zurück.
+
+### Neu
+
+- **Neues Design:** Wähle im Menü oben rechts Neues Design testen. Es gilt nur für diesen Browser, alle anderen behalten das bisherige Design. Alle Farben, Hell und Dunkel und die saisonalen Designs funktionieren damit.
+- **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an.
+- **Familie:** Oben stehen die Personen, darunter ihre Woche. Alles Neue trägst du über einen Knopf ein.
+- **Finanzen:** Die Seite beginnt mit dem, was bis Monatsende bleibt. Selten genutzte Bereiche liegen in Zeilen zum Aufklappen.
+- **Kinderansicht:** Ein Baumhaus in den Farben des gewählten Designs und die nächste Aufgabe groß darunter.
+
+### Verbessert
+
+- **Alle Seiten im neuen Design:** Weniger Rahmen, größere Überschriften und mehr Platz für den Inhalt. Jede Funktion ist noch da, manche ist hinter die drei Punkte gewandert.
+
+### Technisches
+
+- Das Versionswerkzeug, die Tests und die Anleitung zur Versionierung kennen Vorabversionen.
+- Ein Browsertest vergleicht die Funktionen jeder Seite in beiden Designs und prüft den Kontrast in Hell und Dunkel.
+
 ## 0.90.5
 
 Die Seite Haustiere ist aufgeräumter, und ein Foto ist mit einem Tipp hinzugefügt. Bei einer Prüfung der ganzen App sind außerdem kleine Fehler in Anordnung und Übersetzungen verschwunden.

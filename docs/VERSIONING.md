@@ -21,6 +21,17 @@ A breaking change is anything that makes an existing setup stop working without 
 - Keep the five newest GitHub releases; tags stay.
 - A deprecation is announced in the changelog at least one minor release before the removal.
 
+## Pre-releases
+
+A larger change can go to testers first as `x.y.z-beta.n`, for example `0.91.0-beta.1`.
+
+- Set it with `python3 tools/bump-version.py 0.91.0-beta.1`. `patch` does not work on a beta, so name the next version. The finished `0.91.0` counts as newer than all of its betas.
+- A beta stays on its working branch and is never merged into `main`. The release job on `main` accepts `x.y.z` only.
+- Start **Quality checks** by hand on the working branch. When they are green, create the GitHub release for exactly that commit with `prerelease: true` and `make_latest: false`, and attach `haushalt_planer.zip` (the integration files at the root of the archive).
+- A beta must not change the storage format in a way that the last finished version cannot read. Testers have to be able to go back.
+- The Marketplace offers a beta only to people who switched on the **Pre-release** entity of the repository.
+- The Android `versionCode` ignores the beta number.
+
 ## Version 1.0
 
 1.0 marks the promise that updates keep working without manual steps. It is due when all of these are true:
