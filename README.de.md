@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.5-115e55" alt="Version 0.91.0-beta.5">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.6-115e55" alt="Version 0.91.0-beta.6">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -92,7 +92,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
 
-**Erfolgswelt.** Jeder Handgriff zählt. Sammle Hubits für erledigte Aufgaben und Missionen, entwickle dein Alltagslevel und erreicht persönliche oder gemeinsame Wochenziele. Belohnungspunkte bleiben getrennt, beim Einlösen verlierst du also keine Stufe. Du wählst Minimal, Motivation oder Familienspiel oder schaltest den Fortschritt ganz aus.
+**Erfolgswelt.** Jeder Handgriff zählt. Sammle Hubits für erledigte Aufgaben und Missionen, entwickle dein Alltagslevel und erreicht persönliche oder gemeinsame Wochenziele. Belohnungspunkte bleiben getrennt, beim Einlösen verlierst du also keine Stufe. 35 Abzeichen mit eigenen Bildern halten fest, was ihr geschafft habt, vom ersten Einkauf bis zu 1000 Aufgaben. Du wählst Minimal, Motivation oder Familienspiel oder schaltest den Fortschritt ganz aus.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-de.jpg" width="100%" alt="Wartungsliste und Projekte"></p>
 
@@ -155,7 +155,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - **Jede Seite nach deinem Geschmack:** Startseite und jede andere Seite mit „Seite anpassen“ umordnen, Bereiche ausblenden und Widgets ergänzen. Eigene Unterseiten mit Namen, Symbol und Widgets anlegen.
 - **Saisonale Designs:** Weihnachten, Silvester, Winter, Ostern, Sommer, Herbst und Halloween, wahlweise dezent, festlich oder verspielt mit kleinen Animationen.
 - **Wanddisplay:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste, auf Wunsch auch mit Stundenplan, Müllabfuhr, Geräten, Vorräten und mehr. Sechs Vorlagen für den Anfang, und du ordnest alles live per Ziehen an. Oder du zeigst nur den Kalender, nach Personen oder gemeinsam. Sechs gezeichnete Landschaften oder eigene Hintergrundbilder, Fotorahmen, nachts dunkler, Kindersperre mit PIN.
-- **Stundenplan:** Schule und Studium mit wechselnden Wochen, Ausfall, Klassenarbeiten und Klausuren, Lernplan und Noten. Abends erinnert er daran, was morgen in die Tasche muss.
+- **Stundenplan:** Schule und Studium mit wechselnden Wochen, Ausfall, Klassenarbeiten und Klausuren, Lernplan und Noten. Elternabende, Ausflüge und Schließtage für mehrere Kinder stehen auch im Familienkalender. Abends erinnert er daran, was morgen in die Tasche muss.
 - **Homeoffice & Urlaub:** Feste Tage oder jede Woche neu. Wäsche und Pakete bekommt dann, wer zu Hause arbeitet, und die übrigen Aufgaben gleichen es aus. Im Urlaub sagt ihr, ob ihr frei und zu Hause seid oder verreist.
 - **Diktieren:** „Milch und Brot“ oder „Zahnarzt morgen um 15 Uhr“ einfach sprechen, am Handy und am Wanddisplay. Dafür nutzt Alltagshub die Spracherkennung, die du in Home Assistant eingerichtet hast.
 - **Faire Aufgabenverteilung:** Plane Aufgaben zum Beispiel jeden zweiten Tag oder jede zweite Woche. Die Vorschau zeigt die nächsten Termine oder Zeiträume. Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt. Plane Abwesenheiten für einzelne Personen oder den gesamten Haushalt, prüfe die Neuplanung in einer Vorschau und lege fest, was mit überfälligen wiederkehrenden Aufgaben geschieht. Aufgaben wie Filter wechseln können sich eine feste Zeit nach der letzten Erledigung wiederholen.
@@ -172,7 +172,7 @@ Was das an einem ganz normalen Dienstag heißt:
 
 - **Aufgaben planen** bündelt Eingang, Zuteilung, Freigaben, Pakete, Anhänge und den manuellen Statusabgleich mit HA-Aufgabenlisten. Zeitfenster berücksichtigen Kalenderbelegungen.
 - **Familienkreise** trennen Kontakte, Nachrichten und verschlüsselte Dokumente. Vergib befristete Gastrechte oder richte ein Kinderdisplay mit Aufstehzeit und Routinen ein.
-- Acht eigene Karten mit visuellem Editor bringen Aufgaben, Familienkalender, Essensplanung, Einkauf, Familienfortschritt, Vorräte, Wartung und Familienübersicht auf dein HA-Dashboard.
+- Neun eigene Karten mit visuellem Editor bringen Aufgaben, Familienkalender, Essensplanung, Einkauf, Familienfortschritt, Vorräte, Wartung, Stundenplan und Familienübersicht auf dein HA-Dashboard.
 - `todo.alltagshub_einkaufsliste` und `todo.alltagshub_aufgaben`: Einkaufsliste und die Aufgaben dieser Woche als native To-do-Listen, für die eingebaute To-do-Karte, Assist und KI-Agenten. Neue Einträge auf beiden Listen landen in Alltagshub.
 - `calendar.alltagshub_haushaltsplan` und `calendar.alltagshub_essensplan` für jede Kalenderkarte.
 - **Assist antwortet ohne Einrichtung:** „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“, „Müll rausbringen ist erledigt“. Auch auf Englisch.

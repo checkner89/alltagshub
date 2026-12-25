@@ -80,9 +80,9 @@ class SchoolCalendar(BridgeEntity,CalendarEntity):
         german=str(getattr(self.hass.config,'language','de') or 'de').startswith('de') if self.hass else True
         for x in timetable.events(plan,start,end,timetable.free_of(self.data)) if plan else []:
             at=lambda clock: datetime.combine(x['date'],datetime.strptime(clock,'%H:%M').time(),zone)
-            timed=bool(x['start']); word=timetable.WORK_NAMES[x['work']][0 if german else 1] if x.get('work') else ''
+            timed=bool(x['start']); word=timetable.WORK_NAMES[x['work']][0 if german else 1] if x.get('work') else ''; name=x['summary'] or ('' if not x.get('off') else 'Kein Unterricht' if german else 'No school')
             stop=at(x['end']) if x['end'] else at(x['start'])+timedelta(hours=1) if timed else None
-            out.append(CalendarEvent(start=at(x['start']) if timed else x['date'],end=stop if timed else x['date']+timedelta(days=1),summary=word+': '+x['summary'] if word else x['summary'],description=x['description'] or None,location=x['location'] or None,uid=f"{plan['id']}-{x['date'].isoformat()}-{x['key']}"))
+            out.append(CalendarEvent(start=at(x['start']) if timed else x['date'],end=stop if timed else x.get('until',x['date'])+timedelta(days=1),summary=': '.join(y for y in (word,name) if y),description=x['description'] or None,location=x['location'] or None,uid=f"{plan['id']}-{x['date'].isoformat()}-{x['key']}"))
         return out
 
     @property

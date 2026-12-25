@@ -1,6 +1,6 @@
 // The child view in the new look: one drawn scene, one task that counts right now, the rest below it.
-import {KIDS_THEMES} from './kids-themes.js?v=0.91.0-beta.5';
-import {litWindows} from './look-pages.js?v=0.91.0-beta.5';
+import {KIDS_THEMES} from './kids-themes.js?v=0.91.0-beta.6';
+import {litWindows} from './look-pages.js?v=0.91.0-beta.6';
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 // Sky, far hill, near ground, tree and house of each design.
 const SCENE={
@@ -81,7 +81,7 @@ ${K} .child-greeting h2${W}{font-size:30px!important;font-weight:850!important;c
 ${K} .look-scene .child-greeting h2${W}{font-size:26px!important;max-width:200px}
 ${K} .child-greeting p${W}{max-width:170px;font-size:17px!important;font-weight:650;color:var(--kid-ink)!important;opacity:1!important}
 ${K} .look-kid-status${W}{padding:14px 16px 0!important;margin:0!important;background:none!important}
-${K} .look-kid-status :is(strong,small,p,label)${W}{color:var(--kid-ink)!important}
+${K} .look-kid-status :is(strong,small,p,label,summary)${W}{color:var(--kid-ink)!important}
 ${K} .look-kid-status>strong${W}{font-size:22px!important}
 ${K} progress${W}{height:10px!important;background:color-mix(in srgb,var(--kid-ink) 12%,transparent)!important}
 ${K} progress::-webkit-progress-bar{background:color-mix(in srgb,var(--kid-ink) 12%,transparent)!important}

@@ -313,6 +313,13 @@ Leave 12 px after a checklist before the next task. Keep recurrence feedback on 
 
 Stores are shown as coloured short names from `store-badges.js`, not as copied brand logos. Text and background need at least 4.5:1. Unknown stores get a neutral badge with their initials. The badge is decorative, the store name always stands beside it.
 
+### Progress badges
+
+- `badges.js` draws every badge like a small enamel pin. The shape says where it comes from (tasks, kitchen, stock, home, together, mission), the colour how rare it is, the picture what it is for. A new badge gets its own picture, a short name of up to 20 characters and one line that says what it takes.
+- The picture is decorative. The name always stands beside or below it, and the word for the rarity stands in the collection, so colour is never the only sign.
+- A badge that is not earned yet is a drawing in quiet lines. Its edge fills with the progress, and the numbers stand next to it.
+- Show the latest and the next ones first, the whole collection only after a tap. Never show an empty shelf.
+
 ### Shopping and vehicle profiles
 
 Align the shopping mode button with the top of the list selector even when the selector expands. Keep 14 px of space below its settings and below the budget card. Allow scan actions and vehicle readings to wrap on small screens. Use an 88 px square crop for vehicle profile pictures.
@@ -376,6 +383,9 @@ A page has one filled button. Adding becomes the filled one only once something 
 - Rare actions (details, times, import, copy, print, delete) wait behind the three dots. Next to the title there is only the one thing people do often.
 - Tests and homework are rows with a date in words. The study plan opens below its test and shows one line of progress while closed.
 - Grades are private by default. Every place that could show them says who can see them.
+- A school date is a quiet band above the lessons, because the lessons stay. Over several days it is one band, never one per day.
+- A substitute is named together with the person who usually teaches. The words replace the general note, they do not stand next to it.
+- In the family calendar the entries of the timetable look like every other event, with a quiet fill of their own for days off. They are changed only on the timetable page. The same day off for several children is one entry with all names.
 
 - The bar with the arrows and "Today" sticks below the page header while the plan scrolls. Switching the person keeps the day and the part.
 - The plus does what the open part is about: on Grades it asks for a grade and nothing else.

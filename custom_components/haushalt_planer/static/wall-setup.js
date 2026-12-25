@@ -1,12 +1,12 @@
 // Setting up the wall displays: a list of the displays, templates for a new one, one page per display with a
 // handful of rows, and the way onto the tablet. Everything lands in the settings draft and is saved from there.
-import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.91.0-beta.5';
-import {calendarOnly,calendarView} from './wall-calendar.js?v=0.91.0-beta.5';
-import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.91.0-beta.5';
-import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.91.0-beta.5';
-import {wallOptions} from './wall-cards.js?v=0.91.0-beta.5';
-import {createStage,openWallEditor} from './wall-editor.js?v=0.91.0-beta.5';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.5';
+import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.91.0-beta.6';
+import {calendarOnly,calendarView} from './wall-calendar.js?v=0.91.0-beta.6';
+import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.91.0-beta.6';
+import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.91.0-beta.6';
+import {wallOptions} from './wall-cards.js?v=0.91.0-beta.6';
+import {createStage,openWallEditor} from './wall-editor.js?v=0.91.0-beta.6';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.6';
 
 export const ACCESS_DEFAULTS={privacy:'off',kiosk:false,kiosk_quick:false,idle_lock:5,contrast:false,eink:false,patterns:false,font:'system',text_scale:100,reduced_motion:false,large_targets:false,opacity:100,background:'theme'};
 const EXPERIENCE={mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[]};

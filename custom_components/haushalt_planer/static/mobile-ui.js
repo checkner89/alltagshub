@@ -1,5 +1,5 @@
-import {sharedTaskPage} from './task-workspace.js?v=0.91.0-beta.5';
-import {navIconSvg} from './design-system.js?v=0.91.0-beta.5';
+import {sharedTaskPage} from './task-workspace.js?v=0.91.0-beta.6';
+import {navIconSvg} from './design-system.js?v=0.91.0-beta.6';
 // Optional compact mobile navigation and screen wake lock; never changes authorization.
 export const MOBILE_DEFAULTS=['dashboard','my-tasks','shopping','week'];
 export const MOBILE_KEYS=['dashboard','my-tasks','shopping','week','pantry','meals','recipes','maintenance','inventory','finance','notifications','search'];

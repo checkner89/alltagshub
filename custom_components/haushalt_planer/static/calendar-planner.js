@@ -1,10 +1,11 @@
 // The planning surface shares the native calendar selection; content stays in memory.
-import {micInField,fillAppointment} from './dictation.js?v=0.91.0-beta.5';
-import {uiLanguage} from './i18n.js?v=0.91.0-beta.5';
-import {photoText,photoUpload} from './photo-text.js?v=0.91.0-beta.5';
-import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.91.0-beta.5';
-import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.91.0-beta.5';
-import {eventAgendaDays,eventBars,barRows,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.91.0-beta.5';
+import {micInField,fillAppointment} from './dictation.js?v=0.91.0-beta.6';
+import {uiLanguage} from './i18n.js?v=0.91.0-beta.6';
+import {photoText,photoUpload} from './photo-text.js?v=0.91.0-beta.6';
+import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.91.0-beta.6';
+import {isSchool,openSchool,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.6';
+import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.91.0-beta.6';
+import {eventAgendaDays,eventBars,barRows,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.91.0-beta.6';
 const records=new WeakMap(), DATE=/^\d{4}-\d{2}-\d{2}$/, TTL=5*60*1000;
 const dayAt=(d,n)=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+n);return a.toISOString().slice(0,10)};
 const monthStart=d=>d.slice(0,7)+'-01';
@@ -23,7 +24,7 @@ function localDateTime(value,zone){
 }
 function importTime(value,zone){return !value?'':DATE.test(value)?value:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value)?value.slice(0,16):localDateTime(value,zone)}
 function clock(value,zone){return DATE.test(value)?'':localDateTime(value,zone).slice(11)}
-function timeInZone(local,zone){
+export function timeInZone(local,zone){
  // Solve the local wall clock against the selected zone, independent of the browser zone.
  const desired=Date.parse(local+'Z');let guess=desired;
  for(let i=0;i<4;i++){const rendered=localDateTime(new Date(guess).toISOString(),zone),diff=desired-Date.parse(rendered+'Z');if(!diff)return guess;guess+=diff}
@@ -173,6 +174,11 @@ function growHandle(p,r,row,zone,t,grid){
 }
 const dayUnder=(grid,e)=>[...grid.querySelectorAll('[data-calendar-plan-day]')].find(cell=>{const x=cell.getBoundingClientRect();return e.clientX>=x.left&&e.clientX<x.right&&e.clientY>=x.top&&e.clientY<x.bottom})?.dataset.calendarPlanDay||'';
 function eventButton(p,r,row,day,name,t,zone){
+ if(isSchool(row)){
+  // Shown here, changed on the timetable page.
+  const b=button(p,'',()=>{if(!r.busy&&!r.draft)openSchool(p)},'data-calendar-school');b.className='calendar-plan-event is-school';b.classList.toggle('is-off',row.off);
+  b.append(node(p,'small',clock(row.start,zone)||t('Ganztägig','All day')),schoolTitle(p,t,'strong',row),schoolFacts(p,t,row));b.disabled=!!r.draft||r.busy;return b;
+ }
  const b=button(p,'',()=>{if(r.busy||r.draft||!r.loaded)return;editDraft(r,row,zone);p.render()},'data-calendar-plan-event');
  b.className='calendar-plan-event';b.append(node(p,'small',clock(row.start,zone)||t('Ganztägig','All day')),node(p,'strong',row.summary||t('Termin','Event')),node(p,'small',name(row.calendar)));
  if(row.hide?.length)b.append(node(p,'small',hiddenLabel(p,t,row.hide),'calendar-hidden-mark'));
@@ -253,7 +259,7 @@ function renderMonth(p,s,r,ids,rows,name,t,locale,zone,box){
   for(const row of items){
    const entry=eventButton(p,r,row,day,name,t,zone);
    entry.removeAttribute('data-calendar-plan-event');
-   entry.querySelector('strong').prepend(t('Termin · ','Event · '));
+   if(!isSchool(row))entry.querySelector('strong').prepend(t('Termin · ','Event · '));
    detail.append(entry);
   }
   const tasks=saved.get(day);
@@ -408,6 +414,7 @@ export function renderCalendarPlanner(p,s,t,calendar,legacyGrid,ids,name){
  const status=node(p,'p',r.busy?t('Kalender wird geladen …','Loading calendar …'):r.status||(!p.platformClient.isOnline()?t('Offline. Keine Kalenderänderungen möglich.','Offline. Calendar changes are unavailable.'):r.error?t('Kalenderdaten nicht verfügbar. Aktualisiere die Ansicht.','Calendar data unavailable. Refresh the view.'):r.incomplete.length?t('Unvollständige Kalender: ','Incomplete calendars: ')+r.incomplete.map(name).join(', '):!ids.length&&r.mode!=='month'?t('Verbinde zuerst Home-Assistant-Kalender.','Connect Home Assistant calendars first.'):''));status.setAttribute('role','status');if(status.textContent)box.append(status);
  if(!p.platformClient.isOnline()){r.loaded=false;r.rows=[];r.tasks=[];r.caps={};r.draft=null;r.shownDraft=null;r.importDrafts=[];r.importText='';r.error='';r.range=null}
  const rows=calendarProjection(p,r.rows,s.eventFilter,ids);
+ if(r.mode==='month')rows.push(...schoolRows(p,t,monthGrid(r.day).days,zone,s.eventFilter,r.rows));
  if(r.draft)renderEditor(p,s,r,ids,name,t,zone,box);
  if(r.importOpen&&!r.draft)renderImport(p,s,r,ids,t,box,zone);
  if(r.mode==='month')renderMonth(p,s,r,ids,rows,name,t,locale,zone,box);

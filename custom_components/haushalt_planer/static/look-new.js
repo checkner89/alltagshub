@@ -1,4 +1,4 @@
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.5';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.6';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
 // It is a layer over the existing pages. Off by default, chosen per browser, no change to stored household data.
 const KEY='alltagshub:look:v1';

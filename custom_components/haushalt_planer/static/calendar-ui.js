@@ -1,9 +1,10 @@
-import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.5';
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.5';
-import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.5';
-import {displayDate} from './design-system.js?v=0.91.0-beta.5';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.5';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.5';
+import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.6';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.6';
+import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.6';
+import {displayDate} from './design-system.js?v=0.91.0-beta.6';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.6';
+import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.6';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.6';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -299,7 +300,7 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
   for(const {row,day} of items.slice(0,Math.max(0,remaining))){
    const item=el(p,'div');item.className='calendar-event-list-row';item.style.setProperty('--calendar-source',sourceColors[Math.max(0,s.ids.indexOf(row.calendar))%sourceColors.length]);
    const when=el(p,'span',(view==='sources'?displayDate(day)+' · ':'')+timeLabel(row,day,zone,locale,t));when.className='calendar-list-time';
-   const copy=el(p,'div');copy.append(el(p,'strong',String(row.summary||t('Termin','Event'))));if(view==='agenda'&&s.ids.length>1)copy.append(el(p,'small',name(row.calendar)));if(row.hide?.length){const mark=el(p,'small',hiddenLabel(p,t,row.hide));mark.className='calendar-hidden-mark';copy.append(mark)}
+   const copy=el(p,'div');if(isSchool(row))copy.append(schoolTitle(p,t,'strong',row),schoolFacts(p,t,row));else copy.append(el(p,'strong',String(row.summary||t('Termin','Event'))));if(view==='agenda'&&s.ids.length>1&&!isSchool(row))copy.append(el(p,'small',name(row.calendar)));if(row.hide?.length){const mark=el(p,'small',hiddenLabel(p,t,row.hide));mark.className='calendar-hidden-mark';copy.append(mark)}
    if(view==='sources'){const last=eventAgendaDays(row,days,zone).at(-1);if(last&&last!==day)copy.append(el(p,'small',t('Bis ','Through ')+displayDate(last)))}
    item.append(when,copy);group.append(item);remaining--;
   }
@@ -358,7 +359,7 @@ function renderCalendar(p,s,t){
  observeCalendarConnection(s,p.platformClient);
  if(s.expires&&Date.now()>=s.expires)s.stale=true;
  const main=p.shadowRoot.querySelector('main'),grid=main.querySelector('.week-grid'),calendar=main.querySelector('section.calendar');
- const sourceStates=p.platformClient.entityStates('calendar'),name=id=>sourceStates[id]?.attributes?.friendly_name||id;
+ const sourceStates=p.platformClient.entityStates('calendar'),name=id=>id===SCHOOL?t('Stundenplan','Timetable'):sourceStates[id]?.attributes?.friendly_name||id;
  // Everyday calendar controls remain compact; source configuration lives in settings.
  const section=el(p,'section');section.className='native-calendar-overlay calendar-manage';
  const tools=el(p,'div');tools.className='calendar-quick-tools';
@@ -373,7 +374,8 @@ function renderCalendar(p,s,t){
  if(header){tools.style.marginBlock='0';tools.style.marginInlineStart='auto';header.append(tools);tools.style.justifyContent='flex-end';tools.style.flex='0 0 auto';tools.style.alignSelf='center';tools.style.flexWrap='wrap';}else calendar?.append(tools);
  if(s.eventFilter?.source&&!valid.includes(s.eventFilter.source)){s.eventFilter={...s.eventFilter,source:''};s.filterDraft={...s.eventFilter}}
  const advanced=calendar&&renderCalendarPlanner(p,s,t,calendar,grid,valid,name);
- const filtered=calendarProjection(p,s.events,s.eventFilter,valid);
+ const shownDays=[...new Set([...(main.querySelectorAll('.calendar-date[data-id]'))].map(x=>x.dataset.id).concat([...main.querySelectorAll('.week-grid [data-agenda-date]')].map(x=>x.dataset.agendaDate)))].sort();
+ const school=advanced?[]:schoolRows(p,t,shownDays,p.platformClient.timeZone(),s.eventFilter,s.events),filtered=sortEvents([...calendarProjection(p,s.events,s.eventFilter,valid),...school]);
  const tabs=calendar?.querySelector('.calendar-planner-tabs');
  if(tabs){
   const toolbar=el(p,'div');toolbar.className='calendar-view-toolbar';
@@ -423,12 +425,13 @@ function renderCalendar(p,s,t){
  for(const row of filtered)for(const day of eventAgendaDays(row,projectionDays,zone)){counts.set(day,(counts.get(day)||0)+1);if(visibleDays.has(day))mapped.push({row,day});}
  for(const dateButton of main.querySelectorAll('.calendar-date[data-id]')){const count=counts.get(dateButton.dataset.id)||0;if(!count)continue;const mark=el(p,'i');mark.className='date-mark is-event calendar-event-count';mark.dataset.count=String(count);mark.setAttribute('aria-hidden','true');(dateButton.querySelector('.date-marks')||dateButton).append(mark);dateButton.setAttribute('aria-label',(dateButton.getAttribute('aria-label')||dateButton.dataset.id)+', '+count+' '+(count===1?t('Termin','event'):t('Termine','events')));}
  if(!s.stale&&!s.busy&&!s.error&&!s.offline&&!s.failed.length&&valid.length===s.ids.length&&Array.isArray(s.events)&&calendar){
-  const conflicts=calendarConflicts(filtered,projectionDays,zone);
+  const conflicts=calendarConflicts(filtered.filter(x=>!isSchool(x)||['parents','other'].includes(x.kind)),projectionDays,zone);
   if(conflicts.length){const box=el(p,'details');box.className='calendar-conflicts';box.append(el(p,'summary',(conflicts.length===20?'20+':String(conflicts.length))+' '+t(conflicts.length===1?'Überschneidung':'Überschneidungen',conflicts.length===1?'overlap':'overlaps')));
    for(const c of conflicts){const row=el(p,'div');row.className='calendar-conflict-row';row.append(el(p,'strong',String(c.first.summary||t('Termin','Event'))+' / '+String(c.second.summary||t('Termin','Event'))),el(p,'small',eventTime(c.first,locale,zone)+' · '+eventTime(c.second,locale,zone)));box.append(row)}calendar.append(box)}
  }
  const special=specialCalendarDays(listMode?[]:filtered,days,zone,s.kinds);
- for(const [day,entries] of special){const card=byDay.get(day);if(!card)continue;const banner=el(p,'div');banner.className='calendar-special-days';const labels={holiday:t('Feiertag','Holiday'),break:t('Ferien','School break'),birthday:t('Geburtstag','Birthday'),absence:t('Abwesend','Away')};for(const {kind,row} of entries.slice(0,10)){const item=el(p,'div');item.dataset.kind=kind;item.append(el(p,'b',labels[kind]),el(p,'span',String(row.summary||'')));banner.append(item)}card.querySelector('.day-heading')?.after(banner)}
+ for(const row of school)if(row.off){if(!listMode)for(const day of eventAgendaDays(row,days,zone)){if(!special.has(day))special.set(day,[]);special.get(day).push({kind:'break',row})}for(const day of eventAgendaDays(row,allDays,zone))main.querySelector('.calendar-date[data-id="'+day+'"]')?.classList.add('has-break')}
+ for(const [day,entries] of special){const card=byDay.get(day);if(!card)continue;const banner=el(p,'div');banner.className='calendar-special-days';const labels={holiday:t('Feiertag','Holiday'),break:t('Ferien','School break'),birthday:t('Geburtstag','Birthday'),absence:t('Abwesend','Away')};for(const {kind,row} of entries.slice(0,10)){if(isSchool(row)){banner.append(schoolDay(p,t,row));continue}const item=el(p,'div');item.dataset.kind=kind;item.append(el(p,'b',labels[kind]),el(p,'span',String(row.summary||'')));banner.append(item)}card.querySelector('.day-heading')?.after(banner)}
  mapped.sort((a,b)=>a.day.localeCompare(b.day)||Number(b.row.start.length===10)-Number(a.row.start.length===10)||(Date.parse(a.row.start)-Date.parse(b.row.start)));
  const multiple=s.ids.length>1;
  const ordinary=mapped.filter(({row,day})=>!special.get(day)?.some(x=>x.row===row));
@@ -436,7 +439,7 @@ function renderCalendar(p,s,t){
   const card=byDay.get(day);if(!card||special.get(day)?.some(x=>x.row===row))continue;
   let group=card.querySelector('.daily-appointments');if(!group){group=el(p,'div');group.className='daily-appointments';(card.querySelector('.calendar-special-days')||card.querySelector('.day-heading'))?.after(group)}
   const item=el(p,'div');item.className='calendar-event';item.style.setProperty('--calendar-source',sourceColors[Math.max(0,s.ids.indexOf(row.calendar))%sourceColors.length]);
-  const time=el(p,'span',timeLabel(row,day,zone,locale,t));time.className='event-time';const copy=el(p,'div');copy.className='event-copy';copy.append(el(p,'strong',typeof row.summary==='string'&&row.summary?row.summary:t('Termin','Event')));if(multiple)copy.append(el(p,'small',name(row.calendar)));
+  const time=el(p,'span',timeLabel(row,day,zone,locale,t));time.className='event-time';const copy=el(p,'div');copy.className='event-copy';if(isSchool(row))copy.append(schoolTitle(p,t,'strong',row),schoolFacts(p,t,row));else copy.append(el(p,'strong',typeof row.summary==='string'&&row.summary?row.summary:t('Termin','Event')));if(multiple&&!isSchool(row))copy.append(el(p,'small',name(row.calendar)));
   item.append(time,copy);group.append(item);
  }
  if(p.data.preferences?.meals_enabled!==false&&!s.eventFilter?.kind&&!s.eventFilter?.scope){

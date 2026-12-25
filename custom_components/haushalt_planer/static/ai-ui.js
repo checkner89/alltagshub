@@ -1,5 +1,5 @@
-import {priced} from './money.js?v=0.91.0-beta.5';
-import {suggestModeSwitch} from './design-rules.js?v=0.91.0-beta.5';
+import {priced} from './money.js?v=0.91.0-beta.6';
+import {suggestModeSwitch} from './design-rules.js?v=0.91.0-beta.6';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};

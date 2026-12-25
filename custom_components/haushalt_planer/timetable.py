@@ -28,10 +28,12 @@ COLORS=('sage','ocean','sky','violet','rose','red','orange','amber','lime','teal
 AUDIENCES=('home','people')
 TYPES=('school','study')
 LESSON_TYPES=('','lecture','exercise','seminar','tutorial','lab','project','other')
-WORK_KINDS=('exam','test','oral','talk','homework','deadline','other')
-IN_CALENDAR=('exam','test','oral','talk','deadline','other')
+WORK_KINDS=('exam','test','oral','talk','homework','deadline','parents','trip','project','other')
+# School dates stand beside the lessons. They may last several days, and most of them need no name of their own.
+DATES=('parents','trip','project','other')
+IN_CALENDAR=('exam','test','oral','talk','deadline',*DATES)
 REMIND_WHEN=('always','bring','changes')
-SHOW=('times','rooms','teachers','breaks')
+SHOW=('times','rooms','teachers','breaks','family')
 ACTIONS=('timetable_add','timetable_edit','timetable_delete','timetable_copy','timetable_grid','timetable_subject_save','timetable_subject_delete',
          'timetable_cells','timetable_fill','timetable_import','timetable_change','timetable_change_delete','timetable_work','timetable_work_delete','timetable_work_done','timetable_steps','timetable_family')
 CHILD_ACTIONS=('timetable_change','timetable_change_delete','timetable_work','timetable_work_delete','timetable_work_done','timetable_steps')
@@ -135,7 +137,7 @@ def clean_plan(p,known=None):
             'audience':one_of(p.get('audience','home'),AUDIENCES),'viewers':people_list(p.get('viewers',[]),known),
             # A plan for chosen people never reaches a shared screen or a calendar that every account can open.
             'wall':flag(p.get('wall',True)) and p.get('audience')!='people','calendar':flag(p.get('calendar',False)) and p.get('audience')!='people','self_edit':flag(p.get('self_edit',False)),
-            'show':{k:flag(show.get(k,k!='teachers')) for k in SHOW},'remind':clean_remind(p.get('remind'),known)}
+            'show':{k:flag(show.get(k,True)) for k in SHOW},'remind':clean_remind(p.get('remind'),known)}
 
 
 def clean_grid(value):
@@ -173,15 +175,24 @@ def clean_work(plan,x):
     out={'kind':one_of(x.get('kind'),WORK_KINDS),'subject':find(plan['subjects'],x['subject'],'Fach')['id'] if x.get('subject') else '','title':text(x.get('title',''),120),'date':day(x.get('date')),
          'start':clock(x.get('start',''),False),'end':clock(x.get('end',''),False),'room':text(x.get('room',''),40),'note':text(x.get('note',''),1000),'ahead':number(x.get('ahead',3),0,60),
          'grade':amount(x.get('grade'),100),'weight':amount(x.get('weight',1),100) or 1}
-    if not out['subject'] and not out['title']: raise ValueError('Bitte einen Namen eintragen.')
-    if out['end'] and out['end']<=out['start']: raise ValueError('Das Ende liegt vor dem Beginn.')
+    if not out['subject'] and not out['title'] and out['kind'] not in DATES[:3]: raise ValueError('Bitte einen Namen eintragen.')
+    out['until']=span_end(out['date'],x.get('until','')) if out['kind'] in DATES else ''
+    if out['end'] and not out['until'] and out['end']<=out['start']: raise ValueError('Das Ende liegt vor dem Beginn.')
     return out
 
 
-def clean_change(plan,x):
-    kind=one_of(x.get('kind'),CHANGE_KINDS); start=day(x.get('date')); until=day(x.get('until',''),False)
-    if kind not in WHOLE_DAY or until==start: until=''
+def span_end(start,until):
+    """The last day of something that takes more than one. Empty for a single day."""
+    until=day(until,False)
     if until and (until<start or (date.fromisoformat(until)-date.fromisoformat(start)).days>FREE_DAYS): raise ValueError('Ungültiger Zeitraum.')
+    return '' if until==start else until
+
+
+def last_day(x): return x.get('until') or x['date']
+
+
+def clean_change(plan,x):
+    kind=one_of(x.get('kind'),CHANGE_KINDS); start=day(x.get('date')); until=span_end(start,x.get('until','')) if kind in WHOLE_DAY else ''
     out={'date':start,'until':until,'kind':kind,'slot':'','subject':'','title':text(x.get('title',''),80),'room':text(x.get('room',''),40),
          'teacher':text(x.get('teacher',''),80),'note':text(x.get('note',''),200),'bring':text(x.get('bring',''),200),'start':'','end':''}
     if kind in WHOLE_DAY:
@@ -254,10 +265,12 @@ def day_view(plan,when,free=None):
         if slot['kind']!='lesson' or not cell and (not change or change['kind']=='cancelled'): continue
         swapped=change if change and change['kind']=='changed' else None
         subject=subjects.get(swapped['subject'] if swapped and swapped['subject'] else cell['subject'] if cell else '') or {}
+        # Who usually teaches here, and who stands in for them on this day.
+        regular=cell['teacher'] or (subjects.get(cell['subject']) or {}).get('teacher','') if cell else ''; cover=swapped['teacher'] if swapped and swapped['teacher']!=regular else ''
         usual=cell if cell and not (swapped and swapped['subject'] and swapped['subject']!=cell['subject']) else None
         row={'slot':slot['id'],'start':cell and cell['start'] or slot['start'],'end':cell and cell['end'] or slot['end'],
              'subject':subject.get('id',''),'name':swapped and swapped['title'] or subject.get('name',''),'short':'' if swapped and swapped['title'] else subject.get('short',''),'color':subject.get('color','slate'),
-             'room':swapped and swapped['room'] or usual and usual['room'] or subject.get('room',''),'teacher':swapped and swapped['teacher'] or usual and usual['teacher'] or subject.get('teacher',''),
+             'room':swapped and swapped['room'] or usual and usual['room'] or subject.get('room',''),'teacher':swapped and swapped['teacher'] or usual and usual['teacher'] or subject.get('teacher',''),'cover':cover,'instead':regular if cover else '',
              'note':change['note'] if change and change['note'] else usual and usual['note'] or '','bring':swapped and swapped['bring'] or subject.get('bring',''),
              'type':usual['type'] if usual else '','link':'' if swapped and swapped['title'] else subject.get('link',''),'state':'cancelled' if change and change['kind']=='cancelled' else 'changed' if swapped else ''}
         out['items'].append(row); out['changed']|=bool(change)
@@ -304,10 +317,17 @@ def child_view(data,today,person=''):
 
 def prune(plan,today):
     edge=(today-timedelta(days=KEEP_DAYS)).isoformat()
-    plan['changes']=[x for x in plan['changes'] if (x['until'] or x['date'])>=edge]
+    plan['changes']=[x for x in plan['changes'] if last_day(x)>=edge]
     plan['sent']={k:v for k,v in plan['sent'].items() if v>=edge}
     # What counts for a grade stays for as long as the plan does. Finished homework does not.
-    plan['work']=[x for x in plan['work'] if x['date']>=edge or x['grade'] is not None or x['kind'] not in ('homework','other')]
+    plan['work']=[x for x in plan['work'] if last_day(x)>=edge or x['grade'] is not None or x['kind'] not in ('homework',*DATES)]
+
+
+def put_change(plan,old,fields,person):
+    """A lesson has one state per day, so a new entry takes the place of the earlier one."""
+    plan['changes']=[x for x in plan['changes'] if x is not old and not (fields['slot'] and x['slot']==fields['slot'] and x['date']==fields['date'])]
+    if len(plan['changes'])>=MAX_CHANGES: raise ValueError('Zu viele Einträge.')
+    plan['changes'].append({'id':old['id'] if old else uuid4().hex,'group':'',**fields,'told':not plan['remind']['changes'],'by':person})
 
 
 def fresh(fields,user): return {'id':uuid4().hex,'version':1,'by':user,**fields,'grid':[],'subjects':[],'cells':[],'changes':[],'work':[],'sent':{}}
@@ -416,12 +436,21 @@ def change_timetables(data,p,now,*,user='',person='',people=(),child=False):
         fill(plan,p)
     elif action=='timetable_change':
         fields=clean_change(plan,p.get('change') if isinstance(p.get('change'),dict) else {}); rid=p.get('change_id')
-        if (fields['until'] or fields['date'])<(today-timedelta(days=KEEP_DAYS)).isoformat(): raise ValueError('Das Datum liegt zu weit zurück.')
+        if last_day(fields)<(today-timedelta(days=KEEP_DAYS)).isoformat(): raise ValueError('Das Datum liegt zu weit zurück.')
         old=find(plan['changes'],rid,'Eintrag') if rid else None
-        # A lesson has one state per day, so a new entry takes the place of the earlier one.
-        plan['changes']=[x for x in plan['changes'] if x is not old and not (fields['slot'] and x['slot']==fields['slot'] and x['date']==fields['date'])]
-        if len(plan['changes'])>=MAX_CHANGES: raise ValueError('Zu viele Einträge.')
-        plan['changes'].append({'id':old['id'] if old else uuid4().hex,**fields,'told':not plan['remind']['changes'],'by':person})
+        if not child and fields['kind'] in WHOLE_DAY and p.get('plans') is not None:
+            # One day off for several children: every plan gets its own entry, a common mark keeps them together.
+            chosen=people_list(p['plans'],{x['id'] for x in plans(data) if may_see(x,person,user)}); group=old and old.get('group') or uuid4().hex
+            if plan['id'] not in chosen: raise ValueError('Ungültige Auswahl.')
+            fields['group']=group if len(chosen)>1 else ''
+            for other in plans(data):
+                if other is plan or not may_see(other,person,user): continue
+                known=next((x for x in other['changes'] if x.get('group')==group),None)
+                if other['id'] in chosen: put_change(other,known,fields,person)
+                elif known: other['changes'].remove(known)
+                else: continue
+                other['version']+=1; prune(other,today)
+        put_change(plan,old,fields,person)
     elif action=='timetable_import': bring_in(plan,p,person,user)
     elif action=='timetable_work':
         fields=clean_work(plan,p.get('work') if isinstance(p.get('work'),dict) else {}); rid=p.get('work_id'); old=find(plan['work'],rid,'Eintrag') if rid else None
@@ -439,7 +468,12 @@ def change_timetables(data,p,now,*,user='',person='',people=(),child=False):
         entry=find(plan['work'],p.get('work_id'),'Eintrag'); steps=clean_steps(p.get('steps')); known={x['id']:x['done'] for x in entry['steps']}
         # Somebody may have ticked a step off while the plan was open elsewhere.
         entry['steps']=[{**x,'done':known.get(x['id'],x['done'])} for x in steps]
-    elif action=='timetable_change_delete': plan['changes'].remove(find(plan['changes'],p.get('change_id'),'Eintrag'))
+    elif action=='timetable_change_delete':
+        entry=find(plan['changes'],p.get('change_id'),'Eintrag'); plan['changes'].remove(entry)
+        if not child and p.get('all') is True and entry.get('group'):
+            for other in plans(data):
+                if other is plan or not may_see(other,person,user) or not any(x.get('group')==entry['group'] for x in other['changes']): continue
+                other['changes']=[x for x in other['changes'] if x.get('group')!=entry['group']]; other['version']+=1
     else: raise ValueError('Ungültige Aktion.')
     plan['version']+=1; prune(plan,today); return plan['id']
 
@@ -471,6 +505,16 @@ def from_family(data,record,now,*,user,person,people,zone):
 
 # ---- messages --------------------------------------------------------------------------------
 
+def together(jobs):
+    """A day off for several children is one message for each phone, not one for each child."""
+    out=[]; seen={}
+    for x in jobs:
+        key=(x['service'],x.get('group')); first=seen.get(key) if x.get('group') else None
+        if first: first['name']=', '.join(y for y in (first['name'],x['name']) if y)
+        else: seen[key]=x; out.append(x)
+    return out
+
+
 def notices(data,now,services,free=None):
     """Messages due this minute. Marks them as sent in the data passed in and returns the jobs."""
     jobs=[]; clocked=now.strftime('%H:%M'); tomorrow=now.date()+timedelta(days=1); names={x['id']:x['name'] for x in data.get('people',[])}
@@ -482,12 +526,13 @@ def notices(data,now,services,free=None):
         for change in plan['changes']:
             if change['told']: continue
             change['told']=True
-            if remind['changes'] and (change['until'] or change['date'])>=now.date().isoformat():
+            if remind['changes'] and last_day(change)>=now.date().isoformat():
                 slot=next((s for s in plan['grid'] if s['id']==change['slot']),None); subject=next((s['name'] for s in plan['subjects'] if s['id']==change['subject']),'')
                 if slot and not subject: subject=next((x['name'] for x in day_view(plan,date.fromisoformat(change['date']),free)['items'] if x['slot']==slot['id']),'')
-                jobs+=[{'service':k,'to':v,'type':'change','name':name,'study':plan['type']=='study','kind':change['kind'],'date':change['date'],'until':change['until'],'subject':subject,'title':change['title'],'time':slot['start'] if slot else change['start'],'room':change['room'],'note':change['note']} for k,v in to.items() if v!=change.get('by')]
+                seen=next((x for x in day_view(plan,date.fromisoformat(change['date']),free)['items'] if slot and x['slot']==slot['id']),{})
+                jobs+=[{'service':k,'to':v,'type':'change','group':change.get('group',''),'cover':seen.get('cover',''),'instead':seen.get('instead',''),'name':name,'study':plan['type']=='study','kind':change['kind'],'date':change['date'],'until':change['until'],'subject':subject,'title':change['title'],'time':slot['start'] if slot else change['start'],'room':change['room'],'note':change['note']} for k,v in to.items() if v!=change.get('by')]
         today=now.date().isoformat(); base={'name':name,'study':plan['type']=='study'}; label={s['id']:s['name'] for s in plan['subjects']}
-        def called(x): return {'kind':x['kind'],'subject':label.get(x['subject'],''),'title':x['title'],'date':x['date'],'time':x['start'],'room':x['room']}
+        def called(x): return {'kind':x['kind'],'subject':label.get(x['subject'],''),'title':x['title'],'date':x['date'],'until':x.get('until',''),'time':x['start'],'room':x['room'],'note':x['note'] if x['kind'] in DATES else ''}
         if remind['learn'] and to and 'learn:'+today not in plan['sent'] and remind['learn_time']<=clocked<'23:00':
             plan['sent']={**plan['sent'],'learn:'+today:today}; steps=[{'subject':label.get(x['subject'],'') or x['title'],'text':s['text'],'minutes':s['minutes']} for x in plan['work'] if not x['done'] and x['date']>=today for s in x['steps'] if s['date']<=today and not s['done']]
             if steps: jobs+=[{'service':k,'to':v,'type':'learn',**base,'steps':steps} for k,v in to.items()]
@@ -503,22 +548,27 @@ def notices(data,now,services,free=None):
         plan['sent']={**plan['sent'],key:now.date().isoformat()}; view=day_view(plan,tomorrow,free)
         if view['state'] not in ('school','event') and not view['changed']: continue
         if remind['when']=='bring' and not view['bring'] or remind['when']=='changes' and not view['changed']: continue
-        jobs+=[{'service':k,'to':v,'type':'day',**base,'due':[called(x) for x in plan['work'] if x['date']==tomorrow.isoformat() and not x['done']],**{x:view[x] for x in ('state','title','start','end','bring')},'off':[x['name'] for x in view['items'] if x['state']=='cancelled']} for k,v in to.items()]
-    return jobs
+        jobs+=[{'service':k,'to':v,'type':'day',**base,'due':[called(x) for x in plan['work'] if x['date']<=tomorrow.isoformat()<=last_day(x) and not x['done']],**{x:view[x] for x in ('state','title','start','end','bring')},'off':[x['name'] for x in view['items'] if x['state']=='cancelled']} for k,v in to.items()]
+    return together(jobs)
 
 
-WORK_NAMES={'exam':('Prüfung','Exam'),'test':('Test','Test'),'oral':('Mündliche Prüfung','Oral exam'),'talk':('Referat','Presentation'),'homework':('Hausaufgabe','Homework'),'deadline':('Abgabe','Deadline'),'other':('Termin','Date')}
+WORK_NAMES={'exam':('Prüfung','Exam'),'test':('Test','Test'),'oral':('Mündliche Prüfung','Oral exam'),'talk':('Referat','Presentation'),'homework':('Hausaufgabe','Homework'),'deadline':('Abgabe','Deadline'),'parents':('Elternabend','Parents’ evening'),'trip':('Ausflug','School trip'),'project':('Projekt','Project'),'other':('Termin','Date')}
+
+
+def stand_in(x,lang,tx):
+    if not x.get('cover'): return ''
+    return tx(lang,'Vertretung: {name} für {usual}','Substitute: {name} for {usual}').format(name=x['cover'],usual=x['instead']) if x.get('instead') else tx(lang,'Vertretung: {name}','Substitute: {name}').format(name=x['cover'])
 
 
 def message(job,lang,tx,fmt):
     """Title and text of one push. fmt writes a date the way the household does."""
     name=job['name']; study=job.get('study'); none=tx(lang,'Keine Veranstaltungen','No classes') if study else tx(lang,'Kein Unterricht','No school')
     def entry(x):
-        kind=tx(lang,*WORK_NAMES[x['kind']]); return kind+': '+' · '.join(y for y in (x['subject'],x['title']) if y)
+        kind=tx(lang,*WORK_NAMES[x['kind']]); called=' · '.join(y for y in (x['subject'],x['title']) if y); return kind+(': '+called if called else '')
     if job['type']=='learn': return (name+': ' if name else '')+tx(lang,'Heute lernen','To study today'),'. '.join((x['subject']+': ' if x['subject'] else '')+x['text']+(f" ({x['minutes']} min)" if x['minutes'] else '') for x in job['steps'][:6])
     if job['type']=='work':
         head=tx(lang,'Morgen','Tomorrow') if job['left']==1 else tx(lang,'In {n} Tagen','In {n} days').format(n=job['left'])
-        return (name+': ' if name else '')+head,'. '.join(x for x in (entry(job),fmt(job['date'])+(', '+job['time'] if job['time'] else ''),job['room']) if x)
+        return (name+': ' if name else '')+head,'. '.join(x for x in (entry(job),fmt(job['date'])+(' – '+fmt(job['until']) if job['until'] else '')+(', '+job['time'] if job['time'] else ''),job['room'],job['note']) if x)
     if job['type']=='day':
         lines=[]
         if job['state']=='free': lines.append(job['title'] or none)
@@ -530,21 +580,26 @@ def message(job,lang,tx,fmt):
         return (name+': ' if name else '')+(tx(lang,'Uni morgen','University tomorrow') if study else tx(lang,'Schule morgen','School tomorrow')),'. '.join(lines)
     when=fmt(job['date'])+(' – '+fmt(job['until']) if job['until'] else '')+(', '+job['time'] if job['time'] else '')
     what={'cancelled':tx(lang,'Entfällt: ','Cancelled: ')+job['subject'],'free':job['title'] or none,'event':job['title']}.get(job['kind']) or tx(lang,'Geändert: ','Changed: ')+(job['title'] or job['subject'])
-    return (name+': ' if name else '')+tx(lang,'Stundenplan geändert','Timetable changed'),'. '.join(x for x in (when,what,job['room'],job['note']) if x)
+    return (name+': ' if name else '')+tx(lang,'Stundenplan geändert','Timetable changed'),'. '.join(x for x in (when,what,stand_in(job,lang,tx),job['room'],job['note']) if x)
 
 
 # ---- Home Assistant calendar -------------------------------------------------------------------
 
 def events(plan,start,end,free=None):
     """Lessons from start until before end, for the optional calendar entity. Cancelled lessons are left out."""
-    out=[]; when=start; names={x['id']:x['name'] for x in plan['subjects']}
+    names={x['id']:x['name'] for x in plan['subjects']}; first,stop=start.isoformat(),end.isoformat()
+    def entry(x): return {'date':date.fromisoformat(x['date']),'start':x['start'],'end':x['end'],'summary':' · '.join(y for y in (names.get(x['subject'],''),x['title']) if y),'work':x['kind'],'description':x['note'],'location':x['room'],'key':x['id']}
+    # What lasts several days is one entry, and so is a time without school.
+    out=[{**entry(x),'start':'','end':'','until':date.fromisoformat(x['until']),'description':', '.join(y for y in (' – '.join(z for z in (x['start'],x['end']) if z),x['note']) if y)} for x in plan['work'] if x.get('until') and x['kind'] in IN_CALENDAR and x['date']<stop and x['until']>=first]
+    out+=[{'date':date.fromisoformat(x['date']),'until':date.fromisoformat(last_day(x)),'start':'','end':'','summary':x['title'],'off':True,'description':x['note'],'location':'','key':x['id']} for x in plan['changes'] if x['kind']=='free' and x['date']<stop and last_day(x)>=first]
+    when=start
     while when<end:
-        out+=[{'date':when,'start':x['start'],'end':x['end'],'summary':' · '.join(y for y in (names.get(x['subject'],''),x['title']) if y),'work':x['kind'],'description':x['note'],'location':x['room'],'key':x['id']} for x in plan['work'] if x['date']==when.isoformat() and x['kind'] in IN_CALENDAR]
+        out+=[entry(x) for x in plan['work'] if x['date']==when.isoformat() and x['kind'] in IN_CALENDAR and not x.get('until')]
         view=day_view(plan,when,free)
         if view['state']=='event': out.append({'date':when,'start':view['start'],'end':view['end'],'summary':view['title'],'description':view['note'],'location':'','key':'event'})
         out+=[{'date':when,'start':x['start'],'end':x['end'],'summary':x['name'],'description':', '.join(y for y in (x['teacher'],x['note']) if y),'location':x['room'],'key':x['slot']} for x in view['items'] if x['state']!='cancelled']
         when+=timedelta(days=1)
-    return out
+    return sorted(out,key=lambda x:x['date'])
 
 
 # ---- free days ------------------------------------------------------------------------------------
@@ -598,7 +653,7 @@ def restore(value):
         # Without a known owner nobody could open a plan that is meant for chosen people only and lists none.
         names=set(); plan['subjects']=[{'id':own(y,names),**clean_subject(y)} for y in rows(x.get('subjects',[]),MAX_SUBJECTS)]
         for y in rows(x.get('cells',[]),MAX_CELLS): cell=clean_cell(plan,y); put_cell(plan,cell['week'],cell['day'],cell['slot'],cell)
-        marks=set(); plan['changes']=[{'id':own(y,marks),**clean_change(plan,y),'told':True,'by':''} for y in rows(x.get('changes',[]),MAX_CHANGES)]
+        marks=set(); plan['changes']=[{'id':own(y,marks),'group':ident(y['group']) if y.get('group') else '',**clean_change(plan,y),'told':True,'by':''} for y in rows(x.get('changes',[]),MAX_CHANGES)]
         marks=set()
         for y in rows(x.get('work',[]),MAX_WORK): plan['work'].append({'id':own(y,marks),**clean_work(plan,y),'done':flag(y.get('done',False)),'steps':clean_steps(y.get('steps',[]))})
         if plan['audience']=='people' and not plan['viewers'] and not plan['person']: plan['audience']='home'

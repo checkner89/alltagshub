@@ -263,7 +263,7 @@ def restricted_snapshot(data,today,profile,person):
             progress['child_progress']={key:summary['profile'][key] for key in ('level','level_xp','next_level_xp','xp')}
             progress['child_progress']['icons']=summary['profile'].get('icons',[])
             progress['child_progress']['icon']=summary['profile']['options'].get('icon','photo')
-            progress['child_progress']['milestones']=[b['id'] for b in summary['profile'].get('catalog',[]) if b['unlocked'] and b['id'].startswith('tasks_')]
+            progress['child_progress']['milestones']=[b['id'] for b in summary['profile'].get('catalog',[]) if b['unlocked'] and not b['id'].startswith('mission_')]
             progress['child_progress']['household_level']=summary['shared']['level']
             progress['child_progress']['missions']=[{key:item[key] for key in ('id','title','current','target','status','end','shared')}
                 for item in summary['missions'] if item['status'] in ('proposed','active','waiting','completed','paused')]

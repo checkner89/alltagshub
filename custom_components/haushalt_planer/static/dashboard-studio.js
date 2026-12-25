@@ -1,22 +1,23 @@
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.5';
-import {formatMoney} from './money.js?v=0.91.0-beta.5';
-import {paintAvatar} from './person-photo.js?v=0.91.0-beta.5';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.5';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.91.0-beta.5';
-import {cycleCard} from './cycle-ui.js?v=0.91.0-beta.5';
-import {petCard} from './pets-card.js?v=0.91.0-beta.5';
-import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.91.0-beta.5';
-import {todoCard,todoLists} from './todos-ui.js?v=0.91.0-beta.5';
-import {messageCard} from './messages-ui.js?v=0.91.0-beta.5';
-import {connectedCard} from './connected-ui.js?v=0.91.0-beta.5';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.91.0-beta.5';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.91.0-beta.5';
-import {renderDailyBrief} from './ai-ui.js?v=0.91.0-beta.5';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.6';
+import {formatMoney} from './money.js?v=0.91.0-beta.6';
+import {paintAvatar} from './person-photo.js?v=0.91.0-beta.6';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.6';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.91.0-beta.6';
+import {cycleCard} from './cycle-ui.js?v=0.91.0-beta.6';
+import {petCard} from './pets-card.js?v=0.91.0-beta.6';
+import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.91.0-beta.6';
+import {todoCard,todoLists} from './todos-ui.js?v=0.91.0-beta.6';
+import {messageCard} from './messages-ui.js?v=0.91.0-beta.6';
+import {connectedCard} from './connected-ui.js?v=0.91.0-beta.6';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.91.0-beta.6';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.91.0-beta.6';
+import {renderDailyBrief} from './ai-ui.js?v=0.91.0-beta.6';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {navIconSvg} from './design-system.js?v=0.91.0-beta.5';
+import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.6';
+import {navIconSvg} from './design-system.js?v=0.91.0-beta.6';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -566,9 +567,12 @@ export function renderStudioScope(p,t,main,h,scope){
   if(id==='reward-balance')return show(data.family_focus.personal.reward_points,t('Belohnungspunkte','reward points'));
   if(id==='my-streak')return show(profile.series.current,t('Bestwert','Best')+' · '+profile.series.best);
   if(id==='my-badges'){
-   const levels=[1000,500,250,100,50,10,1].filter(n=>n<=profile.completed);
-   if(!levels.length)return body.append(empty(t('Noch keine Erfolge','No achievements yet')));
-   return body.append(metric(levels[0],levels[0]===1?t('Aufgabe geschafft','Task completed'):t('Aufgaben geschafft','Tasks completed')));
+   // The latest ones with their picture. Without any, what is closest shows the way.
+   const earned=earnedBadges(profile.catalog),list=(earned.length?earned:nextBadges(profile.catalog)).slice(0,size==='l'?6:size==='s'?1:3);
+   if(!list.length)return body.append(empty(t('Noch keine Abzeichen','No badges yet')));
+   const shelf=el(p,'ul');shelf.className='badge-shelf';
+   for(const b of list){const one=el(p,'li'),name=el(p,'strong',badgeTitle(b,t));if(b.id.startsWith('mission_'))name.dataset.noI18n='';one.append(badgeNode(doc,b),name);if(!badgeEarned(b))one.append(el(p,'small',b.current+' / '+b.target));shelf.append(one)}
+   return body.append(shelf);
   }
   const mission=(game.missions||[]).find(m=>m.status==='active'&&m.shared===(id==='shared-mission'));
   if(!mission)return body.append(empty(t('Keine aktive Mission','No active mission')));

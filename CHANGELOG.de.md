@@ -2,6 +2,33 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.6
+
+Die sechste Vorabversion bringt Abzeichen mit eigenen Bildern und einen Stundenplan, der Elternabende, Schließtage und Vertretungen kennt.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Du kannst zurück zu 0.90.5, und deine Stundenpläne bleiben, wie sie sind. Speicherst du dort aber die allgemeinen Einstellungen, geht wie bei der letzten Vorabversion der Urlaub zu Hause verloren.
+
+### Neu
+
+- **Abzeichen:** Jedes Abzeichen hat jetzt ein eigenes Bild. Die Form zeigt, worum es geht, die Farbe, wie selten es ist. Du siehst die neuesten und die, bei denen nicht mehr viel fehlt. Kinder sehen ihre in ihrer Ansicht.
+- **Stundenplan:** Trage Elternabend, Ausflug und Projekt mit Uhrzeit, Raum, Notiz und Erinnerung ein, auch über mehrere Tage. Der Unterricht an dem Tag bleibt stehen.
+- **Freie Tage für mehrere Kinder:** Trage einen Schließtag einmal ein und tippe alle an, für die er gilt. Es kommt eine Nachricht für alle zusammen.
+- **Kalender:** Freie Tage, Arbeiten und Schultermine aus dem Stundenplan stehen im Familienkalender. Das kannst du für jeden Plan abschalten.
+- **Dashboard-Karte:** Zeig den Stundenplan auf deinem eigenen Dashboard in Home Assistant, für einen Tag oder die Woche, für eine Person oder für alle.
+
+### Verbessert
+
+- **Vertretung:** Eine geänderte Stunde sagt, wer wen vertritt, im Plan, in der Nachricht und am Wanddisplay.
+- **Lehrkräfte:** Neue Pläne zeigen die Lehrkräfte sofort. Ein bestehender Plan behält seine Einstellung, du findest sie unter Angaben, Sichtbarkeit und Erinnerungen.
+- **Mehrere freie Tage:** Sie sind ein Eintrag in dem Kalender, den Home Assistant aus dem Stundenplan bekommt.
+
+### Technisches
+
+- Neue Tests für Abzeichen, Schultermine, freie Tage für mehrere Kinder, den Familienkalender und die neue Karte.
+- Alle neuen Texte gibt es in neun Sprachen.
+
 ## 0.91.0-beta.5
 
 Die fünfte Vorabversion ist auf dem Handy schneller, schreibt mit, was du ins Mikrofon sprichst, und weiß, ob ihr zu Hause frei habt oder verreist seid.

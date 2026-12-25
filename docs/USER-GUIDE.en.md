@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.6 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -737,6 +737,10 @@ In **Settings**, open **Modules** and turn on **Progress and missions**. Switchi
 
 **Profile and visibility.** Choose a photo or an icon. House, leaf, mountain, star, crown and compass unlock at levels 1, 2, 5, 10, 20 and 50. Feature one earned badge. Personal achievements stay in your view. Only the voluntary comparison shows your name and goal percentage to other participating adults.
 
+**Badges.** Every badge has a picture of its own. The shape shows what it is about: tasks are round and wavy, the kitchen is a circle, pantry and shopping a crate, home a house and shared ones a hexagon. The colour shows how rare it is. **Latest badges** lists the newest ones, **Up next** those that are close. The edge fills with the progress. **All badges** shows the whole collection and what it takes. Children see their own badges in their view under **All my badges**. The start page has the **Recent achievements** widget.
+
+![Badges in the progress hub](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-badges.png)
+
 **Other goals.** Name a custom badge or replace a personal mission. The old goal ends only when the replacement is saved. Local suggestions use open tasks and account for absences. Kitchen, shopping and maintenance count household activity. Eligible records include first cooking dates for distinct recipes, days with meal plans or pantry use and recorded maintenance completions. Records must fall within the period. These goals have no room filter. A completed shopping list qualifies once per calendar day; reopening and checking the identical list again does not record a new receipt, and clearing the list preserves the recorded success. Tasks qualify on the actual completion date, or on their planned date for legacy records without a completion timestamp.
 
 **Rewards.** Type and dates describe an agreement on the current account. Both boundary dates are included. Empty dates impose no time limit. Family items do not transfer points between accounts. Profile and avatar offers grant no permissions. An administrator can assign agreed offers to linked adult accounts through unlocked user management, with or without approval. Members can request or withdraw a reward. Points are debited only on approval; administrators see the offers and requests they manage, not unrelated personal rewards or the balance. Authorised administrators can correct a balance with a recorded reason. Correct your own balance under **Settings → General → Household → Progress & Hubits**. Household backups retain requests; restoring cancels pending requests to prevent accidental repeat approval.
@@ -865,7 +869,19 @@ You already have the timetable? **⋯ → Paste a table** reads a table copied f
 
 **Single days**
 
-Tap a lesson in the week or **+ Change**: the lesson is cancelled, the room or teacher is different, the whole day is off, or something special is on, such as a day out. The usual timetable stays as it is. School and public holidays come by themselves if you like, as soon as your region is set under **Calendar**.
+Tap a lesson in the week or **+ Change**: the lesson is cancelled, the room or teacher is different, the whole day is off, or something special is on, such as a day out. The usual timetable stays as it is. If you enter another teacher for a changed lesson, it says who stands in for whom, for example “Substitute: Ms Vogel for Mr Winter”. You see that even if teachers are hidden otherwise.
+
+**Days off for several children:** A closing day or staff training often applies to all of them. Choose **Whole day off** and tap all children under **Who is it for?** When you delete it, you decide whether the day goes for one child or for all. The phone gets one message for all of them together.
+
+**Parents’ evening, school trip and project**
+
+Tap **+ Change → School date**. Enter the date, time, room and a note and choose when Alltagshub reminds you. The lessons of that day stay. With **Until** the date covers several days, such as a project week. If the lessons are cancelled, use **Special day**. For university the entry is called **Date**.
+
+![School dates above the lessons of the week](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-timetable-dates.png)
+
+**In the family calendar**
+
+Days off, tests and school dates are on the **Calendar** page as well, for everybody who may see the timetable. Homework and grades are not. A shared day off appears once with all names. Tap it to open the timetable. School and public holidays come by themselves if you like, as soon as your region is set under **Calendar**.
 
 **Tests, exams and homework**
 
@@ -886,14 +902,15 @@ A university timetable has courses instead of subjects, with the type of class, 
 
 Everything else is under **⋯ → Details, visibility and reminders**:
 
-- **What is shown:** times, rooms, teachers and breaks, each on its own.
+- **What is shown:** times, rooms, teachers and breaks, each on its own. New timetables show everything. A timetable from before 0.91.0-beta.6 keeps its setting.
+- **Calendar:** **Days off, exams and school dates in the family calendar** decides whether they are on the Calendar page.
 - **Who sees the timetable:** everybody at home or only certain people. Timetables for everybody can appear on the wall display and be provided as a calendar in Home Assistant, for example for automations. Every Home Assistant account can see that calendar.
 - **Children:** An account with the role child sees its own timetable in its view. If you allow it, the child enters cancelled lessons, homework and tests.
 - **Reminders on the phone:** the evening before with start, end and what to pack, when something changes, before tests and when the study plan has something for today.
 
 When you switch the person, the day and the part stay open. **Today** stays within reach further down the page, too.
 
-There is a **Timetable** widget for the start page. **Tomorrow at a glance** names when lessons start and what has to go into the bag.
+There is a **Timetable** widget for the start page. **Tomorrow at a glance** names when lessons start and what has to go into the bag. For your own dashboard in Home Assistant there is a **Timetable** card, see [Dashboard cards](#dashboard-cards).
 
 ![One school day on the phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-timetable-phone.png)
 
@@ -1505,7 +1522,7 @@ actions:
 2. Open your dashboard, for example Fluvy. Choose **Edit → Add card** and search for **Alltagshub**.
 3. Pick a card, title, row limit, compact layout and link. Select calendar sources, a specific shopping list or a time range where applicable.
 
-The cards refresh on opening and every minute. Use the link to edit items in Alltagshub. My tasks requires a unique linked person. The calendar uses your saved selection or up to 20 HA calendars selected in the editor. Family progress counts weekly chores. Family overview shows absences and open work without private profile information. Restricted, locked and additional personal sign-in accounts cannot load card data.
+The cards refresh on opening and every minute. Use the link to edit items in Alltagshub. My tasks requires a unique linked person. The calendar uses your saved selection or up to 20 HA calendars selected in the editor. Family progress counts weekly chores. Family overview shows absences and open work without private profile information. The timetable card shows one day or the whole week, for one person or for everybody. It only shows timetables that the signed-in account may see, and never grades. Restricted, locked and additional personal sign-in accounts cannot load card data.
 
 | Card | Type |
 |---|---|
@@ -1517,6 +1534,7 @@ The cards refresh on opening and every minute. Use the link to edit items in All
 | Pantry | `custom:alltagshub-pantry-card` |
 | Maintenance | `custom:alltagshub-maintenance-card` |
 | Family overview | `custom:alltagshub-family-card` |
+| Timetable | `custom:alltagshub-timetable-card` |
 
 ![Dashboard cards](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-dashboard-cards.png)
 

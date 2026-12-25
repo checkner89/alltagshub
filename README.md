@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.5-115e55" alt="Version 0.91.0-beta.5">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.6-115e55" alt="Version 0.91.0-beta.6">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -92,7 +92,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
 
-**Progress.** Every little task counts. Collect Hubits for finished tasks and missions, grow your everyday level and reach personal or shared weekly goals. Reward points are kept separately, so redeeming them never costs you a level. Choose Minimal, Motivation or Family Game, or switch progress off completely.
+**Progress.** Every little task counts. Collect Hubits for finished tasks and missions, grow your everyday level and reach personal or shared weekly goals. Reward points are kept separately, so redeeming them never costs you a level. 35 badges with their own pictures mark what you have done, from the first shop to 1000 tasks. Choose Minimal, Motivation or Family Game, or switch progress off completely.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Maintenance list and projects"></p>
 
@@ -156,7 +156,7 @@ What that means on a normal Tuesday:
 - **Every page your way:** rearrange the start page and every other page with "Customize page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
 - **Seasonal themes:** Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween, subtle, festive or playful with small animations.
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list, plus timetable, waste collection, devices, pantry and more if you like. Six templates to start with, and you arrange everything live by dragging. Or show only the calendar, by person or together. Six drawn landscapes or your own background pictures, photo frame, dimmer at night, child lock with a PIN.
-- **Timetable:** school and university with alternating weeks, cancelled lessons, tests and exams, a study plan and grades. In the evening it reminds you what has to go into the bag.
+- **Timetable:** school and university with alternating weeks, cancelled lessons, tests and exams, a study plan and grades. Parents’ evenings, school trips and closing days for several children are in the family calendar too. In the evening it reminds you what has to go into the bag.
 - **Home office & time off:** usual days or new every week. Laundry and parcels then go to whoever works from home, and the other tasks even it out. For time off you say whether you are at home or away.
 - **Dictation:** just say "milk and bread" or "dentist tomorrow at 3 pm", on your phone and on the wall display. Alltagshub uses the speech recognition you have set up in Home Assistant.
 - **Fair chores:** schedule tasks every other day or every other week and preview upcoming dates or periods. Recurring tasks are shared by availability, absences and a weekly time budget. Plan absences for one person or the whole household, preview rescheduling and decide what happens to overdue recurring tasks. Tasks like changing a filter can repeat a set time after they were last done.
@@ -173,7 +173,7 @@ What that means on a normal Tuesday:
 
 - **Plan tasks** brings together the inbox, assignments, approvals, bundles, attachments and on-demand status sync with HA to-do lists. Time windows account for calendar conflicts.
 - **Family circles** separate contacts, messages and encrypted files. Grant temporary access or set up a child display with a wake-up clock and routines.
-- Eight cards with visual editors bring your tasks, family calendar, meal plan, shopping list, family progress, pantry, maintenance and family overview to your HA dashboard.
+- Nine cards with visual editors bring your tasks, family calendar, meal plan, shopping list, family progress, pantry, maintenance, timetable and family overview to your HA dashboard.
 - `todo.alltagshub_einkaufsliste` and `todo.alltagshub_aufgaben`: shopping list and this week's chores as native to-do lists, for the built-in to-do card, Assist and AI agents. New entries on either list land in Alltagshub.
 - `calendar.alltagshub_haushaltsplan` and `calendar.alltagshub_essensplan` for any calendar card.
 - **Assist answers out of the box:** “What's for dinner today?”, “What does Mia have to do today?”, “What's on the shopping list?”, “Take out the trash is done”. In German too.

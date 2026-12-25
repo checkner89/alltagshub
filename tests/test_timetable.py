@@ -94,6 +94,12 @@ class Changes(Base):
         row=self.day('2027-01-13')['items'][0]; self.assertEqual((len(self.plan['changes']),row['name'],row['room']),(3,'Kunst',''))
         self.do('timetable_change_delete',change_id=self.plan['changes'][-1]['id']); self.assertEqual(self.day('2027-01-13')['items'][0]['name'],'Mathe')
 
+    def test_who_stands_in_for_whom(self):
+        self.do('timetable_change',change={'date':'2027-01-13','kind':'changed','slot':'g1','teacher':'Herr Kunz'}); self.do('timetable_change',change={'date':'2027-01-13','kind':'changed','slot':'g2','teacher':'Herr Kunz'})
+        self.do('timetable_change',change={'date':'2027-01-14','kind':'changed','slot':'g3','teacher':'Frau Berg','room':'7'})
+        self.assertEqual([(x['teacher'],x['cover'],x['instead']) for x in self.day('2027-01-13')['items'][:2]],[('Herr Kunz','Herr Kunz','Frau Berg'),('Herr Kunz','Herr Kunz','')])
+        self.assertEqual([(x['cover'],x['instead']) for x in self.day('2027-01-14')['items'] if x['slot']=='g3'],[('','')])
+
     def test_a_whole_day_and_an_event(self):
         self.do('timetable_change',change={'date':'2027-01-13','until':'2027-01-14','kind':'free','title':'Lehrerausflug'})
         self.do('timetable_change',change={'date':'2027-01-20','kind':'event','title':'Wandertag','start':'08:30','end':'12:00','bring':'Trinkflasche'})
@@ -109,6 +115,65 @@ class Changes(Base):
     def test_old_changes_are_tidied_up(self):
         self.do('timetable_change',change={'date':'2027-01-13','kind':'free'})
         self.do('timetable_change',now=NOW+timedelta(days=90),change={'date':'2027-04-20','kind':'free'}); self.assertEqual([x['date'] for x in self.plan['changes']],['2027-04-20'])
+
+
+class SchoolDates(Base):
+    EVENING={'kind':'parents','date':'2027-01-20','start':'19:00','end':'20:30','room':'Aula','note':'Wahl','ahead':3}
+    def test_a_school_date_stands_beside_the_lessons(self):
+        before=self.day('2027-01-20'); self.do('timetable_work',work=self.EVENING); found=self.plan['work'][-1]
+        self.assertEqual((found['kind'],found['title'],found['until'],found['room']),('parents','','','Aula')); self.assertEqual(self.day('2027-01-20'),before)
+        with self.assertRaises(ValueError): self.do('timetable_work',work={**self.EVENING,'kind':'other'})
+        with self.assertRaises(ValueError): self.do('timetable_work',work={**self.EVENING,'end':'18:00'})
+
+    def test_several_days_only_for_school_dates(self):
+        self.do('timetable_work',work={'kind':'project','title':'Zirkus','date':'2027-01-20','until':'2027-01-22'}); self.assertEqual(self.plan['work'][-1]['until'],'2027-01-22')
+        self.do('timetable_work',work={'kind':'exam','title':'X','date':'2027-01-20','until':'2027-01-22'}); self.assertEqual(self.plan['work'][-1]['until'],'')
+        for until in ('2027-01-19','2029-01-01'):
+            with self.assertRaises(ValueError,msg=until): self.do('timetable_work',work={'kind':'trip','date':'2027-01-20','until':until})
+
+    def test_the_calendar_shows_them_as_one_entry(self):
+        self.do('timetable_work',work=self.EVENING); self.do('timetable_work',work={'kind':'project','title':'Zirkus','date':'2027-01-20','until':'2027-01-22','start':'08:00'}); self.do('timetable_change',change={'date':'2027-01-21','until':'2027-01-22','kind':'free','title':'Fortbildung'})
+        found=[x for x in m.events(self.plan,date(2027,1,21),date(2027,1,23)) if x.get('until')]
+        self.assertEqual([(x['summary'],x['date'].isoformat(),x['until'].isoformat(),x.get('off',False)) for x in found],[('Zirkus','2027-01-20','2027-01-22',False),('Fortbildung','2027-01-21','2027-01-22',True)])
+        self.assertEqual([(x['work'],x['start']) for x in m.events(self.plan,date(2027,1,20),date(2027,1,21)) if x.get('work')=='parents'],[('parents','19:00')])
+
+    def test_they_go_away_after_a_while_and_survive_a_backup(self):
+        self.do('timetable_work',work=self.EVENING); again=m.restore(json.loads(json.dumps(self.data['timetables'])))[0]; self.assertEqual([x['kind'] for x in again['work']],['parents'])
+        # A backup from before had no last day.
+        old=json.loads(json.dumps(self.data['timetables'])); del old[0]['work'][0]['until']; self.assertEqual(m.restore(old)[0]['work'][0]['until'],'')
+        m.prune(self.plan,date(2027,3,20)); self.assertEqual(len(self.plan['work']),1); m.prune(self.plan,date(2027,3,22)); self.assertEqual(self.plan['work'],[])
+
+
+class Together(Base):
+    """One day off for several children."""
+    def setUp(self):
+        super().setUp(); self.other=self.do('timetable_add',id=None,person='sam',name='Klasse 1',start='2027-01-04',rotation=2,anchor='2027-01-11',grid=GRID,subjects=SUBJECTS,cells=CELLS)
+    def rows(self): return [[(x['title'],x['date'],x['until']) for x in y['changes']] for y in self.data['timetables']]
+    def off(self,plans,change_id=None,**fields): self.do('timetable_change',plans=plans,**({'change_id':change_id} if change_id else {}),change={'date':'2027-01-25','kind':'free','title':'Fortbildung',**fields})
+    def test_one_entry_for_both_and_one_change_for_both(self):
+        self.off([self.id,self.other]); self.assertEqual(self.rows(),[[('Fortbildung','2027-01-25','')]]*2)
+        self.off([self.id,self.other],self.plan['changes'][0]['id'],date='2027-01-26',until='2027-01-27'); self.assertEqual(self.rows(),[[('Fortbildung','2027-01-26','2027-01-27')]]*2)
+        self.off([self.id],self.plan['changes'][0]['id'],date='2027-01-26'); self.assertEqual(self.rows(),[[('Fortbildung','2027-01-26','')],[]]); self.assertEqual(self.plan['changes'][0]['group'],'')
+        self.off([self.id,self.other],self.plan['changes'][0]['id']); self.assertEqual([len(x) for x in self.rows()],[1,1])
+
+    def test_deleting_for_one_or_for_all(self):
+        self.off([self.id,self.other]); self.do('timetable_change_delete',change_id=self.plan['changes'][0]['id']); self.assertEqual([len(x) for x in self.rows()],[0,1])
+        self.do('timetable_change_delete',id=self.other,change_id=self.data['timetables'][1]['changes'][0]['id']); self.off([self.id,self.other]); self.do('timetable_change_delete',change_id=self.plan['changes'][0]['id'],all=True); self.assertEqual(self.rows(),[[],[]])
+
+    def test_only_plans_the_person_may_see(self):
+        self.do('timetable_edit',id=self.other,version=self.data['timetables'][1]['version'],audience='people',viewers=[])
+        with self.assertRaises(ValueError): self.do('timetable_change',who='mia',plans=[self.id,self.other],change={'date':'2027-01-25','kind':'free'})
+        with self.assertRaises(ValueError): self.off([self.other])
+        self.assertEqual(self.rows(),[[],[]])
+
+    def test_a_child_changes_only_its_own_plan(self):
+        self.edit(self_edit=True); self.off([self.id,self.other]); self.do('timetable_change',child=True,who='mia',plans=[self.id,self.other],change_id=self.plan['changes'][0]['id'],change={'date':'2027-01-25','kind':'free','title':'Neu'})
+        self.assertEqual(self.rows(),[[('Neu','2027-01-25','')],[('Fortbildung','2027-01-25','')]])
+        self.do('timetable_change_delete',child=True,who='mia',change_id=self.plan['changes'][0]['id'],all=True); self.assertEqual([len(x) for x in self.rows()],[0,1])
+
+    def test_one_message_for_both(self):
+        for x in list(self.data['timetables']): self.do('timetable_edit',id=x['id'],version=x['version'],remind={'on':False,'time':'18:00','when':'always','changes':True,'people':['sam']})
+        self.off([self.id,self.other]); jobs=m.notices(self.data,at('2027-01-12T09:00'),{'sam':'phone_sam'}); self.assertEqual([(x['name'],x['kind']) for x in jobs],[('Mia, Sam','free')])
 
 
 class FreeDays(Base):
@@ -217,6 +282,11 @@ class Messages(Base):
         self.do('timetable_change',change={'date':'2027-01-14','kind':'cancelled','slot':'g3'}); jobs=self.tick('2027-01-13T09:00')
         self.assertEqual([x['service'] for x in jobs],['phone_sam']); self.assertIn('Cancelled: Mathe',self.say(jobs[0])[1]); self.assertEqual(self.tick('2027-01-13T09:01'),[])
         self.edit(remind={**self.plan['remind'],'when':'changes'}); found=self.tick('2027-01-13T18:00'); self.assertEqual((len(found),self.say(found[0])[1]),(2,'No school'))
+
+    def test_a_message_names_who_stands_in_and_where_the_evening_is(self):
+        self.edit(remind={**self.plan['remind'],'work':True}); self.do('timetable_change',change={'date':'2027-01-13','kind':'changed','slot':'g1','teacher':'Herr Kunz'})
+        self.assertIn('Substitute: Herr Kunz for Frau Berg',self.say(self.tick('2027-01-12T09:00')[0])[1])
+        self.do('timetable_work',work=SchoolDates.EVENING); told=[self.say(x) for x in self.tick('2027-01-17T18:00') if x['type']=='work']; self.assertEqual(len(told),2); self.assertIn('Parents’ evening',told[0][1]); self.assertIn('19:00. Aula. Wahl',told[0][1])
 
     def test_who_may_not_see_the_plan_hears_nothing(self):
         self.edit(audience='people',viewers=['sam']); self.assertEqual([x['service'] for x in self.tick('2027-01-12T18:00')],['phone_sam'])

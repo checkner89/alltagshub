@@ -37,7 +37,7 @@ class DashboardCardTests(unittest.TestCase):
     def view(self, views, person="a"):
         return card_data(self.data, self.today, person, views, ["calendar.home"])
 
-    def test_eight_cards_and_private_fields(self):
+    def test_all_cards_and_private_fields(self):
         result = self.view(sorted(VIEWS))
         self.assertNotIn("secret", str(result))
         self.assertEqual(result["progress"], {"total": 2, "done": 1})
@@ -60,9 +60,31 @@ class DashboardCardTests(unittest.TestCase):
         views = ["meals", "shopping", "pantry", "maintenance"]
         self.data["settings"].update({x+"_enabled": False for x in views})
         self.assertEqual(self.view(views), {"today": "2026-12-18"})
-        for invalid in [None, [], ["finance"], "tasks", ["tasks"]*9, [{}]]:
+        for invalid in [None, [], ["finance"], "tasks", ["tasks"]*10, [{}]]:
             with self.assertRaises(ValueError):
                 self.view(invalid)
+
+    def test_timetables_only_for_those_who_may_see_them(self):
+        import json, os
+        from card_tests import timetable
+        sys.path.insert(0, str(Path(__file__).parent))
+        from timetable_example import NOW, build
+        def cards(lang, person="p", user="u-p"):
+            data = {**build(lang == "de", timetable, True), "people": [{"id": "p", "name": "Alex"}, {"id": "m", "name": "Mila"}],
+                    "settings": {"timetable_enabled": True}}
+            data["timetables"][1].update(audience="people", viewers=[])
+            return card_data(data, NOW.date(), person, ["timetable"], [], user)["timetable"]
+        made = json.loads(json.dumps({lang: cards(lang) for lang in ("de", "en")}))
+        path = Path(__file__).parent / "fixtures" / "timetable-cards.json"
+        if os.environ.get("ALLTAGSHUB_EXAMPLE") == "1":
+            path.write_text(json.dumps(made, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n", encoding="utf8")
+        self.assertEqual(json.loads(path.read_text(encoding="utf8")), made)
+        self.assertEqual([x["name"] for x in made["en"]], ["Mila", "Alex"])
+        self.assertEqual([x["name"] for x in cards("en", "x", "u-x")], ["Mila"])
+        self.assertNotIn("grade", str(made))
+        self.assertNotIn("timetable", self.view(["timetable"]))
+        day = next(x for x in made["en"][0]["days"] if x["date"] == "2027-01-13")
+        self.assertEqual([(x["cover"], x["instead"]) for x in day["items"] if x["cover"]], [("Frau Vogel", "Herr Winter")])
 
     def test_restricted_users_have_no_dashboard_endpoint(self):
         for role in ["guest", "child", "display", "kiosk", "blocked"]:

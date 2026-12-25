@@ -2,6 +2,33 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.6
+
+The sixth pre-release brings badges with their own pictures, and a timetable that knows parents’ evenings, closing days and substitutes.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5 and your timetables stay as they are. But saving the general settings there loses time off at home, as with the last pre-release.
+
+### New
+
+- **Badges:** Every badge now has its own picture. The shape shows what it is about, the colour how rare it is. You see the latest ones and those that are close, and children see theirs in their view.
+- **Timetable:** Enter parents’ evenings, school trips and projects with time, room, note and reminder, for several days too. The lessons of the day stay.
+- **Days off for several children:** Enter a closing day once and tap everybody it is for. You get one message for all of them.
+- **Calendar:** Days off, tests and school dates of the timetable are in the family calendar. You can switch that off for each timetable.
+- **Dashboard card:** Show the timetable on your own Home Assistant dashboard, for one day or the week, for one person or for all.
+
+### Improved
+
+- **Substitutes:** A changed lesson says who stands in for whom, in the plan, in the message and on the wall display.
+- **Teachers:** New timetables show teachers right away. An existing one keeps its setting, you find it under Details, visibility and reminders.
+- **Several days off:** They are one entry in the calendar that Home Assistant gets from the timetable.
+
+### Under the hood
+
+- New tests for badges, school dates, days off for several children, the family calendar and the new card.
+- All new texts are available in nine languages.
+
 ## 0.91.0-beta.5
 
 The fifth pre-release is quicker on phones, takes what you say by microphone and knows whether you are off at home or away.

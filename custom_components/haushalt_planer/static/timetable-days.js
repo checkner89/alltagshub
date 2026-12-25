@@ -18,9 +18,9 @@ export function dayView(plan,day,free=null){
  const wd=weekday(day),subjects=new Map(plan.subjects.map(x=>[x.id,x])),changes=new Map(plan.changes.filter(x=>!WHOLE.includes(x.kind)&&x.date===day).map(x=>[x.slot,x])),cells=new Map(plan.days.includes(wd)?plan.cells.filter(x=>x.day===wd&&(x.week===-1||x.week===out.week)).map(x=>[x.slot,x]):[]);
  for(const slot of plan.grid){
   const cell=cells.get(slot.id),change=changes.get(slot.id);if(slot.kind!=='lesson'||!cell&&(!change||change.kind==='cancelled'))continue;
-  const swap=change?.kind==='changed'?change:null,subject=subjects.get(swap?.subject||cell?.subject||'')||{},usual=cell&&!(swap?.subject&&swap.subject!==cell.subject)?cell:null;
+  const swap=change?.kind==='changed'?change:null,regular=cell?cell.teacher||subjects.get(cell.subject)?.teacher||'':'',cover=swap?.teacher&&swap.teacher!==regular?swap.teacher:'',subject=subjects.get(swap?.subject||cell?.subject||'')||{},usual=cell&&!(swap?.subject&&swap.subject!==cell.subject)?cell:null;
   out.items.push({slot:slot.id,start:cell?.start||slot.start,end:cell?.end||slot.end,subject:subject.id||'',name:swap?.title||subject.name||'',short:swap?.title?'':subject.short||'',color:subject.color||'slate',
-   room:swap?.room||usual?.room||subject.room||'',teacher:swap?.teacher||usual?.teacher||subject.teacher||'',note:change?.note||usual?.note||'',bring:swap?.bring||subject.bring||'',type:usual?.type||'',link:swap?.title?'':subject.link||'',state:change?.kind==='cancelled'?'cancelled':swap?'changed':''});
+   room:swap?.room||usual?.room||subject.room||'',teacher:swap?.teacher||usual?.teacher||subject.teacher||'',cover,instead:cover?regular:'',note:change?.note||usual?.note||'',bring:swap?.bring||subject.bring||'',type:usual?.type||'',link:swap?.title?'':subject.link||'',state:change?.kind==='cancelled'?'cancelled':swap?'changed':''});
   if(change)out.changed=true;
  }
  const active=out.items.filter(x=>x.state!=='cancelled');
@@ -32,7 +32,7 @@ export function dayView(plan,day,free=null){
 /** The same lesson twice in a row is shown as one block. Breaks and changes keep them apart. */
 export function blocks(plan,view){
  const out=[],index=new Map(plan.grid.map((x,i)=>[x.id,i]));
- for(const x of view.items){const last=out.at(-1);if(last&&index.get(x.slot)===index.get(last.slots.at(-1))+1&&['subject','name','room','teacher','note','type','state'].every(k=>last[k]===x[k])){last.slots.push(x.slot);last.end=x.end}else out.push({...x,slots:[x.slot]})}
+ for(const x of view.items){const last=out.at(-1);if(last&&index.get(x.slot)===index.get(last.slots.at(-1))+1&&['subject','name','room','teacher','instead','note','type','state'].every(k=>last[k]===x[k])){last.slots.push(x.slot);last.end=x.end}else out.push({...x,slots:[x.slot]})}
  return out;
 }
 /** Today while school is still on, otherwise the next day something happens. */
@@ -95,12 +95,18 @@ export function readTable(text){
 // ---- exams, homework and the study plan -----------------------------------------------------------------------------
 export const daysTo=(day,today)=>Math.round((noon(day)-noon(today))/DAY);
 export const EXAM_KINDS=['exam','test','oral','talk'];
-/** Homework waits until somebody ticks it off, an exam is simply over. */
-export const isDone=(x,today)=>x.done||x.date<today&&EXAM_KINDS.includes(x.kind);
+/** School dates stand beside the lessons and may last several days. */
+export const DATE_KINDS=['parents','trip','project','other'];
+export const lastDay=x=>x.until||x.date;
+export const onDay=(x,day)=>x.date<=day&&day<=lastDay(x);
+/** Homework waits until somebody ticks it off, an exam or a school date is simply over. */
+export const isDone=(x,today)=>x.done||lastDay(x)<today&&(EXAM_KINDS.includes(x.kind)||x.kind!=='other'&&DATE_KINDS.includes(x.kind));
+/** Exams and school dates of one day. Homework is not tied to an hour, so it stays in its own list. */
+export const datesOn=(plan,day)=>(plan.work||[]).filter(x=>!x.done&&x.kind!=='homework'&&onDay(x,day)).sort((a,b)=>a.start.localeCompare(b.start));
 /** What is still open, what is to be studied today and what is behind. */
 export function agenda(plan,today){
  const open=(plan.work||[]).filter(x=>!isDone(x,today)).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
- return {open,late:open.filter(x=>x.date<today),next:open.filter(x=>x.date>=today),study:open.filter(x=>x.date>=today).flatMap(x=>x.steps.filter(s=>s.date<=today&&!s.done).map(s=>({work:x,step:s}))),done:(plan.work||[]).filter(x=>isDone(x,today)).sort((a,b)=>b.date.localeCompare(a.date))};
+ return {open,late:open.filter(x=>lastDay(x)<today),next:open.filter(x=>lastDay(x)>=today),study:open.filter(x=>x.date>=today).flatMap(x=>x.steps.filter(s=>s.date<=today&&!s.done).map(s=>({work:x,step:s}))),done:(plan.work||[]).filter(x=>isDone(x,today)).sort((a,b)=>b.date.localeCompare(a.date))};
 }
 /** Spreads the topics evenly over the chosen days before the exam. The last one can be kept free to repeat everything. */
 export function studyPlan({topics,from,exam,days=[0,1,2,3,4,5,6],minutes:each=30,repeat=''}){

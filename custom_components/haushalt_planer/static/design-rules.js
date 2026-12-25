@@ -1293,6 +1293,27 @@ li+li{border-top:1px solid var(--divider-color,color-mix(in srgb,currentColor 14
 li:first-child{padding-top:0}li:last-child{padding-bottom:0}
 .compact li{padding-block:5px}
 small,p{font-size:13px;font-weight:400;color:var(--secondary-text-color,inherit);margin:0}
+:host [data-color=sage]{--tt:#2f7d6b}:host [data-color=ocean]{--tt:#2f6fb3}:host [data-color=sky]{--tt:#3fa0c8}:host [data-color=violet]{--tt:#7a5cc0}:host [data-color=rose]{--tt:#cc5c92}:host [data-color=red]{--tt:#c4493d}:host [data-color=orange]{--tt:#d9772b}:host [data-color=amber]{--tt:#c9a01e}:host [data-color=lime]{--tt:#7fa32c}:host [data-color=teal]{--tt:#1f9494}:host [data-color=brown]{--tt:#8a6242}
+h3{margin:0;font-size:15px;font-weight:600}
+.plan{display:grid;gap:8px}.plan+.plan{padding-top:12px;border-top:1px solid var(--divider-color,color-mix(in srgb,currentColor 14%,transparent))}
+li.lesson{grid-template-columns:48px minmax(0,1fr);gap:10px;padding-block:7px}
+li.lesson>time{font-weight:600;font-variant-numeric:tabular-nums}
+li.lesson>time.none::before{content:'';display:block;width:12px;height:12px;margin-top:5px;border-radius:4px;background:var(--tt,#6b7280)}
+li.lesson>span{display:grid;gap:2px}li.lesson strong{font-size:13px;font-weight:600}
+li.lesson.off>span>span{text-decoration:line-through}
+.scroll{overflow-x:auto;container-type:inline-size}
+table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:13px}
+th,td{padding:0;text-align:start;vertical-align:top;height:1px}
+thead th{padding:2px;font-weight:500;text-align:center;color:var(--secondary-text-color,inherit)}thead th small{display:block;font-size:15px;font-weight:600;color:var(--primary-text-color,inherit)}
+tbody th,thead td{width:46px}tbody th{padding-top:6px;font-size:12px;font-weight:500;color:var(--secondary-text-color,inherit);font-variant-numeric:tabular-nums}
+.cell{display:grid;align-content:start;gap:1px;height:100%;min-height:36px;padding:6px;border:1px solid var(--divider-color,color-mix(in srgb,currentColor 14%,transparent));border-radius:8px;line-height:1.25;hyphens:auto}
+.cell+.cell{margin-top:3px}
+.cell.lesson{border-color:transparent;background:color-mix(in srgb,var(--tt) 18%,transparent);font-weight:600}
+.cell.lesson small{font-size:12px;color:inherit;opacity:.8}
+.cell.new{border-color:var(--tt)}.cell.off{background:none;border:1px dashed currentColor;text-decoration:line-through}
+.cell.whole{align-content:center;text-align:center;color:var(--secondary-text-color,inherit)}
+@container (max-width:360px){tbody th,thead td{width:36px}.cell{padding:6px 3px;hyphens:none}.cell.lesson{text-align:center}.cell.lesson small{display:none}.cell.whole{writing-mode:vertical-rl;place-content:center}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 progress{width:100%;height:10px;accent-color:var(--primary-color)}
 a{display:flex;align-items:center;min-height:44px;margin-top:auto;color:var(--primary-color);font-weight:600;text-underline-offset:3px}
 label,legend{display:grid;gap:6px;min-height:44px;font-size:13px;font-weight:600;margin-block:8px}
@@ -1382,7 +1403,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0-beta.5 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0-beta.6 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1514,11 +1535,6 @@ export const SETTINGS_CSS = String.raw`
  :host main .wall-profile-tabs button:not(#x){padding-inline:8px;min-width:0;font-size:13px}
 }
 :host main :is(.studio-eye,.studio-step,.studio-gear,.studio-remove,.wall-profile-order button,.page-studio-customize):not(#x):not(#y){box-sizing:border-box;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important}
-:host main .milestone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;list-style:none;padding:0;margin:0 0 12px}
-:host main .milestone-grid li{display:flex;align-items:start;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere}
-:host main .milestone-grid li>div{display:grid;gap:4px;min-width:0}
-:host main .milestone-mark{box-sizing:border-box;flex:0 0 24px;height:24px;border:1px solid var(--muted);border-radius:50%;display:grid;place-items:center}
-:host main .milestone-mark[data-earned=true]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 :host main .catalog-row:has(>.actual-button){display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 :host main .catalog-row:has(>.actual-button) .catalog-main{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
 :host main .catalog-row>.actual-button:not(#x):not(#y){width:auto!important;max-width:100%;white-space:normal;flex:none;margin-inline-start:auto}
@@ -1540,7 +1556,26 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0-beta.5: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0-beta.6: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
+export const BADGE_CSS=String.raw`
+:host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
+:host .hub-badge text{font-variant-numeric:tabular-nums}
+:host .hub-badge-field{fill:var(--soft)}
+:host .hub-badge-edge{fill:none;stroke:var(--line);stroke-width:3}
+:host .hub-badge-way{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+:host .hub-badge-ghost{color:var(--muted);opacity:.6}
+:host .hub-badge-box{display:block;flex:none}
+:host .progress-feedback.has-badge{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px}
+:host .progress-feedback .hub-badge{width:52px;height:52px}
+@media(prefers-reduced-motion:no-preference){:host .progress-feedback .hub-badge{animation:hub-badge-in .5s cubic-bezier(.2,1.4,.4,1) both}}
+@keyframes hub-badge-in{from{transform:scale(.4) rotate(-18deg);opacity:0}}
+:host .child-dashboard .child-achievements:not(#x){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;margin:8px 0 0;max-width:440px;min-width:0}
+:host .child-dashboard .child-more-badges:not(#x){margin:4px 0 0;padding:0;border:0;background:transparent;color:inherit}
+:host .child-dashboard .child-progress .child-more-badges:not(#x#y)>summary:not(#x#y){display:flex;align-items:center;min-height:44px;padding:0;font-size:15px;font-weight:600;color:inherit;cursor:pointer}
+:host .child-dashboard .child-badge{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+:host .child-dashboard .child-badge small:not(#x){line-height:1.25}
+:host .child-dashboard .child-badge .hub-badge{width:60px;height:60px}`;
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -1678,12 +1713,20 @@ export const POLISH088_CSS=String.raw`
 :host main .progress-columns>section>p:not(#x#y){margin:0;color:var(--muted);font-size:var(--fs-body)}
 :host main .progress-columns [data-mission-editor]>summary:not(#x#y){min-height:44px;display:flex;align-items:center;font-size:var(--fs-body);font-weight:600}
 :host main .progress-milestones .pd-list>details:last-child:not(#x#y){border-bottom:0}
-:host main .achievement-chip:not(#x#y){display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-size:var(--fs-label);font-weight:600}
-:host main .milestone-grid:not(#x#y){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin:0;padding:0;list-style:none}
+:host main :is(.badge-shelf,.milestone-grid):not(#x#y){list-style:none;margin:0;padding:0}
+:host main .badge-shelf:not(#x#y){display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:16px 8px}
+:host main .badge-shelf>li:not(#x#y){display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;margin:0;padding:0;border:0;background:transparent;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+:host main .badge-shelf strong:not(#x#y){font-size:var(--fs-label,13px);font-weight:600;line-height:1.3;color:var(--ink)}
+:host main .badge-shelf small:not(#x#y){font-size:var(--fs-caption,13px);line-height:1.3;color:var(--muted)}
+:host main .badge-heading:not(#x#y){margin:8px 0 0;font-size:var(--fs-label,13px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
+:host main .milestone-grid:not(#x#y){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
 :host main .milestone-grid>li:not(#x#y){display:flex;align-items:center;gap:12px;min-width:0;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-:host main .milestone-grid>li>div{display:grid;gap:2px;min-width:0}
-:host main .milestone-mark:not(#x#y){display:grid;place-items:center;flex:none;width:36px;height:36px;border:2px dashed var(--line-strong);border-radius:999px;background:transparent;color:var(--onaccent);font-weight:800}
-:host main .milestone-mark[data-earned=true]:not(#x#y){border:0;background:var(--accent)}
+:host main .milestone-grid>li>div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+:host main .milestone-grid .hub-badge{width:56px;height:56px}
+:host main .progress-detail>.pd-head .hub-badge{width:56px;height:56px}
+:host main .progress-detail .pd-head>div:not(#x#y){display:grid;gap:2px;min-width:0}
+:host main .progress-detail .pd-head>div>h2:not(#x#y){margin:0}
+:host main .progress-detail>.pd-head .badge-featured:not(#x#y){color:var(--muted);font-size:var(--fs-caption,13px)}
 :host main .progress-history:not(#x#y){display:grid;gap:12px;padding:16px}
 :host main .progress-history-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 :host main .progress-history-head h2{margin:0}
@@ -2278,7 +2321,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0-beta.5: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0-beta.6: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2794,7 +2837,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0-beta.5 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0-beta.6 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -3261,7 +3304,7 @@ export const ROOM_CSS=String.raw`
 :host main .tt-table .tt-cell:not(#x#y){display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;box-sizing:border-box;width:100%;min-width:0;height:100%;min-height:58px;margin:0;padding:8px;border:1px solid transparent;border-radius:10px;background:color-mix(in srgb,var(--tt) 18%,var(--surface));color:var(--ink);font-weight:400;line-height:1.25;text-align:start;box-shadow:none;white-space:normal}
 :host main .tt-table .tt-cell[disabled]:not(#x#y){opacity:1;cursor:default}
 :host main .tt-table .tt-cell strong{max-width:100%;font-size:14px;font-weight:600;overflow-wrap:anywhere;hyphens:auto}
-:host main .tt-table .tt-cell small{max-width:100%;color:var(--ink);opacity:.8;font-size:12px;overflow-wrap:anywhere}
+:host main .tt-table .tt-cell small{max-width:100%;color:var(--ink);opacity:.8;font-size:12px;overflow-wrap:anywhere;hyphens:auto}
 :host main .tt-table .tt-cell.is-free:not(#x#y){background:transparent;border:1px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
 :host main .tt-table .tt-cell.is-changed:not(#x#y){border-color:var(--tt)}
 :host main .tt-table .tt-cell.is-cancelled:not(#x#y){background:transparent;border:1px dashed var(--muted);color:var(--muted)}
@@ -3293,6 +3336,13 @@ export const ROOM_CSS=String.raw`
 :host .tt-lesson.is-now+.tt-lesson:not(#x#y){border-top-color:transparent}
 :host .wall:is([data-wall-eink=true],[data-wall-contrast=true]) .tt-lesson.is-now:not(#x#y){background:none;outline:2px solid #000;outline-offset:-1px}
 :host main .tt-lesson>.tt-open:not(#x#y){position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:none}
+:host .tt-dates:is(ul):not(#x#y){margin:0 0 4px;padding:0 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+:host .tt-lesson .tt-cover:not(#x#y){color:var(--ink)}
+:host main .tt-table .tt-dates td:not(#x#y){height:auto}
+:host main .tt-table .tt-date:not(#x#y){height:auto;min-height:44px;padding-inline:7px;border:1px solid color-mix(in srgb,var(--tt) 45%,transparent);background:var(--surface)}
+:host main .tt-table .tt-date strong:not(#x#y){font-size:13px;letter-spacing:-.01em}
+:host main .calendar-plan-event.is-school:not(#x#y){border-style:dashed}
+:host main .calendar-plan-event.is-off:not(#x#y){background:color-mix(in srgb,#2f855a 13%,var(--surface));border-color:transparent}
 :host main .tt-lesson:has(>.tt-open)::after{content:'';flex:none;align-self:center;width:8px;height:8px;margin-inline:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg)}
 :host .tt-more:not(#x#y){padding:8px 0;color:var(--muted);font-size:14px}
 :host :is(.tt-rest,.tt-note,.tt-event):not(#x#y){margin:0;padding:8px 0;color:var(--muted);font-size:15px;line-height:1.4;overflow-wrap:anywhere}
@@ -3353,6 +3403,9 @@ export const ROOM_CSS=String.raw`
  :host main .tt-table :is(thead td,th[scope=row]):not(#x#y){width:44px}
  :host main .tt-table thead th:not(#x#y){padding-inline:0}
  :host main .tt-table .tt-cell:not(#x#y){min-height:52px;padding:6px 5px}
+ :host main .tt-table .tt-cell small{letter-spacing:-.01em}
+ :host main .tt-table .tt-date strong:not(#x#y){font-size:12px}
+ :host main .tt-table .tt-dates th:not(#x#y){font-size:12px;letter-spacing:-.01em}
  :host main .tt-table :is(.tt-end,.tt-kind){display:none}
  :host main .tt-table .tt-flag{font-size:11px;overflow-wrap:anywhere}
  :host main .tt-table .tt-break th>span{display:none}

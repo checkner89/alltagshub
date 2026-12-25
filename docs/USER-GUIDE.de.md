@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.5 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.6 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -737,6 +737,10 @@ Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Fortschri
 
 **Profil und Sichtbarkeit.** Wähle ein Foto oder ein Symbol. Ab den Stufen 1, 2, 5, 10, 20 und 50 sind Haus, Blatt, Berg, Stern, Krone und Kompass verfügbar. Wähle ein erreichtes Abzeichen für dein Profil. Daten zu persönlichen Erfolgen bleiben in deiner Ansicht. Nur der freiwillige Vergleich zeigt anderen teilnehmenden Erwachsenen deinen Namen und den Zielanteil.
 
+**Abzeichen.** Jedes Abzeichen hat ein eigenes Bild. Die Form zeigt, worum es geht: Aufgaben sind rund und gewellt, Küche ist ein Kreis, Vorrat und Einkauf eine Kiste, Zuhause ein Haus und Gemeinsames ein Sechseck. Die Farbe zeigt, wie selten es ist. Unter **Zuletzt erreicht** stehen die neuesten Abzeichen, unter **Als Nächstes** die, bei denen nicht mehr viel fehlt. Der Rand füllt sich mit dem Fortschritt. **Alle Abzeichen** zeigt die ganze Sammlung und was dafür nötig ist. Kinder sehen ihre eigenen Abzeichen in ihrer Ansicht unter **Alle meine Abzeichen**. Für die Startseite gibt es das Widget **Letzte Erfolge**.
+
+![Abzeichen im Fortschritt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-badges.png)
+
 **Weitere Ziele.** Du kannst ein eigenes Abzeichen benennen und eine laufende persönliche Mission ersetzen. Das alte Ziel endet erst, wenn das neue gespeichert ist. Lokale Vorschläge verwenden offene Aufgaben und berücksichtigen Abwesenheiten. Für Küche, Einkauf und Wartung zählt der gemeinsame Haushalt. Es zählen Erstkochdaten unterschiedlicher Rezepte, Kalendertage mit Essensplan oder Vorratsverbrauch und erfasste Wartungsabschlüsse. Eine vollständig abgehakte Einkaufsliste zählt pro Kalendertag höchstens einmal. Erneutes Öffnen und Abhaken derselben Liste erzeugt keinen weiteren Eintrag; das anschließende Leeren entfernt den Erfolg nicht. Aufgaben zählen am tatsächlichen Abschlusstag, bei Altdaten ohne Abschlussdatum am geplanten Tag. Die Daten müssen im Zeitraum liegen. Diese Ziele haben keinen Raumfilter.
 
 **Belohnungskatalog.** Typ und Zeitraum beschreiben eine Vereinbarung auf dem jeweiligen Konto. Anfangs- und Enddatum zählen mit. Ohne Datum gilt keine zeitliche Grenze. Einträge der Art Familie übertragen keine Punkte zwischen Konten. Profil- und Avatarangebote schalten keine Rechte frei. In der entsperrten Benutzerverwaltung können Admins einem verknüpften Erwachsenenkonto gemeinsam vereinbarte Angebote mit oder ohne Freigabe zuweisen. Bei einer Freigabe wählt das Mitglied Anfragen oder Zurückziehen. Die Punkte werden erst bei Genehmigung abgezogen. Admins sehen dabei lediglich ihre verwalteten Angebote und Anfragen, nicht den übrigen persönlichen Shop oder das Guthaben. Berechtigte Admins können das Guthaben mit Begründung korrigieren. Das eigene Guthaben korrigierst du unter **Einstellungen → Allgemein → Haushalt → Fortschritt & Hubits**. Anfragen werden mit der Haushaltssicherung gespeichert. Beim Wiederherstellen werden noch offene Anfragen zurückgezogen, damit keine Freigabe versehentlich wiederholt wird.
@@ -865,7 +869,19 @@ Du hast den Plan schon? **⋯ → Tabelle einfügen** liest eine kopierte Tabell
 
 **Einzelne Tage**
 
-Tippe in der Woche auf eine Stunde oder auf **+ Änderung**: Die Stunde fällt aus, Raum oder Lehrkraft sind anders, der ganze Tag ist frei oder es steht etwas Besonderes an, etwa ein Wandertag. Der normale Plan bleibt dabei, wie er ist. Schulferien und Feiertage kommen auf Wunsch von selbst, sobald unter **Kalender** eure Region steht.
+Tippe in der Woche auf eine Stunde oder auf **+ Änderung**: Die Stunde fällt aus, Raum oder Lehrkraft sind anders, der ganze Tag ist frei oder es steht etwas Besonderes an, etwa ein Wandertag. Der normale Plan bleibt dabei, wie er ist. Trägst du bei einer geänderten Stunde eine andere Lehrkraft ein, steht dort, wer wen vertritt, zum Beispiel „Vertretung: Frau Vogel für Herr Winter“. Das ist auch zu sehen, wenn die Lehrkräfte sonst ausgeblendet sind.
+
+**Freie Tage für mehrere Kinder:** Ein Schließtag oder eine Fortbildung gilt oft für alle. Wähle **Ganzer Tag frei** und tippe unter **Für wen gilt das?** alle Kinder an. Beim Löschen entscheidest du, ob der Tag nur bei einem Kind oder bei allen verschwindet. Aufs Handy kommt eine Nachricht für alle zusammen.
+
+**Elternabend, Ausflug und Projekt**
+
+Tippe auf **+ Änderung → Schultermin**. Trage Datum, Uhrzeit, Raum und eine Notiz ein und wähle, wann Alltagshub erinnert. Der Unterricht an diesem Tag bleibt stehen. Mit **Bis** gilt der Termin für mehrere Tage, etwa für eine Projektwoche. Fällt der Unterricht aus, nimm **Besonderer Tag**. Im Studium heißt der Eintrag **Termin**.
+
+![Schultermine über den Stunden der Woche](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-timetable-dates.png)
+
+**Im Familienkalender**
+
+Freie Tage, Arbeiten und Schultermine stehen auch auf der Seite **Kalender**, für alle, die den Plan sehen dürfen. Hausaufgaben und Noten gehören nicht dazu. Ein gemeinsamer freier Tag erscheint einmal mit allen Namen. Tippst du darauf, öffnet sich der Stundenplan. Schulferien und Feiertage kommen auf Wunsch von selbst, sobald unter **Kalender** eure Region steht.
 
 **Klassenarbeiten, Klausuren und Hausaufgaben**
 
@@ -886,14 +902,15 @@ Ein Studienplan hat Kurse statt Fächer, mit Art der Veranstaltung, ECTS und Lin
 
 Alles Weitere steht unter **⋯ → Angaben, Sichtbarkeit und Erinnerungen**:
 
-- **Was zu sehen ist:** Uhrzeiten, Räume, Lehrkräfte und Pausen einzeln.
+- **Was zu sehen ist:** Uhrzeiten, Räume, Lehrkräfte und Pausen einzeln. In neuen Plänen ist alles an. Ein Plan, den es vor 0.91.0-beta.6 schon gab, behält seine Einstellung.
+- **Kalender:** Mit **Freie Tage, Prüfungen und Schultermine im Familienkalender** bestimmst du, ob sie auf der Seite Kalender stehen.
 - **Wer den Plan sieht:** alle im Haushalt oder nur bestimmte Personen. Pläne für alle können am Wanddisplay erscheinen und als Kalender in Home Assistant stehen, zum Beispiel für Automationen. Diesen Kalender sehen alle Konten in Home Assistant.
 - **Kinder:** Ein Konto mit der Rolle Kind sieht den eigenen Plan in seiner Ansicht. Wenn du es erlaubst, trägt es Ausfälle, Hausaufgaben und Arbeiten selbst ein.
 - **Erinnerungen aufs Handy:** am Abend vorher mit Beginn, Ende und was mitkommt, bei Änderungen, vor Arbeiten und wenn laut Lernplan etwas dran ist.
 
 Wechselst du die Person, bleiben Tag und Bereich stehen. **Heute** bleibt auch weiter unten auf der Seite erreichbar.
 
-Für die Startseite gibt es das Widget **Stundenplan**. **Morgen im Blick** nennt den Unterrichtsbeginn und was in die Tasche muss.
+Für die Startseite gibt es das Widget **Stundenplan**. **Morgen im Blick** nennt den Unterrichtsbeginn und was in die Tasche muss. Für ein eigenes Dashboard in Home Assistant gibt es die Karte **Stundenplan**, siehe [Eigene Dashboard-Karten](#eigene-dashboard-karten).
 
 ![Ein Schultag auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-timetable-phone.png)
 
@@ -1505,7 +1522,7 @@ actions:
 2. Öffne dein Dashboard, z. B. Fluvy, gehe auf **Bearbeiten → Karte hinzufügen** und suche nach **Alltagshub**.
 3. Wähle eine Karte. Stelle Titel, Zeilenanzahl, kompakte Darstellung und Link ein. Wähle bei Bedarf Kalenderquellen, eine bestimmte Einkaufsliste oder einen Zeitraum aus.
 
-Die Karten zeigen den Stand beim Öffnen und aktualisieren sich minütlich. Bearbeite Einträge über den Link zur passenden Seite. Meine Aufgaben braucht eine eindeutige Personenzuordnung. Der Kalender verwendet deine Alltagshub-Auswahl oder bis zu 20 im Editor gewählte HA-Kalender. Der Familienfortschritt zählt gemeinsame Wochenaufgaben. Die Familienübersicht zeigt Abwesenheiten und offene Aufgaben, keine privaten Profildaten. Gesperrte und eingeschränkte Konten sowie Konten mit zusätzlicher persönlicher Anmeldung erhalten keine Kartendaten.
+Die Karten zeigen den Stand beim Öffnen und aktualisieren sich minütlich. Bearbeite Einträge über den Link zur passenden Seite. Meine Aufgaben braucht eine eindeutige Personenzuordnung. Der Kalender verwendet deine Alltagshub-Auswahl oder bis zu 20 im Editor gewählte HA-Kalender. Der Familienfortschritt zählt gemeinsame Wochenaufgaben. Die Familienübersicht zeigt Abwesenheiten und offene Aufgaben, keine privaten Profildaten. Die Stundenplan-Karte zeigt einen Tag oder die ganze Woche, für eine Person oder für alle. Zu sehen sind nur Pläne, die das angemeldete Konto sehen darf, und nie Noten. Gesperrte und eingeschränkte Konten sowie Konten mit zusätzlicher persönlicher Anmeldung erhalten keine Kartendaten.
 
 | Karte | Typ |
 |---|---|
@@ -1517,6 +1534,7 @@ Die Karten zeigen den Stand beim Öffnen und aktualisieren sich minütlich. Bear
 | Vorräte | `custom:alltagshub-pantry-card` |
 | Wartung | `custom:alltagshub-maintenance-card` |
 | Familienübersicht | `custom:alltagshub-family-card` |
+| Stundenplan | `custom:alltagshub-timetable-card` |
 
 ![Dashboard-Karten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-dashboard-cards.png)
 

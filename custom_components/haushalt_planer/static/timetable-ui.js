@@ -1,13 +1,13 @@
 // The timetable page: one plan per child with the week as a table or a day as a list, the usual week to fill in by
 // tapping, changes for single days, subjects, lesson times and who sees the plan. The server checks every change.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.5';
-import {displayDate} from './design-system.js?v=0.91.0-beta.5';
-import {uiLanguage} from './i18n.js?v=0.91.0-beta.5';
-import {scopeOf} from './own-page.js?v=0.91.0-beta.5';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.5';
-import {fields,fold,foot,hint,icon,label,more,problem,row,section} from './page-kit.js?v=0.91.0-beta.5';
-import {EXAM_KINDS,isDone,agenda,average,blocks,clockOf,current,dayView,isoWeek,makeGrid,minutes,monday,plus,readCalendar,readTable,running,studyPlan,subjectGrade,weekOf,weekday} from './timetable-days.js?v=0.91.0-beta.5';
-import {mixed,names,planTitle,LESSON_TYPES,WORK_KINDS,bringLine,dateOf,dayBody,dayLabel,inDays,isStudy,kindName,liveNow,subjectOf,typeName,workLines,workName,own,personName,planName,planSend,restText,shortOf,span,upcoming,weekLetter,when} from './timetable-card.js?v=0.91.0-beta.5';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.6';
+import {displayDate} from './design-system.js?v=0.91.0-beta.6';
+import {uiLanguage} from './i18n.js?v=0.91.0-beta.6';
+import {scopeOf} from './own-page.js?v=0.91.0-beta.6';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.6';
+import {fields,fold,foot,hint,icon,label,more,problem,row,section} from './page-kit.js?v=0.91.0-beta.6';
+import {DATE_KINDS,EXAM_KINDS,datesOn,isDone,lastDay,onDay,agenda,average,blocks,clockOf,current,dayView,isoWeek,makeGrid,minutes,monday,plus,readCalendar,readTable,running,studyPlan,subjectGrade,weekOf,weekday} from './timetable-days.js?v=0.91.0-beta.6';
+import {coverParts,dateLines,datesText,livePlans,stateText,titleNode,workTitle,mixed,names,planTitle,LESSON_TYPES,WORK_KINDS,bringLine,dateOf,dayBody,dayLabel,inDays,isStudy,kindName,liveNow,subjectOf,typeName,workLines,workName,own,personName,planName,planSend,restText,shortOf,span,upcoming,weekLetter,when} from './timetable-card.js?v=0.91.0-beta.6';
 
 const records=new WeakMap(),VIEW='timetable-view';
 export const COLORS=[['sage','Salbei','Sage'],['ocean','Blau','Blue'],['sky','Hellblau','Light blue'],['violet','Violett','Violet'],['rose','Rosa','Pink'],['red','Rot','Red'],['orange','Orange','Orange'],['amber','Gelb','Yellow'],['lime','Hellgrün','Light green'],['teal','Türkis','Turquoise'],['brown','Braun','Brown'],['slate','Grau','Grey']];
@@ -35,11 +35,14 @@ function editor(p,t,r,title,save,{name=t('Speichern','Save'),remove=null,to=''}=
 
 // ---- the week as a table ---------------------------------------------------------------------------------------------
 /** columns: [{day,date,view}]. cell(column,slot,block) opens or fills a lesson. head(column) is what stands above it. */
-function table(p,t,plan,columns,{cell,today=''}){
+function table(p,t,plan,columns,{cell,today='',dates=null}){
  const box=el(p,'div',null,'tt-scroll'),tab=el(p,'table',null,'tt-table'),head=el(p,'thead'),top=el(p,'tr'),body=el(p,'tbody'),taken=columns.map(()=>0),rows=plan.grid.filter(x=>x.kind==='lesson'||plan.show.breaks);
  tab.style.setProperty('--tt-days',columns.length);top.append(el(p,'td',null,'tt-corner'));
  for(const c of columns){const th=el(p,'th');th.scope='col';th.append(own(el(p,'span',dayLabel(p,plus('2024-01-01',c.day),'short'),'tt-day')));if(c.date)th.append(own(el(p,'small',String(Number(c.date.slice(8))))));if(c.date===today&&today){th.classList.add('is-today');th.setAttribute('aria-current','date')}top.append(th)}
  head.append(top);
+ // Every date is one bar over its days. Dates that do not touch share a row.
+ const lanes=[];for(const x of dates||[]){let lane=lanes.find(y=>y.at(-1).to<x.from);if(!lane)lanes.push(lane=[]);lane.push(x)}
+ lanes.forEach((lane,i)=>{const tr=el(p,'tr',null,'tt-dates');if(!i){const th=el(p,'th',t('Termine','Dates'));th.scope='row';th.rowSpan=lanes.length;tr.append(th)}let at=0;for(const x of lane){while(at++<x.from)tr.append(el(p,'td'));const td=el(p,'td');td.colSpan=x.to-x.from+1;td.append(x.node);tr.append(td);at=x.to+1}while(at++<columns.length)tr.append(el(p,'td'));body.append(tr)});
  rows.forEach((slot,index)=>{
   const tr=el(p,'tr',null,slot.kind==='break'?'tt-break':''),th=el(p,'th');th.scope='row';
   if(slot.kind==='break'){th.append(el(p,'span',slot.title||t('Pause','Break')));if(plan.show.times)th.append(own(el(p,'small',slot.start+' – '+slot.end)));th.colSpan=1}
@@ -60,13 +63,14 @@ function table(p,t,plan,columns,{cell,today=''}){
 function face(p,t,plan,x,b){
  b.classList.add('tt-cell');b.dataset.color=x.color;if(x.state)b.classList.add('is-'+x.state);
  b.append(own(el(p,'strong',x.name,'tt-long')),own(el(p,'strong',shortOf(x),'tt-short')));
- const slot=plan.grid.find(y=>y.id===x.slots[0]),facts=[plan.show.rooms&&x.room,plan.show.teachers&&x.teacher].filter(Boolean);if(x.type)b.append(el(p,'small',typeName(t,x.type),'tt-kind'));if(facts.length)b.append(own(el(p,'small',facts.join(' · '))));
+ const slot=plan.grid.find(y=>y.id===x.slots[0]),facts=[plan.show.rooms&&x.room,(plan.show.teachers||x.cover)&&x.teacher].filter(Boolean);if(x.type)b.append(el(p,'small',typeName(t,x.type),'tt-kind'));if(facts.length)b.append(own(el(p,'small',facts.join(' · '))));
  if(slot&&slot.start!==x.start)b.append(own(el(p,'small',x.start)));
- if(x.state)b.append(el(p,'em',x.state==='cancelled'?t('Entfällt','Cancelled'):t('Geändert','Changed'),'tt-flag'));return b;
+ if(x.state)b.append(el(p,'em',stateText(t,x),'tt-flag'));return b;
 }
 
 // ---- week and day ------------------------------------------------------------------------------------------------------
-const columnsOf=(p,plan,start)=>[0,1,2,3,4,5,6].map(day=>({day,date:plus(start,day)})).map(c=>({...c,view:dayView(plan,c.date,p.data.free_days)})).map(c=>({...c,blocks:blocks(plan,c.view)})).filter(c=>plan.days.includes(c.day)||c.view.items.length||c.view.state==='event');
+const columnsOf=(p,plan,start)=>[0,1,2,3,4,5,6].map(day=>({day,date:plus(start,day)})).map(c=>({...c,view:dayView(plan,c.date,p.data.free_days)})).map(c=>({...c,blocks:blocks(plan,c.view)})).filter(c=>plan.days.includes(c.day)||c.view.items.length||c.view.state==='event'||datesOn(plan,c.date).length);
+const openWork=(p,r,plan,x)=>show(p,r,'work',workDraft(p,plan,x,{from:'plan'}));
 const openLesson=(p,r,plan,date,slot,x)=>show(p,r,'change',changeDraft(p,plan,date,slot,x));
 function weekView(p,t,r,plan,view){
  const start=monday(r.day),columns=columnsOf(p,plan,start),edit=can(p,'timetable_change'),box=el(p,'section',null,'care-section tt-week'),bar=el(p,'div',null,'tt-bar'),copy=el(p,'div',null,'tt-title');
@@ -83,14 +87,19 @@ function weekView(p,t,r,plan,view){
  box.append(bar,tools);
  if(r.mode==='day'){
   const days=el(p,'div',null,'tt-days');days.setAttribute('role','group');days.setAttribute('aria-label',t('Tag wählen','Choose a day'));
-  for(const c of columns){const b=button(p,'',()=>{r.day=c.date;p.render()});b.append(own(el(p,'span',dayLabel(p,c.date,'short'))),own(el(p,'strong',String(Number(c.date.slice(8))))));if(c.view.changed)b.append(el(p,'i'));b.dataset.ttDay=c.date;b.setAttribute('aria-pressed',String(c.date===r.day));label(b,dateOf(p,c.date,'long')+(c.view.changed?', '+t('geändert','changed'):''));days.append(b)}
-  const day=dayView(plan,r.day,p.data.free_days);box.append(days,...dayBody(p,t,plan,day,{now:liveNow(p,day),action:edit?x=>label(button(p,'',()=>openLesson(p,r,plan,r.day,x.slot,x),'tt-open'),t('Ändern: ','Change: ')+x.name+', '+x.start):null}));
+  for(const c of columns){const b=button(p,'',()=>{r.day=c.date;p.render()});b.append(own(el(p,'span',dayLabel(p,c.date,'short'))),own(el(p,'strong',String(Number(c.date.slice(8))))));if(c.view.changed||datesOn(plan,c.date).length)b.append(el(p,'i'));b.dataset.ttDay=c.date;b.setAttribute('aria-pressed',String(c.date===r.day));label(b,dateOf(p,c.date,'long')+(c.view.changed?', '+t('geändert','changed'):'')+datesOn(plan,c.date).map(x=>', '+workTitle(t,plan,x)).join(''));days.append(b)}
+  const day=dayView(plan,r.day,p.data.free_days),dated=dateLines(p,t,plan,r.day,can(p,'timetable_work')?x=>label(button(p,'',()=>openWork(p,r,plan,x),'tt-open'),t('Ändern: ','Change: ')+workTitle(t,plan,x)):null);box.append(days,...(dated?[dated]:[]),...dayBody(p,t,plan,day,{now:liveNow(p,day),action:edit?x=>label(button(p,'',()=>openLesson(p,r,plan,r.day,x.slot,x),'tt-open'),t('Ändern: ','Change: ')+x.name+', '+x.start):null}));
  }else{
-  box.append(table(p,t,plan,columns,{today:p.data.today,cell:(c,slot,x)=>{
+  const dated=[...new Set(columns.flatMap(c=>datesOn(plan,c.date)))].map(x=>{
+   const on=columns.map((c,i)=>onDay(x,c.date)?i:-1).filter(i=>i>=0),b=button(p,'',()=>can(p,'timetable_work')&&openWork(p,r,plan,x),'tt-cell tt-date');b.dataset.color=subjectOf(plan,x.subject)?.color||'slate';b.dataset.ttDate=x.id;b.append(titleNode(p,t,'strong',plan,x));
+   const facts=[x.start,plan.show.rooms&&x.room].filter(Boolean).join(' · ');if(facts)b.append(own(el(p,'small',facts)));if(!can(p,'timetable_work'))b.disabled=true;
+   return {from:on[0],to:on.at(-1),node:label(b,datesText(p,x)+', '+[workTitle(t,plan,x),span(x),x.room].filter(Boolean).join(', '))};
+  }).sort((a,b)=>a.from-b.from||b.to-a.to);
+  box.append(table(p,t,plan,columns,{today:p.data.today,dates:dated,cell:(c,slot,x)=>{
    const name=dayLabel(p,c.date)+', '+slotName(t,plan,slot)+': ';if(!x&&!edit)return el(p,'span',null,'tt-none');
    const b=button(p,'',()=>edit&&openLesson(p,r,plan,c.date,slot.id,x));b.dataset.ttCell=c.date+'|'+slot.id;if(!edit)b.disabled=true;
    if(!x){b.className='tt-cell is-free';return label(b,name+t('frei','free'))}
-   return label(face(p,t,plan,x,b),name+[x.name,x.room,x.state==='cancelled'?t('Entfällt','Cancelled'):x.state?t('Geändert','Changed'):''].filter(Boolean).join(', '));
+   return label(face(p,t,plan,x,b),name+[x.name,x.room,x.state&&stateText(t,x)+(x.cover?' '+x.cover:'')].filter(Boolean).join(', '));
   }}));
   if(columns.some(c=>c.view.bring.length)){const packs=el(p,'dl',null,'tt-packs');for(const c of columns)if(c.view.bring.length)packs.append(own(el(p,'dt',dayLabel(p,c.date,'short'))),own(el(p,'dd',c.view.bring.join(', '))));box.append(el(p,'h3',t('Mitnehmen','Take along')),packs)}
  }
@@ -100,41 +109,44 @@ function weekView(p,t,r,plan,view){
 function nextCard(p,t,plan){
  const view=upcoming(p,plan);if(!view)return null;const box=section(p,view.date===p.data.today||view.date===plus(p.data.today,1)?when(p,t,view.date):dateOf(p,view.date,'long'));box.classList.add('tt-next');
  if(view.state==='event')box.append(own(el(p,'p',view.title,'tt-rest')));if(span(view))box.append(el(p,'p',span(view),'tt-span'));const bring=bringLine(p,t,view);if(bring)box.append(bring);
- const flags=view.items.filter(x=>x.state);if(flags.length)box.append(mixed(p,'p',flags.flatMap((x,i)=>[(i?', ':'')+x.name+': ',[x.state==='cancelled'?t('Entfällt','Cancelled'):t('Geändert','Changed')]]),'tt-rest',''));return box;
+ const flags=view.items.filter(x=>x.state);if(flags.length)box.append(mixed(p,'p',flags.flatMap((x,i)=>[(i?', ':'')+x.name+': ',[stateText(t,x)]]),'tt-rest',''));return box;
 }
 function workCard(p,t,r,plan){const list=workLines(p,t,plan,{days:21,limit:4,tick:can(p,'timetable_work_done')});if(!list)return null;const box=section(p,t('Steht an','Coming up'),list);box.append(foot(p,button(p,t('Alle ansehen','See all'),()=>{r.view='work';p.render()})));return box}
 const KINDS=[['cancelled','Stunde entfällt','Lesson cancelled'],['changed','Stunde geändert','Lesson changed'],['free','Ganzer Tag frei','Whole day off'],['event','Besonderer Tag','Special day']];
+/** The plans one day off was entered for together. */
+const groupOf=(p,x)=>x.group?(p.data.timetables||[]).filter(y=>y.changes.some(z=>z.group===x.group)):[];
 function changeList(p,t,r,plan){
  const rows=plan.changes.filter(x=>(x.until||x.date)>=p.data.today).sort((a,b)=>a.date.localeCompare(b.date));if(!rows.length)return null;const box=section(p,t('Änderungen','Changes'));
- for(const x of rows){const slot=plan.grid.find(y=>y.id===x.slot),usual=dayView({...plan,changes:[]},x.date).items.find(y=>y.slot===x.slot),subject=plan.subjects.find(y=>y.id===x.subject)?.name||usual?.name||'',main=x.kind==='event'?x.title:x.kind==='free'?x.title||t('Ganzer Tag frei','Whole day off'):x.kind==='cancelled'?t('Entfällt: ','Cancelled: ')+subject:x.title||subject,extra=[x.kind==='changed'&&x.room,x.kind==='changed'&&x.teacher,x.note].filter(Boolean).join(' · ');
+ for(const x of rows){const slot=plan.grid.find(y=>y.id===x.slot),usual=dayView({...plan,changes:[]},x.date).items.find(y=>y.slot===x.slot),subject=plan.subjects.find(y=>y.id===x.subject)?.name||usual?.name||'',main=x.kind==='event'?x.title:x.kind==='free'?x.title||t('Ganzer Tag frei','Whole day off'):x.kind==='cancelled'?t('Entfällt: ','Cancelled: ')+subject:x.title||subject,cover=x.kind==='changed'&&x.teacher&&x.teacher!==usual?.teacher?coverParts(t,{cover:x.teacher,instead:usual?.teacher||''}):null,extra=[x.kind==='changed'&&x.room,x.note].filter(Boolean).join(' · '),shared=groupOf(p,x).length>1;
   const date=dateOf(p,x.date,'short')+(x.until?' – '+dateOf(p,x.until):'')+(slot?' · '+slotName(t,plan,slot):span(x)?' · '+span(x):'');
-  box.append(row(p,[x.kind==='cancelled'?mixed(p,'strong',[[t('Entfällt: ','Cancelled: ')],subject],'',''):x.kind==='free'&&!x.title?el(p,'strong',main):own(el(p,'strong',main)),el(p,'small',date),extra?own(el(p,'small',extra)):null],[can(p,'timetable_change')?more(p,t,main,[icon(button(p,t('Bearbeiten','Edit'),()=>show(p,r,'change',{...structuredClone(x),id:x.id,whole:['free','event'].includes(x.kind)})),'edit'),icon(button(p,t('Löschen','Delete'),()=>planSend(p,{action:'timetable_change_delete',id:plan.id,change_id:x.id},{notice:t('Gelöscht.','Deleted.')}),'danger'),'delete')]):null]))}
+  box.append(row(p,[x.kind==='cancelled'?mixed(p,'strong',[[t('Entfällt: ','Cancelled: ')],subject],'',''):x.kind==='free'&&!x.title?el(p,'strong',main):own(el(p,'strong',main)),el(p,'small',date),cover?mixed(p,'small',cover,'',''):null,shared?own(el(p,'small',groupOf(p,x).map(y=>planName(p,t,y)).join(', '))):null,extra?own(el(p,'small',extra)):null],[can(p,'timetable_change')?more(p,t,main,[icon(button(p,t('Bearbeiten','Edit'),()=>show(p,r,'change',{...structuredClone(x),id:x.id,plans:groupOf(p,x).map(y=>y.id)})),'edit'),icon(button(p,shared?t('Nur hier löschen','Delete only here'):t('Löschen','Delete'),()=>planSend(p,{action:'timetable_change_delete',id:plan.id,change_id:x.id},{notice:t('Gelöscht.','Deleted.')}),'danger'),'delete'),shared?icon(button(p,t('Für alle löschen','Delete for all'),()=>planSend(p,{action:'timetable_change_delete',id:plan.id,change_id:x.id,all:true},{notice:t('Gelöscht.','Deleted.')}),'danger'),'delete'):null].filter(Boolean)):null]))}
  return box;
 }
 
 // ---- one day is different -------------------------------------------------------------------------------------------------
 function changeDraft(p,plan,date,slot='',x=null){
- const old=plan.changes.find(y=>y.date===date&&y.slot===slot&&slot);if(old)return {...structuredClone(old),id:old.id};
- return {id:'',date,until:'',kind:slot?(x?'cancelled':'changed'):'free',slot,subject:'',title:'',room:'',teacher:'',note:'',bring:'',start:'',end:''};
+ const old=plan.changes.find(y=>y.date===date&&y.slot===slot&&slot);if(old)return {...structuredClone(old),id:old.id,plans:[]};
+ return {id:'',plans:[plan.id],date,until:'',kind:slot?(x?'cancelled':'changed'):'free',slot,subject:'',title:'',room:'',teacher:'',note:'',bring:'',start:'',end:''};
 }
 function changeForm(p,t,r,plan,view){
- const d=r.form,m=fields(p,r,d,VIEW),whole=['free','event'].includes(d.kind),usual=dayView({...plan,changes:[]},d.date||p.data.today,p.data.free_days),known=new Map(usual.items.map(x=>[x.slot,x]));
+ const d=r.form,m=fields(p,r,d,VIEW),whole=['free','event'].includes(d.kind),usual=dayView({...plan,changes:[]},d.date||p.data.today,p.data.free_days),known=new Map(usual.items.map(x=>[x.slot,x])),family=whole&&!isStudy(plan)&&can(p,'timetable_edit')?livePlans(p).filter(x=>!isStudy(x)):[],several=family.length>1&&family.includes(plan);
  const slots=plan.grid.filter(x=>x.kind==='lesson'&&(d.kind==='changed'||known.has(x.id)||x.id===d.slot)),at=known.get(d.slot);
  const e=editor(p,t,r,d.id?t('Änderung bearbeiten','Edit change'):t('Was ist anders?','What is different?'),()=>{
   if(!d.date){wrong(p,r,t('Bitte ein Datum eintragen.','Please enter a date.'));return}if(!whole&&!d.slot){wrong(p,r,t('Bitte eine Stunde wählen.','Please choose a lesson.'));return}
   if(d.kind==='event'&&!d.title.trim()){wrong(p,r,t('Bitte einen Namen eintragen.','Please enter a name.'));return}
   if(d.kind==='changed'&&!['subject','title','room','teacher','note','bring'].some(k=>d[k].trim())){wrong(p,r,t('Bitte eintragen, was sich ändert.','Please enter what is different.'));return}
   const change=Object.fromEntries(['date','until','kind','slot','subject','title','room','teacher','note','bring','start','end'].map(k=>[k,d[k]]));if(whole)Object.assign(change,{slot:'',subject:'',room:'',teacher:''});else Object.assign(change,{until:'',start:'',end:''});if(d.kind==='cancelled')Object.assign(change,{subject:'',title:'',room:'',teacher:'',bring:''});
-  planSend(p,{action:'timetable_change',id:plan.id,...(d.id?{change_id:d.id}:{}),change},{notice:t('Gespeichert.','Saved.'),after:()=>{r.day=d.date;done(r)()}});
- },{remove:d.id?button(p,t('Wieder wie immer','Back to usual'),()=>planSend(p,{action:'timetable_change_delete',id:plan.id,change_id:d.id},{notice:t('Gespeichert.','Saved.'),after:done(r)}),'danger'):null});
- e.box.append(m.chips(t('Was ist anders?','What is different?'),KINDS.map(x=>[x[0],t(x[1],x[2])]),v=>d.kind===v,v=>{d.kind=v;if(v==='cancelled'&&d.slot&&!known.has(d.slot))d.slot=''}));
+  planSend(p,{action:'timetable_change',id:plan.id,...(d.id?{change_id:d.id}:{}),...(several?{plans:[...new Set([plan.id,...d.plans])].filter(id=>(p.data.timetables||[]).some(y=>y.id===id))}:{}),change},{notice:t('Gespeichert.','Saved.'),after:()=>{r.day=d.date;done(r)()}});
+ },{remove:d.id?button(p,t('Wieder wie immer','Back to usual'),()=>planSend(p,{action:'timetable_change_delete',id:plan.id,change_id:d.id,...(several&&d.plans.length>1?{all:true}:{})},{notice:t('Gespeichert.','Saved.'),after:done(r)}),'danger'):null});
+ e.box.append(m.chips(t('Was ist anders?','What is different?'),[...KINDS.map(x=>[x[0],t(x[1],x[2])]),...(!d.id&&can(p,'timetable_work')?[['school',isStudy(plan)?t('Termin','Date'):t('Schultermin','School date')]]:[])],v=>d.kind===v,v=>{if(v==='school'){show(p,r,'work',workDraft(p,plan,null,{kind:isStudy(plan)?'other':'parents',date:d.date,from:'plan',school:true}));return}d.kind=v;if(v==='cancelled'&&d.slot&&!known.has(d.slot))d.slot=''}));
  const day=m.input('date','date',{required:true},d,'',true),first=[m.field(whole?t('Datum','Date'):t('Tag','Day'),day,d.date?dayLabel(p,d.date):'')];
  if(whole)first.push(m.field(t('Bis (optional)','Until (optional)'),m.input('until','date',{min:d.date})));
  else first.push(m.field(t('Stunde','Lesson'),m.select('slot',[['',t('Bitte wählen','Please choose')],...slots.map(x=>[x.id,slotName(t,plan,x)+(known.get(x.id)?' · '+known.get(x.id).name:'')])],true)));
  e.box.append(m.grid(first));
  if(!whole&&!slots.length)e.box.append(hint(p,t('An diesem Tag ist kein Unterricht eingetragen.','No lessons are entered for this day.')));
- if(d.kind==='event')e.box.append(m.grid(m.field(t('Was ist los?','What is on?'),m.input('title','text',{maxLength:80,placeholder:t('z. B. Wandertag','e.g. class trip')})),m.field(t('Beginn (optional)','Start (optional)'),m.input('start','time')),m.field(t('Ende (optional)','End (optional)'),m.input('end','time'))),m.grid(m.field(t('Mitnehmen (optional)','Take along (optional)'),m.input('bring','text',{maxLength:200})),m.field(t('Notiz (optional)','Note (optional)'),m.input('note','text',{maxLength:200}))));
- else if(d.kind==='free')e.box.append(m.grid(m.field(t('Grund (optional)','Reason (optional)'),m.input('title','text',{maxLength:80,placeholder:t('z. B. pädagogischer Tag','e.g. staff training day')})),m.field(t('Notiz (optional)','Note (optional)'),m.input('note','text',{maxLength:200}))));
+ if(several)e.box.append(m.part(t('Für wen gilt das?','Who is it for?'),own(m.chips(t('Für wen gilt das?','Who is it for?'),family.map(x=>[x.id,planName(p,t,x)]),v=>v===plan.id||d.plans.includes(v),v=>{if(v!==plan.id)d.plans=d.plans.includes(v)?d.plans.filter(y=>y!==v):[...d.plans,v]}))));
+ if(d.kind==='event')e.box.append(hint(p,isStudy(plan)?t('An diesem Tag ist kein normaler Unterricht. Bleiben die Stunden, nimm „Termin“.','There are no usual lessons on this day. If the lessons stay, use "Date".'):t('An diesem Tag ist kein normaler Unterricht. Bleiben die Stunden, nimm „Schultermin“.','There are no usual lessons on this day. If the lessons stay, use "School date".')),m.grid(m.field(t('Was ist los?','What is on?'),m.input('title','text',{maxLength:80,placeholder:t('z. B. Wandertag','e.g. class trip')})),m.field(t('Beginn (optional)','Start (optional)'),m.input('start','time')),m.field(t('Ende (optional)','End (optional)'),m.input('end','time'))),m.grid(m.field(t('Mitnehmen (optional)','Take along (optional)'),m.input('bring','text',{maxLength:200})),m.field(t('Notiz (optional)','Note (optional)'),m.input('note','text',{maxLength:200}))));
+ else if(d.kind==='free')e.box.append(m.grid(m.field(t('Grund (optional)','Reason (optional)'),m.input('title','text',{maxLength:80,placeholder:t('z. B. Schließtag oder Fortbildung','e.g. closing day or staff training')})),m.field(t('Notiz (optional)','Note (optional)'),m.input('note','text',{maxLength:200}))));
  else if(d.kind==='cancelled')e.box.append(m.grid(m.field(t('Notiz (optional)','Note (optional)'),m.input('note','text',{maxLength:200,placeholder:t('z. B. Schulschluss schon um 11:30','e.g. school ends at 11:30')}))));
  else e.box.append(hint(p,t('Trage nur ein, was anders ist. Der Rest bleibt wie immer.','Only enter what is different. The rest stays as usual.')),m.grid(m.field(t('Fach','Subject'),names(m.select('subject',[['',at?t('Wie immer: ','As usual: ')+at.name:t('Bitte wählen','Please choose')],...plan.subjects.map(x=>[x.id,x.name])]))),m.field(t('Oder ein anderer Name','Or another name'),m.input('title','text',{maxLength:80})),m.field(t('Raum','Room'),m.input('room','text',{maxLength:40,placeholder:at?.room||''})),m.field(t('Lehrkraft','Teacher'),m.input('teacher','text',{maxLength:80,placeholder:at?.teacher||''})),m.field(t('Mitnehmen','Take along'),m.input('bring','text',{maxLength:200,placeholder:at?.bring||''})),m.field(t('Notiz','Note'),m.input('note','text',{maxLength:200}))));
  if(!whole&&d.slot&&!d.id&&can(p,'timetable_cells')){const wd=weekday(d.date);e.box.append(foot(p,button(p,at?t('Nicht nur an diesem Tag, sondern immer ändern','Change it always, not only on this day'):t('Hier jede Woche eine Stunde eintragen','Enter a lesson here every week'),()=>show(p,r,'cell',cellDraft(plan,wd,d.slot,weekOf(plan,d.date))))))}
@@ -236,7 +248,7 @@ function gridForm(p,t,r,plan,view){
 
 // ---- plan: name, dates, who sees it --------------------------------------------------------------------------------------------------
 function planDraft(p,plan){
- if(plan)return {...structuredClone(Object.fromEntries(PLAN_KEYS.map(k=>[k,plan[k]]))),id:plan.id,version:plan.version,now:weekOf(plan,p.data.today)};
+ if(plan)return {...structuredClone(Object.fromEntries(PLAN_KEYS.map(k=>[k,plan[k]]))),show:{family:true,...plan.show},id:plan.id,version:plan.version,now:weekOf(plan,p.data.today)};
  const free=(p.data.people||[]).find(x=>!(p.data.timetables||[]).some(y=>y.person===x.id));
  return {id:'',person:free?.id||'',name:'',start:p.data.today,end:'',days:[0,1,2,3,4],rotation:1,now:0,type:'school',pause_school:true,pause_public:true,times:structuredClone(TIMES)};
 }
@@ -260,7 +272,7 @@ function planForm(p,t,r,plan,view){
   m.part(t('Wechselnde Wochen','Alternating weeks'),m.grid(m.field(t('Rhythmus','Rhythm'),m.select('rotation',[[1,t('Jede Woche gleich','The same every week')],[2,t('Zwei Wochen im Wechsel (A und B)','Two weeks in turn (A and B)')],[3,t('Drei Wochen im Wechsel','Three weeks in turn')],[4,t('Vier Wochen im Wechsel','Four weeks in turn')]],true)),d.rotation>1?m.field(t('Diese Woche ist','This week is'),m.select('now',weeksOf(t,d))):null)));
  if(!d.id){e.box.append(m.part(isStudy(d)?t('Wann sind die Veranstaltungen?','When are the classes?'):t('Wann ist Unterricht?','When are the lessons?'),timesPart(p,t,m,d,()=>{r.error=valid(d.times)&&makeGrid(d.times)?'':t('Bitte prüfe die Zeiten.','Please check the times.')}),own(el(p,'p',(valid(d.times)&&makeGrid(d.times)||[]).filter(x=>x.kind==='lesson').map(x=>x.start+' – '+x.end).join(' · '),'care-hint'))));e.end(view);return}
  e.box.append(m.part(t('Ferien und Feiertage','School and public holidays'),isStudy(d)?hint(p,t('Die vorlesungsfreie Zeit trägst du über „+ Änderung“ und „Ganzer Tag frei“ mit Beginn und Ende ein.','You enter the break between lectures with "+ Change" and "Whole day off", with a start and an end.')):null,m.toggle('pause_school',t('In den Schulferien ist frei','Off during school holidays'),'',true),m.toggle('pause_public',t('An Feiertagen ist frei','Off on public holidays'),'',true),d.pause_school||d.pause_public?holidayNote(p,t):null),
-  m.part(t('Was soll zu sehen sein?','What should be shown?'),m.toggle('times',t('Uhrzeiten','Times'),'',false,d.show),m.toggle('rooms',t('Räume','Rooms'),'',false,d.show),m.toggle('teachers',t('Lehrkräfte','Teachers'),'',false,d.show),m.toggle('breaks',t('Pausen','Breaks'),'',false,d.show)));
+  m.part(t('Was soll zu sehen sein?','What should be shown?'),m.toggle('times',t('Uhrzeiten','Times'),'',false,d.show),m.toggle('rooms',t('Räume','Rooms'),'',false,d.show),m.toggle('teachers',t('Lehrkräfte','Teachers'),'',false,d.show),m.toggle('breaks',t('Pausen','Breaks'),'',false,d.show),m.toggle('family',t('Freie Tage, Prüfungen und Schultermine im Familienkalender','Days off, exams and school dates in the family calendar'),t('Auf der Seite Kalender, für alle, die diesen Plan sehen.','On the calendar page, for everybody who sees this plan.'),false,d.show)));
  if(isStudy(d))e.box.append(m.part(t('Studienziel','Study goal'),m.grid(m.field(t('ECTS bis zum Abschluss (0 = kein Ziel)','ECTS until graduation (0 = no goal)'),m.input('credits_goal','number',{min:0,max:1000,inputMode:'numeric'})))));
  const some=d.audience==='people';
  e.box.append(m.part(t('Wer sieht den Plan?','Who sees the plan?'),m.chips(t('Wer sieht den Plan?','Who sees the plan?'),[['home',t('Alle im Haushalt','Everybody at home')],['people',t('Nur bestimmte Personen','Only certain people')]],v=>d.audience===v,v=>{d.audience=v}),
@@ -269,7 +281,7 @@ function planForm(p,t,r,plan,view){
   plan.grades?m.toggle('grades_shared',t('Alle, die den Plan sehen, sehen auch die Noten','Everybody who sees the plan also sees the grades')):null,
   d.person?m.toggle('self_edit',t('Das Kind darf Ausfälle, Hausaufgaben und Arbeiten selbst eintragen','The child may enter cancelled lessons, homework and tests'),t('Gilt für ein Konto mit der Rolle Kind.','Applies to an account with the role child.')):null));
  const told=['on','changes','work','learn'].some(k=>d.remind[k]);e.box.append(m.part(t('Erinnerungen aufs Handy','Reminders on the phone'),m.toggle('on',t('Am Abend vorher: Beginn, Ende und was mitkommt','The evening before: start, end and what to pack'),'',true,d.remind),d.remind.on||d.remind.work?m.grid(m.field(t('Uhrzeit am Abend','Time in the evening'),m.input('time','time',{required:true},d.remind)),d.remind.on&&m.field(t('Wann?','When?'),m.select('when',[['always',t('Vor jedem Schultag','Before every school day')],['bring',t('Nur wenn etwas mitkommt','Only when something has to be packed')],['changes',t('Nur wenn etwas anders ist','Only when something is different')]],false,d.remind))):null,m.toggle('changes',t('Wenn jemand eine Änderung einträgt','When somebody enters a change'),'',true,d.remind),
-  m.toggle('work',t('Vor Arbeiten, Klausuren und Abgaben','Before tests, exams and deadlines'),'',true,d.remind),m.toggle('learn',t('Wenn laut Lernplan etwas dran ist','When the study plan has something for today'),'',true,d.remind),d.remind.learn?m.grid(m.field(t('Uhrzeit zum Lernen','Time for studying'),m.input('learn_time','time',{required:true},d.remind))):null,
+  m.toggle('work',t('Vor Arbeiten, Klausuren, Abgaben und Schulterminen','Before tests, exams, deadlines and school dates'),'',true,d.remind),m.toggle('learn',t('Wenn laut Lernplan etwas dran ist','When the study plan has something for today'),'',true,d.remind),d.remind.learn?m.grid(m.field(t('Uhrzeit zum Lernen','Time for studying'),m.input('learn_time','time',{required:true},d.remind))):null,
   told?own(m.chips(t('Wer bekommt sie?','Who gets them?'),people.map(x=>[x.id,x.name]),v=>d.remind.people.includes(v),v=>{d.remind.people=flip(d.remind.people,v)})):null,told?hint(p,t('Welches Handy zu wem gehört, steht unter Einstellungen, Mitglieder, Erinnerungen.','Which phone belongs to whom is set under Settings, Members, Reminders.')):null));
  e.end(view);
 }
@@ -277,8 +289,10 @@ function planForm(p,t,r,plan,view){
 // ---- exams, homework, study plan ------------------------------------------------------------------------------------------------------
 const numberOf=text=>{const x=String(text??'').trim().replace(',','.');return x===''?null:/^\d{1,3}(?:\.\d{1,2})?$/.test(x)?Number(x):NaN};
 const shown=(p,n)=>n==null?'':new Intl.NumberFormat(uiLanguage(p.hass),{maximumFractionDigits:2}).format(n);
-const workDraft=(p,plan,x=null,more={})=>({id:x?.id||'',kind:x?.kind||'exam',subject:x?.subject||'',title:x?.title||'',date:x?.date||'',start:x?.start||'',end:x?.end||'',room:x?.room||'',note:x?.note||'',ahead:x?.ahead??3,grade:x?shown(p,x.grade):'',weight:x?shown(p,x.weight):'1',done:x?.done||false,...more});
-const isExam=kind=>EXAM_KINDS.includes(kind);
+const workDraft=(p,plan,x=null,more={})=>({id:x?.id||'',kind:x?.kind||'exam',subject:x?.subject||'',title:x?.title||'',date:x?.date||'',start:x?.start||'',end:x?.end||'',until:x?.until||'',room:x?.room||'',note:x?.note||'',ahead:x?.ahead??3,grade:x?shown(p,x.grade):'',weight:x?shown(p,x.weight):'1',done:x?.done||false,...more});
+const isExam=kind=>EXAM_KINDS.includes(kind),OWN=DATE_KINDS.filter(x=>x!=='other');
+/** Over once the day is over. Everything else waits for a tick. */
+const passes=kind=>isExam(kind)||OWN.includes(kind);
 /** Only the grade: subject, grade, how much it counts, and the exam it belongs to when there is one. */
 const gradeDraft=(p,plan,subject='')=>({grading:true,subject:subject||(plan.subjects.length===1?plan.subjects[0].id:''),work:'',kind:'exam',title:'',date:p.data.today,grade:'',weight:'1'});
 function gradeForm(p,t,r,plan,view){
@@ -298,18 +312,20 @@ function gradeForm(p,t,r,plan,view){
  e.end(view);
 }
 function workForm(p,t,r,plan,view){
- const d=r.form,m=fields(p,r,d,VIEW),exam=isExam(d.kind);
+ const d=r.form,m=fields(p,r,d,VIEW),exam=isExam(d.kind),dated=DATE_KINDS.includes(d.kind),kinds=WORK_KINDS.filter(x=>(!d.school||DATE_KINDS.includes(x[0]))&&(!isStudy(plan)||x[0]!=='parents'||d.kind==='parents'));
  const e=editor(p,t,r,d.id?t('Eintrag bearbeiten','Edit entry'):t('Was steht an?','What is coming up?'),()=>{
-  const grade=numberOf(d.grade),weight=numberOf(d.weight);if(!d.subject&&!d.title.trim()){wrong(p,r,t('Bitte ein Fach wählen oder einen Namen eintragen.','Please choose a subject or enter a name.'));return}if(!d.date){wrong(p,r,t('Bitte ein Datum eintragen.','Please enter a date.'));return}
-  if(d.end&&d.end<=d.start){wrong(p,r,t('Das Ende liegt vor dem Beginn.','The end is before the start.'));return}if(Number.isNaN(grade)||Number.isNaN(weight)){wrong(p,r,t('Bitte die Note als Zahl eintragen, zum Beispiel 1,7.','Please enter the grade as a number, for example 1.7.'));return}
-  const isNew=!d.id;planSend(p,{action:'timetable_work',id:plan.id,...(d.id?{work_id:d.id}:{}),work:{kind:d.kind,subject:d.subject,title:d.title.trim(),date:d.date,start:d.start,end:d.end,room:d.room.trim(),note:d.note.trim(),ahead:d.ahead,grade,weight:weight||1}},{notice:t('Gespeichert.','Saved.'),after:()=>{const now=p.data.timetables.find(x=>x.id===plan.id),x=isNew&&now?.work.at(-1);if(x&&isExam(x.kind)&&x.date>p.data.today)show(p,r,'learn',learnDraft(p,t,x));else done(r)();r.view='work'}});
- },{remove:d.id?button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Diesen Eintrag löschen?','Delete this entry?')+'\n'+workName(plan,d)))planSend(p,{action:'timetable_work_delete',id:plan.id,work_id:d.id},{notice:t('Gelöscht.','Deleted.'),after:done(r)})},'danger'):null});
- e.box.append(m.chips(t('Was steht an?','What is coming up?'),WORK_KINDS.map(x=>[x[0],kindName(t,plan,x[0])]),v=>d.kind===v,v=>{d.kind=v}),
+  const grade=numberOf(d.grade),weight=numberOf(d.weight);if(!d.subject&&!d.title.trim()&&!OWN.includes(d.kind)){wrong(p,r,t('Bitte ein Fach wählen oder einen Namen eintragen.','Please choose a subject or enter a name.'));return}if(!d.date){wrong(p,r,t('Bitte ein Datum eintragen.','Please enter a date.'));return}
+  if(dated&&d.until&&d.until<d.date){wrong(p,r,t('Das Ende liegt vor dem Beginn.','The end is before the start.'));return}
+  if(d.end&&d.end<=d.start&&!(dated&&d.until&&d.until!==d.date)){wrong(p,r,t('Das Ende liegt vor dem Beginn.','The end is before the start.'));return}if(Number.isNaN(grade)||Number.isNaN(weight)){wrong(p,r,t('Bitte die Note als Zahl eintragen, zum Beispiel 1,7.','Please enter the grade as a number, for example 1.7.'));return}
+  const isNew=!d.id;planSend(p,{action:'timetable_work',id:plan.id,...(d.id?{work_id:d.id}:{}),work:{kind:d.kind,subject:d.subject,title:d.title.trim(),date:d.date,until:dated?d.until:'',start:d.start,end:d.end,room:d.room.trim(),note:d.note.trim(),ahead:d.ahead,grade,weight:weight||1}},{notice:t('Gespeichert.','Saved.'),after:()=>{const now=p.data.timetables.find(x=>x.id===plan.id),x=isNew&&now?.work.at(-1);if(x&&isExam(x.kind)&&x.date>p.data.today)show(p,r,'learn',learnDraft(p,t,x));else done(r)();if(d.from==='plan'){r.view='plan';r.day=d.date}else r.view='work'}});
+ },{remove:d.id?button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Diesen Eintrag löschen?','Delete this entry?')+'\n'+workTitle(t,plan,d)))planSend(p,{action:'timetable_work_delete',id:plan.id,work_id:d.id},{notice:t('Gelöscht.','Deleted.'),after:done(r)})},'danger'):null});
+ e.box.append(m.chips(t('Was steht an?','What is coming up?'),kinds.map(x=>[x[0],kindName(t,plan,x[0])]),v=>d.kind===v,v=>{d.kind=v}),
+  ...(dated?[m.grid(m.field(OWN.includes(d.kind)?t('Worum geht es? (optional)','What is it about? (optional)'):t('Worum geht es?','What is it about?'),m.input('title','text',{maxLength:120,placeholder:{parents:t('z. B. Wahl der Elternvertretung','e.g. electing the parent reps'),trip:t('z. B. Zoo','e.g. zoo'),project:t('z. B. Zirkuswoche','e.g. circus week')}[d.kind]||t('z. B. Schulfest','e.g. school fair')})),m.field(t('Datum','Date'),m.input('date','date',{required:true})),m.field(t('Bis (optional)','Until (optional)'),m.input('until','date',{min:d.date}))),m.grid(m.field(t('Beginn (optional)','Start (optional)'),m.input('start','time')),m.field(t('Ende (optional)','End (optional)'),m.input('end','time')),m.field(t('Raum oder Ort (optional)','Room or place (optional)'),m.input('room','text',{maxLength:40})))]:[
   m.grid(m.field(isStudy(plan)?t('Kurs','Course'):t('Fach','Subject'),names(m.select('subject',[['',t('Ohne Fach','Without a subject')],...plan.subjects.map(x=>[x.id,x.name])]))),m.field(exam?t('Thema (optional)','Topic (optional)'):t('Was ist zu tun?','What is to be done?'),m.input('title','text',{maxLength:120,placeholder:exam?t('z. B. Bruchrechnung','e.g. fractions'):t('z. B. Seite 12, Aufgabe 3','e.g. page 12, exercise 3')})),m.field(exam?t('Datum','Date'):t('Bis wann?','By when?'),m.input('date','date',{required:true}))),
-  m.grid(m.field(t('Beginn (optional)','Start (optional)'),m.input('start','time')),m.field(t('Ende (optional)','End (optional)'),m.input('end','time')),exam?m.field(t('Raum (optional)','Room (optional)'),m.input('room','text',{maxLength:40})):null),
+  m.grid(m.field(t('Beginn (optional)','Start (optional)'),m.input('start','time')),m.field(t('Ende (optional)','End (optional)'),m.input('end','time')),exam?m.field(t('Raum (optional)','Room (optional)'),m.input('room','text',{maxLength:40})):null)]),
   m.field(t('Notiz (optional)','Note (optional)'),m.area('note',{maxLength:1000,rows:2})),
   m.grid(m.field(t('Erinnern','Remind'),m.select('ahead',[[0,t('Nur am Tag vorher','Only the day before')],...[2,3,5,7,14,21,30].map(n=>[n,n+' '+t('Tage vorher','days before')])]),plan.remind.work?t('Am Tag vorher kommt immer noch eine Erinnerung.','There is always another reminder the day before.'):t('Die Erinnerungen sind aus. Du schaltest sie unter „Angaben, Sichtbarkeit und Erinnerungen“ ein.','Reminders are off. You switch them on under "Details, visibility and reminders".'))));
- if(plan.grades&&d.id)e.box.append(m.grid(m.field(t('Note oder Punkte (optional)','Grade or points (optional)'),m.input('grade','text',{inputMode:'decimal',maxLength:6,placeholder:t('z. B. 1,7','e.g. 1.7')})),m.field(t('Zählt wie viel?','How much does it count?'),m.input('weight','text',{inputMode:'decimal',maxLength:6}),t('1 ist normal, 2 zählt doppelt.','1 is normal, 2 counts twice.'))));
+ if(plan.grades&&d.id&&!OWN.includes(d.kind))e.box.append(m.grid(m.field(t('Note oder Punkte (optional)','Grade or points (optional)'),m.input('grade','text',{inputMode:'decimal',maxLength:6,placeholder:t('z. B. 1,7','e.g. 1.7')})),m.field(t('Zählt wie viel?','How much does it count?'),m.input('weight','text',{inputMode:'decimal',maxLength:6}),t('1 ist normal, 2 zählt doppelt.','1 is normal, 2 counts twice.'))));
  e.end(view);
 }
 function learnDraft(p,t,x){return {id:x.id,steps:structuredClone(x.steps),topics:'',from:p.data.today,days:[0,1,2,3,4,5,6],minutes:30,repeat:true,open:!x.steps.length}}
@@ -329,15 +345,15 @@ function learnForm(p,t,r,plan,view){
 function tickBox(p,name,on,run){const b=button(p,'',run,'tt-tick');b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(on));return label(b,name)}
 function workView(p,t,r,plan,view){
  const a=agenda(plan,p.data.today),may=can(p,'timetable_work'),mark=(x,done,step)=>()=>planSend(p,{action:'timetable_work_done',id:plan.id,work_id:x.id,...(step?{step_id:step.id}:{}),done});
- if(!plan.work.length){const empty=el(p,'section',null,'care-empty');empty.append(el(p,'h2',t('Noch nichts eingetragen','Nothing entered yet')),el(p,'p',isStudy(plan)?t('Trage Klausuren, Abgaben und Referate ein. Alltagshub verteilt den Stoff auf die Tage davor und erinnert dich.','Enter exams, deadlines and presentations. Alltagshub spreads the material over the days before and reminds you.'):t('Trage Klassenarbeiten, Tests und Hausaufgaben ein. Alltagshub verteilt den Stoff auf die Tage davor und erinnert euch.','Enter class tests and homework. Alltagshub spreads the material over the days before and reminds you.')));view.append(empty);return}
+ if(!plan.work.length){const empty=el(p,'section',null,'care-empty');empty.append(el(p,'h2',t('Noch nichts eingetragen','Nothing entered yet')),el(p,'p',isStudy(plan)?t('Trage Klausuren, Abgaben und Referate ein. Alltagshub verteilt den Stoff auf die Tage davor und erinnert dich.','Enter exams, deadlines and presentations. Alltagshub spreads the material over the days before and reminds you.'):t('Trage Klassenarbeiten, Tests, Hausaufgaben und Schultermine ein. Alltagshub verteilt den Stoff auf die Tage davor und erinnert euch.','Enter class tests, homework and school dates. Alltagshub spreads the material over the days before and reminds you.')));view.append(empty);return}
  if(a.study.length){const box=section(p,t('Heute lernen','To study today'));for(const {work:x,step:s} of a.study){const one=row(p,[own(el(p,'strong',s.text)),own(el(p,'small',[workName(plan,x),s.minutes?s.minutes+' min':'',s.date<p.data.today?dateOf(p,s.date,'short'):''].filter(Boolean).join(' · ')))]);one.prepend(tickBox(p,t('Gelernt: ','Studied: ')+s.text,false,mark(x,true,s)));one.classList.add('tt-subject');box.append(one)}view.append(box)}
  const entry=x=>{
-  const name=workName(plan,x),facts=[[kindName(t,plan,x.kind)],dateOf(p,x.date,'short'),span(x),x.room],copy=[own(el(p,'strong',name)),mixed(p,'small',facts),x.note?own(el(p,'small',x.note)):null];
-  const over=isDone(x,p.data.today);if(!over)copy.push(el(p,'small',inDays(p,t,x.date),'tt-when'+(x.date<p.data.today?' is-late':'')));if(plan.grades&&x.grade!=null)copy.push(el(p,'small',t('Note: ','Grade: ')+shown(p,x.grade),'tt-when'));
+  const name=workTitle(t,plan,x),facts=[workName(plan,x)&&[kindName(t,plan,x.kind)],datesText(p,x),span(x),x.room],copy=[titleNode(p,t,'strong',plan,x),mixed(p,'small',facts),x.note?own(el(p,'small',x.note)):null];
+  const over=isDone(x,p.data.today);if(!over)copy.push(el(p,'small',x.until&&x.date<p.data.today?t('Läuft gerade','On now'):inDays(p,t,x.date),'tt-when'+(lastDay(x)<p.data.today?' is-late':'')));if(plan.grades&&x.grade!=null)copy.push(el(p,'small',t('Note: ','Grade: ')+shown(p,x.grade),'tt-when'));
   if(x.steps.length){const n=x.steps.filter(s=>s.done).length,bar=el(p,'progress');bar.max=x.steps.length;bar.value=n;label(bar,t('Lernplan: ','Study plan: ')+n+' / '+x.steps.length);const wrap=el(p,'span',null,'tt-progress');wrap.append(bar,el(p,'small',n+' '+t('von','of')+' '+x.steps.length+' '+t('gelernt','studied')));copy.push(wrap)}
   if(may&&isExam(x.kind)&&x.date>p.data.today)copy.push(label(button(p,x.steps.length?t('Lernplan','Study plan'):t('Lernplan erstellen','Make a study plan'),()=>show(p,r,'learn',learnDraft(p,t,x))),t('Lernplan: ','Study plan: ')+name));
   const line=row(p,copy,may?[more(p,t,name,[icon(button(p,t('Bearbeiten','Edit'),()=>show(p,r,'work',workDraft(p,plan,x))),'edit'),plan.grades&&isExam(x.kind)?icon(button(p,t('Note eintragen','Enter grade'),()=>show(p,r,'work',workDraft(p,plan,x))),'check'):null,icon(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Diesen Eintrag löschen?','Delete this entry?')+'\n'+name))planSend(p,{action:'timetable_work_delete',id:plan.id,work_id:x.id},{notice:t('Gelöscht.','Deleted.')})},'danger'),'delete')])]:[]);
-  if(isExam(x.kind)){line.prepend(dot(p,subjectOf(plan,x.subject)?.color||'slate'));line.classList.add('tt-exam')}else line.prepend(tickBox(p,(x.done?t('Wieder offen: ','Open again: '):t('Erledigt: ','Done: '))+name,x.done,mark(x,!x.done)));line.classList.add('tt-subject');line.dataset.color=subjectOf(plan,x.subject)?.color||'slate';if(!isExam(x.kind))line.querySelector('.care-copy strong')?.prepend(dot(p,line.dataset.color));line.dataset.ttWork=x.id;return line;
+  if(passes(x.kind)){line.prepend(dot(p,subjectOf(plan,x.subject)?.color||'slate'));line.classList.add('tt-exam')}else line.prepend(tickBox(p,(x.done?t('Wieder offen: ','Open again: '):t('Erledigt: ','Done: '))+name,x.done,mark(x,!x.done)));line.classList.add('tt-subject');line.dataset.color=subjectOf(plan,x.subject)?.color||'slate';if(!passes(x.kind))line.querySelector('.care-copy strong')?.prepend(dot(p,line.dataset.color));line.dataset.ttWork=x.id;return line;
  };
  const block=(title,list)=>{if(list.length)view.append(section(p,title,...list.map(entry)))},week=plus(p.data.today,7);block(t('Noch offen','Still open'),a.late);block(t('Die nächsten 7 Tage','The next 7 days'),a.next.filter(x=>x.date<=week));block(t('Später','Later'),a.next.filter(x=>x.date>week));
  if(!a.open.length)view.append(section(p,'',el(p,'p',t('Alles erledigt.','All done.'),'caption')));if(a.done.length)view.append(fold(p,t('Erledigt','Done')+' ('+a.done.length+')',false,...a.done.slice(0,60).map(entry)));

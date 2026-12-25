@@ -1,16 +1,18 @@
 // Optional Android start route. This is navigation, never an authorization grant.
 export const ANDROID_VIEWS=Object.freeze(['dashboard','week','my-tasks','search','family','shopping','pantry','recipes','meals','catalog','projects','maintenance','finance','challenges','rewards','stats','people-view','edit-ai','edit-general']);
+// Pages that only a dashboard card links to. The Android app does not know them.
+const CARD_VIEWS=['timetable'],known=view=>ANDROID_VIEWS.includes(view)||CARD_VIEWS.includes(view);
 const key='alltagshub_view';
 export function androidView(href){
  try{
   const url=new URL(href);
   if(!['/haushalt_planer','/haushalt_planer/'].includes(url.pathname))return null;
   const values=url.searchParams.getAll(key);
-  return values.length===1&&ANDROID_VIEWS.includes(values[0])?values[0]:null;
+  return values.length===1&&known(values[0])?values[0]:null;
  }catch{return null}
 }
 export function allowedAndroidView(panel,view){
- if(!ANDROID_VIEWS.includes(view)||!panel.isConnected||!panel.hass?.user?.id||!panel.data?.access||panel.data.access.restricted||panel.accessGate||panel.accessAdmin||panel.accessPersonal||panel.platformPanel||panel.busy||panel.error||panel.wizard||panel.demoActive||panel.activeDialog||panel.hasActiveEditor()||panel.settingsDirty())return false;
+ if(!known(view)||!panel.isConnected||!panel.hass?.user?.id||!panel.data?.access||panel.data.access.restricted||panel.accessGate||panel.accessAdmin||panel.accessPersonal||panel.platformPanel||panel.busy||panel.error||panel.wizard||panel.demoActive||panel.activeDialog||panel.hasActiveEditor()||panel.settingsDirty())return false;
  return panel.navigationGroups().some(group=>group[3].some(([action])=>action===view));
 }
 export function consumeAndroidRoute(panel){

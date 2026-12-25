@@ -1,4 +1,4 @@
-import {DASHBOARD_CARD_CSS} from './design-rules.js?v=0.91.0-beta.5';
+import {DASHBOARD_CARD_CSS} from './design-rules.js?v=0.91.0-beta.6';
 
 const definitions={
     tasks:['Meine Aufgaben','My tasks','clipboard-check-outline','my-tasks'],
@@ -8,7 +8,8 @@ const definitions={
     progress:['Familienfortschritt','Family progress','chart-donut','stats'],
     pantry:['Vorräte','Pantry','food-apple-outline','pantry'],
     maintenance:['Wartung','Maintenance','tools','maintenance'],
-    family:['Familienübersicht','Family overview','account-group-outline','people-view']
+    family:['Familienübersicht','Family overview','account-group-outline','people-view'],
+    timetable:['Stundenplan','Timetable','school-outline','timetable']
 };
 const options={
     tasks:[['week','Diese Woche und überfällig','This week and overdue'],['today','Heute und überfällig','Today and overdue']],
@@ -17,6 +18,7 @@ const options={
     pantry:[['all','Alle Vorräte','All stock'],['low','Unter Mindestbestand','Below minimum'],['expiry','MHD bis in 7 Tagen','Best before within 7 days']],
     maintenance:[['soon','Überfällig und nächste 30 Tage','Overdue and next 30 days'],['all','Alle offenen Wartungen','All pending maintenance']],
     family:[['all','Alle Personen','Everyone'],['available','Ohne Abwesende','Exclude absent people']],
+    timetable:[['day','Heute oder der nächste Schultag','Today or the next school day'],['week','Die ganze Woche','The whole week']],
     progress:[['all','Gesamt und pro Person','Total and by person'],['total','Nur Gesamtstand','Total only']]
 };
 const language=h=>String(h?.locale?.language||h?.language||globalThis.navigator?.language||'en').startsWith('de')?0:1;
@@ -30,11 +32,11 @@ const text=(el,name,value,cls)=>{
 };
 export function cardConfig(kind,input){
     if(!input||typeof input!=='object'||!Object.hasOwn(definitions,kind))throw Error('Invalid Alltagshub configuration');
-    const config={title:'',limit:5,compact:false,show_link:true,show_done:false,filter:options[kind]?.[0][0],calendars:[],list_id:'*',...input};
+    const config={title:'',limit:5,compact:false,show_link:true,show_done:false,filter:options[kind]?.[0][0],calendars:[],list_id:'*',plan:'*',...input};
     if(typeof config.title!=='string'||config.title.length>100||!Number.isInteger(config.limit)||config.limit<1||config.limit>20||
         ['compact','show_link','show_done'].some(k=>typeof config[k]!=='boolean')||
         options[kind]&&!options[kind].some(row=>row[0]===config.filter)||
-        typeof config.list_id!=='string'||config.list_id.length>100||
+        typeof config.list_id!=='string'||config.list_id.length>100||typeof config.plan!=='string'||config.plan.length>100||
         !Array.isArray(config.calendars)||config.calendars.length>20||new Set(config.calendars).size!==config.calendars.length||
         config.calendars.some(id=>typeof id!=='string'||!/^calendar\.[a-z0-9_]{1,200}$/.test(id)))throw Error('Invalid Alltagshub card options');
     return config;
@@ -78,6 +80,25 @@ function localTime(value,zone){
     const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
     return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;
 }
+// The kinds of dates a timetable knows, the same words as on the timetable page.
+const dates={exam:['Klassenarbeit','Exam'],test:['Test','Test'],oral:['Mündliche Prüfung','Oral exam'],talk:['Referat','Presentation'],deadline:['Abgabe','Deadline'],parents:['Elternabend','Parents’ evening'],trip:['Ausflug','School trip'],project:['Projekt','Project'],other:['Termin','Date']};
+const short=x=>x.short||(x.name.length<=4?x.name:x.name.slice(0,3));
+/** One plan for the card: the next day that still has something, or the week that is still running. */
+export function timetableView(plan,config,today,now,lang){
+    const t=(de,en)=>lang?en:de,busy=x=>x.items.some(y=>y.state!=='cancelled')||x.state==='event';
+    const ahead=plan.days.filter(x=>x.date>=today&&!(x.date===today&&busy(x)&&!x.dates.length&&x.end&&x.end<=now));
+    const day=ahead.find(x=>busy(x)||x.dates.length||x.state==='free'&&x.title),first=ahead.find(busy)?.date||today;
+    const called=x=>[x.subject,x.title].filter(Boolean).join(': '),kind=x=>plan.type==='study'&&x.kind==='exam'?t('Klausur','Exam'):t(...(dates[x.kind]||dates.other));
+    const date=x=>({name:called(x)||kind(x),info:[called(x)&&kind(x),x.start&&x.start+(x.end?' – '+x.end:''),x.room].filter(Boolean).join(' · ')});
+    const reason=x=>x.title||(x.state==='holiday'?t('Ferien','School holidays'):plan.type==='study'?t('Keine Vorlesung','No lectures'):t('Kein Unterricht','No school'));
+    if(config.filter!=='week')return day?{name:plan.name,date:day.date,bring:day.bring,dates:day.dates.map(date),
+        whole:['event','free','holiday'].includes(day.state)&&!day.items.length?{name:reason(day),start:day.start,info:day.start&&day.end?t('bis ','until ')+day.end:''}:null,
+        lessons:day.items.map(x=>({...x,info:[x.room,x.cover?t('Vertretung: ','Substitute: ')+x.cover+(x.instead?' '+t('für','for')+' '+x.instead:''):x.teacher].filter(Boolean).join(' · ')}))}:{name:plan.name,empty:true};
+    const from=plan.days.findIndex(x=>x.date===first)>=7?7:0,days=plan.days.slice(from,from+7).filter(x=>!x.off||x.items.length||x.dates.length||x.state==='event');
+    const slots=plan.grid.filter(s=>days.some(x=>x.items.some(y=>y.slot===s.id)));
+    return {name:plan.name,days:days.map(x=>({date:x.date,whole:x.items.length?'':['event','free','holiday'].includes(x.state)?reason(x):'',dates:x.dates.map(date)})),
+        rows:slots.map(s=>({start:s.start,end:s.end,cells:days.map(x=>x.items.find(y=>y.slot===s.id)||null)}))};
+}
 export function cardView(kind,config,data,h,calendar){
     const lang=language(h),t=(de,en)=>lang?en:de;
     const day=value=>value===data.today?t('Heute','Today'):new Intl.DateTimeFormat(lang?'en-GB':'de-DE',
@@ -87,6 +108,12 @@ export function cardView(kind,config,data,h,calendar){
     const rows=data[kind],today=data.today;
     if(rows===undefined&&kind!=='family')return {...output,empty:t('Modul in Alltagshub deaktiviert.','Module disabled in Alltagshub.')};
     switch(kind){
+    case 'timetable':{
+        const plans=rows.filter(x=>config.plan==='*'||x.id===config.plan),now=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:h.config?.time_zone||'UTC'}).format(new Date());
+        output.empty=config.plan==='*'?t('Noch kein Stundenplan, den du sehen darfst.','No timetable yet that you may see.'):t('Dieser Stundenplan ist nicht mehr da. Wähle im Editor einen anderen.','This timetable is gone. Choose another one in the editor.');
+        output.plans=plans.map(x=>timetableView(x,config,today,now,lang)).slice(0,config.limit);
+        return output;
+    }
     case 'tasks':
         if(!data.linked)output.empty=t('Verknüpfe dein HA-Konto mit einer Person in Alltagshub.','Link your HA account to a person in Alltagshub.');
         for(const x of rows)if((config.show_done||!x.done)&&(config.filter!=='today'||x.date<=today))
@@ -210,6 +237,7 @@ class HouseholdCard extends CardBase {
             const bar=text(parent,'progress');bar.max=Math.max(1,x.total);bar.value=x.done;bar.setAttribute('aria-label',label);
         };
         if(view.total)meter(body,view.total,this.t('Diese Woche','This week'));
+        if(view.plans?.length)this.renderPlans(body,view.plans);
         if(view.notice)text(body,'p',view.notice).setAttribute('role','status');
         if(view.rows?.length){
             const list=text(body,'ul');
@@ -218,10 +246,44 @@ class HouseholdCard extends CardBase {
                 if(x.progress)meter(item,x.progress,x.name);
                 else {text(item,'span',x.name);if(x.info)text(item,'small',x.info);}
             }
-        }else if(!view.total)text(body,'p',view.empty).setAttribute('role','status');
+        }else if(!view.total&&!view.plans?.length)text(body,'p',view.empty).setAttribute('role','status');
         if(view.more)text(body,'small','+ '+view.more+' '+this.t('weitere','more'));
         if(cfg.show_link)text(body,'a',this.t('In Alltagshub öffnen','Open in Alltagshub')).href='/haushalt_planer?alltagshub_view='+def[3];
         this.root.replaceChildren(card);
+    }
+    renderPlans(body,plans){
+        const lang=language(this._hass),day=(date,style)=>new Intl.DateTimeFormat(lang?'en-GB':'de-DE',{timeZone:'UTC',...style}).format(new Date(date+'T12:00:00Z'));
+        const line=(list,time,name,info,x={})=>{
+            const item=text(list,'li',null,'lesson'+(x.state==='cancelled'?' off':''));item.dataset.color=x.color||'slate';
+            const at=text(item,'time',time);if(!time)at.className='none';
+            const copy=text(item,'span');text(copy,'span',name);if(info)text(copy,'small',info);
+            if(x.state==='cancelled')text(copy,'strong',this.t('Entfällt','Cancelled'));else if(x.state&&!x.cover)text(copy,'strong',this.t('Geändert','Changed'));
+        };
+        for(const plan of plans){
+            const box=text(body,'div',null,'plan');
+            if(plans.length>1||plan.date||plan.empty||!this.config.title)text(box,'h3',[plans.length>1||!this.config.title?plan.name:'',plan.date&&day(plan.date,{weekday:'long',day:'numeric',month:'long'})].filter(Boolean).join(' · '));
+            if(plan.empty){text(box,'p',this.t('In den nächsten Tagen ist nichts eingetragen.','Nothing is entered for the next days.'));continue}
+            if(plan.rows){
+                const wrap=text(box,'div',null,'scroll'),table=text(wrap,'table'),head=text(text(table,'thead'),'tr'),rows=text(table,'tbody');text(head,'td');
+                for(const x of plan.days){const th=text(head,'th',day(x.date,{weekday:'short'}));th.scope='col';text(th,'small',day(x.date,{day:'numeric'}));}
+                if(plan.days.some(x=>x.dates.length)){const tr=text(rows,'tr');const th=text(tr,'th',this.t('Termine','Dates'));th.scope='row';for(const x of plan.days){const td=text(tr,'td');for(const y of x.dates){const n=text(td,'span',y.name,'cell');n.title=[y.name,y.info].filter(Boolean).join(' · ')}}}
+                plan.rows.forEach((row,i)=>{
+                    const tr=text(rows,'tr'),th=text(tr,'th',row.start);th.scope='row';
+                    row.cells.forEach((x,n)=>{
+                        const whole=plan.days[n].whole;if(whole){if(!i){const td=text(tr,'td');td.rowSpan=plan.rows.length;text(td,'span',whole,'cell whole')}return}
+                        const td=text(tr,'td');if(!x)return;const cell=text(td,'span',null,'cell lesson'+(x.state==='cancelled'?' off':x.state?' new':''));cell.dataset.color=x.color;cell.title=[x.name,x.room,x.cover||x.teacher,x.state==='cancelled'&&this.t('Entfällt','Cancelled')].filter(Boolean).join(' · ');
+                        text(cell,'span',short(x)).setAttribute('aria-hidden','true');text(cell,'span',cell.title,'sr');if(x.room)text(cell,'small',x.room).setAttribute('aria-hidden','true');
+                    });
+                });
+                if(!plan.rows.length)text(box,'p',plan.days.map(x=>x.whole).find(Boolean)||this.t('In dieser Woche ist kein Unterricht eingetragen.','No lessons are entered for this week.'));
+                continue;
+            }
+            const list=text(box,'ul');
+            for(const x of plan.dates)line(list,'',x.name,x.info);
+            if(plan.whole)line(list,plan.whole.start,plan.whole.name,plan.whole.info);
+            for(const x of plan.lessons)line(list,x.start,x.name,x.info,x);
+            if(plan.bring.length)text(box,'p',this.t('Mitnehmen: ','Take along: ')+plan.bring.join(', '));
+        }
     }
 }
 class CardEditor extends CardBase {
@@ -254,7 +316,7 @@ class CardEditor extends CardBase {
         field('title',t('Titel','Title'),'text').placeholder=definitions[kind][language(this._hass)];
         if(options[kind])select('filter',t('Anzeigen','Show'),options[kind]);
         if(['tasks','shopping'].includes(kind))field('show_done',t('Erledigte anzeigen','Show completed'),'checkbox');
-        field('limit',t('Maximale Einträge (1–20)','Maximum entries (1–20)'),'number');
+        if(kind!=='timetable')field('limit',t('Maximale Einträge (1–20)','Maximum entries (1–20)'),'number');
         field('compact',t('Kompakte Ansicht','Compact layout'),'checkbox');
         field('show_link',t('Link zu Alltagshub','Link to Alltagshub'),'checkbox');
         if(!this.ready)return;
@@ -265,6 +327,14 @@ class CardEditor extends CardBase {
                 if(!values.some(v=>v[0]===c.list_id))values.push([c.list_id,'Nicht verfügbar','Unavailable']);
                 select('list_id',t('Einkaufsliste','Shopping list'),values);
             }).catch(()=>{if(gen===this.generation)text(this.root,'p',t('Listen nicht verfügbar.','Lists unavailable.'))});
+        }
+        if(kind==='timetable'){
+            request(this._hass,kind).then(data=>{
+                if(gen!==this.generation||!this.ready)return;
+                const values=[['*','Alle, die ich sehen darf','All I may see'],...(data.timetable||[]).map(x=>[x.id,x.name,x.name])];
+                if(!values.some(v=>v[0]===c.plan))values.push([c.plan,'Nicht verfügbar','Unavailable']);
+                select('plan',t('Für wen?','For whom?'),values);
+            }).catch(()=>{if(gen===this.generation)text(this.root,'p',t('Stundenpläne nicht verfügbar.','Timetables unavailable.'))});
         }
         if(kind==='calendar'){
             const group=text(this.root,'fieldset');text(group,'legend',t('Kalenderquellen','Calendar sources'));

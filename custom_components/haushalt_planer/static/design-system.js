@@ -1,4 +1,5 @@
-import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.5';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.6';
+import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.6';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -166,7 +167,6 @@ button:disabled{filter:none;box-shadow:none}button:not(:disabled):active{filter:
 .xp-total{display:flex;flex-direction:column;gap:4px;min-width:0}
 .xp-total strong{font-size:clamp(28px,5vw,40px);line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .level-pill{background:var(--accent-soft);color:var(--accent);border-radius:100px;padding:8px 12px;white-space:nowrap}
-.achievement-chip{display:inline-flex;align-items:center;margin:4px 6px 4px 0;padding:7px 10px;border:1px solid var(--line);border-radius:100px;font-size:13px;overflow-wrap:anywhere}
 .reward-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:12px;border-top:1px solid var(--line)}
 .reward-summary div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .reward-summary b{font-size:20px;overflow-wrap:anywhere}
@@ -835,31 +835,31 @@ function activityReceipts(profile,t,format){
  <p>${t('Bis zu 100 Einträge aus gespeicherten Wochen. Gebündelte Zeit wird pro Tag gemeinsam gerundet.','Up to 100 entries from saved weeks. Pooled time is rounded once per day.')}</p>
  ${profile.receipts.map(row=>`<p>${String(row.name).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}<br><small>${format(row.day)} · ${row.xp} Hubits · ${row.points} ${t('Belohnungspunkte','reward points')}${row.pooled?t(' · gebündelt',' · pooled'):row.legacy?t(' · Altbestand',' · legacy'):''}</small></p>`).join('')}</details>`;
 }
-function badgeTitle(b,t){
- if(b.id.startsWith('mission_'))return String(b.title||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
- if(b.id.startsWith('tasks_'))return b.target+' '+t(b.target===1?'Aufgabe':'Aufgaben',b.target===1?'task':'tasks');
- return ({full_week:t('Eine ganze Woche alle eigenen Aufgaben erledigt','Completed every personal task for a week'),
- routine:t('Dieselbe Routine in vier Wochen erledigt','Completed the same routine in four weeks'),
- morning:t('Morgenroutine geschafft','Completed a morning routine'),evening:t('Abendroutine geschafft','Completed an evening routine'),
- cover:t('Eine Vertretung übernommen','Covered a task'),room:t('Alle Wochenaufgaben eines Raums erledigt','Finished a room’s weekly tasks'),
- project:t('Ein geplantes Projekt abgeschlossen','Completed a planned project'),personal_goal:t('Mein Wochenziel erreicht','Reached my weekly goal'),
- team_goal:t('Gemeinsames Wochenziel erreicht','Reached our weekly goal'),mission:t('Gemeinsame Mission geschafft','Finished a shared mission')})[b.id]||'';
+const badgeText=(b,t)=>progressEscape(badgeTitle(b,t));
+/** Badges side by side: the pin, its name and when it was earned or how far it is. */
+function badgeShelf(list,t,format,cls=''){
+ return `<ul class="badge-shelf${cls}">${list.map(b=>`<li data-badge="${progressEscape(b.id)}">${badgeArt(b)}<strong>${badgeText(b,t)}</strong><small>${badgeEarned(b)?b.date?format(b.date):t('Erreicht','Earned'):b.current+' / '+b.target}</small></li>`).join('')}</ul>`;
 }
+/** What everybody sees at once: the latest badges and the ones that are close. */
+function badgeOverview(all,t,format){
+ const earned=earnedBadges(all),next=nextBadges(all);
+ return `${earned.length?`<h3 class="badge-heading">${t('Zuletzt erreicht','Latest badges')}</h3>${badgeShelf(earned.slice(0,6),t,format)}`:''}${next.length?`<h3 class="badge-heading">${t('Als Nächstes','Up next')}</h3>${badgeShelf(next,t,format)}`:''}`;
+}
+const badgesOff=profile=>profile.options?.badges===false||profile.badges_enabled===false;
 function badgeCatalog(profile,t,format){
  const all=profile.catalog||[];
- if(!all.length||profile.options?.badges===false||profile.badges_enabled===false)return '';
- const featured=all.find(b=>b.unlocked&&b.id===profile.options?.featured);
+ if(!all.length||badgesOff(profile))return '';
  const rarity=[t('Gewöhnlich','Common'),t('Ungewöhnlich','Uncommon'),t('Selten','Rare'),t('Episch','Epic'),t('Legendär','Legendary')];
  const categories={tasks:t('Aufgaben','Tasks'),family:t('Zusammenarbeit','Cooperation'),home:t('Haushalt','Home')};
- return `${featured?`<strong>★ ${badgeTitle(featured,t)}</strong>`:''}<details><summary>${t('Meilensteine','Milestones')} · ${all.filter(b=>b.unlocked).length} / ${all.length}</summary>
+ return `<details><summary>${t('Alle Abzeichen','All badges')} · ${all.filter(b=>b.unlocked).length} / ${all.length}</summary>
  <p>${t('Grundlage sind gespeicherte Aufgaben und Wochen. Ein Datum erscheint nur bei eindeutigem Nachweis.','Based on recorded tasks and weeks. Dates appear only when supported by records.')}</p>
  ${Object.entries(categories).map(([key,title])=>{
   const items=all.filter(b=>b.category===key);
   if(!items.length)return '';
   return `<h3>${title} · ${items.filter(b=>b.unlocked).length} / ${items.length}</h3>
-   <ul class="milestone-grid">${items.map(b=>`<li>
-    <span class="milestone-mark" data-earned="${!!b.unlocked}" aria-hidden="true">${b.unlocked?'✓':''}</span>
-    <div><strong>${badgeTitle(b,t)}</strong>
+   <ul class="milestone-grid">${items.map(b=>`<li>${badgeArt(b)}
+    <div><strong>${badgeText(b,t)}</strong>${badgeReason(b,t)?`
+    <small>${progressEscape(badgeReason(b,t))}</small>`:''}
     <small>${rarity[b.rarity]} · ${b.shared?t('Gemeinsam','Shared'):t('Persönlich','Personal')}</small>
     <small>${b.unlocked?t('Erreicht','Earned')+(b.date?' · '+format(b.date):''):b.current+' / '+b.target}</small></div>
    </li>`).join('')}</ul>`;
@@ -868,24 +868,21 @@ function badgeCatalog(profile,t,format){
 export function progressDetails(profile,t,format,shared=false,member=null){
  if(!profile)return '';
  const {level,series,completed,history=[],options={}}=profile;
- const badges={rooms:t('Alle gemeinsamen Raumaufgaben erledigt','All shared room tasks completed'),team_goals:t('Gemeinsames Wochenziel erreicht','Shared weekly goal reached'),leftover_use:t('Reste tatsächlich verwendet','Leftovers used'),inventory:t('Vorratsinventur abgeschlossen','Stock review completed'),inventory_routine:t('Vier Vorratsinventuren abgeschlossen','Completed four stock reviews'),projects:t('Haushaltsprojekt abgeschlossen','Household project finished'),cooking_routine:t('Fünf Kochaktivitäten erfasst','Recorded five cooking activities'),shopping_list:t('Erste Einkaufsliste abgeschlossen','First shopping list completed'),shopping_routine:t('An fünf Tagen Einkaufslisten erledigt','Completed shopping lists on five days'),cook:t('Erstes Rezept gekocht','First recipe cooked'),variety:t('Drei Rezepte gekocht','Three recipes cooked'),
-  menu:t('Sieben Tage geplant','Seven days planned'),menus:t('Vier Wochenmenüs','Four weekly menus'),
-  leftover_plan:t('Reste eingeplant','Leftovers planned'),pantry:t('Vorräte verwendet','Pantry stock used'),pantry_week:t('An sieben Tagen Vorräte verwendet','Used pantry stock on seven days'),maintenance:t('Wartung erledigt','Maintenance completed')};
- const avatar=member?.avatar;
+ const avatar=member?.avatar,featured=!shared&&!badgesOff(profile)&&(profile.catalog||[]).find(b=>b.unlocked&&b.id===options.featured);
  const frame=['sage','blue','gold','berry','aurora'].includes(options.frame)&&(!profile.frames||profile.frames.includes(options.frame))?options.frame:'none';
  const icon=profile.icons?.includes(options.icon)&&Object.hasOwn(profileIcons,options.icon)&&profileIcons[options.icon];
  const portrait=icon?`<svg class="progress-photo" data-frame="${frame}" width="56" height="56" role="img" aria-label="${t(icon[0],icon[1])}" viewBox="-6 -6 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icon[2]}"/></svg>`:options.picture!==false&&avatar&&/^[A-Za-z0-9+/]+=*$/.test(avatar)?`<img class="progress-photo" data-frame="${frame}" src="data:image/png;base64,${avatar}" width="56" height="56" alt="">`:'';
  const [de,en]=profile.title||(progressTitles.filter(([at])=>at<=level).at(-1)||progressTitles[0]).slice(1);
  const thresholds=[1,5,10,50,100,250,500,1000],next=thresholds.find(n=>n>completed);
- return `<section class="progress-detail${shared?'':' progress-milestones'}"><div class="pd-head">${portrait}<h2>${shared?t('Unser Haushalt','Our household'):profile.title?t('Meilensteine & Verlauf','Milestones & history'):progressEscape(t(de,en))}</h2></div>
+ return `<section class="progress-detail${shared?'':' progress-milestones'}"><div class="pd-head">${portrait}${featured?badgeArt(featured):''}<div><h2>${shared?t('Unser Haushalt','Our household'):profile.title?t('Meilensteine & Verlauf','Milestones & history'):progressEscape(t(de,en))}</h2>${featured?`<small class="badge-featured">${t('Hervorgehoben','Featured')}: ${badgeText(featured,t)}</small>`:''}</div></div>
  ${!shared&&(options.badges===false||profile.badges_enabled===false)?'':shared?`<strong>${t('Alltagslevel','Everyday level')} ${level} · ${profile.xp} Hubits</strong><progress aria-label="${t('Teamfortschritt','Team progress')}" max="${profile.next_level_xp}" value="${profile.level_xp}"></progress>`:
- `<div class="pd-stats">${next?`<div class="pd-stat"><small>${t('Nächster Erfolg','Next milestone')}</small><span class="pd-value">${completed} / ${next}</span><small>${t('erledigte Aufgaben','tasks done')}</small></div>`:''}${series?`<div class="pd-stat"><small>${t('Erfolgsserie','Streak')} · ${((seriesOptions(t).find(([key])=>key===(series.frequency||'weekly'))||[])[1])}</small><span class="pd-value">${series.current}</span><small>${t('Bestwert','Best')}: ${series.best} · ${t('Ziel je Zeitraum','Goal per period')}: ${series.target}</small></div>`:''}</div>${thresholds.some(n=>n<=completed)?`<div class="pd-chips">${thresholds.filter(n=>n<=completed).map(n=>`<span class="achievement-chip">✓ ${n} ${t(n===1?'Aufgabe':'Aufgaben',n===1?'task':'tasks')}</span>`).join('')}</div>`:''}`}
+ `<div class="pd-stats">${next?`<div class="pd-stat"><small>${t('Nächster Erfolg','Next milestone')}</small><span class="pd-value">${completed} / ${next}</span><small>${t('erledigte Aufgaben','tasks done')}</small></div>`:''}${series?`<div class="pd-stat"><small>${t('Erfolgsserie','Streak')} · ${((seriesOptions(t).find(([key])=>key===(series.frequency||'weekly'))||[])[1])}</small><span class="pd-value">${series.current}</span><small>${t('Bestwert','Best')}: ${series.best} · ${t('Ziel je Zeitraum','Goal per period')}: ${series.target}</small></div>`:''}</div>${profile.catalog?.length?badgeOverview(profile.catalog,t,format):''}`}
  ${shared||options.badges===false||profile.badges_enabled===false?'':'<div class="pd-list">'}
  ${badgeCatalog(profile,t,format)}
  ${activityReceipts(profile,t,format)}
  ${series&&(shared||options.badges===false||profile.badges_enabled===false)?`<p>${((seriesOptions(t).find(([key])=>key===(series.frequency||'weekly'))||[])[1])} · ${series.current} · ${t('Bestwert','Best')} ${series.best}</p><small>${t('Aufgaben je Zeitraum','Tasks per period')} · ${series.target}</small>`:''}
  ${profile.routine_series?.length?`<details><summary>${t('Routinenserien','Routine streaks')}</summary><p>${t('Nur gespeicherte Wochen mit eingeplanten Aufgaben zählen. Abwesenheiten und ungeplante Wochen bleiben neutral.','Only recorded weeks with scheduled occurrences count. Absences and unscheduled weeks are neutral.')}</p>${profile.routine_series.map(r=>`<p>${String(r.title).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}<br><small>${t('Aktuell','Current')} ${r.current} · ${t('Bestwert','Best')} ${r.best} · ${t('Erfasst','Recorded')} ${r.recorded}</small></p>`).join('')}</details>`:''}
- ${shared&&profile.badges?.length?`<details><summary>${t('Gemeinsame Erfolge','Shared achievements')}</summary>${profile.badges.map(b=>`<p>${badges[b.id]||''} · ${b.date?'✓ '+format(b.date):b.current+' / '+b.target}</p>`).join('')}</details>`:''}
+ ${shared&&profile.badges?.length?`<details><summary>${t('Gemeinsame Erfolge','Shared achievements')}</summary>${badgeShelf(profile.badges,t,format,' is-all')}</details>`:''}
  ${profile.bonuses?.length?`<details><summary>${t('Hubits-Boni','Hubits bonuses')}</summary>${profile.bonuses.map(r=>`<p>${format(r.day)} · ${r.kind==='weekly'?t('Wochenziel','Weekly goal'):t('Erfolgsserie','Streak')} · ${r.active?'+'+r.amount+' Hubits':t('Korrigiert','Corrected')}</p>`).join('')}</details>`:''}
  ${history.length?`<details><summary>${t('Mein Verlauf','My history')}</summary>${history.slice().reverse().map(w=>`<p>${format(w.week)}<br><small>${w.xp} Hubits · ${t('Alltagslevel','Everyday level')} ${w.level} · ${w.points} ${t('Belohnungspunkte','reward points')}</small></p>`).join('')}</details>`:''}${shared||options.badges===false||profile.badges_enabled===false?'':'</div>'}</section>`;
 }
@@ -918,7 +915,7 @@ export function personalProgressSettings(panel,t){
  ${toggle('picture',t('Mein Profilbild zeigen','Show my profile photo'))}
  ${panel.data.challenges.features?.badges!==false?toggle('badges',t('Aufgabenabzeichen anzeigen','Show task badges')):''}
  <div class="profile-group-fields">${panel.data.challenges.profile.icons?.length?`<label>${t('Freigeschaltete Profilbilder','Unlocked avatars')}<select data-progress-option="icon"><option value="photo">${t('Mein Foto','My photo')}</option>${panel.data.challenges.profile.icons.filter(k=>Object.hasOwn(profileIcons,k)).map(k=>`<option value="${k}" ${options.icon===k?'selected':''}>${t(...profileIcons[k])}</option>`).join('')}</select></label>`:''}
- ${panel.data.challenges.profile.catalog?.some(b=>b.unlocked)?`<label>${t('Erfolg im Profil hervorheben','Feature an achievement')}<select data-progress-option="featured"><option value="">${t('Keinen','None')}</option>${panel.data.challenges.profile.catalog.filter(b=>b.unlocked).map(b=>`<option value="${b.id}" ${options.featured===b.id?'selected':''}>${badgeTitle(b,t)}</option>`).join('')}</select></label>`:''}
+ ${panel.data.challenges.profile.catalog?.some(b=>b.unlocked)?`<label>${t('Erfolg im Profil hervorheben','Feature an achievement')}<select data-progress-option="featured"><option value="">${t('Keinen','None')}</option>${panel.data.challenges.profile.catalog.filter(b=>b.unlocked).map(b=>`<option value="${b.id}" ${options.featured===b.id?'selected':''}>${badgeText(b,t)}</option>`).join('')}</select></label>`:''}
  <label>${t('Profilrahmen','Profile frame')}<select data-progress-option="frame">${[['none',t('Ohne','None')],['sage',t('Salbei','Sage')],['blue',t('Blau','Blue')],['gold','Gold'],['berry',t('Beere','Berry')],...(panel.data.challenges.profile.frames?.includes('aurora')?[['aurora',t('Polarlicht','Aurora')]]:[])].map(([key,title])=>`<option value="${key}" ${key===options.frame?'selected':''}>${title}</option>`).join('')}</select></label></div></fieldset>
  </div><div class="form-action-row"><button data-action="progress-mission" data-op="discard">${t('Verwerfen','Discard')}</button><button data-action="progress-mission" data-op="profile" class="active">${t('Speichern','Save')}</button></div><p role="status" data-profile-message></p></details>`;
 }
