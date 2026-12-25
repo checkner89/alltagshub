@@ -2,6 +2,51 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.5
+
+The fifth pre-release is quicker on phones, takes what you say by microphone and knows whether you are off at home or away.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But if you save the settings there, time off at home is lost and has to be entered again. Trips and the details of your vet stay.
+
+### New
+
+- **Dictation:** Speak instead of type for the shopping list, tasks, meals and events, on your phone and on the wall display. You see the text before anything is saved. It uses the speech recognition set up in Home Assistant and needs a secure address (https).
+- **Time off:** Enter it on the page Home office & time off. At home means no work from home but tasks and meals as usual. Away means no tasks either.
+- **Pets:** Enter your vet with phone, address, opening hours and emergency number. It is on the card for the sitter, too.
+- **Calendar:** An event over several days is one continuous bar. Pull its end to make it longer.
+- **Timetable:** The plus on Grades takes a grade directly, without entering a test first.
+- **Wall display:** See a template with your own data before you create the display.
+
+### Improved
+
+- **Shopping list on phones:** Tools share one row, so your items come up sooner. The start of each row ticks the item, and all buttons are big enough for a thumb.
+- **Long shopping lists:** With 500 items, ticking and scrolling stay quick, and the page keeps its place.
+- **Meal plan on phones:** Recipe and people share one line, so more days fit on the screen.
+- **Faster start:** Timetable, pets, time off and the large item catalogue load after the start page. Changing pages takes less work, too.
+- **Timetable:** Switching the person keeps the day and the part. Today stays within reach while you scroll.
+- **Buttons:** On more pages one button leads. The plus says what it adds when there is room.
+- **Wide areas:** A soft edge shows that there is more to the side.
+- **Weather:** Also works with services that only have hourly values or values for day and night.
+- **This device:** If the browser forgets your settings for this device, they come back from your account in Home Assistant.
+
+### Fixed
+
+- **Tasks:** The page no longer jumps to the top while you type.
+- **Bottom bar:** It no longer covers buttons at the end of a page on small phones.
+- **Keyboard:** The focus stays on the same control after a change.
+- **Wall display:** The QR code says when it is loading or cannot be loaded, and the address stays usable.
+- **Start page in the new look:** The string of lights no longer covers the title, and there is only one menu with three dots.
+- **Small phones:** Titles and filters are no longer cut off or broken inside a word.
+- **Members in the settings:** The date fields line up.
+
+### Under the hood
+
+- New tests for covered buttons, sizes of tap areas, a list with 500 items, page changes that are laid out only once, and pages that load later.
+- The way back to 0.90.5 was checked with a copy of the test data.
+- The first screen loads 98 instead of 101 files and about a tenth less data.
+
 ## 0.91.0-beta.4
 
 The fourth pre-release brings a timetable for school and university, days at home that count when tasks are shared out, and a wall display you set up in a few steps.

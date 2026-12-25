@@ -1,4 +1,4 @@
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.4';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.5';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
 // It is a layer over the existing pages. Off by default, chosen per browser, no change to stored household data.
 const KEY='alltagshub:look:v1';
@@ -26,7 +26,9 @@ const ALONE='details.experience-disclosure:not(.experience-shopping-source),deta
 // Phones carry a quiet page head, the bar at the bottom reaches from edge to edge.
 const PHONE=[
  ['main .shopping-workflow-toolbar','margin-inline:calc(var(--look-g)*-1);width:calc(100% + var(--look-g)*2);max-width:none;border-radius:0;margin-block:0 var(--look-gap);padding-block:4px 12px'],
- ['main .shopping-workflow-toolbar>*','flex:1 1 100%'],
+ ['main .shopping-workflow-toolbar>*','flex:1 1 0;width:auto;min-width:0'],
+ ['main .shopping-workflow-toolbar>button','flex:0 1 auto'],
+ ['main .shopping-workflow-toolbar>details[open]','flex:1 1 100%'],
  ['main','padding-inline:var(--look-g)'],
  ['header:not(.access-header)','padding-inline:calc(var(--look-g) - 10px)'],
  ['.access-header','padding-inline:var(--look-g)'],
@@ -43,7 +45,7 @@ const PHONE=[
  ['main .pageintro h2','font-size:clamp(22px,7.4vw,28px)'],
  ['main .pageintro[data-long-title] h2','font-size:clamp(18px,5.8vw,25px)'],
  ['main .cook-main>.cook-navigation','margin-inline:0;padding-inline:0'],
- ['.mobile-dock','left:var(--mobile-left,0px);right:var(--mobile-right,0px);bottom:0;border:0;border-top:1px solid var(--look-line);border-radius:0;background:var(--surface);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 6px max(4px,env(safe-area-inset-bottom,0px))'],
+ ['.mobile-dock','left:var(--mobile-left,0px);right:var(--mobile-right,0px);bottom:0;border:0;border-top:1px solid var(--look-line);border-radius:0;background:var(--surface);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 6px max(4px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))'],
  ['.mobile-dock button svg','background:none;padding:4px 0'],
  ['.mobile-dock button[aria-current=page],.mobile-dock button[aria-expanded=true]','background:none;color:var(--accent)']
 ];

@@ -169,7 +169,7 @@ const CSS=`
 .page-help-foot{display:grid;gap:8px}
 :host .page-help-foot button:not(#x#y#z){min-height:48px;border-radius:999px!important;font-size:16px;font-weight:600}
 :host .page-help-quiet:not(#x#y#z){border-color:transparent!important;background:none!important;color:var(--muted)!important}
-@media(max-width:600px){.page-help{margin:auto auto 0;width:100%;border-radius:22px 22px 0 0;border-width:1px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.page-help{margin:auto auto 0;width:100%;border-radius:22px 22px 0 0;border-width:1px 0 0;padding-bottom:calc(22px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}}
 `;
 export function installFirstSteps(Panel,lang){
  const t=(de,en)=>lang==='de'?de:en,render=Panel.prototype.render;

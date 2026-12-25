@@ -27,7 +27,7 @@ export const RULES_CSS = String.raw`
 :host .progress-photo[data-frame=blue]{outline-color:#4980b0}
 :host .progress-photo[data-frame=berry]{outline-color:#ac5480}
 :host .progress-photo[data-frame=aurora]{outline-color:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent)}
-:host .progress-feedback{position:fixed;inset:auto 12px calc(88px + env(safe-area-inset-bottom));width:fit-content;max-width:calc(100% - 24px);margin:auto;padding:10px 16px;box-sizing:border-box;background:var(--ink);color:var(--surface);border-radius:12px;z-index:20;pointer-events:none}
+:host .progress-feedback{position:fixed;inset:auto 12px calc(88px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));width:fit-content;max-width:calc(100% - 24px);margin:auto;padding:10px 16px;box-sizing:border-box;background:var(--ink);color:var(--surface);border-radius:12px;z-index:20;pointer-events:none}
 :host .progress-detail{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
 :host .progress-detail progress{width:100%;max-width:100%}
 :host .progress-detail summary{cursor:pointer;min-height:44px;line-height:44px}
@@ -166,7 +166,7 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) .settings-tabs>button:not(#x){flex:1 1 auto}
 :host :is(main,dialog) .my-task-filters:not(#x){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
 :host :is(main,dialog) .my-task-filters>button:not(#x){padding:6px 4px;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:600px){:host :is(main,dialog) .my-task-filters:not(#x){display:flex;overflow-x:auto;scrollbar-width:thin;max-width:100%;box-sizing:border-box}:host :is(main,dialog) .my-task-filters>button:not(#x){flex:0 0 auto;padding:6px 10px;overflow:visible;text-overflow:clip}}
+@media (max-width:600px){:host :is(main,dialog) .my-task-filters:not(#x){display:flex;flex-wrap:wrap;overflow:visible;border-radius:20px;max-width:100%;box-sizing:border-box}:host :is(main,dialog) .my-task-filters>button:not(#x){flex:1 1 auto;padding:6px clamp(4px,1.6vw,10px);overflow:visible;text-overflow:clip}}
 :host main .workspace-sidebar button:not(#x){background:transparent!important;border:0!important;border-radius:10px!important;min-height:40px;padding:8px 12px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:none}
 :host main .workspace-sidebar button:not(#x):hover{background:var(--tonal)!important}
 :host main .workspace-sidebar button[aria-current=page]:not(#x){background:var(--accent-soft)!important;color:var(--ink);font-weight:650}
@@ -554,7 +554,7 @@ export const WALL_ACCESS_CSS=String.raw`
 @media(max-width:600px){:host .wall-season{display:none}}
 /* A phone held sideways is only as high as one hand: time, date, display and person share one line. */
 @media(orientation:landscape) and (max-height:520px){
- :host .wall:not(.is-room){gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+ :host .wall:not(.is-room){gap:10px;padding:10px max(16px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 0 max(16px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
  :host .wall:not(.is-room)>.wall-top{flex-wrap:nowrap;align-items:center;gap:12px}
  :host .wall:not(.is-room)>.wall-top>.wall-when{display:grid;gap:0;flex:none;padding:0;background:none}
  :host .wall:not(.is-room)>.wall-top .wall-clock:not(#x#y#z){font-size:28px;line-height:1.1}
@@ -569,7 +569,7 @@ export const WALL_ACCESS_CSS=String.raw`
  :host .wall:not(.is-room)>.wall-top :is(.wall-exit,.wall-profile-switch):not(#x#y){height:44px;min-height:44px}
  :host .wall:not(.is-room)>.wall-top .wall-exit:not(#x#y){width:44px;flex:none}
  :host .wall:not(.is-room)>.wall-top .wall-profile-switch .wall-avatar{width:34px;height:34px}
- :host .wall:not(.is-room) :is(.wall-main,.wall-side){padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+ :host .wall:not(.is-room) :is(.wall-main,.wall-side){padding-bottom:max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
  :host .wall:not(.is-room) :is(.wall-person,.wall-card){border-radius:18px;padding:12px 14px}
  :host .wall:not(.is-room) .wall-person-head .wall-avatar{width:38px;height:38px}
  :host .wall:not(.is-room) .wall-task{min-height:52px;padding:6px 12px;border-radius:14px}
@@ -1163,12 +1163,29 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 :host main .calendar .calendar-plan-day>.calendar-plan-event:not(#x){display:block;background:var(--soft);color:var(--ink);min-height:34px;min-width:0;border:0;padding:5px 7px;text-align:left;border-radius:6px}
 :host main .calendar .calendar-plan-day>.calendar-plan-event strong{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 :host main .calendar .calendar-plan-day>.calendar-plan-event small:not(:first-child){display:none}
+:host main .calendar .calendar-planner-month{--bar:26px;--bar-gap:3px;--bar-top:47px;position:relative}
+:host main .calendar .calendar-plan-space{flex:none;block-size:calc(var(--bars)*(var(--bar) + var(--bar-gap)))}
+:host main .calendar .calendar-planner-month>.calendar-plan-bar:not(#x){position:relative;z-index:1;align-self:start;display:flex;align-items:center;gap:6px;box-sizing:border-box;width:auto;min-width:0;min-height:0;block-size:var(--bar);margin:calc(var(--bar-top) + var(--lane)*(var(--bar) + var(--bar-gap))) 3px 0;padding:0 8px;border:0;border-radius:6px;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink);text-align:start;overflow:hidden;white-space:nowrap}
+:host main .calendar .calendar-planner-month>.calendar-plan-bar.goes-on:not(#x){margin-inline-end:0;border-start-end-radius:0;border-end-end-radius:0}
+:host main .calendar .calendar-planner-month>.calendar-plan-bar.came-before:not(#x){margin-inline-start:0;border-start-start-radius:0;border-end-start-radius:0}
+:host main .calendar .calendar-plan-bar strong{overflow:hidden;text-overflow:ellipsis;min-width:0}
+:host main .calendar .calendar-plan-bar small{display:none}
+:host main .calendar .calendar-plan-until{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 9 auto}
+:host main .calendar .calendar-plan-day>.calendar-plan-event:not(#x){position:relative}
+:host main .calendar .calendar-plan-grow{position:absolute;inset-block:0;inset-inline-end:0;inline-size:18px;cursor:ew-resize;touch-action:none}
+:host main .calendar .calendar-plan-grow::after{content:"";position:absolute;inset-block:25%;inset-inline-end:5px;inline-size:3px;border-radius:3px;background:currentColor;opacity:.4}
+:host main .calendar .calendar-plan-event:is(:hover,:focus-visible) .calendar-plan-grow::after{opacity:.9}
+:host main .calendar .calendar-plan-day.is-planned:not(#x){background:color-mix(in srgb,var(--accent) 12%,transparent)}
 :host main .calendar .month-agenda{border-top:1px solid var(--line);padding-block:12px;display:grid;gap:8px}
 :host main .calendar .month-agenda-heading h3{font-size:16px}
 :host main .calendar .calendar-planner-content>p:empty{display:none}
 @container(max-width:760px){
  :host main .calendar .calendar-plan-day:not(#x){min-height:44px;padding:2px 0}
  :host main .calendar .calendar-plan-day>:is(.calendar-plan-event,.month-more):not(#x){display:none}
+ /* On phones a bar only shows how long something takes. The day below names it. */
+ :host main .calendar .calendar-planner-month{--bar:6px;--bar-gap:2px;--bar-top:45px}
+ :host main .calendar .calendar-planner-month>.calendar-plan-bar:not(#x){pointer-events:none;padding:0;border-radius:3px;background:var(--accent)}
+ :host main .calendar .calendar-planner-month>.calendar-plan-bar>*{display:none}
  :host main .calendar .calendar-plan-day>button[data-has-events]::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:currentColor}
  :host main .calendar .calendar-planner-fields,:host main .calendar .calendar-plan-people{grid-template-columns:minmax(0,1fr)}
 }
@@ -1365,7 +1382,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0-beta.4 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0-beta.5 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1523,7 +1540,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0-beta.4: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0-beta.5: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -1556,14 +1573,14 @@ export const POLISH088_CSS=String.raw`
 :host main.kitchen-shopping-page .shopping-category-group .shopping-row [data-action=shopping-delete]:not(#x#y#z):is(:hover,:focus-visible){background-color:var(--danger-soft)!important;color:var(--danger)}
 :host main .shopping-row .market-grip:not(#x#y){touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 :host main .shopping-row .market-grip svg{width:20px;height:20px;pointer-events:none}
-:host main .market-dock{position:fixed;z-index:1200;inset:auto 0 calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:46dvh;overflow:auto;padding:12px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(0,0,0,.2)}
+:host main .market-dock{position:fixed;z-index:1200;inset:auto 0 calc(var(--mobile-bar-height,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:46dvh;overflow:auto;padding:12px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(0,0,0,.2)}
 :host main .market-drop{display:grid;justify-items:center;align-content:center;gap:6px;min-height:76px;padding:8px 4px;border-radius:12px;background:var(--tonal);color:var(--ink);font-size:var(--fs-micro);font-weight:600;text-align:center;overflow-wrap:anywhere}
 @media(min-width:900px){:host main .market-dock{inset:auto 24px 24px auto;width:min(420px,calc(100vw - 48px));border:1px solid var(--line);border-radius:16px}}
 
 /* Supermarket sheet */
 :host dialog.store-sheet{width:min(560px,100vw);max-width:100vw;max-height:min(86dvh,760px);margin:auto;padding:0;border:0;border-radius:20px;background:var(--surface);color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 64px rgba(0,0,0,.32)}
 :host dialog.store-sheet::backdrop{background:rgba(10,16,14,.5)}
-@media(max-width:600px){:host dialog.store-sheet{width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:600px){:host dialog.store-sheet{width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}}
 :host dialog.store-sheet .store-sheet-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 8px 8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 :host dialog.store-sheet .store-sheet-head h2{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
 :host dialog.store-sheet .store-sheet-close:not(#x#y){width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;border:4px solid transparent!important;border-radius:999px;background:var(--tonal)!important;background-clip:padding-box!important;color:var(--ink)}
@@ -1634,7 +1651,7 @@ export const POLISH088_CSS=String.raw`
 :host main .meal-list .meal-day-past:not(#x#y){opacity:1}
 :host main.kitchen-meal-page>.weekly-suggestions{margin-top:16px;scroll-margin-top:72px}
 :host main .hp-entry>button:not(#x#y){border-radius:999px;min-height:44px}
-@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% 0 auto;height:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 24px);background:var(--bg);pointer-events:none}}
+@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% 0 auto;height:calc(var(--mobile-bar-height,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 24px);background:var(--bg);pointer-events:none}}
 
 /* Progress hub */
 :host main.progress-page>.challenge-profile.has-ring:not(#x#y){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px}
@@ -1738,7 +1755,90 @@ export const POLISH088_CSS=String.raw`
 :host .wall-editor{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--surface);color:var(--ink);overflow:hidden}
 :host .wall-editor[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 :host .wall-editor::backdrop{background:var(--bg)}
-:host .wall-editor-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:12px 20px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+:host .wall>:is(.wall-top,.room):not(#x){margin-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+/* The bar at the bottom of a phone: nothing shines through or beside it, and content fades out above it. A cut-off button is never mistaken for one of the bar. */
+:host([data-mobile-dock=on][data-mobile-layout]:not([data-look=new])) .mobile-dock:not(#x){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+:host([data-mobile-dock=on][data-mobile-layout]:not([data-look=new],[data-cooking]))::before,:host([data-mobile-dock=on][data-mobile-layout]:not([data-look=new],[data-cooking]))::after{content:'';position:fixed;z-index:4;left:var(--mobile-left,0px);right:var(--mobile-right,0px);bottom:0;height:calc(var(--mobile-bar-height,72px) + max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) - 28px);background:var(--bg)}
+:host([data-mobile-dock=on][data-mobile-layout]:not([data-look=new],[data-cooking]))::before{bottom:calc(var(--mobile-bar-height,72px) + max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) - 28px);height:44px;background:linear-gradient(to top,var(--bg) 28px,transparent);pointer-events:none}
+:host([data-mobile-layout]) :is(a[href],summary,[role=button],[tabindex="0"]){scroll-margin-bottom:calc(var(--mobile-bar-height,72px) + 20px)}
+/* Shopping list and meal plan on phones: the first item and the next meals come into view without scrolling.
+   Everything stays one tap away, only rows are shared and doubled headings are left out. */
+@media(max-width:600px){
+ :host main .hp-entry.shopping-tools:not(#x#y#z){gap:6px;margin-bottom:8px}
+ :host main .hp-entry.shopping-tools>button:not(#x#y#z#w){flex-direction:row;justify-content:center!important;align-content:center!important;gap:6px;min-height:46px;padding:4px 6px!important;font-size:12.5px;line-height:1.2;text-align:start}
+ :host main .hp-entry.shopping-tools>button:not(#x#y#z#w) svg{width:20px;height:20px}
+ :host main .hp-entry.shopping-tools>button:not(#x#y#z#w)>span{flex:0 1 auto;min-width:0}
+ :host main.kitchen-shopping-page .shopping-workflow-toolbar:not(#x#y){margin-bottom:10px}
+ :host main.kitchen-shopping-page .shopping-workspace-main:not(#x#y){gap:10px}
+ :host main.kitchen-shopping-page .shopping-quick .shopping-field-label:not(#x#y){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ :host main.kitchen-shopping-page .shopping-quick .shopping-add-line input:not(#x#y){margin-top:0}
+ :host main.kitchen-shopping-page .shopping-list-content:not(#x#y){grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px}
+ :host main.kitchen-shopping-page .shopping-list-content>:not(h2,.shopping-counts){grid-column:1/-1;min-width:0}
+ :host main.kitchen-shopping-page .shopping-list-content>h2:not(#x#y){margin:0;white-space:nowrap}
+ :host main.kitchen-shopping-page:not(.experience-shopping-focus) .shopping-list-content>.shopping-counts:not(#x#y){justify-self:end;display:flex!important;width:auto;max-width:100%;margin:0!important;padding:0;border:0;background:none}
+ :host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section:not(#x#y){min-height:32px;padding:0 0 0 10px;gap:6px;border:0}
+ :host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section:not(#x#y#a#b#c#d#e#f#g):last-child{display:none!important}
+ :host main.kitchen-shopping-page .market-head:not(#x#y#z){min-height:48px;padding-block:4px;margin-bottom:0}
+ :host main.kitchen-shopping-page .market-category:not(#x#y){margin-top:6px}
+ :host main .meal-list .meal-day .meal-entry:not(:has(>.meal-actions>:nth-child(2)))>.meal-actions:not(#x#y#z#w){grid-row:1;grid-column:1/-1;align-self:end;justify-self:end;width:auto;padding:0 4px 2px 0;position:relative}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child):not(#x#y#z)>.week-meal-picture{grid-column:1;grid-row:1}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child):has(>.week-meal-picture)>.meal-entry-main:not(#x#y#z){grid-column:2;grid-row:1}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child):not(#x#y#z)>.meal-options{grid-column:-2/-1;grid-row:1}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child)>.meal-entry-main:not(#x#y#z){min-height:100px}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child) .meal-people:not(#x#y){max-width:calc(100% - 52px)}
+}
+@media(max-width:360px){
+ :host main.kitchen-shopping-page .shopping-category-group .shopping-row:not(#x#y#z#w)>.market-grip{display:none!important}
+ :host main.kitchen-shopping-page .shopping-list-content>h2:not(#x#y){font-size:16px}
+ :host main .hp-entry.shopping-tools>button:not(#x#y#z#w){font-size:12px;gap:4px;padding:4px!important}
+ :host main .meal-list .meal-people-part>span:not(.person-stack):not(#x#y){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :host main :is(.meal-week,.week-controls,.calendar-header,.calendar-week-picker) h2:not(#x#y#z){font-size:17px;white-space:nowrap}
+ :host main .meal-week .meal-view-tools:not(#x#y#z){display:flex;flex-wrap:wrap;gap:6px}
+ :host main .meal-week .meal-view-tools>button:not(#x#y#z#w){flex:1 1 auto;justify-content:center;padding:0 8px;white-space:nowrap;font-size:13px}
+}
+/* One filled button per page: here it is "Start shopping". Adding becomes the main action as soon as something is typed. */
+:host main.kitchen-shopping-page:not(.experience-shopping-focus) .shopping-quick:not([data-editing]) .shopping-add-line:has(input:placeholder-shown)>button.active:not(#x#y#z#w#a#b#c){background:var(--accent-soft)!important;color:var(--accentink,var(--accent))!important;border-color:transparent!important;box-shadow:none!important}
+/* The whole left end of a row ticks the item, not only the small box. */
+:host main.kitchen-shopping-page .shopping-row:not(#x#y)>.taskcheck{min-height:44px;margin-inline-start:-10px;padding-inline-start:10px}
+/* Long shopping lists: rows away from the screen cost nothing until they come close. An open menu may reach over its row. */
+:host main[data-long-list] .shopping-category-group .shopping-row:not(:has(details[open])):not(.market-moving){content-visibility:auto;contain-intrinsic-height:auto 46px}
+:host main[data-long-list].experience-shopping-focus .shopping-category-group .shopping-row:not(.market-moving){contain-intrinsic-height:auto 57px}
+/* More to the side: the edge that hides something fades out (scroll-hint.js). */
+:host [data-more-sideways]{--fade-start:0px;--fade-end:0px;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
+:host [data-more-sideways^=start]{--fade-start:32px}
+:host [data-more-sideways$=end]{--fade-end:32px}
+/* Dictation: the button sits inside the field, the window shows that the microphone is on. */
+:host main .dictate-field{position:relative;display:block;min-width:0}
+:host main .dictate-field>:is(input,textarea):not(#x){width:100%;padding-inline-end:52px}
+:host main .dictate-field>.dictate-mic:not(#x#y){position:absolute;inset-block-end:0;inset-inline-end:0;display:grid;place-items:center;width:44px;min-width:44px;height:100%;min-height:44px;max-height:52px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--accent)}
+:host .dictate-mic svg{width:22px;height:22px}
+:host dialog.app-dialog.dictate{width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:24px}
+:host .dictate-body{display:grid;gap:16px;justify-items:center;text-align:center}
+:host .dictate-body>*{margin:0;max-width:100%}
+:host .dictate-body>p{color:var(--muted)}
+:host .dictate-body.is-result{justify-items:stretch;text-align:start}
+:host .dictate-body.is-result>h2{text-align:center}
+:host .dictate-body .dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;justify-self:stretch}
+:host .dictate-body .dialog-actions>button{flex:1 1 128px;min-height:48px;margin:0}
+:host .dictate-orb{position:relative;display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 calc(var(--loud,0)*18px) color-mix(in srgb,var(--accent) 22%,transparent);transition:box-shadow .12s ease-out}
+:host .dictate-orb svg{width:36px;height:36px}
+:host .dictate[data-phase=listening] .dictate-orb,:host .dictate-orb.is-done{background:var(--accent);color:var(--onaccent,#fff)}
+:host .dictate[data-phase=working] .dictate-orb{animation:dictate-wait 1.2s ease-in-out infinite}
+@keyframes dictate-wait{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){:host .dictate[data-phase=working] .dictate-orb{animation:none;opacity:.7}}
+:host .dictate textarea{width:100%;box-sizing:border-box;min-height:72px;margin:0;font-size:var(--font-body)}
+:host .dictate-choices{display:grid;gap:8px}
+:host .dictate-choices>button:not(#x#y#z#w){min-height:52px;margin:0;border-color:transparent;background:var(--accent-soft);color:var(--ink);font-weight:650}
+:host .dictate-items{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+:host .dictate-items>li{padding:8px 12px;border-radius:10px;background:var(--soft)}
+:host .dictate-body>.dictate-what{color:var(--ink);font-size:var(--font-heading);font-weight:650;overflow-wrap:anywhere}
+:host .dictate-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:host .dictate-fields>label{display:grid;gap:4px;min-width:0;margin:0}
+:host .dictate-fields>label:is(:first-child,:nth-child(2),:nth-child(5)){grid-column:1/-1}
+:host .dictate-fields :is(input,select){width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin:0}
+:host .dictate-error{color:var(--danger)}
+:host .dictate-error:empty{display:none}
+:host .wall-editor-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:12px 20px;padding-top:max(12px,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));border-bottom:1px solid var(--line)}
 :host .wall-editor-title h2:not(#x){margin:0;font-size:20px;line-height:1.25;outline:0}
 :host .wall-editor-title small{color:var(--muted);font-size:13px}
 :host .wall-editor-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
@@ -1782,8 +1882,8 @@ export const POLISH088_CSS=String.raw`
  :host .wall-editor-canvas{padding:12px;overflow:visible}
  :host .wall-editor .wall-stage{width:min(100%,calc(42dvh*var(--wall-stage-ratio,1.6)))}
  :host .wall-editor-canvas .wall-editor-help{display:none}
- :host .wall-editor-panel{border-left:0;border-top:1px solid var(--line);padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
- :host .wall-editor-head{padding:12px 16px}
+ :host .wall-editor-panel{border-left:0;border-top:1px solid var(--line);padding:16px;padding-bottom:max(16px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+ :host .wall-editor-head{padding:max(12px,calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 8px)) 16px 12px}
  :host .wall-editor-title{flex:1 1 0;min-width:0}
  :host .wall-editor-tools{order:3;flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto}
 }
@@ -1827,7 +1927,7 @@ export const POLISH088_CSS=String.raw`
  :host main .shopping-row .focused-row-actions:not([open])>.focused-row-menu:not(#x#y){display:none}
 }
 @media(max-width:359px){
- :host main.kitchen-shopping-page .shopping-category-group .shopping-row :is([data-action=shopping-edit],[data-action=shopping-delete],.market-grip):not(#x#y#z#w){width:36px;min-width:36px;padding:4px 0}
+ :host main.kitchen-shopping-page .shopping-category-group .shopping-row :is([data-action=shopping-edit],[data-action=shopping-delete]):not(#x#y#z#w){width:44px;min-width:44px;padding:4px 0}
  :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x#y#z){padding-inline:16px}
  :host main .shopping-workflow-toolbar>.experience-shopping-mode svg{display:none}
  :host main .hp-entry.shopping-tools>button:not(#x#y#z){padding-inline:2px;font-size:var(--fs-caption,12px)}
@@ -1850,7 +1950,7 @@ export const POLISH088_CSS=String.raw`
 :host main :is(.smart-week-outlook,.shopping-budget,.bank-rules,.kitchen-week-rules,.kitchen-recipe-filters):not([open]):not(#x#y){display:block;padding-block:0}
 :host main .pageintro :is(.studio-customize,.wall-launch):not(#x#y#z){font-size:var(--fs-body);font-weight:600}
 /* In shopping mode the message sits above the add form instead of covering it. */
-@media(max-width:899px){:host main.experience-shopping-focus~.notice:not(#x#y),:host main.experience-shopping-focus .notice:not(#x#y){bottom:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 116px)!important}}
+@media(max-width:899px){:host main.experience-shopping-focus~.notice:not(#x#y),:host main.experience-shopping-focus .notice:not(#x#y){bottom:calc(var(--mobile-bar-height,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 116px)!important}}
 
 /* Calendar: one switcher, one date header, one kind of row in every view. */
 :host main .calendar .calendar-view-toolbar:not(#x#y#z){display:flex!important;justify-content:space-between!important;flex-wrap:wrap!important}
@@ -2076,6 +2176,14 @@ export const POLISH088_CSS=String.raw`
 :host .wall-cal-column>.wall-cal-event{position:absolute;box-sizing:border-box;border:2px solid var(--surface);border-radius:10px;padding:2px 8px}
 :host .wall-cal-now{position:absolute;inset-inline:0;height:2px;background:var(--accent);z-index:1}
 :host .wall-cal-month{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));grid-template-rows:max-content repeat(var(--wall-weeks),minmax(64px,1fr));gap:4px}
+:host .wall-calendar{--bar:26px;--bar-gap:4px}
+:host .wall-cal-space{display:block;block-size:calc(var(--bars)*(var(--bar) + var(--bar-gap)) - var(--bar-gap))}
+:host .wall-calendar .wall-cal-bar-event:not(#x#y){position:relative;z-index:1;align-self:start;pointer-events:none;box-sizing:border-box;flex-wrap:nowrap;align-items:center;align-content:center;block-size:var(--bar);padding:0 8px;margin:calc(var(--bar-top,0px) + var(--lane)*(var(--bar) + var(--bar-gap))) 6px 0;white-space:nowrap}
+:host .wall-calendar .wall-cal-bar-event .wall-cal-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:host .wall-calendar .wall-cal-bar-event.goes-on:not(#x#y){margin-inline-end:0;border-start-end-radius:0;border-end-end-radius:0}
+:host .wall-calendar .wall-cal-bar-event.came-before:not(#x#y){margin-inline-start:0;border-start-start-radius:0;border-end-start-radius:0}
+:host .wall-cal-month{--bar:21px;--bar-gap:3px;--bar-top:34px}
+:host .wall-cal-line{--bar-top:8px}
 :host .wall-cal-weekday{color:var(--muted);font-size:14px;font-weight:600;padding:0 8px}
 :host .wall-cal-cell:not(#x#y){display:grid;grid-auto-rows:max-content;gap:3px;align-content:start;justify-items:stretch;min-width:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:transparent;box-shadow:none;color:var(--ink);overflow:hidden;text-align:start;font-weight:400}
 :host .wall-cal-cell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
@@ -2089,7 +2197,7 @@ export const POLISH088_CSS=String.raw`
 /* Upright tablets have narrow days. The tick goes above the text, so words keep their width. */
 @media(max-width:1000px){:host .wall-calendar .wall-cal-event.is-task:not(#x){flex-direction:column;gap:2px;padding:4px 5px}:host .wall-calendar .wall-cal-event.is-task .wall-cal-name{max-width:100%}}
 :host .wall-cal-more{white-space:nowrap;font-size:13px;color:var(--muted)}
-@media(max-width:560px){:host .wall-cal-cell .wall-cal-event{block-size:8px;padding:0;background:var(--wall-event)}:host .wall-cal-cell .wall-cal-name,:host .wall-cal-more{display:none}:host .wall-calendar{padding:12px}}
+@media(max-width:560px){:host .wall-cal-month{--bar:8px}:host .wall-cal-month>.wall-cal-bar-event>*{display:none}:host .wall-calendar .wall-cal-month>.wall-cal-bar-event:not(#x#y){background:var(--wall-event)}:host .wall-cal-cell .wall-cal-event{block-size:8px;padding:0;background:var(--wall-event)}:host .wall-cal-cell .wall-cal-name,:host .wall-cal-more{display:none}:host .wall-calendar{padding:12px}}
 /* Hidden appointments */
 :host main .calendar-hidden-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:8px;border-top:1px solid var(--line)}
 :host main .calendar-hidden-row>div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
@@ -2170,7 +2278,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0-beta.4: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0-beta.5: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2236,7 +2344,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:760px){
  /* Cooking needs the whole screen. The way back is the button at the top. */
  :host([data-cooking]) .mobile-dock:not(#x#y){display:none!important}
- :host main .cook-main>.cook-navigation:not(#x#y#z){position:sticky;bottom:0;z-index:2;margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface)}
+ :host main .cook-main>.cook-navigation:not(#x#y#z){position:sticky;bottom:0;z-index:2;margin:0 -16px;padding:8px 16px calc(8px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));background:var(--surface)}
 }
 @media(min-width:900px){
  :host main .cook-mode:not(#x#y){grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
@@ -2252,12 +2360,19 @@ export const POLISH088_CSS=String.raw`
 :host main .pageintro:not(.calendar-pageintro)>.page-more~.page-studio-actions:not(#x#y#z),:host main .pageintro:not(.calendar-pageintro):has(>.page-more)>.page-studio-actions:not(#x#y#z){order:3}
 /* A single page action on phones: a round button in the title line instead of a lonely second row. */
 :host main .page-action-icon{display:none}
+/* Smallest phones: title, plus, dots and gear share one line. The title gives way, no button ends up alone below. */
+@media(max-width:380px){
+ :host main .pageintro:has(>.page-actions.page-single):not(#x#y#z){flex-wrap:nowrap;gap:6px}
+ :host main .pageintro:has(>.page-actions.page-single)>div:first-child:not(#x#y#z){flex:1 1 0;min-width:0}
+ :host main .pageintro:has(>.page-actions.page-single) h2:not(#x#y#z){font-size:clamp(17px,6.3vw,24px);overflow-wrap:anywhere;hyphens:auto}
+}
 @media(max-width:760px){
  :host main .pageintro:has(>.page-more)>.page-actions:not(#x#y#z){order:4}
+ :host main .pageintro[data-long-title]:has(>.page-actions.page-single) h2:not(#x#y#z#w){font-size:clamp(15px,5.3vw,22px)}
  :host main .pageintro>.page-actions.page-single:not(#x#y#z){order:1;flex:0 0 auto;align-self:center}
- :host main .page-single button:not(#x#y#z#w){display:grid;place-items:center;width:44px!important;min-width:44px;height:44px;padding:0!important;border-radius:999px!important}
- :host main .page-single .page-action-icon{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
- :host main .page-single .page-action-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ :host main .page-single:not(.page-labelled) button:not(#x#y#z#w){display:grid;place-items:center;width:44px!important;min-width:44px;height:44px;padding:0!important;border-radius:999px!important}
+ :host main .page-single:not(.page-labelled) .page-action-icon{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ :host main .page-single:not(.page-labelled) .page-action-icon+.page-action-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 /* Section switcher of the settings: a floating list like every other menu, the current section with a tick. */
 :host .r5-settings-switcher:not(#x){position:relative}
@@ -2301,7 +2416,7 @@ export const POLISH088_CSS=String.raw`
 :host .localized-file-control:not([data-chosen])>.localized-file-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :host .localized-file-control>.localized-file-name{text-align:center;font-size:var(--fs-label,13px)}
 /* The import window keeps clear of the status bar and the home indicator. */
-:host dialog.experience-import-dialog:not(#x){inset-block:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-bottom,0px));margin:auto;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+:host dialog.experience-import-dialog:not(#x){inset-block:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));margin:auto;max-height:calc(100dvh - 24px - var(--safe-area-inset-top,env(safe-area-inset-top,0px)) - var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));overscroll-behavior:contain}
 :host dialog.experience-import-dialog>.head{padding:12px 16px;margin:0;align-items:center}
 :host dialog.experience-import-dialog>.head h2:focus{outline:none}
 :host dialog.experience-import-dialog .experience-import-body{padding:0 16px}
@@ -2493,7 +2608,7 @@ export const MESSAGES_CSS=String.raw`
 :host main .chat-members{display:grid;gap:0;min-width:0}
 :host main .chat-members .care-row{flex-wrap:nowrap;padding:8px 0}
 :host main .chat>.care-editor h2:not(#x#y){margin:0}
-.chat-viewer{position:fixed;inset:0;z-index:1000;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));box-sizing:border-box;background:rgba(12,12,12,.92)}
+.chat-viewer{position:fixed;inset:0;z-index:1000;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;place-items:center;padding:max(12px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 12px max(16px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));box-sizing:border-box;background:rgba(12,12,12,.92)}
 .chat-viewer img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:8px}
 .chat-viewer-bar{display:flex;gap:12px}
 .chat-viewer-bar button:not(#x#y){min-height:48px;margin:0;padding:0 24px}
@@ -2570,6 +2685,10 @@ export const PETS_CSS=String.raw`
 :host main .pet-amount{font-size:var(--fs-body,15px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 :host main .pet-fold{flex:1 0 100%}
 :host main .pet-notes small{line-height:1.5;overflow-wrap:anywhere}
+:host main .pet-vet-name:not(#x#y){margin:0 0 4px;font-size:17px;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+@media(min-width:760px){:host main .pet-vet-fields:not(#x#y#z){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+:host main .pet-vet-line .care-copy>:is(a,p):not(#x#y){margin:0;font-size:16px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+:host main .pet-vet-line .care-copy>a:not(#x#y){display:flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600;text-decoration:none}
 :host main .pet-sheet{display:grid;gap:16px;margin:12px 0 4px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
 :host main .pet-sheet-head{display:flex;align-items:center;gap:12px}
 :host main .pet-sheet :is(h3,h4,p):not(#x#y){margin:0}
@@ -2675,7 +2794,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0-beta.4 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0-beta.5 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -2804,7 +2923,7 @@ ${CARE_CSS}
 :host main .cyc-level>.segmented>button:not(#x#y){min-width:0;padding-inline:4px;font-size:13px}
 :host main .cyc-level>.segmented>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;color:var(--accent)!important}
 @media(max-width:380px){:host main .cyc-level{grid-template-columns:minmax(0,1fr)}}
-:host main .cyc-save.is-dirty{position:sticky;bottom:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 16px);z-index:3;margin-inline:-8px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 6px 20px color-mix(in srgb,var(--ink) 14%,transparent)}
+:host main .cyc-save.is-dirty{position:sticky;bottom:calc(var(--mobile-bar-height,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 16px);z-index:3;margin-inline:-8px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 6px 20px color-mix(in srgb,var(--ink) 14%,transparent)}
 :host main .cyc-save [hidden]{display:none!important}
 :host main .cyc-facts{display:grid;gap:0;margin:0}
 :host main .cyc-facts>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:8px 0;border-top:1px solid var(--line)}
@@ -3035,7 +3154,7 @@ export const ROOM_CSS=String.raw`
 :host .year-card-copy strong{font-size:var(--fs-title,17px);line-height:1.3;font-weight:650}
 :host .year-card-copy small{font-size:var(--fs-caption,13px);line-height:1.4;color:var(--muted)}
 :host .year-card .year-open:not(#x#y){flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--onaccent,#fff);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-:host dialog.year-review:not(#x#y){--tone:#115e55;--glow:#2f8f7f;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;width:min(460px,100vw);max-width:none;height:min(820px,100dvh);max-height:none;margin:auto;padding:max(16px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom));border:0;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--glow) 60%,transparent),transparent 55%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--glow) 40%,transparent),transparent 50%),var(--tone);color:#fff;transition:background-color .3s}
+:host dialog.year-review:not(#x#y){--tone:#115e55;--glow:#2f8f7f;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;width:min(460px,100vw);max-width:none;height:min(820px,100dvh);max-height:none;margin:auto;padding:max(16px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 24px max(20px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));border:0;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--glow) 60%,transparent),transparent 55%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--glow) 40%,transparent),transparent 50%),var(--tone);color:#fff;transition:background-color .3s}
 :host dialog.year-review:not([open]):not(#x#y){display:none}
 :host dialog.year-review::backdrop{background:rgba(20,18,15,.6)}
 :host dialog.year-review[data-tone=plum]:not(#x#y){--tone:#5c2850;--glow:#8d4a7d}
@@ -3091,6 +3210,14 @@ export const ROOM_CSS=String.raw`
 :host main .ho-who>.ho-undo:not(#x#y){color:var(--accent);font-weight:600}
 :host main .ho-person .tt-days>button[aria-current=date]>span{color:var(--accent);font-weight:700}
 :host main .ho-person .tt-days>button[disabled]:not(#x#y){opacity:.5}
+:host main .ho-person .tt-days>button[data-off]:not(#x#y#z#a#b){opacity:1;color:var(--muted);background:transparent;border:1px dashed var(--muted)}
+:host main .ho-person .tt-days>button[data-off=away]:not(#x#y#z#a#b){background:repeating-linear-gradient(135deg,var(--accent-soft) 0 5px,transparent 5px 10px)}
+:host main .ho-link:not(#x){display:grid;gap:12px;justify-items:start;margin-top:24px}
+:host main .ho-link>*:not(#x#y){margin:0}
+:host main .absence-row:not(#x){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:12px}
+:host main .absence-row>label:not(#x#y){display:grid;gap:6px;margin:0;min-width:0}
+:host main .absence-row :is(input,button):not(#x#y){box-sizing:border-box;width:100%;min-width:0;height:var(--touch-target,44px);margin:0}
+:host main .absence-row>button:not(#x#y){width:var(--touch-target,44px);padding:0}
 :host main .ho-week>.care-hint:not(#x#y){margin:0;padding-top:16px;border-top:1px solid var(--line)}
 :host main .ho-days:not(#x#y){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:480px}
 :host main .ho-days>button:not(#x#y#z){min-width:0;margin:0;padding-inline:0}
@@ -3107,6 +3234,9 @@ export const ROOM_CSS=String.raw`
 @media(min-width:1100px){:host main .tt-columns:not(.is-single){grid-template-columns:minmax(0,1fr) minmax(260px,320px)}}
 :host main .timetable-view .tt-week{gap:12px;min-width:0}
 :host main .tt-bar{display:flex;align-items:center;gap:8px;min-width:0}
+:host main .tt-week>.tt-bar{position:sticky;top:calc(var(--page-top,60px) + 4px);z-index:2;margin:-4px 0;padding:4px 0;background:var(--surface)}
+:host main .tt-bar>.tt-today:not(#x#y){flex:none;min-height:44px;margin:0;padding:0 12px}
+@media(max-width:380px){:host main .tt-week>.tt-bar{gap:4px}:host main .tt-week>.tt-bar>.tt-step:not(#x#y#z){width:44px;min-width:44px;height:44px;min-height:44px}:host main .tt-week>.tt-bar>.tt-today:not(#x#y#z){padding:0 6px;font-size:14px}:host main .tt-week .tt-title h2:not(#x#y#z){font-size:15px}}
 :host main .tt-title{flex:1 1 auto;min-width:0;text-align:center}
 :host main .tt-title h2:not(#x#y){margin:0;font-size:var(--fs-title,18px);line-height:1.3;overflow-wrap:anywhere}
 :host main .tt-title small{color:var(--muted);font-size:var(--fs-label,13px)}
@@ -3369,6 +3499,7 @@ export const WALL_SETUP_CSS=String.raw`
 :host main .wall-setup-head h2>small{display:block;color:var(--muted);font-size:var(--fs-label,13px);font-weight:400}
 :host main .wall-setup-back:not(#x#y#z){display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;margin-inline-start:-10px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--accent)}
 :host main .wall-setup-head>.row-more:not(#x#y){justify-self:end;margin:0;margin-inline-end:-6px}
+:host([data-look=new]) main .wall-setup-head>.row-more:not(#x#y){margin-inline-end:0}
 :host main .wall-setup-list{display:grid;min-width:0;border-block:1px solid var(--line)}
 :host main .wall-setup-row:not(#x#y#z){position:relative;display:flex;align-items:center;gap:16px;box-sizing:border-box;width:100%;min-width:0;min-height:64px;margin:0;padding:12px 28px 12px 0;padding-inline:0 28px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:start;white-space:normal;cursor:pointer}
 :host main .wall-setup-row+.wall-setup-row::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--line)}
@@ -3405,6 +3536,8 @@ export const WALL_SETUP_CSS=String.raw`
 :host main .wall-setup-rows{display:grid;align-content:start;gap:20px;min-width:0}
 :host main .wall-setup-preview{position:relative;min-width:0;align-self:start}
 :host main .wall-setup-preview.is-aside{display:none}
+:host main .wall-setup-sample:not([hidden]){display:grid;gap:8px;min-width:0}
+:host main .wall-setup-sample>h3:not(#x#y){margin:0;font-size:15px;font-weight:600}
 :host main .wall-setup-form{display:grid;align-content:start;gap:28px;min-width:0}
 :host main .wall-setup-form.is-alone{width:100%;max-width:560px;margin-inline:auto}
 :host main .wall-setup>.wall-setup-hint:not(#x#y#z){max-width:560px}
@@ -3451,6 +3584,9 @@ export const WALL_SETUP_CSS=String.raw`
 :host main .wall-setup-steps>li{position:relative;min-height:32px;padding-inline-start:46px;display:flex;align-items:center;counter-increment:step}
 :host main .wall-setup-steps>li::before{content:counter(step);position:absolute;inset-inline-start:0;top:50%;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:15px;font-weight:700;transform:translateY(-50%)}
 :host main .wall-setup-code{display:grid;place-items:center;justify-self:center;width:232px;height:232px;border-radius:16px;background:#fff}
+:host main .wall-setup-code[data-empty]{align-content:center;gap:12px;box-sizing:border-box;padding:16px;border:1px dashed var(--line);background:var(--surface);color:var(--ink);text-align:center}
+:host main .wall-setup-code>p:not(#x#y){margin:0;font-size:15px;line-height:1.4}
+:host main .wall-setup-code>button:not(#x#y){margin:0}
 :host main .wall-setup-code img{display:block;width:216px;height:216px;image-rendering:pixelated}
 :host main .wall-setup-pin{display:grid;gap:12px}
 :host main .wall-setup-person{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:56px;padding:6px 0;box-sizing:border-box}
@@ -3466,6 +3602,7 @@ export const WALL_SETUP_CSS=String.raw`
 :host main .wall-setup .room-settings:not(#x#y){margin:0;padding:0;border:0}
 @media(min-width:1000px){
  :host main .wall-setup-both{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+ :host main .wall-setup-both.is-new>.wall-setup-stage{position:sticky;top:88px}
  :host main .wall-setup-rows>.wall-setup-list:first-child{border-top:0}
  :host main .wall-setup-rows>.wall-setup-list:first-child>.wall-setup-row:first-child:not(#x#y#z){padding-top:0}
  :host main .wall-setup-preview.is-aside{display:block;position:sticky;top:88px}

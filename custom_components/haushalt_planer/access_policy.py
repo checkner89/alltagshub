@@ -16,10 +16,10 @@ ROLES=("legacy","member","child","guest","kiosk","display","blocked")
 RESTRICTED=frozenset(("child","guest","kiosk","display","blocked"))
 PET_ACTIONS=("pet_add","pet_edit","pet_delete","pet_plan","pet_log","pet_log_delete","pet_care_save","pet_care_done","pet_care_undo","pet_care_delete",
     "pet_weight_add","pet_weight_delete","pet_heat_start","pet_heat_end","pet_heat_edit","pet_heat_note","pet_heat_ok","pet_heat_delete",
-    "pet_food_save","pet_food_refill","pet_food_shop","pet_food_delete","pet_cost_save","pet_cost_delete","pet_remind","pet_import")
+    "pet_food_save","pet_food_refill","pet_food_shop","pet_food_delete","pet_cost_save","pet_cost_delete","pet_remind","pet_import","pet_vet")
 TIMETABLE_ACTIONS=("timetable_add","timetable_edit","timetable_delete","timetable_copy","timetable_grid","timetable_subject_save","timetable_subject_delete",
     "timetable_cells","timetable_fill","timetable_import","timetable_change","timetable_change_delete","timetable_work","timetable_work_delete","timetable_work_done","timetable_steps","timetable_family")
-SHARED_ACTIONS=frozenset((*PET_ACTIONS,*TIMETABLE_ACTIONS,"fuel_add","vehicle_service_done","toggle","task_add","absence_add","homeoffice_set","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
+SHARED_ACTIONS=frozenset((*PET_ACTIONS,*TIMETABLE_ACTIONS,"fuel_add","vehicle_service_done","toggle","task_add","absence_add","homeoffice_set","time_off_set","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
     "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard","pantry_thaw_reminder","pantry_inventory",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_import","recipe_yield","recipe_cooked","recipe_cook_consume","recipe_bulk_edit","recipe_cookbook_add","recipe_cookbook_delete","recipe_food_add","recipe_food_edit","recipe_food_merge",

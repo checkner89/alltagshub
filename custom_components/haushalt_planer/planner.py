@@ -702,7 +702,7 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
             message='\n'.join('• '+r['name'][:100] for r in ordered[:10])
             if len(ordered)>10: message+='\n+'+str(len(ordered)-10)+(tx(lang,' weitere',' more'))
             jobs.append({'key':key,'service':cfg['service'],'title':title,'message':message})
-        if person.get('homeoffice_mode')=='weekly' and person.get('homeoffice_ask') and today.weekday()==6 and clock==cfg['time'] and (today+timedelta(days=1)).isoformat() not in person.get('homeoffice_weeks',{}) and sent.get(person['id']+':homeoffice')!=stamp:
+        if person.get('homeoffice_mode')=='weekly' and person.get('homeoffice_ask') and today.weekday()==6 and clock==cfg['time'] and (today+timedelta(days=1)).isoformat() not in person.get('homeoffice_weeks',{}) and sent.get(person['id']+':homeoffice')!=stamp and not all(time_off(person,today+timedelta(days=n)) for n in range(1,6)):
             jobs.append({'key':person['id']+':homeoffice','service':cfg['service'],'title':tx(lang,'Homeoffice','Working from home'),'message':tx(lang,'An welchen Tagen arbeitest du nächste Woche zu Hause? Trag es in Alltagshub ein.','On which days do you work from home next week? Enter it in Alltagshub.')})
         if cfg['tomorrow'] and clock==cfg['tomorrow_time'] and sent.get(person['id']+':tomorrow')!=stamp:
             message=tomorrow_message(data,today,person['id'],lang)
@@ -889,11 +889,42 @@ def homeoffice_fields(x,days):
         clean_weeks[key]=days(value)
     return {**({'homeoffice_mode':'weekly'} if x.get('homeoffice_mode')=='weekly' else {}),**({'homeoffice_weeks':dict(sorted(clean_weeks.items()))} if clean_weeks else {}),**({'homeoffice_ask':True} if x.get('homeoffice_ask') is True else {})}
 
+def time_off(person,day):
+    """'away' when the person is not there, 'home' for days off spent at home, otherwise empty."""
+    stamp=day.isoformat()
+    def inside(rows): return any(x['start']<=stamp<=x['end'] for x in rows)
+    return 'away' if inside(person.get('absences',[])) else 'home' if inside(person.get('leave',[])) else ''
+
 def home_on(person,day):
-    """Works from home on this day: a week entered on its own wins over the usual days."""
+    """Works from home on this day: a week entered on its own wins over the usual days, time off over both."""
+    if time_off(person,day): return False
     entered=person.get('homeoffice_weeks',{}).get(monday(day).isoformat())
     if entered is not None: return day.weekday() in entered
     return person.get('homeoffice_mode')!='weekly' and day.weekday() in person.get('homeoffice',[])
+
+TIME_OFF={'away':'absences','home':'leave'}
+def set_time_off(data,payload,today,own,admin=False):
+    """Add, change or remove time off. 'away' plans nothing for the person, 'home' only means no work from home."""
+    who=payload.get('people') or [own]
+    if not isinstance(who,list) or not who or len(set(map(str,who)))!=len(who) or any(not isinstance(x,str) or not x for x in who): raise ValueError('Kein Haushaltsmitglied verknüpft.')
+    if who!=[own] and not admin: raise ValueError('Du kannst nur deinen eigenen Urlaub ändern.')
+    def period(x):
+        if not isinstance(x,dict) or x.get('kind') not in TIME_OFF: raise ValueError('Ungültiger Zeitraum.')
+        try: a,b=date.fromisoformat(x.get('start')),date.fromisoformat(x.get('end'))
+        except (ValueError,TypeError): raise ValueError('Ungültiges Abwesenheitsdatum.')
+        if b<a or (b-a).days>366: raise ValueError('Ungültiger Zeitraum.')
+        return TIME_OFF[x['kind']],{'start':a.isoformat(),'end':b.isoformat()}
+    old,new=(period(payload[k]) if payload.get(k) else None for k in ('old','new'))
+    if not old and not new or old and len(who)!=1: raise ValueError('Ungültiger Zeitraum.')
+    people=deepcopy(data['people']); known={x['id']:x for x in people}
+    if not set(who)<=set(known): raise ValueError('Haushaltsmitglied nicht gefunden.')
+    for pid in who:
+        person=known[pid]
+        if old:
+            if old[1] not in person.get(old[0],[]): raise ValueError('Der Zeitraum wurde inzwischen geändert. Bitte neu laden.')
+            person[old[0]]=[x for x in person[old[0]] if x!=old[1]]
+        if new and new[1] not in person.get(new[0],[]): person[new[0]]=sorted([*person.get(new[0],[]),new[1]],key=lambda x:(x['start'],x['end']))
+    configure(data,people,data['tasks'],today)
 
 HOMEOFFICE_WEEKS=26
 def set_homeoffice(data,payload,today,own,admin=False):
@@ -951,16 +982,19 @@ def clean(people,tasks,today=None,*,stored_avatars=None):
             return value
         return clean_avatar(value)
     def person(x):
-        absences=x.get('absences',[])
-        if not isinstance(absences,list) or len(absences)>100: raise ValueError('Maximal 100 Abwesenheiten je Person.')
-        periods=[]
-        for a in absences:
-            start,end=iso(a.get('start')),iso(a.get('end'))
-            if end<start: raise ValueError('Abwesenheitsende liegt vor dem Beginn.')
-            periods.append({'start':start,'end':end})
+        def spans(rows):
+            if not isinstance(rows,list) or len(rows)>100: raise ValueError('Maximal 100 Abwesenheiten je Person.')
+            result=[]
+            for a in rows:
+                if not isinstance(a,dict): raise ValueError('Ungültiges Abwesenheitsdatum.')
+                start,end=iso(a.get('start')),iso(a.get('end'))
+                if end<start: raise ValueError('Abwesenheitsende liegt vor dem Beginn.')
+                result.append({'start':start,'end':end})
+            return result
+        periods,leave=spans(x.get('absences',[])),spans(x.get('leave',[]))
         entity=x.get('entity','')
         if not isinstance(entity,str) or (entity and (not entity.startswith('person.') or len(entity)>150)): raise ValueError('Ungültige HA-Person.')
-        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**homeoffice_fields(x,days),**({'skills':planning_tags(x['skills'])} if x.get('skills') else {}),**({'task_preferences':planning_tags(x['task_preferences'])} if x.get('task_preferences') else {}),**({'presence_planning':True} if x.get('presence_planning') is True else {}),**({'avatar':avatar(x)} if x.get('avatar') else {}),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
+        return {'id':ident(x),'name':label(x.get('name')),'days':days(x.get('days')),'budget':num(x.get('budget',0),0,10080),'absences':periods,'entity':entity,'reminder':clean_reminder(x.get('reminder',{})),'calendar':clean_calendar(x.get('calendar',{})),'homeoffice':days(x.get('homeoffice',[])),**({'leave':leave} if leave else {}),**homeoffice_fields(x,days),**({'skills':planning_tags(x['skills'])} if x.get('skills') else {}),**({'task_preferences':planning_tags(x['task_preferences'])} if x.get('task_preferences') else {}),**({'presence_planning':True} if x.get('presence_planning') is True else {}),**({'avatar':avatar(x)} if x.get('avatar') else {}),**({'food':clean_food(x['food'])} if 'food' in x else {}),**({'org_minutes':num(x['org_minutes'],0,1200)} if x.get('org_minutes') else {})}
     p=[person(x) for x in people]
     ids={x['id'] for x in p}; t=[]
     if len(ids)!=len(p): raise ValueError('Doppelte Personen-ID.')
@@ -1592,7 +1626,7 @@ def configure(data,people,tasks,today,force_replan=False):
     def planning(items):
         return {t['id']:{k:v for k,v in t.items() if k not in ('name','description','device','room_id','room_name','room_ids','room_names','priority','checklist','project','reward_points')} for t in items if is_planned(t)}
     rest=[monday(today)+timedelta(days=n) for n in range(today.weekday(),7)]
-    def availability(items): return [{**{k:v for k,v in x.items() if k not in ('reminder','name','entity','food','avatar') and not k.startswith('homeoffice')},'home':[home_on(x,d) for d in rest]} for x in items]
+    def availability(items): return [{**{k:v for k,v in x.items() if k not in ('reminder','name','entity','food','avatar','leave') and not k.startswith('homeoffice')},'home':[home_on(x,d) for d in rest]} for x in items]
     replan=force_replan or availability(old_people)!=availability(new_people) or planning(old_tasks)!=planning(new_tasks)
     old_once={t['id']:t for t in old_tasks if t.get('mode')=='once'}
     new_lookup={t['id']:t for t in new_tasks}

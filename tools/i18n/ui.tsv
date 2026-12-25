@@ -7146,3 +7146,72 @@ Orange	Orange	Oranje
 Seminar	Séminaire	Werkcollege
 Test	Contrôle	Toets
 Lessons	Cours	Lessen
+For example: dentist tomorrow at 3 pm.	Par exemple : dentiste demain à 15 h.	Bijvoorbeeld: tandarts morgen om 15 uur.
+Drag to make the event longer	Faire glisser pour prolonger l'événement	Slepen om de afspraak langer te maken
+Day off	Jour libre	Vrije dag
+These choices apply only on this device. If the browser forgets them, Alltagshub brings them back from your Home Assistant. Access rights stay the same.	Ces choix ne valent que sur cet appareil. Si le navigateur les oublie, Alltagshub les récupère dans ton Home Assistant. Les droits d'accès ne changent pas.	Deze keuzes gelden alleen op dit apparaat. Vergeet de browser ze, dan haalt Alltagshub ze terug uit je Home Assistant. De toegangsrechten blijven gelijk.
+The microphone is blocked for this page. Allow it in the settings of your browser or the app.	Le micro est bloqué pour cette page. Autorise-le dans les réglages de ton navigateur ou de l'app.	De microfoon is geblokkeerd voor deze pagina. Sta hem toe in de instellingen van je browser of de app.
+The microphone cannot be opened right now.	Impossible d'ouvrir le micro pour l'instant.	De microfoon kan nu niet worden geopend.
+Nothing was understood. Speak a little closer to the microphone.	Rien n'a été compris. Parle un peu plus près du micro.	Er is niets verstaan. Praat iets dichter bij de microfoon.
+The speech recognition took too long.	La reconnaissance vocale a pris trop de temps.	De spraakherkenning duurde te lang.
+No connection to Home Assistant.	Pas de connexion à Home Assistant.	Geen verbinding met Home Assistant.
+The speech recognition in Home Assistant did not answer. Check it there under Settings → Voice assistants.	La reconnaissance vocale de Home Assistant n'a pas répondu. Vérifie-la dans Paramètres → Assistants vocaux.	De spraakherkenning in Home Assistant gaf geen antwoord. Controleer dit daar onder Instellingen → Spraakassistenten.
+One moment …	Un instant …	Een moment …
+Speak now	Parle maintenant	Spreek nu
+Writing it down …	Je note …	Wordt opgeschreven …
+That did not work	Cela n'a pas fonctionné	Dat is niet gelukt
+Once more	Encore une fois	Nog een keer
+Dictate	Dicter	Dicteren
+For example: milk and bread. Or: dentist tomorrow at 3 pm.	Par exemple : lait et pain. Ou : dentiste demain à 15 h.	Bijvoorbeeld: melk en brood. Of: tandarts morgen om 15 uur.
+Is this right?	C'est bien ça ?	Klopt dit?
+Where should it go?	Où le mettre ?	Waar moet het naartoe?
+Recognised text	Texte reconnu	Herkende tekst
+Create task	Créer la tâche	Taak aanmaken
+No calendar can be written to from here.	Aucun calendrier n'est modifiable d'ici.	Vanaf hier kan in geen enkele agenda worden geschreven.
+Without a time it becomes an all-day event.	Sans heure, l'événement dure toute la journée.	Zonder tijd wordt het een afspraak voor de hele dag.
+Save appointment	Enregistrer le rendez-vous	Afspraak opslaan
+Check title, day and time.	Vérifie le titre, le jour et l'heure.	Controleer titel, dag en tijd.
+The appointment was not saved.	Le rendez-vous n'a pas été enregistré.	De afspraak is niet opgeslagen.
+Off, at home	Congé, à la maison	Vrij, thuis
+Time off	Congés	Vrije dagen
+Change time off	Modifier les congés	Vrije dagen wijzigen
+Change time off:	Modifier les congés :	Vrije dagen wijzigen:
+Nobody works from home on days off. Whoever is away gets no tasks either.	Pendant les congés, personne ne télétravaille. Qui est en voyage ne reçoit pas non plus de tâches.	Op vrije dagen werkt niemand thuis. Wie weg is, krijgt ook geen taken.
+Enter time off	Saisir des congés	Vrije dagen invoeren
+Who has time off?	Qui est en congé ?	Wie is er vrij?
+Where are you?	Où êtes-vous ?	Waar zijn jullie?
+No work from home on these days. Tasks and meals go on as usual.	Pas de télétravail ces jours-là. Tâches et repas continuent comme d'habitude.	Geen thuiswerk op deze dagen. Taken en maaltijden gaan gewoon door.
+No work from home, no tasks and not planned for meals. Streaks go on after the trip.	Pas de télétravail, pas de tâches, pas compté pour les repas. Les séries reprennent après le voyage.	Geen thuiswerk, geen taken en niet ingepland voor maaltijden. Reeksen gaan na de reis verder.
+The last day is before the first.	Le dernier jour est avant le premier.	De laatste dag ligt vóór de eerste.
+Saved. Open tasks are shared out again.	Enregistré. Les tâches ouvertes sont réparties à nouveau.	Opgeslagen. Open taken worden opnieuw verdeeld.
+Delete this time off?	Supprimer ces congés ?	Deze vrije dagen verwijderen?
+Who works from home?	Qui télétravaille ?	Wie werkt er thuis?
+Enter days at home	Saisir les jours à la maison	Thuisdagen invoeren
+Home office & time off	Télétravail et congés	Thuiswerk en vrije dagen
+Days at home and time off are entered on a page of their own.	Les jours à la maison et les congés se saisissent sur une page à part.	Thuisdagen en vrije dagen voer je op een eigen pagina in.
+Open home office and time off	Ouvrir télétravail et congés	Thuiswerk en vrije dagen openen
+To enter days at home and days off, switch on Home office under "Modules".	Pour saisir les jours à la maison et les congés, active Télétravail sous « Modules ».	Zet Thuiswerk aan onder "Modules" om thuisdagen en vrije dagen in te voeren.
+The page could not be loaded. Check the connection to Home Assistant.	La page n'a pas pu être chargée. Vérifie la connexion à Home Assistant.	De pagina kon niet worden geladen. Controleer de verbinding met Home Assistant.
+Enter your vet with phone and address. Then everything is at hand in an emergency.	Note ton vétérinaire avec téléphone et adresse. En cas d'urgence, tout est sous la main.	Vul je dierenarts in met telefoon en adres. Dan heb je bij nood alles bij de hand.
++ Add your vet	+ Ajouter le vétérinaire	+ Dierenarts toevoegen
+Emergency number	Numéro d'urgence	Noodnummer
+Opening hours	Horaires d'ouverture	Openingstijden
+Edit vet	Modifier le vétérinaire	Dierenarts bewerken
+Copy from	Copier de	Overnemen van
+Name of the practice	Nom du cabinet	Naam van de praktijk
+Street and number, town	Rue et numéro, ville	Straat en nummer, plaats
+For evenings and weekends.	Pour le soir et le week-end.	Voor 's avonds en in het weekend.
+Practice, phone, address and emergency number are on the card for the sitter, too.	Cabinet, téléphone, adresse et numéro d'urgence figurent aussi sur la fiche pour la garde.	Praktijk, telefoon, adres en noodnummer staan ook op de kaart voor de oppas.
+Who works from home and when, who has time off and which tasks fit then	Qui télétravaille et quand, qui est en congé et quelles tâches s'y prêtent	Wie werkt wanneer thuis, wie is vrij en welke taken passen dan
+Please choose a course.	Choisis un cours.	Kies een vak.
+Grade saved.	Note enregistrée.	Cijfer opgeslagen.
+Grade or points	Note ou points	Cijfer of punten
+This is how it looks for you	Voici ce que ça donne chez vous	Zo ziet het er bij jullie uit
+Loading the QR code …	Chargement du code QR …	QR-code wordt geladen …
+No connection to Home Assistant. The code comes as soon as it is back.	Pas de connexion à Home Assistant. Le code arrive dès qu'elle est rétablie.	Geen verbinding met Home Assistant. De code komt zodra die er weer is.
+The QR code could not be loaded. The address below works just as well.	Le code QR n'a pas pu être chargé. L'adresse ci-dessous fonctionne aussi bien.	De QR-code kon niet worden geladen. Het adres hieronder werkt net zo goed.
++ Grade	+ Note	+ Cijfer
+You can only change your own time off.	Tu ne peux modifier que tes propres congés.	Je kunt alleen je eigen vrije dagen wijzigen.
+This period has been changed in the meantime. Please reload.	Cette période a été modifiée entre-temps. Recharge la page.	Deze periode is intussen gewijzigd. Laad opnieuw.
+Household member not found.	Membre du foyer introuvable.	Huishoudlid niet gevonden.
+100 entries of time off per person are the limit.	La limite est de 100 périodes de congés par personne.	Per persoon zijn maximaal 100 vrije periodes mogelijk.

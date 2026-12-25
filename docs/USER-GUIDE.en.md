@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -209,7 +209,7 @@ To return to the last finished version, switch it off again and download the ver
 Use **Customize start page** to put your start page together. The former "Start options" button is part of it; the start view is under **More**. In everyday use you only see your cards; edit controls appear only in edit mode.
 
 - **Widgets:** tasks, calendar, family, overdue, projects, meal plan, shopping list, shopping budget, pantry, maintenance, reminders, weather, collection, weekly goals, quick actions, note and Home Assistant. For more areas there are reminders & timers, waiting for a check, who does what, meals this week, recipe idea, rooms, devices & inventory, vehicles, fuel history, medicines, to-dos and cycle. Finance and the private family area have no widget on purpose, because others often look at the start page too. Only what is enabled and shared with you is offered. **Widget** opens the library with search and groups. The task widget can be added more than once, for example once for you and once for everyone.
-- **Weather, collection, budget and note:** Weather shows a Home Assistant weather entity, by default the wall display one or the first available. Collection shows the next pickup from a calendar, by default the calendar from the waste collection setting, and a reminder the day before. Shopping budget shows what is left this month. Note shows your own text, entered with the gear; you can add several notes. Note texts are never exported.
+- **Weather, collection, budget and note:** Weather shows a Home Assistant weather entity, by default the wall display one or the first available. Collection shows the next pickup from a calendar, by default the calendar from the waste collection setting, and a reminder the day before. Shopping budget shows what is left this month. Note shows your own text, entered with the gear; you can add several notes. Note texts are never exported. If your weather service has no daily forecast, Alltagshub puts one together from the values for day and night or from the hourly values.
 - **Home Assistant tile:** opens a Home Assistant dashboard, for example to get back from a wall tablet in kiosk mode. Choose the dashboard with the gear; without a choice the tile opens your default dashboard. Add several tiles if you want one per dashboard.
 
 Screenshot: [Weather, collection, budget and note widgets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-studio-widgets.png)
@@ -352,9 +352,9 @@ Open **Tasks → ⋯ → Plan tasks**. The **Planning rules** are there too, und
 
 **Planning & organising:** In a household member's card, each person can optionally enter how many minutes per week they spend planning and organising, such as coordinating appointments or remembering birthdays. Statistics show this time separately next to planned tasks. There is no ranking and no rating.
 
-### Working from home
+### Home office & time off
 
-Whoever works from home can start the laundry or take in a parcel. Switch on **Working from home** under **Settings → General → Household → Modules**. If you have already entered usual days at home, it is there from the start. You find the page in the menu under **Working from home**.
+Whoever works from home can start the laundry or take in a parcel. Switch on **Home office** under **Settings → General → Household → Modules**. If you have already entered usual days at home, it is there from the start. You find the page in the menu under **Home office & time off**. In the settings of the members, **Open home office and time off** takes you there.
 
 - **Always the same:** Choose the weekdays under **Usual days → Change**, for example Tuesday and Thursday.
 - **New every week:** If your days change, tap them every week. If you like, Alltagshub asks you on Sunday about the next week. For that the person needs a phone under **Members → Reminders**.
@@ -366,6 +366,15 @@ Whoever works from home can start the laundry or take in a parcel. Switch on **W
 After a change, Alltagshub shares out the open tasks of that week again. What is done stays as it is. The start page and the wall display show **Working from home** next to a person who is at home today.
 
 ![Working from home with a different week](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-homeoffice.png)
+
+**Time off:** With **Enter time off** you choose who is off, the first and the last day. Both count. Then you say where you are:
+
+- **Off, at home:** no work from home on these days. Tasks and meals go on as usual.
+- **Away:** no work from home, no tasks and not planned for meals. Streaks go on after the trip.
+
+Everybody enters their own time off, administrators also that of others. Days off are marked in the week.
+
+![Enter time off](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-homeoffice-leave.png)
 
 ### Personal to-do lists
 
@@ -396,7 +405,8 @@ Some things are no household task, for example what is waiting at work. For that
 
 **Calendar planning:** **Month** shows linked HA appointments across complete calendar weeks. On small screens the days are stacked. Open a day to see all its events, or select **+** to prepare a draft. In **People**, each household member has a column. Under **Assign calendars to people**, assign one or more calendars and save the selection. Assignments apply to your HA account. The week view still includes tasks and meals; private family entries are not automatically copied to other calendars.
 
-- **Add and edit events:** Tap **Event**. Choose a writable HA calendar, title, start, end, location and notes. All-day end dates are exclusive. **Save** writes straight to the linked calendar, if supported and permitted by HA. Drag an event to another day to prepare a rescheduling draft; Save confirms it and **Discard** cancels it.
+- **Add and edit events:** Tap **Event**. Choose a writable HA calendar, title, start, end, location and notes. For all-day events the **last day** is included. **Save** writes straight to the linked calendar, if supported and permitted by HA. Drag an event to another day to prepare a rescheduling draft; Save confirms it and **Discard** cancels it.
+- **Several days:** A holiday or a school trip is one continuous bar in the month. Pull the end of the bar and the event opens with the new last day. Only **Save** applies it. Without pulling, use the **Last day** field.
 - **Hide an event:** Open the event and expand **Visibility**. Choose who should not see it: single people, everyone except you or only the wall display. Read more under [Hide events](#hide-events).
 - **Recurring events:** Create daily, weekly, monthly or yearly repeats. Change or delete a single occurrence, or this and future occurrences, where your calendar provider supports it. Deleting the entire series requires explicit confirmation. Stale edits are rejected; refresh before retrying.
 - **Free time:** Choose people and a duration. Suggestions search 8 am to 8 pm in 30-minute increments for the chosen day, including assigned calendars and absences. Missing or incomplete sources and absent participants prevent a confirmed free-slot suggestion. Selecting a slot opens a draft.
@@ -482,6 +492,8 @@ In the pantry view, **Open shopping list** returns to the local list. This short
 Open items appear in one grouped list with category headings. Quantities and notes are visible; edit and delete remain available through icon actions. Completed items are shown separately below the open list.
 
 **Quick add:** Enter in the item field adds the item straight away. The quantity stays empty until you set it; the stepper shows the start value only as a placeholder. If you type a catalog name in full, Alltagshub takes its category. In shopping mode “Remove completed” is hidden, so a tap after ticking an item cannot clear the list by mistake.
+
+**On a phone:** Receipt, barcode and prices share one row above the list, so your items come without much scrolling. To tick an item, tap anywhere at the start of its row. On very narrow phones you change the store with **Edit** instead of dragging.
 
 **Item search:** Enter at least two characters in the local shopping list item field. The offline catalog contains 5,000 German/English grocery terms across ten categories: 819 original entries and 4,181 derived from [Open Food Facts taxonomies](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), source notes in the separate data module). These are not 5,000 verified branded products. Categories and units are rule-based suggestions, not verified pack sizes. Choosing an item fills its name, category and suggested amount. A theme-aware quantity stepper appears directly below the item field, with a unit dropdown. Switching between grams/kilograms or millilitres/litres converts the amount. Precise free text remains available in the optional fields. Saved products and retained completed items in the selected list are preferred for equally relevant matches; stored amounts are reused without overwriting manually edited amounts. Only Add saves. Search does not transmit data to external services; the separate barcode lookup remains optional.
 
@@ -862,7 +874,7 @@ Under **Tests & study** you enter what is coming up: exam, test, oral exam, pres
 ![Test with a study plan](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-timetable-tests.png)
 
 - **Study plan:** Write down what will come up, one topic per line. Alltagshub spreads the material over the days before. You decide on the study days, the minutes per step and whether everything is repeated on the last day. Every step can be moved and ticked off.
-- **Grades:** Enter a grade or points and how much they count. Alltagshub works out the average per subject. Grades are only visible to the person the plan is for and whoever created it, unless you choose otherwise. They are never on the wall display.
+- **Grades:** Open **Grades** and tap **+ Grade**. Enter a grade or points and how much they count. If it belongs to a test you entered, choose that test along with it. Alltagshub works out the average per subject. Grades are only visible to the person the plan is for and whoever created it, unless you choose otherwise. They are never on the wall display.
 
 **University**
 
@@ -878,6 +890,8 @@ Everything else is under **⋯ → Details, visibility and reminders**:
 - **Who sees the timetable:** everybody at home or only certain people. Timetables for everybody can appear on the wall display and be provided as a calendar in Home Assistant, for example for automations. Every Home Assistant account can see that calendar.
 - **Children:** An account with the role child sees its own timetable in its view. If you allow it, the child enters cancelled lessons, homework and tests.
 - **Reminders on the phone:** the evening before with start, end and what to pack, when something changes, before tests and when the study plan has something for today.
+
+When you switch the person, the day and the part stay open. **Today** stays within reach further down the page, too.
 
 There is a **Timetable** widget for the start page. **Tomorrow at a glance** names when lessons start and what has to go into the bag.
 
@@ -901,11 +915,15 @@ Afterwards tap **The heat is over**. Alltagshub first estimates the next one rou
 
 **Health:** Vaccination, worming, tick protection, vet and grooming, once or at intervals. After **Done** Alltagshub works out the next date. Your vet knows the right interval. Below you see the weight over time.
 
+**Vet:** Under **Health**, **+ Add your vet** takes the name, phone, address, opening hours and emergency number. One tap calls or opens the map. For another pet you copy the details. They are on the card for the sitter, too.
+
+![Add your vet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-vet.png)
+
 ![Check-ups and weight](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-health.png)
 
 **Costs:** Food, vet, insurance and accessories for this year, with last year to compare. Enter regular payments once.
 
-**Card for the sitter:** Below the name of the pet you find **Card to share**. It holds food, walks, habits, intolerances, the vet and your number. You choose what goes on it. Chip number and insurance are off at first. Share, copy or print the card. Alltagshub never sends it by itself.
+**Card for the sitter:** Below the name of the pet you find **Card to share**, and on the card itself **Share**, **Copy** and **Print**. It holds food, walks, habits, intolerances, the vet and your number. You choose what goes on it. Chip number and insurance are off at first. Share, copy or print the card. Alltagshub never sends it by itself.
 
 ![Card for the sitter](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-card.png)
 
@@ -1065,10 +1083,10 @@ The phone dock remains visible in regular settings. Leaving with unsaved edits r
 
 ### Try the new look (beta)
 
-From 0.91.0-beta.1 you can try a calmer look. It is off at the start. Open **… → Try the new look** at the top right. **Previous look** in the same place takes you back. You also find the switch under **Settings → General → Design & colours on this device**, and children find it at the end of their view. The choice applies to this browser only. Everyone else keeps the previous look, and your data does not change.
+From 0.91.0-beta.1 you can try a calmer look. It is off at the start. Open **… → Try the new look** at the top right. **Previous look** in the same place takes you back. You also find the switch under **Settings → General → Design & colours on this device**, and children find it at the end of their view. The choice applies to this browser only. Everyone else keeps the previous look, and your data does not change. If the browser forgets its settings, Alltagshub brings the choices for this device back from your account in Home Assistant.
 
 - **All pages:** quiet panels with the same edges and distances, large headings, the logo with the switch for light and dark at the top and a fixed bar at the bottom. Three dots stand to the right of every title. They hold **Customize page** and everything you rarely need. The most important numbers are one short line below the title. Your colour, light and dark and the seasonal themes work as usual.
-- **Today:** There is a house at the top. Every finished task switches on another light. This also works when you have arranged the start page yourself. **Customize start page** is behind the three dots. On tablets and phones held sideways you start the **Wall display** right in the greeting, on a phone held upright from the three dots.
+- **Today:** There is a house at the top. Every finished task switches on another light. This also works when you have arranged the start page yourself. On tablets and phones held sideways you start the **Wall display** right in the greeting. On a phone held upright it is in the three-dot menu at the very top right, together with **Customize start page**.
 - **Family:** Choose a person at the top, their week follows below. Everything new goes in through **Add**.
 - **Finances:** The top shows what is left until the end of the month. Budgets and the ledger follow, the rest waits in rows that open. Edit and delete are behind the three dots.
 - **Child view:** A tree house in the colours of the chosen child design, the next task large below it and the others after that.
@@ -1121,7 +1139,7 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 Open **Settings → General → Access & wall display → Wall display**. Every display has a row with a small picture of it.
 
-1. Tap **New display** and choose what it is for: **Family**, **Kitchen**, **Calendar**, **Picture frame**, **Children** or **By the bed**. It is ready to use then, and you can change everything.
+1. Tap **New display** and choose what it is for: **Family**, **Kitchen**, **Calendar**, **Picture frame**, **Children** or **By the bed**. Under **This is how it looks for you** you see the template with your own data before you create it. It is ready to use then, and you can change everything.
 2. Save and open **Open on the tablet**. Sign in to Home Assistant on the tablet and scan the code with the camera.
 
 ![Templates for a new display](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-setup-new.png)
@@ -1134,7 +1152,7 @@ Open **Settings → General → Access & wall display → Wall display**. Every 
 - **Appearance:** background, size of the clock, text size, font, layout and spacing, plus everything that makes seeing and tapping easier.
 - **Idle and night:** when the screensaver starts, what it shows and when the display gets dimmer.
 - **Lock:** who sees appointments and whether people sign in with their PIN.
-- **Open on the tablet:** QR code and address for this display.
+- **Open on the tablet:** QR code and address for this display. If the code cannot be loaded right now, the reason is shown and the address works just as well.
 
 The child lock, personal PINs and the bell for the call for help apply everywhere. They are under **For all displays**.
 
@@ -1399,6 +1417,23 @@ Alltagshub teaches the built-in Assist agent a few sentences, with no setup and 
 
 German examples: „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“, „Müll rausbringen ist erledigt“. Ticking off by voice fires `haushalt_planer_task_completed` with `source: voice`. With an AI conversation agent (OpenAI, Anthropic, Google), expose the Alltagshub to-do lists and calendars to Assist; the agent can then answer free questions as well.
 
+
+### Dictation
+
+The shopping list, tasks, to-dos, meals and events have a microphone in the field. Tap it and speak, for example "milk and bread". You see the recognised text first and can change it. Several items are recognised one by one, and a new event also takes the day and time, as in "dentist tomorrow at 3 pm". Nothing is saved until you confirm it.
+
+![Dictating a shopping item](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-dictation.png)
+
+The wall display has a microphone, too, as long as entries are allowed there. After speaking you choose whether it becomes an item, a task or an event.
+
+![Dictating on the wall display](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-dictation-wall.png)
+
+Two things are needed for the microphone to appear:
+
+1. Home Assistant has an assistant with speech recognition under **Settings → Voice assistants**.
+2. You open Home Assistant at a secure address that starts with `https://`. Only then does the browser allow the microphone.
+
+Your recording goes to the speech recognition you chose in Home Assistant. If it runs at home, it stays there. If it uses a service on the internet, the recording goes to that service. Alltagshub does not store recordings.
 
 ### Automation recipes
 

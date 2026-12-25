@@ -22,6 +22,20 @@ class Sources(unittest.TestCase):
         row['done']=True
         self.assertEqual(s.events(data,START.replace(day=8),weather,planner.device_create),0)
 
+    def test_days_from_hourly_and_day_and_night_forecasts(self):
+        from datetime import timedelta,timezone
+        self.assertEqual([s.forecast_kind(x) for x in (0,1,2,3,4,6,7,None,'1')],['daily','daily','hourly','daily','twice_daily','twice_daily','daily','daily','daily'])
+        zone=timezone(timedelta(hours=1))
+        whole=[{'datetime':'2026-12-07','temperature':3}]
+        self.assertIs(s.by_day(whole,'daily',zone),whole)
+        hours=[{'datetime':f'2026-12-{6+(n+23)//24:02d}T{(n+23)%24:02d}:00:00+00:00','temperature':n%24,'precipitation':.5,'wind_speed':n%5,'condition':'sunny' if 8<=n%24<18 else 'clear-night'} for n in range(48)]
+        days=s.by_day(hours,'hourly',zone)
+        self.assertEqual([x['datetime'] for x in days],['2026-12-07','2026-12-08'],'the day starts at midnight in the house')
+        self.assertEqual((days[0]['temperature'],days[0]['templow'],days[0]['precipitation'],days[0]['wind_speed'],days[0]['condition']),(23,0,12.0,4,'sunny'))
+        halves=[{'datetime':'2026-12-07T06:00:00+01:00','is_daytime':True,'temperature':5,'condition':'rainy'},{'datetime':'2026-12-07T18:00:00+01:00','is_daytime':False,'temperature':-2,'condition':'clear-night'}]
+        self.assertEqual(s.by_day(halves,'twice_daily',zone),[{'datetime':'2026-12-07','temperature':5,'templow':-2,'condition':'rainy'}])
+        self.assertEqual(s.by_day([{'datetime':'2026-12-07T06:00:00Z','temperature':float('nan')}],'hourly',zone),[{'datetime':'2026-12-07'}])
+
     def test_forecast(self):
         rule=s.rule(dict(min='4',rain='25',gust=55,frost=True,entity='sensor.pv',op='above',value='3'))
         good=dict(templow=5,precipitation_probability=20,wind_gust_speed=50)

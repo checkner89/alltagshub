@@ -122,5 +122,46 @@ class HomeofficePlanning(unittest.TestCase):
         self.assertEqual(planner.reminder_jobs(data, sunday, "18:00"), [], "a week without a day at home is an answer as well")
 
 
+class TimeOff(unittest.TestCase):
+    def test_days_off_end_work_from_home_and_only_being_away_ends_tasks(self):
+        data = household([person("alex", homeoffice=[0, 1, 2]), person("mia")], [task("bath", days=[1], fixed="alex"), task("laundry", days=[0], prefer_home=True)])
+        planner.set_time_off(data, {"new": {"kind": "home", "start": "2026-06-01", "end": "2026-06-01"}}, MONDAY, "alex")
+        alex = data["people"][0]
+        self.assertEqual((alex["leave"], alex["absences"]), ([{"start": "2026-06-01", "end": "2026-06-01"}], []))
+        self.assertEqual([planner.home_on(alex, MONDAY.replace(day=n)) for n in (1, 2)], [False, True])
+        self.assertTrue(planner.available_on(alex, MONDAY), "somebody at home still takes tasks")
+        planner.set_time_off(data, {"old": {"kind": "home", "start": "2026-06-01", "end": "2026-06-01"}, "new": {"kind": "away", "start": "2026-06-01", "end": "2026-06-03"}}, MONDAY, "alex")
+        alex = data["people"][0]
+        self.assertNotIn("leave", alex)
+        self.assertFalse(planner.available_on(alex, MONDAY))
+        self.assertNotIn("alex", [r["person"] for r in rows(data) if r["date"] <= "2026-06-03"])
+        planner.set_time_off(data, {"old": {"kind": "away", "start": "2026-06-01", "end": "2026-06-03"}}, MONDAY, "alex")
+        self.assertEqual(data["people"][0]["absences"], [])
+
+    def test_everybody_enters_their_own_and_administrators_several_people(self):
+        data = household([person("alex"), person("mia")], [])
+        new = {"kind": "away", "start": "2026-07-01", "end": "2026-07-14"}
+        with self.assertRaises(ValueError):
+            planner.set_time_off(data, {"people": ["mia"], "new": new}, MONDAY, "alex")
+        with self.assertRaises(ValueError):
+            planner.set_time_off(data, {"people": ["alex", "mia"], "new": new}, MONDAY, "alex")
+        for _ in range(2):
+            planner.set_time_off(data, {"people": ["alex", "mia"], "new": new}, MONDAY, "alex", True)
+        self.assertEqual([x["absences"] for x in data["people"]], [[{"start": "2026-07-01", "end": "2026-07-14"}]] * 2)
+        before = deepcopy(data)
+        for bad in ({}, {"new": {**new, "kind": "x"}}, {"new": {**new, "end": "2026-06-30"}}, {"new": {**new, "end": "2028-06-30"}}, {"new": []}, {"new": "x"},
+                    {"old": {**new, "end": "2026-07-13"}}, {"people": [], "new": {"kind": "home"}}, {"people": ["x"], "new": new}, {"people": ["alex", "alex"], "new": new}, {"people": [1], "new": new}, {"people": ["alex", "mia"], "old": new}):
+            with self.assertRaises(ValueError, msg=bad):
+                planner.set_time_off(data, bad, MONDAY, "alex", True)
+        self.assertEqual(data, before)
+
+    def test_no_question_on_sunday_before_a_week_off(self):
+        reminder = {"enabled": True, "service": "mobile_app_x", "time": "18:00"}
+        data = household([person("alex", homeoffice_mode="weekly", homeoffice_ask=True, reminder=reminder)], [])
+        ask = lambda: [j["key"] for j in planner.reminder_jobs(data, date(2026, 6, 7), "18:00")]
+        self.assertEqual(ask(), ["alex:homeoffice"])
+        planner.set_time_off(data, {"new": {"kind": "home", "start": "2026-06-08", "end": "2026-06-12"}}, MONDAY, "alex")
+        self.assertEqual(ask(), [])
+
 if __name__ == "__main__":
     unittest.main()

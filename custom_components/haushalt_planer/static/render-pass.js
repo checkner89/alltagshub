@@ -1,9 +1,12 @@
-import {setCurrency,currencyFor} from './money.js?v=0.91.0-beta.4';
-import {setUnits,unitsFor} from './units.js?v=0.91.0-beta.4';
-import {measureViewport} from './mobile-ui.js?v=0.91.0-beta.4';
-import {wallStands,redrawWall} from './wall-ui.js?v=0.91.0-beta.4';
-import {holdScroll,resetScroll} from './page-studio.js?v=0.91.0-beta.4';
-import {noteRedraw} from './device-ui.js?v=0.91.0-beta.4';
+import {setCurrency,currencyFor} from './money.js?v=0.91.0-beta.5';
+import {setUnits,unitsFor} from './units.js?v=0.91.0-beta.5';
+import {measureViewport} from './mobile-ui.js?v=0.91.0-beta.5';
+import {wallStands,redrawWall} from './wall-ui.js?v=0.91.0-beta.5';
+import {holdScroll,resetScroll} from './page-studio.js?v=0.91.0-beta.5';
+import {holdForm,holdFocus} from './form-place.js?v=0.91.0-beta.5';
+import {keepRows} from './shopping-tick.js?v=0.91.0-beta.5';
+import {scrollHints} from './scroll-hint.js?v=0.91.0-beta.5';
+import {noteRedraw} from './device-ui.js?v=0.91.0-beta.5';
 // Installed last, so it surrounds every other render step. It keeps one redraw cheap:
 // sizes are measured once before anything changes, and a standing wall display is drawn on its own.
 // Full redraws are timed on this device only, at most once every ten seconds, for the automatic calm mode.
@@ -18,7 +21,8 @@ export function installRenderPass(Panel,locale){
   const win=this.ownerDocument?.defaultView,now=()=>win.performance.now();
   const time=this.isConnected&&this.data&&!this.ownerDocument.hidden&&win?.requestAnimationFrame&&win.performance&&(!timed||now()-timed>10000);
   // Same page, same part of it: it stays where it is. Another part of the page opens at its top.
-  const place=this.pagePlace||'',tab=this.tab,back=place&&this.isConnected?holdScroll(this):null;
+  const place=this.pagePlace||'',tab=this.tab,back=place&&this.isConnected?holdScroll(this):null,form=this.isConnected?holdForm(this):null,focus=this.isConnected?holdFocus(this):null;
+  keepRows(this);
   const start=time?now():0;if(time)timed=start||1;
   // Before the very first page there is no design yet and the empty element has no size of its own.
   const bare=this.isConnected&&!this.clientWidth&&!this.shadowRoot?.firstElementChild&&!this.style.display;
@@ -29,6 +33,7 @@ export function installRenderPass(Panel,locale){
   finally{
    this.renderPass=null;
    if(back&&this.tab===tab&&!this.activeDialog){if(this.pagePlace===place)back();else if(this.pagePlace)resetScroll(this)}
+   form?.();focus?.();scrollHints(this);
    if(time)win.requestAnimationFrame(()=>win.setTimeout(()=>{if(this.isConnected&&!this.ownerDocument.hidden)noteRedraw(this,now()-start)}));
   }
  };

@@ -1,5 +1,5 @@
-import {settingInfo} from './design-system.js?v=0.91.0-beta.4';
-import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.91.0-beta.4';
+import {settingInfo} from './design-system.js?v=0.91.0-beta.5';
+import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.91.0-beta.5';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','finance','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:'',decor:'festive',motion:true,effects:'auto'});
@@ -45,7 +45,7 @@ function renderPreferences(p,r,t,main,locale){
  const select=(title,key,options)=>{const label=el(p,'label',title),s=el(p,'select');s.dataset.device=key;for(const [v,caption] of options){const o=el(p,'option',caption);o.value=String(v);s.append(o)}s.value=String(r.pref[key]);s.addEventListener('change',()=>{r.pref=cleanDevice({...r.pref,[key]:key==='size'?Number(s.value):s.value});refresh()});label.append(s);section.append(label)};
  const mode=el(p,'div');mode.className='device-mode-help';
  settingInfo(mode,t('Gerätemodus','Device mode'),t('Tablet und Kiosk zeigen eure Schnellnavigation mit größeren Tasten. Welche Inhalte sichtbar sind, bestimmt ihr unter Allgemein im Bereich Wanddisplay.','Tablet and kiosk show shortcuts with larger buttons. Choose shared content under General in Wall display.'),t);
- mode.append(el(p,'p',t('Diese Auswahl gilt nur in diesem Browser. Eure Zugriffsrechte bleiben gleich.','These choices apply only in this browser. Access rights stay the same.')));
+ mode.append(el(p,'p',t('Diese Auswahl gilt nur auf diesem Gerät. Vergisst der Browser sie, holt Alltagshub sie aus eurem Home Assistant zurück. Eure Zugriffsrechte bleiben gleich.','These choices apply only on this device. If the browser forgets them, Alltagshub brings them back from your Home Assistant. Access rights stay the same.')));
  section.append(mode);
  select(t('Gerätemodus','Device mode'),'mode',[['standard',t('Standard','Standard')],['tablet','Tablet'],['kiosk','Kiosk']]);
  if(r.pref.mode!=='standard'){

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.5 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -209,7 +209,7 @@ Zurück zur letzten fertigen Version kommst du, wenn du den Schalter wieder auss
 Über **Startseite anpassen** stellst du dir die Startseite selbst zusammen. Die frühere Schaltfläche „Startoptionen“ ist darin aufgegangen, die Startansicht steht unter **Mehr**. Im normalen Alltag siehst du nur deine Karten, die Bearbeitungselemente erscheinen erst im Bearbeitungsmodus.
 
 - **Widgets:** Aufgaben, Kalender, Familie, Überfällig, Projekte, Essensplan, Einkaufsliste, Einkaufsbudget, Vorräte, Hauswartung, Hinweise, Wetter, Abfuhr, Wochenziele, Schnellaktionen, Notiz und Home Assistant. Für weitere Bereiche gibt es Erinnerungen & Timer, Wartet auf Kontrolle, Aufgabenverteilung, Essen diese Woche, Rezept-Idee, Räume, Geräte & Inventar, Fahrzeuge, Spritverlauf, Medikamente, To-dos und Zyklus. Finanzen und der private Familienbereich haben bewusst kein Widget, weil auf die Startseite oft auch andere schauen. Angeboten wird nur, was für dich freigegeben und eingeschaltet ist. Über **Widget** öffnest du die Bibliothek mit Suche und Gruppen. Das Aufgaben-Widget kannst du mehrfach hinzufügen, zum Beispiel einmal für dich und einmal für alle.
-- **Wetter, Abfuhr, Budget und Notiz:** Wetter zeigt eine Wetter-Entität aus Home Assistant, ohne Auswahl die des Wandmodus oder die erste vorhandene. Abfuhr zeigt die nächste Abholung aus einem Kalender, ohne Auswahl aus dem Kalender der Müllabfuhr-Einstellung, und am Vortag den Hinweis zum Rausstellen. Einkaufsbudget zeigt, was im Monat übrig ist. Notiz zeigt deinen eigenen Text, den du über das Zahnrad einträgst; Notizen kannst du mehrfach anlegen. Notiztexte werden nicht mit exportiert.
+- **Wetter, Abfuhr, Budget und Notiz:** Wetter zeigt eine Wetter-Entität aus Home Assistant, ohne Auswahl die des Wandmodus oder die erste vorhandene. Abfuhr zeigt die nächste Abholung aus einem Kalender, ohne Auswahl aus dem Kalender der Müllabfuhr-Einstellung, und am Vortag den Hinweis zum Rausstellen. Einkaufsbudget zeigt, was im Monat übrig ist. Notiz zeigt deinen eigenen Text, den du über das Zahnrad einträgst; Notizen kannst du mehrfach anlegen. Notiztexte werden nicht mit exportiert. Liefert dein Wetterdienst keine Tagesvorhersage, setzt Alltagshub sie aus den Werten für Tag und Nacht oder aus den Stundenwerten zusammen.
 - **Home-Assistant-Kachel:** öffnet ein Home-Assistant-Dashboard, zum Beispiel um vom Wandtablet im Kiosk-Modus zurückzukommen. Das Dashboard wählst du über das Zahnrad; ohne Auswahl öffnet die Kachel dein Standard-Dashboard. Für mehrere Dashboards legst du mehrere Kacheln an.
 
 Screenshot: [Widgets für Wetter, Abfuhr, Budget und Notiz](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-studio-widgets.png)
@@ -352,9 +352,9 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 **Planung & Organisation:** In der Karte eines Haushaltsmitglieds kann jede Person freiwillig eintragen, wie viele Minuten pro Woche sie mit Planen und Organisieren verbringt, etwa Termine abstimmen oder an Geburtstage denken. Die Statistik zeigt diese Zeit getrennt neben den geplanten Aufgaben. Es gibt keine Rangliste und keine Bewertung.
 
-### Homeoffice
+### Homeoffice & Urlaub
 
-Wer zu Hause arbeitet, kann nebenbei die Wäsche anstellen oder ein Paket annehmen. Schalte unter **Einstellungen → Allgemein → Haushalt → Module** das **Homeoffice** ein. Habt ihr schon feste Homeoffice-Tage eingetragen, ist es von Anfang an da. Du findest die Seite im Menü unter **Homeoffice**.
+Wer zu Hause arbeitet, kann nebenbei die Wäsche anstellen oder ein Paket annehmen. Schalte unter **Einstellungen → Allgemein → Haushalt → Module** das **Homeoffice** ein. Habt ihr schon feste Homeoffice-Tage eingetragen, ist es von Anfang an da. Du findest die Seite im Menü unter **Homeoffice & Urlaub**. Bei den Mitgliedern in den Einstellungen führt **Homeoffice und Urlaub öffnen** dorthin.
 
 - **Immer gleich:** Wähle unter **Feste Tage → Ändern** die Wochentage, zum Beispiel Dienstag und Donnerstag.
 - **Jede Woche neu:** Wechseln deine Tage, tippst du sie jede Woche an. Auf Wunsch fragt dich Alltagshub sonntags nach der nächsten Woche. Dafür braucht die Person unter **Mitglieder → Erinnerungen** ein Handy.
@@ -366,6 +366,15 @@ Wer zu Hause arbeitet, kann nebenbei die Wäsche anstellen oder ein Paket annehm
 Nach einer Änderung verteilt Alltagshub die offenen Aufgaben der betroffenen Woche neu. Erledigtes bleibt, wie es ist. Auf der Startseite und am Wanddisplay steht bei der Person **Homeoffice**, wenn sie heute zu Hause arbeitet.
 
 ![Homeoffice mit einer abweichenden Woche](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-homeoffice.png)
+
+**Urlaub:** Mit **Urlaub eintragen** wählst du, wer frei hat, den ersten und den letzten Tag. Beide zählen mit. Danach sagst du, wo ihr seid:
+
+- **Frei, zu Hause:** kein Homeoffice an diesen Tagen. Aufgaben und Essen laufen weiter wie sonst.
+- **Verreist:** kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter.
+
+Jede Person trägt ihren eigenen Urlaub ein, Administratoren auch den der anderen. In der Woche sind freie Tage gekennzeichnet.
+
+![Urlaub eintragen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-homeoffice-leave.png)
 
 ### Eigene To-do-Listen
 
@@ -396,7 +405,8 @@ Manches ist keine Haushaltsaufgabe, zum Beispiel was bei der Arbeit ansteht. Daf
 
 **Kalenderplanung:** Die Ansicht **Monat** zeigt verbundene HA-Termine in vollständigen Kalenderwochen. Auf kleinen Displays erscheinen die Tage untereinander. Tippe auf einen Tag, um alle Termine zu sehen, oder auf **+**, um einen Entwurf anzulegen. In **Personen** bekommt jedes Haushaltsmitglied eine eigene Spalte. Ordne im Abschnitt **Kalender Personen zuordnen** einer Person einen oder mehrere Kalender zu und speichere die Auswahl. Die Zuordnung gilt für dein HA-Konto. Die Wochenansicht zeigt weiterhin auch Aufgaben und Mahlzeiten; private Familieneinträge werden nicht automatisch in andere Kalender kopiert.
 
-- **Termin anlegen und bearbeiten:** Tippe auf **Termin**. Wähle einen beschreibbaren HA-Kalender aus. Titel, Beginn, Ende, Ort und Notizen lassen sich bearbeiten. Das Enddatum eines ganztägigen Termins ist exklusiv. **Speichern** schreibt den Termin direkt in den verbundenen Kalender. Bei schreibgeschützten Quellen oder fehlender HA-Berechtigung ist das nicht möglich. Beim Ziehen eines Termins auf einen anderen Tag öffnet sich ein Entwurf mit verschobenen Daten. Speichern bestätigt die Änderung; mit **Verwerfen** geht nichts verloren.
+- **Termin anlegen und bearbeiten:** Tippe auf **Termin**. Wähle einen beschreibbaren HA-Kalender aus. Titel, Beginn, Ende, Ort und Notizen lassen sich bearbeiten. Bei ganztägigen Terminen zählt der **letzte Tag** mit. **Speichern** schreibt den Termin direkt in den verbundenen Kalender. Bei schreibgeschützten Quellen oder fehlender HA-Berechtigung ist das nicht möglich. Beim Ziehen eines Termins auf einen anderen Tag öffnet sich ein Entwurf mit verschobenen Daten. Speichern bestätigt die Änderung; mit **Verwerfen** geht nichts verloren.
+- **Mehrere Tage:** Ein Urlaub oder eine Klassenfahrt steht im Monat als ein durchgehender Balken. Ziehst du am Ende des Balkens, öffnet sich der Termin mit dem neuen letzten Tag. Erst **Speichern** übernimmt ihn. Ohne Ziehen geht es über das Feld **Letzter Tag**.
 - **Termin ausblenden:** Öffne den Termin und klappe **Sichtbarkeit** auf. Wähle, wer ihn nicht sehen soll: einzelne Personen, alle außer dir oder nur das Wanddisplay. Mehr dazu steht unter [Termine ausblenden](#termine-ausblenden).
 - **Serien:** Lege eine tägliche, wöchentliche, monatliche oder jährliche Wiederholung an. Eine vorhandene Serie lässt sich für einen einzelnen Termin oder diesen und zukünftige Termine verändern, soweit der Anbieter die Funktion unterstützt. Zum Löschen der ganzen Serie ist eine ausdrückliche Bestätigung nötig. Änderungen an einem veralteten Termin werden abgelehnt; aktualisiere danach die Ansicht.
 - **Freie Zeit:** Wähle Personen und Dauer. Der Planer sucht am gewählten Tag zwischen 8 und 20 Uhr in 30-Minuten-Schritten, unter Beachtung zugeordneter Kalender und Abwesenheiten. Wenn Kalender fehlen, unvollständig sind oder eine Person abwesend ist, wird keine bestätigte gemeinsame freie Zeit angegeben. Ein Zeitfenster öffnet einen Termin-Entwurf.
@@ -482,6 +492,8 @@ In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der
 Offene Artikel stehen in einer zusammenhängenden Liste nach Kategorien. Mengen und Notizen sind direkt sichtbar; Bearbeiten und Löschen bleiben über die Symbolaktionen erreichbar. Erledigte Artikel stehen separat unter der offenen Liste.
 
 **Schnell hinzufügen:** Enter im Artikelfeld legt den Artikel direkt an. Die Menge bleibt leer, bis du sie selbst setzt; der Stepper zeigt den Startwert nur als Platzhalter. Tippst du einen Namen aus dem Katalog vollständig, übernimmt Alltagshub dessen Kategorie. Im Einkaufsmodus ist „Erledigte entfernen“ ausgeblendet, damit ein Tipp nach dem Abhaken nicht versehentlich die Liste leert.
+
+**Auf dem Smartphone:** Bon, Barcode und Preise stehen in einer Zeile über der Liste, damit deine Artikel ohne langes Scrollen kommen. Zum Abhaken reicht ein Tipp auf den ganzen Anfang der Zeile. Auf sehr schmalen Geräten änderst du den Supermarkt über **Bearbeiten** statt durch Ziehen.
 
 **Artikelsuche:** Tippe mindestens zwei Zeichen in das Artikelfeld der internen Einkaufsliste. Der lokale Katalog enthält 5.000 deutsch/englische Lebensmittel- und Einkaufsbezeichnungen in zehn Kategorien: 819 eigene Einträge und 4.181 aus den [Open-Food-Facts-Taxonomien](https://github.com/openfoodfacts/openfoodfacts-server/tree/main/taxonomies/food) abgeleitete Einträge ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Quellenhinweise im separaten Datenmodul). Es handelt sich nicht um 5.000 verifizierte Markenprodukte. Kategorien und Einheiten sind regelbasierte Vorschläge, keine verbindlichen Packungsgrößen. Wähle einen Artikel, um Name, Kategorie und eine typische Menge zu übernehmen. Der farblich zum Theme passende Mengen-Stepper erscheint direkt unter dem Artikelfeld; im Dropdown kannst du die Einheit ändern. Gramm/Kilogramm und Milliliter/Liter werden beim Wechsel umgerechnet. In den optionalen Feldern bleibt die exakte Freitexteingabe möglich. Eigene gespeicherte Produkte und noch vorhandene abgehakte Artikel der gewählten Liste werden bei gleich guten Treffern bevorzugt; gespeicherte Mengen werden übernommen, manuelle Eingaben nicht überschrieben. Erst „Hinzufügen“ speichert. Die Suche sendet keine Daten an externe Dienste; die separate Barcodeabfrage bleibt freiwillig.
 
@@ -862,7 +874,7 @@ Unter **Arbeiten & Lernen** trägst du ein, was ansteht: Klassenarbeit, Test, m�
 ![Klassenarbeit mit Lernplan](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-timetable-tests.png)
 
 - **Lernplan:** Schreib auf, was drankommt, ein Thema pro Zeile. Alltagshub verteilt den Stoff auf die Tage davor. Du bestimmst Lerntage, Minuten je Schritt und ob am letzten Tag alles wiederholt wird. Jeder Schritt lässt sich verschieben und abhaken.
-- **Noten:** Trage Note oder Punkte ein und wie viel sie zählen. Alltagshub rechnet den Schnitt je Fach. Die Noten sehen nur die Person, für die der Plan ist, und wer ihn angelegt hat, solange du nichts anderes einstellst. Am Wanddisplay stehen sie nie.
+- **Noten:** Öffne **Noten** und tippe auf **+ Note**. Trage Note oder Punkte ein und wie viel sie zählen. Gehört sie zu einer eingetragenen Arbeit, wählst du diese gleich mit aus. Alltagshub rechnet den Schnitt je Fach. Die Noten sehen nur die Person, für die der Plan ist, und wer ihn angelegt hat, solange du nichts anderes einstellst. Am Wanddisplay stehen sie nie.
 
 **Studium**
 
@@ -878,6 +890,8 @@ Alles Weitere steht unter **⋯ → Angaben, Sichtbarkeit und Erinnerungen**:
 - **Wer den Plan sieht:** alle im Haushalt oder nur bestimmte Personen. Pläne für alle können am Wanddisplay erscheinen und als Kalender in Home Assistant stehen, zum Beispiel für Automationen. Diesen Kalender sehen alle Konten in Home Assistant.
 - **Kinder:** Ein Konto mit der Rolle Kind sieht den eigenen Plan in seiner Ansicht. Wenn du es erlaubst, trägt es Ausfälle, Hausaufgaben und Arbeiten selbst ein.
 - **Erinnerungen aufs Handy:** am Abend vorher mit Beginn, Ende und was mitkommt, bei Änderungen, vor Arbeiten und wenn laut Lernplan etwas dran ist.
+
+Wechselst du die Person, bleiben Tag und Bereich stehen. **Heute** bleibt auch weiter unten auf der Seite erreichbar.
 
 Für die Startseite gibt es das Widget **Stundenplan**. **Morgen im Blick** nennt den Unterrichtsbeginn und was in die Tasche muss.
 
@@ -901,11 +915,15 @@ Danach tippst du auf **Läufigkeit ist vorbei**. Die nächste schätzt Alltagshu
 
 **Gesundheit:** Impfung, Wurmkur, Zeckenschutz, Tierarzt und Fellpflege, einmalig oder mit Abstand. Nach **Erledigt** rechnet Alltagshub den nächsten Termin aus. Den richtigen Abstand kennt eure Tierarztpraxis. Darunter siehst du das Gewicht als Verlauf.
 
+**Tierarztpraxis:** Unter **Gesundheit** trägst du mit **+ Praxis eintragen** Name, Telefon, Adresse, Öffnungszeiten und den Notdienst ein. Ein Tipp ruft an oder öffnet die Karte. Für ein weiteres Tier übernimmst du die Angaben. Sie stehen auch auf der Karte für die Betreuung.
+
+![Tierarztpraxis eintragen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets-vet.png)
+
 ![Vorsorge und Gewicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets-health.png)
 
 **Kosten:** Futter, Tierarzt, Versicherung und Zubehör für das laufende Jahr, mit dem Vorjahr zum Vergleich. Regelmäßige Zahlungen trägst du einmal ein.
 
-**Karte für die Betreuung:** Unter dem Namen des Tieres findest du **Karte zum Teilen**. Darauf stehen Futter, Gassi, Eigenheiten, Unverträglichkeiten, Tierarztpraxis und eure Nummer. Du wählst, was mit drauf soll. Chipnummer und Versicherung sind zuerst aus. Die Karte lässt sich teilen, kopieren oder drucken. Alltagshub verschickt sie nie von selbst.
+**Karte für die Betreuung:** Unter dem Namen des Tieres findest du **Karte zum Teilen**, auf der Karte selbst **Teilen**, **Kopieren** und **Drucken**. Darauf stehen Futter, Gassi, Eigenheiten, Unverträglichkeiten, Tierarztpraxis und eure Nummer. Du wählst, was mit drauf soll. Chipnummer und Versicherung sind zuerst aus. Die Karte lässt sich teilen, kopieren oder drucken. Alltagshub verschickt sie nie von selbst.
 
 ![Karte für die Betreuung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets-card.png)
 
@@ -1065,10 +1083,10 @@ In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar.
 
 ### Neues Design testen (Beta)
 
-Ab 0.91.0-beta.1 kannst du ein ruhigeres Design ausprobieren. Ausgeschaltet ist es von Anfang an. Öffne oben rechts **… → Neues Design testen**. Zurück geht es am selben Platz mit **Bisheriges Design**. Du findest den Schalter auch unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät**, und Kinder finden ihn am Ende ihrer Ansicht. Die Auswahl gilt nur für diesen Browser. Alle anderen sehen weiter das bisherige Design, und an euren Daten ändert sich nichts.
+Ab 0.91.0-beta.1 kannst du ein ruhigeres Design ausprobieren. Ausgeschaltet ist es von Anfang an. Öffne oben rechts **… → Neues Design testen**. Zurück geht es am selben Platz mit **Bisheriges Design**. Du findest den Schalter auch unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät**, und Kinder finden ihn am Ende ihrer Ansicht. Die Auswahl gilt nur für diesen Browser. Alle anderen sehen weiter das bisherige Design, und an euren Daten ändert sich nichts. Vergisst der Browser seine Einstellungen, holt Alltagshub die Auswahl für dieses Gerät aus deinem Konto in Home Assistant zurück.
 
 - **Alle Seiten:** ruhige Flächen mit denselben Kanten und Abständen, große Überschriften, oben das Logo mit dem Knopf für Hell und Dunkel und unten eine feste Leiste. Neben jedem Titel stehen rechts die drei Punkte. Dort findest du **Seite anpassen** und alles Seltene. Die wichtigsten Zahlen stehen als kurze Zeile unter dem Titel. Deine Farbe, Hell und Dunkel und die saisonalen Designs gelten wie gewohnt.
-- **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an. Das gilt auch, wenn du die Startseite selbst angeordnet hast. **Startseite anpassen** liegt hinter den drei Punkten. Den **Wandmodus** startest du auf Tablets und quer gehaltenen Handys direkt in der Begrüßung, auf einem Handy im Hochformat über die drei Punkte.
+- **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an. Das gilt auch, wenn du die Startseite selbst angeordnet hast. Den **Wandmodus** startest du auf Tablets und quer gehaltenen Handys direkt in der Begrüßung. Auf einem Handy im Hochformat steht er mit **Startseite anpassen** im Drei-Punkte-Menü ganz oben rechts.
 - **Familie:** Wähle oben eine Person, darunter steht ihre Woche. Alles Neue trägst du über **Eintragen** ein.
 - **Finanzen:** Oben siehst du, was bis Monatsende bleibt. Budgets und Haushaltsbuch folgen, der Rest liegt in Zeilen zum Aufklappen. Bearbeiten und Löschen stehen hinter den drei Punkten.
 - **Kinderansicht:** Ein Baumhaus in den Farben des gewählten Kinderdesigns, die nächste Aufgabe groß darunter und danach die übrigen.
@@ -1121,7 +1139,7 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 Öffne **Einstellungen → Allgemein → Zugriff & Wandansicht → Wanddisplay**. Dort steht für jedes Display eine Zeile mit einem kleinen Bild davon.
 
-1. Tippe auf **Neues Display** und wähle, wofür es ist: **Familie**, **Küche**, **Kalender**, **Bilderrahmen**, **Kinder** oder **Am Bett**. Danach ist es fertig eingerichtet, und du kannst alles ändern.
+1. Tippe auf **Neues Display** und wähle, wofür es ist: **Familie**, **Küche**, **Kalender**, **Bilderrahmen**, **Kinder** oder **Am Bett**. Unter **So sieht es bei euch aus** siehst du die Vorlage mit euren eigenen Daten, bevor du sie anlegst. Danach ist es fertig eingerichtet, und du kannst alles ändern.
 2. Speichere und öffne **Auf dem Tablet öffnen**. Melde dich am Tablet bei Home Assistant an und scanne den Code mit der Kamera.
 
 ![Vorlagen für ein neues Display](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-setup-new.png)
@@ -1134,7 +1152,7 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 - **Aussehen:** Hintergrund, Größe der Uhr, Textgröße, Schrift, Aufteilung und Abstände. Dazu alles, was das Sehen und Tippen leichter macht.
 - **Ruhe und Nacht:** wann der Bildschirmschoner kommt, was er zeigt und wann es dunkler wird.
 - **Sperre:** wer Termine sieht und ob sich Personen mit ihrer PIN anmelden.
-- **Auf dem Tablet öffnen:** QR-Code und Adresse für dieses Display.
+- **Auf dem Tablet öffnen:** QR-Code und Adresse für dieses Display. Lässt sich der Code gerade nicht laden, steht der Grund dabei, und die Adresse geht genauso.
 
 Kindersperre, persönliche PINs und die Klingel für den Hilferuf gelten überall. Sie stehen unter **Für alle Displays**.
 
@@ -1399,6 +1417,23 @@ Alltagshub bringt dem eingebauten Assist-Agenten einige Sätze bei, ohne Einrich
 
 Abhaken per Sprache löst `haushalt_planer_task_completed` mit `source: voice` aus. Mit einem KI-Gesprächsagenten (OpenAI, Anthropic, Google) die Alltagshub-To-do-Listen und Kalender für Assist freigeben, dann beantwortet der Agent auch freie Fragen.
 
+
+### Diktieren
+
+In der Einkaufsliste, bei Aufgaben, To-dos, Mahlzeiten und Terminen steht ein Mikrofon im Feld. Tippe darauf und sprich, zum Beispiel „Milch und Brot“. Du siehst den verstandenen Text zuerst und kannst ihn ändern. Mehrere Artikel werden einzeln erkannt, bei einem neuen Termin auch Tag und Uhrzeit wie in „Zahnarzt morgen um 15 Uhr“. Gespeichert wird erst, wenn du es bestätigst.
+
+![Diktieren im Einkauf](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-dictation.png)
+
+Auch das Wanddisplay hat ein Mikrofon, sofern dort Einträge erlaubt sind. Dort wählst du nach dem Sprechen, ob es ein Artikel, eine Aufgabe oder ein Termin wird.
+
+![Diktieren am Wanddisplay](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-dictation-wall.png)
+
+Damit das Mikrofon erscheint, braucht es zwei Dinge:
+
+1. In Home Assistant ist unter **Einstellungen → Sprachassistenten** ein Assistent mit Spracherkennung eingerichtet.
+2. Du öffnest Home Assistant über eine sichere Adresse, die mit `https://` beginnt. Nur dann gibt der Browser das Mikrofon frei.
+
+Deine Aufnahme geht an die Spracherkennung, die du in Home Assistant gewählt hast. Läuft sie bei dir zu Hause, bleibt sie dort. Nutzt sie einen Dienst im Internet, geht die Aufnahme an diesen Dienst. Alltagshub speichert keine Aufnahmen.
 
 ### Automationsrezepte
 

@@ -1,4 +1,4 @@
-import {RULES_CSS,SETTINGS_CSS} from './design-rules.js?v=0.91.0-beta.4';
+import {RULES_CSS,SETTINGS_CSS} from './design-rules.js?v=0.91.0-beta.5';
 /* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
    https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
    Existing routes, palette values, permission checks and native controls are retained. */
@@ -523,13 +523,13 @@ export const TILE_CSS = `
 :host main .my-task-filters button{flex:1 0 auto;min-height:44px;min-width:0;margin:0;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;box-shadow:none;white-space:nowrap}
 :host main .my-task-filters button.active,:host main .my-task-filters button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 14%,transparent)}
 /* 0.55: floating tab bar */
-:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{left:calc(var(--mobile-left,0px) + 12px);right:calc(var(--mobile-right,0px) + 12px);bottom:max(10px,env(safe-area-inset-bottom,0px));gap:0;padding:6px;border:1px solid var(--tile-hairline,var(--line));border-radius:28px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);box-shadow:0 12px 32px -10px color-mix(in srgb,var(--ink) 30%,transparent),0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent)}
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{left:calc(var(--mobile-left,0px) + 12px);right:calc(var(--mobile-right,0px) + 12px);bottom:max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));gap:0;padding:6px;border:1px solid var(--tile-hairline,var(--line));border-radius:28px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);box-shadow:0 12px 32px -10px color-mix(in srgb,var(--ink) 30%,transparent),0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent)}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button{min-height:54px;grid-template-rows:30px auto;gap:2px;padding:4px 0;border-radius:22px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.01em}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button svg{width:22px;height:22px;padding:4px 16px;box-sizing:content-box;border-radius:999px;transition:background-color .2s,color .2s}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button[aria-current=page]{background:transparent;color:var(--accent);font-weight:700}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button span{font-size:clamp(9.5px,2.6vw,11px);letter-spacing:-.01em;padding:0 1px}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button[aria-current=page] svg{background:var(--accent-soft)}
-:host([data-mobile-dock=on][data-mobile-layout]) main{padding-bottom:calc(var(--mobile-bar-height) + max(10px,env(safe-area-inset-bottom,0px)) + 40px)}
+:host([data-mobile-dock=on][data-mobile-layout]) main{padding-bottom:calc(var(--mobile-bar-height) + max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 40px)}
 :host([data-mobile-dock=on][data-mobile-layout=landscape]) .mobile-dock button{min-height:44px;padding:0}
 :host([data-mobile-dock=on][data-mobile-layout=landscape]) .mobile-dock button svg{padding:3px 8px}
 
@@ -1064,7 +1064,7 @@ ${UNSLOP_CSS}
 
 /* Keep the theme control available on phones without crowding the brand. */
 @media(max-width:600px){
- :host header:not(.access-header):not(#x){gap:6px;padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+ :host header:not(.access-header):not(#x){gap:6px;padding-inline:max(8px,var(--safe-area-inset-left,env(safe-area-inset-left,0px))) max(8px,var(--safe-area-inset-right,env(safe-area-inset-right,0px)))}
  :host header:not(.access-header)>.brand{flex:1 1 0;min-width:0;gap:6px}
  :host header:not(.access-header)>.brand>div{min-width:0}
  :host header:not(.access-header)>.brand svg{width:28px;height:28px;flex:none}

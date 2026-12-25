@@ -49,10 +49,12 @@ AGAIN_HOURS=3
 TRIGGER_MINUTES=20
 ACTIONS=('pet_add','pet_edit','pet_delete','pet_plan','pet_log','pet_log_delete','pet_care_save','pet_care_done','pet_care_undo','pet_care_delete',
          'pet_weight_add','pet_weight_delete','pet_heat_start','pet_heat_end','pet_heat_edit','pet_heat_note','pet_heat_ok','pet_heat_delete',
-         'pet_food_save','pet_food_refill','pet_food_shop','pet_food_delete','pet_cost_save','pet_cost_delete','pet_remind','pet_triggers','pet_import')
+         'pet_food_save','pet_food_refill','pet_food_shop','pet_food_delete','pet_cost_save','pet_cost_delete','pet_remind','pet_triggers','pet_import','pet_vet')
 CHILD_ACTIONS=('pet_log','pet_log_delete')
 TRIGGER=re.compile(r'^(?:button|input_button|event|binary_sensor|input_boolean|switch)\.[a-z0-9_]{1,200}$')
 CARD=('about','health','chip','insurance','vet','vet_phone','contact','home')
+# Kept next to the card and not in it: an earlier version refuses a card with fields it does not know.
+PRACTICE={'address':200,'emergency':60,'hours':300}
 
 
 def text(value,limit,required=False):
@@ -115,6 +117,11 @@ def clean_pet(p):
             'card':{k:text(card.get(k,''),1000 if k in ('about','health','home') else 160) for k in CARD}}
 
 
+def clean_practice(value):
+    if not isinstance(value,dict): raise ValueError('Ungültige Angaben.')
+    return {k:text(value.get(k,''),limit) for k,limit in PRACTICE.items()}
+
+
 def clean_plan(value,known=()):
     """The fixed times of a day. An entry keeps its id, so that what is ticked off stays ticked off."""
     out=[]; seen=set()
@@ -171,7 +178,7 @@ def shift(value,count,unit):
 
 
 def fresh(fields):
-    return {'id':uuid4().hex,'version':1,**fields,'plan':[],'log':[],'care':[],'weights':[],'heats':[],'foods':[],'costs':[],'remind':clean_remind({}),'triggers':[],'sent':{},'source':''}
+    return {'id':uuid4().hex,'version':1,**fields,'plan':[],'log':[],'care':[],'weights':[],'heats':[],'foods':[],'costs':[],'remind':clean_remind({}),'triggers':[],'sent':{},'source':'','practice':clean_practice({})}
 
 
 # ---- what is due ------------------------------------------------------------------------
@@ -376,6 +383,8 @@ def change_pets(data,p,now,by='',person='',people=(),shopping=False,child=False)
     if action=='pet_edit':
         if p.get('version')!=pet['version']: raise ValueError('Das Profil wurde geändert. Bitte neu laden.')
         pet.update(clean_pet({**{k:pet[k] for k in ('photo','archived','interval_months')},**p})); pet['version']+=1
+    elif action=='pet_vet':
+        pet['card']={**pet['card'],'vet':text(p.get('vet',''),160),'vet_phone':text(p.get('vet_phone',''),160)}; pet['practice']=clean_practice(p); pet['version']+=1
     elif action=='pet_delete':
         if p.get('confirmation')!='DELETE_PET': raise ValueError('Bestätigung fehlt.')
         data['pets']=[x for x in pets(data) if x is not pet]
@@ -619,7 +628,7 @@ def restore(value):
         if not isinstance(rid,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',rid) or rid in seen: raise ValueError('Ungültige Kennung.')
         seen.add(rid); return rid
     for x in rows(value,MAX_PETS):
-        pet={**fresh(clean_pet(x)),'id':ident(x),'version':number(x.get('version',1),1,10**9),'source':text(x.get('source',''),100)}
+        pet={**fresh(clean_pet(x)),'id':ident(x),'version':number(x.get('version',1),1,10**9),'source':text(x.get('source',''),100),'practice':clean_practice(x.get('practice',{}))}
         plan=rows(x.get('plan',[]),MAX_PLAN); pet['plan']=clean_plan(plan,{ident(y) for y in plan})
         for y in rows(x.get('log',[]),MAX_LOG):
             at=datetime.fromisoformat(y['at'])

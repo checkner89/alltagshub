@@ -324,6 +324,27 @@ Align the shopping mode button with the top of the list selector even when the s
 - Rows with a text button beside the dots wrap the button below the text at 360 px and less.
 - Text from the server that is not user content goes through a translation, for example the name of a task without a person.
 
+- The bottom bar covers nothing: the page ends above it, and a focused control scrolls clear of it. A browser test checks the lowest control of every page at 320 px.
+- Every tap area is at least 44 x 44 px, also at 320 px. If the room is missing, a second way to the same thing gives way (dragging next to an edit button), never the size.
+- Filters wrap into a second line instead of being cut off.
+- The plus of a page says what it adds as soon as title and label fit in one line (`page-labelled`). Below that it is a round icon and keeps its name for screen readers.
+- Secondary tools of a page share one row of 44 px above the content (`.shopping-tools`). The first item of a list appears within the first 560 px.
+
+## Moving sideways
+
+An area that scrolls sideways fades out at the edge that hides something (`scroll-hint.js`, `data-more-sideways`). At the end of the area the fade disappears. Never rely on a cut-off word alone.
+
+## One main action
+
+A page has one filled button. Adding becomes the filled one only once something is typed. An empty state repeats the main action as a quiet button.
+
+## Speed
+
+- A page change is laid out once. Never measure in the middle of a redraw: take the width from `renderPass`, remember it, or let an observer correct it afterwards. A browser test fails when a page is laid out twice.
+- What the first screen does not need is loaded after it (`later-pages.js`). Such a page shows one sentence while it loads and "Try again" when it did not arrive.
+- Rows far outside the screen are skipped by the browser (`data-long-list`). Ticking an item moves this one row, the whole page follows when it is quiet.
+- After a redraw the keyboard focus stays on the same control and the page stays where it is.
+
 ## Pets
 
 - One profile per pet: photo or paw (`.pet-photo`, round 32 px in lists, 72 px with a 22 px radius in the profile), name, one line of facts, then four tabs at most.
@@ -356,17 +377,23 @@ Align the shopping mode button with the top of the list selector even when the s
 - Tests and homework are rows with a date in words. The study plan opens below its test and shows one line of progress while closed.
 - Grades are private by default. Every place that could show them says who can see them.
 
-## Working from home
+- The bar with the arrows and "Today" sticks below the page header while the plan scrolls. Switching the person keeps the day and the part.
+- The plus does what the open part is about: on Grades it asks for a grade and nothing else.
+
+## Working from home and time off
 
 - A person's week is one row of seven equal days. Selected days are filled, and a week that differs from the usual one says so in words with a way back beside it.
 - A tap saves at once and changes only that week. The usual days are changed in their own form.
+- Time off is entered in this one place. The form asks who, from when to when and where: at home or away, each with one sentence about what follows from it. Other pages only link here.
+- First and last day stand side by side and share one height and one baseline. Both days are included.
 
 ## Setting up wall displays
 
 - The list shows every display with a small live picture. A new display starts from a purpose (family, kitchen, calendar, picture frame, children, by the bed), never from an empty form.
 - Each display has the same five rows: Content, Appearance, Idle and night, Lock, Open on the tablet. A row tells its present value in one line.
 - What applies to every display has its own page and never stands between the settings of one display.
-- No address is typed by hand: folders are picked, and the tablet gets a QR code.
+- No address is typed by hand: folders are picked, and the tablet gets a QR code. While the code loads, a sentence says so. If it fails, the reason, the address and "Try again" stand in its place.
+- A template shows itself with the household's own data before anybody saves it.
 - Finished tasks shrink to one line, and a card that does not fit says how much is left.
 
 ## Display in a room

@@ -2,6 +2,51 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.5
+
+Die fünfte Vorabversion ist auf dem Handy schneller, schreibt mit, was du ins Mikrofon sprichst, und weiß, ob ihr zu Hause frei habt oder verreist seid.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die Einstellungen, gehen freie Tage zu Hause verloren und müssen neu eingetragen werden. Reisen und die Angaben zur Tierarztpraxis bleiben.
+
+### Neu
+
+- **Diktieren:** Sprechen statt tippen bei Einkaufsliste, Aufgaben, Mahlzeiten und Terminen, am Handy und am Wanddisplay. Du siehst den Text, bevor etwas gespeichert wird. Genutzt wird die Spracherkennung, die in Home Assistant eingerichtet ist. Dafür braucht es eine sichere Adresse (https).
+- **Urlaub:** Du trägst ihn auf der Seite Homeoffice & Urlaub ein. Frei und zu Hause heißt: kein Homeoffice, aber Aufgaben und Essen wie sonst. Verreist heißt: auch keine Aufgaben.
+- **Haustiere:** Trage eure Tierarztpraxis mit Telefon, Adresse, Öffnungszeiten und Notdienst ein. Sie steht auch auf der Karte für die Betreuung.
+- **Kalender:** Ein Termin über mehrere Tage ist ein durchgehender Balken. Zieh an seinem Ende, um ihn zu verlängern.
+- **Stundenplan:** Das Plus bei Noten nimmt eine Note direkt an, ohne dass du vorher eine Arbeit einträgst.
+- **Wanddisplay:** Du siehst eine Vorlage mit euren eigenen Daten, bevor du das Display anlegst.
+
+### Verbessert
+
+- **Einkaufsliste am Handy:** Die Werkzeuge stehen in einer Zeile, deine Artikel kommen früher. Der Anfang jeder Zeile hakt den Artikel ab, und alle Knöpfe sind groß genug für den Daumen.
+- **Lange Einkaufslisten:** Auch mit 500 Artikeln gehen Abhaken und Scrollen flott, und die Seite bleibt an ihrer Stelle.
+- **Essensplan am Handy:** Rezept und Personen teilen sich eine Zeile, so passen mehr Tage auf den Bildschirm.
+- **Schneller Start:** Stundenplan, Haustiere, Urlaub und der große Artikelkatalog laden erst nach der Startseite. Auch der Wechsel zwischen Seiten braucht weniger Rechenarbeit.
+- **Stundenplan:** Beim Wechsel der Person bleiben Tag und Bereich stehen. Heute bleibt beim Scrollen erreichbar.
+- **Knöpfe:** Auf mehr Seiten führt genau ein Knopf. Das Plus sagt, was es hinzufügt, wenn Platz ist.
+- **Breite Bereiche:** Ein weicher Rand zeigt, dass es seitlich weitergeht.
+- **Wetter:** Geht auch mit Diensten, die nur Stundenwerte oder Werte für Tag und Nacht liefern.
+- **Dieses Gerät:** Vergisst der Browser deine Einstellungen für dieses Gerät, kommen sie aus deinem Konto in Home Assistant zurück.
+
+### Behoben
+
+- **Aufgaben:** Die Seite springt beim Eintippen nicht mehr nach oben.
+- **Untere Leiste:** Auf kleinen Handys verdeckt sie keine Knöpfe am Seitenende mehr.
+- **Tastatur:** Der Fokus bleibt nach einer Änderung auf demselben Element.
+- **Wanddisplay:** Beim QR-Code steht, ob er gerade lädt oder nicht geladen werden kann. Die Adresse bleibt nutzbar.
+- **Startseite im neuen Design:** Die Lichterkette verdeckt den Titel nicht mehr, und es gibt nur noch ein Menü mit drei Punkten.
+- **Kleine Handys:** Titel und Filter werden nicht mehr abgeschnitten oder mitten im Wort getrennt.
+- **Mitglieder in den Einstellungen:** Die Datumsfelder stehen auf einer Linie.
+
+### Technisches
+
+- Neue Tests für verdeckte Knöpfe, die Größe von Tippflächen, eine Liste mit 500 Artikeln, Seitenwechsel mit nur einem Layout und Seiten, die später laden.
+- Der Rückweg zu 0.90.5 wurde mit einer Kopie der Testdaten geprüft.
+- Der erste Bildschirm lädt 98 statt 101 Dateien und etwa ein Zehntel weniger Daten.
+
 ## 0.91.0-beta.4
 
 Die vierte Vorabversion bringt einen Stundenplan für Schule und Studium, Homeoffice-Tage, die beim Verteilen der Aufgaben mitzählen, und ein Wanddisplay, das du in wenigen Schritten einrichtest.

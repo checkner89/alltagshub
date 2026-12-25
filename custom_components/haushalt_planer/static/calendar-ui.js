@@ -1,9 +1,9 @@
-import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.4';
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.4';
-import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.4';
-import {displayDate} from './design-system.js?v=0.91.0-beta.4';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.4';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.4';
+import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.5';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.5';
+import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.5';
+import {displayDate} from './design-system.js?v=0.91.0-beta.5';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.5';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.5';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -66,6 +66,25 @@ export function eventAgendaDays(event,days,zone='UTC'){
  if(last<start)last=start;
  return days.filter(d=>d>=start&&d<=last);
 }
+// Several whole days, or at least 24 hours. A party that ends after midnight stays an ordinary appointment.
+export function severalDays(event){
+ const {start,end}=event||{};if(typeof start!=='string'||typeof end!=='string')return false;
+ return Date.parse(end)-Date.parse(start)>=(start.length===10?2:1)*86400000;
+}
+/** One bar per event and week. Bars of a week share the space without touching: { row, week, from, to, lane, before, after }. */
+export function eventBars(rows,days,zone='UTC',limit=3){
+ const out=[];
+ for(let week=0;week*7<days.length;week++){
+  const list=days.slice(week*7,week*7+7),found=[];
+  for(const row of rows)if(severalDays(row)){const on=eventAgendaDays(row,list,zone);if(on.length)found.push({row,week,from:list.indexOf(on[0]),to:list.indexOf(on.at(-1)),before:eventAgendaDays(row,[shiftDay(list[0],-1)],zone).length>0,after:eventAgendaDays(row,[shiftDay(list.at(-1),1)],zone).length>0})}
+  const ends=[];
+  for(const bar of found.sort((a,b)=>a.from-b.from||b.to-a.to)){let lane=ends.findIndex(x=>x<bar.from);if(lane<0)lane=ends.length;if(lane>=limit)continue;ends[lane]=bar.to;out.push({...bar,lane})}
+ }
+ return out;
+}
+const shiftDay=(day,n)=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+/** How many rows bars take up above the entries of one day. */
+export const barRows=(bars,week,column)=>bars.reduce((n,x)=>x.week===week&&x.from<=column&&column<=x.to?Math.max(n,x.lane+1):n,0);
 export function eventAgendaDay(event,days,zone='UTC'){return eventAgendaDays(event,days,zone)[0]||'';}
 function timeLabel(row,day,zone,locale,t){
  if(row.start.length===10)return t('Ganztägig','All day');

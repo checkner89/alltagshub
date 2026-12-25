@@ -1,7 +1,7 @@
 // The wall display as a pure calendar: a day, a week or a month, together or one column per person.
 // This file only draws. Loading, privacy and locks stay in wall-ui.js.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.4';
-import {calendarLocalDate,eventAgendaDays} from './calendar-ui.js?v=0.91.0-beta.4';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.5';
+import {calendarLocalDate,eventAgendaDays,eventBars,barRows} from './calendar-ui.js?v=0.91.0-beta.5';
 
 export const CALENDAR_RANGES=['day','week','month'];
 const VIEW={mode:'cards',range:'week',group:'person',tasks:true};
@@ -68,7 +68,7 @@ export function wallCalendar(p,t,ctx){
   const allDay=row.start.length===10,title=ctx.discreet?t('Belegt','Busy'):row.summary||t('Ohne Titel','Untitled'),first=calendarLocalDate(row.start,zone),last=calendarLocalDate(row.end,zone);
   for(const day of eventAgendaDays(row,win.days,zone)){
    const from=day===first?minutes(row.start,zone):0,to=day===last?minutes(row.end,zone):1440,whole=allDay||from===0&&to===1440;
-   entries.push({person,title,day,whole,from:whole?0:from,to:whole?1440:Math.max(to,from+1),kind:'event',starts:day===first});
+   entries.push({person,title,day,whole,from:whole?0:from,to:whole?1440:Math.max(to,from+1),kind:'event',starts:day===first,row});
   }
  }
  const showTasks=view.tasks&&win.range!=='month'&&!ctx.discreet;
@@ -81,6 +81,11 @@ export function wallCalendar(p,t,ctx){
   else if(!x.whole&&time)n.append(el(p,'span',x.starts?clock(x.from):t('bis','until')+' '+clock(x.to),'wall-cal-time'));
   n.append(el(p,'span',x.title,'wall-cal-name'));n.title=x.title;return n;
  };
+ // Events over several days are one bar instead of the same name on every day.
+ const barsOf=(rows,limit=3)=>win.range==='day'?[]:eventBars([...new Set(rows.filter(x=>x.row).map(x=>x.row))],win.days,zone,limit);
+ const barred=(bars,x,index)=>bars.some(b=>b.row===x.row&&b.week===Math.floor(index/7)&&b.from<=index%7&&index%7<=b.to);
+ const long=(b,first=0,line=0)=>{const x=entries.find(y=>y.row===b.row),n=chip(x);n.classList.add('wall-cal-bar-event');n.classList.toggle('goes-on',b.after);n.classList.toggle('came-before',b.before);n.style.setProperty('--lane',String(b.lane));n.style.gridColumn=(first+b.from+1)+' / span '+(b.to-b.from+1);if(line)n.style.gridRow=String(line);return n};
+ const space=count=>{const n=el(p,'span',null,'wall-cal-space');n.setAttribute('aria-hidden','true');n.style.setProperty('--bars',String(count));return n};
  const root=el(p,'section',null,'wall-calendar');root.dataset.wallCalendar=win.range;root.lang=ctx.locale;root.setAttribute('aria-label',t('Kalender','Calendar'));
 
  // ---- bar: where am I, how much do I see, who is shown
@@ -119,12 +124,15 @@ export function wallCalendar(p,t,ctx){
   // As many names as fit into a day without cutting one off.
   const fits=Math.max(1,Math.min(6,Math.floor(((ctx.height-330)/(win.count/7)-40)/24))),grid=el(p,'div',null,'wall-cal-month');grid.style.setProperty('--wall-weeks',String(win.count/7));
   for(const day of win.days.slice(0,7))grid.append(el(p,'div',date(day,{weekday:'short'}),'wall-cal-weekday'));
-  for(const day of win.days){
-   const rows=entries.filter(x=>x.day===day),cell=focusable(button(p,'',()=>ctx.change({...ctx.now,range:'day',day}),'wall-cal-cell'+(day===today?' is-today':'')+(day.slice(0,7)!==win.anchor.slice(0,7)?' is-outside':'')),day);
+  const bars=barsOf(entries,Math.min(3,fits));
+  for(const [index,day] of win.days.entries()){
+   const rows=entries.filter(x=>x.day===day),week=Math.floor(index/7),used=barRows(bars,week,index%7),single=rows.filter(x=>!barred(bars,x,index)),room=Math.max(0,fits-used),cell=focusable(button(p,'',()=>ctx.change({...ctx.now,range:'day',day}),'wall-cal-cell'+(day===today?' is-today':'')+(day.slice(0,7)!==win.anchor.slice(0,7)?' is-outside':'')),day);
    cell.setAttribute('aria-label',date(day,{weekday:'long',day:'numeric',month:'long'})+': '+(rows.length?rows.map(x=>(x.whole?'':clock(x.from)+' ')+x.title).join(', '):t('keine Termine','no appointments')));
-   const top=el(p,'span',null,'wall-cal-cell-head');top.append(el(p,'strong',date(day,{day:'numeric'})));if(rows.length>fits)top.append(el(p,'span','+ '+(rows.length-fits),'wall-cal-more'));
-   cell.append(top);for(const x of rows.slice(0,fits))cell.append(chip(x,false));grid.append(cell);
+   const top=el(p,'span',null,'wall-cal-cell-head');top.append(el(p,'strong',date(day,{day:'numeric'})));if(single.length>room)top.append(el(p,'span','+ '+(single.length-room),'wall-cal-more'));
+   cell.append(top);if(used)cell.append(space(used));for(const x of single.slice(0,room))cell.append(chip(x,false));cell.style.gridArea=(week+2)+' / '+(index%7+1);grid.append(cell);
   }
+  // The day below already reads the names out.
+  for(const b of bars){const n=long(b,0,b.week+2);n.setAttribute('aria-hidden','true');grid.append(n)}
   root.append(grid);return root;
  }
  if(win.range==='week'&&byPerson){
@@ -132,7 +140,9 @@ export function wallCalendar(p,t,ctx){
   const head=el(p,'div',null,'wall-cal-line');head.setAttribute('role','row');const corner=el(p,'div',null,'wall-cal-corner');corner.setAttribute('role','columnheader');corner.append(el(p,'span',t('Person','Person'),'sr-only'));head.append(corner,...win.days.map(dayHead));grid.append(head);
   for(const person of columns){
    const line=el(p,'div',null,'wall-cal-line'),name=personHead(person);line.setAttribute('role','row');name.setAttribute('role','rowheader');line.append(name);
-   for(const day of win.days){const cell=el(p,'div',null,'wall-cal-slot'+(day===today?' is-today':''));cell.setAttribute('role','cell');for(const x of entries.filter(e=>e.day===day&&e.person===person.id))cell.append(chip(x));line.append(cell)}
+   const own=entries.filter(e=>e.person===person.id),bars=barsOf(own);
+   for(const [index,day] of win.days.entries()){const cell=el(p,'div',null,'wall-cal-slot'+(day===today?' is-today':'')),used=barRows(bars,0,index);cell.setAttribute('role','cell');cell.style.gridArea='1 / '+(index+2);if(used)cell.append(space(used));for(const x of own.filter(e=>e.day===day))cell.append(barred(bars,x,index)?el(p,'span',x.title,'sr-only'):chip(x));line.append(cell)}
+   for(const b of bars){const n=long(b,1,1);n.setAttribute('aria-hidden','true');line.append(n)}
    grid.append(line);
   }
   grid.tabIndex=0;root.append(grid);return root;
@@ -143,14 +153,16 @@ export function wallCalendar(p,t,ctx){
  const grid=el(p,'div',null,'wall-cal-time-grid');grid.style.setProperty('--wall-columns-count',String(lanes.length));grid.style.setProperty('--wall-hours',String(span/60));grid.tabIndex=0;grid.setAttribute('role','group');grid.setAttribute('aria-label',label);
  const heads=el(p,'div',null,'wall-cal-heads');heads.append(el(p,'span'));for(const lane of lanes){lane.head.removeAttribute('role');heads.append(lane.head)}
  const whole=el(p,'div',null,'wall-cal-whole');whole.append(el(p,'span',lanes.some(l=>l.rows.some(x=>x.whole))?t('Ganztägig','All day'):'','wall-cal-hour-name'));
- for(const lane of lanes){const box=el(p,'div');for(const x of lane.rows.filter(r=>r.whole))box.append(chip(x));whole.append(box)}
+ const bars=win.range==='week'?barsOf(entries):[];
+ for(const [index,lane] of lanes.entries()){const box=el(p,'div'),used=barRows(bars,0,index);box.style.gridArea='1 / '+(index+2);if(used)box.append(space(used));for(const x of lane.rows.filter(r=>r.whole&&!barred(bars,r,index)))box.append(chip(x));whole.append(box)}
+ for(const b of bars)whole.append(long(b,1,1));
  const body=el(p,'div',null,'wall-cal-hours'),axis=el(p,'div',null,'wall-cal-axis');
  for(let hour=from;hour<to;hour+=120){const n=el(p,'span',clock(hour));n.style.top=(hour-from)/span*100+'%';axis.append(n)}
  body.append(axis);
  const current=Number.isFinite(ctx.minute)?ctx.minute:minutes(new Date().toISOString(),zone);
- for(const lane of lanes){
+ for(const [index,lane] of lanes.entries()){
   const column=el(p,'div',null,'wall-cal-column'+(lane.day===today?' is-today':''));
-  for(const x of calendarLanes(lane.rows.filter(r=>!r.whole))){const n=chip(x);n.classList.toggle('is-short',x.to-x.from<75);n.style.top=(x.from-from)/span*100+'%';n.style.height=(Math.min(to,Math.max(x.to,x.from+45))-x.from)/span*100+'%';n.style.left=x.lane/x.lanes*100+'%';n.style.width=100/x.lanes+'%';column.append(n)}
+  for(const x of calendarLanes(lane.rows.filter(r=>!r.whole&&!barred(bars,r,index)))){const n=chip(x);n.classList.toggle('is-short',x.to-x.from<75);n.style.top=(x.from-from)/span*100+'%';n.style.height=(Math.min(to,Math.max(x.to,x.from+45))-x.from)/span*100+'%';n.style.left=x.lane/x.lanes*100+'%';n.style.width=100/x.lanes+'%';column.append(n)}
   if(lane.day===today&&current>=from&&current<=to){const line=el(p,'span',null,'wall-cal-now');line.setAttribute('aria-hidden','true');line.style.top=(current-from)/span*100+'%';column.append(line)}
   body.append(column);
  }

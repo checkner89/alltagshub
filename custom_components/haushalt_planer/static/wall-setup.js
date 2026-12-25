@@ -1,12 +1,12 @@
 // Setting up the wall displays: a list of the displays, templates for a new one, one page per display with a
 // handful of rows, and the way onto the tablet. Everything lands in the settings draft and is saved from there.
-import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.91.0-beta.4';
-import {calendarOnly,calendarView} from './wall-calendar.js?v=0.91.0-beta.4';
-import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.91.0-beta.4';
-import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.91.0-beta.4';
-import {wallOptions} from './wall-cards.js?v=0.91.0-beta.4';
-import {createStage,openWallEditor} from './wall-editor.js?v=0.91.0-beta.4';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.4';
+import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.91.0-beta.5';
+import {calendarOnly,calendarView} from './wall-calendar.js?v=0.91.0-beta.5';
+import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.91.0-beta.5';
+import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.91.0-beta.5';
+import {wallOptions} from './wall-cards.js?v=0.91.0-beta.5';
+import {createStage,openWallEditor} from './wall-editor.js?v=0.91.0-beta.5';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.5';
 
 export const ACCESS_DEFAULTS={privacy:'off',kiosk:false,kiosk_quick:false,idle_lock:5,contrast:false,eink:false,patterns:false,font:'system',text_scale:100,reduced_motion:false,large_targets:false,opacity:100,background:'theme'};
 const EXPERIENCE={mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[]};
@@ -114,7 +114,7 @@ export function bindWallSetup(p,t,host,draft,api){
  const picker=(text,key,first,options,set)=>{const n=el(p,'select'),o=el(p,'option',first);o.value='';n.append(o);for(const [v,name] of options){const x=own(el(p,'option',name));x.value=v;n.append(x)}listen(n,key,type=>{if(type==='change'&&n.value){set(n.value);again(key)}});return field(text,n)};
 
  // ---- pictures of the displays
- const showStage=(stage,id,part='')=>{const before=p.wallPreview;p.wallPreview={draft,profileId:id,part,quiet:stage.quiet,refresh};try{const pic=api.picture(false);pic.inert=true;pic.setAttribute('aria-hidden','true');stage.show(pic);if(pic.isConnected&&pic.clientHeight)api.fit(pic)}finally{p.wallPreview=before}};
+ const showStage=(stage,id,part='')=>{const before=p.wallPreview;p.wallPreview={draft:stage.sample?.()||draft,profileId:id,part,quiet:stage.quiet,refresh};try{const pic=api.picture(false);pic.inert=true;pic.setAttribute('aria-hidden','true');stage.show(pic);if(pic.isConnected&&pic.clientHeight)api.fit(pic)}finally{p.wallPreview=before}};
  const refresh=()=>{if(p.wallMode||!root.isConnected)return;for(const x of stages)showStage(x.stage,x.id,p.wallPreview?.part||'')};
  const picture=(id,small)=>{const stage=createStage(p,'landscape');stage.quiet=small;stages.push({stage,id});if(!small)return stage;const wrap=el(p,'span',null,'wall-setup-thumb');wrap.append(stage);return wrap};
  const visible=()=>{const group=host.closest('details');if(!group||group.open)refresh();else group.addEventListener('toggle',()=>refresh(),{once:true})};
@@ -149,10 +149,12 @@ export function bindWallSetup(p,t,host,draft,api){
  }
  function newPage(){
   const grid=el(p,'div',null,'wall-setup-tiles');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label',t('Wofür ist es?','What is it for?'));
+  // The template with this household's own appointments and tasks. It is only a picture, nothing is added before "Continue".
+  const stage=createStage(p,'landscape'),box=el(p,'div',null,'wall-setup-sample');let shown=false;stage.quiet=true;stage.sample=()=>({...draft,wall_profiles:[{id:'sample',name:'',...wallTemplate(s.kind,draft,states)}]});stages.push({stage,id:'sample'});box.append(el(p,'h3',t('So sieht es bei euch aus','This is how it looks for you')),stage);
   const kinds=TEMPLATES.filter(([id])=>id!=='bed'||admin);if(!kinds.some(x=>x[0]===s.kind))s.kind='family';
-  const choose=id=>{s.kind=id;for(const n of grid.children){const on=n.dataset.wallTemplate===id;n.setAttribute('aria-checked',String(on));n.tabIndex=on?0:-1}};
+  const choose=id=>{s.kind=id;for(const n of grid.children){const on=n.dataset.wallTemplate===id;n.setAttribute('aria-checked',String(on));n.tabIndex=on?0:-1}box.hidden=id==='bed';if(shown&&!box.hidden)showStage(stage,'sample')};
   for(const [id,de,en,textDe,textEn] of kinds){const b=button(p,'',()=>choose(id),'wall-setup-tile'),art=el(p,'span',null,'wall-setup-art');art.innerHTML=DRAWN[id];b.append(art,el(p,'strong',t(de,en)),el(p,'small',t(textDe,textEn)));b.dataset.wallTemplate=id;b.setAttribute('role','radio');b.addEventListener('keydown',e=>{const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!step)return;e.preventDefault();e.stopPropagation();const all=[...grid.children],next=all[(all.indexOf(b)+step+all.length)%all.length];choose(next.dataset.wallTemplate);next.focus()});grid.append(b)}
-  choose(s.kind);
+  choose(s.kind);shown=true;
   const next=button(p,t('Weiter','Continue'),()=>{
    if(s.kind==='bed'){go({view:'person'});return}
    if(profiles().length>=12){p.notice=t('Zwölf Displays sind möglich. Entferne zuerst eines.','Twelve displays are possible. Remove one first.');p.render();return}
@@ -160,7 +162,8 @@ export function bindWallSetup(p,t,host,draft,api){
    const [,de,en]=TEMPLATES.find(x=>x[0]===s.kind),base=t(de,en),names=profiles().map(x=>x.name);let name=base;for(let n=2;names.includes(name);n++)name=base+' '+n;
    const id=newId();draft.wall_profiles.push({id,name,...wallTemplate(s.kind,draft,states)});p.updateSettingsSavebar?.();go({view:'display',id});
   },'active wall-setup-main');next.dataset.wallNext='';
-  return [head(t('Wofür ist es?','What is it for?'),()=>go({view:'list'})),grid,foot(next)];
+  const both=el(p,'div',null,'wall-setup-both is-new'),side=el(p,'div',null,'wall-setup-stage');side.append(box,foot(next));both.append(grid,side);
+  return [head(t('Wofür ist es?','What is it for?'),()=>go({view:'list'})),both];
  }
  function personPage(){
   const rows=(p.data?.people||[]).map(x=>nav(x.name,s.rooms?.[x.id]?roomLine(s.rooms[x.id]):t('Noch nicht eingerichtet','Not set up yet'),()=>go({view:'room',id:x.id}),{key:'person-'+x.id,mine:true}));
@@ -301,13 +304,27 @@ export function bindWallSetup(p,t,host,draft,api){
    likeDefault(d,LOCK_KEYS.some(k=>d.profile?.accessibility?.[k]!==undefined&&d.profile.accessibility[k]!==({...ACCESS_DEFAULTS,...(draft.wall_accessibility||{})})[k]),()=>{const base={...ACCESS_DEFAULTS,...(draft.wall_accessibility||{})};for(const k of LOCK_KEYS)d.profile.accessibility[k]=base[k]}))];
  }
  // ---- onto the tablet
+ const codes=new Map();
  function openOn(query,name,ready){
   let url='';try{const u=new URL(p.ownerDocument.defaultView.location.href);url=u.origin+u.pathname+query}catch{}
   const steps=el(p,'ol',null,'wall-setup-steps');for(const x of [t('Melde dich am Tablet bei Home Assistant an.','Sign in to Home Assistant on the tablet.'),t('Scanne den Code mit der Kamera.','Scan the code with the camera.'),t('Fertig. Mit dieser Adresse startet das Display immer von selbst.','Done. With this address the display always starts by itself.')])steps.append(el(p,'li',x));
   if(!ready){const keep=button(p,t('Speichern und weiter','Save and continue'),async()=>{if(await store())draw()},'active wall-setup-main');keep.dataset.wallKeep='';return [hint(t('Speichere dein Display einmal, dann bekommst du den Code.','Save your display once, then you get the code.')),foot(keep)]}
   const code=el(p,'div',null,'wall-setup-code'),line=el(p,'input'),copy=button(p,t('Adresse kopieren','Copy address'),async()=>{let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch{line.select();try{ok=p.ownerDocument.execCommand('copy')}catch{}}said.textContent=ok?t('Adresse kopiert.','Address copied.'):t('Markiere die Adresse und kopiere sie.','Select the address and copy it.')},'secondary wall-setup-main'),said=el(p,'p','','wall-setup-hint');
   copy.dataset.wallCopy='';said.setAttribute('role','status');line.readOnly=true;line.value=url;line.dataset.wallAddress='';own(line);line.addEventListener('focus',()=>line.select());
-  if(admin)p.request('wall',{action:'address_qr',url,token:p.token||''}).then(r=>{if(!code.isConnected||!r?.qr)return;const image=el(p,'img');image.alt=t('QR-Code für dieses Display','QR code for this display');image.src='data:image/png;base64,'+r.qr;code.replaceChildren(image)}).catch(()=>code.remove());else code.remove();
+  // The code may take a moment or not come at all. The address below always works, so nobody is stuck here.
+  const show=(...nodes)=>{code.replaceChildren(...nodes);code.toggleAttribute('data-empty',!nodes[0]?.matches?.('img'))},picture=data=>{const image=el(p,'img');image.alt=t('QR-Code für dieses Display','QR code for this display');image.src='data:image/png;base64,'+data;return image};
+  const load=async(again=false)=>{
+   if(codes.has(url)){show(picture(codes.get(url)));return}
+   const wait=el(p,'p',t('QR-Code wird geladen …','Loading the QR code …'));wait.setAttribute('role','status');show(wait);if(again){wait.tabIndex=-1;wait.focus({preventScroll:true})}let timer;
+   try{
+    const r=await Promise.race([p.request('wall',{action:'address_qr',url,token:p.token||''}),new Promise((_,no)=>{timer=setTimeout(()=>no(Error('timeout')),12000)})]);
+    if(!/^[A-Za-z0-9+/]+={0,2}$/.test(r?.qr||''))throw Error('empty');codes.set(url,r.qr);if(code.isConnected)show(picture(r.qr));
+   }catch{
+    if(!code.isConnected)return;const text=el(p,'p',p.platformClient?.isOnline?.()===false?t('Keine Verbindung zu Home Assistant. Der Code kommt, sobald sie wieder da ist.','No connection to Home Assistant. The code comes as soon as it is back.'):t('Der QR-Code konnte nicht geladen werden. Die Adresse unten geht genauso.','The QR code could not be loaded. The address below works just as well.')),retry=button(p,t('Erneut versuchen','Try again'),()=>load(true),'secondary');
+    text.setAttribute('role','alert');retry.dataset.wallCodeRetry='';show(text,retry);if(again)retry.focus({preventScroll:true});
+   }finally{clearTimeout(timer)}
+  };
+  if(admin)void load();else code.remove();
   return [steps,admin?code:null,part('',field(t('Adresse','Address'),line),foot(copy),said),name?hint(t('Tablet ohne Kamera? Tippe dort auf Wandmodus und wähle: ','A tablet without a camera? Tap Wall display there and choose: ')+name):null];
  }
  function tabletPage(d){return [pageHead(d,t('Auf dem Tablet öffnen','Open on the tablet')),formOnly(...openOn('?wall=1'+(d.id?'&wall_profile='+encodeURIComponent(d.id):''),nameOf(d.id),savedHere(d.id)))]}

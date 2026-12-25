@@ -1,7 +1,7 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.4';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.4';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.5';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.5';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -36,6 +36,9 @@ function today(p,t,main){
   if(wall){const again=p.ownerDocument.createElement('button');again.type='button';again.textContent=t('Wandmodus','Wall display');again.dataset.wallLaunch='';again.dataset.menuIcon='device';again.onclick=()=>wall.click();items.push(again)}
   if(gear){const box=gear.parentElement;gear.replaceChildren(t('Startseite anpassen','Customize start page'));gear.className='';gear.dataset.menuIcon='list';items.push(gear);if(box!==hero&&!box.children.length)box.remove()}
   const menu=rowMenu(p,t('Weitere Aktionen','More actions'),items);menu.classList.add('page-more');hero.append(menu);
+  // On a phone the header and the greeting stand right below each other. There these entries open the header menu, so there is one row of dots.
+  const top=p.shadowRoot.querySelector('.header-more-menu');
+  if(top&&!top.querySelector('[data-look-start]'))top.prepend(...items.map(item=>{const b=p.ownerDocument.createElement('button');b.type='button';b.textContent=item.textContent;b.dataset.menuIcon=item.dataset.menuIcon;b.dataset.lookStart='';b.onclick=()=>{const box=b.closest('details');if(box)box.open=false;item.click()};return b}));
  }
  // Tasks and appointments come first, hints after them.
  const leash=main.querySelector(':scope>.pet-leash');if(leash)hero.after(leash);
@@ -244,6 +247,8 @@ ${H}.look-link${W}::after{content:"";flex:none;width:8px;height:8px;margin-inlin
 ${H}.look-plus${W}{color:var(--accent)!important}
 ${H}.look-plus${W}::after{content:none}
 ${H}:is(.experience-journey,.care-section>.care-footer:not(.cyc-save))${W}{display:block!important;margin:8px 0 0!important;padding:0!important;border:0!important}
+${H}:is(.experience-journey,.care-section>.care-footer:not(.cyc-save))>:is(.active,.primary):not(:last-child)${W}{margin:8px 0 16px!important}
+${H}.pet-sheet+.care-footer${W}{margin-top:16px!important}
 ${H}.org-reminder-row${W}{display:flex!important;align-items:center;gap:8px}
 ${H}.org-reminder-row>.org-due${W}{flex:1;min-width:0}
 ${H}.org-reminder-row>.org-actions${W}{display:flex!important;flex:none;flex-wrap:nowrap!important;align-items:center;gap:4px!important;margin:0!important;width:auto!important}
@@ -251,8 +256,8 @@ ${H}:is(.module-empty,.org-inventory-empty,.care-empty)${W}{text-align:start!imp
 ${H}:is(.module-empty,.org-inventory-empty,.care-empty)>*${W}{margin-inline:0!important;text-align:start!important}
 ${H}.look-home .wall-launch svg${W}{width:20px;height:20px;flex:none}
 @media(min-width:740px){${H}.task:has(>.task-overdue)>.task-options:not(.task-overdue)${W}{margin-block-start:0!important}}
-@media(min-width:768px){${H}.look-home [data-wall-launch]${W}{display:none!important}}
-@media(max-width:767px){${H}.look-home .wall-launch${W}{display:none!important}}
+@media(min-width:768px){${H}.look-home [data-wall-launch]${W},:host([data-look=new]) .header-more-menu>[data-look-start]${W}{display:none!important}}
+@media(max-width:767px){${H}.look-home .wall-launch${W},${H}.look-home>.page-more${W}{display:none!important}${H}.look-home:has(>.page-more) h2${W}{padding-inline-end:0!important}}
 ${H}:is(.experience-agenda-row,.workspace-row):has(+.look-link)${W}{border-bottom:0!important}
 ${H}.care-view>.care-note${W}{border:0!important;padding:4px 0 0!important}
 ${H}.setting-info${W}{padding:0!important;margin:0!important;border:0!important;background:none!important}
@@ -292,6 +297,16 @@ ${H}.look-home>.season-art${W}{height:32px!important;inset-inline-end:calc(var(-
 ${H}.look-home[data-season-stage=summer]>.season-art${W}{inset-inline-end:calc(var(--look-p) + 62px)!important}
 ${H}.look-home:is([data-season-stage=easter],[data-season-stage=summer])>.season-art${W}{height:32px!important}
 }
+@media(max-width:600px){
+${H}.shopping-list-content>.look-tally${W}{flex-wrap:nowrap!important;gap:12px!important;margin:0!important}
+${H}.shopping-list-content>.look-tally>*${W}{white-space:nowrap}
+${H}.shopping-list-content>h2${W}{margin:8px 0!important}
+}
+@media(max-width:360px){
+${H}.shopping-list-content>.look-tally :is(small,b)${W}{font-size:13px!important}
+${H}.experience-shopping-tools>details:not([open])${W}{flex:1 1 0!important}
+${H}.experience-shopping-tools>details>summary${W}{font-size:13px!important;gap:4px!important}
+}
 @media(max-width:739px){
 ${H}.appearance-description${W}{display:none!important}
 ${H}.metrics:not(.look-tally,.look-empty)${W}{margin-inline:calc(var(--look-g)*-1)!important;width:auto!important;max-width:none!important;border-radius:0!important}
@@ -301,7 +316,7 @@ ${H}.meal-view-tools${W}{display:grid!important;grid-template-columns:1fr 1fr;ga
 ${H}.meal-view-tools>button${W}{width:100%!important;justify-content:center!important;text-align:center!important}
 :host([data-look-page=today][data-look=new]) header${W},:host([data-look-page=finance][data-look=new]) header${W}{background:var(--hero)!important}
 ${H}.look-home${W}{margin:-14px calc(var(--look-g)*-1) 8px!important;border-radius:0!important;padding-top:6px!important}
-${H}.look-home[data-season-stage]${W}{padding-top:26px!important}
+${H}.look-home[data-season-stage]${W}{padding-top:42px!important}
 ${H}.look-overview${W}{margin:0 calc(var(--look-g)*-1) 8px!important}
 :host([data-look=new][data-look-page=finance]) main>.pageintro${W}{background:var(--hero)!important;margin:-14px calc(var(--look-g)*-1) 0!important;width:calc(100% + var(--look-g)*2)!important;max-width:none!important;padding:14px var(--look-g) 6px!important}
 }

@@ -40,7 +40,10 @@ class FrontendFilesTests(unittest.TestCase):
     def test_preload_names_what_is_needed_at_once(self):
         _,files=self.folder(); self.assertEqual(files.imports('a.js','missing.js'),['a.js','b.js'])
         real=module.FrontendFiles(PACKAGE/'static','0'); names=real.imports('panel.js','panel_de.js')
-        self.assertIn('design-rules.js',names); self.assertNotIn('panel_en.js',names); self.assertEqual(len(names),len(set(names)))
+        self.assertIn('design-rules.js',names); self.assertNotIn('panel_en.js',names)
+        # Pages and lists that the first screen does not need come later.
+        for later in ('timetable-ui.js','pets-ui.js','homeoffice-ui.js','grocery-catalog-off.js'): self.assertIn(later,real.files); self.assertNotIn(later,names)
+        self.assertEqual(len(names),len(set(names)))
 
     def test_start_file_names_all_files_of_the_first_page(self):
         import json,re

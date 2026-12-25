@@ -4,20 +4,21 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {homeOn} from './homeoffice-days.js?v=0.91.0-beta.4';
-import {canMove,movingBlock} from './moving-ui.js?v=0.91.0-beta.4';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.4';
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.91.0-beta.4';
-import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.91.0-beta.4';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.91.0-beta.4';
-import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.91.0-beta.4';
-import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.91.0-beta.4';
-import {openWallEditor} from './wall-editor.js?v=0.91.0-beta.4';
-import {bindPointsReset} from './points-reset.js?v=0.91.0-beta.4';
-import {leashLines,petWall} from './pets-card.js?v=0.91.0-beta.4';
-import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.91.0-beta.4';
-import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.91.0-beta.4';
-import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.91.0-beta.4';
+import {wallDictation} from './dictation.js?v=0.91.0-beta.5';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.5';
+import {canMove,movingBlock} from './moving-ui.js?v=0.91.0-beta.5';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.5';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.91.0-beta.5';
+import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.91.0-beta.5';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.91.0-beta.5';
+import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.91.0-beta.5';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.91.0-beta.5';
+import {openWallEditor} from './wall-editor.js?v=0.91.0-beta.5';
+import {bindPointsReset} from './points-reset.js?v=0.91.0-beta.5';
+import {leashLines,petWall} from './pets-card.js?v=0.91.0-beta.5';
+import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.91.0-beta.5';
+import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.91.0-beta.5';
+import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.91.0-beta.5';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -313,7 +314,7 @@ function personColumn(p,t,c,i=0){
  const head=el(p,'div',null,'wall-person-head');const avatar=el(p,'span',(c.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');
  col.dataset.wallPattern=String(i%6);paintAvatar(p,avatar,c);
  const open=c.rows.filter(r=>!r.done).length;
- const name=el(p,'div');name.append(el(p,'span',c.name,'wall-person-name'),el(p,'span',open?open+' '+t('offen','open'):t('Alles erledigt','All done'),'wall-person-count'));if(p.data.preferences?.homeoffice_enabled===true&&homeOn((p.data.people||[]).find(x=>x.id===c.id),p.data.today))name.lastChild.append(el(p,'span',' · '),el(p,'span',t('Homeoffice','Working from home')));
+ const name=el(p,'div');name.append(el(p,'span',c.name,'wall-person-name'),el(p,'span',open?open+' '+t('offen','open'):t('Alles erledigt','All done'),'wall-person-count'));if(p.data.preferences?.homeoffice_enabled===true){const who=(p.data.people||[]).find(x=>x.id===c.id),off=timeOff(who,p.data.today,p.data.preferences.vacations);if(off||homeOn(who,p.data.today))name.lastChild.append(el(p,'span',' · '),el(p,'span',off==='away'?t('Verreist','Away'):off?t('Frei','Day off'):t('Homeoffice','Working from home')))}
  head.append(avatar,name);col.append(head);
  const list=el(p,'div',null,'wall-tasks'),s=state(p),how=options(p).done_tasks,done=c.rows.filter(r=>r.done),all=how==='list'||(s.doneOpen||(s.doneOpen=new Set())).has(c.id);
  for(const r of c.rows)if(!r.done||all)list.append(taskButton(p,t,r));
@@ -333,6 +334,21 @@ function calendarCard(p,t,s){
 // The weather card uses only entities visible to the authenticated HA account.
 function forecastKey(p){const cfg=prefs(p),id=cfg.wall_weather_entity;return cfg.wall_weather===true&&cfg.wall_forecast!==false&&id?.startsWith('weather.')&&p.hass?.states?.[id]&&!['unknown','unavailable'].includes(p.hass.states[id].state)?id:''}
 function refreshWeather(p,t){if(preview(p)){redraw(p);return}const weather=p.shadowRoot?.querySelector('[data-wall-weather]');if(weather&&!p.wallState?.saver&&!p.wallState?.pinOpen){const card=weatherCard(p,t);setWallCardSize(card,wallLayout(p));weather.replaceWith(card)}}
+/** Whole days are best. Services that only know hours or day and night are put together per day. */
+export const forecastKind=features=>features&1||!(features&6)?'daily':features&4?'twice_daily':'hourly';
+export function forecastDays(rows,kind,zone){
+ const usable=(Array.isArray(rows)?rows:[]).filter(r=>typeof r?.datetime==='string'&&Number.isFinite(Date.parse(r.datetime))&&(Number.isFinite(r.temperature)||Number.isFinite(r.templow)));
+ if(kind==='daily')return usable;
+ let format;try{format=new Intl.DateTimeFormat('en-CA',{timeZone:zone||undefined,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'})}catch{format=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'})}
+ const days=new Map();
+ for(const r of usable){const x=Object.fromEntries(format.formatToParts(new Date(r.datetime)).map(y=>[y.type,y.value])),day=`${x.year}-${x.month}-${x.day}`;if(!days.has(day))days.set(day,[]);days.get(day).push([Number(x.hour),r])}
+ return [...days].map(([,found])=>{
+  const warm=found.map(x=>x[1].temperature).filter(Number.isFinite),all=[...warm,...found.map(x=>x[1].templow).filter(Number.isFinite)];
+  // The weather of the day is what it is like most of the time while it is light.
+  const light=found.filter(([hour,r])=>kind==='twice_daily'?r.is_daytime!==false:hour>=8&&hour<20),names=(light.length?light:found).map(x=>x[1].condition).filter(x=>typeof x==='string'),often=x=>names.filter(y=>y===x).length;
+  const row={datetime:(light[Math.floor(light.length/2)]||found[0])[1].datetime};if(warm.length)row.temperature=Math.max(...warm);if(all.length>1)row.templow=Math.min(...all);if(names.length)row.condition=names.reduce((a,b)=>often(b)>often(a)?b:a);return row;
+ });
+}
 async function loadForecast(p,t){
  const s=state(p),id=forecastKey(p);if(!current(p,s)||!live(p)||lockedKind(p,s))return;
  if(s.forecastKey!==id){s.forecastKey=id;s.forecast=null;s.forecastAt=0;s.forecastPending=null}
@@ -347,10 +363,11 @@ async function loadForecast(p,t){
  if(!id||s.forecastPending||(s.forecastAt&&Date.now()-s.forecastAt<FORECAST_TTL))return;
  const token={};s.forecastPending=token;s.forecastAt=Date.now();
  const valid=()=>current(p,s)&&live(p)&&s.forecastPending===token&&!lockedKind(p,s)&&forecastKey(p)===id;
+ const kind=forecastKind(p.hass.states[id]?.attributes?.supported_features||0);
  try{
-  const result=await p.hass.callWS({type:'call_service',domain:'weather',service:'get_forecasts',target:{entity_id:id},service_data:{type:'daily'},return_response:true});
+  const result=await p.hass.callWS({type:'call_service',domain:'weather',service:'get_forecasts',target:{entity_id:id},service_data:{type:kind},return_response:true});
   if(!valid())return;const rows=result?.response?.[id]?.forecast;
-  s.forecast=Array.isArray(rows)?rows.filter(r=>typeof r?.datetime==='string'&&Number.isFinite(Date.parse(r.datetime))&&(Number.isFinite(r.temperature)||Number.isFinite(r.templow))).slice(0,4):[];
+  s.forecast=forecastDays(rows,kind,p.hass?.config?.time_zone).slice(0,4);
  }catch{if(valid())s.forecast=[]}
  finally{const update=valid();if(s.forecastPending===token)s.forecastPending=null;if(update){if(s.forecast?.length&&!preview(p))redraw(p);else refreshWeather(p,t)}}
 }
@@ -569,7 +586,7 @@ function renderWall(p,t,locale){
  const top=el(p,'div',null,'wall-top');const when=wallWhen(p,locale,lockKind);
  const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
  const controls=el(p,'div',null,'wall-session');if(!room)top.append(when);
- if(!lockKind&&!room){const strip=seasonStrip(p),pick=profileSwitch(p,t);if(strip)top.append(strip);if(pick)controls.append(pick)}
+ if(!lockKind&&!room){const strip=seasonStrip(p),pick=profileSwitch(p,t);if(strip)top.append(strip);if(pick)controls.append(pick);const access=wallAccess(p);if(!preview(p)&&access.kiosk!==true&&access.privacy==='off'&&!s.saver){const say=wallDictation(p,t,{calendars:calendarIds(p),calendarName:id=>p.platformClient?.entityStates('calendar')?.[id]?.attributes?.friendly_name||id,request:(endpoint,payload)=>p.request(endpoint,payload),today:today(p),touched:()=>{s.lastInput=Date.now()}});if(say)controls.append(say)}}
  if(!lockKind&&wallAccess(p).privacy==='locked'){const b=button(p,t('Privat sperren','Lock privacy'),()=>{dropWallLeases(p,s);p.render()},'wall-action-button');b.dataset.wallFocus='privacy-lock';top.append(b)}if(!lockKind&&wallAccess(p).kiosk){const person=(p.data?.people||[]).find(x=>x.id===s.kioskLease?.person);const b=button(p,'',()=>{dropWallLeases(p,s,'kiosk');s.identityPerson='';s.identityError='';s.focusAfter=person?'identity-'+person.id:'exit';p.render()},'wall-action-button wall-profile-switch');const avatar=el(p,'span',(person?.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');if(person)paintAvatar(p,avatar,person);b.append(avatar,el(p,'span',person?.name||'','wall-profile-name'),el(p,'span',t('Wechseln','Switch'),'wall-profile-hint'));b.setAttribute('aria-label',t('Profil wechseln, aktiv: ','Switch profile, active: ')+(person?.name||''));b.dataset.wallFocus='kiosk-logout';controls.append(b)}if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{clearAction(s);s.actionId=action.id;s.focusAfter=isProtected(action)?'action-pin':'action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}controls.append(exit);top.append(controls);root.append(top);
  const body=lockKind?el(p,'div',null,'wall-body'):wallBody(p,t,false,locale);
  if(lockKind){top.remove();renderIdentityLock(p,t,root,lockKind,locale)}else root.append(body);

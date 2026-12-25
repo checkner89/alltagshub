@@ -541,9 +541,11 @@ test('restocking review uses reorder threshold, target and open name matches wit
 });
 
 
-import {grocerySearch,groceryCatalogSize} from '../custom_components/haushalt_planer/static/experience-ui.js';
-test('local grocery vocabulary has broad coverage, bilingual aliases and bounded suggestions',()=>{
- assert.equal(groceryCatalogSize,5000);
+import {grocerySearch,groceryCatalogSize,loadGroceries} from '../custom_components/haushalt_planer/static/experience-ui.js';
+test('local grocery vocabulary has broad coverage, bilingual aliases and bounded suggestions',async()=>{
+ // The basic words are there at once, the extended catalogue follows after the start.
+ assert.deepEqual(grocerySearch('milch','de')[0],{name:'Milch',category:'dairy',saved:false});assert.ok(groceryCatalogSize()>800);await loadGroceries();
+ assert.equal(groceryCatalogSize(),5000);
  assert.deepEqual(grocerySearch('möhren')[0],{name:'Karotten',category:'produce',saved:false});
  assert.deepEqual(grocerySearch('moehren')[0],{name:'Karotten',category:'produce',saved:false});
  assert.deepEqual(grocerySearch('carrots','en')[0],{name:'Carrots',category:'produce',saved:false});
