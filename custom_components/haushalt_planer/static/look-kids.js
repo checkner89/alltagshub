@@ -15,8 +15,8 @@ const SCENE={
 export function treehouseSVG(id,done,total){
  const [sky,hill,ground,tree,house,roof]=SCENE[id]||SCENE.classic,{all,lit}=litWindows(done,total),n=all||2,per=Math.ceil(n/2),dark=id==='space';
  let windows='';for(let i=0;i<n;i++){const row=n>4&&i>=per?1:0,inRow=n>4?(row?n-per:per):n,k=row?i-per:i,w=108,x=236+w*(k+.5)/inRow-8;windows+='<rect data-kid-item="'+(i<lit?'done':'open')+'" x="'+x.toFixed(1)+'" y="'+(n>4?132+row*26:142)+'" width="16" height="18" rx="2" fill="'+(i<lit?'#ffe07a':'rgba(30,20,30,.42)')+'"/>'}
- return '<svg viewBox="0 0 390 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false"><rect width="390" height="300" fill="'+sky+'"/>'+(dark?'<g fill="#fff"><circle cx="34" cy="196" r="2"/><circle cx="80" cy="180" r="1.6"/><circle cx="168" cy="96" r="2"/><circle cx="210" cy="40" r="1.6"/><circle cx="360" cy="30" r="2"/><circle cx="130" cy="184" r="1.6"/></g><circle cx="132" cy="214" r="18" fill="#ffd166"/>':'<circle cx="132" cy="226" r="24" fill="#ffd25e"/>')
- +'<path d="M0 242q90-50 200-20t190-18v96H0z" fill="'+hill+'"/><path d="M0 270q120-32 230-10t160-6v46H0z" fill="'+ground+'"/><path d="M278 282l6-120h20l8 120z" fill="#7a4f33"/>'
+ return '<svg viewBox="0 0 390 300" preserveAspectRatio="xMaxYMax meet" overflow="visible" aria-hidden="true" focusable="false"><rect x="-1200" width="1590" height="300" fill="'+sky+'"/>'+(dark?'<g fill="#fff"><circle cx="34" cy="196" r="2"/><circle cx="80" cy="180" r="1.6"/><circle cx="168" cy="96" r="2"/><circle cx="210" cy="40" r="1.6"/><circle cx="360" cy="30" r="2"/><circle cx="130" cy="184" r="1.6"/></g><circle cx="132" cy="214" r="18" fill="#ffd166"/>':'<circle cx="132" cy="226" r="24" fill="#ffd25e"/>')
+ +'<g class="look-far" fill="'+tree+'"><path d="M-196 214l34-74 34 74zM-150 220l28-62 28 62zM-520 222l30-66 30 66z"/><path d="M-170 214h16v26h-16zM-498 220h14v24h-14z" fill="#5d3b25"/></g><path d="M-1200 236q160-44 320-14t320 10 320 0 240 10q90-50 200-20t190-18v96H-1200z" fill="'+hill+'"/><path d="M-1200 268q200-26 400 0t400-6 400 8q120-32 230-10t160-6v46H-1200z" fill="'+ground+'"/><path d="M278 282l6-120h20l8 120z" fill="#7a4f33"/>'
  +'<g fill="'+tree+'"><circle cx="232" cy="112" r="42"/><circle cx="350" cy="116" r="44"/><circle cx="292" cy="74" r="54"/></g>'
  +'<rect x="222" y="184" width="136" height="9" fill="#5d3b25"/><rect x="236" y="126" width="108" height="60" fill="'+house+'"/><path d="M222 130l68-46 68 46z" fill="'+roof+'"/>'+windows
  +'<g stroke="#5d3b25" stroke-width="5" stroke-linecap="round"><path d="M234 193l-12 84M254 193l-9 84"/><path d="M232 210h20M230 228h20M227 246h20M224 264h20"/></g></svg>';
@@ -103,6 +103,10 @@ ${K} .child-task-card:not(.look-now)>button:not([data-action],.kid-say)${W}{grid
 ${K} .child-task-card:not(.look-now)>.access-routine-step:has(.kid-routine-start)>:not(.kid-routine-start)${W}{display:none!important}
 ${K} .child-task-card:not(.look-now) .kid-routine-start${W}{width:auto!important;margin:0!important}
 ${K} .look-now${W}{padding-top:4px!important;margin-top:0!important}
+${K}.child-picture-mode .child-task-card${W}{display:flex!important;flex-direction:column;align-items:center!important;text-align:center;gap:10px!important}
+${K}.child-picture-mode .child-task-icon${W}{width:128px!important;height:128px!important}
+${K}.child-picture-mode .child-task-card>span:not(.child-task-icon)${W}{font-size:22px!important;font-weight:800!important}
+${K}.child-picture-mode .child-task-card>:is(button:not(.kid-say),.access-routine-step)${W}{width:100%!important}
 ${K} .look-then${W}{margin:14px 0 4px!important;font-size:17px!important;font-weight:800!important;color:var(--kid-muted)!important}
 ${K} :is(.child-task-card,.access-routine-step) button:not(.kid-say)${W}{border-radius:16px!important;background:var(--kid-a)!important;color:#fff!important;box-shadow:none!important;border:0!important}
 ${K} .child-task-card[data-completed=true]>button${W}{background:none!important;color:var(--kid-ink)!important}
@@ -113,5 +117,5 @@ ${K} .access-routine-step${W}{background:none!important;border:0!important;paddi
 ${K} .kid-tools${W}{display:flex;flex-wrap:wrap;gap:4px 20px;padding:12px 0 20px!important;margin:0!important;border-top:2px solid color-mix(in srgb,var(--kid-ink) 12%,transparent)}
 ${K} .kid-tools button${W}{padding:0!important;border:0!important;background:none!important;color:var(--kid-strong)!important;font-weight:750!important;min-height:44px;text-decoration:none}
 ${K} .kid-tools button[aria-pressed=true]${W}{text-decoration:underline!important;text-underline-offset:4px}
-@media(min-width:740px){${K} .look-scene .kid-scene${W}{height:320px!important}${K} .child-greeting p${W}{max-width:320px}}
+@media(min-width:740px){${K} .look-scene .kid-scene${W}{height:320px!important;border-radius:0 0 18px 18px}${K} .child-greeting p${W}{max-width:320px}}
 `;

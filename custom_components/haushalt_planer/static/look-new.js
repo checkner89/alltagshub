@@ -65,7 +65,7 @@ export const LOOK_CSS=':host([data-look=new]){--bg:var(--surface);--look-line:co
  // Meals and appointments of a day as plain rows
  ['main .meal-entry,main .calendar-event,main .agenda-meal,main .person-editor-card,main .food-profile','background:none;border:0;border-top:1px solid var(--look-line);border-radius:0;box-shadow:none;padding-inline:0'],
  ['main .market-head','background:none;border:0;border-radius:0;padding-inline:0;margin-inline:0']
-])+sheet(PHONE,'max-width:739px')+PAGES_CSS;
+])+sheet(PHONE,'max-width:739px')+sheet([['main .pageintro h2','font-size:23px'],['main .cook-main>.cook-navigation','margin-left:0;margin-right:0;padding-left:0;padding-right:0']],'max-width:739px').replace('font-size:23px','font-size:clamp(22px,7.6vw,28px)')+PAGES_CSS;
 
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 export function installLook(Panel,locale){
@@ -74,7 +74,11 @@ export function installLook(Panel,locale){
  Panel.prototype.render=function(...args){
   const out=render.apply(this,args);if(this.activeDialog)return out;
   applyLook(this);const root=this.shadowRoot,on=readLook()==='new',name=on?t('Bisheriges Design','Previous look'):t('Neues Design testen','Try the new look');
-  if(on){root.append(el(this,'style','',LOOK_CSS));try{arrangePages(this,t)}catch(err){console.warn('Alltagshub new look',err)}}
+  if(on){
+   root.append(el(this,'style','',LOOK_CSS));const before=root.activeElement;try{arrangePages(this,t)}catch(err){console.warn('Alltagshub new look',err)}
+   // Moving an element drops its focus. Inside a closed row the row itself takes it.
+   if(before?.isConnected&&root.activeElement!==before){const row=before.closest('details:not([open])');(row&&!row.querySelector(':scope>summary')?.contains(before)?row.querySelector(':scope>summary'):before)?.focus({preventScroll:true})}
+  }
   if(this.demoActive)return out;
   const toggle=cls=>{const b=el(this,'button',cls,name);b.type='button';b.dataset.lookToggle='';b.addEventListener('click',()=>choose(this,on?'classic':'new'));return b};
   const menu=root.querySelector('.header-more-menu');if(menu){const b=toggle('');b.dataset.menuIcon='device';const device=[...menu.children].find(x=>x.localName==='button'&&x.textContent.trim()===t('Geräteeinstellungen','Device settings'));if(device)device.after(b);else menu.append(b)}
