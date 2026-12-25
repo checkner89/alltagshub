@@ -1498,6 +1498,26 @@ for(const lang of ['de','en'])await test(lang+' compact demo calendar keeps days
   }finally{await context.close()}
  });
 
+ // Safari now and then leaves the reader hanging, while it starts or while it reads. A second one has to take over.
+ for(const stuck of ['start','reading'])await test('0.91 a receipt is read although the first reader hangs: '+stuck,async()=>{
+  const page=await browser.newPage();
+  try{
+   await page.goto('http://127.0.0.1:'+server.address().port+'/');
+   const seen=await page.evaluate(async stuck=>{
+    const Real=window.Worker;let made=0,ended=0;
+    window.Worker=function(...args){
+     const real=new Real(...args),first=!made++,post=real.postMessage.bind(real),end=real.terminate.bind(real);
+     if(first){real.postMessage=(x,...more)=>{if(stuck==='reading'&&x?.action!=='recognize')post(x,...more)};real.terminate=()=>{ended++;end()}}
+     return real;
+    };
+    const {photoText}=await import('/photo-text.js');
+    const c=document.createElement('canvas');c.width=700;c.height=240;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,700,240);x.fillStyle='#222';x.font='36px monospace';x.fillText('VOLLMILCH   2,38',60,90);x.fillText('ROGGENBROT  2,49',60,160);
+    const file=await new Promise(done=>c.toBlob(done,'image/png'));
+    try{return {text:await photoText(document,file,()=>{},()=>1,true,2500),made,ended}}finally{window.Worker=Real}
+   },stuck);
+   assert.match(seen.text,/VOLLMILCH\s+2,38/);assert.match(seen.text,/ROGGENBROT\s+2,49/);assert.equal(seen.made,2);assert.equal(seen.ended,stuck==='reading'?1:0);
+  }finally{await page.close()}
+ });
  for(const lang of ['de','en'])await test(lang+' kitchen studio 081 household tools and receipts',async()=>{
   const page=await browser.newPage({viewport:{width:430,height:1000}}),errors=[];
   page.setDefaultTimeout(5000);page.on('pageerror',e=>errors.push(e.message));

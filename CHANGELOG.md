@@ -28,6 +28,7 @@ The eighth pre-release helps when somebody is ill, when you only have a few minu
 ### Fixed
 
 - **Taps:** A tap while the app was quietly refreshing did nothing. Now it counts.
+- **Receipts and recipe photos:** Now and then reading a photo got stuck on iPhones. Alltagshub notices this and starts reading again on its own.
 - **Working from home:** Days when you are away or ill are marked in the week in both designs.
 
 ### Under the hood
