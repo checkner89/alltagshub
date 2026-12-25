@@ -87,6 +87,9 @@ ${K} progress${W}{height:10px!important;background:color-mix(in srgb,var(--kid-i
 ${K} progress::-webkit-progress-bar{background:color-mix(in srgb,var(--kid-ink) 12%,transparent)!important}
 ${K} progress::-webkit-progress-value{background:var(--kid-strong)!important}
 ${K} :is(.child-week-card,.child-shopping,section:not(.child-hero,.child-tasks))${W}{background:none!important;border:0!important;border-top:2px solid color-mix(in srgb,var(--kid-ink) 12%,transparent)!important;border-radius:0!important;box-shadow:none!important;padding:16px 0!important}
+${K} section:not(.child-hero,.child-tasks)${W},${K} .chat-rooms${W}{margin-inline:0!important;width:auto!important}
+${K} .child-tasks${W}{margin-inline:0!important;padding-inline:0!important;width:auto!important}
+${K} .chat-rooms${W}{background:none!important;padding:0!important}
 ${K} .child-task-card${W}{background:none!important;border:0!important;border-top:2px solid color-mix(in srgb,var(--kid-ink) 12%,transparent)!important;border-radius:0!important;box-shadow:none!important;padding:12px 0!important}
 ${K} .child-task-card.look-now${W}{border-top:0!important}
 ${K} .look-now>span:not(.child-task-icon)${W}{font-size:26px!important;font-weight:850!important;line-height:1.15}

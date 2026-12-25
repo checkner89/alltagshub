@@ -118,6 +118,7 @@ export const PAGES_CSS=`
 ${H}.look-home${W}{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-auto-rows:auto;align-items:start!important;align-content:start;gap:0 12px!important;width:auto!important;max-width:none!important;min-height:0!important;margin:0 0 12px!important;padding:20px var(--look-p) 0!important;background:var(--hero)!important;border:0!important;border-radius:16px!important;box-shadow:none!important;overflow:hidden}
 ${H}.look-home>.look-words${W}{display:contents!important}
 ${H}.look-home .eyebrow${W}{display:none!important}
+${H}.look-home${W}{isolation:isolate}
 ${H}.look-home h2${W}{grid-column:1/-1!important;font-size:clamp(24px,7.4vw,30px)!important;overflow-wrap:break-word;color:var(--ink)!important;position:relative;z-index:2}
 ${H}.look-home .look-words>:not(h2)${W}{grid-column:1!important;margin:6px 0 0!important;color:var(--ink)!important;font-size:15px!important;line-height:1.4!important;position:relative;z-index:2}
 ${H}.look-home .look-light${W}{font-weight:600}
@@ -175,6 +176,7 @@ ${H}.pageintro.look-head${W}{display:flex!important;flex-wrap:nowrap!important;a
 ${H}.pageintro.look-head>div:first-child${W}{flex:1 1 auto;min-width:0;width:auto!important}
 ${H}.pageintro.look-head>:not(div:first-child)${W}{flex:none;width:auto!important;margin:0!important}
 ${H}.pageintro.look-head h2${W}{font-size:clamp(22px,6.8vw,28px)!important;overflow-wrap:anywhere}
+${H}.pageintro.look-head[data-long-title] h2${W}{font-size:clamp(18px,5.8vw,25px)!important}
 ${H}.experience-today-grid .experience-today-tasks${W}{order:-2!important}
 ${H}.experience-today-grid .experience-agenda${W}{order:-1!important}
 ${H}.look-fold>summary h2${W}{flex:1;margin:0!important;font-size:16px!important;font-weight:600!important}
@@ -184,9 +186,12 @@ ${H}.look-empty${W}{display:none!important}
 ${H}.look-folded${W}{padding:0 var(--look-p)!important;margin-block:0!important}
 ${H}.look-folded+.look-folded${W}{border-top:1px solid var(--look-line)!important}
 ${H}.look-folded+:not(.look-folded)${W}{margin-top:8px!important}
+@media(max-width:430px){${H}.look-home:is([data-season-stage=easter],[data-season-stage=summer])>.season-art${W}{height:52px!important}}
 @media(max-width:350px){
 ${H}.look-house${W}{width:112px}
-${H}.look-home>.season-art${W}{height:36px!important;inset-inline-end:calc(var(--look-p) + 72px)!important}
+${H}.look-home>.season-art${W}{height:32px!important;inset-inline-end:calc(var(--look-p) + 62px)!important}
+${H}.look-home[data-season-stage=summer]>.season-art${W}{inset-inline-end:calc(var(--look-p) + 62px)!important}
+${H}.look-home:is([data-season-stage=easter],[data-season-stage=summer])>.season-art${W}{height:32px!important}
 }
 @media(max-width:739px){
 :host([data-look-page=today][data-look=new]) header${W},:host([data-look-page=finance][data-look=new]) header${W}{background:var(--hero)!important}

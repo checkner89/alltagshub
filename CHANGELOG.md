@@ -27,6 +27,7 @@ The second pre-release rebuilds the base of the new look. Everything on a page n
 - **Wall display:** On a phone held sideways, time, date, display and person share one line. Tasks and appointments get the space.
 - **Wall calendar:** On phones the people sit in one row you can swipe.
 - **Finances, family, recipes and child view in the new look:** Buttons, headings and pictures no longer stick out or sit off the edge.
+- **Menus in the new look:** An open menu lies above the greeting, and long page titles stay on one line on small phones.
 
 ### Under the hood
 

@@ -5859,13 +5859,33 @@ for(const width of [320,390,1180])await test('0.91 one edge and one gap on every
   assert.deepEqual(page.pageErrors077,[]);
  }finally{await page.close()}
 });
+// The child view, too: medicines, messages and every other part start and end where the tasks do.
+for(const width of [320,390,820])await test('0.91 child view keeps one edge '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height:844}});
+ try{
+  await connectedHousehold(page,'de',{role:'child'});await page.evaluate(()=>{localStorage.setItem('alltagshub:look:v1','new');window.panel.render()});await page.locator('.look-kids .chat-entry').first().waitFor();
+  const bad=await page.evaluate(()=>{const main=window.panel.shadowRoot.querySelector('main'),head=main.querySelector('.child-tasks h2').getBoundingClientRect(),tasks={left:head.left,right:head.right};
+   return [...main.querySelectorAll('section:not(.child-hero) :is(h2,h3,.chat-entry,.medicine-row),section:not(.child-hero)>*')].filter(n=>n.checkVisibility()).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left<tasks.left-1||r.right>tasks.right+1||(n.localName==='h2'&&Math.abs(r.left-tasks.left)>1))}).map(n=>n.localName+'.'+n.className+' '+n.getBoundingClientRect().left+' to '+n.getBoundingClientRect().right)});
+  assert.deepEqual(bad,[]);await noOverflow(page);
+ }finally{await page.close()}
+});
+// A menu of the bar above opens over the greeting, not under it.
+await test('0.91 menus open above the greeting',async()=>{
+ const page=await browser.newPage({viewport:{width:803,height:1000}});
+ try{
+  await openHost077(page,'de',{data:lookData});await page.evaluate(()=>{localStorage.setItem('alltagshub:look:v1','new');window.panel.render()});await page.locator('.look-home').waitFor();
+  assert.equal(await page.locator('.look-home').evaluate(n=>getComputedStyle(n).isolation),'isolate');
+  await page.locator('.header-more>summary').click();
+  assert.deepEqual(await page.evaluate(()=>{const r=window.panel.shadowRoot;return [...r.querySelectorAll('.header-more button')].filter(n=>n.checkVisibility()).filter(n=>{const b=n.getBoundingClientRect(),top=r.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !(top===n||n.contains(top))}).map(n=>n.textContent)}),[]);
+ }finally{await page.close()}
+});
 // The greeting keeps its room with an own arrangement, every seasonal decoration and on every width.
-for(const width of [320,390,820,1280])await test('0.91 greeting, house and season never collide '+width,async()=>{
+for(const [width,lang] of [[320,'de'],[320,'en'],[390,'de'],[390,'en'],[820,'de'],[1280,'en']])await test('0.91 greeting, house and season never collide '+width+' '+lang,async()=>{
  const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
  try{
-  await openHost077(page,'de',{data:lookData});
+  await openHost077(page,lang,{data:lookData});
   await page.evaluate(()=>{const p=window.panel,today=p.data.today,row=(id,done)=>({id,task_id:id,name:id,date:today,done,minutes:10,person:'p',person_name:'Alex',checklist:[],checklist_done:[]});localStorage.setItem('alltagshub:look:v1','new');window.lookRows=[row('a',true),row('b',false)];p.hass={...p.hass,user:{...p.hass.user,name:'Maximiliane'}};const w=[{id:'tasks',size:'m'},{id:'shopping',size:'s'},{id:'meals',size:'s'}];p.dashboardLayout={...(p.dashboardLayout||p.dashboardDefault()),studio:{desktop:w,tablet:w,mobile:w,kiosk:w}};p.render()});
-  for(const key of ['','christmas','newyear','winter','easter','summer','autumn','halloween']){
+  const found=[];for(const key of ['','christmas','newyear','winter','easter','summer','autumn','halloween']){
    if(key){await route(page,'edit-general');await page.locator('.local-appearance').evaluate(n=>{n.open=true});await page.locator('[data-color-choice="'+key+'"]').click()}
    await route(page,'dashboard');await page.evaluate(()=>{window.panel.data.rows=structuredClone(window.lookRows);window.panel.render()});await page.locator('.look-home .look-house svg').waitFor();
    const seen=await page.evaluate(()=>{const r=window.panel.shadowRoot,hero=r.querySelector('.look-home'),b=n=>n.getBoundingClientRect(),h=b(hero),words=[...hero.querySelectorAll('h2,.look-words>p,.studio-customize')].filter(n=>n.checkVisibility()),house=b(hero.querySelector('.look-house>svg')),art=hero.querySelector('.season-art'),hit=(x,y)=>x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1;
@@ -5874,8 +5894,9 @@ for(const width of [320,390,820,1280])await test('0.91 greeting, house and seaso
     if(b(words[0]).width<h.width*.7)bad.push('greeting squeezed to '+b(words[0]).width);if(b(words[0]).height>80)bad.push('greeting too tall');if(h.height>300)bad.push('greeting area '+h.height);
     if(art&&art.checkVisibility())for(const [i,x] of t.entries())if(i&&hit(x,b(art)))bad.push('art covers text '+i+' '+[b(art).left,x.right,b(art).width].map(Math.round));
     if(!hero.querySelector('.lit'))bad.push('no light');return bad.map(x=>(hero.dataset.seasonStage||'')+' '+x)});
-   assert.deepEqual(seen,[],key||'standard');await noOverflow(page);
+   found.push(...seen);await noOverflow(page);
   }
+  assert.deepEqual(found,[]);
   assert.deepEqual(page.pageErrors077,[]);
  }finally{await page.close()}
 });

@@ -27,6 +27,7 @@ Die zweite Vorabversion baut die Grundlage des neuen Designs neu auf. Alles auf 
 - **Wanddisplay:** Auf einem quer gehaltenen Handy teilen sich Uhrzeit, Datum, Anzeige und Person eine Zeile. Der Platz gehört den Aufgaben und Terminen.
 - **Wandkalender:** Auf dem Handy stehen die Personen in einer Zeile, die du wischen kannst.
 - **Finanzen, Familie, Rezepte und Kinderansicht im neuen Design:** Knöpfe, Überschriften und Bilder stehen nicht mehr über oder neben der Kante.
+- **Menüs im neuen Design:** Ein offenes Menü liegt über der Begrüßung, und lange Seitentitel bleiben auf kleinen Handys in einer Zeile.
 
 ### Technisches
 
