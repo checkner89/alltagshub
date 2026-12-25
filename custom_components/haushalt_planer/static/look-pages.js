@@ -1,7 +1,7 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.2';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.2';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.3';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.3';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -29,6 +29,14 @@ function today(p,t,main){
  }
  const words=hero.querySelector('h2')?.parentElement;if(words&&words!==hero)words.classList.add('look-words');
  const art=el(p,'div','look-house');art.innerHTML=houseSVG(done,total);hero.append(art);
+ // The wall display keeps its own labelled link in the greeting. Arranging the page waits behind the three dots, as on every other page.
+ const gear=hero.querySelector('.studio-customize'),wall=hero.querySelector('.wall-launch');
+ if((gear||wall)&&!hero.querySelector('.page-more')){
+  const items=[];
+  if(wall){const again=p.ownerDocument.createElement('button');again.type='button';again.textContent=t('Wandmodus','Wall display');again.dataset.wallLaunch='';again.dataset.menuIcon='device';again.onclick=()=>wall.click();items.push(again)}
+  if(gear){const box=gear.parentElement;gear.replaceChildren(t('Startseite anpassen','Customize start page'));gear.className='';gear.dataset.menuIcon='list';items.push(gear);if(box!==hero&&!box.children.length)box.remove()}
+  const menu=rowMenu(p,t('Weitere Aktionen','More actions'),items);menu.classList.add('page-more');hero.append(menu);
+ }
  // Tasks and appointments come first, hints after them.
  const leash=main.querySelector(':scope>.pet-leash');if(leash)hero.after(leash);
  const hints=main.querySelector('.experience-today>.today-attention');if(hints)hints.parentElement.append(hints);
@@ -94,11 +102,47 @@ function finance(p,t,main){
  // Export, access and deleting stay together at the end.
  spaces.querySelector(':scope>.head')?.remove();if(!spaces.children.length)spaces.remove();else main.append(spaces);
 }
-// On every page: page settings join the three-dot menu.
+// Every page head looks the same: title on the left, the main action, then the three dots at the edge.
 function heads(p,t,main){
- const intro=main.querySelector('.pageintro'),gear=intro?.querySelector('.page-studio-customize'),list=intro?.querySelector('.row-more-list,.calendar-more-list');
- if(gear&&list){const name=gear.getAttribute('aria-label')||gear.title||t('Seite anpassen','Customize page'),holder=gear.parentElement;gear.replaceChildren(name);gear.className='';gear.dataset.menuIcon='list';list.append(gear);if(!holder.children.length)holder.remove()}
+ const intro=main.querySelector('.pageintro:not(.look-home)'),gear=intro?.querySelector('.page-studio-customize');let list=intro?.querySelector('.row-more-list,.calendar-more-list');
+ if(gear){
+  const name=gear.getAttribute('aria-label')||gear.title||t('Seite anpassen','Customize page'),holder=gear.parentElement;gear.replaceChildren(name);gear.className='';gear.dataset.menuIcon='list';
+  if(!list){const menu=rowMenu(p,t('Weitere Aktionen','More actions'),[]);menu.classList.add('page-more');holder.after(menu);list=menu.querySelector('.row-more-list')}
+  list.append(gear);if(!holder.children.length)holder.remove();
+ }
  if(intro&&intro.children.length<5&&intro.querySelectorAll(':scope>.page-actions button').length<2)intro.classList.add('look-head');
+}
+// The numbers of a list are one short line below its title: "3 offen  4 erledigt  45 Min. Aufwand".
+const PLAIN={Offen:'offen',Erledigt:'erledigt','Offener Aufwand':'Aufwand','Im Einkaufswagen':'im Einkaufswagen',Gesamt:'gesamt','Unter Mindestbestand':'unter Mindestbestand'};
+function tallies(p,t,main){
+ const intro=main.querySelector('.pageintro.look-head');
+ for(const box of main.querySelectorAll('.metrics')){
+  const cells=[...box.children];if(!cells.length||!cells.every(x=>x.children.length===2&&x.firstElementChild.localName==='small'&&x.lastElementChild.localName==='b'))continue;
+  // Only zeros say nothing. The empty list below already tells it.
+  if(cells.every(x=>/^0\D*$/.test(x.lastElementChild.textContent.trim()))){box.classList.add('look-empty');continue}
+  box.classList.add('look-tally');if(t('de','en')==='de')for(const x of cells){const small=x.firstElementChild,word=PLAIN[small.textContent.trim()];if(word)small.textContent=word}
+  if(intro&&box.parentElement===main){
+   intro.after(box);intro.classList.add('has-tally');
+   // Your own name says nothing new above your own list. Another person's name stays.
+   const line=intro.querySelector('h2+p'),own=(p.data?.people||[]).find(x=>x.id===p.data?.self_person)?.name;if(p.tab==='my-tasks'&&own&&line?.textContent.trim()===own)line.classList.add('look-empty');
+  }
+ }
+}
+// Short explanations are one sentence. They stand below the heading as text, without a button to open them.
+function settings(main){
+ for(const text of main.querySelectorAll('.setting-info>p'))text.hidden=false;
+ for(const group of main.querySelectorAll('.settings-content')){const info=group.querySelector(':scope>.setting-info'),time=group.querySelector('[data-pref="planned_time"],[data-field="planned_time"]')?.closest('label,.checkline'),head=time?.previousElementSibling;if(info&&time&&head&&/^H\d$/.test(head.tagName))head.after(info)}
+}
+// One filled main action, one quiet action beside a heading. Everything else that stands alone is a row like the parts that open.
+const ACTION_ROWS='.experience-journey,.ingredient-panel>.experience-journey,.meal-templates,.care-section>.care-footer:not(.cyc-save),.experience-today-tasks,.experience-agenda,.family-plan-shortcut,.alltagshub-ai>details,.organization-view>section,.intelligent-today';
+function actionRows(p,t,main){
+ const templates=main.querySelector('.meal-templates');if(templates){for(const b of templates.querySelectorAll(':scope>.head>button,:scope>.meal-impact-preview>button'))templates.append(b);templates.querySelector(':scope>.meal-impact-preview:empty')?.remove()}
+ for(const box of main.querySelectorAll(ACTION_ROWS))for(const b of box.querySelectorAll(':scope>button,:scope>a')){
+  if(b.matches('.active,.primary,.danger-button,[aria-pressed],[aria-expanded],.taskcheck,.workspace-row-check')||!b.textContent.trim())continue;
+  b.classList.add('look-link');if(/^\+/.test(b.textContent.trim()))b.classList.add('look-plus');
+ }
+ // A list entry keeps its first action in sight, the others wait behind the dots.
+ for(const row of main.querySelectorAll('.org-reminder-row')){const acts=row.querySelector(':scope>.org-actions'),all=[...acts?.querySelectorAll(':scope>button')||[]];if(all.length>1)acts.append(rowMenu(p,t('Weitere Aktionen','More actions')+' · '+(row.querySelector('strong')?.textContent||''),all.slice(1)))}
 }
 export function arrangePages(p,t){
  p.removeAttribute('data-look-page');
@@ -109,7 +153,9 @@ export function arrangePages(p,t){
  if(p.tab==='dashboard')today(p,t,main);
  else if(p.tab==='family'&&!p.privateDraft)family(p,t,main);
  else if(p.tab==='finance'&&!p.privateDraft&&p.privateRecord)finance(p,t,main);
+ if(p.tab==='settings')settings(main);
  if(!p.demoActive)heads(p,t,main);
+ tallies(p,t,main);actionRows(p,t,main);
  // A panel without any content would only leave a gap.
  for(const box of main.querySelectorAll('section,.shopping-completed-stack'))if(!box.textContent.trim()&&!box.querySelector('input,button,select,svg,img,canvas,progress,textarea'))box.classList.add('look-empty');
 }
@@ -123,7 +169,8 @@ ${H}.look-home h2${W}{grid-column:1/-1!important;font-size:clamp(24px,7.4vw,30px
 ${H}.look-home .look-words>:not(h2)${W}{grid-column:1!important;margin:6px 0 0!important;color:var(--ink)!important;font-size:15px!important;line-height:1.4!important;position:relative;z-index:2}
 ${H}.look-home .look-light${W}{font-weight:600}
 ${H}.look-home>:is(.page-actions,button)${W}{grid-column:1!important;position:relative!important;z-index:2;display:flex!important;flex-wrap:wrap;justify-self:start;justify-content:flex-start!important;gap:8px!important;width:auto!important;margin:8px 0 20px!important;padding:0!important}
-${H}.look-home .studio-customize${W}{padding:0!important;color:var(--accent)!important;background:none!important;border:0!important;min-height:44px;gap:8px!important;justify-content:flex-start!important;text-align:start!important}
+${H}.look-home>.page-actions:not(:has(>:not([hidden])))${W}{display:none!important}
+${H}.look-home .wall-launch${W}{padding:0!important;color:var(--accent)!important;background:none!important;border:0!important;min-height:44px;gap:8px!important;justify-content:flex-start!important;text-align:start!important}
 ${H}.look-house${W}{grid-column:2!important;grid-row:2/span 8!important;align-self:end!important;position:relative;width:132px;line-height:0;z-index:1;padding:8px 0 6px}
 ${H}.look-house>svg${W}{display:block;width:100%;height:auto}
 :host([data-look=new]) .look-home::after{content:"";position:absolute;inset:auto 0 0;height:8px;background:color-mix(in srgb,var(--accent) 30%,var(--hero))}.look-house .house{fill:var(--accent)}.look-house .dark{fill:rgba(255,255,255,.26)}.look-house .lit{fill:#ffd874}
@@ -172,9 +219,9 @@ ${H}.finance-secondary-add${W}{display:none!important}
 ${H}.private-row.look-row${W}{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;padding-block:10px!important}
 ${H}.look-row>.private-row-main${W}{flex:1;min-width:0}
 ${H}.look-row>.private-row-actions${W}{display:flex!important;flex:none;width:auto!important;align-items:center;gap:4px!important;margin:0!important}
-${H}.pageintro.look-head${W}{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px}
+${H}.pageintro.look-head${W}{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;gap:8px}
 ${H}.pageintro.look-head>div:first-child${W}{flex:1 1 auto;min-width:0;width:auto!important}
-${H}.pageintro.look-head>:not(div:first-child)${W}{flex:none;width:auto!important;margin:0!important}
+${H}.pageintro.look-head>:not(div:first-child)${W}{flex:none;align-self:flex-start!important;width:auto!important;margin:0!important}
 ${H}.pageintro.look-head h2${W}{font-size:clamp(22px,6.8vw,28px)!important;overflow-wrap:anywhere}
 ${H}.pageintro.look-head[data-long-title] h2${W}{font-size:clamp(18px,5.8vw,25px)!important}
 ${H}.experience-today-grid .experience-today-tasks${W}{order:-2!important}
@@ -183,6 +230,56 @@ ${H}.look-fold>summary h2${W}{flex:1;margin:0!important;font-size:16px!important
 ${H}.look-fold-body${W}{padding:0 0 16px}
 ${H}.look-choice${W}{display:grid;gap:6px;justify-items:start;padding:12px 0 16px}
 ${H}.look-empty${W}{display:none!important}
+${H}.pageintro.look-head h2${W}{display:flex!important;align-items:center;min-height:44px}
+${H}.pageintro.look-head h2+p${W}{margin-top:-2px!important}
+${H}.pageintro.look-head h2+p:empty${W}{display:none!important}
+${H}.pageintro.has-tally${W}{margin-bottom:0!important}
+${H}.metrics:not(.look-tally,.look-empty)${W}{background:var(--surface)!important;padding:12px var(--look-p)!important;border-radius:16px!important;margin:0 0 var(--look-gap)!important}
+${H}.look-home>.page-more${W}{grid-column:2!important;grid-row:1!important;justify-self:end;align-self:start;position:relative;z-index:3;margin:-6px 0 0!important}
+${H}.look-home:has(>.page-more) h2${W}{grid-row:1!important;padding-inline-end:44px!important}
+${H}.look-home:has(>.page-more[open])${W}{z-index:6;overflow:visible!important}
+:host([data-look=new][data-look-page=today]) .season-strip${W}{display:none!important}
+${H}.look-link${W}{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;box-sizing:border-box;width:100%!important;max-width:none!important;min-height:48px!important;margin:0!important;padding:8px 0!important;background:none!important;border:0!important;border-top:1px solid var(--look-line)!important;border-radius:0!important;box-shadow:none!important;color:var(--ink)!important;font-size:15px!important;font-weight:600!important;line-height:1.35;text-align:start!important}
+${H}.look-link${W}::after{content:"";flex:none;width:8px;height:8px;margin-inline:auto 3px;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg)}
+${H}.look-plus${W}{color:var(--accent)!important}
+${H}.look-plus${W}::after{content:none}
+${H}:is(.experience-journey,.care-section>.care-footer:not(.cyc-save))${W}{display:block!important;margin:8px 0 0!important;padding:0!important;border:0!important}
+${H}.org-reminder-row${W}{display:flex!important;align-items:center;gap:8px}
+${H}.org-reminder-row>.org-due${W}{flex:1;min-width:0}
+${H}.org-reminder-row>.org-actions${W}{display:flex!important;flex:none;flex-wrap:nowrap!important;align-items:center;gap:4px!important;margin:0!important;width:auto!important}
+${H}:is(.module-empty,.org-inventory-empty,.care-empty)${W}{text-align:start!important;justify-items:start!important;align-items:flex-start!important}
+${H}:is(.module-empty,.org-inventory-empty,.care-empty)>*${W}{margin-inline:0!important;text-align:start!important}
+${H}.look-home .wall-launch svg${W}{width:20px;height:20px;flex:none}
+@media(min-width:768px){${H}.look-home [data-wall-launch]${W}{display:none!important}}
+@media(max-width:767px){${H}.look-home .wall-launch${W}{display:none!important}}
+${H}:is(.experience-agenda-row,.workspace-row):has(+.look-link)${W}{border-bottom:0!important}
+${H}.care-view>.care-note${W}{border:0!important;padding:4px 0 0!important}
+${H}.setting-info${W}{padding:0!important;margin:0!important;border:0!important;background:none!important}
+${H}.setting-info>button${W}{display:none!important}
+${H}.setting-info>p${W}{margin:0 0 8px!important;padding:0!important;background:none!important;color:var(--muted)!important;font-size:14px!important;line-height:1.45!important}
+${H}:is(.settings-group,.device-mode-help):has(.setting-info)>summary${W}{padding-inline-end:0!important}
+${H}.settings-area[open]>summary${W}{border-bottom:1px solid var(--look-line)!important}
+${H}.meal-entry>.meal-options${W}{justify-self:end!important;margin-inline-end:-11px!important}
+${H}.meal-entry>.meal-options>summary${W}{margin-inline-end:0!important}
+${H}.appearance-choice${W}{position:relative;align-content:center!important;justify-items:center!important;text-align:center!important;min-height:84px!important;padding:10px 6px!important;gap:6px!important}
+${H}.appearance-choice>.appearance-active${W}{display:none!important}
+${H}.appearance-choice[aria-pressed=true]${W}::after{content:"\\2713";position:absolute;inset:6px 6px auto auto;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--onaccent);font-size:13px;font-weight:700;line-height:20px;text-align:center}
+${H}.experience-today-grid+*${W}{margin-block-start:var(--look-gap)!important}
+${H}.experience-today-tasks>details${W}{margin:0!important;padding:4px 0!important;width:auto!important;background:none!important;border-radius:0!important}
+${H}.family-plan-shortcut:has(>.look-link)>div${W}{display:none!important}
+${H}.family-plan-shortcut${W}{padding:0!important}
+${H}.pd-stat${W}{border:0!important;margin:0!important;padding:0!important}
+${H}.task:not(.done-today-compact)>:is(.task-options:not(.task-overdue),.actual-button.icon-button)${W}{align-self:start!important;margin-block-start:-12px!important}
+${H}.workspace-card-heading h3${W}{font-size:18px!important;font-weight:700!important}
+${H}.look-tally${W}{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:2px 16px!important;margin:0 0 14px!important;padding:0!important;background:none!important;border:0!important;width:auto!important}
+${H}.look-tally>*${W}{display:flex!important;align-items:baseline;gap:5px;width:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;text-align:start}
+${H}.look-tally b${W}{order:-1;margin:0!important;font-size:15px!important;font-weight:700!important;line-height:1.5!important;color:var(--ink)!important}
+${H}.look-tally b span${W}{font-size:inherit!important;font-weight:inherit!important;color:inherit!important}
+${H}.look-tally small${W}{margin:0!important;font-size:15px!important;font-weight:400!important;line-height:1.5!important;color:var(--muted)!important}
+${H}.my-task-filters>button${W}{flex:1 1 auto!important}
+${H}.shopping-list-content>h2${W}{margin:12px 0 0!important}
+${H}.shopping-completed-stack>section${W}{margin:0!important;padding:0!important;background:none!important}
+${H}.hp-entry.shopping-tools>button${W}{align-content:start!important;justify-content:start!important}
 ${H}.look-folded${W}{padding:0 var(--look-p)!important;margin-block:0!important}
 ${H}.look-folded+.look-folded${W}{border-top:1px solid var(--look-line)!important}
 ${H}.look-folded+:not(.look-folded)${W}{margin-top:8px!important}
@@ -194,11 +291,17 @@ ${H}.look-home[data-season-stage=summer]>.season-art${W}{inset-inline-end:calc(v
 ${H}.look-home:is([data-season-stage=easter],[data-season-stage=summer])>.season-art${W}{height:32px!important}
 }
 @media(max-width:739px){
+${H}.appearance-description${W}{display:none!important}
+${H}.metrics:not(.look-tally,.look-empty)${W}{margin-inline:calc(var(--look-g)*-1)!important;width:auto!important;max-width:none!important;border-radius:0!important}
+${H}.meal-day-slots${W}{display:block!important}
+${H}.meal-slot-add${W}{display:flex!important;align-items:center;width:100%!important;min-height:44px!important;padding:6px 0!important;background:none!important;border:0!important;border-top:1px solid var(--look-line)!important;border-radius:0!important;color:var(--accent)!important;font-size:15px!important;text-align:start!important;justify-content:flex-start!important}
+${H}.meal-view-tools${W}{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+${H}.meal-view-tools>button${W}{width:100%!important;justify-content:center!important;text-align:center!important}
 :host([data-look-page=today][data-look=new]) header${W},:host([data-look-page=finance][data-look=new]) header${W}{background:var(--hero)!important}
 ${H}.look-home${W}{margin:-14px calc(var(--look-g)*-1) 8px!important;border-radius:0!important;padding-top:6px!important}
 ${H}.look-home[data-season-stage]${W}{padding-top:26px!important}
 ${H}.look-overview${W}{margin:0 calc(var(--look-g)*-1) 8px!important}
-:host([data-look=new][data-look-page=finance]) main>.pageintro${W}{background:var(--hero)!important;margin:-14px calc(var(--look-g)*-1) 0!important;width:calc(100% + var(--look-g)*2)!important;max-width:none!important;padding:4px var(--look-g) 6px!important}
+:host([data-look=new][data-look-page=finance]) main>.pageintro${W}{background:var(--hero)!important;margin:-14px calc(var(--look-g)*-1) 0!important;width:calc(100% + var(--look-g)*2)!important;max-width:none!important;padding:14px var(--look-g) 6px!important}
 }
 @media(min-width:740px){
 ${H}.look-home${W}{padding-inline:28px!important}

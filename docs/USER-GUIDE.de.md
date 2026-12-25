@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -1006,8 +1006,8 @@ In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar.
 
 Ab 0.91.0-beta.1 kannst du ein ruhigeres Design ausprobieren. Ausgeschaltet ist es von Anfang an. Öffne oben rechts **… → Neues Design testen**. Zurück geht es am selben Platz mit **Bisheriges Design**. Du findest den Schalter auch unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät**, und Kinder finden ihn am Ende ihrer Ansicht. Die Auswahl gilt nur für diesen Browser. Alle anderen sehen weiter das bisherige Design, und an euren Daten ändert sich nichts.
 
-- **Alle Seiten:** ruhige Flächen mit denselben Kanten und Abständen, große Überschriften, oben das Logo mit dem Knopf für Hell und Dunkel und unten eine feste Leiste. Deine Farbe, Hell und Dunkel und die saisonalen Designs gelten wie gewohnt.
-- **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an. Das gilt auch, wenn du die Startseite selbst angeordnet hast.
+- **Alle Seiten:** ruhige Flächen mit denselben Kanten und Abständen, große Überschriften, oben das Logo mit dem Knopf für Hell und Dunkel und unten eine feste Leiste. Neben jedem Titel stehen rechts die drei Punkte. Dort findest du **Seite anpassen** und alles Seltene. Die wichtigsten Zahlen stehen als kurze Zeile unter dem Titel. Deine Farbe, Hell und Dunkel und die saisonalen Designs gelten wie gewohnt.
+- **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an. Das gilt auch, wenn du die Startseite selbst angeordnet hast. **Startseite anpassen** liegt hinter den drei Punkten. Den **Wandmodus** startest du auf Tablets und quer gehaltenen Handys direkt in der Begrüßung, auf einem Handy im Hochformat über die drei Punkte.
 - **Familie:** Wähle oben eine Person, darunter steht ihre Woche. Alles Neue trägst du über **Eintragen** ein.
 - **Finanzen:** Oben siehst du, was bis Monatsende bleibt. Budgets und Haushaltsbuch folgen, der Rest liegt in Zeilen zum Aufklappen. Bearbeiten und Löschen stehen hinter den drei Punkten.
 - **Kinderansicht:** Ein Baumhaus in den Farben des gewählten Kinderdesigns, die nächste Aufgabe groß darunter und danach die übrigen.

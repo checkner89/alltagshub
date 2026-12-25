@@ -5859,6 +5859,62 @@ for(const width of [320,390,1180])await test('0.91 one edge and one gap on every
   assert.deepEqual(page.pageErrors077,[]);
  }finally{await page.close()}
 });
+// Every page starts alike: title, at most one main action, then the three dots at the far right. Rare actions wait in there.
+for(const width of [320,393,1180])await test('0.91 every page has the same head '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height:844}});
+ try{
+  await openHost077(page,'de',{data:lookData,finance:lookFinance});await page.evaluate(()=>{localStorage.setItem('alltagshub:look:v1','new');window.panel.render()});
+  const seen={};
+  for(const key of ['my-tasks','week','shopping','meals','recipes','pantry','maintenance','projects','inventory','vehicles','finance','stats','notifications','search']){
+   await page.evaluate(key=>{window.panel.tab=key;window.panel.render()},key);await page.waitForFunction(()=>!window.panel.busy);await page.waitForTimeout(120);
+   seen[key]=await page.evaluate(()=>{
+    const main=window.panel.shadowRoot.querySelector('main'),b=n=>n.getBoundingClientRect(),head=main.querySelector('.pageintro.look-head');const h2=head.querySelector('h2'),range=document.createRange();range.selectNodeContents(h2);
+    const line=range.getClientRects()[0],dots=[...head.querySelectorAll('.row-more>summary,.calendar-more-menu>summary')].filter(n=>n.checkVisibility()),mid=r=>r.top+r.height/2,shown=[...main.querySelectorAll('.metrics')].filter(n=>n.checkVisibility()&&n.matches('.look-tally'));
+    return {dots:dots.length,right:Math.round(innerWidth-b(dots[0]).right),level:Math.abs(mid(line)-mid(b(dots[0])))<3,top:Math.round(mid(line)),gear:[...main.querySelectorAll('.page-studio-customize')].filter(n=>n.checkVisibility()).length,zeros:shown.filter(n=>[...n.querySelectorAll('b')].every(x=>/^0\D*$/.test(x.textContent.trim()))).length,tall:shown.filter(n=>b(n).height>(innerWidth<360?80:60)).length};
+   });
+  }
+  const first=seen['my-tasks'];
+  for(const [key,x] of Object.entries(seen))assert.deepEqual({key,dots:x.dots,right:x.right,level:x.level,top:x.top,gear:x.gear,zeros:x.zeros,tall:x.tall},{key,dots:1,right:first.right,level:true,top:first.top,gear:0,zeros:0,tall:0});
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+// Beside the main action nothing floats around as a grey button. It is a row: name on the left, arrow on the right.
+await test('0.91 further actions are rows and settings explain themselves',async()=>{
+ const page=await browser.newPage({viewport:{width:393,height:844}});
+ try{
+  await openHost077(page,'de',{data:lookData});await page.evaluate(()=>{localStorage.setItem('alltagshub:look:v1','new');window.panel.tab='meals';window.panel.render()});
+  await page.locator('.meal-templates').waitFor();
+  const rows=await page.evaluate(()=>{const main=window.panel.shadowRoot.querySelector('main'),clear='rgba(0, 0, 0, 0)';return [...main.querySelectorAll('.meal-templates button,.ingredient-panel .experience-journey button')].map(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return {text:n.textContent.trim(),ok:Math.round(r.left)===16&&Math.round(r.right)===innerWidth-16&&r.height>=44&&s.backgroundColor===clear}})});
+  assert.ok(rows.length>=2,JSON.stringify(rows));assert.deepEqual(rows.filter(x=>!x.ok),[]);
+  await page.evaluate(()=>{window.panel.draft=null;window.panel.openSettings('edit-general')});
+  const info=await page.evaluate(()=>{const main=window.panel.shadowRoot.querySelector('main');for(const d of main.querySelectorAll('.settings-area,.settings-group'))d.open=true;return {buttons:[...main.querySelectorAll('.setting-info>button')].filter(n=>n.checkVisibility()).length,texts:[...main.querySelectorAll('.setting-info>p')].filter(n=>n.checkVisibility()).length}});
+  assert.equal(info.buttons,0);assert.ok(info.texts>0);await noOverflow(page);
+  const tiles=await page.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('main .appearance-choice')].map(n=>{const r=n.getBoundingClientRect(),a=n.firstElementChild.getBoundingClientRect(),z=[...n.children].filter(x=>x.checkVisibility()&&x.getBoundingClientRect().height).at(-1).getBoundingClientRect();return Math.abs((a.top-r.top)-(r.bottom-z.bottom))}));
+  assert.ok(tiles.length>8);assert.deepEqual(tiles.filter(x=>x>4),[],'symbol and name sit in the middle of their tile');
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+// The bar on top stays below the clock and battery of a phone.
+await test('0.91 header stays below the status bar',async()=>{
+ const page=await browser.newPage({viewport:{width:393,height:852}});
+ try{
+  await openHost077(page,'de',{data:lookData});await page.evaluate(()=>{localStorage.setItem('alltagshub:look:v1','new');document.documentElement.style.setProperty('--safe-area-inset-top','59px');document.body.style.paddingTop='59px';window.panel.tab='my-tasks';window.panel.render();window.panel.style.minHeight='3000px'});
+  await page.evaluate(()=>{const s=document.createElement('div');s.style.height='2400px';window.panel.shadowRoot.querySelector('main').append(s);window.scrollTo(0,500)});await page.waitForTimeout(100);
+  const at=await page.evaluate(()=>{const h=window.panel.shadowRoot.querySelector('header');return {scrolled:window.scrollY,top:h.getBoundingClientRect().top,shadow:getComputedStyle(h).boxShadow}});
+  assert.ok(at.scrolled>300);assert.equal(Math.round(at.top),59);assert.match(at.shadow,/-59px/,'the area behind the clock is covered');
+ }finally{await page.close()}
+});
+// The wall display can be found: a labelled link in the greeting, on a narrow phone an entry behind the three dots.
+for(const [width,height] of [[844,390],[393,852]])await test('0.91 wall display starts from the greeting '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height}});
+ try{
+  await openHost077(page,'de',{data:lookData});await page.evaluate(()=>{localStorage.setItem('alltagshub:look:v1','new');Element.prototype.requestFullscreen=async()=>{};window.panel.render()});
+  const home=page.locator('.look-home');await home.waitFor();const link=home.locator('.wall-launch');
+  if(width>767){assert.equal(await link.innerText(),'Wandmodus');assert.equal(await link.evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)');assert.ok((await link.boundingBox()).height>=44);await home.locator('.page-more>summary').click();assert.equal(await home.locator('[data-wall-launch]').isVisible(),false);await page.keyboard.press('Escape');await link.click()}
+  else{assert.equal(await link.isVisible(),false);await home.locator('.page-more>summary').click();await home.locator('[data-wall-launch]').click()}
+  await page.locator('.wall').waitFor();
+ }finally{await page.close()}
+});
 // The child view, too: medicines, messages and every other part start and end where the tasks do.
 for(const width of [320,390,820])await test('0.91 child view keeps one edge '+width,async()=>{
  const page=await browser.newPage({viewport:{width,height:844}});

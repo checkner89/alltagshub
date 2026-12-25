@@ -2,6 +2,36 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.3
+
+Die dritte Vorabversion bringt die Seiten des neuen Designs auf einen Nenner: überall derselbe Seitenkopf, kurze Zahlenzeilen und Zeilen statt verstreuter Knöpfe.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Diese Version ändert nicht, wie eure Daten gespeichert sind. Du kannst also zu 0.90.5 zurück.
+
+### Verbessert
+
+- **Alle Seiten im neuen Design:** Die drei Punkte stehen neben jedem Titel an derselben Stelle. Auch das Anpassen der Seite liegt dort. Es gibt also nicht mehr mal ein Zahnrad und mal drei Punkte.
+- **Zahlen:** Aufgaben, Einkaufsliste, Vorräte und Hauswartung zeigen ihre Zahlen als kurze Zeile. Steht alles auf null, verschwindet sie.
+- **Essensplan, Startseite, Haustiere und mehr:** Weitere Aktionen sind Zeilen mit Pfeil statt grauer Knöpfe neben- und untereinander.
+- **Benachrichtigungen:** Jeder Eintrag ist eine Zeile. Erinnerung planen und weitere Aktionen stehen hinter den drei Punkten.
+- **Wandmodus:** Du startest ihn über einen beschrifteten Link in der Begrüßung. Auf einem Handy im Hochformat steht er hinter den drei Punkten.
+- **Einstellungen:** Erklärungen stehen als Text unter der Überschrift. Die Farbthemen sind kompakte Kacheln mit einem Haken am aktiven Thema.
+
+### Behoben
+
+- **Kopfzeile:** Auf dem iPhone rutscht sie beim Scrollen nicht mehr unter Uhrzeit und Akku.
+- **Einstellungen:** Der Info-Knopf verdeckt nicht mehr den Text einer Überschrift.
+- **Aufgaben und Kalender:** Die drei Punkte und die Uhr stehen auf Höhe des Titels.
+- **Statistiken, Erfolgswelt, Inventar:** Lose Zahlen und zentrierte Texte folgen denselben Kanten wie alles andere.
+- **Leiste unten:** Ein Eintrag bleibt nach dem Antippen nicht mehr grau.
+
+### Technisches
+
+- Das Stylesheet des neuen Designs wird einmal eingebunden statt nach jeder Änderung, Seiten werden dadurch schneller gezeichnet.
+- Neue Browsertests prüfen den Kopf jeder Seite, die Zeilen für weitere Aktionen, die Kopfzeile unter der Statusleiste und den Weg in den Wandmodus.
+
 ## 0.91.0-beta.2
 
 Die zweite Vorabversion baut die Grundlage des neuen Designs neu auf. Alles auf einer Seite hat jetzt dieselben Kanten und Abstände.

@@ -2,6 +2,36 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.3
+
+The third pre-release makes the pages of the new look agree with each other: the same head everywhere, short number lines and rows instead of scattered buttons.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. This version does not change how your data is stored, so you can go back to 0.90.5.
+
+### Improved
+
+- **All pages in the new look:** The three dots stand at the same place beside every title. Customizing the page is in there too, so there is no longer a gear on some pages and dots on others.
+- **Numbers:** Tasks, shopping list, pantry and home maintenance show their numbers as one short line. When everything is zero, the line disappears.
+- **Meal plan, start page, pets and more:** Further actions are rows with an arrow instead of grey buttons next to and below each other.
+- **Notifications:** Every entry is one row. Planning a reminder and other actions are behind the three dots.
+- **Wall display:** You start it from a labelled link in the greeting. On a phone held upright it is behind the three dots.
+- **Settings:** Explanations stand below the heading as text. The colour themes are compact tiles with a check on the active one.
+
+### Fixed
+
+- **Header:** On iPhones it no longer slides under the clock and battery when you scroll.
+- **Settings:** The info button no longer covers the text of a heading.
+- **Tasks and calendar:** The three dots and the clock sit at the height of the title.
+- **Statistics, achievements, inventory:** Loose numbers and centred texts follow the same edges as everything else.
+- **Bottom bar:** An entry no longer stays grey after you tapped it.
+
+### Under the hood
+
+- The style sheet of the new look is attached once instead of after every change, so pages are drawn faster.
+- New browser tests check the head of every page, the rows for further actions, the header below the status bar and the way into the wall display.
+
 ## 0.91.0-beta.2
 
 The second pre-release rebuilds the base of the new look. Everything on a page now shares the same edges and distances.

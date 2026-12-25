@@ -1,4 +1,4 @@
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.2';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.3';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
 // It is a layer over the existing pages. Off by default, chosen per browser, no change to stored household data.
 const KEY='alltagshub:look:v1';
@@ -52,7 +52,7 @@ const PHONE=[
 const ICON='main :is(.row-more:not(.look-enter),.page-more,.task-options:not(.task-overdue),.recipe-tools,.focused-row-actions,.calendar-more-menu)>summary';
 export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--look-p:16px;--look-line:color-mix(in srgb,var(--ink) 12%,transparent);--look-tint:color-mix(in srgb,var(--ink) 6%,transparent)}@media(min-width:740px){:host([data-look=new]){--look-p:20px;--look-gap:12px}}'+sheet([
  // App frame
- ['header:not(.access-header)','position:sticky;top:0;background:var(--bg);border-bottom:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none'],
+ ['header:not(.access-header)','position:sticky;top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:var(--bg);border-bottom:0;box-shadow:0 calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px))*-1) 0 0 var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none'],
  ['.quick-create','background:none;border:0;color:var(--ink)'],
  // Panels carry the content. No frames, no shadows, one inner edge.
  [ON_PAGE,'background:var(--surface);border:0;border-radius:16px;box-shadow:none;padding:var(--look-p);margin-block:0 var(--look-gap)'],
@@ -102,7 +102,6 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  ['main .shopping-workflow-toolbar','display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;background:var(--surface);border-radius:16px;padding:8px var(--look-p) 12px;margin-block:0 var(--look-gap)'],
  ['main .shopping-workflow-toolbar>*','margin:0;flex:1 1 240px'],
  ['main .shopping-workflow-toolbar>details','background:none;padding:0;margin:0;border-radius:0'],
- ['main .shopping-counts>*','display:grid;justify-items:start;gap:2px'],
  ['main .today-meal-picture:not(:has(img))','background:var(--look-tint);border:0;border-radius:10px'],
  ['main .studio-widget button:not(.studio-open,.active,.primary)','background:var(--look-tint);border-color:transparent;border-radius:10px'],
  ['main :is(.head,.store-head,summary)>.count:last-child,main .market-head>.count,main .day-card .count','padding-inline:0;min-width:0;border:0;background:none;text-align:end'],
@@ -110,7 +109,6 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  // One gap between panels, no matter which part of the app built the list
  ['main :is('+STACKS+')','gap:var(--look-gap)'],
  ['main :is('+STACKS+')>:is(section,div,aside)','margin-block:0'],
- ['main .shopping-counts','display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'],
  ['main .meal-entry>:first-child:not(.today-meal-picture)','padding-inline-start:0;margin-inline-start:0'],
  // A box that opens with a row needs no extra space above it
  ['main section:has(>details:first-child:last-child)','padding-block:4px'],
@@ -125,8 +123,6 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  ['main .experience-today-grid>.today-secondary','grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))'],
  ['main .task>.actual-button.icon-button','margin-inline-end:-14px'],
  ['main .settings-group>.settings-content','padding-inline:0'],
- ['main .settings-group>.settings-content>.setting-info>button','margin-inline-end:26px'],
- ['main .settings-group[open]:has(>.settings-content>.setting-info)>summary>span:first-child','padding-inline-end:36px'],
  ['main .experience-shopping-source>:not(summary) button:not(.icon-button,.primary,.active)','justify-content:flex-start;text-align:start;padding-inline:0'],
  ['main .calendar-visibility','margin-block-end:12px'],
  ['main .studio-grid','margin-block-end:var(--look-gap)'],
@@ -145,9 +141,20 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  +':host([data-look=new]) main details:not('+MENUS+',nav *)>summary:not(#a#b#c#d#e#f)::before{content:none!important;display:none!important}'
  +':host([data-look=new]) main details:not('+MENUS+',nav *)>summary:not(#a#b#c#d#e#f)::after{content:""!important;display:block!important;flex:none!important;position:static!important;inset:auto!important;width:8px!important;height:8px!important;margin:0 3px 0 auto!important;padding:0!important;background:none!important;-webkit-mask:none!important;mask:none!important;border:solid var(--muted)!important;border-width:2px 2px 0 0!important;border-radius:0!important;transform:rotate(45deg)!important;transition:transform .15s}'
  +':host([data-look=new]) main details[open]:not('+MENUS+',nav *)>summary:not(#a#b#c#d#e#f)::after{transform:rotate(135deg)!important}'+['[data-theme=dark]',''].map((d,i)=>{const css=':host([data-look=new]'+(d||':not([data-theme])')+') main :is(.segmented,.my-task-filters,.calendar-planner-tabs,.studio-segments,[role=tablist]) :is(.active,[aria-pressed=true],[aria-selected=true]):not(#a#b#c#d#e#f){background:color-mix(in srgb,var(--ink) 18%,var(--surface))!important}';return i?'@media(prefers-color-scheme:dark){'+css+'}':css}).join('')
+ // A finger leaves no hover behind.
+ +'@media(hover:none){'+[['.mobile-dock button:not([aria-current=page]):hover','background:none'],[ICON.replace('>summary',':not([open])>summary:hover'),'background-color:transparent']].map(rule).join('')+'}'
  +PAGES_CSS;
 
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+// One sheet stays attached while the page is drawn again. Every rule in it asks for the new look, so it is harmless in the previous one.
+// A sheet added after each drawing made browsers calculate the page twice, and under load the old page edge could stay for a moment.
+let shared;
+function attach(p,root){
+ try{
+  if(!shared){shared=new CSSStyleSheet();shared.replaceSync(LOOK_CSS)}
+  if(!root.adoptedStyleSheets.includes(shared))root.adoptedStyleSheets=[...root.adoptedStyleSheets,shared];
+ }catch{root.append(el(p,'style','',LOOK_CSS))}
+}
 export function installLook(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,render=Panel.prototype.render;
  const choose=(p,value)=>{writeLook(value);p.render();p.shadowRoot.querySelector('.header-more summary,[data-look-toggle]')?.focus({preventScroll:true})};
@@ -155,9 +162,7 @@ export function installLook(Panel,locale){
   const out=render.apply(this,args);if(this.activeDialog)return out;
   applyLook(this);const root=this.shadowRoot,on=readLook()==='new',name=on?t('Bisheriges Design','Previous look'):t('Neues Design testen','Try the new look');
   if(on){
-   root.append(el(this,'style','',LOOK_CSS));const before=root.activeElement;try{arrangePages(this,t)}catch(err){console.warn('Alltagshub new look',err)}
-   // Under load Chromium can keep the page edge from before this sheet for a moment. Touching the element makes it look again.
-   root.querySelector('main')?.style.setProperty('--look-ready','1');
+   attach(this,root);const before=root.activeElement;try{arrangePages(this,t)}catch(err){console.warn('Alltagshub new look',err)}
    // Moving an element drops its focus. Inside a closed row the row itself takes it.
    if(before?.isConnected&&root.activeElement!==before){const row=before.closest('details:not([open])');(row&&!row.querySelector(':scope>summary')?.contains(before)?row.querySelector(':scope>summary'):before)?.focus({preventScroll:true})}
   }

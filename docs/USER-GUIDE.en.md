@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -1006,8 +1006,8 @@ The phone dock remains visible in regular settings. Leaving with unsaved edits r
 
 From 0.91.0-beta.1 you can try a calmer look. It is off at the start. Open **… → Try the new look** at the top right. **Previous look** in the same place takes you back. You also find the switch under **Settings → General → Design & colours on this device**, and children find it at the end of their view. The choice applies to this browser only. Everyone else keeps the previous look, and your data does not change.
 
-- **All pages:** quiet panels with the same edges and distances, large headings, the logo with the switch for light and dark at the top and a fixed bar at the bottom. Your colour, light and dark and the seasonal themes work as usual.
-- **Today:** There is a house at the top. Every finished task switches on another light. This also works when you have arranged the start page yourself.
+- **All pages:** quiet panels with the same edges and distances, large headings, the logo with the switch for light and dark at the top and a fixed bar at the bottom. Three dots stand to the right of every title. They hold **Customize page** and everything you rarely need. The most important numbers are one short line below the title. Your colour, light and dark and the seasonal themes work as usual.
+- **Today:** There is a house at the top. Every finished task switches on another light. This also works when you have arranged the start page yourself. **Customize start page** is behind the three dots. On tablets and phones held sideways you start the **Wall display** right in the greeting, on a phone held upright from the three dots.
 - **Family:** Choose a person at the top, their week follows below. Everything new goes in through **Add**.
 - **Finances:** The top shows what is left until the end of the month. Budgets and the ledger follow, the rest waits in rows that open. Edit and delete are behind the three dots.
 - **Child view:** A tree house in the colours of the chosen child design, the next task large below it and the others after that.

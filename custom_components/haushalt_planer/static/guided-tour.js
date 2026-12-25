@@ -1,10 +1,10 @@
-import {formatMoney} from './money.js?v=0.91.0-beta.2';
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.91.0-beta.2';
-import {firstStepsActive,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.91.0-beta.2';
-import {tourText} from './guided-tour-copy.js?v=0.91.0-beta.2';
+import {formatMoney} from './money.js?v=0.91.0-beta.3';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.91.0-beta.3';
+import {firstStepsActive,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.91.0-beta.3';
+import {tourText} from './guided-tour-copy.js?v=0.91.0-beta.3';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
-const TOUR_RELEASE='0.91.0-beta.2';
+const TOUR_RELEASE='0.91.0-beta.3';
 const steps={
  dashboardDay:['dashboard','.workspace-greeting,.dashboard-hero,.experience-today-tasks,.pageintro','Dein Tag','Your day','Hier siehst du, was heute fällig ist. Spätere Aufgaben findest du unter Aufgaben.','See what is due today. Find later tasks in Tasks.',''],
  dashboardOpen:['dashboard','.experience-today-tasks,.studio-card,.dashboard-card','Direkt öffnen','Open directly','Über die Karte öffnest du die passende Liste.','Open the relevant list from its card.',''],
@@ -34,7 +34,7 @@ const steps={
  projects:['projects','.pageintro,.project-card','Projekte in Schritte teilen','Break projects into steps','Behalte größere Vorhaben mit Aufgaben und Fortschritt im Blick.','Track larger plans with tasks and progress.',''],
  family:['family','.pageintro,.family-life-day','Familie organisieren','Organize family life','Profile, Termine und Familienplanung bleiben auf die berechtigten Personen begrenzt.','Profiles, events and family plans are limited to authorized people.',''],
  ai:['dashboard','[data-workspace-route="edit-ai"],.workspace-greeting','KI bewusst nutzen','Use AI deliberately','Optionale KI-Vorschläge erfordern deine Zustimmung zur Datenübermittlung. In dieser Tour wird keine KI angefragt.','Optional AI suggestions require your consent to data transfer. This tour makes no AI requests.',''],
- wall:['dashboard','[data-action="wall-start"],.workspace-greeting','Wanddisplay','Wall display','Die Übersicht kann als Familien-Display dienen. Die Tour aktiviert keinen Kiosk-Modus.','The overview can serve as a family display. The tour does not activate kiosk mode.',''],
+ wall:['dashboard','[data-action="wall-start"],[data-wall-launch],.workspace-greeting','Wanddisplay','Wall display','Die Übersicht kann als Familien-Display dienen. Die Tour aktiviert keinen Kiosk-Modus.','The overview can serve as a family display. The tour does not activate kiosk mode.',''],
  child:['dashboard','.child-hero,.child-task-card','Deine Mission','Your mission','Hallo! Schaffe eine kleine Übungsmission und sammle einen Stern.','Hello! Complete a little practice mission and earn a star.','child'],
  childFinish:['dashboard','.child-hero,.child-task-card','Super gemacht!','Great job!','Schau regelmäßig nach deinen Aufgaben. Deine echten Punkte bleiben unverändert.','Check your tasks regularly. Your real points stay unchanged.','']
 };
@@ -91,7 +91,7 @@ export function eligibleTourSteps(group,allowed,opts={}){
   return true;
  });
 }
-function list(p,group){const ids=eligibleTourSteps(group,routes(p),{child:child(p),ai:p.data?.preferences?.ai_enabled===true,wall:!!p.shadowRoot?.querySelector('[data-action="wall-start"],[data-wall-start],.wall-launch'),finance:p.privateEnabled?.('finance')!==false,family:p.privateEnabled?.('family')!==false});if(group!=='dashboard'||p.tab!=='dashboard')return ids;const visible=id=>steps[id][1].split(',').some(sel=>[...p.shadowRoot.querySelectorAll(sel)].some(e=>e.getClientRects().length&&e.getBoundingClientRect().width>0));const shown=ids.filter(visible);if(!shown.includes('dashboardOpen')&&shown.includes('dashboardLayout'))return ['dashboardLayout',...shown.filter(id=>id!=='dashboardLayout')];return shown}
+function list(p,group){const ids=eligibleTourSteps(group,routes(p),{child:child(p),ai:p.data?.preferences?.ai_enabled===true,wall:!!p.shadowRoot?.querySelector('[data-action="wall-start"],[data-wall-launch],[data-wall-start],.wall-launch'),finance:p.privateEnabled?.('finance')!==false,family:p.privateEnabled?.('family')!==false});if(group!=='dashboard'||p.tab!=='dashboard')return ids;const visible=id=>steps[id][1].split(',').some(sel=>[...p.shadowRoot.querySelectorAll(sel)].some(e=>e.getClientRects().length&&e.getBoundingClientRect().width>0));const shown=ids.filter(visible);if(!shown.includes('dashboardOpen')&&shown.includes('dashboardLayout'))return ['dashboardLayout',...shown.filter(id=>id!=='dashboardLayout')];return shown}
 function read(p){try{const x=JSON.parse(p.ownerDocument.defaultView.localStorage.getItem('alltagshub:tour:v1:'+scope(p))||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}}
 function record(p){let r=records.get(p);const id=scope(p);if(!r||r.user!==id){if(r)clear(r);r={user:id,store:read(p),active:false,group:'',index:0,practice:{}};records.set(p,r)}return r}
 function save(p,r){try{p.ownerDocument.defaultView.localStorage.setItem('alltagshub:tour:v1:'+r.user,JSON.stringify(r.store))}catch{}}

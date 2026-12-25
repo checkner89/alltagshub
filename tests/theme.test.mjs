@@ -66,3 +66,9 @@ test('supermarket badges stay readable and never rely on the badge alone',async(
  for(const [name,badge] of entries){const colors=JSON.stringify(badge).match(/#[0-9a-f]{6}/gi);assert.ok(colors?.length>=2,name);assert.ok(ratio(colors[0],colors[1])>=4.5,name+' '+ratio(colors[0],colors[1]).toFixed(2))}
  assert.doesNotMatch(storeBadgeHTML('<img src=x onerror=alert(1)>'),/<img/);
 });
+test('every rule of the new look asks for the new look, so the sheet may stay attached',async()=>{
+ const {LOOK_CSS}=await import('../custom_components/haushalt_planer/static/look-new.js');
+ const flat=LOOK_CSS.replace(/\/\*[\s\S]*?\*\//g,'').replace(/@media[^{]+\{/g,'').replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,'');
+ const loose=[...flat.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(x=>x[1].trim()).filter(x=>x&&!x.includes('data-look')&&!/^\.(look|kid)-/.test(x));
+ assert.deepEqual(loose,[]);
+});
