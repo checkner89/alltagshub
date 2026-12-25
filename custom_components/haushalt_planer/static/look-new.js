@@ -17,7 +17,7 @@ const ON_PAGE=CARDS.split(/,(?![^(]*\))/).map(x=>'main '+x).join(',');
 // Boxes inside a card: a line or plain space is enough.
 const INNER='main .insight-card,main .points-help,main .smart-stock-review,main .smart-week-outlook,main .pantry-advanced,main .ai-local-recipes,main .challenge-goal,main .module-empty,main .pd-stat,main .vacation-period,main .settings-part,main .wall-experience-editor,main .notification-person,main .room-linked,main .collection-settings,main .org-documents,main .appearance-panel,main .profile-group,main .experience-family-overview,main .experience-family-calendar';
 
-const ROUND='.experience-shopping-mode,.active,.primary,.danger-button,[aria-pressed=true],.shopping-row *,.icon-button,.today-task-customize,.mobile-dock *,.workspace-sidebar *,.segmented *,.my-task-filters *,.calendar-planner-tabs *,[role=tablist] *,.row-more-list *,.task-menu *,.recipe-tools-menu *,.focused-row-menu *,.calendar-more-list *,.look-people *,.child-dashboard *,.calendar-strip *,[class*=photo],[class*=swatch],[class*=avatar],[class*=palette]';
+const ROUND='.cyc-grid *,.todo-star,.experience-shopping-mode,.active,.primary,.danger-button,[aria-pressed=true],.shopping-row *,.icon-button,.today-task-customize,.mobile-dock *,.workspace-sidebar *,.segmented *,.my-task-filters *,.calendar-planner-tabs *,[role=tablist] *,.row-more-list *,.task-menu *,.recipe-tools-menu *,.focused-row-menu *,.calendar-more-list *,.look-people *,.child-dashboard *,.calendar-strip *,[class*=photo],[class*=swatch],[class*=avatar],[class*=palette]';
 const BUTTON='main button:not(.mobile-dock *,.workspace-sidebar *,.segmented *,.my-task-filters *,.calendar-planner-tabs *,[role=tablist] *,.look-people *,.child-dashboard *,[class*=photo],[class*=swatch],[class*=avatar],[class*=palette],[class*=date],[class*=day])';
 // Phones carry a quiet page head, the bar at the bottom reaches from edge to edge.
 const PHONE=[
@@ -51,6 +51,7 @@ export const LOOK_CSS=':host([data-look=new]){--bg:var(--surface);--look-line:co
  ['.app-dialog button:not(.active,.primary,.danger-button)','border-color:transparent;border-radius:10px;background:var(--look-tint);box-shadow:none'],
  ['.app-dialog button','border-radius:10px'],
  ['main details.task-room-picker','border:1px solid var(--btn-line);border-radius:12px;padding-inline:12px'],
+ ['main :is(.appearance-modes,.appearance-decor,.wall-position-grid)>[aria-pressed=true]','background:var(--accent-soft);border-color:var(--accent);border-radius:10px'],
  ['main .shopping-row button,main .icon-button','background:none;border-color:transparent'],
  ['main .segmented,main .calendar-planner-tabs,main .my-task-filters','border:0;border-radius:12px;background:var(--look-tint)'],
  ['main .segmented button,main .calendar-planner-tabs button,main .my-task-filters button','border-radius:9px;box-shadow:none'],
@@ -76,7 +77,7 @@ export function installLook(Panel,locale){
   if(on){root.append(el(this,'style','',LOOK_CSS));try{arrangePages(this,t)}catch(err){console.warn('Alltagshub new look',err)}}
   if(this.demoActive)return out;
   const toggle=cls=>{const b=el(this,'button',cls,name);b.type='button';b.dataset.lookToggle='';b.addEventListener('click',()=>choose(this,on?'classic':'new'));return b};
-  const menu=root.querySelector('.header-more-menu');if(menu){const b=toggle('');b.dataset.menuIcon='device';menu.append(b)}
+  const menu=root.querySelector('.header-more-menu');if(menu){const b=toggle('');b.dataset.menuIcon='device';const device=[...menu.children].find(x=>x.localName==='button'&&x.textContent.trim()===t('Geräteeinstellungen','Device settings'));if(device)device.after(b);else menu.append(b)}
   const kids=root.querySelector('main.child-dashboard .kid-tools');if(kids)kids.append(toggle('kid-picture-toggle'));
   const panel=root.querySelector('.local-appearance>.appearance-panel,.local-appearance>:not(summary)');if(panel){const row=el(this,'div','look-choice');row.append(el(this,'strong','',t('Neues Design (Beta)','New look (beta)')),el(this,'small','',t('Gilt nur für diesen Browser. Du kannst jederzeit zurück.','Applies to this browser only. You can go back at any time.')),toggle('secondary'));panel.before(row)}
   return out;
