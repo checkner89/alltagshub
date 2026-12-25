@@ -302,8 +302,8 @@ def validated(data,scope,current,today):
     if 'household_reminders' in data:
         out['household_reminders']=[{'id':rid,**clean_reminder(x),'version':integer(x['version'],1,10**9)+1} for rid,x in identified(data['household_reminders'],300)]
     if 'vehicles' in data:
-        from .vehicles import clean_vehicle,clean_fueling,clean_service,MAX_VEHICLES,MAX_FUELINGS,MAX_SERVICES
-        out['vehicles']=[{'id':rid,'version':integer(x.get('version',1),1,10**9),**clean_vehicle(out,x)} for rid,x in identified(data['vehicles'],MAX_VEHICLES)]
+        from .vehicles import clean_vehicle,clean_fueling,clean_service,restore_extra,MAX_VEHICLES,MAX_FUELINGS,MAX_SERVICES
+        out['vehicles']=[{'id':rid,'version':integer(x.get('version',1),1,10**9),**clean_vehicle(out,x),**restore_extra(x)} for rid,x in identified(data['vehicles'],MAX_VEHICLES)]
         by_id={v['id']:v for v in out['vehicles']}
         out['fuelings']=[]
         for rid,x in identified(data.get('fuelings',[]),MAX_FUELINGS):

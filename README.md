@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.6-115e55" alt="Version 0.91.0-beta.6">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.7-115e55" alt="Version 0.91.0-beta.7">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -100,7 +100,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-units-en.jpg" width="100%" alt="Two phones with the same car, once with miles, mpg and dollars and once with kilometres, litres and Swiss francs"></p>
 
-**Your car, your currency.** Fuel log, consumption and maintenance in kilometres and litres or in miles and gallons. Amounts appear in one of 68 currencies, taken from Home Assistant or chosen by you.
+**Your car, your currency.** Fuel log, consumption and maintenance in kilometres and litres or in miles and gallons. If the car is leased, you see today whether the distance lasts until the return. Amounts appear in one of 68 currencies, taken from Home Assistant or chosen by you.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="100%" alt="Finance page with budget, savings goal and statement import"></p>
 

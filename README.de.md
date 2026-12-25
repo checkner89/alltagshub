@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.6-115e55" alt="Version 0.91.0-beta.6">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.7-115e55" alt="Version 0.91.0-beta.7">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -100,7 +100,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-units-de.jpg" width="100%" alt="Zwei Handys mit demselben Auto, einmal mit Kilometern, Litern und Schweizer Franken und einmal mit Meilen, mpg und Dollar"></p>
 
-**Euer Auto, eure Währung.** Tankbuch, Verbrauch und Wartung in Kilometern und Litern oder in Meilen und Gallonen. Beträge erscheinen in einer von 68 Währungen, aus Home Assistant übernommen oder von dir gewählt.
+**Euer Auto, eure Währung.** Tankbuch, Verbrauch und Wartung in Kilometern und Litern oder in Meilen und Gallonen. Ist das Auto geleast, siehst du heute schon, ob die Kilometer bis zur Rückgabe reichen. Beträge erscheinen in einer von 68 Währungen, aus Home Assistant übernommen oder von dir gewählt.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-de.jpg" width="100%" alt="Finanzseite mit Budget, Sparziel und Kontoauszug-Import"></p>
 

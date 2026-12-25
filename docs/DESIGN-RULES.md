@@ -320,6 +320,10 @@ Stores are shown as coloured short names from `store-badges.js`, not as copied b
 - A badge that is not earned yet is a drawing in quiet lines. Its edge fills with the progress, and the numbers stand next to it.
 - Show the latest and the next ones first, the whole collection only after a tap. Never show an empty shelf.
 
+### Contracts of a car
+
+Say the outcome first ("Too much at the end, about: 10,100 km"), then time and distance as two bars of the same kind, then the numbers. A forecast is rounded and always shows the date of the reading behind it. Amounts stay out of the page completely when somebody may not see them, instead of showing a dash.
+
 ### Shopping and vehicle profiles
 
 Align the shopping mode button with the top of the list selector even when the selector expands. Keep 14 px of space below its settings and below the budget card. Allow scan actions and vehicle readings to wrap on small screens. Use an 88 px square crop for vehicle profile pictures.

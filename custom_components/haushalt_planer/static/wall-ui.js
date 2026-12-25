@@ -4,21 +4,21 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {wallDictation} from './dictation.js?v=0.91.0-beta.6';
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.6';
-import {canMove,movingBlock} from './moving-ui.js?v=0.91.0-beta.6';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.6';
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.91.0-beta.6';
-import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.91.0-beta.6';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.91.0-beta.6';
-import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.91.0-beta.6';
-import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.91.0-beta.6';
-import {openWallEditor} from './wall-editor.js?v=0.91.0-beta.6';
-import {bindPointsReset} from './points-reset.js?v=0.91.0-beta.6';
-import {leashLines,petWall} from './pets-card.js?v=0.91.0-beta.6';
-import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.91.0-beta.6';
-import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.91.0-beta.6';
-import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.91.0-beta.6';
+import {wallDictation} from './dictation.js?v=0.91.0-beta.7';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.7';
+import {canMove,movingBlock} from './moving-ui.js?v=0.91.0-beta.7';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.7';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.91.0-beta.7';
+import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.91.0-beta.7';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.91.0-beta.7';
+import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.91.0-beta.7';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.91.0-beta.7';
+import {openWallEditor} from './wall-editor.js?v=0.91.0-beta.7';
+import {bindPointsReset} from './points-reset.js?v=0.91.0-beta.7';
+import {leashLines,petWall} from './pets-card.js?v=0.91.0-beta.7';
+import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.91.0-beta.7';
+import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.91.0-beta.7';
+import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.91.0-beta.7';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';

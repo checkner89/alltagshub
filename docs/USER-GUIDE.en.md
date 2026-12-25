@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.6 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.7 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -683,7 +683,25 @@ Use the **Customize page** gear to reorder the vehicle overview, maintenance and
 - **Maintenance:** templates for oil change, service inspection, roadworthiness test, tyre change and brake fluid. Each item can be due by months, distance or both. The next due date follows from the last time it was done. Up to 30 days or 1,000 km (about 620 miles) before, it shows **Due soon**, after that **Overdue**. Due items also appear under **Notifications**. **Done** takes today's date and the current odometer.
 - **History:** A chart shows **Consumption**, **Price** or **Cost** for the last twelve months. Tap a point or bar for the exact value. **Values as a table** lists all numbers. Consumption appears after three full fill ups, the others after two fuel ups. The start page has the same chart as the widget **Fuel history**, where you choose vehicle and chart.
 - **Finance:** With the finance module on, turn on **Also book fuel ups in a finance book** per vehicle. When you add a fuel up you pick one of your finance books; it is booked there as an expense in the category Car.
-- **Permissions:** All household members can add fuel ups and mark maintenance as done. Adding vehicles, editing and deleting entries is for administrators.
+- **Enter odometer:** If your car has no sensor, enter the odometer from the three dots of the page, even without a fuel up. If a number does not match the other entries, Alltagshub tells you right away.
+- **Permissions:** All household members can add fuel ups and odometer readings, mark maintenance as done and tick off the return. Adding vehicles and contracts, editing and deleting entries is for administrators.
+
+#### Financed or leased
+
+On the vehicle, tap **Enter** at **Financed or leased?** and choose **Paid**, **Financed** or **Leased**. Have your contract ready:
+
+- **Contract:** lease start and term in months. Alltagshub works out the last day, and you can change it. Dealer and contract number are optional.
+- **Distance:** the agreed kilometres or miles per year or for the whole term, and the odometer at handover. If you like, add the free allowance and the price for each kilometre too many or too few.
+- **Payments:** monthly rate, initial payment or deposit, and the final payment of a loan. Only admins see these amounts and the contract number. **Show amounts to all adults** shares them. Children and guests never see this section.
+- **Before it ends:** how many days earlier Alltagshub reminds you of the return.
+
+![Lease with forecast and return list](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-vehicle-contract.png)
+
+The vehicles page then shows how much of the time and distance is used, how much was planned until today and how much is left per month. The **Forecast at the end** takes your average since the contract started and begins after the first month. Below it you see where you end up if you keep driving as in the last three months.
+
+If you are above the free allowance, Alltagshub estimates the extra cost. Only the distance above the allowance counts. Some contracts calculate it differently, and then your contract applies. The forecast is only as good as the latest odometer reading, so its date is shown.
+
+**Prepare the return** is a list to tick off: appointment, damage, papers, keys, second set of wheels and the next car. The reminder is on the vehicles page and under **Notifications** until somebody taps **Got it**. The **Vehicles** widget on the start page tells you when you will probably drive too far.
 
 **Spritmonitor (optional):** You connect it once under **Settings → Integrations → Spritmonitor**. As long as nothing is connected, **Connect in the settings** on the vehicle page takes you there. The application ID is built in, you only need your personal token:
 

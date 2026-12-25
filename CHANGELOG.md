@@ -2,6 +2,32 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.7
+
+The seventh pre-release knows whether your car is paid, financed or leased, and tells you early whether the distance will last.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5 and your contracts stay as they are. But saving the general settings there loses time off at home, as with the last pre-releases.
+
+### New
+
+- **Vehicles, leasing:** Enter lease start, term and agreed distance. You see how much is used, how much is left per month and where you end up at the end, with an estimate of the extra cost.
+- **Vehicles, financing:** Monthly rate, remaining amount, final payment and the end of the contract in one place.
+- **Return of a leased car:** A reminder in good time and a list to tick off, from the appointment to the second set of wheels.
+- **Odometer:** Enter it without a fuel up. If the number does not match the other entries, you hear about it right away.
+
+### Improved
+
+- **Privacy:** Only admins see what the car costs, unless they share the amounts with all adults.
+- **Start page:** The Vehicles widget tells you when you will probably drive too far.
+
+### Under the hood
+
+- New tests for the forecast, the contract, permissions and the backup.
+- A browser test no longer fails in Safari because of an invisible line break.
+- All new texts are available in nine languages.
+
 ## 0.91.0-beta.6
 
 The sixth pre-release brings badges with their own pictures, and a timetable that knows parents’ evenings, closing days and substitutes.

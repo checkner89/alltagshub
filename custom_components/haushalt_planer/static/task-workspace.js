@@ -1,5 +1,5 @@
-import {canPrefer} from './homeoffice-days.js?v=0.91.0-beta.6';
-import {displayDate,settingInfo} from './design-system.js?v=0.91.0-beta.6';
+import {canPrefer} from './homeoffice-days.js?v=0.91.0-beta.7';
+import {displayDate,settingInfo} from './design-system.js?v=0.91.0-beta.7';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

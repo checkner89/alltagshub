@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.6 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.7 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -683,7 +683,25 @@ Schalte unter **Einstellungen → Allgemein → Haushalt → Module & Zeiterfass
 - **Wartung:** Vorlagen für Ölwechsel, Inspektion, Hauptuntersuchung, Reifenwechsel und Bremsflüssigkeit. Jeder Punkt kann nach Monaten, Kilometern oder beidem fällig werden. Der nächste Termin ergibt sich aus der letzten Erledigung. Bis 30 Tage oder 1.000 km vorher heißt er **Bald fällig**, danach **Überfällig**. Fällige Punkte erscheinen auch unter **Benachrichtigungen**. **Erledigt** übernimmt das heutige Datum und den aktuellen Kilometerstand.
 - **Verlauf:** Ein Diagramm zeigt **Verbrauch**, **Preis** oder **Kosten** der letzten zwölf Monate. Tippe auf einen Punkt oder Balken für den genauen Wert. **Werte als Tabelle** listet alle Zahlen. Verbrauch erscheint ab drei Volltankungen, die anderen ab zwei Tankungen. Für die Startseite gibt es dasselbe als Widget **Tankverlauf**, dort wählst du Fahrzeug und Diagramm.
 - **Finanzen:** Ist das Finanzmodul an, kannst du pro Fahrzeug **Tankungen auch im Finanzbuch buchen** einschalten. Beim Erfassen wählst du dann eines deiner Finanzbücher; die Tankung wird dort als Ausgabe mit der Kategorie Auto gebucht.
-- **Rechte:** Alle Haushaltsmitglieder können Tankungen erfassen und Wartungen als erledigt markieren. Fahrzeuge anlegen, Einträge bearbeiten und löschen dürfen Administratoren.
+- **Kilometerstand eintragen:** Hat dein Auto keinen Sensor, trägst du den Kilometerstand über die drei Punkte der Seite ein, auch ohne Tankung. Passt eine Zahl nicht zu den anderen Einträgen, sagt Alltagshub das sofort.
+- **Rechte:** Alle Haushaltsmitglieder können Tankungen und Kilometerstände erfassen, Wartungen als erledigt markieren und die Rückgabe abhaken. Fahrzeuge und Verträge anlegen, Einträge bearbeiten und löschen dürfen Administratoren.
+
+#### Finanziert oder geleast
+
+Tippe beim Fahrzeug unter **Finanziert oder geleast?** auf **Eintragen** und wähle **Bezahlt**, **Finanziert** oder **Geleast**. Du brauchst dafür deinen Vertrag:
+
+- **Vertrag:** Leasingbeginn und Laufzeit in Monaten. Den letzten Tag rechnet Alltagshub aus, du kannst ihn ändern. Autohaus und Vertragsnummer sind freiwillig.
+- **Kilometer:** die vereinbarten Kilometer pro Jahr oder für die ganze Laufzeit und der Kilometerstand bei der Übergabe. Dazu, wenn du magst, die Freigrenze und der Preis für jeden Kilometer zu viel oder zu wenig.
+- **Zahlungen:** Monatsrate, Sonderzahlung oder Anzahlung und bei einer Finanzierung die Schlussrate. Diese Beträge und die Vertragsnummer sehen nur Admins. Mit **Beträge für alle Erwachsenen zeigen** gibst du sie frei. Kinder und Gäste sehen den Bereich nie.
+- **Ende im Blick:** wie viele Tage vorher Alltagshub dich an die Rückgabe erinnert.
+
+![Leasing mit Hochrechnung und Rückgabeliste](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vehicle-contract.png)
+
+Danach siehst du auf der Fahrzeugseite, wie viel Zeit und wie viele Kilometer verbraucht sind, wie viel bis heute vorgesehen war und wie viel pro Monat übrig bleibt. Die **Hochrechnung am Ende** nimmt euren Schnitt seit Vertragsbeginn und beginnt nach dem ersten Monat. Darunter steht, wo ihr landet, wenn ihr weiterfahrt wie in den letzten drei Monaten.
+
+Liegt ihr über der Freigrenze, schätzt Alltagshub die Nachzahlung. Gerechnet werden nur die Kilometer über der Freigrenze. Manche Verträge rechnen anders, dann gilt dein Vertrag. Die Hochrechnung ist nur so gut wie der letzte Kilometerstand. Deshalb steht dabei, von wann er ist.
+
+**Rückgabe vorbereiten** ist eine Liste zum Abhaken: Termin, Schäden, Papiere, Schlüssel, zweiter Radsatz und das nächste Auto. Die Erinnerung steht auf der Fahrzeugseite und unter **Benachrichtigungen**, bis jemand auf **Verstanden** tippt. Das Widget **Fahrzeuge** auf der Startseite sagt dir, wenn ihr voraussichtlich zu viel fahrt.
 
 **Spritmonitor (optional):** Du verbindest es einmal unter **Einstellungen → Integrationen → Spritmonitor**. Solange nichts verbunden ist, führt dich auf der Fahrzeugseite **In den Einstellungen verbinden** dorthin. Die App-ID ist hinterlegt, du brauchst nur deinen persönlichen Token:
 

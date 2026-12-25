@@ -2,6 +2,32 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.7
+
+Die siebte Vorabversion weiß, ob euer Auto bezahlt, finanziert oder geleast ist, und sagt früh, ob die Kilometer reichen.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück, eure Verträge bleiben. Speicherst du dort aber die allgemeinen Einstellungen, geht Urlaub zu Hause verloren, wie bei den letzten Vorabversionen.
+
+### Neu
+
+- **Fahrzeuge, Leasing:** Trage Leasingbeginn, Laufzeit und vereinbarte Kilometer ein. Du siehst, wie viel verbraucht ist, wie viel pro Monat übrig bleibt und wo ihr am Ende landet, mit geschätzter Nachzahlung.
+- **Fahrzeuge, Finanzierung:** Monatsrate, offener Betrag, Schlussrate und Vertragsende an einer Stelle.
+- **Rückgabe eines Leasingautos:** Eine rechtzeitige Erinnerung und eine Liste zum Abhaken, vom Termin bis zum zweiten Radsatz.
+- **Kilometerstand:** Trage ihn auch ohne Tankung ein. Passt die Zahl nicht zu den anderen Einträgen, erfährst du es sofort.
+
+### Verbessert
+
+- **Datenschutz:** Was das Auto kostet, sehen nur Admins, außer sie geben die Beträge für alle Erwachsenen frei.
+- **Startseite:** Das Widget Fahrzeuge sagt dir, wenn ihr voraussichtlich zu viel fahrt.
+
+### Technisches
+
+- Neue Tests für Hochrechnung, Vertrag, Rechte und Sicherung.
+- Ein Browsertest scheitert in Safari nicht mehr an einem unsichtbaren Zeilenumbruch.
+- Alle neuen Texte gibt es in neun Sprachen.
+
 ## 0.91.0-beta.6
 
 Die sechste Vorabversion bringt Abzeichen mit eigenen Bildern und einen Stundenplan, der Elternabende, Schließtage und Vertretungen kennt.

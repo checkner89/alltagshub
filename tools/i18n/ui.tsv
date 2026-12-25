@@ -7280,3 +7280,113 @@ Nothing is entered for the next days.	Rien n’est noté pour les prochains jour
 No lessons are entered for this week.	Aucun cours n’est noté pour cette semaine.	Voor deze week zijn geen lessen ingevuld.
 All I may see	Tous ceux que je peux voir	Alles wat ik mag zien
 Timetables unavailable.	Emplois du temps indisponibles.	Roosters niet beschikbaar.
+month	mois	maand
+Leasing	Leasing	Leasing
+Financing	Financement	Financiering
+Probably too much:	Probablement en trop :	Waarschijnlijk te veel:
+Return on	Restitution le	Inleveren op
+Contract ends on	Fin du contrat le	Contract eindigt op
+Contract ends	Fin du contrat	Contract eindigt
+Financed or leased?	Financée ou en leasing ?	Gefinancierd of geleaset?
+The car is paid for.	La voiture est payée.	De auto is betaald.
+Keep term, distance and return in view.	Gardez un œil sur la durée, les kilomètres et la restitution.	Houd looptijd, afstand en inlevering in het oog.
+Enter	Saisir	Invullen
+Enter financing or leasing:	Saisir un financement ou un leasing :	Financiering of leasing invullen:
+Financing and leasing	Financement et leasing	Financiering en leasing
+How do you hold the car?	Comment avez-vous la voiture ?	Hoe hebben jullie de auto?
+Paid	Payée	Betaald
+Financed	Financée	Gefinancierd
+Leased	En leasing	Geleaset
+Contract	Contrat	Contract
+Lease start	Début du leasing	Begin van de leasing
+Term in months	Durée en mois	Looptijd in maanden
+Leasing company or dealer (optional)	Société de leasing ou garage (facultatif)	Leasemaatschappij of garage (optioneel)
+Bank or dealer (optional)	Banque ou garage (facultatif)	Bank of garage (optioneel)
+Contract number (optional)	Numéro de contrat (facultatif)	Contractnummer (optioneel)
+per year	par an	per jaar
+for the whole term	pour toute la durée	voor de hele looptijd
+Distance	Distance	Afstand
+Agreed miles	Miles convenus	Afgesproken mijlen
+Agreed kilometres	Kilomètres convenus	Afgesproken kilometers
+Agreed miles (optional)	Miles convenus (facultatif)	Afgesproken mijlen (optioneel)
+Agreed kilometres (optional)	Kilomètres convenus (facultatif)	Afgesproken kilometers (optioneel)
+Applies	Valable	Geldt
+Odometer at handover	Compteur à la remise	Kilometerstand bij overdracht
+Free allowance in miles (optional)	Tolérance en miles (facultatif)	Vrije marge in mijlen (optioneel)
+Free allowance in kilometres (optional)	Tolérance en kilomètres (facultatif)	Vrije marge in kilometers (optioneel)
+Price per extra mile (€, optional)	Prix par mile en trop (€, facultatif)	Prijs per extra mijl (€, optioneel)
+Price per extra kilometre (€, optional)	Prix par kilomètre en trop (€, facultatif)	Prijs per extra kilometer (€, optioneel)
+Refund per unused mile (€, optional)	Remboursement par mile non parcouru (€, facultatif)	Teruggave per niet gereden mijl (€, optioneel)
+Refund per unused kilometre (€, optional)	Remboursement par kilomètre non parcouru (€, facultatif)	Teruggave per niet gereden kilometer (€, optioneel)
+You find all of this in your contract. The free allowance is distance that costs nothing at the end.	Tout cela figure dans ton contrat. La tolérance est la distance qui ne coûte rien à la fin.	Dit staat allemaal in je contract. De vrije marge is afstand die aan het einde niets kost.
+You find all of this in your contract. The free allowance is distance that costs nothing at the end, often 2,500 km.	Tout cela figure dans ton contrat. La tolérance est la distance qui ne coûte rien à la fin, souvent 2 500 km.	Dit staat allemaal in je contract. De vrije marge is afstand die aan het einde niets kost, vaak 2.500 km.
+Payments	Paiements	Betalingen
+Monthly rate (€, optional)	Mensualité (€, facultatif)	Maandbedrag (€, optioneel)
+Initial payment (€, optional)	Premier loyer majoré (€, facultatif)	Aanbetaling (€, optioneel)
+Deposit (€, optional)	Apport (€, facultatif)	Eigen inleg (€, optioneel)
+Final payment (€, optional)	Dernière mensualité (€, facultatif)	Slottermijn (€, optioneel)
+Show amounts to all adults	Montrer les montants à tous les adultes	Bedragen aan alle volwassenen tonen
+Otherwise only admins see what the car costs. Everyone sees distance and term.	Sinon, seuls les admins voient ce que coûte la voiture. Tout le monde voit la distance et la durée.	Anders zien alleen admins wat de auto kost. Afstand en looptijd ziet iedereen.
+No reminder	Pas de rappel	Geen herinnering
+days before	jours avant	dagen van tevoren
+Before it ends	Avant la fin	Voor het einde
+Remind of the return	Rappeler la restitution	Aan de inlevering herinneren
+Remind of the end	Rappeler la fin	Aan het einde herinneren
+Then there is nothing else to do here.	Alors il n’y a rien d’autre à faire ici.	Dan hoef je hier verder niets te doen.
+Please enter start and term.	Indique le début et la durée.	Vul begin en looptijd in.
+Contract saved.	Contrat enregistré.	Contract opgeslagen.
+Remove contract	Retirer le contrat	Contract verwijderen
+Remove the contract? Fuel log, maintenance and odometer readings stay.	Retirer le contrat ? Le carnet de carburant, l’entretien et les relevés du compteur restent.	Contract verwijderen? Tankboek, onderhoud en kilometerstanden blijven.
+Contract removed.	Contrat retiré.	Contract verwijderd.
+Enter odometer	Saisir le compteur	Kilometerstand invullen
+Please enter date and odometer.	Indique la date et le compteur.	Vul datum en kilometerstand in.
+Odometer saved.	Compteur enregistré.	Kilometerstand opgeslagen.
+Entered last	Dernières saisies	Laatst ingevuld
+Delete this reading?	Supprimer ce relevé ?	Deze stand verwijderen?
+Reading deleted.	Relevé supprimé.	Stand verwijderd.
+Delete reading:	Supprimer le relevé :	Stand verwijderen:
+Edit contract:	Modifier le contrat :	Contract bewerken:
+The return is getting closer	La restitution approche	De inlevering komt dichterbij
+The contract ends soon	Le contrat se termine bientôt	Het contract eindigt binnenkort
+Driven too far:	Parcouru en trop :	Te veel gereden:
+Too much at the end, about:	En trop à la fin, environ :	Aan het einde te veel, ongeveer:
+Left over:	Restant :	Over:
+Left at the end, about:	Restant à la fin, environ :	Aan het einde over, ongeveer:
+Exactly on plan	Exactement comme prévu	Precies volgens plan
+That is still within the free allowance.	C’est encore dans la tolérance.	Dat valt nog binnen de vrije marge.
+Of that above the free allowance:	Dont au-delà de la tolérance :	Daarvan boven de vrije marge:
+More than agreed in the contract.	Plus que prévu au contrat.	Meer dan in het contract afgesproken.
+You stay within the agreed distance.	Vous restez dans la distance convenue.	Jullie blijven binnen de afgesproken afstand.
+Term	Durée	Looptijd
+Starts on	Commence le	Begint op
+Ended on	Terminé le	Geëindigd op
+Remaining:	Restant :	Nog:
+Planned until today	Prévu jusqu’à aujourd’hui	Gepland tot vandaag
+Forecast at the end	Estimation à la fin	Verwachting aan het einde
+Left per month	Restant par mois	Nog per maand
+Extra cost, estimated	Supplément estimé	Bijbetaling, geschat
+Refund, estimated	Remboursement estimé	Teruggave, geschat
+Monthly rate	Mensualité	Maandbedrag
+Still to pay	Reste à payer	Nog te betalen
+Final payment included	Dont dernière mensualité	Waarvan slottermijn
+at that pace in the end:	à ce rythme à la fin :	in dat tempo aan het einde:
+The forecast starts after the first month.	L’estimation commence après le premier mois.	De verwachting begint na de eerste maand.
+The forecast still needs an odometer reading.	Il manque encore un relevé du compteur pour l’estimation.	Voor de verwachting ontbreekt nog een kilometerstand.
+Latest odometer reading:	Dernier relevé du compteur :	Laatste kilometerstand:
+Prepare the return	Préparer la restitution	Inlevering voorbereiden
+Arrange the return appointment	Prendre rendez-vous pour la restitution	Afspraak voor de inlevering maken
+Check for damage and take photos	Vérifier les dommages et prendre des photos	Schade bekijken en foto’s maken
+Have the service record, invoices and registration ready	Préparer le carnet d’entretien, les factures et la carte grise	Onderhoudsboekje, facturen en kentekenbewijs klaarleggen
+Collect all keys and charging cables	Rassembler toutes les clés et les câbles de recharge	Alle sleutels en laadkabels verzamelen
+Pack the second set of wheels and accessories	Emporter le deuxième jeu de roues et les accessoires	Tweede set wielen en accessoires inpakken
+Decide which car comes next	Décider quelle voiture vient ensuite	Bepalen welke auto erna komt
+Please choose: paid, financed or leased.	Choisis : payée, financée ou en leasing.	Kies: betaald, gefinancierd of geleaset.
+The contract has to end after it starts.	Le contrat doit se terminer après son début.	Het contract moet na het begin eindigen.
+A contract can run for 15 years at most.	Un contrat peut durer 15 ans au maximum.	Een contract kan hoogstens 15 jaar lopen.
+Please enter the agreed distance.	Indique la distance convenue.	Vul de afgesproken afstand in.
+No contract is recorded for this vehicle.	Aucun contrat n’est noté pour ce véhicule.	Voor dit voertuig is geen contract ingevuld.
+The odometer reading does not match the other entries. Please check date and number.	Le relevé ne correspond pas aux autres entrées. Vérifie la date et le nombre.	De kilometerstand past niet bij de andere invoer. Controleer datum en getal.
+Odometer reading not found.	Relevé introuvable.	Kilometerstand niet gevonden.
+The vehicle has changed. Please reload.	Le véhicule a changé. Recharge la page.	Het voertuig is gewijzigd. Laad opnieuw.
+Vehicle not found.	Véhicule introuvable.	Voertuig niet gevonden.
+Last three months, per month:	Trois derniers mois, par mois :	Laatste drie maanden, per maand:

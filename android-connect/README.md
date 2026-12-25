@@ -2,7 +2,7 @@
 
 Android test app that opens your existing Alltagshub in Home Assistant.
 
-# Android 0.91.0-beta.6
+# Android 0.91.0-beta.7
 
 Test build, not published in the Play Store. The version follows the Home Assistant integration.
 

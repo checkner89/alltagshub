@@ -1,4 +1,5 @@
 // Local UI for shared inventory and notification centre, using the existing authorized change endpoint.
+import {contractView} from './vehicle-contract.js?v=0.91.0-beta.7';
 const state=new WeakMap();
 const categories={appliance:['Haushaltsgerät','Appliance'],electronics:['Elektronik','Electronics'],furniture:['Möbel','Furniture'],tools:['Werkzeug','Tools'],vehicle:['Fahrzeug','Vehicle'],pet:['Haustier','Pet'],other:['Sonstiges','Other']};
 const templates={filter:['Filter wechseln','Replace filter'],descale:['Entkalken','Descale'],annual:['Jahreswartung','Annual maintenance'],battery:['Batterie prüfen','Check battery']};
@@ -24,6 +25,8 @@ export function notificationItems(data,now=new Date(),zone='UTC'){
  if(prefs.maintenance_enabled!==false)for(const x of data.inventory||[])if(x.warranty_until)add('warranty',x.id,x.name,x.warranty_until);
  for(const x of data.household_reminders||[])if(!x.done)add('reminder',x.id,x.title,effectiveReminderDate(x),x.time||'',x);
  if(prefs.vehicles_enabled===true)for(const v of data.vehicles||[])for(const x of v.services||[]){const date=x.state!=='ok'&&(!x.next_date||x.next_date>stamp.date)?stamp.date:x.next_date;add('vehicle',x.id,v.name+': '+x.title,date)}
+ // The end of a lease or loan, from the chosen number of days before until somebody has seen it.
+ if(prefs.vehicles_enabled===true)for(const v of data.vehicles||[]){const view=contractView(v,stamp.date);if(view?.remind&&!view.noted&&v.name)rows.push({kind:'contract',key:v.id,title:v.name,date:v.contract.end,time:'',manual:null,due:true})}
  return rows.sort((a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00'))||a.title.localeCompare(b.title));
 }
 export function currentReminder(data,popup,now=new Date(),zone='UTC'){if(!popup)return null;const stamp=localStamp(now,zone),row=(data.household_reminders||[]).find(x=>x.id===popup.key&&x.version===popup.manual?.version&&!x.done);const date=row&&effectiveReminderDate(row);return row&&(date<stamp.date||date===stamp.date&&(!row.time||row.time<=stamp.time))?row:null}
@@ -126,7 +129,7 @@ function renderNotifications(p,r,t,view){
  renderSharedTimers(p,r,t,view);
  const settings=el(p,'section'),details=el(p,'details'),toggle=el(p,'input');details.append(el(p,'summary',t('Benachrichtigungseinstellungen','Notification settings')));toggle.type='checkbox';toggle.checked=r.popups;toggle.dataset.reminderPopups='true';toggle.addEventListener('change',()=>{r.popups=toggle.checked;try{localStorage.setItem('alltagshub:reminder-popups:v1:'+r.user,String(r.popups))}catch{}if(!r.popups){r.popup=null;p.render()}});
  const l=el(p,'label');l.append(toggle,el(p,'span',' '+t('Tablet-Hinweise auf diesem Gerät','Tablet hints on this device')));details.append(l,el(p,'small',''));settings.append(details);settings.className='org-notification-settings';
- const labels={task:[t('Aufgabe','Task'),'week'],maintenance:[t('Wartung','Maintenance'),'maintenance'],pantry:[t('Vorrat','Pantry'),'pantry'],warranty:[t('Garantie','Warranty'),'inventory'],reminder:[t('Erinnerung','Reminder'),null],vehicle:[t('Fahrzeug','Vehicle'),'vehicles']};
+ const labels={task:[t('Aufgabe','Task'),'week'],maintenance:[t('Wartung','Maintenance'),'maintenance'],pantry:[t('Vorrat','Pantry'),'pantry'],warranty:[t('Garantie','Warranty'),'inventory'],reminder:[t('Erinnerung','Reminder'),null],vehicle:[t('Fahrzeug','Vehicle'),'vehicles'],contract:[t('Vertrag endet','Contract ends'),'vehicles']};
  const filter=el(p,'section');filter.className='org-notification-filter';const choices=el(p,'select');choices.dataset.notificationKind='true';choices.setAttribute('aria-label',t('Benachrichtigungsart','Notification type'));
  for(const [key,name] of [['all',t('Alle Bereiche','All categories')],...Object.entries(labels).map(([k,v])=>[k,v[0]])]){const opt=el(p,'option',name+' ('+filterNotificationItems(items,key).length+')');opt.value=key;choices.append(opt)}
  choices.value=r.kind;choices.addEventListener('change',()=>{r.kind=choices.value;r.page={due:30,upcoming:30};p.render();p.shadowRoot.querySelector('[data-notification-kind]')?.focus({preventScroll:true})});filter.append(label(p,t('Benachrichtigungen filtern','Filter notifications'),choices));view.append(filter);

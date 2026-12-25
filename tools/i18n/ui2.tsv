@@ -7280,3 +7280,113 @@ Nothing is entered for the next days.	Na najbliższe dni nic nie wpisano.	Der er
 No lessons are entered for this week.	Na ten tydzień nie wpisano lekcji.	Der er ikke noteret timer i denne uge.	No hay clases anotadas para esta semana.	Non ci sono lezioni per questa settimana.	Inga lektioner är inskrivna för den här veckan.
 All I may see	Wszystkie, które mogę zobaczyć	Alle, jeg må se	Todos los que puedo ver	Tutti quelli che posso vedere	Alla jag får se
 Timetables unavailable.	Plany są niedostępne.	Skemaer er ikke tilgængelige.	Horarios no disponibles.	Orari non disponibili.	Scheman är inte tillgängliga.
+month	miesiąc	måned	mes	mese	månad
+Leasing	Leasing	Leasing	Leasing	Leasing	Leasing
+Financing	Finansowanie	Finansiering	Financiación	Finanziamento	Finansiering
+Probably too much:	Prawdopodobnie za dużo:	Sandsynligvis for meget:	Probablemente de más:	Probabilmente in eccesso:	Troligen för mycket:
+Return on	Zwrot dnia	Aflevering den	Devolución el	Riconsegna il	Återlämning den
+Contract ends on	Umowa kończy się	Aftalen slutter den	El contrato termina el	Il contratto termina il	Avtalet slutar den
+Contract ends	Koniec umowy	Aftalen slutter	Fin del contrato	Il contratto termina	Avtalet slutar
+Financed or leased?	Na kredyt czy w leasingu?	Finansieret eller leaset?	¿Financiado o en leasing?	Finanziata o in leasing?	Finansierad eller leasad?
+The car is paid for.	Auto jest spłacone.	Bilen er betalt.	El coche está pagado.	L’auto è pagata.	Bilen är betald.
+Keep term, distance and return in view.	Miej na oku okres, przebieg i zwrot.	Hold øje med løbetid, kørsel og aflevering.	Ten a la vista la duración, los kilómetros y la devolución.	Tieni d’occhio durata, chilometri e riconsegna.	Håll koll på löptid, körsträcka och återlämning.
+Enter	Wpisz	Indtast	Introducir	Inserisci	Fyll i
+Enter financing or leasing:	Wpisz finansowanie lub leasing:	Indtast finansiering eller leasing:	Introducir financiación o leasing:	Inserisci finanziamento o leasing:	Fyll i finansiering eller leasing:
+Financing and leasing	Finansowanie i leasing	Finansiering og leasing	Financiación y leasing	Finanziamento e leasing	Finansiering och leasing
+How do you hold the car?	Na jakich zasadach macie auto?	Hvordan har I bilen?	¿Cómo tenéis el coche?	Come avete l’auto?	Hur har ni bilen?
+Paid	Spłacone	Betalt	Pagado	Pagata	Betald
+Financed	Na kredyt	Finansieret	Financiado	Finanziata	Finansierad
+Leased	W leasingu	Leaset	En leasing	In leasing	Leasad
+Contract	Umowa	Aftale	Contrato	Contratto	Avtal
+Lease start	Początek leasingu	Leasingstart	Inicio del leasing	Inizio del leasing	Leasingstart
+Term in months	Okres w miesiącach	Løbetid i måneder	Duración en meses	Durata in mesi	Löptid i månader
+Leasing company or dealer (optional)	Firma leasingowa lub salon (opcjonalnie)	Leasingselskab eller forhandler (valgfrit)	Empresa de leasing o concesionario (opcional)	Società di leasing o concessionaria (facoltativo)	Leasingbolag eller bilhandlare (valfritt)
+Bank or dealer (optional)	Bank lub salon (opcjonalnie)	Bank eller forhandler (valgfrit)	Banco o concesionario (opcional)	Banca o concessionaria (facoltativo)	Bank eller bilhandlare (valfritt)
+Contract number (optional)	Numer umowy (opcjonalnie)	Aftalenummer (valgfrit)	Número de contrato (opcional)	Numero di contratto (facoltativo)	Avtalsnummer (valfritt)
+per year	rocznie	pr. år	por año	all’anno	per år
+for the whole term	na cały okres	for hele løbetiden	para toda la duración	per tutta la durata	för hela löptiden
+Distance	Przebieg	Kørsel	Distancia	Distanza	Körsträcka
+Agreed miles	Uzgodnione mile	Aftalte miles	Millas acordadas	Miglia concordate	Avtalade miles
+Agreed kilometres	Uzgodnione kilometry	Aftalte kilometer	Kilómetros acordados	Chilometri concordati	Avtalade kilometer
+Agreed miles (optional)	Uzgodnione mile (opcjonalnie)	Aftalte miles (valgfrit)	Millas acordadas (opcional)	Miglia concordate (facoltativo)	Avtalade miles (valfritt)
+Agreed kilometres (optional)	Uzgodnione kilometry (opcjonalnie)	Aftalte kilometer (valgfrit)	Kilómetros acordados (opcional)	Chilometri concordati (facoltativo)	Avtalade kilometer (valfritt)
+Applies	Obowiązuje	Gælder	Se aplica	Vale	Gäller
+Odometer at handover	Stan licznika przy odbiorze	Kilometerstand ved overtagelse	Cuentakilómetros en la entrega	Contachilometri alla consegna	Mätarställning vid övertagande
+Free allowance in miles (optional)	Limit bez dopłaty w milach (opcjonalnie)	Fri margin i miles (valgfrit)	Margen gratis en millas (opcional)	Franchigia in miglia (facoltativo)	Fri marginal i miles (valfritt)
+Free allowance in kilometres (optional)	Limit bez dopłaty w kilometrach (opcjonalnie)	Fri margin i kilometer (valgfrit)	Margen gratis en kilómetros (opcional)	Franchigia in chilometri (facoltativo)	Fri marginal i kilometer (valfritt)
+Price per extra mile (€, optional)	Cena za milę ponad limit (€, opcjonalnie)	Pris pr. ekstra mile (€, valgfrit)	Precio por milla de más (€, opcional)	Prezzo per miglio in eccesso (€, facoltativo)	Pris per extra mile (€, valfritt)
+Price per extra kilometre (€, optional)	Cena za kilometr ponad limit (€, opcjonalnie)	Pris pr. ekstra kilometer (€, valgfrit)	Precio por kilómetro de más (€, opcional)	Prezzo per chilometro in eccesso (€, facoltativo)	Pris per extra kilometer (€, valfritt)
+Refund per unused mile (€, optional)	Zwrot za niewykorzystaną milę (€, opcjonalnie)	Tilbagebetaling pr. ubrugt mile (€, valgfrit)	Devolución por milla no usada (€, opcional)	Rimborso per miglio non percorso (€, facoltativo)	Återbetalning per outnyttjad mile (€, valfritt)
+Refund per unused kilometre (€, optional)	Zwrot za niewykorzystany kilometr (€, opcjonalnie)	Tilbagebetaling pr. ubrugt kilometer (€, valgfrit)	Devolución por kilómetro no usado (€, opcional)	Rimborso per chilometro non percorso (€, facoltativo)	Återbetalning per outnyttjad kilometer (€, valfritt)
+You find all of this in your contract. The free allowance is distance that costs nothing at the end.	Wszystko to znajdziesz w umowie. Limit bez dopłaty to dystans, za który na koniec nic nie płacisz.	Det hele står i din aftale. Den fri margin er kørsel, der ikke koster noget til sidst.	Todo esto está en tu contrato. El margen gratis es distancia que al final no cuesta nada.	Trovi tutto nel tuo contratto. La franchigia è la distanza che alla fine non costa nulla.	Allt detta står i ditt avtal. Den fria marginalen är sträcka som inte kostar något i slutet.
+You find all of this in your contract. The free allowance is distance that costs nothing at the end, often 2,500 km.	Wszystko to znajdziesz w umowie. Limit bez dopłaty to dystans, za który na koniec nic nie płacisz, często 2500 km.	Det hele står i din aftale. Den fri margin er kørsel, der ikke koster noget til sidst, ofte 2.500 km.	Todo esto está en tu contrato. El margen gratis es distancia que al final no cuesta nada, a menudo 2.500 km.	Trovi tutto nel tuo contratto. La franchigia è la distanza che alla fine non costa nulla, spesso 2.500 km.	Allt detta står i ditt avtal. Den fria marginalen är sträcka som inte kostar något i slutet, ofta 2 500 km.
+Payments	Płatności	Betalinger	Pagos	Pagamenti	Betalningar
+Monthly rate (€, optional)	Rata miesięczna (€, opcjonalnie)	Månedlig ydelse (€, valgfrit)	Cuota mensual (€, opcional)	Rata mensile (€, facoltativo)	Månadskostnad (€, valfritt)
+Initial payment (€, optional)	Opłata wstępna (€, opcjonalnie)	Førstegangsydelse (€, valgfrit)	Pago inicial (€, opcional)	Anticipo iniziale (€, facoltativo)	Första förhöjd avgift (€, valfritt)
+Deposit (€, optional)	Wkład własny (€, opcjonalnie)	Udbetaling (€, valgfrit)	Entrada (€, opcional)	Acconto (€, facoltativo)	Kontantinsats (€, valfritt)
+Final payment (€, optional)	Rata końcowa (€, opcjonalnie)	Restbeløb (€, valgfrit)	Cuota final (€, opcional)	Maxirata finale (€, facoltativo)	Slutbetalning (€, valfritt)
+Show amounts to all adults	Pokaż kwoty wszystkim dorosłym	Vis beløb til alle voksne	Mostrar los importes a todos los adultos	Mostra gli importi a tutti gli adulti	Visa belopp för alla vuxna
+Otherwise only admins see what the car costs. Everyone sees distance and term.	W przeciwnym razie tylko administratorzy widzą koszty auta. Przebieg i okres widzą wszyscy.	Ellers ser kun administratorer, hvad bilen koster. Alle ser kørsel og løbetid.	Si no, solo los administradores ven lo que cuesta el coche. La distancia y la duración las ven todos.	Altrimenti solo gli amministratori vedono quanto costa l’auto. Distanza e durata le vedono tutti.	Annars ser bara administratörer vad bilen kostar. Alla ser körsträcka och löptid.
+No reminder	Bez przypomnienia	Ingen påmindelse	Sin recordatorio	Nessun promemoria	Ingen påminnelse
+days before	dni wcześniej	dage før	días antes	giorni prima	dagar innan
+Before it ends	Przed końcem	Før den slutter	Antes de que termine	Prima della fine	Innan det tar slut
+Remind of the return	Przypomnij o zwrocie	Påmind om afleveringen	Recordar la devolución	Ricorda la riconsegna	Påminn om återlämningen
+Remind of the end	Przypomnij o końcu	Påmind om slutningen	Recordar el final	Ricorda la scadenza	Påminn om slutet
+Then there is nothing else to do here.	W takim razie nic więcej nie trzeba tu robić.	Så er der ikke mere at gøre her.	Entonces no hay nada más que hacer aquí.	Allora qui non c’è altro da fare.	Då finns det inget mer att göra här.
+Please enter start and term.	Podaj początek i okres.	Indtast start og løbetid.	Introduce el inicio y la duración.	Inserisci inizio e durata.	Fyll i start och löptid.
+Contract saved.	Umowa zapisana.	Aftalen er gemt.	Contrato guardado.	Contratto salvato.	Avtalet har sparats.
+Remove contract	Usuń umowę	Fjern aftale	Quitar contrato	Rimuovi contratto	Ta bort avtal
+Remove the contract? Fuel log, maintenance and odometer readings stay.	Usunąć umowę? Dziennik tankowania, serwis i stany licznika zostają.	Fjern aftalen? Tankbog, service og kilometerstande bliver.	¿Quitar el contrato? El registro de repostajes, el mantenimiento y las lecturas se quedan.	Rimuovere il contratto? Registro rifornimenti, manutenzione e letture restano.	Ta bort avtalet? Tankbok, service och mätarställningar finns kvar.
+Contract removed.	Umowa usunięta.	Aftalen er fjernet.	Contrato quitado.	Contratto rimosso.	Avtalet har tagits bort.
+Enter odometer	Wpisz stan licznika	Indtast kilometerstand	Introducir cuentakilómetros	Inserisci contachilometri	Fyll i mätarställning
+Please enter date and odometer.	Podaj datę i stan licznika.	Indtast dato og kilometerstand.	Introduce la fecha y el cuentakilómetros.	Inserisci data e contachilometri.	Fyll i datum och mätarställning.
+Odometer saved.	Stan licznika zapisany.	Kilometerstand gemt.	Cuentakilómetros guardado.	Contachilometri salvato.	Mätarställningen har sparats.
+Entered last	Ostatnio wpisane	Senest indtastet	Últimas entradas	Ultimi inserimenti	Senast ifyllt
+Delete this reading?	Usunąć ten odczyt?	Slet denne aflæsning?	¿Eliminar esta lectura?	Eliminare questa lettura?	Ta bort den här avläsningen?
+Reading deleted.	Odczyt usunięty.	Aflæsning slettet.	Lectura eliminada.	Lettura eliminata.	Avläsningen har tagits bort.
+Delete reading:	Usuń odczyt:	Slet aflæsning:	Eliminar lectura:	Elimina lettura:	Ta bort avläsning:
+Edit contract:	Edytuj umowę:	Rediger aftale:	Editar contrato:	Modifica contratto:	Redigera avtal:
+The return is getting closer	Zwrot coraz bliżej	Afleveringen nærmer sig	Se acerca la devolución	La riconsegna si avvicina	Återlämningen närmar sig
+The contract ends soon	Umowa wkrótce się kończy	Aftalen slutter snart	El contrato termina pronto	Il contratto termina presto	Avtalet slutar snart
+Driven too far:	Przejechane ponad limit:	Kørt for langt:	Recorrido de más:	Percorsi in eccesso:	Kört för långt:
+Too much at the end, about:	Na koniec za dużo, około:	For meget til sidst, cirka:	De más al final, unos:	In eccesso alla fine, circa:	För mycket i slutet, ungefär:
+Left over:	Pozostało:	Tilbage:	Sobrante:	Rimasti:	Kvar:
+Left at the end, about:	Na koniec zostanie, około:	Tilbage til sidst, cirka:	Sobrante al final, unos:	Rimanenti alla fine, circa:	Kvar i slutet, ungefär:
+Exactly on plan	Dokładnie według planu	Præcis efter planen	Exactamente según lo previsto	Esattamente nei piani	Precis enligt plan
+That is still within the free allowance.	To wciąż mieści się w limicie bez dopłaty.	Det er stadig inden for den fri margin.	Aún está dentro del margen gratis.	È ancora entro la franchigia.	Det ligger fortfarande inom den fria marginalen.
+Of that above the free allowance:	W tym ponad limit bez dopłaty:	Heraf over den fri margin:	De ellos por encima del margen gratis:	Di cui oltre la franchigia:	Varav över den fria marginalen:
+More than agreed in the contract.	Więcej niż uzgodniono w umowie.	Mere end aftalt i aftalen.	Más de lo acordado en el contrato.	Più di quanto previsto dal contratto.	Mer än vad som står i avtalet.
+You stay within the agreed distance.	Mieścicie się w uzgodnionym przebiegu.	I holder jer inden for den aftalte kørsel.	Os mantenéis dentro de la distancia acordada.	Restate entro la distanza concordata.	Ni håller er inom den avtalade körsträckan.
+Term	Okres umowy	Løbetid	Duración	Durata	Löptid
+Starts on	Zaczyna się	Starter den	Empieza el	Inizia il	Börjar den
+Ended on	Zakończono	Sluttede den	Terminó el	Terminato il	Slutade den
+Remaining:	Pozostało:	Tilbage:	Quedan:	Ancora:	Kvar:
+Planned until today	Przewidziane do dziś	Planlagt til i dag	Previsto hasta hoy	Previsti fino a oggi	Planerat till i dag
+Forecast at the end	Prognoza na koniec	Prognose til sidst	Previsión al final	Stima alla fine	Prognos i slutet
+Left per month	Zostaje na miesiąc	Tilbage pr. måned	Quedan al mes	Rimanenti al mese	Kvar per månad
+Extra cost, estimated	Dopłata, szacunkowo	Ekstra betaling, anslået	Pago extra, estimado	Costo extra, stimato	Extra kostnad, uppskattad
+Refund, estimated	Zwrot, szacunkowo	Tilbagebetaling, anslået	Devolución, estimada	Rimborso, stimato	Återbetalning, uppskattad
+Monthly rate	Rata miesięczna	Månedlig ydelse	Cuota mensual	Rata mensile	Månadskostnad
+Still to pay	Do zapłaty	Mangler at blive betalt	Queda por pagar	Ancora da pagare	Kvar att betala
+Final payment included	W tym rata końcowa	Heraf restbeløb	Incluye cuota final	Di cui maxirata finale	Varav slutbetalning
+at that pace in the end:	w tym tempie na koniec:	i det tempo til sidst:	a ese ritmo al final:	a questo ritmo alla fine:	i den takten i slutet:
+The forecast starts after the first month.	Prognoza zaczyna się po pierwszym miesiącu.	Prognosen begynder efter den første måned.	La previsión empieza tras el primer mes.	La stima inizia dopo il primo mese.	Prognosen börjar efter den första månaden.
+The forecast still needs an odometer reading.	Do prognozy brakuje jeszcze stanu licznika.	Prognosen mangler stadig en kilometerstand.	Para la previsión falta todavía una lectura del cuentakilómetros.	Per la stima manca ancora una lettura del contachilometri.	För prognosen saknas fortfarande en mätarställning.
+Latest odometer reading:	Ostatni stan licznika:	Seneste kilometerstand:	Última lectura del cuentakilómetros:	Ultima lettura del contachilometri:	Senaste mätarställning:
+Prepare the return	Przygotuj zwrot	Forbered afleveringen	Preparar la devolución	Prepara la riconsegna	Förbered återlämningen
+Arrange the return appointment	Umów termin zwrotu	Aftal tid til aflevering	Acordar la cita de devolución	Fissare l’appuntamento per la riconsegna	Boka tid för återlämning
+Check for damage and take photos	Sprawdź uszkodzenia i zrób zdjęcia	Se efter skader og tag billeder	Revisar los daños y hacer fotos	Controllare i danni e fare foto	Kontrollera skador och ta bilder
+Have the service record, invoices and registration ready	Przygotuj książkę serwisową, faktury i dowód rejestracyjny	Find servicebog, regninger og registreringsattest frem	Tener listos el libro de mantenimiento, las facturas y el permiso de circulación	Preparare libretto di manutenzione, fatture e carta di circolazione	Ta fram servicebok, fakturor och registreringsbevis
+Collect all keys and charging cables	Zbierz wszystkie kluczyki i kable do ładowania	Saml alle nøgler og ladekabler	Reunir todas las llaves y los cables de carga	Raccogliere tutte le chiavi e i cavi di ricarica	Samla alla nycklar och laddkablar
+Pack the second set of wheels and accessories	Spakuj drugi komplet kół i akcesoria	Pak det andet hjulsæt og tilbehør	Preparar el segundo juego de ruedas y los accesorios	Caricare il secondo set di ruote e gli accessori	Packa den andra hjuluppsättningen och tillbehör
+Decide which car comes next	Ustal, jakie auto będzie następne	Find ud af, hvilken bil der kommer bagefter	Decidir qué coche viene después	Decidere quale auto viene dopo	Bestäm vilken bil som kommer sedan
+Please choose: paid, financed or leased.	Wybierz: spłacone, na kredyt lub w leasingu.	Vælg: betalt, finansieret eller leaset.	Elige: pagado, financiado o en leasing.	Scegli: pagata, finanziata o in leasing.	Välj: betald, finansierad eller leasad.
+The contract has to end after it starts.	Umowa musi kończyć się po rozpoczęciu.	Aftalen skal slutte, efter den er startet.	El contrato tiene que terminar después de empezar.	Il contratto deve finire dopo l’inizio.	Avtalet måste sluta efter att det har börjat.
+A contract can run for 15 years at most.	Umowa może trwać najwyżej 15 lat.	En aftale kan højst løbe i 15 år.	Un contrato puede durar 15 años como máximo.	Un contratto può durare al massimo 15 anni.	Ett avtal kan löpa i högst 15 år.
+Please enter the agreed distance.	Podaj uzgodniony przebieg.	Indtast den aftalte kørsel.	Introduce la distancia acordada.	Inserisci la distanza concordata.	Fyll i den avtalade körsträckan.
+No contract is recorded for this vehicle.	Dla tego pojazdu nie wpisano umowy.	Der er ingen aftale for dette køretøj.	No hay ningún contrato anotado para este vehículo.	Per questo veicolo non è registrato alcun contratto.	Det finns inget avtal för det här fordonet.
+The odometer reading does not match the other entries. Please check date and number.	Stan licznika nie pasuje do innych wpisów. Sprawdź datę i liczbę.	Kilometerstanden passer ikke med de andre indtastninger. Tjek dato og tal.	La lectura no encaja con las demás entradas. Revisa la fecha y el número.	La lettura non corrisponde alle altre voci. Controlla data e numero.	Mätarställningen stämmer inte med de andra posterna. Kontrollera datum och siffra.
+Odometer reading not found.	Nie znaleziono stanu licznika.	Kilometerstand ikke fundet.	Lectura no encontrada.	Lettura non trovata.	Mätarställningen hittades inte.
+The vehicle has changed. Please reload.	Pojazd się zmienił. Wczytaj ponownie.	Køretøjet er ændret. Genindlæs.	El vehículo ha cambiado. Vuelve a cargar.	Il veicolo è cambiato. Ricarica.	Fordonet har ändrats. Ladda om.
+Vehicle not found.	Nie znaleziono pojazdu.	Køretøj ikke fundet.	Vehículo no encontrado.	Veicolo non trovato.	Fordonet hittades inte.
+Last three months, per month:	Ostatnie trzy miesiące, miesięcznie:	Sidste tre måneder, pr. måned:	Últimos tres meses, al mes:	Ultimi tre mesi, al mese:	Senaste tre månaderna, per månad:

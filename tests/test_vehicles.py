@@ -138,4 +138,49 @@ class SpritmonitorClient(unittest.TestCase):
         with self.assertRaises(sm.SpritmonitorError): asyncio.run(sm.add_fueling(FakeSession([(200,{'errors':1,'errormessages':{'quantity':{}}})]),cfg,5,1,{}))
         self.assertEqual(asyncio.run(sm.add_fueling(FakeSession([(200,{'id':68820966})]),cfg,5,1,{})),'68820966')
         with self.assertRaises(sm.SpritmonitorError): asyncio.run(sm.remote_vehicles(FakeSession([(401,{})]),cfg))
+
+LEASE={'kind':'lease','start':'2025-03-01','end':'2028-02-29','km':15000,'km_per':'year','start_odometer':12,'tolerance':2500,'extra_cents':12.5,'credit_cents':6.0,'rate_cents':29900,'number':'L-77','partner':'Autohaus Muster','remind_days':90}
+class Contracts(unittest.TestCase):
+    def setUp(self):
+        self.today=date(2026,12,20); self.data=planner.initial()
+        self.car=v.change_vehicles(self.data,{'action':'vehicle_add','name':'Passat','fuel':'petrol'},self.today)
+    def do(self,action,**rest): return v.change_vehicles(self.data,{'action':action,'vehicle':self.car,**rest},self.today,'Kim')
+    def contract(self,**over): return self.do('vehicle_contract',version=self.data['vehicles'][0]['version'],contract={**LEASE,**over})
+    def test_contract_is_checked_and_kept_when_the_vehicle_changes(self):
+        for bad in ({'kind':'rented'},{'end':'2025-03-01'},{'start':''},{'end':'2045-01-01'},{'km':None},{'km_per':'week'},{'rate_cents':1.5},{'extra_cents':-1},{'remind_days':400},{'share_costs':'yes'}):
+            with self.assertRaises(ValueError,msg=bad): self.contract(**bad)
+        self.contract(); car=self.data['vehicles'][0]
+        self.assertEqual((car['contract']['km'],car['contract']['extra_cents'],car['contract']['checks']),(15000,12.5,[]))
+        v.change_vehicles(self.data,{'action':'vehicle_edit','id':self.car,'version':car['version'],'name':'Passat Variant','fuel':'petrol'},self.today)
+        self.assertEqual(self.data['vehicles'][0]['contract']['number'],'L-77')
+        with self.assertRaises(ValueError): self.do('vehicle_contract',version=1,contract=LEASE)
+        self.contract(kind='finance',km=None,start_odometer=None,final_cents=800000); self.assertIsNone(self.data['vehicles'][0]['contract']['start_odometer'])
+        self.contract(kind='owned'); self.assertEqual(self.data['vehicles'][0]['contract'],{'kind':'owned'})
+    def test_ticks_belong_to_one_return(self):
+        with self.assertRaises(ValueError): self.do('vehicle_contract_check',key='keys',done=True)
+        self.contract(); self.do('vehicle_contract_check',key='keys',done=True); self.do('vehicle_contract_check',key='noted',done=True)
+        self.contract(rate_cents=30000); self.assertEqual(self.data['vehicles'][0]['contract']['checks'],['keys','noted'])
+        self.do('vehicle_contract_check',key='keys',done=False); self.assertEqual(self.data['vehicles'][0]['contract']['checks'],['noted'])
+        self.contract(end='2028-08-31'); self.assertEqual(self.data['vehicles'][0]['contract']['checks'],[])
+        with self.assertRaises(ValueError): self.do('vehicle_contract_check',key='party',done=True)
+    def test_readings_count_and_a_slip_is_refused(self):
+        self.contract(); self.do('vehicle_odometer',date='2026-06-01',odometer=20000); first=self.do('vehicle_odometer',date='2026-12-01',odometer=29000)
+        view=v.vehicles_view(self.data,self.today)[0]; self.assertEqual((view['odometer'],[r['odometer'] for r in view['readings']]),(29000,[20000,29000]))
+        for day,odo in (('2026-12-10',2900),('2026-07-01',290000),('2025-04-01',5),('2027-02-01',30000)):
+            with self.assertRaises(ValueError,msg=day): self.do('vehicle_odometer',date=day,odometer=odo)
+        self.do('vehicle_odometer',date='2026-12-01',odometer=28900); self.assertEqual(len(self.data['vehicles'][0]['readings']),2)
+        with self.assertRaises(ValueError): self.do('vehicle_odometer_delete',id=first)
+        self.do('vehicle_odometer_delete',id=self.data['vehicles'][0]['readings'][-1]['id']); self.assertEqual(v.known_odometer(self.data,self.car),20000)
+    def test_amounts_are_for_admins_unless_shared(self):
+        self.contract(); rows=v.vehicles_view(self.data,self.today); hidden=v.without_costs(rows)[0]['contract']
+        self.assertFalse({*v.AMOUNTS,'number'}&set(hidden)); self.assertTrue(hidden['costs_hidden']); self.assertEqual(hidden['km'],15000)
+        self.assertEqual(rows[0]['contract']['rate_cents'],29900,'the shared view stays as it is')
+        self.contract(share_costs=True); self.assertEqual(v.without_costs(v.vehicles_view(self.data,self.today))[0]['contract']['rate_cents'],29900)
+    def test_backup_keeps_contract_and_readings(self):
+        self.contract(); self.do('vehicle_odometer',date='2026-12-01',odometer=29000); self.do('vehicle_contract_check',key='papers',done=True)
+        car=self.data['vehicles'][0]; back=backup.validated(backup.export_data(self.data,'all'),'all',self.data,self.today)['vehicles'][0]
+        self.assertEqual(back['contract'],car['contract']); self.assertEqual([(r['id'],r['odometer']) for r in back['readings']],[(car['readings'][0]['id'],29000)])
+        for bad in ({'contract':{**car['contract'],'km':-1}},{'readings':'x'},{'readings':[car['readings'][0]]*2}):
+            with self.assertRaises(ValueError): v.restore_extra(bad)
+
 if __name__=='__main__': unittest.main()

@@ -1,5 +1,5 @@
-import {settingInfo} from './design-system.js?v=0.91.0-beta.6';
-import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.91.0-beta.6';
+import {settingInfo} from './design-system.js?v=0.91.0-beta.7';
+import {PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,renderAppearance} from './appearance.js?v=0.91.0-beta.7';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','finance','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:'',decor:'festive',motion:true,effects:'auto'});

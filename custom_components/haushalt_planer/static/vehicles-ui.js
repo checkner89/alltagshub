@@ -1,11 +1,12 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.6';
-import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.6';
-import {readPhoto} from './photo-text.js?v=0.91.0-beta.6';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.6';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.6';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.6';
+import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.7';
+import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.7';
+import {readPhoto} from './photo-text.js?v=0.91.0-beta.7';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.7';
+import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.91.0-beta.7';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.7';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.7';
 const TOTAL_PAID=new RegExp('(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\\s*[:=]?\\s*'+MONEY_MARK+'?\\s*(\\d{1,5}[.,]\\d{2})\\b','i');
 const MARKED_AMOUNT=new RegExp('\\b(\\d{1,5}[.,]\\d{2})\\s*'+MONEY_MARK+'(?!\\s*\\/)','i');
 const installed=new WeakSet();
@@ -31,6 +32,8 @@ function admin(p){return !!p.hass?.user?.is_admin}
 function money(p,cents){return formatMoney((cents||0)/100,p.getAttribute('lang')==='en'?'en-GB':'de-DE')}
 function num(p,v,digits=0){return v==null?'–':new Intl.NumberFormat(p.getAttribute('lang')==='en'?'en-GB':'de-DE',{maximumFractionDigits:digits,minimumFractionDigits:digits}).format(v)}
 function liveOdometer(p,v){const s=p.hass?.states?.[v.odometer_entity],value=Number(s?.state);return s&&Number.isFinite(value)&&value>=0?sensorKm(value,s.attributes?.unit_of_measurement):v.odometer}
+/** Only what the car says right now, without falling back to an older entry. */
+function odometerNow(p,v){const s=p.hass?.states?.[v.odometer_entity],value=Number(s?.state);return s&&s.state!==''&&Number.isFinite(value)&&value>0?sensorKm(value,s.attributes?.unit_of_measurement):null}
 function euroToCents(text){const s=withoutSign(text).replace(',','.');if(!/^\d{1,7}(\.\d{1,2})?$/.test(s))return null;return Math.round(Number(s)*100)}
 function decimal(text){const s=String(text??'').trim().replace(',','.');const n=Number(s);return s&&Number.isFinite(n)?n:null}
 function odometerSensors(p){return Object.entries(p.hass?.states||{}).filter(([id,s])=>id.startsWith('sensor.')&&['km','mi'].includes(s?.attributes?.unit_of_measurement)).map(([id,s])=>[id,(s.attributes.friendly_name||id)]).sort((a,b)=>a[1].localeCompare(b[1])).slice(0,200)}
@@ -317,6 +320,11 @@ function spritmonitorSettings(p,t,host){
  const foot=el(p,'div',null,'vehicle-actions');foot.append(button(p,t('Zu den Fahrzeugen','Go to the vehicles'),()=>{if(!p.busy)openSetting(p,'vehicles')}),button(p,t('Spritmonitor trennen','Disconnect Spritmonitor'),async()=>{if(!await p.confirmDialog(t('Spritmonitor trennen und Token löschen?','Disconnect Spritmonitor and delete the token?')))return;try{r.sm=await sm(p,{action:'disable'});r.remote=null}catch(e){fail(e)}p.render()},'danger'));host.append(foot);
 }
 
+const can=(p,action)=>admin(p)||p.data?.access?.actions?.includes(action)===true;
+const openReading=(p,r)=>{r.draft={kind:'reading',date:p.data.today};p.render()};
+/** The small helpers of this page for the parts that live in their own file. */
+const helpers=(p,t,r)=>({admin:admin(p),can:action=>can(p,action),el:(...a)=>el(p,...a),button:(...a)=>button(p,...a),field:(...a)=>field(p,...a),input:(...a)=>input(p,...a),select:(...a)=>select(p,...a),bindDraft,num:(...a)=>num(p,...a),money:cents=>money(p,cents),euroToCents,decimal,plain:withoutSign,send:(payload,notice)=>send(p,t,payload,notice),reading:()=>openReading(p,r)});
+
 function historySection(p,t,r,v){
  const box=el(p,'section',null,'fuel-history'),metric=FUEL_METRICS.includes(r.metric)?r.metric:'consumption',labels=fuelLabels(t);
  const head=el(p,'div',null,'head');head.append(el(p,'h2',t('Verlauf','History')));box.append(head);
@@ -344,6 +352,8 @@ function render(p,t,main){
  if(r.draft?.kind==='vehicle'){vehicleEditor(p,t,r,view);main.append(view);return}
  if(!v){const empty=el(p,'section',null,'vehicles-empty');empty.append(el(p,'h2',t('Noch kein Fahrzeug','No vehicle yet')),el(p,'p',t('Lege dein Auto an, dann führst du hier Tankbuch und Wartung.','Add your car to keep its fuel log and maintenance here.')));if(admin(p))empty.append(button(p,t('Fahrzeug anlegen','Add vehicle'),()=>{r.draft={kind:'vehicle',fuel:'petrol'};p.render()},'active'));view.append(empty);main.append(view);return}
  if(r.draft?.kind==='fuel'){fuelEditor(p,t,r,view,v);main.append(view);return}
+ if(r.draft?.kind==='contract'){contractEditor(p,t,helpers(p,t,r),r,view,v);main.append(view);return}
+ if(r.draft?.kind==='reading'){readingEditor(p,t,helpers(p,t,r),r,view,v);main.append(view);return}
  if(r.draft?.kind==='service'){serviceEditor(p,t,r,view,v);main.append(view);return}
  if(list.length>1){const seg=el(p,'div',null,'segmented vehicle-switch');seg.setAttribute('role','group');seg.setAttribute('aria-label',t('Fahrzeug wählen','Choose vehicle'));for(const x of list){const b=button(p,x.name,()=>{r.vehicle=x.id;r.report=null;p.render()});b.setAttribute('aria-pressed',String(x.id===v.id));seg.append(b)}view.append(seg)}
  const card=el(p,'section',null,'vehicle-card');
@@ -354,8 +364,12 @@ function render(p,t,main){
  const metrics=el(p,'div',null,'vehicle-metrics');
  for(const [label,value] of [[t('Kilometerstand','Odometer'),odo==null?'–':far(odo)],[t('Ø Verbrauch','Avg. consumption'),v.average_per_100==null?'–':used(v.average_per_100)],[t('Kosten 12 Monate','Cost 12 months'),money(p,v.year_cost_cents)],[t('Ø Preis','Avg. price'),v.average_price_cents==null?'–':money(p,perVolume(v.average_price_cents,v.unit))+'/'+unit]]){const m=el(p,'div');m.append(el(p,'small',label),el(p,'strong',value));metrics.append(m)}
  card.append(metrics);
+ if(can(p,'vehicle_odometer')){const enter=button(p,t('Kilometerstand eintragen','Enter odometer'),()=>openReading(p,r));enter.dataset.vehicleReading='';head.append(enter);enter.dataset.pageMore='';enter.dataset.menuIcon='edit'}
+ const contracted=!!v.contract?.start;
+ if(admin(p)&&!contracted)card.append(contractRow(p,t,helpers(p,t,r),r,v));
  if(admin(p))spritmonitorRow(p,t,r,card,v);
  view.append(card);
+ if(contracted)view.append(contractSection(p,t,helpers(p,t,r),r,v,odometerNow(p,v)));
  if(v.fuelings.length)view.append(historySection(p,t,r,v));
  const services=el(p,'section',null,'vehicle-services');const sh=el(p,'div',null,'head');sh.append(el(p,'h2',t('Wartung','Maintenance')));
  if(admin(p))sh.append(button(p,t('+ Wartungspunkt','+ Maintenance item'),()=>{r.draft={kind:'service',interval_months:12,interval_km:0};p.render()}));
@@ -387,7 +401,7 @@ function render(p,t,main){
 }
 
 const SPRITMONITOR_CSS=`.sm-settings{display:grid;gap:12px;justify-items:start}.sm-settings>label,.sm-vehicles{width:100%;max-width:520px}.sm-vehicles{display:grid;gap:12px}.sm-settings p,.sm-settings ol{margin:0}.sm-settings .vehicle-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}`;
-export const VEHICLES_CSS=FUEL_CHART_CSS+String.raw`
+export const VEHICLES_CSS=FUEL_CHART_CSS+CONTRACT_CSS+String.raw`
 .vehicles-view{display:grid;gap:16px}
 .vehicles-view>section{margin:0}
 .vehicle-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-top:12px}
@@ -402,7 +416,7 @@ export const VEHICLES_CSS=FUEL_CHART_CSS+String.raw`
 .vehicle-overdue{color:var(--danger)!important;font-weight:650}.vehicle-soon{color:var(--warning,var(--ink))!important;font-weight:650}
 .vehicle-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
 .vehicle-fields label{display:grid;gap:6px;min-width:0}
-.vehicle-sm{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}.vehicle-sm-copy{display:grid;gap:2px;flex:1 1 220px;min-width:0}.vehicle-sm .vehicle-actions{margin:0}
+:is(.vehicle-sm,.vehicle-line){margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}:is(.vehicle-sm-copy,.vehicle-line-copy){display:grid;gap:2px;flex:1 1 220px;min-width:0}:is(.vehicle-sm,.vehicle-line) .vehicle-actions{margin:0}
 .vehicle-switch{display:flex;flex-wrap:wrap;gap:4px}
 .vehicles-empty{text-align:center;padding:clamp(20px,5vw,36px)}
 .vehicle-card>.head,.vehicle-services>.head,.vehicle-log>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
