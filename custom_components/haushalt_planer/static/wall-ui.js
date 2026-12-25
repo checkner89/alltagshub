@@ -4,21 +4,22 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {wallDictation} from './dictation.js?v=0.91.0-beta.8';
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.8';
-import {canMove,movingBlock} from './moving-ui.js?v=0.91.0-beta.8';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.8';
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.91.0-beta.8';
-import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.91.0-beta.8';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.91.0-beta.8';
-import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.91.0-beta.8';
-import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.91.0-beta.8';
-import {openWallEditor} from './wall-editor.js?v=0.91.0-beta.8';
-import {bindPointsReset} from './points-reset.js?v=0.91.0-beta.8';
-import {leashLines,petWall} from './pets-card.js?v=0.91.0-beta.8';
-import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.91.0-beta.8';
-import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.91.0-beta.8';
-import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.91.0-beta.8';
+import {wallDictation} from './dictation.js?v=0.91.0-beta.9';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.9';
+import {canMove,movingBlock} from './moving-ui.js?v=0.91.0-beta.9';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.9';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.91.0-beta.9';
+import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.91.0-beta.9';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.91.0-beta.9';
+import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.91.0-beta.9';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.91.0-beta.9';
+import {openWallEditor} from './wall-editor.js?v=0.91.0-beta.9';
+import {bindPointsReset} from './points-reset.js?v=0.91.0-beta.9';
+import {leashLines,petWall} from './pets-card.js?v=0.91.0-beta.9';
+import {cardFits,drift,homePeople,moving,presenceKey,saverPlace,sensing} from './wall-presence.js?v=0.91.0-beta.9';
+import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.91.0-beta.9';
+import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.91.0-beta.9';
+import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.91.0-beta.9';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -204,7 +205,7 @@ function todayRows(p){
 }
 function columns(p,t){
  const rows=allowedRows(p);const people=p.data?.people||[];const selected=activeProfile(p)?.people;
- const cols=people.filter(x=>!Array.isArray(selected)||selected.includes(x.id)).map(x=>({id:x.id,name:x.name,entity:x.entity,avatar:x.avatar,rows:rows.filter(r=>r.person===x.id)})).filter(c=>c.rows.length||prefs(p).wall_empty_people===true);
+ const chosen=people.filter(x=>!Array.isArray(selected)||selected.includes(x.id)),cols=(preview(p)?chosen:homePeople(p,options(p),chosen)).map(x=>({id:x.id,name:x.name,entity:x.entity,avatar:x.avatar,rows:rows.filter(r=>r.person===x.id)})).filter(c=>c.rows.length||prefs(p).wall_empty_people===true);
  const rest=rows.filter(r=>!people.some(x=>x.id===r.person));
  if(rest.length)cols.push({id:'',name:t('Für alle','Everyone'),rows:rest});
  for(const c of cols)c.rows.sort((a,b)=>Number(!!a.done)-Number(!!b.done)||String(a.name).localeCompare(String(b.name)));
@@ -436,11 +437,12 @@ function renderQuickAction(p,t,root,action){
  const close=button(p,t('Schließen','Close'),()=>{clearAction(s);s.focusAfter='action-'+action.id;p.render()},'wall-action-button');close.dataset.wallFocus='action-close';card.append(close);overlay.append(card);root.append(overlay)
 }
 function renderSaver(p,t,root,locale){
- const s=state(p),cfg=experience(p);const saver=el(p,'div',null,'wall-saver');saver.tabIndex=0;saver.dataset.wallFocus='saver';saver.setAttribute('role','button');saver.setAttribute('aria-label',t('Bildschirmschoner beenden','Dismiss screensaver'));
- saver.dataset.position=cfg.position;saver.dataset.fit=cfg.fit;saver.style.setProperty('--wall-media-size',Math.min(100,Math.max(40,Number(cfg.scale)||100))+'%');
+ const s=state(p),cfg=experience(p);const saver=el(p,'div',null,'wall-saver'+(s.dark?' is-dark':''));saver.tabIndex=0;saver.dataset.wallFocus='saver';saver.setAttribute('role','button');saver.setAttribute('aria-label',t('Bildschirmschoner beenden','Dismiss screensaver'));
+ saver.dataset.position=options(p).burn_in?saverPlace(cfg.position,Date.now(),s.saverAt||Date.now()):cfg.position;saver.dataset.fit=cfg.fit;saver.style.setProperty('--wall-media-size',Math.min(100,Math.max(40,Number(cfg.scale)||100))+'%');
  const fallback=()=>el(p,'div',t('Medien nicht verfügbar – zum Beenden tippen','Media unavailable – tap to dismiss'),'wall-saver-fallback');
  const appendMedia=(node,src)=>{node.classList.add('wall-saver-media');node.addEventListener('error',()=>{if(node.isConnected)node.replaceWith(fallback())},{once:true});saver.append(node);node.src=src};
- if(cfg.mode==='photos'&&s.photoUrl){const img=el(p,'img',null,'wall-saver-photo');img.alt='';appendMedia(img,s.photoUrl)}
+ if(s.dark){/* Nobody is there, so the screen shows nothing at all. */}
+ else if(cfg.mode==='photos'&&s.photoUrl){const img=el(p,'img',null,'wall-saver-photo');img.alt='';appendMedia(img,s.photoUrl)}
  else if(cfg.mode==='camera')liveCamera(p,t,saver,cfg,appendMedia,fallback);
  else if(cfg.mode==='video'){
   const reduced=reducedWallMotion(p);
@@ -450,12 +452,14 @@ function renderSaver(p,t,root,locale){
  }
  else if(cfg.mode==='website'&&!reducedWallMotion(p)){const url=safeHttps(cfg.source);if(url){const frame=el(p,'iframe');frame.title=t('Externe Anzeige','External display');frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';frame.tabIndex=-1;frame.className='wall-saver-media';frame.setAttribute('aria-hidden','true');saver.append(frame);frame.src=url;const hint=el(p,'small',t('Externe Anzeige · Falls sie leer bleibt, zum Beenden tippen','External display · If blank, tap to dismiss'),'wall-saver-web-hint');saver.append(hint)}else saver.append(fallback())}
  const info=el(p,'div',null,'wall-saver-info'),overlays=Array.isArray(cfg.overlays)?cfg.overlays:['clock','tasks'];
+ if(!s.dark){
  if(overlays.includes('clock'))info.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
  const open=prefs(p).wall_tasks===false?0:allowedRows(p).filter(r=>!r.done).length;if(overlays.includes('tasks')&&open)info.append(el(p,'span',open+' '+t(open===1?'Aufgabe offen':'Aufgaben offen',open===1?'task open':'tasks open')));
  if(overlays.includes('weather')&&prefs(p).wall_weather===true){const w=p.hass?.states?.[prefs(p).wall_weather_entity],temperature=w?.attributes?.temperature;if(w&&!['unknown','unavailable'].includes(w.state)&&Number.isFinite(temperature)){const condition=weatherCondition(w.state);info.append(el(p,'span',condition[2]+' '+temperature+' '+(w.attributes.temperature_unit||'')+' · '+t(condition[0],condition[1]),'wall-saver-overlay'))}}
  if(overlays.includes('next')&&prefs(p).wall_calendar!==false){const now=Date.now(),next=(s.events||[]).filter(e=>Number.isFinite(Date.parse(e.start))&&Date.parse(e.start)>=now).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))[0];if(next)info.append(el(p,'span',eventTime(next,t,p.hass?.config?.time_zone)+' · '+(wallAccess(p).privacy==='discreet'?t('Belegt','Busy'):String(next.summary||'')),'wall-saver-overlay'))}
+ }
  if(info.childElementCount)saver.append(info);
- const wake=e=>{e.preventDefault();s.saver=false;s.videoUrl='';s.videoPending=null;s.videoFailed=false;s.lastInput=Date.now();s.focusAfter='exit';p.render()};saver.addEventListener('pointerdown',wake);saver.addEventListener('keydown',e=>{if(['Enter',' ','Escape'].includes(e.key))wake(e)});
+ const wake=e=>{e.preventDefault();s.saver=s.dark=false;s.videoUrl='';s.videoPending=null;s.videoFailed=false;s.lastInput=Date.now();s.focusAfter='exit';p.render()};saver.addEventListener('pointerdown',wake);saver.addEventListener('keydown',e=>{if(['Enter',' ','Escape'].includes(e.key))wake(e)});
  root.append(saver);
 }
 function quickPerson(p,id){return wallAccess(p).kiosk_quick===true&&Array.isArray(p.data?.kiosk_pin_people)&&!!id&&!p.data.kiosk_pin_people.includes(id)}
@@ -545,14 +549,16 @@ function wallBody(p,t,edit=false,locale=p.hass?.locale?.language||'en'){
  applyWallLayout(body,layout);
  // In the morning and in the evening a display can show other cards, in the order chosen for them.
  const part=edit?null:partCards(options(p),partNow(p),settings);if(part)body.dataset.wallPart=partNow(p);
- if(part?part.includes('tasks'):wallSwitch(settings,'wall_tasks')){
+ // Some cards wait until somebody is home. While arranging, all of them stay in reach.
+ const fits=id=>edit||!!preview(p)||cardFits(p,options(p),id);
+ if((part?part.includes('tasks'):wallSwitch(settings,'wall_tasks'))&&fits('tasks')){
   const people=el(p,'div',null,'wall-people'),cols=columns(p,t);
   if(cols.length)cols.forEach((c,i)=>people.append(personColumn(p,t,c,i)));
   else{const done=el(p,'div',null,'wall-person wall-free');done.append(el(p,'span',t('Heute steht nichts an','Nothing planned today')));people.append(done)}
   main.append(people);
  }
  for(const id of part?part.filter(x=>x!=='tasks'):widgetOrder(layout)){
-  if(!part&&!widgetVisible(settings,id))continue;
+  if(!part&&!widgetVisible(settings,id)||!fits(id))continue;
   let card=wallWidget(p,t,id);
   if(!card){if(!edit)continue;card=sideCard(p,t(...WALL_WIDGET_LABELS[id]),[],t('Wähle zuerst Kalender für die Startseite oder dieses Profil.','Choose calendars for the dashboard or this profile first.'))}
   card.dataset.wallWidget=id;setWallCardSize(card,layout);(widgetZone(layout,id)==='main'?more:side).append(card);
@@ -613,7 +619,7 @@ function renderWall(p,t,locale){
  if(s.saver||s.pinOpen||activeAction){top.inert=true;body.inert=true}if(s.pinOpen&&lockKind)root.querySelector('.wall-identity-lock').inert=true;
  if(s.pinOpen){const saver=root.querySelector('.wall-saver');if(saver)saver.inert=true}
  if(!sr.querySelector('style[data-wall-mode]')){const style=el(p,'style');style.dataset.wallMode='';style.textContent=WALL_STYLE;sr.append(style)}
- sr.append(root);refreshWarnings(p,t,root);
+ sr.append(root);refreshWarnings(p,t,root);if(!room&&!lockKind){s.presence=presenceKey(p,options(p));moveAlong(p)}
  if(!lockKind&&!room&&!root.classList.contains('is-calendar')){const open=s.moreOpen||(s.moreOpen=new Set());fitWall(p,t,root,{open,fixed:new Set(Object.keys(wallLayout(p).zones||{})),expand:id=>{open.add(id);s.lastInput=Date.now();s.focusAfter='exit';p.render()}})}
  // A column that scrolls but holds nothing to press is otherwise out of reach for the keyboard.
  for(const [selector,name] of [['.wall-main',t('Aufgaben','Tasks')],['.wall-side',t('Weitere Inhalte','More content')]]){const n=root.querySelector(selector);if(n&&n.scrollHeight>n.clientHeight+1&&!n.querySelector('button,a[href],input,select')){n.tabIndex=0;n.dataset.wallFocus=selector.slice(1);n.setAttribute('role','group');n.setAttribute('aria-label',name)}}
@@ -648,14 +654,27 @@ function renderWall(p,t,locale){
 }
 // The screensaver moves on: the next photo, or a fresh still of the camera.
 function nextPicture(p){
- const s=state(p),cfg=experience(p);if(Date.now()-(s.photoAt||0)<(cfg.mode==='photos'?options(p).photo_seconds:20)*1000-400)return;s.photoAt=Date.now();
+ const s=state(p),cfg=experience(p);if(s.dark||Date.now()-(s.photoAt||0)<(cfg.mode==='photos'?options(p).photo_seconds:20)*1000-400)return;s.photoAt=Date.now();
  if(cfg.mode==='photos')nextPhoto(p);
  if(cfg.mode==='camera'){const img=p.shadowRoot?.querySelector('[data-wall-camera]'),src=entityMedia(p,cfg.source,'camera');if(img&&src){const u=new URL(src);u.searchParams.set('_wall',String(Date.now()));img.src=u.href}}
 }
-function startSaver(p){const s=state(p);s.saver=true;s.photoAt=Date.now();p.render();if(experience(p).mode==='photos')nextPhoto(p)}
+function startSaver(p,dark=false){const s=state(p);s.saver=true;s.dark=dark;s.saverAt=s.photoAt=Date.now();p.render();if(!dark&&experience(p).mode==='photos')nextPhoto(p)}
+/** Somebody moves, comes home or leaves. Called with every news from Home Assistant, so it only looks and rarely draws. */
+function watch(p){
+ const s=p.wallState;if(!s||!p.wallMode||p.wallRoom||lockedKind(p,s)||preview(p))return;
+ const o=options(p);
+ // Movement never counts as an entry: a PIN session ends in time although somebody walks past.
+ if(moving(p,o)){s.motionAt=Date.now();if(s.saver){s.saver=s.dark=false;s.videoUrl='';s.videoPending=null;s.focusAfter='exit';p.render()}}
+ const who=presenceKey(p,o);if(s.presence!==who){const first=s.presence===undefined;s.presence=who;if(!first&&!s.saver&&!s.pinOpen&&!s.actionId)p.render()}
+}
+function moveAlong(p){
+ const on=options(p).burn_in,root=p.shadowRoot?.querySelector('.wall'),[x,y]=on?drift(Date.now()):[0,0];if(!root)return;
+ root.toggleAttribute('data-wall-drift',on);root.style.setProperty('--wall-dx',x+'px');root.style.setProperty('--wall-dy',y+'px');
+ const s=state(p),saver=on&&s.saver&&root.querySelector('.wall-saver');if(saver)saver.dataset.position=saverPlace(experience(p).position,Date.now(),s.saverAt||Date.now());
+}
 function tick(p,t,locale){
  if(!p.wallMode||!p.isConnected||!canWall(p)){clearWall(p);return}
- const s=state(p);const idle=options(p).idle,a=wallAccess(p),part=partNow(p);
+ const s=state(p);const o=options(p),idle=o.idle,a=wallAccess(p),part=partNow(p);
  if((s.privacyLease&&!leaseValid(p,s,'privacy'))||(s.kioskLease&&!leaseValid(p,s,'kiosk'))||((s.privacyLease||s.kioskLease)&&Date.now()-s.lastInput>=a.idle_lock*60000)){dropWallLeases(p,s);p.render()}
  if(s.actionResult&&Date.now()>=s.actionExpires){s.actionResult=null;s.actionExpires=0;s.focusAfter='action-pin';p.render()}
  // Left alone for a while, the calendar returns to today and the chosen view.
@@ -668,7 +687,12 @@ function tick(p,t,locale){
  for(const n of p.shadowRoot.querySelectorAll('.wall-date'))n.textContent=dateText(locale);
  p.shadowRoot.querySelector('.wall')?.classList.toggle('is-night',night(p));
  if(lockedKind(p,s)){keepAwake(p);return}
- if(!s.saver&&!s.pinOpen&&!s.actionId&&idle>0&&Date.now()-s.lastInput>=idle*60000){startSaver(p);return}
+ watch(p);moveAlong(p);
+ const calm=Date.now()-Math.max(s.lastInput,s.motionAt||0),dark=o.motion_dark>0&&sensing(p,o)&&calm>=o.motion_dark*60000;
+ // The last sensor stopped answering. Nobody should stand in front of a black screen because of that.
+ if(s.dark&&!sensing(p,o)){s.motionAt=Date.now();s.saver=s.dark=false;p.render();return}
+ if(dark&&!s.dark&&!s.pinOpen&&!s.actionId){startSaver(p,true);return}
+ if(!s.saver&&!s.pinOpen&&!s.actionId&&idle>0&&calm>=idle*60000){startSaver(p);return}
  if(s.saver)nextPicture(p);else deviceApi(p,t).refresh();
  refreshWarnings(p,t,p.shadowRoot.querySelector('.wall'));refreshWeather(p,t);loadForecast(p,t);
  loadEvents(p);loadWaste(p);keepAwake(p);
@@ -875,6 +899,8 @@ export function installWallUI(Panel,locale){
   }catch(e){console.error('Alltagshub wall',e)}
   return result;
  };
+ const news=Object.getOwnPropertyDescriptor(Panel.prototype,'hass');
+ if(news?.set)Object.defineProperty(Panel.prototype,'hass',{...news,set(h){news.set.call(this,h);if(this.wallMode&&this.wallState)try{watch(this)}catch(e){console.error('Alltagshub wall',e)}}});
  Panel.prototype.startWall=function(room=''){return startWall(this,true,typeof room==='string'?room:'')};
 }
 // The page behind a standing wall is covered and inert. Rebuilding it with every tick made old
@@ -889,6 +915,8 @@ export function redrawWall(p,locale){
 const WALL_CSS=`
 :host .wall{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(12px,2vw,24px);padding:clamp(16px,2.6vw,36px);background:var(--bg,var(--primary-background-color,#f6f5f2));color:var(--ink,#1d1d1f);font-family:inherit;overflow:hidden;-webkit-user-select:none;user-select:none;transition:filter .6s}
 :host .wall.is-night{filter:brightness(var(--wall-night,.55))}
+:host .wall[data-wall-drift]>.wall-top,:host .wall[data-wall-drift]>.wall-body{translate:var(--wall-dx,0) var(--wall-dy,0)}
+:host .wall-saver.is-dark{background:#000}
 :host .wall-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 :host .wall-when{display:grid;gap:2px}
 :host .wall-top .wall-clock{display:block;font-size:calc(clamp(56px,8vw,112px)*var(--wall-clock-scale,1));line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}

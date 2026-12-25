@@ -12,7 +12,7 @@ from .pantry import clean_stock, amount, UNITS
 from .household_sources import FACTS
 from .kitchen_catalog import clean_list, clean_store, barcode, clean_price_history
 from .recipes import clean_recipe
-from .recipe_library import clean_cookbook
+from .recipe_library import clean_cookbook,clean_ratings
 from .kitchen_foods import clean_food,validate_foods
 from .meals import clean_diners,clean_servings, SLOTS,batch_fields,validate_batches
 from .maintenance import clean_entry, counter_number
@@ -187,6 +187,7 @@ def validated(data,scope,current,today):
                 check(isinstance(img,str))
                 if not REF.fullmatch(img): clean_recipe({'title':'image','images':[img]})
                 r['images'].append(img)
+            if 'ratings' in x: r['ratings']=clean_ratings(x['ratings'])
             out['recipes'].append({'id':rid,'mela_id':mid,**r})
     if 'meals' in data:
         out['meals']=[]

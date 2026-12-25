@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|vehicle-contract-ui|quick-rules|task-help)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|vehicle-contract-ui|quick-rules|task-help)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -6584,6 +6584,182 @@ if(process.env.ALLTAGSHUB_BROWSER!=='webkit')for(const look of ['','new'])await 
   const starts=[];for(let i=0;i<4;i++){const a=Date.now();await openHost077(page,'de',{data:lookData,finance:lookFinance});await page.waitForFunction(()=>window.panel?.data&&window.panel.shadowRoot.querySelector('main section'));starts.push(Date.now()-a);if(!i)continue;
    await page.waitForTimeout(400);assert.ok(await page.evaluate(()=>window.shifts.reduce((a,b)=>a+b,0))<0.1,'the page moves while it opens')}
   const warm=starts.slice(1).sort((a,b)=>a-b)[1];console.log('warm start '+(look||'old look')+': '+warm+' ms');assert.ok(warm<Number(process.env.ALLTAGSHUB_SLOW||1)*(process.env.CI?3000:1500),'opened in '+warm);
+ }finally{await page.close()}
+});
+
+// A tick counts at once, also without a connection, and swapping a task needs the other person's yes.
+for(const lang of ['de','en'])await test(lang+' 0.91 tasks: ticked at once, sent later, and swapped when both agree',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));const day='2026-12-06';
+ try{
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});
+  const row=(id,name,x={})=>({...fixture.rows[0],id,task:'t'+id,name,date:day,person:'p',person_name:'Alex',minutes:10,done:false,skipped:false,room_ids:[],room_names:[],...x}),names=de?['Tisch abwischen','Bad putzen','Wäsche falten']:['Wipe the table','Clean the bathroom','Fold the laundry'];
+  const rows=[row('1',names[0]),row('2',names[1],{minutes:35}),row('3',names[2],{person:'m',person_name:'Mila'})],tasks=rows.map(r=>({...fixture.tasks[0],id:r.task,name:r.name,minutes:r.minutes,enabled:true,planned:true,fixed:''}));
+  await careHousehold(page,lang,{data:{self_person:'p',tasks,rows,calendar_rows:rows,overdue:[],swaps:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['toggle','configure','self_assign','swap_ask','swap_answer','swap_cancel']}}});
+  await page.evaluate(()=>{const p=window.panel,d=window.careData,was=p.hass.callWS;d.people.forEach((x,i)=>{x.entity='person.'+x.id});const states=Object.fromEntries(d.people.map(x=>['person.'+x.id,{state:'home',attributes:{user_id:'user-'+x.id,friendly_name:x.name}}]));window.sent=[];window.away=false;
+   p.platformClient.isOnline=()=>!window.away;
+   p.hass={...p.hass,states:{...p.hass.states,...states},callWS:async v=>{const x=v.payload;if(!v.type.endsWith('/change'))return was(v);if(window.away)throw Error('offline');window.sent.push(x);d.revision=(d.revision||0)+1;
+    if(x.action==='toggle'){for(const r of d.rows)if(r.id===x.id)r.done=x.done;return {revision:d.revision}}
+    if(x.action==='swap_ask')d.swaps=[{id:'s1',row:x.id,mine:true,name:'Mila',state:'open',give:{name:d.rows.find(r=>r.id===x.id).name,date:d.today,minutes:35},get:x.other?{name:d.rows.find(r=>r.id===x.other).name,date:d.today,minutes:10}:null}];
+    if(x.action==='swap_cancel'||x.action==='swap_answer')d.swaps=[];return structuredClone(d)}};p.data=structuredClone(d);p.render()});
+  await route(page,'my-tasks');const box=id=>page.locator('main [data-toggle="'+id+'"]').first(),undo=page.locator('.notice [data-action="undo-task"]');
+  // Without a connection: ticked at once, kept on the device, sent when it is back.
+  await page.evaluate(()=>{window.away=true;window.panel.render()});await box('1').check();assert.equal(await page.evaluate(()=>window.panel.data.rows[0].done&&!window.panel.busy),true);await undo.waitFor();assert.equal(await page.evaluate(()=>window.sent.length),0);
+  await page.locator('.offline-queue').waitFor();await noOverflow(page);
+  // Taking it back costs nothing, ticking again neither.
+  await undo.click();assert.equal(await page.evaluate(()=>window.panel.data.rows[0].done),false);assert.equal(await page.evaluate(()=>window.panel.platformClient.pendingCount()),0);await box('1').check();
+  await page.evaluate(()=>{window.away=false;return window.panel.platformClient.drain()});await page.waitForFunction(()=>window.sent.length===1&&!window.panel.platformClient.pendingCount());
+  assert.deepEqual(await page.evaluate(()=>{const {action,id,done,offline_base}=window.sent[0];return {action,id,done,offline_base}}),{action:'toggle',id:'1',done:true,offline_base:{done:false}});await page.clock.runFor(2000);assert.equal(await page.locator('.offline-queue').count(),0);
+  // Asking Mila to swap.
+  const own=page.locator('main .task').filter({has:page.locator('[data-action="swap-ask"][data-id="2"]')});await own.locator('.task-options>summary').click();await own.locator('[data-action="swap-ask"]').click();const dialog=page.locator('dialog[open]');
+  await dialog.getByRole('button',{name:'Mila'}).click();await dialog.getByRole('button',{name:names[2]}).click();
+  const swaps=page.locator('.task-swaps');await swaps.waitFor();assert.deepEqual(await page.evaluate(()=>window.sent.at(-1)),{action:'swap_ask',id:'2',to:'m',other:'3'});assert.match(await swaps.innerText(),de?/Du wartest auf Mila/:/You are waiting for Mila/);assert.equal(await page.locator('[data-action="swap-ask"][data-id="2"]').count(),0,'one request for one task');
+  await swaps.getByRole('button').click();await swaps.waitFor({state:'detached'});
+  // Mila asks. The request also stands on the start page.
+  await page.evaluate(([a,b])=>{const p=window.panel,d=window.careData;d.swaps=[{id:'s2',row:'3',mine:false,name:'Mila',state:'open',give:{name:a,date:d.today,minutes:35},get:{name:b,date:d.today,minutes:10}}];p.notice='';p.data=structuredClone(d);p.render()},[names[1],names[2]]);await swaps.waitFor();
+  await page.setViewportSize({width:430,height:1000});await page.evaluate(()=>scrollTo(0,0));await shoot(page,lang+'-tasks-swap');
+  for(const x of ['','new']){await page.evaluate(x=>{localStorage.setItem('alltagshub:look:v1',x);window.panel.render()},x);for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:900});await noOverflow(page);for(const b of await swaps.getByRole('button').all())assert.ok((await b.boundingBox()).height>=43.5)}}
+  await page.evaluate(()=>{localStorage.removeItem('alltagshub:look:v1');const p=window.panel;p.tab='dashboard';p.render()});await swaps.waitFor();await swaps.getByRole('button',{name:tr('Tauschen','Swap')}).click();await swaps.waitFor({state:'detached'});assert.deepEqual(await page.evaluate(()=>window.sent.at(-1)),{action:'swap_answer',id:'s2',yes:true});
+  // A tick somebody else has overtaken is named once.
+  await page.evaluate(()=>{const p=window.panel,was=p.hass.callWS;p.hass={...p.hass,callWS:async v=>{if(v.payload?.action==='toggle')throw Object.assign(Error('changed'),{code:'conflict'});return was(v)}};p.tab='my-tasks';p.render()});await box('2').evaluate(n=>n.click());
+  const lost=page.locator('.task-lost');await page.clock.runFor(3000);await lost.waitFor();assert.match(await lost.innerText(),new RegExp(names[1]));await noOverflow(page);await lost.getByRole('button').click();await lost.waitFor({state:'detached'});
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// A week that gets too full is said early, once, and with a way to look at it.
+for(const lang of ['de','en'])await test(lang+' 0.91 tasks: a full week is announced early',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.clock.install({time:new Date('2026-12-06T08:30:00+01:00')});
+  const heavy=[{person:'m',name:'Mila',mine:false,week:'2026-12-07',next:true,planned:200,limit:100,budget:false,day:'2026-12-10',day_minutes:90},{person:'p',name:'Alex',mine:true,week:'2026-12-07',next:true,planned:260,limit:180,budget:true,day:'2026-12-09',day_minutes:120},{person:'',name:'',mine:false,week:'2026-12-07',next:true,tasks:2,planned:45}];
+  await careHousehold(page,lang,{data:{self_person:'p',week:'2026-11-30',insights:{heavy,durations:[],household:{months:[],people:[]},personal:null,kitchen:{}},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['toggle','configure']}}});await route(page,'my-tasks');
+  const box=page.locator('.task-heavy');await box.waitFor();assert.equal(await box.locator('.care-row').count(),3);assert.match(await box.locator('.care-row').first().innerText(),de?/wird voll für dich[\s\S]*260 Min\.[\s\S]*Vorgesehen 180 Min\./:/getting full for you[\s\S]*260 min[\s\S]*Intended 180 min/);assert.match(await box.innerText(),/Mila/);
+  await page.setViewportSize({width:430,height:1000});await page.evaluate(()=>scrollTo(0,0));await shoot(page,lang+'-tasks-heavy');
+  for(const x of ['','new']){await page.evaluate(x=>{localStorage.setItem('alltagshub:look:v1',x);window.panel.render()},x);for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:900});await noOverflow(page);for(const b of await box.getByRole('button').all())assert.ok((await b.boundingBox()).height>=43.5)}}
+  await page.evaluate(()=>{localStorage.removeItem('alltagshub:look:v1');const p=window.panel;p.tab='dashboard';p.render()});await box.waitFor();assert.equal(await box.locator('.care-row').count(),1,'the start page only speaks of the own week');
+  await box.getByRole('button',{name:tr('Verstanden','Got it')}).click();await box.waitFor({state:'detached'});await page.evaluate(()=>{const p=window.panel;p.tab='my-tasks';p.render()});assert.equal(await box.locator('.care-row').count(),2,'said once');
+  await box.getByRole('button',{name:tr('Woche ansehen','View week')}).first().click();await page.waitForFunction(()=>window.panel.tab==='week'&&window.panel.weekStart==='2026-12-07');
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+// Children answer a request for a swap on their own page.
+for(const lang of ['de','en'])await test(lang+' 0.91 tasks: a child is asked to swap',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.clock.install({time:new Date('2027-01-12T07:30:00+01:00')});await timetableHousehold(page,lang,{role:'child'});await page.locator('main.child-dashboard').waitFor();
+  await page.evaluate(x=>{const p=window.panel,was=p.hass.callWS;window.childCalls=[];p.hass={...p.hass,callWS:async v=>{if(v.payload?.action==='swap_answer'){window.childCalls.push(v.payload);return {...p.data,swaps:[]}}return was(v)}};p.data={...p.data,...x};p.render()},{swaps:[{id:'s',row:'3',mine:false,name:'Alex',state:'open',give:null,get:{name:de?'Tisch decken':'Set the table',date:'2026-12-06',minutes:10}}]});
+  const box=page.locator('main.child-dashboard .task-swaps');await box.waitFor();assert.match(await box.innerText(),de?/Alex bittet dich um Hilfe[\s\S]*Tisch decken/:/Alex asks for your help[\s\S]*Set the table/);
+  for(const width of [320,820,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+  await box.getByRole('button',{name:tr('Übernehmen','Take over')}).click();await page.waitForFunction(()=>window.childCalls.some(x=>x.action==='swap_answer'));assert.deepEqual(await page.evaluate(()=>window.childCalls.find(x=>x.action==='swap_answer')),{action:'swap_answer',id:'s',yes:true});
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// What the list costs stands below it, and one tap says whether a second shop is worth it.
+for(const lang of ['de','en'])await test(lang+' 0.91 shopping: what the list costs and where it is cheaper',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  const names=de?['Milch','Brot','Käse','Salz']:['Milk','Bread','Cheese','Salt'],items=names.map((name,i)=>({id:'i'+i,name,quantity:'',category:'other',custom_category:'',note:'',done:false,list_id:'',supermarket:''})),shops=de?['Laden um die Ecke','Markt am Park']:['Corner shop','Park Market'];
+  await careHousehold(page,lang,{data:{shopping:items,shopping_prices:{i0:119,i1:249,i2:329},shopping_lists:[],access:{role:'admin',managed:false,restricted:false,others:true,person_id:'p',actions:['toggle','shopping_toggle','shopping_add','shopping_edit','shopping_delete']},preferences:{...fixture.preferences,shopping_enabled:true}}});
+  await page.evaluate(([names,shops])=>{const p=window.panel,d=window.careData,was=p.hass.callWS,row=(i,cents)=>({name:names[i],quantity:'',cents});
+   p.hass={...p.hass,callWS:async v=>{const x=v.payload||{};if(x.action==='household_tools')return {today:d.today,revision:1,prices:[{store:null,total:697,unknown:1,items:names.map((name,i)=>row(i,[119,249,329,null][i]))}],basket:{count:4,home:{store:shops[0],total:737,items:[row(0,119),row(1,249),row(2,369)]},split:{saving:70,parts:[{store:shops[0],total:368,items:[row(0,119),row(1,249)]},{store:shops[1],total:299,items:[row(2,299)]}]}},lists:[],stores:[],spend:[],products:[]};
+    if(x.action==='shopping_toggle'){d.shopping=d.shopping.map(y=>y.id===x.id?{...y,done:x.done}:y);return {revision:2}}return was(v)}}},[names,shops]);
+  await route(page,'shopping');const line=page.locator('.basket-line');await line.waitFor();const said=async()=>(await line.innerText()).replace(/\s+/g,' ');
+  assert.match(await said(),de?/Noch etwa 6,97 € Artikel ohne Preis 1/:/About €6\.97 Items without a price 1/);
+  await page.locator('[data-shopping-toggle="i0"]').check();await page.waitForFunction(()=>/1[.,]19/.test(window.panel.shadowRoot.querySelector('.basket-line').textContent));assert.match(await said(),/5[.,]78/);
+  await page.setViewportSize({width:430,height:1100});await page.evaluate(()=>scrollTo(0,0));await shoot(page,lang+'-shopping-value');
+  for(const x of ['','new']){await page.evaluate(x=>{localStorage.setItem('alltagshub:look:v1',x);window.panel.render()},x);for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:900});await settledNavigation(page);await noOverflow(page);assert.ok((await line.getByRole('button').boundingBox()).height>=43.5)}}
+  await page.evaluate(()=>{localStorage.removeItem('alltagshub:look:v1');window.panel.render()});await line.getByRole('button').click();const plan=page.locator('.basket-plan');await plan.waitFor();
+  assert.match((await plan.innerText()).replace(/\s+/g,' '),de?/Zwei Läden sparen 0,70 €.*Alles in einem Laden: Laden um die Ecke 7,37 €/:/Two shops save €0\.70.*Everything in one shop: Corner shop €7\.37/);assert.equal(await plan.locator('details').count(),2);
+  await plan.locator('details').last().locator('summary').click();assert.match(await plan.locator('details').last().innerText(),new RegExp(names[2]));
+  for(const width of [320,820,390]){await page.setViewportSize({width,height:844});const box=await page.locator('.hp-dialog').evaluate(n=>[n.scrollWidth-n.clientWidth,...[...n.querySelectorAll('.basket-plan summary')].map(x=>x.getBoundingClientRect().height)]);assert.ok(box[0]<=1&&box.slice(1).every(h=>h>=43.5),JSON.stringify(box))}
+  await page.setViewportSize({width:430,height:900});await shoot(page,lang+'-shopping-compare');
+  // Without any price nothing is claimed.
+  await page.locator('.hp-dialog').getByRole('button',{name:tr('Schließen','Close')}).click();await page.evaluate(()=>{const p=window.panel;p.data={...p.data,shopping_prices:{}};p.render()});assert.equal(await line.isVisible(),false);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// Rice, sauce and salad are ready at the same time, because the plan says when to start which one.
+for(const lang of ['de','en'])await test(lang+' 0.91 cooking: everything ready together',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.clock.install({time:new Date('2026-11-23T17:00:00Z')});
+  const meal=(id,title)=>({id,date:fixture.today,slot:'dinner',title,recipe_id:id,recipe_available:true,servings:4,base_servings:4,note:'',diners:[]}),items=[meal('r1',tr('Ofenkartoffeln','Baked potatoes')),meal('r2',tr('Kräuterquark','Herb dip'))];
+  await careHousehold(page,lang,{data:{today_meals:{items,total:2},access:{role:'member',managed:true,restricted:false,others:true,person_id:'p',actions:['timer_plan','timer_start']},preferences:{...fixture.preferences,meals_enabled:true,recipes_enabled:true}}});
+  await page.evaluate(()=>{const p=window.panel,was=p.hass.callWS;window.cooked=[];p.hass={...p.hass,config:{...p.hass.config,time_zone:'UTC'},callWS:async v=>{const x=v.payload||{};if(x.action==='meal_cards')return {items:x.ids.map(id=>({id,time:'',minutes:{r1:50,r2:10}[id],image:''}))};if(x.action==='timer_plan'){window.cooked.push(x.items);return {...window.careData,revision:9}}return was(v)}};p.render()});
+  await route(page,'dashboard');await page.getByRole('button',{name:tr('Alles gleichzeitig fertig','Everything ready together')}).click();const box=page.locator('.cook-plan');await box.waitFor();
+  const order=()=>box.locator('li').evaluateAll(n=>n.map(x=>x.querySelector('b').textContent+' '+x.querySelector('span').textContent));
+  await page.waitForFunction(()=>window.panel.shadowRoot.querySelectorAll('.cook-plan li').length===2);assert.deepEqual(await order(),['17:00 '+items[0].title,'17:40 '+items[1].title]);assert.equal(await box.locator('input[type=time]').inputValue(),'17:50');
+  await box.locator('input[type=time]').fill('18:30');assert.deepEqual(await order(),['17:40 '+items[0].title,'18:20 '+items[1].title]);
+  await box.getByRole('button',{name:tr('Weiteres Gericht','Another dish')}).click();const last=box.locator('.cook-plan-dish').last();await last.locator('input').first().fill(tr('Salat','Salad'));await last.locator('input[type=number]').fill('15');
+  assert.deepEqual((await order())[1],'18:15 '+tr('Salat','Salad'));await page.setViewportSize({width:430,height:900});await shoot(page,lang+'-cook-plan');
+  for(const x of ['','new']){await page.evaluate(x=>{localStorage.setItem('alltagshub:look:v1',x);window.panel.toggleAttribute('data-look',false)},x);for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:844});const bad=await box.evaluate(n=>[n.scrollWidth-n.clientWidth>1,...[...n.querySelectorAll('button:not([hidden]),input')].map(b=>b.getBoundingClientRect().height<43.5&&b.textContent)].filter(Boolean));assert.deepEqual(bad,[])}}
+  await box.locator('input[type=time]').fill('17:20');assert.match(await box.locator('.cook-plan-late').innerText(),/17:50/);await box.locator('.cook-plan-late button').click();assert.equal(await box.locator('input[type=time]').inputValue(),'17:50');
+  await box.locator('input[type=time]').fill('18:30');await box.getByRole('button',{name:tr('Erinnere mich','Remind me')}).click();await box.waitFor({state:'detached'});
+  const sent=(await page.evaluate(()=>window.cooked))[0];assert.deepEqual(sent.map(x=>x.title),[items[0].title,tr('Salat','Salad'),items[1].title]);assert.ok(sent[0].seconds>2300&&sent[0].seconds<=2400,JSON.stringify(sent));
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// Everybody taps the own stars, the recipe shows what the household thinks on average.
+for(const lang of ['de','en'])await test(lang+' 0.91 recipes: everybody gives stars',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await careHousehold(page,lang,{data:{access:{role:'member',managed:true,restricted:false,others:true,person_id:'p',actions:['recipe_rate','recipe_favorite','recipe_edit']},preferences:{...fixture.preferences,recipes_enabled:true}}});
+  await page.evaluate(title=>{const p=window.panel,was=p.hass.callWS;window.rated=[];const dish={...p.recipeBlank(),id:'r1',title,totalTime:'30 min',ingredients:'200 g Couscous',instructions:'1. '+title,favorite:false,rating:2,ratings:{g:4},rate_for:['p','m']};
+   const mean=()=>{const v=Object.values(dish.ratings);return Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10};
+   p.hass={...p.hass,callWS:async v=>{const x=v.payload||{};if(v.type.endsWith('/recipe_read')){if(x.action==='detail')return structuredClone(dish);if(x.action==='list')return {items:[{...structuredClone(dish),rating:mean()}],total:1,page:0,page_size:20,categories:[],tags:[],cookbooks:[]};return {items:[],entries:[]}}
+    if(x.action==='recipe_rate'){window.rated.push([x.person,x.stars]);if(x.stars)dish.ratings[x.person]=x.stars;else delete dish.ratings[x.person];return {...window.careData,revision:9}}return was(v)}}},tr('Bunter Couscous','Colourful couscous'));
+  await route(page,'recipes');await page.locator('.recipe-row').waitFor();assert.match(await page.locator('.recipe-row small').first().innerText(),/^★ 4 · 30 min/);
+  await page.locator('[data-action="recipe-open"]').click();const box=page.locator('.recipe-stars');await box.waitFor();
+  assert.deepEqual(await box.locator('.star-name').allInnerTexts(),['Alex','Mila',tr('Oma Ruth','Grandma Ruth')]);assert.equal(await box.locator('.star-row').last().locator('button').count(),0);assert.match(await box.locator('.star-sum').innerText(),/4/);
+  const star=(who,n)=>box.locator('[data-id="'+who+'|'+n+'"]');
+  await star('p',5).click();await page.waitForFunction(()=>window.panel.shadowRoot.querySelectorAll('.star-row:first-of-type .is-on,.star-row [data-id^="p|"].is-on').length===5);await star('m',4).click();await page.waitForFunction(()=>/4[.,]3/.test(window.panel.shadowRoot.querySelector('.star-sum').textContent));
+  await page.setViewportSize({width:430,height:900});await box.scrollIntoViewIfNeeded();await shoot(page,lang+'-recipe-stars');
+  for(const x of ['','new']){await page.evaluate(x=>{localStorage.setItem('alltagshub:look:v1',x);window.panel.render()},x);for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:900});await settledNavigation(page);await noOverflow(page);const b=await star('p',5).boundingBox();assert.ok(b.width>=43.5&&b.height>=43.5,JSON.stringify(b))}}
+  await star('m',4).click();await page.waitForFunction(()=>window.rated.length===3);assert.deepEqual(await page.evaluate(()=>window.rated),[['p',5],['m',4],['m',0]]);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+// The display wakes with movement, goes black without it, and follows who is home.
+for(const lang of ['de','en'])await test(lang+' 0.91 wall display: movement, who is home and burn-in',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.clock.install({time:new Date('2026-11-23T10:00:00Z')});await openHost077(page,lang);
+  await page.evaluate(()=>{Element.prototype.requestFullscreen=async()=>{};const p=window.panel,today=p.data.today,row=(id,person,name)=>({id,name,person,date:today,done:false,task:id});
+   p.data={...p.data,people:[{id:'a',name:'Alex',entity:'person.alex'},{id:'m',name:'Mila',entity:'person.mila'}],rows:[row('r1','a','Staubsaugen'),row('r2','m','Tisch decken')],shopping:[{id:'s1',name:'Milch',quantity:'1 l',done:false,list_id:''}],
+    preferences:{...p.data.preferences,wall_idle:5,wall_night:false,wall_tasks:true,wall_shopping:true,shopping_enabled:true,wall_profiles:[],wall_experience:{mode:'clock',source:'',position:'center',fit:'cover',scale:100,overlays:['clock'],actions:[]},wall_options:{motion:['binary_sensor.flur'],motion_dark:10,burn_in:true,home_only:true,home_cards:{shopping:['person.alex']}}}};
+   window.state=(id,state)=>{window.host.hass={...window.host.hass,states:{...window.host.hass.states,[id]:{entity_id:id,state,attributes:{}}}};if(p.hass!==window.host.hass)p.hass=window.host.hass};
+   window.state('binary_sensor.flur','off');window.state('person.alex','home');window.state('person.mila','home');p.startWall()});
+  const wall=page.locator('.wall'),saver=page.locator('.wall-saver'),names=()=>wall.locator('.wall-person-name').allInnerTexts(),card=wall.locator('[data-wall-widget=shopping]');await wall.waitFor();assert.deepEqual(await names(),['Alex','Mila']);assert.equal(await card.count(),1);
+  await page.evaluate(()=>window.state('person.alex','not_home'));await card.waitFor({state:'detached'});assert.deepEqual(await names(),['Mila']);
+  await page.evaluate(()=>window.state('person.mila','not_home'));await page.waitForFunction(()=>window.panel.shadowRoot.querySelectorAll('.wall-person-name').length===2);
+  await page.evaluate(()=>window.state('person.alex','home'));await card.waitFor();
+  assert.ok(await wall.evaluate(n=>n.hasAttribute('data-wall-drift')&&n.scrollWidth<=n.clientWidth));const first=await wall.evaluate(n=>getComputedStyle(n.querySelector('.wall-body')).translate);
+  await page.clock.runFor(4*60000);assert.notEqual(await wall.evaluate(n=>getComputedStyle(n.querySelector('.wall-body')).translate),first);
+  await page.clock.runFor(80000);await saver.waitFor();const place=await saver.getAttribute('data-position');assert.equal(await saver.locator('.wall-clock').count(),1);await page.clock.runFor(150000);assert.notEqual(await saver.getAttribute('data-position'),place);
+  await page.clock.runFor(4*60000);await page.locator('.wall-saver.is-dark').waitFor();assert.equal((await saver.innerText()).trim(),'');assert.equal(await saver.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(0, 0, 0)');
+  await page.evaluate(()=>window.state('binary_sensor.flur','on'));await saver.waitFor({state:'detached'});await page.clock.runFor(12*60000);assert.equal(await saver.count(),0,'somebody is still there');
+  await page.evaluate(()=>window.state('binary_sensor.flur','unavailable'));await page.clock.runFor(12*60000);await saver.waitFor();assert.equal(await page.locator('.wall-saver.is-dark').count(),0,'without a sensor nothing goes black');
+  await page.evaluate(()=>window.state('binary_sensor.flur','off'));await page.clock.runFor(10000);await page.locator('.wall-saver.is-dark').waitFor();await page.evaluate(()=>window.state('binary_sensor.flur','unavailable'));await page.clock.runFor(10000);await saver.waitFor({state:'detached'});
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.91 wall display setup: movement and who is home',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await openSettingsPanel(page,lang,{wall_idle:5,shopping_enabled:true});await page.evaluate(name=>{const p=window.panel,h=p.hass,s=(id,a,state='off')=>[id,{entity_id:id,state,attributes:a}];p.draft.people=p.draft.people.map((x,i)=>({...x,entity:'person.p'+i}));p.hass={...h,states:{...h.states,...Object.fromEntries([s('binary_sensor.hall',{friendly_name:name,device_class:'motion'}),s('binary_sensor.door',{friendly_name:'Door',device_class:'door'})])}};p.render()},tr('Flur Bewegung','Hall motion'));
+  const wall=page.locator('[data-settings-group="wall"]'),options=()=>page.evaluate(()=>window.panel.draft.preferences.wall_options||{});if(await wall.getAttribute('open')===null)await wall.locator(':scope > summary').click();
+  await wall.locator('[data-wall-open="default"]').click();await wall.locator('[data-wall-open="rest"]').click();const motion=wall.locator('select[data-wall-set="motion"]');assert.equal(await motion.locator('option').count(),2,'only motion sensors');
+  await motion.selectOption('binary_sensor.hall');await wall.locator('select[data-wall-set="motion_dark"]').selectOption('10');await wall.locator('input[data-wall-set="burn_in"]').check();assert.deepEqual(await options(),{motion:['binary_sensor.hall'],motion_dark:10,burn_in:true});
+  const sizes=async()=>{for(const look of ['','new']){await page.evaluate(look=>window.panel.toggleAttribute('data-look',look==='new'),look);for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:844});await adapted(page);await noOverflow(page)}}await page.evaluate(()=>window.panel.removeAttribute('data-look'))};await sizes();
+  await page.setViewportSize({width:430,height:1000});await wall.locator('input[data-wall-set="burn_in"]').scrollIntoViewIfNeeded();await wall.locator('.wall-setup-device').first().evaluate(n=>n.scrollIntoView({block:'center'}));await shoot(page,lang+'-wall-motion');
+  await wall.locator('[data-wall-back]').click();await wall.locator('[data-wall-open="content"]').click();await wall.locator('input[data-wall-set="home_only"]').check();await wall.locator('select[data-wall-set="home-card"]').selectOption('shopping');
+  const who=wall.locator('[data-wall-set^="home-shopping-"]');assert.ok(await who.count()>=2);await who.first().click();const now=await options();assert.equal(now.home_only,true);assert.equal(now.home_cards.shopping.length,await who.count()-1);assert.equal(await who.first().getAttribute('aria-pressed'),'false');await sizes();
+  await page.setViewportSize({width:430,height:1000});await who.first().evaluate(n=>n.scrollIntoView({block:'center'}));await shoot(page,lang+'-wall-home');
+  await wall.locator('.wall-setup-device button').first().click();assert.deepEqual((await options()).home_cards,{});assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
 

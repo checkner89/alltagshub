@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.8 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.9 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -70,6 +70,13 @@ Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wäh
 - **Kurz Zeit?** Tippe unter **Aufgaben** auf 15, 30 oder 60 Minuten. Alltagshub zeigt, was da hineinpasst: zuerst Überfälliges und Wichtiges von dir, dann freie Aufgaben. Noch ein Tipp zeigt wieder alles.
 - **Warum ich?** Im Drei-Punkte-Menü einer Aufgabe steht, warum sie bei dieser Person gelandet ist, zum Beispiel feste Zuständigkeit, Abwechseln, Homeoffice oder die wenigste Zeit in dieser Woche, mit den Minuten dahinter.
 - **Dauert meistens anders:** Tragt ihr bei einer Aufgabe öfter die echte Zeit ein und weicht sie deutlich ab, schlägt Alltagshub Administratoren unter **Alle Aufgaben** die übliche Dauer vor. **Übernehmen** ändert sie, **So lassen** blendet den Vorschlag aus. Von selbst ändert sich nichts.
+- **Abhaken ohne Verbindung:** Ein Haken an einer Aufgabe ist sofort da, auch im Keller oder unterwegs. Alltagshub schickt ihn nach, sobald Home Assistant wieder erreichbar ist, mit der Zeit, zu der du getippt hast. Hat inzwischen jemand anderes die Aufgabe geändert, bleibt dessen Stand und du bekommst einen Hinweis. Aufgaben mit Freigabe oder Beweisfoto brauchen weiter eine Verbindung.
+- **Tauschen fragen:** Im Drei-Punkte-Menü einer Aufgabe fragst du eine andere Person, ob sie tauscht oder einfach übernimmt. Sie bekommt eine Nachricht und antwortet unter **Aufgaben**. Erst mit einer Zusage ändert sich der Plan. Fragen kannst du alle, die ein eigenes Konto haben.
+- **Volle Woche:** Wird diese oder die nächste Woche zu voll, steht das unter **Aufgaben**, mit dem vollsten Tag. Gemessen wird an deinem Wochenbudget. Ohne Budget vergleicht Alltagshub mit euren letzten Wochen, sobald drei davon bekannt sind. Sonntags steht der Hinweis für die nächste Woche auch in deiner Tagesnachricht. **Verstanden** blendet ihn aus.
+
+![Eine Anfrage zum Tauschen mit den Antworten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-swap.png)
+
+![Hinweis auf eine volle nächste Woche](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-heavy.png)
 
 ![Jemand ist krank, darunter Kurz Zeit? und Hilfe gesucht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-help.png)
 - Schalte beim Wanddisplay unter **Inhalt → Oben am Rand** Uhrzeit, Datum und Jahreszeiten einzeln ein. Die animierten Symbole erscheinen nur bei ausreichend Platz und ohne Nachtmodus, E-Ink, hohen Kontrast oder reduzierte Bewegung.
@@ -146,11 +153,9 @@ Unter **Einzelne Themen** gibt es weitere Rundgänge, etwa für Küche, Aufgaben
 
 **Aufgaben:** In „Aufgaben“ oben „+ Aufgabe“ wählen oder das globale Plus verwenden. Die neue Einzelmaske zeigt ausschließlich die ausgewählte Aufgabe. Beschreibung, Raum, Projekt und Priorität sind optional; die automatische Planung lässt sich bei Bedarf aufklappen. „Aufgabe speichern“ übernimmt die Änderung, „Abbrechen“ verwirft den Entwurf nach Bestätigung. Über „Alle Aufgaben“ erreichst du die Aufgabenbibliothek mit Suche, Filtern und 25 Einträgen je Seite. „Bearbeiten“ öffnet genau die gewählte Aufgabe. Die bestehenden Einrichtungs- und Planungseinstellungen bleiben für die Administration erhalten. Freigaben und Passwortschutz gelten weiterhin. Datumsangaben im sichtbaren Text werden als TT.MM.JJJJ angezeigt; native Datumseingaben folgen der Geräte-/Browsersprache, interne ISO-Werte bleiben unverändert.
 
-
 **Heute anpassen:** Es gibt einen Einstieg, **Startseite anpassen**. Welche Karten erscheinen, stellst du dort über Widgets ein. Unter **Mehr** stehen die Startansicht (wessen Aufgaben, was beim Öffnen erscheint) und die Übertragung des Layouts. Fehlt heute ein Essen und zeigt die Seite schon die Essenskarte mit „Essen planen“, entfällt der gleiche Hinweis. Ohne offene Aufgaben nennt die Begrüßung das einmal. Aufgaben und Kalender bleiben als Orientierung erhalten. Die Terminkarte zeigt bis zu drei laufende, bevorstehende oder ganztägige Termine mit Zeitspanne. Weitere und bereits vergangene Termine stehen im Kalender; bei veralteten Daten wird kein Termin als aktuell laufend markiert.
 
 [Kartenauswahl auf Heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-card-settings-mobile.png)
-
 
 **Heute:** Über „Kalender einrichten“ bis zu 20 verfügbare Home-Assistant-Kalender auswählen und „Vorschau aktivieren“ wählen. „Kalenderauswahl ändern“ öffnet dieselbe Auswahl; dort lässt sich die Vorschau deaktivieren. Regionale Feiertage/Ferien erscheinen nur bei einem heutigen Termin; alle Quellen und Einstellungen bleiben im Kalender. Am Desktop steht das Alltagshub-Logo oben in der Seitenleiste, Seitenleiste und Logo bilden eine Spalte. „Seitenleiste einklappen“ ganz unten in der Seitenleiste reduziert sie auf Symbole, das Logo bleibt sichtbar. Die Auswahl wird lokal für das Konto gespeichert. Ist die Home-Assistant-Seitenleiste angedockt, blendet Alltagshub seinen eigenen Menübutton aus. Auch die Widgets Essensplan und Hinweise auf angepassten Seiten und der Wandmodus zeigen diese Einträge.
 
@@ -160,11 +165,9 @@ Auf Heute führt der Familienplan in den Familienbereich. Neue Anlässe, Reisen,
 
 [Heute im Dunkelmodus (Desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-designstudio-dark-desktop.png) · [Heute im Dunkelmodus (Smartphone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-designstudio-dark-mobile.png) · [Wandtabletmodus](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-tablet.png) · [Kinderdashboard – Adventure](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-child-adventure-mobile.png) · [Kinderdashboard – Explorer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-child-explorer-mobile.png) · [Kinderdashboard – Teen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-child-teen-mobile.png) · [Statistik](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-stats-mobile.png) · [Einrichtungsassistent](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-mobile.png)
 
-
 Die Heute-Ansicht verwendet den Haushaltsfortschritt als visuellen Schwerpunkt. Statuszahlen und Schnellaktionen sind ruhiger angeordnet. In Aufgaben, Küche, Kalender, Familie, Finanzen und Einstellungen bleiben die bisherigen Aktionen und Daten erhalten; die Abstände und Feldgestaltung sind vereinheitlicht. Aufklappbereiche behalten einen erkennbaren Chevron, Symbolmenüs und direkte Ziele keine zusätzlichen Pfeile.
 
 Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder im Menü **Geräteeinstellungen** kannst du Linen, Salbei, Mist, Ozean, Lavendel, Sand, Terrakotta und Graphit auswählen. Hell, Dunkel und System wirken sofort; die Auswahl wird je HA-Konto und Browser gespeichert. Der Mond-/Sonnen-Button im breiten Kopfbereich wechselt direkt zwischen Hell und Dunkel. Für automatische Umschaltung erneut System wählen. Die Desktop-Seitenleiste nutzt die freigegebenen Bereiche, auf kleinen Geräten bleibt die Smartphone-Navigation erhalten. Der Aufgabenring zeigt erledigte / alle für heute vorgesehenen sichtbaren Aufgaben; er ist keine Schätzung. Termine werden nur gezählt, wenn die Kalendervorschau aktiviert ist. Die Kalenderwochenleiste zeigt die tatsächliche Woche.
-
 
 ## Inhalt
 
@@ -519,6 +522,15 @@ Barcode manuell eingeben oder über unterstützte Browser aus einem Foto lokal e
 ![Einkaufsliste – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping.png)
 
 ![Einkaufsliste auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-mobile.png)
+**Was der Einkauf kostet**
+
+Unter der internen Einkaufsliste steht, was die offenen Artikel ungefähr kosten, und im Einkaufsmodus, was schon im Wagen liegt. Die Preise stammen aus euren eigenen Kassenbons und aus **Produkte & Favoriten**, nicht aus dem Internet. Artikel ohne bekannten Preis werden gezählt und nicht geschätzt.
+
+![Einkaufsliste mit dem ungefähren Preis](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-value.png)
+
+**Wo ist es günstiger?** vergleicht eure Läden. Alltagshub sagt, ob ein Laden reicht oder ob sich zwei lohnen, und zeigt, was wo gekauft wird. Dafür müssen Bons einem Geschäft zugeordnet sein.
+
+![Vergleich zwischen zwei Läden](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-compare.png)
 
 Geschäfte & Listen verwalten sowie Produkte & Favoriten findest du unterhalb der Einkaufsliste als aufklappbare Bereiche.
 
@@ -572,7 +584,6 @@ Gut zu wissen:
 
 Mela-Dateien importierst du unter **Rezepte**.
 
-
 ### Vorratsverwaltung
 
 Unter Einkauf → Vorratsverwaltung Produkt, Menge, Einheit, Lagerort und bei Bedarf Ablaufdatum erfassen. Warn-, Einkaufs- und Zielbestand getrennt konfigurieren. Beim Verbrauch die Menge explizit abbuchen oder den Bestand korrigieren. Optionales automatisches Ergänzen der Einkaufsliste muss aktiviert werden; bereits offene gleichnamige Artikel werden nicht dupliziert. Wiederhergestellte Vorräte aktivieren die Automatik nicht von selbst. Wochenvorschläge reservieren jede Charge nur einmal und berücksichtigen dabei den geplanten Kochtag. Geeignete Chargen mit dem frühesten eingetragenen Datum werden zuerst verwendet. Die Verbrauchsvorschau beim Kochen schließt Chargen nach ihrem erfassten Datum aus; beim Bestätigen wird dies erneut geprüft. Manuelle Bestandsbuchungen bleiben möglich. Das Datum allein sagt nichts über die Genießbarkeit aus.
@@ -610,6 +621,9 @@ Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt K
 ![Essensplan in der mobilen Monatsansicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meal-month-mobile.png)
 
 Unter Küche → Rezepte kannst du ein neues Rezept anlegen, nach Titel, Zutaten oder Kategorien suchen, nur Favoriten anzeigen oder die gesamte Bibliothek nach Kategorie filtern. Der Kochmodus zeigt den aktuellen Schritt und darunter die Zutaten, auf breiten Bildschirmen daneben. Nennt ein Schritt eine Dauer, startest du den Timer direkt dort, zum Beispiel mit **15 Min. starten**. Eigene Zeiten findest du unter **Timer**. Unter **Weitere Funktionen** liegen Display aktiv halten, Sprachbefehl, Vorratsverbrauch und eure Geräte. Der Küchentimer im Kochmodus verwendet eine absolute Endzeit; er bleibt beim Schrittwechsel erhalten, endet aber beim Verlassen des Kochmodus. Es gibt keine garantierte Hintergrundbenachrichtigung. Tippe auf Bild oder Titel, um das Rezept zu öffnen; der Stern daneben ist eine getrennte Aktion.
+**Sterne für jede Person:** Beim Rezept gibt jede Person mit eigenem Konto ein bis fünf Sterne. Ein zweiter Tipp auf denselben Stern nimmt die Bewertung zurück. In der Bibliothek steht der Schnitt, und Filter und Sortierung rechnen damit. Eine gemeinsame Bewertung von früher gilt, bis die erste Person Sterne gibt.
+
+![Sterne der einzelnen Personen bei einem Rezept](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-stars.png)
 
 ![Rezeptbibliothek auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-list-mobile.png)
 
@@ -640,6 +654,9 @@ Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhanden
 **Wochenansicht:** Jeder Tag ist eine Zeile mit festen Plätzen für Mittag- und Abendessen. Ein leerer Platz heißt „+ Mittagessen“ oder „+ Abendessen“; ein Tipp darauf legt genau diese Mahlzeit an. Ein Tipp auf eine geplante Mahlzeit öffnet sie zum Bearbeiten, „Rezept“ öffnet das verknüpfte Rezept, der Papierkorb löscht. Ab Samstag zeigt der Essensplan die nächste Woche, mit „Heute“ springst du zurück. Vergangene Tage ohne Essen werden ausgeblendet. Unter **⋯** neben dem Titel blendest du **Frühstück & Snacks** und **Vergangene Tage** ein. Ein Haken zeigt, was gerade eingeblendet ist.
 
 **Zutaten zur Einkaufsliste:** „1 Zucchini“ wird zu Artikel „Zucchini“ mit Menge „1“, die Kategorie kommt aus dem Katalog. Zutaten, die in ausreichender Menge im Vorrat sind, bleiben weg; der Dialog sagt, wie viele.
+**Alles gleichzeitig fertig:** Gibt es mehrere Gerichte, sagst du, wann ihr essen wollt. Alltagshub rechnet aus, womit du wann anfängst, und stellt auf Wunsch für jedes Gericht einen Timer. Dein Handy meldet sich dann mit **Jetzt anfangen**. Du findest das im Drei-Punkte-Menü der heutigen Mahlzeit und jedes Rezepts. Beilagen kannst du dazuschreiben.
+
+![Kochplan mit Startzeiten für drei Gerichte](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-cook-plan.png)
 
 ![Essensplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-meals.png)
 
@@ -1144,7 +1161,6 @@ Auch das Wanddisplay hat im neuen Design ruhige Flächen ohne Rahmen. Auf einem 
 
 ![Kinderansicht im neuen Design](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-child.png)
 
-
 ### Sprachen
 
 Alltagshub folgt der Sprache deines Home-Assistant-Profils (Profil → Sprache): Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch oder Schwedisch. Jedes Konto kann seine eigene Sprache nutzen, die gemeinsamen Daten bleiben gleich. Aufgabennamen, Rezepte und andere selbst eingegebene Einträge werden nicht übersetzt. Antworten von Assist und Push-Erinnerungen gibt es in allen neun Sprachen. Push-Erinnerungen folgen standardmäßig der HA-Sprache; jedes Mitglied kann in seinen Push-Einstellungen unter Einstellungen → Mitglieder eine feste Sprache wählen.
@@ -1208,6 +1224,15 @@ Kindersperre, persönliche PINs und die Klingel für den Hilferuf gelten überal
 ![Fotorahmen mit Beispielbild](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-photo.png)
 
 **Nachts** wird die Anzeige dunkler, von Anfang an zwischen 22 und 6 Uhr. Uhrzeiten und Helligkeit änderst du unter **Ruhe und Nacht**.
+**Bewegung:** Wähle unter **Ruhe und Nacht** bis zu vier Bewegungsmelder aus Home Assistant. Das Display geht an, sobald jemand davor steht, und auf Wunsch wird es ganz schwarz, wenn sich nichts mehr bewegt. Meldet sich kein Sensor, bleibt es an. Eine Anmeldung mit PIN verlängert Bewegung nicht. Alltagshub zeichnet ein schwarzes Bild. Die Beleuchtung des Tablets schaltet nur das Tablet selbst.
+
+**Vor Einbrennen schützen** verschiebt alles alle zwei Minuten um ein winziges Stück und lässt die Uhr auf dem Bildschirmschoner wandern.
+
+![Bewegungsmelder für das Wanddisplay](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-motion.png)
+
+**Wer zu Hause ist:** Unter **Inhalt** zeigst du auf Wunsch nur die Aufgaben von allen, die da sind, und einzelne Karten nur, wenn bestimmte Personen zu Hause sind. Dafür muss die Person unter **Haushaltsmitglieder** mit Home Assistant verknüpft sein. Weiß Home Assistant nicht, wo jemand ist, wird nichts ausgeblendet. Das ist kein Schutz für Privates, dafür gibt es die **Sperre**.
+
+![Karten, die nur erscheinen, wenn jemand da ist](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-home.png)
 
 **Display live gestalten**
 
@@ -1282,7 +1307,6 @@ Für ein Foto wählst du **Eigenes Bild** und lädst es hoch. **Bild abschwäche
 **Kindersperre:** Unter **Für alle Displays → Kindersperre** eine PIN mit 4 bis 8 Ziffern setzen. Wer den Wandmodus verlassen will, muss sie dann eingeben. Home Assistant prüft die PIN, gespeichert wird nur ein gesalzener Hash, und nach fünf Fehlversuchen wartet das Tablet eine Minute. Die PIN hält Kinder in der Wandansicht. Sie ist keine Zugriffskontrolle: Was das Tablet-Konto ändern darf, entscheiden sein Home-Assistant-Konto und seine Alltagshub-Rolle. Beim Verlassen wird der Sperrstatus stets neu abgefragt. Ist Home Assistant nicht erreichbar, bleibt der Wandmodus aktiv; über **Erneut versuchen** kannst du den Status nach Wiederverbindung prüfen. Beim Wechsel des Kontos oder der Zugriffssitzung werden Wandmodus, PIN-Eingabe und zwischengespeicherte Kalender- und Fotodaten verworfen. Ein verzögertes Ergebnis aus einer früheren Sitzung oder Medienauswahl wird nicht mehr angezeigt. Die PIN lässt sich auch über die Tastatur eingeben; Rücktaste löscht eine Ziffer, Escape schließt den PIN-Dialog, ohne den Wandmodus zu verlassen. Im Browser-Vollbild kann Escape zuerst das Vollbild beenden; der Wandmodus bleibt dabei aktiv und die PIN-Sperre bleibt bestehen. Tab bleibt in der geöffneten Ansicht. Der Bildschirmschoner lässt sich auch per Tastatur beenden.
 
 **Empfohlenes Konto:** Dem Tablet ein eigenes Home-Assistant-Konto ohne Administratorrechte geben. Unter **Benutzer & Zugriff** erlaubt die Rolle **Mitglied** mit „darf Aufgaben anderer ändern“, dass alle ihre Aufgaben an der Wand abhaken. Die Rollen **Kiosk** oder **Anzeige** zeigen die Ansicht ohne Abhaken.
-
 
 ### Anzeige im Zimmer
 
@@ -1462,7 +1486,6 @@ Alltagshub bringt dem eingebauten Assist-Agenten einige Sätze bei, ohne Einrich
 
 Abhaken per Sprache löst `haushalt_planer_task_completed` mit `source: voice` aus. Mit einem KI-Gesprächsagenten (OpenAI, Anthropic, Google) die Alltagshub-To-do-Listen und Kalender für Assist freigeben, dann beantwortet der Agent auch freie Fragen.
 
-
 ### Diktieren
 
 In der Einkaufsliste, bei Aufgaben, To-dos, Mahlzeiten und Terminen steht ein Mikrofon im Feld. Tippe darauf und sprich, zum Beispiel „Milch und Brot“. Du siehst den verstandenen Text zuerst und kannst ihn ändern. Mehrere Artikel werden einzeln erkannt, bei einem neuen Termin auch Tag und Uhrzeit wie in „Zahnarzt morgen um 15 Uhr“. Gespeichert wird erst, wenn du es bestätigst.
@@ -1612,7 +1635,6 @@ Der Einrichtungsassistent schaltet nur die Module ein, die du im Schritt „Was 
 
 **Geräteübergreifende Bedienung:** Das Mehr-Menü behält den Fokus auf einem weiterhin verfügbaren Eintrag, wenn die Ansicht neu aufgebaut wird. Die Bildschirm-Wachhaltung wird nach einer unterbrochenen Anforderung erneut versucht, wenn die Ansicht sichtbar und die Funktion aktiv ist. Browserunterstützung bleibt erforderlich. Die Küchen-Schnellzugriffe verbinden Einkauf, Vorräte, Essensplan und Rezepte, sofern die Bereiche aktiviert sind; bei offenem Entwurf erfolgt kein direkter Wechsel. Es werden keine Vorräte oder Listen automatisch verändert. Erkannte Offline-Verbindungen verhindern neue Anfragen; bestätige Änderungen nach Wiederverbindung erneut, wenn sie nicht gesendet wurden.
 
-
 ### Einstellungen
 
 **Schneller finden:** Gib oben im Suchfeld ein Wort ein, zum Beispiel Ferien, PIN oder Hintergrund. Ein Tipp auf den Treffer öffnet die richtige Stelle und hebt sie kurz hervor. Unter jedem Bereich steht in einem Satz, was darin zu finden ist.
@@ -1637,7 +1659,6 @@ Unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung sind d
 
 ![Module mobil](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-modules-mobile.png)
 
-
 ### Heute-Übersicht auf Desktop und Tablet
 
 Die persönliche Heute-Übersicht nutzt ab 680 CSS-Pixel verfügbarer Kartenbreite klar getrennte Inhaltskarten. Auf breiten Ansichten erhalten Aufgaben mehr Platz, während Termine, Einkäufe und bei vorhandenen Mahlzeiten der Speiseplan eigene Karten bilden. Hinweise stehen als „Gut zu wissen“-Leiste oberhalb der Karten. Die Breite des Inhalts statt der Fensterbreite entscheidet über das Raster; die HA-Seitenleiste wird dadurch berücksichtigt. Auf schmalen Ansichten bleibt die bisherige einspaltige Anordnung erhalten. Die Kalendervorschau bleibt freiwillig und Zugriffsrechte ändern sich nicht.
@@ -1647,7 +1668,6 @@ Die persönliche Heute-Übersicht nutzt ab 680 CSS-Pixel verfügbarer Kartenbrei
 ![Heute-Übersicht · tablet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-tablet.png)
 
 ![Heute-Übersicht · mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-mobile.png)
-
 
 ### Einkauf und Vorräte
 
@@ -1661,11 +1681,9 @@ Wähle die Einkaufsliste und starte den Abhakmodus mit **Einkaufen**; **Planen**
 
 ![pantry-mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pantry-mobile.png)
 
-
 ### Heute – kompakte Übersicht
 
 Ab 680 CSS-Pixel Inhaltsbreite stehen Aufgaben und direkt sichtbare Schnellaktionen links, Termine, geplante Mahlzeiten und Einkauf rechts. Relevante Hinweise stehen darüber in der „Gut zu wissen“-Leiste; ein einzelner Hinweis nutzt die gesamte Breite. Die Spalten haben unabhängige Höhen. Auf schmalen Geräten bleibt die einspaltige Ansicht mit aufklappbarer Schnellerfassung erhalten; die Schnellerfassung folgt nun direkt auf die Aufgaben. Termine bleiben freiwillig, es werden keine neuen Daten automatisch abgefragt.
-
 
 ### Rezepte, Essensplan und KI-Einstellungen
 
@@ -1679,7 +1697,6 @@ Die Rezeptdetailseite richtet Zurück und das Aktionsmenü an der Rezeptbreite a
 
 ![settings-ai-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-ai-desktop.png)
 
-
 ### Personalisierte Essensplanung
 
 Unter Einstellungen → Personen → Ernährung & Vorlieben kannst du mit Zustimmung der jeweiligen Person Zutaten-Ausschlüsse, Abneigungen, Lieblingszutaten und Ernährungsweise erfassen. Diese Angaben liegen lokal im Haushaltsspeicher (und in vollständigen Administratorsicherungen); nur entsperrte Admin-Ansichten erhalten sie. Der KI-Assistent lässt dich Personen auswählen und ausschließlich die zusammengefassten Zutatenregeln in einen bearbeitbaren Text kopieren. Erst nach ausdrücklicher Sendebestätigung erhält der gewählte KI-Anbieter den Text; auch solche Regeln können Gesundheitsinformationen offenbaren. Vor der KI-Generierung kannst du die lokale Bibliothek durchsuchen und ein vorhandenes Rezept auswählen. Neue KI-Vorschläge enthalten Originalportionen, Zutaten, Zubereitung, Beschreibung, geschätzte Zeiten und Kategorien. Übernimm einen Vorschlag als Mahlzeitenentwurf, prüfe die Zutaten und wähle Datum, Portionen und optional Mitessende. Mit „Rezept & Mahlzeit speichern“ und Bestätigung speichert Alltagshub beide Datensätze gemeinsam, nutzt ein identisches Rezept wieder und verlinkt es. KI-Rezepte sind generiert, keine recherchierten Quellen; sie garantieren keine Allergensicherheit. Die bestehende Wochenberechnung gleicht die verknüpften Rezeptmengen mit den Vorräten ab. Nicht eindeutig interpretierbare Zutaten werden zur manuellen Prüfung angezeigt. Fehlmengen kommen erst auf deinen Befehl auf die Einkaufsliste. Vorschläge werden einzeln übernommen; es gibt noch keine automatische vollständige Wochenübernahme.
@@ -1690,11 +1707,9 @@ Unter Einstellungen → Personen → Ernährung & Vorlieben kannst du mit Zustim
 
 ![food-profiles](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-food-profiles.png)
 
-
 ### Visuelle Essensplanung
 
 Heute zeigt lokale Rezeptbilder, Zeiten (falls im Rezept vorhanden) und geplante Portionen. Ein Gericht erhält eine große Vorschau, mehrere Gerichte kompakte Karten. Rezept und Kochmodus lassen sich direkt öffnen. Im Wochenplan erscheinen kleine lokale Vorschaubilder. Der Tagesabgleich meldet nur eindeutig berechenbare Zutaten; manuelle Mengen und Einheiten müssen geprüft werden. Der Wochenabgleich bleibt separat. Für ein optionales KI-Rezeptbild im Rezepteditor muss ein Administrator eine bildfähige AI Task in HA bereitstellen, den Anbieter wählen und den Versand des Gerichtstitels bestätigen. Anbietergebühren möglich; das Ergebnis ist eine Illustration, kein echtes Gerichtsfoto. Erst Übernahme und Speichern ändern das Rezept. HA kann zusätzlich eine Kopie im Medienverzeichnis ablegen. Keine automatischen externen Bildabrufe.
-
 
 ### Haushaltsmitglieder und Familienorganisation
 
@@ -1748,7 +1763,6 @@ Die separate Android-Test-App öffnet dein vorhandenes Alltagshub in einem Brows
 
 Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst. Tippe auf „Meine Woche & gemeinsame Ziele“ oder „Haushalt im Überblick“, um Details einzublenden. Bei Warnungen ist die Haushaltsübersicht anfangs geöffnet. Im Essensplan liest der Screenreader beim Plus den Tag vor.
 
-
 ## Intelligente Planung
 
 - **Essensplan → Woche vorschlagen → Meine Rezepte:** Wähle Mittag-/Abendessen, Portionen, Tage und optional Ernährungsprofile. Aktiviere bei Bedarf Gerichte ohne vorhandene Zutaten. Vergangene Tage, vorhandene Mahlzeiten und geladene externe Kalendereinträge werden nicht überschrieben. Ernährungshinweise sind Textabgleiche, kein Allergennachweis.
@@ -1794,7 +1808,6 @@ Dieser Abschnitt gilt für Unterricht, der in einem privaten Familienbereich ste
 
 Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische Absage in HA-Kalendern oder Änderung gespeicherter Wiederholungen. Unterricht mit „In Schulferien entfällt der Unterricht“ löst an bestätigten Schulferientagen keine private Erinnerung aus. Bestätigt heißt: Die Schulferien für das Bundesland wurden seit dem letzten Neustart einmal im Kalender geladen. Ohne diese Daten bleibt die Erinnerung bestehen. Ferienbetreuung und andere Termine sind davon nicht betroffen. Schulindividuelle bewegliche Ferientage und gesetzliche Feiertage ohne Schulferien-Eintrag werden nicht automatisch ermittelt. Die Ferienpause-Einstellung bleibt im privaten JSON-Backup erhalten.
 
-
 ## Smart Family & Home
 
 - Stundenplan: „Alle zwei Wochen (ab Beginn)“ für A-/B-Wochen wählen. Im Feld Einzelausfälle konkrete Daten wie 12.06.2027, durch Kommas getrennt, erfassen (das ISO-Format 2027-06-12 funktioniert weiterhin, unmögliche Tage wie 31.02. werden abgelehnt); die Serie bleibt erhalten. Ersatztermine als einmalige Einträge anlegen.
@@ -1803,7 +1816,6 @@ Die Kennzeichnung ist eine lokale, lesende Planungsansicht, keine automatische A
 - Einstellungen → Module & Zeiterfassung: Urlaubsmodus für Haushalts-Push manuell aktivieren und nach Rückkehr deaktivieren. Aufgaben, Fristen, Kalender und private Erinnerungen bleiben unverändert. Der Modus wird auf der Heute-Ansicht angezeigt.
 - Gemeinsamer Familienplan → Urlaub & Packlisten: Vorlage Abreise & Rückkehr oder eigene Einträge in den Bereichen Packliste, Abreise und Rückkehr. Keine automatische Geräteaktion.
 - In Home Assistant kann der standardmäßig deaktivierte Binärsensor Urlaubsmodus in der Entitätenverwaltung aktiviert und in eigenen Automatisierungen verwendet werden. Keine automatische Erstellung von Automatisierungen.
-
 
 ### Einkauf – Mengensteuerung
 
@@ -1877,13 +1889,11 @@ Neue Aufgaben lassen sich direkt mit einem beliebigen Fälligkeitsdatum anlegen.
 
 Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann es über Startseite anpassen → Widget hinzugefügt werden. Es zeigt Planungsideen erst nach ausdrücklicher Zustimmung zur Datenübermittlung. Herbst und Halloween ergänzen die saisonalen Designs mit Laub, Kürbissen und Fledermäusen; die vorhandene Dekorations- und Bewegungssteuerung gilt auch hier. Der Einkaufsabgleich zeigt eine serverseitig berechnete Vorschau über neue, geänderte und wegfallende Positionen für die gewählte Liste (bis zu zwölf Beispiele je Änderungsart, weitere Anzahl). Manuelle und gekaufte Einträge bleiben unverändert. Ziele zeigen die aktuelle Woche und fehlende Punkte.
 
-
 ![Herbst, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-autumn-playful.png)
 
 ![Halloween, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-halloween-playful.png)
 
 ![Einstellungsbereich mobil wählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-section-mobile.png)
-
 
 ### Mobile Bedienung
 
@@ -1896,27 +1906,19 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 ![Punkte und Ziele auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-goals-polish-mobile.png)
 
-
 **Sprachsteuerung im Kochmodus:** Öffne **Weitere Funktionen**, tippe auf Sprachbefehl und erlaube bei Bedarf das Mikrofon. Sage Weiter, Zurück, Timer starten, Timer 5 Minuten (1–60) oder Timer stoppen. Es wird nur nach Antippen zugehört; die Spracherkennung des Browsers kann externe Dienste nutzen. Wenn sie nicht verfügbar ist, bleiben Navigation und Timer per Taste bedienbar.
-
 
 **Paprika- und Tandoor-Import:** Wähle im Rezeptimport die Exportdatei. Unterstützt werden einzelne JSON/GZIP-Rezepte, JSON-Rezeptlisten sowie ZIP-Sammlungen mit bis zu zwei verschachtelten Archiv-Ebenen. Explizit referenzierte Bilder aus dem Archiv werden optional übernommen; fremde Bildadressen werden nicht geladen. Größenlimits und Importbericht schützen vor fehlerhaften Archiven.
 
-
 **Meine Kochnotizen:** Öffne ein Rezept und wähle Notizen anzeigen oder + Erfahrungsbericht. Mehrere persönliche Berichte können erstellt, bearbeitet und gelöscht werden. Sie sind an dein angemeldetes HA-Benutzerkonto gebunden, werden separat auf dem HA-Server gespeichert und sind nicht Bestandteil gemeinsamer Rezeptdateien oder Haushalts-Backups.
-
 
 **Vorratsverbrauch beim Kochen:** Wähle im Kochmodus unter **Weitere Funktionen** Verbrauch prüfen. Alltagshub skaliert eindeutig zuordenbare Zutaten auf die gewählten Portionen und schlägt passende Chargen (frühestes MHD zuerst) vor. Prüfe Fehlmengen und unklare Zutaten, wähle tatsächlich verwendete Chargen und bestätige Kochen speichern & Auswahl abbuchen. Änderungen des Vorrats erfordern eine neue Vorschau. Die Einkaufsliste wird nicht verändert. Alternativ kannst du weiterhin nur die Kochhistorie erfassen.
 
-
 **Vorkochen und Restemahlzeiten:** Plane ein Rezept mit zusätzlichen Portionen zum Vorkochen. Wähle bei einer späteren Mahlzeit die frühere Kochmahlzeit unter Resteverwertung / Vorkochen. Verfügbare Portionen werden geprüft; die Zutaten werden nur für das ursprüngliche Kochen berechnet. Die Ursprungseinträge können erst nach Entfernen bzw. Umplanen der verknüpften Restemahlzeiten gelöscht werden. Lagerung und Haltbarkeit selbst prüfen; der Plan ist keine Aussage zur sicheren Aufbewahrungsdauer. Kopien und Wochenvorlagen erzeugen unabhängige Mahlzeiten.
-
 
 **Küchengeräte und Aktionen:** Administratoren verbinden Rezepte mit HA-Entitäten (nur Zustandsanzeige) und Skripten/Automationen. Aktionen werden nur nach expliziter Bestätigung ausgeführt.
 
-
 **Rezept teilen und Kochvideos:** Android-Teilen-Menü → Rezept kopieren und öffnen → Geteiltes Rezept übernehmen. Die Zwischenablage wird nur auf Anforderung gelesen. Kochvideo-Import nutzt öffentliche strukturierte Metadaten oder eingefügten Rezepttext bzw. ein Transkript; keine automatische Audio-Transkription.
-
 
 **Kalender verwalten:** Persönliche Home-Assistant-Kalender findest du direkt unter Einstellungen → Integrationen → Kalender aus Home Assistant. Ferien und Feiertage werden unter Einstellungen → Allgemein → Termine & Erinnerungen → Kalender verwaltet. Mitglieder ohne Adminrechte wählen ihre persönlichen Quellen in den Geräteeinstellungen. Die Kalenderansicht enthält weiterhin den direkten Einstellungszugang und die manuelle Aktualisierung.
 
@@ -1924,9 +1926,7 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 **Supermarktprofile:** Unter **Einstellungen → Allgemein → Haushalt → Einkauf** verwalten Administratoren die Profile. Die Einkaufsreihenfolge wird direkt auf der Einkaufsliste gewählt. Eigene Kategorienreihenfolge pro Geschäft, unabhängig von Listen. Optional kann ein Administrator eine HA-Zone und eine Person mit aktivierten mobilen Erinnerungen für die ausgewählte Liste konfigurieren. Nur beim Betreten mit offenen Artikeln, maximal einmal täglich; keine Standortchronik.
 
-
 **Vorbereiten und Auftauen:** Über eine gespeicherte Mahlzeit eine gemeinsame Erinnerung mit Datum, Uhrzeit und Hinweis erstellen. Sie ist anschließend eigenständig im Benachrichtigungszentrum bearbeitbar. Mobile Zustellung folgt den vorhandenen Erinnerungseinstellungen.
-
 
 **Wiederkehrender Mealie-Abgleich:** Administratoren können einen einseitigen Abgleich alle 6, 12 oder 24 Stunden aktivieren, manuell auslösen oder deaktivieren. Dafür wird der Token getrennt in HA gespeichert. Lokale Änderungen, Löschungen und Konflikte werden nicht überschrieben; fehlende Mealie-Rezepte werden nicht lokal gelöscht. Bilder bleiben beim vorhandenen manuellen Import.
 
@@ -1940,9 +1940,7 @@ Im vollständigen Aufgabeneditor unter **Intelligente Aufgabenverteilung** zwisc
 
 Im Rezepteditor unter **Allergenangaben** bekannte Allergene unter „Enthält“ oder „Kann enthalten“ auswählen und die Quelle notieren. Unter **Mitglieder → Ernährung & Vorlieben → Allergene ausschließen** individuelle Ausschlüsse festlegen. Bei Auswahl dieser Personen in der Wochenplanung werden deklarierte Konflikte einschließlich möglicher Spuren ausgeschlossen. Fehlende Angaben sind kein Nachweis der Verträglichkeit; Zutaten und Produktetiketten immer selbst prüfen. Nährwerte je Portion können mit Schätzung, Produktangabe, Rezeptquelle oder unbekannter Herkunft gekennzeichnet werden. Die App prüft die Werte nicht unabhängig. Der gemeinsame Rezeptkommentar ist für berechtigte Haushaltsnutzer sichtbar; persönliche Kochjournale bleiben getrennt. Im Kochmodus erscheinen bei eindeutigen Zeitangaben Vorschläge, die erst durch Antippen einen Timer starten. Zeitspannen werden nicht automatisch aufgelöst. Die Wochenplanung berücksichtigt keinen Vorrat mit einem Datum vor heute; ein Datum allein entscheidet nicht über die Genießbarkeit. Geteilte Rezepte können auf Android über die vorhandene Teilen-Funktion und anschließend im Rezeptbereich geprüft und importiert werden, auf anderen Geräten über kopierten Text/Link und die Funktion „Geteiltes Rezept“.
 
-
 **Offline-Konflikte:** Abgelehnte Änderungen werden angezeigt; nach Aktualisierung prüfen und bei Bedarf erneut erfassen.
-
 
 **Einkaufsliste für Gäste freigeben:** Unter Benutzer & Geräte ein bestehendes HA-Konto ohne Administratorrechte auswählen, Rolle Gast, Ablaufdatum und freigegebene Einkaufsliste festlegen und speichern. Der Gast darf nur Artikel dieser Liste sehen, hinzufügen und abhaken. Bestehende Gastkonten ohne Listenzuordnung sind auf die Standardliste begrenzt. Zum Widerruf die Rolle Gesperrt setzen oder den Ablauf abwarten. Löschen der freigegebenen Liste entzieht den Zugriff darauf. Eine HA-Anmeldung ist erforderlich; kein öffentlicher Link oder QR-Zugang. Die Rechte im übrigen Home Assistant bleiben unverändert.
 
@@ -1970,10 +1968,8 @@ Unter **Einstellungen → Datensicherung & Wiederherstellung** lädst du den aut
 
 **Profilbilder:** Wähle im ZIP-Sicherungsumfang **Profilbilder**, um nur die gespeicherten Bilder der Haushaltsmitglieder zu sichern. Die Wiederherstellung ändert ausschließlich enthaltene Bilder bereits vorhandener Mitglieder mit passender ID. Die vollständige Haushaltssicherung enthält auch Profilbilder und lokale Rezeptbilder; die Küchensicherung enthält Rezeptbilder. Bewahre diese unverschlüsselten Dateien sicher auf. Automatische Einstellungs- und Layoutverläufe enthalten keine Bilddateien oder externen Wanddisplay-Medienquellen.
 
-
 ### Untere Navigation auf kleinen Geräten
 Auf Smartphones und Touch-Tablets können lange Beschriftungen der Schnellzugriffe umbrechen, statt abgeschnitten zu werden. Die Inhalte lassen Platz für die Navigationsleiste. Im niedrigen Querformat bleibt die kompakte horizontale Leiste erhalten.
-
 
 ### Tagesfortschritt und Vorräte
 Die Heute-Karte zeigt den Fortschritt als Balken. Offene Aufgaben werden einmal gezählt. Erfasse bei Vorräten zuerst Artikel, Bestand, Einheit und Kategorie. Lagerart und optionales Einfrierdatum findest du unter Bestandsregeln & weitere Details.

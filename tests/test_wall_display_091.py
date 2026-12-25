@@ -11,15 +11,18 @@ class Options(unittest.TestCase):
     def test_values(self):
         good={'night':True,'night_from':'20:15','night_to':'07:00','night_dim':40,'photo_seconds':45,'clock_size':130,'idle':0,'done_tasks':'line','photos':' media-source://media_source/local/a ','rest_first':True,
          'waste':'calendar.abfall','note_title':'Heute','note':'Oma kommt\num vier','countdowns':[{'title':'Urlaub','date':'2027-07-01','yearly':False},{'title':'Leo','date':'2027-03-02','yearly':True}],
-         'devices':['light.flur','climate.bad'],'devices_tap':False,'timetable_range':'week','parts':{'morning':{'from':'06:00','to':'09:00','cards':['timetable','tasks','weather']}}}
+         'devices':['light.flur','climate.bad'],'devices_tap':False,'timetable_range':'week','home_only':True,'burn_in':True,'motion':['binary_sensor.flur'],'motion_dark':10,'home_cards':{'shopping':['person.alex','person.mila']},'parts':{'morning':{'from':'06:00','to':'09:00','cards':['timetable','tasks','weather']}}}
         clean=planner.clean_wall_options(good)
         self.assertEqual(clean['photos'],'media-source://media_source/local/a'); self.assertEqual(clean['countdowns'][0],{'title':'Urlaub','date':'2027-07-01'}); self.assertEqual(clean['countdowns'][1]['yearly'],True)
         self.assertEqual({k:v for k,v in clean.items() if k not in ('photos','countdowns')},{k:v for k,v in good.items() if k not in ('photos','countdowns')})
         for bad in ([],{'x':1},{'night':'yes'},{'night_from':'24:00'},{'night_to':'7:00'},{'night_to':'07:00\n'},{'night_dim':91},{'photo_seconds':4},{'photo_seconds':True},{'clock_size':'100'},{'idle':-1},{'done_tasks':'x'},{'timetable_range':['day']},{'photos':'https://example.com/a.jpg'},{'waste':'light.a'},{'note':'x'*501},{'note':'a\x00'},{'note_title':None},
          {'countdowns':[{'title':'','date':'2027-01-01'}]},{'countdowns':[{'title':'A','date':'01.01.2027'}]},{'countdowns':[{'title':'A','date':'2027-01-01','url':'x'}]},{'countdowns':[{'title':'A','date':'2027-01-01'}]*7},
+         {'motion':['light.a']},{'motion':['binary_sensor.a']*2},{'motion':['binary_sensor.s%d'%i for i in range(5)]},{'motion_dark':-1},{'motion_dark':True},{'home_only':1},{'burn_in':'yes'},{'home_cards':[]},{'home_cards':{'x':[]}},{'home_cards':{'tasks':['light.a']}},{'home_cards':{'tasks':['person.a','person.a']}},{'home_cards':{'tasks':'person.a'}},
          {'devices':['person.mia']},{'devices':['light.a','light.a']},{'devices':['light.a\n']},{'devices':'light.a'},{'devices':['light.l%d'%i for i in range(17)]},
          {'parts':{'night':{}}},{'parts':{'morning':{'from':'06:00','to':'06:00','cards':[]}}},{'parts':{'morning':{'from':'06:00','to':'09:00'}}},{'parts':{'morning':{'from':'06:00','to':'09:00','cards':['x']}}},{'parts':{'evening':{'from':'18:00','to':'22:00','cards':['tasks','tasks']}}}):
             with self.subTest(bad=bad),self.assertRaises(ValueError): planner.clean_wall_options(bad)
+    def test_a_card_without_people_has_no_rule(self):
+        self.assertEqual(planner.clean_wall_options({'home_cards':{'tasks':[],'meals':['person.a']}}),{'home_cards':{'meals':['person.a']}})
     def test_defaults(self):
         prefs=planner.preferences({}); self.assertEqual(prefs['wall_options'],{}); self.assertFalse(any(prefs[k] for k in planner.WALL_NEW_SWITCHES)); self.assertNotIn('wall_next',prefs)
         with self.assertRaises(ValueError): planner.clean_preferences({'wall_options':{'x':1}})

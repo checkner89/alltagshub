@@ -10,6 +10,7 @@ from .shopping_stats import shopping_stats
 from .kitchen_catalog import PRICE_HISTORY_LIMIT, change_catalog, validate_list
 from .maintenance import change_maintenance
 from .meals import meal_week, week_start, cooking_servings, batch_sources, change_meals, SLOTS
+from .basket import basket
 from .pantry import (amount, auto_restock_group, change_pantry, ingredient_key,
                      stock_group, movement, grouped_stock, ARCHIVE_UNITS)
 from .private_records import integer, text, day
@@ -287,7 +288,7 @@ def shared(data,p,today,user,actor,prefs):
         if op=='view':
             result['aliases']=[(s.get('store') or s.get('note',''),line['receipt_name'],line['product_id']) for s in data.get('shopping_spend',[]) for line in s.get('lines',[]) if line.get('receipt_name')][-2000:]
             result['codes']=article_codes(data)
-            result.update(prices=prices(data,p.get('list_id','')),stores=data.get('shopping_stores',[]),
+            result.update(prices=prices(data,p.get('list_id','')),basket=basket(data,p.get('list_id',''),measure),stores=data.get('shopping_stores',[]),
                           lists=data.get('shopping_lists',[]),products=data.get('shopping_products',[]),
                           spend=data.get('shopping_spend',[])[-20:])
         elif op=='stats':

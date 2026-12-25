@@ -1,5 +1,5 @@
-import {priced} from './money.js?v=0.91.0-beta.8';
-import {storeBadgeHTML} from './store-badges.js?v=0.91.0-beta.8';
+import {priced} from './money.js?v=0.91.0-beta.9';
+import {storeBadgeHTML} from './store-badges.js?v=0.91.0-beta.9';
 // Optional structured recipe editor, compatible with the legacy text representation.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -119,7 +119,7 @@ export function recipeDetailMetadata(r,t,base=0,target=base){
  if(r.allergens){for(const [key,de,en] of [['contains','Enthält','Contains'],['may_contain','Kann enthalten','May contain']])if(declaration[key]?.length)parts.push('<p><strong>'+e(t(de,en))+':</strong> '+e(declaration[key].map(label).join(' · '))+'</p>');if(declaration.source)parts.push('<small>'+e(declaration.source)+'</small>')}
  parts.push('<small>'+e(t('Allergenangaben können unvollständig sein. Zutaten und Produktetiketten selbst prüfen.','Allergen declarations may be incomplete. Check ingredients and product labels yourself.'))+'</small>');
  if(r.household_comment)parts.push('<p><strong>'+e(t('Gemeinsamer Rezeptkommentar','Shared recipe comment'))+':</strong> '+e(r.household_comment)+'</p>');
- if(r.rating)parts.push('<p><strong>'+e(t('Haushaltsbewertung','Household rating'))+':</strong> '+r.rating+' / 5 ★</p>');
+ if(r.rating&&!Object.keys(r.ratings||{}).length)parts.push('<p><strong>'+e(t('Haushaltsbewertung','Household rating'))+':</strong> '+r.rating+' / 5 ★</p>');
  if(r.wantToCook)parts.push('<p>'+e(t('Möchte ich kochen','Want to cook'))+'</p>');
  if(r.cooked_dates?.length)parts.push('<p><strong>'+e(t('Zuletzt gekocht','Last cooked'))+':</strong> '+e(r.cooked_dates[0].split('-').reverse().join('.'))+' · '+r.cooked_dates.length+' '+e(t('Kochtage','cooking days'))+'</p>');
  const vals=nutrients.filter(([k])=>r.nutrition_values?.[k]!==undefined);

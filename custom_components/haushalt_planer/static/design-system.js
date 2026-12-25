@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.8';
-import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.8';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.9';
+import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.9';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -18,6 +18,8 @@ export function drawPage(root,css,html){
 }
 // "3 days ago" in the chosen language; the browser knows the plural forms.
 export function displayAgo(iso,today){return new Intl.RelativeTimeFormat(DATE_LOCALES[dateLanguage],{numeric:'auto'}).format(Math.min(0,Math.round((Date.parse(iso)-Date.parse(today))/86400000)),'day')}
+/** 4.3 or 4,3, whatever the language writes. */
+export const displayNumber=n=>new Intl.NumberFormat(DATE_LOCALES[dateLanguage],{maximumFractionDigits:1}).format(n);
 export function setDateLanguage(lang){const next=DATE_LOCALES[lang]?lang:'en';if(next!==dateLanguage){dateLanguage=next;formatCache=null}}
 function formats(){
  if(formatCache)return formatCache;const locale=DATE_LOCALES[dateLanguage],utc={timeZone:'UTC'};

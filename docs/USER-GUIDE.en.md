@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.8 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.9 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -70,6 +70,13 @@ Use **+ Another dish** for a second dish at the same time. Select diners and ser
 - **Got a moment?** Under **Tasks**, tap 15, 30 or 60 minutes. Alltagshub shows what fits: your overdue and important tasks first, then free ones. Another tap shows everything again.
 - **Why me?** The three-dot menu of a task says why it went to this person, for example a fixed responsibility, taking turns, working from home or the least to do this week, with the minutes behind it.
 - **Usually takes a different time:** If you often record the real time of a task and it differs clearly, Alltagshub suggests the usual duration to administrators under **All tasks**. **Use it** changes it, **Keep it** hides the suggestion. Nothing changes on its own.
+- **Tick off without a connection:** A tick on a task shows at once, even in the basement or on the road. Alltagshub sends it as soon as Home Assistant can be reached again, with the time you tapped. If somebody else has changed the task in the meantime, their version stays and you get a note. Tasks with an approval or a photo still need a connection.
+- **Ask to swap:** In the three-dot menu of a task you ask somebody else to swap or simply to take it over. They get a message and answer under **Tasks**. The plan only changes once they agree. You can ask everybody who has an account of their own.
+- **Full week:** If this week or the next one gets too full, you see it under **Tasks**, with the fullest day. Your weekly budget is the measure. Without a budget Alltagshub compares with your last weeks as soon as it knows three of them. On Sundays the note about next week is part of your daily message, too. **Got it** hides it.
+
+![A request to swap with its answers](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-swap.png)
+
+![A note about a full next week](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-heavy.png)
 
 ![Somebody is ill, below it Got a moment? and Help wanted](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-help.png)
 - For the wall display, toggle the clock, date and seasonal effects separately under **Content → At the top**. Animated symbols require enough space and stay off in night, e-ink, high contrast and reduced motion modes.
@@ -146,11 +153,9 @@ The tour takes you through the most important pages in a few steps and highlight
 
 **Tasks:** Use + Task in Tasks or global quick add. The dedicated form displays only the selected task. Description, room, project and priority are optional; expand automatic scheduling as needed. Save task commits changes, while Cancel discards the draft after confirmation. All tasks opens the searchable library with filters and 25 entries per page. Edit opens exactly the selected task. Existing setup and scheduling settings remain available for administration. Permissions and password protection still apply. Visible ISO dates use DD.MM.YYYY; native date inputs follow the device/browser locale and internal ISO values remain unchanged.
 
-
 **Customize Today:** There is one entry, **Customize start page**. Choose the cards there as widgets. Under **More** you find the start view (whose tasks, what opens on start) and layout transfer. When a meal is missing and the page already shows the meal card with "Plan a meal", the same reminder is left out. Without open tasks, the greeting says so once. Tasks and Calendar remain available for orientation. The appointments card shows up to three ongoing, upcoming or all-day events with time ranges. Find additional and past events in Calendar; stale data never marks an event as currently in progress.
 
 [Today card settings](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-card-settings-mobile.png)
-
 
 **Today:** Choose up to 20 available Home Assistant calendars via Set up calendar, then Enable preview. Change calendars opens the same selection and allows disabling the preview. Regional holidays appear only on relevant days; all sources and settings remain in Calendar. Collapse or expand the desktop sidebar using its menu control; the preference is stored locally for the account. The meal plan and reminders widgets of customised pages and the wall display show these entries too.
 
@@ -160,11 +165,9 @@ The Today shortcut opens the family area. New occasions, trips, goals and activi
 
 [Today in dark mode (desktop)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-designstudio-dark-desktop.png) · [Today in dark mode (phone)](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-designstudio-dark-mobile.png) · [Wall-tablet mode](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-tablet.png) · [Child dashboard – Adventure](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-child-adventure-mobile.png) · [Child dashboard – Explorer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-child-explorer-mobile.png) · [Child dashboard – Teen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-child-teen-mobile.png) · [Statistics](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-stats-mobile.png) · [Setup assistant](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-mobile.png)
 
-
 The Today view uses household progress as its focal point. Metrics and quick actions are understated. Existing actions and data in chores, kitchen, calendar, family, finance and settings are retained with more consistent spacing and controls. Labeled disclosures retain a visible chevron; icon menus and direct destinations omit redundant arrows.
 
 In **Settings → General → Design & colours on this device** or **Device settings**, choose Linen, Sage, Mist, Ocean, Lavender, Sand, Terracotta or Graphite. Light, dark and system modes take effect immediately and persist per HA account and browser. The moon/sun button in the wide header switches directly between light and dark. Select System again for automatic switching. The desktop sidebar uses authorized areas, and smaller devices keep the phone navigation. On desktop the Alltagshub logo sits at the top of the sidebar, so logo and sidebar form one column. **Collapse sidebar** at the bottom of the sidebar shrinks it to icons; the logo stays visible. The choice is stored locally for the account. When the Home Assistant sidebar is docked, Alltagshub hides its own menu button. The task dial shows completed / all visible tasks scheduled today, not an estimate. Calendar counts require an enabled calendar preview. The calendar strip displays the actual week.
-
 
 ## Contents
 
@@ -517,6 +520,15 @@ Enter a barcode manually or use local photo detection where supported. Optional 
 ![Shopping list – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping.png)
 
 ![Shopping list on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-mobile.png)
+**What the shopping costs**
+
+Below the internal shopping list you see roughly what the open items cost, and in shopping mode what is already in the cart. The prices come from your own receipts and from **Products & favourites**, not from the internet. Items without a known price are counted, not guessed.
+
+![Shopping list with its approximate price](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-value.png)
+
+**Where is it cheaper?** compares your shops. Alltagshub says whether one shop is enough or whether two are worth it, and shows what to buy where. For this, receipts need to belong to a store.
+
+![Two shops compared](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-compare.png)
 
 Manage stores & lists and Products & favourites are collapsible areas below the shopping list.
 
@@ -572,7 +584,6 @@ Good to know:
 
 Mela files are imported under **Recipes**.
 
-
 ### Pantry
 
 Under Shopping → Pantry, enter product, quantity, unit, storage location and optional expiry. Configure separate warning, reorder and target stock levels. Record consumption explicitly or correct the quantity. Automatic shopping list replenishment is opt-in and avoids duplicate open items with the same name. Restoring pantry data does not re-enable automation automatically. Weekly suggestions reserve each lot only once, considering the actual planned meal date; eligible lots with the earliest recorded date are used first. Cooking consumption suggestions exclude lots past their recorded date, checked again when confirming. Manual stock bookings are still available; the recorded date does not determine food safety.
@@ -610,6 +621,9 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 ![Meal plan in the mobile month view](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meal-month-mobile.png)
 
 Under Kitchen → Recipes, create a recipe, search by title or filter favourites. Tap the image or title to open a recipe; the adjacent star is a separate action. Cooking mode shows the current step with the ingredients below, or beside it on wide screens. When a step names a duration, start the timer right there, for example with **15 min start**. Your own times are under **Timer**. **More functions** holds keep screen awake, voice command, pantry consumption and your devices.
+**Stars from everybody:** At a recipe every person with an account of their own gives one to five stars. A second tap on the same star takes the rating back. The library shows the average, and filters and sorting use it. A shared rating from earlier counts until the first person gives stars.
+
+![Stars from each person at a recipe](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-stars.png)
 
 ![Recipe library on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-list-mobile.png)
 
@@ -640,6 +654,9 @@ Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appe
 **Week view:** Each day is one row with fixed places for lunch and dinner. An empty place reads "+ Lunch" or "+ Dinner"; tapping it adds exactly that meal. Tapping a planned meal opens it for editing, "Recipe" opens the linked recipe, the bin deletes it. From Saturday the meal plan shows next week; "Today" jumps back. Past days without meals are hidden. Under **⋯** beside the title you show **breakfast & snacks** and **past days**. A tick marks what is shown.
 
 **Ingredients to the shopping list:** "1 courgette" becomes item "courgette" with quantity "1", the category comes from the catalogue. Ingredients with enough stock are left out; the dialog says how many.
+**Everything ready together:** With several dishes you say when you want to eat. Alltagshub works out what to start when and sets a timer for each dish if you like. Your phone then says **Start now**. You find it in the three-dot menu of today's meal and of every recipe. You can add side dishes by hand.
+
+![Cooking plan with start times for three dishes](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-cook-plan.png)
 
 ![Meal plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-meals.png)
 
@@ -1144,7 +1161,6 @@ The wall display has calm surfaces without borders in the new look as well. On a
 
 ![Child view in the new look](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-child.png)
 
-
 ### Languages
 
 Alltagshub follows the language of your Home Assistant profile (Profile → Language): German, English, French, Dutch, Polish, Danish, Spanish, Italian or Swedish. Every account can use its own language; shared data stays the same. Task names, recipes and other entries you type yourself are not translated. Assist answers and push reminders are available in all nine languages. Push reminders follow the HA language by default; each member can pick a fixed language in their push reminder settings under Settings → Members.
@@ -1208,6 +1224,15 @@ The child lock, personal PINs and the bell for the call for help apply everywher
 ![Photo frame with a sample picture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-photo.png)
 
 **At night** the display gets dimmer, from the start between 10 pm and 6 am. Change the times and the brightness under **Idle and night**.
+**Movement:** Under **Idle and night** choose up to four motion sensors from Home Assistant. The display wakes up as soon as somebody stands in front of it, and if you like it goes all black when nothing moves any more. If no sensor answers, it stays on. Movement does not extend a PIN session. Alltagshub draws a black picture. Only the tablet itself can switch off its backlight.
+
+**Protect against burn-in** moves everything a tiny bit every two minutes and lets the clock wander on the screensaver.
+
+![Motion sensors for the wall display](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-motion.png)
+
+**Who is home:** Under **Content** you can show only the tasks of those who are home, and single cards only when certain people are there. For this the person needs to be linked with Home Assistant under **Household members**. If Home Assistant does not know where somebody is, nothing is hidden. This does not protect private things, the **Lock** does.
+
+![Cards that only appear when somebody is home](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-home.png)
 
 **Arrange the display live**
 
@@ -1282,7 +1307,6 @@ For a photo, choose **Own picture** and upload it. **Soften picture** makes it c
 **Child lock:** Set a PIN of 4 to 8 digits under **For all displays → Child lock**. Leaving the wall display then asks for the PIN. Home Assistant checks it; only a salted hash is stored, and after five wrong tries the tablet waits one minute. The PIN keeps children in the wall view. It is not an access control: what the tablet account may change is decided by its Home Assistant account and its Alltagshub role. Leaving the wall display always checks the lock status again. If Home Assistant is unavailable, the wall display stays active; select **Try again** after reconnecting. Account or access-session changes clear the wall display, PIN entry and cached calendar and photo data. Delayed responses from a previous session or media selection are discarded. Enter PIN digits using the keyboard, use Backspace to remove a digit, or Escape to cancel the PIN dialog without leaving wall mode. The browser may first use Escape to exit native fullscreen; wall mode and the PIN lock remain active. Tab stays in the active view. The screensaver can also be dismissed using the keyboard.
 
 **Recommended account:** Give the tablet its own non-admin Home Assistant account. Under **Users & access**, role **Member** with “may change other people's tasks” lets everyone tick off their chores on the wall. Role **Kiosk** or **Display** shows the view without ticking off.
-
 
 ### Display in a room
 
@@ -1462,7 +1486,6 @@ Alltagshub teaches the built-in Assist agent a few sentences, with no setup and 
 
 German examples: „Was gibt es heute zu essen?“, „Was muss Mia heute machen?“, „Was steht auf der Einkaufsliste?“, „Müll rausbringen ist erledigt“. Ticking off by voice fires `haushalt_planer_task_completed` with `source: voice`. With an AI conversation agent (OpenAI, Anthropic, Google), expose the Alltagshub to-do lists and calendars to Assist; the agent can then answer free questions as well.
 
-
 ### Dictation
 
 The shopping list, tasks, to-dos, meals and events have a microphone in the field. Tap it and speak, for example "milk and bread". You see the recognised text first and can change it. Several items are recognised one by one, and a new event also takes the day and time, as in "dentist tomorrow at 3 pm". Nothing is saved until you confirm it.
@@ -1612,7 +1635,6 @@ The setup assistant only enables the modules you pick in “What do you want to 
 
 **Cross-device interaction:** The More sheet retains focus on an available item when rerendered. Screen wake lock is retried after an interrupted request if the view is visible and the feature is enabled; browser support remains required. Kitchen shortcuts link shopping, pantry, meal plan and recipes when enabled, without automatic stock or list writes and without bypassing active drafts. Known offline connections refuse new requests; review and retry unsent changes after reconnection.
 
-
 ### Settings
 
 **Find things faster:** Type a word into the search field at the top, for example holidays, PIN or background. Tap a result to open the right place, which is highlighted for a moment. One sentence below each group tells you what is inside.
@@ -1637,7 +1659,6 @@ In Settings → General, modules appear as equal-sized switch tiles. Select the 
 
 ![Modules on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-modules-mobile.png)
 
-
 ### Today overview on desktop and tablet
 
 The personal Today overview uses separate content cards from 680 CSS pixels of available card width. Tasks receive more space on wide views; appointments, shopping and planned meals appear in separate cards. Suggestions appear in the "Good to know" strip above the cards. The grid follows content width, not viewport width, accounting for the HA sidebar. Narrow views retain the single-column layout. Calendar preview stays opt-in and access permissions are unchanged.
@@ -1647,7 +1668,6 @@ The personal Today overview uses separate content cards from 680 CSS pixels of a
 ![Today overview · tablet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-overview-tablet.png)
 
 ![Today overview · mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-overview-mobile.png)
-
 
 ### Shopping and pantry
 
@@ -1661,11 +1681,9 @@ Choose a list and select **Shop** for the focused check-off mode; **Plan** retur
 
 ![pantry-mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pantry-mobile.png)
 
-
 ### Today – compact overview
 
 From 680 CSS pixels of content width, tasks and directly visible quick actions sit on the left; appointments, planned meals and shopping sit on the right. Relevant suggestions appear above in the "Good to know" strip; a single suggestion uses the full width. Columns have independent heights. Narrow devices retain a single column and expandable quick actions, now directly after tasks. Calendar preview stays opt-in; no additional automatic data reads.
-
 
 ### Recipes, meal plan and AI settings
 
@@ -1679,7 +1697,6 @@ Recipe details align the back button and action menu with the content width. On 
 
 ![settings-ai-desktop](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-ai-desktop.png)
 
-
 ### Personalized meal planning
 
 In Settings → People → Food preferences, record ingredient exclusions, dislikes, favourites and dietary style with each person's consent. Data stays in household storage (and full administrator backups); only unlocked admin views receive it. The AI assistant lets you select people and copy consolidated ingredient rules into editable text. Only after explicit send confirmation does the chosen provider receive that text; exclusions can still reveal health information. Search the local recipe library first and choose an existing recipe. New generated suggestions include original servings, ingredients, instructions, description, estimated times and categories. Adopt a suggestion as a meal draft, review ingredients, set date, servings and optional diners. Save recipe & meal and confirm: both records are committed together, an identical recipe is reused, and the meal is linked. AI-generated recipes are not researched sources and do not guarantee allergen safety. The existing weekly ingredient report compares linked recipe quantities against stock. Unclear ingredients require manual review; add missing items to shopping only on command. Suggestions are adopted individually; there is no automatic full-week adoption yet.
@@ -1690,11 +1707,9 @@ In Settings → People → Food preferences, record ingredient exclusions, disli
 
 ![food-profiles](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-food-profiles.png)
 
-
 ### Visual meal planning
 
 Today displays local recipe thumbnails, times (if available) and planned servings. A single dish has a large preview; multiple dishes use compact cards. Open the recipe or cooking mode directly. The weekly plan shows small local previews. The daily ingredient check only reports unambiguous amounts; verify manual quantities and units. Weekly comparison remains separate. For an optional AI recipe illustration in the recipe editor, an administrator configures an image-capable AI Task in HA, selects the provider and consents to sending the dish title. Provider fees may apply; this is an illustration, not a photo of the actual dish. Adopt and save explicitly to change the recipe. HA may also keep a copy in its media directory. No automatic external image requests.
-
 
 ### Household members and family organization
 
@@ -1748,7 +1763,6 @@ The separate Android test app opens your existing Alltagshub in a browser tab. Y
 
 Today’s tasks, events and shopping come first on the home screen. Expand “My week & shared goals” or “Household overview” for details. Warnings expand the overview by default. Screen readers announce the date on meal plan add buttons.
 
-
 ## Intelligent planning
 
 - **Meal plan → Suggest week → My recipes:** Choose lunch/dinner, servings, days and optional food profiles. Enable meals requiring grocery shopping if desired. Past days, existing meals and loaded external calendar entries remain untouched. Food matching is a text check, not an allergy guarantee.
@@ -1794,7 +1808,6 @@ This section is about lessons in a private family area. For the timetable everyb
 
 This is a local read-only planning view, not an automatic cancellation in HA calendars or modification of stored recurrence. A lesson set to “Cancel during school holidays” does not trigger a private reminder on confirmed school-holiday days. Confirmed means the school holidays for the state were loaded once in the calendar since the last restart. Without that data the reminder stays. Holiday childcare and other entries are not affected. School-specific movable days and public holidays not included in school breaks are not detected automatically. The opt-in is preserved in private JSON backups.
 
-
 ## Smart Family & Home
 
 - Timetable: choose Every two weeks (from start) for alternating weeks. Enter individual cancellations as comma-separated dates such as 12.06.2027 or 12/06/2027 (ISO dates like 2027-06-12 still work, impossible days such as 31 February are rejected); the series remains intact. Add replacement appointments as one-off entries.
@@ -1803,7 +1816,6 @@ This is a local read-only planning view, not an automatic cancellation in HA cal
 - Settings → Modules & time tracking: manually switch on vacation mode to pause household push, then switch it off after returning. Tasks, deadlines, calendars and private reminders remain unchanged. The Today view shows the mode.
 - Shared family plan → Holidays & packing lists: select Departure & return or add custom items to packing, departure and return sections. No automatic device action.
 - In HA, enable the vacation mode binary sensor in entity settings if desired and use it in your own automations. Disabled by default; no automations created automatically.
-
 
 ### Shopping – quantity controls
 
@@ -1877,13 +1889,11 @@ New tasks support arbitrary due dates. Feedback distinguishes creation, deletion
 
 The AI daily briefing is hidden by default. With AI enabled, add it through Customize start page → Widget. It only requests planning ideas after explicit consent to data transfer. Autumn and Halloween themes include leaves, pumpkins and bats and honor existing decoration and motion controls. Shopping reconciliation provides a server-calculated preview of additions, changes and removals for the selected list (up to twelve examples per change category plus the remaining count). Manual and purchased entries remain unchanged. Goals show the current week and remaining points.
 
-
 ![Autumn, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-autumn-playful.png)
 
 ![Halloween, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-halloween-playful.png)
 
 ![Choose settings section on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-section-mobile.png)
-
 
 ### Mobile controls
 
@@ -1896,27 +1906,19 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 
 ![Points and goals on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-goals-polish-mobile.png)
 
-
 **Cooking voice commands:** Open **More functions**, tap Voice command and allow the microphone if needed. Say Next, Back, Start timer, Timer 5 minutes (1–60), or Stop timer. Listening begins only when tapped; browser speech recognition may use external services. If unavailable, all navigation and timer controls remain accessible by buttons.
-
 
 **Paprika and Tandoor import:** Select the export file in recipe import. Individual JSON/GZIP recipes, JSON recipe collections and ZIP archives with up to two nested archive levels are supported. Explicitly referenced photos inside the archive may be imported; external image URLs are not fetched. Size limits and an import report protect against malformed archives.
 
-
 **My cooking journal:** Open a recipe and choose Show notes or + Cooking note. Create, edit or delete multiple personal notes. They are tied to your signed-in HA account, stored separately on the HA server, and excluded from shared recipe files and household backups.
-
 
 **Pantry consumption while cooking:** In cooking mode choose Review consumption under **More functions**. Alltagshub scales unambiguously matched ingredients to the chosen servings and suggests lots (earliest best-before date first). Review shortfalls and ambiguous ingredients, select the lots actually used and confirm Record cooking & deduct selection. Stock changes require a fresh preview. The shopping list is not changed. You can still record cooking history alone.
 
-
 **Batch cooking and leftovers:** Plan a recipe with extra servings to prepare. In a later meal, choose the original batch under Leftovers / batch cooking. Available portions are validated; ingredients are counted only for the original cooking meal. Delete or replan linked leftovers before deleting the original batch. Check storage and food safety yourself; the plan is not a claim about safe storage duration. Copies and weekly templates create independent meals.
-
 
 **Kitchen devices and actions:** Administrators link recipes to HA entities (read-only status) and scripts/automations. Every execution requires explicit confirmation.
 
-
 **Recipe sharing and cooking videos:** Android share sheet → Copy recipe and open → Import shared recipe. Clipboard access is explicit. Video import uses public structured metadata or pasted recipe text/transcripts; no automatic audio transcription.
-
 
 **Manage calendars:** Choose personal Home Assistant calendars directly in Settings → Integrations → Home Assistant calendars. Configure regional holidays under Settings → General → Dates & reminders → Calendar. Non-administrators choose their personal sources in device settings. The calendar retains a direct settings shortcut and manual refresh.
 
@@ -1924,9 +1926,7 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 
 **Supermarket profiles:** Administrators manage profiles under **Settings → General → Household → Shopping**. Select aisle order directly on the shopping list. Independent aisle ordering per store, selectable per list. Administrators may opt in to an arrival reminder using a HA zone and a person with mobile notifications enabled. Only on entry with open items, once daily; no location history.
 
-
 **Preparation and thawing:** Create a shared reminder with date, time and note from a saved meal. It is independently editable in the notification center. Mobile delivery uses the existing reminder settings.
-
 
 **Recurring Mealie sync:** Administrators can enable a one-way sync every 6, 12 or 24 hours, run it manually or disable it. The token is stored separately in HA. Local changes, deletions and conflicts are not overwritten; missing remote recipes are not deleted locally. Images remain part of the manual import.
 
@@ -1939,7 +1939,6 @@ In the full task editor, choose **Intelligent task assignment** to select fair a
 ### Kitchen Pro: allergens, nutrition sources and cooking steps
 
 In the recipe editor, use **Allergen declarations** to record known contains/may-contain categories and their source. Under **Members → Food preferences → Exclude allergens**, select individual exclusions. Weekly suggestions exclude declared conflicts including possible traces for selected diners. Missing declarations do not establish safety; always check ingredients and product labels. Nutrition values per serving can be marked as estimated, product-label, recipe-source or unspecified; the app does not independently verify them. The shared recipe comment is visible to authorized household users; personal cooking journals remain separate. In cooking mode explicit durations produce timer suggestions that only start on tap. Duration ranges are not guessed. Weekly suggestions do not count stock dated before today; a date alone does not determine food safety. On Android the existing share flow passes text through the clipboard for review in recipes; on other devices paste the shared text/link into Shared recipe.
-
 
 **Share a shopping list with a guest:** In Users & devices, select an existing non-admin HA account, set role Guest, expiry date/time and shared shopping list, then save. The guest can only see, add and check off items in that list. Existing guest accounts without a scope are limited to the default list. To revoke access, set the role to Blocked or let the expiry pass. Deleting a scoped list removes access to it. HA authentication is required; no public link or QR access is created. These settings do not alter rights elsewhere in Home Assistant.
 
@@ -1967,10 +1966,8 @@ In **Settings → Backup & restore**, load the automatic settings history, adjus
 
 **Profile photos:** In the ZIP backup scope, select **Profile photos** to back up only the saved household member photos. Restore changes only the photos included in the file and only for existing matching member IDs. A full household ZIP also contains profile photos and local recipe images; a kitchen ZIP includes recipe images. Keep these unencrypted downloads private. Automatic settings and layout histories do not store image files or external wall media sources.
 
-
 ### Bottom navigation on small screens
 On phones and touch tablets, long shortcut labels can wrap instead of being cut off. The content reserves space for the dock. On short landscape screens the compact horizontal bar remains in use.
-
 
 ### Daily progress and pantry
 The Today card shows completion in a horizontal progress bar. Open tasks are counted once. In Pantry, enter item, quantity, unit and category first; expand Stock rules & more details for storage type and the optional freezer date.

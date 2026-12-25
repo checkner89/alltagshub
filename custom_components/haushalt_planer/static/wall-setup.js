@@ -1,12 +1,12 @@
 // Setting up the wall displays: a list of the displays, templates for a new one, one page per display with a
 // handful of rows, and the way onto the tablet. Everything lands in the settings draft and is saved from there.
-import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.91.0-beta.8';
-import {calendarOnly,calendarView} from './wall-calendar.js?v=0.91.0-beta.8';
-import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.91.0-beta.8';
-import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.91.0-beta.8';
-import {wallOptions} from './wall-cards.js?v=0.91.0-beta.8';
-import {createStage,openWallEditor} from './wall-editor.js?v=0.91.0-beta.8';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.8';
+import {el,button,WALL_SWITCHES,WALL_WIDGETS,WALL_WIDGET_LABELS,widgetAvailable,widgetOrder,widgetVisible,wallSwitch} from './wall-widgets.js?v=0.91.0-beta.9';
+import {calendarOnly,calendarView} from './wall-calendar.js?v=0.91.0-beta.9';
+import {backgroundPicker,effectiveBackground} from './wall-background.js?v=0.91.0-beta.9';
+import {WALL_SCENES,sceneName} from './wall-scenes.js?v=0.91.0-beta.9';
+import {wallOptions} from './wall-cards.js?v=0.91.0-beta.9';
+import {createStage,openWallEditor} from './wall-editor.js?v=0.91.0-beta.9';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.9';
 
 export const ACCESS_DEFAULTS={privacy:'off',kiosk:false,kiosk_quick:false,idle_lock:5,contrast:false,eink:false,patterns:false,font:'system',text_scale:100,reduced_motion:false,large_targets:false,opacity:100,background:'theme'};
 const EXPERIENCE={mode:'photos',source:'',position:'bottom-left',fit:'cover',scale:100,overlays:['clock','tasks'],actions:[]};
@@ -225,6 +225,13 @@ export function bindWallSetup(p,t,host,draft,api){
     return [toggle(name,'part-'+key,!!now,on=>set(on?{...START[key],cards:START[key].cards.filter(x=>cards.includes(x))}:null),{redraw:true,help}),now?sub((()=>{const g=el(p,'div',null,'wall-setup-two');g.append(input(t('Von','From'),key+'-from','time',now.from,x=>x&&set({...now,from:now.from=x}),{required:true}),input(t('Bis','Until'),key+'-to','time',now.to,x=>x&&set({...now,to:now.to=x}),{required:true}));return g})(),el(p,'span',t('In dieser Zeit zeigen','Show during this time'),'wall-setup-label'),chips(name,key+'-card',cards.map(x=>[x,cardName(x)]),x=>now.cards.includes(x),x=>set({...now,cards:now.cards.includes(x)?now.cards.filter(y=>y!==x):[...now.cards,x]}))):null]};
    out.push(part(t('Morgens und abends','Morning and evening'),...times('morning',t('Morgens andere Karten','Other cards in the morning'),t('Zum Beispiel Stundenplan und Aufgaben vor der Schule','For example timetable and tasks before school')),...times('evening',t('Abends andere Karten','Other cards in the evening'),t('Zum Beispiel ein Blick auf morgen','For example a look at tomorrow'))));
   }
+  if(!only){
+   const o=d.options(),rules=o.home_cards||{},tracked=(p.draft?.people||p.data?.people||[]).filter(x=>String(x.entity||'').startsWith('person.')),cards=['tasks',...WALL_WIDGETS.filter(id=>widgetAvailable(draft,id))],set=(id,who)=>{const next={...(d.options().home_cards||{})};if(who)next[id]=who;else delete next[id];d.option('home_cards',next)};
+   const rows=Object.keys(rules).filter(id=>cards.includes(id)).map(id=>{const top=el(p,'div',null,'wall-setup-device');top.append(el(p,'span',cardName(id)),label(button(p,'×',()=>{set(id,null);again('home-card')},'secondary wall-setup-x'),t('Regel entfernen: ','Remove rule: ')+cardName(id)));
+    return sub(top,chips(cardName(id),'home-'+id,tracked.map(x=>[x.entity,x.name,true]),x=>rules[id].includes(x),x=>{const who=rules[id].includes(x)?rules[id].filter(y=>y!==x):[...rules[id],x];set(id,who.length?who:null)}))});
+   const free=cards.filter(id=>!rules[id]?.length);
+   out.push(part(t('Wer zu Hause ist','Who is home'),...(tracked.length?[toggle(t('Nur Aufgaben von allen, die da sind','Only tasks of those who are home'),'home_only',o.home_only,v=>d.option('home_only',v),{help:t('Ist niemand da, stehen alle dort.','If nobody is home, everybody is shown.')}),...rows,free.length?picker(t('Karte nur zeigen, wenn jemand da ist','Show a card only when somebody is home'),'home-card',t('Karte wählen','Choose a card'),free.map(id=>[id,cardName(id)]),id=>set(id,tracked.map(x=>x.entity))):null]:[hint(t('Verknüpfe unter Haushaltsmitglieder zuerst Personen mit Home Assistant.','Link people with Home Assistant under Household members first.'))])));
+  }
   if(d.profile){
    const filter=(key,name,everyone,options)=>{const now=d.profile[key],some=Array.isArray(now);return [choice(name,'filter-'+key,[['all',everyone],['some',t('Ausgewählte','Selected')]],some?'some':'all',x=>{d.profile[key]=x==='some'?options.map(y=>y[0]):null;d.done()},true),some?chips(name,key,options,x=>now.includes(x),x=>{d.profile[key]=now.includes(x)?now.filter(y=>y!==x):[...now,x];d.done()}):null]};
    out.push(part(t('Für wen','For whom'),filter('people',t('Personen','People'),t('Alle','All'),(draft&&p.draft?.people||p.data?.people||[]).slice(0,100).map(x=>[x.id,x.name,true])),!only&&filter('calendars',t('Kalender','Calendars'),t('Wie Startseite','Like the dashboard'),ids('calendar').slice(0,20).map(x=>[x,friendly(x),true]))));
@@ -265,8 +272,14 @@ export function bindWallSetup(p,t,host,draft,api){
   }
   const night=[toggle(t('Nachts dunkler','Dimmer at night'),'night',o.night,v=>d.option('night',v),{redraw:true})];
   if(o.night){const two=el(p,'div',null,'wall-setup-two');two.append(input(t('Von','From'),'night_from','time',o.night_from,v=>v&&d.option('night_from',v),{required:true}),input(t('Bis','Until'),'night_to','time',o.night_to,v=>v&&d.option('night_to',v),{required:true}));night.push(sub(two,slider(t('So viel dunkler','How much dimmer'),'night_dim',10,90,5,o.night_dim,' %',v=>d.option('night_dim',v))))}
-  const mine=['idle','photos','photo_seconds','rest_first','night','night_from','night_to','night_dim'],base=draft.wall_experience||{};
-  return [pageHead(d,t('Ruhe und Nacht','Idle and night')),formOnly(part(t('Bildschirmschoner','Screensaver'),...saver),part(t('Nacht','Night'),...night),likeDefault(d,mine.some(k=>d.profile?.options?.[k]!==undefined)||!!d.profile?.experience&&d.profile.experience.mode!==(base.mode||'photos'),()=>{for(const k of mine)delete d.profile.options?.[k];if(d.profile.experience)d.profile.experience={...EXPERIENCE,...structuredClone(base),actions:d.profile.experience.actions||[]}}))];
+  // ---- movement in front of the display, and pixels that should not stay the same for years
+  const sensors=ids('binary_sensor').filter(id=>['motion','occupancy','presence','moving'].includes(states[id]?.attributes?.device_class)),chosen=o.motion||[],free=sensors.filter(id=>!chosen.includes(id));
+  const move=[hint(t('Das Display geht an, sobald jemand davor steht.','The display wakes up as soon as somebody stands in front of it.')),...chosen.map(id=>{const line=el(p,'div',null,'wall-setup-device');line.append(own(el(p,'span',friendly(id))),label(button(p,'×',()=>{d.option('motion',chosen.filter(x=>x!==id));again('motion')},'secondary wall-setup-x'),t('Entfernen: ','Remove: ')+friendly(id)));return line}),
+   chosen.length<4&&free.length?picker(t('Bewegungsmelder hinzufügen','Add a motion sensor'),'motion',t('Bitte wählen','Please choose'),free.map(id=>[id,friendly(id)]),id=>d.option('motion',[...chosen,id])):!chosen.length?hint(t('In Home Assistant ist noch kein Bewegungsmelder eingerichtet.','No motion sensor is set up in Home Assistant yet.')):null,
+   chosen.length?select(t('Ganz schwarz, wenn sich nichts bewegt','All black when nothing moves'),'motion_dark',[0,1,2,5,10,15,30,60,120].map(n=>[n,n?after(n)[0].toUpperCase()+after(n).slice(1):t('Nie','Never')]),o.motion_dark,v=>d.option('motion_dark',Number(v))):null];
+  const care=[toggle(t('Vor Einbrennen schützen','Protect against burn-in'),'burn_in',o.burn_in,v=>d.option('burn_in',v),{help:t('Alles wandert alle zwei Minuten ein winziges Stück. Beim Bildschirmschoner wechselt die Uhr ihren Platz.','Everything moves a tiny bit every two minutes. On the screensaver the clock changes its place.')})];
+  const mine=['motion','motion_dark','burn_in','idle','photos','photo_seconds','rest_first','night','night_from','night_to','night_dim'],base=draft.wall_experience||{};
+  return [pageHead(d,t('Ruhe und Nacht','Idle and night')),formOnly(part(t('Bildschirmschoner','Screensaver'),...saver),part(t('Bewegung','Movement'),...move),part(t('Nacht','Night'),...night),part(t('Bildschirm schonen','Look after the screen'),...care),likeDefault(d,mine.some(k=>d.profile?.options?.[k]!==undefined)||!!d.profile?.experience&&d.profile.experience.mode!==(base.mode||'photos'),()=>{for(const k of mine)delete d.profile.options?.[k];if(d.profile.experience)d.profile.experience={...EXPERIENCE,...structuredClone(base),actions:d.profile.experience.actions||[]}}))];
  }
  const formOnly=(...nodes)=>{const n=el(p,'div',null,'wall-setup-form is-alone');n.append(...nodes.flat().filter(Boolean));return n};
  // ---- choosing a folder by tapping instead of typing its address

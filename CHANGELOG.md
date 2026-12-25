@@ -2,6 +2,35 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.9
+
+The ninth pre-release helps you share the work: swap tasks, see full weeks early, compare shops and get every dish ready at the same time.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home and sick days, as with the last pre-releases.
+
+### New
+
+- **Swap tasks:** Ask somebody to swap a task or to take it over. The plan only changes once they agree.
+- **Full week:** Alltagshub tells you early when this week or the next one gets too full, on Sundays in your daily message, too.
+- **Shopping list:** See roughly what the shopping costs and what is already in the cart, with prices from your own receipts.
+- **Where is it cheaper?** Compares your shops and says whether one is enough or two are worth it.
+- **Everything ready together:** Say when you want to eat. Alltagshub works out what to start when and tells you in time.
+- **Recipes:** Everybody gives their own stars. The library shows the average.
+- **Wall display:** Wakes up when somebody stands in front of it and goes black when nothing moves, if you like.
+- **Wall display:** Shows only the tasks of those who are home, and single cards only when certain people are there.
+- **Wall display:** Protects the screen against burn-in.
+
+### Improved
+
+- **Tasks:** A tick shows at once, even without a connection. It is sent later with the time you tapped.
+
+### Under the hood
+
+- New tests for swaps, full weeks, prices, the cooking plan, ratings, ticks without a connection and the wall display.
+- All new texts are available in nine languages.
+
 ## 0.91.0-beta.8
 
 The eighth pre-release helps when somebody is ill, when you only have a few minutes and when you tapped the wrong thing.

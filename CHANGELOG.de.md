@@ -2,6 +2,35 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.9
+
+Die neunte Vorabversion hilft beim Aufteilen: Aufgaben tauschen, volle Wochen früh sehen, Läden vergleichen und alle Gerichte gleichzeitig fertig haben.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen Urlaub zu Hause und Krankheitstage verloren, wie bei den letzten Vorabversionen.
+
+### Neu
+
+- **Aufgaben tauschen:** Frag, ob jemand eine Aufgabe mit dir tauscht oder sie übernimmt. Erst mit der Zusage ändert sich der Plan.
+- **Volle Woche:** Alltagshub sagt früh, wenn diese oder die nächste Woche zu voll wird, sonntags auch in deiner Tagesnachricht.
+- **Einkaufsliste:** Sieh, was der Einkauf ungefähr kostet und was schon im Wagen liegt, mit Preisen aus euren eigenen Bons.
+- **Wo ist es günstiger?** Vergleicht eure Läden und sagt, ob einer reicht oder ob sich zwei lohnen.
+- **Alles gleichzeitig fertig:** Sag, wann ihr essen wollt. Alltagshub rechnet aus, womit du wann anfängst, und meldet sich rechtzeitig.
+- **Rezepte:** Jede Person gibt ihre eigenen Sterne. In der Bibliothek steht der Schnitt.
+- **Wanddisplay:** Geht an, sobald jemand davor steht, und wird auf Wunsch schwarz, wenn sich nichts bewegt.
+- **Wanddisplay:** Zeigt auf Wunsch nur Aufgaben von allen, die da sind, und einzelne Karten nur, wenn bestimmte Personen zu Hause sind.
+- **Wanddisplay:** Schützt den Bildschirm vor Einbrennen.
+
+### Verbessert
+
+- **Aufgaben:** Ein Haken ist sofort da, auch ohne Verbindung. Er wird später mit der Zeit nachgeschickt, zu der du getippt hast.
+
+### Technisches
+
+- Neue Tests für Tauschen, volle Wochen, Preise, Kochplan, Bewertungen, Haken ohne Verbindung und das Wanddisplay.
+- Alle neuen Texte gibt es in neun Sprachen.
+
 ## 0.91.0-beta.8
 
 Die achte Vorabversion hilft, wenn jemand krank ist, wenn du nur ein paar Minuten hast und wenn du dich vertippt hast.

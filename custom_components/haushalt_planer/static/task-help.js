@@ -1,8 +1,8 @@
 // Small helpers on the task pages: something that fits into a short break, why a task is with somebody,
 // how long a task really takes, and calling in sick. Plain functions, panel_de.js puts the markup in place.
-import {displayDate} from './design-system.js?v=0.91.0-beta.8';
-import {timeOff} from './homeoffice-days.js?v=0.91.0-beta.8';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.8';
+import {displayDate} from './design-system.js?v=0.91.0-beta.9';
+import {timeOff} from './homeoffice-days.js?v=0.91.0-beta.9';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.9';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const BREAKS=[15,30,60];
@@ -63,6 +63,19 @@ export function durationMarkup(p,tr){
  return `<section class="task-durations"><h2>${tr('Dauert meistens anders','Usually takes a different time')}</h2><p>${tr('Aus euren eingetragenen Zeiten. Mit der richtigen Dauer verteilt Alltagshub fairer.','From the times you recorded. With the right duration Alltagshub shares tasks out more fairly.')}</p>${rows.slice(0,3).map(x=>`<div class="care-row"><div class="care-copy"><strong data-no-i18n>${esc(x.name)}</strong><small><span>${tr('Eingetragen','Entered')}</span> <b>${x.minutes}${min}</b> · <span>${tr('Meistens','Usually')}</span> <b>${x.usual}${min}</b></small></div><div class="care-actions"><button data-action="duration-keep" data-id="${esc(x.task)}" aria-label="${tr('So lassen','Keep it')}: ${esc(x.name)}">${tr('So lassen','Keep it')}</button><button class="active" data-action="duration-take" data-id="${esc(x.task)}" aria-label="${tr('Übernehmen','Use it')}: ${esc(x.name)}">${tr('Übernehmen','Use it')}</button></div></div>`).join('')}</section>`;
 }
 
+// ---- a week that gets too full -----------------------------------------------------------------------------------------------------------
+const heavyKey=p=>'alltagshub:heavy-seen:v1:'+(p.hass?.user?.id||'');
+const heavyId=x=>x.week+'|'+x.person+'|'+Math.ceil(x.planned/30);
+function heavySeen(p){const now=p.heavySeen||[];try{const list=JSON.parse(localStorage.getItem(heavyKey(p))||'[]');return Array.isArray(list)?[...new Set([...list,...now])]:now}catch{return now}}
+/** Said once for every week, and again only when it has become clearly more. The own week first. */
+export const heavyWeeks=p=>{const seen=heavySeen(p);return (p.data.insights?.heavy||[]).filter(x=>!seen.includes(heavyId(x))).sort((a,b)=>Number(b.mine)-Number(a.mine)||a.week.localeCompare(b.week))};
+export function heavyMarkup(p,tr,onlyMine=false){
+ const rows=heavyWeeks(p).filter(x=>!onlyMine||x.mine).slice(0,3);if(!rows.length)return '';const min=' '+tr('Min.','min');
+ return `<section class="task-heavy">${rows.map(x=>{const id=esc(heavyId(x)),title=!x.person?x.next?tr('Nächste Woche fehlt noch jemand','Somebody is still missing next week'):tr('Diese Woche fehlt noch jemand','Somebody is still missing this week'):x.mine?x.next?tr('Nächste Woche wird voll für dich','Next week is getting full for you'):tr('Diese Woche ist voll für dich','This week is full for you'):x.next?tr('Nächste Woche wird voll für','Next week is getting full for'):tr('Diese Woche ist voll für','This week is full for');
+  const facts=x.person?`<span>${tr('Geplant','Planned')}</span> <b>${x.planned}${min}</b> · <span>${x.budget?tr('Vorgesehen','Intended'):tr('Sonst etwa','Usually about')}</span> <b>${x.limit}${min}</b> · <span>${tr('Am meisten','Most of it')}</span> <b data-no-i18n>${esc(displayDate(x.day))}</b>`:`<span>${tr('Aufgaben ohne freie Person','Tasks without anybody free')}</span> <b>${x.tasks}</b> · <b>${x.planned}${min}</b>`;
+  return `<div class="care-row"><div class="care-copy"><strong><span>${title}</span>${x.person&&!x.mine?` <span data-no-i18n>${esc(x.name)}</span>`:''}</strong><small>${facts}</small></div><div class="care-actions"><button data-action="heavy-ok" data-id="${id}">${tr('Verstanden','Got it')}</button><button data-action="heavy-week" data-id="${id}">${tr('Woche ansehen','View week')}</button></div></div>`}).join('')}</section>`;
+}
+
 // ---- calling in sick --------------------------------------------------------------------------------------------------------------------
 const next=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 export const sickNow=(person,day)=>(person?.sick||[]).find(x=>x.start<=day&&day<=x.end)||null;
@@ -85,10 +98,12 @@ export const wellAgain=(person,s,today)=>({action:'time_off_set',people:[person]
 
 /** Every click of this file. Returns true when it was one. */
 /** Clicks this module answers. The page asks first, so every other click stays in step. */
-export const HELP_ACTIONS=new Set(['task-break','why-task','duration-take','duration-keep','sick-over','sick-report']);
+export const HELP_ACTIONS=new Set(['task-break','why-task','duration-take','duration-keep','sick-over','sick-report','heavy-ok','heavy-week']);
 export async function helpClick(p,a,k,tr,claimable){
  const saved=async(payload,notice)=>{const before=p.data.revision;await p.mutate(payload,true);if(p.data.revision!==before&&!p.error){p.notice=notice;p.render()}};
  if(a==='task-break'){toggleBreak(p,Number(k),claimable);p.render();p.shadowRoot.querySelector('[data-action="task-break"][data-id="'+Number(k)+'"]')?.focus({preventScroll:true});return true}
+ if(a==='heavy-ok'){p.heavySeen=[...heavySeen(p).slice(-39),k];try{localStorage.setItem(heavyKey(p),JSON.stringify(p.heavySeen))}catch{}p.render();return true}
+ if(a==='heavy-week'){const week=k.slice(0,10);p.weekStart=week===p.data.week?null:week;p.selectedDay=null;p.tab='week';p.load();return true}
  if(a==='why-task'){p.whyTask=p.whyTask===k?'':k;p.render();return true}
  if(a==='duration-take'||a==='duration-keep'){
   const x=(p.data.insights?.durations||[]).find(y=>y.task===k);if(!x)return true;if(!p.data.settings_unlocked){openSetting(p,'tasks');return true}

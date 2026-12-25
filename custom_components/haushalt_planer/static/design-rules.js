@@ -1403,7 +1403,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0-beta.8 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0-beta.9 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1556,7 +1556,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0-beta.8: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0-beta.9: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2320,7 +2320,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0-beta.8: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0-beta.9: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2836,7 +2836,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0-beta.8 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0-beta.9 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -3677,6 +3677,68 @@ export const WALL_SETUP_CSS=String.raw`
 :host main .task-durations>p{margin:0 0 4px;color:var(--muted);font-size:14px}
 :host main .task-durations b{color:var(--ink);font-weight:600}
 :host main .task-sick .care-row{padding:0}
+:host main .task-swaps>h2{margin:0}
+/* Recipes: stars by person. */
+:host main .recipe-stars{display:grid;gap:4px}
+:host main .star-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+:host main .star-head>h3:not(#x#y){margin:0}
+:host main .recipe-stars .star-sum{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+:host main .star-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:48px;min-width:0}
+:host main .star-row+.star-row{border-top:1px solid var(--line)}
+:host main .star-name{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}
+:host main .star-name b{font-weight:600}
+:host main .star-buttons{display:flex}
+:host main .star-buttons>button:not(#x#y#z),:host main .star-buttons>i:not(#x#y#z){display:grid;place-items:center;width:44px;min-width:0;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--muted)}
+:host main .star-buttons.is-fixed>i:not(#x#y#z){width:28px}
+:host main .star-buttons svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linejoin:round}
+:host main .star-buttons>.is-on:not(#x#y#z){color:var(--accent)}
+:host main .star-buttons>.is-on svg{fill:currentColor}
+/* Cooking: when to start which dish. */
+:host .cook-plan[open]:not(#x#y){display:grid;gap:14px;width:min(520px,calc(100vw - 24px));align-content:start}
+:host .cook-plan h2:not(#x#y),:host .cook-plan h3:not(#x#y),:host .cook-plan p:not(#x#y),:host .cook-plan ol:not(#x#y){margin:0}
+:host .cook-plan-time input{min-height:48px;width:100%;box-sizing:border-box}
+:host .cook-plan-dishes{display:grid;gap:8px}
+:host .cook-plan-dish{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center}
+:host .cook-plan-dish input:not(#x#y){min-height:44px;margin:0;box-sizing:border-box;width:100%}
+:host .cook-plan-dish>label:not(#x#y){display:flex;align-items:center;gap:6px;margin:0;color:var(--muted);font-size:14px}
+:host .cook-plan-dish>label>input:not(#x#y#z#w){width:72px;margin:0}
+:host .cook-plan-dish>label:not(#x#y#z)>span{white-space:nowrap}
+:host .cook-plan-drop:not(#x#y#z){width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--muted);font-size:22px;box-shadow:none}
+:host .cook-plan>button:not(#x#y#z){justify-self:start;min-height:44px;margin:0}
+:host .cook-plan-result{display:grid;gap:8px;padding:14px;border-radius:14px;background:var(--soft)}
+:host .cook-plan-result ol{display:grid;gap:6px;padding:0;list-style:none}
+:host .cook-plan-result li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;min-width:0;overflow-wrap:anywhere}
+:host .cook-plan-result b{font-variant-numeric:tabular-nums}
+:host .cook-plan-result small{color:var(--muted)}
+:host .cook-plan-late{display:grid;gap:8px;justify-items:start}
+:host .cook-plan-late>button:not(#x#y#z){min-height:44px;margin:0}
+:host .cook-plan-status{color:var(--danger)}
+/* Shopping: the total below the list, like on a receipt, and the plan for one or two shops. */
+:host main .basket-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin:12px 4px 0}
+:host main .basket-line[hidden]{display:none}
+:host main .basket-text{display:grid;gap:2px;flex:1 1 140px;min-width:0}
+:host main .basket-text span{white-space:nowrap}
+:host main .basket-text>p:not(#x#y#z){display:flex;flex-wrap:wrap;gap:0 14px}
+:host main .basket-text>p:not(#x#y),:host main .basket-text>small:not(#x#y){margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+:host main .basket-text b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+:host main .basket-line>button:not(#x#y#z){min-height:44px;margin:0}
+:host .basket-plan{display:grid;gap:4px;margin:4px 0 12px}
+:host .basket-plan>h3:not(#x#y),:host .basket-plan>p:not(#x#y){margin:0}
+:host .basket-plan>p,:host .basket-plan>small{color:var(--muted);font-size:14px;line-height:1.45}
+:host .basket-plan b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+:host .basket-plan details:not(#x#y#z){margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+:host .basket-plan summary:not(#x#y){display:list-item;min-height:44px;box-sizing:border-box;padding:11px 0;font-size:15px;cursor:pointer}
+:host .basket-plan ul{display:grid;gap:4px;margin:0 0 8px;padding:0;list-style:none}
+:host .basket-plan li{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+:host main .task-heavy b{color:var(--ink);font-weight:600}
+:host main .task-heavy .care-copy{flex-basis:260px}
+:host main .task-heavy .care-row:first-child{padding-top:0}
+:host main .task-heavy .care-row:last-child{padding-bottom:0}
+:host main .task-swaps small b{color:var(--ink);font-weight:600}
+:host main .task-lost{display:grid;gap:8px;justify-items:start}
+:host main .task-lost>p,:host main .task-lost>ul{margin:0;font-size:14px}
+:host main .task-lost>ul{padding-inline-start:20px}
+:host main .task-lost>button:not(#x#y#z){min-height:44px;margin:0}
 :host main .task-help-wanted .task>.task-options:not(#x#y#z),:host main .task-help-wanted .task>.draghandle:not(#x#y#z){display:none!important}
 :host main .task-help-wanted .task>.claim-button:not(#x#y#z){flex:none;align-self:center;margin:0}
 `;

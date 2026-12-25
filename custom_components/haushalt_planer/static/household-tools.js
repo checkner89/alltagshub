@@ -1,8 +1,9 @@
-import {monthFirst} from './units.js?v=0.91.0-beta.8';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.91.0-beta.8';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.91.0-beta.8';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0-beta.8';
-import {photoUpload,readPhoto} from './photo-text.js?v=0.91.0-beta.8';
+import {basketPlan} from './basket.js?v=0.91.0-beta.9';
+import {monthFirst} from './units.js?v=0.91.0-beta.9';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.91.0-beta.9';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.91.0-beta.9';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0-beta.9';
+import {photoUpload,readPhoto} from './photo-text.js?v=0.91.0-beta.9';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -283,6 +284,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const first=d.prices[0];
   node(body,'h3',t('Geschätzte Summe','Estimated total')+' · '+money(first.total));
   node(body,'small',t('Offene Positionen ohne Preis','Unpriced open items')+' · '+first.unknown+' / '+first.items.length);
+  basketPlan(panel,t,d.basket,body);
   const comparison=group(t('Preise vergleichen','Compare prices'),0);
   node(comparison,'small',t('Katalog je Profilliste und zuletzt bestätigte Bonpreise. Nur gleiche Artikel und kompatible Einheiten.','Catalogue by store list and latest confirmed receipt prices. Only matching items and compatible units.'));
   for(const entry of d.prices){

@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.8-115e55" alt="Version 0.91.0-beta.8">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.9-115e55" alt="Version 0.91.0-beta.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-de.jpg" width="100%" alt="Startseite mit Aufgaben, Terminen, Essen und Einkauf"></p>
 
-**Heute.** Die Startseite fasst den Tag in einer Zeile zusammen: offene Aufgaben, Termine und was es zum Abendessen gibt. Darunter hakst du deine Aufgaben direkt ab und siehst, was in der Küche noch fehlt. Jede Person sieht zuerst ihre eigenen Aufgaben. Auf Wunsch zeigt „Morgen im Blick“ abends Termine, Abendessen und was dafür noch fehlt, und ein Tipp plant alles. Wiederkehrendes wird fair verteilt, auf Wunsch mit Rotation, Vertretung und freiwilligem Aufgabenpool.
+**Heute.** Die Startseite fasst den Tag in einer Zeile zusammen: offene Aufgaben, Termine und was es zum Abendessen gibt. Darunter hakst du deine Aufgaben direkt ab und siehst, was in der Küche noch fehlt. Jede Person sieht zuerst ihre eigenen Aufgaben. Auf Wunsch zeigt „Morgen im Blick“ abends Termine, Abendessen und was dafür noch fehlt, und ein Tipp plant alles. Wiederkehrendes wird fair verteilt, auf Wunsch mit Rotation, Vertretung und freiwilligem Aufgabenpool. Passt dir etwas nicht, frag jemanden zum Tauschen.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-de.jpg" width="100%" alt="Drei Smartphones mit Einrichtungsassistent, ersten Schritten und kurzer Seitenhilfe"></p>
 
@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Zwei Wanddisplays: Aufgaben pro Person und ein Kalender mit eigenem Hintergrundbild"></p>
 
-**Wanddisplay.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Für jedes Tablet wählst du eine Vorlage, etwa für die Küche oder das Kinderzimmer, und öffnest sie dort per QR-Code. Morgens zeigt es auf Wunsch andere Karten als abends. Schaut niemand hin, wird es zum Fotorahmen. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
+**Wanddisplay.** Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Für jedes Tablet wählst du eine Vorlage, etwa für die Küche oder das Kinderzimmer, und öffnest sie dort per QR-Code. Morgens zeigt es auf Wunsch andere Karten als abends. Schaut niemand hin, wird es zum Fotorahmen, und mit einem Bewegungsmelder geht es an, sobald jemand davor steht. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-room-de.jpg" width="100%" alt="Zwei Tablets am Bett: eine dunkle Aufsteh-Uhr für ein Kind und eine Tagesanzeige in großer Schrift für Großeltern"></p>
 
@@ -56,7 +56,7 @@ https://github.com/user-attachments/assets/dc5cc8f1-e4e6-4798-9a1e-cfef6e0ba780
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-de.jpg" width="100%" alt="Einkaufsliste am Laptop und im Einkaufsmodus auf dem Smartphone"></p>
 
-**Einkauf.** Eine Liste für den ganzen Haushalt, mit einem Abschnitt je Supermarkt und eigener Reihenfolge der Gänge. Tippe auf den Griff eines Artikels oder ziehe ihn, um ihn in einen anderen Markt zu verschieben. Der Einkaufsmodus zeigt große Zeilen, startet direkt von der Startseite und funktioniert auch ohne WLAN. Du scannst Barcodes, fotografierst den Kassenbon und aktualisierst die Vorräte in einem Schritt. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern. Ein Gastkonto lässt sich auf eine einzelne Liste beschränken.
+**Einkauf.** Eine Liste für den ganzen Haushalt, mit einem Abschnitt je Supermarkt und eigener Reihenfolge der Gänge. Tippe auf den Griff eines Artikels oder ziehe ihn, um ihn in einen anderen Markt zu verschieben. Der Einkaufsmodus zeigt große Zeilen, startet direkt von der Startseite und funktioniert auch ohne WLAN. Du scannst Barcodes, fotografierst den Kassenbon und aktualisierst die Vorräte in einem Schritt. Aus euren Bons weiß Alltagshub, was der Einkauf etwa kostet und in welchem Laden er günstiger ist. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern. Ein Gastkonto lässt sich auf eine einzelne Liste beschränken.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-prices-de.jpg" width="100%" alt="Drei Handys mit einem gescannten Kassenbon, dem Preisverlauf von Butter und den Ausgaben pro Monat"></p>
 

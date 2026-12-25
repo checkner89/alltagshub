@@ -1,4 +1,4 @@
-from datetime import date,timedelta
+from datetime import date,datetime,timedelta
 from calendar import monthrange
 from copy import deepcopy
 from uuid import uuid4
@@ -207,12 +207,12 @@ def clean_wall_options(value):
         return x
     out={}
     for key,v in value.items():
-        if key in ('night','devices_tap','rest_first'):
+        if key in ('night','devices_tap','rest_first','home_only','burn_in'):
             if type(v) is not bool: raise ValueError('Ungültige Einstellungen.')
             out[key]=v
         elif key in ('night_from','night_to'): out[key]=clock(v)
-        elif key in ('night_dim','photo_seconds','clock_size','idle'):
-            lo,hi={'night_dim':(0,90),'photo_seconds':(5,3600),'clock_size':(50,200),'idle':(0,240)}[key]
+        elif key in ('night_dim','photo_seconds','clock_size','idle','motion_dark'):
+            lo,hi={'motion_dark':(0,240),'night_dim':(0,90),'photo_seconds':(5,3600),'clock_size':(50,200),'idle':(0,240)}[key]
             if type(v) is not int or not lo<=v<=hi: raise ValueError('Ungültiger Anzeigewert.')
             out[key]=v
         elif key in ('done_tasks','timetable_range'):
@@ -238,6 +238,15 @@ def clean_wall_options(value):
         elif key=='devices':
             if not isinstance(v,list) or len(v)>16 or any(not isinstance(x,str) or not WALL_DEVICES.fullmatch(x) for x in v) or len(set(v))!=len(v): raise ValueError('Ungültige Geräteauswahl.')
             out[key]=list(v)
+        elif key=='motion':
+            if not isinstance(v,list) or len(v)>4 or any(not isinstance(x,str) or not re.fullmatch(r'binary_sensor\.[a-z0-9_]{1,150}',x) for x in v) or len(set(v))!=len(v): raise ValueError('Ungültige Geräteauswahl.')
+            out[key]=list(v)
+        elif key=='home_cards':
+            # Which card needs whom at home. A card without people has no rule.
+            if not isinstance(v,dict) or set(v)-{'tasks',*WALL_WIDGETS}: raise ValueError('Ungültige Einstellungen.')
+            for who in v.values():
+                if not isinstance(who,list) or len(who)>20 or any(not isinstance(x,str) or not re.fullmatch(r'person\.[a-z0-9_]{1,150}',x) for x in who) or len(set(who))!=len(who): raise ValueError('Ungültige Einstellungen.')
+            out[key]={k:list(who) for k,who in v.items() if who}
         elif key=='parts':
             if not isinstance(v,dict) or set(v)-set(WALL_PARTS): raise ValueError('Ungültige Tageszeit.')
             rows={}
@@ -444,6 +453,22 @@ def clean_proof(value):
         raise ValueError('Foto als Nachweis ist ungültig.') from err
     return base64.b64encode(out.getvalue()).decode('ascii')
 
+def task_conflict(data,payload):
+    """A tick from a device that was offline: does it still meet the state it was made for?"""
+    if 'offline_base' not in payload: return False
+    base=payload['offline_base']
+    if not isinstance(base,dict) or set(base)!={'done'} or type(base['done']) is not bool or type(payload.get('done')) is not bool: raise ValueError('Invalid offline baseline')
+    row=next((r for rows in data.get('weeks',{}).values() for r in rows if r['id']==payload.get('id')),None)
+    return row is None or bool(row.get('done')) not in (base['done'],payload['done'])
+
+def ticked_at(value,now):
+    """When a task was really ticked. The clock of a device only counts for the last week and never for the future."""
+    if value is None: return now
+    if not isinstance(value,str) or len(value)>40: raise ValueError('Invalid time')
+    at=datetime.fromisoformat(value.replace('Z','+00:00'))
+    if at.tzinfo is None: raise ValueError('Invalid time')
+    return at.astimezone(now.tzinfo) if now-timedelta(days=7)<at<now else now
+
 def complete_checked(data,row,done,now,actor=None,proof=None):
     task=next((x for x in data.get('tasks',[]) if x['id']==row.get('task')), {})
     if row.get('review_pending'):
@@ -606,6 +631,13 @@ def tomorrow_message(data,today,person_id,lang):
     if own: lines.append(tx(lang,'Deine Aufgaben','Your tasks')+': '+names(own))
     return '\n'.join(lines)
 
+def full_week(data,today,person_id,lang):
+    """On Sunday: a word of warning while there is still time to hand something over."""
+    if today.weekday()!=6: return ''
+    from .insights import heavy_weeks
+    found=next((x for x in heavy_weeks(data,today,generate(data,monday(today)+timedelta(weeks=1))) if x['next'] and x['person']==person_id),None)
+    return tx(lang,'Nächste Woche wird voll für dich: {n} Min. Aufgaben','Next week is getting full for you: {n} min of tasks').format(n=found['planned']) if found else ''
+
 def reminder_jobs(data,today,clock,language='de',presence=None):
     """Pure selection; caller persists daily deduplication before dispatch."""
     if preferences(data)['vacation_mode'] or on_vacation(data,today): return []
@@ -633,7 +665,7 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
         extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
         if extra and clock==cfg['time']:
             key=person['id']+':daily'
-            message=reminder_summary(data,cfg,today,own,lang,clock)
+            message='\n'.join(filter(None,[full_week(data,today,person['id'],lang),reminder_summary(data,cfg,today,own,lang,clock)]))
             if cfg['gamification'] and preferences(data)['challenges_enabled'] and preferences(data)['progress_mode']!='minimal':
                 from .challenges import challenge_summary
                 progress=challenge_summary(data,today,person['id'])

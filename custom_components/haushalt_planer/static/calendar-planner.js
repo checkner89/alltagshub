@@ -1,11 +1,11 @@
 // The planning surface shares the native calendar selection; content stays in memory.
-import {micInField,fillAppointment} from './dictation.js?v=0.91.0-beta.8';
-import {uiLanguage} from './i18n.js?v=0.91.0-beta.8';
-import {photoText,photoUpload} from './photo-text.js?v=0.91.0-beta.8';
-import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.91.0-beta.8';
-import {isSchool,openSchool,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.8';
-import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.91.0-beta.8';
-import {eventAgendaDays,eventBars,barRows,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.91.0-beta.8';
+import {micInField,fillAppointment} from './dictation.js?v=0.91.0-beta.9';
+import {uiLanguage} from './i18n.js?v=0.91.0-beta.9';
+import {photoText,photoUpload} from './photo-text.js?v=0.91.0-beta.9';
+import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.91.0-beta.9';
+import {isSchool,openSchool,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.9';
+import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.91.0-beta.9';
+import {eventAgendaDays,eventBars,barRows,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.91.0-beta.9';
 const records=new WeakMap(), DATE=/^\d{4}-\d{2}-\d{2}$/, TTL=5*60*1000;
 const dayAt=(d,n)=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+n);return a.toISOString().slice(0,10)};
 const monthStart=d=>d.slice(0,7)+'-01';

@@ -1,5 +1,8 @@
-import {sendFirst} from './early-data.js?v=0.91.0-beta.8';
-import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.91.0-beta.8';
+import {sendFirst} from './early-data.js?v=0.91.0-beta.9';
+import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.91.0-beta.9';
+import {TaskOutbox,taskScope,instantTick} from './task-outbox.js?v=0.91.0-beta.9';
+// What this device may keep and send later. Each kind has its own queue, so one never holds up the other.
+const BOXES={shopping:[ShoppingOutbox,shoppingScope,['shopping_add','shopping_toggle']],tasks:[TaskOutbox,taskScope,['toggle']]},KINDS=Object.keys(BOXES);
 // An injected adapter is a transport seam, not an authorization boundary.
 export class HAPlatformAdapter {
     constructor(panel){this.panel=panel;}
@@ -39,7 +42,7 @@ export function effectiveModules(status,local={}){
 export class PlatformClient {
     constructor(panel,adapter=new HAPlatformAdapter(panel)) {
         this.panel=panel; this.adapter=adapter; this.pending=new Map(); this.pendingScope=null; this.generation=0; this.unsubscribe=null;
-        this.connection=null; this.subscriptionScope=null; this.starting=false; this.dirty=false; this.timer=null;
+        this.connection=null; this.boxes={}; this.subscriptionScope=null; this.starting=false; this.dirty=false; this.timer=null;
         this.status='polling'; this.recoveryEpoch=0; this.away=0; this.seen=0; this.wake=null; this.calm=null; this.clock=0; this.confirmed=[]; this.drainAt=0; this.failures=0; this.retry=null; this.late=null; this.lateShown=false; this.online=()=>this.reconnect(); this.offline=()=>this.setStatus('offline');
     }
     async request(type,payload,offlineMessage) {
@@ -50,11 +53,11 @@ export class PlatformClient {
         if(type==='change'&&payload?.action==='shopping_toggle'&&this.isOnline()){
             const shown=this.toggleShopping(payload);
             if(shown)return shown;
-        }else if(type==='change'&&this.pendingCount()&&payload?.action?.startsWith('shopping_')&&this.isOnline()){
+        }else if(type==='change'&&this.pendingCount('shopping')&&payload?.action?.startsWith('shopping_')&&this.isOnline()){
             await this.drain();
-            const queued=this.pendingCount()&&payload.action==='shopping_add'&&this.enqueue(payload);
+            const queued=this.pendingCount('shopping')&&payload.action==='shopping_add'&&this.enqueue(payload);
             if(queued)return queued;
-            if(this.pendingCount())throw Error(this.queueMessage('Bitte zuerst die Synchronisierung abwarten.','Wait for the pending changes to sync.'));
+            if(this.pendingCount('shopping'))throw Error(this.queueMessage('Bitte zuerst die Synchronisierung abwarten.','Wait for the pending changes to sync.'));
         }
         if(!this.isOnline()){this.setStatus('offline');const queued=type==='change'&&this.enqueue(payload);if(queued)return queued;throw Object.assign(Error(offlineMessage||'Offline. Request not sent.'),{code:'offline'});}
         const scope=this.requestScope(),token=p.token||'',began=this.clock;
@@ -66,11 +69,10 @@ export class PlatformClient {
             if(!current())throw Error('Stale session');
             if(result?.access&&p.data?.access&&p.accessChanged(p.data.access,result.access)){const session=p.accessSession;p.accessPurge(result.access);p.accessSession=session;p.accessGate=null;}
             this.settle(mutation.key,null,mutation.payload?.request_id);
-            if(result?.access&&Array.isArray(result.shopping)&&this.currentOutbox()){
-                // An answer that was on its way before a tap must not undo it on the screen.
-                return this.outbox.project(result,this.confirmed.filter(x=>x.at>began));
-            }
-            return result;
+            if(!result?.access)return result;
+            // An answer that was on its way before a tap must not undo it on the screen.
+            const later=this.confirmed.filter(x=>x.at>began).map(x=>({...x,at:x.time}));
+            return KINDS.reduce((data,kind)=>Array.isArray(data[kind==='tasks'?'rows':'shopping'])&&this.currentOutbox(kind)?.project(data,later)||data,result);
         }catch(e){
             // A response from a previous user/permission epoch must not settle a new session's retry or purge its data.
             if(current()){
@@ -99,11 +101,9 @@ export class PlatformClient {
         if(!p.isConnected||p.demoActive||!p.data?.access||p.accessGate)return;
         if(this.subscriptionScope!==null&&this.subscriptionScope!==this.requestScope())this.stop();
         if(!this.draining){
-            const box=this.restore();
-            if(box?.rows.length){
-                p.data=box.project(p.data);
-                if(this.isOnline()&&Date.now()>=this.drainAt)void this.drain();
-            }
+            const waiting=KINDS.map(kind=>this.restore(kind)).filter(box=>box?.rows.length);
+            for(const box of waiting)p.data=box.project(p.data);
+            if(waiting.length&&this.isOnline()&&Date.now()>=this.drainAt)void this.drain();
         }
         if(!conn?.subscribeMessage)return;
         if(globalThis.navigator?.onLine===false||conn.connected===false){this.setStatus('offline');return;}
@@ -130,7 +130,7 @@ export class PlatformClient {
         this.connection?.removeEventListener?.('ready',this.online);
         this.connection?.removeEventListener?.('disconnected',this.offline);
         clearTimeout(this.wake);this.away=0;this.calm=null;globalThis.removeEventListener?.('online',this.online);globalThis.removeEventListener?.('offline',this.offline);
-        this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear){this.pending.clear();this.pendingScope=null;this.outbox=null;this.queueScope=null;this.confirmed=[];}clearTimeout(this.retry);clearTimeout(this.late);this.setStatus('polling');
+        this.connection=null;this.subscriptionScope=null;this.dirty=false;if(clear){this.pending.clear();this.pendingScope=null;this.boxes={};this.confirmed=[];}clearTimeout(this.retry);clearTimeout(this.late);this.setStatus('polling');
     }
     reconnect() {
         const p=this.panel,conn=this.adapter.connection?.();
@@ -174,30 +174,33 @@ export class PlatformClient {
         this.dirty=false;p.load(true);
     }
     queueMessage(de,en){return String(this.panel.hass?.locale?.language||this.panel.hass?.language||'en').startsWith('de')?de:en;}
-    currentOutbox(){
-        return this.outbox&&this.queueScope===this.requestScope()&&this.outbox.scope===shoppingScope(this.panel)?this.outbox:null;
+    get outbox(){return this.boxes.shopping?.box||null;}
+    currentOutbox(kind='shopping'){
+        const kept=this.boxes[kind];
+        return kept&&kept.scope===this.requestScope()&&kept.box.scope===BOXES[kind][1](this.panel)?kept.box:null;
     }
-    restore(){
-        const key=shoppingScope(this.panel);
-        if(!key){this.outbox=null;return null;}
-        if(!this.currentOutbox()){
-            this.outbox=new ShoppingOutbox(this.panel,key);
-            this.queueScope=this.requestScope();
-        }else this.outbox.read();
-        return this.outbox;
+    restore(kind='shopping'){
+        const [Box,scopeOf]=BOXES[kind],key=scopeOf(this.panel);
+        if(!key){delete this.boxes[kind];return null;}
+        if(!this.currentOutbox(kind))this.boxes[kind]={box:new Box(this.panel,key),scope:this.requestScope()};
+        else this.boxes[kind].box.read();
+        return this.boxes[kind].box;
     }
     enqueue(payload){
-        if(!['shopping_add','shopping_toggle'].includes(payload?.action)||!globalThis.crypto?.getRandomValues)return null;
-        const box=this.restore();
+        const kind=KINDS.find(x=>BOXES[x][2].includes(payload?.action));
+        if(!kind||!globalThis.crypto?.getRandomValues||kind==='tasks'&&!instantTick(this.panel.data,payload))return null;
+        const box=this.restore(kind);
         if(!box)return null;
         const data=box.enqueue(payload);
         if(!data)throw Error(this.queueMessage('Offline nicht gespeichert. Speicherplatz, Artikel und Warteschlange prüfen.','Not saved offline. Check storage space, item and pending changes.'));
         return data;
     }
     /** Shows a tick at once and sends it in the background. Null when this device cannot keep it safe. */
-    toggleShopping(payload){
+    toggleShopping(payload){return this.tick({...payload,action:'shopping_toggle'});}
+    toggleTask(payload){return this.tick({...payload,action:'toggle'});}
+    tick(payload){
         let data=null;
-        try{data=this.enqueue({...payload,action:'shopping_toggle'});}catch{return null;}
+        try{data=this.enqueue(payload);}catch{return null;}
         if(data&&this.isOnline()){
             this.watchLate();
             // After a failed attempt the retry decides when to try again.
@@ -214,16 +217,17 @@ export class PlatformClient {
         this.late?.unref?.();
     }
     redraw(){const p=this.panel;if(p.isConnected!==false&&!p.hasActiveEditor?.()&&!p.activeDialog)p.render?.();}
-    pendingCount(){return this.currentOutbox()?.rows.length||0;}
-    rejectedCount(){return this.currentOutbox()?.rejected.length||0;}
-    dismissRejected(){
-        const box=this.currentOutbox();
+    sum(kind,part){return (kind?[kind]:KINDS).reduce((n,x)=>n+(this.currentOutbox(x)?.[part].length||0),0);}
+    pendingCount(kind){return this.sum(kind,'rows');}
+    rejectedCount(kind){return this.sum(kind,'rejected');}
+    dismissRejected(kind='shopping'){
+        const box=this.currentOutbox(kind);
         for(const row of box?.rejected||[])box.write(row,true);
     }
     /** Sends what waits, in order. `calm` leaves the refresh for the moment when nobody taps any more. */
     drain(calm=false){
         if(!this.draining){
-            if(!this.currentOutbox()?.rows.length||!this.isOnline())return Promise.resolve();
+            if(!this.pendingCount()||!this.isOnline())return Promise.resolve();
             this.draining=this.sendPending(calm).then(emptied=>{
                 this.draining=null;
                 // A tap during the refresh at the end came too late for the round before.
@@ -240,14 +244,16 @@ export class PlatformClient {
         finally{clearTimeout(timer);}
     }
     async sendPending(calm){
-        const p=this.panel,box=this.currentOutbox();
-        const current=()=>this.currentOutbox()===box;
-        let changed=false,sessionExpired=false,anyRejected=false,failed=false,emptied=false;
-        const send=async()=>{
+        const p=this.panel,scope=this.requestScope(),same=()=>scope===this.requestScope();
+        const boxes=KINDS.map(kind=>[kind,this.currentOutbox(kind)]).filter(([,box])=>box?.rows.length);
+        let changed=false,sessionExpired=false,anyRejected=false,failed=false,emptied=true;
+        const send=async(kind,box)=>{
+            const current=()=>this.currentOutbox(kind)===box;
+            let done=false;
             while(current()&&this.isOnline()){
                 box.read();
                 const row=box.rows[0];
-                if(!row){emptied=true;break;}
+                if(!row){done=true;break;}
                 box.mark(row);
                 let rejected=false;
                 try{
@@ -259,24 +265,28 @@ export class PlatformClient {
                     rejected=anyRejected=true;
                 }
                 if(!current()||!box.settle(row,rejected))break;
-                if(!rejected&&row.payload.action==='shopping_toggle')this.confirmed=[...this.confirmed.slice(-99),{payload:row.payload,at:++this.clock}];
+                if(!rejected&&row.payload.action!=='shopping_add')this.confirmed=[...this.confirmed.slice(-99),{payload:row.payload,at:++this.clock,time:row.at}];
                 changed=true;
             }
+            if(!done)emptied=false;
         };
         try{
             const locks=globalThis.navigator?.locks;
-            if(locks)await locks.request(box.scope,send);
-            else await send();
+            for(const [kind,box] of boxes){
+                if(failed||sessionExpired){emptied=false;break;}
+                if(locks)await locks.request(box.scope,()=>send(kind,box));
+                else await send(kind,box);
+            }
         }finally{
             this.failures=failed?this.failures+1:0;
             this.drainAt=failed?Date.now()+Math.min(60000,2000*2**this.failures):0;
             clearTimeout(this.retry);
             if(failed){this.retry=setTimeout(()=>{this.drainAt=0;void this.drain(true);},this.drainAt-Date.now());this.retry?.unref?.();}
             try{
-                if(current()&&sessionExpired){
+                if(same()&&sessionExpired){
                     p.accessPurge({role:'member',managed:true});await p.accessGateRefresh();
-                }else if(current()&&(changed||!box.rows.length)){
-                    if(!box.rows.length){
+                }else if(same()&&(changed||!this.pendingCount())){
+                    if(!this.pendingCount()){
                         clearTimeout(this.late);
                         if(this.lateShown){this.lateShown=false;this.redraw();}
                     }

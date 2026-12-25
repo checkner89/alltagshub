@@ -1,14 +1,15 @@
 // Pages that the first screen does not need. Name, menu entry and switch are there from the start; the page itself
 // is fetched in a quiet moment after the start, or at once when somebody opens it. Areas nobody uses are never fetched.
-import {installOwnPage} from './own-page.js?v=0.91.0-beta.8';
-import {timetableChild,timetableOn} from './timetable-card.js?v=0.91.0-beta.8';
-import {leashNote,petChild,petsOn} from './pets-card.js?v=0.91.0-beta.8';
-import {loadGroceries} from './experience-ui.js?v=0.91.0-beta.8';
+import {installOwnPage} from './own-page.js?v=0.91.0-beta.9';
+import {timetableChild,timetableOn} from './timetable-card.js?v=0.91.0-beta.9';
+import {swapChild} from './task-swap.js?v=0.91.0-beta.9';
+import {leashNote,petChild,petsOn} from './pets-card.js?v=0.91.0-beta.9';
+import {loadGroceries} from './experience-ui.js?v=0.91.0-beta.9';
 // Many browsers remember that an address failed and never ask for it again, so every new try has an address of its own.
 const LOAD={
- timetable:again=>import('./timetable-ui.js?v=0.91.0-beta.8'+again),
- pets:again=>import('./pets-ui.js?v=0.91.0-beta.8'+again),
- homeoffice:again=>import('./homeoffice-ui.js?v=0.91.0-beta.8'+again)
+ timetable:again=>import('./timetable-ui.js?v=0.91.0-beta.9'+again),
+ pets:again=>import('./pets-ui.js?v=0.91.0-beta.9'+again),
+ homeoffice:again=>import('./homeoffice-ui.js?v=0.91.0-beta.9'+again)
 };
 const QUIET=1800,installed=new WeakSet(),quiet=new WeakSet(),ready={},coming={},failed={};
 export function loadPage(id){return coming[id]??=LOAD[id](failed[id]?'&again='+failed[id]:'').then(m=>ready[id]=m.page).catch(e=>{delete coming[id];failed[id]=(failed[id]||0)+1;throw e})}
@@ -32,7 +33,7 @@ function fetchQuietly(p){
 export function installLaterPages(Panel,lang){
  if(installed.has(Panel))return;installed.add(Panel);const t=(de,en)=>lang==='de'?de:en;
  const add=(id,name,group,watch)=>installOwnPage(Panel,lang,{id,pref:id+'_enabled',label:name,setting:name,group,...later(id,t(...name),t),watch});
- add('timetable',['Stundenplan','Timetable'],['family','household','home'],p=>{if(timetableOn(p))timetableChild(p,t)});
+ add('timetable',['Stundenplan','Timetable'],['family','household','home'],p=>{if(timetableOn(p))timetableChild(p,t);swapChild(p,t)});
  // Days at home and time off have one place. The person cards in the settings only lead there.
  Panel.prototype.homeofficeLink=function(){return this.data?.preferences?.homeoffice_enabled===true?`<div class="ho-link"><h3>${t('Homeoffice & Urlaub','Home office & time off').replace('&','&amp;')}</h3><small>${t('Homeoffice-Tage und Urlaub trägst du auf einer eigenen Seite ein.','Days at home and time off are entered on a page of their own.')}</small><button type="button" data-action="homeoffice">${t('Homeoffice und Urlaub öffnen','Open home office and time off')}</button></div>`:`<small>${t('Homeoffice-Tage und freie Tage zu Hause trägst du ein, sobald du unter „Module“ das Homeoffice einschaltest.','To enter days at home and days off, switch on Home office under "Modules".')}</small>`};
  add('homeoffice',['Homeoffice & Urlaub','Home office & time off'],['home','household']);

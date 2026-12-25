@@ -1,18 +1,18 @@
 // Who works from home on which day: the usual days, a new choice every week and single weeks that differ.
 // Time off is entered here too: at home (no work, tasks go on) or away (nothing is planned for the person).
 // Everybody taps their own days, administrators those of others as well. The server plans with it and checks every change.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.8';
-import {paintAvatar} from './person-photo.js?v=0.91.0-beta.8';
-import {displayDate} from './design-system.js?v=0.91.0-beta.8';
-import {uiLanguage} from './i18n.js?v=0.91.0-beta.8';
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.8';
-import {scopeOf} from './own-page.js?v=0.91.0-beta.8';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.8';
-import {fields,foot,hint,label,problem,row,section} from './page-kit.js?v=0.91.0-beta.8';
-import {isoWeek,monday,plus} from './timetable-days.js?v=0.91.0-beta.8';
-import {canPrefer,homeDays,timeOff,usesHome as uses} from './homeoffice-days.js?v=0.91.0-beta.8';
-import {wellAgain} from './task-help.js?v=0.91.0-beta.8';
-import {dateOf,dayLabel,own,planSend} from './timetable-card.js?v=0.91.0-beta.8';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.9';
+import {paintAvatar} from './person-photo.js?v=0.91.0-beta.9';
+import {displayDate} from './design-system.js?v=0.91.0-beta.9';
+import {uiLanguage} from './i18n.js?v=0.91.0-beta.9';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.9';
+import {scopeOf} from './own-page.js?v=0.91.0-beta.9';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.9';
+import {fields,foot,hint,label,problem,row,section} from './page-kit.js?v=0.91.0-beta.9';
+import {isoWeek,monday,plus} from './timetable-days.js?v=0.91.0-beta.9';
+import {canPrefer,homeDays,timeOff,usesHome as uses} from './homeoffice-days.js?v=0.91.0-beta.9';
+import {wellAgain} from './task-help.js?v=0.91.0-beta.9';
+import {dateOf,dayLabel,own,planSend} from './timetable-card.js?v=0.91.0-beta.9';
 
 const records=new WeakMap(),VIEW='homeoffice-view',WEEK=[0,1,2,3,4,5,6],AHEAD=26;
 const record=p=>{let r=records.get(p);if(!r||r.scope!==scopeOf(p)){r={scope:scopeOf(p),week:'',screen:'',form:null,dirty:false,error:'',taps:new Map(),timer:0,extra:''};records.set(p,r)}return r};

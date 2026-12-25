@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.8-115e55" alt="Version 0.91.0-beta.8">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.9-115e55" alt="Version 0.91.0-beta.9">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="100%" alt="Today page with tasks, appointments, meals and shopping"></p>
 
-**Today.** The start page sums up your day in one line: open tasks, appointments and what is for dinner. Tick off your chores right there and see what is still missing in the kitchen. Everyone sees their own tasks first. If you like, "Tomorrow at a glance" shows in the evening appointments, dinner and what is still missing, and one tap plans it all. Recurring chores are shared fairly, with rotations, substitutes and a voluntary task pool if you like.
+**Today.** The start page sums up your day in one line: open tasks, appointments and what is for dinner. Tick off your chores right there and see what is still missing in the kitchen. Everyone sees their own tasks first. If you like, "Tomorrow at a glance" shows in the evening appointments, dinner and what is still missing, and one tap plans it all. Recurring chores are shared fairly, with rotations, substitutes and a voluntary task pool if you like. If something does not suit you, ask somebody to swap.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-en.jpg" width="100%" alt="Three phones with the setup assistant, the first steps and the short page help"></p>
 
@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Two wall displays: chores per person and a calendar with an own background picture"></p>
 
-**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. For every tablet you choose a template, such as kitchen or children's room, and open it there with a QR code. It can show other cards in the morning than in the evening. When nobody is looking, it turns into a photo frame. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
+**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. For every tablet you choose a template, such as kitchen or children's room, and open it there with a QR code. It can show other cards in the morning than in the evening. When nobody is looking, it turns into a photo frame, and with a motion sensor it wakes up as soon as somebody stands in front of it. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-room-en.jpg" width="100%" alt="Two tablets by the bed: a dark wake-up clock for a child and a day display in large type for grandparents"></p>
 
@@ -56,7 +56,7 @@ https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="100%" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
 
-**Shopping.** One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Scan barcodes, take a photo of the receipt and update the pantry in one step. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
+**Shopping.** One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Scan barcodes, take a photo of the receipt and update the pantry in one step. From your receipts Alltagshub knows roughly what the shopping costs and which store is cheaper. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-prices-en.jpg" width="100%" alt="Three phones with a scanned receipt, the price of butter over time and spending per month"></p>
 
