@@ -2,8 +2,8 @@
 // guided routine mode that shows one step at a time. Both only reuse the
 // existing child actions (checklist_toggle, toggle); nothing new is stored on
 // the server. The picture setting is kept per device and account.
-import {childTaskIcon} from './experience-ui.js?v=0.91.0-beta.1';
-import {readKids,writeKids} from './kids-themes.js?v=0.91.0-beta.1';
+import {childTaskIcon} from './experience-ui.js?v=0.91.0-beta.2';
+import {readKids,writeKids} from './kids-themes.js?v=0.91.0-beta.2';
 const installed=new WeakSet();
 const routines=new WeakMap();
 

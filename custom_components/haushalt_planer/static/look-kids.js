@@ -1,6 +1,6 @@
 // The child view in the new look: one drawn scene, one task that counts right now, the rest below it.
-import {KIDS_THEMES} from './kids-themes.js?v=0.91.0-beta.1';
-import {litWindows} from './look-pages.js?v=0.91.0-beta.1';
+import {KIDS_THEMES} from './kids-themes.js?v=0.91.0-beta.2';
+import {litWindows} from './look-pages.js?v=0.91.0-beta.2';
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 // Sky, far hill, near ground, tree and house of each design.
 const SCENE={
@@ -70,7 +70,7 @@ export const KIDS_LOOK_CSS=`
 ${K}${W}{background:var(--kid-paper,var(--surface))!important;padding-top:0!important;border-radius:0!important}
 ${K} button.active${W}{border-radius:16px!important}
 ${K} :is(.head,.ah-tour-entry-actions,.pet-leash) button:not(.active,.ah-tour-quiet)${W}{border:0!important;border-radius:16px!important;background:color-mix(in srgb,var(--kid-ink) 8%,transparent)!important}
-${K} .child-hero${W}{display:block!important;position:relative;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0 calc(var(--look-gutter,12px)*-1)!important;overflow:visible}
+${K} .child-hero${W}{display:block!important;position:relative;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;width:auto!important;max-width:none!important;margin:0 calc(var(--look-g)*-1)!important;overflow:visible}
 ${K} .child-hero:not(.look-scene)${W}{padding:8px 16px!important}
 ${K} .look-scene .kid-scene${W}{position:static!important;display:block!important;width:100%!important;height:min(300px,72vw)!important;margin:0!important;opacity:1!important;overflow:hidden;mask:none!important;-webkit-mask:none!important}
 ${K} .look-scene .kid-scene svg${W}{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;mask-image:none!important;-webkit-mask-image:none!important}
@@ -111,11 +111,17 @@ ${K} .look-then${W}{margin:14px 0 4px!important;font-size:17px!important;font-we
 ${K} :is(.child-task-card,.access-routine-step) button:not(.kid-say)${W}{border-radius:16px!important;background:var(--kid-a)!important;color:#fff!important;box-shadow:none!important;border:0!important}
 ${K} .child-task-card[data-completed=true]>button${W}{background:none!important;color:var(--kid-ink)!important}
 ${K} .look-now>button[data-action="access-task-toggle"]${W}{min-height:60px;font-size:20px!important;grid-column:1/-1;width:100%}
+${K} .child-tasks${W}{background:none!important;border:0!important}
+${K} .look-now>button:not([data-action],.kid-say)${W}{justify-self:start!important;padding-inline:0!important}
+${K} .child-hero:not(.look-scene) .look-kid-status${W}{padding-inline:0!important}
+${K} .child-hero:not(.look-scene) .child-greeting p${W}{max-width:none}
+${K} .child-task-card[data-completed=true]>button${W}{justify-self:start!important;padding-inline:0!important}
 ${K} .child-task-card>button:not([data-action],.kid-say)${W}{background:none!important;color:var(--kid-strong)!important;min-height:44px}
 ${K} .child-task-card:not(.look-now) :is(button)${W}{min-height:44px;font-size:16px!important}
 ${K} .access-routine-step${W}{background:none!important;border:0!important;padding:8px 0!important}
 ${K} .kid-tools${W}{display:flex;flex-wrap:wrap;gap:4px 20px;padding:12px 0 20px!important;margin:0!important;border-top:2px solid color-mix(in srgb,var(--kid-ink) 12%,transparent)}
 ${K} .kid-tools button${W}{padding:0!important;border:0!important;background:none!important;color:var(--kid-strong)!important;font-weight:750!important;min-height:44px;text-decoration:none}
 ${K} .kid-tools button[aria-pressed=true]${W}{text-decoration:underline!important;text-underline-offset:4px}
+${K} .child-task-card:not(.look-now,:has(>.child-task-icon))>button:not([data-action],.kid-say)${W}{grid-column:1/-1!important;justify-self:start!important;padding-inline:0!important}
 @media(min-width:740px){${K} .look-scene .kid-scene${W}{height:320px!important;border-radius:0 0 18px 18px}${K} .child-greeting p${W}{max-width:320px}}
 `;

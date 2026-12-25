@@ -2,6 +2,36 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.2
+
+Die zweite Vorabversion baut die Grundlage des neuen Designs neu auf. Alles auf einer Seite hat jetzt dieselben Kanten und Abstände.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Diese Version ändert nicht, wie eure Daten gespeichert sind. Du kannst also zu 0.90.5 zurück.
+
+### Neu
+
+- **Kopfzeile:** Das Logo mit dem Namen und der Knopf für Hell und Dunkel sind auf dem Handy wieder oben, und die Kopfzeile bleibt beim Scrollen stehen.
+
+### Verbessert
+
+- **Alle Seiten im neuen Design:** Texte, Felder, Linien und Pfeile beginnen und enden an denselben Kanten. Ruhige Flächen mit gleichen Abständen ersetzen die losen Linien.
+- **Zeilen zum Aufklappen:** Sie sehen überall gleich aus, mit dem Namen links und dem Pfeil rechts.
+- **Heute:** Eine selbst angeordnete Startseite nutzt dieselben Flächen wie alle anderen Seiten, und auch dort gehen im Haus die Lichter an.
+- **Dunkles Design:** Du siehst auf einen Blick, welcher Reiter gewählt ist.
+
+### Behoben
+
+- **Heute:** Die Begrüßung wird nicht mehr zusammengedrückt, wenn ein saisonales Design wie Neujahr aktiv ist. Die Figuren stehen neben dem Haus statt über dem Text.
+- **Wanddisplay:** Auf einem quer gehaltenen Handy teilen sich Uhrzeit, Datum, Anzeige und Person eine Zeile. Der Platz gehört den Aufgaben und Terminen.
+- **Wandkalender:** Auf dem Handy stehen die Personen in einer Zeile, die du wischen kannst.
+- **Finanzen, Familie, Rezepte und Kinderansicht im neuen Design:** Knöpfe, Überschriften und Bilder stehen nicht mehr über oder neben der Kante.
+
+### Technisches
+
+- Neue Browsertests prüfen Kanten und Abstände der Seiten, die Begrüßung mit jedem saisonalen Design und das Wanddisplay auf einem quer gehaltenen Handy.
+
 ## 0.91.0-beta.1
 
 Eine Vorabversion für Tester mit einem neuen, ruhigeren Design für alle Seiten. Es ist zu Beginn ausgeschaltet, und du kannst jederzeit zwischen dem neuen und dem bisherigen Design wechseln.

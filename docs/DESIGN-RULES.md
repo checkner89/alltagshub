@@ -364,8 +364,14 @@ A second appearance next to the rules above. It is off by default and belongs to
 
 - `data-look="new"` on the panel turns it on. Without it nothing changes, neither in the page nor in the styles.
 - Parts are moved, never rebuilt. Every button keeps its handler and its permission check. A browser test compares the functions of each page in both looks.
-- One surface instead of cards: a hairline between sections, 28 px / 800 page titles, numbers without boxes. Colour carries meaning, for example the band on Today and Finance.
+- One grid for every page. `--look-g` is the page edge (16 px on phones), `--look-p` the inner edge of a panel, `--look-gap` the space between panels (8 px on phones, 12 px above 740 px). Headings, fields, rows and arrows start and end on these edges and nowhere else.
+- Content sits in quiet panels on the tinted page: no frame, no shadow. On a phone they reach from edge to edge, above 740 px they have a 16 px radius. Lines appear only between rows of one panel. A box inside a panel loses its own frame. A panel without content is hidden.
+- A part that opens is one row, at least 48 px high: name on the left edge, arrow on the right edge. Icon buttons end with their symbol on the edge, not with their invisible tap area.
+- Page titles have 28 px / 800, numbers have no boxes. Colour carries meaning, for example the band on Today and Finance.
+- The greeting keeps the full width of its area. The house stands below on the right and seasonal figures stand next to it, never over words. The same applies to an own arrangement of the start page.
+- Logo, name and the switch for light and dark stay in the header at every width.
 - Buttons have a 10 px radius. The primary one is filled, all others are tonal without a border. Edit and delete in lists move behind the three dots.
 - Colours come only from the theme (`--accent`, `--accent-soft`, `--surface`, `--ink`), so every palette, the seasonal themes and dark mode work.
 - Lights: at most eight windows. With more tasks the windows share them. Overdue tasks count as open.
-- The wall display and the display in a room keep the current look.
+- The wall display and the display in a room keep the current look. On a phone held sideways (up to 520 px high) the head of the wall display is one line in both looks.
+- Browser tests check the edges, the gaps, the greeting with every seasonal theme and the head of the wall display.

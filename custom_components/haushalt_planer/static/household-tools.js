@@ -1,8 +1,8 @@
-import {monthFirst} from './units.js?v=0.91.0-beta.1';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.91.0-beta.1';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.91.0-beta.1';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0-beta.1';
-import {photoUpload,readPhoto} from './photo-text.js?v=0.91.0-beta.1';
+import {monthFirst} from './units.js?v=0.91.0-beta.2';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.91.0-beta.2';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.91.0-beta.2';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0-beta.2';
+import {photoUpload,readPhoto} from './photo-text.js?v=0.91.0-beta.2';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');

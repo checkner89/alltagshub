@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -1006,13 +1006,13 @@ In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar.
 
 Ab 0.91.0-beta.1 kannst du ein ruhigeres Design ausprobieren. Ausgeschaltet ist es von Anfang an. Öffne oben rechts **… → Neues Design testen**. Zurück geht es am selben Platz mit **Bisheriges Design**. Du findest den Schalter auch unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät**, und Kinder finden ihn am Ende ihrer Ansicht. Die Auswahl gilt nur für diesen Browser. Alle anderen sehen weiter das bisherige Design, und an euren Daten ändert sich nichts.
 
-- **Alle Seiten:** weniger Rahmen, größere Überschriften, eine feste Leiste unten. Deine Farbe, Hell und Dunkel und die saisonalen Designs gelten wie gewohnt.
-- **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an.
+- **Alle Seiten:** ruhige Flächen mit denselben Kanten und Abständen, große Überschriften, oben das Logo mit dem Knopf für Hell und Dunkel und unten eine feste Leiste. Deine Farbe, Hell und Dunkel und die saisonalen Designs gelten wie gewohnt.
+- **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an. Das gilt auch, wenn du die Startseite selbst angeordnet hast.
 - **Familie:** Wähle oben eine Person, darunter steht ihre Woche. Alles Neue trägst du über **Eintragen** ein.
 - **Finanzen:** Oben siehst du, was bis Monatsende bleibt. Budgets und Haushaltsbuch folgen, der Rest liegt in Zeilen zum Aufklappen. Bearbeiten und Löschen stehen hinter den drei Punkten.
 - **Kinderansicht:** Ein Baumhaus in den Farben des gewählten Kinderdesigns, die nächste Aufgabe groß darunter und danach die übrigen.
 
-Das Wanddisplay und die Anzeige im Zimmer sehen vorerst aus wie bisher.
+Das Wanddisplay und die Anzeige im Zimmer sehen vorerst aus wie bisher. Auf einem quer gehaltenen Handy stehen Uhrzeit, Datum, Anzeige und Person dort in einer Zeile, damit mehr Platz für Aufgaben und Termine bleibt.
 
 ![Heute im neuen Design](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-today.png)
 

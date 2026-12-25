@@ -2,6 +2,36 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.2
+
+The second pre-release rebuilds the base of the new look. Everything on a page now shares the same edges and distances.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. This version does not change how your data is stored, so you can go back to 0.90.5.
+
+### New
+
+- **Header:** The logo with the name and the switch for light and dark are back at the top on phones, and the header stays in place while you scroll.
+
+### Improved
+
+- **All pages in the new look:** Text, fields, lines and arrows start and end on the same edges. Quiet panels with equal gaps replace the loose lines.
+- **Rows that open:** They look the same everywhere, with the name on the left and the arrow on the right.
+- **Today:** An own arrangement of the start page uses the same panels as all other pages, and the house lights up there too.
+- **Dark mode:** You can see at a glance which tab is selected.
+
+### Fixed
+
+- **Today:** The greeting is no longer squeezed when a seasonal design such as New Year is active. The figures stand next to the house instead of over the text.
+- **Wall display:** On a phone held sideways, time, date, display and person share one line. Tasks and appointments get the space.
+- **Wall calendar:** On phones the people sit in one row you can swipe.
+- **Finances, family, recipes and child view in the new look:** Buttons, headings and pictures no longer stick out or sit off the edge.
+
+### Under the hood
+
+- New browser tests check edges and gaps on the pages, the greeting with every seasonal design and the wall display on a phone held sideways.
+
 ## 0.91.0-beta.1
 
 A pre-release for testers with a new, calmer look for all pages. It is off by default, and you can switch between the new and the previous look at any time.

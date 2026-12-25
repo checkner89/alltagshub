@@ -552,6 +552,33 @@ export const WALL_ACCESS_CSS=String.raw`
 @keyframes wall-drift{from{transform:translateY(-5px) rotate(-8deg)}to{transform:translateY(5px) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){:host .wall-season span{animation:none}}
 @media(max-width:600px){:host .wall-season{display:none}}
+/* A phone held sideways is only as high as one hand: time, date, display and person share one line. */
+@media(orientation:landscape) and (max-height:520px){
+ :host .wall:not(.is-room){gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+ :host .wall:not(.is-room)>.wall-top{flex-wrap:nowrap;align-items:center;gap:12px}
+ :host .wall:not(.is-room)>.wall-top>.wall-when{display:grid;gap:0;flex:none;padding:0;background:none}
+ :host .wall:not(.is-room)>.wall-top .wall-clock:not(#x#y#z){font-size:28px;line-height:1.1}
+ :host .wall:not(.is-room)>.wall-top .wall-date{font-size:13px;line-height:1.2;white-space:nowrap}
+ :host .wall:not(.is-room)>.wall-top>.wall-season{display:none}
+ :host .wall:not(.is-room)>.wall-top>.wall-alerts{flex:1 1 0;min-width:0;max-height:60px;margin:0;font-size:14px;line-height:1.25}
+ :host .wall:not(.is-room)>.wall-top>.wall-alerts>*{padding:6px 12px;border-radius:14px}
+ :host .wall:not(.is-room)>.wall-top .wall-profile-hint{display:none}
+ :host .wall:not(.is-room)>.wall-top .wall-profile-name{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+ :host .wall:not(.is-room)>.wall-top .wall-display-choice:not(#x#y#z){min-height:44px;max-inline-size:200px;gap:8px;padding:0 12px}
+ :host .wall:not(.is-room)>.wall-top .wall-display-caption{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+ :host .wall:not(.is-room)>.wall-top :is(.wall-exit,.wall-profile-switch):not(#x#y){height:44px;min-height:44px}
+ :host .wall:not(.is-room)>.wall-top .wall-exit:not(#x#y){width:44px;flex:none}
+ :host .wall:not(.is-room)>.wall-top .wall-profile-switch .wall-avatar{width:34px;height:34px}
+ :host .wall:not(.is-room) :is(.wall-main,.wall-side){padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+ :host .wall:not(.is-room) :is(.wall-person,.wall-card){border-radius:18px;padding:12px 14px}
+ :host .wall:not(.is-room) .wall-person-head .wall-avatar{width:38px;height:38px}
+ :host .wall:not(.is-room) .wall-task{min-height:52px;padding:6px 12px;border-radius:14px}
+ :host .wall:not(.is-room) .wall-check{width:28px;height:28px}
+ :host .wall .wall-cal-bar{flex-wrap:nowrap;gap:12px}
+ :host .wall .wall-cal-bar h2:not(#x#y#z){flex:0 1 auto;font-size:16px;white-space:nowrap}
+ :host .wall .wall-cal-bar .segmented:not(#x#y#z){margin-inline-start:auto}
+}
+@media(max-width:600px),(orientation:landscape) and (max-height:520px){:host .wall .wall-cal-people{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}:host .wall .wall-cal-people>*{flex:none;scroll-snap-align:start}}
 
 :host .wall :is(button,[tabindex="0"]):focus-visible{outline:3px solid var(--accent,#3563d8);outline-offset:3px}
 :host .wall-avatar,:host .member-avatar-photo{position:relative;overflow:hidden;border-radius:50%}
@@ -1338,7 +1365,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0-beta.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0-beta.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1496,7 +1523,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0-beta.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0-beta.2: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
@@ -2140,7 +2167,7 @@ export const POLISH088_CSS=String.raw`
 :host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
 :host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0-beta.1: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0-beta.2: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2642,7 +2669,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0-beta.1 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0-beta.2 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

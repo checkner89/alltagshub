@@ -1,10 +1,10 @@
 // Personal to-do lists, for example for work. No household tasks: they earn no points, are not
 // planned or counted and never appear on the wall display. The data has its own endpoint.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.1';
-import {displayDate} from './design-system.js?v=0.91.0-beta.1';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.1';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.1';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.1';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.2';
+import {displayDate} from './design-system.js?v=0.91.0-beta.2';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.2';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.2';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=60000;
 const on=p=>p.data?.preferences?.todos_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;

@@ -5837,4 +5837,60 @@ for(const lang of ['de','en'])await test(lang+' 0.91 children see one task first
  }finally{await page.close()}
 });
 
+// Everything on a page shares one left and one right edge, with the same gap between the panels.
+for(const width of [320,390,1180])await test('0.91 one edge and one gap on every page '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height:844}});
+ try{
+  await openHost077(page,'de',{data:lookData,finance:lookFinance});await page.evaluate(()=>{localStorage.setItem('alltagshub:look:v1','new');window.panel.render()});
+  for(const key of ['dashboard','my-tasks','week','shopping','meals','recipes','pantry','maintenance','projects','vehicles','finance','challenges','stats','notifications','search']){
+   await page.evaluate(key=>{window.panel.tab=key;window.panel.render()},key);await page.waitForFunction(()=>!window.panel.busy);await page.waitForTimeout(120);
+   const bad=await page.evaluate(()=>{
+    const root=window.panel.shadowRoot,main=root.querySelector('main'),phone=innerWidth<740,out=[],box=n=>n.getBoundingClientRect(),shown=n=>n.checkVisibility()&&box(n).width>0;
+    const probe=document.createElement('i');probe.style.color='var(--surface)';main.append(probe);const paper=getComputedStyle(probe).color;probe.remove();
+    const all=[...main.querySelectorAll('section,details,div')].filter(n=>shown(n)&&getComputedStyle(n).backgroundColor===paper&&box(n).width>240&&!n.closest('nav,.segmented,aside.workspace-sidebar')),panels=all.filter(n=>!all.some(o=>o!==n&&o.contains(n))).sort((a,b)=>box(a).top-box(b).top),name=n=>n.localName+'.'+n.className;
+    if(!root.querySelector('header .brand').checkVisibility({visibilityProperty:true}))out.push('no name in the header');
+    const title=main.querySelector('.pageintro h2,.look-home h2');if(phone&&title&&Math.abs(box(title).left-16)>1)out.push('title at '+box(title).left);
+    for(const n of panels){if(phone&&(Math.abs(box(n).left)>1||Math.abs(box(n).right-innerWidth)>1))out.push(name(n)+' reaches '+box(n).left+' to '+box(n).right);
+     const head=n.querySelector('h2,h3');if(phone&&head&&shown(head)&&!head.closest('details,[class*=empty],[class*=hero],.market-head,.recipe-card,.year-card')&&box(head).left<60&&Math.abs(box(head).left-16)>1)out.push(name(n)+' heading at '+box(head).left)}
+    for(let i=1;i<panels.length;i++){const gap=box(panels[i]).top-box(panels[i-1]).bottom;if(Math.abs(box(panels[i]).left-box(panels[i-1]).left)<2&&gap>1&&gap<26&&Math.abs(gap-(phone?8:12))>1.5)out.push('gap '+gap+' above '+name(panels[i]))}
+    return out});
+   assert.deepEqual(bad,[],key);
+  }
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+// The greeting keeps its room with an own arrangement, every seasonal decoration and on every width.
+for(const width of [320,390,820,1280])await test('0.91 greeting, house and season never collide '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
+ try{
+  await openHost077(page,'de',{data:lookData});
+  await page.evaluate(()=>{const p=window.panel,today=p.data.today,row=(id,done)=>({id,task_id:id,name:id,date:today,done,minutes:10,person:'p',person_name:'Alex',checklist:[],checklist_done:[]});localStorage.setItem('alltagshub:look:v1','new');window.lookRows=[row('a',true),row('b',false)];p.hass={...p.hass,user:{...p.hass.user,name:'Maximiliane'}};const w=[{id:'tasks',size:'m'},{id:'shopping',size:'s'},{id:'meals',size:'s'}];p.dashboardLayout={...(p.dashboardLayout||p.dashboardDefault()),studio:{desktop:w,tablet:w,mobile:w,kiosk:w}};p.render()});
+  for(const key of ['','christmas','newyear','winter','easter','summer','autumn','halloween']){
+   if(key){await route(page,'edit-general');await page.locator('.local-appearance').evaluate(n=>{n.open=true});await page.locator('[data-color-choice="'+key+'"]').click()}
+   await route(page,'dashboard');await page.evaluate(()=>{window.panel.data.rows=structuredClone(window.lookRows);window.panel.render()});await page.locator('.look-home .look-house svg').waitFor();
+   const seen=await page.evaluate(()=>{const r=window.panel.shadowRoot,hero=r.querySelector('.look-home'),b=n=>n.getBoundingClientRect(),h=b(hero),words=[...hero.querySelectorAll('h2,.look-words>p,.studio-customize')].filter(n=>n.checkVisibility()),house=b(hero.querySelector('.look-house>svg')),art=hero.querySelector('.season-art'),hit=(x,y)=>x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1;
+    const range=n=>{const g=document.createRange();g.selectNodeContents(n);return g.getBoundingClientRect()},t=words.map(range),bad=[];
+    for(let i=1;i<t.length;i++)if(hit(t[i-1],t[i]))bad.push('text '+i+' overlaps');for(const [i,x] of t.entries())if(hit(x,house))bad.push('text '+i+' runs into the house');
+    if(b(words[0]).width<h.width*.7)bad.push('greeting squeezed to '+b(words[0]).width);if(b(words[0]).height>80)bad.push('greeting too tall');if(h.height>300)bad.push('greeting area '+h.height);
+    if(art&&art.checkVisibility())for(const [i,x] of t.entries())if(i&&hit(x,b(art)))bad.push('art covers text '+i+' '+[b(art).left,x.right,b(art).width].map(Math.round));
+    if(!hero.querySelector('.lit'))bad.push('no light');return bad.map(x=>(hero.dataset.seasonStage||'')+' '+x)});
+   assert.deepEqual(seen,[],key||'standard');await noOverflow(page);
+  }
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+// A phone held sideways has little height, so the head of the wall display is one line.
+for(const [width,height] of [[844,390],[667,375]])await test('0.91 wall display on a phone held sideways '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height}});
+ try{
+  await openHost077(page,'de',{data:lookData});
+  for(const mode of ['cards','calendar']){
+   await page.evaluate(mode=>{Element.prototype.requestFullscreen=async()=>{};const p=window.panel;Object.assign(p.data.preferences,{wall_idle:0,wall_season:true,wall_calendar_view:{mode},wall_profiles:[{id:'a1',name:'Flur',people:null,settings:{}}]});p.wallMode=true;p.render()},mode);
+   const top=page.locator('.wall-top');await top.waitFor();const seen=await page.evaluate(()=>{const r=window.panel.shadowRoot,b=n=>n.getBoundingClientRect(),parts=[...r.querySelector('.wall-top').children].filter(n=>n.checkVisibility()).map(b).sort((x,y)=>x.left-y.left);return {height:b(r.querySelector('.wall-top')).height,right:Math.max(...parts.map(x=>x.right)),apart:parts.every((x,i)=>!i||x.left>=parts[i-1].right-1),body:b(r.querySelector('.wall-body')).height}});
+   assert.ok(seen.height<=64,mode+' head '+seen.height);assert.ok(seen.right<=width);assert.ok(seen.apart,mode+' parts overlap');assert.ok(seen.body>height*.7,mode+' body '+seen.body);
+  }
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+
 await browser.close();await new Promise(r=>server.close(r))}
