@@ -33,5 +33,8 @@ test('undo is drawn right away, because nothing shows it yet',()=>{
 test('nothing is drawn while a finger is down, and a press that never ends only holds it up for a while',async()=>{
  const p=panel(),on={},win=p.ownerDocument.defaultView;win.addEventListener=(type,run)=>{on[type]=run};
  drawSoon(p);on.pointerdown();await wait(300);assert.equal(p.drawn,0);on.pointerup();await wait(20);assert.equal(p.drawn,0);await wait(180);assert.equal(p.drawn,1);
- const real=Date.now;try{on.pointerdown();Date.now=()=>real()+6000;drawSoon(p);await wait(200);assert.equal(p.drawn,2)}finally{Date.now=real}
+ // The five seconds are shortened here, everything else runs as it is.
+ win.setTimeout=(f,ms)=>setTimeout(f,ms===5000?200:ms);on.pointerdown();drawSoon(p);await wait(150);assert.equal(p.drawn,1);await wait(200);assert.equal(p.drawn,2);
+ // A clock that stands still changes nothing.
+ const real=Date.now,now=real();try{Date.now=()=>now;on.pointerdown();on.pointerup();drawSoon(p);await wait(250);assert.equal(p.drawn,3)}finally{Date.now=real}
 });

@@ -27,13 +27,15 @@ export function drawSoon(p){
 }
 // A tap only counts when the same button is there from touching to letting go. While a finger or the mouse is down,
 // and until its click has arrived, nothing is drawn in the background. A press that never ends holds it up for 5 seconds at most.
+// Timers instead of the time of day, so a clock that is set in between changes nothing.
 const presses=new WeakMap();
 function watchPress(win){
- if(presses.has(win)||!win.addEventListener)return;const s={down:0,until:0};presses.set(win,s);
- win.addEventListener('pointerdown',()=>{s.down=Date.now()},{capture:true,passive:true});
- for(const type of ['pointerup','pointercancel'])win.addEventListener(type,()=>{s.down=0;s.until=Date.now()+60},{capture:true,passive:true});
+ if(presses.has(win)||!win.addEventListener)return;const s={held:false,timer:0};presses.set(win,s);
+ const hold=ms=>{s.held=true;win.clearTimeout(s.timer);s.timer=win.setTimeout(()=>{s.held=false},ms)};
+ win.addEventListener('pointerdown',()=>hold(5000),{capture:true,passive:true});
+ for(const type of ['pointerup','pointercancel'])win.addEventListener(type,()=>hold(60),{capture:true,passive:true});
 }
-const pressed=win=>{const s=presses.get(win),now=Date.now();return !!s&&(s.down>0&&now-s.down<5000||now<s.until&&s.until-now<=60)};
+const pressed=win=>!!presses.get(win)?.held;
 // The tick shows at once, the page around it follows a moment later. On a slow phone that is easy to feel.
 // Where nothing shows the new state yet, such as after "Undo", the page is drawn right away.
 export function tickFirst(p,{id,done}){
