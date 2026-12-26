@@ -14,6 +14,10 @@ The fifteenth pre-release makes a small correction to ticking off tasks.
 
 - **Tasks:** "Undo" shows at once again. In beta.14 the page followed a moment later.
 
+### Under the hood
+
+- **Website:** The website gets a privacy page and a legal notice. Name and address come from the repository settings and are not part of the code.
+
 ## 0.91.0-beta.14
 
 The fourteenth pre-release opens faster and reacts faster when you tick off tasks.

@@ -14,6 +14,10 @@ Die fünfzehnte Vorabversion bessert beim Abhaken von Aufgaben eine Kleinigkeit 
 
 - **Aufgaben:** „Rückgängig“ ist wieder sofort zu sehen. In beta.14 folgte die Seite einen Moment später.
 
+### Technisches
+
+- **Website:** Die Website bekommt eine Datenschutzseite und ein Impressum. Name und Anschrift kommen aus den Einstellungen des Repositorys und stehen nicht im Code.
+
 ## 0.91.0-beta.14
 
 Die vierzehnte Vorabversion öffnet schneller und reagiert schneller, wenn du Aufgaben abhakst.
