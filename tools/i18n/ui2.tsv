@@ -2322,7 +2322,7 @@ From your recipes	Z twoich przepisów	Fra dine opskrifter	De tus recetas	Dalle t
 Unable to generate image. Check the image provider in AI settings and its model in Home Assistant.	Nie udało się utworzyć obrazu. Sprawdź dostawcę obrazów w ustawieniach AI i jego model w Home Assistant.	Billedet kunne ikke oprettes. Tjek billedudbyderen i AI-indstillingerne og dens model i Home Assistant.	No se pudo crear la imagen. Revisa el proveedor de imágenes en los ajustes de IA y su modelo en Home Assistant.	Impossibile creare l'immagine. Controlla il fornitore di immagini nelle impostazioni IA e il suo modello in Home Assistant.	Bilden kunde inte skapas. Kontrollera bildleverantören i AI-inställningarna och dess modell i Home Assistant.
 Include my recipes (titles are sent)	Uwzględnij moje przepisy (tytuły są wysyłane)	Medtag mine opskrifter (titler sendes med)	Incluir mis recetas (se envían los títulos)	Includi le mie ricette (i titoli vengono inviati)	Ta med mina recept (titlarna skickas)
 Suggest meals (AI)	Zaproponuj posiłki (AI)	Foreslå måltider (AI)	Sugerir comidas (IA)	Suggerisci pasti (IA)	Föreslå måltider (AI)
-AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → AI.	Najpierw trzeba skonfigurować AI: dodaj dostawcę AI w Home Assistant i wybierz go w Ustawienia → AI.	AI skal først sættes op: tilføj en AI-udbyder i Home Assistant, og vælg den under Indstillinger → AI.	Primero hay que configurar la IA: añade un proveedor de IA en Home Assistant y elígelo en Ajustes → IA.	Prima va configurata l'IA: aggiungi un fornitore IA in Home Assistant e sceglilo in Impostazioni → IA.	AI måste först ställas in: lägg till en AI-leverantör i Home Assistant och välj den under Inställningar → AI.
+AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → Integrations.	Najpierw trzeba skonfigurować AI: dodaj dostawcę AI w Home Assistant i wybierz go w Ustawienia → Integracje.	AI skal først sættes op: tilføj en AI-udbyder i Home Assistant, og vælg den under Indstillinger → Integrationer.	Primero hay que configurar la IA: añade un proveedor de IA en Home Assistant y elígelo en Ajustes → Integraciones.	Prima va configurata l'IA: aggiungi un fornitore IA in Home Assistant e sceglilo in Impostazioni → Integrazioni.	AI måste först ställas in: lägg till en AI-leverantör i Home Assistant och välj den under Inställningar → Integrationer.
 Set up AI	Skonfiguruj AI	Sæt AI op	Configurar IA	Configura IA	Ställ in AI
 Season	Pora roku	Årstid	Temporada	Stagione	Årstid
 prefer seasonal ingredients	preferuj sezonowe składniki	foretræk sæsonens råvarer	preferir ingredientes de temporada	preferire ingredienti di stagione	föredra säsongens råvaror
@@ -6649,3 +6649,1048 @@ Current type	Rodzaj prądu	Strømtype	Tipo de corriente	Tipo di corrente	Strömt
 Driving range	Zasięg	Rækkevidde	Autonomía	Autonomia	Räckvidd
 Parents	Rodzice	Forældre	Padres	Genitori	Föräldrar
 relatives	krewni	pårørende	familiares	parenti	släktingar
+Try the new look	Wypróbuj nowy wygląd	Prøv det nye design	Probar el nuevo diseño	Prova il nuovo aspetto	Prova den nya designen
+Previous look	Poprzedni wygląd	Tidligere design	Diseño anterior	Aspetto precedente	Tidigare design
+New look (beta)	Nowy wygląd (beta)	Nyt design (beta)	Nuevo diseño (beta)	Nuovo aspetto (beta)	Ny design (beta)
+Applies to this browser only. You can go back at any time.	Dotyczy tylko tej przeglądarki. W każdej chwili możesz wrócić.	Gælder kun for denne browser. Du kan altid gå tilbage.	Solo se aplica a este navegador. Puedes volver cuando quieras.	Vale solo per questo browser. Puoi tornare indietro quando vuoi.	Gäller bara den här webbläsaren. Du kan gå tillbaka när som helst.
+All done. Every window is lit.	Wszystko zrobione. W każdym oknie pali się światło.	Alt er klaret. Der er lys i alle vinduer.	Todo listo. Hay luz en todas las ventanas.	Tutto fatto. C’è luce a tutte le finestre.	Allt är klart. Det lyser i alla fönster.
+One more task and every window is lit.	Jeszcze jedno zadanie i w każdym oknie zapali się światło.	Én opgave mere, så er der lys i alle vinduer.	Una tarea más y habrá luz en todas las ventanas.	Ancora un compito e ci sarà luce a tutte le finestre.	En uppgift till, så lyser det i alla fönster.
+Choose a person	Wybierz osobę	Vælg en person	Elegir una persona	Scegli una persona	Välj en person
+After that	Potem	Derefter	Después	Dopo	Sedan
+left until the end of the month	zostaje do końca miesiąca	tilbage til månedens udgang	quedan hasta fin de mes	restano fino a fine mese	kvar till månadens slut
+more tasks and every window is lit.	zad. do zrobienia i w każdym oknie zapali się światło.	opgaver mere, så er der lys i alle vinduer.	tareas más y habrá luz en todas las ventanas.	compiti ancora e ci sarà luce a tutte le finestre.	uppgifter till, så lyser det i alla fönster.
+When school is on, what is cancelled and what to pack	Kiedy jest szkoła, co odpada i co zabrać	Hvornår der er skole, hvad der er aflyst, og hvad der skal med	Cuándo hay clase, qué se anula y qué hay que llevar	Quando c’è scuola, cosa salta e cosa portare	När det är skola, vad som är inställt och vad som ska med
+When school is on and what to pack	Kiedy jest szkoła i co zabrać	Hvornår der er skole, og hvad der skal med	Cuándo hay clase y qué hay que llevar	Quando c’è scuola e cosa portare	När det är skola och vad som ska med
+Lessons or lectures, homework, tests and exams, a study plan and what to pack	Lekcje lub wykłady, prace domowe, sprawdziany i egzaminy, plan nauki i co zabrać	Timer eller forelæsninger, lektier, prøver og eksamener, en læseplan og hvad der skal med	Clases, deberes, exámenes, un plan de estudio y qué hay que llevar	Lezioni, compiti, verifiche ed esami, un piano di studio e cosa portare	Lektioner eller föreläsningar, läxor, prov och tentor, en studieplan och vad som ska med
+Then everybody sees when school is on and what to pack.	Wtedy wszyscy widzą, kiedy jest szkoła i co zabrać.	Så ser alle, hvornår der er skole, og hvad der skal med.	Así todos ven cuándo hay clase y qué hay que llevar.	Così tutti vedono quando c’è scuola e cosa portare.	Då ser alla när det är skola och vad som ska med.
+Class test	Klasówka	Prøve i klassen	Control	Compito in classe	Klassprov
+days ago	dni temu	dage siden	días atrás	giorni fa	dagar sedan
+No classes	Brak zajęć	Ingen undervisning	Sin clases	Nessuna lezione	Inga föreläsningar
+No school	Nie ma szkoły	Ingen skole	No hay clase	Niente scuola	Ingen skola
+The plan does not apply on this day.	W tym dniu plan nie obowiązuje.	Skemaet gælder ikke denne dag.	El horario no se aplica este día.	L’orario non vale in questo giorno.	Schemat gäller inte den här dagen.
+Join online	Dołącz online	Deltag online	Unirse en línea	Partecipa online	Delta online
+Take along	Zabrać	Tag med	Llevar	Da portare	Ta med
+Take along: 	Zabrać: 	Tag med: 	Llevar: 	Da portare: 	Ta med: 
+To study today	Do nauki dziś	Læs i dag	Para estudiar hoy	Da studiare oggi	Att plugga i dag
+No timetable yet	Nie ma jeszcze planu lekcji	Intet skema endnu	Aún no hay horario	Ancora nessun orario	Inget schema än
+University	Studia	Universitet	Universidad	Università	Universitet
+Coming up	Nadchodzi	På vej	Próximamente	In arrivo	På gång
+Add homework	Dodaj pracę domową	Tilføj lektier	Añadir deberes	Aggiungi compiti	Lägg till läxa
+Choose a subject	Wybierz przedmiot	Vælg et fag	Elegir asignatura	Scegli una materia	Välj ett ämne
+What is to be done?	Co jest do zrobienia?	Hvad skal laves?	¿Qué hay que hacer?	Cosa c’è da fare?	Vad ska göras?
+By when?	Na kiedy?	Til hvornår?	¿Para cuándo?	Entro quando?	Till när?
+Takes place	Odbywa się	Bliver til noget	Se celebra	Si tiene	Blir av
+Is this lesson cancelled?	Czy ta lekcja odpada?	Er denne time aflyst?	¿Se anula esta clase?	Questa lezione salta?	Är lektionen inställd?
+lesson	lekcja	time	clase	ora	lektion
+lessons	lekcje	timer	clases	ore	lektioner
+Lesson	Lekcja	Time	Clase	Ora di lezione	Lektion
+Break	Przerwa	Pause	Recreo	Intervallo	Rast
+Choose a day	Wybierz dzień	Vælg en dag	Elegir un día	Scegli un giorno	Välj en dag
+free	wolne	fri	libre	libero	ledig
+School and public holidays: OpenHolidays API (ODbL 1.0)	Ferie i święta: OpenHolidays API (ODbL 1.0)	Skoleferier og helligdage: OpenHolidays API (ODbL 1.0)	Vacaciones y festivos: OpenHolidays API (ODbL 1.0)	Vacanze e festività: OpenHolidays API (ODbL 1.0)	Skollov och helgdagar: OpenHolidays API (ODbL 1.0)
+School and public holidays	Ferie i święta	Skoleferier og helligdage	Vacaciones y festivos	Vacanze e festività	Skollov och helgdagar
+OpenHolidays API	OpenHolidays API	OpenHolidays API	OpenHolidays API	OpenHolidays API	OpenHolidays API
+See all	Zobacz wszystko	Se alle	Ver todo	Vedi tutto	Visa alla
+Whole day off	Cały dzień wolny	Hele dagen fri	Todo el día libre	Tutto il giorno libero	Hela dagen ledig
+Edit change	Edytuj zmianę	Rediger ændring	Editar el cambio	Modifica la variazione	Redigera ändring
+What is different?	Co się zmienia?	Hvad er anderledes?	¿Qué cambia?	Cosa cambia?	Vad är annorlunda?
+Please enter a date.	Podaj datę.	Skriv en dato.	Indica una fecha.	Inserisci una data.	Ange ett datum.
+Please choose a lesson.	Wybierz lekcję.	Vælg en time.	Elige una clase.	Scegli un’ora di lezione.	Välj en lektion.
+Please enter what is different.	Wpisz, co się zmienia.	Skriv, hvad der er anderledes.	Indica qué cambia.	Indica cosa cambia.	Skriv vad som är annorlunda.
+Back to usual	Znowu jak zwykle	Som sædvanligt igen	Volver a lo habitual	Torna come al solito	Som vanligt igen
+No lessons are entered for this day.	Na ten dzień nie ma wpisanych lekcji.	Der er ingen timer denne dag.	No hay clases anotadas para este día.	Per questo giorno non ci sono lezioni.	Inga lektioner är inlagda för den här dagen.
+What is on?	Co się dzieje?	Hvad sker der?	¿Qué hay?	Cosa c’è in programma?	Vad händer?
+e.g. class trip	np. wycieczka klasowa	f.eks. klassetur	p. ej. excursión	ad es. gita scolastica	t.ex. klassresa
+e.g. staff training day	np. dzień szkoleniowy nauczycieli	f.eks. pædagogisk dag	p. ej. jornada docente	ad es. giornata di formazione	t.ex. studiedag
+e.g. school ends at 11:30	np. koniec lekcji o 11:30	f.eks. fri kl. 11:30	p. ej. la clase acaba a las 11:30	ad es. uscita alle 11:30	t.ex. skolan slutar 11:30
+Only enter what is different. The rest stays as usual.	Wpisz tylko to, co się zmienia. Reszta zostaje jak zwykle.	Skriv kun det, der er anderledes. Resten er som sædvanligt.	Indica solo lo que cambia. El resto sigue igual.	Indica solo ciò che cambia. Il resto rimane uguale.	Skriv bara det som är annorlunda. Resten är som vanligt.
+As usual: 	Jak zwykle: 	Som sædvanligt: 	Como siempre: 	Come al solito: 	Som vanligt: 
+Or another name	Lub inna nazwa	Eller et andet navn	U otro nombre	O un altro nome	Eller ett annat namn
+Teacher	Nauczyciel	Lærer	Profesor	Insegnante	Lärare
+Teachers	Nauczyciele	Lærere	Profesores	Insegnanti	Lärare
+Teacher (if different)	Nauczyciel (jeśli inny)	Lærer (hvis en anden)	Profesor (si cambia)	Insegnante (se diverso)	Lärare (om en annan)
+if different	jeśli inaczej	hvis anderledes	si cambia	se diverso	om annorlunda
+Starts at	Początek	Starter kl.	Empieza a las	Inizia alle	Börjar kl.
+Ends at	Koniec	Slutter kl.	Termina a las	Finisce alle	Slutar kl.
+Starts at (if different)	Początek (jeśli inny)	Starter kl. (hvis anderledes)	Empieza a las (si cambia)	Inizia alle (se diverso)	Börjar kl. (om annorlunda)
+Ends at (if different)	Koniec (jeśli inny)	Slutter kl. (hvis anderledes)	Termina a las (si cambia)	Finisce alle (se diverso)	Slutar kl. (om annorlunda)
+Change it always, not only on this day	Zmień na stałe, nie tylko w tym dniu	Ret det altid, ikke kun denne dag	Cambiarlo siempre, no solo este día	Cambia sempre, non solo in questo giorno	Ändra alltid, inte bara den här dagen
+Enter a lesson here every week	Wpisz tu lekcję co tydzień	Læg en time her hver uge	Poner aquí una clase cada semana	Inserisci qui una lezione ogni settimana	Lägg in en lektion här varje vecka
+Only in week 	Tylko w tygodniu 	Kun i uge 	Solo en la semana 	Solo nella settimana 	Bara vecka 
+Kind	Rodzaj	Type	Tipo	Tipo	Typ
+Please choose a subject.	Wybierz przedmiot.	Vælg et fag.	Elige una asignatura.	Scegli una materia.	Välj ett ämne.
+Clear lesson	Wyczyść lekcję	Ryd timen	Vaciar la clase	Svuota l’ora	Töm lektionen
+Fill in the lessons	Wpisz lekcje	Udfyld timerne	Rellenar las clases	Inserisci le lezioni	Fyll i lektionerna
+Choose a subject, then tap the lessons. Tapping again clears the lesson.	Wybierz przedmiot i dotknij lekcji. Kolejne dotknięcie czyści lekcję.	Vælg et fag, og tryk på timerne. Tryk igen for at rydde timen.	Elige una asignatura y toca las clases. Al tocar otra vez se vacía.	Scegli una materia e tocca le ore. Toccando di nuovo l’ora si svuota.	Välj ett ämne och tryck på lektionerna. Tryck igen för att tömma lektionen.
+New subject	Nowy przedmiot	Nyt fag	Nueva asignatura	Nuova materia	Nytt ämne
+Common subjects	Popularne przedmioty	Almindelige fag	Asignaturas habituales	Materie comuni	Vanliga ämnen
+For which week?	Dla którego tygodnia?	For hvilken uge?	¿Para qué semana?	Per quale settimana?	För vilken vecka?
+All weeks	Wszystkie tygodnie	Alle uger	Todas las semanas	Tutte le settimane	Alla veckor
+Varies by week	Zależy od tygodnia	Skifter efter uge	Varía según la semana	Cambia in base alla settimana	Varierar per vecka
+Courses	Kursy	Kurser	Cursos	Corsi	Kurser
+Subjects	Przedmioty	Fag	Asignaturas	Materie	Ämnen
+subjects	przedmioty	fag	asignaturas	materie	ämnen
+No subject yet. Add one or fill in the lessons right away.	Nie ma jeszcze przedmiotu. Dodaj go albo od razu wpisz lekcje.	Intet fag endnu. Tilføj et, eller udfyld timerne med det samme.	Aún no hay asignaturas. Añade una o rellena ya las clases.	Ancora nessuna materia. Aggiungine una o inserisci subito le lezioni.	Inget ämne än. Lägg till ett eller fyll i lektionerna direkt.
+Delete this subject?	Usunąć ten przedmiot?	Slet dette fag?	¿Eliminar esta asignatura?	Eliminare questa materia?	Ta bort ämnet?
+The lessons of this subject are taken out of the plan.	Lekcje tego przedmiotu znikną z planu.	Fagets timer fjernes fra skemaet.	Las clases de esta asignatura se quitan del horario.	Le lezioni di questa materia vengono tolte dall’orario.	Ämnets lektioner tas bort från schemat.
+Edit subject	Edytuj przedmiot	Rediger fag	Editar asignatura	Modifica materia	Redigera ämne
+Please enter grade and ECTS as numbers.	Podaj ocenę i ECTS jako liczby.	Skriv karakter og ECTS som tal.	Indica la nota y los ECTS con números.	Inserisci voto ed ECTS come numeri.	Ange betyg och ECTS som siffror.
+Please enter an address that starts with https://.	Podaj adres zaczynający się od https://.	Skriv en adresse, der starter med https://.	Indica una dirección que empiece por https://.	Inserisci un indirizzo che inizia con https://.	Ange en adress som börjar med https://.
+Shown in the week view on a phone.	Widoczne w widoku tygodnia na telefonie.	Vises i ugevisningen på en telefon.	Se muestra en la vista semanal del móvil.	Compare nella vista settimanale sul telefono.	Visas i veckovyn på en telefon.
+e.g. PE kit	np. strój na WF	f.eks. idrætstøj	p. ej. ropa de deporte	ad es. tuta da ginnastica	t.ex. gympakläder
+Alltagshub mentions it the evening before when the reminder is on.	Alltagshub przypomni wieczorem dzień wcześniej, jeśli przypomnienie jest włączone.	Alltagshub nævner det aftenen før, når påmindelsen er slået til.	Alltagshub lo recuerda la noche anterior si el aviso está activado.	Alltagshub lo ricorda la sera prima se il promemoria è attivo.	Alltagshub nämner det kvällen innan när påminnelsen är på.
+ECTS and grade	ECTS i ocena	ECTS og karakter	ECTS y nota	ECTS e voto	ECTS och betyg
+Without an entry Alltagshub works with the grades of the exams.	Bez wpisu Alltagshub liczy z ocen z egzaminów.	Uden et tal regner Alltagshub med karaktererne fra eksamenerne.	Sin ese dato, Alltagshub usa las notas de los exámenes.	Senza un valore Alltagshub usa i voti degli esami.	Utan uppgift räknar Alltagshub med betygen från tentorna.
+Passed	Zaliczone	Bestået	Aprobado	Superato	Godkänd
+First lesson starts	Pierwsza lekcja zaczyna się	Første time starter	La primera clase empieza	La prima ora inizia	Första lektionen börjar
+Lessons per day	Lekcje dziennie	Timer pr. dag	Clases al día	Ore al giorno	Lektioner per dag
+after lesson 	po lekcji 	efter time 	tras la clase 	dopo l’ora 	efter lektion 
+Long break	Długa przerwa	Lang pause	Recreo largo	Intervallo lungo	Lång rast
+Remove break	Usuń przerwę	Fjern pause	Quitar el recreo	Togli l’intervallo	Ta bort rast
+Please check the times.	Sprawdź godziny.	Tjek tiderne.	Revisa las horas.	Controlla gli orari.	Kontrollera tiderna.
+Lessons and breaks	Lekcje i przerwy	Timer og pauser	Clases y recreos	Lezioni e intervalli	Lektioner och raster
+Times overlap or are missing.	Godziny nachodzą na siebie lub ich brakuje.	Tider overlapper eller mangler.	Hay horas que se solapan o faltan.	Gli orari si sovrappongono o mancano.	Tider överlappar eller saknas.
+Please add at least one lesson.	Dodaj co najmniej jedną lekcję.	Tilføj mindst én time.	Añade al menos una clase.	Aggiungi almeno un’ora di lezione.	Lägg till minst en lektion.
+There are lessons in the removed rows. They are deleted as well.	W usuniętych wierszach są lekcje. Też zostaną usunięte.	Der er timer i de fjernede rækker. De slettes også.	Hay clases en las filas quitadas. También se eliminan.	Nelle righe tolte ci sono lezioni. Verranno eliminate anche quelle.	Det finns lektioner i de borttagna raderna. De tas också bort.
+Work out from a few numbers	Wylicz z kilku liczb	Regn ud fra få tal	Calcular con unos pocos datos	Calcola da pochi numeri	Räkna ut från några siffror
++ Lesson	+ Lekcja	+ Time	+ Clase	+ Ora di lezione	+ Lektion
++ Break	+ Przerwa	+ Pause	+ Recreo	+ Intervallo	+ Rast
++ Long break	+ Długa przerwa	+ Lang pause	+ Recreo largo	+ Intervallo lungo	+ Lång rast
+School and public holidays come from the region set in the settings under Calendar.	Ferie i święta pochodzą z regionu ustawionego w ustawieniach w sekcji Kalendarz.	Ferier og helligdage følger den region, der er valgt i indstillingerne under Kalender.	Las vacaciones y festivos vienen de la región indicada en los ajustes, en Calendario.	Vacanze e festività seguono la regione scelta nelle impostazioni sotto Calendario.	Lov och helgdagar följer regionen i inställningarna under Kalender.
+For this Alltagshub needs to know your region. Until then the plan runs on during holidays, too.	Do tego Alltagshub musi znać wasz region. Do tego czasu plan działa także w ferie.	Her skal Alltagshub kende jeres region. Indtil da kører skemaet også i ferier.	Para esto Alltagshub necesita saber vuestra región. Hasta entonces el horario sigue también en vacaciones.	Per questo Alltagshub deve conoscere la vostra regione. Fino ad allora l’orario vale anche in vacanza.	För detta behöver Alltagshub veta er region. Tills dess gäller schemat även under lov.
+Choose region	Wybierz region	Vælg region	Elegir región	Scegli la regione	Välj region
+About this timetable	O tym planie	Om dette skema	Sobre este horario	Informazioni su questo orario	Om schemat
+New timetable	Nowy plan lekcji	Nyt skema	Nuevo horario	Nuovo orario	Nytt schema
+Please enter when the plan starts.	Podaj, od kiedy obowiązuje plan.	Skriv, hvornår skemaet starter.	Indica cuándo empieza el horario.	Indica quando inizia l’orario.	Ange när schemat börjar gälla.
+Please choose the days.	Wybierz dni.	Vælg dagene.	Elige los días.	Scegli i giorni.	Välj dagarna.
+Please choose who the plan is for or give it a name.	Wybierz, dla kogo jest plan, albo nadaj mu nazwę.	Vælg, hvem skemaet er til, eller giv det et navn.	Elige para quién es el horario o ponle un nombre.	Scegli per chi è l’orario o dagli un nome.	Välj vem schemat är för eller ge det ett namn.
+What is the plan for?	Do czego jest ten plan?	Hvad er skemaet til?	¿Para qué es el horario?	A cosa serve l’orario?	Vad är schemat till för?
+School or training	Szkoła lub nauka zawodu	Skole eller uddannelse	Colegio o formación	Scuola o formazione	Skola eller utbildning
+Not a household member	Spoza domu	Ikke en del af husstanden	No vive en casa	Non fa parte della casa	Inte med i hushållet
+e.g. 3rd semester	np. 3. semestr	f.eks. 3. semester	p. ej. 3.er semestre	ad es. 3° semestre	t.ex. termin 3
+e.g. class 3b	np. klasa 3b	f.eks. klasse 3b	p. ej. clase 3b	ad es. classe 3b	t.ex. klass 3b
+Valid from	Obowiązuje od	Gælder fra	Válido desde	Valido dal	Gäller från
+That way the plan for the next term can wait ready.	Dzięki temu plan na kolejne półrocze może już czekać.	Så kan skemaet til næste halvår ligge klar.	Así el horario del próximo semestre puede estar ya preparado.	Così l’orario del prossimo semestre può essere già pronto.	Då kan schemat för nästa termin ligga klart.
+On which days?	W które dni?	Hvilke dage?	¿Qué días?	In quali giorni?	Vilka dagar?
+Days of the week	Dni tygodnia	Ugedage	Días de la semana	Giorni della settimana	Veckodagar
+Alternating weeks	Tygodnie na zmianę	Skiftende uger	Semanas alternas	Settimane alternate	Växlande veckor
+The same every week	Co tydzień tak samo	Ens hver uge	Igual cada semana	Uguale ogni settimana	Samma varje vecka
+Two weeks in turn (A and B)	Dwa tygodnie na zmianę (A i B)	To uger på skift (A og B)	Dos semanas alternas (A y B)	Due settimane alternate (A e B)	Två veckor växelvis (A och B)
+A and B	A i B	A og B	A y B	A e B	A och B
+Two weeks in turn	Dwa tygodnie na zmianę	To uger på skift	Dos semanas alternas	Due settimane alternate	Två veckor växelvis
+two weeks in turn	dwa tygodnie na zmianę	to uger på skift	dos semanas alternas	due settimane alternate	två veckor växelvis
+Three weeks in turn	Trzy tygodnie na zmianę	Tre uger på skift	Tres semanas alternas	Tre settimane alternate	Tre veckor växelvis
+Four weeks in turn	Cztery tygodnie na zmianę	Fire uger på skift	Cuatro semanas alternas	Quattro settimane alternate	Fyra veckor växelvis
+This week is	Ten tydzień to	Denne uge er	Esta semana es	Questa settimana è	Den här veckan är
+When are the classes?	Kiedy są zajęcia?	Hvornår er undervisningen?	¿Cuándo son las clases?	Quando ci sono le lezioni?	När är föreläsningarna?
+When are the lessons?	Kiedy są lekcje?	Hvornår er timerne?	¿A qué hora son las clases?	A che ora sono le lezioni?	När är lektionerna?
+You enter the break between lectures with "+ Change" and "Whole day off", with a start and an end.	Przerwę w zajęciach wpiszesz przez „+ Zmiana” i „Cały dzień wolny”, z początkiem i końcem.	Undervisningsfri perioder skrives med "+ Ændring" og "Hele dagen fri" med start og slut.	El periodo sin clases se anota con «+ Cambio» y «Todo el día libre», con inicio y fin.	La pausa delle lezioni si inserisce con «+ Variazione» e «Tutto il giorno libero», con inizio e fine.	Uppehållet mellan terminerna lägger du in med ”+ Ändring” och ”Hela dagen ledig”, med start och slut.
+Off during school holidays	Wolne w ferie	Fri i skoleferier	Libre en vacaciones	Libero durante le vacanze	Ledigt på skollov
+Off on public holidays	Wolne w święta	Fri på helligdage	Libre en festivos	Libero nei giorni festivi	Ledigt på helgdagar
+What should be shown?	Co pokazywać?	Hvad skal vises?	¿Qué se muestra?	Cosa mostrare?	Vad ska visas?
+Study goal	Cel studiów	Studiemål	Objetivo de estudios	Obiettivo di studio	Studiemål
+ECTS until graduation (0 = no goal)	ECTS do dyplomu (0 = bez celu)	ECTS til afslutning (0 = intet mål)	ECTS hasta el título (0 = sin objetivo)	ECTS fino alla laurea (0 = nessun obiettivo)	ECTS till examen (0 = inget mål)
+Who sees the plan?	Kto widzi plan?	Hvem ser skemaet?	¿Quién ve el horario?	Chi vede l’orario?	Vem ser schemat?
+Everybody at home	Wszyscy w domu	Alle derhjemme	Todos en casa	Tutti in casa	Alla hemma
+Only certain people	Tylko wybrane osoby	Kun bestemte personer	Solo algunas personas	Solo alcune persone	Bara vissa personer
+You and the person the plan is for always see it. It is then not on the wall display and not in the Home Assistant calendar.	Ty i osoba, której dotyczy plan, zawsze go widzicie. Nie ma go wtedy na ekranie ściennym ani w kalendarzu Home Assistant.	Du og den person, skemaet er til, ser det altid. Så er det hverken på vægskærmen eller i Home Assistants kalender.	Tú y la persona del horario siempre lo veis. Entonces no sale en la pantalla de pared ni en el calendario de Home Assistant.	Tu e la persona interessata lo vedete sempre. In questo caso non compare sul display a parete né nel calendario di Home Assistant.	Du och personen schemat gäller ser det alltid. Då syns det varken på väggskärmen eller i Home Assistants kalender.
+Show on the wall display	Pokazuj na ekranie ściennym	Vis på vægskærmen	Mostrar en la pantalla de pared	Mostra sul display a parete	Visa på väggskärmen
+Provide as a calendar in Home Assistant	Udostępnij jako kalendarz w Home Assistant	Vis som kalender i Home Assistant	Ofrecer como calendario en Home Assistant	Rendi disponibile come calendario in Home Assistant	Gör tillgängligt som kalender i Home Assistant
+Then you can use the lessons in cards and automations. Every Home Assistant account can see this calendar.	Wtedy możesz używać lekcji w kartach i automatyzacjach. Każde konto Home Assistant widzi ten kalendarz.	Så kan du bruge timerne i kort og automatiseringer. Alle konti i Home Assistant kan se kalenderen.	Así puedes usar las clases en tarjetas y automatizaciones. Todas las cuentas de Home Assistant ven este calendario.	Così puoi usare le lezioni in schede e automazioni. Ogni account di Home Assistant vede questo calendario.	Då kan du använda lektionerna i kort och automationer. Alla konton i Home Assistant ser kalendern.
+Everybody who sees the plan also sees the grades	Kto widzi plan, widzi też oceny	Alle, der ser skemaet, ser også karaktererne	Quien ve el horario también ve las notas	Chi vede l’orario vede anche i voti	Alla som ser schemat ser också betygen
+The child may enter cancelled lessons, homework and tests	Dziecko może wpisywać odwołane lekcje, prace domowe i sprawdziany	Barnet må skrive aflysninger, lektier og prøver	El niño puede anotar clases anuladas, deberes y exámenes	Il bambino può inserire lezioni annullate, compiti e verifiche	Barnet får lägga in inställda lektioner, läxor och prov
+Applies to an account with the role child.	Dotyczy konta z rolą dziecko.	Gælder for en konto med rollen barn.	Vale para una cuenta con el rol de niño.	Vale per un account con ruolo bambino.	Gäller för ett konto med rollen barn.
+Reminders on the phone	Przypomnienia na telefonie	Påmindelser på telefonen	Avisos en el móvil	Promemoria sul telefono	Påminnelser i telefonen
+The evening before: start, end and what to pack	Wieczorem dzień wcześniej: początek, koniec i co zabrać	Aftenen før: start, slut og hvad der skal med	La noche anterior: inicio, fin y qué llevar	La sera prima: inizio, fine e cosa portare	Kvällen innan: start, slut och vad som ska med
+Time in the evening	Godzina wieczorem	Tidspunkt om aftenen	Hora por la noche	Ora della sera	Tid på kvällen
+Before every school day	Przed każdym dniem szkoły	Før hver skoledag	Antes de cada día de clase	Prima di ogni giorno di scuola	Före varje skoldag
+Only when something has to be packed	Tylko gdy trzeba coś zabrać	Kun når noget skal med	Solo si hay que llevar algo	Solo se c’è qualcosa da portare	Bara när något ska med
+Only when something is different	Tylko gdy coś się zmienia	Kun når noget er anderledes	Solo si algo cambia	Solo se cambia qualcosa	Bara när något är annorlunda
+When somebody enters a change	Gdy ktoś wpisze zmianę	Når nogen skriver en ændring	Cuando alguien anota un cambio	Quando qualcuno inserisce una variazione	När någon lägger in en ändring
+Before tests, exams and deadlines	Przed sprawdzianami, egzaminami i terminami	Før prøver, eksamener og frister	Antes de exámenes y entregas	Prima di verifiche, esami e scadenze	Före prov, tentor och inlämningar
+When the study plan has something for today	Gdy plan nauki ma coś na dziś	Når læseplanen har noget til i dag	Cuando el plan de estudio tiene algo para hoy	Quando il piano di studio prevede qualcosa per oggi	När studieplanen har något för i dag
+Time for studying	Godzina nauki	Tidspunkt for læsning	Hora de estudio	Ora di studio	Tid för plugg
+Who gets them?	Kto je dostaje?	Hvem får dem?	¿Quién los recibe?	Chi li riceve?	Vem får dem?
+What is coming up?	Co się zbliża?	Hvad er på vej?	¿Qué viene?	Cosa è in arrivo?	Vad är på gång?
+Please choose a subject or enter a name.	Wybierz przedmiot lub wpisz nazwę.	Vælg et fag, eller skriv et navn.	Elige una asignatura o escribe un nombre.	Scegli una materia o inserisci un nome.	Välj ett ämne eller skriv ett namn.
+Please enter the grade as a number, for example 1.7.	Podaj ocenę jako liczbę, na przykład 1.7.	Skriv karakteren som tal, for eksempel 1.7.	Indica la nota con números, por ejemplo 1.7.	Inserisci il voto come numero, ad esempio 1.7.	Ange betyget som siffra, till exempel 1.7.
+Course	Kurs	Kursus	Curso	Corso	Kurs
+Without a subject	Bez przedmiotu	Uden fag	Sin asignatura	Senza materia	Utan ämne
+e.g. fractions	np. ułamki	f.eks. brøker	p. ej. fracciones	ad es. le frazioni	t.ex. bråk
+e.g. page 12, exercise 3	np. strona 12, zadanie 3	f.eks. side 12, opgave 3	p. ej. página 12, ejercicio 3	ad es. pagina 12, esercizio 3	t.ex. sida 12, uppgift 3
+Remind	Przypomnij	Påmind	Recordar	Ricorda	Påminn
+Only the day before	Tylko dzień wcześniej	Kun dagen før	Solo el día antes	Solo il giorno prima	Bara dagen innan
+There is always another reminder the day before.	Dzień wcześniej zawsze przychodzi jeszcze jedno przypomnienie.	Dagen før kommer der altid en påmindelse mere.	El día antes siempre llega otro aviso.	Il giorno prima arriva sempre un altro promemoria.	Dagen innan kommer alltid en påminnelse till.
+Reminders are off. You switch them on under "Details, visibility and reminders".	Przypomnienia są wyłączone. Włączysz je w „Dane, widoczność i przypomnienia”.	Påmindelser er slået fra. Du slår dem til under "Oplysninger, synlighed og påmindelser".	Los avisos están desactivados. Los activas en «Datos, visibilidad y avisos».	I promemoria sono disattivati. Li attivi in «Dati, visibilità e promemoria».	Påminnelser är av. Du slår på dem under ”Uppgifter, synlighet och påminnelser”.
+How much does it count?	Ile to waży?	Hvor meget tæller det?	¿Cuánto cuenta?	Quanto conta?	Hur mycket räknas det?
+1 is normal, 2 counts twice.	1 to normalnie, 2 liczy się podwójnie.	1 er normalt, 2 tæller dobbelt.	1 es normal, 2 cuenta el doble.	1 è normale, 2 conta doppio.	1 är normalt, 2 räknas dubbelt.
+Study plan	Plan nauki	Læseplan	Plan de estudio	Piano di studio	Studieplan
+Study plan: 	Plan nauki: 	Læseplan: 	Plan de estudio: 	Piano di studio: 	Studieplan: 
+Please enter a day and a topic for every step.	Podaj dzień i temat dla każdego kroku.	Skriv en dag og et emne for hvert trin.	Indica un día y un tema para cada paso.	Indica un giorno e un argomento per ogni passo.	Ange en dag och ett ämne för varje steg.
+Repeat everything	Powtórzyć wszystko	Gentag det hele	Repasar todo	Ripassare tutto	Repetera allt
+There is no free day left until then. Please choose other days.	Do tego czasu nie ma już wolnego dnia. Wybierz inne dni.	Der er ingen ledig dag inden da. Vælg andre dage.	Hasta entonces no queda ningún día libre. Elige otros días.	Fino ad allora non resta alcun giorno libero. Scegli altri giorni.	Det finns ingen ledig dag kvar till dess. Välj andra dagar.
+First write down what will come up.	Najpierw wpisz, co będzie na sprawdzianie.	Skriv først, hvad der kommer i.	Escribe primero qué entra.	Scrivi prima cosa ci sarà.	Skriv först vad som kommer på provet.
+Spread the material over the days	Rozłóż materiał na dni	Fordel stoffet over dagene	Repartir la materia en los días	Distribuisci gli argomenti sui giorni	Fördela stoffet över dagarna
+What will come up? One topic per line.	Co będzie? Jeden temat w wierszu.	Hvad kommer der? Ét emne pr. linje.	¿Qué entra? Un tema por línea.	Cosa ci sarà? Un argomento per riga.	Vad kommer? Ett ämne per rad.
+Reducing fractions	Skracanie ułamków	Forkorte brøker	Simplificar fracciones	Semplificare le frazioni	Förkorta bråk
+Adding fractions	Dodawanie ułamków	Lægge brøker sammen	Sumar fracciones	Sommare le frazioni	Addera bråk
+Word problems	Zadania tekstowe	Tekstopgaver	Problemas	Problemi	Textuppgifter
+Starting on	Od	Fra	A partir del	A partire dal	Från och med
+Minutes per step	Minuty na krok	Minutter pr. trin	Minutos por paso	Minuti per passo	Minuter per steg
+Study on which days?	W które dni nauka?	Læse på hvilke dage?	¿Qué días estudiar?	In quali giorni studiare?	Plugga vilka dagar?
+Repeat everything on the last day	Ostatniego dnia powtórzyć wszystko	Gentag det hele den sidste dag	Repasar todo el último día	Ripassare tutto l’ultimo giorno	Repetera allt sista dagen
+Spread	Rozłóż	Fordel	Repartir	Distribuisci	Fördela
+Enter exams, deadlines and presentations. Alltagshub spreads the material over the days before and reminds you.	Wpisz egzaminy, terminy i prezentacje. Alltagshub rozłoży materiał na wcześniejsze dni i przypomni o nauce.	Skriv eksamener, frister og oplæg. Alltagshub fordeler stoffet over dagene før og minder dig om det.	Anota exámenes, entregas y presentaciones. Alltagshub reparte la materia en los días anteriores y te lo recuerda.	Inserisci esami, scadenze e presentazioni. Alltagshub distribuisce gli argomenti nei giorni prima e te lo ricorda.	Lägg in tentor, inlämningar och presentationer. Alltagshub fördelar stoffet över dagarna innan och påminner dig.
+Enter class tests and homework. Alltagshub spreads the material over the days before and reminds you.	Wpisz sprawdziany i prace domowe. Alltagshub rozłoży materiał na wcześniejsze dni i przypomni o nauce.	Skriv prøver og lektier. Alltagshub fordeler stoffet over dagene før og minder dig om det.	Anota exámenes y deberes. Alltagshub reparte la materia en los días anteriores y te lo recuerda.	Inserisci verifiche e compiti. Alltagshub distribuisce gli argomenti nei giorni prima e te lo ricorda.	Lägg in prov och läxor. Alltagshub fördelar stoffet över dagarna innan och påminner dig.
+Studied: 	Nauczone: 	Læst: 	Estudiado: 	Studiato: 	Pluggat: 
+studied	nauczone	læst	estudiado	studiato	pluggat
+Make a study plan	Utwórz plan nauki	Lav en læseplan	Hacer un plan de estudio	Crea un piano di studio	Gör en studieplan
+Enter grade	Wpisz ocenę	Skriv karakter	Anotar la nota	Inserisci il voto	Ange betyg
+Open again: 	Otwórz ponownie: 	Åbn igen: 	Volver a abrir: 	Riapri: 	Öppna igen: 
+Courses and grades	Kursy i oceny	Kurser og karakterer	Cursos y notas	Corsi e voti	Kurser och betyg
+Average	Średnia	Gennemsnit	Media	Media	Snitt
+weighted by ECTS	ważona według ECTS	vægtet efter ECTS	ponderada por ECTS	ponderata per ECTS	viktat efter ECTS
+ECTS earned	Zdobyte ECTS	ECTS optjent	ECTS obtenidos	ECTS ottenuti	ECTS avklarade
+No subject yet.	Nie ma jeszcze przedmiotu.	Intet fag endnu.	Aún no hay asignaturas.	Ancora nessuna materia.	Inget ämne än.
+Everybody who sees this plan also sees the grades.	Kto widzi ten plan, widzi też oceny.	Alle, der ser skemaet, ser også karaktererne.	Quien ve este horario también ve las notas.	Chi vede questo orario vede anche i voti.	Alla som ser schemat ser också betygen.
+Grades are only visible to the person the plan is for and whoever created it. They are never on the wall display.	Oceny widzi tylko osoba, której dotyczy plan, i ten, kto go utworzył. Nigdy nie ma ich na ekranie ściennym.	Karakterer ses kun af den person, skemaet er til, og den, der har lavet det. De er aldrig på vægskærmen.	Las notas solo las ven la persona del horario y quien lo creó. Nunca salen en la pantalla de pared.	I voti sono visibili solo alla persona interessata e a chi ha creato l’orario. Non compaiono mai sul display a parete.	Betygen ser bara personen schemat gäller och den som skapat det. De visas aldrig på väggskärmen.
+Bring in a calendar file	Wczytaj plik kalendarza	Hent en kalenderfil	Traer un archivo de calendario	Importa un file di calendario	Hämta in en kalenderfil
+Please choose a calendar file first.	Najpierw wybierz plik kalendarza.	Vælg først en kalenderfil.	Elige primero un archivo de calendario.	Scegli prima un file di calendario.	Välj först en kalenderfil.
+The present lessons are replaced. Continue?	Obecne lekcje zostaną zastąpione. Kontynuować?	De nuværende timer erstattes. Fortsæt?	Se sustituyen las clases actuales. ¿Continuar?	Le lezioni attuali vengono sostituite. Continuare?	De nuvarande lektionerna ersätts. Fortsätta?
+Done.	Gotowe.	Færdig.	Listo.	Fatto.	Klart.
+Many universities and schools offer the timetable as a calendar file (.ics), for example to subscribe to or export. Download it and choose it here. It is only read on this device.	Wiele uczelni i szkół udostępnia plan jako plik kalendarza (.ics), na przykład do eksportu. Pobierz go i wybierz tutaj. Jest odczytywany tylko na tym urządzeniu.	Mange universiteter og skoler tilbyder skemaet som kalenderfil (.ics), for eksempel til eksport. Hent den, og vælg den her. Den læses kun på denne enhed.	Muchas universidades y colegios ofrecen el horario como archivo de calendario (.ics), por ejemplo para exportarlo. Descárgalo y elígelo aquí. Solo se lee en este dispositivo.	Molte università e scuole offrono l’orario come file di calendario (.ics), per esempio da esportare. Scaricalo e sceglilo qui. Viene letto solo su questo dispositivo.	Många universitet och skolor erbjuder schemat som kalenderfil (.ics), till exempel för export. Ladda ner den och välj den här. Den läses bara på den här enheten.
+No lessons were found in this file.	W tym pliku nie znaleziono lekcji.	Der blev ikke fundet timer i filen.	No se han encontrado clases en este archivo.	In questo file non sono state trovate lezioni.	Inga lektioner hittades i filen.
+Calendar file	Plik kalendarza	Kalenderfil	Archivo de calendario	File di calendario	Kalenderfil
+lessons per week	lekcji w tygodniu	timer pr. uge	clases por semana	lezioni a settimana	lektioner per vecka
+Also bring in exams and deadlines	Wczytaj też egzaminy i terminy	Hent også eksamener og frister	Traer también exámenes y entregas	Importa anche esami e scadenze	Hämta även in tentor och inlämningar
+Overlaps with something else and is therefore left out: 	Nakłada się na coś innego i dlatego zostaje pominięte: 	Overlapper med noget andet og er derfor udeladt: 	Se solapa con otra cosa y por eso se omite: 	Si sovrappone ad altro e quindi viene escluso: 	Krockar med något annat och utelämnas därför: 
+Single dates that do not repeat were not brought in: 	Nie wczytano pojedynczych terminów bez powtórzeń: 	Enkelte datoer uden gentagelse er ikke hentet: 	Fechas sueltas que no se repiten y no se han traído: 	Date singole senza ripetizione, non importate: 	Enstaka datum utan upprepning hämtades inte in: 
+Copy the plan	Kopiuj plan	Kopiér skemaet	Copiar el horario	Copia l’orario	Kopiera schemat
+Subjects, times and lessons come along, changes for single days do not. Good for the next term or a brother or sister.	Przedmioty, godziny i lekcje przechodzą, zmiany na pojedyncze dni nie. Dobre na kolejne półrocze albo dla rodzeństwa.	Fag, tider og timer følger med, ændringer for enkelte dage gør ikke. Godt til næste halvår eller til søskende.	Se copian asignaturas, horas y clases, pero no los cambios de días sueltos. Útil para el próximo semestre o para un hermano.	Materie, orari e lezioni vengono copiati, le variazioni dei singoli giorni no. Utile per il prossimo semestre o per un fratello o una sorella.	Ämnen, tider och lektioner följer med, ändringar för enstaka dagar gör det inte. Bra för nästa termin eller ett syskon.
+Paste a table	Wklej tabelę	Indsæt en tabel	Pegar una tabla	Incolla una tabella	Klistra in en tabell
+No lessons were found in it.	Nie znaleziono w niej lekcji.	Der blev ikke fundet timer i den.	No se han encontrado clases.	Non sono state trovate lezioni.	Inga lektioner hittades i den.
+Copy the table from Excel, Numbers or a web page and paste it here. Rows are lessons, columns are days. Times and days of the week may be included, and so may a room in brackets.	Skopiuj tabelę z Excela, Numbers lub strony i wklej ją tutaj. Wiersze to lekcje, kolumny to dni. Mogą być też godziny, dni tygodnia i sala w nawiasie.	Kopiér tabellen fra Excel, Numbers eller en webside, og indsæt den her. Rækker er timer, kolonner er dage. Tider, ugedage og et lokale i parentes må gerne være med.	Copia la tabla de Excel, Numbers o una web y pégala aquí. Las filas son clases, las columnas son días. Pueden incluir horas, días de la semana y un aula entre paréntesis.	Copia la tabella da Excel, Numbers o una pagina web e incollala qui. Le righe sono le ore, le colonne i giorni. Possono esserci orari, giorni della settimana e un’aula tra parentesi.	Kopiera tabellen från Excel, Numbers eller en webbsida och klistra in den här. Rader är lektioner, kolumner är dagar. Tider, veckodagar och en sal inom parentes får vara med.
+Table	Tabela	Tabel	Tabla	Tabella	Tabell
+Take over the times from the table	Przejmij godziny z tabeli	Brug tiderne fra tabellen	Usar las horas de la tabla	Usa gli orari della tabella	Använd tiderna från tabellen
+Lessons from the family area	Lekcje z obszaru rodzinnego	Timer fra familieområdet	Clases del área familiar	Lezioni dall’area famiglia	Lektioner från familjedelen
+Lessons entered there that repeat become a timetable. The original stays as it is.	Powtarzające się lekcje stamtąd staną się planem. Oryginał się nie zmienia.	Timer, der gentages dér, bliver til et skema. Originalen bliver, som den er.	Las clases repetidas anotadas allí se convierten en un horario. El original no cambia.	Le lezioni ripetute inserite lì diventano un orario. L’originale resta com’è.	Lektioner som upprepas där blir ett schema. Originalet är kvar som det är.
+After that the whole household sees these lessons.	Potem te lekcje widzi cały dom.	Derefter ser hele husstanden disse timer.	Después, toda la casa ve estas clases.	Dopo, tutta la casa vede queste lezioni.	Därefter ser hela hushållet lektionerna.
+Make these private lessons visible to the whole household?	Pokazać te prywatne lekcje całemu domowi?	Skal hele husstanden kunne se disse private timer?	¿Mostrar estas clases privadas a toda la casa?	Rendere queste lezioni private visibili a tutta la casa?	Ska hela hushållet se de här privata lektionerna?
+Printing does not work here. Please allow windows for this page.	Drukowanie tu nie działa. Zezwól na okna dla tej strony.	Udskrivning virker ikke her. Tillad vinduer for denne side.	Aquí no se puede imprimir. Permite ventanas para esta página.	Qui la stampa non funziona. Consenti le finestre per questa pagina.	Det går inte att skriva ut här. Tillåt fönster för den här sidan.
+For school, training and university: lessons, cancellations, what to pack, tests and exams with a study plan, and grades.	Do szkoły, nauki zawodu i studiów: lekcje, odwołania, co zabrać, sprawdziany i egzaminy z planem nauki oraz oceny.	Til skole, uddannelse og universitet: timer, aflysninger, hvad der skal med, prøver og eksamener med læseplan og karakterer.	Para el colegio, la formación y la universidad: clases, anulaciones, qué llevar, exámenes con plan de estudio y notas.	Per scuola, formazione e università: lezioni, annullamenti, cosa portare, verifiche ed esami con piano di studio e voti.	För skola, utbildning och universitet: lektioner, inställt, vad som ska med, prov och tentor med studieplan samt betyg.
+Bring lessons from the family area along	Przenieś lekcje z obszaru rodzinnego	Tag timer med fra familieområdet	Traer las clases del área familiar	Porta con te le lezioni dall’area famiglia	Ta med lektioner från familjedelen
+Details, visibility and reminders	Dane, widoczność i przypomnienia	Oplysninger, synlighed og påmindelser	Datos, visibilidad y avisos	Dati, visibilità e promemoria	Uppgifter, synlighet och påminnelser
+Another timetable	Kolejny plan lekcji	Endnu et skema	Otro horario	Un altro orario	Ett schema till
+Delete timetable	Usuń plan lekcji	Slet skema	Eliminar horario	Elimina orario	Ta bort schema
+Delete this timetable with all lessons?	Usunąć ten plan ze wszystkimi lekcjami?	Slet dette skema med alle timer?	¿Eliminar este horario con todas las clases?	Eliminare questo orario con tutte le lezioni?	Ta bort schemat med alla lektioner?
+Whose plan?	Czyj plan?	Hvis skema?	¿De quién es el horario?	L’orario di chi?	Vems schema?
+Which period?	Jaki okres?	Hvilken periode?	¿Qué periodo?	Quale periodo?	Vilken period?
+Exams & study	Egzaminy i nauka	Eksamener og læsning	Exámenes y estudio	Esami e studio	Tentor och plugg
+Tests & study	Sprawdziany i nauka	Prøver og læsning	Pruebas y estudio	Verifiche e studio	Prov och plugg
+Now fill in the lessons	Teraz wpisz lekcje	Udfyld nu timerne	Ahora rellena las clases	Ora inserisci le lezioni	Fyll nu i lektionerna
+Choose a subject and tap the lessons. Or paste a table you already have.	Wybierz przedmiot i dotknij lekcji. Albo wklej gotową tabelę.	Vælg et fag, og tryk på timerne. Eller indsæt en tabel, du allerede har.	Elige una asignatura y toca las clases. O pega una tabla que ya tengas.	Scegli una materia e tocca le ore. Oppure incolla una tabella che hai già.	Välj ett ämne och tryck på lektionerna. Eller klistra in en tabell du redan har.
+This plan has ended. Copy it for the next period or delete it.	Ten plan się skończył. Skopiuj go na kolejny okres albo usuń.	Dette skema er udløbet. Kopiér det til næste periode, eller slet det.	Este horario ha terminado. Cópialo para el próximo periodo o elimínalo.	Questo orario è finito. Copialo per il prossimo periodo o eliminalo.	Schemat har gått ut. Kopiera det till nästa period eller ta bort det.
+Countdown	Odliczanie	Nedtælling	Cuenta atrás	Conto alla rovescia	Nedräkning
+Another countdown	Kolejne odliczanie	Endnu en nedtælling	Otra cuenta atrás	Un altro conto alla rovescia	En nedräkning till
+No note yet	Nie ma jeszcze notatki	Ingen note endnu	Aún no hay nota	Ancora nessuna nota	Ingen anteckning än
+Choose the collection calendar in the setup	Wybierz kalendarz odbioru śmieci w ustawieniach ekranu	Vælg affaldskalenderen i opsætningen	Elige el calendario de basura en la configuración	Scegli il calendario dei rifiuti nella configurazione	Välj sophämtningskalendern i inställningen
+No pickup planned	Brak zaplanowanego odbioru	Ingen afhentning planlagt	No hay recogida prevista	Nessuna raccolta prevista	Ingen hämtning planerad
+Put it out tonight	Wystaw dziś wieczorem	Stil den ud i aften	Sacar esta noche	Mettere fuori stasera	Ställ ut i kväll
+Run	Uruchom	Kør	Ejecutar	Avvia	Kör
+Running	Działa	Kører	En marcha	In funzione	Körs
+Closed	Zamknięte	Lukket	Cerrado	Chiuso	Stängd
+Locked	Zablokowane	Låst	Bloqueado	Bloccato	Låst
+Choose lamps, temperatures and other devices in the setup	Wybierz lampy, temperatury i inne urządzenia w ustawieniach ekranu	Vælg lamper, temperaturer og andre enheder i opsætningen	Elige lámparas, temperaturas y otros dispositivos en la configuración	Scegli luci, temperature e altri dispositivi nella configurazione	Välj lampor, temperaturer och andra enheter i inställningen
+Clock and date only	Tylko zegar i data	Kun ur og dato	Solo hora y fecha	Solo ora e data	Bara klocka och datum
+Scene	Motyw	Motiv	Motivo	Motivo	Motiv
+normal text	zwykły tekst	normal tekst	texto normal	testo normale	normal text
+Always stays on	Zawsze włączony	Er altid tændt	Siempre encendida	Resta sempre acceso	Alltid på
+dimmer from	ciemniej od	mørkere fra	más oscura desde las	più scuro dalle	mörkare från
+Opens with PIN only	Otwiera się tylko z PIN-em	Åbner kun med pinkode	Solo se abre con PIN	Si apre solo con il PIN	Öppnas bara med PIN
+With a personal PIN	Z osobistym PIN-em	Med personlig pinkode	Con un PIN personal	Con un PIN personale	Med personlig PIN
+No PIN	Bez PIN-u	Uden pinkode	Sin PIN	Senza PIN	Utan PIN
+appointments as times only	terminy tylko jako godziny	aftaler kun som tider	citas solo como horas	appuntamenti solo come orari	möten bara som tider
+appointments visible	terminy widoczne	aftaler synlige	citas visibles	appuntamenti visibili	möten synliga
+By the bed, get up from	Przy łóżku, wstawanie od	Ved sengen, stå op fra	Junto a la cama, levantarse a partir de las	Vicino al letto, ci si alza dalle	Vid sängen, gå upp från
+By the bed, the day starts at	Przy łóżku, dzień zaczyna się o	Ved sengen, dagen starter kl.	Junto a la cama, el día empieza a las	Vicino al letto, la giornata inizia alle	Vid sängen, dagen börjar kl.
+Room of	Pokój:	Værelse:	Habitación de	Stanza di	Rum:
+New display	Nowy ekran	Ny skærm	Nueva pantalla	Nuovo display	Ny skärm
+For all displays	Dla wszystkich ekranów	For alle skærme	Para todas las pantallas	Per tutti i display	För alla skärmar
+PIN, privacy and call for help	PIN, prywatność i wezwanie pomocy	Pinkode, privatliv og hjælpekald	PIN, privacidad y llamada de ayuda	PIN, privacy e richiesta di aiuto	PIN, integritet och hjälprop
+What is it for?	Do czego ma służyć?	Hvad skal den bruges til?	¿Para qué es?	A cosa serve?	Vad ska den användas till?
+Who does what today	Kto dziś co robi	Hvem gør hvad i dag	Quién hace qué hoy	Chi fa cosa oggi	Vem gör vad i dag
+Meals, shopping, pantry	Posiłki, zakupy, zapasy	Mad, indkøb, forråd	Comidas, compra, despensa	Pasti, spesa, scorte	Mat, inköp, förråd
+Picture frame	Ramka na zdjęcia	Fotoramme	Marco de fotos	Cornice digitale	Fotoram
+Photos and clock	Zdjęcia i zegar	Fotos og ur	Fotos y reloj	Foto e orologio	Foton och klocka
+Large pictures, little text	Duże obrazki, mało tekstu	Store billeder, lidt tekst	Imágenes grandes, poco texto	Immagini grandi, poco testo	Stora bilder, lite text
+By the bed	Przy łóżku	Ved sengen	Junto a la cama	Vicino al letto	Vid sängen
+Clock and time to get up	Zegar i pora wstawania	Ur og tid til at stå op	Reloj y hora de levantarse	Orologio e ora della sveglia	Klocka och tid att gå upp
+Twelve displays are possible. Remove one first.	Możliwych jest dwanaście ekranów. Najpierw usuń jeden.	Der kan være tolv skærme. Fjern først en.	Puede haber doce pantallas. Quita primero una.	Sono possibili dodici display. Rimuovine prima uno.	Tolv skärmar är möjliga. Ta bort en först.
+Children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call for help.	Dzieci widzą, kiedy mogą wstać. Dziadkowie widzą duży zegar, terminy i leki i mogą wezwać pomoc.	Børn ser, hvornår de må stå op. Bedsteforældre ser ur, aftaler og medicin med stor skrift og kan kalde på hjælp.	Los niños ven cuándo pueden levantarse. Los abuelos ven en grande la hora, las citas y los medicamentos, y pueden pedir ayuda.	I bambini vedono quando possono alzarsi. I nonni vedono in grande ora, appuntamenti e medicine e possono chiedere aiuto.	Barn ser när de får gå upp. Mor- och farföräldrar ser klocka, möten och mediciner stort och kan ropa på hjälp.
+Arrange	Ułóż	Indret	Organizar	Componi	Ordna
+Start here	Uruchom tutaj	Start her	Iniciar aquí	Avvia qui	Starta här
+The name appears in the choice on the display.	Nazwa pojawia się na liście na ekranie.	Navnet står i valget på skærmen.	El nombre aparece en la lista de la pantalla.	Il nome compare nella scelta sul display.	Namnet visas i valet på skärmen.
+Rename display	Zmień nazwę ekranu	Omdøb skærm	Cambiar el nombre de la pantalla	Rinomina display	Byt namn på skärmen
+Make a copy	Utwórz kopię	Lav en kopi	Hacer una copia	Crea una copia	Gör en kopia
+Remove this display?	Usunąć ten ekran?	Fjern denne skærm?	¿Quitar esta pantalla?	Rimuovere questo display?	Ta bort skärmen?
+Choose photos	Wybierz zdjęcia	Vælg fotos	Elegir fotos	Scegli le foto	Välj foton
+No folder chosen yet	Nie wybrano jeszcze folderu	Ingen mappe valgt endnu	Aún no hay carpeta elegida	Nessuna cartella scelta	Ingen mapp vald än
+Idle and night	Bezczynność i noc	Hvile og nat	Reposo y noche	Riposo e notte	Vila och natt
+Open on the tablet	Otwórz na tablecie	Åbn på tabletten	Abrir en la tablet	Apri sul tablet	Öppna på surfplattan
+QR code and address	Kod QR i adres	QR-kode og adresse	Código QR y dirección	Codice QR e indirizzo	QR-kod och adress
+In one line	W jednym wierszu	På én linje	En una línea	Su una riga	På en rad
+Weather from	Pogoda z	Vejr fra	Tiempo de	Meteo da	Väder från
+Forecast for four days	Prognoza na cztery dni	Udsigt for fire dage	Previsión de cuatro días	Previsioni per quattro giorni	Prognos för fyra dagar
+As in the settings: 	Jak w ustawieniach: 	Som i indstillingerne: 	Como en los ajustes: 	Come nelle impostazioni: 	Som i inställningarna: 
+Heading	Nagłówek	Overskrift	Título	Titolo	Rubrik
+Everybody in the room can read this.	Każdy w pokoju może to przeczytać.	Alle i rummet kan læse det.	Todos en la habitación pueden leerlo.	Tutti nella stanza possono leggerlo.	Alla i rummet kan läsa det här.
+What	Co	Hvad	Qué	Cosa	Vad
+For example summer holidays	Na przykład wakacje	For eksempel sommerferie	Por ejemplo, vacaciones de verano	Per esempio vacanze estive	Till exempel sommarlov
+When	Kiedy	Hvornår	Cuándo	Quando	När
+Every year again	Co roku	Hvert år igen	Cada año	Ogni anno	Varje år igen
+Search a name, for example light	Szukaj nazwy, na przykład lampa	Søg et navn, for eksempel lampe	Busca un nombre, por ejemplo luz	Cerca un nome, per esempio luce	Sök ett namn, till exempel lampa
+Add a device	Dodaj urządzenie	Tilføj en enhed	Añadir un dispositivo	Aggiungi un dispositivo	Lägg till en enhet
+Tap to switch	Dotknięcie przełącza	Tryk for at tænde og slukke	Tocar para encender o apagar	Tocca per accendere o spegnere	Tryck för att slå på och av
+Lamps, switches, scenes and scripts. The rights of the account on the tablet apply.	Lampy, przełączniki, sceny i skrypty. Obowiązują uprawnienia konta na tablecie.	Lamper, kontakter, scener og scripts. Rettighederne for kontoen på tabletten gælder.	Lámparas, interruptores, escenas y scripts. Valen los permisos de la cuenta de la tablet.	Luci, interruttori, scene e script. Valgono i permessi dell’account sul tablet.	Lampor, brytare, scener och skript. Rättigheterna för kontot på surfplattan gäller.
+Under Arrange you set which calendar belongs to whom.	W Ułóż ustawisz, który kalendarz do kogo należy.	Under Indret vælger du, hvilken kalender der hører til hvem.	En Organizar indicas qué calendario es de quién.	In Componi imposti quale calendario appartiene a chi.	Under Ordna väljer du vilken kalender som hör till vem.
+Size and order are changed under Arrange.	Rozmiar i kolejność zmienisz w Ułóż.	Størrelse og rækkefølge ændres under Indret.	El tamaño y el orden se cambian en Organizar.	Dimensione e ordine si cambiano in Componi.	Storlek och ordning ändrar du under Ordna.
+Modules switched off: 	Wyłączone moduły: 	Moduler, der er slået fra: 	Módulos desactivados: 	Moduli disattivati: 	Avstängda moduler: 
+Show during this time	Pokazuj w tym czasie	Vis i dette tidsrum	Mostrar en ese tiempo	Mostra in questo orario	Visa under den här tiden
+Morning and evening	Rano i wieczorem	Morgen og aften	Mañana y noche	Mattina e sera	Morgon och kväll
+Other cards in the morning	Rano inne karty	Andre kort om morgenen	Otras tarjetas por la mañana	Altre schede al mattino	Andra kort på morgonen
+For example timetable and tasks before school	Na przykład plan lekcji i zadania przed szkołą	For eksempel skema og opgaver før skole	Por ejemplo, horario y tareas antes del colegio	Per esempio orario e attività prima di scuola	Till exempel schema och uppgifter före skolan
+Other cards in the evening	Wieczorem inne karty	Andre kort om aftenen	Otras tarjetas por la noche	Altre schede alla sera	Andra kort på kvällen
+For example a look at tomorrow	Na przykład spojrzenie na jutro	For eksempel et kig på i morgen	Por ejemplo, un vistazo a mañana	Per esempio uno sguardo a domani	Till exempel en titt på morgondagen
+For whom	Dla kogo	For hvem	Para quién	Per chi	För vem
+Calendars	Kalendarze	Kalendere	Calendarios	Calendari	Kalendrar
+Like the dashboard	Jak strona główna	Som startsiden	Como el inicio	Come la pagina iniziale	Som startsidan
+At the top	Na górze	Øverst	Arriba	In alto	Högst upp
+Your own buttons	Własne przyciski	Egne knapper	Tus propios botones	I tuoi pulsanti	Egna knappar
+Clock and text	Zegar i tekst	Ur og tekst	Reloj y texto	Orologio e testo	Klocka och text
+Clock size	Wielkość zegara	Urets størrelse	Tamaño del reloj	Dimensione dell’orologio	Klockans storlek
+Easy to read	Czytelna	Let at læse	Fácil de leer	Facile da leggere	Lättläst
+Serif	Szeryfowa	Med serif	Con serifa	Con grazie	Med serifer
+Narrow column	Wąska kolumna	Smal kolonne	Columna estrecha	Colonna stretta	Smal kolumn
+Width of the narrow column	Szerokość wąskiej kolumny	Bredde på den smalle kolonne	Ancho de la columna estrecha	Larghezza della colonna stretta	Den smala kolumnens bredd
+Tight	Ciasno	Tæt	Ajustado	Stretto	Tätt
+Opacity in front of the background	Krycie na tle	Dækning foran baggrunden	Opacidad sobre el fondo	Opacità sopra lo sfondo	Täckning framför bakgrunden
+Easier to see and tap	Łatwiej zobaczyć i dotknąć	Lettere at se og trykke på	Más fácil de ver y tocar	Più facile da vedere e toccare	Lättare att se och trycka på
+Large buttons	Duże przyciski	Store knapper	Botones grandes	Pulsanti grandi	Stora knappar
+Shapes and patterns in addition to colours	Kształty i wzory oprócz kolorów	Former og mønstre ud over farver	Formas y patrones además de colores	Forme e motivi oltre ai colori	Former och mönster utöver färger
+No motion	Bez ruchu	Ingen bevægelse	Sin movimiento	Nessun movimento	Ingen rörelse
+For e-ink displays	Dla ekranów e-ink	Til e-ink-skærme	Para pantallas e-ink	Per display e-ink	För e-ink-skärmar
+Black on white, without motion	Czarne na białym, bez ruchu	Sort på hvidt, uden bevægelse	Negro sobre blanco, sin movimiento	Nero su bianco, senza movimento	Svart på vitt, utan rörelse
+seconds	sekund	sekunder	segundos	secondi	sekunder
+1 hour	1 godzina	1 time	1 hora	1 ora	1 timme
+Switch on	Włącz	Tænd	Activar	Attiva	Slå på
+What it shows	Co pokazuje	Hvad den viser	Qué muestra	Cosa mostra	Vad den visar
+Photos	Zdjęcia	Fotos	Fotos	Foto	Foton
+Clock only	Tylko zegar	Kun uret	Solo el reloj	Solo l’orologio	Bara klockan
+A camera	Kamera	Et kamera	Una cámara	Una telecamera	En kamera
+A video	Film	En video	Un vídeo	Un video	En video
+A website	Strona internetowa	En webside	Una web	Un sito web	En webbplats
+Choose a folder	Wybierz folder	Vælg en mappe	Elegir una carpeta	Scegli una cartella	Välj en mapp
+From the media of Home Assistant	Z multimediów Home Assistant	Fra Home Assistants medier	De los medios de Home Assistant	Dai media di Home Assistant	Från Home Assistants media
+Next photo after	Następne zdjęcie po	Næste foto efter	Siguiente foto tras	Foto successiva dopo	Nästa foto efter
+Choose a video	Wybierz film	Vælg en video	Elegir un vídeo	Scegli un video	Välj en video
+No video chosen yet	Nie wybrano jeszcze filmu	Ingen video valgt endnu	Aún no hay vídeo elegido	Nessun video scelto	Ingen video vald än
+Camera	Kamera	Kamera	Cámara	Telecamera	Kamera
+The site must permit embedding. Do not enter credentials.	Strona musi pozwalać na osadzanie. Nie wpisuj danych logowania.	Siden skal tillade indlejring. Skriv ikke loginoplysninger.	La web debe permitir la inserción. No escribas datos de acceso.	Il sito deve consentire l’incorporamento. Non inserire credenziali.	Webbplatsen måste tillåta inbäddning. Skriv inga inloggningsuppgifter.
+Start as a picture frame right away	Uruchom od razu jako ramkę na zdjęcia	Start straks som fotoramme	Empezar directamente como marco de fotos	Avvia subito come cornice digitale	Starta direkt som fotoram
+A tap shows the display.	Dotknięcie pokazuje ekran.	Et tryk viser skærmen.	Un toque muestra la pantalla.	Un tocco mostra il display.	Ett tryck visar skärmen.
+Shown with it	Co jest obok	Det står der også	Se muestra además	Mostrato insieme	Det här visas också
+Where the details appear	Gdzie są informacje	Hvor oplysningerne står	Dónde aparecen los datos	Dove compaiono le informazioni	Var uppgifterna visas
+Fills the screen	Wypełnia ekran	Fylder skærmen	Llena la pantalla	Riempie lo schermo	Fyller skärmen
+Fully visible	Widoczne w całości	Ses helt	Se ve entera	Visibile per intero	Syns helt
+Picture size	Wielkość obrazu	Billedstørrelse	Tamaño de la imagen	Dimensione dell’immagine	Bildstorlek
+Dimmer at night	Ciemniej w nocy	Mørkere om natten	Más oscura por la noche	Più scuro di notte	Mörkare på natten
+How much dimmer	O ile ciemniej	Hvor meget mørkere	Cuánto más oscura	Quanto più scuro	Hur mycket mörkare
+Media	Multimedia	Medier	Medios	Media	Media
+Folder	Folder	Mappe	Carpeta	Cartella	Mapp
+Use this folder	Użyj tego folderu	Brug denne mappe	Usar esta carpeta	Usa questa cartella	Använd mappen
+1 photo in this folder	1 zdjęcie w tym folderze	1 foto i denne mappe	1 foto en esta carpeta	1 foto in questa cartella	1 foto i mappen
+photos in this folder	zdjęć w tym folderze	fotos i denne mappe	fotos en esta carpeta	foto in questa cartella	foton i mappen
+There are no photos here. Open a folder.	Nie ma tu zdjęć. Otwórz folder.	Der er ingen fotos her. Åbn en mappe.	Aquí no hay fotos. Abre una carpeta.	Qui non ci sono foto. Apri una cartella.	Här finns inga foton. Öppna en mapp.
+There are no photos here. Upload some under Media in Home Assistant.	Nie ma tu zdjęć. Dodaj je w Multimedia w Home Assistant.	Der er ingen fotos her. Upload nogle under Medier i Home Assistant.	Aquí no hay fotos. Sube algunas en Medios de Home Assistant.	Qui non ci sono foto. Caricane alcune in Media in Home Assistant.	Här finns inga foton. Ladda upp några under Media i Home Assistant.
+There is no video here.	Nie ma tu filmu.	Der er ingen video her.	Aquí no hay ningún vídeo.	Qui non c’è nessun video.	Här finns ingen video.
+The media of Home Assistant cannot be reached right now.	Multimedia Home Assistant są teraz niedostępne.	Home Assistants medier kan ikke nås lige nu.	Ahora no se puede acceder a los medios de Home Assistant.	I media di Home Assistant non sono raggiungibili al momento.	Home Assistants media går inte att nå just nu.
+Switch without a PIN if somebody has none	Przełączanie bez PIN-u, jeśli ktoś go nie ma	Skift uden pinkode, hvis nogen ikke har en	Cambiar sin PIN si alguien no tiene	Cambia senza PIN se qualcuno non lo ha	Byt utan PIN om någon saknar en
+Who may see what?	Kto może co zobaczyć?	Hvem må se hvad?	¿Quién puede ver qué?	Chi può vedere cosa?	Vem får se vad?
+Appointments and display	Terminy i ekran	Aftaler og visning	Citas y pantalla	Appuntamenti e display	Möten och visning
+Everything visible	Wszystko widoczne	Alt synligt	Todo visible	Tutto visibile	Allt synligt
+Only after the wall PIN	Dopiero po PIN-ie ściennym	Først efter vægpinkoden	Solo tras el PIN de pared	Solo dopo il PIN della parete	Först efter vägg-PIN
+The whole display stays closed until somebody enters the PIN. This is display privacy and changes no rights in Home Assistant.	Cały ekran pozostaje zamknięty, dopóki ktoś nie wpisze PIN-u. To tylko ochrona widoku i nie zmienia uprawnień w Home Assistant.	Hele visningen er lukket, indtil nogen skriver pinkoden. Det skærmer kun visningen og ændrer ingen rettigheder i Home Assistant.	Toda la pantalla queda cerrada hasta que alguien escriba el PIN. Solo protege la vista y no cambia permisos en Home Assistant.	L’intero display resta chiuso finché qualcuno non inserisce il PIN. Protegge solo la vista e non cambia i permessi in Home Assistant.	Hela visningen är stängd tills någon anger PIN. Det skyddar bara insynen och ändrar inga rättigheter i Home Assistant.
+Who is tapping?	Kto dotyka?	Hvem trykker?	¿Quién está tocando?	Chi sta toccando?	Vem trycker?
+Personal sign-in	Osobiste logowanie	Personligt login	Acceso personal	Accesso personale	Personlig inloggning
+Each person picks their name and enters their PIN.	Każda osoba wybiera swoje imię i wpisuje swój PIN.	Hver person vælger sit navn og skriver sin pinkode.	Cada persona elige su nombre y escribe su PIN.	Ogni persona sceglie il proprio nome e inserisce il proprio PIN.	Var och en väljer sitt namn och anger sin PIN.
+Lock again after	Zablokuj ponownie po	Lås igen efter	Bloquear de nuevo tras	Blocca di nuovo dopo	Lås igen efter
+Set PINs	Ustaw PIN-y	Vælg pinkoder	Definir los PIN	Imposta i PIN	Ange PIN-koder
+Apply to all displays	Obowiązują dla wszystkich ekranów	Gælder for alle skærme	Valen para todas las pantallas	Valgono per tutti i display	Gäller för alla skärmar
+Sign in to Home Assistant on the tablet.	Zaloguj się na tablecie do Home Assistant.	Log ind på Home Assistant på tabletten.	Inicia sesión en Home Assistant en la tablet.	Accedi a Home Assistant sul tablet.	Logga in på Home Assistant på surfplattan.
+Scan the code with the camera.	Zeskanuj kod aparatem.	Scan koden med kameraet.	Escanea el código con la cámara.	Inquadra il codice con la fotocamera.	Skanna koden med kameran.
+Done. With this address the display always starts by itself.	Gotowe. Z tym adresem ekran zawsze uruchomi się sam.	Færdig. Med denne adresse starter skærmen altid af sig selv.	Listo. Con esta dirección la pantalla siempre se inicia sola.	Fatto. Con questo indirizzo il display si avvia sempre da solo.	Klart. Med den här adressen startar skärmen alltid av sig själv.
+A tablet without a camera? Tap Wall display there and choose	Tablet bez aparatu? Dotknij tam Tryb ścienny i wybierz	En tablet uden kamera? Tryk på Vægvisning, og vælg	¿Una tablet sin cámara? Toca allí Modo pared y elige	Un tablet senza fotocamera? Tocca Modalità parete e scegli	En surfplatta utan kamera? Tryck på Väggläge och välj
+Save and continue	Zapisz i kontynuuj	Gem og fortsæt	Guardar y continuar	Salva e continua	Spara och fortsätt
+Save your display once, then you get the code.	Zapisz ekran raz, a dostaniesz kod.	Gem skærmen én gang, så får du koden.	Guarda la pantalla una vez y tendrás el código.	Salva il display una volta e avrai il codice.	Spara skärmen en gång, så får du koden.
+Copy address	Kopiuj adres	Kopiér adresse	Copiar dirección	Copia indirizzo	Kopiera adress
+Address copied.	Skopiowano adres.	Adressen er kopieret.	Dirección copiada.	Indirizzo copiato.	Adressen är kopierad.
+Select the address and copy it.	Zaznacz adres i skopiuj go.	Markér adressen, og kopiér den.	Selecciona la dirección y cópiala.	Seleziona l’indirizzo e copialo.	Markera adressen och kopiera den.
+QR code for this display	Kod QR tego ekranu	QR-kode til denne skærm	Código QR de esta pantalla	Codice QR di questo display	QR-kod för skärmen
+Show QR code	Pokaż kod QR	Vis QR-kode	Mostrar código QR	Mostra codice QR	Visa QR-kod
+Child lock	Blokada rodzicielska	Børnesikring	Bloqueo infantil	Blocco bambini	Barnlås
+With a PIN nobody leaves the wall display by accident.	Z PIN-em nikt nie opuści trybu ściennego przypadkiem.	Med en pinkode forlader ingen vægvisningen ved et uheld.	Con un PIN nadie sale del modo pared por accidente.	Con un PIN nessuno esce per sbaglio dalla modalità parete.	Med en PIN lämnar ingen väggläget av misstag.
+On the display	Na ekranie	På skærmen	En la pantalla	Sul display	På skärmen
+Switch between the displays	Przełączanie między ekranami	Skift mellem skærmene	Cambiar entre pantallas	Passa da un display all’altro	Växla mellan skärmarna
+Shows a choice at the top.	Pokazuje wybór na górze.	Viser et valg øverst.	Muestra una lista arriba.	Mostra una scelta in alto.	Visar ett val högst upp.
+Personal PINs	Osobiste PIN-y	Personlige pinkoder	PIN personales	PIN personali	Personliga PIN-koder
+This tells the display who is ticking off a task. Rights in Home Assistant do not change.	Dzięki temu ekran wie, kto odhacza zadanie. Uprawnienia w Home Assistant się nie zmieniają.	Så ved skærmen, hvem der sætter flueben. Rettigheder i Home Assistant ændres ikke.	Así la pantalla sabe quién marca una tarea. Los permisos de Home Assistant no cambian.	Così il display sa chi spunta un’attività. I permessi in Home Assistant non cambiano.	Då vet skärmen vem som bockar av en uppgift. Rättigheterna i Home Assistant ändras inte.
+Save the settings first.	Najpierw zapisz ustawienia.	Gem først indstillingerne.	Guarda primero los ajustes.	Salva prima le impostazioni.	Spara inställningarna först.
+The PIN could not be saved.	Nie udało się zapisać PIN-u.	Pinkoden kunne ikke gemmes.	No se ha podido guardar el PIN.	Non è stato possibile salvare il PIN.	PIN-koden kunde inte sparas.
+Recent actions on the display	Ostatnie działania na ekranie	Seneste handlinger på skærmen	Últimas acciones en la pantalla	Ultime azioni sul display	Senaste åtgärder på skärmen
+Up to eight buttons at the top of the display, for example for emergency numbers or the guest Wi-Fi. Protected notes and generated Wi-Fi codes open with a PIN only.	Do ośmiu przycisków na górze ekranu, na przykład numery alarmowe lub Wi-Fi dla gości. Chronione notatki i utworzone kody Wi-Fi otwierają się tylko z PIN-em.	Op til otte knapper øverst på skærmen, for eksempel til nødnumre eller gæste-wifi. Beskyttede noter og oprettede wifi-koder åbner kun med pinkode.	Hasta ocho botones arriba en la pantalla, por ejemplo para números de emergencia o el wifi de invitados. Las notas protegidas y los códigos wifi creados solo se abren con PIN.	Fino a otto pulsanti in alto sul display, per esempio per i numeri di emergenza o il Wi-Fi ospiti. Le note protette e i codici Wi-Fi creati si aprono solo con il PIN.	Upp till åtta knappar högst upp på skärmen, till exempel för nödnummer eller gästernas wifi. Skyddade anteckningar och skapade wifi-koder öppnas bara med PIN.
+Dim the wall display at night	Przyciemniaj ekran ścienny w nocy	Dæmp vægskærmen om natten	Atenuar la pantalla de pared por la noche	Attenua il display a parete di notte	Dämpa väggskärmen på natten
+Cards on the wall display	Karty na ekranie ściennym	Kort på vægskærmen	Tarjetas en la pantalla de pared	Schede sul display a parete	Kort på väggskärmen
+Open the wall display on the tablet	Otwórz ekran ścienny na tablecie	Åbn vægskærmen på tabletten	Abrir la pantalla de pared en la tablet	Apri il display a parete sul tablet	Öppna väggskärmen på surfplattan
+All children	Wszystkie dzieci	Alle børn	Todos los niños	Tutti i bambini	Alla barn
+Add the first timetable	Dodaj pierwszy plan lekcji	Tilføj det første skema	Añadir el primer horario	Crea il primo orario	Lägg till första schemat
+Who has school when, what is cancelled and what has to be packed?	Kto kiedy ma szkołę, co odpada i co trzeba zabrać?	Hvem har skole hvornår, hvad er aflyst, og hvad skal med?	¿Quién tiene clase y cuándo, qué se anula y qué hay que llevar?	Chi ha scuola e quando, cosa salta e cosa bisogna portare?	Vem har skola när, vad är inställt och vad ska med?
+Tap a lesson when it is cancelled or different.	Dotknij lekcji, gdy odpada lub się zmienia.	Tryk på en time, når den er aflyst eller anderledes.	Toca una clase si se anula o cambia.	Tocca un’ora se salta o cambia.	Tryck på en lektion när den är inställd eller annorlunda.
+Under "Details, visibility and reminders" you set who sees the plan and who is told the evening before.	W „Dane, widoczność i przypomnienia” ustawisz, kto widzi plan i kto dostaje wiadomość wieczorem dzień wcześniej.	Under "Oplysninger, synlighed og påmindelser" vælger du, hvem der ser skemaet, og hvem der får besked aftenen før.	En «Datos, visibilidad y avisos» eliges quién ve el horario y a quién se avisa la noche anterior.	In «Dati, visibilità e promemoria» scegli chi vede l’orario e chi viene avvisato la sera prima.	Under ”Uppgifter, synlighet och påminnelser” väljer du vem som ser schemat och vem som får besked kvällen innan.
+Lecture	Wykład	Forelæsning	Clase magistral	Lezione frontale	Föreläsning
+Exercise	Ćwiczenia	Øvelser	Clase práctica	Esercitazione	Övning
+Tutorial	Konsultacje	Tutorium	Tutoría	Tutorato	Handledning
+Oral exam	Egzamin ustny	Mundtlig eksamen	Examen oral	Esame orale	Muntlig tentamen
+Presentation	Prezentacja	Oplæg	Presentación	Presentazione	Presentation
+Deadline	Termin oddania	Afleveringsfrist	Fecha de entrega	Scadenza	Inlämningsdag
+Light blue	Jasnoniebieski	Lyseblå	Azul claro	Azzurro	Ljusblå
+Light green	Jasnozielony	Lysegrøn	Verde claro	Verde chiaro	Ljusgrön
+Turquoise	Turkusowy	Turkis	Turquesa	Turchese	Turkos
+Brown	Brązowy	Brun	Marrón	Marrone	Brun
+Maths	Matematyka	Matematik	Matemáticas	Matematica	Matte
+English	Angielski	Engelsk	Inglés	Inglese	Engelska
+PE kit	Strój na WF	Idrætstøj	Ropa de deporte	Tuta da ginnastica	Gympakläder
+Art supplies	Przybory plastyczne	Billedkunstting	Material de plástica	Materiale di arte	Bildmaterial
+Music	Muzyka	Musik	Música	Musica	Musik
+General studies	Przyroda	Natur/teknologi	Ciencias naturales y sociales	Scienze e studi sociali	Samhälls- och naturkunskap
+Biology	Biologia	Biologi	Biología	Biologia	Biologi
+Physics	Fizyka	Fysik	Física	Fisica	Fysik
+Chemistry	Chemia	Kemi	Química	Chimica	Kemi
+Geography	Geografia	Geografi	Geografía	Geografia	Geografi
+Computing	Informatyka	Informatik	Informática	Informatica	Datakunskap
+Swimming	Pływanie	Svømning	Natación	Nuoto	Simning
+Swimming kit	Strój na basen	Svømmetøj	Ropa de baño	Occorrente per la piscina	Badkläder
+Support lesson	Zajęcia wyrównawcze	Støtteundervisning	Clase de refuerzo	Lezione di recupero	Stödundervisning
+After-school care	Świetlica	SFO	Guardería escolar	Doposcuola	Fritids
+Lesson cancelled	Lekcja odwołana	Time aflyst	Clase anulada	Lezione annullata	Lektion inställd
+Lesson changed	Lekcja zmieniona	Time ændret	Clase cambiada	Lezione cambiata	Lektion ändrad
+Special day	Dzień szczególny	Særlig dag	Día especial	Giorno speciale	Särskild dag
+Only in week	Tylko w tygodniu	Kun i uge	Solo en la semana	Solo nella settimana	Bara vecka
+Background like Alltagshub	Tło jak w Alltagshub	Baggrund som Alltagshub	Fondo como Alltagshub	Sfondo come Alltagshub	Bakgrund som Alltagshub
+Calm background	Spokojne tło	Rolig baggrund	Fondo discreto	Sfondo discreto	Lugn bakgrund
+Plain colour	Jednolity kolor	Ensfarvet	Color liso	Tinta unita	Enfärgad
+Devices	Urządzenia	Enheder	Dispositivos	Dispositivi	Enheter
+Working from home	Praca zdalna	Hjemmearbejde	Teletrabajo	Smart working	Hemarbete
+Who works from home on which day? Alltagshub shares out the tasks accordingly.	Kto w który dzień pracuje z domu? Alltagshub odpowiednio dzieli zadania.	Hvem arbejder hjemme på hvilken dag? Alltagshub fordeler opgaverne derefter.	¿Quién teletrabaja y qué día? Alltagshub reparte las tareas teniéndolo en cuenta.	Chi lavora da casa e in quale giorno? Alltagshub distribuisce le attività di conseguenza.	Vem jobbar hemma vilken dag? Alltagshub fördelar uppgifterna efter det.
+Tap a day to switch it on or off. This only counts for that week.	Dotknij dnia, aby go włączyć lub wyłączyć. Dotyczy to tylko tego tygodnia.	Tryk på en dag for at slå den til eller fra. Det gælder kun for den uge.	Toca un día para activarlo o desactivarlo. Solo vale para esa semana.	Tocca un giorno per attivarlo o disattivarlo. Vale solo per quella settimana.	Tryck på en dag för att slå på eller av den. Det gäller bara den veckan.
+Under "Usual days" you set whether it is always the same or new every week.	W sekcji „Stałe dni” ustawiasz, czy zawsze jest tak samo, czy co tydzień inaczej.	Under "Faste dage" vælger du, om det altid er det samme eller nyt hver uge.	En «Días habituales» eliges si siempre es igual o nuevo cada semana.	In "Giorni abituali" scegli se è sempre uguale o nuovo ogni settimana.	Under "Vanliga dagar" väljer du om det alltid är likadant eller nytt varje vecka.
+"First to whoever is at home" are tasks like the laundry: they go to the person who is at home.	„Najpierw dla osoby w domu” to zadania takie jak pranie: trafiają do osoby, która jest w domu.	"Først til den, der er hjemme" er opgaver som vasketøj: de går til den, der er hjemme.	«Primero para quien está en casa» son tareas como la colada: van a la persona que está en casa.	"Prima a chi è a casa" sono attività come il bucato: vanno alla persona che è a casa.	"Först till den som är hemma" är uppgifter som tvätten: de går till den som är hemma.
+Saved. Open tasks of this week are shared out again.	Zapisano. Otwarte zadania z tego tygodnia zostały podzielone na nowo.	Gemt. Ugens åbne opgaver er fordelt på ny.	Guardado. Las tareas abiertas de esta semana se han repartido de nuevo.	Salvato. Le attività aperte di questa settimana sono state ridistribuite.	Sparat. Veckans öppna uppgifter är fördelade på nytt.
+Not entered yet	Jeszcze nie wpisano	Ikke udfyldt endnu	Sin rellenar todavía	Non ancora inserito	Inte ifyllt än
+Not working from home	Bez pracy zdalnej	Arbejder ikke hjemme	Sin teletrabajo	Niente smart working	Jobbar inte hemma
+different from usual	inaczej niż zwykle	anderledes end normalt	distinto de lo habitual	diverso dal solito	annorlunda än vanligt
+Tap the days somebody works from home.	Dotknij dni, w które ktoś pracuje z domu.	Tryk på de dage, hvor nogen arbejder hjemme.	Toca los días en que alguien teletrabaja.	Tocca i giorni in cui qualcuno lavora da casa.	Tryck på dagarna då någon jobbar hemma.
+Usual days	Stałe dni	Faste dage	Días habituales	Giorni abituali	Vanliga dagar
+New every week	Co tydzień inaczej	Nyt hver uge	Nuevo cada semana	Nuovo ogni settimana	Nytt varje vecka
+No usual days	Brak stałych dni	Ingen faste dage	Sin días habituales	Nessun giorno abituale	Inga vanliga dagar
+Change usual days	Zmień stałe dni	Skift faste dage	Cambiar los días habituales	Modifica i giorni abituali	Ändra vanliga dagar
+Another person	Kolejna osoba	En person mere	Otra persona	Un’altra persona	En person till
+How does this person work from home?	Jak ta osoba pracuje z domu?	Hvordan arbejder personen hjemme?	¿Cómo teletrabaja esta persona?	Come lavora da casa questa persona?	Hur jobbar personen hemma?
+Always the same	Zawsze tak samo	Altid det samme	Siempre igual	Sempre uguale	Alltid likadant
+Single weeks and days can still be changed.	Pojedyncze tygodnie i dni nadal można zmienić.	Enkelte uger og dage kan stadig ændres.	Aun así se pueden cambiar semanas y días sueltos.	Singole settimane e giorni si possono comunque cambiare.	Enstaka veckor och dagar går ändå att ändra.
+You tap the days every week on this page.	Co tydzień zaznaczacie dni na tej stronie.	I trykker på dagene hver uge på denne side.	Cada semana marcáis los días en esta página.	Ogni settimana tocchi i giorni in questa pagina.	Ni trycker på dagarna varje vecka på den här sidan.
+Ask on Sunday about the next week	Pytaj w niedzielę o następny tydzień	Spørg om søndagen om næste uge	Preguntar el domingo por la semana siguiente	Chiedi la domenica per la settimana dopo	Fråga på söndagen om nästa vecka
+Arrives on the phone when reminders are switched on for this person.	Przychodzi na telefon, gdy ta osoba ma włączone przypomnienia.	Kommer på telefonen, når påmindelser er slået til for personen.	Llega al móvil si los recordatorios están activados para esta persona.	Arriva sul telefono se i promemoria sono attivi per questa persona.	Kommer till telefonen när påminnelser är på för personen.
+First to whoever is at home	Najpierw dla osoby w domu	Først til den, der er hjemme	Primero para quien está en casa	Prima a chi è a casa	Först till den som är hemma
+These tasks go to whoever works from home that day. The other tasks even it out, so it stays fair.	Te zadania trafiają do osoby, która tego dnia pracuje z domu. Pozostałe zadania to wyrównują, żeby było sprawiedliwie.	Disse opgaver går til den, der arbejder hjemme den dag. De andre opgaver udligner det, så det forbliver fair.	Estas tareas van a quien teletrabaja ese día. Las demás tareas lo compensan para que siga siendo justo.	Queste attività vanno a chi lavora da casa quel giorno. Le altre compensano, così resta equo.	De här uppgifterna går till den som jobbar hemma den dagen. De andra uppgifterna jämnar ut det så att det förblir rättvist.
+Choose tasks	Wybierz zadania	Vælg opgaver	Elegir tareas	Scegli le attività	Välj uppgifter
+Which tasks go to whoever is at home first?	Które zadania najpierw trafiają do osoby w domu?	Hvilke opgaver går først til den, der er hjemme?	¿Qué tareas van primero a quien está en casa?	Quali attività vanno prima a chi è a casa?	Vilka uppgifter går först till den som är hemma?
+For example laundry, the dishwasher or parcels.	Na przykład pranie, zmywarka lub paczki.	For eksempel vasketøj, opvaskemaskinen eller pakker.	Por ejemplo la colada, el lavavajillas o los paquetes.	Per esempio il bucato, la lavastoviglie o i pacchi.	Till exempel tvätt, diskmaskinen eller paket.
+When a person is set for good, the task lands on one of their days at home. When nobody is at home, it is shared out as usual.	Gdy osoba jest ustalona na stałe, zadanie trafia na jeden z jej dni w domu. Gdy nikogo nie ma w domu, podział jest taki jak zwykle.	Er der en fast person, lander opgaven på en af personens hjemmedage. Er ingen hjemme, fordeles der som normalt.	Si hay una persona fija, la tarea cae en uno de sus días en casa. Si no hay nadie en casa, se reparte como siempre.	Se la persona è fissa, l’attività finisce in uno dei suoi giorni a casa. Se nessuno è a casa, si distribuisce come sempre.	Om en person är fast vald hamnar uppgiften på en av personens hemmadagar. Är ingen hemma fördelas den som vanligt.
+Enter my days	Wpisz moje dni	Udfyld mine dage	Rellenar mis días	Inserisci i miei giorni	Fyll i mina dagar
+Who works from home and when?	Kto kiedy pracuje z domu?	Hvem arbejder hjemme hvornår?	¿Quién teletrabaja y cuándo?	Chi lavora da casa e quando?	Vem jobbar hemma och när?
+Alltagshub plans with it: whoever is at home gets the laundry first, for example.	Alltagshub to uwzględnia: osoba w domu dostaje na przykład najpierw pranie.	Alltagshub planlægger med det: den, der er hjemme, får for eksempel vasketøjet først.	Alltagshub lo tiene en cuenta: quien está en casa recibe primero la colada, por ejemplo.	Alltagshub ne tiene conto: chi è a casa riceve per esempio prima il bucato.	Alltagshub planerar med det: den som är hemma får till exempel tvätten först.
+Working from home, so it comes here first	Praca zdalna, dlatego najpierw tutaj	Arbejder hjemme, derfor først her	Teletrabaja, por eso primero aquí	Lavora da casa, quindi prima qui	Jobbar hemma, därför först här
+First to people working from home	Najpierw dla osób pracujących z domu	Først til dem, der arbejder hjemme	Primero para quienes teletrabajan	Prima a chi lavora da casa	Först till dem som jobbar hemma
+Who works from home on which day, and which tasks fit then	Kto w który dzień pracuje z domu i jakie zadania wtedy pasują	Hvem arbejder hjemme hvilken dag, og hvilke opgaver passer så	Quién teletrabaja qué día y qué tareas encajan entonces	Chi lavora da casa in quale giorno e quali attività sono adatte	Vem jobbar hemma vilken dag och vilka uppgifter passar då
+Usual days at home	Stałe dni pracy z domu	Faste hjemmedage	Días habituales de teletrabajo	Giorni abituali da casa	Vanliga hemmadagar
+New every week. The days are on the page Working from home.	Co tydzień inaczej. Dni są na stronie Praca zdalna.	Nyt hver uge. Dagene står på siden Hjemmearbejde.	Nuevo cada semana. Los días están en la página Teletrabajo.	Nuovo ogni settimana. I giorni sono nella pagina Smart working.	Nytt varje vecka. Dagarna finns på sidan Hemarbete.
+Change single weeks on the page Working from home.	Pojedyncze tygodnie zmienisz na stronie Praca zdalna.	Enkelte uger ændrer du på siden Hjemmearbejde.	Las semanas sueltas se cambian en la página Teletrabajo.	Le singole settimane si cambiano nella pagina Smart working.	Enstaka veckor ändrar du på sidan Hemarbete.
+Go to Working from home	Przejdź do Praca zdalna	Gå til Hjemmearbejde	Ir a Teletrabajo	Vai a Smart working	Gå till Hemarbete
+after	po	efter	después de	dopo	efter
+after lesson	po lekcji	efter lektion	después de la clase	dopo la lezione	efter lektion
+Fuel-ups are synced in both directions.	Tankowania są synchronizowane w obie strony.	Tankninger synkroniseres begge veje.	Los repostajes se sincronizan en ambos sentidos.	I rifornimenti si sincronizzano nei due sensi.	Tankningar synkas åt båda hållen.
+Sync fuel-ups with your account	Synchronizuj tankowania ze swoim kontem	Synkroniser tankninger med din konto	Sincronizar los repostajes con tu cuenta	Sincronizza i rifornimenti con il tuo account	Synka tankningar med ditt konto
+Connect in the settings	Połącz w ustawieniach	Forbind i indstillingerne	Conectar en los ajustes	Collega nelle impostazioni	Anslut i inställningarna
+First switch on the vehicles module and save.	Najpierw włącz moduł Pojazdy i zapisz.	Slå først modulet Køretøjer til, og gem.	Activa primero el módulo Vehículos y guarda.	Attiva prima il modulo Veicoli e salva.	Slå först på modulen Fordon och spara.
+Go to the modules	Przejdź do modułów	Gå til modulerne	Ir a los módulos	Vai ai moduli	Gå till modulerna
+Connected. Match every vehicle with its counterpart at Spritmonitor.	Połączono. Przypisz każdy pojazd do odpowiednika w Spritmonitor.	Forbundet. Knyt hvert køretøj til det tilsvarende hos Spritmonitor.	Conectado. Asocia cada vehículo con el suyo en Spritmonitor.	Collegato. Abbina ogni veicolo al corrispondente su Spritmonitor.	Ansluten. Para ihop varje fordon med sin motsvarighet hos Spritmonitor.
+No vehicle yet.	Nie ma jeszcze pojazdu.	Intet køretøj endnu.	Todavía no hay ningún vehículo.	Ancora nessun veicolo.	Inget fordon än.
+Go to the vehicles	Przejdź do pojazdów	Gå til køretøjerne	Ir a los vehículos	Vai ai veicoli	Gå till fordonen
+You can only change your own days at home.	Możesz zmieniać tylko własne dni pracy z domu.	Du kan kun ændre dine egne hjemmedage.	Solo puedes cambiar tus propios días de teletrabajo.	Puoi modificare solo i tuoi giorni da casa.	Du kan bara ändra dina egna hemmadagar.
+This week can no longer be changed.	Tego tygodnia nie można już zmienić.	Denne uge kan ikke længere ændres.	Esta semana ya no se puede cambiar.	Questa settimana non si può più modificare.	Den här veckan går inte att ändra längre.
+Switch on Working from home under "Modules" for this.	Włącz do tego Praca zdalna w „Moduły”.	Slå Hjemmearbejde til under "Moduler" for at gøre det.	Activa Teletrabajo en «Módulos» para esto.	Per farlo attiva Smart working in «Moduli».	Slå på Hemarbete under ”Moduler” för detta.
+No household member linked.	Brak powiązanego domownika.	Intet husstandsmedlem tilknyttet.	Ningún miembro del hogar vinculado.	Nessun membro della famiglia collegato.	Ingen hushållsmedlem kopplad.
+Children	Dzieci	Børn	Niños	Bambini	Barn
+Lab	Laboratorium	Laboratorieøvelse	Laboratorio	Laboratorio	Laboration
+Orange	Pomarańczowy	Orange	Naranja	Arancione	Orange
+Seminar	Seminarium	Seminar	Seminario	Seminario	Seminarium
+Test	Test	Prøve	Prueba	Test	Prov
+Lessons	Lekcje	Lektioner	Clases	Lezioni	Lektioner
+For example: dentist tomorrow at 3 pm.	Na przykład: dentysta jutro o 15.	For eksempel: tandlæge i morgen kl. 15.	Por ejemplo: dentista mañana a las 15 h.	Per esempio: dentista domani alle 15.	Till exempel: tandläkare i morgon kl. 15.
+Drag to make the event longer	Przeciągnij, aby wydłużyć wydarzenie	Træk for at gøre aftalen længere	Arrastra para alargar el evento	Trascina per allungare l'evento	Dra för att göra händelsen längre
+Day off	Dzień wolny	Fridag	Día libre	Giorno libero	Ledig dag
+These choices apply only on this device. If the browser forgets them, Alltagshub brings them back from your Home Assistant. Access rights stay the same.	Te ustawienia dotyczą tylko tego urządzenia. Jeśli przeglądarka je zapomni, Alltagshub przywróci je z twojego Home Assistant. Uprawnienia pozostają bez zmian.	Valgene gælder kun på denne enhed. Hvis browseren glemmer dem, henter Alltagshub dem tilbage fra din Home Assistant. Adgangsrettigheder ændres ikke.	Estas opciones solo valen en este dispositivo. Si el navegador las olvida, Alltagshub las recupera de tu Home Assistant. Los permisos de acceso no cambian.	Queste scelte valgono solo su questo dispositivo. Se il browser le dimentica, Alltagshub le recupera dal tuo Home Assistant. I diritti di accesso restano uguali.	Valen gäller bara på den här enheten. Om webbläsaren glömmer dem hämtar Alltagshub tillbaka dem från ditt Home Assistant. Åtkomsträttigheterna ändras inte.
+The microphone is blocked for this page. Allow it in the settings of your browser or the app.	Mikrofon jest zablokowany na tej stronie. Zezwól na niego w ustawieniach przeglądarki lub aplikacji.	Mikrofonen er blokeret på denne side. Tillad den i indstillingerne for browseren eller appen.	El micrófono está bloqueado en esta página. Permítelo en los ajustes del navegador o de la app.	Il microfono è bloccato per questa pagina. Consentilo nelle impostazioni del browser o dell'app.	Mikrofonen är blockerad för den här sidan. Tillåt den i inställningarna för webbläsaren eller appen.
+The microphone cannot be opened right now.	Nie można teraz włączyć mikrofonu.	Mikrofonen kan ikke åbnes lige nu.	Ahora no se puede abrir el micrófono.	Al momento non è possibile aprire il microfono.	Mikrofonen kan inte öppnas just nu.
+Nothing was understood. Speak a little closer to the microphone.	Nic nie zrozumiano. Mów trochę bliżej mikrofonu.	Der blev ikke forstået noget. Tal lidt tættere på mikrofonen.	No se ha entendido nada. Habla un poco más cerca del micrófono.	Non si è capito nulla. Parla un po' più vicino al microfono.	Inget uppfattades. Tala lite närmare mikrofonen.
+The speech recognition took too long.	Rozpoznawanie mowy trwało zbyt długo.	Talegenkendelsen tog for lang tid.	El reconocimiento de voz ha tardado demasiado.	Il riconoscimento vocale ha impiegato troppo tempo.	Taligenkänningen tog för lång tid.
+No connection to Home Assistant.	Brak połączenia z Home Assistant.	Ingen forbindelse til Home Assistant.	Sin conexión con Home Assistant.	Nessuna connessione a Home Assistant.	Ingen anslutning till Home Assistant.
+The speech recognition in Home Assistant did not answer. Check it there under Settings → Voice assistants.	Rozpoznawanie mowy w Home Assistant nie odpowiedziało. Sprawdź je tam w Ustawienia → Asystenci głosowi.	Talegenkendelsen i Home Assistant svarede ikke. Tjek den der under Indstillinger → Stemmeassistenter.	El reconocimiento de voz de Home Assistant no ha respondido. Compruébalo allí en Ajustes → Asistentes de voz.	Il riconoscimento vocale di Home Assistant non ha risposto. Controllalo lì in Impostazioni → Assistenti vocali.	Taligenkänningen i Home Assistant svarade inte. Kontrollera den där under Inställningar → Röstassistenter.
+One moment …	Chwileczkę …	Et øjeblik …	Un momento …	Un momento …	Ett ögonblick …
+Speak now	Mów teraz	Tal nu	Habla ahora	Parla ora	Tala nu
+Writing it down …	Zapisuję …	Skriver det ned …	Lo estoy anotando …	Sto scrivendo …	Skriver ner det …
+That did not work	Nie udało się	Det lykkedes ikke	No ha funcionado	Non ha funzionato	Det gick inte
+Once more	Jeszcze raz	En gang til	Otra vez	Ancora una volta	En gång till
+Dictate	Dyktuj	Dikter	Dictar	Detta	Diktera
+For example: milk and bread. Or: dentist tomorrow at 3 pm.	Na przykład: mleko i chleb. Albo: dentysta jutro o 15.	For eksempel: mælk og brød. Eller: tandlæge i morgen kl. 15.	Por ejemplo: leche y pan. O: dentista mañana a las 15 h.	Per esempio: latte e pane. Oppure: dentista domani alle 15.	Till exempel: mjölk och bröd. Eller: tandläkare i morgon kl. 15.
+Is this right?	Czy to się zgadza?	Er det rigtigt?	¿Es correcto?	È giusto?	Stämmer det?
+Where should it go?	Dokąd to dodać?	Hvor skal det hen?	¿Dónde lo pongo?	Dove va messo?	Vart ska det?
+Recognised text	Rozpoznany tekst	Genkendt tekst	Texto reconocido	Testo riconosciuto	Igenkänd text
+Create task	Utwórz zadanie	Opret opgave	Crear tarea	Crea compito	Skapa uppgift
+No calendar can be written to from here.	Stąd nie można zapisać w żadnym kalendarzu.	Der kan ikke skrives i nogen kalender herfra.	Desde aquí no se puede escribir en ningún calendario.	Da qui non si può scrivere in nessun calendario.	Härifrån går det inte att skriva i någon kalender.
+Without a time it becomes an all-day event.	Bez godziny będzie to wydarzenie całodniowe.	Uden klokkeslæt bliver det en heldagsaftale.	Sin hora será un evento de todo el día.	Senza orario diventa un evento di tutto il giorno.	Utan klockslag blir det en heldagshändelse.
+Save appointment	Zapisz termin	Gem aftale	Guardar cita	Salva appuntamento	Spara tid
+Check title, day and time.	Sprawdź tytuł, dzień i godzinę.	Tjek titel, dag og klokkeslæt.	Comprueba el título, el día y la hora.	Controlla titolo, giorno e ora.	Kontrollera titel, dag och tid.
+The appointment was not saved.	Termin nie został zapisany.	Aftalen blev ikke gemt.	La cita no se ha guardado.	L'appuntamento non è stato salvato.	Tiden sparades inte.
+Off, at home	Wolne, w domu	Fri, hjemme	Libre, en casa	Ferie, a casa	Ledig, hemma
+Time off	Czas wolny	Fri og ferie	Días libres	Ferie	Ledighet
+Change time off	Zmień czas wolny	Ret fridage	Cambiar días libres	Modifica ferie	Ändra ledighet
+Change time off:	Zmień czas wolny:	Ret fridage:	Cambiar días libres:	Modifica ferie:	Ändra ledighet:
+Nobody works from home on days off. Whoever is away gets no tasks either.	W dni wolne nikt nie pracuje z domu. Kto wyjeżdża, nie dostaje też zadań.	På fridage arbejder ingen hjemme. Den, der er bortrejst, får heller ingen opgaver.	En los días libres nadie teletrabaja. Quien está de viaje tampoco recibe tareas.	Nei giorni di ferie nessuno lavora da casa. Chi è in viaggio non riceve nemmeno compiti.	På lediga dagar jobbar ingen hemifrån. Den som är bortrest får inte heller några uppgifter.
+Enter time off	Wpisz czas wolny	Tilføj fridage	Añadir días libres	Inserisci ferie	Lägg in ledighet
+Who has time off?	Kto ma wolne?	Hvem har fri?	¿Quién tiene días libres?	Chi è in ferie?	Vem är ledig?
+Where are you?	Gdzie jesteście?	Hvor er I?	¿Dónde estáis?	Dove siete?	Var är ni?
+No work from home on these days. Tasks and meals go on as usual.	W te dni bez pracy z domu. Zadania i posiłki jak zwykle.	Intet hjemmearbejde de dage. Opgaver og måltider fortsætter som normalt.	Esos días no hay teletrabajo. Las tareas y comidas siguen como siempre.	In questi giorni niente lavoro da casa. Compiti e pasti continuano come al solito.	Inget hemarbete de dagarna. Uppgifter och måltider fortsätter som vanligt.
+No work from home, no tasks and not planned for meals. Streaks go on after the trip.	Bez pracy z domu, bez zadań i bez planowania posiłków. Serie trwają dalej po podróży.	Intet hjemmearbejde, ingen opgaver og ikke med i madplanen. Serier fortsætter efter rejsen.	Sin teletrabajo, sin tareas y fuera del plan de comidas. Las rachas siguen después del viaje.	Niente lavoro da casa, niente compiti e non previsti ai pasti. Le serie riprendono dopo il viaggio.	Inget hemarbete, inga uppgifter och inte med i matplanen. Sviter fortsätter efter resan.
+The last day is before the first.	Ostatni dzień jest przed pierwszym.	Den sidste dag ligger før den første.	El último día es anterior al primero.	L'ultimo giorno è prima del primo.	Sista dagen ligger före den första.
+Saved. Open tasks are shared out again.	Zapisano. Otwarte zadania są dzielone na nowo.	Gemt. Åbne opgaver fordeles igen.	Guardado. Las tareas abiertas se vuelven a repartir.	Salvato. I compiti aperti vengono ridistribuiti.	Sparat. Öppna uppgifter fördelas på nytt.
+Delete this time off?	Usunąć ten czas wolny?	Slet disse fridage?	¿Eliminar estos días libres?	Eliminare queste ferie?	Ta bort den här ledigheten?
+Who works from home?	Kto pracuje z domu?	Hvem arbejder hjemme?	¿Quién teletrabaja?	Chi lavora da casa?	Vem jobbar hemifrån?
+Enter days at home	Wpisz dni w domu	Tilføj hjemmedage	Añadir días en casa	Inserisci i giorni a casa	Lägg in hemmadagar
+Home office & time off	Praca z domu i czas wolny	Hjemmearbejde og fri	Teletrabajo y días libres	Lavoro da casa e ferie	Hemarbete och ledighet
+Days at home and time off are entered on a page of their own.	Dni w domu i czas wolny wpisujesz na osobnej stronie.	Hjemmedage og fridage tilføjes på deres egen side.	Los días en casa y los días libres se añaden en una página propia.	Giorni a casa e ferie si inseriscono in una pagina a parte.	Hemmadagar och ledighet läggs in på en egen sida.
+Open home office and time off	Otwórz pracę z domu i czas wolny	Åbn hjemmearbejde og fri	Abrir teletrabajo y días libres	Apri lavoro da casa e ferie	Öppna hemarbete och ledighet
+To enter days at home and days off, switch on Home office under "Modules".	Aby wpisywać dni w domu i dni wolne, włącz Pracę z domu w „Modułach”.	Slå Hjemmearbejde til under "Moduler" for at tilføje hjemmedage og fridage.	Para añadir días en casa y días libres, activa Teletrabajo en «Módulos».	Per inserire giorni a casa e ferie, attiva Lavoro da casa in «Moduli».	Slå på Hemarbete under "Moduler" för att lägga in hemmadagar och ledighet.
+The page could not be loaded. Check the connection to Home Assistant.	Nie udało się wczytać strony. Sprawdź połączenie z Home Assistant.	Siden kunne ikke indlæses. Tjek forbindelsen til Home Assistant.	No se ha podido cargar la página. Comprueba la conexión con Home Assistant.	Impossibile caricare la pagina. Controlla la connessione a Home Assistant.	Sidan kunde inte laddas. Kontrollera anslutningen till Home Assistant.
+Enter your vet with phone and address. Then everything is at hand in an emergency.	Wpisz weterynarza z telefonem i adresem. W razie potrzeby wszystko będzie pod ręką.	Tilføj din dyrlæge med telefon og adresse. Så er alt lige ved hånden i en nødsituation.	Añade tu veterinario con teléfono y dirección. Así lo tienes todo a mano en una urgencia.	Inserisci il veterinario con telefono e indirizzo. In caso di emergenza hai tutto a portata di mano.	Lägg in din veterinär med telefon och adress. Då finns allt nära till hands i en nödsituation.
++ Add your vet	+ Dodaj weterynarza	+ Tilføj dyrlæge	+ Añadir veterinario	+ Aggiungi veterinario	+ Lägg till veterinär
+Emergency number	Numer alarmowy	Nødnummer	Número de urgencias	Numero di emergenza	Journummer
+Opening hours	Godziny otwarcia	Åbningstider	Horario	Orari di apertura	Öppettider
+Edit vet	Edytuj weterynarza	Rediger dyrlæge	Editar veterinario	Modifica veterinario	Redigera veterinär
+Copy from	Skopiuj od	Kopiér fra	Copiar de	Copia da	Kopiera från
+Name of the practice	Nazwa gabinetu	Klinikkens navn	Nombre de la clínica	Nome dell'ambulatorio	Mottagningens namn
+Street and number, town	Ulica i numer, miejscowość	Vej og nummer, by	Calle y número, localidad	Via e numero, località	Gata och nummer, ort
+For evenings and weekends.	Na wieczory i weekendy.	Til aftener og weekender.	Para tardes y fines de semana.	Per la sera e il fine settimana.	För kvällar och helger.
+Practice, phone, address and emergency number are on the card for the sitter, too.	Gabinet, telefon, adres i numer alarmowy są też na karcie dla opiekuna.	Klinik, telefon, adresse og nødnummer står også på kortet til passeren.	Clínica, teléfono, dirección y número de urgencias también están en la tarjeta para quien cuida.	Ambulatorio, telefono, indirizzo e numero di emergenza sono anche sulla scheda per chi lo accudisce.	Mottagning, telefon, adress och journummer står även på kortet till djurvakten.
+Who works from home and when, who has time off and which tasks fit then	Kto i kiedy pracuje z domu, kto ma wolne i jakie zadania wtedy pasują	Hvem arbejder hjemme hvornår, hvem har fri, og hvilke opgaver passer så	Quién teletrabaja y cuándo, quién tiene días libres y qué tareas encajan	Chi lavora da casa e quando, chi è in ferie e quali compiti sono adatti	Vem jobbar hemifrån och när, vem är ledig och vilka uppgifter passar då
+Please choose a course.	Wybierz zajęcia.	Vælg et kursus.	Elige una asignatura.	Scegli un corso.	Välj en kurs.
+Grade saved.	Ocena zapisana.	Karakter gemt.	Nota guardada.	Voto salvato.	Betyg sparat.
+Grade or points	Ocena lub punkty	Karakter eller point	Nota o puntos	Voto o punti	Betyg eller poäng
+This is how it looks for you	Tak to wygląda u was	Sådan ser det ud hos jer	Así se ve en vuestra casa	Ecco come appare da voi	Så här ser det ut hos er
+Loading the QR code …	Wczytywanie kodu QR …	QR-koden indlæses …	Cargando el código QR …	Caricamento del codice QR …	QR-koden laddas …
+No connection to Home Assistant. The code comes as soon as it is back.	Brak połączenia z Home Assistant. Kod pojawi się, gdy tylko wróci.	Ingen forbindelse til Home Assistant. Koden kommer, så snart den er tilbage.	Sin conexión con Home Assistant. El código aparece en cuanto vuelva.	Nessuna connessione a Home Assistant. Il codice arriva appena torna.	Ingen anslutning till Home Assistant. Koden kommer så snart den är tillbaka.
+The QR code could not be loaded. The address below works just as well.	Nie udało się wczytać kodu QR. Adres poniżej działa tak samo dobrze.	QR-koden kunne ikke indlæses. Adressen nedenfor virker lige så godt.	No se ha podido cargar el código QR. La dirección de abajo funciona igual de bien.	Impossibile caricare il codice QR. L'indirizzo qui sotto funziona altrettanto bene.	QR-koden kunde inte laddas. Adressen nedan fungerar lika bra.
++ Grade	+ Ocena	+ Karakter	+ Nota	+ Voto	+ Betyg
+You can only change your own time off.	Możesz zmieniać tylko własny czas wolny.	Du kan kun ændre dine egne fridage.	Solo puedes cambiar tus propios días libres.	Puoi modificare solo le tue ferie.	Du kan bara ändra din egen ledighet.
+This period has been changed in the meantime. Please reload.	Ten okres został w międzyczasie zmieniony. Wczytaj ponownie.	Perioden er ændret i mellemtiden. Genindlæs.	Este periodo se ha cambiado mientras tanto. Vuelve a cargar.	Questo periodo è stato modificato nel frattempo. Ricarica.	Perioden har ändrats under tiden. Ladda om.
+Household member not found.	Nie znaleziono domownika.	Husstandsmedlem ikke fundet.	Miembro del hogar no encontrado.	Membro della famiglia non trovato.	Hushållsmedlemmen hittades inte.
+100 entries of time off per person are the limit.	Limit to 100 okresów wolnego na osobę.	Grænsen er 100 friperioder pr. person.	El límite es de 100 periodos libres por persona.	Il limite è di 100 periodi di ferie per persona.	Gränsen är 100 ledigheter per person.
+Badge earned	Zdobyta odznaka	Badge optjent	Insignia conseguida	Distintivo ottenuto	Märke uppnått
+All badges	Wszystkie odznaki	Alle badges	Todas las insignias	Tutti i distintivi	Alla märken
+All my badges	Wszystkie moje odznaki	Alle mine badges	Todas mis insignias	Tutti i miei distintivi	Alla mina märken
+All sparkling	Wszystko lśni	Alt skinner	Todo reluce	Tutto brilla	Allt glänser
+Everything in view	Wszystko pod kontrolą	Styr på det hele	Todo a la vista	Tutto sotto controllo	Koll på allt
+Up next	Następne	Næste	Lo siguiente	I prossimi	Härnäst
+There are no usual lessons on this day. If the lessons stay, use "School date".	W tym dniu nie ma zwykłych lekcji. Jeśli lekcje się odbywają, wybierz „Termin szkolny”.	Der er ingen almindelig undervisning denne dag. Hvis timerne bliver, så vælg „Skoleaftale“.	Ese día no hay clases normales. Si las clases se mantienen, elige «Cita escolar».	In questo giorno non ci sono le lezioni normali. Se le lezioni restano, scegli «Impegno scolastico».	Den här dagen är det inga vanliga lektioner. Om lektionerna blir av, välj ”Skoltid”.
+There are no usual lessons on this day. If the lessons stay, use "Date".	W tym dniu nie ma zwykłych zajęć. Jeśli się odbywają, wybierz „Data”.	Der er ingen almindelig undervisning denne dag. Hvis den bliver, så vælg „Dato“.	Ese día no hay clases normales. Si se mantienen, elige «Fecha».	In questo giorno non ci sono le lezioni normali. Se restano, scegli «Data».	Den här dagen är det inga vanliga lektioner. Om de blir av, välj ”Datum”.
+On the calendar page, for everybody who sees this plan.	Na stronie kalendarza, dla wszystkich, którzy widzą ten plan.	På kalendersiden, for alle, der kan se dette skema.	En la página del calendario, para todos los que ven este horario.	Nella pagina del calendario, per tutti quelli che vedono questo orario.	På kalendersidan, för alla som ser det här schemat.
+From the pantry	Z zapasów	Fra forrådet	De la despensa	Dalla dispensa	Från skafferiet
+Colourful plate	Kolorowy talerz	Farverig tallerken	Plato de colores	Piatto colorato	Färgglad tallrik
+All counted	Wszystko policzone	Alt talt op	Todo contado	Tutto contato	Allt räknat
+Stepped in	Pomocna dłoń	Trådt til	Al relevo	In aiuto	Hoppat in
+Shopping pro	Mistrz zakupów	Indkøbsekspert	Experto en compras	Esperto della spesa	Inköpsproffs
+First shop	Pierwsze zakupy	Første indkøb	Primera compra	Prima spesa	Första inköpet
+Days off, exams and school dates in the family calendar	Dni wolne, sprawdziany i terminy szkolne w kalendarzu rodzinnym	Fridage, prøver og skoleaftaler i familiekalenderen	Días libres, exámenes y citas escolares en el calendario familiar	Giorni liberi, verifiche e impegni scolastici nel calendario di famiglia	Lediga dagar, prov och skoltider i familjekalendern
+Delete for all	Usuń u wszystkich	Slet for alle	Borrar para todos	Elimina per tutti	Ta bort för alla
+Delete only here	Usuń tylko tutaj	Slet kun her	Borrar solo aquí	Elimina solo qui	Ta bara bort här
+There together	Razem u celu	Sammen i mål	Juntos a la meta	Insieme al traguardo	Tillsammans i mål
+Household badge earned	Zdobyta wspólna odznaka	Fælles badge optjent	Insignia del hogar conseguida	Distintivo di casa ottenuto	Gemensamt märke uppnått
+Well looked after	Zadbany dom	Godt passet	Bien cuidado	Ben curato	Väl omskött
+Featured	Wyróżnione	Fremhævet	Destacada	In evidenza	Utvalt
+In rhythm	W rytmie	I rytmen	Con ritmo	A ritmo	I rytmen
+No lectures	Brak wykładów	Ingen forelæsninger	Sin clases	Niente lezioni	Inga föreläsningar
+Kitchen pro	Mistrz kuchni	Køkkenekspert	Experto en cocina	Esperto di cucina	Köksproffs
+On now	Trwa teraz	I gang nu	En curso	In corso	Pågår nu
+Mission done	Misja wykonana	Mission klaret	Misión cumplida	Missione compiuta	Uppdrag klart
+Nothing wasted	Nic się nie zmarnowało	Intet spildt	Nada desperdiciado	Niente sprechi	Inget slöseri
+No badges yet	Jeszcze brak odznak	Ingen badges endnu	Aún no hay insignias	Ancora nessun distintivo	Inga märken ännu
+Planning pro	Mistrz planowania	Planlægningsekspert	Experto en planes	Esperto di piani	Planeringsproffs
+Project done	Projekt gotowy	Projekt færdigt	Proyecto terminado	Progetto finito	Projekt klart
+Sparkling room	Lśniący pokój	Skinnende rum	Habitación reluciente	Stanza splendente	Skinande rum
+Room or place (optional)	Sala lub miejsce (opcjonalnie)	Lokale eller sted (valgfrit)	Aula o lugar (opcional)	Aula o luogo (facoltativo)	Sal eller plats (valfritt)
+Planned leftovers in the meal plan	Resztki zaplanowane w jadłospisie	Rester planlagt i madplanen	Sobras incluidas en el plan de comidas	Avanzi previsti nel piano dei pasti	Rester inplanerade i matsedeln
+School date	Termin szkolny	Skoleaftale	Cita escolar	Impegno scolastico	Skoltid
+Home cooked	Domowe gotowanie	Hjemmelavet	Cocina casera	Fatto in casa	Hemlagat
+Strong team	Zgrany zespół	Stærkt hold	Gran equipo	Squadra forte	Starkt lag
+Dates	Terminy	Aftaler	Citas	Impegni	Tider
+Enter class tests, homework and school dates. Alltagshub spreads the material over the days before and reminds you.	Wpisz sprawdziany, prace domowe i terminy szkolne. Alltagshub rozłoży materiał na wcześniejsze dni i wam przypomni.	Skriv prøver, lektier og skoleaftaler ind. Alltagshub fordeler stoffet på dagene før og minder jer om det.	Anota exámenes, deberes y citas escolares. Alltagshub reparte la materia en los días anteriores y os lo recuerda.	Inserisci verifiche, compiti e impegni scolastici. Alltagshub distribuisce la materia nei giorni precedenti e ve lo ricorda.	Skriv in prov, läxor och skoltider. Alltagshub fördelar stoffet på dagarna innan och påminner er.
+Substitute:	Zastępstwo:	Vikar:	Sustitución:	Supplenza:	Vikarie:
+Full week	Pełny tydzień	Hele ugen	Semana completa	Settimana piena	Full vecka
+Before tests, exams, deadlines and school dates	Przed sprawdzianami, egzaminami, terminami i wydarzeniami szkolnymi	Før prøver, eksamener, afleveringer og skoleaftaler	Antes de exámenes, entregas y citas escolares	Prima di verifiche, esami, consegne e impegni scolastici	Före prov, tentor, inlämningar och skoltider
+Pantry put to use	Zapasy wykorzystane	Forråd brugt godt	Despensa aprovechada	Dispensa sfruttata	Skafferiet använt
+Week planned	Tydzień zaplanowany	Uge planlagt	Semana planificada	Settimana pianificata	Vecka planerad
+What is it about? (optional)	O co chodzi? (opcjonalnie)	Hvad handler det om? (valgfrit)	¿De qué se trata? (opcional)	Di cosa si tratta? (facoltativo)	Vad handlar det om? (valfritt)
+What is it about?	O co chodzi?	Hvad handler det om?	¿De qué se trata?	Di cosa si tratta?	Vad handlar det om?
+On target	W sam cel	Mål ramt	En el blanco	Centro perfetto	Mitt i prick
+Home improved	Dom upiększony	Hjemmet forskønnet	Hogar mejorado	Casa più bella	Hemmet uppfräschat
+Latest badges	Ostatnie odznaki	Seneste badges	Últimas insignias	Ultimi distintivi	Senaste märken
+for	za	for	por	al posto di	för
+e.g. 1.7	np. 1,7	f.eks. 1,7	p. ej., 1,7	ad es. 1,7	t.ex. 1,7
+e.g. closing day or staff training	np. dzień wolny lub szkolenie	f.eks. lukkedag eller lærerkursus	p. ej., día de cierre o formación	ad es. giorno di chiusura o formazione	t.ex. stängningsdag eller studiedag
+e.g. school fair	np. festyn szkolny	f.eks. skolefest	p. ej., fiesta del colegio	ad es. festa della scuola	t.ex. skolfest
+e.g. electing the parent reps	np. wybór rady rodziców	f.eks. valg af forældreråd	p. ej., elección de delegados de padres	ad es. elezione dei rappresentanti	t.ex. val av föräldraombud
+e.g. circus week	np. tydzień cyrkowy	f.eks. cirkusuge	p. ej., semana del circo	ad es. settimana del circo	t.ex. cirkusvecka
+e.g. zoo	np. zoo	f.eks. zoo	p. ej., zoo	ad es. zoo	t.ex. djurpark
+Parents’ evening	Zebranie rodziców	Forældremøde	Reunión de padres	Riunione dei genitori	Föräldramöte
+School trip	Wycieczka szkolna	Skoleudflugt	Excursión escolar	Gita scolastica	Skolutflykt
+The whole week	Cały tydzień	Hele ugen	Toda la semana	Tutta la settimana	Hela veckan
+No timetable yet that you may see.	Nie ma jeszcze planu, który możesz zobaczyć.	Endnu intet skema, som du må se.	Aún no hay ningún horario que puedas ver.	Ancora nessun orario che puoi vedere.	Inget schema än som du får se.
+This timetable is gone. Choose another one in the editor.	Tego planu już nie ma. Wybierz inny w edytorze.	Skemaet findes ikke længere. Vælg et andet i editoren.	Este horario ya no existe. Elige otro en el editor.	Questo orario non c’è più. Scegline un altro nell’editor.	Schemat finns inte längre. Välj ett annat i redigeraren.
+Nothing is entered for the next days.	Na najbliższe dni nic nie wpisano.	Der er ikke noteret noget de næste dage.	No hay nada anotado para los próximos días.	Non c’è nulla per i prossimi giorni.	Inget är inskrivet för de närmaste dagarna.
+No lessons are entered for this week.	Na ten tydzień nie wpisano lekcji.	Der er ikke noteret timer i denne uge.	No hay clases anotadas para esta semana.	Non ci sono lezioni per questa settimana.	Inga lektioner är inskrivna för den här veckan.
+All I may see	Wszystkie, które mogę zobaczyć	Alle, jeg må se	Todos los que puedo ver	Tutti quelli che posso vedere	Alla jag får se
+Timetables unavailable.	Plany są niedostępne.	Skemaer er ikke tilgængelige.	Horarios no disponibles.	Orari non disponibili.	Scheman är inte tillgängliga.
+month	miesiąc	måned	mes	mese	månad
+Leasing	Leasing	Leasing	Leasing	Leasing	Leasing
+Financing	Finansowanie	Finansiering	Financiación	Finanziamento	Finansiering
+Probably too much:	Prawdopodobnie za dużo:	Sandsynligvis for meget:	Probablemente de más:	Probabilmente in eccesso:	Troligen för mycket:
+Return on	Zwrot dnia	Aflevering den	Devolución el	Riconsegna il	Återlämning den
+Contract ends on	Umowa kończy się	Aftalen slutter den	El contrato termina el	Il contratto termina il	Avtalet slutar den
+Contract ends	Koniec umowy	Aftalen slutter	Fin del contrato	Il contratto termina	Avtalet slutar
+Financed or leased?	Na kredyt czy w leasingu?	Finansieret eller leaset?	¿Financiado o en leasing?	Finanziata o in leasing?	Finansierad eller leasad?
+The car is paid for.	Auto jest spłacone.	Bilen er betalt.	El coche está pagado.	L’auto è pagata.	Bilen är betald.
+Keep term, distance and return in view.	Miej na oku okres, przebieg i zwrot.	Hold øje med løbetid, kørsel og aflevering.	Ten a la vista la duración, los kilómetros y la devolución.	Tieni d’occhio durata, chilometri e riconsegna.	Håll koll på löptid, körsträcka och återlämning.
+Enter	Wpisz	Indtast	Introducir	Inserisci	Fyll i
+Enter financing or leasing:	Wpisz finansowanie lub leasing:	Indtast finansiering eller leasing:	Introducir financiación o leasing:	Inserisci finanziamento o leasing:	Fyll i finansiering eller leasing:
+Financing and leasing	Finansowanie i leasing	Finansiering og leasing	Financiación y leasing	Finanziamento e leasing	Finansiering och leasing
+How do you hold the car?	Na jakich zasadach macie auto?	Hvordan har I bilen?	¿Cómo tenéis el coche?	Come avete l’auto?	Hur har ni bilen?
+Paid	Spłacone	Betalt	Pagado	Pagata	Betald
+Financed	Na kredyt	Finansieret	Financiado	Finanziata	Finansierad
+Leased	W leasingu	Leaset	En leasing	In leasing	Leasad
+Contract	Umowa	Aftale	Contrato	Contratto	Avtal
+Lease start	Początek leasingu	Leasingstart	Inicio del leasing	Inizio del leasing	Leasingstart
+Term in months	Okres w miesiącach	Løbetid i måneder	Duración en meses	Durata in mesi	Löptid i månader
+Leasing company or dealer (optional)	Firma leasingowa lub salon (opcjonalnie)	Leasingselskab eller forhandler (valgfrit)	Empresa de leasing o concesionario (opcional)	Società di leasing o concessionaria (facoltativo)	Leasingbolag eller bilhandlare (valfritt)
+Bank or dealer (optional)	Bank lub salon (opcjonalnie)	Bank eller forhandler (valgfrit)	Banco o concesionario (opcional)	Banca o concessionaria (facoltativo)	Bank eller bilhandlare (valfritt)
+Contract number (optional)	Numer umowy (opcjonalnie)	Aftalenummer (valgfrit)	Número de contrato (opcional)	Numero di contratto (facoltativo)	Avtalsnummer (valfritt)
+per year	rocznie	pr. år	por año	all’anno	per år
+for the whole term	na cały okres	for hele løbetiden	para toda la duración	per tutta la durata	för hela löptiden
+Distance	Przebieg	Kørsel	Distancia	Distanza	Körsträcka
+Agreed miles	Uzgodnione mile	Aftalte miles	Millas acordadas	Miglia concordate	Avtalade miles
+Agreed kilometres	Uzgodnione kilometry	Aftalte kilometer	Kilómetros acordados	Chilometri concordati	Avtalade kilometer
+Agreed miles (optional)	Uzgodnione mile (opcjonalnie)	Aftalte miles (valgfrit)	Millas acordadas (opcional)	Miglia concordate (facoltativo)	Avtalade miles (valfritt)
+Agreed kilometres (optional)	Uzgodnione kilometry (opcjonalnie)	Aftalte kilometer (valgfrit)	Kilómetros acordados (opcional)	Chilometri concordati (facoltativo)	Avtalade kilometer (valfritt)
+Applies	Obowiązuje	Gælder	Se aplica	Vale	Gäller
+Odometer at handover	Stan licznika przy odbiorze	Kilometerstand ved overtagelse	Cuentakilómetros en la entrega	Contachilometri alla consegna	Mätarställning vid övertagande
+Free allowance in miles (optional)	Limit bez dopłaty w milach (opcjonalnie)	Fri margin i miles (valgfrit)	Margen gratis en millas (opcional)	Franchigia in miglia (facoltativo)	Fri marginal i miles (valfritt)
+Free allowance in kilometres (optional)	Limit bez dopłaty w kilometrach (opcjonalnie)	Fri margin i kilometer (valgfrit)	Margen gratis en kilómetros (opcional)	Franchigia in chilometri (facoltativo)	Fri marginal i kilometer (valfritt)
+Price per extra mile (€, optional)	Cena za milę ponad limit (€, opcjonalnie)	Pris pr. ekstra mile (€, valgfrit)	Precio por milla de más (€, opcional)	Prezzo per miglio in eccesso (€, facoltativo)	Pris per extra mile (€, valfritt)
+Price per extra kilometre (€, optional)	Cena za kilometr ponad limit (€, opcjonalnie)	Pris pr. ekstra kilometer (€, valgfrit)	Precio por kilómetro de más (€, opcional)	Prezzo per chilometro in eccesso (€, facoltativo)	Pris per extra kilometer (€, valfritt)
+Refund per unused mile (€, optional)	Zwrot za niewykorzystaną milę (€, opcjonalnie)	Tilbagebetaling pr. ubrugt mile (€, valgfrit)	Devolución por milla no usada (€, opcional)	Rimborso per miglio non percorso (€, facoltativo)	Återbetalning per outnyttjad mile (€, valfritt)
+Refund per unused kilometre (€, optional)	Zwrot za niewykorzystany kilometr (€, opcjonalnie)	Tilbagebetaling pr. ubrugt kilometer (€, valgfrit)	Devolución por kilómetro no usado (€, opcional)	Rimborso per chilometro non percorso (€, facoltativo)	Återbetalning per outnyttjad kilometer (€, valfritt)
+You find all of this in your contract. The free allowance is distance that costs nothing at the end.	Wszystko to znajdziesz w umowie. Limit bez dopłaty to dystans, za który na koniec nic nie płacisz.	Det hele står i din aftale. Den fri margin er kørsel, der ikke koster noget til sidst.	Todo esto está en tu contrato. El margen gratis es distancia que al final no cuesta nada.	Trovi tutto nel tuo contratto. La franchigia è la distanza che alla fine non costa nulla.	Allt detta står i ditt avtal. Den fria marginalen är sträcka som inte kostar något i slutet.
+You find all of this in your contract. The free allowance is distance that costs nothing at the end, often 2,500 km.	Wszystko to znajdziesz w umowie. Limit bez dopłaty to dystans, za który na koniec nic nie płacisz, często 2500 km.	Det hele står i din aftale. Den fri margin er kørsel, der ikke koster noget til sidst, ofte 2.500 km.	Todo esto está en tu contrato. El margen gratis es distancia que al final no cuesta nada, a menudo 2.500 km.	Trovi tutto nel tuo contratto. La franchigia è la distanza che alla fine non costa nulla, spesso 2.500 km.	Allt detta står i ditt avtal. Den fria marginalen är sträcka som inte kostar något i slutet, ofta 2 500 km.
+Payments	Płatności	Betalinger	Pagos	Pagamenti	Betalningar
+Monthly rate (€, optional)	Rata miesięczna (€, opcjonalnie)	Månedlig ydelse (€, valgfrit)	Cuota mensual (€, opcional)	Rata mensile (€, facoltativo)	Månadskostnad (€, valfritt)
+Initial payment (€, optional)	Opłata wstępna (€, opcjonalnie)	Førstegangsydelse (€, valgfrit)	Pago inicial (€, opcional)	Anticipo iniziale (€, facoltativo)	Första förhöjd avgift (€, valfritt)
+Deposit (€, optional)	Wkład własny (€, opcjonalnie)	Udbetaling (€, valgfrit)	Entrada (€, opcional)	Acconto (€, facoltativo)	Kontantinsats (€, valfritt)
+Final payment (€, optional)	Rata końcowa (€, opcjonalnie)	Restbeløb (€, valgfrit)	Cuota final (€, opcional)	Maxirata finale (€, facoltativo)	Slutbetalning (€, valfritt)
+Show amounts to all adults	Pokaż kwoty wszystkim dorosłym	Vis beløb til alle voksne	Mostrar los importes a todos los adultos	Mostra gli importi a tutti gli adulti	Visa belopp för alla vuxna
+Otherwise only admins see what the car costs. Everyone sees distance and term.	W przeciwnym razie tylko administratorzy widzą koszty auta. Przebieg i okres widzą wszyscy.	Ellers ser kun administratorer, hvad bilen koster. Alle ser kørsel og løbetid.	Si no, solo los administradores ven lo que cuesta el coche. La distancia y la duración las ven todos.	Altrimenti solo gli amministratori vedono quanto costa l’auto. Distanza e durata le vedono tutti.	Annars ser bara administratörer vad bilen kostar. Alla ser körsträcka och löptid.
+No reminder	Bez przypomnienia	Ingen påmindelse	Sin recordatorio	Nessun promemoria	Ingen påminnelse
+days before	dni wcześniej	dage før	días antes	giorni prima	dagar innan
+Before it ends	Przed końcem	Før den slutter	Antes de que termine	Prima della fine	Innan det tar slut
+Remind of the return	Przypomnij o zwrocie	Påmind om afleveringen	Recordar la devolución	Ricorda la riconsegna	Påminn om återlämningen
+Remind of the end	Przypomnij o końcu	Påmind om slutningen	Recordar el final	Ricorda la scadenza	Påminn om slutet
+Then there is nothing else to do here.	W takim razie nic więcej nie trzeba tu robić.	Så er der ikke mere at gøre her.	Entonces no hay nada más que hacer aquí.	Allora qui non c’è altro da fare.	Då finns det inget mer att göra här.
+Please enter start and term.	Podaj początek i okres.	Indtast start og løbetid.	Introduce el inicio y la duración.	Inserisci inizio e durata.	Fyll i start och löptid.
+Contract saved.	Umowa zapisana.	Aftalen er gemt.	Contrato guardado.	Contratto salvato.	Avtalet har sparats.
+Remove contract	Usuń umowę	Fjern aftale	Quitar contrato	Rimuovi contratto	Ta bort avtal
+Remove the contract? Fuel log, maintenance and odometer readings stay.	Usunąć umowę? Dziennik tankowania, serwis i stany licznika zostają.	Fjern aftalen? Tankbog, service og kilometerstande bliver.	¿Quitar el contrato? El registro de repostajes, el mantenimiento y las lecturas se quedan.	Rimuovere il contratto? Registro rifornimenti, manutenzione e letture restano.	Ta bort avtalet? Tankbok, service och mätarställningar finns kvar.
+Contract removed.	Umowa usunięta.	Aftalen er fjernet.	Contrato quitado.	Contratto rimosso.	Avtalet har tagits bort.
+Enter odometer	Wpisz stan licznika	Indtast kilometerstand	Introducir cuentakilómetros	Inserisci contachilometri	Fyll i mätarställning
+Please enter date and odometer.	Podaj datę i stan licznika.	Indtast dato og kilometerstand.	Introduce la fecha y el cuentakilómetros.	Inserisci data e contachilometri.	Fyll i datum och mätarställning.
+Odometer saved.	Stan licznika zapisany.	Kilometerstand gemt.	Cuentakilómetros guardado.	Contachilometri salvato.	Mätarställningen har sparats.
+Entered last	Ostatnio wpisane	Senest indtastet	Últimas entradas	Ultimi inserimenti	Senast ifyllt
+Delete this reading?	Usunąć ten odczyt?	Slet denne aflæsning?	¿Eliminar esta lectura?	Eliminare questa lettura?	Ta bort den här avläsningen?
+Reading deleted.	Odczyt usunięty.	Aflæsning slettet.	Lectura eliminada.	Lettura eliminata.	Avläsningen har tagits bort.
+Delete reading:	Usuń odczyt:	Slet aflæsning:	Eliminar lectura:	Elimina lettura:	Ta bort avläsning:
+Edit contract:	Edytuj umowę:	Rediger aftale:	Editar contrato:	Modifica contratto:	Redigera avtal:
+The return is getting closer	Zwrot coraz bliżej	Afleveringen nærmer sig	Se acerca la devolución	La riconsegna si avvicina	Återlämningen närmar sig
+The contract ends soon	Umowa wkrótce się kończy	Aftalen slutter snart	El contrato termina pronto	Il contratto termina presto	Avtalet slutar snart
+Driven too far:	Przejechane ponad limit:	Kørt for langt:	Recorrido de más:	Percorsi in eccesso:	Kört för långt:
+Too much at the end, about:	Na koniec za dużo, około:	For meget til sidst, cirka:	De más al final, unos:	In eccesso alla fine, circa:	För mycket i slutet, ungefär:
+Left over:	Pozostało:	Tilbage:	Sobrante:	Rimasti:	Kvar:
+Left at the end, about:	Na koniec zostanie, około:	Tilbage til sidst, cirka:	Sobrante al final, unos:	Rimanenti alla fine, circa:	Kvar i slutet, ungefär:
+Exactly on plan	Dokładnie według planu	Præcis efter planen	Exactamente según lo previsto	Esattamente nei piani	Precis enligt plan
+That is still within the free allowance.	To wciąż mieści się w limicie bez dopłaty.	Det er stadig inden for den fri margin.	Aún está dentro del margen gratis.	È ancora entro la franchigia.	Det ligger fortfarande inom den fria marginalen.
+Of that above the free allowance:	W tym ponad limit bez dopłaty:	Heraf over den fri margin:	De ellos por encima del margen gratis:	Di cui oltre la franchigia:	Varav över den fria marginalen:
+More than agreed in the contract.	Więcej niż uzgodniono w umowie.	Mere end aftalt i aftalen.	Más de lo acordado en el contrato.	Più di quanto previsto dal contratto.	Mer än vad som står i avtalet.
+You stay within the agreed distance.	Mieścicie się w uzgodnionym przebiegu.	I holder jer inden for den aftalte kørsel.	Os mantenéis dentro de la distancia acordada.	Restate entro la distanza concordata.	Ni håller er inom den avtalade körsträckan.
+Term	Okres umowy	Løbetid	Duración	Durata	Löptid
+Starts on	Zaczyna się	Starter den	Empieza el	Inizia il	Börjar den
+Ended on	Zakończono	Sluttede den	Terminó el	Terminato il	Slutade den
+Remaining:	Pozostało:	Tilbage:	Quedan:	Ancora:	Kvar:
+Planned until today	Przewidziane do dziś	Planlagt til i dag	Previsto hasta hoy	Previsti fino a oggi	Planerat till i dag
+Forecast at the end	Prognoza na koniec	Prognose til sidst	Previsión al final	Stima alla fine	Prognos i slutet
+Left per month	Zostaje na miesiąc	Tilbage pr. måned	Quedan al mes	Rimanenti al mese	Kvar per månad
+Extra cost, estimated	Dopłata, szacunkowo	Ekstra betaling, anslået	Pago extra, estimado	Costo extra, stimato	Extra kostnad, uppskattad
+Refund, estimated	Zwrot, szacunkowo	Tilbagebetaling, anslået	Devolución, estimada	Rimborso, stimato	Återbetalning, uppskattad
+Monthly rate	Rata miesięczna	Månedlig ydelse	Cuota mensual	Rata mensile	Månadskostnad
+Still to pay	Do zapłaty	Mangler at blive betalt	Queda por pagar	Ancora da pagare	Kvar att betala
+Final payment included	W tym rata końcowa	Heraf restbeløb	Incluye cuota final	Di cui maxirata finale	Varav slutbetalning
+at that pace in the end:	w tym tempie na koniec:	i det tempo til sidst:	a ese ritmo al final:	a questo ritmo alla fine:	i den takten i slutet:
+The forecast starts after the first month.	Prognoza zaczyna się po pierwszym miesiącu.	Prognosen begynder efter den første måned.	La previsión empieza tras el primer mes.	La stima inizia dopo il primo mese.	Prognosen börjar efter den första månaden.
+The forecast still needs an odometer reading.	Do prognozy brakuje jeszcze stanu licznika.	Prognosen mangler stadig en kilometerstand.	Para la previsión falta todavía una lectura del cuentakilómetros.	Per la stima manca ancora una lettura del contachilometri.	För prognosen saknas fortfarande en mätarställning.
+Latest odometer reading:	Ostatni stan licznika:	Seneste kilometerstand:	Última lectura del cuentakilómetros:	Ultima lettura del contachilometri:	Senaste mätarställning:
+Prepare the return	Przygotuj zwrot	Forbered afleveringen	Preparar la devolución	Prepara la riconsegna	Förbered återlämningen
+Arrange the return appointment	Umów termin zwrotu	Aftal tid til aflevering	Acordar la cita de devolución	Fissare l’appuntamento per la riconsegna	Boka tid för återlämning
+Check for damage and take photos	Sprawdź uszkodzenia i zrób zdjęcia	Se efter skader og tag billeder	Revisar los daños y hacer fotos	Controllare i danni e fare foto	Kontrollera skador och ta bilder
+Have the service record, invoices and registration ready	Przygotuj książkę serwisową, faktury i dowód rejestracyjny	Find servicebog, regninger og registreringsattest frem	Tener listos el libro de mantenimiento, las facturas y el permiso de circulación	Preparare libretto di manutenzione, fatture e carta di circolazione	Ta fram servicebok, fakturor och registreringsbevis
+Collect all keys and charging cables	Zbierz wszystkie kluczyki i kable do ładowania	Saml alle nøgler og ladekabler	Reunir todas las llaves y los cables de carga	Raccogliere tutte le chiavi e i cavi di ricarica	Samla alla nycklar och laddkablar
+Pack the second set of wheels and accessories	Spakuj drugi komplet kół i akcesoria	Pak det andet hjulsæt og tilbehør	Preparar el segundo juego de ruedas y los accesorios	Caricare il secondo set di ruote e gli accessori	Packa den andra hjuluppsättningen och tillbehör
+Decide which car comes next	Ustal, jakie auto będzie następne	Find ud af, hvilken bil der kommer bagefter	Decidir qué coche viene después	Decidere quale auto viene dopo	Bestäm vilken bil som kommer sedan
+Please choose: paid, financed or leased.	Wybierz: spłacone, na kredyt lub w leasingu.	Vælg: betalt, finansieret eller leaset.	Elige: pagado, financiado o en leasing.	Scegli: pagata, finanziata o in leasing.	Välj: betald, finansierad eller leasad.
+The contract has to end after it starts.	Umowa musi kończyć się po rozpoczęciu.	Aftalen skal slutte, efter den er startet.	El contrato tiene que terminar después de empezar.	Il contratto deve finire dopo l’inizio.	Avtalet måste sluta efter att det har börjat.
+A contract can run for 15 years at most.	Umowa może trwać najwyżej 15 lat.	En aftale kan højst løbe i 15 år.	Un contrato puede durar 15 años como máximo.	Un contratto può durare al massimo 15 anni.	Ett avtal kan löpa i högst 15 år.
+Please enter the agreed distance.	Podaj uzgodniony przebieg.	Indtast den aftalte kørsel.	Introduce la distancia acordada.	Inserisci la distanza concordata.	Fyll i den avtalade körsträckan.
+No contract is recorded for this vehicle.	Dla tego pojazdu nie wpisano umowy.	Der er ingen aftale for dette køretøj.	No hay ningún contrato anotado para este vehículo.	Per questo veicolo non è registrato alcun contratto.	Det finns inget avtal för det här fordonet.
+The odometer reading does not match the other entries. Please check date and number.	Stan licznika nie pasuje do innych wpisów. Sprawdź datę i liczbę.	Kilometerstanden passer ikke med de andre indtastninger. Tjek dato og tal.	La lectura no encaja con las demás entradas. Revisa la fecha y el número.	La lettura non corrisponde alle altre voci. Controlla data e numero.	Mätarställningen stämmer inte med de andra posterna. Kontrollera datum och siffra.
+Odometer reading not found.	Nie znaleziono stanu licznika.	Kilometerstand ikke fundet.	Lectura no encontrada.	Lettura non trovata.	Mätarställningen hittades inte.
+The vehicle has changed. Please reload.	Pojazd się zmienił. Wczytaj ponownie.	Køretøjet er ændret. Genindlæs.	El vehículo ha cambiado. Vuelve a cargar.	Il veicolo è cambiato. Ricarica.	Fordonet har ändrats. Ladda om.
+Vehicle not found.	Nie znaleziono pojazdu.	Køretøj ikke fundet.	Vehículo no encontrado.	Veicolo non trovato.	Fordonet hittades inte.
+Last three months, per month:	Ostatnie trzy miesiące, miesięcznie:	Sidste tre måneder, pr. måned:	Últimos tres meses, al mes:	Ultimi tre mesi, al mese:	Senaste tre månaderna, per månad:
+Already planned this week	Już zaplanowane w tym tygodniu	Allerede planlagt i denne uge	Ya previsto esta semana	Già previsto questa settimana	Redan planerat den här veckan
+Assigned by hand or taken over.	Przydzielone ręcznie lub przejęte.	Tildelt manuelt eller overtaget.	Asignada a mano o asumida.	Assegnata a mano o presa in carico.	Tilldelad för hand eller övertagen.
+Call in sick	Zgłoś chorobę	Meld syg	Avisar de enfermedad	Segnala malattia	Sjukanmäl
+Change sick days	Zmień dni choroby	Ret sygedage	Cambiar los días de enfermedad	Modifica i giorni di malattia	Ändra sjukdagar
+Completed items removed.	Usunięto odhaczone produkty.	Afkrydsede varer fjernet.	Artículos marcados eliminados.	Articoli spuntati rimossi.	Avbockade varor borttagna.
+Delete these sick days?	Usunąć te dni choroby?	Slet disse sygedage?	¿Eliminar estos días de enfermedad?	Eliminare questi giorni di malattia?	Ta bort de här sjukdagarna?
+Duration updated.	Zaktualizowano czas trwania.	Varighed opdateret.	Duración actualizada.	Durata aggiornata.	Tiden är uppdaterad.
+Entered	Wpisano	Angivet	Indicado	Inserito	Angivet
+For about how long?	Na jak długo mniej więcej?	Hvor længe cirka?	¿Para cuánto tiempo más o menos?	Per quanto tempo circa?	Ungefär hur länge?
+From the times you recorded. With the right duration Alltagshub shares tasks out more fairly.	Na podstawie zapisanych przez was czasów. Z właściwym czasem Alltagshub dzieli zadania sprawiedliwiej.	Ud fra de tider, I har noteret. Med den rigtige varighed fordeler Alltagshub opgaverne mere retfærdigt.	Según los tiempos que habéis anotado. Con la duración correcta, Alltagshub reparte las tareas de forma más justa.	In base ai tempi che avete registrato. Con la durata giusta Alltagshub distribuisce i compiti in modo più equo.	Utifrån tiderna ni har noterat. Med rätt tid fördelar Alltagshub uppgifterna mer rättvist.
+Get well soon!	Szybkiego powrotu do zdrowia!	God bedring!	¡Que te mejores!	Buona guarigione!	Krya på dig!
+Get well soon! Open tasks are shared out again.	Szybkiego powrotu do zdrowia! Otwarte zadania rozdzielono na nowo.	God bedring! Åbne opgaver er fordelt på ny.	¡Que te mejores! Las tareas abiertas se han repartido de nuevo.	Buona guarigione! I compiti aperti sono stati ridistribuiti.	Krya på dig! Öppna uppgifter är omfördelade.
+Good to have you back. New tasks come in again.	Dobrze, że już lepiej. Nowe zadania znów się pojawią.	Godt, at du er tilbage. Der kommer igen nye opgaver.	Qué bien que ya estés mejor. Vuelven a llegar tareas nuevas.	Che bello riaverti. Arrivano di nuovo nuovi compiti.	Skönt att du är tillbaka. Nya uppgifter kommer igen.
+Got a moment?	Masz chwilę?	Har du et øjeblik?	¿Tienes un rato?	Hai un attimo?	Har du en stund?
+Help wanted	Potrzebna pomoc	Hjælp søges	Se busca ayuda	Serve aiuto	Hjälp sökes
+Ill until	Choroba do	Syg til og med	De baja hasta el	In malattia fino al	Sjuk till och med
+It went to the person with the least to do this week.	Trafiło do osoby, która miała w tym tygodniu najmniej do zrobienia.	Den gik til den, der havde mindst at lave i denne uge.	Le tocó a quien menos tenía que hacer esta semana.	È andato a chi aveva meno da fare questa settimana.	Den gick till den som hade minst att göra den här veckan.
+Just today	Tylko dzisiaj	Kun i dag	Solo hoy	Solo oggi	Bara i dag
+Keep it	Zostaw	Behold	Dejar así	Lascia così	Behåll
+Lasts about	Wystarczy na około	Rækker til cirka	Alcanza para unos	Basta per circa	Räcker i ungefär
+No task is short enough for that right now.	Żadne zadanie nie jest teraz wystarczająco krótkie.	Ingen opgave er kort nok til det lige nu.	Ahora no hay ninguna tarea lo bastante corta.	Al momento nessun compito è abbastanza breve.	Ingen uppgift är kort nog för det just nu.
+No tasks and no work from home. The others take over or see where help is wanted. Meals stay planned, medicine reminders go on and streaks continue afterwards. The whole household can see it.	Bez zadań i pracy z domu. Inni przejmują zadania albo widzą, gdzie potrzebna jest pomoc. Posiłki pozostają zaplanowane, przypomnienia o lekach działają dalej, a serie trwają potem nadal. Widzi to cały dom.	Ingen opgaver og intet hjemmearbejde. De andre tager over eller ser, hvor der mangler hjælp. Måltider forbliver planlagt, medicinpåmindelser fortsætter, og rækker går videre bagefter. Hele husstanden kan se det.	Sin tareas ni teletrabajo. Los demás se encargan o ven dónde hace falta ayuda. Las comidas siguen planificadas, los avisos de medicamentos continúan y las rachas siguen después. Lo ve todo el hogar.	Niente compiti e niente lavoro da casa. Gli altri subentrano o vedono dove serve aiuto. I pasti restano pianificati, i promemoria dei farmaci continuano e le serie riprendono dopo. Lo vede tutta la famiglia.	Inga uppgifter och inget hemarbete. De andra tar över eller ser var hjälp behövs. Måltider ligger kvar, medicinpåminnelser fortsätter och sviter går vidare efteråt. Hela hushållet kan se det.
+Nobody has this task yet. Whoever likes can take it.	Nikt jeszcze nie ma tego zadania. Kto chce, może je wziąć.	Ingen har denne opgave endnu. Den, der har lyst, kan tage den.	Nadie tiene aún esta tarea. Quien quiera puede hacerla.	Nessuno ha ancora questo compito. Chi vuole può prenderlo.	Ingen har den här uppgiften än. Den som vill kan ta den.
+Nobody works from home on days off. Whoever is away or ill gets no tasks either.	W dni wolne nikt nie pracuje z domu. Kto wyjechał lub choruje, nie dostaje też zadań.	Ingen arbejder hjemme på fridage. Den, der er væk eller syg, får heller ingen opgaver.	En los días libres nadie teletrabaja. Quien está fuera o enfermo tampoco recibe tareas.	Nei giorni liberi nessuno lavora da casa. Chi è via o malato non riceve nemmeno compiti.	Ingen arbetar hemifrån på lediga dagar. Den som är borta eller sjuk får inte heller några uppgifter.
+Of that on the same day	Z tego tego samego dnia	Heraf samme dag	De ello, el mismo día	Di cui lo stesso giorno	Varav samma dag
+One week	Tydzień	En uge	Una semana	Una settimana	En vecka
+Only this person was available that day.	Tylko ta osoba mogła tego dnia.	Kun denne person kunne den dag.	Solo esta persona podía ese día.	Quel giorno poteva solo questa persona.	Bara den här personen kunde den dagen.
+Only you were available that day.	Tylko ty możesz tego dnia.	Kun du kunne den dag.	Solo tú podías ese día.	Quel giorno potevi solo tu.	Bara du kunde den dagen.
+Probably lasts until today	Prawdopodobnie wystarczy do dzisiaj	Rækker nok kun til i dag	Probablemente alcanza hasta hoy	Probabilmente basta fino a oggi	Räcker nog bara till i dag
+Runs out soon	Wkrótce się skończy	Slipper snart op	Se acaba pronto	In esaurimento	Tar snart slut
+Standing in for the usual person.	W zastępstwie stałej osoby.	Som afløser for den faste person.	En sustitución de la persona habitual.	In sostituzione della persona abituale.	Som ersättare för den ordinarie personen.
+Standing in, because the usual person is ill.	W zastępstwie, bo stała osoba choruje.	Som afløser, fordi den faste person er syg.	En sustitución, porque la persona habitual está enferma.	In sostituzione, perché la persona abituale è malata.	Som ersättare, eftersom den ordinarie personen är sjuk.
+Stays as it is.	Zostaje bez zmian.	Forbliver som det er.	Se queda como está.	Resta così com’è.	Förblir som det är.
+This fits now	To się teraz zmieści	Det passer nu	Esto cabe ahora	Questo ci sta adesso	Det här hinns med nu
+This task always goes to this person.	To zadanie zawsze należy do tej osoby.	Denne opgave går altid til denne person.	Esta tarea es siempre de esta persona.	Questo compito va sempre a questa persona.	Den här uppgiften går alltid till den här personen.
+This task is always yours.	To zadanie zawsze należy do ciebie.	Denne opgave er altid din.	Esta tarea es siempre tuya.	Questo compito è sempre tuo.	Den här uppgiften är alltid din.
+Time off and sick days	Urlop i choroba	Ferie og sygdom	Vacaciones y enfermedad	Ferie e malattia	Ledighet och sjukdom
+Until the day after tomorrow	Do pojutrza	Til og med i overmorgen	Hasta pasado mañana	Fino a dopodomani	Till och med i övermorgon
+Until then there are no tasks. The others take over or see where help is wanted. Streaks go on afterwards. The whole household can see it.	Do tego czasu nie ma zadań. Inni je przejmują albo widzą, gdzie potrzebna jest pomoc. Serie trwają potem dalej. Widzi to cały dom.	Indtil da er der ingen opgaver. De andre tager over eller ser, hvor der mangler hjælp. Rækker går videre bagefter. Hele husstanden kan se det.	Hasta entonces no hay tareas. Los demás se encargan o ven dónde hace falta ayuda. Las rachas siguen después. Lo ve todo el hogar.	Fino ad allora niente compiti. Gli altri subentrano o vedono dove serve aiuto. Le serie riprendono dopo. Lo vede tutta la famiglia.	Till dess finns inga uppgifter. De andra tar över eller ser var hjälp behövs. Sviter går vidare efteråt. Hela hushållet kan se det.
+Until tomorrow	Do jutra	Til og med i morgen	Hasta mañana	Fino a domani	Till och med i morgon
+Usually	Zwykle	Normalt	Normalmente	Di solito	Oftast
+Usually takes a different time	Zwykle trwa inaczej	Tager normalt en anden tid	Suele llevar otro tiempo	Di solito dura diversamente	Tar oftast en annan tid
+Well again	Już zdrowo	Rask igen	Ya recuperado	Di nuovo in forma	Frisk igen
+Well again:	Już zdrowo:	Rask igen:	Ya recuperado:	Di nuovo in forma:	Frisk igen:
+Who is ill?	Kto choruje?	Hvem er syg?	¿Quién está enfermo?	Chi è malato?	Vem är sjuk?
+Whoever works from home that day gets it first.	Najpierw dostaje je osoba pracująca tego dnia z domu.	Den, der arbejder hjemme den dag, får den først.	Primero le toca a quien teletrabaja ese día.	Tocca prima a chi quel giorno lavora da casa.	Den som arbetar hemifrån den dagen får den först.
+Why this way?	Dlaczego tak?	Hvorfor sådan?	¿Por qué así?	Perché così?	Varför så?
+You had the least to do this week.	W tym tygodniu masz najmniej do zrobienia.	Du havde mindst at lave i denne uge.	Eras quien menos tenía que hacer esta semana.	Eri tu ad avere meno da fare questa settimana.	Du hade minst att göra den här veckan.
+You take turns. It goes to whoever had it least often.	Zmieniacie się. Trafia do osoby, która miała je najrzadziej.	I skiftes. Den går til den, der har haft den færrest gange.	Os turnáis. Le toca a quien menos veces la ha hecho.	Fate a turno. Va a chi lo ha avuto meno spesso.	Ni turas om. Den går till den som har haft den minst ofta.
+Somebody has changed this in the meantime. It can no longer be undone.	Ktoś to w międzyczasie zmienił. Nie można już cofnąć.	Nogen har ændret det i mellemtiden. Det kan ikke længere fortrydes.	Alguien lo ha cambiado entretanto. Ya no se puede deshacer.	Qualcuno lo ha modificato nel frattempo. Non si può più annullare.	Någon har ändrat detta under tiden. Det går inte längre att ångra.
+Undo only works for a short while.	Cofnąć można tylko przez krótki czas.	Fortryd virker kun kort tid efter.	Solo se puede deshacer poco después.	Si può annullare solo per poco tempo.	Det går bara att ångra en kort stund.
+This suggestion no longer fits. Please reload.	Ta propozycja jest już nieaktualna. Odśwież stronę.	Forslaget passer ikke længere. Genindlæs.	Esta sugerencia ya no encaja. Vuelve a cargar.	Il suggerimento non è più valido. Ricarica.	Förslaget stämmer inte längre. Ladda om.
+Use it	Zastosuj	Brug den	Aplicar	Applica	Använd
+Ill	Choroba	Syg	De baja	In malattia	Sjuk
+Why me?	Dlaczego ja?	Hvorfor mig?	¿Por qué yo?	Perché io?	Varför jag?
+the others help out	inni pomagają	de andre hjælper til	los demás ayudan	gli altri danno una mano	de andra hjälper till
+In the cart about	W koszyku ok.	I vognen ca.	En el carro unos	Nel carrello circa	I vagnen ca
+Items without a price	Artykuły bez ceny	Varer uden pris	Artículos sin precio	Articoli senza prezzo	Varor utan pris
+Where is it cheaper?	Gdzie jest taniej?	Hvor er det billigere?	¿Dónde es más barato?	Dove costa meno?	Var är det billigare?
+Two shops save	Dwa sklepy, oszczędzacie	To butikker sparer	Con dos tiendas os ahorráis	Con due negozi risparmiate	Två butiker sparar
+Best to buy everything in one shop	Najlepiej kupić wszystko w jednym sklepie	Køb helst alt i én butik	Mejor comprar todo en una tienda	Meglio comprare tutto in un negozio	Bäst att köpa allt i en butik
+Everything in one shop:	Wszystko w jednym sklepie:	Alt i én butik:	Todo en una tienda:	Tutto in un negozio:	Allt i en butik:
+Without a price from this shop	Bez ceny z tego sklepu	Uden pris fra denne butik	Sin precio de esta tienda	Senza prezzo di questo negozio	Utan pris från den här butiken
+Everything ready together	Wszystko gotowe naraz	Alt klar samtidig	Todo listo a la vez	Tutto pronto insieme	Allt klart samtidigt
+Eat at	Jemy o	Spis kl.	Comer a las	Si mangia alle	Ät klockan
+Remind me	Przypomnij mi	Mind mig om det	Avísame	Avvisami	Påminn mig
+This is the order	Oto kolejność	Sådan er rækkefølgen	Este es el orden	Ecco l’ordine	Så här blir ordningen
+start now	zacznij teraz	begynd nu	empieza ahora	inizia ora	börja nu
+That is too soon. Ready at the earliest at	To za wcześnie. Najwcześniej gotowe o	Det bliver for knapt. Tidligst klar kl.	Es muy justo. Listo como pronto a las	È troppo presto. Pronto al più presto alle	Det blir för tajt. Klart tidigast klockan
+Use this time	Użyj tej godziny	Brug dette tidspunkt	Usar esta hora	Usa questa ora	Använd den här tiden
+Enter how many minutes each dish takes.	Wpisz, ile minut wymaga każde danie.	Skriv, hvor mange minutter hver ret tager.	Indica cuántos minutos necesita cada plato.	Scrivi quanti minuti richiede ogni piatto.	Skriv hur många minuter varje rätt tar.
+e.g. rice	np. ryż	f.eks. ris	p. ej. arroz	ad es. riso	t.ex. ris
+All set. You will be told when it is time for a dish.	Gotowe. Dostaniesz wiadomość, gdy przyjdzie pora na danie.	Så er det sat op. Du får besked, når det er tid til en ret.	Listo. Te avisamos cuando le toque a un plato.	Fatto. Ricevi un avviso quando tocca a un piatto.	Klart. Du får besked när det är dags för en rätt.
+Too many timers are running. End some under Family first.	Działa zbyt wiele minutników. Najpierw zakończ kilka w sekcji Rodzina.	Der kører for mange timere. Stop først nogle under Familie.	Hay demasiados temporizadores en marcha. Termina antes algunos en Familia.	Ci sono troppi timer attivi. Prima terminane alcuni in Famiglia.	För många timrar är igång. Avsluta några under Familj först.
+How do you like it?	Jak wam smakuje?	Hvad synes I om det?	¿Os gusta?	Vi piace?	Vad tycker ni?
+Ask to swap	Zapytaj o zamianę	Spørg om bytte	Pedir un cambio	Chiedi uno scambio	Fråga om byte
+Swapping	Zamiana	Bytte	Cambios	Scambi	Byten
+would like to swap with you	chce się z tobą zamienić	vil gerne bytte med dig	quiere cambiar contigo	vorrebbe fare cambio con te	vill byta med dig
+asks for your help	prosi cię o pomoc	beder dig om hjælp	te pide ayuda	ti chiede aiuto	ber dig om hjälp
+You take over	Przejmujesz	Du overtager	Te quedas con	Prendi tu	Du tar över
+You hand over	Oddajesz	Du afgiver	Cedes	Cedi	Du lämnar över
+Rather not	Raczej nie	Helst ikke	Mejor no	Meglio di no	Helst inte
+Swap	Zamień	Byt	Cambiar	Scambia	Byt
+Take over	Przejmij	Overtag	Hacerlo yo	Lo faccio io	Ta över
+You are waiting for	Czekasz na odpowiedź:	Du venter på	Esperas a	Aspetti la risposta di	Du väntar på
+has agreed	zgadza się	har sagt ja	ha dicho que sí	ha detto di sì	har sagt ja
+has declined	odmawia	har sagt nej	ha dicho que no	ha detto di no	har sagt nej
+Agreed. The plan is updated.	Umowa stoi. Plan jest zmieniony.	Aftalt. Planen er ændret.	Hecho. El plan ha cambiado.	D’accordo. Il piano è aggiornato.	Överenskommet. Planen är ändrad.
+Declined. Everything stays as it is.	Odmowa. Wszystko zostaje bez zmian.	Afslået. Alt bliver, som det er.	Rechazado. Todo sigue igual.	Rifiutato. Resta tutto com’è.	Avböjt. Allt blir som det är.
+Request withdrawn.	Prośba wycofana.	Forespørgslen er trukket tilbage.	Petición retirada.	Richiesta ritirata.	Förfrågan har dragits tillbaka.
+The plan only changes once this person agrees.	Plan zmieni się dopiero, gdy ta osoba się zgodzi.	Planen ændres først, når personen siger ja.	El plan solo cambia si esa persona acepta.	Il piano cambia solo se questa persona accetta.	Planen ändras först när personen säger ja.
+Who would you like to ask?	Kogo chcesz zapytać?	Hvem vil du spørge?	¿A quién quieres preguntar?	A chi vuoi chiedere?	Vem vill du fråga?
+You hand over:	Oddajesz:	Du afgiver:	Cedes:	Cedi:	Du lämnar över:
+Just ask to take it over	Po prostu poproś o przejęcie	Spørg bare, om personen vil overtage	Solo pedir que lo haga	Chiedi solo di farlo	Fråga bara om personen tar över
+Request sent. You will see the answer here.	Prośba wysłana. Odpowiedź zobaczysz tutaj.	Forespørgslen er sendt. Du ser svaret her.	Petición enviada. Verás la respuesta aquí.	Richiesta inviata. Vedrai qui la risposta.	Förfrågan är skickad. Du ser svaret här.
+Not applied	Nie zapisano	Ikke gemt	No aplicado	Non applicato	Inte sparat
+Somebody has changed these tasks in the meantime. Please check whether they are right.	Ktoś w międzyczasie zmienił te zadania. Sprawdź, czy wszystko się zgadza.	Nogen har ændret disse opgaver i mellemtiden. Se, om de passer.	Alguien ha cambiado estas tareas mientras tanto. Comprueba si están bien.	Qualcuno ha modificato queste attività nel frattempo. Controlla se sono giuste.	Någon har ändrat de här uppgifterna under tiden. Kontrollera att de stämmer.
+Somebody is still missing next week	W przyszłym tygodniu jeszcze kogoś brakuje	Der mangler stadig nogen i næste uge	La próxima semana aún falta alguien	La prossima settimana manca ancora qualcuno	Nästa vecka saknas fortfarande någon
+Somebody is still missing this week	W tym tygodniu jeszcze kogoś brakuje	Der mangler stadig nogen i denne uge	Esta semana aún falta alguien	Questa settimana manca ancora qualcuno	Den här veckan saknas fortfarande någon
+Next week is getting full for you	Przyszły tydzień będzie dla ciebie pełny	Næste uge bliver fyldt for dig	La próxima semana viene cargada para ti	La prossima settimana sarà piena per te	Nästa vecka blir full för dig
+This week is full for you	Ten tydzień jest dla ciebie pełny	Denne uge er fyldt for dig	Esta semana está cargada para ti	Questa settimana è piena per te	Den här veckan är full för dig
+Next week is getting full for	Przyszły tydzień będzie pełny:	Næste uge bliver fyldt for	La próxima semana viene cargada para	La prossima settimana sarà piena per	Nästa vecka blir full för
+This week is full for	Ten tydzień jest pełny:	Denne uge er fyldt for	Esta semana está cargada para	Questa settimana è piena per	Den här veckan är full för
+Intended	Przewidziane	Tiltænkt	Previsto	Previsto	Tänkt
+Usually about	Zwykle ok.	Normalt ca.	Normalmente unos	Di solito circa	Oftast ca
+Most of it	Najwięcej	Det meste	Lo que más ocupa	Le più lunghe	Det mesta
+Tasks without anybody free	Zadania bez wolnej osoby	Opgaver uden en ledig person	Tareas sin nadie libre	Attività senza nessuno libero	Uppgifter utan någon ledig
+View week	Zobacz tydzień	Se ugen	Ver la semana	Vedi la settimana	Visa veckan
+Remove rule:	Usuń regułę:	Fjern regel:	Quitar regla:	Rimuovi regola:	Ta bort regel:
+Who is home	Kto jest w domu	Hvem er hjemme	Quién está en casa	Chi è a casa	Vem är hemma
+Only tasks of those who are home	Tylko zadania osób, które są w domu	Kun opgaver for dem, der er hjemme	Solo tareas de quienes están en casa	Solo le attività di chi è a casa	Bara uppgifter för dem som är hemma
+If nobody is home, everybody is shown.	Gdy nikogo nie ma, widać wszystkich.	Er ingen hjemme, vises alle.	Si no hay nadie, se muestran todos.	Se non c’è nessuno, si vedono tutti.	Är ingen hemma visas alla.
+Show a card only when somebody is home	Pokazuj kartę tylko, gdy ktoś jest w domu	Vis kun et kort, når nogen er hjemme	Mostrar una tarjeta solo si hay alguien en casa	Mostra una scheda solo se c’è qualcuno	Visa ett kort bara när någon är hemma
+Choose a card	Wybierz kartę	Vælg et kort	Elegir una tarjeta	Scegli una scheda	Välj ett kort
+Link people with Home Assistant under Household members first.	Najpierw połącz osoby z Home Assistant w sekcji Domownicy.	Knyt først personer til Home Assistant under Husstandens medlemmer.	Primero vincula las personas con Home Assistant en Miembros del hogar.	Prima collega le persone a Home Assistant in Membri della casa.	Koppla först personer till Home Assistant under Hushållets medlemmar.
+The display wakes up as soon as somebody stands in front of it.	Ekran włącza się, gdy tylko ktoś przed nim stanie.	Skærmen tænder, så snart nogen står foran den.	La pantalla se enciende en cuanto alguien se pone delante.	Lo schermo si accende appena qualcuno ci si mette davanti.	Skärmen tänds så fort någon står framför den.
+Add a motion sensor	Dodaj czujnik ruchu	Tilføj en bevægelsessensor	Añadir un sensor de movimiento	Aggiungi un sensore di movimento	Lägg till en rörelsesensor
+No motion sensor is set up in Home Assistant yet.	W Home Assistant nie ma jeszcze czujnika ruchu.	Der er endnu ingen bevægelsessensor i Home Assistant.	Todavía no hay ningún sensor de movimiento en Home Assistant.	In Home Assistant non c’è ancora un sensore di movimento.	Det finns ingen rörelsesensor i Home Assistant ännu.
+All black when nothing moves	Całkiem czarny, gdy nic się nie rusza	Helt sort, når intet bevæger sig	Todo en negro si nada se mueve	Tutto nero se non si muove nulla	Helt svart när inget rör sig
+Protect against burn-in	Chroń przed wypaleniem	Beskyt mod indbrænding	Proteger la pantalla del quemado	Proteggi dal burn-in	Skydda mot inbränning
+Everything moves a tiny bit every two minutes. On the screensaver the clock changes its place.	Wszystko co dwie minuty przesuwa się odrobinę. Na wygaszaczu zegar zmienia miejsce.	Alt flytter sig en lille smule hvert andet minut. På pauseskærmen skifter uret plads.	Todo se mueve un poquito cada dos minutos. En el salvapantallas el reloj cambia de sitio.	Ogni due minuti tutto si sposta di pochissimo. Nel salvaschermo l’orologio cambia posto.	Allt flyttar sig en aning varannan minut. På skärmsläckaren byter klockan plats.
+Movement	Ruch	Bevægelse	Movimiento	Movimento	Rörelse
+Look after the screen	Oszczędzaj ekran	Skån skærmen	Cuidar la pantalla	Proteggi lo schermo	Skona skärmen
+In the last 12 weeks	W ostatnich 12 tygodniach	I de seneste 12 uger	En las últimas 12 semanas	Nelle ultime 12 settimane	De senaste 12 veckorna
+1 of 5 stars	1 z 5 gwiazdek	1 af 5 stjerner	1 de 5 estrellas	1 stella su 5	1 av 5 stjärnor
+2 of 5 stars	2 z 5 gwiazdek	2 af 5 stjerner	2 de 5 estrellas	2 stelle su 5	2 av 5 stjärnor
+3 of 5 stars	3 z 5 gwiazdek	3 af 5 stjerner	3 de 5 estrellas	3 stelle su 5	3 av 5 stjärnor
+4 of 5 stars	4 z 5 gwiazdek	4 af 5 stjerner	4 de 5 estrellas	4 stelle su 5	4 av 5 stjärnor
+5 of 5 stars	5 z 5 gwiazdek	5 af 5 stjerner	5 de 5 estrellas	5 stelle su 5	5 av 5 stjärnor
+This person has no account of their own and cannot agree.	Ta osoba nie ma własnego konta i nie może się zgodzić.	Personen har ingen egen konto og kan ikke sige ja.	Esta persona no tiene cuenta propia y no puede aceptar.	Questa persona non ha un account e non può accettare.	Personen har inget eget konto och kan inte säga ja.
+Too many open requests.	Zbyt wiele otwartych próśb.	For mange åbne forespørgsler.	Demasiadas peticiones abiertas.	Troppe richieste aperte.	För många öppna förfrågningar.
+There is already a request for this task.	Dla tego zadania jest już prośba.	Der er allerede en forespørgsel om denne opgave.	Ya hay una petición para esta tarea.	C’è già una richiesta per questa attività.	Det finns redan en förfrågan för den här uppgiften.
+This swap is not possible: the task is not open or somebody is not available that day.	Zamiana niemożliwa: zadanie nie jest otwarte albo ktoś nie może tego dnia.	Bytte er ikke muligt: opgaven er ikke åben, eller nogen kan ikke den dag.	No se puede cambiar: la tarea no está abierta o alguien no puede ese día.	Scambio non possibile: l’attività non è aperta o qualcuno non può quel giorno.	Bytet går inte: uppgiften är inte öppen eller så kan någon inte den dagen.
+This request no longer fits the plan.	Ta prośba nie pasuje już do planu.	Forespørgslen passer ikke længere til planen.	Esta petición ya no encaja con el plan.	Questa richiesta non corrisponde più al piano.	Förfrågan passar inte längre planen.
+Request not found.	Nie znaleziono prośby.	Forespørgslen blev ikke fundet.	Petición no encontrada.	Richiesta non trovata.	Förfrågan hittades inte.
+Invalid request.	Nieprawidłowa prośba.	Ugyldig forespørgsel.	Petición no válida.	Richiesta non valida.	Ogiltig förfrågan.
+Alltagshub cannot open right now	Alltagshub nie może się teraz otworzyć	Alltagshub kan ikke åbnes lige nu	Alltagshub no se puede abrir ahora mismo	Alltagshub al momento non si apre	Alltagshub går inte att öppna just nu
+Your data is safe. Something went wrong while loading. Try again or restart Home Assistant.	Wasze dane są bezpieczne. Coś poszło nie tak podczas ładowania. Spróbuj ponownie albo uruchom ponownie Home Assistant.	Jeres data er i sikkerhed. Noget gik galt under indlæsningen. Prøv igen, eller genstart Home Assistant.	Vuestros datos están a salvo. Algo falló al cargar. Inténtalo de nuevo o reinicia Home Assistant.	I vostri dati sono al sicuro. Qualcosa è andato storto durante il caricamento. Riprova o riavvia Home Assistant.	Er data är säker. Något gick fel vid inläsningen. Försök igen eller starta om Home Assistant.
+Open logs	Otwórz dzienniki	Åbn logfiler	Abrir los registros	Apri i log	Öppna loggar
+Technical reason	Przyczyna techniczna	Teknisk årsag	Motivo técnico	Motivo tecnico	Teknisk orsak
+Alltagshub is still starting	Alltagshub jeszcze się uruchamia	Alltagshub starter stadig	Alltagshub todavía se está iniciando	Alltagshub si sta ancora avviando	Alltagshub startar fortfarande
+Home Assistant is loading everything. This usually takes a moment, then the page opens by itself.	Home Assistant wszystko ładuje. Zwykle trwa to chwilę, potem strona otworzy się sama.	Home Assistant indlæser alt. Det tager som regel et øjeblik, så åbner siden af sig selv.	Home Assistant lo está cargando todo. Suele tardar un momento y después la página se abre sola.	Home Assistant sta caricando tutto. Di solito ci vuole un attimo, poi la pagina si apre da sola.	Home Assistant läser in allt. Det tar oftast en liten stund, sedan öppnas sidan av sig själv.
+No connection to Home Assistant	Brak połączenia z Home Assistant	Ingen forbindelse til Home Assistant	Sin conexión con Home Assistant	Nessuna connessione a Home Assistant	Ingen anslutning till Home Assistant
+As soon as the connection is back, this page continues by itself.	Gdy połączenie wróci, strona ruszy dalej sama.	Så snart forbindelsen er tilbage, fortsætter siden af sig selv.	En cuanto vuelva la conexión, la página continúa sola.	Appena torna la connessione, la pagina prosegue da sola.	Så snart anslutningen är tillbaka fortsätter sidan av sig själv.
+No access	Brak dostępu	Ingen adgang	Sin acceso	Nessun accesso	Ingen åtkomst
+That did not work. Please try again. The exact reason is in the Home Assistant logs.	To się nie udało. Spróbuj ponownie. Dokładny powód jest w dziennikach Home Assistant.	Det lykkedes ikke. Prøv igen. Den præcise årsag står i Home Assistants logfiler.	No ha funcionado. Inténtalo de nuevo. El motivo exacto está en los registros de Home Assistant.	Non ha funzionato. Riprova. Il motivo esatto è nei log di Home Assistant.	Det gick inte. Försök igen. Den exakta orsaken finns i Home Assistants loggar.
+Alltagshub picks a day that fits well and shares the tasks fairly.	Alltagshub wybiera pasujący dzień i sprawiedliwie dzieli zadania.	Alltagshub vælger en dag, der passer godt, og fordeler opgaverne retfærdigt.	Alltagshub elige un día que encaja bien y reparte las tareas de forma justa.	Alltagshub sceglie un giorno adatto e distribuisce le attività in modo equo.	Alltagshub väljer en dag som passar bra och fördelar uppgifterna rättvist.
+Always plan breakfast	Zawsze planuj śniadanie	Planlæg altid morgenmad	Planificar siempre el desayuno	Pianifica sempre la colazione	Planera alltid frukost
+Artificial intelligence	Sztuczna inteligencja	Kunstig intelligens	Inteligencia artificial	Intelligenza artificiale	Artificiell intelligens
+Breakfast is no longer always planned. What is already entered stays.	Śniadanie nie jest już stale planowane. Wpisane pozycje pozostają.	Morgenmad planlægges ikke længere altid. Det, der allerede er skrevet ind, bliver stående.	El desayuno ya no se planifica siempre. Lo que ya está anotado se conserva.	La colazione non viene più pianificata sempre. Ciò che è già inserito resta.	Frukost planeras inte längre alltid. Det som redan är inskrivet finns kvar.
+Breakfast is now in the meal plan for everybody.	Śniadanie jest teraz w planie posiłków dla wszystkich.	Morgenmad står nu i madplanen for alle.	El desayuno ya está en el plan de comidas para todos.	La colazione è ora nel piano pasti per tutti.	Frukost finns nu i matsedeln för alla.
+Check that everything works	Sprawdź, czy wszystko działa	Tjek, at alt virker	Comprobar que todo funciona	Controlla che tutto funzioni	Kontrollera att allt fungerar
+Every connection has its own row. Tap it to set it up. All of them are optional.	Każde połączenie ma własny wiersz. Dotknij go, aby je skonfigurować. Wszystkie są opcjonalne.	Hver forbindelse har sin egen linje. Tryk på den for at sætte den op. Alle er valgfrie.	Cada conexión tiene su propia línea. Tócala para configurarla. Todas son opcionales.	Ogni connessione ha la propria riga. Toccala per configurarla. Sono tutte facoltative.	Varje anslutning har en egen rad. Tryck på den för att ställa in den. Alla är frivilliga.
+Fixed day	Stały dzień	Fast dag	Día fijo	Giorno fisso	Fast dag
+Fixed days	Stałe dni	Faste dage	Días fijos	Giorni fissi	Fasta dagar
+Flexible	Elastycznie	Fleksibel	Flexible	Flessibile	Flexibelt
+For the first time	Po raz pierwszy	Første gang	La primera vez	La prima volta	Första gången
+General → Data & security	Ogólne → Dane i bezpieczeństwo	Generelt → Data og sikkerhed	General → Datos y seguridad	Generale → Dati e sicurezza	Allmänt → Data och säkerhet
+General → Household	Ogólne → Gospodarstwo domowe	Generelt → Husstand	General → Hogar	Generale → Casa	Allmänt → Hushåll
+How often	Jak często	Hvor ofte	Con qué frecuencia	Ogni quanto	Hur ofta
+Import pantry items once	Jednorazowo zaimportuj zapasy	Importér forråd én gang	Importar la despensa una vez	Importa la dispensa una volta	Importera förrådet en gång
+Import recipes once	Jednorazowo zaimportuj przepisy	Importér opskrifter én gang	Importar las recetas una vez	Importa le ricette una volta	Importera recept en gång
+Interval in months	Odstęp w miesiącach	Interval i måneder	Intervalo en meses	Intervallo in mesi	Intervall i månader
+Interval in quarters	Odstęp w kwartałach	Interval i kvartaler	Intervalo en trimestres	Intervallo in trimestri	Intervall i kvartal
+Interval in years	Odstęp w latach	Interval i år	Intervalo en años	Intervallo in anni	Intervall i år
+Its own page	Osobna strona	Egen side	Página propia	Pagina dedicata	Egen sida
+More scheduling rules	Więcej reguł planowania	Flere planlægningsregler	Más reglas de planificación	Altre regole di pianificazione	Fler planeringsregler
+Moving from other apps	Przeniesienie z innych aplikacji	Flytning fra andre apps	Cambio desde otras aplicaciones	Passaggio da altre app	Flytt från andra appar
+Next dates	Najbliższe terminy	Næste datoer	Próximas fechas	Prossime date	Nästa datum
+No service chosen	Nie wybrano usługi	Ingen tjeneste valgt	Ningún servicio elegido	Nessun servizio scelto	Ingen tjänst vald
+None chosen	Nie wybrano	Ingen valgt	Ninguno elegido	Nessuno scelto	Ingen vald
+Not connected	Nie połączono	Ikke forbundet	Sin conectar	Non connesso	Inte ansluten
+On these days	W te dni	På disse dage	En estos días	In questi giorni	Dessa dagar
+One-time import	Jednorazowy import	Engangsimport	Importación única	Importazione unica	Engångsimport
+One-time import with a preview. Alltagshub only reads and does not store the credentials.	Jednorazowy import z podglądem. Alltagshub tylko odczytuje dane i nie zapisuje danych dostępowych.	Engangsimport med forhåndsvisning. Alltagshub læser kun og gemmer ikke adgangsoplysningerne.	Importación única con vista previa. Alltagshub solo lee y no guarda los datos de acceso.	Importazione unica con anteprima. Alltagshub legge soltanto e non salva le credenziali.	Engångsimport med förhandsvisning. Alltagshub läser bara och sparar inte inloggningsuppgifterna.
+Only on these weekdays	Tylko w te dni tygodnia	Kun på disse ugedage	Solo en estos días de la semana	Solo in questi giorni della settimana	Bara dessa veckodagar
+Other interval …	Inny odstęp …	Andet interval …	Otro intervalo …	Altro intervallo …	Annat intervall …
+Possible days	Możliwe dni	Mulige dage	Días posibles	Giorni possibili	Möjliga dagar
+Recipes & pantry	Przepisy i zapasy	Opskrifter og forråd	Recetas y despensa	Ricette e dispensa	Recept och förråd
+See your events in Alltagshub	Zobacz swoje wydarzenia w Alltagshub	Se dine begivenheder i Alltagshub	Ver tus eventos en Alltagshub	Vedi i tuoi eventi in Alltagshub	Se dina händelser i Alltagshub
+Set up elsewhere	Ustawiane w innym miejscu	Sættes op et andet sted	Se configura en otro lugar	Si configura altrove	Ställs in på annan plats
+Show snacks	Pokaż przekąski	Vis snacks	Mostrar tentempiés	Mostra gli spuntini	Visa mellanmål
+Suggestions for recipes, shopping and meals	Propozycje przepisów, zakupów i posiłków	Forslag til opskrifter, indkøb og måltider	Sugerencias de recetas, compras y comidas	Suggerimenti per ricette, spesa e pasti	Förslag på recept, inköp och måltider
+This task is only in the list and gets no date.	To zadanie jest tylko na liście i nie ma terminu.	Denne opgave står kun på listen og får ingen dato.	Esta tarea solo está en la lista y no tiene fecha.	Questa attività è solo nell’elenco e non ha una data.	Den här uppgiften finns bara i listan och får inget datum.
+Times per week	Razy w tygodniu	Gange om ugen	Veces por semana	Volte a settimana	Gånger per vecka
+Use shopping list, tasks and plans in Home Assistant	Korzystaj z listy zakupów, zadań i planów w Home Assistant	Brug indkøbsliste, opgaver og planer i Home Assistant	Usar la lista de la compra, las tareas y los planes en Home Assistant	Usa lista della spesa, attività e piani in Home Assistant	Använd inköpslista, uppgifter och planer i Home Assistant
+Weather, warnings & product data	Pogoda, ostrzeżenia i dane produktów	Vejr, advarsler og produktdata	Tiempo, avisos y datos de productos	Meteo, avvisi e dati dei prodotti	Väder, varningar och produktdata
+Alltagshub in Home Assistant	Alltagshub w Home Assistant	Alltagshub i Home Assistant	Alltagshub en Home Assistant	Alltagshub in Home Assistant	Alltagshub i Home Assistant
+flexible day	elastyczny dzień	fleksibel dag	día flexible	giorno flessibile	flexibel dag
+on day	dnia	den	el día	il giorno	den
+only on	tylko	kun	solo	solo	bara
+Alltagshub could not be loaded. Check the connection to Home Assistant.	Nie udało się wczytać Alltagshub. Sprawdź połączenie z Home Assistant.	Alltagshub kunne ikke indlæses. Tjek forbindelsen til Home Assistant.	No se pudo cargar Alltagshub. Comprueba la conexión con Home Assistant.	Impossibile caricare Alltagshub. Controlla la connessione a Home Assistant.	Alltagshub kunde inte laddas. Kontrollera anslutningen till Home Assistant.
+Appointments, goals and notes are then in one place.	Terminy, cele i notatki są wtedy w jednym miejscu.	Aftaler, mål og noter er så samlet ét sted.	Las citas, metas y notas estarán entonces en un solo lugar.	Appuntamenti, obiettivi e note sono così in un unico posto.	Möten, mål och anteckningar finns då på ett ställe.
+Bring school entries from the family area along	Przenieś wpisy szkolne z obszaru rodzinnego	Tag skoleposter med fra familieområdet	Traer las entradas escolares del área familiar	Importa le voci scolastiche dall’area famiglia	Ta med skolposter från familjeområdet
+Enter what you have at home. When something runs low, one tap puts it on the shopping list.	Wpisz, co macie w domu. Gdy coś się kończy, jedno dotknięcie dodaje to do listy zakupów.	Skriv ind, hvad I har hjemme. Når noget er ved at slippe op, lægger et tryk det på indkøbslisten.	Anota lo que tenéis en casa. Cuando algo se acabe, un toque lo pone en la lista de la compra.	Inserisci quello che avete in casa. Quando qualcosa sta per finire, basta un tocco per metterlo nella lista della spesa.	Skriv in vad ni har hemma. När något börjar ta slut räcker ett tryck för att lägga det på inköpslistan.
+Events, pocket money, goals and notes	Wydarzenia, kieszonkowe, cele i notatki	Begivenheder, lommepenge, mål og noter	Eventos, paga, metas y notas	Eventi, paghetta, obiettivi e note	Händelser, veckopeng, mål och anteckningar
+Expiring	Kończy się termin	Udløber snart	Caduca pronto	In scadenza	Går ut snart
+Make these private school entries visible to the whole household?	Pokazać te prywatne wpisy szkolne całemu domowi?	Vil du gøre disse private skoleposter synlige for hele husstanden?	¿Hacer visibles estas entradas escolares privadas para todo el hogar?	Rendere visibili queste voci scolastiche private a tutta la casa?	Göra dessa privata skolposter synliga för hela hushållet?
+Regular lessons become a timetable. Upcoming tests, homework, parent meetings and school dates come along. Grades and notes stay private, and the original stays as it is.	Regularne lekcje stają się planem lekcji. Nadchodzące sprawdziany, zadania domowe, zebrania i terminy szkolne też się przenoszą. Oceny i notatki pozostają prywatne, a oryginał się nie zmienia.	Faste timer bliver til et skoleskema. Kommende prøver, lektier, forældremøder og skoledatoer kommer med. Karakterer og noter forbliver private, og originalen bliver, som den er.	Las clases regulares se convierten en un horario. También se traen los próximos exámenes, deberes, reuniones de padres y fechas escolares. Las notas y los apuntes siguen siendo privados y el original queda como está.	Le lezioni regolari diventano un orario. Verifiche, compiti, riunioni dei genitori e date scolastiche in arrivo vengono con sé. Voti e note restano privati e l’originale rimane com’è.	Återkommande lektioner blir ett schema. Kommande prov, läxor, föräldramöten och skoldatum följer med. Betyg och anteckningar förblir privata och originalet är oförändrat.
+School & uni	Szkoła i studia	Skole & studie	Escuela y universidad	Scuola e università	Skola & studier
+School entries from the family area	Wpisy szkolne z obszaru rodzinnego	Skoleposter fra familieområdet	Entradas escolares del área familiar	Voci scolastiche dall’area famiglia	Skolposter från familjeområdet
+Search pantry	Szukaj w zapasach	Søg i forråd	Buscar en la despensa	Cerca nella dispensa	Sök i skafferiet
+Still loading …	Wciąż się wczytuje …	Indlæser stadig …	Todavía cargando …	Ancora in caricamento …	Laddar fortfarande …
+Switch on in settings	Włącz w ustawieniach	Slå til i indstillingerne	Activar en los ajustes	Attiva nelle impostazioni	Slå på i inställningarna
+Timetable, homework, tests and exams, a study plan, grades, parent meetings and what to pack	Plan lekcji, zadania domowe, sprawdziany i egzaminy, plan nauki, oceny, zebrania i co spakować	Skoleskema, lektier, prøver og eksamener, læseplan, karakterer, forældremøder og hvad der skal med	Horario, deberes, exámenes, plan de estudio, notas, reuniones de padres y qué llevar	Orario, compiti, verifiche ed esami, piano di studio, voti, riunioni dei genitori e cosa portare	Schema, läxor, prov och tentor, studieplan, betyg, föräldramöten och vad som ska packas
+Timetable, tests, homework, grades and parent meetings have an area of their own.	Plan lekcji, sprawdziany, zadania domowe, oceny i zebrania mają własny obszar.	Skoleskema, prøver, lektier, karakterer og forældremøder har deres eget område.	El horario, los exámenes, los deberes, las notas y las reuniones de padres tienen su propia área.	Orario, verifiche, compiti, voti e riunioni dei genitori hanno un’area propria.	Schema, prov, läxor, betyg och föräldramöten har ett eget område.
+Usable in total	Razem do wykorzystania	Kan bruges i alt	Utilizable en total	Utilizzabile in totale	Användbart totalt
+Warranty ended on	Gwarancja skończyła się	Garantien udløb	La garantía terminó el	Garanzia scaduta il	Garantin gick ut
+There is nothing there that fits here.	Nie ma tam nic, co tu pasuje.	Der er ikke noget, som passer her.	Allí no hay nada que encaje aquí.	Lì non c’è nulla che vada bene qui.	Det finns inget där som passar här.
+Today’s appointments are over.	Dzisiejsze terminy już minęły.	Dagens aftaler er overstået.	Las citas de hoy ya han terminado.	Gli appuntamenti di oggi sono finiti.	Dagens tider är över.
+Sign in at account.apple.com and open “App-Specific Passwords”. Create one there, for example named Home Assistant.	Zaloguj się na account.apple.com i otwórz „Hasła dla aplikacji”. Utwórz tam hasło, na przykład o nazwie Home Assistant.	Log ind på account.apple.com, og åbn “App-specifikke adgangskoder”. Opret en der, for eksempel med navnet Home Assistant.	Inicia sesión en account.apple.com y abre «Contraseñas de app». Crea una allí, por ejemplo con el nombre Home Assistant.	Accedi ad account.apple.com e apri “Password specifiche per le app”. Creane una, per esempio con il nome Home Assistant.	Logga in på account.apple.com och öppna ”Appspecifika lösenord”. Skapa ett där, till exempel med namnet Home Assistant.
+Add the integration “CalDAV” in Home Assistant. Address: https://caldav.icloud.com. User name: the email address of your Apple Account. Password: the one you just created.	Dodaj w Home Assistant integrację „CalDAV”. Adres: https://caldav.icloud.com. Nazwa użytkownika: adres e-mail Twojego konta Apple. Hasło: to, które właśnie utworzyłeś(-aś).	Tilføj integrationen “CalDAV” i Home Assistant. Adresse: https://caldav.icloud.com. Brugernavn: e-mailadressen til din Apple-konto. Adgangskode: den, du lige har oprettet.	Añade la integración «CalDAV» en Home Assistant. Dirección: https://caldav.icloud.com. Usuario: el correo de tu cuenta de Apple. Contraseña: la que acabas de crear.	Aggiungi l’integrazione “CalDAV” in Home Assistant. Indirizzo: https://caldav.icloud.com. Nome utente: l’indirizzo email del tuo account Apple. Password: quella appena creata.	Lägg till integrationen ”CalDAV” i Home Assistant. Adress: https://caldav.icloud.com. Användarnamn: e-postadressen till ditt Apple-konto. Lösenord: det du nyss skapade.
+Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well.	Następnie wybierz kalendarze tutaj. Nowe terminy pojawią się wtedy także na iPhonie, iPadzie i Macu.	Vælg derefter kalenderne her. Nye aftaler vises så også på iPhone, iPad og Mac.	Después elige aquí los calendarios. Las citas nuevas aparecerán también en iPhone, iPad y Mac.	Poi scegli qui i calendari. I nuovi appuntamenti compaiono così anche su iPhone, iPad e Mac.	Välj sedan kalendrarna här. Nya tider syns då även på iPhone, iPad och Mac.
+Add the integration “Google Calendar” in Home Assistant. Home Assistant guides you through signing in.	Dodaj w Home Assistant integrację „Kalendarz Google”. Home Assistant przeprowadzi Cię przez logowanie.	Tilføj integrationen “Google Kalender” i Home Assistant. Home Assistant guider dig gennem login.	Añade la integración «Google Calendar» en Home Assistant. Home Assistant te guía al iniciar sesión.	Aggiungi l’integrazione “Google Calendar” in Home Assistant. Home Assistant ti guida nell’accesso.	Lägg till integrationen ”Google Kalender” i Home Assistant. Home Assistant hjälper dig att logga in.
+To add events, the integration needs “Read and write” access. You find it in its options.	Aby dodawać terminy, integracja potrzebuje dostępu „Odczyt i zapis”. Znajdziesz go w jej opcjach.	For at tilføje aftaler skal integrationen have adgangen “Læse og skrive”. Du finder den i dens indstillinger.	Para añadir citas, la integración necesita acceso de «Lectura y escritura». Lo encuentras en sus opciones.	Per aggiungere appuntamenti, l’integrazione ha bisogno dell’accesso “Lettura e scrittura”. Lo trovi nelle sue opzioni.	För att lägga till tider behöver integrationen åtkomsten ”Läsa och skriva”. Du hittar den i dess alternativ.
+Then choose the calendars here.	Następnie wybierz kalendarze tutaj.	Vælg derefter kalenderne her.	Después elige aquí los calendarios.	Poi scegli qui i calendari.	Välj sedan kalendrarna här.
+Add the integration “Local Calendar” in Home Assistant and give it a name. It stays entirely in your home.	Dodaj w Home Assistant integrację „Kalendarz lokalny” i nadaj mu nazwę. Zostaje w całości u was w domu.	Tilføj integrationen “Lokal kalender” i Home Assistant, og giv den et navn. Den bliver helt hjemme hos jer.	Añade la integración «Calendario local» en Home Assistant y ponle un nombre. Se queda por completo en vuestra casa.	Aggiungi l’integrazione “Calendario locale” in Home Assistant e dagli un nome. Resta interamente a casa vostra.	Lägg till integrationen ”Lokal kalender” i Home Assistant och ge den ett namn. Den stannar helt hemma hos er.
+Then choose it here.	Następnie wybierz go tutaj.	Vælg den derefter her.	Después elígelo aquí.	Poi sceglilo qui.	Välj den sedan här.
+Connect a calendar first	Najpierw połącz kalendarz	Forbind først en kalender	Conecta primero un calendario	Collega prima un calendario	Anslut en kalender först
+To add events, Alltagshub needs a calendar in Home Assistant that allows writing.	Aby dodawać terminy, Alltagshub potrzebuje w Home Assistant kalendarza z możliwością zapisu.	For at tilføje aftaler skal Alltagshub bruge en kalender i Home Assistant, der kan skrives i.	Para añadir citas, Alltagshub necesita en Home Assistant un calendario en el que se pueda escribir.	Per aggiungere appuntamenti, Alltagshub ha bisogno in Home Assistant di un calendario in cui si possa scrivere.	För att lägga till tider behöver Alltagshub en kalender i Home Assistant som går att skriva i.
+Someone with administrator rights sets this up.	Konfiguruje to osoba z uprawnieniami administratora.	En person med administratorrettigheder sætter det op.	Lo configura alguien con derechos de administración.	Lo configura una persona con diritti di amministrazione.	Någon med administratörsrättigheter ställer in detta.
+Add in Home Assistant	Dodaj w Home Assistant	Tilføj i Home Assistant	Añadir en Home Assistant	Aggiungi in Home Assistant	Lägg till i Home Assistant
+Apple Calendar (iCloud)	Kalendarz Apple (iCloud)	Apple Kalender (iCloud)	Calendario de Apple (iCloud)	Calendario Apple (iCloud)	Apple Kalender (iCloud)
+Google Calendar	Kalendarz Google	Google Kalender	Google Calendar	Google Calendar	Google Kalender
+Without Apple and Google	Bez Apple i Google	Uden Apple og Google	Sin Apple ni Google	Senza Apple e Google	Utan Apple och Google
+People are invited to this event. Change it in your calendar app so everyone is told.	Na ten termin są zaproszone osoby. Zmień go w aplikacji kalendarza, aby wszyscy się dowiedzieli.	Der er inviteret personer til denne aftale. Ret den i din kalenderapp, så alle får besked.	Hay personas invitadas a esta cita. Cámbiala en tu app de calendario para que todos se enteren.	A questo appuntamento sono invitate delle persone. Modificalo nella tua app calendario, così tutti lo sanno.	Personer är inbjudna till den här tiden. Ändra den i din kalenderapp så att alla får veta.
+This event repeats. Change series in your calendar app.	Ten termin się powtarza. Serie zmieniasz w aplikacji kalendarza.	Denne aftale gentages. Serier ændrer du i din kalenderapp.	Esta cita se repite. Las series se cambian en tu app de calendario.	Questo appuntamento si ripete. Le serie si modificano nella tua app calendario.	Den här tiden upprepas. Serier ändrar du i din kalenderapp.
+This event repeats. Change series in your calendar app, for example in Apple Calendar.	Ten termin się powtarza. Serie zmieniasz w aplikacji kalendarza, na przykład w Kalendarzu Apple.	Denne aftale gentages. Serier ændrer du i din kalenderapp, for eksempel i Apple Kalender.	Esta cita se repite. Las series se cambian en tu app de calendario, por ejemplo en Calendario de Apple.	Questo appuntamento si ripete. Le serie si modificano nella tua app calendario, per esempio in Calendario di Apple.	Den här tiden upprepas. Serier ändrar du i din kalenderapp, till exempel i Apple Kalender.
+You can only view this calendar here. Change the event where it comes from.	Ten kalendarz możesz tu tylko przeglądać. Zmień termin tam, skąd pochodzi.	Denne kalender kan du kun se her. Ret aftalen der, hvor den kommer fra.	Este calendario aquí solo se puede ver. Cambia la cita en su lugar de origen.	Questo calendario qui si può solo guardare. Modifica l’appuntamento dove è stato creato.	Den här kalendern går bara att titta på här. Ändra tiden där den kommer ifrån.
+Open event:	Otwórz termin:	Åbn aftale:	Abrir cita:	Apri appuntamento:	Öppna tid:
+Connect Apple, Google or another calendar	Połącz kalendarz Apple, Google lub inny	Forbind Apple, Google eller en anden kalender	Conectar Apple, Google u otro calendario	Collegare Apple, Google o un altro calendario	Anslut Apple, Google eller en annan kalender
+changed here, your version stays	zmienione tutaj, wasza wersja zostaje	ændret her, jeres version bliver	cambiado aquí, se queda vuestra versión	modificato qui, resta la vostra versione	ändrat här, er version finns kvar
+differs, your version stays	różni się, wasza wersja zostaje	afviger, jeres version bliver	es distinto, se queda vuestra versión	diverso, resta la vostra versione	skiljer sig, er version finns kvar
+deleted here, does not come back	usunięte tutaj, nie wróci	slettet her, kommer ikke tilbage	borrado aquí, no vuelve	eliminato qui, non torna	raderat här, kommer inte tillbaka
+the recipe list is full	lista przepisów jest pełna	opskriftslisten er fuld	la lista de recetas está llena	l’elenco delle ricette è pieno	receptlistan är full
+no room left, 500 items are possible	brak miejsca, możliwych jest 500 pozycji	ikke mere plads, 500 varer er muligt	no queda sitio, caben 500 artículos	non c’è più posto, sono possibili 500 articoli	ingen plats kvar, 500 varor är möjliga
+has a different unit here	ma tu inną jednostkę	har en anden enhed her	tiene aquí otra unidad	qui ha un’altra unità	har en annan enhet här
+is weighed with its container in Grocy, please book it there	jest ważone w Grocy z pojemnikiem, zaksięguj tam	vejes med beholder i Grocy, bogfør det der	se pesa con su envase en Grocy, apúntalo allí	in Grocy si pesa con il contenitore, registralo lì	vägs med behållare i Grocy, bokför det där
+Grocy refused the booking	Grocy odrzuciło wpis	Grocy afviste posteringen	Grocy ha rechazado el apunte	Grocy ha rifiutato la registrazione	Grocy nekade bokningen
+amount differs, please check	ilość się różni, sprawdź	mængden afviger, tjek selv	la cantidad no coincide, revísala	quantità diversa, controlla	mängden skiljer sig, kontrollera
+already exists here	już tu istnieje	findes allerede her	ya existe aquí	esiste già qui	finns redan här
+Every hour	Co godzinę	Hver time	Cada hora	Ogni ora	Varje timme
+Every 6 hours	Co 6 godzin	Hver 6. time	Cada 6 horas	Ogni 6 ore	Var 6:e timme
+Every 12 hours	Co 12 godzin	Hver 12. time	Cada 12 horas	Ogni 12 ore	Var 12:e timme
+Once a day	Raz dziennie	Én gang om dagen	Una vez al día	Una volta al giorno	En gång om dagen
+Send changes back to Grocy	Przekazuj zmiany do Grocy	Send ændringer tilbage til Grocy	Enviar los cambios a Grocy	Rimanda le modifiche a Grocy	Skicka ändringar tillbaka till Grocy
+What you use up, throw away or buy again here is booked in Grocy as well.	To, co tu zużyjecie, wyrzucicie lub dokupicie, trafi też do Grocy.	Det, I bruger, smider ud eller køber igen her, bogføres også i Grocy.	Lo que gastáis, tiráis o reponéis aquí se apunta también en Grocy.	Quello che qui consumate, buttate o ricomprate viene registrato anche in Grocy.	Det ni använder, slänger eller köper igen här bokförs även i Grocy.
+Not taken over	Nieprzejęte	Ikke overtaget	No importado	Non importato	Inte övertaget
+Alltagshub brings your recipes over from Tandoor, every day if you like. Nothing changes in Tandoor.	Alltagshub pobiera wasze przepisy z Tandoora, jeśli chcecie codziennie. W Tandoorze nic się nie zmienia.	Alltagshub henter jeres opskrifter fra Tandoor, hver dag hvis I vil. I Tandoor ændres intet.	Alltagshub trae vuestras recetas de Tandoor, cada día si queréis. En Tandoor no cambia nada.	Alltagshub prende le vostre ricette da Tandoor, anche ogni giorno. In Tandoor non cambia nulla.	Alltagshub hämtar era recept från Tandoor, varje dag om ni vill. I Tandoor ändras inget.
+Alltagshub brings your stock over from Grocy and keeps it up to date. If you like, changes go back as well.	Alltagshub pobiera wasze zapasy z Grocy i utrzymuje je aktualne. Jeśli chcecie, zmiany wracają też do Grocy.	Alltagshub henter jeres beholdning fra Grocy og holder den opdateret. Hvis I vil, går ændringer også tilbage.	Alltagshub trae vuestras existencias de Grocy y las mantiene al día. Si queréis, los cambios también vuelven.	Alltagshub prende le vostre scorte da Grocy e le tiene aggiornate. Se volete, anche le modifiche tornano indietro.	Alltagshub hämtar ert förråd från Grocy och håller det uppdaterat. Om ni vill går ändringar tillbaka också.
+Open Tandoor and go to Settings → API.	Otwórz Tandoor i przejdź do Ustawienia → API.	Åbn Tandoor, og gå til Indstillinger → API.	Abre Tandoor y ve a Ajustes → API.	Apri Tandoor e vai su Impostazioni → API.	Öppna Tandoor och gå till Inställningar → API.
+Create a new token. The scope “read” is enough, Alltagshub only reads.	Utwórz nowy klucz. Zakres „read” wystarczy, Alltagshub tylko czyta.	Opret en ny nøgle. Omfanget “read” er nok, Alltagshub læser kun.	Crea una clave nueva. Basta con el alcance «read», Alltagshub solo lee.	Crea una nuova chiave. L’ambito “read” basta, Alltagshub legge soltanto.	Skapa en ny nyckel. Omfånget ”read” räcker, Alltagshub läser bara.
+Copy it and paste it here together with the address you open Tandoor with.	Skopiuj go i wklej tutaj razem z adresem, pod którym otwierasz Tandoor.	Kopiér den, og indsæt den her sammen med den adresse, du åbner Tandoor med.	Cópiala y pégala aquí junto con la dirección con la que abres Tandoor.	Copiala e incollala qui insieme all’indirizzo con cui apri Tandoor.	Kopiera den och klistra in den här tillsammans med adressen du öppnar Tandoor med.
+Open Grocy, tap the wrench and then “Manage API keys”.	Otwórz Grocy, dotknij klucza, a potem „Zarządzaj kluczami API”.	Åbn Grocy, tryk på skruenøglen og derefter “Administrer API-nøgler”.	Abre Grocy, toca la llave inglesa y luego «Gestionar claves API».	Apri Grocy, tocca la chiave inglese e poi “Gestisci chiavi API”.	Öppna Grocy, tryck på skiftnyckeln och sedan ”Hantera API-nycklar”.
+Create a new key and copy it.	Utwórz nowy klucz i skopiuj go.	Opret en ny nøgle, og kopiér den.	Crea una clave nueva y cópiala.	Crea una nuova chiave e copiala.	Skapa en ny nyckel och kopiera den.
+Paste it here together with the address you open Grocy with. The Grocy app in Home Assistant needs a port in its network settings for this, for example 9192.	Wklej go tutaj razem z adresem, pod którym otwierasz Grocy. Aplikacja Grocy w Home Assistant potrzebuje do tego portu w ustawieniach sieci, na przykład 9192.	Indsæt den her sammen med den adresse, du åbner Grocy med. Grocy-appen i Home Assistant skal have en port i sine netværksindstillinger, for eksempel 9192.	Pégala aquí junto con la dirección con la que abres Grocy. La app de Grocy en Home Assistant necesita para ello un puerto en sus ajustes de red, por ejemplo 9192.	Incollala qui insieme all’indirizzo con cui apri Grocy. L’app Grocy in Home Assistant ha bisogno di una porta nelle impostazioni di rete, per esempio 9192.	Klistra in den här tillsammans med adressen du öppnar Grocy med. Grocy-appen i Home Assistant behöver en port i sina nätverksinställningar, till exempel 9192.
+Checking …	Sprawdzanie …	Tjekker …	Comprobando …	Controllo in corso …	Kontrollerar …
+Check connection	Sprawdź połączenie	Tjek forbindelsen	Comprobar la conexión	Controlla il collegamento	Kontrollera anslutningen
+Inside the home network http:// works, from outside only https://.	W sieci domowej działa http://, z zewnątrz tylko https://.	I hjemmenetværket virker http://, udefra kun https://.	En la red de casa vale http://, desde fuera solo https://.	Nella rete di casa va bene http://, da fuori solo https://.	I hemnätverket fungerar http://, utifrån bara https://.
+API key	Klucz API	API-nøgle	Clave API	Chiave API	API-nyckel
+The connection works.	Połączenie działa.	Forbindelsen virker.	La conexión funciona.	Il collegamento funziona.	Anslutningen fungerar.
+Will be added	Zostanie dodane	Bliver tilføjet	Se añadirán	Verranno aggiunti	Läggs till
+Already here	Już tutaj	Allerede her	Ya están aquí	Già qui	Redan här
+Not readable	Nieczytelne	Kan ikke læses	No legible	Non leggibile	Går inte att läsa
+Items you already have are linked. Their amount then comes from Grocy.	Pozycje, które już macie, zostaną powiązane. Ich ilość pochodzi wtedy z Grocy.	Varer, I allerede har, bliver forbundet. Mængden kommer så fra Grocy.	Los artículos que ya tenéis se enlazan. Su cantidad viene entonces de Grocy.	Gli articoli che avete già vengono collegati. La quantità arriva poi da Grocy.	Varor ni redan har kopplas ihop. Mängden kommer då från Grocy.
+When you connect, Alltagshub stores the address and key in Home Assistant. They are never part of a backup.	Przy łączeniu Alltagshub zapisuje adres i klucz w Home Assistant. Nigdy nie są częścią kopii zapasowej.	Når du forbinder, gemmer Alltagshub adresse og nøgle i Home Assistant. De er aldrig en del af en sikkerhedskopi.	Al conectar, Alltagshub guarda la dirección y la clave en Home Assistant. Nunca forman parte de una copia de seguridad.	Al collegamento, Alltagshub salva indirizzo e chiave in Home Assistant. Non fanno mai parte di un backup.	När du ansluter sparar Alltagshub adress och nyckel i Home Assistant. De ingår aldrig i en säkerhetskopia.
+Take over once only	Przejmij tylko raz	Overtag kun én gang	Importar solo una vez	Importa una sola volta	Ta över bara en gång
+The preview has expired or something has changed. Please check again.	Podgląd wygasł albo coś się zmieniło. Sprawdź jeszcze raz.	Forhåndsvisningen er udløbet, eller noget er ændret. Tjek igen.	La vista previa ha caducado o algo ha cambiado. Vuelve a comprobar.	L’anteprima è scaduta o qualcosa è cambiato. Controlla di nuovo.	Förhandsvisningen har gått ut eller något har ändrats. Kontrollera igen.
+Taken over.	Przejęto.	Overtaget.	Importado.	Importato.	Övertaget.
+Connect permanently	Połącz na stałe	Forbind permanent	Conectar de forma permanente	Collega in modo permanente	Anslut permanent
+Not yet	Jeszcze nie	Ikke endnu	Todavía no	Non ancora	Inte än
+Running now …	Trwa …	Kører nu …	En marcha …	In corso …	Pågår nu …
+Last synced	Ostatnia synchronizacja	Sidst synkroniseret	Última sincronización	Ultima sincronizzazione	Senast synkad
+Result	Wynik	Resultat	Resultado	Risultato	Resultat
+The first sync can take a few minutes. You can leave this page.	Pierwsza synchronizacja może potrwać kilka minut. Możesz opuścić tę stronę.	Den første synkronisering kan tage et par minutter. Du kan forlade siden.	La primera sincronización puede tardar unos minutos. Puedes salir de esta página.	La prima sincronizzazione può richiedere qualche minuto. Puoi lasciare questa pagina.	Den första synkningen kan ta några minuter. Du kan lämna sidan.
+Syncing …	Synchronizowanie …	Synkroniserer …	Sincronizando …	Sincronizzazione …	Synkar …
+Go to the recipes	Do przepisów	Til opskrifterne	Ir a las recetas	Vai alle ricette	Till recepten
+Go to the pantry	Do zapasów	Til forrådet	Ir a la despensa	Vai alla dispensa	Till förrådet
+Disconnect Tandoor	Rozłącz Tandoor	Afbryd Tandoor	Desconectar Tandoor	Scollega Tandoor	Koppla från Tandoor
+Disconnect Grocy	Rozłącz Grocy	Afbryd Grocy	Desconectar Grocy	Scollega Grocy	Koppla från Grocy
+Disconnect Tandoor? Address and key are deleted, your recipes stay here.	Rozłączyć Tandoor? Adres i klucz zostaną usunięte, wasze przepisy zostają tutaj.	Afbryd Tandoor? Adresse og nøgle slettes, jeres opskrifter bliver her.	¿Desconectar Tandoor? Se borran la dirección y la clave, vuestras recetas se quedan aquí.	Scollegare Tandoor? Indirizzo e chiave vengono eliminati, le vostre ricette restano qui.	Koppla från Tandoor? Adress och nyckel raderas, era recept finns kvar här.
+Disconnect Grocy? Address and key are deleted, your pantry stays here.	Rozłączyć Grocy? Adres i klucz zostaną usunięte, wasze zapasy zostają tutaj.	Afbryd Grocy? Adresse og nøgle slettes, jeres forråd bliver her.	¿Desconectar Grocy? Se borran la dirección y la clave, vuestra despensa se queda aquí.	Scollegare Grocy? Indirizzo e chiave vengono eliminati, la vostra dispensa resta qui.	Koppla från Grocy? Adress och nyckel raderas, ert förråd finns kvar här.
+used up	zużyte	opbrugt	agotados	finiti	slut
+sent back	przekazane	sendt tilbage	enviados	rimandati	skickade tillbaka
+Please check	Sprawdź	Tjek venligst	Por favor, revisar	Da controllare	Kontrollera
+Bring recipes over from Tandoor and keep them up to date	Pobieraj przepisy z Tandoora i utrzymuj je aktualne	Hent opskrifter fra Tandoor, og hold dem opdateret	Traer recetas de Tandoor y mantenerlas al día	Prendere le ricette da Tandoor e tenerle aggiornate	Hämta recept från Tandoor och håll dem uppdaterade
+Keep your stock in step with Grocy	Synchronizuj zapasy z Grocy	Hold jeres beholdning synkroniseret med Grocy	Mantener las existencias al día con Grocy	Tenere le scorte allineate con Grocy	Håll ert förråd i takt med Grocy
+The amount does not match quantity and unit price. Please compare it with the receipt.	Kwota nie pasuje do ilości i ceny jednostkowej. Porównaj z paragonem.	Beløbet passer ikke til mængde og enhedspris. Sammenlign med kvitteringen.	El importe no encaja con la cantidad y el precio por unidad. Compáralo con el recibo.	L’importo non corrisponde a quantità e prezzo unitario. Confrontalo con lo scontrino.	Beloppet stämmer inte med mängd och enhetspris. Jämför med kvittot.
+The price per unit is far from your last fuel ups. Is the amount right?	Cena jednostkowa mocno odbiega od ostatnich tankowań. Czy kwota się zgadza?	Enhedsprisen er langt fra jeres seneste tankninger. Er beløbet rigtigt?	El precio por unidad se aleja mucho de vuestros últimos repostajes. ¿Es correcto el importe?	Il prezzo unitario è molto lontano dai vostri ultimi rifornimenti. L’importo è giusto?	Priset per enhet avviker mycket från era senaste tankningar. Stämmer beloppet?
+Please enter the full address, for example http://homeassistant.local:9192.	Podaj pełny adres, na przykład http://homeassistant.local:9192.	Angiv den fulde adresse, for eksempel http://homeassistant.local:9192.	Indica la dirección completa, por ejemplo http://homeassistant.local:9192.	Inserisci l’indirizzo completo, per esempio http://homeassistant.local:9192.	Ange hela adressen, till exempel http://homeassistant.local:9192.
+Without https this only works inside your own home network.	Bez https działa to tylko we własnej sieci domowej.	Uden https virker det kun i jeres eget hjemmenetværk.	Sin https solo funciona en vuestra red de casa.	Senza https funziona solo nella vostra rete di casa.	Utan https fungerar det bara i ert eget hemnätverk.
+The server cannot be reached. Check the address and whether it is running.	Serwer jest nieosiągalny. Sprawdź adres i czy działa.	Serveren kan ikke nås. Tjek adressen, og om den kører.	No se puede acceder al servidor. Revisa la dirección y si está en marcha.	Il server non è raggiungibile. Controlla l’indirizzo e se è acceso.	Servern går inte att nå. Kontrollera adressen och att den är igång.
+Home Assistant does not trust the certificate of this server. Inside the home network the address with http:// works too.	Home Assistant nie ufa certyfikatowi tego serwera. W sieci domowej działa też adres z http://.	Home Assistant har ikke tillid til denne servers certifikat. I hjemmenetværket virker adressen med http:// også.	Home Assistant no confía en el certificado de este servidor. En la red de casa también vale la dirección con http://.	Home Assistant non si fida del certificato di questo server. Nella rete di casa funziona anche l’indirizzo con http://.	Home Assistant litar inte på serverns certifikat. I hemnätverket fungerar även adressen med http://.
+The server rejected the key.	Serwer odrzucił klucz.	Serveren afviste nøglen.	El servidor ha rechazado la clave.	Il server ha rifiutato la chiave.	Servern avvisade nyckeln.
+The server forwards to another address. Use the address shown in your browser.	Serwer przekierowuje na inny adres. Użyj adresu z przeglądarki.	Serveren sender videre til en anden adresse. Brug adressen fra din browser.	El servidor redirige a otra dirección. Usa la que aparece en el navegador.	Il server rimanda a un altro indirizzo. Usa quello mostrato nel browser.	Servern skickar vidare till en annan adress. Använd adressen som visas i webbläsaren.
+The expected service does not answer at this address.	Pod tym adresem nie odpowiada oczekiwana usługa.	Den forventede tjeneste svarer ikke på denne adresse.	En esta dirección no responde el servicio esperado.	A questo indirizzo non risponde il servizio previsto.	Den väntade tjänsten svarar inte på den här adressen.
+The stock in Grocy is too large. 500 entries are possible.	Zapasy w Grocy są zbyt duże. Możliwych jest 500 wpisów.	Beholdningen i Grocy er for stor. 500 poster er muligt.	Las existencias en Grocy son demasiadas. Caben 500 entradas.	Le scorte in Grocy sono troppe. Sono possibili 500 voci.	Förrådet i Grocy är för stort. 500 poster är möjliga.
+Grocy reports no stock at all any more. To be safe, nothing was changed.	Grocy nie zgłasza już żadnych zapasów. Dla bezpieczeństwa nic nie zmieniono.	Grocy melder ikke længere nogen beholdning. For en sikkerheds skyld er intet ændret.	Grocy ya no muestra existencias. Por seguridad no se ha cambiado nada.	Grocy non segnala più alcuna scorta. Per sicurezza non è stato cambiato nulla.	Grocy visar inget förråd alls längre. För säkerhets skull har inget ändrats.
+The sync is running right now. Please try again in a moment.	Synchronizacja właśnie trwa. Spróbuj ponownie za chwilę.	Synkroniseringen kører lige nu. Prøv igen om lidt.	La sincronización está en marcha. Inténtalo de nuevo en un momento.	La sincronizzazione è in corso. Riprova tra poco.	Synkningen pågår just nu. Försök igen om en stund.
+This area is switched off.	Ten obszar jest wyłączony.	Dette område er slået fra.	Esta sección está desactivada.	Questa sezione è disattivata.	Det här området är avstängt.
+The sync did not work. The Home Assistant log says more.	Synchronizacja się nie powiodła. Więcej jest w dzienniku Home Assistant.	Synkroniseringen lykkedes ikke. Loggen i Home Assistant siger mere.	La sincronización no ha funcionado. El registro de Home Assistant dice más.	La sincronizzazione non è riuscita. Il registro di Home Assistant dice di più.	Synkningen fungerade inte. Loggen i Home Assistant säger mer.
+Invalid selection.	Nieprawidłowy wybór.	Ugyldigt valg.	Selección no válida.	Selezione non valida.	Ogiltigt val.
+Administrator required.	Wymagany administrator.	Administrator påkrævet.	Se necesita un administrador.	Serve un amministratore.	Administratör krävs.
+The state cannot be loaded right now.	Nie można teraz wczytać stanu.	Status kan ikke hentes lige nu.	Ahora no se puede cargar el estado.	Lo stato non si può caricare in questo momento.	Statusen går inte att ladda just nu.

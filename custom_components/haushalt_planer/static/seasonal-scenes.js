@@ -2,8 +2,8 @@
 // Decoration only: aria-hidden, no pointer events, no images from the network and nothing
 // over amounts or calendar numbers. Motion runs only when the device allows it and never
 // with reduced motion. Re-renders continue the motion instead of restarting it.
-import {devicePresentation} from './device-ui.js?v=0.90.5';
-import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.90.5';
+import {devicePresentation} from './device-ui.js?v=0.91.0';
+import {SEASONAL_PALETTE_KEYS} from './appearance.js?v=0.91.0';
 
 export const SCENE_KEYS=Object.freeze([...SEASONAL_PALETTE_KEYS]);
 const BURST_MS=2600,COMPACT_PX=560;
@@ -94,7 +94,7 @@ function lights(level){
  const count=level==='playful'?18:level==='festive'?12:0;if(!count)return '';
  const colors=['#e0475a','#f2c94c','#3f9b6e','#5aa9e6'];let bulbs='';
  for(let i=0;i<count;i++){const x=(i+.5)/count*100,seg=(x%(100/3))/(100/3),y=fixed(4+Math.sin(seg*Math.PI)*12);bulbs+=`<i class="scene-bulb" style="left:${fixed(x)}%;top:${y}px;--c:${colors[i%4]};--d:${fixed(-(i*.37)%2.4)}s"></i>`}
- return `<div class="scene-lights"><svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q50 28 100 4T200 4T300 4" fill="none" stroke="var(--scene-wire)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>${bulbs}</div>`;
+ return `<div class="scene-lights"><svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q50 28 100 4Q150 28 200 4Q250 28 300 4" fill="none" stroke="var(--scene-wire)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>${bulbs}</div>`;
 }
 
 export function sceneMarkup(key,level){
@@ -159,7 +159,7 @@ export const SEASONAL_SCENE_CSS=String.raw`
 /* Motion, only when allowed. Negative delays from a shared clock keep re-renders seamless. */
 @media(prefers-reduced-motion:no-preference){
  :host([data-scene-motion=on]) main .scene-flake{animation:scene-fall var(--dur) linear infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
- :host([data-scene-motion=on]) main :is(.scene-petal,.scene-leaf,.scene-ember){animation:scene-fall var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
+ :host([data-scene-motion=on]) main .scene-petal,:host([data-scene-motion=on]) main .scene-leaf,:host([data-scene-motion=on]) main .scene-ember{animation:scene-fall var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
  :host([data-scene-motion=on]) main .scene-bubble{animation:scene-rise var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
  :host([data-scene-motion=on]) main .scene-spark{animation:scene-twinkle var(--dur) ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
  :host([data-scene-motion=on]) main .scene-bulb{animation:scene-glow 2.4s ease-in-out infinite;animation-delay:calc(var(--scene-clock,0s) + var(--d))}
@@ -214,7 +214,9 @@ export function installSeasonalScenes(Panel){
   if(artwork){const holder=doc.createElement('div');holder.className='season-art';holder.setAttribute('aria-hidden','true');holder.append(artwork);hero.style.setProperty('--scene-w',artwork.style.getPropertyValue('--scene-w'));hero.append(holder)}
   // Compact layout follows the width of the greeting itself (sidebar, split views, phones).
   const s=state(this),compact=width=>{const narrow=width<COMPACT_PX;if(narrow===(hero.dataset.seasonCompact==='true'))return;if(narrow)hero.dataset.seasonCompact='true';else delete hero.dataset.seasonCompact};
-  compact(hero.getBoundingClientRect().width);s.observer?.disconnect();
-  const Observer=doc.defaultView?.ResizeObserver;if(Observer){const view=doc.defaultView;s.observer=new Observer(entries=>{const width=entries.at(-1).borderBoxSize?.[0]?.inlineSize??entries.at(-1).target.getBoundingClientRect().width;view.requestAnimationFrame(()=>{if(hero.isConnected)compact(width)})});s.observer.observe(hero,{box:'border-box'})}
+  // Measuring here would lay out the whole page twice. At the same panel width the greeting is as wide as last time; the observer corrects the rest.
+  const room=Math.round(this.renderPass?.width||0)+'|'+(this.dataset.look||'');if(!room.startsWith('0|')&&s.room===room)compact(s.width);else{s.room=room;s.width=hero.getBoundingClientRect().width;compact(s.width)}
+  s.observer?.disconnect();
+  const Observer=doc.defaultView?.ResizeObserver;if(Observer){const view=doc.defaultView;s.observer=new Observer(entries=>{const width=entries.at(-1).borderBoxSize?.[0]?.inlineSize??entries.at(-1).target.getBoundingClientRect().width;view.requestAnimationFrame(()=>{if(hero.isConnected){s.width=width;compact(width)}})});s.observer.observe(hero,{box:'border-box'})}
  };
 }

@@ -6,13 +6,17 @@ function field(value='',max=100,required=false){
     if(typeof value!=='string'||value.length>max||required&&!value.trim())throw Error('Invalid field');
     return value;
 }
-export function shoppingScope(panel){
+export function newRequestId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');}
+/** Where the waiting changes of this account are kept on the device. Null when it must not keep any. */
+export function outboxScope(panel,kind,roles){
     const user=panel.hass?.user,a=panel.data?.access;
-    if(!user?.id||!a||panel.demoActive||panel.accessGate||panel.isConnected===false||
-        !Array.isArray(panel.data.shopping)||panel.data.preferences?.shopping_enabled===false||
-        !['member','admin','guest','child','legacy','kiosk'].includes(a.role))return null;
-    return 'alltagshub:shopping:v1:'+JSON.stringify([user.id,user.is_admin===true,a.role,
+    if(!user?.id||!a||panel.demoActive||panel.accessGate||panel.isConnected===false||!roles.includes(a.role))return null;
+    return 'alltagshub:'+kind+':v1:'+JSON.stringify([user.id,user.is_admin===true,a.role,
         a.managed===true,a.person_id||'',a.guest_list_id||''])+':';
+}
+export function shoppingScope(panel){
+    if(!Array.isArray(panel.data?.shopping)||panel.data.preferences?.shopping_enabled===false)return null;
+    return outboxScope(panel,'shopping',['member','admin','guest','child','legacy','kiosk']);
 }
 function clean(p,access){
     const {action,request_id}=p;
@@ -35,6 +39,7 @@ export class ShoppingOutbox {
         this.panel=panel;this.scope=scope;this.rows=[];this.rejected=[];this.warning=false;
         this.read();
     }
+    clean(payload,access){return clean(payload,access);}
     read(){
         try{
             const storage=globalThis.localStorage;
@@ -45,9 +50,9 @@ export class ShoppingOutbox {
                 if(!key?.startsWith(this.scope))continue;
                 try{
                     const record=JSON.parse(storage.getItem(key));
-                    const payload=clean(record.payload,this.panel.data.access);
+                    const payload=this.clean(record.payload,this.panel.data.access);
                     if(key!==this.scope+payload.request_id||!Number.isSafeInteger(record.at))throw Error();
-                    rows.push({payload,at:record.at,rejected:record.rejected===true,...(record.sent===true?{sent:true}:{})});
+                    rows.push({payload,at:record.at,rejected:record.rejected===true,...(record.sent===true?{sent:true}:{}),...(typeof record.label==='string'?{label:record.label.slice(0,200)}:{})});
                 }catch{this.warning=true;}
             }
             rows.sort((a,b)=>a.at-b.at);
@@ -78,7 +83,7 @@ export class ShoppingOutbox {
     /** From here on the server may know this change, even if its answer never arrives. */
     mark(row){return row.sent||this.write({...row,sent:true});}
     project(data,confirmed=[]){
-        const rows=[...confirmed,...this.rows];
+        const rows=[...confirmed,...this.rows].filter(x=>x.payload.action!=='toggle');
         if(!rows.length)return data;
         const shopping=data.shopping.map(x=>({...x}));
         for(const {payload:p} of rows){
@@ -98,7 +103,7 @@ export class ShoppingOutbox {
     }
     enqueue(input){
         const {data}=this.panel,access=data.access;
-        const request_id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+        const request_id=newRequestId();
         let payload;
         if(input.action==='shopping_add'){
             payload={...input,request_id,list_id:access.role==='guest'?access.guest_list_id||'':input.list_id||''};

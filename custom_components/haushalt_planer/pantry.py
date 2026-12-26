@@ -1,6 +1,6 @@
 """Local inventory, explicit replenishment and normalized ingredient keys."""
-from datetime import date
-from decimal import Decimal, InvalidOperation
+from datetime import date,timedelta
+from decimal import Decimal, InvalidOperation, ROUND_CEILING
 from uuid import uuid4
 import unicodedata
 from .shopping import CATEGORIES, change_shopping
@@ -85,9 +85,47 @@ def grouped_stock(data,today):
 def stock_total(totals,row):
     return totals.get(stock_group(row),Decimal(0))/ARCHIVE_UNITS[row['unit']][1]
 
+FORECAST_DAYS=120
+def daily_use(data,today):
+    """Consumption per day in base units, from booked consumption only. Three days of use over two weeks are the least to go by."""
+    since=(today-timedelta(days=FORECAST_DAYS)).isoformat(); used={}
+    # Bookings of earlier versions may lack the name. Then the item they belong to knows it.
+    names={row.get('id'):row.get('name') for row in data.get('pantry',[])}
+    for row in data.get('pantry_history',[]):
+        unit=ARCHIVE_UNITS.get(row.get('unit'))
+        name=row.get('name') or names.get(row.get('stock_id'))
+        if row.get('kind')!='consume' or not unit or not name or not since<=(row.get('date') or '')<=today.isoformat(): continue
+        try: delta=Decimal(str(row['before']))-Decimal(str(row['after']))
+        except (KeyError,ArithmeticError): continue
+        if delta<=0: continue
+        days=used.setdefault((ingredient_key(name),unit[0]),{}); days[row['date']]=days.get(row['date'],Decimal(0))+delta*unit[1]
+    result={}
+    for key,days in used.items():
+        first=min(days); span=(today-date.fromisoformat(first)).days
+        # The first booking covers the time before it, so it only marks the start.
+        if len(days)>=3 and span>=14: result[key]=sum(v for d,v in days.items() if d!=first)/span
+    return result
+
+def days_left(totals,rates,row):
+    rate=rates.get(stock_group(row))
+    return min(365,int(totals.get(stock_group(row),Decimal(0))/rate)) if rate else None
+
 def pantry_view(data,today):
-    totals=grouped_stock(data,today)
-    return [{**row,'stock_quantity':float(stock_total(totals,row))} for row in data.get('pantry',[])]
+    totals=grouped_stock(data,today); rates=daily_use(data,today); result=[]
+    for row in data.get('pantry',[]):
+        left=days_left(totals,rates,row)
+        result.append({**row,'stock_quantity':float(stock_total(totals,row)),**({'days_left':left} if left is not None else {})})
+    return result
+
+def refill(total,row,rate):
+    """How much is missing up to the target, or enough for four weeks when the stock runs out soon."""
+    missing=Decimal(str(row.get('target',row['minimum'])))-total
+    if total<Decimal(str(row['minimum'])): return missing
+    if not rate or total>=rate*RUNS_OUT: return None
+    need=rate*28-total
+    need=need.to_integral_value(ROUND_CEILING) if row['unit'] in ('piece','pack') else need.quantize(Decimal('1') if row['unit'] in ('g','ml') else Decimal('0.1'),ROUND_CEILING)
+    return max(missing,need)
+RUNS_OUT=8
 
 def movement(data, row, before, today, kind, **extra):
     data.setdefault('pantry_history', []).append({
@@ -153,9 +191,9 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
     elif action=='pantry_restock':
         if not shopping_enabled: raise ValueError('Einkaufsliste ist deaktiviert.')
         total=stock_total(grouped_stock(data,today),item)
-        if total>=Decimal(str(item['minimum'])): raise ValueError('Mindestbestand ist erreicht.')
-        deficit=Decimal(str(item.get('target',item['minimum'])))-total
-        if deficit<=0: raise ValueError('Mindestbestand ist erreicht.')
+        rate=daily_use(data,today).get(stock_group(item))
+        deficit=refill(total,item,rate/ARCHIVE_UNITS[item['unit']][1] if rate else None)
+        if deficit is None or deficit<=0: raise ValueError('Mindestbestand ist erreicht.')
         if any(not x['done'] and ingredient_key(x['name'])==item['ingredient_key'] for x in data.get('shopping',[])):
             raise ValueError('Artikel ist bereits auf der offenen Einkaufsliste.')
         # Stable unit codes for later ingredient matching; free-text quantity in existing shopping schema.

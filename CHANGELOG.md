@@ -2,6 +2,527 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0
+
+Alltagshub gets a new, calmer look, a page for school and university, days at home that count when tasks are shared out, and a wall display you set up in a few steps. It opens faster and keeps your calendar, Tandoor and Grocy up to date.
+
+### New
+
+- **New look:** Fewer frames, larger headings and the same order on every page, in all colours, light and dark. A house greets you on the start page, and every finished task switches on another light.
+- **School & uni:** Timetable with alternating weeks, cancelled lessons and what to pack, homework, tests with a study plan, grades, parents' evenings and days off. Also as a widget, on the wall display, in the calendar and on your Home Assistant dashboard (#234).
+- **Calendar:** Add, change and delete events right here. Changes go back to Apple Calendar (iCloud), other CalDAV calendars and local calendars.
+- **Calendar:** An event over several days is one continuous bar. Pull its end to make it longer.
+- **Home office & time off:** Enter usual days or set them every week. You choose which tasks go first to whoever works from home. Time off at home and trips are two different things now.
+- **Call in sick:** Two taps, and your tasks go to the others.
+- **Swap tasks:** Ask somebody to swap or to take over. The plan only changes once they agree.
+- **Got a moment?** Tap 15, 30 or 60 minutes and see which tasks fit.
+- **Full week:** You hear early when this week or the next one gets too full. Every open task tells you why it went to you.
+- **Undo:** Works for the shopping list, the pantry, meals and reminders, and when you skip, move or hand over a task.
+- **Badges:** 18 badges with pictures of their own for you and your children.
+- **Shopping list:** See roughly what the shopping costs and where it is cheaper, with prices from your own receipts.
+- **Pantry:** Alltagshub works out from your own records how long something lasts and suggests how much to buy.
+- **Meal plan:** Plan breakfast too, if you like. A cooking plan gets every dish ready at the same time.
+- **Recipes:** Everybody gives their own stars.
+- **Tandoor and Grocy:** Connect them once. New recipes follow on their own, and your stock stays up to date in both places.
+- **Vehicles:** Financed, leased or paid: term, rate and distance in one place, with a forecast and a list for the return.
+- **Pets:** Your vet with phone, address, opening hours and emergency number, on the card for the sitter too.
+- **Dictation:** Speak instead of type for the shopping list, tasks, meals and events. It uses the speech recognition set up in Home Assistant and needs a secure address (https).
+- **Wall display:** Choose what it is for, and it is ready. The tablet opens it with a QR code.
+- **Wall display:** New cards for timetable, waste collection, note, countdown and devices. Other cards in the morning and evening, a dark screen when nobody is there and protection against burn-in.
+
+### Improved
+
+- **Start:** The first start loads far fewer and smaller files, and a first picture appears right away. If something fails, you see why and can try again.
+- **Tasks:** A tick shows at once, even without a connection. It is sent later with the time you tapped.
+- **Tasks:** Repeating is one tap: one time, daily, weekly, monthly, yearly or after completion. One sentence tells you the next dates.
+- **Tasks and calendar:** Overdue rows give the name the whole line. The buttons stand in order next to or below it, on every screen size.
+- **Fewer questions:** Deleting something from the shopping list, the pantry or the meal plan no longer asks first. You can take it back instead.
+- **Pantry, inventory and home maintenance:** Calm rows with search and filters. Rare actions wait behind ⋯.
+- **Integrations:** Every connection has its own row with its state, sorted by topic.
+- **Customize start page:** All tools in one row, templates with a clear preview.
+- **Weather:** Also works with services that only have hourly values or values for day and night.
+- **This device:** If the browser forgets your settings for this device, they come back from your account in Home Assistant.
+- **Small phones:** Buttons and filters no longer break inside a word and share the width evenly.
+
+### Fixed
+
+- **All pages:** The thick frame around a button no longer appears after a tap. Whoever uses the keyboard still sees it.
+- **All pages:** A page stays where it is while you type and when it updates itself. A tap no longer gets lost at that moment.
+- **Vehicles and shopping list:** A receipt over 100 no longer loses its first digit.
+- **Pantry:** "Review restocking needs" no longer counts expired food as stock.
+- **Start:** Very old records without a name no longer keep the app from opening.
+- **Header and bottom bar:** They no longer slide under the clock of the phone or cover buttons.
+- **Tandoor and Grocy:** A connection survives when Home Assistant reloads Alltagshub in the middle of an update.
+
+### Under the hood
+
+- **Way back:** 0.90.5 can still read your data. If you save the general settings there, time off at home, sick days and the breakfast choice are lost.
+- **Previous look:** It stays in the code for an emergency and is still tested.
+- **Website:** A product website with a demo to click through can be built from the repository.
+- New tests cover pages on phones, tablets and computers, records from early versions, the start, and Tandoor, Grocy and CalDAV with a running Home Assistant.
+- All new texts are available in nine languages.
+- The steps from 0.91.0-beta.1 to beta.15 are listed below.
+
+## 0.91.0-beta.15
+
+The fifteenth pre-release tidies up the start page editor on phones and makes small corrections after the speed-up in beta.14.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### Improved
+
+- **Customize start page:** On a phone all four tools stand in one row, and the bar reaches from edge to edge. It stays below the header while you scroll. Templates show two in a row with a clear preview. On larger screens you see at a glance which widget size is chosen.
+- **Tasks:** Open, completed and remaining effort stand in a calm card below the title. A bar shows how far you are.
+- **Calendar:** The button at the top now says **+ Event** on phones too, not just a plus sign.
+
+### Fixed
+
+- **Start page:** The gap above "Progress & goals" is as wide as all the others.
+- **Tasks:** "Undo" shows at once again. In beta.14 the page followed a moment later.
+- **Taps:** A tap no longer gets lost when the page draws itself again at that very moment, for example right after opening.
+
+### Under the hood
+
+- **Website:** The website gets a privacy page and a legal notice. Name and address come from the repository settings and are not part of the code.
+
+## 0.91.0-beta.14
+
+The fourteenth pre-release opens faster and reacts faster when you tick off tasks.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### Improved
+
+- **Start:** The start page is complete sooner. Calendar, holidays, medicine and messages are now drawn together instead of one after the other.
+- **Tasks:** The tick shows at once. The rest of the page follows a moment later, which helps on older phones and tablets.
+
+### Under the hood
+
+- **Website:** The demo also runs in a folder of any name.
+
+## 0.91.0-beta.13
+
+The thirteenth pre-release lets you add events from Alltagshub and sends them back to your calendar, for example Apple Calendar. It also keeps Tandoor and Grocy connected.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### New
+
+- **Calendar:** "+ Event" is at the top of every view and in the quick menu. A title is enough.
+- **Calendar:** Tap an event to open it. Changes and deletions now also go back to Apple Calendar (iCloud) and other CalDAV calendars. Series and events with invited people can be viewed here and are changed in the calendar app.
+- **Calendar:** Alltagshub explains step by step how to connect Apple, Google or a local calendar.
+- **Tandoor:** Connect Tandoor once, and new and changed recipes follow on their own.
+- **Grocy:** Connect Grocy once and your stock stays up to date. If you like, what you use up or buy again here is booked in Grocy too.
+
+### Improved
+
+- **Tandoor and Grocy:** Both work inside your home network without https. You see what will be added before anything happens.
+- **Vehicles:** Before saving, Alltagshub asks if the price per litre is far from your last fuel ups.
+
+### Fixed
+
+- **Vehicles:** A fuel receipt over 100 no longer loses its first digit. 100.42 stays 100.42, not 00.42. The amount is checked against quantity and unit price.
+- **Shopping list:** The same correction applies to supermarket receipts.
+
+### Under the hood
+
+- **Website:** The website gets a demo to click through: the real app with an invented family, running in the visitor's browser only. A new test makes sure that it keeps working.
+- New tests with a running Home Assistant cover Tandoor, Grocy and CalDAV. Both connections were also tried with real Tandoor and Grocy servers and a real CalDAV server.
+
+## 0.91.0-beta.12
+
+The twelfth pre-release opens faster, tidies up pantry and inventory, and gives school and university one place of their own.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### New
+
+- **School & uni:** Timetable, homework, tests, study plan, grades and parent meetings now live on one page with one switch.
+- **School & uni:** Bring along what you entered in the family area. Upcoming tests, homework, parent meetings and school dates come with the lessons. Grades and notes stay private.
+- **Pantry:** "+ Stock" is at the top like on every other page. One tap shows what is low, runs out soon, is about to expire or is frozen.
+
+### Improved
+
+- **Start:** Alltagshub loads far fewer and smaller files. The first start on a phone is about a quarter faster on mobile data, and a first picture appears right away.
+- **Start:** If loading fails, you see why and can try again.
+- **Pantry:** Every item is one row with name, place, best-before date and quantity. Rare actions wait behind ⋯.
+- **Inventory:** The list is calmer, with search and categories above it and "+ Item" always at the top.
+- **Home maintenance:** Entries sit close together with the due date first. Large gaps on phones are gone.
+- **Projects:** Finished steps are crossed out, and a small pencil replaces the wide "Edit" button in every row.
+- **Calendar:** Giving a task back now waits behind ⋯ instead of standing beside every task.
+- **Start page:** When today's appointments are over, it says so instead of "No appointments today".
+- **Settings:** Breakfast is no longer listed as a module. You find it in the meal plan under ⋯.
+- **Family:** A child profile no longer has its own buttons for school. It leads to School & uni. Entries you already made stay where they are.
+
+### Fixed
+
+- **Pantry:** "Review restocking needs" no longer counts expired food as stock. Milk past its date now shows up there too.
+
+### Under the hood
+
+- The release package contains the interface as a few packed files. The readable files stay in it as a fallback.
+- README and user guides describe the new look, with fresh pictures and clear headings.
+- A product website in German and English can be built from the repository (`tools/build-site.mjs`).
+- All new texts are available in nine languages.
+
+## 0.91.0-beta.11
+
+The eleventh pre-release brings the new look to everybody. Repeating tasks and the integrations are much easier to understand, and breakfast gets its own place in the meal plan.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### New
+
+- **Meal plan:** Under ⋯ you can now always plan breakfast. It is off until you want it.
+
+### Improved
+
+- **Design:** Everybody now sees the new look, there is nothing to switch on. Your colours and your data stay as they are.
+- **Tasks:** Repeating is now one tap: one time, daily, weekly, monthly, yearly or after completion. One sentence tells you the next dates.
+- **Tasks:** Rare rules wait under "More scheduling rules". Your existing tasks keep their rhythm.
+- **Integrations:** Every connection has its own row with its state, sorted by Home Assistant, artificial intelligence, vehicles, recipes and pantry.
+- **All pages:** The coloured + button and the distances below the title are the same everywhere.
+- **Calendar:** Room and person no longer stick together below an entry.
+- **Shopping list:** The rows have more air on the phone.
+
+### Fixed
+
+- **Tasks:** The button that discards a draft is readable again.
+- **Tasks:** "More details" opens at the top. The way back no longer hides behind the header.
+- **Shopping mode:** The bar no longer slides over the header and the clock of the phone.
+- **Recipes:** The rating stars no longer sit in grey boxes.
+- **Messages:** The bar at the bottom no longer covers the edge of the text field.
+- **Meal plan:** Screen readers no longer announce "Set up AI" as locked.
+
+### Under the hood
+
+- The previous look stays in the code for an emergency and is still tested.
+- The browser tests now check the new look first.
+- All new texts are available in nine languages.
+
+## 0.91.0-beta.10
+
+The tenth pre-release repairs the start. In 0.91.0-beta.9 Alltagshub stayed closed in homes that have used the pantry for a long time.
+
+### Action needed
+
+- **If Alltagshub shows "Unknown error":** Install this version and restart Home Assistant. Nothing is lost, your data was only not shown.
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home and sick days, as with the last pre-releases.
+
+### Improved
+
+- **Start:** If Alltagshub cannot open, the page says so in plain words, offers a button and tries again on its own.
+- **Start:** If a single part fails, for example a price or a suggestion, everything else still opens.
+- **Reminders:** If one kind of reminder fails, all the others still arrive.
+- **Vehicles:** Four and more vehicles stay in one row on the phone that you can swipe.
+
+### Fixed
+
+- **Start:** Old pantry records without a name no longer keep the whole app closed.
+- **Old records:** Receipts, vehicles and tasks from early versions no longer cause errors when a detail is missing.
+- **Menu:** The switch for the new design no longer shows a huge icon while nothing is loaded.
+- **Working from home:** The row of a person no longer breaks apart on wide screens.
+
+### Under the hood
+
+- New tests open the app with records from earlier versions, so that this cannot happen again unnoticed.
+- Every field of the stored data was removed once in a test run and compared with 0.90.5.
+- All new texts are available in nine languages.
+
+## 0.91.0-beta.9
+
+The ninth pre-release helps you share the work: swap tasks, see full weeks early, compare shops and get every dish ready at the same time.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home and sick days, as with the last pre-releases.
+
+### New
+
+- **Swap tasks:** Ask somebody to swap a task or to take it over. The plan only changes once they agree.
+- **Full week:** Alltagshub tells you early when this week or the next one gets too full, on Sundays in your daily message, too.
+- **Shopping list:** See roughly what the shopping costs and what is already in the cart, with prices from your own receipts.
+- **Where is it cheaper?** Compares your shops and says whether one is enough or two are worth it.
+- **Everything ready together:** Say when you want to eat. Alltagshub works out what to start when and tells you in time.
+- **Recipes:** Everybody gives their own stars. The library shows the average.
+- **Wall display:** Wakes up when somebody stands in front of it and goes black when nothing moves, if you like.
+- **Wall display:** Shows only the tasks of those who are home, and single cards only when certain people are there.
+- **Wall display:** Protects the screen against burn-in.
+
+### Improved
+
+- **Tasks:** A tick shows at once, even without a connection. It is sent later with the time you tapped.
+
+### Under the hood
+
+- New tests for swaps, full weeks, prices, the cooking plan, ratings, ticks without a connection and the wall display.
+- All new texts are available in nine languages.
+
+## 0.91.0-beta.8
+
+The eighth pre-release helps when somebody is ill, when you only have a few minutes and when you tapped the wrong thing.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home and sick days, as with the last pre-releases.
+
+### New
+
+- **Call in sick:** Two taps and your tasks go to the others. What always belongs to you appears for them under Help wanted. Streaks go on afterwards.
+- **Got a moment?** Tap 15, 30 or 60 minutes under Tasks and see what fits.
+- **Why me?** Every open task tells you why it went to you, with the minutes behind it.
+- **Real durations:** If a task usually takes longer or shorter than entered, administrators get a suggestion. Nothing changes on its own.
+- **Pantry:** Alltagshub works out from your own records how long something lasts, shows what runs out soon and suggests how much to buy.
+- **Undo:** Works for the shopping list, the pantry, meals and reminders, and when you skip, move or hand over a task.
+
+### Improved
+
+- **Fewer questions:** Deleting something from the shopping list, the pantry or the meal plan no longer asks first. You can take it back instead.
+- **Speed:** The browser needs clearly less time to work out the design of a page, most of all on older phones.
+- **Messages:** A note at the bottom goes away when you change the page and covers nothing there.
+
+### Fixed
+
+- **Taps:** A tap while the app was quietly refreshing did nothing. Now it counts.
+- **Receipts and recipe photos:** Reading a photo could get stuck in Safari. Alltagshub notices this and starts reading again on its own.
+- **Working from home:** Days when you are away or ill are marked in the week in both designs.
+
+### Under the hood
+
+- New tests measure how fast the app opens and that nothing moves while it does.
+- New tests for undo, sick days, durations and the pantry forecast.
+- All new texts are available in nine languages.
+
+## 0.91.0-beta.7
+
+The seventh pre-release knows whether your car is paid, financed or leased, and tells you early whether the distance will last.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5 and your contracts stay as they are. But saving the general settings there loses time off at home, as with the last pre-releases.
+
+### New
+
+- **Vehicles, leasing:** Enter lease start, term and agreed distance. You see how much is used, how much is left per month and where you end up at the end, with an estimate of the extra cost.
+- **Vehicles, financing:** Monthly rate, remaining amount, final payment and the end of the contract in one place.
+- **Return of a leased car:** A reminder in good time and a list to tick off, from the appointment to the second set of wheels.
+- **Odometer:** Enter it without a fuel up. If the number does not match the other entries, you hear about it right away.
+
+### Improved
+
+- **Privacy:** Only admins see what the car costs, unless they share the amounts with all adults.
+- **Start page:** The Vehicles widget tells you when you will probably drive too far.
+
+### Under the hood
+
+- New tests for the forecast, the contract, permissions and the backup.
+- A browser test no longer fails in Safari because of an invisible line break.
+- All new texts are available in nine languages.
+
+## 0.91.0-beta.6
+
+The sixth pre-release brings badges with their own pictures, and a timetable that knows parents’ evenings, closing days and substitutes.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5 and your timetables stay as they are. But saving the general settings there loses time off at home, as with the last pre-release.
+
+### New
+
+- **Badges:** Every badge now has its own picture. The shape shows what it is about, the colour how rare it is. You see the latest ones and those that are close, and children see theirs in their view.
+- **Timetable:** Enter parents’ evenings, school trips and projects with time, room, note and reminder, for several days too. The lessons of the day stay.
+- **Days off for several children:** Enter a closing day once and tap everybody it is for. You get one message for all of them.
+- **Calendar:** Days off, tests and school dates of the timetable are in the family calendar. You can switch that off for each timetable.
+- **Dashboard card:** Show the timetable on your own Home Assistant dashboard, for one day or the week, for one person or for all.
+
+### Improved
+
+- **Substitutes:** A changed lesson says who stands in for whom, in the plan, in the message and on the wall display.
+- **Teachers:** New timetables show teachers right away. An existing one keeps its setting, you find it under Details, visibility and reminders.
+- **Several days off:** They are one entry in the calendar that Home Assistant gets from the timetable.
+
+### Under the hood
+
+- New tests for badges, school dates, days off for several children, the family calendar and the new card.
+- All new texts are available in nine languages.
+
+## 0.91.0-beta.5
+
+The fifth pre-release is quicker on phones, takes what you say by microphone and knows whether you are off at home or away.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But if you save the settings there, time off at home is lost and has to be entered again. Trips and the details of your vet stay.
+
+### New
+
+- **Dictation:** Speak instead of type for the shopping list, tasks, meals and events, on your phone and on the wall display. You see the text before anything is saved. It uses the speech recognition set up in Home Assistant and needs a secure address (https).
+- **Time off:** Enter it on the page Home office & time off. At home means no work from home but tasks and meals as usual. Away means no tasks either.
+- **Pets:** Enter your vet with phone, address, opening hours and emergency number. It is on the card for the sitter, too.
+- **Calendar:** An event over several days is one continuous bar. Pull its end to make it longer.
+- **Timetable:** The plus on Grades takes a grade directly, without entering a test first.
+- **Wall display:** See a template with your own data before you create the display.
+
+### Improved
+
+- **Shopping list on phones:** Tools share one row, so your items come up sooner. The start of each row ticks the item, and all buttons are big enough for a thumb.
+- **Long shopping lists:** With 500 items, ticking and scrolling stay quick, and the page keeps its place.
+- **Meal plan on phones:** Recipe and people share one line, so more days fit on the screen.
+- **Faster start:** Timetable, pets, time off and the large item catalogue load after the start page. Changing pages takes less work, too.
+- **Timetable:** Switching the person keeps the day and the part. Today stays within reach while you scroll.
+- **Buttons:** On more pages one button leads. The plus says what it adds when there is room.
+- **Wide areas:** A soft edge shows that there is more to the side.
+- **Weather:** Also works with services that only have hourly values or values for day and night.
+- **This device:** If the browser forgets your settings for this device, they come back from your account in Home Assistant.
+
+### Fixed
+
+- **Tasks:** The page no longer jumps to the top while you type.
+- **All pages:** On iPhone and iPad a page stays where it is when it updates itself. Safari used to go back to the top.
+- **Bottom bar:** It no longer covers buttons at the end of a page on small phones.
+- **Keyboard:** The focus stays on the same control after a change.
+- **Wall display:** The QR code says when it is loading or cannot be loaded, and the address stays usable.
+- **Start page in the new look:** The string of lights no longer covers the title, and there is only one menu with three dots.
+- **Small phones:** Titles and filters are no longer cut off or broken inside a word.
+- **Members in the settings:** The date fields line up.
+
+### Under the hood
+
+- New tests for covered buttons, sizes of tap areas, a list with 500 items, page changes that are laid out only once, and pages that load later.
+- The way back to 0.90.5 was checked with a copy of the test data.
+- The first screen loads 98 instead of 101 files and about a tenth less data.
+
+## 0.91.0-beta.4
+
+The fourth pre-release brings a timetable for school and university, days at home that count when tasks are shared out, and a wall display you set up in a few steps.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5 and your timetables stay. But if you save the settings in 0.90.5, days at home entered per week and the choice of tasks for people at home are lost.
+
+### New
+
+- **Timetable:** A page of its own for school, training and university. Alternating weeks, cancelled and changed lessons, days off and what to pack. A table or a calendar file can be brought in (#234).
+- **Tests and exams:** Enter what is coming up. The study plan spreads the material over the days before, and grades give an average per subject, weighted by ECTS for university.
+- **Timetable everywhere:** A widget for the start page, a view for children, a card on the wall display, a calendar in Home Assistant and reminders on the phone. You decide who sees what.
+- **Working from home:** Everybody has usual days or sets them new every week. Single days change with a tap. You choose which tasks go first to whoever works from home.
+- **Setting up a wall display:** Choose what the display is for, and it is ready. After that there are five clear areas with a picture of your display, and the tablet opens it with a QR code.
+- **New cards on the wall display:** Timetable, waste collection, note, countdown and devices, which you can switch with a tap if you like.
+- **Morning and evening:** The wall display shows other cards at certain times.
+
+### Improved
+
+- **Wall display:** Calm surfaces, finished tasks in one line, and full cards say how much is left.
+- **Picture frame:** You pick the photo folder instead of typing an address. You decide how long a photo stays and can start with photos right away.
+- **Dimmer at night:** Start, end and brightness are up to you.
+- **Spritmonitor:** The connection is now under Settings, Integrations. The vehicle page takes you there as long as nothing is connected.
+
+### Fixed
+
+- **Wall display:** The chosen position for the clock and details is visible in the current look, too.
+- **Settings:** The search jumps to the start of a long page instead of its middle.
+
+### Under the hood
+
+- New tests for timetable, working from home and wall display, also against a real Home Assistant. Every page test now checks that no left-overs from the code appear in the text.
+- The way back to 0.90.5 was checked with a copy of the test data.
+
+## 0.91.0-beta.3
+
+The third pre-release makes the pages of the new look agree with each other: the same head everywhere, short number lines and rows instead of scattered buttons.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. This version does not change how your data is stored, so you can go back to 0.90.5.
+
+### Improved
+
+- **All pages in the new look:** The three dots stand at the same place beside every title. Customizing the page is in there too, so there is no longer a gear on some pages and dots on others.
+- **Numbers:** Tasks, shopping list, pantry and home maintenance show their numbers as one short line. When everything is zero, the line disappears.
+- **Meal plan, start page, pets and more:** Further actions are rows with an arrow instead of grey buttons next to and below each other.
+- **Notifications:** Every entry is one row. Planning a reminder and other actions are behind the three dots.
+- **Wall display:** You start it from a labelled link in the greeting. On a phone held upright it is behind the three dots.
+- **Settings:** Explanations stand below the heading as text. The colour themes are compact tiles with a check on the active one.
+
+### Fixed
+
+- **Header:** On iPhones it no longer slides under the clock and battery when you scroll.
+- **Settings:** The info button no longer covers the text of a heading.
+- **Tasks and calendar:** The three dots and the clock sit at the height of the title.
+- **Statistics, achievements, inventory:** Loose numbers and centred texts follow the same edges as everything else.
+- **Bottom bar:** An entry no longer stays grey after you tapped it.
+
+### Under the hood
+
+- The style sheet of the new look is attached once instead of after every change, so pages are drawn faster.
+- New browser tests check the head of every page, the rows for further actions, the header below the status bar and the way into the wall display.
+
+## 0.91.0-beta.2
+
+The second pre-release rebuilds the base of the new look. Everything on a page now shares the same edges and distances.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. This version does not change how your data is stored, so you can go back to 0.90.5.
+
+### New
+
+- **Header:** The logo with the name and the switch for light and dark are back at the top on phones, and the header stays in place while you scroll.
+
+### Improved
+
+- **All pages in the new look:** Text, fields, lines and arrows start and end on the same edges. Quiet panels with equal gaps replace the loose lines.
+- **Rows that open:** They look the same everywhere, with the name on the left and the arrow on the right.
+- **Today:** An own arrangement of the start page uses the same panels as all other pages, and the house lights up there too.
+- **Dark mode:** You can see at a glance which tab is selected.
+
+### Fixed
+
+- **Today:** The greeting is no longer squeezed when a seasonal design such as New Year is active. The figures stand next to the house instead of over the text.
+- **Wall display:** On a phone held sideways, time, date, display and person share one line. Tasks and appointments get the space.
+- **Wall calendar:** On phones the people sit in one row you can swipe.
+- **Finances, family, recipes and child view in the new look:** Buttons, headings and pictures no longer stick out or sit off the edge.
+- **Menus in the new look:** An open menu lies above the greeting, and long page titles stay on one line on small phones.
+
+### Under the hood
+
+- New browser tests check edges and gaps on the pages, the greeting with every seasonal design and the wall display on a phone held sideways.
+
+## 0.91.0-beta.1
+
+A pre-release for testers with a new, calmer look for all pages. It is off by default, and you can switch between the new and the previous look at any time.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. This version does not change how your data is stored, so you can go back to 0.90.5.
+
+### New
+
+- **New look:** Choose Try the new look in the menu at the top right. It applies to this browser only, everyone else keeps the previous look. All colours, light and dark and the seasonal themes work with it.
+- **Today:** A house stands at the top. Every finished task switches on another light.
+- **Family:** People stand at the top, their week follows below. Everything new goes in through one button.
+- **Finances:** The page starts with what is left until the end of the month. Rarely used sections wait in rows that open.
+- **Child view:** A tree house in the colours of the chosen design and the next task large below it.
+
+### Improved
+
+- **All pages in the new look:** Fewer frames, larger headings and more room for content. Every function is still there, some moved behind the three dots.
+
+### Under the hood
+
+- The version tool, the tests and the versioning guide know pre-releases.
+- A browser test compares the functions of every page in both looks and checks contrast in light and dark.
+
 ## 0.90.5
 
 The pets page gets tidier, and a photo can be added with one tap. An audit of the whole app also removed small flaws in layout and translations.

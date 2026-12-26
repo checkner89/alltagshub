@@ -1,8 +1,8 @@
 // Fuel history as a chart: consumption, price and cost per month of one vehicle.
 // Used on the vehicles page and as a widget. One measure at a time, so there is one scale and one colour.
-import {formatMoney} from './money.js?v=0.90.5';
-import {economy,economyUnit,meanEconomy,perVolume,volumeUnit} from './units.js?v=0.90.5';
-import {displayDate} from './design-system.js?v=0.90.5';
+import {formatMoney} from './money.js?v=0.91.0';
+import {economy,economyUnit,meanEconomy,perVolume,volumeUnit} from './units.js?v=0.91.0';
+import {displayDate} from './design-system.js?v=0.91.0';
 
 export const FUEL_METRICS=Object.freeze(['consumption','price','cost']);
 const NS='http://www.w3.org/2000/svg';
@@ -124,6 +124,6 @@ export const FUEL_CHART_CSS=String.raw`
 :host main .fuel-history .fuel-total strong{font-size:22px;color:var(--ink)}:host main .fuel-history .fuel-total small{color:var(--muted)}
 :host main .fuel-table summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 :host main .fuel-table table{width:100%;border-collapse:collapse;font-size:14px}
-:host main .fuel-table :is(th,td){padding:8px 0;border-top:1px solid var(--line);text-align:start}
-:host main .fuel-table :is(th,td):last-child{text-align:end;font-variant-numeric:tabular-nums}
+:host main .fuel-table th,:host main .fuel-table td{padding:8px 0;border-top:1px solid var(--line);text-align:start}
+:host main .fuel-table th:last-child,:host main .fuel-table td:last-child{text-align:end;font-variant-numeric:tabular-nums}
 `;

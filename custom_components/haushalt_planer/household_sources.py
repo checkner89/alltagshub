@@ -1,6 +1,6 @@
 """Bounded household lookups. Only explicit product requests leave HA with a barcode."""
 import asyncio
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import hashlib
 import html
 import json
@@ -140,6 +140,35 @@ def events(data,today,forecast,create):
                 seen[key]=day.isoformat()
             break
     return count
+
+def forecast_kind(features):
+    """Which forecast a weather service can give. Whole days are best, everything else is put together."""
+    features=features if type(features) is int else 0
+    return 'daily' if features&1 or not features&6 else 'twice_daily' if features&4 else 'hourly'
+
+def by_day(rows,kind,zone):
+    """One row per day from hourly or day and night values."""
+    if kind=='daily': return rows
+    days={}
+    for raw in rows[:400]:
+        at=datetime.fromisoformat(raw['datetime'].replace('Z','+00:00'))
+        if at.tzinfo is not None: at=at.astimezone(zone)
+        days.setdefault(at.date().isoformat(),[]).append((at.hour,raw))
+    out=[]
+    for stamp,found in days.items():
+        good=lambda key:[x[key] for _,x in found if type(x.get(key)) in (int,float) and math.isfinite(x[key])]
+        row={'datetime':stamp}; warm=good('temperature'); cold=warm+good('templow')
+        if warm: row['temperature']=max(warm)
+        if len(cold)>1: row['templow']=min(cold)
+        for key in ('wind_speed','wind_gust_speed','precipitation_probability'):
+            if good(key): row[key]=max(good(key))
+        if good('precipitation'): row['precipitation']=sum(good('precipitation'))
+        # The weather of the day is what it is like most of the time while it is light.
+        light=[x for hour,x in found if (x.get('is_daytime') is not False if kind=='twice_daily' else 8<=hour<20)] or [x for _,x in found]
+        names=[x['condition'] for x in light if isinstance(x.get('condition'),str)]
+        if names: row['condition']=max(names,key=names.count)
+        out.append(row)
+    return out
 
 def daily(rows,units):
     result={}

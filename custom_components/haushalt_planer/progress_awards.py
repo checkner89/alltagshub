@@ -38,7 +38,7 @@ def bonus_receipts(data,today,pid=None):
 
 def settle_awards(data,today):
     """Called under the household lock, before the next durable save."""
-    from .planner import preferences,monday,completion_day
+    from .planner import preferences,monday,completion_day,resting
     from .challenges import scored_rows,progress_rows,totals,earned_by_person,weekly_series,frequency_series
     cfg=preferences(data)
     if not cfg['challenges_enabled'] or cfg['progress_mode']=='minimal' or cfg['vacation_mode']:return False
@@ -51,7 +51,7 @@ def settle_awards(data,today):
     for person in data.get('people',[]):
         pid=person['id'];options=data.get('progress_preferences',{}).get(pid,{})
         if not options.get('participating',True):continue
-        pauses=[*cfg['vacations'],*person.get('absences',[]),*[{'start':w,'end':(date.fromisoformat(w)+timedelta(days=6)).isoformat()} for w in options.get('pauses',[])]]
+        pauses=[*cfg['vacations'],*resting(person),*[{'start':w,'end':(date.fromisoformat(w)+timedelta(days=6)).isoformat()} for w in options.get('pauses',[])]]
         if any(p['start']<=stamp<=p['end'] for p in pauses):continue
         mine=[(r,p) for r,p in retained.get(week,[]) if r.get('person')==pid]
         completed=[r for r,_ in mine if r.get('done') and r.get('completed_at') and week<=completion_day(r).isoformat()<=stamp]

@@ -8,7 +8,7 @@ export const RULES_CSS = String.raw`
 :host main .market-picker{width:100%;margin-block:8px}
 :host main .shopping-category-group.market-target{background:var(--soft);border-radius:12px}
 :host main .shopping-row.market-moving{opacity:.55}
-:host main .shopping-quick .grocery-stepper:not(#x):not(#y) > :is(input,button){border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;box-sizing:border-box;padding:0!important}
+:host main .shopping-quick .grocery-stepper:not(#x):not(#y) > input,:host main .shopping-quick .grocery-stepper:not(#x):not(#y) > button{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;box-sizing:border-box;padding:0!important}
 :host main .shopping-quick .grocery-stepper:not(#x):not(#y) > input{border-inline:1px solid var(--line)!important}
 :host main .shopping-row .focused-row-actions[open]:not(#x){display:flex;align-items:center;gap:4px}
 :host main .shopping-row .focused-row-actions[open]::details-content{display:contents}
@@ -20,14 +20,14 @@ export const RULES_CSS = String.raw`
 
 :host .progress-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));align-items:center;gap:12px;padding:12px 0;border:none;min-width:0}
 :host .progress-settings label{min-width:0;overflow-wrap:anywhere}
-:host .progress-settings :is(select,input[type=number]){width:100%;min-height:44px;box-sizing:border-box}
+:host .progress-settings select:not(._),:host .progress-settings input[type=number]{width:100%;min-height:44px;box-sizing:border-box}
 :host .progress-photo{border-radius:50%;object-fit:cover;outline:3px solid transparent;outline-offset:2px;margin:6px}
 :host .progress-photo[data-frame=sage]{outline-color:#468578}
 :host .progress-photo[data-frame=gold]{outline-color:#bc8a26}
 :host .progress-photo[data-frame=blue]{outline-color:#4980b0}
 :host .progress-photo[data-frame=berry]{outline-color:#ac5480}
 :host .progress-photo[data-frame=aurora]{outline-color:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent)}
-:host .progress-feedback{position:fixed;inset:auto 12px calc(88px + env(safe-area-inset-bottom));width:fit-content;max-width:calc(100% - 24px);margin:auto;padding:10px 16px;box-sizing:border-box;background:var(--ink);color:var(--surface);border-radius:12px;z-index:20;pointer-events:none}
+:host .progress-feedback{position:fixed;inset:auto 12px calc(88px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));width:fit-content;max-width:calc(100% - 24px);margin:auto;padding:10px 16px;box-sizing:border-box;background:var(--ink);color:var(--surface);border-radius:12px;z-index:20;pointer-events:none}
 :host .progress-detail{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
 :host .progress-detail progress{width:100%;max-width:100%}
 :host .progress-detail summary{cursor:pointer;min-height:44px;line-height:44px}
@@ -55,34 +55,37 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) label{font-size:var(--fs-label);line-height:1.35;font-weight:600;color:var(--ink)}
 :host :is(main,dialog) label:has(>input[type=checkbox],>input[type=radio]){font-size:var(--fs-body);font-weight:500}
 :host :is(main,dialog) :is(small,.hint,.meta){font-size:var(--fs-caption);line-height:1.4}
-:host :is(main,dialog) :is(button,summary,a,label,h1,h2,h3){hyphens:manual;-webkit-hyphens:manual}
+:host :is(main,dialog) button,:host :is(main,dialog) summary,:host :is(main,dialog) a,:host :is(main,dialog) label,:host :is(main,dialog) h1,:host :is(main,dialog) h2,:host :is(main,dialog) h3{hyphens:manual;-webkit-hyphens:manual}
 
 /* Buttons: tonal by default, filled accent for the one main action, no outlines */
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary){min-height:var(--btn-h);border-radius:var(--btn-radius);padding:10px 18px;font-size:var(--fs-body);font-weight:600;line-height:1.25;letter-spacing:0;border:1px solid transparent;background:var(--tonal);color:var(--ink);box-shadow:none;text-wrap:balance;transition:background-color .14s ease,transform .14s ease,box-shadow .14s ease}
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary):hover:not([disabled]){background:var(--tonal-strong)}
+:host :is(main,dialog) button:not([class]),:host :is(main,dialog) button[class=""],:host :is(main,dialog) button.active,:host :is(main,dialog) button.secondary{min-height:var(--btn-h);border-radius:var(--btn-radius);padding:10px 18px;font-size:var(--fs-body);font-weight:600;line-height:1.25;letter-spacing:0;border:1px solid transparent;background:var(--tonal);color:var(--ink);box-shadow:none;text-wrap:balance;transition:background-color .14s ease,transform .14s ease,box-shadow .14s ease}
+:host :is(main,dialog) button:not([class]):hover:not([disabled]),:host :is(main,dialog) button[class=""]:hover:not([disabled]),:host :is(main,dialog) button.secondary:hover:not([disabled]){background:var(--tonal-strong)}
 :host :is(main,dialog) button.active{background:var(--accent);color:var(--onaccent);box-shadow:0 1px 2px color-mix(in srgb,var(--accent) 30%,transparent)}
 :host :is(main,dialog) button.active:hover:not([disabled]){background:color-mix(in srgb,var(--accent) 88%,var(--ink))}
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary):active:not([disabled]){transform:scale(.98)}
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary)[disabled]{opacity:.45;cursor:not-allowed}
+:host :is(main,dialog) button:not([class]):active:not([disabled]),:host :is(main,dialog) button[class=""]:active:not([disabled]),:host :is(main,dialog) button.active:active:not([disabled]),:host :is(main,dialog) button.secondary:active:not([disabled]){transform:scale(.98)}
+:host :is(main,dialog) button:not([class])[disabled],:host :is(main,dialog) button[class=""][disabled],:host :is(main,dialog) button.active[disabled],:host :is(main,dialog) button.secondary[disabled]{opacity:.45;cursor:not-allowed}
 :host :is(main,dialog,nav,aside,header) :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px;box-shadow:none}
+/* Nobody who taps needs the frame. data-touch comes from drawPage and goes with the first key that moves the focus. */
+:host([data-touch]) :is(button,a,summary,select,[tabindex]:not(input,textarea,[data-wall-item]),input:is([type=checkbox],[type=radio],[type=range],[type=file],[type=color])):focus-visible,:host([data-touch]) .recipe-favorite-filter>input:focus-visible+span{outline:none!important}
+:host([data-touch]) :is(main,dialog) input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]):not(.recipe-search-field>input):focus-visible,:host([data-touch]) :is(main,dialog) textarea:not(._):not(.recipe-search-field>input):focus-visible{outline-width:2px!important;outline-offset:-1px!important}
 :host .recipe-search-field:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 /* The frame around icon and field shows the focus. A second ring inside it would be one too many. */
-:host main .recipe-search-field>input:not(#x#y):is(:focus,:focus-visible){outline:none!important;box-shadow:none!important}
+:host main .recipe-search-field>input:not(#x#y):focus,:host main .recipe-search-field>input:not(#x#y):focus-visible{outline:none!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){:host *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-:host :is(main,dialog) :is(button[data-action*="delete"],button[data-action*="remove"],button.danger){color:var(--danger)}
-:host :is(main,dialog) :is(button[data-action*="delete"],button[data-action*="remove"],button.danger):is(:not([class]),[class=""],.danger):not(#x){background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}
+:host :is(main,dialog) button[data-action*="delete"],:host :is(main,dialog) button[data-action*="remove"],:host :is(main,dialog) button.danger{color:var(--danger)}
+:host :is(main,dialog) button[data-action*="delete"]:not([class]):not(#x),:host :is(main,dialog) button[data-action*="delete"][class=""]:not(#x),:host :is(main,dialog) button[data-action*="delete"].danger:not(#x),:host :is(main,dialog) button[data-action*="remove"]:not([class]):not(#x),:host :is(main,dialog) button[data-action*="remove"][class=""]:not(#x),:host :is(main,dialog) button[data-action*="remove"].danger:not(#x),:host :is(main,dialog) button.danger:not([class]):not(#x),:host :is(main,dialog) button.danger[class=""]:not(#x),:host :is(main,dialog) button.danger.danger:not(#x){background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}
 
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.active,button.secondary,button.danger,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *){border-radius:var(--btn-radius)!important}
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([data-action*="delete"]):not([data-action*="remove"]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *){background:var(--tonal)!important;border-color:transparent!important;color:var(--ink)}
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.workspace-add,.experience-shopping-mode,.catalog-edit-action):not([disabled]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *):hover{background:var(--tonal-strong)!important}
+:host :is(main,dialog) button:not([class]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) button[class=""]:not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) button.active:not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) button.secondary:not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) button.danger:not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) .workspace-add:not(_):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) .experience-shopping-mode:not(_):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) .catalog-edit-action:not(_):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *){border-radius:var(--btn-radius)!important}
+:host :is(main,dialog) button:not([class]):not([data-action*="delete"]):not([data-action*="remove"]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) button[class=""]:not([data-action*="delete"]):not([data-action*="remove"]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) button.secondary:not([data-action*="delete"]):not([data-action*="remove"]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) .workspace-add:not(_):not([data-action*="delete"]):not([data-action*="remove"]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) .experience-shopping-mode:not(_):not([data-action*="delete"]):not([data-action*="remove"]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *),:host :is(main,dialog) .catalog-edit-action:not(_):not([data-action*="delete"]):not([data-action*="remove"]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *){background:var(--tonal)!important;border-color:transparent!important;color:var(--ink)}
+:host :is(main,dialog) button:not([class]):not([disabled]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *):hover,:host :is(main,dialog) button[class=""]:not([disabled]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *):hover,:host :is(main,dialog) button.secondary:not([disabled]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *):hover,:host :is(main,dialog) .workspace-add:not(_):not([disabled]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *):hover,:host :is(main,dialog) .experience-shopping-mode:not(_):not([disabled]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *):hover,:host :is(main,dialog) .catalog-edit-action:not(_):not([disabled]):not(:is(.workspace-sidebar,.nav-dropdown,.mobile-dock,.segmented,.my-task-filters,[role=tablist],.calendar-strip,.experience-quick,.child-dashboard) *):hover{background:var(--tonal-strong)!important}
 :host :is(main,dialog) button.danger{background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}
 /* Older controls follow the same pills (0.62.0) */
-:host :is(main,dialog) :is(.calendar-setup-edit,.claim-button,.recipe-shop-button,.ai-reset,.actual-button:not(.icon-button),.org-related-link):not(#x){min-height:var(--btn-h);border-radius:var(--btn-radius)!important;padding:10px 18px;font-size:var(--fs-body);font-weight:600;line-height:1.25;border:1px solid transparent!important;background:var(--tonal)!important;color:var(--ink);box-shadow:none}
-:host :is(main,dialog) :is(.calendar-setup-edit,.claim-button,.recipe-shop-button,.ai-reset,.actual-button,.org-related-link):not([disabled]):not(#x):hover{background:var(--tonal-strong)!important}
+:host :is(main,dialog) .calendar-setup-edit:not(._):not(#x),:host :is(main,dialog) .claim-button:not(._):not(#x),:host :is(main,dialog) .recipe-shop-button:not(._):not(#x),:host :is(main,dialog) .ai-reset:not(._):not(#x),:host :is(main,dialog) .actual-button:not(.icon-button):not(#x),:host :is(main,dialog) .org-related-link:not(._):not(#x){min-height:var(--btn-h);border-radius:var(--btn-radius)!important;padding:10px 18px;font-size:var(--fs-body);font-weight:600;line-height:1.25;border:1px solid transparent!important;background:var(--tonal)!important;color:var(--ink);box-shadow:none}
+:host :is(main,dialog) .calendar-setup-edit:not([disabled]):not(#x):hover,:host :is(main,dialog) .claim-button:not([disabled]):not(#x):hover,:host :is(main,dialog) .recipe-shop-button:not([disabled]):not(#x):hover,:host :is(main,dialog) .ai-reset:not([disabled]):not(#x):hover,:host :is(main,dialog) .actual-button:not([disabled]):not(#x):hover,:host :is(main,dialog) .org-related-link:not([disabled]):not(#x):hover{background:var(--tonal-strong)!important}
 :host :is(main,dialog) .actual-button.icon-button:not(#x){min-width:44px;min-height:44px;border-radius:999px!important;border:0!important;background:var(--tonal)!important;color:var(--ink)}
 :host :is(main,dialog) :is(.task-options,.focused-row-actions)>summary:not(#x){min-width:44px;min-height:44px;display:inline-grid;place-items:center;padding:0 12px;border-radius:999px;border:0!important;background:var(--tonal);color:var(--ink);list-style:none;cursor:pointer;font-weight:700}
 :host :is(main,dialog) :is(.task-options,.focused-row-actions)>summary::-webkit-details-marker{display:none}
-:host :is(main,dialog) :is(button.danger,button.danger-button,.dialog-danger):not(#x){border-radius:var(--btn-radius)!important;min-height:var(--btn-h);padding:10px 18px;font-size:var(--fs-body);font-weight:600}
+:host :is(main,dialog) button.danger:not(#x),:host :is(main,dialog) button.danger-button:not(#x),:host :is(main,dialog) .dialog-danger:not(_):not(#x){border-radius:var(--btn-radius)!important;min-height:var(--btn-h);padding:10px 18px;font-size:var(--fs-body);font-weight:600}
 :host :is(main,dialog) .maintenance-actions>button:not(#x){white-space:nowrap}
 :host :is(main,dialog) button.danger-button:not(#x){background:var(--danger-soft)!important;border-color:transparent!important;color:var(--danger)}
 :host :is(main,dialog) .organization-view a:not([class]){color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
@@ -156,17 +159,17 @@ export const RULES_CSS = String.raw`
 @media (max-width:600px){:host main .today-attention .intelligent-row button:not(#x){font-size:0;width:44px;min-width:44px;max-width:44px;padding:0}:host main .today-attention .intelligent-row button:not(#x)::after{content:"›";font-size:22px;line-height:1}}
 :host :is(main,dialog) p.field-label{font-size:var(--fs-label);font-weight:600;color:var(--ink);margin:12px 0 6px}
 :host :is(main,dialog) .appearance-modes>button[aria-pressed="true"]:not(#x){background:var(--surface)!important;color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--accent)}
-:host :is(main,dialog) fieldset:is(.weekly-food,.meal-diners):not(#x){border:1px solid var(--line);border-radius:var(--field-radius);padding:12px 14px;margin:12px 0;min-width:0}
+:host :is(main,dialog) fieldset.weekly-food:not(#x),:host :is(main,dialog) fieldset.meal-diners:not(#x){border:1px solid var(--line);border-radius:var(--field-radius);padding:12px 14px;margin:12px 0;min-width:0}
 :host :is(main,dialog) fieldset>legend:not(#x){font-size:var(--fs-label);font-weight:600;color:var(--ink);padding:0 6px}
 :host :is(main,dialog) .shopping-budget :is(label,.fields)+button{margin-top:12px}
-:host :is(main,dialog) :is(.segmented,.my-task-filters,[role=tablist]){background:var(--tonal);border:0;border-radius:999px;padding:4px;gap:4px;box-shadow:none}
+:host :is(main,dialog) .segmented,:host :is(main,dialog) .my-task-filters,:host :is(main,dialog) [role=tablist]{background:var(--tonal);border:0;border-radius:999px;padding:4px;gap:4px;box-shadow:none}
 :host :is(main,dialog) :is(.segmented,.my-task-filters,[role=tablist])>button:not(#x){min-height:44px;border-radius:999px!important;background:transparent!important;border:0!important;color:var(--muted);font-size:14px;font-weight:600;padding:6px 12px;box-shadow:none;white-space:nowrap}
-:host :is(main,dialog) :is(.segmented,.my-task-filters,[role=tablist])>button:is(.active,[aria-selected="true"],[aria-pressed="true"]):not(#x){background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 12%,transparent),0 2px 8px -4px color-mix(in srgb,var(--ink) 25%,transparent)}
+:host :is(main,dialog) :is(.segmented,.my-task-filters,[role=tablist])>button.active:not(#x),:host :is(main,dialog) :is(.segmented,.my-task-filters,[role=tablist])>button[aria-selected="true"]:not(#x),:host :is(main,dialog) :is(.segmented,.my-task-filters,[role=tablist])>button[aria-pressed="true"]:not(#x){background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 12%,transparent),0 2px 8px -4px color-mix(in srgb,var(--ink) 25%,transparent)}
 :host :is(main,dialog) .settings-tabs:not(#x){display:flex;flex-wrap:wrap;border-radius:20px}
 :host :is(main,dialog) .settings-tabs>button:not(#x){flex:1 1 auto}
 :host :is(main,dialog) .my-task-filters:not(#x){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
 :host :is(main,dialog) .my-task-filters>button:not(#x){padding:6px 4px;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:600px){:host :is(main,dialog) .my-task-filters:not(#x){display:flex;overflow-x:auto;scrollbar-width:thin;max-width:100%;box-sizing:border-box}:host :is(main,dialog) .my-task-filters>button:not(#x){flex:0 0 auto;padding:6px 10px;overflow:visible;text-overflow:clip}}
+@media (max-width:600px){:host :is(main,dialog) .my-task-filters:not(#x){display:flex;flex-wrap:wrap;overflow:visible;border-radius:20px;max-width:100%;box-sizing:border-box}:host :is(main,dialog) .my-task-filters>button:not(#x){flex:1 1 auto;padding:6px clamp(4px,1.6vw,10px);overflow:visible;text-overflow:clip}}
 :host main .workspace-sidebar button:not(#x){background:transparent!important;border:0!important;border-radius:10px!important;min-height:40px;padding:8px 12px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:none}
 :host main .workspace-sidebar button:not(#x):hover{background:var(--tonal)!important}
 :host main .workspace-sidebar button[aria-current=page]:not(#x){background:var(--accent-soft)!important;color:var(--ink);font-weight:650}
@@ -175,26 +178,26 @@ export const RULES_CSS = String.raw`
 :host main .workspace-sidebar button.sidebar-compact-toggle[aria-expanded]::after{display:none!important}:host main .workspace-sidebar .sidebar-compact-toggle>span{white-space:nowrap}
 :host main .experience-shopping-mode:not(#x){background:var(--accent)!important;color:var(--onaccent)!important;gap:8px;min-height:var(--btn-h);align-self:center}
 :host :is(main,dialog) .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-:host :is(main,dialog) .head>:is(h2,h3,strong){flex:1 1 auto;min-width:0}
+:host :is(main,dialog) .head>h2,:host :is(main,dialog) .head>h3,:host :is(main,dialog) .head>strong{flex:1 1 auto;min-width:0}
 :host :is(main,dialog) .head>button:not(#x){flex:0 0 auto;white-space:nowrap;min-width:max-content}
 :host :is(main,dialog) .fields>div:has(>label>[data-field="mode"]){grid-column:1/-1;order:3;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-@media (max-width:600px){:host :is(main,dialog) .catalog-filters :is(select,input):not(#x){min-height:40px;font-size:15px;padding-top:8px;padding-bottom:8px}}
+@media (max-width:600px){:host :is(main,dialog) .catalog-filters select:not(#x),:host :is(main,dialog) .catalog-filters input:not(#x){min-height:40px;font-size:15px;padding-top:8px;padding-bottom:8px}}
 /* Fields */
-:host :is(main,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),select,textarea){min-height:var(--btn-h);border-radius:var(--field-radius);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:var(--fs-input);line-height:1.35;padding:10px 12px;box-sizing:border-box;max-width:100%}
+:host :is(main,dialog) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),:host :is(main,dialog) select:not(._._._._._._),:host :is(main,dialog) textarea:not(._._._._._._){min-height:var(--btn-h);border-radius:var(--field-radius);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:var(--fs-input);line-height:1.35;padding:10px 12px;box-sizing:border-box;max-width:100%}
 :host :is(main,dialog) textarea{min-height:96px;resize:vertical}
 :host :is(main,dialog) select:not([multiple]):not(#x){-webkit-appearance:none;appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;text-overflow:ellipsis}
-:host :is(main,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),select,textarea){background-color:var(--surface)!important;border:1px solid var(--line-strong)!important}
+:host :is(main,dialog) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),:host :is(main,dialog) select:not(._._._._._._),:host :is(main,dialog) textarea:not(._._._._._._){background-color:var(--surface)!important;border:1px solid var(--line-strong)!important}
 :host :is(main,dialog) [class*="search-field"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]):not(#x){border:0!important;box-shadow:none!important;min-height:40px}
 :host :is(main,dialog) .calendar-filters select:not([multiple]):not(#x){font-size:14px;padding:8px 26px 8px 10px;min-height:40px;background-position:right 8px center;background-size:14px}
 :host :is(main,dialog) .recipe-import-card>summary{white-space:nowrap;justify-content:center;gap:8px}
 :host :is(main,dialog) .recipe-import-card>summary::before,:host :is(main,dialog) .recipe-import-card>summary::after{display:none!important}
-:host :is(main,dialog) :is(input,select,textarea):focus{border-color:var(--accent)}
+:host :is(main,dialog) input:focus,:host :is(main,dialog) select:focus,:host :is(main,dialog) textarea:focus{border-color:var(--accent)}
 :host :is(main,dialog) ::placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent)}
-:host :is(main,dialog) label>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){display:block;width:100%;margin-top:6px;margin-bottom:0}
+:host :is(main,dialog) label>input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),:host :is(main,dialog) label>select:not(._._._._),:host :is(main,dialog) label>textarea:not(._._._._){display:block;width:100%;margin-top:6px;margin-bottom:0}
 
 /* Surfaces */
-:host :is(main,dialog) :is(section,.card,details.experience-disclosure){border-radius:var(--card-radius)}
-@media (max-width:600px){:host :is(main,dialog) :is(section,.card,details.experience-disclosure){border-radius:16px}}
+:host :is(main,dialog) section:not(._),:host :is(main,dialog) .card:not(_),:host :is(main,dialog) details.experience-disclosure{border-radius:var(--card-radius)}
+@media (max-width:600px){:host :is(main,dialog) section:not(._),:host :is(main,dialog) .card:not(_),:host :is(main,dialog) details.experience-disclosure{border-radius:16px}}
 
 /* Progress */
 :host :is(main,dialog) progress{-webkit-appearance:none;appearance:none;width:100%;height:8px;border:0;border-radius:999px;background:var(--tonal);overflow:hidden;accent-color:var(--accent)}
@@ -238,7 +241,7 @@ export const RULES_CSS = String.raw`
 :host main .bank-rules .private-actions button:not(#x){flex:1 1 220px;white-space:normal}
 :host .bank-rule-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:8px}
 :host .bank-rule-form label{display:grid;gap:4px;font-size:var(--fs-label,13px);font-weight:600}
-:host .bank-rule-form :is(input,select){width:100%;box-sizing:border-box}
+:host .bank-rule-form input,:host .bank-rule-form select{width:100%;box-sizing:border-box}
 :host .finance-compare{display:block;margin-top:8px;color:var(--muted);font-size:var(--fs-caption,13px)}
 /* 0.68.0 audit fixes */
 :host [data-ai-test]:not(#x),:host [data-ai-save-activation]:not(#x){margin:4px 8px 4px 0}
@@ -248,7 +251,7 @@ export const RULES_CSS = String.raw`
 :host main .my-task-groups:empty{display:none}
 :host main .my-task-groups>section{margin:0;min-width:0;border-radius:var(--tile-radius,17px);border:1px solid var(--tile-hairline,var(--line));box-shadow:none}
 /* Buttons keep one line: rows wrap whole buttons instead of breaking their labels. */
-:host main .meal-week>button:is([data-action=meal-toggle-extras],[data-action=meal-month-open]){display:inline-flex!important;align-items:center;width:auto!important;max-width:100%;margin:8px 8px 0 0!important;min-height:40px;white-space:nowrap}
+:host main .meal-week>button[data-action=meal-toggle-extras],:host main .meal-week>button[data-action=meal-month-open]{display:inline-flex!important;align-items:center;width:auto!important;max-width:100%;margin:8px 8px 0 0!important;min-height:40px;white-space:nowrap}
 :host main .ai-controls{display:flex;flex-wrap:wrap;gap:8px}
 :host main .ai-controls>button{flex:1 1 auto;min-width:0;white-space:nowrap}
 :host main .catalog-row .actual-button{white-space:nowrap;flex:none}
@@ -261,13 +264,13 @@ export const RULES_CSS = String.raw`
 :host main .support-block .support-action.support-star{background:var(--accent);border-color:transparent;color:var(--onaccent,#fff)}
 :host main .support-block .support-action.support-star:hover{background:color-mix(in srgb,var(--accent) 88%,var(--ink));color:var(--onaccent,#fff)}
 /* Loose disclosures between cards get the same card surface as their neighbours. */
-:host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *):not(#x){display:block;margin:0 0 var(--space-4,16px);padding:0 16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--tile-radius,17px);background:var(--surface)}
+:host main details.org-family-timers:not(._):not(section *):not(#x),:host main details.progress-detail[data-progress-settings]:not(section *):not(#x){display:block;margin:0 0 var(--space-4,16px);padding:0 16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--tile-radius,17px);background:var(--surface)}
 :host main :is(details.org-family-timers,details.progress-detail[data-progress-settings]):not(section *)>summary:not(#x){min-height:52px;display:flex;align-items:center}
-:host main :is(details.org-family-timers,details.progress-detail[data-progress-settings])[open]:not(section *):not(#x){padding-bottom:16px}
+:host main details.org-family-timers:not(._)[open]:not(section *):not(#x),:host main details.progress-detail[data-progress-settings][open]:not(section *):not(#x){padding-bottom:16px}
 /* Secondary actions: outline instead of a grey fill. One filled primary per area stays as it is. */
 :host{--btn-line:color-mix(in srgb,var(--ink) 24%,var(--surface))}
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.calendar-setup-edit,.claim-button,.recipe-shop-button,.ai-reset,.actual-button,.org-related-link,.workspace-add,.catalog-edit-action,.hp-dialog button,.hp-entry button,.calendar-planner-actions button,.calendar-more-row button,.calendar-filter-actions button):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y){background:transparent!important;border:1px solid var(--btn-line)!important;box-shadow:none!important;color:var(--ink)}
-:host :is(main,dialog) :is(button:not([class]),button[class=""],button.secondary,.actual-button,.hp-dialog button,.hp-entry button,.calendar-planner-actions button,.calendar-more-row button,.calendar-filter-actions button):not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y){background:var(--tonal)!important}
+:host :is(main,dialog) button:not([class]):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) button[class=""]:not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) button.secondary:not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) .calendar-setup-edit:not(_):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) .claim-button:not(_):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) .recipe-shop-button:not(_):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) .ai-reset:not(_):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) .actual-button:not(_):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) .org-related-link:not(_):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) .workspace-add:not(_):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) .catalog-edit-action:not(_):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) :is(.hp-dialog button):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) :is(.hp-entry button):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) :is(.calendar-planner-actions button):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) :is(.calendar-more-row button):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y),:host :is(main,dialog) :is(.calendar-filter-actions button):not(.active,.danger-button,.hp-close,[aria-pressed="true"],[role=tab],[disabled]):not(.hp-body .hp-primary):not(:is(.segmented,.my-task-filters,[role=tablist],.mobile-dock,.nav-dropdown,.workspace-sidebar,.calendar-event-views,.calendar-week-strip,.calendar-more-list,.hp-tabs,.shopping-row) *):not(#x):not(#y){background:transparent!important;border:1px solid var(--btn-line)!important;box-shadow:none!important;color:var(--ink)}
+:host :is(main,dialog) button:not([class]):not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y),:host :is(main,dialog) button[class=""]:not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y),:host :is(main,dialog) button.secondary:not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y),:host :is(main,dialog) .actual-button:not(_):not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y),:host :is(main,dialog) :is(.hp-dialog button):not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y),:host :is(main,dialog) :is(.hp-entry button):not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y),:host :is(main,dialog) :is(.calendar-planner-actions button):not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y),:host :is(main,dialog) :is(.calendar-more-row button):not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y),:host :is(main,dialog) :is(.calendar-filter-actions button):not(.active,.danger-button,[aria-pressed="true"],[disabled]):hover:not(#x):not(#y){background:var(--tonal)!important}
 :host :is(main,dialog) :is(.task-options,.focused-row-actions)>summary:not(#x):not(#y){background:transparent!important;border:1px solid var(--btn-line)!important}
 :host :is(main,dialog) :is(.task-options,.focused-row-actions)>summary:hover:not(#x):not(#y){background:var(--tonal)!important}
 /* Overdue tasks: a small "Catch up" action instead of a large label. */
@@ -294,7 +297,7 @@ export const RULES_CSS = String.raw`
 :host main .progress-milestones .pd-list>details:not(#x){margin:0;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
 :host main .progress-milestones .pd-list>details>summary:not(#x){display:flex;align-items:center;min-height:52px;padding:0;font-size:var(--fs-body,15px);font-weight:600;color:var(--ink)}
 :host main .progress-milestones .pd-list>details[open]:not(#x){padding-bottom:12px}
-:host main .progress-milestones .pd-list>details>:is(p,h3):not(#x){margin:0;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:var(--fs-body,15px);line-height:1.4}
+:host main .progress-milestones .pd-list>details>p:not(#x),:host main .progress-milestones .pd-list>details>h3:not(#x){margin:0;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:var(--fs-body,15px);line-height:1.4}
 :host main .progress-milestones .pd-list>details>p:first-of-type:not(#x){border-top:0;padding-top:0;color:var(--muted);font-size:var(--fs-caption,13px)}
 :host main .progress-milestones .pd-list>details>h3:not(#x){padding-top:16px;border-top:0;font-size:var(--fs-label,13px);font-weight:700;color:var(--muted);text-transform:none}
 :host main .progress-milestones .pd-list>details>p small:not(#x){color:var(--muted);font-size:var(--fs-caption,13px)}
@@ -323,7 +326,7 @@ export const KIDS_CSS = String.raw`
 :host .child-dashboard[data-child-dashboard="explorer"]{--kid-a:#2bb3a3;--kid-b:#5b6cff;--kid-c:#ffc94d;--kid-bg:linear-gradient(180deg,#e9f7f4 0%,#eef0ff 100%)}
 :host .child-dashboard[data-child-dashboard="teen"]{--kid-a:#6d5efc;--kid-b:#c04dff;--kid-c:#ffd166;--kid-ink:#1f1d2b;--kid-bg:linear-gradient(180deg,#f3f2fb 0%,#f7f7fa 100%);font-family:inherit}
 :host .child-dashboard .child-hero{background:linear-gradient(135deg,var(--kid-a),var(--kid-b));color:#fff;border:0;border-radius:28px;box-shadow:0 18px 40px -18px color-mix(in srgb,var(--kid-b) 70%,transparent);grid-template-columns:minmax(0,1fr)}
-:host .child-dashboard .child-hero :is(h2,p,small,strong){color:#fff}
+:host .child-dashboard .child-hero h2,:host .child-dashboard .child-hero p,:host .child-dashboard .child-hero small,:host .child-dashboard .child-hero strong{color:#fff}
 :host .child-dashboard .child-hero-art{background:rgba(255,255,255,.22);width:72px;height:72px;border-radius:24px;font-size:40px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 :host .child-dashboard .child-greeting h2{font-size:clamp(26px,6vw,34px);font-weight:800;letter-spacing:-.01em}
 :host .child-dashboard .child-greeting p{font-size:16px;opacity:.95}
@@ -385,7 +388,7 @@ export const STUDIO_CSS = String.raw`
 :host .studio-icon{width:18px;height:18px;flex:none}
 :host .studio-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :host .studio-toolbar[hidden]{display:block!important;height:0;margin:0;overflow:hidden}
-:host .studio-toolbar[data-studio-editing=true]:not(#x){position:sticky;top:64px;z-index:6;display:grid;gap:8px;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--card-radius,20px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.06)}
+:host .studio-toolbar[data-studio-editing=true]:not(#x){position:sticky;top:calc(var(--page-top) + 4px);z-index:6;display:grid;gap:8px;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--card-radius,20px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.06)}
 :host .studio-toolbar[data-studio-editing=true]:has(.studio-panel):not(#x){position:relative;top:auto}
 :host .studio-editbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
 :host .studio-editbar-title{display:flex;align-items:center;gap:8px;min-width:0}
@@ -524,14 +527,14 @@ export const STUDIO_CSS = String.raw`
 :host .studio-grid[data-studio-device=mobile] .studio-sizes{display:none}
 :host .studio-grid[data-studio-device=mobile] .studio-size-select{display:block;width:auto;min-width:72px;min-height:40px}
 :host .studio-grid[data-studio-device=mobile] .studio-widget.studio-editing:not(#x){grid-column:1/-1}
-:host .studio-toolbar :is(button,select,input,summary,label):focus-visible,:host .studio-widget :is(button,select):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:host .studio-toolbar button:focus-visible,:host .studio-toolbar select:focus-visible,:host .studio-toolbar input:focus-visible,:host .studio-toolbar summary:focus-visible,:host .studio-toolbar label:focus-visible,:host .studio-widget button:focus-visible,:host .studio-widget select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 /* Wall tablet */
 :host main .studio-wall-header{display:flex!important;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0;padding:16px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:var(--card-radius,20px)}
 :host .studio-wall-header h2{flex:1 1 200px;margin:0}
 :host .studio-wall-header .experience-quick{flex-basis:100%}
 :host .studio-grid[data-studio-device=kiosk] .studio-metric strong{font-size:44px}
 :host .studio-grid[data-studio-device=kiosk] .studio-row-copy strong{font-size:var(--fs-title,17px)}
-:host .studio-grid[data-studio-device=kiosk] :is(button,select){min-height:52px}
+:host .studio-grid[data-studio-device=kiosk] button,:host .studio-grid[data-studio-device=kiosk] select{min-height:52px}
 :host .today-card-options label[hidden],:host [data-today-card-reset][hidden]{display:none!important}
 @media (max-width:600px){
  :host .studio-toolbar[data-studio-editing=true]:not(#x){top:56px;padding:10px;border-radius:16px}
@@ -552,6 +555,33 @@ export const WALL_ACCESS_CSS=String.raw`
 @keyframes wall-drift{from{transform:translateY(-5px) rotate(-8deg)}to{transform:translateY(5px) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){:host .wall-season span{animation:none}}
 @media(max-width:600px){:host .wall-season{display:none}}
+/* A phone held sideways is only as high as one hand: time, date, display and person share one line. */
+@media(orientation:landscape) and (max-height:520px){
+ :host .wall:not(.is-room){gap:10px;padding:10px max(16px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 0 max(16px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
+ :host .wall:not(.is-room)>.wall-top{flex-wrap:nowrap;align-items:center;gap:12px}
+ :host .wall:not(.is-room)>.wall-top>.wall-when{display:grid;gap:0;flex:none;padding:0;background:none}
+ :host .wall:not(.is-room)>.wall-top .wall-clock:not(#x#y#z){font-size:28px;line-height:1.1}
+ :host .wall:not(.is-room)>.wall-top .wall-date{font-size:13px;line-height:1.2;white-space:nowrap}
+ :host .wall:not(.is-room)>.wall-top>.wall-season{display:none}
+ :host .wall:not(.is-room)>.wall-top>.wall-alerts{flex:1 1 0;min-width:0;max-height:60px;margin:0;font-size:14px;line-height:1.25}
+ :host .wall:not(.is-room)>.wall-top>.wall-alerts>*{padding:6px 12px;border-radius:14px}
+ :host .wall:not(.is-room)>.wall-top .wall-profile-hint{display:none}
+ :host .wall:not(.is-room)>.wall-top .wall-profile-name{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+ :host .wall:not(.is-room)>.wall-top .wall-display-choice:not(#x#y#z){min-height:44px;max-inline-size:200px;gap:8px;padding:0 12px}
+ :host .wall:not(.is-room)>.wall-top .wall-display-caption{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+ :host .wall:not(.is-room)>.wall-top .wall-exit:not(#x#y),:host .wall:not(.is-room)>.wall-top .wall-profile-switch:not(#x#y){height:44px;min-height:44px}
+ :host .wall:not(.is-room)>.wall-top .wall-exit:not(#x#y){width:44px;flex:none}
+ :host .wall:not(.is-room)>.wall-top .wall-profile-switch .wall-avatar{width:34px;height:34px}
+ :host .wall:not(.is-room) .wall-main,:host .wall:not(.is-room) .wall-side{padding-bottom:max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+ :host .wall:not(.is-room) .wall-person,:host .wall:not(.is-room) .wall-card{border-radius:18px;padding:12px 14px}
+ :host .wall:not(.is-room) .wall-person-head .wall-avatar{width:38px;height:38px}
+ :host .wall:not(.is-room) .wall-task{min-height:52px;padding:6px 12px;border-radius:14px}
+ :host .wall:not(.is-room) .wall-check{width:28px;height:28px}
+ :host .wall .wall-cal-bar{flex-wrap:nowrap;gap:12px}
+ :host .wall .wall-cal-bar h2:not(#x#y#z){flex:0 1 auto;font-size:16px;white-space:nowrap}
+ :host .wall .wall-cal-bar .segmented:not(#x#y#z){margin-inline-start:auto}
+}
+@media(max-width:600px),(orientation:landscape) and (max-height:520px){:host .wall .wall-cal-people{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}:host .wall .wall-cal-people>*{flex:none;scroll-snap-align:start}}
 
 :host .wall :is(button,[tabindex="0"]):focus-visible{outline:3px solid var(--accent,#3563d8);outline-offset:3px}
 :host .wall-avatar,:host .member-avatar-photo{position:relative;overflow:hidden;border-radius:50%}
@@ -560,14 +590,14 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .member-avatar-controls input{max-width:100%;min-width:0}
 :host .member-avatar-controls small{flex:1 0 100%;overflow-wrap:anywhere}
 :host .wall-avatar-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-:host .wall-body[data-wall-density=compact] :is(.wall-card,.wall-person){padding:12px;gap:8px}
-:host .wall-body[data-wall-density=spacious] :is(.wall-card,.wall-person){padding:24px;gap:16px}
+:host .wall-body[data-wall-density=compact] .wall-card,:host .wall-body[data-wall-density=compact] .wall-person{padding:12px;gap:8px}
+:host .wall-body[data-wall-density=spacious] .wall-card,:host .wall-body[data-wall-density=spacious] .wall-person{padding:24px;gap:16px}
 :host .wall-card[data-wall-card-size=compact]{padding:12px}
 :host .wall-card[data-wall-card-size=large]{min-height:180px;padding:24px}
 :host .wall-body[data-wall-size=stacked]{overflow:auto;align-content:start}
-:host .wall-body[data-wall-size=stacked] :is(.wall-main,.wall-side){overflow:visible}
+:host .wall-body[data-wall-size=stacked] .wall-main,:host .wall-body[data-wall-size=stacked] .wall-side{overflow:visible}
 :host .wall-forecast{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-:host .wall-forecast-day{display:grid;gap:4px;text-align:center;min-width:0;font-size:var(--fs-caption,13px)}
+:host .wall-forecast-day{display:grid;align-content:start;gap:4px;text-align:center;min-width:0;font-size:var(--fs-caption,13px)}
 :host .wall-forecast-day strong{font-size:var(--fs-title,17px)}
 :host .wall-forecast-day small{overflow-wrap:anywhere;color:var(--muted)}
 :host .wall-profile-editor{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-control,12px);min-width:0}
@@ -611,7 +641,7 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall-experience-editor>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 :host .wall-experience-fields,:host .wall-quick-editor{display:grid;gap:12px;min-width:0}
 :host .wall-quick-editor{padding:12px;border:1px solid var(--line);border-radius:var(--radius-control,12px)}
-:host .wall-experience-fields :is(input:not([type=checkbox]),select,textarea){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+:host .wall-experience-fields input:not([type=checkbox]),:host .wall-experience-fields select:not(._),:host .wall-experience-fields textarea:not(._){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 :host .wall-position-grid{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:240px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
 :host .wall-position-grid button{height:44px;min-width:44px;border-radius:8px;border:1px dashed var(--line);background:var(--surface)}
 :host .wall-position-grid button[aria-pressed=true]{background:var(--accent);border:1px solid var(--accent)}
@@ -631,20 +661,20 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall[data-wall-background=gradient]{background:linear-gradient(145deg,var(--bg),color-mix(in srgb,var(--bg) 75%,var(--accent) 25%))}
 :host .wall[data-wall-background=plain]{background:var(--surface)}
 :host .wall[data-wall-picture=true]{background:linear-gradient(color-mix(in srgb,var(--bg) var(--wall-picture-dim,30%),transparent) 0 0),var(--wall-picture) center/cover no-repeat,var(--bg)}
-:host .wall[data-wall-picture=true]>.wall-top>:is(.wall-when,.wall-season){padding:16px 20px;border-radius:24px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
+:host .wall[data-wall-picture=true]>.wall-top>.wall-when,:host .wall[data-wall-picture=true]>.wall-top>.wall-season{padding:16px 20px;border-radius:24px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
 :host .wall[data-wall-picture=true] .wall-empty{padding:16px 20px;border-radius:24px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
-:host .wall :is(.wall-card,.wall-person){background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,100%),transparent)}
+:host .wall .wall-card,:host .wall .wall-person{background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,100%),transparent)}
 :host .wall[data-wall-font=sans]{font-family:Arial,Verdana,sans-serif}
 :host .wall[data-wall-font=serif]{font-family:Georgia,serif}
 :host .wall[data-wall-font=mono]{font-family:ui-monospace,monospace}
 :host .wall .wall-task-name{font-size:calc(clamp(18px,1.6vw,22px)*var(--wall-text-scale,1))}
 :host .wall .wall-person-name{font-size:calc(clamp(20px,1.8vw,26px)*var(--wall-text-scale,1))}
 :host .wall .wall-row{font-size:calc(clamp(17px,1.4vw,20px)*var(--wall-text-scale,1));overflow-wrap:anywhere;min-width:0}
-:host .wall :is(.wall-card-title,.wall-person-count,.wall-task-minutes,.wall-action-button,.wall-empty){font-size:calc(15px*var(--wall-text-scale,1))}
-:host .wall[data-wall-targets=true] :is(button,input){min-height:56px}
-:host .wall :is(button,input):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:host .wall .wall-card-title,:host .wall .wall-person-count,:host .wall .wall-task-minutes,:host .wall .wall-action-button,:host .wall .wall-empty{font-size:calc(15px*var(--wall-text-scale,1))}
+:host .wall[data-wall-targets=true] button,:host .wall[data-wall-targets=true] input{min-height:56px}
+:host .wall button:focus-visible,:host .wall input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 :host .wall[data-wall-contrast=true],:host .wall[data-wall-eink=true]{--bg:#fff;--surface:#fff;--ink:#000;--muted:#111;--line:#000;--accent:#000;--tile-hairline:#000;--success:#000;background:#fff!important;color:#000!important;filter:none}
-:host .wall[data-wall-eink=true] :is(.wall-card,.wall-person,.wall-task,.wall-avatar){box-shadow:none;background:#fff;color:#000;border-color:#000}
+:host .wall[data-wall-eink=true] .wall-card,:host .wall[data-wall-eink=true] .wall-person,:host .wall[data-wall-eink=true] .wall-task,:host .wall[data-wall-eink=true] .wall-avatar{box-shadow:none;background:#fff;color:#000;border-color:#000}
 :host .wall[data-wall-eink=true] .wall-avatar-photo{filter:grayscale(1)}
 :host .wall[data-wall-motion=true],:host .wall[data-wall-motion=true] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 :host .wall[data-wall-eink=true] .wall-saver{background:#fff;color:#000}
@@ -679,7 +709,7 @@ export const CALENDAR_FILTER_CSS=String.raw`
 :host .calendar-event-filter>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
 :host .calendar-filter-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
 :host .calendar-filter-fields label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:13px}
-:host .calendar-filter-fields :is(input,select){min-width:0;max-width:100%;width:100%;min-height:44px;box-sizing:border-box;font-size:16px}
+:host .calendar-filter-fields input,:host .calendar-filter-fields select{min-width:0;max-width:100%;width:100%;min-height:44px;box-sizing:border-box;font-size:16px}
 :host .calendar-filter-fields>label:has(input[type=search]){grid-column:1/-1}
 :host .calendar-filter-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 :host .calendar-filter-actions button{min-height:44px;min-width:0;white-space:nowrap;padding-inline:12px}
@@ -693,7 +723,7 @@ export const CALENDAR_FILTER_CSS=String.raw`
 :host .calendar-event-list-group{display:grid;gap:6px;min-width:0;margin:0;padding:0;border:0;background:transparent}
 :host .calendar-event-list-group h3{margin:4px 0;font-size:15px;overflow-wrap:anywhere}
 :host .calendar-event-list-row{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);align-items:start;gap:10px;padding:10px 12px;border-inline-start:3px solid var(--calendar-source);border-radius:8px;background:var(--soft);min-width:0}
-:host :is(.calendar-event-list-row,.calendar-task-list-row) :is(strong,small){display:block;overflow-wrap:anywhere}
+:host :is(.calendar-event-list-row,.calendar-task-list-row) strong,:host :is(.calendar-event-list-row,.calendar-task-list-row) small{display:block;overflow-wrap:anywhere}
 :host .calendar-list-time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 :host .calendar-event-list>button{min-height:44px;justify-self:start}
 @media(max-width:360px){:host .calendar-event-list-row{grid-template-columns:1fr;gap:4px}}
@@ -705,11 +735,11 @@ export const CALENDAR_FILTER_CSS=String.raw`
 :host main .calendar-view-toolbar .calendar-event-filter[open]{flex:1 1 100%;min-width:0}
 :host main .calendar-view-toolbar .calendar-filter-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
 :host main .calendar-filter-fields label{min-width:0;display:grid;gap:4px}
-:host main .calendar-filter-fields :is(input,select){max-width:100%;width:100%;min-width:0;box-sizing:border-box}
+:host main .calendar-filter-fields input,:host main .calendar-filter-fields select{max-width:100%;width:100%;min-width:0;box-sizing:border-box}
 `;
 
 // Audit 0.76.0: retain labels at narrow widths.
-export const AUDIT070_CSS=`#today-card-settings[open]>summary{display:none}@media(max-width:420px){.calendar-filters{display:grid;grid-template-columns:1fr!important}.studio-editbar-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important}.studio-editbar-tools button{min-width:0;padding:10px 12px!important}.studio-device-chip{white-space:normal}}`;
+export const AUDIT070_CSS=`#today-card-settings[open]>summary{display:none}@media(max-width:420px){.calendar-filters{display:grid;grid-template-columns:1fr!important}.studio-device-chip{white-space:normal}}`;
 export const TASK_WORKSPACE_CSS=`.project-toolbar{display:grid;gap:12px}.project-toolbar label{display:grid;gap:6px;min-width:0}.project-filters,.project-card-actions,.project-preview-controls{display:flex;flex-wrap:wrap;gap:8px}.project-toolbar select{max-inline-size:100%;min-inline-size:0}.project-preview-controls button{max-inline-size:100%}.project-preview-controls small{flex:1 0 auto}.project-deadline-summary{display:flex;flex-wrap:wrap;gap:6px}.project-deadline{display:inline-flex;align-items:center;font-size:.8rem;border:1px solid currentColor;border-radius:999px;padding:2px 8px;white-space:normal;overflow-wrap:anywhere}.project-deadline.overdue{font-weight:700}.project-deadline.today{font-weight:600}.project-card .project-item{display:flex;align-items:center;justify-content:space-between;gap:12px}.project-card .project-item>div{display:grid;min-width:0;gap:4px}.project-card .project-item strong,.project-card h3{overflow-wrap:anywhere}.project-card .project-item button{flex-shrink:0}.quick-task-editor .task-editor-card{display:grid;gap:12px}.quick-task-context{color:var(--muted);overflow-wrap:anywhere}.quick-task-date{display:grid;gap:6px;min-width:0}.quick-task-date-actions{display:flex;flex-wrap:wrap;gap:8px}.quick-task-date-actions button{min-height:44px;max-inline-size:100%}@media(max-width:420px){.project-card-actions{display:grid;grid-template-columns:1fr}.project-card .project-item{flex-wrap:wrap}.quick-task-editor .task-editor-actions{display:flex;flex-wrap:wrap;gap:8px}}`;
 
 // 0.77.0: page studio on every page, own pages and field errors next to the field.
@@ -722,7 +752,7 @@ export const RELEASE077_CSS=String.raw`
 :host main .experience-today details>summary:not(#x){min-height:44px;box-sizing:border-box}
 
 :host main .field-error{display:block;margin-top:6px;color:var(--danger);font-size:var(--fs-caption,13px);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-:host main :is(input,select,textarea)[aria-invalid=true]:not(#x){border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+:host main input[aria-invalid=true]:not(#x),:host main select[aria-invalid=true]:not(#x),:host main textarea[aria-invalid=true]:not(#x){border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
 :host main .pageintro{scroll-margin-top:80px}
 :host main .pageintro:has(>.page-studio-actions){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 :host main .page-studio-actions{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
@@ -734,10 +764,10 @@ export const RELEASE077_CSS=String.raw`
 :host .studio-eye .studio-icon{width:18px;height:18px}
 :host main .page-studio-widgets{margin-block:0 var(--space-3,16px)}
 :host main .studio-panel h4{margin:16px 0 8px;font-size:var(--fs-label,13px);font-weight:650;color:var(--muted)}
-:host main :is(.studio-page-settings,.studio-start-options){display:grid;gap:10px;margin-bottom:8px}
+:host main .studio-page-settings,:host main .studio-start-options{display:grid;gap:10px;margin-bottom:8px}
 :host main :is(.studio-page-settings,.studio-start-options) label{display:grid;gap:6px;min-width:0}
 :host :is(main,dialog) .appearance-decor>button[aria-pressed="true"]:not(#x){background:var(--surface)!important;color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--accent)}
-:host main .quick-task-back:not(#x){flex-basis:100%;justify-self:start;margin:0 0 12px;min-height:44px}
+:host main .quick-task-back:not(#x){display:block;width:fit-content;max-width:100%;margin:0 0 12px;min-height:44px}
 :host main .finance-start{display:grid;gap:8px;justify-items:start}
 :host main .finance-start p{margin:0;color:var(--muted)}
 @media(max-width:600px){:host main .pageintro:has(>.page-studio-actions){align-items:flex-start}:host main .page-studio-customize span{font-size:13px}}
@@ -796,8 +826,6 @@ export const RELEASE077_CSS=String.raw`
 :host .appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
 
 /* 0.81.1: fit native month inputs and show integration imports without nested cards. */
-:host main [data-external-imports] .org-external-import:not(#x){padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-:host main [data-external-imports] .org-external-import+.org-external-import{border-top:1px solid var(--line)}
 :host main [data-page-section=finance-overview] .head>label:not(#x){min-width:0;max-width:100%;box-sizing:border-box}
 :host main [data-private-filter=month]:not(#x){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 @media(max-width:600px){:host main [data-page-section=finance-overview] .head:not(#x){display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}:host main [data-page-section=finance-overview] .head>label:not(#x){width:100%}:host .studio-grid[data-studio-device=mobile] .studio-widget:not(.studio-editing):not(#x){min-height:0;align-content:start}:host .studio-grid[data-studio-device=mobile] .studio-widget-body:not(#x){flex:0 1 auto;justify-content:flex-start}:host .studio-grid[data-studio-device=mobile] .studio-list:not(#x){align-content:start}}
@@ -843,12 +871,12 @@ export const KITCHEN081_CSS = `
 :host main .allocation-fields{min-width:0;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 :host main .allocation-fields>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 :host main .allocation-grid{display:grid;gap:12px;min-width:0}
-:host main .allocation-grid :is(input:not([type=checkbox]),select){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+:host main .allocation-grid input:not([type=checkbox]),:host main .allocation-grid select:not(._){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 :host main .allocation-grid small{overflow-wrap:anywhere;color:var(--muted)}
 :host main .kitchen-ingredient-editor{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 :host main .kitchen-structured-editor,:host main .kitchen-recipe-metadata,:host main .kitchen-recipe-filters,:host main .kitchen-week-rules{display:grid;gap:12px;min-width:0;margin-block:12px}
 :host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
-:host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) :is(input,select){max-width:100%;min-width:0}
+:host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) input,:host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) select{max-width:100%;min-width:0}
 :host main :is(.kitchen-structured-editor,.kitchen-recipe-metadata,.kitchen-recipe-filters,.kitchen-week-rules) summary{cursor:pointer;min-height:44px;padding-block:10px}
 :host main .kitchen-ingredient-group{margin:12px 0 4px;color:var(--muted)}
 :host main .ingredient-checkline>span>small{display:block;color:var(--muted);overflow-wrap:anywhere}
@@ -863,7 +891,7 @@ export const KITCHEN081_CSS = `
 :host main .kitchen-recipe-collections{min-width:0;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
 :host main .kitchen-recipe-collections>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 :host main .recipe-row:has([data-kitchen-select]){grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
-:host main .kitchen-recipe-collections :is(input,select,button){min-width:0;max-width:100%}
+:host main .kitchen-recipe-collections input,:host main .kitchen-recipe-collections select,:host main .kitchen-recipe-collections button{min-width:0;max-width:100%}
 
 :host .ah-faq,:host .ah-faq label,:host .ah-faq-results{display:grid;gap:8px;min-width:0}
 :host .ah-faq input,:host .ah-faq select{box-sizing:border-box;width:100%;min-width:0;min-height:var(--btn-h);font-size:var(--fs-input);border:1px solid var(--line);border-radius:var(--field-radius);background:var(--surface);color:var(--ink);padding:8px 12px}
@@ -882,7 +910,7 @@ export const KITCHEN081_CSS = `
 /* Kitchen controls follow the same 44px target contract as the rest of the app. */
 :host main :is(.kitchen-food-catalog,.kitchen-step-editor,.kitchen-statistics,.kitchen-recipe-filters,.kitchen-recipe-collections,.kitchen-week-rules,.kitchen-recipe-metadata,.kitchen-structured-editor) summary:not(#x){display:flex;align-items:center;min-height:44px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere;padding-block:10px}
 :host main .meal-month{min-width:0}
-:host main .meal-month :is(.head,.week-controls){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+:host main .meal-month .head,:host main .meal-month .week-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 :host main .meal-month-grid,:host main .meal-month-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:0}
 :host main .meal-month-weekdays span{text-align:center;color:var(--muted);font-size:var(--fs-caption)}
 :host main .meal-month-day{display:grid;align-content:start;gap:4px;min-width:0;padding:6px;border:1px solid var(--line);border-radius:var(--field-radius)}
@@ -891,7 +919,7 @@ export const KITCHEN081_CSS = `
 :host main .meal-month-date-long{display:none}
 :host main .meal-month-entry{display:grid;gap:2px;padding:4px;border-radius:6px;background:var(--soft);overflow-wrap:anywhere;min-width:0;font-size:var(--fs-caption)}
 :host main .meal-month-entry small{color:var(--muted)}
-@media(max-width:700px){:host main .meal-month-grid{grid-template-columns:minmax(0,1fr)}:host main :is(.meal-month-weekdays,.meal-month-blank,.meal-month-date-short){display:none}:host main .meal-month-date-long{display:inline}:host main .meal-month-day{padding:10px}:host main .meal-month-entry{padding:8px;font-size:var(--fs-body)}}
+@media(max-width:700px){:host main .meal-month-grid{grid-template-columns:minmax(0,1fr)}:host main .meal-month-weekdays,:host main .meal-month-blank,:host main .meal-month-date-short{display:none}:host main .meal-month-date-long{display:inline}:host main .meal-month-day{padding:10px}:host main .meal-month-entry{padding:8px;font-size:var(--fs-body)}}
 
 :host main .weekly-draft-row{display:grid;gap:4px;padding-block:8px;border-block-start:1px solid var(--line);min-width:0}
 :host main .weekly-draft-row .meal-choice{width:100%;min-width:0;text-align:start}
@@ -913,10 +941,10 @@ export const KITCHEN081_CSS = `
 
 :host main .meal-editor .fields .meal-batch-fields:not(#x):not(#y){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px;grid-column:1/-1!important;flex:1 0 100%;width:100%;min-width:0}
 :host main .meal-batch-fields label[hidden]{display:none!important}
-:host main .meal-batch-fields :is(input,select){width:100%;min-width:0;box-sizing:border-box}
+:host main .meal-batch-fields input,:host main .meal-batch-fields select{width:100%;min-width:0;box-sizing:border-box}
 :host main .meal-slot-group{display:grid;align-content:start;gap:8px;min-width:0}
 
-:host main :is(.kitchen-ha,.kitchen-store){min-width:0;overflow-wrap:anywhere}
+:host main .kitchen-ha,:host main .kitchen-store{min-width:0;overflow-wrap:anywhere}
 :host main :is(.kitchen-ha,.kitchen-store)>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 :host main .kitchen-ha .fields{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 :host main .kitchen-ha select{max-width:100%;min-width:0}
@@ -960,7 +988,7 @@ export const KITCHEN081_CSS = `
 :host .ah-faq-answer ol{padding-inline-start:24px;margin:8px 0;line-height:1.55}
 :host .ah-faq-answer li+li{margin-block-start:6px}
 :host .ah-faq-answer button{min-height:44px;max-width:100%;white-space:normal}
-:host main .org-external-import details>summary:not(#x),:host main .recipe-import-card details>summary:not(#x),:host main .recipe-library-management details>summary:not(#x),:host dialog.experience-import-dialog details>summary:not(#x){min-height:44px;box-sizing:border-box;display:flex;align-items:center;overflow-wrap:anywhere;cursor:pointer}
+:host main .recipe-import-card details>summary:not(#x),:host main .recipe-library-management details>summary:not(#x),:host dialog.experience-import-dialog details>summary:not(#x){min-height:44px;box-sizing:border-box;display:flex;align-items:center;overflow-wrap:anywhere;cursor:pointer}
 
 /* Finance: booked balance has priority, filters are a single disclosure. */
 :host main .finance-filter-disclosure{min-width:0;margin-block:8px 12px;border-block-end:1px solid var(--line);padding-block-end:4px}
@@ -979,7 +1007,7 @@ export const KITCHEN081_CSS = `
 :host main .shopping-profile-settings:not(#x){width:100%;min-height:44px;margin-top:8px;white-space:normal;text-align:start}
 :host main .store-management{display:grid;gap:8px;min-width:0}
 :host main .store-management label{margin:0}
-:host main .store-management :is(button,select){min-height:44px;max-width:100%;white-space:normal}
+:host main .store-management button,:host main .store-management select{min-height:44px;max-width:100%;white-space:normal}
 :host main .store-management .kitchen-order{min-width:0;gap:6px}
 :host main .family-progress-grid>.family-progress-item:not(#x){grid-row:span 4;grid-template-rows:subgrid;row-gap:4px}
 :host main .family-progress-grid>.family-progress-item>strong:not(#x){font-size:clamp(20px,5vw,25px)}
@@ -1011,7 +1039,7 @@ export const KITCHEN081_CSS = `
    old page margins when this switches on or off while a tablet turns. */
 :host main.experience-shopping-focus{overflow-x:clip}
 /* What follows the add field in shopping mode lies above the cover that hides rows below it. */
-:host main.experience-shopping-focus>.shopping-quick~:is(section,details,div):not(.notice,.error){position:relative;z-index:4}
+:host main.experience-shopping-focus>.shopping-quick~section:not(.notice,.error),:host main.experience-shopping-focus>.shopping-quick~details:not(.notice,.error),:host main.experience-shopping-focus>.shopping-quick~div:not(.notice,.error){position:relative;z-index:4}
 :host main .shopping-budget:not(#x){margin-bottom:14px}
 :host main .vehicle-avatar{width:88px;height:88px;object-fit:cover;border-radius:20px}
 :host main .vehicle-profile{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -1052,11 +1080,105 @@ export const KITCHEN081_CSS = `
 :host main .task-room-picker>summary span{min-width:0}
 :host main .task-checklist:not(#x){padding:0 12px!important;margin-block:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
 :host main .task-checklist:last-child:not(#x){margin-bottom:0}
-:host main .fields>.task-recurrence-fields:has(>.task-rhythm):not(#x){display:flex;flex-wrap:wrap;align-items:end;gap:12px}
-:host main .task-recurrence-fields:has(>.task-rhythm)>label{flex:1 1 200px;min-width:0}
-:host main .task-recurrence-fields>.task-rhythm{flex:1 0 100%;min-width:0;box-sizing:border-box}
-:host main .task-recurrence-fields>small{grid-column:1/-1;order:1}
-:host main .task-rhythm{padding:10px 12px;border-radius:10px;background:var(--accent-soft);line-height:1.55;overflow-wrap:anywhere}
+/* The page header stays below the clock of the phone. Everything that stays in place on scrolling starts under it. */
+:host{--page-top:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 61px)}
+:host(:not([data-look])) header:not(.access-header):not(#x){top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));box-shadow:0 calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px))*-1) 0 0 var(--surface)}
+/* Room names behind a task in a week that is still a preview. */
+:host main .task.readonly .tasktext:not(#x){display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+:host main .task.readonly .tasktext>strong{flex:0 1 auto;margin-inline-end:4px}
+:host main .task.readonly .tasktext>small:not(#x){margin:0}
+:host main .task.readonly .tasktext>small:not(.room-tag):not(#x){flex:1 0 100%}
+:host main .week-grid .event-copy:not(#x){gap:0}
+:host main .week-grid .event-copy>small:not(#x){margin:0}
+/* Integrations: one row for every service, with a symbol on the left and its state at the edge. */
+:host main .integrations-intro:not(#x){margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+:host main .integration-group{display:grid;gap:0;min-width:0}
+:host main .integration-group>.settings-category:not(#x#y){margin:20px 0 4px}
+:host main .integration-group>*+.settings-group:not(#x),:host main .integration-group>.integration-row+.integration-row{border-top:1px solid var(--line)}
+:host main .integration-group>.settings-group>summary:not(#x#y#z){display:flex;align-items:center;gap:12px;min-height:60px;padding-block:10px}
+:host main .integration-group>.settings-group>summary>span:first-of-type:not(#x#y){display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:2px 12px;flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:1.35}
+:host main .integration-group>.settings-group>summary>span:first-of-type>small:not(#x#y){font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
+:host main .integration-icon:not(#x#y){display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--soft);color:var(--ink)}
+:host main .integration-icon svg{width:20px;height:20px}
+:host main .integration-state:not(#x#y){flex:none;max-width:40%;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+:host main .integration-group .integration-title{grid-column:1;min-width:0;overflow-wrap:break-word}
+:host main .integration-group>.settings-group>summary>span:first-of-type>small{grid-column:1;grid-row:2}
+:host main .integration-group .integration-state:not(#x#y){grid-column:2;grid-row:1/span 2;align-self:center;max-width:none}
+@media(max-width:600px){:host main .integration-group .integration-state:not(#x#y){grid-column:1;grid-row:3;justify-self:start;margin-top:4px}}
+:host main .integration-state.is-on:not(#x#y){background:var(--accent-soft);color:var(--accent)}
+:host main .integration-link:not(#x#y#z#a#b#c#d#e){display:flex;align-items:center;justify-content:flex-start;gap:12px;box-sizing:border-box;width:100%;max-width:none;min-height:60px;margin:0;padding:10px 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:start}
+:host main .integration-link>span:last-child{display:grid;gap:2px;flex:1 1 auto;min-width:0}
+:host main .integration-link strong{font-size:16px;font-weight:600;line-height:1.35}
+:host main .integration-link small{font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
+:host main .integration-link:not(#x)::after{content:"";flex:none;width:8px;height:8px;margin-inline-end:4px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+/* Connecting a calendar: one closed row per way, steps inside. */
+:host main .connect-guide:not(#x#y){display:grid;gap:12px;min-width:0}
+:host main .connect-guide>h3:not(#x),:host main .connect-guide>p:not(#x){margin:0}
+:host main .connect-guide-way:not(#x#y){margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+:host main .connect-guide-way>summary:not(#x#y){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;padding:0;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;list-style:none}
+:host main .connect-guide-way>summary::-webkit-details-marker{display:none}
+:host main .connect-guide-way>button:not(#x){min-height:44px;margin:12px 0 16px}
+:host main .connect-guide .step-help{overflow-wrap:anywhere}
+:host main .connect-guide-choose:not(#x){display:flex;flex-wrap:wrap;gap:8px}
+:host main .connect-guide-choose>button:not(#x){min-height:44px;margin:0}
+@media(max-width:600px){:host main .connect-guide :is(.connect-guide-way,.connect-guide-choose)>button:not(#x){width:100%}}
+/* Events in the week and in the list open on tap. */
+:host main .is-openable{cursor:pointer}
+@media(hover:hover){:host main .is-openable:hover strong{text-decoration:underline;text-underline-offset:3px}}
+:host main .is-openable:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* A lasting connection to a service at home: steps, fields, then its state as a short list of facts. */
+:host main .server-connection:not(#x#y){display:grid;gap:16px;min-width:0;max-width:640px;margin:0;padding:4px 0 16px;border:0;border-radius:0;background:none;box-shadow:none}
+:host main .server-connection>p:not(#x),:host main .server-connection>small:not(#x){margin:0;line-height:1.45;overflow-wrap:anywhere}
+:host main .server-connection>p:not(.server-error,.server-good){font-size:14px;color:var(--muted)}
+:host main .server-connection>.server-good:not(#x){color:var(--accent);font-weight:600}
+:host main .server-connection>.server-error:not(#x){color:var(--danger-ink,var(--danger));font-weight:600}
+:host main .server-field:not(#x#y){display:grid;gap:6px;margin:0;min-width:0;font-size:14px;font-weight:600}
+:host main .server-field>small{font-weight:400;color:var(--muted)}
+:host main .server-field input:not(#x),:host main .server-field select:not(#x){width:100%;min-width:0;height:44px;box-sizing:border-box;margin:0}
+:host main .server-facts:not(#x){display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;margin:0}
+:host main .server-facts>dt:not(#x){color:var(--muted);font-size:14px;margin:0}
+:host main .server-facts>dd:not(#x){margin:0;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@media(max-width:600px){:host main .server-facts>dd:not(#x){text-align:end}}
+:host main .server-actions:not(#x){display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
+:host main .server-actions>button:not(#x){min-height:44px;margin:0}
+@media(max-width:600px){:host main .server-actions:not(#x){display:grid;grid-template-columns:minmax(0,1fr)}:host main .server-actions>button:not(#x){width:100%}}
+:host main .server-conflicts>summary:not(#x){min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+:host main .server-conflicts ul:not(#x){display:grid;gap:0;margin:0;padding:0;list-style:none}
+:host main .server-conflicts li:not(#x){display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+:host main .server-conflicts li>small{color:var(--muted)}
+/* How often a task comes back: choice, the few fields that belong to it, one sentence with the next dates. */
+:host main .task-recurrence-fields>small:not(#x){margin:-4px 0 0}
+:host main .repeat-choice,:host main .repeat-days{display:grid;gap:8px;min-width:0}
+:host main :is(.repeat-choice,.repeat-days)>.field-label:not(#x){margin:0;font-size:var(--fs-label,13px);font-weight:600;color:var(--ink)}
+:host main :is(.repeat-choice,.repeat-days) small:not(#x){margin:0}
+:host main .repeat-choice>.care-chips>button:not(#x#y){min-height:44px;margin:0;padding-block:8px}
+@media(max-width:600px){:host main .repeat-choice>.care-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}:host main .repeat-choice>.care-chips>button:not(#x#y#z){min-width:0;padding:6px 2px;font-size:14px;line-height:1.25;white-space:normal;overflow-wrap:break-word;hyphens:auto}}
+:host main .repeat-days>.days:not(#x){display:grid;grid-template-columns:repeat(7,minmax(0,48px));gap:8px;margin:0}
+:host main .repeat-days .day>span:not(#x){min-width:0;min-height:44px}
+@media(max-width:350px){:host main .repeat-days>.days:not(#x){grid-template-columns:repeat(4,minmax(0,1fr))}:host main .repeat-choice>.care-chips>button:not(#x#y#z){font-size:12.5px}}
+:host main .repeat-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:end;min-width:0}
+@media(min-width:601px){:host main .repeat-row{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+:host main .repeat-row>label:not(#x){margin:0;min-width:0}
+:host main .repeat-row input:not(#x),:host main .repeat-row select:not(#x){width:100%;min-width:0;height:44px;box-sizing:border-box;margin:0}
+:host main .segmented.repeat-style:not(#x#y){display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:360px;margin:0;box-sizing:border-box}
+:host main .task-rhythm{display:grid;gap:2px;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:var(--accent-soft);line-height:1.5;overflow-wrap:anywhere}
+:host main .task-rhythm strong{font-weight:600;color:var(--ink)}
+:host main .task-rhythm small:not(#x){margin:0;color:var(--ink)}
+:host main .task-rhythm .repeat-date{white-space:nowrap}
+:host main .task-who-fields:not(#x){margin-top:16px}
+:host main .task-who-fields:empty{display:none}
+:host main .task-more-rules:not(#x){margin:0;padding:0;border:0;border-top:1px solid var(--line);background:none;border-radius:0}
+:host main .task-more-rules>summary:not(#x){display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0;font-weight:600;cursor:pointer;list-style:none}
+:host main .task-more-rules>summary::before{content:none!important}
+:host main .task-more-rules>summary>small:not(#x){margin:0;color:var(--muted);font-weight:400}
+:host main .task-more-rules>summary::after{content:'';flex:none;margin-inline-start:auto;margin-inline-end:4px;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+:host main .task-more-rules[open]>summary::after{transform:rotate(45deg)}
+:host main .task-more-content{display:grid;gap:14px;padding-block:4px 12px;min-width:0}
+:host main .task-more-content>label:not(#x),:host main .task-more-content>small:not(#x),:host main .task-more-content>p:not(#x){margin:0}
+:host main .task-plan-off>button{margin:0}
+:host main .task-plan-on{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+:host main .task-plan-on>p{margin:0;flex:1 1 220px;color:var(--muted)}
 :host main .task-checklist>summary:not(#x){display:flex;align-items:center;gap:8px;min-height:44px;padding:0!important;margin:0;font-size:var(--fs-label);line-height:1.35;list-style:none;cursor:pointer}
 :host main .task-checklist>summary::before{flex:none;margin:0!important;color:var(--accent)}
 :host main .task-checklist-label{min-width:0;flex:1}
@@ -1072,7 +1194,7 @@ export const KITCHEN081_CSS = `
 :host main .calendar-settings-inline .calendar-options{gap:4px}
 :host main .calendar-settings-inline .calendar-option{padding:8px 0;align-items:center}
 :host main .calendar-settings-inline .calendar-option label{min-height:44px}
-@media(max-width:600px){:host main .single-task-editor :is(input,textarea,select,summary){scroll-margin-bottom:170px;scroll-margin-top:12px}}
+@media(max-width:600px){:host main .single-task-editor input,:host main .single-task-editor textarea,:host main .single-task-editor select,:host main .single-task-editor summary{scroll-margin-bottom:170px;scroll-margin-top:12px}}
 
 /* One-calendar period picker and consistent household member field spacing. */
 :host main .person-extra-fields{display:grid;gap:12px;min-width:0}
@@ -1121,9 +1243,9 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 :host main .calendar .calendar-planner-tabs>button svg{width:20px;height:20px;flex:none}
 :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x){min-height:44px}
 :host main .calendar .calendar-event-list:not(#x),:host main .calendar .calendar-event-list-group:not(#x){background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
-:host main .calendar :is(.calendar-event-list-group,.calendar-task-list-group):not(#x){border-top:1px solid var(--line);padding-top:10px}
-:host main .calendar :is(.calendar-event-list-row,.calendar-task-list-row):not(#x){border:0;display:grid;align-items:start;gap:10px;min-width:0;background:transparent;padding:8px 0;grid-template-columns:minmax(0,30%) minmax(0,1fr)}
-:host main .calendar:has([data-calendar-event-view][aria-pressed=true]) :is(.calendar-dates,.calendar-strip,.calendar-week-strip,.day-strip){display:none}
+:host main .calendar .calendar-event-list-group:not(#x),:host main .calendar .calendar-task-list-group:not(#x){border-top:1px solid var(--line);padding-top:10px}
+:host main .calendar .calendar-event-list-row:not(#x),:host main .calendar .calendar-task-list-row:not(#x){border:0;display:grid;align-items:start;gap:10px;min-width:0;background:transparent;padding:8px 0;grid-template-columns:minmax(0,30%) minmax(0,1fr)}
+:host main .calendar:has([data-calendar-event-view][aria-pressed=true]) .calendar-dates,:host main .calendar:has([data-calendar-event-view][aria-pressed=true]) .calendar-strip,:host main .calendar:has([data-calendar-event-view][aria-pressed=true]) .calendar-week-strip,:host main .calendar:has([data-calendar-event-view][aria-pressed=true]) .day-strip{display:none}
 :host main .calendar .calendar-planner-actions{margin:0;gap:6px}
 :host main .calendar .calendar-planner-actions h2{font-size:18px}
 :host main .calendar .calendar-planner-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;align-items:stretch}
@@ -1136,12 +1258,29 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 :host main .calendar .calendar-plan-day>.calendar-plan-event:not(#x){display:block;background:var(--soft);color:var(--ink);min-height:34px;min-width:0;border:0;padding:5px 7px;text-align:left;border-radius:6px}
 :host main .calendar .calendar-plan-day>.calendar-plan-event strong{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 :host main .calendar .calendar-plan-day>.calendar-plan-event small:not(:first-child){display:none}
+:host main .calendar .calendar-planner-month{--bar:26px;--bar-gap:3px;--bar-top:47px;position:relative}
+:host main .calendar .calendar-plan-space{flex:none;block-size:calc(var(--bars)*(var(--bar) + var(--bar-gap)))}
+:host main .calendar .calendar-planner-month>.calendar-plan-bar:not(#x){position:relative;z-index:1;align-self:start;display:flex;align-items:center;gap:6px;box-sizing:border-box;width:auto;min-width:0;min-height:0;block-size:var(--bar);margin:calc(var(--bar-top) + var(--lane)*(var(--bar) + var(--bar-gap))) 3px 0;padding:0 8px;border:0;border-radius:6px;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink);text-align:start;overflow:hidden;white-space:nowrap}
+:host main .calendar .calendar-planner-month>.calendar-plan-bar.goes-on:not(#x){margin-inline-end:0;border-start-end-radius:0;border-end-end-radius:0}
+:host main .calendar .calendar-planner-month>.calendar-plan-bar.came-before:not(#x){margin-inline-start:0;border-start-start-radius:0;border-end-start-radius:0}
+:host main .calendar .calendar-plan-bar strong{overflow:hidden;text-overflow:ellipsis;min-width:0}
+:host main .calendar .calendar-plan-bar small{display:none}
+:host main .calendar .calendar-plan-until{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 9 auto}
+:host main .calendar .calendar-plan-day>.calendar-plan-event:not(#x){position:relative}
+:host main .calendar .calendar-plan-grow{position:absolute;inset-block:0;inset-inline-end:0;inline-size:18px;cursor:ew-resize;touch-action:none}
+:host main .calendar .calendar-plan-grow::after{content:"";position:absolute;inset-block:25%;inset-inline-end:5px;inline-size:3px;border-radius:3px;background:currentColor;opacity:.4}
+:host main .calendar .calendar-plan-event:is(:hover,:focus-visible) .calendar-plan-grow::after{opacity:.9}
+:host main .calendar .calendar-plan-day.is-planned:not(#x){background:color-mix(in srgb,var(--accent) 12%,transparent)}
 :host main .calendar .month-agenda{border-top:1px solid var(--line);padding-block:12px;display:grid;gap:8px}
 :host main .calendar .month-agenda-heading h3{font-size:16px}
 :host main .calendar .calendar-planner-content>p:empty{display:none}
 @container(max-width:760px){
  :host main .calendar .calendar-plan-day:not(#x){min-height:44px;padding:2px 0}
- :host main .calendar .calendar-plan-day>:is(.calendar-plan-event,.month-more):not(#x){display:none}
+ :host main .calendar .calendar-plan-day>.calendar-plan-event:not(#x),:host main .calendar .calendar-plan-day>.month-more:not(#x){display:none}
+ /* On phones a bar only shows how long something takes. The day below names it. */
+ :host main .calendar .calendar-planner-month{--bar:6px;--bar-gap:2px;--bar-top:45px}
+ :host main .calendar .calendar-planner-month>.calendar-plan-bar:not(#x){pointer-events:none;padding:0;border-radius:3px;background:var(--accent)}
+ :host main .calendar .calendar-planner-month>.calendar-plan-bar>*{display:none}
  :host main .calendar .calendar-plan-day>button[data-has-events]::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:currentColor}
  :host main .calendar .calendar-planner-fields,:host main .calendar .calendar-plan-people{grid-template-columns:minmax(0,1fr)}
 }
@@ -1174,7 +1313,7 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 :host main .calendar .month-task-count{font-size:12px;text-align:center;color:var(--muted)}
 @container(max-width:760px){
  :host main .calendar .month-task-count{display:none}
- :host main .calendar .month-action span{display:none}
+ :host main .calendar .month-action:not(.active) span{display:none}
 }
 @media(max-width:760px){
 }
@@ -1189,9 +1328,6 @@ export const CALENDAR_PLANNER_CSS=String.raw`
  :host main .calendar .month-tools .month-action{padding:0!important;width:44px}
  :host main .calendar .month-tools .month-action.active{width:auto;padding-inline:12px!important}
  :host main .calendar .month-tools .month-action.active span{display:inline}
-}
-@container(max-width:310px){
- :host main .calendar .month-tools .month-action.active span{display:none}
 }
 
 :host main .calendar .calendar-label-short{display:none}
@@ -1221,8 +1357,8 @@ export const CALENDAR_PLANNER_CSS=String.raw`
  :host main:has(.calendar-with-title-tools) section.calendar:not(#x){padding:10px!important}
  :host main .calendar-with-title-tools:not(#x){margin-bottom:8px!important;gap:4px!important}
  :host main .calendar-with-title-tools .calendar-title-actions:not(#x){gap:4px}
- :host main .calendar-title-tools .month-action:not(#x){width:44px;min-width:44px;min-height:44px;padding:0!important}
- :host main .calendar-title-tools .month-action span{display:none}
+ :host main .calendar-title-tools .month-action:not(.active):not(#x){width:44px;min-width:44px;min-height:44px;padding:0!important}
+ :host main .calendar-title-tools .month-action:not(.active) span{display:none}
  :host main .calendar-with-title-tools .calendar-title-actions .hp-entry{order:2}
  :host main .calendar .calendar-view-toolbar:not(#x){margin-block:0 6px!important}
  /* Empty dates are orientation, not a row of equally prominent content cards.
@@ -1249,6 +1385,27 @@ li+li{border-top:1px solid var(--divider-color,color-mix(in srgb,currentColor 14
 li:first-child{padding-top:0}li:last-child{padding-bottom:0}
 .compact li{padding-block:5px}
 small,p{font-size:13px;font-weight:400;color:var(--secondary-text-color,inherit);margin:0}
+:host [data-color=sage]{--tt:#2f7d6b}:host [data-color=ocean]{--tt:#2f6fb3}:host [data-color=sky]{--tt:#3fa0c8}:host [data-color=violet]{--tt:#7a5cc0}:host [data-color=rose]{--tt:#cc5c92}:host [data-color=red]{--tt:#c4493d}:host [data-color=orange]{--tt:#d9772b}:host [data-color=amber]{--tt:#c9a01e}:host [data-color=lime]{--tt:#7fa32c}:host [data-color=teal]{--tt:#1f9494}:host [data-color=brown]{--tt:#8a6242}
+h3{margin:0;font-size:15px;font-weight:600}
+.plan{display:grid;gap:8px}.plan+.plan{padding-top:12px;border-top:1px solid var(--divider-color,color-mix(in srgb,currentColor 14%,transparent))}
+li.lesson{grid-template-columns:48px minmax(0,1fr);gap:10px;padding-block:7px}
+li.lesson>time{font-weight:600;font-variant-numeric:tabular-nums}
+li.lesson>time.none::before{content:'';display:block;width:12px;height:12px;margin-top:5px;border-radius:4px;background:var(--tt,#6b7280)}
+li.lesson>span{display:grid;gap:2px}li.lesson strong{font-size:13px;font-weight:600}
+li.lesson.off>span>span{text-decoration:line-through}
+.scroll{overflow-x:auto;container-type:inline-size}
+table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:13px}
+th,td{padding:0;text-align:start;vertical-align:top;height:1px}
+thead th{padding:2px;font-weight:500;text-align:center;color:var(--secondary-text-color,inherit)}thead th small{display:block;font-size:15px;font-weight:600;color:var(--primary-text-color,inherit)}
+tbody th,thead td{width:46px}tbody th{padding-top:6px;font-size:12px;font-weight:500;color:var(--secondary-text-color,inherit);font-variant-numeric:tabular-nums}
+.cell{display:grid;align-content:start;gap:1px;height:100%;min-height:36px;padding:6px;border:1px solid var(--divider-color,color-mix(in srgb,currentColor 14%,transparent));border-radius:8px;line-height:1.25;hyphens:auto}
+.cell+.cell{margin-top:3px}
+.cell.lesson{border-color:transparent;background:color-mix(in srgb,var(--tt) 18%,transparent);font-weight:600}
+.cell.lesson small{font-size:12px;color:inherit;opacity:.8}
+.cell.new{border-color:var(--tt)}.cell.off{background:none;border:1px dashed currentColor;text-decoration:line-through}
+.cell.whole{align-content:center;text-align:center;color:var(--secondary-text-color,inherit)}
+@container (max-width:360px){tbody th,thead td{width:36px}.cell{padding:6px 3px;hyphens:none}.cell.lesson{text-align:center}.cell.lesson small{display:none}.cell.whole{writing-mode:vertical-rl;place-content:center}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 progress{width:100%;height:10px;accent-color:var(--primary-color)}
 a{display:flex;align-items:center;min-height:44px;margin-top:auto;color:var(--primary-color);font-weight:600;text-underline-offset:3px}
 label,legend{display:grid;gap:6px;min-height:44px;font-size:13px;font-weight:600;margin-block:8px}
@@ -1271,7 +1428,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog *{box-sizing:border-box;min-width:0;max-width:100%}
 .hp-dialog .hp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hp-dialog>.hp-bar{justify-content:space-between;flex-wrap:nowrap}
-.hp-dialog>.hp-bar>:is(h2,h3){flex:1 1 auto}
+.hp-dialog>.hp-bar>h2,.hp-dialog>.hp-bar>h3{flex:1 1 auto}
 .hp-dialog>.hp-bar>button{flex:none;white-space:nowrap;overflow-wrap:normal}
 .hp-dialog .hp-receipt-numbers{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1fr);align-items:end;gap:8px}
 .hp-dialog .hp-receipt-numbers label{margin:0}
@@ -1281,7 +1438,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-receipt-items>article+article{border-top:1px solid var(--line)}
 .hp-dialog .hp-receipt-item{display:block}
 .hp-dialog .hp-receipt-item>:not(summary){margin:12px 12px 0}
-.hp-dialog .hp-receipt-item>:is(input,select,button){width:calc(100% - 24px)}
+.hp-dialog .hp-receipt-item>input,.hp-dialog .hp-receipt-item>select,.hp-dialog .hp-receipt-item>button{width:calc(100% - 24px)}
 .hp-dialog .hp-receipt-item[open]{padding-bottom:12px}
 .hp-dialog .hp-receipt-item>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;list-style:none;border-radius:16px}
 .hp-dialog .hp-receipt-item>summary::-webkit-details-marker{display:none}
@@ -1294,20 +1451,20 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-incomplete>details>summary>.hp-receipt-price{color:var(--danger)}
 .hp-dialog .hp-draft{display:grid;gap:12px}
 .hp-dialog .hp-draft>button{justify-self:start}
-.hp-dialog .hp-draft>:is(:empty,[hidden]){display:none}
+.hp-dialog .hp-draft>:empty,.hp-dialog .hp-draft>[hidden]{display:none}
 .hp-dialog .hp-bulk{display:grid;gap:12px}
 .hp-dialog .hp-bulk .hp-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,30%);align-items:end;gap:12px}
 .hp-dialog .hp-bulk .hp-pair label{margin:0}
 @media(max-width:540px){.hp-dialog .hp-bulk .hp-pair{grid-template-columns:minmax(0,1fr);gap:8px}}
-.hp-dialog :is(h2,h3,p){margin:0;white-space:pre-wrap}
+.hp-dialog h2,.hp-dialog h3,.hp-dialog p{margin:0;white-space:pre-wrap}
 .hp-dialog h2{font-size:20px;font-weight:680}
 .hp-dialog h3{font-size:17px;font-weight:650}
-.hp-dialog :is(article,details){display:grid;gap:8px;border:1px solid var(--line);border-radius:16px;padding:12px}
+.hp-dialog article,.hp-dialog details{display:grid;gap:8px;border:1px solid var(--line);border-radius:16px;padding:12px}
 .hp-dialog article details{border:none;padding:0}
 .hp-dialog details>*+*{margin-top:8px}
-.hp-dialog :is(label,small){display:block;font-size:13px;font-weight:600;line-height:1.45}
+.hp-dialog label,.hp-dialog small{display:block;font-size:13px;font-weight:600;line-height:1.45}
 .hp-dialog small,.hp-task-state{color:var(--muted);font-size:13px;font-weight:400}
-.hp-dialog :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);min-height:44px;padding:10px;border-radius:12px;margin-top:4px}
+.hp-dialog input:not([type=checkbox]),.hp-dialog textarea:not(._),.hp-dialog select:not(._){display:block;width:100%;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);min-height:44px;padding:10px;border-radius:12px;margin-top:4px}
 .hp-dialog textarea{min-height:90px;resize:vertical}
 .hp-dialog .hp-bar label{flex:1 1 155px}
 .hp-dialog .hp-draft>.hp-bar{align-items:end}
@@ -1338,11 +1495,11 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.90.5 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
-@media(min-width:601px){:host nav.group-nav>:is(.nav-group,.nav-single):not(#x){flex:1 1 auto}:host nav.group-nav .nav-label:not(#x):not(#y){white-space:nowrap;overflow-wrap:normal;word-break:normal}}
+@media(min-width:601px){:host nav.group-nav>.nav-group:not(#x),:host nav.group-nav>.nav-single:not(#x){flex:1 1 auto}:host nav.group-nav .nav-label:not(#x):not(#y){white-space:nowrap;overflow-wrap:normal;word-break:normal}}
 @media(min-width:601px) and (max-width:759px){:host nav.group-nav>:is(.nav-group,.nav-single)>summary>.nav-icon:not(#x),:host nav.group-nav>.nav-single>.nav-icon:not(#x){display:none}}
 :host main .organization-view>:is(.pageintro,.hp-entry,.studio-toolbar)+.org-grid{margin-top:16px}
 :host main .finance-secondary-add:not(#x):not(#y){background:transparent!important;border:1px solid var(--btn-line,var(--line))!important;color:var(--ink)!important}
@@ -1354,7 +1511,7 @@ export const AUDIT083_CSS=String.raw`
 :host :is(main,dialog) .task-options>.task-menu button{width:100%;min-height:44px}
 :host main .task-editor-card fieldset:has(>.task-room-picker)>legend:not(#x){padding:0;margin:0 0 6px;font-size:var(--fs-label,13px);font-weight:600;color:var(--ink)}
 :host main .quick-task-date>span{font-size:var(--fs-label,13px);font-weight:600;color:var(--ink)}
-:host main .task-room-picker>summary :is(span,b,strong):not(#x){font-weight:400;color:var(--ink)}
+:host main .task-room-picker>summary span:not(#x),:host main .task-room-picker>summary b:not(#x),:host main .task-room-picker>summary strong:not(#x){font-weight:400;color:var(--ink)}
 :host main .task-room-picker>summary:not(#x):not(#y){font-weight:400;color:var(--ink)}
 :host main .task-room-picker>summary::after{width:7px!important;height:7px!important;border-right-width:1.5px!important;border-bottom-width:1.5px!important;border-color:var(--muted)!important}
 :host main .challenge-team-rule{color:var(--muted);font-size:var(--fs-caption,13px)}
@@ -1363,10 +1520,10 @@ export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-dropdown button:hover:not(#x):not(#y){background:var(--tonal)!important}
 :host nav.group-nav .nav-dropdown button.selected:not(#x):not(#y),:host nav.group-nav .nav-dropdown button[aria-current=page]:not(#x):not(#y){background:var(--accent-soft)!important;color:var(--accent)!important}
 :host :is(main,dialog) .task-options.task-overdue>summary:not(#x):not(#y){min-height:44px;padding:0 16px}
-:host main .task.r5-task>:is(.task-options,.draghandle,.actual-button,.claim-button){align-self:flex-start}
+:host main .task.r5-task>.task-options,:host main .task.r5-task>.draghandle,:host main .task.r5-task>.actual-button,:host main .task.r5-task>.claim-button{align-self:flex-start}
 @media(hover:hover) and (pointer:fine){:host main .task.r5-task .draghandle:not(#x){display:grid;place-items:center;width:28px;height:44px;line-height:1;color:var(--muted);cursor:grab}}
-:host .studio-controls :is(.studio-grip,.studio-gear,.studio-remove):not(#x):not(#y){display:grid!important;place-items:center;flex:none;width:44px!important;min-width:44px!important;max-width:44px;height:44px!important;min-height:44px!important;max-height:44px;padding:0!important;line-height:1!important;aspect-ratio:1}
-:host .studio-controls :is(.studio-gear,.studio-remove):not(#x):not(#y){border-radius:50%!important}
+:host .studio-controls .studio-grip:not(#x):not(#y),:host .studio-controls .studio-gear:not(#x):not(#y),:host .studio-controls .studio-remove:not(#x):not(#y){display:grid!important;place-items:center;flex:none;width:44px!important;min-width:44px!important;max-width:44px;height:44px!important;min-height:44px!important;max-height:44px;padding:0!important;line-height:1!important;aspect-ratio:1}
+:host .studio-controls .studio-gear:not(#x):not(#y),:host .studio-controls .studio-remove:not(#x):not(#y){border-radius:50%!important}
 :host .studio-controls .studio-remove:not(#x):not(#y){font-size:18px}
 :host .studio-controls .studio-grip>span{display:block;line-height:1;letter-spacing:-2px;margin-inline-start:-2px}
 :host main .member-avatar-controls:not(#x){align-items:flex-end}
@@ -1375,11 +1532,11 @@ export const AUDIT083_CSS=String.raw`
 :host main .person-editor-card :is(label+label,label+.head,.food-profile+label):not(.checkline):not(.day):not(#x){margin-top:12px}
 :host main .person-name-row:not(#x):not(#y){display:flex!important;align-items:flex-end;gap:8px;flex-wrap:nowrap}
 :host main .person-name-row>label:not(#x){flex:1 1 auto;min-width:0;margin:0}
-:host main .person-name-row>label :is(input,select){box-sizing:border-box;height:44px;min-height:44px}
+:host main .person-name-row>label input,:host main .person-name-row>label select{box-sizing:border-box;height:44px;min-height:44px}
 :host main .person-name-row>button[data-action=delete-person]:not(#x):not(#y){flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;line-height:1}
 :host main .progress-settings-group fieldset.progress-settings>legend,:host main [data-settings-group=progress] fieldset.progress-settings>legend{display:none}
 :host main [data-settings-group=progress] fieldset.progress-settings:not(#x):not(#y){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px;margin:0;padding:0;border:0;max-inline-size:720px}
-:host main [data-settings-group=progress] fieldset.progress-settings>:is(label,details,small):not(#x){grid-column:1/-1;margin:0}
+:host main [data-settings-group=progress] fieldset.progress-settings>label:not(#x),:host main [data-settings-group=progress] fieldset.progress-settings>details:not(#x),:host main [data-settings-group=progress] fieldset.progress-settings>small:not(#x){grid-column:1/-1;margin:0}
 :host main [data-settings-group=progress] fieldset.progress-settings>label:not(.checkline):not(#x){display:grid;gap:6px}
 :host main [data-settings-group=progress] fieldset.progress-settings>small:not(#x){margin-top:-6px;color:var(--muted)}
 :host main .mealie-sync-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -1405,7 +1562,7 @@ export const SETTINGS_CSS = String.raw`
 :host main .device-mode-help>p:not(#x){margin:0}
 :host main .setting-info>button[aria-expanded]:not(#x)::after{content:none!important;display:none!important}
 :host main .setting-info>button:not(#x):not(#y){border:0!important;box-shadow:none!important;background:radial-gradient(circle,transparent 10px,currentColor 10px 11px,transparent 12px)!important}
-:host main :is(.settings-group,.device-settings){scroll-margin-top:76px}
+:host main .settings-group,:host main .device-settings{scroll-margin-top:76px}
 :host main .device-settings-heading:not(#x){top:64px}
 :host main form>section>.setting-info>button:not(#x){float:right;margin-left:8px}
 :host main form>section>.setting-info>p{clear:both}
@@ -1419,21 +1576,21 @@ export const SETTINGS_CSS = String.raw`
 :host main .absence-editor,:host main .vacation-period:not(#x),:host main .period-actions,:host main .period-dates,:host main .absence-add{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 :host main .absence-editor>button{justify-self:start}
 :host main .vacation-period:not(#x){padding:16px;border:1px solid var(--line);border-radius:12px}
-:host main .absence-editor :is(label,input,select,h4,p,button):not(#x){margin:0;min-width:0}
-:host main .absence-editor :is(input,select,button):not(#x){box-sizing:border-box;min-height:var(--touch-target,44px)}
+:host main .absence-editor label:not(#x),:host main .absence-editor input:not(#x),:host main .absence-editor select:not(#x),:host main .absence-editor h4:not(#x),:host main .absence-editor p:not(#x),:host main .absence-editor button:not(#x){margin:0;min-width:0}
+:host main .absence-editor input:not(#x),:host main .absence-editor select:not(#x),:host main .absence-editor button:not(#x){box-sizing:border-box;min-height:var(--touch-target,44px)}
 :host main .period-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
-:host main .absence-editor :is(.period-dates,.absence-add){align-items:end}
+:host main .absence-editor .period-dates,:host main .absence-editor .absence-add{align-items:end}
 :host main .period-actions{align-items:start}
 :host main .period-actions>[role=group]{grid-column:1/-1;order:3;max-width:480px;width:100%;margin:auto}
 :host main .period-actions>[role=group]>.fields:not(#x){display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:center}
 :host main .absence-preview:not(#x):not(#y){display:grid;gap:8px;margin:0;padding:0;background:none;border:0;box-shadow:none}
 :host main .period-actions button:not(#x){width:100%;white-space:normal}
-:host main .experience-device-settings>:is(.device-display-title,.device-nav-title){margin:24px 0 12px}
+:host main .experience-device-settings>.device-display-title,:host main .experience-device-settings>.device-nav-title{margin:24px 0 12px}
 :host main .device-settings>.device-tools:not(#x){display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 0}
 :host main .device-settings>.device-tools>button:not(#x){flex:1 1 160px}
 @media(min-width:760px){
- :host main .absence-editor :is(.period-dates,.period-actions,.absence-add){grid-template-columns:repeat(2,minmax(0,1fr))}
- :host main .period-actions :is([data-action=absence-range-open],[data-action=absence-preview-load]):not(#x){min-height:var(--touch-target,48px)}
+ :host main .absence-editor .period-dates,:host main .absence-editor .period-actions,:host main .absence-editor .absence-add{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host main .period-actions [data-action=absence-range-open]:not(#x),:host main .period-actions [data-action=absence-preview-load]:not(#x){min-height:var(--touch-target,48px)}
 }
 
 /* Wall session controls stay together even when quick actions wrap. */
@@ -1447,15 +1604,15 @@ export const SETTINGS_CSS = String.raw`
 :host main .wall-settings [data-wall-profiles]:not(#x){padding:0 0 12px;border-top:0}
 :host main .wall-settings .wall-profiles-head:not(#x){display:flex;align-items:end;gap:12px;margin:0}
 :host main .wall-settings .wall-profiles-head label:not(#x){flex:1;min-width:0}
-:host main .wall-settings :is(.wall-profiles-head,.wall-pin-row,.wall-profile-editor) :is(input,label,select,button):not(#x):not(#y){margin:0}
+:host main .wall-settings :is(.wall-profiles-head,.wall-pin-row,.wall-profile-editor) input:not(#x):not(#y),:host main .wall-settings :is(.wall-profiles-head,.wall-pin-row,.wall-profile-editor) label:not(#x):not(#y),:host main .wall-settings :is(.wall-profiles-head,.wall-pin-row,.wall-profile-editor) select:not(#x):not(#y),:host main .wall-settings :is(.wall-profiles-head,.wall-pin-row,.wall-profile-editor) button:not(#x):not(#y){margin:0}
 :host main .wall-settings .wall-pin-row:not(#x):not(#y){display:flex;align-items:end;gap:12px;padding:12px 0}
 :host main .wall-settings .wall-experience-editor:not(#x){margin:12px 0}
 :host main .wall-profile-editor:not(#x){display:grid;grid-template-columns:minmax(0,1fr);padding:0;border:0;gap:16px;margin-top:8px}
 :host main .wall-profile-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
 :host main .wall-profile-tabs button[aria-pressed=true]:not(#x):not(#y){background:var(--accent)!important;color:var(--onaccent)!important}
 :host main .wall-profile-tabs button:not(#x){white-space:normal;overflow-wrap:anywhere;line-height:1.25}
-:host main :is(.wall-profile-content,.wall-profile-layout){display:grid;gap:12px;min-width:0}
-:host main :is(.wall-profile-switches,.wall-profile-fields,.wall-profile-filters){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 24px}
+:host main .wall-profile-content,:host main .wall-profile-layout{display:grid;gap:12px;min-width:0}
+:host main .wall-profile-switches,:host main .wall-profile-fields,:host main .wall-profile-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 24px}
 :host main .wall-profile-switches .setting-switch:not(#x):not(#y){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);padding:0}
 :host main .wall-profile-editor .checkline:not(#x):not(#y){min-height:44px;gap:12px}
 :host main .wall-profile-fields input[type=range]{accent-color:var(--accent)}
@@ -1469,22 +1626,64 @@ export const SETTINGS_CSS = String.raw`
  :host main .wall-profile-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
  :host main .wall-profile-tabs button:not(#x){padding-inline:8px;min-width:0;font-size:13px}
 }
-:host main :is(.studio-eye,.studio-step,.studio-gear,.studio-remove,.wall-profile-order button,.page-studio-customize):not(#x):not(#y){box-sizing:border-box;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important}
-:host main .milestone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;list-style:none;padding:0;margin:0 0 12px}
-:host main .milestone-grid li{display:flex;align-items:start;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere}
-:host main .milestone-grid li>div{display:grid;gap:4px;min-width:0}
-:host main .milestone-mark{box-sizing:border-box;flex:0 0 24px;height:24px;border:1px solid var(--muted);border-radius:50%;display:grid;place-items:center}
-:host main .milestone-mark[data-earned=true]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+:host main .studio-eye:not(_):not(#x):not(#y),:host main .studio-step:not(_):not(#x):not(#y),:host main .studio-gear:not(_):not(#x):not(#y),:host main .studio-remove:not(_):not(#x):not(#y),:host main :is(.wall-profile-order button):not(#x):not(#y),:host main .page-studio-customize:not(_):not(#x):not(#y){box-sizing:border-box;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important}
 :host main .catalog-row:has(>.actual-button){display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 :host main .catalog-row:has(>.actual-button) .catalog-main{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
 :host main .catalog-row>.actual-button:not(#x):not(#y){width:auto!important;max-width:100%;white-space:normal;flex:none;margin-inline-start:auto}
 :host main .layout-backup-actions{display:flex;flex-wrap:wrap;gap:12px;margin-block:12px}
 :host main .collection-settings:not(#x):not(#y){margin-block-start:16px}
 :host main .org-family-timers .org-shared-timers:not(#x):not(#y){padding:12px 0 0;margin:0;border:0;background:none;box-shadow:none}
-:host main :is(.org-family-timers,.pantry-history):not(#x){margin-block:16px}
+:host main .org-family-timers:not(#x),:host main .pantry-history:not(#x){margin-block:16px}
+/* A list of things: name and facts on the left, the amount on the right, everything else behind the dots. */
+:host main .pantry-workspace.is-list:not(#x){grid-template-columns:minmax(0,1fr)!important}
+:host main .pantry-tools:not([hidden]):not(#x){display:grid;gap:12px;margin:0}
+:host main .pantry-tools>input:not(#x){width:100%;min-width:0;margin:0}
+:host main .pantry-filters:not(#x){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--row-bleed,0px));padding-inline:var(--row-bleed,0px)}
+:host main .pantry-filters::-webkit-scrollbar{display:none}
+:host main .pantry-filters>button:not(#x#y#z){flex:0 0 auto;min-width:0;min-height:44px;margin:0;padding:8px 14px;font-size:14px;white-space:nowrap}
+:host main .pantry-filters>button>span{margin-left:2px;font-weight:700}
+:host main .pantry-row:not(#x#y#z){display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:0 12px;padding:12px 0;margin:0}
+:host main .pantry-row>.catalog-main:not(#x#y#z){grid-column:1;min-width:0;width:auto}
+:host main .pantry-row>.pantry-amount:not(#x#y#z){grid-column:2;font-size:16px;font-weight:650;text-align:end;font-variant-numeric:tabular-nums}
+:host main .pantry-row>.pantry-actions:not(#x#y#z){display:contents!important}
+:host main .pantry-row .row-more:not(#x#y#z){grid-column:3;grid-row:1;margin:0;justify-self:end}
+:host main .pantry-row [data-action=pantry-restock]:not(#x#y#z){grid-column:1/-1;grid-row:2;justify-self:start;width:auto;margin:8px 0 0}
+:host main .org-inventory-rows:not(#x){display:block}
+:host main .day-heading h2:not(#x)::first-letter,:host main .meal-day-date>strong:not(#x)::first-letter{text-transform:uppercase}
+:host main .meal-day-date>strong:not(#x){display:inline-block}
+:host main .calendar-strip>button>:first-child:not(#x#y){white-space:nowrap}
+@media(max-width:359px){:host main .calendar-strip>button:not(#x#y#z){padding-inline:0}:host main .calendar-strip>button>:first-child:not(#x#y){font-size:11px;letter-spacing:0}}
+:host main .thing-row:not(:has(>.row-more)):not(#x#y#z){grid-template-columns:minmax(0,1fr)}
+:host main .maintenance-row:not(#x#y#z){display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:0 12px;padding:12px 0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+:host main .fields+.maintenance-row:not(#x#y#z){border-top:0;margin-top:4px}
+:host main .fields:has(>label>[data-maintenance-filter]):not(#x#y#z){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:host main .fields>label:has(>[data-maintenance-filter],>[data-maintenance-room])>select:not(#x#y){width:100%;min-width:0;text-overflow:ellipsis}
+:host main .maintenance-row>.catalog-main:not(#x#y#z){grid-column:1;display:block;min-width:0;width:auto}
+:host main .maintenance-row>.catalog-main>small:not(#x#y#z){display:block;margin:0;line-height:20px}
+:host main .maintenance-row>.maintenance-actions:not(#x#y#z){grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+:host main .maintenance-row>.maintenance-actions.has-row-menu:not(#x#y#z){display:contents!important}
+:host main .maintenance-row>.has-row-menu>[data-action=maintenance-complete]:not(#x#y#z){grid-column:2;grid-row:1;width:auto;margin:0}
+:host main .maintenance-row .row-more:not(#x#y#z){grid-column:3;grid-row:1;margin:0;justify-self:end}
+@media(max-width:359px){:host main .maintenance-row:not(#x#y#z){grid-template-columns:minmax(0,1fr) 44px}:host main .maintenance-row .row-more:not(#x#y#z){grid-column:2}:host main .maintenance-row>.has-row-menu>[data-action=maintenance-complete]:not(#x#y#z){grid-column:1/-1;grid-row:2;justify-self:start;margin-top:8px}}
+:host main .project-item>button[data-action=task-edit-single]:not(#x#y#z){flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none!important;box-shadow:none;color:var(--muted);display:grid;place-items:center}
+:host main .project-item.is-done strong:not(#x#y){color:var(--muted);font-weight:500;text-decoration:line-through}
+@media(min-width:1000px){:host main .project-toolbar:not(#x#y){grid-template-columns:2fr 1fr 1fr;align-items:end}:host main .project-toolbar>label:first-child:not(#x#y){grid-column:1}}
+:host main .thing-row:not(#x#y#z){display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:0 12px;padding:12px 0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+:host main .thing-row:first-child:not(#x#y#z){border-top:0}
+:host main .thing-row>.row-more:not(#x#y#z){margin:0!important;padding:0!important;border:0!important;justify-self:end}
+:host main .thing-row:has(>.thing-facts[open]):not(#x#y#z){align-items:start}
+:host main .thing-row .thing-facts:not(#x#y#z){min-width:0;margin:0!important;padding:0!important;border:0!important;background:none!important}
+:host main .thing-row .thing-facts>summary:not(#x#y#z){min-height:44px;padding:0!important;align-items:center;cursor:pointer}
+:host main .thing-row .thing-words:not(#x#y#z){flex:1 1 auto;min-width:0;font-weight:400;overflow-wrap:anywhere}
+:host main .thing-row h3:not(#x#y#z){margin:0;font-size:16px;line-height:24px;font-weight:600}
+:host main .thing-row .thing-facts small:not(#x#y#z){display:block;margin:0;line-height:20px}
+:host main .thing-row .thing-facts[open]>summary:not(#x#y#z){margin-bottom:8px}
+:host main .thing-row .thing-list:not(#x#y#z){margin-top:8px}
+:host main .thing-row .thing-list>strong:not(#x#y#z){font-size:var(--fs-label);font-weight:600}
+:host main .thing-row .thing-list p:not(#x#y#z){margin:2px 0;font-size:var(--fs-caption);color:var(--muted)}
 :host main .pantry-workspace:has(>.pantry-inventory[hidden]){grid-template-columns:minmax(0,1fr)!important}
 :host main .pantry-workspace:has(>.pantry-inventory[hidden]) .pantry-inventory{display:none!important}
-:host main :is(.kitchen-food-catalog,.kitchen-recipe-collections,.ai-plan-constraints)[open]:not(#x){padding-block-end:16px}
+:host main .kitchen-food-catalog[open]:not(#x),:host main .kitchen-recipe-collections[open]:not(#x),:host main .ai-plan-constraints[open]:not(#x){padding-block-end:16px}
 :host main :is(.kitchen-food-catalog,.kitchen-recipe-collections)>.fields:not(#x){margin-block:12px}
 :host main .ai-plan-constraints:not(#x){margin-block:12px}
 :host main .kitchen-recipe-collections>.experience-quick:empty{display:none}
@@ -1496,16 +1695,35 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.90.5: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
+export const BADGE_CSS=String.raw`
+:host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
+:host .hub-badge text{font-variant-numeric:tabular-nums}
+:host .hub-badge-field{fill:var(--soft)}
+:host .hub-badge-edge{fill:none;stroke:var(--line);stroke-width:3}
+:host .hub-badge-way{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+:host .hub-badge-ghost{color:var(--muted);opacity:.6}
+:host .hub-badge-box{display:block;flex:none}
+:host .progress-feedback.has-badge{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px}
+:host .progress-feedback .hub-badge{width:52px;height:52px}
+@media(prefers-reduced-motion:no-preference){:host .progress-feedback .hub-badge{animation:hub-badge-in .5s cubic-bezier(.2,1.4,.4,1) both}}
+@keyframes hub-badge-in{from{transform:scale(.4) rotate(-18deg);opacity:0}}
+:host .child-dashboard .child-achievements:not(#x){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;margin:8px 0 0;max-width:440px;min-width:0}
+:host .child-dashboard .child-more-badges:not(#x){margin:4px 0 0;padding:0;border:0;background:transparent;color:inherit}
+:host .child-dashboard .child-progress .child-more-badges:not(#x#y)>summary:not(#x#y){display:flex;align-items:center;min-height:44px;padding:0;font-size:15px;font-weight:600;color:inherit;cursor:pointer}
+:host .child-dashboard .child-badge{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+:host .child-dashboard .child-badge small:not(#x){line-height:1.25}
+:host .child-dashboard .child-badge .hub-badge{width:60px;height:60px}`;
 export const POLISH088_CSS=String.raw`
 /* Round controls keep a 44px touch target but paint a smaller, borderless circle. */
 :host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:not(#x#y#z){
  width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:block;font-size:0;color:var(--muted);border:4px solid transparent!important;border-radius:999px;box-sizing:border-box;
  background:radial-gradient(circle,currentColor 1.8px,transparent 2.3px) calc(50% - 7px) 50%/6px 6px no-repeat,radial-gradient(circle,currentColor 1.8px,transparent 2.3px) 50% 50%/6px 6px no-repeat,radial-gradient(circle,currentColor 1.8px,transparent 2.3px) calc(50% + 7px) 50%/6px 6px no-repeat!important}
-:host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:is(:hover,:active):not(#x#y#z),:host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)[open]>summary:not(#x#y#z){color:var(--ink);background-color:var(--tonal)!important;background-clip:padding-box!important}
+:host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:hover:not(#x#y#z),:host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)>summary:active:not(#x#y#z),:host :is(main,dialog) :is(.task-options:not(.task-overdue),.focused-row-actions)[open]>summary:not(#x#y#z){color:var(--ink);background-color:var(--tonal)!important;background-clip:padding-box!important}
 :host main .calendar-more-menu>summary:not(#x#y#z){border:4px solid transparent;background:var(--tonal);background-clip:padding-box;box-sizing:border-box}
 :host :is(main,dialog) .setting-info>button:not(#x#y#z){width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border:0!important;background:none!important;box-shadow:none!important;color:var(--muted)}
-:host :is(main,dialog) .setting-info>button:not(#x#y#z):is(:hover,[aria-expanded=true]){color:var(--accent)}
+:host :is(main,dialog) .setting-info>button:not(#x#y#z):hover,:host :is(main,dialog) .setting-info>button:not(#x#y#z)[aria-expanded=true]{color:var(--accent)}
 :host :is(main,dialog) .setting-info>button>svg{width:20px;height:20px;display:block}
 
 /* Supermarket badges */
@@ -1524,19 +1742,19 @@ export const POLISH088_CSS=String.raw`
 :host main.kitchen-shopping-page .shopping-category-group>.market-head h2:not(#x#y){flex:1;min-width:0;margin:0;font-size:var(--fs-title);font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 :host main.kitchen-shopping-page .shopping-category-group>.market-head .count:not(#x#y){font-size:var(--fs-label);font-weight:600;color:var(--ink)}
 :host main .shopping-category-group.market-target:not(#x#y#z),:host main .market-drop.market-target{outline:3px solid var(--accent);outline-offset:-1px}
-:host main.kitchen-shopping-page .shopping-category-group .shopping-row :is(button,summary):is([data-action=shopping-edit],[data-action=shopping-delete],.market-grip):not(#x#y#z){width:44px;min-width:44px;height:44px;min-height:44px;flex:none;display:grid;place-items:center;padding:4px;border:0!important;background:transparent!important;background-clip:content-box!important;box-shadow:none;color:var(--muted)}
-:host main.kitchen-shopping-page .shopping-category-group .shopping-row :is([data-action=shopping-edit],.market-grip):not(#x#y#z):hover{background-color:var(--tonal)!important;color:var(--ink)}
-:host main.kitchen-shopping-page .shopping-category-group .shopping-row [data-action=shopping-delete]:not(#x#y#z):is(:hover,:focus-visible){background-color:var(--danger-soft)!important;color:var(--danger)}
+:host main.kitchen-shopping-page .shopping-category-group .shopping-row button[data-action=shopping-edit]:not(#x#y#z),:host main.kitchen-shopping-page .shopping-category-group .shopping-row button[data-action=shopping-delete]:not(#x#y#z),:host main.kitchen-shopping-page .shopping-category-group .shopping-row button.market-grip:not(#x#y#z),:host main.kitchen-shopping-page .shopping-category-group .shopping-row summary[data-action=shopping-edit]:not(#x#y#z),:host main.kitchen-shopping-page .shopping-category-group .shopping-row summary[data-action=shopping-delete]:not(#x#y#z),:host main.kitchen-shopping-page .shopping-category-group .shopping-row summary.market-grip:not(#x#y#z){width:44px;min-width:44px;height:44px;min-height:44px;flex:none;display:grid;place-items:center;padding:4px;border:0!important;background:transparent!important;background-clip:content-box!important;box-shadow:none;color:var(--muted)}
+:host main.kitchen-shopping-page .shopping-category-group .shopping-row [data-action=shopping-edit]:not(#x#y#z):hover,:host main.kitchen-shopping-page .shopping-category-group .shopping-row .market-grip:not(#x#y#z):hover{background-color:var(--tonal)!important;color:var(--ink)}
+:host main.kitchen-shopping-page .shopping-category-group .shopping-row [data-action=shopping-delete]:not(#x#y#z):hover,:host main.kitchen-shopping-page .shopping-category-group .shopping-row [data-action=shopping-delete]:not(#x#y#z):focus-visible{background-color:var(--danger-soft)!important;color:var(--danger)}
 :host main .shopping-row .market-grip:not(#x#y){touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 :host main .shopping-row .market-grip svg{width:20px;height:20px;pointer-events:none}
-:host main .market-dock{position:fixed;z-index:1200;inset:auto 0 calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:46dvh;overflow:auto;padding:12px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(0,0,0,.2)}
+:host main .market-dock{position:fixed;z-index:1200;inset:auto 0 calc(var(--mobile-bar-height,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:46dvh;overflow:auto;padding:12px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(0,0,0,.2)}
 :host main .market-drop{display:grid;justify-items:center;align-content:center;gap:6px;min-height:76px;padding:8px 4px;border-radius:12px;background:var(--tonal);color:var(--ink);font-size:var(--fs-micro);font-weight:600;text-align:center;overflow-wrap:anywhere}
 @media(min-width:900px){:host main .market-dock{inset:auto 24px 24px auto;width:min(420px,calc(100vw - 48px));border:1px solid var(--line);border-radius:16px}}
 
 /* Supermarket sheet */
 :host dialog.store-sheet{width:min(560px,100vw);max-width:100vw;max-height:min(86dvh,760px);margin:auto;padding:0;border:0;border-radius:20px;background:var(--surface);color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 64px rgba(0,0,0,.32)}
 :host dialog.store-sheet::backdrop{background:rgba(10,16,14,.5)}
-@media(max-width:600px){:host dialog.store-sheet{width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:600px){:host dialog.store-sheet{width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}}
 :host dialog.store-sheet .store-sheet-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 8px 8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 :host dialog.store-sheet .store-sheet-head h2{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
 :host dialog.store-sheet .store-sheet-close:not(#x#y){width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;border:4px solid transparent!important;border-radius:999px;background:var(--tonal)!important;background-clip:padding-box!important;color:var(--ink)}
@@ -1559,7 +1777,7 @@ export const POLISH088_CSS=String.raw`
 :host main .experience-shopping-mode svg{width:20px;height:20px;flex:none}
 :host main:not(.experience-shopping-focus) .experience-shopping-mode:not(#x#y#z){background:var(--accent)!important;color:var(--onaccent)!important}
 :host main .shopping-mode-bar[hidden]{display:none!important}
-:host main .shopping-mode-bar:not(#x#y){position:sticky;top:var(--mode-top,8px);z-index:6;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--accent);color:var(--onaccent);box-shadow:0 8px 24px -10px rgba(0,0,0,.45);scroll-margin-top:72px}
+:host main .shopping-mode-bar:not(#x#y){position:sticky;top:calc(var(--page-top) + 8px);z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--accent);color:var(--onaccent);box-shadow:0 8px 24px -10px rgba(0,0,0,.45);scroll-margin-top:72px}
 :host main .shopping-mode-icon{display:grid;place-items:center}
 :host main .shopping-mode-icon svg{width:28px;height:28px}
 :host main .shopping-mode-text{display:grid;gap:2px;min-width:0}
@@ -1570,7 +1788,7 @@ export const POLISH088_CSS=String.raw`
 :host main .shopping-mode-bar progress::-webkit-progress-bar{background:color-mix(in srgb,var(--onaccent) 32%,transparent)}
 :host main .shopping-mode-bar progress::-webkit-progress-value{background:var(--onaccent)}
 :host main .shopping-mode-bar progress::-moz-progress-bar{background:var(--onaccent)}
-:host main.experience-shopping-focus :is(.hp-entry,.pageintro,.shopping-workflow-toolbar,.kitchen-budget,.shopping-workflow-hint):not(#x#y#z){display:none!important}
+:host main.experience-shopping-focus .hp-entry:not(#x#y#z),:host main.experience-shopping-focus .pageintro:not(#x#y#z),:host main.experience-shopping-focus .shopping-workflow-toolbar:not(#x#y#z),:host main.experience-shopping-focus .kitchen-budget:not(#x#y#z),:host main.experience-shopping-focus .shopping-workflow-hint:not(#x#y#z){display:none!important}
 :host main.experience-shopping-focus .shopping-quick:not([data-editing]) .experience-shopping-tools:not(#x#y#z){display:none!important}
 :host main.experience-shopping-focus>.shopping-quick:not(#x#y):not([data-editing]){padding:10px 12px;border-radius:16px;overflow:visible;max-height:none}
 :host main.experience-shopping-focus .shopping-category-group .shopping-row .taskcheck input[type=checkbox]:not(#x#y#z){width:28px!important;height:28px!important;min-width:28px;min-height:28px!important;flex:0 0 28px}
@@ -1600,14 +1818,21 @@ export const POLISH088_CSS=String.raw`
 @media(min-width:601px){
  :host main .meal-list .meal-day-slots:not(#x#y){grid-auto-flow:dense}
  @container kitchen-wide (min-width:561px){
-  :host main .meal-list .meal-day-slots>:is([data-meal-drop-slot=breakfast],[data-meal-drop-slot=lunch],:has(>[data-meal-drop-slot=breakfast]),:has(>[data-meal-drop-slot=lunch])):not(#x#y){grid-column:1}
-  :host main .meal-list .meal-day-slots>:is([data-meal-drop-slot=dinner],[data-meal-drop-slot=snack],:has(>[data-meal-drop-slot=dinner]),:has(>[data-meal-drop-slot=snack])):not(#x#y){grid-column:2}
+  :host main .meal-list .meal-day-slots>[data-meal-drop-slot=breakfast]:not(#x#y),:host main .meal-list .meal-day-slots>[data-meal-drop-slot=lunch]:not(#x#y),:host main .meal-list .meal-day-slots>:has(>[data-meal-drop-slot=breakfast]):not(#x#y),:host main .meal-list .meal-day-slots>:has(>[data-meal-drop-slot=lunch]):not(#x#y){grid-column:1}
+  :host main .meal-list .meal-day-slots>[data-meal-drop-slot=dinner]:not(#x#y),:host main .meal-list .meal-day-slots>[data-meal-drop-slot=snack]:not(#x#y),:host main .meal-list .meal-day-slots>:has(>[data-meal-drop-slot=dinner]):not(#x#y),:host main .meal-list .meal-day-slots>:has(>[data-meal-drop-slot=snack]):not(#x#y){grid-column:2}
  }
 }
+@media(min-width:601px){@container kitchen-wide (min-width:561px){
+ :host main .meal-list.has-breakfast .meal-day-slots:not(#x#y){grid-template-columns:repeat(3,minmax(0,1fr))}
+ :host main .meal-list.has-breakfast .meal-day-slots>[data-meal-drop-slot=breakfast]:not(#x#y),:host main .meal-list.has-breakfast .meal-day-slots>:has(>[data-meal-drop-slot=breakfast]):not(#x#y){grid-column:1}
+ :host main .meal-list.has-breakfast .meal-day-slots>[data-meal-drop-slot=lunch]:not(#x#y),:host main .meal-list.has-breakfast .meal-day-slots>:has(>[data-meal-drop-slot=lunch]):not(#x#y){grid-column:2}
+ :host main .meal-list.has-breakfast .meal-day-slots>[data-meal-drop-slot=dinner]:not(#x#y),:host main .meal-list.has-breakfast .meal-day-slots>:has(>[data-meal-drop-slot=dinner]):not(#x#y){grid-column:3}
+ :host main .meal-list.has-breakfast .meal-day-slots>[data-meal-drop-slot=snack]:not(#x#y),:host main .meal-list.has-breakfast .meal-day-slots>:has(>[data-meal-drop-slot=snack]):not(#x#y){grid-column:3}
+}}
 :host main .meal-list .meal-day-past:not(#x#y){opacity:1}
 :host main.kitchen-meal-page>.weekly-suggestions{margin-top:16px;scroll-margin-top:72px}
 :host main .hp-entry>button:not(#x#y){border-radius:999px;min-height:44px}
-@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% 0 auto;height:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 24px);background:var(--bg);pointer-events:none}}
+@media(max-width:899px){:host main.experience-shopping-focus>.shopping-quick:not([data-editing])::after{content:'';position:absolute;inset:100% 0 auto;height:calc(var(--mobile-bar-height,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 24px);background:var(--bg);pointer-events:none}}
 
 /* Progress hub */
 :host main.progress-page>.challenge-profile.has-ring:not(#x#y){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:20px}
@@ -1634,12 +1859,20 @@ export const POLISH088_CSS=String.raw`
 :host main .progress-columns>section>p:not(#x#y){margin:0;color:var(--muted);font-size:var(--fs-body)}
 :host main .progress-columns [data-mission-editor]>summary:not(#x#y){min-height:44px;display:flex;align-items:center;font-size:var(--fs-body);font-weight:600}
 :host main .progress-milestones .pd-list>details:last-child:not(#x#y){border-bottom:0}
-:host main .achievement-chip:not(#x#y){display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-size:var(--fs-label);font-weight:600}
-:host main .milestone-grid:not(#x#y){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin:0;padding:0;list-style:none}
+:host main .badge-shelf:not(#x#y),:host main .milestone-grid:not(#x#y){list-style:none;margin:0;padding:0}
+:host main .badge-shelf:not(#x#y){display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:16px 8px}
+:host main .badge-shelf>li:not(#x#y){display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;margin:0;padding:0;border:0;background:transparent;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+:host main .badge-shelf strong:not(#x#y){font-size:var(--fs-label,13px);font-weight:600;line-height:1.3;color:var(--ink)}
+:host main .badge-shelf small:not(#x#y){font-size:var(--fs-caption,13px);line-height:1.3;color:var(--muted)}
+:host main .badge-heading:not(#x#y){margin:8px 0 0;font-size:var(--fs-label,13px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
+:host main .milestone-grid:not(#x#y){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
 :host main .milestone-grid>li:not(#x#y){display:flex;align-items:center;gap:12px;min-width:0;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-:host main .milestone-grid>li>div{display:grid;gap:2px;min-width:0}
-:host main .milestone-mark:not(#x#y){display:grid;place-items:center;flex:none;width:36px;height:36px;border:2px dashed var(--line-strong);border-radius:999px;background:transparent;color:var(--onaccent);font-weight:800}
-:host main .milestone-mark[data-earned=true]:not(#x#y){border:0;background:var(--accent)}
+:host main .milestone-grid>li>div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+:host main .milestone-grid .hub-badge{width:56px;height:56px}
+:host main .progress-detail>.pd-head .hub-badge{width:56px;height:56px}
+:host main .progress-detail .pd-head>div:not(#x#y){display:grid;gap:2px;min-width:0}
+:host main .progress-detail .pd-head>div>h2:not(#x#y){margin:0}
+:host main .progress-detail>.pd-head .badge-featured:not(#x#y){color:var(--muted);font-size:var(--fs-caption,13px)}
 :host main .progress-history:not(#x#y){display:grid;gap:12px;padding:16px}
 :host main .progress-history-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 :host main .progress-history-head h2{margin:0}
@@ -1670,11 +1903,11 @@ export const POLISH088_CSS=String.raw`
 :host main .profile-group .checkline input:not(#x#y){flex:none;margin:0}
 :host main .profile-group-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:8px;align-items:end}
 :host main .profile-group-fields label:not(#x#y){display:grid;gap:6px;margin:0}
-:host main .profile-group-fields :is(input,select):not(#x#y){width:100%;min-width:0;box-sizing:border-box}
+:host main .profile-group-fields input:not(#x#y),:host main .profile-group-fields select:not(#x#y){width:100%;min-width:0;box-sizing:border-box}
 :host main .reward-adjust .fields:not(#x){margin-bottom:12px}
 
 /* Rows keep their full height and scroll. They never shrink underneath each other. */
-:host :is(.wall-main,.wall-side),:host .wall-body[data-wall-size=stacked],:host .wall-stage[data-device=portrait] .wall-body{grid-auto-rows:max-content}
+:host .wall-main,:host .wall-side,:host .wall-body[data-wall-size=stacked],:host .wall-stage[data-device=portrait] .wall-body{grid-auto-rows:max-content}
 @media(max-width:820px) and (orientation:portrait),(max-width:560px){:host .wall-body{grid-auto-rows:max-content}}
 
 /* Wall display: goal widgets. */
@@ -1689,18 +1922,18 @@ export const POLISH088_CSS=String.raw`
 :host .wall-goal-done{margin-top:8px;font-weight:600;color:var(--success);font-size:calc(17px*var(--wall-text-scale,1))}
 :host .wall-meter{height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
 :host .wall-meter span{display:block;height:100%;border-radius:999px;background:var(--accent)}
-:host .wall-card[data-wall-card-size=compact] :is(.wall-row:nth-child(n+4),.wall-goal:nth-child(n+4)){display:none}
+:host .wall-card[data-wall-card-size=compact] .wall-row:nth-child(n+4),:host .wall-card[data-wall-card-size=compact] .wall-goal:nth-child(n+4){display:none}
 
 /* The scaled wall: a picture in the settings, the work surface in the live editor. */
 :host .wall-stage{position:relative;overflow:hidden;width:100%;border-radius:var(--radius-control,12px);background:var(--bg);border:1px solid var(--line);box-sizing:border-box}
 :host .wall-stage-scale{position:absolute;inset:0;overflow:hidden}
 :host .wall-stage .wall:not(#x){position:absolute;inset:auto;left:0;top:0;z-index:0;width:var(--wall-stage-width);height:var(--wall-stage-height);box-sizing:border-box;transform:scale(var(--wall-stage-scale));transform-origin:0 0;transition:none}
 :host .wall-stage[data-device=landscape] .wall-body:not(.wall-single):not(#x){grid-template-columns:var(--wall-columns)}
-:host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]):not(#x){overflow:visible}
-:host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]) :is(.wall-main,.wall-side):not(#x){overflow:auto}
+:host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]):not(#x){grid-template-rows:minmax(0,1fr);overflow:visible}
+:host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]) .wall-main:not(#x),:host .wall-stage[data-device=landscape] .wall-body:not([data-wall-size=stacked]) .wall-side:not(#x){overflow:auto}
 :host .wall-stage[data-device=landscape] .wall-people:not(#x){grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 :host .wall-stage[data-device=portrait] .wall-body:not(#x){grid-template-columns:minmax(0,1fr);overflow:auto}
-:host .wall-stage[data-device=portrait] :is(.wall-main,.wall-side):not(#x){overflow:visible}
+:host .wall-stage[data-device=portrait] .wall-main:not(#x),:host .wall-stage[data-device=portrait] .wall-side:not(#x){overflow:visible}
 :host main .wall-profile-preview{position:relative;max-width:560px}
 :host main .wall-preview-open:not(#x#y){position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:var(--radius-control,12px);background:transparent;cursor:pointer}
 :host main .wall-preview-open:not(#x#y):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -1711,7 +1944,90 @@ export const POLISH088_CSS=String.raw`
 :host .wall-editor{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--surface);color:var(--ink);overflow:hidden}
 :host .wall-editor[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 :host .wall-editor::backdrop{background:var(--bg)}
-:host .wall-editor-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:12px 20px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+:host .wall>.wall-top:not(#x),:host .wall>.room:not(#x){margin-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+/* The bar at the bottom of a phone: nothing shines through or beside it, and content fades out above it. A cut-off button is never mistaken for one of the bar. */
+:host([data-mobile-dock=on][data-mobile-layout]:not([data-look=new])) .mobile-dock:not(#x){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+:host([data-mobile-dock=on][data-mobile-layout]:not([data-look=new],[data-cooking]))::before,:host([data-mobile-dock=on][data-mobile-layout]:not([data-look=new],[data-cooking]))::after{content:'';position:fixed;z-index:4;left:var(--mobile-left,0px);right:var(--mobile-right,0px);bottom:0;height:calc(var(--mobile-bar-height,72px) + max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) - 28px);background:var(--bg)}
+:host([data-mobile-dock=on][data-mobile-layout]:not([data-look=new],[data-cooking]))::before{bottom:calc(var(--mobile-bar-height,72px) + max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) - 28px);height:44px;background:linear-gradient(to top,var(--bg) 28px,transparent);pointer-events:none}
+:host([data-mobile-layout]) a[href],:host([data-mobile-layout]) summary:not(._),:host([data-mobile-layout]) [role=button]:not(_),:host([data-mobile-layout]) [tabindex="0"]:not(_){scroll-margin-bottom:calc(var(--mobile-bar-height,72px) + 20px)}
+/* Shopping list and meal plan on phones: the first item and the next meals come into view without scrolling.
+   Everything stays one tap away, only rows are shared and doubled headings are left out. */
+@media(max-width:600px){
+ :host main .hp-entry.shopping-tools:not(#x#y#z){gap:6px;margin-bottom:8px}
+ :host main .hp-entry.shopping-tools>button:not(#x#y#z#w){flex-direction:row;justify-content:center!important;align-content:center!important;gap:6px;min-height:46px;padding:4px 6px!important;font-size:12.5px;line-height:1.2;text-align:start}
+ :host main .hp-entry.shopping-tools>button:not(#x#y#z#w) svg{width:20px;height:20px}
+ :host main .hp-entry.shopping-tools>button:not(#x#y#z#w)>span{flex:0 1 auto;min-width:0}
+ :host main.kitchen-shopping-page .shopping-workflow-toolbar:not(#x#y){margin-bottom:10px}
+ :host main.kitchen-shopping-page .shopping-workspace-main:not(#x#y){gap:10px}
+ :host main.kitchen-shopping-page .shopping-quick .shopping-field-label:not(#x#y){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ :host main.kitchen-shopping-page .shopping-quick .shopping-add-line input:not(#x#y){margin-top:0}
+ :host main.kitchen-shopping-page .shopping-list-content:not(#x#y){grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px}
+ :host main.kitchen-shopping-page .shopping-list-content>:not(h2,.shopping-counts){grid-column:1/-1;min-width:0}
+ :host main.kitchen-shopping-page .shopping-list-content>h2:not(#x#y){margin:0;white-space:nowrap}
+ :host main.kitchen-shopping-page:not(.experience-shopping-focus) .shopping-list-content>.shopping-counts:not(#x#y){justify-self:end;display:flex!important;width:auto;max-width:100%;margin:0!important;padding:0;border:0;background:none}
+ :host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section:not(#x#y){min-height:32px;padding:0 0 0 10px;gap:6px;border:0}
+ :host main.kitchen-shopping-page .shopping-list-content>.shopping-counts>section:not(#x#y#a#b#c#d#e#f#g):last-child{display:none!important}
+ :host main.kitchen-shopping-page .market-head:not(#x#y#z){min-height:48px;padding-block:4px;margin-bottom:0}
+ :host main.kitchen-shopping-page .market-category:not(#x#y){margin-top:6px}
+ :host main .meal-list .meal-day .meal-entry:not(:has(>.meal-actions>:nth-child(2)))>.meal-actions:not(#x#y#z#w){grid-row:1;grid-column:1/-1;align-self:end;justify-self:end;width:auto;padding:0 4px 2px 0;position:relative}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child):not(#x#y#z)>.week-meal-picture{grid-column:1;grid-row:1}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child):has(>.week-meal-picture)>.meal-entry-main:not(#x#y#z){grid-column:2;grid-row:1}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child):not(#x#y#z)>.meal-options{grid-column:-2/-1;grid-row:1}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child)>.meal-entry-main:not(#x#y#z){min-height:100px}
+ :host main .meal-list .meal-day .meal-entry:has(>.meal-actions>:only-child) .meal-people:not(#x#y){max-width:calc(100% - 52px)}
+}
+@media(max-width:360px){
+ :host main.kitchen-shopping-page .shopping-category-group .shopping-row:not(#x#y#z#w)>.market-grip{display:none!important}
+ :host main.kitchen-shopping-page .shopping-list-content>h2:not(#x#y){font-size:16px}
+ :host main .hp-entry.shopping-tools>button:not(#x#y#z#w){font-size:12px;gap:4px;padding:4px!important}
+ :host main .meal-list .meal-people-part>span:not(.person-stack):not(#x#y){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :host main :is(.meal-week,.week-controls,.calendar-header,.calendar-week-picker) h2:not(#x#y#z){font-size:17px;white-space:nowrap}
+ :host main .meal-week .meal-view-tools:not(#x#y#z){display:flex;flex-wrap:wrap;gap:6px}
+ :host main .meal-week .meal-view-tools>button:not(#x#y#z#w){flex:1 1 auto;justify-content:center;padding:0 8px;white-space:nowrap;font-size:13px}
+}
+/* One filled button per page: here it is "Start shopping". Adding becomes the main action as soon as something is typed. */
+:host main.kitchen-shopping-page:not(.experience-shopping-focus) .shopping-quick:not([data-editing]) .shopping-add-line:has(input:placeholder-shown)>button.active:not(#x#y#z#w#a#b#c){background:var(--accent-soft)!important;color:var(--accentink,var(--accent))!important;border-color:transparent!important;box-shadow:none!important}
+/* The whole left end of a row ticks the item, not only the small box. */
+:host main.kitchen-shopping-page .shopping-row:not(#x#y)>.taskcheck{min-height:44px;margin-inline-start:-10px;padding-inline-start:10px}
+/* Long shopping lists: rows away from the screen cost nothing until they come close. An open menu may reach over its row. */
+:host main[data-long-list] .shopping-category-group .shopping-row:not(:has(details[open])):not(.market-moving){content-visibility:auto;contain-intrinsic-height:auto 46px}
+:host main[data-long-list].experience-shopping-focus .shopping-category-group .shopping-row:not(.market-moving){contain-intrinsic-height:auto 57px}
+/* More to the side: the edge that hides something fades out (scroll-hint.js). */
+:host [data-more-sideways]{--fade-start:0px;--fade-end:0px;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
+:host [data-more-sideways^=start]{--fade-start:32px}
+:host [data-more-sideways$=end]{--fade-end:32px}
+/* Dictation: the button sits inside the field, the window shows that the microphone is on. */
+:host main .dictate-field{position:relative;display:block;min-width:0}
+:host main .dictate-field>input:not(#x),:host main .dictate-field>textarea:not(#x){width:100%;padding-inline-end:52px}
+:host main .dictate-field>.dictate-mic:not(#x#y){position:absolute;inset-block-end:0;inset-inline-end:0;display:grid;place-items:center;width:44px;min-width:44px;height:100%;min-height:44px;max-height:52px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--accent)}
+:host .dictate-mic svg{width:22px;height:22px}
+:host dialog.app-dialog.dictate{width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:24px}
+:host .dictate-body{display:grid;gap:16px;justify-items:center;text-align:center}
+:host .dictate-body>*{margin:0;max-width:100%}
+:host .dictate-body>p{color:var(--muted)}
+:host .dictate-body.is-result{justify-items:stretch;text-align:start}
+:host .dictate-body.is-result>h2{text-align:center}
+:host .dictate-body .dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;justify-self:stretch}
+:host .dictate-body .dialog-actions>button{flex:1 1 128px;min-height:48px;margin:0}
+:host .dictate-orb{position:relative;display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 calc(var(--loud,0)*18px) color-mix(in srgb,var(--accent) 22%,transparent);transition:box-shadow .12s ease-out}
+:host .dictate-orb svg{width:36px;height:36px}
+:host .dictate[data-phase=listening] .dictate-orb,:host .dictate-orb.is-done{background:var(--accent);color:var(--onaccent,#fff)}
+:host .dictate[data-phase=working] .dictate-orb{animation:dictate-wait 1.2s ease-in-out infinite}
+@keyframes dictate-wait{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){:host .dictate[data-phase=working] .dictate-orb{animation:none;opacity:.7}}
+:host .dictate textarea{width:100%;box-sizing:border-box;min-height:72px;margin:0;font-size:var(--font-body)}
+:host .dictate-choices{display:grid;gap:8px}
+:host .dictate-choices>button:not(#x#y#z#w){min-height:52px;margin:0;border-color:transparent;background:var(--accent-soft);color:var(--ink);font-weight:650}
+:host .dictate-items{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+:host .dictate-items>li{padding:8px 12px;border-radius:10px;background:var(--soft)}
+:host .dictate-body>.dictate-what{color:var(--ink);font-size:var(--font-heading);font-weight:650;overflow-wrap:anywhere}
+:host .dictate-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:host .dictate-fields>label{display:grid;gap:4px;min-width:0;margin:0}
+:host .dictate-fields>label:first-child,:host .dictate-fields>label:nth-child(2),:host .dictate-fields>label:nth-child(5){grid-column:1/-1}
+:host .dictate-fields input,:host .dictate-fields select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin:0}
+:host .dictate-error{color:var(--danger)}
+:host .dictate-error:empty{display:none}
+:host .wall-editor-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:12px 20px;padding-top:max(12px,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));border-bottom:1px solid var(--line)}
 :host .wall-editor-title h2:not(#x){margin:0;font-size:20px;line-height:1.25;outline:0}
 :host .wall-editor-title small{color:var(--muted);font-size:13px}
 :host .wall-editor-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
@@ -1738,7 +2054,7 @@ export const POLISH088_CSS=String.raw`
 :host .wall-card[data-wall-widget=meals] .wall-meta{min-width:92px}
 :host .is-editing [data-wall-item]{cursor:grab;touch-action:none;position:relative;border-radius:24px}
 :host .is-editing [data-wall-item]>*{pointer-events:none}
-:host .is-editing [data-wall-item]:is([aria-pressed=true],:focus-visible):not(#x){outline:calc(3px/var(--wall-stage-scale,1)) solid var(--accent);outline-offset:calc(-3px/var(--wall-stage-scale,1))}
+:host .is-editing [data-wall-item][aria-pressed=true]:not(#x),:host .is-editing [data-wall-item]:focus-visible:not(#x){outline:calc(3px/var(--wall-stage-scale,1)) solid var(--accent);outline-offset:calc(-3px/var(--wall-stage-scale,1))}
 :host .is-editing [data-wall-item]:hover{box-shadow:0 0 0 calc(2px/var(--wall-stage-scale,1)) color-mix(in srgb,var(--accent) 45%,transparent)}
 :host .is-editing .is-dragged:not(#x){cursor:grabbing;z-index:5;opacity:.9;pointer-events:none;box-shadow:0 18px 48px rgba(0,0,0,.24)}
 :host .is-editing .is-drop-target{outline:calc(2px/var(--wall-stage-scale,1)) dashed var(--accent);outline-offset:4px;border-radius:24px}
@@ -1755,8 +2071,8 @@ export const POLISH088_CSS=String.raw`
  :host .wall-editor-canvas{padding:12px;overflow:visible}
  :host .wall-editor .wall-stage{width:min(100%,calc(42dvh*var(--wall-stage-ratio,1.6)))}
  :host .wall-editor-canvas .wall-editor-help{display:none}
- :host .wall-editor-panel{border-left:0;border-top:1px solid var(--line);padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
- :host .wall-editor-head{padding:12px 16px}
+ :host .wall-editor-panel{border-left:0;border-top:1px solid var(--line);padding:16px;padding-bottom:max(16px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+ :host .wall-editor-head{padding:max(12px,calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 8px)) 16px 12px}
  :host .wall-editor-title{flex:1 1 0;min-width:0}
  :host .wall-editor-tools{order:3;flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto}
 }
@@ -1800,7 +2116,7 @@ export const POLISH088_CSS=String.raw`
  :host main .shopping-row .focused-row-actions:not([open])>.focused-row-menu:not(#x#y){display:none}
 }
 @media(max-width:359px){
- :host main.kitchen-shopping-page .shopping-category-group .shopping-row :is([data-action=shopping-edit],[data-action=shopping-delete],.market-grip):not(#x#y#z#w){width:36px;min-width:36px;padding:4px 0}
+ :host main.kitchen-shopping-page .shopping-category-group .shopping-row [data-action=shopping-edit]:not(#x#y#z#w),:host main.kitchen-shopping-page .shopping-category-group .shopping-row [data-action=shopping-delete]:not(#x#y#z#w){width:44px;min-width:44px;padding:4px 0}
  :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x#y#z){padding-inline:16px}
  :host main .shopping-workflow-toolbar>.experience-shopping-mode svg{display:none}
  :host main .hp-entry.shopping-tools>button:not(#x#y#z){padding-inline:2px;font-size:var(--fs-caption,12px)}
@@ -1810,7 +2126,7 @@ export const POLISH088_CSS=String.raw`
 :host .mobile-dock button>span:not(#x#y#z){font-size:12px;letter-spacing:-.015em}
 /* On very narrow phones long words such as Boodschappen stay on one line. */
 @media(max-width:359px){:host .mobile-dock:not(#x#y#z){grid-template-columns:repeat(var(--mobile-columns,5),minmax(max-content,1fr));padding-inline:4px}:host .mobile-dock button svg:not(#x#y#z){padding-inline:11px}:host .mobile-dock button:not(#x#y#z){padding-inline:1px}:host .mobile-dock button>span:not(#x#y#z){font-size:11px;letter-spacing:-.02em;white-space:nowrap}}
-:host main :is(.experience-today-counts small,.metrics section>b>span,.mini-days>span,.calendar-date>span,.calendar-label-short):not(#x#y#z){font-size:12px}
+:host main :is(.experience-today-counts small):not(_):not(_):not(#x#y#z),:host main :is(.metrics section>b>span):not(#x#y#z),:host main :is(.mini-days>span):not(_):not(_):not(#x#y#z),:host main :is(.calendar-date>span):not(_):not(_):not(#x#y#z),:host main .calendar-label-short:not(_):not(_):not(_):not(#x#y#z){font-size:12px}
 
 /* Calendar views use the same segmented switch as everywhere else. */
 :host main .calendar .calendar-view-toolbar>.calendar-event-views:not(#x#y#z){background:var(--tonal);border-radius:16px;padding:4px;gap:4px!important}
@@ -1820,11 +2136,10 @@ export const POLISH088_CSS=String.raw`
 :host main .calendar .calendar-view-toolbar>.calendar-event-filter:not([open])>summary:not(#x#y#z){border-radius:999px!important;padding-inline:14px!important}
 
 /* Closed disclosures are exactly one row high, without a leftover gap below the title. */
-:host main :is(.smart-week-outlook,.shopping-budget,.bank-rules,.kitchen-week-rules,.kitchen-recipe-filters):not([open]):not(#x#y){display:block;padding-block:0}
-:host main .pageintro :is(.studio-customize,.wall-launch):not(#x#y#z){font-size:var(--fs-body);font-weight:600}
+:host main .smart-week-outlook:not([open]):not(#x#y),:host main .shopping-budget:not([open]):not(#x#y),:host main .bank-rules:not([open]):not(#x#y),:host main .kitchen-week-rules:not([open]):not(#x#y),:host main .kitchen-recipe-filters:not([open]):not(#x#y){display:block;padding-block:0}
+:host main .pageintro .studio-customize:not(#x#y#z),:host main .pageintro .wall-launch:not(#x#y#z){font-size:var(--fs-body);font-weight:600}
 /* In shopping mode the message sits above the add form instead of covering it. */
-@media(max-width:899px){:host main.experience-shopping-focus~.notice:not(#x#y),:host main.experience-shopping-focus .notice:not(#x#y){bottom:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 116px)!important}}
-:host main .vehicle-sm>summary:not(#x#y){min-height:44px;display:flex;align-items:center}
+@media(max-width:899px){:host main.experience-shopping-focus~.notice:not(#x#y),:host main.experience-shopping-focus .notice:not(#x#y){bottom:calc(var(--mobile-bar-height,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 116px)!important}}
 
 /* Calendar: one switcher, one date header, one kind of row in every view. */
 :host main .calendar .calendar-view-toolbar:not(#x#y#z){display:flex!important;justify-content:space-between!important;flex-wrap:wrap!important}
@@ -1854,7 +2169,7 @@ export const POLISH088_CSS=String.raw`
 :host main .calendar .calendar-plan-day>.calendar-plan-event strong:not(#x#y){font-weight:600}
 :host main .calendar .calendar-plan-day>.month-more:not(#x#y){min-height:28px;padding:0 8px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--accent);font-size:12px;font-weight:600}
 /* Events and tasks look the same in the week, the list, the day details and per person. */
-:host main .calendar :is(.month-agenda>.calendar-plan-event,.calendar-plan-person>.calendar-plan-event,.calendar-plan-import-row>.calendar-plan-event,.month-task,.calendar-event-list-row,.calendar-task-list-row):not(#x#y){display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 12px;align-items:start;min-height:44px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);text-align:start;box-shadow:none}
+:host main .calendar :is(.month-agenda>.calendar-plan-event):not(#x#y),:host main .calendar :is(.calendar-plan-person>.calendar-plan-event):not(#x#y),:host main .calendar :is(.calendar-plan-import-row>.calendar-plan-event):not(#x#y),:host main .calendar .month-task:not(._):not(#x#y),:host main .calendar .calendar-event-list-row:not(._):not(#x#y),:host main .calendar .calendar-task-list-row:not(._):not(#x#y){display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 12px;align-items:start;min-height:44px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);text-align:start;box-shadow:none}
 :host main .calendar :is(.month-agenda,.calendar-plan-person,.calendar-plan-import-row)>.calendar-plan-event>:not(:first-child):not(#x#y){grid-column:2}
 :host main .calendar :is(.calendar-plan-event,.month-task,.calendar-event-list-row,.calendar-task-list-row) strong:not(#x#y){font-weight:600;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 :host main .calendar .calendar-plan-day>.calendar-plan-event strong:not(#x#y){font-size:13px;line-height:1.3}
@@ -1867,8 +2182,8 @@ export const POLISH088_CSS=String.raw`
 :host main .calendar .month-agenda:not(#x#y){gap:6px;margin-top:8px;padding-top:16px}
 :host main .calendar .month-agenda-heading:not(#x#y){border:0;padding:0;margin:0 0 2px}
 :host main .calendar .calendar-plan-person:not(#x#y){border-radius:16px;padding:14px}
-:host main .calendar :is(.calendar-plan-availability,.calendar-plan-transport,.calendar-plan-import):not(#x#y){border-radius:16px;padding:16px;gap:12px}
-:host main .calendar :is(.calendar-plan-availability,.calendar-plan-transport,.calendar-plan-import)>:is(h3,p):not(#x#y){margin:0}
+:host main .calendar .calendar-plan-availability:not(#x#y),:host main .calendar .calendar-plan-transport:not(#x#y),:host main .calendar .calendar-plan-import:not(#x#y){border-radius:16px;padding:16px;gap:12px}
+:host main .calendar :is(.calendar-plan-availability,.calendar-plan-transport,.calendar-plan-import)>h3:not(#x#y),:host main .calendar :is(.calendar-plan-availability,.calendar-plan-transport,.calendar-plan-import)>p:not(#x#y){margin:0}
 :host main .calendar :is(.calendar-plan-availability,.calendar-plan-transport)>p:not(#x#y){font-size:15px;color:var(--muted)}
 :host main .calendar .calendar-plan-availability>.calendar-planner-actions:not(#x#y){display:flex;flex-wrap:wrap;gap:4px 16px}
 :host main .calendar .calendar-plan-availability .calendar-planner-actions>label:has(select):not(#x#y){flex:1 1 100%;max-width:240px}
@@ -1879,14 +2194,14 @@ export const POLISH088_CSS=String.raw`
  :host main .calendar .calendar-plan-day:not(#x#y){padding:3px 0}
 }
 /* One three-dot menu everywhere: same trigger, same surface, same rows. Behaviour lives in menu-ui.js. */
-:host :is(header,main,dialog) :is(.calendar-more-menu,.recipe-tools,.row-more,.focused-row-actions):not(#x#y){position:relative;flex:none;width:auto;margin:0;padding:0;border:0;background:none}
+:host :is(header,main,dialog) .calendar-more-menu:not(#x#y),:host :is(header,main,dialog) .recipe-tools:not(#x#y),:host :is(header,main,dialog) .row-more:not(#x#y),:host :is(header,main,dialog) .focused-row-actions:not(#x#y){position:relative;flex:none;width:auto;margin:0;padding:0;border:0;background:none}
 :host main .shopping-row .focused-row-actions[open]:not(#x#y){display:block}
-:host :is(header,main,dialog) :is(.header-more-menu,.calendar-more-list,.task-options>.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list):not(#x#y#z){position:absolute;inset-inline:auto 0;top:calc(100% + 6px);bottom:auto;z-index:40;display:grid;gap:0;box-sizing:border-box;width:max-content;min-width:220px;max-width:min(320px,calc(100vw - 32px));max-height:min(480px,calc(100dvh - 150px));margin:0;padding:6px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.14)}
-:host details:not([open])>:is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list):not(#x#y#z){display:none}
-:host .ah-menu-up>:is(.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list):not(#x#y#z#w){top:auto;bottom:calc(100% + 6px)}
-:host .ah-menu-start>:is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list):not(#x#y#z#w){inset-inline:0 auto}
-:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(button,a):not(#x#y#z#w){display:flex!important;align-items:center;justify-content:flex-start;gap:10px;box-sizing:border-box;width:100%!important;min-width:0;height:auto!important;min-height:44px;margin:0;padding:8px 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none;color:var(--ink);font-size:var(--fs-body,15px);font-weight:500;line-height:1.3;text-align:start;text-decoration:none;white-space:normal}
-:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(button,a):hover:not(#x#y#z#w){background:var(--tonal)!important}
+:host :is(header,main,dialog) .header-more-menu:not(._):not(#x#y#z),:host :is(header,main,dialog) .calendar-more-list:not(._):not(#x#y#z),:host :is(header,main,dialog) :is(.task-options>.task-menu):not(#x#y#z),:host :is(header,main,dialog) .recipe-tools-menu:not(._):not(#x#y#z),:host :is(header,main,dialog) .focused-row-menu:not(._):not(#x#y#z),:host :is(header,main,dialog) .row-more-list:not(._):not(#x#y#z){position:absolute;inset-inline:auto 0;top:calc(100% + 6px);bottom:auto;z-index:40;display:grid;gap:0;box-sizing:border-box;width:max-content;min-width:220px;max-width:min(320px,calc(100vw - 32px));max-height:min(480px,calc(100dvh - 150px));margin:0;padding:6px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.14)}
+:host details:not([open])>.header-more-menu:not(#x#y#z),:host details:not([open])>.calendar-more-list:not(#x#y#z),:host details:not([open])>.task-menu:not(#x#y#z),:host details:not([open])>.recipe-tools-menu:not(#x#y#z),:host details:not([open])>.focused-row-menu:not(#x#y#z),:host details:not([open])>.row-more-list:not(#x#y#z){display:none}
+:host .ah-menu-up>.calendar-more-list:not(#x#y#z#w),:host .ah-menu-up>.task-menu:not(#x#y#z#w),:host .ah-menu-up>.recipe-tools-menu:not(#x#y#z#w),:host .ah-menu-up>.focused-row-menu:not(#x#y#z#w),:host .ah-menu-up>.row-more-list:not(#x#y#z#w){top:auto;bottom:calc(100% + 6px)}
+:host .ah-menu-start>.header-more-menu:not(#x#y#z#w),:host .ah-menu-start>.calendar-more-list:not(#x#y#z#w),:host .ah-menu-start>.task-menu:not(#x#y#z#w),:host .ah-menu-start>.recipe-tools-menu:not(#x#y#z#w),:host .ah-menu-start>.focused-row-menu:not(#x#y#z#w),:host .ah-menu-start>.row-more-list:not(#x#y#z#w){inset-inline:0 auto}
+:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>button:not(#x#y#z#w),:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>a:not(#x#y#z#w){display:flex!important;align-items:center;justify-content:flex-start;gap:10px;box-sizing:border-box;width:100%!important;min-width:0;height:auto!important;min-height:44px;margin:0;padding:8px 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none;color:var(--ink);font-size:var(--fs-body,15px);font-weight:500;line-height:1.3;text-align:start;text-decoration:none;white-space:normal}
+:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>button:hover:not(#x#y#z#w),:host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>a:hover:not(#x#y#z#w){background:var(--tonal)!important}
 :host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(button,a)>svg:not(#x#y#z){flex:none;width:20px;height:20px;margin:0;color:var(--muted)}
 :host :is(.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(.danger,.danger-button,.meal-delete,[data-action$="-delete"],[data-menu-danger]):not(#x#y#z#w){color:var(--danger)}
 :host :is(.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list)>:is(.danger,.danger-button,.meal-delete,[data-action$="-delete"],[data-menu-danger])>svg:not(#x#y#z#w){color:inherit}
@@ -1899,7 +2214,7 @@ export const POLISH088_CSS=String.raw`
 :host :is(main,dialog) :is(.recipe-tools,.row-more)>summary:not(#x#y#z){box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;border:4px solid transparent!important;border-radius:999px;background:transparent;background-clip:padding-box!important;color:var(--muted);font-size:0;list-style:none;cursor:pointer}
 :host :is(main,dialog) .row-more>summary:not(#x#y#z){display:block;background:radial-gradient(circle,currentColor 1.8px,transparent 2.3px) calc(50% - 7px) 50%/6px 6px no-repeat,radial-gradient(circle,currentColor 1.8px,transparent 2.3px) 50% 50%/6px 6px no-repeat,radial-gradient(circle,currentColor 1.8px,transparent 2.3px) calc(50% + 7px) 50%/6px 6px no-repeat!important}
 :host :is(main,dialog) :is(.recipe-tools,.row-more)>summary::-webkit-details-marker{display:none}
-:host :is(main,dialog) :is(.recipe-tools,.row-more)>summary:is(:hover,:active):not(#x#y#z),:host :is(main,dialog) :is(.recipe-tools,.row-more)[open]>summary:not(#x#y#z){color:var(--ink);background-color:var(--tonal)!important;background-clip:padding-box!important}
+:host :is(main,dialog) :is(.recipe-tools,.row-more)>summary:hover:not(#x#y#z),:host :is(main,dialog) :is(.recipe-tools,.row-more)>summary:active:not(#x#y#z),:host :is(main,dialog) :is(.recipe-tools,.row-more)[open]>summary:not(#x#y#z){color:var(--ink);background-color:var(--tonal)!important;background-clip:padding-box!important}
 :host main .shopping-row .focused-row-menu>button:not(#x#y#z#w){font-size:var(--fs-body,15px)}
 /* One page head everywhere (page-head.js): title and gear in the first line, actions behind the title or, on phones, below it. */
 :host main .pageintro:not(.settings-pageintro,.calendar-pageintro,.custom-page-hero,.private-focus-intro,[data-season-stage]):not(#x#y){display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 10px;min-height:44px;padding:8px 4px 4px!important}
@@ -1910,22 +2225,22 @@ export const POLISH088_CSS=String.raw`
 :host main .pageintro:has(>.page-actions)>:first-child:not(#x#y),:host main .pageintro:not(.settings-pageintro,.calendar-pageintro,.custom-page-hero):has(>.page-studio-actions)>:first-child:not(#x#y){flex:1 1 0;min-width:min-content;order:0}
 :host main .pageintro>.page-actions:not(#x#y){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;order:1;flex:0 1 auto;min-width:0;max-width:100%;margin:0}
 :host main .pageintro:not(.calendar-pageintro)>.page-studio-actions:not(#x#y){order:2;margin:0;align-self:center}
-:host main .page-actions :is(.head,.task-workspace-actions,.org-actions,.hp-entry):not(#x#y){display:contents}
+:host main .page-actions .head:not(#x#y),:host main .page-actions .task-workspace-actions:not(#x#y),:host main .page-actions .org-actions:not(#x#y),:host main .page-actions .hp-entry:not(#x#y){display:contents}
 :host main .page-actions button:not(#x#y#z){order:1;flex:0 1 auto;width:auto!important;min-width:0;min-height:44px!important;margin:0;padding:8px 16px!important;border-radius:999px!important;font-size:14px;font-weight:600;line-height:1.25;white-space:normal}
 :host main .page-actions button:not(.active,.primary):not(#x#y#z){background:var(--surface)!important;border:1px solid var(--btn-line)!important;color:var(--ink)}
-:host main .page-actions button:is(.active,.primary):not(#x#y#z){order:2}
+:host main .page-actions button.active:not(#x#y#z),:host main .page-actions button.primary:not(#x#y#z){order:2}
 :host main .page-actions+*:not(#x#y){margin-block-start:0}
 :host main>.pageintro+section.segmented:not(#x#y){margin:0 0 12px}
 @media(max-width:760px){
  :host main .pageintro>.page-actions:not(#x#y){order:3;flex:1 1 100%;justify-content:flex-start}
  :host main .pageintro>.page-actions:not(#x#y){gap:8px 6px}
  :host main .page-actions button:not(#x#y#z){padding-inline:10px!important;font-size:13px}
- :host main .page-actions button:is(.active,.primary):not(#x#y#z){margin-inline-start:auto;padding-inline:14px!important}
+ :host main .page-actions button.active:not(#x#y#z),:host main .page-actions button.primary:not(#x#y#z){margin-inline-start:auto;padding-inline:14px!important}
 }
 /* The recipe library: import and templates are two quiet lines, the new recipe sits in the page head. */
 :host main .recipe-library-actions:not(#x#y){display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-:host main .recipe-library-actions>:is(.recipe-import-card,.kitchen-starters):not(#x#y){margin:0;padding:0;border:0;border-radius:0;background:none}
-:host main .recipe-library-actions>:is(.recipe-import-card,.kitchen-starters)+:is(.recipe-import-card,.kitchen-starters):not(#x#y){border-top:1px solid var(--line)}
+:host main .recipe-library-actions>.recipe-import-card:not(#x#y),:host main .recipe-library-actions>.kitchen-starters:not(#x#y){margin:0;padding:0;border:0;border-radius:0;background:none}
+:host main .recipe-library-actions>:is(.recipe-import-card,.kitchen-starters)+.recipe-import-card:not(#x#y),:host main .recipe-library-actions>:is(.recipe-import-card,.kitchen-starters)+.kitchen-starters:not(#x#y){border-top:1px solid var(--line)}
 :host main .recipe-library-actions>.recipe-import-card>summary:not(#x#y#z){justify-content:flex-start;border:0!important;background:none!important;padding-inline:0}
 /* Lists with a row menu: everyday action first, the dots at the end of the same line. */
 :host main .has-row-menu:not(#x#y){display:flex!important;flex-flow:row wrap;align-items:center;gap:8px;width:100%}
@@ -1936,11 +2251,11 @@ export const POLISH088_CSS=String.raw`
 @media(min-width:761px){:host main .catalog-row>.has-row-menu:not(#x#y){width:auto;flex:none;flex-wrap:nowrap;margin-inline-start:auto}}
 :host :is(main,dialog) .row-more>summary::before,:host :is(main,dialog) .row-more>summary::after{content:none!important;display:none!important}
 /* Two kinds of disclosure: a card of its own on the page, a quiet box inside a card. Closed, both are exactly one row high. */
-:host main>:is(.shared-family-plan,.org-family-timers,.experience-disclosure,.shopping-budget):not(#x#y){margin:0 0 12px;padding:0 16px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+:host main>.shared-family-plan:not(#x#y),:host main>.org-family-timers:not(#x#y),:host main>.experience-disclosure:not(#x#y),:host main>.shopping-budget:not(#x#y){margin:0 0 12px;padding:0 16px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 :host main>:is(.shared-family-plan,.org-family-timers,.experience-disclosure,.shopping-budget)>summary:not(#x#y){display:flex;align-items:center;gap:8px;min-height:52px;padding:0;font-size:16px;font-weight:600}
-:host main>:is(.shared-family-plan,.org-family-timers,.experience-disclosure,.shopping-budget)[open]:not(#x#y){padding-bottom:16px}
-:host main section :is(.smart-stock-review,.points-help,.kitchen-starters,.pantry-advanced,.private-management):not(#x#y){margin:12px 0;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:none}
-:host main section :is(.smart-stock-review,.points-help,.kitchen-starters,.pantry-advanced,.private-management)[open]:not(#x#y){padding-bottom:12px}
+:host main>.shared-family-plan[open]:not(#x#y),:host main>.org-family-timers[open]:not(#x#y),:host main>.experience-disclosure[open]:not(#x#y),:host main>.shopping-budget[open]:not(#x#y){padding-bottom:16px}
+:host main section .smart-stock-review:not(#x#y),:host main section .points-help:not(#x#y),:host main section .kitchen-starters:not(#x#y),:host main section .pantry-advanced:not(#x#y),:host main section .private-management:not(#x#y){margin:12px 0;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:none}
+:host main section .smart-stock-review[open]:not(#x#y),:host main section .points-help[open]:not(#x#y),:host main section .kitchen-starters[open]:not(#x#y),:host main section .pantry-advanced[open]:not(#x#y),:host main section .private-management[open]:not(#x#y){padding-bottom:12px}
 :host main section :is(.smart-stock-review,.points-help,.kitchen-starters,.pantry-advanced,.private-management)>summary:not(#x#y){display:flex;align-items:center;gap:8px;min-height:44px;padding:0;font-size:var(--fs-label,13px);font-weight:600}
 :host main section .recipe-library-actions+.kitchen-starters:not(#x#y){margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0}
 :host main .recipe-library-actions>.recipe-import-card>summary>svg:not(#x#y){width:18px;height:18px;color:var(--accent)}
@@ -1983,16 +2298,16 @@ export const POLISH088_CSS=String.raw`
 :host main .settings-search input:not(#x#y){width:100%;box-sizing:border-box;min-height:48px;font-size:16px}
 :host main .settings-search p:not(#x#y){margin:0;color:var(--muted)}
 :host main .settings-results{display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-control,12px);background:var(--surface)}
-:host main :is(.settings-results,.settings-result,.settings-search p)[hidden]:not(#x#y){display:none}
+:host main .settings-results:not(_)[hidden]:not(#x#y),:host main .settings-result:not(_)[hidden]:not(#x#y),:host main :is(.settings-search p)[hidden]:not(#x#y){display:none}
 :host main .settings-result:not(#x#y){display:grid;gap:2px;justify-items:start;text-align:start;min-height:48px;padding:8px 12px;border:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--ink)}
-:host main .settings-result:is(:hover,:focus-visible):not(#x#y){background:var(--bg)}
+:host main .settings-result:hover:not(#x#y),:host main .settings-result:focus-visible:not(#x#y){background:var(--bg)}
 :host main .settings-result small{color:var(--muted);font-size:13px;font-weight:400}
 :host main .settings-part:not(#x#y){border:1px solid var(--line);border-radius:var(--radius-control,12px);padding:0 12px;min-width:0;margin-block:8px;gap:0}
 :host main .settings-part[open]:not(#x#y){padding-bottom:12px}
 :host main .settings-part>summary:not(#x#y){min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 :host main .settings-part>div:not(#x#y){display:grid;gap:12px;min-width:0}
 :host main .settings-times{margin-top:16px}
-:host main :is(.settings-times h3,.wall-part-title,[data-sources] h3):not(#x#y){margin:16px 0 4px;font-size:16px}
+:host main :is(.settings-times h3):not(#x#y),:host main .wall-part-title:not(_):not(#x#y),:host main :is([data-sources] h3):not(#x#y){margin:16px 0 4px;font-size:16px}
 :host main [data-settings-jump]:not(#x#y){margin-bottom:12px}
 :host main .is-found:not(#x#y){outline:3px solid var(--accent);outline-offset:4px;border-radius:12px}
 /* Wall display as a calendar. Colour always comes with a name or a tick. */
@@ -2033,8 +2348,8 @@ export const POLISH088_CSS=String.raw`
 :host .wall-cal-line>*{padding:8px;min-width:0}
 :host .wall-cal-line>:first-child{position:sticky;left:0;background:var(--surface);z-index:1;flex-wrap:wrap;align-content:start;overflow-wrap:anywhere}
 :host .wall-cal-slot{display:grid;gap:6px;align-content:start;border-inline-start:1px solid var(--line)}
-:host :is(.wall-cal-slot,.wall-cal-column).is-today{background:color-mix(in srgb,var(--accent) 6%,transparent)}
-:host :is(.wall-cal-heads,.wall-cal-whole,.wall-cal-hours){display:grid;grid-template-columns:64px repeat(var(--wall-columns-count),minmax(104px,1fr));min-width:calc(64px + var(--wall-columns-count) * 104px);gap:0}
+:host .wall-cal-slot.is-today,:host .wall-cal-column.is-today{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+:host .wall-cal-heads,:host .wall-cal-whole,:host .wall-cal-hours{display:grid;grid-template-columns:64px repeat(var(--wall-columns-count),minmax(104px,1fr));min-width:calc(64px + var(--wall-columns-count) * 104px);gap:0}
 :host .wall-cal-heads{position:sticky;top:0;z-index:3;background:var(--surface);padding-bottom:8px}
 :host :is(.wall-cal-heads,.wall-cal-whole)>*{padding-inline:6px;min-width:0}
 :host .wall-cal-whole{padding-bottom:8px;max-height:26vh;flex:none;overflow-y:auto}
@@ -2050,6 +2365,14 @@ export const POLISH088_CSS=String.raw`
 :host .wall-cal-column>.wall-cal-event{position:absolute;box-sizing:border-box;border:2px solid var(--surface);border-radius:10px;padding:2px 8px}
 :host .wall-cal-now{position:absolute;inset-inline:0;height:2px;background:var(--accent);z-index:1}
 :host .wall-cal-month{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));grid-template-rows:max-content repeat(var(--wall-weeks),minmax(64px,1fr));gap:4px}
+:host .wall-calendar{--bar:26px;--bar-gap:4px}
+:host .wall-cal-space{display:block;block-size:calc(var(--bars)*(var(--bar) + var(--bar-gap)) - var(--bar-gap))}
+:host .wall-calendar .wall-cal-bar-event:not(#x#y){position:relative;z-index:1;align-self:start;pointer-events:none;box-sizing:border-box;flex-wrap:nowrap;align-items:center;align-content:center;block-size:var(--bar);padding:0 8px;margin:calc(var(--bar-top,0px) + var(--lane)*(var(--bar) + var(--bar-gap))) 6px 0;white-space:nowrap}
+:host .wall-calendar .wall-cal-bar-event .wall-cal-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:host .wall-calendar .wall-cal-bar-event.goes-on:not(#x#y){margin-inline-end:0;border-start-end-radius:0;border-end-end-radius:0}
+:host .wall-calendar .wall-cal-bar-event.came-before:not(#x#y){margin-inline-start:0;border-start-start-radius:0;border-end-start-radius:0}
+:host .wall-cal-month{--bar:21px;--bar-gap:3px;--bar-top:34px}
+:host .wall-cal-line{--bar-top:8px}
 :host .wall-cal-weekday{color:var(--muted);font-size:14px;font-weight:600;padding:0 8px}
 :host .wall-cal-cell:not(#x#y){display:grid;grid-auto-rows:max-content;gap:3px;align-content:start;justify-items:stretch;min-width:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:transparent;box-shadow:none;color:var(--ink);overflow:hidden;text-align:start;font-weight:400}
 :host .wall-cal-cell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
@@ -2058,8 +2381,12 @@ export const POLISH088_CSS=String.raw`
 :host .wall-cal-cell .wall-cal-event{flex-wrap:nowrap;padding:1px 6px;font-size:13px}
 :host .wall-cal-cell .wall-cal-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
 :host .wall-calendar .segmented:not(#x#y),:host .wall-calendar .segmented button:not(#x#y){border-radius:999px}
+:host([data-look=new]) .wall-calendar .segmented:not(#x#y#z),:host([data-look=new]) .wall-calendar button:not(#x#y#z):not(.wall-cal-event,.wall-cal-cell){border-radius:12px}
+:host([data-look=new]) .wall-calendar .segmented button:not(#x#y#z#w){border-radius:10px}
+/* Upright tablets have narrow days. The tick goes above the text, so words keep their width. */
+@media(max-width:1000px){:host .wall-calendar .wall-cal-event.is-task:not(#x){flex-direction:column;gap:2px;padding:4px 5px}:host .wall-calendar .wall-cal-event.is-task .wall-cal-name{max-width:100%}}
 :host .wall-cal-more{white-space:nowrap;font-size:13px;color:var(--muted)}
-@media(max-width:560px){:host .wall-cal-cell .wall-cal-event{block-size:8px;padding:0;background:var(--wall-event)}:host .wall-cal-cell .wall-cal-name,:host .wall-cal-more{display:none}:host .wall-calendar{padding:12px}}
+@media(max-width:560px){:host .wall-cal-month{--bar:8px}:host .wall-cal-month>.wall-cal-bar-event>*{display:none}:host .wall-calendar .wall-cal-month>.wall-cal-bar-event:not(#x#y){background:var(--wall-event)}:host .wall-cal-cell .wall-cal-event{block-size:8px;padding:0;background:var(--wall-event)}:host .wall-cal-cell .wall-cal-name,:host .wall-cal-more{display:none}:host .wall-calendar{padding:12px}}
 /* Hidden appointments */
 :host main .calendar-hidden-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:8px;border-top:1px solid var(--line)}
 :host main .calendar-hidden-row>div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
@@ -2067,16 +2394,19 @@ export const POLISH088_CSS=String.raw`
 :host .calendar-hidden-mark:not(#x#y){font-weight:600}
 /* One distance between a label and its field: 6 px, whatever the label box is. */
 :host label:not(.checkline):has(>:is(select,textarea,input:not([type=checkbox],[type=radio],[type=hidden]))):not(#x#y){row-gap:0}
-:host label:not(.checkline)>:is(select,textarea,input:not([type=checkbox],[type=radio],[type=hidden])):not(#x#y){margin-block:6px 0}
+:host label:not(.checkline)>select:not(._):not(#x#y),:host label:not(.checkline)>textarea:not(._):not(#x#y),:host label:not(.checkline)>input:not([type=checkbox],[type=radio],[type=hidden]):not(#x#y){margin-block:6px 0}
 :host label:not(.checkline)>:is(select,textarea,input:not([type=checkbox],[type=radio]))~small:not(#x#y){margin-top:6px}
 /* Browsers ignore the grid gap inside an open disclosure, so the distance is set on the parts. */
 :host main :is(.kitchen-week-rules,.kitchen-recipe-filters)>:not(summary)+*:not(#x#y){margin-top:12px}
-:host main :is(details,.shopping-editor)>label+:is(button,details):not(#x#y){margin-top:12px}
+:host main :is(details,.shopping-editor)>label+button:not(#x#y),:host main :is(details,.shopping-editor)>label+details:not(#x#y){margin-top:12px}
 :host main label:has(select)+small:not(#x#y){display:block;margin-top:6px}
 :host .wall-editor-panel>section:not(#x#y){display:grid;gap:16px}
 :host .wall-editor-panel>section>*:not(#x#y){margin-block:0}
 :host .wall-editor-panel>section>:not(:first-child):is(h3):not(#x#y){margin-top:12px}
 :host main .calendar-planner-editor>h3:not(#x#y){margin-bottom:12px}
+:host main .calendar-planner-editor:not(#x#y){padding:16px;border-radius:14px;gap:12px;scroll-margin-top:84px}
+:host main .calendar-composer:not(#x){margin:0 0 24px}
+:host main .calendar-planner-editor>.calendar-planner-note:not(#x){margin:0;color:var(--muted);line-height:1.45}
 :host main .calendar-planner-actions:not(#x#y){gap:8px}
 :host main .calendar-visibility [data-calendar-hide-save]:not(#x#y){justify-self:start;width:auto}
 :host main .family-quick-actions:not(#x#y){display:flex!important;flex-wrap:wrap;gap:8px}
@@ -2086,10 +2416,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:430px){:host main .appearance-options:not(#x#y){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:360px){
  :host main .insight-row:not(#x#y){grid-template-columns:minmax(0,1fr);gap:4px}
- :host main .insight-row>:is(small,progress):not(#x#y){grid-column:auto;grid-row:auto;text-align:start}
- :host main .task:has(>.claim-button):not(#x#y){flex-wrap:wrap}
- :host main .task:has(>.claim-button)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
- :host main .task>.claim-button:not(#x#y){margin-inline-start:32px}
+ :host main .insight-row>small:not(#x#y),:host main .insight-row>progress:not(#x#y){grid-column:auto;grid-row:auto;text-align:start}
  :host main .pageintro h2:not(#x#y){font-size:21px;overflow-wrap:normal}
  :host main .private-actions>button:not(#x#y){hyphens:auto;padding-inline:8px}
  :host main .calendar-filter-actions>button:not(#x#y){padding-inline:10px;overflow-wrap:normal}
@@ -2112,8 +2439,8 @@ export const POLISH088_CSS=String.raw`
 :host .wall[data-wall-eink=true]{--soft:#fff;--tonal:#fff;--on-accent:#fff;--btn-line:#000}
 :host .wall[data-wall-eink=true] .segmented:not(#x#y){background:#fff!important;border:1px solid #000}
 :host .wall[data-wall-eink=true] .segmented>button:not(#x#y){background:#fff!important;color:#000!important;border-color:transparent!important}
-:host .wall[data-wall-eink=true] .segmented>button:is([aria-pressed=true],.active):not(#x#y){background:#000!important;color:#fff!important}
-:host .wall[data-wall-eink=true] :is(.wall-cal-event,.wall-cal-person,.wall-cal-owner,.wall-cal-now){--wall-event:#000!important}
+:host .wall[data-wall-eink=true] .segmented>button[aria-pressed=true]:not(#x#y),:host .wall[data-wall-eink=true] .segmented>button.active:not(#x#y){background:#000!important;color:#fff!important}
+:host .wall[data-wall-eink=true] .wall-cal-event,:host .wall[data-wall-eink=true] .wall-cal-person,:host .wall[data-wall-eink=true] .wall-cal-owner,:host .wall[data-wall-eink=true] .wall-cal-now{--wall-event:#000!important}
 :host .wall[data-wall-eink=true] .wall-cal-event:not(#x#y){background:#fff!important;color:#000!important;border:1px solid #000!important}
 :host .wall[data-wall-eink=true] .wall-check:not(#x#y){border-color:#000!important}
 :host .wall[data-wall-eink=true] .person-face{background:#fff;color:#000;border:1px solid #000;box-shadow:none}
@@ -2132,15 +2459,14 @@ export const POLISH088_CSS=String.raw`
 /* The week range above already names the week. Without a second title both columns start on one line. */
 :host main .meal-workspace-title:not(#x#y){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Wall settings: the same distance between all folded groups. */
-:host main .wall-settings :is(.wall-experience-editor,.settings-part):not(#x#y){margin-block:8px}
+:host main .wall-settings .wall-experience-editor:not(#x#y),:host main .wall-settings .settings-part:not(#x#y){margin-block:8px}
 :host main .wall-settings>[data-wall-profiles]:not(#x#y){padding-bottom:0;margin-bottom:0}
 /* One corner size for every card that lies directly on the page: 20 px, on phones 16 px. */
 :host main:not(#x){--page-card-radius:20px}
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
-:host main:not(.child-dashboard)>:is(section:not(.segmented),details,.ah-tour-entry):not(#x#y),
-:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
+:host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.90.5: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2148,7 +2474,7 @@ export const POLISH088_CSS=String.raw`
 :host main .organization-view>.org-grid:not(#x#y){margin-top:0}
 :host main .vehicles-view>.studio-toolbar[hidden]:not(#x#y){display:none!important}
 :host main .vehicles-view>.pageintro:not(#x#y){margin-bottom:0}
-:host main .person-editor-card :is(.member-avatar-controls,.allocation-fields):not(#x#y){margin-top:0}
+:host main .person-editor-card .member-avatar-controls:not(#x#y),:host main .person-editor-card .allocation-fields:not(#x#y){margin-top:0}
 :host main .person-editor-card label+small:not(#x#y),:host main .shopping-budget>button+small:not(#x#y){display:block;margin-top:6px}
 :host main :is(.challenge-goal,.stat-person)>progress+small:not(#x#y){display:block;margin-top:6px}
 :host main .smart-stock-review:not([open])>summary:not(#x#y){margin-bottom:0}
@@ -2177,7 +2503,7 @@ export const POLISH088_CSS=String.raw`
 :host main.workspace-main:has(>.cook-mode)>.recipe-toolbar:not(#x#y){display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;padding:0;border:0;background:none;box-shadow:none}
 :host main .cook-toolbar small{color:var(--muted);font-size:var(--fs-label,13px);font-weight:600}
 :host main .cook-mode:not(#x#y){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
-:host main .cook-mode>:is(section,details):not(#x#y){margin:0;padding:16px;border:1px solid var(--line);border-radius:var(--radius-card,16px);background:var(--surface);box-shadow:none}
+:host main .cook-mode>section:not(#x#y),:host main .cook-mode>details:not(#x#y){margin:0;padding:16px;border:1px solid var(--line);border-radius:var(--radius-card,16px);background:var(--surface);box-shadow:none}
 :host main .cook-main:not(#x#y){display:grid;gap:12px}
 :host main .cook-main>*:not(#x#y#z){margin:0}
 :host main .cook-main h2:not(#x#y){font-size:var(--fs-title,18px);line-height:1.3;text-wrap:balance}
@@ -2206,7 +2532,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:760px){
  /* Cooking needs the whole screen. The way back is the button at the top. */
  :host([data-cooking]) .mobile-dock:not(#x#y){display:none!important}
- :host main .cook-main>.cook-navigation:not(#x#y#z){position:sticky;bottom:0;z-index:2;margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface)}
+ :host main .cook-main>.cook-navigation:not(#x#y#z){position:sticky;bottom:0;z-index:2;margin:0 -16px;padding:8px 16px calc(8px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));background:var(--surface)}
 }
 @media(min-width:900px){
  :host main .cook-mode:not(#x#y){grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
@@ -2222,12 +2548,19 @@ export const POLISH088_CSS=String.raw`
 :host main .pageintro:not(.calendar-pageintro)>.page-more~.page-studio-actions:not(#x#y#z),:host main .pageintro:not(.calendar-pageintro):has(>.page-more)>.page-studio-actions:not(#x#y#z){order:3}
 /* A single page action on phones: a round button in the title line instead of a lonely second row. */
 :host main .page-action-icon{display:none}
+/* Smallest phones: title, plus, dots and gear share one line. The title gives way, no button ends up alone below. */
+@media(max-width:380px){
+ :host main .pageintro:has(>.page-actions.page-single):not(#x#y#z){flex-wrap:nowrap;gap:6px}
+ :host main .pageintro:has(>.page-actions.page-single)>div:first-child:not(#x#y#z){flex:1 1 0;min-width:0}
+ :host main .pageintro:has(>.page-actions.page-single) h2:not(#x#y#z){font-size:clamp(17px,6.3vw,24px);overflow-wrap:anywhere;hyphens:auto}
+}
 @media(max-width:760px){
  :host main .pageintro:has(>.page-more)>.page-actions:not(#x#y#z){order:4}
+ :host main .pageintro[data-long-title]:has(>.page-actions.page-single) h2:not(#x#y#z#w){font-size:clamp(15px,5.3vw,22px)}
  :host main .pageintro>.page-actions.page-single:not(#x#y#z){order:1;flex:0 0 auto;align-self:center}
- :host main .page-single button:not(#x#y#z#w){display:grid;place-items:center;width:44px!important;min-width:44px;height:44px;padding:0!important;border-radius:999px!important}
- :host main .page-single .page-action-icon{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
- :host main .page-single .page-action-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ :host main .page-single:not(.page-labelled) button:not(#x#y#z#w){display:grid;place-items:center;width:44px!important;min-width:44px;height:44px;padding:0!important;border-radius:999px!important}
+ :host main .page-single:not(.page-labelled) .page-action-icon{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ :host main .page-single:not(.page-labelled) .page-action-icon+.page-action-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 /* Section switcher of the settings: a floating list like every other menu, the current section with a tick. */
 :host .r5-settings-switcher:not(#x){position:relative}
@@ -2241,14 +2574,16 @@ export const POLISH088_CSS=String.raw`
 :host .r5-settings-choices>button[aria-pressed=true]:not(#x#y#z#w)::after{content:'';flex:none;width:6px;height:11px;margin:-3px 4px 0 0;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 :host main .settings-category:not(#x#y){font-size:var(--fs-label,13px);font-weight:600;letter-spacing:normal;text-transform:none;color:var(--muted)}
 :host main .vehicles-view>.vehicle-switch:not(#x#y){margin:0}
+/* Four and more vehicles stay in one row that can be swiped, instead of a lonely name in a second row. */
+@media(max-width:600px){:host main .vehicles-view>.vehicle-switch:not(#x#y):has(>:nth-child(4)){flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}:host main .vehicles-view>.vehicle-switch:not(#x#y):has(>:nth-child(4))>button:not(#x#y#z){flex:0 0 auto}}
 /* Folded rows of a page share one type size, weight and distance to the arrow. */
-:host main>:is(.points-help,.progress-detail,.experience-disclosure):not(#x#y#z){padding-block:0;padding-inline:16px}
-:host main>:is(.points-help,.progress-detail,.experience-disclosure)[open]:not(#x#y#z){padding-bottom:16px}
+:host main>.points-help:not(#x#y#z),:host main>.progress-detail:not(#x#y#z),:host main>.experience-disclosure:not(#x#y#z){padding-block:0;padding-inline:16px}
+:host main>.points-help[open]:not(#x#y#z),:host main>.progress-detail[open]:not(#x#y#z),:host main>.experience-disclosure[open]:not(#x#y#z){padding-bottom:16px}
 :host main>:is(.points-help,.progress-detail,.experience-disclosure)>summary:not(#x#y#z){display:flex;align-items:center;gap:10px;min-height:52px;padding:0;margin:0;font-size:var(--fs-body,15px);line-height:1.35;font-weight:600;letter-spacing:normal;color:var(--ink)}
 :host main>:is(.points-help,.progress-detail,.experience-disclosure)>summary:not(#x#y#z)::before{margin:0}
 :host main .page-more>summary:not(#x#y#z#w){border:1px solid var(--btn-line)!important;background-color:var(--surface)!important}
 /* Settings: areas first, their groups inside. The same row opens a task under Scheduling. */
-:host main [data-settings-hierarchy]>:is(.settings-area,.local-appearance):not(#x#y){margin:0 0 8px;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:visible}
+:host main [data-settings-hierarchy]>.settings-area:not(#x#y),:host main [data-settings-hierarchy]>.local-appearance:not(#x#y){margin:0 0 8px;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:visible}
 :host main :is(.settings-area,[data-settings-hierarchy]>.local-appearance)>summary:not(#x#y#z){display:flex;align-items:center;gap:10px;min-height:64px;box-sizing:border-box;padding:10px 16px;margin:0;border-radius:16px;background:transparent}
 :host main .settings-area[open]>summary:not(#x#y#z){border-radius:16px 16px 0 0}
 :host main .settings-area>summary>span:not(#x#y){display:grid;gap:2px;min-width:0;font-size:16px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
@@ -2271,33 +2606,33 @@ export const POLISH088_CSS=String.raw`
 :host .localized-file-control:not([data-chosen])>.localized-file-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :host .localized-file-control>.localized-file-name{text-align:center;font-size:var(--fs-label,13px)}
 /* The import window keeps clear of the status bar and the home indicator. */
-:host dialog.experience-import-dialog:not(#x){inset-block:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-bottom,0px));margin:auto;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+:host dialog.experience-import-dialog:not(#x){inset-block:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));margin:auto;max-height:calc(100dvh - 24px - var(--safe-area-inset-top,env(safe-area-inset-top,0px)) - var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));overscroll-behavior:contain}
 :host dialog.experience-import-dialog>.head{padding:12px 16px;margin:0;align-items:center}
 :host dialog.experience-import-dialog>.head h2:focus{outline:none}
 :host dialog.experience-import-dialog .experience-import-body{padding:0 16px}
 :host dialog.experience-import-dialog .recipe-import-option:not(#x){display:grid;gap:8px;margin:0;padding:16px 0}
 :host dialog.experience-import-dialog .recipe-import-option:first-child:not(#x){border-top:0}
-:host dialog.experience-import-dialog .recipe-import-option>:is(button,label):not(#x){margin:0;width:100%;max-width:100%}
+:host dialog.experience-import-dialog .recipe-import-option>button:not(#x),:host dialog.experience-import-dialog .recipe-import-option>label:not(#x){margin:0;width:100%;max-width:100%}
 :host dialog.experience-import-dialog .recipe-import-option>.import-options:not(#x){display:flex;align-items:center;gap:12px;min-height:44px;padding:0}
 :host dialog.experience-import-dialog .recipe-import-option>small:empty{display:none}
-:host main .task:has(>.task-overdue)>:is(.draghandle,.claim-button):not(#x#y){align-self:center}
+:host main .task:has(>.task-overdue)>.draghandle:not(#x#y),:host main .task:has(>.task-overdue)>.claim-button:not(#x#y){align-self:center}
 /* A name in the evaluation gets the whole line on phones, the numbers follow below it. */
 @media(max-width:480px){
  :host main .insight-people .insight-row:not(#x#y){grid-template-columns:minmax(0,1fr);gap:4px}
- :host main .insight-people .insight-row>:is(small,progress):not(#x#y){grid-column:auto;grid-row:auto;text-align:start}
+ :host main .insight-people .insight-row>small:not(#x#y),:host main .insight-people .insight-row>progress:not(#x#y){grid-column:auto;grid-row:auto;text-align:start}
 }
-/* Overdue row on phones: the text keeps the full width, the buttons follow on the right. */
+/* Rows with buttons on phones: the text keeps the full width, the buttons follow on the right. */
 @media(max-width:600px){
- :host main .task:has(>.task-overdue):not(#x#y){flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
- :host main .task:has(>.task-overdue)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
+ :host main .task:has(>.task-overdue,>.claim-button):not(#x#y){flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
+ :host main .task:has(>.task-overdue,>.claim-button)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
  :host main .task:has(>.task-overdue)>.task-overdue:not(#x#y){order:2}
- :host main .task:has(>.task-overdue)>.claim-button:not(#x#y){order:3}
+ :host main .task>.claim-button:not(#x#y){order:3}
 }
 :host main .calendar .calendar-view-toolbar .calendar-event-views>button .calendar-label-short:not(#x#y){font-size:12px!important}
 /* On the tinted card of today, events and meals stand on a plain surface. */
-:host main .week-grid>.current-day :is(.calendar-event,.agenda-meal):not(#x){background:var(--surface)}
+:host main .week-grid>.current-day .calendar-event:not(#x),:host main .week-grid>.current-day .agenda-meal:not(#x){background:var(--surface)}
 @media(min-width:601px){
- :host main .day-card .task>:is(.draghandle,.task-options,.claim-button):not(#x#y){align-self:flex-start}
+ :host main .day-card .task>.draghandle:not(#x#y),:host main .day-card .task>.task-options:not(#x#y),:host main .day-card .task>.claim-button:not(#x#y){align-self:flex-start}
  :host main .day-card .task>.draghandle:not(#x#y){min-height:44px;display:inline-grid;place-items:center}
 }
 @media(max-width:430px){
@@ -2316,7 +2651,7 @@ export const REWARD089_CSS=String.raw`:host .reward-device-fields{display:grid;g
 :host .reward-network{min-width:0}
 :host .reward-network [hidden]:not(#x#y#z){display:none}
 :host .reward-network>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
-:host .reward-network>:is(label,p,small):not(#x#y){margin-block:0 10px}
+:host .reward-network>label:not(#x#y),:host .reward-network>p:not(#x#y),:host .reward-network>small:not(#x#y){margin-block:0 10px}
 :host .reward-network>small:not(#x#y){display:block;color:var(--muted)}
 :host .reward-running>div>.reward-wifi{flex:1 1 100%;gap:12px;justify-items:start}
 :host .reward-wifi p:not(#x#y){margin:0;color:inherit}
@@ -2345,13 +2680,13 @@ export const CARE_CSS=String.raw`
 :host main .care-row.is-done :is(strong,.care-time){color:var(--muted);font-weight:500}
 :host main .care-actions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
 :host main .care-row>button{margin-inline-start:auto}
-:host main :is(.care-given,.care-log){flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host main .care-given,:host main .care-log{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
 :host main .care-given label{flex:1 1 140px;min-width:0;display:grid;gap:6px;font-size:var(--fs-label,13px);font-weight:600}
 :host main .care-given input{width:100%;min-width:0;box-sizing:border-box}
 :host main .care-log{display:grid;justify-items:start;gap:6px;max-height:320px;overflow:auto}
 :host main .care-note:not(#x#y){margin:0;padding:12px 14px;border-radius:14px;background:var(--tonal,var(--soft));color:var(--ink);font-size:var(--fs-label,13px);line-height:1.5}
 :host main .care-empty{display:grid;justify-items:center;gap:12px;padding:clamp(20px,5vw,36px);text-align:center;border:1px solid var(--line);background:var(--surface)}
-:host main .care-empty>:is(h2,p):not(#x#y){margin:0;max-width:52ch}
+:host main .care-empty>h2:not(#x#y),:host main .care-empty>p:not(#x#y){margin:0;max-width:52ch}
 :host main .care-empty>.care-note{text-align:start}
 :host main .care-empty>ul+.care-footer:not(#x#y){margin-top:8px}
 :host main .care-editor{display:grid;gap:20px;padding:16px;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface);max-width:820px}
@@ -2360,7 +2695,7 @@ export const CARE_CSS=String.raw`
 :host main .care-part>h3:not(#x#y){margin:0;font-size:var(--fs-title,17px)}
 :host main .care-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;align-items:end}
 :host main .care-fields>label:not(#x#y){display:grid;gap:6px;min-width:0;margin:0;font-size:var(--fs-label,13px);font-weight:600}
-:host main .care-fields :is(input,select):not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .care-fields input:not(#x#y),:host main .care-fields select:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
 :host main .care-label{font-size:var(--fs-label,13px);font-weight:600}
 :host main .care-hint{color:var(--muted);font-size:var(--fs-label,13px);line-height:1.45}
 :host main .care-part>.care-hint{margin-top:-6px}
@@ -2436,7 +2771,7 @@ export const MESSAGES_CSS=String.raw`
 :host main .child-messages .chat-entry:not(#x#y#z){border-radius:0!important}
 :host main .chat-row.has-media .chat-bubble:not(#x#y){border-start-start-radius:6px;border-start-end-radius:6px}
 :host main .chat-row.has-media{gap:3px}
-:is(.chat-media,.chat-voice){min-width:0;max-width:100%;box-sizing:border-box}
+.chat-media,.chat-voice{min-width:0;max-width:100%;box-sizing:border-box}
 .chat-photo:not(#x#y){display:block;width:min(280px,68vw);max-width:100%;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:18px 18px 6px 6px;background:var(--soft);box-shadow:none;overflow:hidden;cursor:zoom-in}
 .chat-photo img{display:block;width:100%;height:100%;object-fit:cover}
 .chat-photo img:not([src]){visibility:hidden}
@@ -2463,7 +2798,7 @@ export const MESSAGES_CSS=String.raw`
 :host main .chat-members{display:grid;gap:0;min-width:0}
 :host main .chat-members .care-row{flex-wrap:nowrap;padding:8px 0}
 :host main .chat>.care-editor h2:not(#x#y){margin:0}
-.chat-viewer{position:fixed;inset:0;z-index:1000;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));box-sizing:border-box;background:rgba(12,12,12,.92)}
+.chat-viewer{position:fixed;inset:0;z-index:1000;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;place-items:center;padding:max(12px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 12px max(16px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));box-sizing:border-box;background:rgba(12,12,12,.92)}
 .chat-viewer img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:8px}
 .chat-viewer-bar{display:flex;gap:12px}
 .chat-viewer-bar button:not(#x#y){min-height:48px;margin:0;padding:0 24px}
@@ -2477,8 +2812,8 @@ export const MESSAGES_CSS=String.raw`
 :host main .chat-x:not(#x#y){flex:none;display:grid;place-items:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--muted);font-size:22px;line-height:1}
 :host main .message-card .nav-count{margin:0}
 :host main .child-messages .chat-room{height:clamp(360px,70dvh,560px)}
-:host main[data-kid-theme] :is(.child-messages,.child-medicine,.child-pets,.pet-leash){--ink:var(--kid-ink);--muted:var(--kid-muted);--surface:var(--kid-card);--accent:var(--kid-strong);--onaccent:var(--kid-onstrong);--accent-soft:color-mix(in srgb,var(--kid-strong) 14%,var(--kid-card));--line:color-mix(in srgb,var(--kid-ink) 16%,transparent);--control:var(--kid-muted);--page-card-radius:18px;color:var(--kid-ink)}
-@media(max-width:999px){:host main .messages-view:not(.child-messages):has(>.chat.has-room .chat-room)>.pageintro:not(#x#y#z#w){display:none!important}:host main .messages-view:not(.child-messages) .chat-room{height:clamp(420px,calc(100dvh - 176px),900px)}}
+:host main[data-kid-theme] .child-messages,:host main[data-kid-theme] .child-medicine,:host main[data-kid-theme] .child-pets,:host main[data-kid-theme] .pet-leash{--ink:var(--kid-ink);--muted:var(--kid-muted);--surface:var(--kid-card);--accent:var(--kid-strong);--onaccent:var(--kid-onstrong);--accent-soft:color-mix(in srgb,var(--kid-strong) 14%,var(--kid-card));--line:color-mix(in srgb,var(--kid-ink) 16%,transparent);--control:var(--kid-muted);--page-card-radius:18px;color:var(--kid-ink)}
+@media(max-width:999px){:host main .messages-view:not(.child-messages):has(>.chat.has-room .chat-room)>.pageintro:not(#x#y#z#w){display:none!important}:host main .messages-view:not(.child-messages) .chat-room{height:clamp(420px,calc(100dvh - 176px),900px)}:host([data-look=new]) main .messages-view:not(.child-messages) .chat-room{height:clamp(420px,calc(100dvh - 184px - var(--safe-area-inset-top,env(safe-area-inset-top,0px)) - var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))),900px)}}
 @media(min-width:1000px){:host main .messages-view:not(.child-messages) .chat:has(>.chat-side){grid-template-columns:minmax(260px,340px) minmax(0,1fr);align-items:start}:host main .messages-view:not(.child-messages) .chat.has-room>.chat-side{display:block}:host main .messages-view:not(.child-messages) .chat>.chat-hint:not(#x#y){display:grid;place-items:center;min-height:320px;margin:0;border:1px solid var(--line);border-radius:var(--page-card-radius);background:var(--surface);color:var(--muted)}:host main .messages-view:not(.child-messages) .chat-back:not(#x#y){display:none}}
 `;
 export const PETS_CSS=String.raw`
@@ -2487,7 +2822,7 @@ export const PETS_CSS=String.raw`
 @media(prefers-color-scheme:dark){:host(:not([data-theme])){--cycle:#f0a3b3;--cycle-soft:#54343b;--cycle-fertile:#8ccfc7}}
 /* Pets: profile, duties of today, heat, health, food, costs and the card for a sitter. */
 :host main .pet-photo{flex:none;display:inline-grid;place-items:center;overflow:hidden;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
-:host main .pet-photo :is(img,svg){display:block;width:100%;height:100%;object-fit:cover}
+:host main .pet-photo img,:host main .pet-photo svg{display:block;width:100%;height:100%;object-fit:cover}
 :host main .pet-photo svg{width:68%;height:68%}
 :host main .pet-photo>span{font-size:18px;line-height:1}
 :host main .pet-photo.is-large{width:72px;height:72px;border-radius:22px}
@@ -2540,9 +2875,13 @@ export const PETS_CSS=String.raw`
 :host main .pet-amount{font-size:var(--fs-body,15px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 :host main .pet-fold{flex:1 0 100%}
 :host main .pet-notes small{line-height:1.5;overflow-wrap:anywhere}
+:host main .pet-vet-name:not(#x#y){margin:0 0 4px;font-size:17px;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+@media(min-width:760px){:host main .pet-vet-fields:not(#x#y#z){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+:host main .pet-vet-line .care-copy>a:not(#x#y),:host main .pet-vet-line .care-copy>p:not(#x#y){margin:0;font-size:16px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+:host main .pet-vet-line .care-copy>a:not(#x#y){display:flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600;text-decoration:none}
 :host main .pet-sheet{display:grid;gap:16px;margin:12px 0 4px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
 :host main .pet-sheet-head{display:flex;align-items:center;gap:12px}
-:host main .pet-sheet :is(h3,h4,p):not(#x#y){margin:0}
+:host main .pet-sheet h3:not(#x#y),:host main .pet-sheet h4:not(#x#y),:host main .pet-sheet p:not(#x#y){margin:0}
 :host main .pet-sheet h3:not(#x#y){font-size:20px}
 :host main .pet-sheet h4:not(#x#y){font-size:var(--fs-label,13px);color:var(--muted);font-weight:600}
 :host main .pet-sheet p:not(#x#y){font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
@@ -2559,10 +2898,13 @@ export const PETS_CSS=String.raw`
 :host main .child-pets .care-row{padding-block:10px}
 :host main .child-pets .child-pet h3:not(#x#y){margin:0;font-size:18px}
 :host .wall-top>.wall-when{order:0}
+:host .wall-saver .wall-alerts.is-calm{padding:0;border-radius:0;background:none}
+:host .wall-saver .wall-alerts.is-calm>.wall-leash{justify-self:start;align-self:flex-start}
 :host .wall-top>.wall-alerts.is-calm{order:1;margin-inline-end:auto}
 :host .wall-top>.wall-alerts.is-calm~:not(.wall-when){order:2}
 :host .wall-leash{display:flex;flex-wrap:wrap;gap:0 10px;padding:10px 16px;border-radius:16px;background:var(--cycle-soft);color:var(--ink,#1d1d1f);font-size:calc(clamp(17px,1.4vw,20px)*var(--wall-text-scale,1))}
 :host .wall-leash>span+span{font-weight:500}
+:host .room>.wall-leash{justify-self:center;align-self:center}
 :host .wall[data-wall-eink=true] .wall-leash{background:#fff;color:#000;border:2px solid #000}
 `;
 export const HOME089_CSS=String.raw`
@@ -2606,7 +2948,7 @@ export const HOME089_CSS=String.raw`
 :host .tomorrow-card p:not(#x#y){margin:0}
 :host .tomorrow-empty{color:var(--muted)}
 :host .wall .tomorrow-line{font-size:clamp(17px,1.4vw,20px)}
-:host .wall .tomorrow-card :is(small,dt):not(#x#y){font-size:15px}
+:host .wall .tomorrow-card small:not(#x#y),:host .wall .tomorrow-card dt:not(#x#y){font-size:15px}
 :host .wall .tomorrow-card button:not(#x#y){min-height:52px;font-size:17px;border-radius:999px;padding-inline:20px}
 /* Devices, lights and voice: settings, the guided form and running rewards. */
 :host .home-devices:not(#x#y){display:grid;gap:28px;min-width:0}
@@ -2614,7 +2956,7 @@ export const HOME089_CSS=String.raw`
 :host .home-devices-part+.home-devices-part{padding-block-start:24px;border-block-start:1px solid var(--line)}
 :host .home-devices-part>*{min-width:0;max-width:100%}
 :host .home-devices-part>:is(label,details,fieldset,ul,.device-task-pair):not(#x#y){width:100%;margin:0}
-:host .home-devices-part>:is(h3,p,small):not(#x#y){margin:0}
+:host .home-devices-part>h3:not(#x#y),:host .home-devices-part>p:not(#x#y),:host .home-devices-part>small:not(#x#y){margin:0}
 :host .home-devices-part>p{max-width:62ch;color:var(--muted)}
 :host .home-devices-part>button:not(#x#y){width:auto;min-height:44px;margin:0}
 :host .home-devices-set:not(#x#y){display:grid;gap:4px;min-width:0;margin:0;padding:0;border:0}
@@ -2634,7 +2976,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-dialog>form>*:not(#x#y){margin:0;min-width:0}
 :host .device-task-dialog .settings-field{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;margin:0}
 :host .device-task-part{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
-:host .device-task-dialog :is(input,select):not([type=checkbox]):not(#x#y){box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0}
+:host .device-task-dialog input:not([type=checkbox]):not(#x#y),:host .device-task-dialog select:not([type=checkbox]):not(#x#y){box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0}
 :host .device-task-dialog small:not(#x#y){margin:0;font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
 :host .device-task-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 :host .device-task-kinds>button:not(#x#y){display:grid;justify-items:center;gap:4px;min-height:76px;margin:0;padding:10px 8px;border:1px solid var(--line);border-radius:16px;font-weight:600;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.25;overflow-wrap:anywhere}
@@ -2642,7 +2984,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.90.5 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -2666,26 +3008,36 @@ ${REWARD089_CSS}
 @media(hover:hover){:host header>button[data-action=menu]:not(#x#y):hover,:host header .header-more>summary:not(#x#y):hover,:host header .workspace-header-theme:not(#x#y):hover{background:var(--tonal)}}
 :host header .header-more[open]>summary:not(#x#y){background:var(--tonal)}
 ${CARE_CSS}
+/* Nothing could be loaded: one calm card with the way on. */
+:host main .start-problem:not(#x#y){display:grid;gap:12px;max-width:560px;margin:24px auto;padding:20px}
+:host main .start-problem>h2:not(#x#y),:host main .start-problem>p:not(#x#y){margin:0}
+:host main .start-problem-actions:not(#x#y){display:flex;flex-wrap:wrap;gap:8px}
+:host main .start-problem-actions>button:not(#x#y),:host main .start-problem-actions>a:not(#x#y){display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0}
+:host main .start-problem-actions>button:not(#x#y#z#w){background:var(--accent)!important;border:1px solid transparent!important;color:var(--onaccent,#fff)!important}
+:host main .start-problem-actions>a:not(#x#y#z#w){padding:8px 16px;border:1px solid var(--btn-line);border-radius:12px;color:var(--ink);font-weight:600;text-decoration:none}
+:host main .start-problem details:not(#x#y){margin:0;padding:0;border:0;background:none}
+:host main .start-problem details>summary:not(#x#y){display:flex;align-items:center;min-height:44px;color:var(--muted);font-size:14px;cursor:pointer}
+:host main .start-problem details>p:not(#x#y){margin:0;font-size:14px;overflow-wrap:anywhere}
 /* Cycle diary. Colour is never the only sign: a filled day, a dashed day and a line below mean different things. */
 :host main .cyc-columns{display:grid;gap:16px;align-items:start;min-width:0}
 :host main .cyc-column{display:grid;gap:16px;min-width:0}
 @media(min-width:1100px){:host main .cyc-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-:host main :is(.cyc-column,.cyc-tiles)>:is(section,p,details):not(#x#y){margin:0}
+:host main :is(.cyc-column,.cyc-tiles)>section:not(#x#y),:host main :is(.cyc-column,.cyc-tiles)>p:not(#x#y),:host main :is(.cyc-column,.cyc-tiles)>details:not(#x#y){margin:0}
 :host main .care-view>.studio-toolbar[hidden]:not(#x#y){position:absolute}
 :host main .care-view>.pageintro:not(#x#y){margin-bottom:-4px}
 :host main .cyc-status-text>.cyc-phase:not(#x#y#z){color:var(--ink)}
 :host main .search-controls>label:not(#x#y){margin:0}
 :host main .challenge-profile .head>.level-pill:not(#x#y#z){flex:none;background:none}
-:host main :is(.finance-secondary-add,.catalog-edit-action):not(#x#y#z){font-size:var(--fs-body,15px);font-weight:600;min-height:44px}
+:host main .finance-secondary-add:not(#x#y#z),:host main .catalog-edit-action:not(#x#y#z){font-size:var(--fs-body,15px);font-weight:600;min-height:44px}
 @media(min-width:701px){:host main.kitchen-shopping-page .shopping-item-text>small{grid-column:1}:host main.kitchen-shopping-page .shopping-item-text>.shopping-item-quantity{grid-column:2;grid-row:1/span 2}}
 :host main .cycle-view .care-section{gap:12px;min-width:0}
-:host main .cycle-view .care-section>:is(h2,h3,p):not(#x#y){margin:0}
+:host main .cycle-view .care-section>h2:not(#x#y),:host main .cycle-view .care-section>h3:not(#x#y),:host main .cycle-view .care-section>p:not(#x#y){margin:0}
 :host main .cycle-view .care-section>h3:not(#x#y){font-size:var(--fs-title,17px);margin-top:8px}
 :host main .cyc-big{font-size:28px;font-weight:720;letter-spacing:-.02em;line-height:1.1}
 :host main .cyc-phase:not(#x){font-size:var(--fs-title,17px);font-weight:600}
 :host main .cyc-status{display:flex;align-items:center;gap:20px;min-width:0}
 :host main .cyc-status-text{display:grid;gap:6px;flex:1 1 0;min-width:0}
-:host main :is(.cycle-view,.pets-view) :is(.cyc-status-text,.cyc-next,.cyc-ask,.cyc-day-head,.cyc-fold-body,.cyc-found,.care-part)>:is(p,h3,h4):not(#x#y){margin:0}
+:host main :is(.cycle-view,.pets-view) :is(.cyc-status-text,.cyc-next,.cyc-ask,.cyc-day-head,.cyc-fold-body,.cyc-found,.care-part)>p:not(#x#y),:host main :is(.cycle-view,.pets-view) :is(.cyc-status-text,.cyc-next,.cyc-ask,.cyc-day-head,.cyc-fold-body,.cyc-found,.care-part)>h3:not(#x#y),:host main :is(.cycle-view,.pets-view) :is(.cyc-status-text,.cyc-next,.cyc-ask,.cyc-day-head,.cyc-fold-body,.cyc-found,.care-part)>h4:not(#x#y){margin:0}
 :host main .cyc-ring{position:relative;flex:none;width:144px;height:144px}
 :host main .cyc-ring-pic,:host main .cyc-ring-pic svg{display:block;width:100%;height:100%}
 :host main .cyc-ring circle{stroke-width:11}
@@ -2771,7 +3123,7 @@ ${CARE_CSS}
 :host main .cyc-level>.segmented>button:not(#x#y){min-width:0;padding-inline:4px;font-size:13px}
 :host main .cyc-level>.segmented>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;color:var(--accent)!important}
 @media(max-width:380px){:host main .cyc-level{grid-template-columns:minmax(0,1fr)}}
-:host main .cyc-save.is-dirty{position:sticky;bottom:calc(var(--mobile-bar-height,0px) + env(safe-area-inset-bottom,0px) + 16px);z-index:3;margin-inline:-8px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 6px 20px color-mix(in srgb,var(--ink) 14%,transparent)}
+:host main .cyc-save.is-dirty{position:sticky;bottom:calc(var(--mobile-bar-height,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 16px);z-index:3;margin-inline:-8px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 6px 20px color-mix(in srgb,var(--ink) 14%,transparent)}
 :host main .cyc-save [hidden]{display:none!important}
 :host main .cyc-facts{display:grid;gap:0;margin:0}
 :host main .cyc-facts>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:8px 0;border-top:1px solid var(--line)}
@@ -2833,8 +3185,8 @@ ${PETS_CSS}
 :host main .link-column{display:grid;gap:16px;min-width:0;align-content:start}
 :host main .link-column>.care-section{margin:0}
 :host main .link-section{gap:8px;min-width:0;align-content:start}
-:host main .link-section>:is(h2,h3,h4,p):not(#x#y){margin:0}
-:host main :is(.link-section>h3,.link-section .todo-head h3):not(#x#y){margin:0;font-size:var(--fs-title,17px)}
+:host main .link-section>h2:not(#x#y),:host main .link-section>h3:not(#x#y),:host main .link-section>h4:not(#x#y),:host main .link-section>p:not(#x#y){margin:0}
+:host main :is(.link-section>h3):not(._):not(#x#y),:host main :is(.link-section .todo-head h3):not(#x#y){margin:0;font-size:var(--fs-title,17px)}
 :host main .link-section>h4:not(#x#y){margin-top:8px;font-size:var(--fs-label,13px);color:var(--muted)}
 :host main .link-section .todo-head{margin:0;flex-wrap:nowrap}
 :host main .link-section>.setting-switch{padding-block:4px}
@@ -2919,7 +3271,7 @@ export const ROOM_CSS=String.raw`
 :host .room-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(12px,1.6vw,20px);align-items:start}
 :host .room-card>.wall-card-title{margin:0 0 10px;letter-spacing:normal;text-transform:none;font-size:18px}
 :host .room[data-room-style=care] .room-card>.wall-card-title{font-size:24px;color:inherit}
-:host .room[data-room-style=care] .room-card :is(.wall-row,.wall-empty,.wall-task-name){font-size:clamp(20px,2.2vw,28px)}
+:host .room[data-room-style=care] .room-card .wall-row,:host .room[data-room-style=care] .room-card .wall-empty,:host .room[data-room-style=care] .room-card .wall-task-name{font-size:clamp(20px,2.2vw,28px)}
 :host .room[data-room-style=care] .wall-row .wall-meta{min-width:84px;color:inherit;font-weight:600}
 :host .room-dose{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
 :host .room-dose+.room-dose{border-top:1px solid var(--line)}
@@ -2950,7 +3302,7 @@ export const ROOM_CSS=String.raw`
 :host .wall .room-button.is-help:not(#x#y):hover{background:var(--room-alarm,#a8321f);color:var(--room-alarm-ink,#fff)}
 :host .room-help small{padding:4px 14px;border-radius:999px;background:var(--surface);font-size:15px;color:var(--ink)}
 :host .room-button.is-help{width:min(560px,100%);min-height:76px;font-size:clamp(22px,2.8vw,32px);background:var(--room-alarm,#a8321f);border-color:var(--room-alarm-line,var(--room-alarm,#a8321f));color:var(--room-alarm-ink,#fff)}
-:host .room-help:is(.is-asking,.is-called,.is-failed){padding:20px;border-radius:24px;border:2px solid currentColor;background:var(--surface)}
+:host .room-help.is-asking,:host .room-help.is-called,:host .room-help.is-failed{padding:20px;border-radius:24px;border:2px solid currentColor;background:var(--surface)}
 :host .room-help>strong{font-size:clamp(22px,2.8vw,32px)}
 :host .room-help-count{font-size:64px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 :host .room-offline{margin:0;padding:12px 16px;border-radius:16px;border:1px solid currentColor;font-size:18px;text-align:center}
@@ -2960,15 +3312,15 @@ export const ROOM_CSS=String.raw`
 :host .wall.is-room:has([data-room-phase=soon]){--room-tone:#e0b36a}
 :host .wall.is-room:has(:is([data-room-phase=sleep],[data-room-phase=soon])) .wall-background{display:none}
 :host .wall.is-room[data-wall-eink=true]:not(#x){--bg:#fff;--surface:#fff;--ink:#000;--muted:#000;--line:#000;--btn-line:#000;--accent:#000;--on-accent:#fff;--success:#000;--room-tone:#000;--room-alarm:#000;--room-alarm-ink:#fff;background:#fff!important;color:#000!important}
-:host .wall.is-room[data-wall-eink=true] :is(.room-button,.room-card,.room-help,.wall-task):not(#x){background:#fff;border:2px solid #000;color:#000}
+:host .wall.is-room[data-wall-eink=true] .room-button:not(#x),:host .wall.is-room[data-wall-eink=true] .room-card:not(#x),:host .wall.is-room[data-wall-eink=true] .room-help:not(#x),:host .wall.is-room[data-wall-eink=true] .wall-task:not(#x){background:#fff;border:2px solid #000;color:#000}
 :host .wall.is-room[data-wall-eink=true] .room-help:not(.is-asking,.is-called,.is-failed):not(#x){border:0}
-:host .wall.is-room[data-wall-eink=true] :is(.room-button.is-take,.room-button.is-help):not(#x){background:#000;color:#fff}
+:host .wall.is-room[data-wall-eink=true] .room-button.is-take:not(#x),:host .wall.is-room[data-wall-eink=true] .room-button.is-help:not(#x){background:#000;color:#fff}
 @media(orientation:landscape) and (max-height:560px){:host .room-head{grid-template-columns:auto auto;justify-content:center;gap:4px 24px;align-items:center}:host .room-clock{font-size:clamp(56px,14vw,120px);grid-row:span 2}:host .room-icon{display:none}:host .room-head{padding-inline:56px}:host .room-says{font-size:clamp(22px,3.4vw,40px)}:host .room-help{padding:0}:host .room-button.is-help{min-height:56px}}
 /* Moving from another app: one list per question, every row 52px, controls on the right edge. */
 :host main .moving{gap:12px}
-:host main .moving>:is(p,h4,ul):not(#x){margin:0}
+:host main .moving>p:not(#x),:host main .moving>h4:not(#x),:host main .moving>ul:not(#x){margin:0}
 :host main .moving>h4:not(#x){font-size:16px;font-weight:600;margin-top:8px}
-:host main .moving>:is(p,small):not(#x){color:var(--muted);font-size:15px;line-height:1.5}
+:host main .moving>p:not(#x),:host main .moving>small:not(#x){color:var(--muted);font-size:15px;line-height:1.5}
 :host main .moving-list:not(#x){display:grid;border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0}
 :host main .moving-list>label:not(#x){display:flex;align-items:center;gap:12px;min-height:52px;margin:0;padding:8px 12px;border:0;border-radius:0;background:none;cursor:pointer}
 :host main .moving-list>label+label:not(#x){border-top:1px solid var(--line)}
@@ -3002,7 +3354,7 @@ export const ROOM_CSS=String.raw`
 :host .year-card-copy strong{font-size:var(--fs-title,17px);line-height:1.3;font-weight:650}
 :host .year-card-copy small{font-size:var(--fs-caption,13px);line-height:1.4;color:var(--muted)}
 :host .year-card .year-open:not(#x#y){flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--onaccent,#fff);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-:host dialog.year-review:not(#x#y){--tone:#115e55;--glow:#2f8f7f;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;width:min(460px,100vw);max-width:none;height:min(820px,100dvh);max-height:none;margin:auto;padding:max(16px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom));border:0;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--glow) 60%,transparent),transparent 55%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--glow) 40%,transparent),transparent 50%),var(--tone);color:#fff;transition:background-color .3s}
+:host dialog.year-review:not(#x#y){--tone:#115e55;--glow:#2f8f7f;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;width:min(460px,100vw);max-width:none;height:min(820px,100dvh);max-height:none;margin:auto;padding:max(16px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 24px max(20px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));border:0;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--glow) 60%,transparent),transparent 55%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--glow) 40%,transparent),transparent 50%),var(--tone);color:#fff;transition:background-color .3s}
 :host dialog.year-review:not([open]):not(#x#y){display:none}
 :host dialog.year-review::backdrop{background:rgba(20,18,15,.6)}
 :host dialog.year-review[data-tone=plum]:not(#x#y){--tone:#5c2850;--glow:#8d4a7d}
@@ -3026,7 +3378,7 @@ export const ROOM_CSS=String.raw`
 :host .year-title{font-size:22px;line-height:1.3;font-weight:600;letter-spacing:0}
 :host .year-facts{display:grid}
 :host .year-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid rgba(255,255,255,.28);font-size:15px;line-height:1.4}
-:host .year-facts :is(dt,dd):not(#x#y){margin:0;color:#fff;font-size:15px;overflow-wrap:anywhere}
+:host .year-facts dt:not(#x#y),:host .year-facts dd:not(#x#y){margin:0;color:#fff;font-size:15px;overflow-wrap:anywhere}
 :host .year-facts dd:not(#x#y){font-weight:700}
 :host .year-list{display:grid;padding:0;list-style:none;counter-reset:year}
 :host .year-list li{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.28);font-size:17px;line-height:1.35;counter-increment:year}
@@ -3048,4 +3400,504 @@ export const ROOM_CSS=String.raw`
 @media(max-width:600px){:host dialog.year-review:not(#x#y){width:100vw;height:100dvh;border-radius:0}}
 @media(max-height:640px){:host .year-big{font-size:56px}:host .year-page{gap:12px}:host .year-months{height:120px}}
 @media(prefers-reduced-motion:no-preference){:host .year-page>*{animation:year-in .45s cubic-bezier(.2,.7,.2,1) both}:host .year-page>:nth-child(2){animation-delay:.08s}:host .year-page>:nth-child(n+3){animation-delay:.2s}:host .year-months li i{animation:year-grow .6s .2s ease-out both;transform-origin:bottom}@keyframes year-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@keyframes year-grow{from{transform:scaleY(0)}to{transform:none}}}
+/* Working from home: one line per person, seven days that fit a phone. The day buttons are those of the timetable. */
+:host main .ho-week{gap:0}
+:host main .ho-week>.tt-bar{margin-bottom:8px}
+:host main .ho-person{display:grid;gap:8px;padding:16px 0;border-top:1px solid var(--line);min-width:0}
+:host main .ho-who{display:flex;align-items:center;gap:12px;min-width:0}
+:host main .ho-who>.care-copy{flex:1 1 auto;min-width:0}
+:host main .ho-who>button:not(#x#y){flex:none;margin:0}
+:host main .ho-who>.ho-undo:not(#x#y){border-radius:999px;color:var(--accent);font-weight:600}
+:host main .ho-person .tt-days>button[aria-current=date]>span{color:var(--accent);font-weight:700}
+:host main .ho-person .tt-days>button[disabled]:not(#x#y){opacity:.5}
+:host main .ho-person .tt-days>button[data-off]:not(#x#y#z#a#b){opacity:1!important;color:var(--muted)!important;background:transparent!important;border:1px dashed var(--muted)!important}
+:host main .ho-person .tt-days>button[data-off=away]:not(#x#y#z#a#b){background:repeating-linear-gradient(135deg,var(--accent-soft) 0 5px,transparent 5px 10px)!important}
+:host main .ho-link:not(#x){display:grid;gap:12px;justify-items:start;margin-top:24px}
+:host main .ho-link>*:not(#x#y){margin:0}
+:host main .absence-row:not(#x){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:12px}
+:host main .absence-row>label:not(#x#y){display:grid;gap:6px;margin:0;min-width:0}
+:host main .absence-row input:not(#x#y),:host main .absence-row button:not(#x#y){box-sizing:border-box;width:100%;min-width:0;height:var(--touch-target,44px);margin:0}
+:host main .absence-row>button:not(#x#y){width:var(--touch-target,44px);padding:0}
+:host main .ho-week>.care-hint:not(#x#y){margin:0;padding-top:16px;border-top:1px solid var(--line)}
+:host main .ho-days:not(#x#y){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:480px}
+:host main .ho-days>button:not(#x#y#z){min-width:0;margin:0;padding-inline:0}
+:host main .ho-tasks:not(#x#y){display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+:host main .ho-tasks>li{padding:6px 12px;border-radius:999px;background:var(--tonal,var(--soft));font-size:14px;overflow-wrap:anywhere}
+:host main .ho-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));column-gap:24px}
+:host main .ho-choices>.checkline:not(#x#y){display:flex;align-items:center;gap:12px;min-height:56px;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(min-width:760px){:host main .ho-person{grid-template-columns:minmax(200px,1fr) minmax(0,420px);align-items:center;gap:16px}:host main .ho-who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}:host main .ho-who>.ho-undo:not(#x#y#z){grid-column:2;justify-self:start;margin-inline-start:0;border:0;background:transparent;padding-inline:0}}
+/* Timetable: the colour belongs to the subject and is always joined by its name. Tables scroll inside their card, never the page. */
+:host [data-color]{--tt:#6b7280}
+:host [data-color=sage]{--tt:#2f7d6b}:host [data-color=ocean]{--tt:#2f6fb3}:host [data-color=sky]{--tt:#3fa0c8}:host [data-color=violet]{--tt:#7a5cc0}:host [data-color=rose]{--tt:#cc5c92}:host [data-color=red]{--tt:#c4493d}:host [data-color=orange]{--tt:#d9772b}:host [data-color=amber]{--tt:#c9a01e}:host [data-color=lime]{--tt:#7fa32c}:host [data-color=teal]{--tt:#1f9494}:host [data-color=brown]{--tt:#8a6242}
+:host .tt-dot{flex:none;width:12px;height:12px;border-radius:4px;background:var(--tt)}
+:host main .tt-columns{display:grid;gap:16px;align-items:start;min-width:0}
+@media(min-width:1100px){:host main .tt-columns:not(.is-single){grid-template-columns:minmax(0,1fr) minmax(260px,320px)}}
+:host main .timetable-view .tt-week{gap:12px;min-width:0}
+:host main .tt-bar{display:flex;align-items:center;gap:8px;min-width:0}
+:host main .tt-week>.tt-bar{position:sticky;top:calc(var(--page-top) + 4px);z-index:2;margin:-4px 0;padding:4px 0;background:var(--surface)}
+:host main .tt-bar>.tt-today:not(#x#y){flex:none;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:999px;background:var(--tonal,var(--soft));font-weight:600}
+:host([data-look=new]) main .tt-bar>.tt-today:not(#x#y){border-radius:12px}
+@media(max-width:380px){:host main .tt-week>.tt-bar{gap:4px}:host main .tt-week>.tt-bar>.tt-step:not(#x#y#z){width:44px;min-width:44px;height:44px;min-height:44px}:host main .tt-week>.tt-bar>.tt-today:not(#x#y#z){padding:0 6px;font-size:14px}:host main .tt-week .tt-title h2:not(#x#y#z){font-size:15px}}
+:host main .tt-title{flex:1 1 auto;min-width:0;text-align:center}
+:host main .tt-title h2:not(#x#y){margin:0;font-size:var(--fs-title,18px);line-height:1.3;overflow-wrap:anywhere}
+:host main .tt-title small{color:var(--muted);font-size:var(--fs-label,13px)}
+:host main .tt-bar>.tt-step:not(#x#y){flex:none;display:grid;place-items:center;width:48px;min-width:48px;height:48px;min-height:48px;margin:0;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font-size:22px;line-height:1}
+:host main .tt-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:host main .tt-tools>.segmented:not(#x#y){flex:1 1 200px;display:flex;max-width:320px;margin:0}
+:host main .tt-tools>.segmented>button:not(#x#y){flex:1 1 0;min-width:0;margin:0}
+:host main .tt-tools>button:not(#x#y){margin:0 0 0 auto}
+:host main .tt-scroll{overflow-x:auto;min-width:0;max-width:100%}
+:host main .tt-table:not(#x#y){width:100%;margin:0;border-collapse:separate;border-spacing:4px;table-layout:fixed;font-size:14px}
+:host main .tt-table th:not(#x#y),:host main .tt-table td:not(#x#y){padding:0;border:0;background:none;text-align:start;vertical-align:top;height:1px}
+:host main .tt-table :is(thead td,th[scope=row]):not(#x#y){width:92px}
+:host main .tt-table thead th:not(#x#y){padding:4px 8px 8px;color:var(--muted);font-weight:600;text-align:center;text-transform:none;letter-spacing:0;font-size:13px}
+:host main .tt-table thead th>small{display:block;color:var(--ink);font-size:16px;font-weight:600;line-height:1.5}
+:host main .tt-table thead th.is-today>small{display:grid;place-items:center;margin:-4px auto;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--onaccent,#fff)}
+:host main .tt-table tbody th:not(#x#y){padding:4px 4px 4px 0;color:var(--muted);font-weight:500;line-height:1.3;font-size:13px}
+:host main .tt-table tbody th>small{display:block;font-size:12px;font-variant-numeric:tabular-nums}
+:host main .tt-table .tt-number{display:block;color:var(--ink);font-size:15px;font-weight:600;overflow-wrap:anywhere}
+:host main .tt-table .tt-break th:not(#x#y){padding-block:2px}
+:host main .tt-table .tt-break span,:host main .tt-table .tt-break small{font-size:12px;font-weight:400}
+:host main .tt-table .tt-gap:not(#x#y){background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--ink) 5%,transparent) 6px 7px);border-radius:8px}
+:host main .tt-table .tt-cell:not(#x#y){display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;box-sizing:border-box;width:100%;min-width:0;height:100%;min-height:58px;margin:0;padding:8px;border:1px solid transparent;border-radius:10px;background:color-mix(in srgb,var(--tt) 18%,var(--surface));color:var(--ink);font-weight:400;line-height:1.25;text-align:start;box-shadow:none;white-space:normal}
+:host main .tt-table .tt-cell[disabled]:not(#x#y){opacity:1;cursor:default}
+:host main .tt-table .tt-cell strong{max-width:100%;font-size:14px;font-weight:600;overflow-wrap:anywhere;hyphens:auto}
+:host main .tt-table .tt-cell small{max-width:100%;color:var(--ink);opacity:.8;font-size:12px;overflow-wrap:anywhere;hyphens:auto}
+:host main .tt-table .tt-cell.is-free:not(#x#y){background:transparent;border:1px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
+:host main .tt-table .tt-cell.is-changed:not(#x#y){border-color:var(--tt)}
+:host main .tt-table .tt-cell.is-cancelled:not(#x#y){background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+:host main .is-cancelled strong{text-decoration:line-through;text-decoration-thickness:1px}
+:host main .tt-table .tt-whole:not(#x#y){padding:12px 8px;border-radius:10px;background:var(--tonal,var(--soft));color:var(--muted);text-align:center;font-size:14px;line-height:1.35;overflow-wrap:anywhere;hyphens:auto}
+:host main .tt-table .tt-whole.is-event:not(#x#y){background:var(--accent-soft);color:var(--ink);font-weight:600}
+:host main .tt-table .tt-whole small{display:block;font-weight:400;margin-top:4px}
+:host .tt-short{display:none}
+:host .tt-flag{display:inline-block;color:var(--ink);font-size:12px;font-style:normal;font-weight:600;line-height:1.4}
+:host main .tt-days{display:flex;gap:4px}
+:host main .tt-days>button:not(#x#y){position:relative;flex:1 1 0;display:grid;justify-items:center;gap:0;min-width:0;min-height:56px;margin:0;padding:6px 0;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--ink);box-shadow:none}
+:host main .tt-days>button>span{color:var(--muted);font-size:13px;font-weight:500}
+:host main .tt-days>button>strong{font-size:17px;font-weight:600}
+:host main .tt-days>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft)!important;border-color:var(--accent)!important}
+:host main .tt-days>button>i{position:absolute;inset-block-start:8px;inset-inline-end:22%;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+:host .tt-list:not(#x#y){display:grid;gap:0;margin:0;padding:0;list-style:none}
+:host .tt-lesson:not(#x#y){position:relative;display:flex;align-items:flex-start;gap:12px;min-width:0;margin:0;padding:10px 0}
+:host .tt-lesson+.tt-lesson:not(#x#y){border-top:1px solid var(--line)}
+:host .tt-lesson .tt-time{flex:none;width:44px;color:var(--ink);font-size:15px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
+:host .tt-lesson .tt-time:empty{display:none}
+:host .tt-lesson .tt-time small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+:host .tt-lesson .tt-dot{margin-top:4px}
+:host .tt-lesson .tt-copy{display:grid;gap:2px;flex:1 1 auto;min-width:0;line-height:1.35}
+:host .tt-lesson .tt-copy strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+:host .tt-lesson .tt-copy small{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+:host .tt-lesson.is-cancelled .tt-copy strong{color:var(--muted);font-weight:500}
+:host .tt-lesson.is-cancelled .tt-dot{background:transparent;box-shadow:inset 0 0 0 2px var(--tt)}
+:host .tt-lesson.is-now:not(#x#y){margin-inline:-10px;padding-inline:10px;border-radius:12px;border-top-color:transparent;background:var(--accent-soft)}
+:host .tt-lesson.is-now+.tt-lesson:not(#x#y){border-top-color:transparent}
+:host .wall:is([data-wall-eink=true],[data-wall-contrast=true]) .tt-lesson.is-now:not(#x#y){background:none;outline:2px solid #000;outline-offset:-1px}
+:host main .tt-lesson>.tt-open:not(#x#y){position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:none}
+:host .tt-dates:is(ul):not(#x#y){margin:0 0 4px;padding:0 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+:host .tt-lesson .tt-cover:not(#x#y){color:var(--ink)}
+:host main .tt-table .tt-dates td:not(#x#y){height:auto}
+:host main .tt-table .tt-date:not(#x#y){height:auto;min-height:44px;padding-inline:7px;border:1px solid color-mix(in srgb,var(--tt) 45%,transparent);background:var(--surface)}
+:host main .tt-table .tt-date strong:not(#x#y){font-size:13px;letter-spacing:-.01em}
+:host main .calendar-plan-event.is-school:not(#x#y){border-style:dashed}
+:host main .calendar-plan-event.is-off:not(#x#y){background:color-mix(in srgb,#2f855a 13%,var(--surface));border-color:transparent}
+:host main .tt-lesson:has(>.tt-open)::after{content:'';flex:none;align-self:center;width:8px;height:8px;margin-inline:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+:host .tt-more:not(#x#y){padding:8px 0;color:var(--muted);font-size:14px}
+:host .tt-rest:not(#x#y),:host .tt-note:not(#x#y),:host .tt-event:not(#x#y){margin:0;padding:8px 0;color:var(--muted);font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+:host .tt-event:not(#x#y){display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--ink)}
+:host .tt-bring:not(#x#y){display:flex;flex-wrap:wrap;gap:0 8px;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--tonal,var(--soft));color:var(--ink);font-size:15px;line-height:1.4}
+:host .tt-bring span{color:var(--muted)}
+:host .tt-bring strong{font-weight:600;overflow-wrap:anywhere}
+:host main .timetable-view .tt-next p:not(#x#y){margin:0}
+:host main .tt-next .tt-span:not(#x#y){color:var(--ink);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.4}
+:host main .tt-next .tt-bring:not(#x#y){margin-top:8px}
+:host main .timetable-view .tt-week>h3:not(#x#y){margin:4px 0 0;font-size:15px}
+:host main .tt-packs:not(#x#y){display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px;line-height:1.4}
+:host main .tt-packs dt:not(#x#y),:host main .tt-packs dd:not(#x#y){margin:0;padding:0;border:0}
+:host main .tt-packs dt{color:var(--muted)}
+:host main .timetable-view>.tt-facts:not(#x#y){margin:0;color:var(--muted);font-size:14px}
+:host main .timetable-view .care-chips>button:not(#x#y){display:inline-flex;align-items:center;gap:8px;margin:0}
+:host main .timetable-view .tt-paint:not(#x#y){max-width:none}
+:host main .timetable-view .care-editor>.care-hint:not(#x#y){margin:0}
+:host main .tt-newsubject{display:grid;gap:12px;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host main .tt-inline{display:flex;align-items:end;gap:8px;min-width:0}
+:host main .tt-inline>label:not(#x#y){display:grid;gap:6px;flex:1 1 0;min-width:0;margin:0;font-size:var(--fs-label,13px);font-weight:600}
+:host main .tt-inline>label>input:not(#x#y),:host main .tt-inline>label>select:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .tt-inline>button:not(#x#y){flex:none;margin:0}
+:host main .tt-detail:not(#x#y){display:grid;gap:12px;align-items:stretch}
+:host main .tt-detail h3:not(#x#y){margin:0;font-size:16px}
+:host main .tt-subject:not(#x#y){flex-wrap:nowrap}
+:host main .tt-grid{display:grid;gap:8px;min-width:0}
+:host main .tt-slot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) minmax(0,150px) 48px;gap:8px;align-items:end;min-width:0}
+:host main .tt-slot>label:not(#x#y){display:grid;gap:4px;min-width:0;margin:0;font-size:var(--fs-label,13px);font-weight:600}
+:host main .tt-slot>label>input:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .tt-slot:not(:first-child)>label:not(#x#y){font-size:0;gap:0}
+:host main .tt-slot.is-break{padding-inline-start:16px}
+:host main .timetable-view .care-row .care-copy>button:not(#x#y){justify-self:start;margin:8px 0 0}
+:host main .timetable-view .tt-found:not(#x#y){margin:0;color:var(--ink);font-weight:600}
+:host main .timetable-view textarea:not(#x#y){width:100%;box-sizing:border-box;margin:6px 0 0}
+:host main .timetable-view .care-fields small{color:var(--muted);font-weight:400;line-height:1.4}
+:host .tt-card{display:grid;gap:12px;min-width:0}
+:host .tt-child{min-width:0}
+:host .tt-card .tt-child+.tt-child{padding-top:12px;border-top:1px solid var(--line)}
+:host .tt-card-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;min-width:0}
+:host .tt-card-head>strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+:host main .tt-card-head>.tt-card-name:not(#x#y){min-height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--ink);box-shadow:none;font-size:16px;text-align:start}
+:host .tt-card-when{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+:host .tt-strip:not(#x#y){display:grid;gap:0;margin:0;padding:0;list-style:none}
+:host .tt-strip>li:not(#x#y){display:flex;align-items:baseline;gap:12px;min-width:0;margin:0;padding:8px 0;font-size:15px}
+:host .tt-strip>li+li:not(#x#y){border-top:1px solid var(--line)}
+:host .tt-strip>li>strong{flex:none;width:36px;font-weight:600}
+:host .tt-strip>li>span{display:grid;flex:1 1 auto;min-width:0;font-variant-numeric:tabular-nums}
+:host .tt-strip>li>span>span{overflow-wrap:anywhere}
+:host .tt-strip small{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+:host main .child-school .tt-card-head h2:not(#x#y){margin:0}
+:host main .child-school .tt-lesson{align-items:center}
+:host main .child-school .tt-lesson>button:not(#x#y){flex:none;min-height:48px;margin:0}
+:host .tt-wall-children{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:4px 24px;min-width:0}
+@media(max-width:700px){
+ :host main .tt-table .tt-long{display:none}:host main .tt-table .tt-short{display:block}
+ :host main .tt-table:not(#x#y){border-spacing:3px}
+ :host main .tt-table :is(thead td,th[scope=row]):not(#x#y){width:44px}
+ :host main .tt-table thead th:not(#x#y){padding-inline:0}
+ :host main .tt-table .tt-cell:not(#x#y){min-height:52px;padding:6px 5px}
+ :host main .tt-table .tt-cell small{letter-spacing:-.01em}
+ :host main .tt-table .tt-date strong:not(#x#y){font-size:12px}
+ :host main .tt-table .tt-dates th:not(#x#y){font-size:12px;letter-spacing:-.01em}
+ :host main .tt-table .tt-end,:host main .tt-table .tt-kind{display:none}
+ :host main .tt-table .tt-flag{font-size:11px;overflow-wrap:anywhere}
+ :host main .tt-table .tt-break th>span{display:none}
+ :host main .tt-table .tt-break th>small{white-space:nowrap}
+ :host main .tt-slot{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px}
+ :host main .tt-slot>label:first-child{grid-column:1/-1}
+ :host main .tt-slot input[type=time]::-webkit-calendar-picker-indicator{display:none}
+ :host main .tt-slot:not(:first-child)>label:not(#x#y){font-size:var(--fs-label,13px);gap:4px}
+ :host main .tt-slot,:host main .tt-slot.is-break{padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+}
+:host main .timetable-view>.tt-tabs:not(#x#y){display:flex;width:100%;max-width:560px;margin:0;box-sizing:border-box}
+:host main .timetable-view>.tt-tabs>button:not(#x#y){flex:1 1 auto;min-width:0;margin:0;padding-inline:8px;white-space:normal;line-height:1.2}
+:host .tt-link:not(#x#y){justify-self:start;display:inline-flex;align-items:center;min-height:44px;position:relative;z-index:1;color:var(--accentink,var(--accent));font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+:host .tt-tick:not(#x#y){flex:none;position:relative;display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;margin:-8px -8px -8px -10px;padding:0;border:0;border-radius:50%;background:transparent!important;box-shadow:none}
+:host .tt-tick::before{content:'';width:22px;height:22px;box-sizing:border-box;border:2px solid var(--muted);border-radius:50%}
+:host .tt-tick[aria-checked=true]::before{border-color:var(--accent);background:var(--accent)}
+:host .tt-tick[aria-checked=true]::after{content:'';position:absolute;width:5px;height:10px;margin-top:-2px;border:solid var(--onaccent,#fff);border-width:0 2px 2px 0;transform:rotate(45deg)}
+:host .tt-card .tt-work:not(#x#y){margin-top:8px;border-top:1px solid var(--line)}
+:host .tt-work .tt-lesson:not(#x#y){align-items:center}
+:host .tt-work .tt-lesson>.tt-dot{margin-top:0}
+:host main .timetable-view .care-row .care-copy strong>.tt-dot{display:inline-block;margin-inline-end:8px}
+:host main .timetable-view .tt-exam:not(#x#y)>.tt-dot{align-self:start;margin:5px 8px 0 6px}
+:host main .tt-when:not(#x#y){color:var(--ink);font-weight:600}
+:host main .tt-when.is-late:not(#x#y){color:var(--danger,#a4392f)}
+:host main .tt-progress{display:flex;align-items:center;gap:8px;max-width:320px}
+:host main .tt-progress progress{flex:1 1 auto;min-width:60px;height:6px;border:0;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,transparent);accent-color:var(--accent);appearance:none}
+:host main .tt-progress progress::-webkit-progress-bar{background:transparent}
+:host main .tt-progress progress::-webkit-progress-value{background:var(--accent);border-radius:3px}
+:host main .tt-progress progress::-moz-progress-bar{background:var(--accent);border-radius:3px}
+:host main .tt-progress small{flex:none}
+:host main .tt-grade{min-width:44px;font-size:18px;font-weight:600;text-align:end;font-variant-numeric:tabular-nums}
+:host main .tt-totals{display:flex;flex-wrap:wrap;gap:8px 32px;padding-bottom:8px}
+:host main .tt-totals>div{display:grid}
+:host main .tt-totals strong{font-size:28px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+:host main .tt-totals small{color:var(--muted);font-size:14px}
+:host main .tt-steps .tt-slot{grid-template-columns:minmax(0,1fr) minmax(0,160px) 88px 48px}
+:host main .tt-steps .is-done input{text-decoration:line-through;color:var(--muted)}
+:host main .child-school h3:not(#x#y){margin:12px 0 0;font-size:17px}
+:host main .tt-homework{margin-top:12px}
+:host main .tt-homework>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--accentink,var(--accent))}
+:host main .tt-homework>label:not(#x#y){display:grid;gap:6px;margin:0 0 12px}
+:host main .tt-homework input:not(#x#y),:host main .tt-homework select:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+@media(max-width:700px){:host main .tt-steps .tt-slot{grid-template-columns:minmax(0,1fr) 88px 48px}}
+`;
+
+// ---- the wall display since 0.91: new cards in every design, and the calmer wall of the new design ----
+export const WALL_CARDS_CSS=String.raw`
+/* ---- every design ---- */
+:host .wall [hidden]{display:none!important}
+:host .wall .wall-row{justify-content:flex-start}
+:host .wall .wall-row>.wall-row-text{flex:1 1 auto;min-width:0}
+:host .wall .wall-end{flex:none;margin-inline-start:auto;color:var(--muted);font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+:host .wall .wall-card-hint{margin:12px 0 0;font-size:calc(15px*var(--wall-text-scale,1));color:var(--muted)}
+:host .wall .wall-more:not(#x#y),:host .wall .wall-done:not(#x#y){display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:44px;margin:4px 0 0;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--muted);font:inherit;font-size:calc(16px*var(--wall-text-scale,1));font-weight:500;text-align:start;cursor:pointer}
+:host .wall .wall-done:not(#x#y){margin:0;padding-inline:14px}
+:host .wall .wall-done .wall-check{width:22px;height:22px;margin-inline:6px;border:0;background:none;color:var(--success,#1f8a4c)}
+:host .wall .wall-done .wall-check svg{width:22px;height:22px}
+:host([data-look=new]) .wall .wall-card>.wall-empty:not(#x#y){padding:4px 0;text-align:start}
+:host .wall .wall-forecast-temp{display:flex;align-items:baseline;justify-content:center;gap:6px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+:host .wall .wall-forecast-temp strong{color:var(--ink)}
+/* More below: the last lines fade instead of ending in the middle of a word. */
+:host .wall .wall-main.is-more,:host .wall .wall-side.is-more,:host .wall .wall-body.is-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+:host .wall .wall-note{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(clamp(18px,1.7vw,24px)*var(--wall-text-scale,1));line-height:1.4}
+:host .wall .wall-countdowns{display:grid;gap:12px}
+:host .wall .wall-countdown{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+:host .wall .wall-countdown-copy{display:grid;gap:2px;min-width:0}
+:host .wall .wall-countdown-copy strong{font-size:calc(clamp(17px,1.4vw,20px)*var(--wall-text-scale,1));font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+:host .wall .wall-countdown-copy .wall-meta{font-size:calc(15px*var(--wall-text-scale,1));color:var(--muted)}
+:host .wall .wall-countdown-days{display:flex;align-items:baseline;gap:6px;flex:none;color:var(--muted);font-size:calc(15px*var(--wall-text-scale,1))}
+:host .wall .wall-countdown-days strong{font-size:calc(clamp(28px,2.6vw,38px)*var(--wall-text-scale,1));font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+:host .wall .wall-countdown-near{flex:none;font-size:calc(clamp(20px,1.8vw,26px)*var(--wall-text-scale,1));font-weight:700}
+:host .wall .wall-devices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--wall-text-scale,1))),1fr));gap:10px}
+:host .wall .wall-device:not(#x#y){display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-width:0;min-height:64px;margin:0;padding:10px 12px;border:0;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:none;color:var(--ink);font:inherit;text-align:start}
+:host .wall button.wall-device{cursor:pointer;touch-action:manipulation}
+:host .wall .wall-device.is-on:not(#x#y){background:var(--accent-soft,color-mix(in srgb,var(--accent) 18%,transparent))}
+:host .wall .wall-device-icon{display:grid;flex:none;width:24px;height:24px;color:var(--muted)}
+:host .wall .wall-device.is-on .wall-device-icon{color:var(--accent)}
+:host .wall .wall-device-copy{display:grid;gap:1px;min-width:0}
+:host .wall .wall-device-name{font-size:calc(14px*var(--wall-text-scale,1));line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+:host .wall .wall-device-copy strong{font-size:calc(16px*var(--wall-text-scale,1));font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:host .wall[data-wall-eink=true] .wall-device:not(#x#y){background:#fff;border:1px solid #000}
+:host .wall[data-wall-eink=true] .wall-device.is-on:not(#x#y){border-width:3px}
+:host .wall .wall-main-widgets>.is-wide:not(._._._),:host .wall .wall-main-widgets>:is(.is-wide:first-child+.wall-card:last-child),:host .wall .wall-main-widgets>.wall-card:first-child:has(+.is-wide:last-child){grid-column:1/-1}
+:host .wall .tt-wall .tt-card-head{margin-bottom:6px}
+:host .wall .tt-wall .is-past{opacity:.55}
+:host .wall .wall-done[aria-expanded]:not(#x#y)::after{margin-inline-start:auto!important;margin-inline-end:4px!important}
+:host .wall .tt-wall .tt-card-head strong{font-size:calc(18px*var(--wall-text-scale,1))}
+/* Upright, time and controls share the first line. A second line under the clock is only for what is needed. */
+@media(orientation:portrait) and (max-width:900px){
+ :host .wall:not(.is-room)>.wall-top{align-items:center}
+ :host .wall:not(.is-room)>.wall-top>.wall-when{flex:1 1 0;min-width:min-content}
+ :host .wall:not(.is-room)>.wall-top .wall-clock{font-size:calc(clamp(40px,9vw,76px)*var(--wall-clock-scale,1))}
+ :host .wall:not(.is-room)>.wall-top>.wall-season{display:none}
+ :host .wall:not(.is-room)>.wall-top>.wall-alerts,:host .wall:not(.is-room)>.wall-top>.wall-quick-actions{order:3;flex:1 1 100%;max-width:none;margin:0;justify-content:flex-start}
+ :host .wall:not(.is-room)>.wall-top .wall-profile-hint{display:none}
+ :host .wall:not(.is-room)>.wall-top>.wall-session{flex:0 1 auto;gap:8px}
+}
+/* On a phone the choice of display is one symbol, so everything stays in one line. */
+@media(orientation:portrait) and (max-width:480px){
+ :host .wall:not(.is-room)>.wall-top .wall-display-choice:not(#x#y#z){width:52px;height:52px;padding:0;justify-content:center;flex:none}
+ :host .wall:not(.is-room)>.wall-top .wall-display-choice .wall-display-field:not(#x#y){position:absolute;inset:0;opacity:0}
+ :host .wall:not(.is-room)>.wall-top .wall-display-choice>.wall-display-field>.wall-display-pick:not(#x#y#z){position:absolute;inset:0;width:100%;max-width:none;height:100%;margin:0}
+ :host .wall:not(.is-room)>.wall-top .wall-date{font-size:16px}
+}
+/* ---- the new design ---- */
+:host([data-look=new]) .wall:not(.is-room){--wall-tint:color-mix(in srgb,var(--ink) 6%,transparent);--wall-line:color-mix(in srgb,var(--ink) 11%,transparent)}
+:host([data-look=new]) .wall:not(.is-room) .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room) .wall-person:not(#x){border:0;border-radius:20px;box-shadow:none;padding:clamp(16px,1.6vw,22px)}
+:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=compact] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=compact] .wall-person:not(#x){padding:14px 16px}
+:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=spacious] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=spacious] .wall-person:not(#x){padding:28px}
+:host([data-look=new]) .wall:not(.is-room) .wall-card-title:not(#x){margin:0 0 12px;font-size:calc(clamp(18px,1.5vw,21px)*var(--wall-text-scale,1));line-height:1.25;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+:host([data-look=new]) .wall:not(.is-room) .wall-list{gap:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-row{align-items:baseline;padding:9px 0}
+:host([data-look=new]) .wall:not(.is-room) .wall-row+.wall-row{border-top:1px solid var(--wall-line)}
+:host([data-look=new]) .wall:not(.is-room) .wall-row:first-child{padding-top:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-row:last-child{padding-bottom:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-more:not(#x#y){margin-top:8px;border-top:1px solid var(--wall-line);border-radius:0;margin-bottom:-10px;color:var(--accent);font-weight:600}
+:host([data-look=new]) .wall:not(.is-room) .wall-tasks{gap:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-task:not(#x#y){min-height:60px;padding:8px 0;border:0;border-top:1px solid var(--wall-line);border-radius:0;background:none}
+:host([data-look=new]) .wall:not(.is-room) .wall-done:not(#x#y){min-height:52px;padding:0;border-top:1px solid var(--wall-line);border-radius:0;gap:14px}
+:host([data-look=new]) .wall:not(.is-room) .wall-done .wall-check{margin-inline:5px}
+:host([data-look=new]) .wall:not(.is-room) .wall-tasks>:last-child:not(#x#y){margin-bottom:-8px}
+:host([data-look=new]) .wall:not(.is-room) .wall-check{width:32px;height:32px;border-width:2px;box-sizing:border-box}
+:host([data-look=new]) .wall:not(.is-room) .wall-done .wall-check{width:22px;height:22px}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdowns{gap:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdown{padding:10px 0}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdown+.wall-countdown{border-top:1px solid var(--wall-line)}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdown:first-child{padding-top:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-countdown:last-child{padding-bottom:0}
+:host([data-look=new]) .wall:not(.is-room) .wall-weather-symbol{font-size:clamp(30px,3.6vw,46px)}
+:host([data-look=new]) .wall:not(.is-room) .wall-exit:not(._):not(#x#y#z),:host([data-look=new]) .wall:not(.is-room) .wall-display-choice:not(._):not(#x#y#z),:host([data-look=new]) .wall:not(.is-room) .wall-profile-switch:not(._):not(#x#y#z),:host([data-look=new]) .wall:not(.is-room) :is(.wall-top .wall-action-button):not(#x#y#z){min-height:52px;border:0;border-radius:14px;background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,100%),transparent);box-shadow:none}
+:host([data-look=new]) .wall:not(.is-room) .wall-exit:not(#x#y#z){display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;color:var(--ink)}
+:host([data-look=new]) .wall:not(.is-room) .wall-profile-switch:not(#x#y#z){padding:4px 16px 4px 6px}
+:host([data-look=new]) .wall:not(.is-room) .wall-meter{height:8px;border:0;border-radius:999px;background:var(--wall-tint);overflow:hidden}
+:host([data-look=new]) .wall:not(.is-room)[data-wall-eink=true] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room)[data-wall-eink=true] .wall-person:not(#x),:host([data-look=new]) .wall:not(.is-room)[data-wall-contrast=true] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room)[data-wall-contrast=true] .wall-person:not(#x){border:1px solid #000}
+`;
+
+// ---- setting up the wall displays (wall-setup.js) ----
+export const WALL_SETUP_CSS=String.raw`
+:host main .wall-settings:not(#x#y){margin:0;padding:0;border:0}
+:host main .wall-setup{display:grid;gap:20px;min-width:0;max-width:960px;padding-block:4px 12px}
+:host main .wall-setup h2:not(#x#y#z),:host main .wall-setup h3:not(#x#y#z),:host main .wall-setup p:not(#x#y#z),:host main .wall-setup ol:not(#x#y#z){margin:0}
+:host main .wall-setup-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+:host main .wall-setup-head h2:not(#x#y#z){grid-column:2;font-size:var(--fs-title,18px);line-height:1.3;font-weight:700;text-align:center;overflow-wrap:anywhere;outline:0}
+:host main .wall-setup-head h2>small{display:block;color:var(--muted);font-size:var(--fs-label,13px);font-weight:400}
+:host main .wall-setup-back:not(#x#y#z){display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;margin-inline-start:-10px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--accent)}
+:host main .wall-setup-head>.row-more:not(#x#y){justify-self:end;margin:0;margin-inline-end:-6px}
+:host([data-look=new]) main .wall-setup-head>.row-more:not(#x#y){margin-inline-end:0}
+:host main .wall-setup-list{display:grid;min-width:0;border-block:1px solid var(--line)}
+:host main .wall-setup-row:not(#x#y#z){position:relative;display:flex;align-items:center;gap:16px;box-sizing:border-box;width:100%;min-width:0;min-height:64px;margin:0;padding:12px 28px 12px 0;padding-inline:0 28px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:start;white-space:normal;cursor:pointer}
+:host main .wall-setup-row+.wall-setup-row::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--line)}
+:host main .wall-setup-row::after{content:"";position:absolute;inset-inline-end:3px;top:50%;width:8px;height:8px;border:solid var(--muted);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+:host([dir=rtl]) main .wall-setup-row::after{transform:translateY(-50%) rotate(-135deg)}
+:host main .wall-setup-copy{display:grid;gap:2px;flex:1 1 auto;min-width:0}
+:host main .wall-setup-copy strong{font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+:host main .wall-setup-copy small{color:var(--muted);font-size:14px;font-weight:400;line-height:1.4;overflow-wrap:anywhere}
+:host main .wall-setup-thumb{flex:none;width:112px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;pointer-events:none}
+:host main .wall-setup-thumb .wall-stage:not(#x#y){width:100%;height:100%;border-radius:10px}
+:host main .wall-setup-thumb svg{display:block;width:100%;height:100%}
+:host main .wall-setup-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;min-width:0}
+:host main .wall-setup-actions>button:not(#x#y#z){box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin:0;padding:10px 12px;border-radius:12px;font-size:16px;font-weight:600;white-space:normal;line-height:1.25}
+:host main .wall-setup>.wall-setup-actions>.wall-setup-main:only-child:not(#x#y#z){max-width:360px}
+:host main .wall-setup .room-form:not(#x#y#z){margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+:host main .wall-setup-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:700px){:host main .wall-setup-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:host main .wall-setup-tile:not(#x#y#z){display:grid;grid-template-rows:auto auto 1fr;align-content:start;justify-items:start;gap:2px;box-sizing:border-box;width:100%;min-width:0;height:100%;margin:0;padding:12px;border:0;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:inset 0 0 0 1px transparent;color:var(--ink);font:inherit;text-align:start;white-space:normal;cursor:pointer}
+:host main .wall-setup-tile[aria-checked=true]:not(#x#y#z){background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+:host main .wall-setup-tile strong{margin-top:8px;font-size:16px;font-weight:600;line-height:1.35}
+:host main .wall-setup-tile small{color:var(--muted);font-size:14px;font-weight:400;line-height:1.35}
+:host main .wall-setup-art{display:block;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+:host main .wall-setup-art svg{display:block;width:100%;height:100%}
+:host main .wall-setup svg .ws-a{fill:color-mix(in srgb,#115e55 26%,var(--surface))}
+:host main .wall-setup svg .ws-b{fill:color-mix(in srgb,#c79a4b 38%,var(--surface))}
+:host main .wall-setup svg .ws-sky{fill:#f0c89a}
+:host main .wall-setup svg .ws-hill{fill:#7fa08f}
+:host main .wall-setup svg .ws-hill2{fill:#4f7d6c}
+:host main .wall-setup svg .ws-night{fill:#1f2436}
+:host main .wall-setup svg .ws-light,:host main .wall-setup svg .ws-glow{font:700 17px/1 inherit;font-family:inherit;fill:#fff}
+:host main .wall-setup svg .ws-glow{font-size:27px;fill:#ffd98a}
+:host main .wall-setup-both{display:grid;gap:20px;min-width:0}
+:host main .wall-setup-stage{display:grid;align-content:start;gap:16px;min-width:0}
+:host main .wall-setup-rows{display:grid;align-content:start;gap:20px;min-width:0}
+:host main .wall-setup-preview{position:relative;min-width:0;align-self:start}
+:host main .wall-setup-preview.is-aside{display:none}
+:host main .wall-setup-sample:not([hidden]){display:grid;gap:8px;min-width:0}
+:host main .wall-setup-sample>h3:not(#x#y){margin:0;font-size:15px;font-weight:600}
+:host main .wall-setup-form{display:grid;align-content:start;gap:28px;min-width:0}
+:host main .wall-setup-form.is-alone{width:100%;max-width:560px;margin-inline:auto}
+:host main .wall-setup>.wall-setup-hint:not(#x#y#z){max-width:560px}
+:host main .wall-setup-part{display:grid;gap:12px;min-width:0;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+:host main .wall-setup-part>h3:not(#x#y#z){font-size:16px;font-weight:700;line-height:1.35}
+:host main .wall-setup-hint:empty{display:none}
+:host main .wall-setup-hint:not(#x#y#z){color:var(--muted);font-size:14px;line-height:1.45}
+:host main .wall-setup-label{color:var(--ink);font-size:14px;font-weight:600;line-height:1.4}
+:host main .wall-setup-sub{display:grid;gap:12px;min-width:0;margin-bottom:8px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+:host main .wall-setup .setting-switch:not(#x#y#z){display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin:0;padding:4px 0;border:0;font-size:15px;font-weight:400;line-height:1.4}
+:host main .wall-setup .setting-switch>span:not(#x#y){order:1;flex:1 1 auto;min-width:0}
+:host main .wall-setup .setting-switch>input:not(#x#y){order:2;flex:none;margin:0}
+:host main .wall-setup .setting-switch small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+:host main .wall-setup .settings-field:not(#x#y#z){display:grid;gap:6px;min-width:0;margin:0;color:var(--ink);font-size:14px;font-weight:600;line-height:1.4}
+:host main .wall-setup .settings-field>small{color:var(--muted);font-size:13px;font-weight:400}
+:host main .wall-setup .settings-field>input:not([type=range]):not(#x#y#z),:host main .wall-setup .settings-field>select:not([type=range]):not(#x#y#z),:host main .wall-setup .settings-field>textarea:not([type=range]):not(#x#y#z){box-sizing:border-box;width:100%;min-width:0;max-width:none;margin:0}
+:host main .wall-setup-slider-head{display:flex;justify-content:space-between;gap:12px}
+:host main .wall-setup-slider-head output{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+:host main .wall-setup input[type=range]:not(#x#y#z){width:100%;min-height:32px;margin:0;padding:0;border:0;background:none;box-shadow:none;accent-color:var(--accent)}
+:host main .wall-setup-choice{display:grid;gap:6px;min-width:0}
+:host main .wall-setup-choice>.segmented:not(#x#y#z){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:none;margin:0}
+:host main .wall-setup-choice>.segmented>button:not(#x#y#z){min-width:0;margin:0;padding-inline:8px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+:host main .wall-setup-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:host main .wall-setup .care-chips>button:not(#x#y#z){min-width:0;min-height:44px;margin:0;padding:8px 14px;font-size:14px}
+:host main .wall-setup-x:not(#x#y#z){display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;font-size:18px;line-height:1}
+:host main .wall-setup-count{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:end;gap:10px;min-width:0}
+:host main .wall-setup-count>label:nth-of-type(1):not(#x#y#z),:host main .wall-setup-count>.setting-switch:not(_):not(#x#y#z){grid-column:1/-1}
+:host main .wall-setup-count+.wall-setup-count{padding-top:14px;border-top:1px solid var(--line)}
+:host main .wall-setup-more:not(#x#y#z){justify-self:start;min-height:44px;margin:0}
+:host main .wall-setup-device{display:flex;align-items:center;gap:8px;min-width:0}
+:host main .wall-setup-device>span{flex:1 1 auto;min-width:0;font-size:15px;overflow-wrap:anywhere}
+:host main .wall-setup-found{display:grid;min-width:0}
+:host main .wall-setup-found:empty{display:none}
+:host main .wall-setup-hit:not(#x#y#z){display:grid;gap:1px;width:100%;min-height:48px;margin:0;padding:8px 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:start;white-space:normal}
+:host main .wall-setup-hit+.wall-setup-hit:not(#x#y#z){border-top:1px solid var(--line)}
+:host main .wall-setup-hit strong{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+:host main .wall-setup-hit small{color:var(--muted);font-size:13px;font-weight:400;overflow-wrap:anywhere}
+:host main .wall-setup-place{display:grid;gap:8px}
+:host main .wall-setup-place>.wall-position-grid:not(#x#y){max-width:220px;margin:0}
+:host main .wall-setup-place>.wall-position-grid>button:not(#x#y#z){min-width:0;margin:0;padding:0;border:0;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,var(--surface));box-shadow:none}
+:host main .wall-setup-place>.wall-position-grid>button[aria-pressed=true]:not(#x#y#z){background:var(--accent)!important}
+:host main .wall-setup-path{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+:host main .wall-setup-steps:not(#x#y#z){display:grid;gap:14px;padding:0;list-style:none;counter-reset:step;font-size:16px;line-height:1.45}
+:host main .wall-setup-steps>li{position:relative;min-height:32px;padding-inline-start:46px;display:flex;align-items:center;counter-increment:step}
+:host main .wall-setup-steps>li::before{content:counter(step);position:absolute;inset-inline-start:0;top:50%;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:15px;font-weight:700;transform:translateY(-50%)}
+:host main .wall-setup-code{display:grid;place-items:center;justify-self:center;width:232px;height:232px;border-radius:16px;background:#fff}
+:host main .wall-setup-code[data-empty]{align-content:center;gap:12px;box-sizing:border-box;padding:16px;border:1px dashed var(--line);background:var(--surface);color:var(--ink);text-align:center}
+:host main .wall-setup-code>p:not(#x#y){margin:0;font-size:15px;line-height:1.4}
+:host main .wall-setup-code>button:not(#x#y){margin:0}
+:host main .wall-setup-code img{display:block;width:216px;height:216px;image-rendering:pixelated}
+:host main .wall-setup-pin{display:grid;gap:12px}
+:host main .wall-setup-person{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:56px;padding:6px 0;box-sizing:border-box}
+:host main .wall-setup-person+.wall-setup-person{border-top:1px solid var(--line)}
+:host main .wall-setup-person>strong{flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+:host main .wall-setup-person>button:not(#x#y#z){margin:0;min-height:44px}
+:host main .wall-setup-person>.settings-field,:host main .wall-setup-person>.wall-setup-actions,:host main .wall-setup-person>.wall-setup-hint{flex:1 1 100%}
+:host main .wall-setup-person>.wall-setup-hint:empty{display:none}
+:host main .wall-setup-fold:not(#x#y){margin:0;padding:0;border:0;border-block:1px solid var(--line);border-radius:0;background:none}
+:host main .wall-setup-fold>summary:not(#x#y){min-height:56px}
+:host main .wall-setup-fold[open]:not(#x#y){padding-bottom:16px}
+:host main .wall-setup-fold .wall-experience-fields{display:grid;gap:12px}
+:host main .wall-setup .room-settings:not(#x#y){margin:0;padding:0;border:0}
+@media(min-width:1000px){
+ :host main .wall-setup-both{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+ :host main .wall-setup-both.is-new>.wall-setup-stage{position:sticky;top:calc(var(--page-top) + 27px)}
+ :host main .wall-setup-rows>.wall-setup-list:first-child{border-top:0}
+ :host main .wall-setup-rows>.wall-setup-list:first-child>.wall-setup-row:first-child:not(#x#y#z){padding-top:0}
+ :host main .wall-setup-preview.is-aside{display:block;position:sticky;top:calc(var(--page-top) + 27px)}
+ :host main .wall-setup-thumb{width:144px}
+}
+/* On a phone the look of a display is judged by its picture, so it stays above the fields. */
+@media(max-width:999px){:host main [data-wall-at=look] .wall-setup-preview.is-aside{display:block}}
+/* Task helpers: a short break, why a task is with somebody, learned durations, sick days. */
+:host main .task-break{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
+:host main .task-break>span{color:var(--muted);font-size:14px;margin-inline-end:4px}
+:host main .task-break>button:not(#x#y#z){min-height:44px;margin:0;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:none;color:var(--ink);font-size:14px;font-weight:600}
+:host main .task-break>button[aria-pressed=true]:not(#x#y#z){border-color:var(--accent)!important;background:var(--accent)!important;color:var(--onaccent)!important}
+:host main .task-why{display:grid;gap:8px;justify-items:start;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);color:var(--ink)}
+:host main .task-why>p:not(#x#y){margin:0;color:var(--ink);font-size:15px;line-height:1.45}
+:host main .task-why>dl{display:grid;gap:4px;width:100%;margin:0;font-size:14px}
+:host main .task-why>dl>div{display:flex;justify-content:space-between;gap:12px}
+:host main .task-why dt{color:var(--muted)}
+:host main .task-why dd{margin:0;font-weight:600;white-space:nowrap}
+:host main .task-why>button:not(#x#y#z){margin:0;min-height:44px}
+:host main .task-durations>p{margin:0 0 4px;color:var(--muted);font-size:14px}
+:host main .task-durations b{color:var(--ink);font-weight:600}
+:host main .task-sick .care-row{padding:0}
+:host main .task-swaps>h2{margin:0}
+/* Recipes: stars by person. */
+:host main .recipe-stars{display:grid;gap:4px}
+:host main .star-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+:host main .star-head>h3:not(#x#y){margin:0}
+:host main .recipe-stars .star-sum{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+:host main .star-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:48px;min-width:0}
+:host main .star-row+.star-row{border-top:1px solid var(--line)}
+:host main .star-name{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}
+:host main .star-name b{font-weight:600}
+:host main .star-buttons{display:flex}
+:host main .star-buttons>button:not(#x#y#z#w),:host main .star-buttons>i:not(#x#y#z){display:grid;place-items:center;width:44px;min-width:0;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--muted)}
+:host main .star-buttons.is-fixed>i:not(#x#y#z){width:28px}
+:host main .star-buttons svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linejoin:round}
+:host main .star-buttons>.is-on:not(#x#y#z#w#v){color:var(--accent)}
+:host main .star-buttons>.is-on svg{fill:currentColor}
+/* Cooking: when to start which dish. */
+:host .cook-plan[open]:not(#x#y){display:grid;gap:14px;width:min(520px,calc(100vw - 24px));align-content:start}
+:host .cook-plan h2:not(#x#y),:host .cook-plan h3:not(#x#y),:host .cook-plan p:not(#x#y),:host .cook-plan ol:not(#x#y){margin:0}
+:host .cook-plan-time input{min-height:48px;width:100%;box-sizing:border-box}
+:host .cook-plan-dishes{display:grid;gap:8px}
+:host .cook-plan-dish{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center}
+:host .cook-plan-dish input:not(#x#y){min-height:44px;margin:0;box-sizing:border-box;width:100%}
+:host .cook-plan-dish>label:not(#x#y){display:flex;align-items:center;gap:6px;margin:0;color:var(--muted);font-size:14px}
+:host .cook-plan-dish>label>input:not(#x#y#z#w){width:72px;margin:0}
+:host .cook-plan-dish>label:not(#x#y#z)>span{white-space:nowrap}
+:host .cook-plan-drop:not(#x#y#z){width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--muted);font-size:22px;box-shadow:none}
+:host .cook-plan>button:not(#x#y#z){justify-self:start;min-height:44px;margin:0}
+:host .cook-plan-result{display:grid;gap:8px;padding:14px;border-radius:14px;background:var(--soft)}
+:host .cook-plan-result ol{display:grid;gap:6px;padding:0;list-style:none}
+:host .cook-plan-result li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;min-width:0;overflow-wrap:anywhere}
+:host .cook-plan-result b{font-variant-numeric:tabular-nums}
+:host .cook-plan-result small{color:var(--muted)}
+:host .cook-plan-late{display:grid;gap:8px;justify-items:start}
+:host .cook-plan-late>button:not(#x#y#z){min-height:44px;margin:0}
+:host .cook-plan-status{color:var(--danger)}
+/* Shopping: the total below the list, like on a receipt, and the plan for one or two shops. */
+:host main .basket-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin:12px 4px 0}
+:host main .basket-line[hidden]{display:none}
+:host main .basket-text{display:grid;gap:2px;flex:1 1 140px;min-width:0}
+:host main .basket-text span{white-space:nowrap}
+:host main .basket-text>p:not(#x#y#z){display:flex;flex-wrap:wrap;gap:0 14px}
+:host main .basket-text>p:not(#x#y),:host main .basket-text>small:not(#x#y){margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+:host main .basket-text b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+:host main .basket-line>button:not(#x#y#z){min-height:44px;margin:0}
+:host .basket-plan{display:grid;gap:4px;margin:4px 0 12px}
+:host .basket-plan>h3:not(#x#y),:host .basket-plan>p:not(#x#y){margin:0}
+:host .basket-plan>p,:host .basket-plan>small{color:var(--muted);font-size:14px;line-height:1.45}
+:host .basket-plan b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+:host .basket-plan details:not(#x#y#z){margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+:host .basket-plan summary:not(#x#y){display:list-item;min-height:44px;box-sizing:border-box;padding:11px 0;font-size:15px;cursor:pointer}
+:host .basket-plan ul{display:grid;gap:4px;margin:0 0 8px;padding:0;list-style:none}
+:host .basket-plan li{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+:host main .task-heavy b{color:var(--ink);font-weight:600}
+:host main .task-heavy .care-copy{flex-basis:260px}
+:host main .task-heavy .care-row:first-child{padding-top:0}
+:host main .task-heavy .care-row:last-child{padding-bottom:0}
+:host main .task-swaps small b{color:var(--ink);font-weight:600}
+:host main .task-lost{display:grid;gap:8px;justify-items:start}
+:host main .task-lost>p,:host main .task-lost>ul{margin:0;font-size:14px}
+:host main .task-lost>ul{padding-inline-start:20px}
+:host main .task-lost>button:not(#x#y#z){min-height:44px;margin:0}
+:host main .task-help-wanted .task>.task-options:not(#x#y#z),:host main .task-help-wanted .task>.draghandle:not(#x#y#z){display:none!important}
+:host main .task-help-wanted .task>.claim-button:not(#x#y#z){flex:none;align-self:center;margin:0}
 `;

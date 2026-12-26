@@ -14,8 +14,14 @@ FUELS=('petrol','diesel','electric','lpg','cng','hydrogen','other')
 UNITS={'petrol':'l','diesel':'l','electric':'kWh','lpg':'l','cng':'kg','hydrogen':'kg','other':'l'}
 FILLS=('full','partial','first')
 ACTIONS=('vehicle_add','vehicle_edit','vehicle_delete','fuel_add','fuel_edit','fuel_delete',
-         'vehicle_service_add','vehicle_service_edit','vehicle_service_done','vehicle_service_delete')
-MEMBER_ACTIONS=('fuel_add','vehicle_service_done')
+         'vehicle_service_add','vehicle_service_edit','vehicle_service_done','vehicle_service_delete',
+         'vehicle_contract','vehicle_contract_check','vehicle_odometer','vehicle_odometer_delete')
+MEMBER_ACTIONS=('fuel_add','vehicle_service_done','vehicle_contract_check','vehicle_odometer')
+MAX_READINGS=240
+KINDS=('owned','finance','lease')
+# Preparing the return of a leased car, and the reminder somebody has seen.
+CHECKS=('appointment','damage','papers','keys','wheels','next','noted')
+AMOUNTS=('rate_cents','down_cents','final_cents','extra_cents','credit_cents')
 SERVICE_TEMPLATES={
     'oil':('Ölwechsel','Oil change',12,15000),
     'inspection':('Inspektion','Service inspection',24,30000),
@@ -154,6 +160,58 @@ def clean_service(data,p,vehicle):
         out['template']=template
     return schedule(out)
 
+def clean_contract(p,current=None):
+    """Paid, financed or leased. Distances in kilometres, amounts in cents, prices per kilometre may have fractions."""
+    if not isinstance(p,dict): raise ValueError('Ungültiger Vertrag.')
+    kind=p.get('kind')
+    if kind not in KINDS: raise ValueError('Bitte wählen: bezahlt, finanziert oder geleast.')
+    if kind=='owned': return {'kind':kind}
+    start,end=day(p.get('start'),True),day(p.get('end'),True)
+    if not start<end: raise ValueError('Das Vertragsende muss nach dem Beginn liegen.')
+    if (date.fromisoformat(end)-date.fromisoformat(start)).days>366*15: raise ValueError('Ein Vertrag kann höchstens 15 Jahre laufen.')
+    km=number(p.get('km'),0,5_000_000,required=False,integer=True) or None
+    per=p.get('km_per','year')
+    if per not in ('year','total'): raise ValueError('Ungültige Zahl.')
+    if kind=='lease' and km is None: raise ValueError('Bitte die vereinbarten Kilometer eintragen.')
+    out={'kind':kind,'start':start,'end':end,'partner':txt(p.get('partner',''),80),'number':txt(p.get('number',''),60),'note':txt(p.get('note',''),300),
+         'km':km,'km_per':per,'tolerance':number(p.get('tolerance'),0,100_000,required=False,integer=True) or 0,
+         'remind_days':number(p.get('remind_days',90),0,365,integer=True),'share_costs':flag(p.get('share_costs',False))}
+    # Without a limit the odometer at the start is optional. With one it counts from zero unless stated.
+    first=number(p.get('start_odometer'),0,5_000_000,required=False,integer=True)
+    out['start_odometer']=0 if first is None and km else first
+    for key in ('rate_cents','down_cents','final_cents'): out[key]=number(p.get(key),0,1_000_000_000,required=False,integer=True)
+    for key in ('extra_cents','credit_cents'): out[key]=number(p.get(key),0,100_000,required=False)
+    checks=p.get('checks',[])
+    if not isinstance(checks,list) or any(x not in CHECKS for x in checks): raise ValueError('Ungültiger Schalter.')
+    out['checks']=[x for x in CHECKS if x in checks]
+    # What somebody ticked belongs to this return. Another end date starts again.
+    if current is not None: out['checks']=current.get('checks',[]) if (current.get('kind'),current.get('end'))==(kind,end) else []
+    return out
+
+def clean_reading(p):
+    return {'id':txt(p.get('id') or uuid4().hex,64,True),'date':day(p.get('date'),True),'odometer':number(p.get('odometer'),0,5_000_000,integer=True)}
+
+def restore_extra(x):
+    """Contract and odometer readings of a vehicle from a backup."""
+    out={}
+    if x.get('contract'): out['contract']=clean_contract(x['contract'])
+    rows=x.get('readings') or []
+    if not isinstance(rows,list) or len(rows)>MAX_READINGS or any(not isinstance(r,dict) for r in rows): raise ValueError('Ungültige Zahl.')
+    if rows: out['readings']=[clean_reading(r) for r in rows]
+    if len({r['id'] for r in out.get('readings',[])})!=len(rows): raise ValueError('Ungültige Zahl.')
+    return out
+
+def fits(data,vehicle,reading):
+    """A car never drives backwards. Compared with every dated entry, so a slip of the finger shows at once."""
+    points=[(f['date'],f['odometer']) for f in fuelings(data) if f['vehicle']==vehicle['id']]+[(r['date'],r['odometer']) for r in vehicle.get('readings',[])]
+    contract=vehicle.get('contract') or {}
+    if contract.get('start') and contract.get('start_odometer') is not None: points.append((contract['start'],contract['start_odometer']))
+    return not any(d<reading['date'] and o>reading['odometer'] or d>reading['date'] and o<reading['odometer'] for d,o in points)
+
+def without_costs(rows):
+    """What a car costs per month stays with the admins, unless they share it."""
+    return [{**v,'contract':{**{k:x for k,x in v['contract'].items() if k not in AMOUNTS and k!='number'},'costs_hidden':True}} if v.get('contract',{}).get('start') and not v['contract'].get('share_costs') else v for v in rows]
+
 def add_months(value,months):
     d=date.fromisoformat(value); month=d.month-1+months; year=d.year+month//12; month=month%12+1
     last=[31,29 if year%4==0 and (year%100 or year%400==0) else 28,31,30,31,30,31,31,30,31,30,31][month-1]
@@ -170,6 +228,7 @@ def schedule(item):
 def known_odometer(data,vehicle_id):
     values=[f['odometer'] for f in fuelings(data) if f['vehicle']==vehicle_id]
     vehicle=next((v for v in vehicles(data) if v['id']==vehicle_id),{})
+    values+=[r['odometer'] for r in vehicle.get('readings') or []]
     values+=[x for x in (vehicle.get('start_odometer'),vehicle.get('reported_odometer')) if isinstance(x,int)]
     return max(values) if values else None
 
@@ -190,6 +249,25 @@ def change_vehicles(data,p,today,actor=''):
         data['fuelings']=[f for f in fuelings(data) if f['vehicle']!=item['id']]
         data['vehicle_services']=[s for s in services(data) if s['vehicle']!=item['id']]
         return item['id']
+    if action=='vehicle_contract':
+        item=find(vehicles(data),p.get('vehicle'),'Fahrzeug')
+        if version(p.get('version'))!=item['version']: raise ValueError('Fahrzeug wurde geändert. Bitte neu laden.')
+        item['contract']=clean_contract(p.get('contract'),item.get('contract') or {}); item['version']+=1; return item['id']
+    if action=='vehicle_contract_check':
+        item=find(vehicles(data),p.get('vehicle'),'Fahrzeug'); contract=item.get('contract') or {}
+        if not contract.get('start') or p.get('key') not in CHECKS: raise ValueError('Für dieses Fahrzeug ist kein Vertrag eingetragen.')
+        done=set(contract.get('checks',[])); (done.add if flag(p.get('done')) else done.discard)(p['key'])
+        contract['checks']=[x for x in CHECKS if x in done]; item['version']+=1; return item['id']
+    if action=='vehicle_odometer':
+        item=find(vehicles(data),p.get('vehicle'),'Fahrzeug')
+        reading={**clean_reading({'date':p.get('date'),'odometer':p.get('odometer')}),'by':actor}
+        if reading['date']>(today+timedelta(days=1)).isoformat(): raise ValueError('Datum liegt in der Zukunft.')
+        kept=[r for r in item.get('readings',[]) if r['date']!=reading['date']]
+        if not fits(data,{**item,'readings':kept},reading): raise ValueError('Der Kilometerstand passt nicht zu den anderen Einträgen. Bitte Datum und Zahl prüfen.')
+        item['readings']=sorted((*kept,reading),key=lambda r:r['date'])[-MAX_READINGS:]; item['version']+=1; return reading['id']
+    if action=='vehicle_odometer_delete':
+        item=find(vehicles(data),p.get('vehicle'),'Fahrzeug'); find(item.get('readings',[]),p.get('id'),'Kilometerstand')
+        item['readings']=[r for r in item['readings'] if r['id']!=p['id']]; item['version']+=1; return item['id']
     if action=='fuel_add':
         vehicle=find(vehicles(data),p.get('vehicle'),'Fahrzeug')
         if len(fuelings(data))>=MAX_FUELINGS: raise ValueError('Das Tankbuch ist voll.')
@@ -270,6 +348,8 @@ def vehicles_view(data,today):
         link=v.get('spritmonitor') or {}
         out.append({**{k:v.get(k) for k in ('id','version','name','plate','fuel','unit','odometer_entity','finance','start_odometer','profile_entity','range_entity','level_entity','status_entity','photo')},
             'spritmonitor':{'vehicle':link.get('vehicle'),'tank':link.get('tank')} if link else {},
+            **({'contract':dict(v['contract'])} if v.get('contract') else {}),**({'readings':[{k:r[k] for k in ('id','date','odometer')} for r in v['readings']]} if v.get('readings') else {}),
+            **({'reported_on':v['reported_on'],'reported_odometer':v['reported_odometer']} if v.get('reported_on') and isinstance(v.get('reported_odometer'),int) else {}),
             'odometer':odo,'average_per_100':avg,'year_cost_cents':sum(f['price_cents'] for f in year),
             'average_price_cents':round(sum(f['price_cents'] for f in entries)/qty) if qty else None,
             'fuelings':[{**{k:f.get(k) for k in ('id','version','date','odometer','quantity','price_cents','fill','station','note','details')},'synced':bool(f.get('remote_id')),

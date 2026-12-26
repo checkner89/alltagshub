@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {breakRows,doable,fitting,helpWanted,toggleBreak,wellAgain,why} from '../custom_components/haushalt_planer/static/task-help.js';
+
+const today='2026-12-02',row=(id,x={})=>({id,task:x.task||id,name:id,date:today,person:'a',minutes:10,...x}),tr=(de,en)=>en;
+const data=(rows,x={})=>({today,self_person:'a',people:[{id:'a',name:'Alex'},{id:'b',name:'Bea'}],tasks:[],rows,...x});
+
+test('a short break offers own and free tasks that fit, the urgent ones first',()=>{
+ const d=data([row('later',{date:'2026-12-04'}),row('long',{minutes:40}),row('high',{priority:'high',minutes:12}),row('theirs',{person:'b'}),row('free',{person:''}),row('done',{done:true}),row('blocked',{dependency_blockers:['x']}),row('device',{assignment_kind:'device'}),row('free-later',{person:'',date:'2026-12-04'})]);
+ assert.deepEqual(doable(d,()=>true).map(x=>x.id),['high','long','free','later']);
+ assert.deepEqual(doable(d,()=>false).map(x=>x.id),['high','long','later']);
+ assert.deepEqual(fitting(doable(d,()=>true),30).map(x=>x.id),['high','free']);
+ assert.deepEqual(fitting([row('1',{task:'t'}),row('2',{task:'t'})],60).map(x=>x.id),['1'],'the same task only once');
+ // Ticking one of them keeps the choice as it was.
+ const p={data:d};toggleBreak(p,30,()=>true);d.rows=d.rows.map(x=>x.id==='high'?{...x,done:true}:x);assert.deepEqual(breakRows(p).map(x=>x.id),['high','free']);toggleBreak(p,30,()=>true);assert.equal(p.taskBreak,null);
+});
+test('every assignment has a reason in plain words',()=>{
+ const people=[{id:'a',name:'Alex'},{id:'b',name:'Bea',sick:[{start:today,end:today}]}],info={week_before:20,day_before:5,rotations:2,choices:2};
+ const say=(x,task={})=>why(row('t',x),data([],{people,tasks:[{id:'t',...task}]}),tr).reason;
+ assert.match(say({person:''}),/^Nobody/);assert.match(say({manual:true}),/by hand/);
+ assert.match(say({assignment_reason:'substitute'},{fixed:'b'}),/is ill/);
+ assert.match(say({},{fixed:'a'}),/always yours/);assert.match(say({person:'b'},{fixed:'b'}),/always goes to this person/);
+ assert.match(say({allocation_info:{...info,home:true}}),/works from home/);
+ assert.match(say({allocation_info:info},{allocation:'rotation'}),/turns/);assert.match(say({allocation_info:{...info,choices:1}}),/Only you/);assert.match(say({allocation_info:info}),/least to do/);
+ assert.deepEqual(why(row('t',{allocation_info:info}),data([]),tr).facts.map(x=>x[1]),['20 min','5 min']);
+});
+test('tasks of somebody who is ill are shown to the others only',()=>{
+ const people=[{id:'a',name:'Alex'},{id:'b',name:'Bea',sick:[{start:today,end:'2026-12-03'}]}],rows=[row('1',{task:'t',person:''}),row('2',{task:'t',person:'',date:'2026-12-04'}),row('3',{task:'u',person:''}),row('4',{task:'t',person:'',done:true})],tasks=[{id:'t',fixed:'b'},{id:'u',fixed:''}];
+ assert.deepEqual(helpWanted(data(rows,{people,tasks})).map(x=>x.id),['1']);
+ assert.deepEqual(helpWanted(data(rows,{people,tasks,self_person:'b'})),[]);
+});
+test('well again ends yesterday, or takes the entry away when it began today',()=>{
+ assert.equal('new' in wellAgain('a',{start:today,end:'2026-12-05'},today),false);
+ assert.equal(wellAgain('a',{start:'2026-11-30',end:'2026-12-05'},today).new.end,'2026-12-01');
+});

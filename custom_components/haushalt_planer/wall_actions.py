@@ -36,14 +36,25 @@ def wifi_payload(value):
     value=clean_secret('wifi_local',value)
     return 'WIFI:T:'+value['auth']+';S:'+esc(value['ssid'])+';P:'+esc(value['password'])+';H:'+('true' if value['hidden'] else 'false')+';;'
 
+def picture(text):
+    import qrcode
+    qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=6,border=4)
+    qr.add_data(text);qr.make(fit=True)
+    out=io.BytesIO();qr.make_image(fill_color='black',back_color='white').save(out,format='PNG')
+    return base64.b64encode(out.getvalue()).decode('ascii')
+
+def address_qr(url):
+    """Only an address of the web, without a user name or password in it."""
+    from urllib.parse import urlsplit
+    if not isinstance(url,str) or len(url)>500 or any(c.isspace() or ord(c)<32 for c in url): raise ValueError('Invalid address')
+    parts=urlsplit(url)
+    if parts.scheme not in ('http','https') or not parts.hostname or parts.username or parts.password: raise ValueError('Invalid address')
+    return picture(url)
+
 def action_response(kind,value):
     if kind=='private': return {'text':clean_secret(kind,value)}
     if kind!='wifi_local': raise ValueError('Invalid action')
-    import qrcode
-    qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=6,border=4)
-    qr.add_data(wifi_payload(value));qr.make(fit=True)
-    out=io.BytesIO();qr.make_image(fill_color='black',back_color='white').save(out,format='PNG')
-    return {'qr':base64.b64encode(out.getvalue()).decode('ascii')}
+    return {'qr':picture(wifi_payload(value))}
 
 def prune_secrets(data):
     settings=data.setdefault('settings',{})

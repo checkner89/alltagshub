@@ -126,6 +126,9 @@
       },
       "essensplan": {
         "name": "Alltagshub Weekmenu"
+      },
+      "stundenplan": {
+        "name": "{plan}: lesrooster"
       }
     },
     "button": {

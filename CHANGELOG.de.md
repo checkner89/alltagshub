@@ -2,6 +2,527 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0
+
+Alltagshub bekommt ein neues, ruhigeres Design, eine Seite für Schule und Uni, Homeoffice-Tage, die beim Verteilen der Aufgaben zählen, und ein Wanddisplay, das in wenigen Schritten steht. Es öffnet schneller und hält euren Kalender, Tandoor und Grocy aktuell.
+
+### Neu
+
+- **Neues Design:** Weniger Rahmen, größere Überschriften und dieselbe Ordnung auf jeder Seite, in allen Farben, hell und dunkel. Auf der Startseite begrüßt dich ein Haus, und mit jeder erledigten Aufgabe geht ein weiteres Licht an.
+- **Schule & Uni:** Stundenplan mit wechselnden Wochen, Ausfällen und dem, was mitkommt, dazu Hausaufgaben, Klassenarbeiten und Klausuren mit Lernplan, Noten, Elternabende und freie Tage. Auch als Widget, auf dem Wanddisplay, im Kalender und auf eurem Dashboard in Home Assistant (#234).
+- **Kalender:** Termine kannst du direkt hier anlegen, ändern und löschen. Änderungen gehen zurück an Apple Kalender (iCloud), andere CalDAV-Kalender und lokale Kalender.
+- **Kalender:** Ein Termin über mehrere Tage ist ein durchgehender Balken. Zieh am Ende, um ihn zu verlängern.
+- **Homeoffice & Urlaub:** Trag feste Tage ein oder stell sie jede Woche neu ein. Du wählst, welche Aufgaben zuerst an die Person im Homeoffice gehen. Frei zu Hause und verreist sind jetzt zwei verschiedene Dinge.
+- **Krank melden:** Zweimal tippen, und deine Aufgaben gehen an die anderen.
+- **Aufgaben tauschen:** Frag jemanden, ob ihr tauscht oder ob die Person übernimmt. Der Plan ändert sich erst nach der Zusage.
+- **Kurz Zeit?** Tippe auf 15, 30 oder 60 Minuten und sieh, welche Aufgaben passen.
+- **Volle Woche:** Du erfährst früh, wenn diese oder die nächste Woche zu voll wird. Jede offene Aufgabe verrät dir, warum sie bei dir gelandet ist.
+- **Rückgängig:** Geht bei Einkaufsliste, Vorräten, Mahlzeiten und Erinnerungen und wenn du eine Aufgabe aussetzt, verschiebst oder abgibst.
+- **Abzeichen:** 18 Abzeichen mit eigenen Bildern für dich und deine Kinder.
+- **Einkaufsliste:** Sieh, was der Einkauf ungefähr kostet und wo es günstiger ist, mit den Preisen von deinen eigenen Bons.
+- **Vorräte:** Alltagshub errechnet aus deinen eigenen Einträgen, wie lange etwas reicht, und schlägt vor, wie viel du kaufst.
+- **Essensplan:** Plane auf Wunsch auch das Frühstück. Ein Kochplan sorgt dafür, dass alle Gerichte gleichzeitig fertig sind.
+- **Rezepte:** Jede Person vergibt ihre eigenen Sterne.
+- **Tandoor und Grocy:** Einmal verbinden. Neue Rezepte kommen von selbst dazu, und euer Bestand bleibt an beiden Orten aktuell.
+- **Fahrzeuge:** Finanziert, geleast oder bezahlt: Laufzeit, Rate und Kilometer an einem Ort, mit Hochrechnung und einer Liste für die Rückgabe.
+- **Haustiere:** Eure Tierarztpraxis mit Telefon, Adresse, Sprechzeiten und Notfallnummer, auch auf der Karte für die Betreuung.
+- **Diktieren:** Sprich statt zu tippen, für Einkaufsliste, Aufgaben, Mahlzeiten und Termine. Das nutzt die Spracherkennung aus Home Assistant und braucht eine sichere Adresse (https).
+- **Wanddisplay:** Wähle, wofür es da ist, und es steht. Das Tablet öffnet es mit einem QR-Code.
+- **Wanddisplay:** Neue Karten für Stundenplan, Müllabfuhr, Notiz, Countdown und Geräte. Morgens und abends andere Karten, ein dunkler Bildschirm, wenn niemand da ist, und Schutz vor dem Einbrennen.
+
+### Verbessert
+
+- **Start:** Beim ersten Start werden viel weniger und kleinere Dateien geladen, und sofort erscheint ein erstes Bild. Klappt etwas nicht, siehst du warum und kannst es erneut versuchen.
+- **Aufgaben:** Ein Haken ist sofort zu sehen, auch ohne Verbindung. Er wird später mit der Uhrzeit gesendet, zu der du getippt hast.
+- **Aufgaben:** Wiederholen geht mit einem Tipp: einmalig, täglich, wöchentlich, monatlich, jährlich oder nach dem Erledigen. Ein Satz nennt dir die nächsten Termine.
+- **Aufgaben und Kalender:** In überfälligen Zeilen hat der Name die ganze Breite. Die Knöpfe stehen geordnet daneben oder darunter, auf jeder Bildschirmgröße.
+- **Weniger Nachfragen:** Löschst du etwas aus Einkaufsliste, Vorräten oder Essensplan, wird nicht mehr nachgefragt. Dafür kannst du es zurückholen.
+- **Vorräte, Inventar und Hauswartung:** Ruhige Zeilen mit Suche und Filtern. Seltene Aktionen warten hinter ⋯.
+- **Integrationen:** Jede Verbindung hat ihre eigene Zeile mit ihrem Zustand, nach Themen sortiert.
+- **Startseite anpassen:** Alle Werkzeuge in einer Reihe, Vorlagen mit klarer Vorschau.
+- **Wetter:** Klappt auch mit Diensten, die nur stündliche Werte oder Werte für Tag und Nacht liefern.
+- **Dieses Gerät:** Vergisst der Browser deine Einstellungen für dieses Gerät, kommen sie aus deinem Konto in Home Assistant zurück.
+- **Kleine Handys:** Knöpfe und Filter brechen nicht mehr mitten im Wort um und teilen sich die Breite gleichmäßig.
+
+### Behoben
+
+- **Alle Seiten:** Nach dem Antippen erscheint kein dicker Rahmen mehr um einen Knopf. Wer mit der Tastatur bedient, sieht ihn weiterhin.
+- **Alle Seiten:** Eine Seite bleibt stehen, während du tippst und wenn sie sich aktualisiert. Ein Tipp geht in diesem Moment nicht mehr verloren.
+- **Fahrzeuge und Einkaufsliste:** Ein Bon über 100 verliert seine erste Ziffer nicht mehr.
+- **Vorräte:** „Nachkaufbedarf prüfen“ zählt Abgelaufenes nicht mehr als Bestand.
+- **Start:** Sehr alte Einträge ohne Namen verhindern das Öffnen nicht mehr.
+- **Kopfzeile und Leiste unten:** Sie rutschen nicht mehr unter die Uhr des Handys und verdecken keine Knöpfe.
+- **Tandoor und Grocy:** Eine Verbindung bleibt bestehen, wenn Home Assistant Alltagshub mitten im Abgleich neu lädt.
+
+### Technisches
+
+- **Rückweg:** 0.90.5 kann eure Daten weiterhin lesen. Speicherst du dort die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Auswahl fürs Frühstück verloren.
+- **Bisheriges Design:** Es bleibt für den Notfall im Code und wird weiter getestet.
+- **Website:** Aus dem Repository lässt sich eine Website mit einer Demo zum Durchklicken bauen.
+- Neue Tests prüfen Seiten auf Handy, Tablet und Computer, Einträge aus frühen Versionen, den Start sowie Tandoor, Grocy und CalDAV mit laufendem Home Assistant.
+- Alle neuen Texte gibt es in neun Sprachen.
+- Die einzelnen Schritte von 0.91.0-beta.1 bis beta.15 stehen darunter.
+
+## 0.91.0-beta.15
+
+Die fünfzehnte Vorabversion räumt das Anpassen der Startseite auf dem Handy auf und bessert nach der Beschleunigung in beta.14 Kleinigkeiten nach.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst auf 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Frühstückswahl verloren.
+
+### Verbessert
+
+- **Startseite anpassen:** Auf dem Handy stehen alle vier Werkzeuge in einer Reihe, und die Leiste reicht von Rand zu Rand. Beim Scrollen bleibt sie unter dem Kopf stehen. Vorlagen zeigen sich zu zweit nebeneinander mit klarer Vorschau. Auf größeren Bildschirmen siehst du sofort, welche Größe ein Widget hat.
+- **Aufgaben:** Offen, erledigt und Aufwand stehen in einer ruhigen Karte unter dem Titel. Ein Balken zeigt, wie weit du bist.
+- **Kalender:** Der Knopf oben heißt jetzt auch auf dem Handy **+ Termin** und ist nicht mehr nur ein Pluszeichen.
+
+### Behoben
+
+- **Startseite:** Der Abstand über „Fortschritt & Ziele“ ist jetzt so groß wie alle anderen.
+- **Aufgaben:** „Rückgängig“ ist wieder sofort zu sehen. In beta.14 folgte die Seite einen Moment später.
+- **Antippen:** Ein Tipp geht nicht mehr verloren, wenn sich die Seite genau in diesem Moment neu aufbaut, zum Beispiel direkt nach dem Öffnen.
+
+### Technisches
+
+- **Website:** Die Website bekommt eine Datenschutzseite und ein Impressum. Name und Anschrift kommen aus den Einstellungen des Repositorys und stehen nicht im Code.
+
+## 0.91.0-beta.14
+
+Die vierzehnte Vorabversion öffnet schneller und reagiert schneller, wenn du Aufgaben abhakst.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst auf 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Frühstückswahl verloren.
+
+### Verbessert
+
+- **Start:** Die Startseite ist früher vollständig. Kalender, Ferien, Medikamente und Nachrichten erscheinen jetzt gemeinsam statt nacheinander.
+- **Aufgaben:** Das Häkchen erscheint sofort. Der Rest der Seite folgt einen Moment später, das hilft auf älteren Handys und Tablets.
+
+### Technisches
+
+- **Website:** Die Demo läuft auch in einem Ordner mit beliebigem Namen.
+
+## 0.91.0-beta.13
+
+Mit der dreizehnten Vorabversion legst du Termine direkt in Alltagshub an, und sie gehen zurück an euren Kalender, zum Beispiel an Apple. Außerdem bleiben Tandoor und Grocy dauerhaft verbunden.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst auf 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Frühstückswahl verloren.
+
+### Neu
+
+- **Kalender:** „+ Termin“ steht oben in jeder Ansicht und im Schnellmenü. Ein Titel reicht.
+- **Kalender:** Tippe auf einen Termin, um ihn zu öffnen. Ändern und Löschen geht jetzt auch zurück an Apple Kalender (iCloud) und andere CalDAV-Kalender. Serien und Termine mit eingeladenen Personen siehst du hier, geändert werden sie in der Kalender-App.
+- **Kalender:** Alltagshub erklärt Schritt für Schritt, wie du Apple, Google oder einen lokalen Kalender verbindest.
+- **Tandoor:** Einmal verbinden, danach kommen neue und geänderte Rezepte von selbst.
+- **Grocy:** Einmal verbinden, danach bleibt euer Bestand aktuell. Auf Wunsch wird in Grocy auch gebucht, was ihr hier verbraucht oder nachkauft.
+
+### Verbessert
+
+- **Tandoor und Grocy:** Beide gehen im Heimnetz auch ohne https. Du siehst vorher, was dazukommt.
+- **Fahrzeuge:** Vor dem Speichern fragt Alltagshub nach, wenn der Literpreis stark von euren letzten Tankungen abweicht.
+
+### Behoben
+
+- **Fahrzeuge:** Ein Tankbeleg über 100 Euro verliert seine erste Ziffer nicht mehr. Aus 100,42 wird nicht mehr 00,42. Der Betrag wird mit Menge und Literpreis geprüft.
+- **Einkaufsliste:** Dieselbe Korrektur gilt für Kassenbons aus dem Supermarkt.
+
+### Technisches
+
+- **Website:** Die Website bekommt eine Demo zum Durchklicken: die echte App mit einer erfundenen Familie, nur im Browser der Besucher. Ein neuer Test achtet darauf, dass sie weiter funktioniert.
+- Neue Tests mit laufendem Home Assistant decken Tandoor, Grocy und CalDAV ab. Beide Verbindungen liefen außerdem mit echten Servern von Tandoor und Grocy und einem echten CalDAV-Server.
+
+## 0.91.0-beta.12
+
+Die zwölfte Vorabversion öffnet schneller, räumt Vorräte und Inventar auf und gibt Schule und Uni einen eigenen Platz.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst auf 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Frühstückswahl verloren.
+
+### Neu
+
+- **Schule & Uni:** Stundenplan, Hausaufgaben, Klassenarbeiten, Lernplan, Noten und Elternabende stehen jetzt auf einer Seite mit einem Schalter.
+- **Schule & Uni:** Nimm mit, was du im Familienbereich eingetragen hast. Mit dem Unterricht kommen auch anstehende Klassenarbeiten, Hausaufgaben, Elternabende und Schultermine. Noten und Notizen bleiben privat.
+- **Vorräte:** „+ Vorrat“ steht oben wie auf jeder anderen Seite. Ein Tipp zeigt, was knapp ist, bald ausgeht, abläuft oder gefroren ist.
+
+### Verbessert
+
+- **Start:** Alltagshub lädt viel weniger und kleinere Dateien. Der erste Start am Handy ist mit mobilen Daten rund ein Viertel schneller, und ein erstes Bild erscheint sofort.
+- **Start:** Klappt das Laden nicht, siehst du warum und kannst es noch einmal versuchen.
+- **Vorräte:** Jeder Artikel ist eine Zeile mit Name, Ort, Haltbarkeit und Menge. Seltenes wartet hinter ⋯.
+- **Inventar:** Die Liste ist ruhiger, mit Suche und Kategorien darüber und „+ Gegenstand“ immer oben.
+- **Hauswartung:** Die Einträge stehen dicht beieinander, die Fälligkeit zuerst. Große Lücken am Handy sind weg.
+- **Projekte:** Erledigte Schritte sind durchgestrichen, und ein kleiner Stift ersetzt den breiten Knopf „Bearbeiten“ in jeder Zeile.
+- **Kalender:** Eine Aufgabe wieder freigeben wartet jetzt hinter ⋯, statt neben jeder Aufgabe zu stehen.
+- **Startseite:** Sind die Termine von heute vorbei, steht das auch so da, statt „Heute keine Termine“.
+- **Einstellungen:** Das Frühstück steht nicht mehr bei den Modulen. Du findest es im Essensplan unter ⋯.
+- **Familie:** Ein Kinderprofil hat keine eigenen Knöpfe für die Schule mehr, sondern führt zu Schule & Uni. Was du schon eingetragen hast, bleibt dort.
+
+### Behoben
+
+- **Vorräte:** „Nachkaufbedarf prüfen“ zählt abgelaufene Lebensmittel nicht mehr als Vorrat. Abgelaufene Milch steht jetzt auch dort.
+
+### Technisches
+
+- Das Paket enthält die Oberfläche als wenige gepackte Dateien. Die lesbaren Dateien bleiben als Rückfall dabei.
+- README und Anleitungen beschreiben die neue Optik, mit frischen Bildern und klaren Überschriften.
+- Aus dem Repository lässt sich eine Produkt-Website auf Deutsch und Englisch bauen (`tools/build-site.mjs`).
+- Alle neuen Texte gibt es in neun Sprachen.
+
+## 0.91.0-beta.11
+
+Die elfte Vorabversion bringt das neue Design für alle. Wiederholungen und Integrationen sind viel leichter zu verstehen, und das Frühstück bekommt einen eigenen Platz im Essensplan.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen Urlaub zu Hause, Krankheitstage und die Wahl fürs Frühstück verloren.
+
+### Neu
+
+- **Essensplan:** Unter ⋯ kannst du das Frühstück jetzt fest einplanen. Es ist aus, bis du es möchtest.
+
+### Verbessert
+
+- **Design:** Alle sehen jetzt das neue Design, umschalten musst du nichts. Eure Farben und Daten bleiben, wie sie sind.
+- **Aufgaben:** Wiederholen geht jetzt mit einem Tipp: einmalig, täglich, wöchentlich, monatlich, jährlich oder nach Erledigung. Ein Satz nennt dir die nächsten Termine.
+- **Aufgaben:** Seltene Regeln liegen unter „Weitere Planungsregeln“. Eure vorhandenen Aufgaben behalten ihren Rhythmus.
+- **Integrationen:** Jede Verbindung hat eine eigene Zeile mit ihrem Zustand, sortiert nach Home Assistant, künstlicher Intelligenz, Fahrzeugen, Rezepten und Vorräten.
+- **Alle Seiten:** Der farbige Plus-Knopf und die Abstände unter dem Titel sind überall gleich.
+- **Kalender:** Raum und Person kleben unter einem Eintrag nicht mehr aneinander.
+- **Einkaufsliste:** Die Zeilen haben auf dem Handy mehr Luft.
+
+### Behoben
+
+- **Aufgaben:** Der Knopf zum Verwerfen eines Entwurfs ist wieder lesbar.
+- **Aufgaben:** „Weitere Details“ öffnet sich ganz oben. Der Weg zurück steckt nicht mehr hinter dem Kopf.
+- **Einkaufsmodus:** Die Leiste rutscht nicht mehr über den Kopf und die Uhr des Handys.
+- **Rezepte:** Die Sterne zum Bewerten stehen nicht mehr in grauen Kästen.
+- **Nachrichten:** Die Leiste unten verdeckt nicht mehr den Rand des Textfelds.
+- **Essensplan:** Vorlesehilfen melden „KI einrichten“ nicht mehr als gesperrt.
+
+### Technisches
+
+- Das bisherige Design bleibt für den Notfall im Code und wird weiter getestet.
+- Die Browser-Tests prüfen jetzt zuerst das neue Design.
+- Alle neuen Texte gibt es in neun Sprachen.
+
+## 0.91.0-beta.10
+
+Die zehnte Vorabversion repariert den Start. In 0.91.0-beta.9 blieb Alltagshub zu, wenn ihr die Vorräte schon lange nutzt.
+
+### Handlungsbedarf
+
+- **Wenn bei dir „Unknown error“ steht:** Installiere diese Version und starte Home Assistant neu. Es ist nichts verloren, eure Daten wurden nur nicht angezeigt.
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen Urlaub zu Hause und Krankheitstage verloren, wie bei den letzten Vorabversionen.
+
+### Verbessert
+
+- **Start:** Lässt sich Alltagshub nicht öffnen, steht das in klaren Worten da, mit einem Knopf. Die Seite versucht es auch von allein wieder.
+- **Start:** Klappt ein einzelner Teil nicht, zum Beispiel ein Preis oder ein Vorschlag, öffnet sich alles andere trotzdem.
+- **Erinnerungen:** Klappt eine Art von Erinnerung nicht, kommen alle anderen trotzdem an.
+- **Fahrzeuge:** Vier und mehr Fahrzeuge bleiben auf dem Handy in einer Reihe, die du wischen kannst.
+
+### Behoben
+
+- **Start:** Alte Einträge im Vorrat ohne Namen halten nicht mehr die ganze App geschlossen.
+- **Alte Einträge:** Bons, Fahrzeuge und Aufgaben aus frühen Versionen führen nicht mehr zu Fehlern, wenn eine Angabe fehlt.
+- **Menü:** Der Schalter für das neue Design zeigt kein riesiges Symbol mehr, solange nichts geladen ist.
+- **Homeoffice:** Die Zeile einer Person bricht auf breiten Bildschirmen nicht mehr auseinander.
+
+### Technisches
+
+- Neue Tests öffnen die App mit Einträgen aus früheren Versionen, damit so etwas nicht noch einmal unbemerkt passiert.
+- In einem Testlauf fehlte jedes Feld der gespeicherten Daten einmal, verglichen mit 0.90.5.
+- Alle neuen Texte gibt es in neun Sprachen.
+
+## 0.91.0-beta.9
+
+Die neunte Vorabversion hilft beim Aufteilen: Aufgaben tauschen, volle Wochen früh sehen, Läden vergleichen und alle Gerichte gleichzeitig fertig haben.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen Urlaub zu Hause und Krankheitstage verloren, wie bei den letzten Vorabversionen.
+
+### Neu
+
+- **Aufgaben tauschen:** Frag, ob jemand eine Aufgabe mit dir tauscht oder sie übernimmt. Erst mit der Zusage ändert sich der Plan.
+- **Volle Woche:** Alltagshub sagt früh, wenn diese oder die nächste Woche zu voll wird, sonntags auch in deiner Tagesnachricht.
+- **Einkaufsliste:** Sieh, was der Einkauf ungefähr kostet und was schon im Wagen liegt, mit Preisen aus euren eigenen Bons.
+- **Wo ist es günstiger?** Vergleicht eure Läden und sagt, ob einer reicht oder ob sich zwei lohnen.
+- **Alles gleichzeitig fertig:** Sag, wann ihr essen wollt. Alltagshub rechnet aus, womit du wann anfängst, und meldet sich rechtzeitig.
+- **Rezepte:** Jede Person gibt ihre eigenen Sterne. In der Bibliothek steht der Schnitt.
+- **Wanddisplay:** Geht an, sobald jemand davor steht, und wird auf Wunsch schwarz, wenn sich nichts bewegt.
+- **Wanddisplay:** Zeigt auf Wunsch nur Aufgaben von allen, die da sind, und einzelne Karten nur, wenn bestimmte Personen zu Hause sind.
+- **Wanddisplay:** Schützt den Bildschirm vor Einbrennen.
+
+### Verbessert
+
+- **Aufgaben:** Ein Haken ist sofort da, auch ohne Verbindung. Er wird später mit der Zeit nachgeschickt, zu der du getippt hast.
+
+### Technisches
+
+- Neue Tests für Tauschen, volle Wochen, Preise, Kochplan, Bewertungen, Haken ohne Verbindung und das Wanddisplay.
+- Alle neuen Texte gibt es in neun Sprachen.
+
+## 0.91.0-beta.8
+
+Die achte Vorabversion hilft, wenn jemand krank ist, wenn du nur ein paar Minuten hast und wenn du dich vertippt hast.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen Urlaub zu Hause und Krankheitstage verloren, wie bei den letzten Vorabversionen.
+
+### Neu
+
+- **Krank melden:** Zwei Tipper, und deine Aufgaben gehen an die anderen. Was fest zu dir gehört, steht bei ihnen unter Hilfe gesucht. Serien laufen danach weiter.
+- **Kurz Zeit?** Tippe unter Aufgaben auf 15, 30 oder 60 Minuten und sieh, was da hineinpasst.
+- **Warum ich?** Jede offene Aufgabe sagt dir, warum sie bei dir gelandet ist, mit den Minuten dahinter.
+- **Echte Dauer:** Dauert eine Aufgabe meistens länger oder kürzer als eingetragen, bekommen Administratoren einen Vorschlag. Von selbst ändert sich nichts.
+- **Vorräte:** Alltagshub rechnet aus euren eigenen Einträgen aus, wie lange etwas reicht, zeigt, was bald ausgeht, und schlägt vor, wie viel ihr nachkauft.
+- **Rückgängig:** Geht jetzt bei Einkaufsliste, Vorräten, Essen und Erinnerungen und wenn du eine Aufgabe auslässt, verschiebst oder umverteilst.
+
+### Verbessert
+
+- **Weniger Rückfragen:** Löschst du etwas aus Einkaufsliste, Vorräten oder Essensplan, fragt Alltagshub nicht mehr vorher. Dafür kannst du es zurückholen.
+- **Tempo:** Der Browser braucht deutlich weniger Zeit, um das Aussehen einer Seite zu berechnen, vor allem auf älteren Handys.
+- **Meldungen:** Ein Hinweis am unteren Rand verschwindet, wenn du die Seite wechselst, und verdeckt dort nichts mehr.
+
+### Behoben
+
+- **Antippen:** Hat die App gerade im Hintergrund aktualisiert, ging ein Tipper verloren. Jetzt zählt er.
+- **Kassenbons und Rezeptfotos:** In Safari konnte das Lesen eines Fotos hängen bleiben. Alltagshub merkt das und fängt von selbst neu an.
+- **Homeoffice:** Tage, an denen jemand verreist oder krank ist, sind in der Woche in beiden Designs gekennzeichnet.
+
+### Technisches
+
+- Neue Tests messen, wie schnell die App öffnet und dass sich dabei nichts verschiebt.
+- Neue Tests für Rückgängig, Krankheitstage, Dauer und Vorratsprognose.
+- Alle neuen Texte gibt es in neun Sprachen.
+
+## 0.91.0-beta.7
+
+Die siebte Vorabversion weiß, ob euer Auto bezahlt, finanziert oder geleast ist, und sagt früh, ob die Kilometer reichen.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück, eure Verträge bleiben. Speicherst du dort aber die allgemeinen Einstellungen, geht Urlaub zu Hause verloren, wie bei den letzten Vorabversionen.
+
+### Neu
+
+- **Fahrzeuge, Leasing:** Trage Leasingbeginn, Laufzeit und vereinbarte Kilometer ein. Du siehst, wie viel verbraucht ist, wie viel pro Monat übrig bleibt und wo ihr am Ende landet, mit geschätzter Nachzahlung.
+- **Fahrzeuge, Finanzierung:** Monatsrate, offener Betrag, Schlussrate und Vertragsende an einer Stelle.
+- **Rückgabe eines Leasingautos:** Eine rechtzeitige Erinnerung und eine Liste zum Abhaken, vom Termin bis zum zweiten Radsatz.
+- **Kilometerstand:** Trage ihn auch ohne Tankung ein. Passt die Zahl nicht zu den anderen Einträgen, erfährst du es sofort.
+
+### Verbessert
+
+- **Datenschutz:** Was das Auto kostet, sehen nur Admins, außer sie geben die Beträge für alle Erwachsenen frei.
+- **Startseite:** Das Widget Fahrzeuge sagt dir, wenn ihr voraussichtlich zu viel fahrt.
+
+### Technisches
+
+- Neue Tests für Hochrechnung, Vertrag, Rechte und Sicherung.
+- Ein Browsertest scheitert in Safari nicht mehr an einem unsichtbaren Zeilenumbruch.
+- Alle neuen Texte gibt es in neun Sprachen.
+
+## 0.91.0-beta.6
+
+Die sechste Vorabversion bringt Abzeichen mit eigenen Bildern und einen Stundenplan, der Elternabende, Schließtage und Vertretungen kennt.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Du kannst zurück zu 0.90.5, und deine Stundenpläne bleiben, wie sie sind. Speicherst du dort aber die allgemeinen Einstellungen, geht wie bei der letzten Vorabversion der Urlaub zu Hause verloren.
+
+### Neu
+
+- **Abzeichen:** Jedes Abzeichen hat jetzt ein eigenes Bild. Die Form zeigt, worum es geht, die Farbe, wie selten es ist. Du siehst die neuesten und die, bei denen nicht mehr viel fehlt. Kinder sehen ihre in ihrer Ansicht.
+- **Stundenplan:** Trage Elternabend, Ausflug und Projekt mit Uhrzeit, Raum, Notiz und Erinnerung ein, auch über mehrere Tage. Der Unterricht an dem Tag bleibt stehen.
+- **Freie Tage für mehrere Kinder:** Trage einen Schließtag einmal ein und tippe alle an, für die er gilt. Es kommt eine Nachricht für alle zusammen.
+- **Kalender:** Freie Tage, Arbeiten und Schultermine aus dem Stundenplan stehen im Familienkalender. Das kannst du für jeden Plan abschalten.
+- **Dashboard-Karte:** Zeig den Stundenplan auf deinem eigenen Dashboard in Home Assistant, für einen Tag oder die Woche, für eine Person oder für alle.
+
+### Verbessert
+
+- **Vertretung:** Eine geänderte Stunde sagt, wer wen vertritt, im Plan, in der Nachricht und am Wanddisplay.
+- **Lehrkräfte:** Neue Pläne zeigen die Lehrkräfte sofort. Ein bestehender Plan behält seine Einstellung, du findest sie unter Angaben, Sichtbarkeit und Erinnerungen.
+- **Mehrere freie Tage:** Sie sind ein Eintrag in dem Kalender, den Home Assistant aus dem Stundenplan bekommt.
+
+### Technisches
+
+- Neue Tests für Abzeichen, Schultermine, freie Tage für mehrere Kinder, den Familienkalender und die neue Karte.
+- Alle neuen Texte gibt es in neun Sprachen.
+
+## 0.91.0-beta.5
+
+Die fünfte Vorabversion ist auf dem Handy schneller, schreibt mit, was du ins Mikrofon sprichst, und weiß, ob ihr zu Hause frei habt oder verreist seid.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die Einstellungen, gehen freie Tage zu Hause verloren und müssen neu eingetragen werden. Reisen und die Angaben zur Tierarztpraxis bleiben.
+
+### Neu
+
+- **Diktieren:** Sprechen statt tippen bei Einkaufsliste, Aufgaben, Mahlzeiten und Terminen, am Handy und am Wanddisplay. Du siehst den Text, bevor etwas gespeichert wird. Genutzt wird die Spracherkennung, die in Home Assistant eingerichtet ist. Dafür braucht es eine sichere Adresse (https).
+- **Urlaub:** Du trägst ihn auf der Seite Homeoffice & Urlaub ein. Frei und zu Hause heißt: kein Homeoffice, aber Aufgaben und Essen wie sonst. Verreist heißt: auch keine Aufgaben.
+- **Haustiere:** Trage eure Tierarztpraxis mit Telefon, Adresse, Öffnungszeiten und Notdienst ein. Sie steht auch auf der Karte für die Betreuung.
+- **Kalender:** Ein Termin über mehrere Tage ist ein durchgehender Balken. Zieh an seinem Ende, um ihn zu verlängern.
+- **Stundenplan:** Das Plus bei Noten nimmt eine Note direkt an, ohne dass du vorher eine Arbeit einträgst.
+- **Wanddisplay:** Du siehst eine Vorlage mit euren eigenen Daten, bevor du das Display anlegst.
+
+### Verbessert
+
+- **Einkaufsliste am Handy:** Die Werkzeuge stehen in einer Zeile, deine Artikel kommen früher. Der Anfang jeder Zeile hakt den Artikel ab, und alle Knöpfe sind groß genug für den Daumen.
+- **Lange Einkaufslisten:** Auch mit 500 Artikeln gehen Abhaken und Scrollen flott, und die Seite bleibt an ihrer Stelle.
+- **Essensplan am Handy:** Rezept und Personen teilen sich eine Zeile, so passen mehr Tage auf den Bildschirm.
+- **Schneller Start:** Stundenplan, Haustiere, Urlaub und der große Artikelkatalog laden erst nach der Startseite. Auch der Wechsel zwischen Seiten braucht weniger Rechenarbeit.
+- **Stundenplan:** Beim Wechsel der Person bleiben Tag und Bereich stehen. Heute bleibt beim Scrollen erreichbar.
+- **Knöpfe:** Auf mehr Seiten führt genau ein Knopf. Das Plus sagt, was es hinzufügt, wenn Platz ist.
+- **Breite Bereiche:** Ein weicher Rand zeigt, dass es seitlich weitergeht.
+- **Wetter:** Geht auch mit Diensten, die nur Stundenwerte oder Werte für Tag und Nacht liefern.
+- **Dieses Gerät:** Vergisst der Browser deine Einstellungen für dieses Gerät, kommen sie aus deinem Konto in Home Assistant zurück.
+
+### Behoben
+
+- **Aufgaben:** Die Seite springt beim Eintippen nicht mehr nach oben.
+- **Alle Seiten:** Auf iPhone und iPad bleibt eine Seite stehen, wenn sie sich aktualisiert. Safari ging bisher zurück nach oben.
+- **Untere Leiste:** Auf kleinen Handys verdeckt sie keine Knöpfe am Seitenende mehr.
+- **Tastatur:** Der Fokus bleibt nach einer Änderung auf demselben Element.
+- **Wanddisplay:** Beim QR-Code steht, ob er gerade lädt oder nicht geladen werden kann. Die Adresse bleibt nutzbar.
+- **Startseite im neuen Design:** Die Lichterkette verdeckt den Titel nicht mehr, und es gibt nur noch ein Menü mit drei Punkten.
+- **Kleine Handys:** Titel und Filter werden nicht mehr abgeschnitten oder mitten im Wort getrennt.
+- **Mitglieder in den Einstellungen:** Die Datumsfelder stehen auf einer Linie.
+
+### Technisches
+
+- Neue Tests für verdeckte Knöpfe, die Größe von Tippflächen, eine Liste mit 500 Artikeln, Seitenwechsel mit nur einem Layout und Seiten, die später laden.
+- Der Rückweg zu 0.90.5 wurde mit einer Kopie der Testdaten geprüft.
+- Der erste Bildschirm lädt 98 statt 101 Dateien und etwa ein Zehntel weniger Daten.
+
+## 0.91.0-beta.4
+
+Die vierte Vorabversion bringt einen Stundenplan für Schule und Studium, Homeoffice-Tage, die beim Verteilen der Aufgaben mitzählen, und ein Wanddisplay, das du in wenigen Schritten einrichtest.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Du kannst zu 0.90.5 zurück, eure Stundenpläne bleiben dabei erhalten. Speicherst du in 0.90.5 aber die Einstellungen, gehen wochenweise Homeoffice-Tage und die Auswahl der Aufgaben fürs Homeoffice verloren.
+
+### Neu
+
+- **Stundenplan:** Eigene Seite für Schule, Ausbildung und Studium. Wechselnde Wochen, Ausfall und Vertretung, freie Tage und was mitkommt. Eine Tabelle oder Kalenderdatei lässt sich übernehmen (#234).
+- **Klassenarbeiten und Klausuren:** Eintragen, was ansteht. Der Lernplan verteilt den Stoff auf die Tage davor, und Noten ergeben einen Schnitt je Fach, im Studium nach ECTS.
+- **Stundenplan überall dabei:** Widget für die Startseite, eigene Ansicht für Kinder, Karte am Wanddisplay, Kalender in Home Assistant und Erinnerungen aufs Handy. Du legst fest, wer was sieht.
+- **Homeoffice:** Jede Person hat feste Tage oder stellt sie jede Woche neu ein. Einzelne Tage änderst du mit einem Tipp. Du wählst, welche Aufgaben zuerst an die Person gehen, die zu Hause arbeitet.
+- **Wanddisplay einrichten:** Wähle, wofür das Display ist, und es ist fertig. Danach gibt es fünf klare Bereiche mit einem Bild deines Displays, und das Tablet öffnet es per QR-Code.
+- **Neue Karten am Wanddisplay:** Stundenplan, Müllabfuhr, Notiz, Countdown und Geräte, die du auf Wunsch mit einem Tipp schaltest.
+- **Morgens und abends:** Das Wanddisplay zeigt zu bestimmten Zeiten andere Karten.
+
+### Verbessert
+
+- **Wanddisplay:** Ruhige Flächen, erledigte Aufgaben in einer Zeile, und volle Karten sagen, wie viel noch kommt.
+- **Bilderrahmen:** Den Fotoordner wählst du aus, statt eine Adresse einzutippen. Du bestimmst, wie lange ein Foto bleibt, und kannst gleich mit Fotos starten.
+- **Nachts dunkler:** Beginn, Ende und Helligkeit sind frei wählbar.
+- **Spritmonitor:** Die Verbindung liegt jetzt unter Einstellungen, Integrationen. Die Fahrzeugseite führt dich dorthin, solange nichts verbunden ist.
+
+### Behoben
+
+- **Wanddisplay:** Die gewählte Position für Uhr und Angaben ist auch im bisherigen Design zu erkennen.
+- **Einstellungen:** Die Suche springt an den Anfang einer langen Seite statt in die Mitte.
+
+### Technisches
+
+- Neue Tests für Stundenplan, Homeoffice und Wanddisplay, auch gegen ein echtes Home Assistant. Jeder Seitentest prüft jetzt, dass keine Reste aus dem Code im Text stehen.
+- Der Rückweg zu 0.90.5 wurde mit einer Kopie der Testdaten geprüft.
+
+## 0.91.0-beta.3
+
+Die dritte Vorabversion bringt die Seiten des neuen Designs auf einen Nenner: überall derselbe Seitenkopf, kurze Zahlenzeilen und Zeilen statt verstreuter Knöpfe.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Diese Version ändert nicht, wie eure Daten gespeichert sind. Du kannst also zu 0.90.5 zurück.
+
+### Verbessert
+
+- **Alle Seiten im neuen Design:** Die drei Punkte stehen neben jedem Titel an derselben Stelle. Auch das Anpassen der Seite liegt dort. Es gibt also nicht mehr mal ein Zahnrad und mal drei Punkte.
+- **Zahlen:** Aufgaben, Einkaufsliste, Vorräte und Hauswartung zeigen ihre Zahlen als kurze Zeile. Steht alles auf null, verschwindet sie.
+- **Essensplan, Startseite, Haustiere und mehr:** Weitere Aktionen sind Zeilen mit Pfeil statt grauer Knöpfe neben- und untereinander.
+- **Benachrichtigungen:** Jeder Eintrag ist eine Zeile. Erinnerung planen und weitere Aktionen stehen hinter den drei Punkten.
+- **Wandmodus:** Du startest ihn über einen beschrifteten Link in der Begrüßung. Auf einem Handy im Hochformat steht er hinter den drei Punkten.
+- **Einstellungen:** Erklärungen stehen als Text unter der Überschrift. Die Farbthemen sind kompakte Kacheln mit einem Haken am aktiven Thema.
+
+### Behoben
+
+- **Kopfzeile:** Auf dem iPhone rutscht sie beim Scrollen nicht mehr unter Uhrzeit und Akku.
+- **Einstellungen:** Der Info-Knopf verdeckt nicht mehr den Text einer Überschrift.
+- **Aufgaben und Kalender:** Die drei Punkte und die Uhr stehen auf Höhe des Titels.
+- **Statistiken, Erfolgswelt, Inventar:** Lose Zahlen und zentrierte Texte folgen denselben Kanten wie alles andere.
+- **Leiste unten:** Ein Eintrag bleibt nach dem Antippen nicht mehr grau.
+
+### Technisches
+
+- Das Stylesheet des neuen Designs wird einmal eingebunden statt nach jeder Änderung, Seiten werden dadurch schneller gezeichnet.
+- Neue Browsertests prüfen den Kopf jeder Seite, die Zeilen für weitere Aktionen, die Kopfzeile unter der Statusleiste und den Weg in den Wandmodus.
+
+## 0.91.0-beta.2
+
+Die zweite Vorabversion baut die Grundlage des neuen Designs neu auf. Alles auf einer Seite hat jetzt dieselben Kanten und Abstände.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Diese Version ändert nicht, wie eure Daten gespeichert sind. Du kannst also zu 0.90.5 zurück.
+
+### Neu
+
+- **Kopfzeile:** Das Logo mit dem Namen und der Knopf für Hell und Dunkel sind auf dem Handy wieder oben, und die Kopfzeile bleibt beim Scrollen stehen.
+
+### Verbessert
+
+- **Alle Seiten im neuen Design:** Texte, Felder, Linien und Pfeile beginnen und enden an denselben Kanten. Ruhige Flächen mit gleichen Abständen ersetzen die losen Linien.
+- **Zeilen zum Aufklappen:** Sie sehen überall gleich aus, mit dem Namen links und dem Pfeil rechts.
+- **Heute:** Eine selbst angeordnete Startseite nutzt dieselben Flächen wie alle anderen Seiten, und auch dort gehen im Haus die Lichter an.
+- **Dunkles Design:** Du siehst auf einen Blick, welcher Reiter gewählt ist.
+
+### Behoben
+
+- **Heute:** Die Begrüßung wird nicht mehr zusammengedrückt, wenn ein saisonales Design wie Neujahr aktiv ist. Die Figuren stehen neben dem Haus statt über dem Text.
+- **Wanddisplay:** Auf einem quer gehaltenen Handy teilen sich Uhrzeit, Datum, Anzeige und Person eine Zeile. Der Platz gehört den Aufgaben und Terminen.
+- **Wandkalender:** Auf dem Handy stehen die Personen in einer Zeile, die du wischen kannst.
+- **Finanzen, Familie, Rezepte und Kinderansicht im neuen Design:** Knöpfe, Überschriften und Bilder stehen nicht mehr über oder neben der Kante.
+- **Menüs im neuen Design:** Ein offenes Menü liegt über der Begrüßung, und lange Seitentitel bleiben auf kleinen Handys in einer Zeile.
+
+### Technisches
+
+- Neue Browsertests prüfen Kanten und Abstände der Seiten, die Begrüßung mit jedem saisonalen Design und das Wanddisplay auf einem quer gehaltenen Handy.
+
+## 0.91.0-beta.1
+
+Eine Vorabversion für Tester mit einem neuen, ruhigeren Design für alle Seiten. Es ist zu Beginn ausgeschaltet, und du kannst jederzeit zwischen dem neuen und dem bisherigen Design wechseln.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant ein Backup an. Diese Version ändert nicht, wie eure Daten gespeichert sind. Du kannst also zu 0.90.5 zurück.
+
+### Neu
+
+- **Neues Design:** Wähle im Menü oben rechts Neues Design testen. Es gilt nur für diesen Browser, alle anderen behalten das bisherige Design. Alle Farben, Hell und Dunkel und die saisonalen Designs funktionieren damit.
+- **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an.
+- **Familie:** Oben stehen die Personen, darunter ihre Woche. Alles Neue trägst du über einen Knopf ein.
+- **Finanzen:** Die Seite beginnt mit dem, was bis Monatsende bleibt. Selten genutzte Bereiche liegen in Zeilen zum Aufklappen.
+- **Kinderansicht:** Ein Baumhaus in den Farben des gewählten Designs und die nächste Aufgabe groß darunter.
+
+### Verbessert
+
+- **Alle Seiten im neuen Design:** Weniger Rahmen, größere Überschriften und mehr Platz für den Inhalt. Jede Funktion ist noch da, manche ist hinter die drei Punkte gewandert.
+
+### Technisches
+
+- Das Versionswerkzeug, die Tests und die Anleitung zur Versionierung kennen Vorabversionen.
+- Ein Browsertest vergleicht die Funktionen jeder Seite in beiden Designs und prüft den Kontrast in Hell und Dunkel.
+
 ## 0.90.5
 
 Die Seite Haustiere ist aufgeräumter, und ein Foto ist mit einem Tipp hinzugefügt. Bei einer Prüfung der ganzen App sind außerdem kleine Fehler in Anordnung und Übersetzungen verschwunden.

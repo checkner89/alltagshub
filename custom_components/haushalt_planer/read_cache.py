@@ -52,7 +52,7 @@ class ReadCache:
         if key in self.views:
             self.views.move_to_end(key)
             return self.views[key]
-        value=snapshot(data,today,requested,unlocked,person_id)
+        value=snapshot(data,today,requested,unlocked,person_id,user_id)
         self.views[key]=value
         if len(self.views)>self.limit:
             self.views.popitem(last=False)

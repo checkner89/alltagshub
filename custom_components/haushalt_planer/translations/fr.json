@@ -126,6 +126,9 @@
       },
       "essensplan": {
         "name": "Alltagshub Menu de la semaine"
+      },
+      "stundenplan": {
+        "name": "{plan} : emploi du temps"
       }
     },
     "button": {

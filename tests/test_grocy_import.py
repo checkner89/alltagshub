@@ -17,4 +17,6 @@ class GrocyImportTests(unittest.TestCase):
         self.assertEqual(sync_stock(data,[(source,row)],"fixture")["conflicts"][0]["reason"],"stock_changed_review_manually")
         data["pantry"].clear()
         self.assertEqual(sync_stock(data,[(source,row)],"fixture")["conflicts"][0]["reason"],"local_deleted")
-        with self.assertRaises(ValueError): map_stock(stock,products,{"2":{"name":"crate"}},{},"fixture")
+        # A unit Alltagshub does not have is counted in pieces and named in the note.
+        _,odd=map_stock(stock,products,{"2":{"name":"crate"}},{},"fixture")
+        self.assertEqual((odd["unit"],odd["quantity"]),("piece",2.5));self.assertIn("crate",odd["note"])

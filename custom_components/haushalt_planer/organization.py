@@ -8,7 +8,7 @@ MAX_INVENTORY=300
 MAX_REMINDERS=300
 TEMPLATES={'filter':('filter','months',3),'descale':('appliance','months',3),'annual':('appliance','years',1),'battery':('safety','months',6)}
 CATEGORIES=('appliance','electronics','furniture','tools','vehicle','pet','other')
-ACTIONS=('inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done','reminder_snooze','timer_start','timer_cancel','timer_ack')
+ACTIONS=('inventory_add','inventory_edit','inventory_delete','inventory_maintenance','reminder_add','reminder_edit','reminder_delete','reminder_done','reminder_snooze','timer_start','timer_plan','timer_cancel','timer_ack')
 SECRET_IN_LINK=re.compile(r'(?i)[?&#](?:access_token|token|authsig|api[_-]?key|key|password|sig|signature)=')
 
 def doc_reference(value):
@@ -77,10 +77,10 @@ def clean_reminder(p):
 def reminder_date(row):
     """Effective date; the recurrence anchor is never moved by postponement."""
     return max(row['date'],row.get('snooze_date',''))
-def change_organization(data,p,today,actor='',now=None):
+def change_organization(data,p,today,actor='',now=None,person=''):
     action=p.get('action')
     if action not in ACTIONS: raise ValueError('Invalid organization action')
-    if action.startswith('timer_'): return change_timer(data,p,now or datetime.now(timezone.utc))
+    if action.startswith('timer_'): return change_timer(data,p,now or datetime.now(timezone.utc),person)
     inv=action.startswith('inventory_'); group='inventory' if inv else 'household_reminders'
     rows=data.setdefault(group,[]); maximum=MAX_INVENTORY if inv else MAX_REMINDERS
     clean=(lambda x:clean_inventory(data,x)) if inv else clean_reminder
@@ -135,9 +135,23 @@ def timer_now(now):
     if not isinstance(now,datetime) or now.tzinfo is None or now.utcoffset() is None: raise ValueError('Invalid timer clock')
     return now.astimezone(timezone.utc)
 
-def change_timer(data,p,now):
+def plan_timers(rows,p,now,person):
+    """One timer per dish, so that everything is ready together. A new plan replaces the old one of the same person."""
+    items=p.get('items')
+    if not isinstance(items,list) or not 1<=len(items)<=8: raise ValueError('Invalid cooking plan')
+    fresh=[]
+    for x in items:
+        seconds=x.get('seconds') if isinstance(x,dict) else None
+        if type(seconds) is not int or not 1<=seconds<=86400: raise ValueError('Timer duration must be 1–86400 seconds')
+        fresh.append({'id':uuid4().hex,'title':txt(x.get('title'),80,True),'seconds':seconds,'deadline':(now+timedelta(seconds=seconds)).isoformat(),'status':'running','version':1,'kind':'cook','person':person})
+    kept=[x for x in rows if x.get('kind')!='cook' or x.get('person')!=person]
+    if sum(x['status'] in ('running','elapsed') for x in kept)+len(fresh)>10: raise ValueError('Active or unacknowledged timer limit')
+    rows[:]=[*kept,*fresh]
+
+def change_timer(data,p,now,person=''):
     now=timer_now(now); action=p.get('action')
     rows=data.setdefault('household_timers',[])
+    if action=='timer_plan': return plan_timers(rows,p,now,person)
     if action=='timer_start':
         seconds=p.get('seconds')
         if type(seconds) is not int or not 1<=seconds<=86400: raise ValueError('Timer duration must be 1–86400 seconds')

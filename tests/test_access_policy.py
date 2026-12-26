@@ -226,8 +226,8 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         self.functions={n.name:n for n in tree.body if isinstance(n,ast.AsyncFunctionDef)}
         network=next(n for n in tree.body if getattr(n,"name","")=="set_reward_network")
         from household_test.rewards import adult_reward_summary,adjust_points
-        from household_test import pets,reward_devices
-        self.namespace={"pets":pets,"reward_devices":reward_devices,"check_reward_device":lambda hass,p:None,"announce_rewards":lambda *args:None,"asyncio":asyncio,"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"vehicle_member_actions":vehicle_member_actions,"adult_reward_summary":adult_reward_summary,"adjust_points":adjust_points}
+        from household_test import pets,timetable,reward_devices,task_swaps
+        self.namespace={"task_swaps":task_swaps,"pets":pets,"timetable":timetable,"reward_devices":reward_devices,"check_reward_device":lambda hass,p:None,"announce_rewards":lambda *args:None,"asyncio":asyncio,"policy":p,"DOMAIN":"haushalt_planer","organization_actions":organization_actions,"vehicle_member_actions":vehicle_member_actions,"adult_reward_summary":adult_reward_summary,"adjust_points":adjust_points}
         exec(compile(ast.Module(body=[network],type_ignores=[]),"<network>","exec"),self.namespace)
         for name,node in self.functions.items():
             if name in ("authorize","start_rewards","switch_reward","stop_reward") or name.startswith("ws_"):

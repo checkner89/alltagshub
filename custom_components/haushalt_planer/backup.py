@@ -12,7 +12,7 @@ from .pantry import clean_stock, amount, UNITS
 from .household_sources import FACTS
 from .kitchen_catalog import clean_list, clean_store, barcode, clean_price_history
 from .recipes import clean_recipe
-from .recipe_library import clean_cookbook
+from .recipe_library import clean_cookbook,clean_ratings
 from .kitchen_foods import clean_food,validate_foods
 from .meals import clean_diners,clean_servings, SLOTS,batch_fields,validate_batches
 from .maintenance import clean_entry, counter_number
@@ -23,7 +23,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('progress_preferences','year_tally','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','year_tally','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -187,6 +187,7 @@ def validated(data,scope,current,today):
                 check(isinstance(img,str))
                 if not REF.fullmatch(img): clean_recipe({'title':'image','images':[img]})
                 r['images'].append(img)
+            if 'ratings' in x: r['ratings']=clean_ratings(x['ratings'])
             out['recipes'].append({'id':rid,'mela_id':mid,**r})
     if 'meals' in data:
         out['meals']=[]
@@ -302,8 +303,8 @@ def validated(data,scope,current,today):
     if 'household_reminders' in data:
         out['household_reminders']=[{'id':rid,**clean_reminder(x),'version':integer(x['version'],1,10**9)+1} for rid,x in identified(data['household_reminders'],300)]
     if 'vehicles' in data:
-        from .vehicles import clean_vehicle,clean_fueling,clean_service,MAX_VEHICLES,MAX_FUELINGS,MAX_SERVICES
-        out['vehicles']=[{'id':rid,'version':integer(x.get('version',1),1,10**9),**clean_vehicle(out,x)} for rid,x in identified(data['vehicles'],MAX_VEHICLES)]
+        from .vehicles import clean_vehicle,clean_fueling,clean_service,restore_extra,MAX_VEHICLES,MAX_FUELINGS,MAX_SERVICES
+        out['vehicles']=[{'id':rid,'version':integer(x.get('version',1),1,10**9),**clean_vehicle(out,x),**restore_extra(x)} for rid,x in identified(data['vehicles'],MAX_VEHICLES)]
         by_id={v['id']:v for v in out['vehicles']}
         out['fuelings']=[]
         for rid,x in identified(data.get('fuelings',[]),MAX_FUELINGS):
@@ -320,6 +321,9 @@ def validated(data,scope,current,today):
     if 'pets' in data:
         from .pets import restore as restore_pets
         out['pets']=restore_pets(data['pets'])
+    if 'timetables' in data:
+        from .timetable import restore as restore_timetables
+        out['timetables']=restore_timetables(data['timetables'])
     if scope=='all':
         # Restoring a backup must not opt another installation into HA history.
         out['settings']['progress_ha']=False
@@ -403,6 +407,10 @@ def validated(data,scope,current,today):
         # Import tombstones and audit metadata are local operational state, not portable data.
         for key in ('tandoor_baseline','grocy_imports','connected_todo_ledger','connected_audit','connected_mcp_enabled'):
             if key in current: out[key]=deepcopy(current[key])
+    # Older amounts must not be booked in Grocy as if somebody had used them up. Grocy leads again.
+    if 'pantry' in data:
+        from .grocy_import import forget_amounts
+        forget_amounts(out,{x['id'] for x in current.get('pantry',[])})
     out['revision']=current['revision']+1
     ensure(out,today)
     return out

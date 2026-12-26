@@ -1,3 +1,4 @@
+import {wallSetupShow} from './wall-setup.js?v=0.91.0';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -20,17 +21,20 @@ const GROUPS=[
  ['help','general','Einrichtung & Demo','Setup & demo','Assistent noch einmal starten oder mit Beispielen üben','Run the assistant again or practise with examples'],
  ['support','general','Alltagshub unterstützen','Support Alltagshub','Freiwillig, alle Funktionen bleiben kostenlos','Voluntary, all features stay free'],
  ['danger','general','Daten löschen','Delete data','Alles entfernen und neu beginnen','Remove everything and start again'],
- ['integration','ai','Home-Assistant-Integration','Home Assistant integration','Listen und Kalender in Home Assistant, Diagnose','Lists and calendars in Home Assistant, diagnostics'],
- ['calendar-link','ai','Kalender aus Home Assistant','Home Assistant calendars','Welche Kalender Alltagshub anzeigt','Which calendars Alltagshub shows'],
+ ['integration','ai','Alltagshub in Home Assistant','Alltagshub in Home Assistant','Einkaufsliste, Aufgaben und Pläne in Home Assistant nutzen','Use shopping list, tasks and plans in Home Assistant'],
+ ['calendar-link','ai','Kalender aus Home Assistant','Home Assistant calendars','Welche Termine ihr im Alltagshub seht','See your events in Alltagshub'],
  ['automations','ai','Automations-Vorlagen','Automation recipes','Fertige Vorlagen für Home Assistant','Ready-made templates for Home Assistant'],
- ['ai','ai','KI-Assistent','AI assistant','Optional: Anbieter für Text und Bilder wählen','Optional: choose services for text and images'],
- ['external-imports','ai','Import aus Tandoor & Grocy','Import from Tandoor & Grocy','Rezepte und Vorräte einmalig übernehmen','Import recipes and pantry items once']
+ ['ai','ai','KI-Assistent','AI assistant','Vorschläge für Rezepte, Einkauf und Essen','Suggestions for recipes, shopping and meals'],
+ ['tandoor','ai','Tandoor','Tandoor','Rezepte aus Tandoor holen und aktuell halten','Bring recipes over from Tandoor and keep them up to date'],
+ ['grocy','ai','Grocy','Grocy','Bestand mit Grocy abgleichen','Keep your stock in step with Grocy'],
+ ['spritmonitor','ai','Spritmonitor','Spritmonitor','Tankungen mit deinem Konto abgleichen','Sync fuel-ups with your account']
 ];
 // Single settings people look for. [group, field, German, English, other words, module that has to be on]
 const ENTRIES=[
  ['modules','[data-pref="planned_time"]','Geplante Zeit eingeben','Enter planned time','dauer minuten schätzung duration'],
  ['modules','[data-pref="actual_time"]','Tatsächliche Zeit erfassen','Track actual time','dauer stoppuhr duration'],
  ['modules','[data-pref="seasonal_greetings"]','Saisonale Begrüßungen','Seasonal greetings','weihnachten neujahr ostern advent feiertag christmas new year easter'],
+ ['@meals','','Frühstück fest einplanen','Always plan breakfast','essensplan mahlzeit morgens meal plan morning','meals_enabled'],
  ['modules','[data-pref="currency"]','Währung','Currency','euro dollar pfund franken geld betrag pound money'],
  ['modules','[data-pref="units"]','Einheiten für Fahrzeuge','Vehicle units','meilen gallonen kilometer liter mpg miles gallons litres','vehicles_enabled'],
  ['shopping','','Supermarkt hinzufügen','Add a supermarket','laden markt geschäft rewe edeka aldi lidl dm store shop',"shopping_enabled"],
@@ -54,11 +58,14 @@ const ENTRIES=[
  ['home','[data-home-devices="events"]','Belohnung an Home Assistant melden','Report rewards to Home Assistant','ereignis event automation belohnung reward','rewards_enabled'],
  ['access','','Kinderkonto und Kinderansicht','Child account and child view','kind rolle rechte gast design kids role guest'],
  ['progress','[data-part="bonus"]','Bonus-Hubits','Bonus Hubits','wochenziel serie weekly goal','challenges_enabled'],
- ['wall','[data-wall-background-editor]','Hintergrundbild für das Wanddisplay','Wall display background picture','foto bild hintergrund wandtablet photo wallpaper'],
- ['wall','[data-wall-live]','Wanddisplay live anpassen','Arrange the wall display live','widgets karten verschieben wandtablet wandmodus tablet'],
- ['wall','[data-wall-live]','Wanddisplay nur als Kalender','Wall display as calendar only','familienkalender tag woche monat personen day week month people'],
- ['wall','[data-pref="wall_idle"]','Bildschirmschoner','Screensaver','fotorahmen fotos video photo frame'],
- ['wall','[data-wall-pin]','Kindersperre (PIN)','Child lock (PIN)','sperre kiosk lock'],
+ ['wall','@look','Hintergrundbild für das Wanddisplay','Wall display background picture','foto bild hintergrund wandtablet photo wallpaper'],
+ ['wall','@display','Wanddisplay live anpassen','Arrange the wall display live','widgets karten verschieben wandtablet wandmodus tablet'],
+ ['wall','@content','Wanddisplay nur als Kalender','Wall display as calendar only','familienkalender tag woche monat personen day week month people'],
+ ['wall','@rest','Bildschirmschoner','Screensaver','fotorahmen bilderrahmen fotos video kamera photo picture frame camera'],
+ ['wall','@rest','Wanddisplay nachts dunkler','Dim the wall display at night','nacht helligkeit dunkel dimmen night brightness'],
+ ['wall','@content','Karten auf dem Wanddisplay','Cards on the wall display','stundenplan müllabfuhr notiz countdown geräte licht temperatur morgens abends timetable waste note devices light temperature morning evening'],
+ ['wall','@tablet','Wanddisplay auf dem Tablet öffnen','Open the wall display on the tablet','qr code adresse kiosk fully browser link address'],
+ ['wall','@all','Kindersperre (PIN)','Child lock (PIN)','sperre kiosk lock'],
  ['backup','','Sicherung herunterladen','Download a backup','export wiederherstellen restore'],
  ['import','','Umzug aus einer anderen App','Moving from another app','umzug wechsel umstieg migration import move switch kidschores choreops family hub punkte aufgaben'],
  ['import','','Rezepte aus Mealie','Recipes from Mealie','import bring einkaufsliste todo'],
@@ -67,27 +74,32 @@ const ENTRIES=[
  ['integration','[data-pref="ha_lists"]','Einkaufsliste in Home Assistant','Shopping list in Home Assistant','todo entität entity sensor'],
  ['ai','','KI-Anbieter wählen','Choose an AI service','chatgpt openai gemini claude künstliche intelligenz artificial'],
  ['','.local-appearance','Design und Farben','Design and colours','dunkelmodus dark mode theme schrift farbe color hell'],
- ['@vehicles','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel','vehicles_enabled'],
+ ['spritmonitor','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel'],
  ['@medicine','','Medikamente und Erinnerungen','Medicines and reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
+ ['@timetable','','Schule & Uni','School & uni','stundenplan timetable elternabend schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],
+ ['@homeoffice','','Homeoffice','Working from home','homeoffice remote büro arbeit zu hause tage woche wfh office days week tasks aufgaben verteilen','homeoffice_enabled'],
  ['@pets','','Haustiere und Läufigkeit','Pets and heat','hund hündin katze tier füttern gassi läufig impfung wurmkur futter tierarzt dog cat feed walk heat season vaccination vet','pets_enabled'],
  ['@cycle','','Zyklustagebuch','Cycle diary','periode menstruation zyklus regel eisprung fruchtbar stimmung period ovulation fertile mood tracker','cycle_enabled'],
  ['@todos','','Eigene To-do-Listen','Personal to-do lists','todo arbeit beruf privat checkliste liste work job private checklist','todos_enabled'],
  ['@messages','','Nachrichten im Haushalt','Messages in the household','chat schreiben gruppe unterhaltung chat write group','messages_enabled'],
  ['@connected','','Verbundene Haushalte','Connected households','oma opa vater mutter eltern getrennt anderes zuhause teilen einladung grandparents parents separated other home share invite link','connected_enabled'],
- ['wall','[data-room-settings]','Anzeige im Zimmer','Display in a room','nachttisch schlafen aufstehen uhr kinderzimmer grosseltern oma opa hilfe knopf bedside clock sleep grandparents help'],
+ ['wall','@room','Anzeige im Zimmer','Display in a room','nachttisch schlafen aufstehen uhr kinderzimmer grosseltern oma opa hilfe knopf bedside clock sleep grandparents help'],
  ['@people','','Haushaltsmitglieder','Household members','person familie hinzufügen avatar profilbild add'],
  ['@tasks','','Aufgaben bearbeiten','Edit tasks','bibliothek vorlage library'],
  ['@planning','','Wiederholung und Zuständigkeit','Repeats and assignment','plan rhythmus wöchentlich schedule weekly']
 ];
 const PAGES={general:['Allgemein','General'],ai:['Integrationen','Integrations'],people:['Mitglieder','Members'],tasks:['Aufgaben','Tasks'],planning:['Planung','Scheduling']};
-const OTHER={vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
+const OTHER={meals:['Essensplan','Meal plan'],vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],timetable:['Schule & Uni','School & uni'],homeoffice:['Homeoffice','Working from home'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
 const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 
+export {open as openSetting};
 function open(p,page,group,field){
  const input=p.shadowRoot.querySelector('[data-settings-search]');p.settingsQuery='';if(input){input.value='';input.dispatchEvent(new Event('input'))}
  if(PAGES[page]===undefined){[...p.shadowRoot.querySelectorAll('nav [data-action],.header-more-menu [data-action]')].find(b=>b.dataset.action===page&&!b.disabled)?.click();return}
  if(group)p.settingOpen=[...new Set([...(p.settingOpen||[]),group])];
  if(p.editTab!==page)p.openSettings('edit-'+page);
+ // The wall display has pages of its own. The search leads to the right one.
+ if(field?.[0]==='@'){wallSetupShow(p,field.slice(1));field='[data-wall-setup]'}
  const find=()=>{
   const root=p.shadowRoot,box=group?root.querySelector('[data-settings-group="'+group+'"]'):null;
   return {box,target:(field&&(box||root).querySelector(field))||box||root.querySelector('main form>section:not([hidden])')||root.querySelector('main')};
@@ -98,7 +110,7 @@ function open(p,page,group,field){
  const control=target.matches('input,select,button,textarea')?target:target.querySelector(':scope>summary')||target.querySelector('h2,h3');
  if(control&&!control.matches('input,select,button,textarea,summary'))control.tabIndex=-1;
  control?.focus?.({preventScroll:true});
- const show=()=>{if(row.isConnected)(group||field?row:p.shadowRoot.querySelector('main')).scrollIntoView?.({block:group||field?row===box?'start':'center':'start'})};
+ const show=()=>{if(row.isConnected)(group||field?row:p.shadowRoot.querySelector('main')).scrollIntoView?.({block:(group||field)&&row!==box&&row.getBoundingClientRect().height<(p.ownerDocument.defaultView?.innerHeight||800)*.7?'center':'start'})};
  show();p.ownerDocument.defaultView?.requestAnimationFrame?.(()=>requestAnimationFrame(show));
  if(group||field){row.classList.add('is-found');setTimeout(()=>row.classList.remove('is-found'),2600)}
 }

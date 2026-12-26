@@ -1,26 +1,26 @@
-import {RULES_CSS,SETTINGS_CSS} from './design-rules.js?v=0.90.5';
+import {RULES_CSS,SETTINGS_CSS} from './design-rules.js?v=0.91.0';
 /* Unslop-inspired design audit: Damir Sokolovsky (@heydamir), CC BY 4.0,
    https://heydamir.design/unslop — adapted to Alltagshub, 0.47 series.
    Existing routes, palette values, permission checks and native controls are retained. */
 export const UNSLOP_CSS = `
 /* 0.47.0 — spacing, neutral chrome, legible type; keep all existing palette definitions. */
 :host{--radius-control:8px;--radius-field:8px;--radius-card:16px;--radius-card-mobile:12px;--premium-card-radius:16px;--premium-card-gap:16px;--premium-elevation:none;--premium-duration:140ms;--ah-density:16px;--ah-label:13px;--ah-icon:18px}
-:host main :is(h2,h3),:host header .brand h1{font-weight:600;letter-spacing:normal}
+:host main h2,:host main h3,:host header .brand h1{font-weight:600;letter-spacing:normal}
 :host main h2{line-height:1.3}
-:host main :is(h3,strong){line-height:1.4}
-:host main :is(.eyebrow,.workspace-summary-metrics small){text-transform:none;letter-spacing:normal;font-weight:500;font-size:12px}
-:host main :is(.metrics b,.private-metric strong,.reward-balance,.portion-number,.meal-portion-label){font-variant-numeric:tabular-nums;letter-spacing:normal;font-weight:600}
+:host main h3,:host main strong{line-height:1.4}
+:host main .eyebrow:not(_),:host main :is(.workspace-summary-metrics small){text-transform:none;letter-spacing:normal;font-weight:500;font-size:12px}
+:host main :is(.metrics b),:host main :is(.private-metric strong),:host main .reward-balance:not(_),:host main .portion-number:not(_),:host main .meal-portion-label:not(_){font-variant-numeric:tabular-nums;letter-spacing:normal;font-weight:600}
 :host main .pageintro{background:var(--surface);border-radius:16px;box-shadow:none;padding:16px 20px;margin-block-end:16px}
 :host main .pageintro h2{font-weight:600;letter-spacing:normal}
-:host main :is(.dashboard-card,.person-editor-card,.task-editor-card,.meal-day){box-shadow:none;border-radius:16px}
-:host main :is(button,input:not([type=checkbox]):not([type=radio]),select,textarea):not(.recipe-open-row){font-family:inherit}
+:host main .dashboard-card,:host main .person-editor-card,:host main .task-editor-card,:host main .meal-day{box-shadow:none;border-radius:16px}
+:host main button:not(._._):not(.recipe-open-row),:host main input:not([type=checkbox]):not([type=radio]):not(.recipe-open-row),:host main select:not(._._):not(.recipe-open-row),:host main textarea:not(._._):not(.recipe-open-row){font-family:inherit}
 :host main button.active{box-shadow:none}
-:host main :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
+:host main button:focus-visible,:host main input:focus-visible,:host main select:focus-visible,:host main textarea:focus-visible,:host main summary:focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
 @media(max-width:600px){:host main .pageintro{padding:12px 16px;border-radius:12px}}
 /* 0.47.1 — Today: household progress as the visual anchor */
 
-:host main .experience-today-grid[data-card-count],:host main .experience-today-grid>:is(.today-summary-column,.today-primary,.today-secondary){gap:16px}
-:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:16px;border-radius:16px;gap:12px}
+:host main .experience-today-grid[data-card-count],:host main .experience-today-grid>.today-summary-column,:host main .experience-today-grid>.today-primary,:host main .experience-today-grid>.today-secondary{gap:16px}
+:host main .experience-today-grid .workspace-greeting,:host main .experience-today-grid .workspace-family,:host main .experience-today-grid .experience-today-tasks,:host main .experience-today-grid .experience-today-quick,:host main .experience-today-grid .experience-agenda,:host main .experience-today-grid .intelligent-today{padding:16px;border-radius:16px;gap:12px}
 :host main .workspace-greeting h2{font-weight:600;letter-spacing:normal}
 :host main .workspace-greeting-date{font-size:13px}
 :host main .workspace-card-heading{gap:8px}
@@ -42,33 +42,33 @@ export const UNSLOP_CSS = `
 :host main .experience-today-quick .experience-quick button{min-height:56px;padding:8px;display:flex;align-items:center;justify-content:flex-start;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:500}
 :host main .experience-today-quick .experience-quick button:first-child{background:var(--surface)}
 :host main .experience-today-quick .experience-quick .workspace-icon{width:20px;height:20px;background:none}
-:host main :is(.experience-next>div,.experience-agenda-row,.workspace-family-row){padding-block:8px;gap:8px}
+:host main :is(.experience-next>div),:host main .experience-agenda-row:not(_),:host main .workspace-family-row:not(_){padding-block:8px;gap:8px}
 :host main .workspace-row-copy{gap:4px}
 :host main .workspace-week-strip>div{gap:4px}
-@media(max-width:600px){:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:12px;border-radius:12px}}
+@media(max-width:600px){:host main .experience-today-grid .workspace-greeting,:host main .experience-today-grid .workspace-family,:host main .experience-today-grid .experience-today-tasks,:host main .experience-today-grid .experience-today-quick,:host main .experience-today-grid .experience-agenda,:host main .experience-today-grid .intelligent-today{padding:12px;border-radius:12px}}
 
 /* 0.47.2 — chores and household: coherent rows, states, editors */
 
-:host main :is(.week-grid,.dashboard-grid,.catalog-filters){gap:16px}
+:host main .week-grid,:host main .dashboard-grid,:host main .catalog-filters{gap:16px}
 :host main .day-card{padding:16px;box-shadow:none;border-radius:16px}
 :host main .day-heading{gap:8px;margin-block-end:8px}
-:host main :is(.task,.catalog-row){min-width:0;padding-block:8px;gap:8px;border-color:var(--line)}
-:host main :is(.tasktext,.catalog-main){min-width:0;overflow-wrap:anywhere}
-:host main :is(.tasktext strong,.catalog-main strong,.taskcheck strong){font-weight:600;letter-spacing:normal}
+:host main .task,:host main .catalog-row{min-width:0;padding-block:8px;gap:8px;border-color:var(--line)}
+:host main .tasktext,:host main .catalog-main{min-width:0;overflow-wrap:anywhere}
+:host main :is(.tasktext strong),:host main :is(.catalog-main strong),:host main :is(.taskcheck strong){font-weight:600;letter-spacing:normal}
 :host main label.taskcheck{min-height:44px;gap:8px}
 :host main label.taskcheck input{accent-color:var(--accent)}
 :host main .task-badges{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 8px;line-height:1.35}
-:host main .task-badges :is(.task-priority,.room-tag,.project-tag){font-size:12px;font-weight:500;background:transparent;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
+:host main .task-badges .task-priority,:host main .task-badges .room-tag,:host main .task-badges .project-tag{font-size:12px;font-weight:500;background:transparent;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
 :host main .task-badges .priority-high{color:var(--danger)}
 :host main .task-editor-card{gap:16px;padding:16px}
 :host main .task-editor-card .fields{gap:12px}
 :host main .task-checklist{box-shadow:none}
 :host main :is(.task-options,.focused-row-actions)>summary{background:transparent;box-shadow:none}
-@media(max-width:600px){:host main :is(.day-card,.task-editor-card){padding:12px;border-radius:12px}:host main :is(.week-grid,.dashboard-grid,.catalog-filters){gap:12px}}
+@media(max-width:600px){:host main .day-card,:host main .task-editor-card{padding:12px;border-radius:12px}:host main .week-grid,:host main .dashboard-grid,:host main .catalog-filters{gap:12px}}
 
 /* 0.47.3 — shopping, pantry and inventory: consistent list density */
 
-:host main.kitchen-shopping-page :is(.shopping-workspace,.shopping-workspace-main,.shopping-list-content){gap:12px}
+:host main.kitchen-shopping-page .shopping-workspace,:host main.kitchen-shopping-page .shopping-workspace-main,:host main.kitchen-shopping-page .shopping-list-content{gap:12px}
 :host main.kitchen-shopping-page .shopping-quick{padding:16px;gap:8px;border-radius:16px;box-shadow:none}
 :host main.kitchen-shopping-page .shopping-quick .grocery-autocomplete{margin-block:4px 8px;box-shadow:0 4px 12px var(--shadow)}
 :host main.kitchen-shopping-page .shopping-quick .grocery-autocomplete>button.grocery-option{padding:8px 12px;gap:4px}
@@ -79,30 +79,30 @@ export const UNSLOP_CSS = `
 :host main.kitchen-shopping-page .shopping-item-quantity{font-variant-numeric:tabular-nums}
 :host main .pantry-workspace{gap:16px}
 :host main .pantry-inventory{padding:16px;border-radius:16px;box-shadow:none}
-:host main :is(.pantry-core-fields,.pantry-advanced-fields,.pantry-search-toolbar){gap:12px}
+:host main .pantry-core-fields,:host main .pantry-advanced-fields,:host main .pantry-search-toolbar{gap:12px}
 :host main .pantry-row{min-width:0;gap:8px;padding-block:8px;border-color:var(--line)}
-:host main :is(.pantry-history,.pantry-advanced){border-color:var(--line);box-shadow:none}
+:host main .pantry-history,:host main .pantry-advanced{border-color:var(--line);box-shadow:none}
 :host main .pantry-actions button{min-height:44px}
-@container kitchen-page (max-width:600px){:host main.kitchen-shopping-page .shopping-quick{padding:12px;border-radius:12px}:host main.kitchen-shopping-page :is(.shopping-workspace,.shopping-workspace-main,.shopping-list-content){gap:8px}:host main .pantry-inventory{padding:12px}}
+@container kitchen-page (max-width:600px){:host main.kitchen-shopping-page .shopping-quick{padding:12px;border-radius:12px}:host main.kitchen-shopping-page .shopping-workspace,:host main.kitchen-shopping-page .shopping-workspace-main,:host main.kitchen-shopping-page .shopping-list-content{gap:8px}:host main .pantry-inventory{padding:12px}}
 
 /* 0.47.4 — recipes and meal planning: content over chrome */
 
-:host main :is(.recipe-library-actions,.recipe-filterbar,.recipe-toolbar-actions,.recipe-quick-actions){gap:8px}
+:host main .recipe-library-actions,:host main .recipe-filterbar,:host main .recipe-toolbar-actions,:host main .recipe-quick-actions{gap:8px}
 :host main .recipe-row{border-color:var(--line);box-shadow:none}
 :host main .recipe-row-copy strong{font-weight:600;letter-spacing:normal}
 :host main .recipe-thumb{border-radius:8px}
 :host main .recipe-hero{border-radius:16px;box-shadow:none}
 :host main .recipe-hero-body{gap:12px}
-:host main :is(.recipe-tags,.recipe-meta,.recipe-row-categories){gap:4px}
+:host main .recipe-tags,:host main .recipe-meta,:host main .recipe-row-categories{gap:4px}
 :host main .recipe-portion-box{padding:12px;border-radius:12px;background:var(--surface)}
 :host main .recipe-step-list{line-height:1.55}
-:host main :is(.recipe-ingredients,.recipe-preparation){min-width:0;overflow-wrap:anywhere}
+:host main .recipe-ingredients,:host main .recipe-preparation{min-width:0;overflow-wrap:anywhere}
 :host main .meal-workspace{gap:16px}
 :host main .meal-grid{gap:12px}
 :host main .meal-day{padding:12px;gap:8px;border-radius:12px}
 :host main .meal-entry{border-radius:8px;box-shadow:none}
 :host main .meal-today{box-shadow:none;border-color:var(--accent)}
-:host main :is(.meal-editor-fields,.meal-editor-actions,.meal-picker,.meal-diner-list){gap:12px}
+:host main .meal-editor-fields,:host main .meal-editor-actions,:host main .meal-picker,:host main .meal-diner-list{gap:12px}
 :host main .meal-editor{box-shadow:none;border-radius:16px}
 :host main .meal-note-field{min-width:0}
 :host main .week-meal-picture{border-radius:8px}
@@ -110,54 +110,54 @@ export const UNSLOP_CSS = `
 /* 0.47.5 — calendar, people and family: readable days and grouped records */
 
 :host main .calendar{box-shadow:none;border-radius:16px;border-top-width:1px}
-:host main :is(.calendar-top,.calendar-header,.calendar-controls,.family-calendar-controls,.week-controls){gap:8px}
+:host main .calendar-top,:host main .calendar-header,:host main .calendar-controls,:host main .family-calendar-controls,:host main .week-controls{gap:8px}
 :host main .calendar-strip{gap:4px}
 :host main .calendar-date{border-radius:8px;box-shadow:none}
-:host main .calendar-date :is(b,strong){font-variant-numeric:tabular-nums;letter-spacing:normal}
+:host main .calendar-date b,:host main .calendar-date strong{font-variant-numeric:tabular-nums;letter-spacing:normal}
 :host main .calendar-date.chosen{background:var(--accent);color:var(--onaccent)}
 :host main .calendar-group-card{padding:12px;border:1px solid var(--line);border-radius:12px;box-shadow:none}
-:host main :is(.calendar-event,.calendar-event-list-row,.family-calendar-row,.experience-family-event){gap:12px;padding-block:12px;min-width:0;border-color:var(--line);border-inline-start:0!important;border-left:0!important;box-shadow:none!important}
-:host main :is(.calendar-event,.calendar-event-list-row,.family-calendar-row,.experience-family-event)::before{content:none!important;display:none!important}
+:host main .calendar-event,:host main .calendar-event-list-row,:host main .family-calendar-row,:host main .experience-family-event{gap:12px;padding-block:12px;min-width:0;border-color:var(--line);border-inline-start:0!important;border-left:0!important;box-shadow:none!important}
+:host main .calendar-event::before,:host main .calendar-event-list-row::before,:host main .family-calendar-row::before,:host main .experience-family-event::before{content:none!important;display:none!important}
 :host main .calendar-event-list-group{display:grid;gap:12px}
-:host main :is(.daily-appointments,.calendar-event-list-group) :is(.calendar-event,.calendar-event-list-row){margin-block:4px;padding-inline:12px}
+:host main :is(.daily-appointments,.calendar-event-list-group) .calendar-event,:host main :is(.daily-appointments,.calendar-event-list-group) .calendar-event-list-row{margin-block:4px;padding-inline:12px}
 :host main :is(.calendar-event,.calendar-event-list-row) strong{line-height:1.45}
 :host main :is(.calendar-event,.calendar-event-list-row) small{line-height:1.5;margin-block-start:4px}
 :host main .person-editor-card{padding:16px;gap:12px}
 :host main .person-card-heading{gap:8px;padding-block-end:12px}
-:host main :is(.person-card-body,.family-life-fields,.family-progress-grid,.experience-profile-list){gap:12px}
-:host main :is(.family-life-section,.experience-family-overview){padding:12px;border-radius:12px;box-shadow:none}
-:host main :is(.family-life-day,.family-trip-card){padding:12px;border-radius:8px;background:var(--soft)}
+:host main .person-card-body,:host main .family-life-fields,:host main .family-progress-grid,:host main .experience-profile-list{gap:12px}
+:host main .family-life-section,:host main .experience-family-overview{padding:12px;border-radius:12px;box-shadow:none}
+:host main .family-life-day,:host main .family-trip-card{padding:12px;border-radius:8px;background:var(--soft)}
 :host main .family-pack-row{padding-block:8px}
 @media(max-width:600px){:host main .person-editor-card{padding:12px}:host main .calendar{padding:12px;border-radius:12px}}
 
 /* 0.47.6 — child dashboard and rewards: deliberate age-appropriate character */
 
-:host main.child-dashboard :is(.child-hero,.child-week-card,.child-task-card,.child-shopping){box-shadow:none;border-radius:16px}
+:host main.child-dashboard .child-hero,:host main.child-dashboard .child-week-card,:host main.child-dashboard .child-task-card,:host main.child-dashboard .child-shopping{box-shadow:none;border-radius:16px}
 :host main.child-dashboard .child-greeting{gap:12px}
 :host main.child-dashboard .child-greeting h2{margin-block-end:4px;line-height:1.25}
 :host main.child-dashboard .child-progress strong,:host main.child-dashboard .child-week-card>strong{font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:normal}
 :host main.child-dashboard .child-task-card{padding:12px;gap:8px}
-:host main.child-dashboard[data-child-dashboard="teen"] :is(.child-task-card,.child-hero){border-radius:12px;background:var(--surface)}
+:host main.child-dashboard[data-child-dashboard="teen"] .child-task-card,:host main.child-dashboard[data-child-dashboard="teen"] .child-hero{border-radius:12px;background:var(--surface)}
 :host main .child-reward-panel{padding:12px;border-radius:12px;box-shadow:none}
-:host main :is(.child-reward-body,.child-reward-fields,.reward-editor-actions,.reward-actions,.reward-example-options){gap:8px}
+:host main .child-reward-body,:host main .child-reward-fields,:host main .reward-editor-actions,:host main .reward-actions,:host main .reward-example-options{gap:8px}
 :host main .challenge-grid{gap:12px}
-:host main :is(.challenge-profile,.challenge-goal,.reward-editor,.reward-summary){border-radius:12px;box-shadow:none}
+:host main .challenge-profile,:host main .challenge-goal,:host main .reward-editor,:host main .reward-summary{border-radius:12px;box-shadow:none}
 :host main .reward-balance{font-weight:600;letter-spacing:normal}
-:host main :is(.reward-affordability,.challenge-analysis){gap:8px}
+:host main .reward-affordability,:host main .challenge-analysis{gap:8px}
 
 /* 0.47.7 — finance, maintenance, projects and statistics: numbers and states first */
 
 :host main .private-metrics{gap:8px}
 :host main .private-metric{padding:12px;border-radius:12px;background:var(--surface);box-shadow:none}
-:host main :is(.private-metric strong,.private-amount){font-variant-numeric:tabular-nums;letter-spacing:normal;font-weight:600}
+:host main :is(.private-metric strong),:host main .private-amount:not(_){font-variant-numeric:tabular-nums;letter-spacing:normal;font-weight:600}
 :host main .private-row{gap:8px;padding-block:8px;min-width:0;border-color:var(--line)}
 :host main .private-row-main{min-width:0;overflow-wrap:anywhere}
-:host main :is(.private-actions,.private-row-actions,.private-filter,.private-form){gap:8px}
+:host main .private-actions,:host main .private-row-actions,:host main .private-filter,:host main .private-form{gap:8px}
 :host main .private-chart-row{gap:8px;min-width:0}
 :host main .private-chart-track{border-radius:4px;background:var(--soft)}
 :host main .private-chart-fill{border-radius:4px;box-shadow:none}
 :host main .maintenance-row{padding:12px;gap:8px;border-color:var(--line);border-radius:12px;box-shadow:none}
-:host main :is(.maintenance-actions,.maintenance-log,.project-items){gap:8px}
+:host main .maintenance-actions,:host main .maintenance-log,:host main .project-items{gap:8px}
 :host main .project-grid{gap:12px}
 :host main .project-card{padding:16px;border-radius:16px;box-shadow:none}
 :host main .project-item{padding-block:8px;gap:8px;min-width:0}
@@ -169,22 +169,22 @@ export const UNSLOP_CSS = `
 /* 0.47.8 — AI, integrations and setup: quiet explanation and clear actions */
 
 :host main .alltagshub-ai{border-radius:12px;border-color:var(--line);box-shadow:none}
-:host main :is(.ai-controls,.ai-result,.ai-local-recipes,.ai-food-profiles,.ai-plan-constraints){gap:12px}
+:host main .ai-controls,:host main .ai-result,:host main .ai-local-recipes,:host main .ai-food-profiles,:host main .ai-plan-constraints{gap:12px}
 :host main .ai-result{background:var(--surface)}
 :host main .ai-context-trigger{border-radius:8px;min-height:44px}
 :host main .ai-setup-steps{gap:8px}
-:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel){border-radius:12px;box-shadow:none;padding:16px}
-:host main :is(.settings-integration-actions,.settings-password-actions,.collection-actions,.settings-notification-grid,.settings-room-grid){gap:12px}
-:host main :is(.settings-status,.platform-status,.collection-state){font-size:12px;letter-spacing:normal;font-weight:500;border-radius:4px}
+:host main .settings-security,:host main .settings-integration,:host main .collection-settings,:host main .appearance-panel{border-radius:12px;box-shadow:none;padding:16px}
+:host main .settings-integration-actions,:host main .settings-password-actions,:host main .collection-actions,:host main .settings-notification-grid,:host main .settings-room-grid{gap:12px}
+:host main .settings-status,:host main .platform-status,:host main .collection-state{font-size:12px;letter-spacing:normal;font-weight:500;border-radius:4px}
 :host main .settings-group{border-radius:12px;box-shadow:none}
 :host main .settings-group>summary{min-height:44px;gap:8px}
 :host main .settings-content{padding-block:12px;gap:12px}
 :host main .settings-category{letter-spacing:normal;text-transform:none;font-weight:600}
 :host main .setup-progress{border-radius:12px;box-shadow:none;padding:16px}
-:host main :is(.setup-steps,.setup-choices,.setup-presets){gap:8px}
+:host main .setup-steps,:host main .setup-choices,:host main .setup-presets{gap:8px}
 :host main .setup-steps button{min-height:44px;border-radius:8px}
 :host main .setup-demo{box-shadow:none;border-radius:12px}
-@media(max-width:600px){:host main :is(.settings-security,.settings-integration,.collection-settings,.appearance-panel,.setup-progress){padding:12px}}
+@media(max-width:600px){:host main .settings-security,:host main .settings-integration,:host main .collection-settings,:host main .appearance-panel,:host main .setup-progress{padding:12px}}
 
 /* 0.47.20 — Today focus, icon-only navigation and calendar setup */
 :host main .today-more-details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 16px;margin-block:16px}
@@ -220,7 +220,7 @@ export const UNSLOP_CSS = `
 :host header .brand small{letter-spacing:normal;font-size:12px}
 :host header button.quick-create{border-radius:8px}
 :host nav.group-nav{gap:4px;margin-block-end:16px}
-:host nav.group-nav :is(.nav-group>summary,.nav-single){font-weight:500;letter-spacing:normal}
+:host nav.group-nav :is(.nav-group>summary),:host nav.group-nav .nav-single:not(_){font-weight:500;letter-spacing:normal}
 :host nav.group-nav :is(.nav-group>summary,.nav-single) .nav-icon{width:18px;height:18px;flex-shrink:0}
 :host .workspace-sidebar-label{font-size:12px!important;font-weight:500;letter-spacing:normal;text-transform:none;margin:16px 8px 4px}
 :host .workspace-sidebar button{gap:8px;padding:8px;min-height:44px;border-radius:8px}
@@ -231,8 +231,8 @@ export const UNSLOP_CSS = `
 :host .mobile-more-list button{gap:8px}
 :host .mobile-more-panel{border-radius:16px}
 :host .workspace-header-theme{border-radius:8px}
-:host main :is(.dashboard-card,.meal-day,.project-card,.person-editor-card,.task-editor-card){transition:none}
-@media(prefers-reduced-motion:reduce){:host :is(button,input,select,textarea,summary){transition:none!important;animation:none!important}}
+:host main .dashboard-card,:host main .meal-day,:host main .project-card,:host main .person-editor-card,:host main .task-editor-card{transition:none}
+@media(prefers-reduced-motion:reduce){:host button,:host input,:host select,:host textarea,:host summary{transition:none!important;animation:none!important}}
 
 /* END UNSLOP STAGES */
 `;
@@ -242,7 +242,7 @@ export const UNSLOP_CSS = `
 export const TILE_CSS = `
 :host{--tile-radius:20px;--tile-radius-inner:14px;--tile-hairline:color-mix(in srgb,var(--line) 80%,transparent);--tile-bubble:36px;--tile-pill:999px}
 :host main :is(.pageintro,.experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda),.today-card-settings,.dashboard-card,.meal-day,.shopping-workspace-side>section){border:1px solid var(--tile-hairline);box-shadow:none}
-:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda){border-radius:var(--tile-radius)}
+:host main .experience-today-grid .workspace-greeting,:host main .experience-today-grid .workspace-family,:host main .experience-today-grid .experience-today-tasks,:host main .experience-today-grid .experience-today-quick,:host main .experience-today-grid .experience-agenda{border-radius:var(--tile-radius)}
 :host main .workspace-card-heading .workspace-icon,:host main .experience-today .head>h3 .workspace-icon{width:var(--tile-bubble);height:var(--tile-bubble);min-width:var(--tile-bubble);display:inline-grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
 :host main .workspace-card-heading .workspace-icon svg{width:18px;height:18px}
 :host main .workspace-card-heading>button,:host main .experience-today .head>button{border-radius:var(--tile-pill)}
@@ -269,7 +269,7 @@ export const TILE_CSS = `
 /* Meals: round plate icon, featured dish as a tile. */
 :host main .today-meal-card{border-radius:var(--tile-radius-inner);background:var(--soft);padding:12px;gap:12px;align-items:center}
 :host main .today-meal-picture{border-radius:50%;width:48px;height:48px;min-width:48px;aspect-ratio:1;display:grid;place-items:center;background:var(--surface)}
-:host main .experience-today-meals :is(.today-meal-actions button,.today-meal-ingredient){min-height:44px;padding-inline:16px;border-radius:var(--tile-pill);background:var(--surface);border:1px solid var(--tile-hairline)}
+:host main .experience-today-meals :is(.today-meal-actions button),:host main .experience-today-meals .today-meal-ingredient:not(_){min-height:44px;padding-inline:16px;border-radius:var(--tile-pill);background:var(--surface);border:1px solid var(--tile-hairline)}
 :host main .today-meal-external .today-meal-copy>small{color:var(--accent);font-weight:600}
 /* Calendar days, chips and secondary actions as pills. */
 :host main .workspace-week-strip>div{border-radius:var(--tile-radius-inner)}
@@ -281,7 +281,7 @@ export const TILE_CSS = `
 :host main .workspace-sidebar button[aria-current=page] svg{color:var(--accent)}
 @media(max-width:600px){
  :host main .today-attention .intelligent-row button{max-width:60%}
- :host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda){border-radius:16px}
+ :host main .experience-today-grid .workspace-greeting,:host main .experience-today-grid .workspace-family,:host main .experience-today-grid .experience-today-tasks,:host main .experience-today-grid .experience-today-quick,:host main .experience-today-grid .experience-agenda{border-radius:16px}
 }
 @media (forced-colors:active){:host main .today-attention .intelligent-row::before{background:CanvasText}}
 
@@ -293,7 +293,7 @@ export const TILE_CSS = `
 :host main .pageintro p,:host main .pageintro small{color:var(--muted)}
 :host main .pageintro p{font-size:15px;margin-block:4px 0}
 /* Filters as pills; on phones they share one row instead of three. */
-:host main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){border-radius:12px}
+:host main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),:host main select:not(._._._._._),:host main textarea:not(._._._._._){border-radius:12px}
 :host main :is(.pageintro,.catalog-filters,.org-notification-filter,.search-controls,.recipe-category-filter,.recipe-filterbar) select{border-radius:var(--tile-pill);background-color:var(--soft)!important;border:1px solid transparent!important;min-height:44px;padding-inline-start:16px;font-weight:600}
 :host main .pageintro:has(>select){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 :host main .pageintro:has(>select)>:not(select){flex:1 1 100%}
@@ -302,7 +302,7 @@ export const TILE_CSS = `
 :host main :is(.pageintro,.head,.org-actions,.pantry-actions,.task-workspace-actions,.week-controls,.calendar-header,.calendar-foot,.info-panel,.household-advice-actions,.kitchen-actions,.recipe-library-actions,.experience-journey,.settings-integration-actions,.settings-password-actions,.savebar,.module-empty,.shopping-workflow-toolbar,.shopping-add-line,.experience-shopping-tools,.template-picker,.meal-editor-actions,.kitchen-followup)>button,:host main .experience-journey button,:host main .kitchen-followup button{border-radius:var(--tile-pill);padding-inline:16px}
 :host main :is(.pageintro,.head,.org-actions,.pantry-actions,.task-workspace-actions,.calendar-header,.calendar-foot,.info-panel,.household-advice-actions,.kitchen-actions,.experience-journey,.settings-integration-actions,.settings-password-actions,.module-empty,.shopping-workflow-toolbar,.experience-shopping-tools,.template-picker,.kitchen-followup)>button:not(.active):not(.primary):not(.danger):not([disabled]),:host main :is(.experience-journey,.kitchen-followup) button:not(.active){background:var(--soft);border-color:transparent;color:var(--ink)}
 :host main button:is(.danger,[data-action$="delete"]):not(.active){color:var(--danger,#b3261e)}
-@supports (hyphenate-limit-chars:auto){:host main :is(button,summary){hyphens:auto;hyphenate-limit-chars:6 3 3}}
+@supports (hyphenate-limit-chars:auto){:host main button,:host main summary{hyphens:auto;hyphenate-limit-chars:6 3 3}}
 /* Row actions sit side by side instead of stacking. */
 :host main .catalog-row:has(>.pantry-actions){flex-wrap:wrap;align-items:flex-start}
 :host main .catalog-row:has(>.pantry-actions)>.catalog-main{flex:1 1 220px;min-width:0}
@@ -337,7 +337,7 @@ export const TILE_CSS = `
 /* 0.49 — order and rhythm. */
 /* Row checkboxes sit centred in their 44 px target; text follows at a normal distance. */
 :host main .workspace-row-check{display:grid;place-items:center start;width:24px;min-width:24px;min-height:44px;margin:0}
-:host main :is(.experience-agenda-row,.workspace-task-row,.experience-today-tasks .workspace-row):has(>.workspace-row-check){display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:12px;align-items:center}
+:host main .experience-agenda-row:not(._):has(>.workspace-row-check),:host main .workspace-task-row:not(._):has(>.workspace-row-check),:host main :is(.experience-today-tasks .workspace-row):has(>.workspace-row-check){display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:12px;align-items:center}
 :host main .workspace-row-check>input{margin:0}
 /* Today: the customisation panel is reached from the page header. */
 :host main .today-card-settings{scroll-margin-top:72px;margin-block:0 16px}
@@ -353,7 +353,7 @@ export const TILE_CSS = `
 :host main .week-grid{align-items:start}
 :host main .week-grid>.day-card.day-card-empty{padding:12px 16px!important;min-height:0!important}
 :host main .week-grid>.day-card.day-card-empty>:not(.day-heading){display:none}
-:host main .week-grid>.day-card.day-card-empty .day-heading :is(h2,h3,strong,b){font-size:16px;line-height:1.3}
+:host main .week-grid>.day-card.day-card-empty .day-heading h2,:host main .week-grid>.day-card.day-card-empty .day-heading h3,:host main .week-grid>.day-card.day-card-empty .day-heading strong,:host main .week-grid>.day-card.day-card-empty .day-heading b{font-size:16px;line-height:1.3}
 :host main .week-grid>.day-card.day-card-empty .day-heading{margin:0}
 :host main .agenda-head{margin-block:24px 8px}
 :host main section.calendar+section.info-panel{margin-top:16px}
@@ -364,16 +364,16 @@ export const TILE_CSS = `
 /* Demo: one line on what to try on the current page. */
 :host .demo-banner .demo-hint{display:block;margin-top:2px;font-size:13px;color:var(--muted);font-weight:400}
 /* Pantry: list first; on wide screens the list takes the larger column. */
-@container kitchen-page (min-width:760px){:host main .pantry-workspace.pantry-list-first{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}}
+
 /* Filter fields on the page canvas need their own surface. */
-:host main :is(.catalog-filters,.org-notification-filter,.search-controls) :is(select,input){background-color:var(--surface)!important;border:1px solid var(--line)!important}
+:host main :is(.catalog-filters,.org-notification-filter,.search-controls) select,:host main :is(.catalog-filters,.org-notification-filter,.search-controls) input{background-color:var(--surface)!important;border:1px solid var(--line)!important}
 /* Consistent section headings outside cards. */
 :host main .meal-workspace-title{margin-block:24px 8px;padding-inline:4px}
 @media(max-width:600px){
  :host main .pageintro h2{font-size:26px}
  :host main .experience-today-grid{display:flex!important;flex-direction:column;gap:16px;grid-template-columns:none!important}
- :host main .experience-today-grid>:is(.today-primary,.today-summary-column,.today-secondary){display:contents}
- :host main .experience-today-grid :is(.experience-today-calendar,.experience-today-tasks,.experience-today-meals,.experience-today-shopping,.workspace-family,.experience-today-quick){width:100%!important;max-width:none!important;align-self:stretch;box-sizing:border-box;margin:0}
+ :host main .experience-today-grid>.today-primary,:host main .experience-today-grid>.today-summary-column,:host main .experience-today-grid>.today-secondary{display:contents}
+ :host main .experience-today-grid .experience-today-calendar,:host main .experience-today-grid .experience-today-tasks,:host main .experience-today-grid .experience-today-meals,:host main .experience-today-grid .experience-today-shopping,:host main .experience-today-grid .workspace-family,:host main .experience-today-grid .experience-today-quick{width:100%!important;max-width:none!important;align-self:stretch;box-sizing:border-box;margin:0}
  :host main .experience-today-grid .experience-today-calendar{order:1}
  :host main .experience-today-grid .experience-today-tasks{order:2}
  :host main .experience-today-grid .experience-today-meals{order:3}
@@ -408,7 +408,7 @@ export const TILE_CSS = `
  :host main section.calendar .calendar-date.has-break:not(.chosen){background:color-mix(in srgb,#2f855a 13%,transparent)}
  :host main section.calendar .calendar-date.has-holiday:not(.chosen){background:color-mix(in srgb,#c05621 15%,transparent)}
  :host main section.calendar .calendar-date.chosen{background:var(--accent)!important;color:var(--onaccent)}
- :host main section.calendar .calendar-date.chosen :is(span,b){color:var(--onaccent)!important}
+ :host main section.calendar .calendar-date.chosen span,:host main section.calendar .calendar-date.chosen b{color:var(--onaccent)!important}
  :host main section.calendar .calendar-date:not(.chosen):hover{background:var(--accent-soft)}
  :host main .date-marks{display:flex;justify-content:center;gap:3px;min-height:6px;font-size:0;line-height:0}
  :host main .date-mark{display:block;width:6px;height:6px;border-radius:50%;background:var(--accent)}
@@ -435,16 +435,16 @@ export const TILE_CSS = `
  :host main .week-grid .day-heading h2{font-size:17px;font-weight:700;margin:0;line-height:1.3}
  :host main .week-grid .day-heading small{font-size:14px;color:var(--muted)}
  :host main .week-grid .day-card.current-day .day-heading h2{color:var(--accent)}
- :host main .week-grid>.day-card.day-card-empty .day-heading :is(h2,h3,strong,b){font-size:15px;font-weight:600;color:var(--muted)}
+ :host main .week-grid>.day-card.day-card-empty .day-heading h2,:host main .week-grid>.day-card.day-card-empty .day-heading h3,:host main .week-grid>.day-card.day-card-empty .day-heading strong,:host main .week-grid>.day-card.day-card-empty .day-heading b{font-size:15px;font-weight:600;color:var(--muted)}
  :host main .week-grid>.day-card.day-card-empty .day-heading small{font-size:13px}
- :host main :is(.daily-appointments,.daily-meals,.calendar-special-days){display:grid;gap:6px;margin:0 0 8px}
- :host main .week-grid :is(.calendar-event,.agenda-meal){display:grid;grid-template-columns:84px minmax(0,1fr);align-items:start;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--soft);box-shadow:none}
+ :host main .daily-appointments,:host main .daily-meals,:host main .calendar-special-days{display:grid;gap:6px;margin:0 0 8px}
+ :host main .week-grid .calendar-event,:host main .week-grid .agenda-meal{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:start;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--soft);box-shadow:none}
  :host main .event-time{font-size:13px;font-weight:600;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:normal;hyphens:none;word-break:keep-all}
  :host main .event-copy{display:grid;gap:6px;min-width:0}
  :host main .event-copy strong{font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
  :host main .event-copy small{font-size:12px;color:var(--muted)}
  :host main .calendar-special-days>div{display:flex;align-items:baseline;gap:6px;padding:7px 12px;border-radius:10px;font-size:14px;background:color-mix(in srgb,#2f855a 11%,transparent)}
- :host main .calendar-special-days>div:is([data-kind=holiday],[data-kind=birthday]){background:color-mix(in srgb,#c05621 12%,transparent)}
+ :host main .calendar-special-days>div[data-kind=holiday],:host main .calendar-special-days>div[data-kind=birthday]{background:color-mix(in srgb,#c05621 12%,transparent)}
  :host main .calendar-special-days>div[data-kind=absence]{background:var(--soft)}
  :host main .calendar-special-days b{flex:none}
  :host main .calendar-special-days span{min-width:0;overflow-wrap:anywhere}
@@ -469,7 +469,7 @@ export const TILE_CSS = `
  :host main .calendar-regional-setup button{flex:none;min-height:40px;border-radius:999px}
  :host main .calendar-manage [data-calendar-load]{width:100%;min-height:44px;margin-top:8px;border-radius:999px}
  :host main .regional-source{display:inline-block;margin-top:8px;font-size:12px;color:var(--muted)}
- :host main :is(small,p):empty{display:none!important}
+ :host main small:empty,:host main p:empty{display:none!important}
  /* 0.51 settings: one scrollable tab row, list-style switches, compact themes. */
  :host main .settings-tabs{display:flex!important;flex-wrap:wrap!important;gap:6px;grid-template-columns:none!important;padding:0;background:none;border:0}
  :host main .settings-tabs>button{flex:0 1 auto;width:auto;min-width:0;min-height:44px;padding:0 16px;border-radius:999px;font-size:14px;white-space:normal}
@@ -523,13 +523,13 @@ export const TILE_CSS = `
 :host main .my-task-filters button{flex:1 0 auto;min-height:44px;min-width:0;margin:0;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;box-shadow:none;white-space:nowrap}
 :host main .my-task-filters button.active,:host main .my-task-filters button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 14%,transparent)}
 /* 0.55: floating tab bar */
-:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{left:calc(var(--mobile-left,0px) + 12px);right:calc(var(--mobile-right,0px) + 12px);bottom:max(10px,env(safe-area-inset-bottom,0px));gap:0;padding:6px;border:1px solid var(--tile-hairline,var(--line));border-radius:28px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);box-shadow:0 12px 32px -10px color-mix(in srgb,var(--ink) 30%,transparent),0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent)}
+:host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock{left:calc(var(--mobile-left,0px) + 12px);right:calc(var(--mobile-right,0px) + 12px);bottom:max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));gap:0;padding:6px;border:1px solid var(--tile-hairline,var(--line));border-radius:28px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);box-shadow:0 12px 32px -10px color-mix(in srgb,var(--ink) 30%,transparent),0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent)}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button{min-height:54px;grid-template-rows:30px auto;gap:2px;padding:4px 0;border-radius:22px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.01em}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button svg{width:22px;height:22px;padding:4px 16px;box-sizing:content-box;border-radius:999px;transition:background-color .2s,color .2s}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button[aria-current=page]{background:transparent;color:var(--accent);font-weight:700}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button span{font-size:clamp(9.5px,2.6vw,11px);letter-spacing:-.01em;padding:0 1px}
 :host([data-mobile-dock=on][data-mobile-layout]) .mobile-dock button[aria-current=page] svg{background:var(--accent-soft)}
-:host([data-mobile-dock=on][data-mobile-layout]) main{padding-bottom:calc(var(--mobile-bar-height) + max(10px,env(safe-area-inset-bottom,0px)) + 40px)}
+:host([data-mobile-dock=on][data-mobile-layout]) main{padding-bottom:calc(var(--mobile-bar-height) + max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 40px)}
 :host([data-mobile-dock=on][data-mobile-layout=landscape]) .mobile-dock button{min-height:44px;padding:0}
 :host([data-mobile-dock=on][data-mobile-layout=landscape]) .mobile-dock button svg{padding:3px 8px}
 
@@ -540,7 +540,7 @@ export const TILE_CSS = `
 :host([data-mobile-layout]) main .task .task-options>summary{min-width:40px;min-height:40px;border:0;background:var(--soft);border-radius:999px;display:grid;place-items:center}
 :host{min-height:100dvh}
 
-:host main .recipe-import-card>summary{white-space:nowrap;hyphens:manual;-webkit-hyphens:manual}.support-block p{margin:0 0 12px;color:var(--ink)}.support-block small{display:block;margin-top:10px;color:var(--muted)}.support-actions{display:flex;flex-wrap:wrap;gap:8px}.support-action{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--surface,transparent);font-weight:600;text-decoration:none}.support-action:hover{border-color:var(--accent);color:var(--accent)}:host main .metrics section,:host main .metrics section:first-child,:host main .metrics section:nth-child(2),:host main .metrics section:nth-child(3){background:var(--surface)}:host main .metrics section b,:host main .metrics section:first-child b,:host main .metrics section:nth-child(2) b{color:var(--ink)}:host main .segmented:not(:has(> :nth-child(4))) button{flex:1 1 0;min-width:0;padding-inline:8px}:host main label>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){margin-top:6px;margin-bottom:0}:host main :is(button,summary,a,.button){hyphens:manual;-webkit-hyphens:manual}:host main :is(.shopping-editor,section,form,details)>label:has(>:is(select,input:not([type=checkbox]):not([type=radio]),textarea))+:is(label,.fields,.module-empty){margin-top:12px}:host main .shopping-editor>.fields+:is(label,.fields){margin-top:12px}:host main :not(.module-empty)+.module-empty{margin-top:var(--space-3)}:host main .task-editor-actions{flex-wrap:wrap}:host main .task-editor-actions>button{flex:1 1 max-content}:host main .single-task-editor details>summary{font-size:15px}@media (max-width:600px){:host main .catalog-row{flex-wrap:wrap}:host main .catalog-row>.catalog-main{flex:1 1 calc(100% - 50px);min-width:0}:host main .catalog-row>.catalog-edit-action{order:3;margin-left:50px;min-height:40px}}
+:host main .recipe-import-card>summary{white-space:nowrap;hyphens:manual;-webkit-hyphens:manual}.support-block p{margin:0 0 12px;color:var(--ink)}.support-block small{display:block;margin-top:10px;color:var(--muted)}.support-actions{display:flex;flex-wrap:wrap;gap:8px}.support-action{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--surface,transparent);font-weight:600;text-decoration:none}.support-action:hover{border-color:var(--accent);color:var(--accent)}:host main .metrics section,:host main .metrics section:first-child,:host main .metrics section:nth-child(2),:host main .metrics section:nth-child(3){background:var(--surface)}:host main .metrics section b,:host main .metrics section:first-child b,:host main .metrics section:nth-child(2) b{color:var(--ink)}:host main .segmented:not(:has(> :nth-child(4))) button{flex:1 1 0;min-width:0;padding-inline:8px}:host main label>input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),:host main label>select:not(._._._._),:host main label>textarea:not(._._._._){margin-top:6px;margin-bottom:0}:host main :is(button,summary,a,.button){hyphens:manual;-webkit-hyphens:manual}:host main :is(.shopping-editor,section,form,details)>label:has(>:is(select,input:not([type=checkbox]):not([type=radio]),textarea))+:is(label,.fields,.module-empty){margin-top:12px}:host main .shopping-editor>.fields+:is(label,.fields){margin-top:12px}:host main :not(.module-empty)+.module-empty{margin-top:var(--space-3)}:host main .task-editor-actions{flex-wrap:wrap}:host main .task-editor-actions>button{flex:1 1 max-content}:host main .single-task-editor details>summary{font-size:15px}@media (max-width:600px){:host main .catalog-row{flex-wrap:wrap}:host main .catalog-row>.catalog-main{flex:1 1 calc(100% - 50px);min-width:0}:host main .catalog-row>.catalog-edit-action{order:3;margin-left:50px;min-height:40px}}
 `;
 
 export const PREMIUM_VISUAL_CSS = `
@@ -558,7 +558,7 @@ export const PREMIUM_VISUAL_CSS = `
 :host main .pageintro h2{font-size:clamp(23px,3vw,30px);font-weight:650;letter-spacing:-.04em;line-height:1.2}
 :host main .pageintro .eyebrow{font-size:10px;color:var(--muted)}
 :host main>section,:host main .dashboard-card,:host main .person-editor-card,:host main .task-editor-card,:host main .meal-day{border-radius:17px;box-shadow:none;border-color:var(--line)}
-:host main :is(.settings-group,.recipe-import-card,.appearance-panel,.food-profile){border-radius:12px;border-color:var(--line)}
+:host main .settings-group,:host main .recipe-import-card,:host main .appearance-panel,:host main .food-profile{border-radius:12px;border-color:var(--line)}
 :host main .dashboard-card{padding:15px;gap:10px}
 :host main .dashboard-card-head>b{font-size:26px}
 :host main .dashboard-icon,:host main .tile-icon{background:var(--accent-soft);color:var(--accent);border-radius:50%}
@@ -600,7 +600,7 @@ export const PREMIUM_VISUAL_CSS = `
 :host main .experience-today-grid[data-card-count]{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-items:start}
 :host main .experience-today-grid>.today-summary-column,:host main .experience-today-grid>.today-primary,:host main .experience-today-grid>.today-secondary{display:grid;gap:15px;align-content:start;min-width:0;margin:0;padding:0!important;border:0!important;background:none}
 :host main .experience-today-grid>.today-secondary[hidden]{display:none!important}
-:host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){
+:host main .experience-today-grid .workspace-greeting,:host main .experience-today-grid .workspace-family,:host main .experience-today-grid .experience-today-tasks,:host main .experience-today-grid .experience-today-quick,:host main .experience-today-grid .experience-agenda,:host main .experience-today-grid .intelligent-today{
  display:grid;align-content:start;min-width:0;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:none;padding:15px;margin:0;
 }
 :host main .workspace-greeting h2{font-size:21px;font-weight:650;letter-spacing:-.04em;margin:0}
@@ -679,7 +679,7 @@ export const PREMIUM_VISUAL_CSS = `
  :host main .pageintro{padding:14px}
  :host main .pageintro h2{font-size:clamp(22px,6.6vw,27px)}
  :host main .experience-today-grid[data-card-count],:host main .experience-today-grid>.today-summary-column,:host main .experience-today-grid>.today-primary,:host main .experience-today-grid>.today-secondary{gap:11px}
- :host main .experience-today-grid :is(.workspace-greeting,.workspace-family,.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){padding:14px;border-radius:15px}
+ :host main .experience-today-grid .workspace-greeting,:host main .experience-today-grid .workspace-family,:host main .experience-today-grid .experience-today-tasks,:host main .experience-today-grid .experience-today-quick,:host main .experience-today-grid .experience-agenda,:host main .experience-today-grid .intelligent-today{padding:14px;border-radius:15px}
  :host main .dashboard-card{padding:14px}
 }
 @media(forced-colors:active){
@@ -689,8 +689,8 @@ export const PREMIUM_VISUAL_CSS = `
 /* 0.39.0 – shared spacing and typography, layered after the existing visual rules. */
 :host{--ah-ui-gap:12px;--ah-ui-gap-lg:16px;--ah-ui-inset:16px;--ah-ui-card:17px;--ah-ui-action:44px;--ah-ui-caption:12px}
 :host main .pageintro>div,:host main .head>div{min-inline-size:0}
-:host main .pageintro h2,:host main .head :is(h2,h3){overflow-wrap:anywhere}
-:host main :is(.pageintro,.head) :is(p,small){overflow-wrap:anywhere;line-height:1.45}
+:host main .pageintro h2,:host main .head h2,:host main .head h3{overflow-wrap:anywhere}
+:host main :is(.pageintro,.head) p,:host main :is(.pageintro,.head) small{overflow-wrap:anywhere;line-height:1.45}
 :host main .pageintro{gap:var(--ah-ui-gap)}
 /* 0.39.1 – desktop spacing based on the HA host, not the physical screen. */
 @container ah-workspace (min-width:1100px){
@@ -708,7 +708,7 @@ export const PREMIUM_VISUAL_CSS = `
  :host main{--ah-ui-gap:10px;--ah-ui-gap-lg:12px;--ah-ui-inset:14px;--ah-ui-card:15px}
  :host main .pageintro{align-items:flex-start}
  :host main .pageintro>div{max-inline-size:100%}
- :host main :is(.settings-tabs,.recipe-toolbar-actions,.family-quick-actions){max-inline-size:100%}
+ :host main .settings-tabs,:host main .recipe-toolbar-actions,:host main .family-quick-actions{max-inline-size:100%}
  :host main .settings-tabs button{min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
 }
 @container ah-workspace (max-width:380px){
@@ -716,19 +716,19 @@ export const PREMIUM_VISUAL_CSS = `
  :host main .pageintro h2{font-size:clamp(21px,6.6vw,25px)}
 }
 /* 0.39.3 – actionable controls, excluding intentionally compact calendar/day cells and checkbox inputs. */
-:host main :is(.head,.reward-actions,.recipe-toolbar-actions,.family-quick-actions,.settings-password-actions,.settings-integration-actions){gap:var(--ah-ui-gap);flex-wrap:wrap}
+:host main .head,:host main .reward-actions,:host main .recipe-toolbar-actions,:host main .family-quick-actions,:host main .settings-password-actions,:host main .settings-integration-actions{gap:var(--ah-ui-gap);flex-wrap:wrap}
 :host main :is(.head,.reward-actions,.recipe-toolbar-actions,.family-quick-actions,.settings-password-actions,.settings-integration-actions)>button{min-block-size:var(--ah-ui-action);max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
-:host main :is(.fields,.settings-content,.person-card-body) :is(label,input,select,textarea){min-inline-size:0;max-inline-size:100%}
+:host main :is(.fields,.settings-content,.person-card-body) label,:host main :is(.fields,.settings-content,.person-card-body) input,:host main :is(.fields,.settings-content,.person-card-body) select,:host main :is(.fields,.settings-content,.person-card-body) textarea{min-inline-size:0;max-inline-size:100%}
 :host main :is(.fields,.settings-content,.person-card-body) label{overflow-wrap:anywhere}
 :host main :is(.fields,.settings-content) textarea{resize:vertical}
-:host main :is(.head,.settings-content,.person-card-body) :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:host main :is(.head,.settings-content,.person-card-body) button:focus-visible,:host main :is(.head,.settings-content,.person-card-body) input:focus-visible,:host main :is(.head,.settings-content,.person-card-body) select:focus-visible,:host main :is(.head,.settings-content,.person-card-body) textarea:focus-visible,:host main :is(.head,.settings-content,.person-card-body) summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 :host dialog.app-dialog .dialog-actions{flex-wrap:wrap;gap:var(--ah-ui-gap)}
 :host dialog.app-dialog .dialog-actions button{min-block-size:var(--ah-ui-action);max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
 /* 0.39.4 – consistent card boundaries and readable rows; no blanket section rules. */
-:host main :is(.dashboard-card,.meal-day,.person-editor-card,.task-editor-card,.settings-group){border-radius:var(--ah-ui-card);min-inline-size:0;max-inline-size:100%}
-:host main :is(.catalog-main,.private-row-main,.tasktext,.recipe-row-copy){min-inline-size:0;overflow-wrap:anywhere}
-:host main :is(.catalog-row,.private-row,.shopping-row){min-inline-size:0}
-:host main .module-empty :is(strong,p,small){max-inline-size:100%;overflow-wrap:anywhere}
+:host main .dashboard-card,:host main .meal-day,:host main .person-editor-card,:host main .task-editor-card,:host main .settings-group{border-radius:var(--ah-ui-card);min-inline-size:0;max-inline-size:100%}
+:host main .catalog-main,:host main .private-row-main,:host main .tasktext,:host main .recipe-row-copy{min-inline-size:0;overflow-wrap:anywhere}
+:host main .catalog-row,:host main .private-row,:host main .shopping-row{min-inline-size:0}
+:host main .module-empty strong,:host main .module-empty p,:host main .module-empty small{max-inline-size:100%;overflow-wrap:anywhere}
 :host main .module-empty strong{line-height:1.35}
 /* 0.39.5 – calendar and Today: readable labels, aligned action groups. */
 :host main .calendar-top{gap:var(--ah-ui-gap);align-items:center}
@@ -740,16 +740,16 @@ export const PREMIUM_VISUAL_CSS = `
 :host main .experience-agenda-row>div{min-inline-size:0;overflow-wrap:anywhere}
 /* 0.39.6 – kitchen: retain shopping-specific compact layout and intrinsic recipe images. */
 :host main .recipe-toolbar-actions{min-inline-size:0}
-:host main .recipe-row-copy :is(strong,small){overflow-wrap:anywhere}
+:host main .recipe-row-copy strong,:host main .recipe-row-copy small{overflow-wrap:anywhere}
 :host main .meal-day .head h2{overflow-wrap:anywhere}
 :host main .meal-actions{gap:8px;flex-wrap:wrap}
 :host main .meal-actions button{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
 :host main .shopping-add-line>*{min-inline-size:0}
-:host main .shopping-row :is(strong,small){overflow-wrap:anywhere}
+:host main .shopping-row strong,:host main .shopping-row small{overflow-wrap:anywhere}
 /* 0.39.7 – person and reward boundaries. */
 :host main .person-editor-card{margin-block-end:var(--ah-ui-gap-lg);padding:var(--ah-ui-inset)}
 :host main .person-card-heading{gap:var(--ah-ui-gap);flex-wrap:wrap;min-inline-size:0}
-:host main .person-card-heading :is(h2,h3,strong){overflow-wrap:anywhere}
+:host main .person-card-heading h2,:host main .person-card-heading h3,:host main .person-card-heading strong{overflow-wrap:anywhere}
 :host main .person-card-body{min-inline-size:0}
 :host main .reward-summary{border-radius:var(--ah-ui-card);min-inline-size:0}
 :host main .reward-affordability{overflow-wrap:anywhere}
@@ -759,9 +759,9 @@ export const PREMIUM_VISUAL_CSS = `
 :host main .settings-group>summary{min-block-size:var(--ah-ui-action);gap:var(--ah-ui-gap);overflow-wrap:anywhere}
 :host main .settings-category{min-inline-size:0}
 :host main .module-settings-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-:host main :is(.module-settings-item,.settings-integration-info){min-inline-size:0;overflow-wrap:anywhere}
+:host main .module-settings-item,:host main .settings-integration-info{min-inline-size:0;overflow-wrap:anywhere}
 :host main .setup-progress{display:grid;gap:12px;padding:var(--ah-ui-inset);border-radius:var(--ah-ui-card);min-inline-size:0}
-:host main .setup-progress :is(h2,p,small){margin:0;overflow-wrap:anywhere}
+:host main .setup-progress h2,:host main .setup-progress p,:host main .setup-progress small{margin:0;overflow-wrap:anywhere}
 :host main .setup-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));gap:8px;min-inline-size:0}
 :host main .setup-steps button{min-block-size:44px;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
 :host main .setup-demo{min-inline-size:0;border-radius:var(--ah-ui-card)}
@@ -771,9 +771,9 @@ export const PREMIUM_VISUAL_CSS = `
  :host main .settings-tabs button{flex:1 1 120px}
 }
 :host main .secure{max-inline-size:min(100%,500px)}
-:host main .secure :is(input,select,textarea){max-inline-size:100%}
+:host main .secure input,:host main .secure select,:host main .secure textarea{max-inline-size:100%}
 @media(prefers-reduced-motion:reduce){
- :host main :is(button,summary,input,select,textarea){transition:none!important;animation:none!important}
+ :host main button,:host main summary,:host main input,:host main select,:host main textarea{transition:none!important;animation:none!important}
 }
 
 ${UNSLOP_CSS}
@@ -805,19 +805,19 @@ export const PREMIUM_CSS = `
 /* 0.36.1 — type hierarchy and icon surfaces; keep palette text contrasts */
 main h2,main h3,header h1{letter-spacing:-.025em;font-weight:680}
 main h2{line-height:1.28}
-main :is(h3,.dashboard-card-head strong){line-height:1.35}
+main h3:not(._),main :is(.dashboard-card-head strong){line-height:1.35}
 main .eyebrow{letter-spacing:.065em;font-weight:650}
-main :is(.metrics b,.private-metric strong,.reward-balance){font-variant-numeric:tabular-nums;letter-spacing:-.035em}
-main :is(.dashboard-icon,.tile-icon){background:var(--premium-icon-bg);color:var(--premium-icon-fg);border-radius:12px}
-main :is(small,.recipe-row-copy small){line-height:1.45}
+main :is(.metrics b),main :is(.private-metric strong),main .reward-balance:not(_){font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+main .dashboard-icon,main .tile-icon{background:var(--premium-icon-bg);color:var(--premium-icon-fg);border-radius:12px}
+main small:not(._),main :is(.recipe-row-copy small){line-height:1.45}
 
 /* 0.36.2 — cards, control surfaces and fields */
 main section,main .person-editor-card,main .task-editor-card{border-color:var(--premium-border)}
 main>section,main .dashboard-card,main .person-editor-card,main .task-editor-card{box-shadow:var(--premium-elevation)}
-main :is(.dashboard-card,.meal-day,.settings-group,.person-editor-card,.task-editor-card){border-radius:var(--radius-card)}
+main .dashboard-card,main .meal-day,main .settings-group,main .person-editor-card,main .task-editor-card{border-radius:var(--radius-card)}
 main button:not(.active):not(:disabled):not(.recipe-open-row){border-radius:var(--radius-control)}
-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:var(--radius-field);background-color:var(--surface);color:var(--ink)}
-main :is(button,input,select,textarea):focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
+main input:not([type=checkbox]):not([type=radio]),main select:not(._._),main textarea:not(._._){border-radius:var(--radius-field);background-color:var(--surface);color:var(--ink)}
+main button:focus-visible,main input:focus-visible,main select:focus-visible,main textarea:focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
 main button.active{box-shadow:0 1px 3px var(--shadow)}
 
 /* 0.36.3 — Today and navigation; no change to route visibility or order */
@@ -831,7 +831,7 @@ main .dashboard-card-content{min-width:0}
 main .dashboard-row{border-color:var(--premium-border)}
 nav.group-nav{border-color:var(--premium-border);border-radius:var(--radius-card)}
 nav.group-nav .nav-icon{color:inherit}
-nav.group-nav :is(button,summary):focus-visible{outline-offset:1px}
+nav.group-nav button:focus-visible,nav.group-nav summary:focus-visible{outline-offset:1px}
 @media(max-width:600px){main .dashboard-grid{gap:var(--space-3)}main .dashboard-card{padding:var(--space-3)}}
 
 /* 0.36.4 — chores and weekly planning */
@@ -875,7 +875,7 @@ main .private-metrics{gap:var(--space-3)}
 main .private-metric{background:var(--soft);border-color:var(--premium-border);border-radius:var(--radius-control)}
 main .private-chart-track{border-radius:999px;overflow:hidden}
 main .private-chart-fill{border-radius:999px}
-main :is(.private-amount,.reward-balance){font-variant-numeric:tabular-nums}
+main .private-amount,main .reward-balance{font-variant-numeric:tabular-nums}
 main .reward-summary{border-color:var(--premium-border)}
 main .reward-actions{gap:var(--space-2)}
 /* Optional task allocation assistant: no permanent oversized card above the calendar. */
@@ -921,7 +921,7 @@ main .appearance-panel{border-color:var(--premium-border);border-radius:var(--ra
 main .appearance-choice{border-radius:var(--radius-control)}
 main .appearance-choice[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 main .settings-category{border-color:var(--premium-border)}
-main :is(.settings-security,.settings-integration){border-color:var(--premium-border)}
+main .settings-security,main .settings-integration{border-color:var(--premium-border)}
 
 /* 0.36.9 — dialogs and restrained interactions */
 dialog.app-dialog{border-color:var(--premium-border);border-radius:var(--radius-card);box-shadow:0 16px 48px rgba(0,0,0,.18)}
@@ -937,23 +937,23 @@ dialog.app-dialog .dialog-actions button{min-height:44px}
 }
 
 /* 0.36.11 — responsive polish without altering measured dock/recipe geometry */
-main :is(.dashboard-card,.meal-day,.private-row,.person-editor-card,.task-editor-card){min-inline-size:0;max-inline-size:100%}
-main :is(.pageintro,.recipe-row-copy,.tasktext,.private-row-main) :is(strong,h2,h3){overflow-wrap:anywhere}
-main .experience-today-grid :is(.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today){border-color:var(--premium-border);box-shadow:var(--premium-elevation)}
+main .dashboard-card,main .meal-day,main .private-row,main .person-editor-card,main .task-editor-card{min-inline-size:0;max-inline-size:100%}
+main :is(.pageintro,.recipe-row-copy,.tasktext,.private-row-main) strong,main :is(.pageintro,.recipe-row-copy,.tasktext,.private-row-main) h2,main :is(.pageintro,.recipe-row-copy,.tasktext,.private-row-main) h3{overflow-wrap:anywhere}
+main .experience-today-grid .experience-today-tasks,main .experience-today-grid .experience-today-quick,main .experience-today-grid .experience-agenda,main .experience-today-grid .intelligent-today{border-color:var(--premium-border);box-shadow:var(--premium-elevation)}
 main .experience-today-grid :is(.experience-today-tasks,.experience-today-quick,.experience-agenda,.intelligent-today) h3{letter-spacing:-.02em}
 @media(max-width:600px){
- main :is(.dashboard-card,.meal-day,.person-editor-card,.task-editor-card){border-radius:var(--radius-card-mobile)}
+ main .dashboard-card,main .meal-day,main .person-editor-card,main .task-editor-card{border-radius:var(--radius-card-mobile)}
  main .dashboard-grid,main .week-grid{gap:var(--space-3)}
  main .pageintro{border-radius:var(--radius-card-mobile)}
  main :is(.private-actions,.private-row-actions,.family-quick-actions) button{min-width:0;max-width:100%}
 }
 
 /* 0.36.12 — accessible interaction and high-contrast fallback */
-main :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
+main button:focus-visible,main input:focus-visible,main select:focus-visible,main textarea:focus-visible,main summary:focus-visible{outline:3px solid var(--premium-focus);outline-offset:3px}
 main :is(.family-quick-actions,.experience-quick,.dialog-actions) button{min-block-size:44px}
 @media (forced-colors:active){
- main :is(button,input,select,textarea,summary):focus-visible{outline-color:Highlight}
- main :is(.appearance-choice,.meal-today)[aria-pressed=true]{border:2px solid Highlight;forced-color-adjust:auto}
+ main button:focus-visible,main input:focus-visible,main select:focus-visible,main textarea:focus-visible,main summary:focus-visible{outline-color:Highlight}
+ main .appearance-choice[aria-pressed=true],main .meal-today[aria-pressed=true]{border:2px solid Highlight;forced-color-adjust:auto}
 }
 
 ${PREMIUM_VISUAL_CSS}
@@ -996,7 +996,7 @@ ${PREMIUM_VISUAL_CSS}
 .family-life-section h3{margin:0}
 .family-life-fields{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:end;gap:8px}
 .family-life-fields>*{min-width:0;max-width:100%}
-.family-life-fields :is(input,select,button){min-height:44px;width:100%;max-width:100%}
+.family-life-fields input,.family-life-fields select,.family-life-fields button{min-height:44px;width:100%;max-width:100%}
 .family-life-section button,.family-trip-card button{min-height:44px;white-space:normal;max-width:100%}
 .family-life-day,.family-trip-card{display:grid;gap:8px;min-width:0;padding:10px;border-radius:var(--radius-control);background:var(--soft)}
 .family-trip-card progress{width:100%;max-width:100%}
@@ -1042,7 +1042,7 @@ ${UNSLOP_CSS}
 :host main .today-card-settings button{min-height:44px;max-width:100%;white-space:normal}
 :host main .experience-today-grid>.today-summary-column[hidden]{display:none!important}
 :host main .workspace-card-heading button{inline-size:44px;min-inline-size:44px;block-size:44px;padding:0}
-:host main :is(.dashboard-calendar-actions,.family-life-fields,.today-card-options) :is(button,label){overflow-wrap:anywhere;min-inline-size:0}
+:host main :is(.dashboard-calendar-actions,.family-life-fields,.today-card-options) button,:host main :is(.dashboard-calendar-actions,.family-life-fields,.today-card-options) label{overflow-wrap:anywhere;min-inline-size:0}
 :host main .experience-agenda-row .workspace-row-copy{min-width:0;max-width:100%}
 :host main .experience-today-calendar .workspace-row-copy strong{overflow-wrap:anywhere}
 @container today-overview (min-width:680px){
@@ -1058,18 +1058,18 @@ ${UNSLOP_CSS}
 @container ah-workspace (max-width:480px){
  :host main .today-card-settings{padding-inline:12px}
  :host main .dashboard-hero>button{max-width:100%;white-space:normal}
- :host main .experience-today-grid :is(.workspace-card-heading,.workspace-row-copy){overflow-wrap:anywhere}
+ :host main .experience-today-grid .workspace-card-heading,:host main .experience-today-grid .workspace-row-copy{overflow-wrap:anywhere}
 }
 
 
 /* Keep the theme control available on phones without crowding the brand. */
 @media(max-width:600px){
- :host header:not(.access-header):not(#x){gap:6px;padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+ :host header:not(.access-header):not(#x){gap:6px;padding-inline:max(8px,var(--safe-area-inset-left,env(safe-area-inset-left,0px))) max(8px,var(--safe-area-inset-right,env(safe-area-inset-right,0px)))}
  :host header:not(.access-header)>.brand{flex:1 1 0;min-width:0;gap:6px}
  :host header:not(.access-header)>.brand>div{min-width:0}
  :host header:not(.access-header)>.brand svg{width:28px;height:28px;flex:none}
  :host header:not(.access-header)>.brand h1{font-size:clamp(15px,4vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- :host header:not(.access-header)>button:is([data-action=menu],.quick-create,.workspace-header-theme){display:grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
+ :host header:not(.access-header)>button[data-action=menu],:host header:not(.access-header)>button.quick-create,:host header:not(.access-header)>button.workspace-header-theme{display:grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
  :host header:not(.access-header)>.header-more{flex:0 0 44px;min-width:0;margin:0}
  :host header:not(.access-header)>.header-more>summary{width:44px;min-height:44px;padding:0}
 }

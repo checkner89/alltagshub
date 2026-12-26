@@ -1,0 +1,1518 @@
+{
+ "plans": [
+  {
+   "id": "plan1",
+   "version": 10,
+   "by": "",
+   "type": "school",
+   "person": "mia",
+   "name": "Klasse 3b",
+   "credits_goal": 0,
+   "grades_shared": false,
+   "start": "2027-01-04",
+   "end": "2027-07-28",
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "rotation": 2,
+   "anchor": "2027-01-11",
+   "pause_school": true,
+   "pause_public": true,
+   "audience": "home",
+   "viewers": [],
+   "wall": true,
+   "calendar": false,
+   "self_edit": false,
+   "show": {
+    "times": true,
+    "rooms": true,
+    "teachers": false,
+    "breaks": true
+   },
+   "remind": {
+    "on": false,
+    "time": "18:00",
+    "when": "always",
+    "changes": false,
+    "work": false,
+    "learn": false,
+    "learn_time": "16:00",
+    "people": []
+   },
+   "grid": [
+    {
+     "id": "g1",
+     "kind": "lesson",
+     "title": "",
+     "start": "08:00",
+     "end": "08:45"
+    },
+    {
+     "id": "p1",
+     "kind": "break",
+     "title": "Pause",
+     "start": "08:45",
+     "end": "09:05"
+    },
+    {
+     "id": "g2",
+     "kind": "lesson",
+     "title": "",
+     "start": "09:05",
+     "end": "09:50"
+    },
+    {
+     "id": "g3",
+     "kind": "lesson",
+     "title": "",
+     "start": "09:50",
+     "end": "10:35"
+    }
+   ],
+   "subjects": [
+    {
+     "id": "s1",
+     "name": "Mathe",
+     "short": "",
+     "color": "ocean",
+     "teacher": "Frau Berg",
+     "room": "104",
+     "bring": "",
+     "link": "",
+     "credits": null,
+     "grade": null,
+     "passed": false
+    },
+    {
+     "id": "s2",
+     "name": "Sport",
+     "short": "",
+     "color": "orange",
+     "teacher": "",
+     "room": "",
+     "bring": "Sportbeutel",
+     "link": "",
+     "credits": null,
+     "grade": null,
+     "passed": false
+    },
+    {
+     "id": "s3",
+     "name": "Kunst",
+     "short": "",
+     "color": "rose",
+     "teacher": "",
+     "room": "",
+     "bring": "",
+     "link": "",
+     "credits": null,
+     "grade": null,
+     "passed": false
+    }
+   ],
+   "cells": [
+    {
+     "week": -1,
+     "day": 2,
+     "slot": "g1",
+     "subject": "s1",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "start": "",
+     "end": "",
+     "type": ""
+    },
+    {
+     "week": 0,
+     "day": 2,
+     "slot": "g2",
+     "subject": "s2",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "start": "",
+     "end": "",
+     "type": ""
+    },
+    {
+     "week": 1,
+     "day": 2,
+     "slot": "g2",
+     "subject": "s3",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "start": "",
+     "end": "",
+     "type": ""
+    },
+    {
+     "week": -1,
+     "day": 3,
+     "slot": "g3",
+     "subject": "s1",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "start": "",
+     "end": "",
+     "type": ""
+    },
+    {
+     "week": -1,
+     "day": 3,
+     "slot": "g1",
+     "subject": "s3",
+     "room": "",
+     "teacher": "",
+     "note": "Schürze",
+     "start": "08:05",
+     "end": "08:40",
+     "type": "lab"
+    }
+   ],
+   "changes": [
+    {
+     "id": "c1",
+     "date": "2027-01-13",
+     "until": "",
+     "kind": "cancelled",
+     "slot": "g1",
+     "subject": "",
+     "title": "",
+     "room": "",
+     "teacher": "",
+     "note": "Krank",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex"
+    },
+    {
+     "id": "c2",
+     "date": "2027-01-13",
+     "until": "",
+     "kind": "changed",
+     "slot": "g3",
+     "subject": "",
+     "title": "Chorprobe",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "bring": "Noten",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex"
+    },
+    {
+     "id": "c3",
+     "date": "2027-01-14",
+     "until": "",
+     "kind": "changed",
+     "slot": "g1",
+     "subject": "s1",
+     "title": "",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex"
+    },
+    {
+     "id": "c4",
+     "date": "2027-01-14",
+     "until": "",
+     "kind": "changed",
+     "slot": "g3",
+     "subject": "",
+     "title": "",
+     "room": "12",
+     "teacher": "",
+     "note": "",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex"
+    },
+    {
+     "id": "c5",
+     "date": "2027-01-21",
+     "until": "2027-01-22",
+     "kind": "free",
+     "slot": "",
+     "subject": "",
+     "title": "Lehrerausflug",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex"
+    },
+    {
+     "id": "c6",
+     "date": "2027-01-28",
+     "until": "",
+     "kind": "event",
+     "slot": "",
+     "subject": "",
+     "title": "Wandertag",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "bring": "Trinkflasche",
+     "start": "08:30",
+     "end": "12:00",
+     "told": true,
+     "by": "alex"
+    },
+    {
+     "id": "c7",
+     "date": "2027-02-17",
+     "until": "",
+     "kind": "cancelled",
+     "slot": "g1",
+     "subject": "",
+     "title": "",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex"
+    },
+    {
+     "id": "c8",
+     "date": "2027-02-17",
+     "until": "",
+     "kind": "cancelled",
+     "slot": "g2",
+     "subject": "",
+     "title": "",
+     "room": "",
+     "teacher": "",
+     "note": "",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex"
+    },
+    {
+     "until": "",
+     "subject": "",
+     "title": "",
+     "room": "",
+     "note": "",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex",
+     "kind": "changed",
+     "id": "c9",
+     "date": "2027-03-03",
+     "slot": "g1",
+     "teacher": "Herr Kunz"
+    },
+    {
+     "until": "",
+     "subject": "",
+     "title": "",
+     "room": "",
+     "note": "",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex",
+     "kind": "changed",
+     "id": "c10",
+     "date": "2027-03-04",
+     "slot": "g3",
+     "teacher": "Frau Berg"
+    },
+    {
+     "until": "",
+     "subject": "s1",
+     "title": "",
+     "room": "",
+     "note": "",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex",
+     "kind": "changed",
+     "id": "c11",
+     "date": "2027-03-04",
+     "slot": "g1",
+     "teacher": "Herr Kunz"
+    },
+    {
+     "until": "",
+     "subject": "s3",
+     "title": "",
+     "room": "",
+     "note": "",
+     "bring": "",
+     "start": "",
+     "end": "",
+     "told": true,
+     "by": "alex",
+     "kind": "changed",
+     "id": "c12",
+     "date": "2027-03-10",
+     "slot": "g1",
+     "teacher": "Herr Kunz"
+    }
+   ],
+   "work": [],
+   "sent": {}
+  }
+ ],
+ "free": {
+  "school": [
+   {
+    "start": "2027-02-01",
+    "end": "2027-02-06",
+    "summary": "Winterferien"
+   }
+  ],
+  "public": [
+   {
+    "start": "2027-02-10",
+    "end": "2027-02-11",
+    "summary": "Feiertag"
+   }
+  ]
+ },
+ "days": [
+  {
+   "plan": 0,
+   "date": "2027-01-05",
+   "free": false,
+   "view": {
+    "date": "2027-01-05",
+    "week": 1,
+    "state": "none",
+    "title": "",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-06",
+   "free": false,
+   "view": {
+    "date": "2027-01-06",
+    "week": 1,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:00",
+      "end": "08:45",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g2",
+      "start": "09:05",
+      "end": "09:50",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [],
+    "start": "08:00",
+    "end": "09:50",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-07",
+   "free": false,
+   "view": {
+    "date": "2027-01-07",
+    "week": 1,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:05",
+      "end": "08:40",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "Schürze",
+      "bring": "",
+      "type": "lab",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g3",
+      "start": "09:50",
+      "end": "10:35",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [],
+    "start": "08:05",
+    "end": "10:35",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-10",
+   "free": false,
+   "view": {
+    "date": "2027-01-10",
+    "week": 1,
+    "state": "none",
+    "title": "",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-13",
+   "free": false,
+   "view": {
+    "date": "2027-01-13",
+    "week": 0,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:00",
+      "end": "08:45",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "Krank",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": "cancelled"
+     },
+     {
+      "slot": "g2",
+      "start": "09:05",
+      "end": "09:50",
+      "subject": "s2",
+      "name": "Sport",
+      "short": "",
+      "color": "orange",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "Sportbeutel",
+      "type": "",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g3",
+      "start": "09:50",
+      "end": "10:35",
+      "subject": "",
+      "name": "Chorprobe",
+      "short": "",
+      "color": "slate",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "Noten",
+      "type": "",
+      "link": "",
+      "state": "changed"
+     }
+    ],
+    "bring": [
+     "Sportbeutel",
+     "Noten"
+    ],
+    "start": "09:05",
+    "end": "10:35",
+    "changed": true
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-14",
+   "free": false,
+   "view": {
+    "date": "2027-01-14",
+    "week": 0,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:05",
+      "end": "08:40",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": "changed"
+     },
+     {
+      "slot": "g3",
+      "start": "09:50",
+      "end": "10:35",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "12",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": "changed"
+     }
+    ],
+    "bring": [],
+    "start": "08:05",
+    "end": "10:35",
+    "changed": true
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-15",
+   "free": false,
+   "view": {
+    "date": "2027-01-15",
+    "week": 0,
+    "state": "none",
+    "title": "",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-20",
+   "free": false,
+   "view": {
+    "date": "2027-01-20",
+    "week": 1,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:00",
+      "end": "08:45",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g2",
+      "start": "09:05",
+      "end": "09:50",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [],
+    "start": "08:00",
+    "end": "09:50",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-21",
+   "free": false,
+   "view": {
+    "date": "2027-01-21",
+    "week": 1,
+    "state": "free",
+    "title": "Lehrerausflug",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": true
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-22",
+   "free": false,
+   "view": {
+    "date": "2027-01-22",
+    "week": 1,
+    "state": "free",
+    "title": "Lehrerausflug",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": true
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-25",
+   "free": false,
+   "view": {
+    "date": "2027-01-25",
+    "week": 0,
+    "state": "none",
+    "title": "",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-27",
+   "free": false,
+   "view": {
+    "date": "2027-01-27",
+    "week": 0,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:00",
+      "end": "08:45",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g2",
+      "start": "09:05",
+      "end": "09:50",
+      "subject": "s2",
+      "name": "Sport",
+      "short": "",
+      "color": "orange",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "Sportbeutel",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [
+     "Sportbeutel"
+    ],
+    "start": "08:00",
+    "end": "09:50",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-28",
+   "free": false,
+   "view": {
+    "date": "2027-01-28",
+    "week": 0,
+    "state": "event",
+    "title": "Wandertag",
+    "note": "",
+    "items": [],
+    "bring": [
+     "Trinkflasche"
+    ],
+    "start": "08:30",
+    "end": "12:00",
+    "changed": true
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-01-30",
+   "free": false,
+   "view": {
+    "date": "2027-01-30",
+    "week": 0,
+    "state": "none",
+    "title": "",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-01",
+   "free": true,
+   "view": {
+    "date": "2027-02-01",
+    "week": 1,
+    "state": "holiday",
+    "title": "Winterferien",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-02",
+   "free": true,
+   "view": {
+    "date": "2027-02-02",
+    "week": 1,
+    "state": "holiday",
+    "title": "Winterferien",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-03",
+   "free": false,
+   "view": {
+    "date": "2027-02-03",
+    "week": 1,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:00",
+      "end": "08:45",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g2",
+      "start": "09:05",
+      "end": "09:50",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [],
+    "start": "08:00",
+    "end": "09:50",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-03",
+   "free": true,
+   "view": {
+    "date": "2027-02-03",
+    "week": 1,
+    "state": "holiday",
+    "title": "Winterferien",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-04",
+   "free": false,
+   "view": {
+    "date": "2027-02-04",
+    "week": 1,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:05",
+      "end": "08:40",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "Schürze",
+      "bring": "",
+      "type": "lab",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g3",
+      "start": "09:50",
+      "end": "10:35",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [],
+    "start": "08:05",
+    "end": "10:35",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-04",
+   "free": true,
+   "view": {
+    "date": "2027-02-04",
+    "week": 1,
+    "state": "holiday",
+    "title": "Winterferien",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-05",
+   "free": false,
+   "view": {
+    "date": "2027-02-05",
+    "week": 1,
+    "state": "none",
+    "title": "",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-05",
+   "free": true,
+   "view": {
+    "date": "2027-02-05",
+    "week": 1,
+    "state": "holiday",
+    "title": "Winterferien",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-10",
+   "free": false,
+   "view": {
+    "date": "2027-02-10",
+    "week": 0,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:00",
+      "end": "08:45",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g2",
+      "start": "09:05",
+      "end": "09:50",
+      "subject": "s2",
+      "name": "Sport",
+      "short": "",
+      "color": "orange",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "Sportbeutel",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [
+     "Sportbeutel"
+    ],
+    "start": "08:00",
+    "end": "09:50",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-10",
+   "free": true,
+   "view": {
+    "date": "2027-02-10",
+    "week": 0,
+    "state": "holiday",
+    "title": "Feiertag",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-11",
+   "free": false,
+   "view": {
+    "date": "2027-02-11",
+    "week": 0,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:05",
+      "end": "08:40",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "Schürze",
+      "bring": "",
+      "type": "lab",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g3",
+      "start": "09:50",
+      "end": "10:35",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [],
+    "start": "08:05",
+    "end": "10:35",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-15",
+   "free": false,
+   "view": {
+    "date": "2027-02-15",
+    "week": 1,
+    "state": "none",
+    "title": "",
+    "note": "",
+    "items": [],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-17",
+   "free": false,
+   "view": {
+    "date": "2027-02-17",
+    "week": 1,
+    "state": "free",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:00",
+      "end": "08:45",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": "cancelled"
+     },
+     {
+      "slot": "g2",
+      "start": "09:05",
+      "end": "09:50",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": "cancelled"
+     }
+    ],
+    "bring": [],
+    "start": "",
+    "end": "",
+    "changed": true
+   }
+  },
+  {
+   "plan": 0,
+   "date": "2027-02-18",
+   "free": false,
+   "view": {
+    "date": "2027-02-18",
+    "week": 1,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:05",
+      "end": "08:40",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "Schürze",
+      "bring": "",
+      "type": "lab",
+      "link": "",
+      "state": ""
+     },
+     {
+      "slot": "g3",
+      "start": "09:50",
+      "end": "10:35",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [],
+    "start": "08:05",
+    "end": "10:35",
+    "changed": false
+   }
+  },
+  {
+   "plan": 0,
+   "free": false,
+   "date": "2027-03-03",
+   "view": {
+    "date": "2027-03-03",
+    "week": 1,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:00",
+      "end": "08:45",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Herr Kunz",
+      "cover": "Herr Kunz",
+      "instead": "Frau Berg",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": "changed"
+     },
+     {
+      "slot": "g2",
+      "start": "09:05",
+      "end": "09:50",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [],
+    "start": "08:00",
+    "end": "09:50",
+    "changed": true
+   }
+  },
+  {
+   "plan": 0,
+   "free": false,
+   "date": "2027-03-04",
+   "view": {
+    "date": "2027-03-04",
+    "week": 1,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:05",
+      "end": "08:40",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Herr Kunz",
+      "cover": "Herr Kunz",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": "changed"
+     },
+     {
+      "slot": "g3",
+      "start": "09:50",
+      "end": "10:35",
+      "subject": "s1",
+      "name": "Mathe",
+      "short": "",
+      "color": "ocean",
+      "room": "104",
+      "teacher": "Frau Berg",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": "changed"
+     }
+    ],
+    "bring": [],
+    "start": "08:05",
+    "end": "10:35",
+    "changed": true
+   }
+  },
+  {
+   "plan": 0,
+   "free": false,
+   "date": "2027-03-10",
+   "view": {
+    "date": "2027-03-10",
+    "week": 0,
+    "state": "school",
+    "title": "",
+    "note": "",
+    "items": [
+     {
+      "slot": "g1",
+      "start": "08:00",
+      "end": "08:45",
+      "subject": "s3",
+      "name": "Kunst",
+      "short": "",
+      "color": "rose",
+      "room": "",
+      "teacher": "Herr Kunz",
+      "cover": "Herr Kunz",
+      "instead": "Frau Berg",
+      "note": "",
+      "bring": "",
+      "type": "",
+      "link": "",
+      "state": "changed"
+     },
+     {
+      "slot": "g2",
+      "start": "09:05",
+      "end": "09:50",
+      "subject": "s2",
+      "name": "Sport",
+      "short": "",
+      "color": "orange",
+      "room": "",
+      "teacher": "",
+      "cover": "",
+      "instead": "",
+      "note": "",
+      "bring": "Sportbeutel",
+      "type": "",
+      "link": "",
+      "state": ""
+     }
+    ],
+    "bring": [
+     "Sportbeutel"
+    ],
+    "start": "08:00",
+    "end": "09:50",
+    "changed": true
+   }
+  }
+ ]
+}

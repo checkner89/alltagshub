@@ -22,7 +22,7 @@ export function earlyAnswers(conn,limit){
 }
 /** Puts files on the device without using them. Only Alltagshub's own versioned files, one after the other. */
 export async function download(files,get=globalThis.fetch){
- if(globalThis.navigator?.connection?.saveData||!files?.length||!files.every(x=>/^\/haushalt_planer_static\/[\w.-]+\.js\?v=[\d.]+$/.test(x)))return false;
+ if(globalThis.navigator?.connection?.saveData||!files?.length||!files.every(x=>/^\/haushalt_planer_static\/(?:[\w.-]+\.js\?v=\d[\w.-]*|app\/panel\.js\?v=\d[\w.-]*|app\/part-[A-Z0-9]{8}\.js)$/.test(x)))return false;
  for(const file of files){const answer=await get(file,{priority:'low'});await answer.arrayBuffer();if(!answer.ok)return false}
  return true;
 }
@@ -33,7 +33,7 @@ let prepared='';
  */
 export async function fetchNext(version,language,get=globalThis.fetch){
  const text=await get('/haushalt_planer_static/start.js',{cache:'no-cache'}).then(r=>r.ok?r.text():'');
- const next=/VERSION='([\d.]+)'/.exec(text)?.[1],files=/FILES=(\{.*?\})/.exec(text)?.[1];
+ const next=/VERSION='(\d[\w.-]*)'/.exec(text)?.[1],files=/FILES=(\{.*?\})/.exec(text)?.[1];
  if(!next||!files||next===version||next===prepared||!await download(JSON.parse(files)[language],get))return '';
  return prepared=next;
 }

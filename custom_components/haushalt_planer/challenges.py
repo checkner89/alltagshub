@@ -1,6 +1,6 @@
 """Deterministic household XP, personal profiles and shared weekly challenges."""
 from datetime import date,timedelta
-from .planner import monday, preferences, completion_day
+from .planner import monday, preferences, completion_day, resting
 import re
 from math import isqrt
 from .points_reset import TEAM,mark,since
@@ -52,7 +52,7 @@ def archive_week(data,key):
             dates[completion]=dates.get(completion,0)+1
         if row.get('one_time') or tid not in tasks or pid not in members:continue
         options=data.get('progress_preferences',{}).get(pid,{})
-        if key in options.get('pauses',[]) or any(p['start']<=day<=p['end'] for p in [*vacation,*members[pid].get('absences',[])]):continue
+        if key in options.get('pauses',[]) or any(p['start']<=day<=p['end'] for p in [*vacation,*resting(members[pid])]):continue
         routines.setdefault(pid,{}).setdefault(tid,[]).append(row.get('done') is True)
     for pid,groups in routines.items():
         qualified=sorted(tid for tid,done in groups.items() if all(done))
@@ -194,7 +194,7 @@ def frequency_series(data,today,retained,frequency,minimum,person=None,pauses=()
     stamp=today.isoformat()
     def eligible(pid,day):
         return pid in members and (not person or person==pid) and not any(
-            x['start']<=day<=x['end'] for x in [*pauses,*members[pid].get('absences',[])])
+            x['start']<=day<=x['end'] for x in [*pauses,*resting(members[pid])])
     def period(day):return day if frequency=='daily' else day[:7]
     counts={}; scheduled=set()
     for week,rows in retained.items():
@@ -246,7 +246,7 @@ def routine_series(data,today,retained,person=None,pauses=()):
         for row,_ in retained.get(week,[]):
             pid=row.get('person');tid=row.get('task');day=row['date']
             if tid not in tasks or not pid or pid not in members or person and pid!=person or row.get('one_time'):continue
-            if week in data.get('progress_preferences',{}).get(pid,{}).get('pauses',[]) or any(a<=day<=b for a,b in periods) or any(p['start']<=day<=p['end'] for p in members[pid].get('absences',[])):continue
+            if week in data.get('progress_preferences',{}).get(pid,{}).get('pauses',[]) or any(a<=day<=b for a,b in periods) or any(p['start']<=day<=p['end'] for p in resting(members[pid])):continue
             grouped.setdefault(tid,[]).append(row.get('done') is True)
         for tid,done in grouped.items():
             state=states.setdefault(tid,{'current':0,'best':0,'recorded':0})
@@ -388,12 +388,12 @@ def challenge_summary(data, today, person_id='',signals=None):
         pauses=[{'start':week,'end':(date.fromisoformat(week)+timedelta(days=6)).isoformat()} for week in options.get('pauses',[])]
         if cfg['streak_enabled'] and cfg['progress_mode']!='minimal' and options.get('show_series',True):
             personal_profile['series']=weekly_series(weeks,today,options.get('weekly_target') or cfg['streak_target'],person_id,
-                [*cfg['vacations'],*member.get('absences',[]),*pauses],options.get('grace',False))
+                [*cfg['vacations'],*resting(member),*pauses],options.get('grace',False))
             frequency=options.get('series_frequency','inherit')
             if frequency=='inherit':frequency=cfg['streak_frequency']
             if frequency!='weekly':
                 personal_profile['series']=frequency_series(data,today,retained,frequency,options.get('weekly_target') or cfg['streak_target'],person_id,[*cfg['vacations'],*pauses],options.get('grace',False))
-            personal_profile['routine_series']=routine_series(data,today,retained,person_id,[*cfg['vacations'],*member.get('absences',[]),*pauses])
+            personal_profile['routine_series']=routine_series(data,today,retained,person_id,[*cfg['vacations'],*resting(member),*pauses])
     team=[]
     for p in people:
         personal=totals([(row,xp) for row,xp in rows if row.get('person')==p['id']])
@@ -607,7 +607,7 @@ def evidence_days(data,today,cfg):
             merge('menu',row['date'],row['date'])
             if row.get('leftover_source_id'):merge('leftovers',row['date'],row['date'])
     for row in data.get('pantry_history',[]):
-        if shared_row(row) and row.get('kind')=='consume' and row.get('date'):
+        if shared_row(row) and row.get('kind')=='consume' and row.get('date') and row.get('source')!='grocy':
             merge('stock',row['date'],row['date'])
     for index,item in enumerate(data.get('maintenance',[])):
         if not shared_row(item):continue
@@ -770,7 +770,7 @@ def reconcile_missions(data,today):
 def weekly_suggestion(data,today,member,rows,missions,cfg,options):
     """Offer one feasible personal or shared activity target, without AI or writes."""
     if not options.get('suggestions') or not options.get('participating',True) or cfg['vacation_mode']:return None
-    periods=[*cfg['vacations'],*member.get('absences',[])]
+    periods=[*cfg['vacations'],*resting(member)]
     def free(day):
         return not any(x['start']<=day<=x['end'] for x in periods)
     if not free(today.isoformat()):return None

@@ -1,6 +1,6 @@
-import {movingBlock,movingSources} from './moving-ui.js?v=0.90.5';
-import {holidayRegions} from './holiday-regions.js?v=0.90.5';
-import {startFirstSteps} from './first-steps.js?v=0.90.5';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.91.0';
+import {holidayRegions} from './holiday-regions.js?v=0.91.0';
+import {startFirstSteps} from './first-steps.js?v=0.91.0';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".
@@ -25,7 +25,9 @@ const MODULES=[
  ['kitchen',['meals_enabled','recipes_enabled'],'Essensplan & Rezepte','Meal plan & recipes','Woche planen, Zutaten direkt auf die Liste','Plan the week, ingredients straight to the list',true],
  ['pantry',['pantry_enabled'],'Vorräte','Pantry','Bestände und Mindesthaltbarkeit','Stock levels and best-before dates',false],
  ['maintenance',['maintenance_enabled'],'Hauswartung','Home maintenance','Filter, Rauchmelder, Heizung und Fristen','Filters, smoke alarms, heating and deadlines',false],
- ['family',['family_enabled'],'Familie','Family','Schule, Termine, Taschengeld und Ziele','School, events, pocket money and goals',false],
+ ['family',['family_enabled'],'Familie','Family','Termine, Taschengeld, Ziele und Notizen','Events, pocket money, goals and notes',false],
+ ['timetable',['timetable_enabled'],'Schule & Uni','School & uni','Stundenplan, Hausaufgaben, Klassenarbeiten und Klausuren, Lernplan, Noten, Elternabende und was mitkommt','Timetable, homework, tests and exams, a study plan, grades, parent meetings and what to pack',false],
+ ['homeoffice',['homeoffice_enabled'],'Homeoffice & Urlaub','Home office & time off','Wer arbeitet wann zu Hause, wer hat frei und welche Aufgaben passen dann','Who works from home and when, who has time off and which tasks fit then',false],
  ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
  ['medicine',['medicine_enabled'],'Medikamente','Medicines','Erinnerung, Vorrat und wer was wann gegeben hat','Reminders, stock and who gave what and when',false],
  ['pets',['pets_enabled'],'Haustiere','Pets','Füttern, Gassi, Läufigkeit, Gesundheit, Futtervorrat und Kosten','Feeding, walks, heat, health, food stock and costs',false],

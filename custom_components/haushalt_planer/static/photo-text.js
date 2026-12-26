@@ -1,9 +1,18 @@
 // Reads the text of a photo on this device. Nothing is sent anywhere, and Home Assistant needs no
 // extra program. The reader is only loaded when somebody really picks a photo.
 const FOLDER=new URL('./ocr/',import.meta.url).href;
-const MAX_FILE=25*1024*1024,PIXELS=6_000_000,RECEIPT_PIXELS=12_600_000,PATIENCE=90_000;
+const MAX_FILE=25*1024*1024,PIXELS=6_000_000,RECEIPT_PIXELS=12_600_000,PATIENCE=90_000,QUIET=25_000;
 const failure=code=>Object.assign(Error(code),{code});
 
+/** Repairs amounts the reader has torn apart: "1 00,42", "100 ,42", "1O0,42" or "I00,42" all mean 100,42. */
+export function mendAmounts(text){
+ return String(text||'')
+  .replace(/(?<=\d)[oO](?=[\doO]?[oO\d]*[.,]\d)/g,'0')
+  .replace(/(\d)[ \t]+([.,]\d{2})(?!\d)/g,'$1$2')
+  .replace(/(\d,)[ \t]+(\d{2})(?![\d.,])/g,'$1$2')
+  .replace(/(^|[^\p{L}\d])[Il|](?=0\d[.,]\d{2}(?!\d))/gmu,'$11')
+  .replace(/(?<![\d.,])(\d{1,2})[ \t]+(?=0\d[.,]\d{2}(?!\d|\.\d))/g,'$1');
+}
 /** Large enough for the small print of a long receipt, small enough for the memory of a phone. */
 export function readingSize(width,height,pixels=PIXELS){
  const scale=Math.min(1,Math.sqrt(pixels/(width*height)));
@@ -140,20 +149,22 @@ function turned(doc,from){
 }
 /** `progress` receives 0 to 1. With `receipt` the paper is looked for in the photo first. `rate` judges a text
  * from 0 to 1; below 1 the photo is read again in another way and the best text wins.
- * Fails with `reader_unavailable` on devices that cannot run the reader. */
-export async function photoText(doc,file,progress=()=>{},rate=()=>1,receipt=false){
+ * Now and then a reader gets stuck, seen in Safari. When nothing is heard of it for `quiet` milliseconds,
+ * a fresh one takes over, once. Fails with `reader_unavailable` on devices that cannot run the reader. */
+export async function photoText(doc,file,progress=()=>{},rate=()=>1,receipt=false,quiet=QUIET){
  const photo=await photoCanvas(doc,file,receipt?(w,h)=>readingSize(w,h,RECEIPT_PIXELS):readingSize),made=[photo],keep=canvas=>{if(canvas)made.push(canvas);return canvas};
- let worker,timer,over=false,step=0,best='',value=-1;
- const read=async()=>{
+ const runs=[];let timer,watch,heard=Date.now(),kept='',keptValue=-1;
+ const read=async run=>{
+  let worker,step=0,best='',value=-1;
   const {default:{createWorker}}=await import(FOLDER+'tesseract.esm.min.js');
   const created=await createWorker('deu',1,{workerPath:FOLDER+'worker.min.js',corePath:FOLDER+'tesseract-core-simd-lstm.js',langPath:FOLDER.slice(0,-1),
-   workerBlobURL:false,cacheMethod:'none',logger:x=>{if(x.status==='recognizing text')if(receipt)progress(1-.5**step*(1-x.progress/2));else if(!step)progress(x.progress)},errorHandler:()=>{}});
-  if(over){void created.terminate();return ''}
-  worker=created;
+   workerBlobURL:false,cacheMethod:'none',logger:x=>{heard=Date.now();if(run.over)return;if(x.status==='recognizing text')if(receipt)progress(1-.5**step*(1-x.progress/2));else if(!step)progress(x.progress)},errorHandler:()=>{}});
+  heard=Date.now();if(run.over){void created.terminate();return ''}
+  worker=run.worker=created;
   // One block of text with its columns kept apart, as printed on a receipt.
   await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
   const good=async source=>{
-   if(!source||over)return over;const text=(await worker.recognize(source,{rotateAuto:true})).data.text,x=rate(text);step++;if(x>value){best=text;value=x}return value>=1;
+   if(!source||run.over)return run.over;heard=Date.now();const text=(await worker.recognize(source,{rotateAuto:true})).data.text,x=rate(text);step++;if(x>value){best=text;value=x}if(x>keptValue){kept=text;keptValue=x}return value>=1;
   };
   const sheet=receipt?receiptSheet(doc,photo):null;
   if(sheet){
@@ -166,9 +177,20 @@ export async function photoText(doc,file,progress=()=>{},rate=()=>1,receipt=fals
   return best;
  };
  try{
-  return String(await Promise.race([read(),new Promise((yes,no)=>{timer=setTimeout(()=>best?yes(best):no(failure('reader_unavailable')),PATIENCE)})])||'').trim();
+  return String(await new Promise((yes,no)=>{
+   let open=0;
+   const start=()=>{const run={over:false,worker:null};runs.push(run);open++;read(run).then(text=>{if(!run.over)yes(text)},error=>{if(!run.over&&!--open)no(error)})};
+   timer=setTimeout(()=>kept?yes(kept):no(failure('reader_unavailable')),PATIENCE);
+   watch=setInterval(()=>{
+    if(Date.now()-heard<quiet)return;clearInterval(watch);const [stuck]=runs;
+    // A reader that is still being loaded may only be slow, so it stays in the race.
+    if(stuck.worker){stuck.over=true;open--;void stuck.worker.terminate()}
+    heard=Date.now();start();
+   },Math.min(1000,quiet));
+   start();
+  })||'').trim();
  }catch{throw failure('reader_unavailable')}
- finally{over=true;clearTimeout(timer);for(const canvas of made)canvas.width=canvas.height=0;void worker?.terminate()}
+ finally{clearTimeout(timer);clearInterval(watch);for(const run of runs){run.over=true;void run.worker?.terminate()}for(const canvas of made)canvas.width=canvas.height=0}
 }
 /** For the way over Home Assistant: at most 1.5 MB. */
 export async function photoUpload(doc,file){

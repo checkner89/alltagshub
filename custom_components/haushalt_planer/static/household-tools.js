@@ -1,8 +1,9 @@
-import {monthFirst} from './units.js?v=0.90.5';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.90.5';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.90.5';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.90.5';
-import {photoUpload,readPhoto} from './photo-text.js?v=0.90.5';
+import {basketPlan} from './basket.js?v=0.91.0';
+import {monthFirst} from './units.js?v=0.91.0';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.91.0';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.91.0';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.91.0';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -40,6 +41,7 @@ const unitOf=u=>['g','kg','l','ml'].includes(u)?u:'piece';
 const tidy=(name,coded)=>(coded?name.replace(/^(?:[A-Z\d]{1,3}\s)?[^\sa-zäöüß]{0,3}\d{3,}\S{0,2}\s+(?:\|\s*)?(?=\S*\p{L}{3})/u,''):name).replace(/ı/g,'i').replace(/üu/g,'ü').replace(/öo/g,'ö').replace(/äa/g,'ä').replace(/^[^\p{L}\d]+/u,'')
  .replace(/(\d)\s?m[1!|\]I]$/,'$1ml').replace(/(\d)\s?[|!\]]$/,'$1 l').replace(/\sI[Ll]$/,' 1L').replace(/(\p{L}{4})[!|'’]$/u,'$1l').trim();
 export function parseReceipt(raw){
+ raw=mendAmounts(raw);
  const coded=(String(raw||'').match(/^\W*\d{5,14}\s+\p{L}/gmu)||[]).length>1;
  const lines=[],unclear=[];let total=null,adjustment=0,waiting=null,cancelled=false;
  const amount=s=>cents(s.replace(/\s/g,'').replace(':',',')),count=s=>Number(s.replace(',','.'));
@@ -283,6 +285,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const first=d.prices[0];
   node(body,'h3',t('Geschätzte Summe','Estimated total')+' · '+money(first.total));
   node(body,'small',t('Offene Positionen ohne Preis','Unpriced open items')+' · '+first.unknown+' / '+first.items.length);
+  basketPlan(panel,t,d.basket,body);
   const comparison=group(t('Preise vergleichen','Compare prices'),0);
   node(comparison,'small',t('Katalog je Profilliste und zuletzt bestätigte Bonpreise. Nur gleiche Artikel und kompatible Einheiten.','Catalogue by store list and latest confirmed receipt prices. Only matching items and compatible units.'));
   for(const entry of d.prices){

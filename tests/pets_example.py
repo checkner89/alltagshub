@@ -24,6 +24,7 @@ def _build(tr,pets):
         'about':tr('Zieht am Anfang, danach läuft sie brav. Mag keine Radfahrer.','Pulls at first, then walks nicely. Does not like cyclists.'),'health':tr('Verträgt kein Huhn.','Cannot eat chicken.'),
         'chip':'276 0000 0000 0000','insurance':tr('Haftpflicht, Vertrag 12345','Liability, contract 12345'),'vet':tr('Praxis Am Park','Park Lane Vets'),'vet_phone':'030 000000','contact':'Alex, 0170 0000000','home':tr('Leine im Flur, Futter im Vorratsschrank.','Lead in the hall, food in the pantry.')})
     momo=do('','pet_add',name='Momo',species='cat',sex='male',neutered=True,birthday='2020-09-02')
+    do(luna,'pet_vet',vet=tr('Praxis Am Park','Park Lane Vets'),vet_phone='030 000000',address=tr('Musterweg 1\n12345 Musterstadt','1 Sample Lane\nSample Town'),emergency='030 000001',hours=tr('Mo bis Fr 8 bis 18 Uhr','Mon to Fri 8 am to 6 pm'))
     do(luna,'pet_plan',plan=[{'kind':'food','time':'07:30','amount':'180 g'},{'kind':'walk','time':'08:00'},{'kind':'walk','time':'13:00'},{'kind':'food','time':'18:00','amount':'180 g'},{'kind':'walk','time':'21:30','title':tr('Letzte Runde','Last round')}])
     do(momo,'pet_plan',plan=[{'kind':'food','time':'07:00','amount':tr('1 Beutel','1 pouch')},{'kind':'food','time':'18:30','amount':tr('1 Beutel','1 pouch')}])
     slot=lambda pet,i:pets.find(data['pets'],pet)['plan'][i]['id']

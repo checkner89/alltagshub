@@ -212,6 +212,18 @@ class Household(Base):
             with self.assertRaises(ValueError): p.restore([{**self.pet,**change}])
         self.assertIn('pets',backup.EXTRA['all'])
 
+    def test_vet_with_address_and_emergency_number(self):
+        self.do('pet_edit',version=1,name='Luna',card={'chip':'276'})
+        self.do('pet_vet',vet=' Example Vets ',vet_phone='030 000000',address='Example Street 1\nExample Town',emergency='030 111111',hours='Mon to Fri')
+        self.assertEqual((self.pet['card']['vet'],self.pet['card']['vet_phone'],self.pet['card']['chip'],self.pet['version']),('Example Vets','030 000000','276',3))
+        self.assertEqual(self.pet['practice'],{'address':'Example Street 1\nExample Town','emergency':'030 111111','hours':'Mon to Fri'})
+        self.do('pet_edit',version=3,name='Luna',card=self.pet['card']); self.assertEqual(self.pet['practice']['emergency'],'030 111111')
+        self.assertEqual(p.restore([self.pet])[0]['practice'],self.pet['practice'])
+        old={k:v for k,v in self.pet.items() if k!='practice'}; self.assertEqual(p.restore([old])[0]['practice'],{'address':'','emergency':'','hours':''})
+        for bad in ({'address':'x'*201},{'emergency':5},{'hours':'x'*301},{'vet':'x'*161}):
+            with self.assertRaises(ValueError): self.do('pet_vet',**bad)
+        seen=policy.restricted_snapshot(self.data,TODAY,{'role':'child','managed':False,'others':False},'mia'); self.assertNotIn('Example Street',str(seen))
+
     def test_who_receives_what(self):
         self.do('pet_edit',version=1,name='Luna',sex='female',card={'vet':'Dr. Example','chip':'276000000000000'}); self.do('pet_heat_start')
         for role in ('child','kiosk','display'):

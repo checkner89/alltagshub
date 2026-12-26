@@ -8,7 +8,7 @@ PACKAGE=ROOT/'custom_components'/'haushalt_planer'
 class ReleaseContractTests(unittest.TestCase):
     def test_release_versions_agree(self):
         version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
-        self.assertRegex(version,r'^\d+\.\d+\.\d+$')
+        self.assertRegex(version,r'^\d+\.\d+\.\d+(?:-beta\.\d+)?$')
         backend=(PACKAGE/'__init__.py').read_text(encoding='utf-8')
         self.assertIn("'version':'"+version+"'",(PACKAGE/'snapshot.py').read_text(encoding='utf-8'))
         self.assertIn("panel.js?v="+version,backend)
@@ -22,8 +22,8 @@ class ReleaseContractTests(unittest.TestCase):
             self.assertIn("this.data.version!=='"+version+"'",panel)
         tag=re.search(r"webcomponent_name='([^']+)'",backend).group(1)
         self.assertIn("customElements.define('"+tag+"'",host)
-        self.assertIn('Version-'+version+'-',(ROOT/'README.md').read_text(encoding='utf-8'))
-        self.assertIn('Version-'+version+'-',(ROOT/'README.de.md').read_text(encoding='utf-8'))
+        self.assertIn('Version-'+version.replace('-','--')+'-',(ROOT/'README.md').read_text(encoding='utf-8'))
+        self.assertIn('Version-'+version.replace('-','--')+'-',(ROOT/'README.de.md').read_text(encoding='utf-8'))
         self.assertIn('## '+version,(ROOT/'CHANGELOG.md').read_text(encoding='utf-8').splitlines())
         self.assertIn('## '+version,(ROOT/'CHANGELOG.de.md').read_text(encoding='utf-8').splitlines())
         self.assertTrue((ROOT/'CHANGELOG.md').read_text(encoding='utf-8').startswith('# Changelog'))
@@ -31,7 +31,7 @@ class ReleaseContractTests(unittest.TestCase):
     def test_all_versioned_frontend_imports_match_manifest(self):
         version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
         for path in (PACKAGE/'static').glob('*.js'):
-            for found in re.findall(r"['\"]\./[^'\"]+\.js\?v=(\d+\.\d+\.\d+)['\"]",path.read_text(encoding='utf-8')):
+            for found in re.findall(r"['\"]\./[^'\"]+\.js\?v=(\d+\.\d+\.\d+(?:-beta\.\d+)?)['\"]",path.read_text(encoding='utf-8')):
                 self.assertEqual(found,version,path.name)
 
     def test_all_runtime_local_imports_exist_and_are_cache_versioned(self):
@@ -76,14 +76,14 @@ class ReleaseContractTests(unittest.TestCase):
         version=json.loads((PACKAGE/'manifest.json').read_text(encoding='utf-8'))['version']
         root=ROOT/'android-connect'/'app'
         gradle=(root/'build.gradle').read_text(encoding='utf-8')
-        android_version=re.search(r"versionName '(\d+\.\d+\.\d+)-connect-beta'",gradle)
+        android_version=re.search(r"versionName '(\d+\.\d+\.\d+(?:-beta\.\d+)?)-connect-beta'",gradle)
         self.assertIsNotNone(android_version)
         # Runtime and Android client release identifiers are aligned; protocol compatibility stays separate.
         self.assertEqual(android_version.group(1),version)
         self.assertIn('Android '+android_version.group(1),(ROOT/'android-connect/README.md').read_text(encoding='utf-8'))
         self.assertIn('compileSdk 36',gradle)
         self.assertIn('targetSdk 36',gradle)
-        major,minor,patch=map(int,version.split('.'))
+        major,minor,patch=map(int,version.split('-')[0].split('.'))
         self.assertIn(f'versionCode {major*10000+minor*100+patch}',gradle)
         res=root/'src/main/res'
         en={e.attrib['name'] for e in ET.parse(res/'values/strings.xml').getroot()}
@@ -189,3 +189,22 @@ class BumpToolTests(unittest.TestCase):
         self.assertEqual(count,2)
         self.assertEqual(module.version_code('0.81.9'),8109)
         self.assertEqual(module.next_version('0.81.9','minor'),'0.82.0')
+
+    def test_bump_tool_knows_pre_releases(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('bump_version',ROOT/'tools'/'bump-version.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        self.assertLess(module.order('0.90.5'),module.order('0.91.0-beta.1'))
+        self.assertLess(module.order('0.91.0-beta.1'),module.order('0.91.0-beta.2'))
+        self.assertLess(module.order('0.91.0-beta.2'),module.order('0.91.0'))
+        self.assertEqual(module.next_version('0.90.5','0.91.0-beta.1'),'0.91.0-beta.1')
+        self.assertEqual(module.version_code('0.91.0-beta.1'),9100)
+        # The number of a beta must not be left behind when the finished version follows.
+        updated,_=module.replace_text("import './a.js?v=0.91.0-beta.1'",'0.91.0-beta.1','0.91.0',None)
+        self.assertEqual(updated,"import './a.js?v=0.91.0'")
+        self.assertEqual(module.shield('0.91.0-beta.1'),'0.91.0--beta.1')
+        for wrong in ('0.91.0-beta','0.91.0-beta.0','0.91.0-rc.1','v0.91.0'):
+            self.assertIsNone(module.SEMVER.match(wrong),wrong)
+
+    def test_a_beta_never_becomes_the_stable_release(self):
+        workflow=(ROOT/'.github'/'workflows'/'quality.yml').read_text(encoding='utf-8')
+        self.assertIn('[[ "$version" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]]',workflow)

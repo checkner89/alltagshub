@@ -68,7 +68,7 @@ from enum import IntFlag
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from calendar_plan_tests.calendar_read import CalendarReadSlots
-from calendar_plan_tests import calendar_privacy
+from calendar_plan_tests import calendar_privacy,caldav_edit
 
 class Feature(IntFlag):
     CREATE_EVENT=1
@@ -96,7 +96,7 @@ class CalendarEndpoint(unittest.IsolatedAsyncioTestCase):
             connection.send_error(msg['id'],'unauthorized','Not authorized')
         from calendar_plan_tests import access_policy
         ns={'cp':cp,'asyncio':asyncio,'DOMAIN':'haushalt_planer','CalendarEntityFeature':Feature,'CALENDAR_COMPONENT':'calendar','CalendarReadSlots':CalendarReadSlots,
-            'dt_util':SimpleNamespace(get_default_time_zone=lambda:self.tz),'authorize':authorize,'policy':access_policy,'POLICY_READ':'read','POLICY_CONTROL':'control','date':date,'datetime':datetime,'time':__import__('datetime').time,'timedelta':__import__('datetime').timedelta,
+            'caldav_edit':caldav_edit,'dt_util':SimpleNamespace(get_default_time_zone=lambda:self.tz,utcnow=lambda:datetime(2027,1,1,tzinfo=timezone.utc)),'authorize':authorize,'policy':access_policy,'POLICY_READ':'read','POLICY_CONTROL':'control','date':date,'datetime':datetime,'time':__import__('datetime').time,'timedelta':__import__('datetime').timedelta,
             'clean_calendar_ids':clean_calendar_ids,'HomeAssistantError':RuntimeError,'privacy':calendar_privacy,'linked_person':lambda hass,data,user:self.runtime['person']}
         exec(compile(ast.Module(body=body,type_ignores=[]),'<actual calendar endpoint>','exec'),ns);self.handler=ns['ws_calendar_plan']
     async def send(self,payload):
@@ -122,3 +122,23 @@ class CalendarEndpoint(unittest.IsolatedAsyncioTestCase):
         self.entity.supported_features=Feature.CREATE_EVENT|Feature.DELETE_EVENT;await self.send(payload);self.entity.async_create_event.assert_awaited_once()
         row=cp.event_row(self.event,'calendar.test');await self.send({'action':'delete','calendar':'calendar.test','scope':'single','uid':'uid','recurrence_id':row['recurrence_id'],'expected':row})
         self.entity.async_delete_event.assert_awaited_once_with('uid',recurrence_id=row['recurrence_id'],recurrence_range=None)
+    async def test_apple_and_other_caldav_calendars_change_single_events_only(self):
+        from unittest.mock import patch
+        self.entity.supported_features=Feature.CREATE_EVENT
+        self.entity.platform=SimpleNamespace(platform_name='caldav');self.entity.coordinator=SimpleNamespace(calendar=SimpleNamespace(search=Mock()),async_request_refresh=AsyncMock())
+        self.event.rrule=None;self.event.recurrence_id=None
+        read={'action':'read','calendars':['calendar.test'],'start':'2027-01-08','end':'2027-01-09'}
+        await self.send(read);caps=self.connection.send_result.call_args.args[1]['capabilities']['calendar.test']
+        self.assertEqual(caps,{'create':True,'update':True,'delete':True,'series':False})
+        row=cp.event_row(self.event,'calendar.test')
+        change={'action':'update','calendar':'calendar.test','uid':'uid','recurrence_id':'','scope':'single','expected':row,'event':{'summary':'Moved','start':'2027-01-08T10:00','end':'2027-01-08T11:00'}}
+        with patch.object(caldav_edit,'async_update',AsyncMock()) as update,patch.object(caldav_edit,'async_delete',AsyncMock()) as delete:
+            await self.send(change);update.assert_awaited_once();self.assertEqual(update.call_args.args[2:4],('uid',self.event.start))
+            self.entity.coordinator.async_request_refresh.assert_awaited_once()
+            await self.send({**change,'action':'delete'});delete.assert_awaited_once()
+            self.permitted['control']=False;await self.send(change);update.assert_awaited_once();self.permitted['control']=True
+            update.side_effect=caldav_edit.CannotEdit('people');await self.send(change);self.assertEqual(self.connection.send_error.call_args.args[1],'calendar_people')
+            update.side_effect=caldav_edit.CannotEdit('gone');await self.send(change);self.assertEqual(self.connection.send_error.call_args.args[1],'conflict')
+            self.event.recurrence_id='20270108T090000';row=cp.event_row(self.event,'calendar.test');update.reset_mock()
+            await self.send({**change,'recurrence_id':row['recurrence_id'],'expected':row});update.assert_not_awaited();self.assertEqual(self.connection.send_error.call_args.args[1],'calendar_series')
+        self.entity.async_update_event.assert_not_called();self.entity.async_delete_event.assert_not_called()

@@ -3,7 +3,7 @@
 export function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
 export function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
 
-import {personStack} from './person-photo.js?v=0.90.5';
+import {personStack} from './person-photo.js?v=0.91.0';
 
 // id, German, English, shown by default, module that must be switched on
 const WIDGETS=[
@@ -19,9 +19,14 @@ const WIDGETS=[
  ['pantry','Niedrige Vorräte','Low stock',false,'pantry_enabled'],
  ['maintenance','Hauswartung','Maintenance',false,'maintenance_enabled'],
  ['projects','Projekte','Projects',false,'projects_enabled'],
- ['pets','Haustiere','Pets',true,'pets_enabled']
+ ['pets','Haustiere','Pets',true,'pets_enabled'],
+ ['timetable','Stundenplan','Timetable',false,'timetable_enabled'],
+ ['waste','Müllabfuhr','Waste collection',false,''],
+ ['countdown','Countdown','Countdown',false,''],
+ ['note','Notiz','Note',false,''],
+ ['devices','Geräte','Devices',false,'']
 ];
-const OPT_IN=new Set(['challenges_enabled','pets_enabled']);
+const OPT_IN=new Set(['challenges_enabled','pets_enabled','timetable_enabled']);
 export const WALL_WIDGETS=WIDGETS.map(w=>w[0]);
 export const WALL_WIDGET_LABELS=Object.fromEntries(WIDGETS.map(([id,de,en])=>[id,[de,en]]));
 // [preference, German, English, default]: header, task area, then every widget.
@@ -43,7 +48,8 @@ export function sideCard(p,title,rows,empty,limit=8){
  const card=el(p,'div',null,'wall-card');card.append(el(p,'div',title,'wall-card-title'));
  if(!rows.length){card.append(el(p,'div',empty,'wall-empty'));return card}
  const list=el(p,'div',null,'wall-list');
- for(const [a,b,extra] of rows.slice(0,limit)){const li=el(p,'div',null,'wall-row');if(a)li.append(el(p,'span',a,'wall-meta'));li.append(el(p,'span',b,extra?'wall-row-text':''));if(extra)li.append(extra);list.append(li)}
+ // [time or date, text, something at the end]. Without the text, the first entry takes its place.
+ for(const [a,b,extra] of rows.slice(0,limit)){const li=el(p,'div',null,'wall-row');if(a&&b!==null)li.append(el(p,'span',a,'wall-meta'));li.append(el(p,'span',b===null?a:b,extra?'wall-row-text':''));if(extra)li.append(extra);list.append(li)}
  card.append(list);return card;
 }
 function meter(p,label,current,target){
@@ -87,7 +93,7 @@ export function dataWidget(p,t,id,people){
    return [slots[m.slot]||'',m.title,personStack(p,(m.diners||[]).filter(x=>!people||people.includes(x)),t('Isst mit','Eating'))];
   }),t('Noch nichts geplant','Nothing planned yet'),20);
  }else if(id==='shopping'){
-  const items=(d.shopping||[]).filter(x=>!x.done);card=sideCard(p,count(t('Einkaufsliste','Shopping list'),items.length),items.map(x=>[x.quantity||'',x.name]),t('Alles da','All stocked'));
+  const items=(d.shopping||[]).filter(x=>!x.done);card=sideCard(p,count(t('Einkaufsliste','Shopping list'),items.length),items.map(x=>[x.name,null,x.quantity?el(p,'span',x.quantity,'wall-end'):null]),t('Alles da','All stocked'),30);
  }else if(id==='progress')card=progressCard(p,t,people);
  else if(id==='missions')card=missionCard(p,t);
  else if(id==='overdue'){
@@ -98,7 +104,7 @@ export function dataWidget(p,t,id,people){
   card=sideCard(p,count(t('Freie Aufgaben','Unassigned tasks'),rows.length),rows.map(r=>[shortDay(p,r.date),r.name]),t('Alles verteilt','Everything is assigned'));
  }else if(id==='pantry'){
   const rows=(d.pantry||[]).filter(x=>x.quantity<x.minimum).sort((a,b)=>a.name.localeCompare(b.name)),units=typeof p.pantryUnits==='function'?p.pantryUnits():[];
-  card=sideCard(p,count(t('Geht zur Neige','Running low'),rows.length),rows.map(x=>[x.quantity+' '+(units.find(u=>u[0]===x.unit)?.[1]||x.unit||''),x.name]),t('Alles da','All stocked'));
+  card=sideCard(p,count(t('Geht zur Neige','Running low'),rows.length),rows.map(x=>[x.name,null,el(p,'span',x.quantity+' '+(units.find(u=>u[0]===x.unit)?.[1]||x.unit||''),'wall-end')]),t('Alles da','All stocked'),30);
  }else if(id==='maintenance'){
   const rows=(d.maintenance||[]).filter(x=>['overdue','soon'].includes(x.status)).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
   card=sideCard(p,count(t('Hauswartung','Maintenance'),rows.length),rows.map(x=>[shortDay(p,x.due),x.name+(x.status==='overdue'?' · '+t('überfällig','overdue'):'')]),t('Nichts fällig','Nothing due'));

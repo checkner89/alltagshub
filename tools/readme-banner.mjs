@@ -39,7 +39,7 @@ const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1280,height:640},deviceScaleFactor:1});
 for(const lang of ['de','en']){
  const c=COPY[lang];
- const phones=phone(await img(lang+'-shopping-mobile.png'),722,62,.9,1)+phone(await img(lang+'-calendar-polish-mobile.png'),980,62,.9,1)+phone(await img(lang+'-today-overview-mobile.png'),850,50,1.04,2);
+ const phones=phone(await img(lang+'-shopping-mobile.png'),722,62,.9,1)+phone(await img(lang+'-tour-week-mobile.png'),980,62,.9,1)+phone(await img(lang+'-tour-dashboard-mobile.png'),850,50,1.04,2);
  const html=`<!doctype html><meta charset="utf-8"><style>${CSS}</style><div class="banner"><div class="copy"><div class="logo">${logo}</div><h1>Alltagshub</h1><div class="slogan">${c.slogan}</div><p>${c.text}</p><div class="chips">${c.chips.map(t=>`<span>${t}</span>`).join('')}</div></div>${phones}</div>`;
  await page.setContent(html,{waitUntil:'load'});
  await page.screenshot({path:new URL(`banner-${lang}.png`,out).pathname,type:'png'});

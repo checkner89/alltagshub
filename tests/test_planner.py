@@ -2036,7 +2036,7 @@ class MealVisualTests(unittest.TestCase):
         from household_test.meals import change_meals
         today=date(2026,11,30); data=planner.initial()
         data['recipes']=[{'id':'r',**clean_recipe({'title':'Soup','yield':'2','ingredients':'200 g carrot','totalTime':'20 min'})}]
-        self.assertEqual(recipe_card_previews(data['recipes'],None,['r','missing']),{'items':[{'id':'r','time':'20 min','image':''}]})
+        self.assertEqual(recipe_card_previews(data['recipes'],None,['r','missing']),{'items':[{'id':'r','time':'20 min','minutes':20,'image':''}]})
         with self.assertRaises(ValueError): recipe_card_previews(data['recipes'],None,['r']*17)
         for day in (today,today+timedelta(days=1)):
             change_meals(data,{'action':'meal_add','date':day.isoformat(),'slot':'dinner','servings':2,'recipe_id':'r','title':'Soup'},today)

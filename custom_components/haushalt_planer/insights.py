@@ -2,7 +2,8 @@
 from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
-from .planner import preferences
+from statistics import median
+from .planner import monday, preferences
 
 def _bucket():
     return dict(planned=0,done=0,open=0,recorded=0,actual=0,matched_planned=0,skipped=0)
@@ -18,6 +19,52 @@ def _add(bucket,row):
         if type(actual) is int and actual>=0:
             bucket['actual']+=actual;bucket['matched_planned']+=minutes;bucket['recorded']+=1
     else: bucket['open']+=1
+
+def duration_hints(data,today):
+    """Planned tasks that keep taking clearly longer or shorter than entered: the median of what people recorded."""
+    if not preferences(data).get('actual_time',True): return []
+    since=(today-timedelta(days=180)).isoformat(); recorded=defaultdict(list)
+    for rows in data.get('weeks',{}).values():
+        for r in rows:
+            actual=r.get('actual_minutes')
+            if r.get('done') and type(actual) is int and actual>0 and since<=r['date']<=today.isoformat(): recorded[r.get('task')].append((r['date'],actual))
+    result=[]
+    for t in data.get('tasks',[]):
+        rows=sorted(recorded.get(t['id'],[]))[-8:]; planned=t.get('minutes',0)
+        if len(rows)<3 or t.get('assignment_kind')=='device' or t.get('mode')=='once': continue
+        middle=median(x for _,x in rows); usual=max(1,round(middle) if middle<10 else round(middle/5)*5)
+        if abs(usual-planned)<max(5,planned*.25) or data.get('durations_kept',{}).get(t['id'])==usual: continue
+        result.append({'task':t['id'],'name':t['name'],'minutes':planned,'usual':usual,'times':len(rows)})
+    return sorted(result,key=lambda x:(-abs(x['usual']-x['minutes']),x['name']))
+
+def _week_minutes(rows,person): return sum(r.get('minutes') or 0 for r in rows if r.get('person')==person and not r.get('skipped') and r.get('assignment_kind')!='device')
+
+def heavy_weeks(data,today,preview):
+    """Whose week gets too full, seen early enough to change something: this week and the next one.
+
+    Somebody with a weekly budget is measured by that, everybody else by their own usual week."""
+    start=monday(today); weeks=data.get('weeks',{}); result=[]
+    past=[weeks.get((start-timedelta(weeks=n)).isoformat(),[]) for n in range(1,9)]
+    for ahead,rows in ((False,weeks.get(start.isoformat(),[])),(True,preview)):
+        rows=[r for r in rows if not r.get('backlog_archived')]; stamp=(start+timedelta(weeks=ahead)).isoformat()
+        for p in data.get('people',[]):
+            open_rows=[r for r in rows if r.get('person')==p['id'] and not r.get('done') and not r.get('skipped') and r.get('minutes')]
+            planned=_week_minutes(rows,p['id']); budget=p.get('budget',0)
+            if not open_rows: continue
+            if budget: limit,over=budget,planned>budget
+            else:
+                usual=[x for x in (_week_minutes(w,p['id']) for w in past) if x]
+                if len(usual)<3: continue
+                limit=round(median(usual)/5)*5; over=planned>=limit*1.5 and planned-limit>=60
+            if not over: continue
+            days=defaultdict(int)
+            for r in open_rows: days[r['date']]+=r['minutes']
+            day=max(sorted(days),key=days.get)
+            result.append({'person':p['id'],'name':p['name'],'week':stamp,'next':ahead,'planned':planned,'limit':limit,'budget':bool(budget),'day':day,'day_minutes':days[day]})
+        pool={t['id'] for t in data.get('tasks',[]) if t.get('allocation')=='pool'}
+        lost=[r for r in rows if not r.get('person') and not r.get('done') and not r.get('skipped') and not r.get('manual') and r.get('minutes') and r.get('assignment_kind')!='device' and r.get('task') not in pool and (ahead or r['date']>=today.isoformat())]
+        if lost and data.get('people'): result.append({'person':'','name':'','week':stamp,'next':ahead,'tasks':len(lost),'planned':sum(r['minutes'] for r in lost)})
+    return result
 
 def _months(today,count=4):
     result=[];cursor=today.replace(day=1)
@@ -71,13 +118,13 @@ def _kitchen(data,today):
         result['meals']={'planned_days':len(dates),'elapsed_days':today.day}
     return result
 
-def household_insights(data,today,person_id=''):
+def household_insights(data,today,person_id='',preview=()):
     valid=bool(person_id and any(p['id']==person_id for p in data.get('people',[])))
-    return {'household':_workload(data,today),'personal':_workload(data,today,person_id) if valid else None,'kitchen':_kitchen(data,today)}
+    return {'heavy':[{**x,'mine':x['person']==person_id and valid} for x in heavy_weeks(data,today,preview)],'durations':duration_hints(data,today)[:20],'household':_workload(data,today),'personal':_workload(data,today,person_id) if valid else None,'kitchen':_kitchen(data,today)}
 
 def project_insights(insights,profile):
     if profile.get('role') in ('child','guest','kiosk','display','blocked'):return {}
     # Do not expose household workload breakdown to personal-only members.
     if profile.get('role')!='admin' and profile.get('others') is not True:
-        return {'personal':insights.get('personal'),'kitchen':insights.get('kitchen',{})}
-    return insights
+        return {'heavy':[x for x in insights.get('heavy',[]) if x['mine']],'personal':insights.get('personal'),'kitchen':insights.get('kitchen',{})}
+    return insights if profile.get('role')=='admin' else {k:v for k,v in insights.items() if k!='durations'}

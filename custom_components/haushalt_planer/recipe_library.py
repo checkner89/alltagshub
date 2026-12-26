@@ -39,6 +39,38 @@ def recipe_minutes(recipe):
     prep,cook=minutes(recipe.get('prepTime')),minutes(recipe.get('cookTime'))
     return prep+cook if prep is not None and cook is not None else None
 
+def clean_ratings(value):
+    """Stars by person. Nobody is counted twice, and nothing outside 1 to 5 gets in."""
+    if not isinstance(value,dict) or len(value)>30: raise ValueError('Invalid ratings')
+    for k,v in value.items():
+        if not isinstance(k,str) or not 1<=len(k)<=100 or type(v) is not int or not 1<=v<=5: raise ValueError('Invalid ratings')
+    return dict(value)
+
+def recipe_stars(recipe):
+    """What the household thinks: the average of everybody, or the one shared rating while nobody has voted."""
+    votes=recipe.get('ratings') or {}
+    return round(sum(votes.values())/len(votes),1) if votes else recipe.get('rating',0)
+
+def rate_recipe(data,payload,own,busy):
+    """Everybody rates for themselves. For somebody without an own account, such as a small child, another person may tap."""
+    recipe=recipe_detail(data.get('recipes',[]),payload.get('id')); person=payload.get('person') or own; stars=payload.get('stars')
+    people={x['id'] for x in data['people']}
+    if person not in people or person!=own and person in busy: raise ValueError('Rating belongs to somebody else')
+    if type(stars) is not int or not 0<=stars<=5: raise ValueError('Invalid rating')
+    votes={k:v for k,v in recipe.get('ratings',{}).items() if k in people and k!=person}
+    if stars: votes[person]=stars
+    if votes: recipe['ratings']=votes
+    else: recipe.pop('ratings',None)
+
+def forget_ratings(data):
+    """Ratings go together with the person."""
+    people={x['id'] for x in data['people']}
+    for r in data.get('recipes',[]):
+        if r.get('ratings') and not r['ratings'].keys()<=people:
+            votes={k:v for k,v in r['ratings'].items() if k in people}
+            if votes: r['ratings']=votes
+            else: r.pop('ratings')
+
 def duplicate_recipe_ids(items):
     """Flag plausible duplicate titles or identical content; never delete or merge automatically."""
     titles={}
@@ -145,11 +177,11 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
     if f.get('duplicates'):
         duplicate_ids=duplicate_recipe_ids(items)
         matches=[r for r in matches if r['id'] in duplicate_ids]
-    if f.get('min_rating'): matches=[r for r in matches if r.get('rating',0)>=f['min_rating']]
+    if f.get('min_rating'): matches=[r for r in matches if recipe_stars(r)>=f['min_rating']]
     if f.get('max_minutes'): matches=[r for r in matches if (m:=recipe_minutes(r)) is not None and m<=f['max_minutes']]
     if f.get('want_to_cook'): matches=[r for r in matches if r.get('wantToCook',False)]
     matches.sort(key=lambda r:r['title'].casefold())
-    if f.get('sort')=='rating': matches.sort(key=lambda r:r.get('rating',0),reverse=True)
+    if f.get('sort')=='rating': matches.sort(key=recipe_stars,reverse=True)
     if f.get('sort')=='time': matches.sort(key=lambda r:recipe_minutes(r) if recipe_minutes(r) is not None else float('inf'))
     if f.get('sort')=='recent': matches.sort(key=lambda r:max(r.get('cooked_dates') or ['']),reverse=True)
     page=min(page,max(0,(len(matches)-1)//PAGE))
@@ -160,6 +192,7 @@ def recipe_page(items,media,query='',favorites=False,page=0,thumbnails=True,cate
         if not row['yield'] and (servings:=recipe_base(r)): row['yield']=str(servings)
         for field in ('tags','cookbooks','tools','rating','cooked_dates'):
             if field in r: row[field]=r[field]
+        if r.get('ratings'): row['rating']=recipe_stars(r)
         if thumbnails:
             image=_thumbnail(r,media,previews)
             if image: row['images']=[image]
@@ -174,7 +207,7 @@ def recipe_card_previews(items,media,ids):
     result=[]; previews={}
     for r in items:
         if r['id'] not in wanted: continue
-        row={'id':r['id'],'time':r.get('totalTime','') or r.get('cookTime','') or r.get('prepTime',''),'image':''}
+        row={'id':r['id'],'time':r.get('totalTime','') or r.get('cookTime','') or r.get('prepTime',''),'minutes':recipe_minutes(r),'image':''}
         row['image']=_thumbnail(r,media,previews)
         result.append(row)
     return {'items':result}

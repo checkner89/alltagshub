@@ -41,6 +41,7 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - On a phone, two or more buttons of one `.care-footer` share the full width of the row. What does not fit moves to a full line of its own, so no button stands alone at the edge.
 - An action that ends something the card is about, such as **Withdraw** for an invitation, sits in the title line (`.link-top`) and not next to Copy, Share or Save. In a footer, a danger button is the last one and stands apart on the right.
 - A missing connection is not an error of the person. A refresh that nobody asked for repeats itself and stays silent for eight seconds. After that a calm note (`.offline-note`) says that this is the last known state. Red is only for something the person tapped that was not sent.
+- When nothing could be loaded at all, `start-state.js` shows one card (`.start-problem`): what happened, that the data is safe, one filled button and, for administrators, the way to the logs. "Unknown error" never appears as a headline. The page tries again every 15 seconds. All styles belong to this state too, so check it in both designs.
 
 ## Everyday views and configuration
 
@@ -114,13 +115,13 @@ One measure at a time, one scale, one colour. Every chart has a tooltip for touc
 
 ## Meal plan
 
-One row per day with fixed places for lunch and dinner (breakfast and snack only when planned). An empty place is a dashed button "+ Lunch". A planned meal is one tonal tile: tapping it edits, "Recipe" opens the recipe, a bin button deletes. On phones the day label sits above the places.
+One row per day with fixed places for lunch and dinner (breakfast when the household switched it on, otherwise breakfast and snack only when planned). An empty place is a dashed button "+ Lunch". A planned meal is one tonal tile: tapping it edits, "Recipe" opens the recipe, a bin button deletes. On phones the day label sits above the places.
 
 The week header has one row for moving between weeks and one row of equal buttons for the view. Everything used less than weekly (templates, import, export, budget) belongs in the ⋯ menu. All controls in a row share the 44 px height.
 
 ## Accessibility
 
-- Keyboard focus: a solid 3 px accent outline with 2 px offset on every control, never only a shadow. Search fields show it on the wrapper.
+- Keyboard focus: a solid 3 px accent outline with 2 px offset on every control, never only a shadow. Search fields show it on the wrapper. It belongs to the keyboard: `drawPage` puts `data-touch` on the panel when somebody taps or clicks and removes it with the first key that moves the focus (Tab, arrows, Enter, Escape). With `data-touch` buttons, rows and selects show no frame, because Safari draws one whenever a redraw gives the focus back. Text fields show a slim 2 px frame on their own edge instead.
 - Contrast: text, muted text and accent text reach 4.5:1 on background, surface and accent-soft in every palette, light and dark; field borders reach 3:1. `tests/theme.test.mjs` checks this.
 - Motion: with “reduce motion” switched on in the system, animations and transitions are off.
 - Calm display: with `data-effects="light"` on the panel (chosen under Device settings, or automatic on slow devices) animations, transitions and background blur are off. Never hide information behind motion or blur, and keep surfaces readable without `backdrop-filter`.
@@ -161,6 +162,7 @@ The progress hub shows the level ring first, then the two weekly goals side by s
 - Lists in widgets use spacing, no separator lines. Touch targets 44px, 52px on wall tablets.
 - While a panel (library, templates, transfer) is open, the edit bar is not sticky.
 - Accessibility is tested automatically with axe-core (WCAG 2 A/AA) on the main pages and the editor; new UI must pass it.
+- On phones the edit bar is a panel from edge to edge, sticky at `--page-top`: title with device, four tools in one row, then Cancel and Done. An open tool panel lies in the same surface on the same left and right edge, scrolls with the page and keeps the bar in sight. Templates are tonal cards, two in a row on phones and three on larger screens.
 - Never use `aria-expanded` on studio buttons, the global chevron rule would add arrows; use `aria-pressed`.
 
 ## Child dashboards
@@ -252,6 +254,10 @@ Use a native horizontal progress bar for daily task completion, not a second cir
 Quick task creation places the assignee directly after the due date. Use the existing draft and assignment field, not a second assignment model. On My tasks the secondary action is labelled Library.
 
 
+Repeating a task (`repeat-ui.js`): six plain choices first (one time, daily, weekly, monthly, yearly, after completion), then only the fields of that choice, then one sentence with the next three dates. Rare rules wait under "More scheduling rules". Trying another choice never loses an entry, and opening a task never changes its stored rule.
+
+Dialogs: the button that throws something away is filled with the danger colour and its text reaches 4.5:1.
+
 Detailed task editor: keep due/start date, assignee and effort in the visible core fields. Group existing recurrence, description/checklist, metadata and automatic completion controls in labelled disclosures. Preserve draft bindings and expanded state across renders.
 
 
@@ -313,6 +319,17 @@ Leave 12 px after a checklist before the next task. Keep recurrence feedback on 
 
 Stores are shown as coloured short names from `store-badges.js`, not as copied brand logos. Text and background need at least 4.5:1. Unknown stores get a neutral badge with their initials. The badge is decorative, the store name always stands beside it.
 
+### Progress badges
+
+- `badges.js` draws every badge like a small enamel pin. The shape says where it comes from (tasks, kitchen, stock, home, together, mission), the colour how rare it is, the picture what it is for. A new badge gets its own picture, a short name of up to 20 characters and one line that says what it takes.
+- The picture is decorative. The name always stands beside or below it, and the word for the rarity stands in the collection, so colour is never the only sign.
+- A badge that is not earned yet is a drawing in quiet lines. Its edge fills with the progress, and the numbers stand next to it.
+- Show the latest and the next ones first, the whole collection only after a tap. Never show an empty shelf.
+
+### Contracts of a car
+
+Say the outcome first ("Too much at the end, about: 10,100 km"), then time and distance as two bars of the same kind, then the numbers. A forecast is rounded and always shows the date of the reading behind it. Amounts stay out of the page completely when somebody may not see them, instead of showing a dash.
+
 ### Shopping and vehicle profiles
 
 Align the shopping mode button with the top of the list selector even when the selector expands. Keep 14 px of space below its settings and below the budget card. Allow scan actions and vehicle readings to wrap on small screens. Use an 88 px square crop for vehicle profile pictures.
@@ -323,6 +340,29 @@ Align the shopping mode button with the top of the list selector even when the s
 - An open menu is moved back into view when neither edge fits. `menu-ui.js` does this for every three-dot menu.
 - Rows with a text button beside the dots wrap the button below the text at 360 px and less.
 - Text from the server that is not user content goes through a translation, for example the name of a task without a person.
+
+- The bottom bar covers nothing: the page ends above it, and a focused control scrolls clear of it. A browser test walks through the pages at 320 px, with the Tab key too, because older browsers ignore the space kept for the bar.
+- Every tap area is at least 44 x 44 px, also at 320 px. If the room is missing, a second way to the same thing gives way (dragging next to an edit button), never the size.
+- Filters wrap into a second line instead of being cut off.
+- The plus of a page says what it adds as soon as title and label fit in one line (`page-labelled`). Below that it is a round icon and keeps its name for screen readers.
+- Secondary tools of a page share one row of 44 px above the content (`.shopping-tools`). The first item of a list appears within the first 560 px.
+
+## Moving sideways
+
+An area that scrolls sideways fades out at the edge that hides something (`scroll-hint.js`, `data-more-sideways`). At the end of the area the fade disappears. Never rely on a cut-off word alone.
+
+## One main action
+
+A page has one filled button. Adding becomes the filled one only once something is typed. An empty state repeats the main action as a quiet button.
+
+## Speed
+
+- A page change is laid out once. Never measure in the middle of a redraw: take the width from `renderPass`, remember it, or let an observer correct it afterwards. A browser test fails when a page is laid out twice.
+- What the first screen does not need is loaded after it (`later-pages.js`). Such a page shows one sentence while it loads and "Try again" when it did not arrive. Every new try uses a new address, because many browsers never ask again for one that failed.
+- Rows far outside the screen are skipped by the browser (`data-long-list`). Ticking an item moves this one row, the whole page follows when it is quiet.
+- Selectors end in a class or a tag the browser can sort by. `:is(.a,.b)` at the end is tried on every element, so `node tools/quick-css.mjs` writes it out with the same weight. A test fails when a design text still holds one.
+- A tap during a quiet refresh waits for it (`idle()`), it is never dropped. The app opens within its limit and nothing moves while it does, a browser test measures both.
+- After a redraw the keyboard focus stays on the same control and the page stays where it is. Safari goes to the top while the new page is still empty, so the redraw puts the position back on every page. Check new pages with the test for staying in place.
 
 ## Pets
 
@@ -347,6 +387,37 @@ Align the shopping mode button with the top of the list selector even when the s
 - A tap keeps the page where it is. Pages built with `ownPage` name the part they show with `place`; only another part opens at the top.
 - Texts a person wrote carry `data-no-i18n`, so they are never translated.
 
+## Timetable
+
+- The week is a grid on wide screens and one day with a day strip on phones. Both show the same words: subject, time, room, then what is different.
+- A subject keeps its colour everywhere. The colour is a quiet fill, never a stripe, and the name always stands next to it.
+- A change says in words what happened (cancelled, room 12, substitute). The usual lesson stays readable below it.
+- Rare actions (details, times, import, copy, print, delete) wait behind the three dots. Next to the title there is only the one thing people do often.
+- Tests and homework are rows with a date in words. The study plan opens below its test and shows one line of progress while closed.
+- Grades are private by default. Every place that could show them says who can see them.
+- A school date is a quiet band above the lessons, because the lessons stay. Over several days it is one band, never one per day.
+- A substitute is named together with the person who usually teaches. The words replace the general note, they do not stand next to it.
+- In the family calendar the entries of the timetable look like every other event, with a quiet fill of their own for days off. They are changed only on the timetable page. The same day off for several children is one entry with all names.
+
+- The bar with the arrows and "Today" sticks below the page header while the plan scrolls. Switching the person keeps the day and the part.
+- The plus does what the open part is about: on Grades it asks for a grade and nothing else.
+
+## Working from home and time off
+
+- A person's week is one row of seven equal days. Selected days are filled, and a week that differs from the usual one says so in words with a way back beside it.
+- A tap saves at once and changes only that week. The usual days are changed in their own form.
+- Time off is entered in this one place. The form asks who, from when to when and where: at home or away, each with one sentence about what follows from it. Other pages only link here.
+- First and last day stand side by side and share one height and one baseline. Both days are included.
+
+## Setting up wall displays
+
+- The list shows every display with a small live picture. A new display starts from a purpose (family, kitchen, calendar, picture frame, children, by the bed), never from an empty form.
+- Each display has the same five rows: Content, Appearance, Idle and night, Lock, Open on the tablet. A row tells its present value in one line.
+- What applies to every display has its own page and never stands between the settings of one display.
+- No address is typed by hand: folders are picked, and the tablet gets a QR code. While the code loads, a sentence says so. If it fails, the reason, the address and "Try again" stand in its place.
+- A template shows itself with the household's own data before anybody saves it.
+- Finished tasks shrink to one line, and a card that does not fit says how much is left.
+
 ## Display in a room
 
 - One person, one screen. Clock first, then at most four blocks, each with one button of at least 64 px.
@@ -357,3 +428,37 @@ Align the shopping mode button with the top of the list selector even when the s
 ## Price history
 
 Compare prices within one shop only. Show the change as a signed percentage in the text colour, without red or green, because a higher price is no error.
+
+## New look (from 0.91.0)
+
+The look everybody sees since 0.91.0. There is no switch in the app. The previous look stays in the code for an emergency: set `CLASSIC_FALLBACK` in `look-new.js` to `true` and every browser starts in the previous look again, with the switch back in the menu. The browser tests keep it working with the stored value `alltagshub:look:v1` = `classic`. Code: `look-new.js` (switch and calm surfaces for every page), `look-pages.js` (Today, Family, Finance, page heads), `look-kids.js` (child view).
+
+- `data-look="new"` on the panel carries it. Without the attribute the previous look applies. New rules are written for the new look first.
+- Parts are moved, never rebuilt. Every button keeps its handler and its permission check. A browser test compares the functions of each page in both looks.
+- One grid for every page. `--look-g` is the page edge (16 px on phones), `--look-p` the inner edge of a panel, `--look-gap` the space between panels (8 px on phones, 12 px above 740 px). Headings, fields, rows and arrows start and end on these edges and nowhere else.
+- Content sits in quiet panels on the tinted page: no frame, no shadow. On a phone they reach from edge to edge, above 740 px they have a 16 px radius. Lines appear only between rows of one panel. A box inside a panel loses its own frame. A panel without content is hidden.
+- A task row with buttons gives the name the whole line up to 600 px, the buttons follow right-aligned below it. From 601 px they stand on the first line in this order: catch up, take over, handle, three dots. Below 360 px filters share the width evenly in up to two rows and icon buttons put the symbol above the text.
+- A part that opens is one row, at least 48 px high: name on the left edge, arrow on the right edge. Icon buttons end with their symbol on the edge, not with their invisible tap area.
+- Every page has the same head: title, at most one filled main action, then the three dots at the far right, all at the height of the first title line. Arranging the page waits behind the dots. No second icon for it. A button that starts with "+" is always filled with the main colour (`.active`), on every page. The next part begins 14 px below the title.
+- Numbers of a page stand in one calm card below the title (`main>.look-tally`): number in 22px, its word in 13px below, thin lines between them. On the task page a 6px bar shows completed out of open and completed. Inside a panel, as on the shopping list, they stay one short line: bold number, muted word. When all of them are zero the line disappears, because the list below already says so.
+- Inside a panel there is at most one filled button and one quiet button beside the heading. Every further action is a row (`.look-link`): name on the left, arrow on the right, 48 px high. Rows that add something start with a plus in the accent colour and have no arrow.
+- In a list the first action stays visible, the others move behind the three dots of the entry. The dots sit at the height of the entry's title.
+- Empty states are left aligned: one heading, one sentence, one button.
+- A list of things (pantry, inventory) has the search field and one row of choices with their numbers above it (`.pantry-tools`, `.pantry-filters`). A row (`.pantry-row`, `.thing-row`, `.maintenance-row`) holds the name, one muted line of facts, the amount on the right, at most two visible actions and the three dots. A warning is a word in the line of facts, not a box. The form to add something opens only after the + button in the head.
+- A module has one page and one switch. Other pages show at most one row that leads there and never have forms of their own for the same thing. A choice that belongs to a page, such as breakfast in the meal plan, stands behind the three dots of that page and not among the modules.
+- While the app loads, `start-frame.js` shows the logo on the paper colour of the last visit. After 6 s a sentence says that it is still loading. A failure says why and has one button, "Try again".
+- Explanations in the settings stand as one sentence below the heading. No info button.
+- Settings, Integrations: one row per integration, sorted by what it is for (`integrations-ui.js`). Icon, name, one short sentence, and the state as a small pill beside it, on phones below it. All rows start closed. What is set up on another page is a row that leads there. A new integration gets its own row, never a shared box.
+- A connection to another service is set up under Settings, Integrations. The page that uses it links there as long as nothing is connected.
+- Colour and theme tiles hold symbol and name in the middle, a check in the corner marks the active one.
+- The header sticks below the status bar of the phone (`--safe-area-inset-top`) and covers the area behind it.
+- The wall display starts from a labelled link in the greeting, on phones held upright from the three dots.
+- The style sheet is attached once and stays (`adoptedStyleSheets`). Every rule in it starts with `:host([data-look=new])`.
+- Page titles have 28 px / 800, numbers have no boxes. Colour carries meaning, for example the band on Today and Finance.
+- The greeting keeps the full width of its area. The house stands below on the right and seasonal figures stand next to it, never over words. The same applies to an own arrangement of the start page.
+- Logo, name and the switch for light and dark stay in the header at every width.
+- Buttons have a 10 px radius. The primary one is filled, all others are tonal without a border. Edit and delete in lists move behind the three dots.
+- Colours come only from the theme (`--accent`, `--accent-soft`, `--surface`, `--ink`), so every palette, the seasonal themes and dark mode work.
+- Lights: at most eight windows. With more tasks the windows share them. Overdue tasks count as open.
+- The wall display uses the same calm panels: no frame, no shadow, one radius, more space inside than between lines. On a phone held sideways (up to 520 px high) the head of the wall display is one line in both looks.
+- Browser tests check the edges, the gaps, the page heads, the rows for further actions, the header below the status bar, the greeting with every seasonal theme and the head of the wall display.

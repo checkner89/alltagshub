@@ -130,6 +130,12 @@ test('every German and English pair in the interface is known in the other langu
    const en=raw.replace(/\\'/g,"'").trim();if(!/^[A-ZÄÖÜ+]/.test(de)||!/^[A-Z+]/.test(en)||!/[a-z]{3}/.test(en)||/[äöüß<>{}=]|(?<!\p{L})(und|der|die|das|dem|den|oder|mit|für|nach|ist|auf|nur|dich|legt|alle|Welche|Kurze|Nur|Wer)(?!\p{L})/u.test(en)||de===raw||draft.test(en)||fixed.has(en)||/\.b\+$/.test(en))continue;
    if(known.translate(en)===null&&known.translate(en+' 5')===null)missing.push(file+': '+en);
   }
+  // Calls inside a longer markup text can escape the search above, so tr('..','..') and t('..','..') are looked up once more.
+  // Parts of a sentence start or end with a space and are translated together with the rest.
+  for(const [,de,raw] of readFileSync(new URL(file,root),'utf8').replace(/const (?:FAMILY_REWARD_EXAMPLES|STARTERS|TEMPLATES)=[^;]*?\]\)?;/g,'').matchAll(/\bt[r]?\('((?:[^'\\\n]|\\.)+)','((?:[^'\\\n]|\\.)+)'\)/g)){
+   const en=raw.replace(/\\'/g,"'").trim();if(!/^[A-Z+]/.test(en)||!/[a-z]{2}/.test(en)||/[<>{}=]/.test(en)||/^\s|\s$/.test(raw)||de===raw||draft.test(en)||fixed.has(en))continue;
+   if(known.translate(en)===null&&known.translate(en+' 5')===null)missing.push(file+': '+en);
+  }
  }
  assert.deepEqual([...new Set(missing)],[]);
 });

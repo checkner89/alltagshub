@@ -94,6 +94,19 @@ class OrganizationTests(unittest.TestCase):
         for role in ('child','guest','kiosk','display','blocked'):
             self.assertFalse(can_change({'role':role},'timer_start'))
 
+    def test_a_cooking_plan_replaces_the_own_one_only(self):
+        now=datetime(2026,12,6,17,0,tzinfo=timezone.utc); plan=lambda who,*items: change_organization(self.data,{'action':'timer_plan','items':[{'title':t,'seconds':s} for t,s in items]},self.today,now=now,person=who)
+        plan('a',('Rice',600),('Roast',60)); plan('b',('Soup',300)); plan('a',('Rice',900))
+        self.assertEqual([(x['title'],x['person'],x['status']) for x in self.data['household_timers']],[('Soup','b','running'),('Rice','a','running')])
+        self.assertEqual(elapsed_timers(self.data,now+timedelta(seconds=300)),[self.data['household_timers'][0]['id']])
+        before=[dict(x) for x in self.data['household_timers']]
+        for bad in ([],[('Rice',0)],[('',60)],[('x',60)]*9):
+            with self.assertRaises(ValueError): plan('a',*bad)
+        for x in range(8): change_organization(self.data,{'action':'timer_start','title':'T','seconds':60},self.today,now=now)
+        with self.assertRaises(ValueError): plan('a',('Rice',60),('Roast',60))
+        self.assertEqual(self.data['household_timers'][:2],before)
+        for role in ('child','guest','kiosk','display','blocked'): self.assertFalse(can_change({'role':role},'timer_plan'))
+
     def test_no_restricted_role_access(self):
         for role in ('child','guest','kiosk','display','blocked'):
             self.assertFalse(can_change({'role':role},'inventory_add'))

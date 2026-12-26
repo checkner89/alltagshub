@@ -1,16 +1,16 @@
 // Pets: one profile per animal with the duties of today, the heat of a dog, health, food, costs and a card for
 // whoever looks after the animal. Everything belongs to the household and is changed through the shared endpoint.
-import {el,button} from './wall-widgets.js?v=0.90.5';
-import {rowMenu} from './menu-ui.js?v=0.90.5';
-import {displayDate} from './design-system.js?v=0.90.5';
-import {installOwnPage,scopeOf} from './own-page.js?v=0.90.5';
-import {fuelChart} from './fuel-chart.js?v=0.90.5';
-import {formatMoney,currencySign,withoutSign} from './money.js?v=0.90.5';
-import {unitSystem} from './units.js?v=0.90.5';
-import {uiLanguage,loadDictionary} from './i18n.js?v=0.90.5';
-import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,leashNote,nowAt,own,petChild,petPhoto,petSend,petsOn,word} from './pets-card.js?v=0.90.5';
+import {el,button} from './wall-widgets.js?v=0.91.0';
+import {rowMenu} from './menu-ui.js?v=0.91.0';
+import {displayDate} from './design-system.js?v=0.91.0';
+import {scopeOf} from './own-page.js?v=0.91.0';
+import {fuelChart} from './fuel-chart.js?v=0.91.0';
+import {formatMoney,currencySign,withoutSign} from './money.js?v=0.91.0';
+import {unitSystem} from './units.js?v=0.91.0';
+import {uiLanguage,loadDictionary} from './i18n.js?v=0.91.0';
+import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.91.0';
 
-const installed=new WeakSet(),records=new WeakMap();
+const records=new WeakMap();
 const BLEEDING=[['none','Keine','None'],['light','Leicht','Slight'],['medium','Mittel','Medium'],['strong','Stark','Heavy'],['pale','Heller geworden','Paler now']];
 const SIGNS=[['swollen','Vulva geschwollen','Swollen vulva'],['restless','Unruhig','Restless'],['clingy','Anhänglich','Clingy'],['tired','Müde','Tired'],['appetite','Frisst wenig','Eats little'],['accepts','Lässt Rüden zu','Accepts males']];
 const COSTS=[['food','Futter','Pet food'],['vet','Tierarzt','Vet'],['insurance','Versicherung','Insurance'],['care','Pflege und Betreuung','Grooming and sitting'],['gear','Zubehör','Accessories'],['other','Sonstiges','Other']];
@@ -44,6 +44,9 @@ const hint=(p,text)=>el(p,'p',text,'care-hint'),said=(p,text)=>el(p,'p',text,'ca
 const section=(p,title,...rows)=>{const s=el(p,'section',null,'care-section');if(title)s.append(el(p,'h2',title));s.append(...rows.filter(Boolean));return s};
 const foot=(p,...x)=>{const f=el(p,'div',null,'care-footer');f.append(...x.filter(Boolean));return f};
 const link=(p,text,href)=>{const a=el(p,'a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a};
+const dial=(p,number)=>link(p,number,'tel:'+number.replace(/[^\d+]/g,''));
+// The address opens in the map app of the device. Nothing is sent before someone taps it.
+const mapLink=(p,address)=>{const agent=p.ownerDocument.defaultView.navigator.userAgent,q=encodeURIComponent(address.replace(/\s*\n\s*/g,', '));return link(p,address,/iPhone|iPad|Macintosh/.test(agent)?'https://maps.apple.com/?q='+q:/Android/.test(agent)?'geo:0,0?q='+q:'https://www.openstreetmap.org/search?query='+q)};
 const icon=(b,name)=>{b.dataset.menuIcon=name;return b};
 const row=(p,copy,actions=[])=>{const n=el(p,'div',null,'care-row'),c=el(p,'div',null,'care-copy');c.append(...copy.filter(Boolean));n.append(c);const list=actions.filter(Boolean);if(list.length){const a=el(p,'div',null,'care-actions');a.append(...list);n.append(a)}return n};
 const more=(p,t,name,items)=>rowMenu(p,t('Weitere Aktionen: ','More actions: ')+name,items.filter(Boolean));
@@ -193,7 +196,7 @@ function heatView(p,t,r,pet,view){
   main.append(box);
  }
  if(h.after){const box=section(p,t('Nach der Läufigkeit','After the heat'));box.append(el(p,'p',h.after.active?t('Jetzt gut beobachten: In diesen Wochen kann sich die Gebärmutter entzünden. Das ist ein Notfall.','Keep a close eye on her now: the womb can become infected in these weeks. That is an emergency.'):t('Einige Wochen danach kann sich die Gebärmutter entzünden. Alltagshub erinnert dich rechtzeitig daran.','Some weeks later the womb can become infected. Alltagshub reminds you in time.')),el(p,'p',t('Trinkt sie viel, frisst schlecht, ist schlapp, erbricht oder hat Ausfluss, dann ruf gleich in der Tierarztpraxis an.','If she drinks a lot, eats badly, is weak, vomits or has discharge, call the vet right away.')),el(p,'p',t('Besonders aufmerksam sein: ','Pay special attention: ')+displayDate(h.after.from)+t(' bis ',' to ')+displayDate(h.after.until),'care-hint'));
-  const call=pet.card.vet_phone?own(link(p,pet.card.vet_phone,'tel:'+pet.card.vet_phone.replace(/[^\d+]/g,''))):null;if(call)box.append(row(p,[el(p,'strong',t('Tierarztpraxis','Vet')),call]));box.append(foot(p,button(p,t('Alles gut','All is well'),()=>petSend(p,t,{action:'pet_heat_ok',id:pet.id,heat_id:h.after.id},{notice:t('Gut. Der Hinweis ist weg.','Good. The note is gone.')})),link(p,t('Mehr dazu (englisch)','Read more'),WOMB)));(h.now?side:main).append(box)}
+  const call=pet.card.vet_phone?own(dial(p,pet.card.vet_phone)):null;if(call)box.append(row(p,[el(p,'strong',t('Tierarztpraxis','Vet')),call]));box.append(foot(p,button(p,t('Alles gut','All is well'),()=>petSend(p,t,{action:'pet_heat_ok',id:pet.id,heat_id:h.after.id},{notice:t('Gut. Der Hinweis ist weg.','Good. The note is gone.')})),link(p,t('Mehr dazu (englisch)','Read more'),WOMB)));(h.now?side:main).append(box)}
  const past=section(p,t('Bisherige Läufigkeiten','Earlier heats')),heats=[...pet.heats].reverse();
  for(const x of heats){const name=displayDate(x.start)+(x.end?t(' bis ',' to ')+displayDate(x.end):''),line=row(p,[el(p,'strong',name),el(p,'small',x.end?t('Dauer: ','Length: ')+dayCount(t,between(x.start,x.end)+1):t('Läuft gerade','Going on now'))],[more(p,t,name,[icon(button(p,t('Tage ändern','Change the days'),()=>{r.inline={kind:'heat_edit',id:x.id,start:x.start,end:x.end};p.render()}),'edit'),icon(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Diese Läufigkeit mit allen Notizen löschen?','Delete this heat with all its notes?')+'\n'+name))petSend(p,t,{action:'pet_heat_delete',id:pet.id,heat_id:x.id},{notice:t('Gelöscht.','Deleted.')})},'danger'),'delete')])]);
   if(r.inline?.kind==='heat_edit'&&r.inline.id===x.id)line.append(heatDates(p,t,r,pet,x));if(x.notes.length){const fold=el(p,'details',null,'care-more pet-fold');fold.open=r.open.has(x.id);fold.addEventListener('toggle',()=>{if(fold.isConnected)fold.open?r.open.add(x.id):r.open.delete(x.id)});fold.append(el(p,'summary',t('Notizen: ','Notes: ')+x.notes.length),noteLines(p,t,x));line.append(fold)}past.append(line)}
@@ -231,6 +234,25 @@ function careRow(p,t,r,pet,x){
  if(r.inline?.id===x.id&&r.inline.kind==='care_log'){const box=el(p,'div',null,'care-log');[...x.history].reverse().forEach((y,i)=>{const n=el(p,'small',displayDate(y.date)+(y.by?' · '+y.by:''));if(y.note)n.append(' · ',own(el(p,'span',y.note)));box.append(n);if(!i)box.append(button(p,t('Letzten Eintrag zurücknehmen','Take back the last entry'),()=>petSend(p,t,{action:'pet_care_undo',id:pet.id,care_id:x.id,entry:y.id},{notice:t('Zurückgenommen.','Taken back.'),after:()=>{r.inline=null}})))});line.append(box)}
  return line;
 }
+// The practice: call, find the way and see the hours at a glance.
+const vetOf=pet=>({vet:pet?.card?.vet||'',vet_phone:pet?.card?.vet_phone||'',address:pet?.practice?.address||'',emergency:pet?.practice?.emergency||'',hours:pet?.practice?.hours||''}),hasVet=pet=>Object.values(vetOf(pet)).some(Boolean);
+const vetEdit=(p,r,pet)=>show(p,r,'vet',vetOf(pet));
+function vetBox(p,t,r,pet){
+ const v=vetOf(pet),box=section(p,t('Tierarztpraxis','Vet'));box.dataset.petVet='';
+ if(!hasVet(pet)){box.append(el(p,'p',t('Trag eure Praxis mit Telefon und Adresse ein. Im Notfall ist dann alles griffbereit.','Enter your vet with phone and address. Then everything is at hand in an emergency.'),'caption'),foot(p,button(p,t('+ Praxis eintragen','+ Add your vet'),()=>vetEdit(p,r,pet))));return box}
+ const line=(name,node)=>{const n=el(p,'div',null,'care-row pet-vet-line'),c=el(p,'div',null,'care-copy');c.append(el(p,'small',name),own(node));n.append(c);return n};
+ if(v.vet)box.append(own(el(p,'p',v.vet,'pet-vet-name')));
+ if(v.vet_phone)box.append(line(t('Telefon','Phone'),dial(p,v.vet_phone)));if(v.emergency)box.append(line(t('Notdienst','Emergency number'),dial(p,v.emergency)));
+ if(v.address)box.append(line(t('Adresse','Address'),mapLink(p,v.address)));if(v.hours)box.append(line(t('Sprechzeiten','Opening hours'),el(p,'p',v.hours)));
+ box.append(foot(p,button(p,t('Praxis bearbeiten','Edit vet'),()=>vetEdit(p,r,pet))));return box;
+}
+function vetForm(p,t,r,pet,view){
+ const d=r.form,m=maker(p,t,r,d),other=(p.data.pets||[]).find(x=>x.id!==pet.id&&hasVet(x)),e=editor(p,t,r,t('Tierarztpraxis','Vet'),()=>petSend(p,t,{action:'pet_vet',id:pet.id,...Object.fromEntries(Object.entries(d).map(([k,v])=>[k,v.trim()]))},{notice:t('Gespeichert.','Saved.'),after:done(r)}));
+ if(other&&!Object.values(d).some(Boolean)){const b=button(p,'',()=>{Object.assign(d,vetOf(other));r.dirty=true;p.render()});b.append(el(p,'span',t('Übernehmen von','Copy from')),' ',own(el(p,'span',other.name)));e.box.append(foot(p,b))}
+ e.box.append(m.part('',m.grid(m.field(t('Name der Praxis','Name of the practice'),m.input('vet','text',{maxLength:160,autocomplete:'off'})),m.field(t('Telefon','Phone'),m.input('vet_phone','tel',{maxLength:160,autocomplete:'off'})),m.field(t('Adresse','Address'),m.area('address',{maxLength:200,rows:2,placeholder:t('Straße und Hausnummer, Ort','Street and number, town')})),m.field(t('Sprechzeiten','Opening hours'),m.area('hours',{maxLength:300,rows:2,placeholder:t('z. B. Mo bis Fr 8 bis 18 Uhr','e.g. Mon to Fri 8 am to 6 pm')})),m.field(t('Notdienst (Telefon)','Emergency number'),m.input('emergency','tel',{maxLength:60,autocomplete:'off'}),t('Für abends und das Wochenende.','For evenings and weekends.')))),hint(p,t('Praxis, Telefon, Adresse und Notdienst stehen auch auf der Karte für die Betreuung.','Practice, phone, address and emergency number are on the card for the sitter, too.')));
+ e.box.querySelector('.care-fields').classList.add('pet-vet-fields');
+ e.end(view);
+}
 function healthView(p,t,r,pet,view){
  const cols=el(p,'div',null,'cyc-columns'),main=el(p,'div',null,'cyc-column'),side=el(p,'div',null,'cyc-column'),care=section(p,t('Vorsorge und Termine','Check-ups and appointments'));
  for(const x of pet.care)care.append(careRow(p,t,r,pet,x));
@@ -245,7 +267,7 @@ function healthView(p,t,r,pet,view){
   form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const grams=readAmount(d.grams,tiny);if(!grams||grams>2000000){wrong(p,r,t('Bitte prüfe das Gewicht.','Please check the weight.'));return}petSend(p,t,{action:'pet_weight_add',id:pet.id,grams,date:d.date},{notice:t('Gespeichert.','Saved.'),after:()=>{r.inline=null}})});box.append(form);
  }
  const list=[...weights].reverse().slice(0,r.all.weight?400:3);for(const x of list)box.append(row(p,[el(p,'strong',shown(p,x.grams,tiny)),el(p,'small',displayDate(x.date))],[more(p,t,displayDate(x.date),[icon(button(p,t('Löschen','Delete'),()=>petSend(p,t,{action:'pet_weight_delete',id:pet.id,date:x.date},{notice:t('Gelöscht.','Deleted.')}),'danger'),'delete')])]));const acts=[r.inline?.kind==='weight'?null:button(p,t('+ Gewicht','+ Weight'),()=>{r.inline={kind:'weight',grams:'',date:p.data.today};r.error='';p.render();p.shadowRoot.querySelector('[data-pet-field=grams]')?.focus({preventScroll:true})}),weights.length>3?toggleAll(p,t,r,'weight'):null].filter(Boolean);if(acts.length)box.append(foot(p,...acts));
- side.append(box);cols.append(main,side);view.append(cols,said(p,t('Alltagshub erinnert nur und ersetzt keinen tierärztlichen Rat.','Alltagshub only reminds and does not replace veterinary advice.')));
+ side.append(vetBox(p,t,r,pet),box);cols.append(main,side);view.append(cols,said(p,t('Alltagshub erinnert nur und ersetzt keinen tierärztlichen Rat.','Alltagshub only reminds and does not replace veterinary advice.')));
 }
 
 // ---- costs -------------------------------------------------------------------------------------------------------------------
@@ -291,7 +313,7 @@ function petForm(p,t,r,view){
  e.box.append(picture,m.part('',m.grid(m.field(t('Name','Name'),m.input('name','text',{maxLength:60,autocomplete:'off'})),m.field(t('Tierart','Species'),m.select('species',texts(t,SPECIES),true)),m.field(t('Rasse (optional)','Breed (optional)'),m.input('breed','text',{maxLength:80})),m.field(t('Geburtstag (optional)','Birthday (optional)'),m.input('birthday','date',{max:p.data.today})))),
   m.part('',el(p,'span',t('Geschlecht','Sex'),'care-label'),m.chips(t('Geschlecht','Sex'),sexes,v=>d.sex===v,v=>{d.sex=d.sex===v?'':v}),m.toggle('neutered',t('Kastriert','Neutered'),'',true),female&&!d.neutered?hint(p,t('Für eine Hündin, die nicht kastriert ist, gibt es den Bereich „Läufigkeit“.','A female dog that is not neutered gets the "Heat cycle" area.')):null,female&&!d.neutered&&!d.own?m.grid(m.field(t('Läufig ungefähr alle','In heat about every'),m.select('interval_months',Array.from({length:10},(_,i)=>[i+4,t((i+4)+' Monate',(i+4)+' months')])),t('Ab der zweiten eingetragenen Läufigkeit zählen eure eigenen Tage.','From the second recorded heat on your own days count.'))):null));
  const text=(key,name,ph='')=>m.field(name,m.area(key,{maxLength:1000,placeholder:ph},card)),line=(key,name,attrs={})=>m.field(name,m.input(key,attrs.type||'text',{maxLength:160,...attrs},card)),fold=el(p,'details',null,'care-more');fold.open=r.open.has('card')||Object.values(card).some(Boolean);fold.addEventListener('toggle',()=>{if(fold.isConnected)fold.open?r.open.add('card'):r.open.delete('card')});
- fold.append(el(p,'summary',t('Für alle, die sich kümmern','For everyone who helps')),hint(p,t('Das steht auf der Karte, die du teilen oder drucken kannst.','This is on the card you can share or print.')),m.grid(text('about',t('Eigenheiten','Habits'),t('z. B. mag keine Radfahrer','e.g. does not like cyclists')),text('health',t('Gesundheit und Unverträglichkeiten','Health and intolerances')),text('home',t('Wo ist was?','Where is what?'),t('z. B. Leine im Flur, Futter im Keller','e.g. lead in the hall, food in the cellar')),line('vet',t('Tierarztpraxis','Vet')),line('vet_phone',t('Telefon der Praxis','Phone of the vet'),{type:'tel'}),line('contact',t('So erreicht man euch','How to reach you')),line('chip',t('Chipnummer','Chip number')),line('insurance',t('Versicherung','Insurance'))));
+ fold.append(el(p,'summary',t('Für alle, die sich kümmern','For everyone who helps')),hint(p,t('Das steht auf der Karte, die du teilen oder drucken kannst.','This is on the card you can share or print.')),m.grid(text('about',t('Eigenheiten','Habits'),t('z. B. mag keine Radfahrer','e.g. does not like cyclists')),text('health',t('Gesundheit und Unverträglichkeiten','Health and intolerances')),text('home',t('Wo ist was?','Where is what?'),t('z. B. Leine im Flur, Futter im Keller','e.g. lead in the hall, food in the cellar')),line('contact',t('So erreicht man euch','How to reach you')),line('chip',t('Chipnummer','Chip number')),line('insurance',t('Versicherung','Insurance'))));
  e.box.append(m.part('',fold));if(d.id)e.box.append(m.part('',m.toggle('archived',t('Ins Archiv','Archive'),t('Das Tier verschwindet aus Startseite, Wanddisplay und Erinnerungen. Alle Einträge bleiben.','The pet disappears from the start page, wall display and reminders. All entries stay.'))));e.end(view);
 }
 
@@ -302,7 +324,7 @@ export function sitterCard(p,say,pet){
  if(pet.heat?.now)add('heat',say('Wichtig','Important'),say('Sie ist läufig. Bitte immer an der Leine lassen und von Rüden fernhalten.','She is in heat. Please always keep her on the lead and away from males.'));
  add('food',say('Futter','Feeding'),pet.plan.filter(x=>x.kind==='food').map(line),pet.foods.filter(x=>x.per_day).map(x=>x.name+': '+shown(p,x.per_day,true)+' '+say('am Tag','per day')));
  add('walk',say('Gassi','Walks'),pet.plan.filter(x=>x.kind==='walk').map(line));add('medicine',say('Tabletten','Pills'),pet.plan.filter(x=>x.kind==='medicine'&&(!x.until||x.until>=p.data.today)).map(line));add('other',say('Außerdem','Also'),pet.plan.filter(x=>x.kind==='other').map(line));
- add('about',say('Eigenheiten','Habits'),c.about);add('health',say('Gesundheit','Health'),c.health);add('home',say('Wo ist was?','Where is what?'),c.home);add('vet',say('Tierarztpraxis','Vet'),c.vet,c.vet_phone);add('contact',say('So erreicht man uns','How to reach us'),c.contact);add('chip',say('Chipnummer','Chip number'),c.chip);add('insurance',say('Versicherung','Insurance'),c.insurance);return out;
+ add('about',say('Eigenheiten','Habits'),c.about);add('health',say('Gesundheit','Health'),c.health);add('home',say('Wo ist was?','Where is what?'),c.home);add('vet',say('Tierarztpraxis','Vet'),c.vet,c.vet_phone,pet.practice?.address,pet.practice?.hours);add('emergency',say('Notdienst','Emergency number'),pet.practice?.emergency);add('contact',say('So erreicht man uns','How to reach us'),c.contact);add('chip',say('Chipnummer','Chip number'),c.chip);add('insurance',say('Versicherung','Insurance'),c.insurance);return out;
 }
 function cardView(p,t,r,pet,view){
  const all=sitterCard(p,t,pet),off=r.form.off,box=section(p,t('Karte für die Betreuung','Card for the sitter')),m=maker(p,t,r,r.form,{inline:true}),nav=p.ownerDocument.defaultView.navigator;
@@ -363,16 +385,16 @@ function render(p,t,main){
  const live=pets.filter(x=>!x.archived),old=pets.filter(x=>x.archived);let pet=pets.find(x=>x.id===r.pet)||live[0]||old[0]||null;if(pet&&r.pet!==pet.id){r.pet=pet.id;r.inline=null;r.note=null}
  const add=cls=>{const b=button(p,t('+ Haustier','+ Pet'),()=>petEdit(p,r),cls);b.dataset.petAdd='';return b},offer=bringable(p).length>0;
  if(r.screen){
-  const b=button(p,t('Zurück','Back'),()=>back(p,t,r),'cyc-back');if(!['edit','plan','food','care','cost','remind','devices'].includes(r.screen))view.append(b);
+  const b=button(p,t('Zurück','Back'),()=>back(p,t,r),'cyc-back');if(!['edit','plan','food','care','cost','remind','devices','vet'].includes(r.screen))view.append(b);
   if(r.screen==='edit'){petForm(p,t,r,view);return}if(r.screen==='bring'){bringView(p,t,r,view);return}
-  if(pet){const f={plan:planForm,food:foodForm,care:careForm,cost:costForm,remind:remindForm,devices:deviceForm,card:cardView}[r.screen];if(f){f(p,t,r,pet,view);return}}
+  if(pet){const f={plan:planForm,food:foodForm,care:careForm,cost:costForm,remind:remindForm,devices:deviceForm,card:cardView,vet:vetForm}[r.screen];if(f){f(p,t,r,pet,view);return}}
   r.screen='';
  }
  if(!pet){
   const empty=el(p,'section',null,'care-empty');empty.append(el(p,'h2',t('Noch kein Haustier','No pet yet')),el(p,'p',t('Lege ein Profil an. Dann sieht jede und jeder, ob schon gefüttert wurde, wann die nächste Impfung ansteht und wie lange das Futter reicht.','Create a profile. Then everybody sees whether the pet has been fed, when the next vaccination is due and how long the food lasts.')),foot(p,add('active'),button(p,t('Frühere Einträge übernehmen','Bring earlier entries along'),()=>{r.areas=null;show(p,r,'bring')},offer?'active':'')));view.append(empty);return;
  }
  head.append(add('active'));const extra=(name,ic,fn)=>{const b=icon(button(p,name,fn),ic);b.dataset.pageMore='';head.append(b);return b};
- extra(t('Profil bearbeiten','Edit profile'),'edit',()=>petEdit(p,r,pet));extra(t('Feste Zeiten','Fixed times'),'clock',()=>planEdit(p,r,pet));extra(t('Karte für die Betreuung','Card for the sitter'),'share',()=>show(p,r,'card',{off:['chip','insurance']}));extra(t('Erinnerungen','Reminders'),'bell',()=>show(p,r,'remind',structuredClone(pet.remind)));
+ extra(t('Profil bearbeiten','Edit profile'),'edit',()=>petEdit(p,r,pet));extra(t('Feste Zeiten','Fixed times'),'clock',()=>planEdit(p,r,pet));extra(t('Tierarztpraxis','Vet'),'edit',()=>vetEdit(p,r,pet));extra(t('Karte für die Betreuung','Card for the sitter'),'share',()=>show(p,r,'card',{off:['chip','insurance']}));extra(t('Erinnerungen','Reminders'),'bell',()=>show(p,r,'remind',structuredClone(pet.remind)));
  if(p.hass?.user?.is_admin)extra(t('Knöpfe und Sensoren','Buttons and sensors'),'device',()=>show(p,r,'devices',{triggers:structuredClone(pet.triggers||[])}));extra(t('Frühere Einträge übernehmen','Bring earlier entries along'),'export',()=>{r.areas=null;show(p,r,'bring')});
  if(pets.length>1){const nav=el(p,'div',null,'care-chips pet-switch');nav.setAttribute('role','group');nav.setAttribute('aria-label',t('Tier wählen','Choose a pet'));for(const x of [...live,...old]){const b=button(p,'',()=>{r.pet=x.id;r.inline=null;r.note=null;r.error='';r.all={};p.render()});b.append(petPhoto(p,x),own(el(p,'span',x.name)));b.dataset.petPick=x.id;b.setAttribute('aria-pressed',String(x===pet));nav.append(b)}view.append(nav)}
  view.append(hero(p,t,r,pet));
@@ -381,11 +403,9 @@ function render(p,t,main){
  ({today:todayView,heat:heatView,health:healthView,costs:costsView})[r.tab](p,t,r,pet,view);
 }
 
-export function installPetsUI(Panel,lang){
- if(installed.has(Panel))return;installed.add(Panel);const t=(de,en)=>lang==='de'?de:en;
- installOwnPage(Panel,lang,{id:'pets',pref:'pets_enabled',label:['Haustiere','Pets'],setting:['Haustiere','Pets'],group:['family','household','home'],render,
-  place:p=>{const r=records.get(p);return r?r.pet+r.tab+r.screen:''},
-  editing:p=>{const r=records.get(p);return !!r&&(r.dirty||!!r.note?.dirty)},
-  leave:(p,allowed)=>{const r=records.get(p);if(!r)return;if(!allowed||r.scope!==scopeOf(p)){records.delete(p);return}Object.assign(r,{screen:'',form:null,dirty:false,inline:null,note:null,areas:null,error:'',all:{}})},
-  watch:p=>{if(!petsOn(p))return;petChild(p,t);leashNote(p,t)}});
-}
+/** Everything later-pages.js needs of this page. */
+export const page={render,
+ place:p=>{const r=records.get(p);return r?r.pet+r.tab+r.screen:''},
+ editing:p=>{const r=records.get(p);return !!r&&(r.dirty||!!r.note?.dirty)},
+ leave:(p,allowed)=>{const r=records.get(p);if(!r)return;if(!allowed||r.scope!==scopeOf(p)){records.delete(p);return}Object.assign(r,{screen:'',form:null,dirty:false,inline:null,note:null,areas:null,error:'',all:{}})}
+};

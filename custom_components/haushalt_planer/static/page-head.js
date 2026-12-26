@@ -1,6 +1,7 @@
 // The same page head everywhere: title, settings gear and one row of actions with the main action last.
 // Existing buttons are moved, never copied, so permissions, handlers and focus stay where they were.
-import {rowMenu} from './menu-ui.js?v=0.90.5';
+import {uiLanguage} from './i18n.js?v=0.91.0';
+import {rowMenu} from './menu-ui.js?v=0.91.0';
 // Rarely needed entries stand behind the dots next to the gear, the everyday action stays a button.
 const RARE='[data-household-tools],.org-related-link,[data-page-more],[data-household-plan=tasks],[data-action=edit-planning]';
 const SKIP='.settings-pageintro,.calendar-pageintro,.private-focus-intro,.custom-page-hero';
@@ -36,6 +37,9 @@ function pageHead(p,t){
  if(buttons.length===1&&path&&!only.querySelector('svg')&&!row.querySelector('details,select')){
   const text=p.ownerDocument.createElement('span');text.className='page-action-label';text.append(...only.childNodes);only.append(text);
   only.insertAdjacentHTML('afterbegin','<svg class="page-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>');if(!only.title)only.title=label.replace(/^\+\s/,'');row.classList.add('page-single');
+  // With enough room the button says what it adds, so it is not mixed up with the plus of the whole app. Counted in letters: measuring would hold up every page.
+  const width=p.renderPass?.width||p.ownerDocument.defaultView.innerWidth||0,long=p.shadowRoot.host?.isConnected&&!['de','en'].includes(uiLanguage(p.hass))?1.25:1,gear=intro.querySelector('.page-studio-actions')&&p.dataset.look!=='new'?52:0,dots=intro.querySelector('.page-more')?52:0;
+  const need=(title?.textContent.length||0)*Math.min(28,width*.074)*.57*long+label.length*8.5*long+34+gear+dots+38;if(/^\+/.test(label)&&width>=360&&need<=width)row.classList.add('page-labelled');
  }
  for(const empty of intro.querySelectorAll(':scope>.head:empty'))empty.remove();
 }

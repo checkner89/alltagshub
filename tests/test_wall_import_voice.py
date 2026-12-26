@@ -68,7 +68,7 @@ class WallPinTests(unittest.TestCase):
         self.assertEqual(result['wall_weather_entity'],'weather.home')
         self.assertFalse(result['wall_tasks'])
         self.assertTrue(result['wall_weather'])
-        self.assertEqual(planner.preferences({'settings':result}),result)
+        self.assertEqual({**planner.preferences({'settings':result}),'wall_next':{}},result)
         for bad in ({'wall_weather':'true'},{'wall_tasks':1},
                     {'wall_weather_entity':'sensor.temperature'},
                     {'wall_weather_entity':'https://example.com'},{'wall_weather_entity':None}):
@@ -235,7 +235,7 @@ class WallPinTests(unittest.TestCase):
         self.assertEqual(defaults['wall_layout'],{})
         self.assertFalse(any(defaults['wall_'+name] for name in widgets[4:]))
         layout={'order':['progress',*[w for w in widgets if w!='progress']],'zones':{'progress':'main','pantry':'side'},'side':'left','card_sizes':{'progress':'large'},'width_percent':40,'size':'balanced','density':'compact'}
-        self.assertEqual(planner.clean_preferences({'wall_layout':layout})['wall_layout'],layout)
+        self.assertEqual(planner.preferences({'settings':planner.clean_preferences({'wall_layout':layout})})['wall_layout'],layout)
         profile=planner.clean_preferences({'wall_profiles':[{'id':'hall','name':'Hall','settings':{'wall_progress':True},**layout}]})['wall_profiles'][0]
         self.assertEqual((profile['zones'],profile['side'],profile['settings']),(layout['zones'],'left',{'wall_progress':True}))
         # Profiles saved before the new widgets existed only list the first four.

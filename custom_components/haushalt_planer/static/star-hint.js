@@ -47,8 +47,8 @@ const css=`.ah-star-hint{display:flex;align-items:center;justify-content:space-b
 .ah-star-hint-actions a,.ah-star-hint-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-weight:600;white-space:nowrap;text-decoration:none;cursor:pointer}
 .ah-star-hint-actions a{border:1px solid transparent;background:var(--accent);color:var(--onaccent,#fff)}
 .ah-star-hint-actions button{border:0;background:transparent;color:var(--muted)}
-.ah-star-hint :is(a,button):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-@media(max-width:600px){.ah-star-hint{padding:12px}.ah-star-hint-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}.ah-star-hint-actions :is(a,button){min-width:0;padding-inline:12px}}`;
+.ah-star-hint a:focus-visible,.ah-star-hint button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){.ah-star-hint{padding:12px}.ah-star-hint-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}.ah-star-hint-actions a,.ah-star-hint-actions button{min-width:0;padding-inline:12px}}`;
 const user=p=>p.hass?.user?.id||'';
 const language=(p,fallback)=>p.hass?.locale?.language||p.hass?.language||fallback||'en';
 function storage(p){try{return p.ownerDocument.defaultView.localStorage}catch{return null}}
