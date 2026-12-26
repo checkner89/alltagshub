@@ -117,7 +117,7 @@ function heads(p,t,main){
  for(const b of intro?.querySelectorAll('button')||[])if(/^\+\s/.test(b.textContent.trim())&&!b.closest('details'))b.classList.add('active');
  if(intro&&intro.children.length<5&&intro.querySelectorAll(':scope>.page-actions button').length<2)intro.classList.add('look-head');
 }
-// The numbers of a list are one short line below its title: "3 offen  4 erledigt  45 Min. Aufwand".
+// The numbers of a page stand side by side in one calm card below its title, the word below its number.
 const PLAIN={Offen:'offen',Erledigt:'erledigt','Offener Aufwand':'Aufwand','Im Einkaufswagen':'im Einkaufswagen',Gesamt:'gesamt','Unter Mindestbestand':'unter Mindestbestand'};
 function tallies(p,t,main){
  const intro=main.querySelector('.pageintro.look-head');
@@ -130,6 +130,9 @@ function tallies(p,t,main){
    intro.after(box);intro.classList.add('has-tally');
    // Your own name says nothing new above your own list. Another person's name stays.
    const line=intro.querySelector('h2+p'),own=(p.data?.people||[]).find(x=>x.id===p.data?.self_person)?.name;if(p.tab==='my-tasks'&&own&&line?.textContent.trim()===own)line.classList.add('look-empty');
+   // Open and done together show how far you are.
+   const [open,done]=cells.map(x=>parseInt(x.lastElementChild.textContent,10));
+   if(p.tab==='my-tasks'&&open+done>0){const bar=el(p,'i','look-tally-bar'),part=el(p,'i');bar.setAttribute('aria-hidden','true');part.style.inlineSize=Math.round(done/(open+done)*100)+'%';bar.append(part);box.append(bar)}
   }
  }
 }
@@ -286,7 +289,33 @@ ${H}.look-tally>*${W}{display:flex!important;align-items:baseline;gap:5px;width:
 ${H}.look-tally b${W}{order:-1;margin:0!important;font-size:15px!important;font-weight:700!important;line-height:1.5!important;color:var(--ink)!important}
 ${H}.look-tally b span${W}{font-size:inherit!important;font-weight:inherit!important;color:inherit!important}
 ${H}.look-tally small${W}{margin:0!important;font-size:15px!important;font-weight:400!important;line-height:1.5!important;color:var(--muted)!important}
+${H}main>.look-tally${W}{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;margin:10px 0 var(--look-gap)!important;padding:12px 0!important;background:var(--surface)!important;border-radius:12px!important}
+${H}main>.look-tally:has(>:nth-child(4):not(.look-tally-bar))${W}{grid-template-columns:repeat(4,minmax(0,1fr))}
+${H}main>.look-tally:not(:has(>:nth-child(3)))${W}{grid-template-columns:repeat(2,minmax(0,1fr))}
+${H}main>.look-tally>*${W}{flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding-inline:var(--look-p)!important}
+${H}main>.look-tally>*+*${W}{border-inline-start:1px solid var(--look-line)!important}
+${H}main>.look-tally b${W}{font-size:22px!important;line-height:1.2!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+${H}main>.look-tally b span${W}{font-size:13px!important;font-weight:600!important}
+${H}main>.look-tally small${W}{font-size:13px!important;line-height:1.35!important;overflow-wrap:break-word;max-width:100%}
+${H}main>.look-tally>.look-tally-bar${W}{display:block!important;grid-column:1/-1;box-sizing:border-box;height:6px;margin:12px var(--look-p) 0!important;padding:0!important;border:0!important;border-radius:3px;background:var(--look-tint)!important;overflow:hidden}
+${H}.look-tally-bar>i${W}{display:block;height:100%;border-radius:3px;background:var(--accent)}
 ${H}.my-task-filters>button${W}{flex:1 1 auto!important}
+${H}.experience-today${W}{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--look-gap)}
+${H}.experience-today>*${W}{margin-block:0!important}
+${H}.studio-preset${W}{padding:10px!important;border:0!important;border-radius:12px!important;background:var(--look-tint)!important}
+${H}.studio-preset-list${W}{grid-template-columns:repeat(3,minmax(0,1fr))}
+${H}.studio-preset>strong${W}{font-size:15px;font-weight:650}
+${H}.studio-preset-preview${W}{height:64px!important;background:var(--surface)!important}
+${H}.studio-preset-preview i${W}{height:11px!important;background:color-mix(in srgb,var(--accent) 26%,var(--surface))!important}
+${H}.calendar-title-tools${W}{gap:8px!important}
+${H}.calendar-title-tools>.month-action.active${W}{padding:8px 16px!important;font-size:14px!important}
+${H}.studio-start-options>.today-card-more${W}{margin:0!important;padding:0!important;border:0!important}
+${H}.studio-file-trigger${W}{border-radius:10px!important;background:var(--look-tint)!important}
+${H}.studio-sizes${W}{border-radius:12px!important;background:var(--look-tint)!important}
+${H}.studio-sizes>.studio-size${W}{border-radius:9px!important;background:transparent!important}
+${H}.studio-sizes>.studio-size[aria-pressed=true]${W}{background:var(--surface)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+${H}.studio-tool[data-studio-panel=more] svg${W}{stroke-width:3.2!important}
+${H}main:has(>.studio-toolbar[data-studio-editing=true]) :is(.dashboard-hero>.page-actions,.ah-tour-entry)${W}{display:none!important}
 ${H}.ho-person .tt-days>button[data-off]${W}{background:transparent!important;border:1px dashed var(--muted)!important;color:var(--muted)!important;opacity:1!important}
 ${H}.ho-person .tt-days>button[data-off=away]${W}{background:repeating-linear-gradient(135deg,var(--accent-soft) 0 5px,transparent 5px 10px)!important}
 ${H}.task-help-wanted .claim-button${W}{padding-inline:16px!important;background:var(--accent-soft)!important;color:var(--accent)!important}
@@ -309,11 +338,28 @@ ${H}.shopping-list-content>.look-tally>*${W}{white-space:nowrap}
 ${H}.shopping-list-content>h2${W}{margin:8px 0!important}
 }
 @media(max-width:360px){
+${H}main>.look-tally>*${W}{padding-inline:10px!important}
+${H}main>.look-tally>.look-tally-bar${W}{margin-inline:10px!important}
+${H}.studio-editbar-tools${W}{gap:6px!important}
+${H}.studio-tool${W}{padding-inline:0!important;font-size:11.5px!important}
 ${H}.shopping-list-content>.look-tally :is(small,b)${W}{font-size:13px!important}
 ${H}.experience-shopping-tools>details:not([open])${W}{flex:1 1 0!important}
 ${H}.experience-shopping-tools>details>summary${W}{font-size:13px!important;gap:4px!important}
 }
 @media(max-width:739px){
+${H}.calendar-title-tools>.month-action.active${W}{padding:8px 14px!important;font-size:13px!important}
+${H}.studio-toolbar[data-studio-editing=true]${W}{top:var(--page-top)!important;gap:8px!important;margin:0 calc(var(--look-g)*-1) var(--look-gap)!important;width:auto!important;max-width:none!important;padding:12px var(--look-g)!important;border:0!important;border-radius:0!important;background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 6px 12px -8px rgba(0,0,0,.18)!important}
+${H}.studio-toolbar[data-studio-editing=true]:has(>.studio-panel)${W}{top:auto!important;z-index:1!important;box-shadow:none!important}
+${H}.studio-toolbar:has(>.studio-panel)>.studio-editbar-note${W}{display:none!important}
+${H}.studio-toolbar:has(>.studio-panel)>.studio-editbar${W}{position:sticky;top:var(--page-top);z-index:3;margin:-12px calc(var(--look-g)*-1) 0;padding:12px var(--look-g) 8px;background:var(--surface);box-shadow:0 -4px 0 var(--surface)}
+${H}.studio-editbar${W}{gap:10px!important}
+${H}.studio-editbar-title${W}{width:100%;justify-content:space-between}
+${H}.studio-editbar-title strong${W}{font-size:18px!important}
+${H}.studio-editbar-tools${W}{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+${H}.studio-tool${W}{min-width:0;min-height:56px!important;padding:6px 2px!important;border-radius:12px!important;font-size:12px!important;line-height:1.2!important;overflow-wrap:normal}
+${H}.studio-panel${W}{max-height:none!important;overflow:visible!important;margin:4px 0 0!important;padding:14px 0 4px!important;border:0!important;border-top:1px solid var(--look-line)!important;border-radius:0!important;background:none!important}
+${H}.studio-panel-close${W}{margin-inline-end:-8px!important;background:none!important}
+${H}.studio-preset-list${W}{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 ${H}.appearance-description${W}{display:none!important}
 ${H}.metrics:not(.look-tally,.look-empty)${W}{margin-inline:calc(var(--look-g)*-1)!important;width:auto!important;max-width:none!important;border-radius:0!important}
 ${H}.meal-day-slots${W}{display:block!important}

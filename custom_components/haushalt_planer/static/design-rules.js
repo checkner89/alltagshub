@@ -736,7 +736,7 @@ export const CALENDAR_FILTER_CSS=String.raw`
 `;
 
 // Audit 0.76.0: retain labels at narrow widths.
-export const AUDIT070_CSS=`#today-card-settings[open]>summary{display:none}@media(max-width:420px){.calendar-filters{display:grid;grid-template-columns:1fr!important}.studio-editbar-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important}.studio-editbar-tools button{min-width:0;padding:10px 12px!important}.studio-device-chip{white-space:normal}}`;
+export const AUDIT070_CSS=`#today-card-settings[open]>summary{display:none}@media(max-width:420px){.calendar-filters{display:grid;grid-template-columns:1fr!important}.studio-device-chip{white-space:normal}}`;
 export const TASK_WORKSPACE_CSS=`.project-toolbar{display:grid;gap:12px}.project-toolbar label{display:grid;gap:6px;min-width:0}.project-filters,.project-card-actions,.project-preview-controls{display:flex;flex-wrap:wrap;gap:8px}.project-toolbar select{max-inline-size:100%;min-inline-size:0}.project-preview-controls button{max-inline-size:100%}.project-preview-controls small{flex:1 0 auto}.project-deadline-summary{display:flex;flex-wrap:wrap;gap:6px}.project-deadline{display:inline-flex;align-items:center;font-size:.8rem;border:1px solid currentColor;border-radius:999px;padding:2px 8px;white-space:normal;overflow-wrap:anywhere}.project-deadline.overdue{font-weight:700}.project-deadline.today{font-weight:600}.project-card .project-item{display:flex;align-items:center;justify-content:space-between;gap:12px}.project-card .project-item>div{display:grid;min-width:0;gap:4px}.project-card .project-item strong,.project-card h3{overflow-wrap:anywhere}.project-card .project-item button{flex-shrink:0}.quick-task-editor .task-editor-card{display:grid;gap:12px}.quick-task-context{color:var(--muted);overflow-wrap:anywhere}.quick-task-date{display:grid;gap:6px;min-width:0}.quick-task-date-actions{display:flex;flex-wrap:wrap;gap:8px}.quick-task-date-actions button{min-height:44px;max-inline-size:100%}@media(max-width:420px){.project-card-actions{display:grid;grid-template-columns:1fr}.project-card .project-item{flex-wrap:wrap}.quick-task-editor .task-editor-actions{display:flex;flex-wrap:wrap;gap:8px}}`;
 
 // 0.77.0: page studio on every page, own pages and field errors next to the field.
@@ -1310,7 +1310,7 @@ export const CALENDAR_PLANNER_CSS=String.raw`
 :host main .calendar .month-task-count{font-size:12px;text-align:center;color:var(--muted)}
 @container(max-width:760px){
  :host main .calendar .month-task-count{display:none}
- :host main .calendar .month-action span{display:none}
+ :host main .calendar .month-action:not(.active) span{display:none}
 }
 @media(max-width:760px){
 }
@@ -1325,9 +1325,6 @@ export const CALENDAR_PLANNER_CSS=String.raw`
  :host main .calendar .month-tools .month-action{padding:0!important;width:44px}
  :host main .calendar .month-tools .month-action.active{width:auto;padding-inline:12px!important}
  :host main .calendar .month-tools .month-action.active span{display:inline}
-}
-@container(max-width:310px){
- :host main .calendar .month-tools .month-action.active span{display:none}
 }
 
 :host main .calendar .calendar-label-short{display:none}
@@ -1357,8 +1354,8 @@ export const CALENDAR_PLANNER_CSS=String.raw`
  :host main:has(.calendar-with-title-tools) section.calendar:not(#x){padding:10px!important}
  :host main .calendar-with-title-tools:not(#x){margin-bottom:8px!important;gap:4px!important}
  :host main .calendar-with-title-tools .calendar-title-actions:not(#x){gap:4px}
- :host main .calendar-title-tools .month-action:not(#x){width:44px;min-width:44px;min-height:44px;padding:0!important}
- :host main .calendar-title-tools .month-action span{display:none}
+ :host main .calendar-title-tools .month-action:not(.active):not(#x){width:44px;min-width:44px;min-height:44px;padding:0!important}
+ :host main .calendar-title-tools .month-action:not(.active) span{display:none}
  :host main .calendar-with-title-tools .calendar-title-actions .hp-entry{order:2}
  :host main .calendar .calendar-view-toolbar:not(#x){margin-block:0 6px!important}
  /* Empty dates are orientation, not a row of equally prominent content cards.

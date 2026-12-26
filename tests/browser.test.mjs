@@ -6024,11 +6024,41 @@ for(const width of [320,393,1180])await test('0.91 every page has the same head 
    seen[key]=await page.evaluate(()=>{
     const main=window.panel.shadowRoot.querySelector('main'),b=n=>n.getBoundingClientRect(),head=main.querySelector('.pageintro.look-head');const h2=head.querySelector('h2'),range=document.createRange();range.selectNodeContents(h2);
     const line=range.getClientRects()[0],dots=[...head.querySelectorAll('.row-more>summary,.calendar-more-menu>summary')].filter(n=>n.checkVisibility()),mid=r=>r.top+r.height/2,shown=[...main.querySelectorAll('.metrics')].filter(n=>n.checkVisibility()&&n.matches('.look-tally'));
-    return {dots:dots.length,right:Math.round(innerWidth-b(dots[0]).right),level:Math.abs(mid(line)-mid(b(dots[0])))<3,top:Math.round(mid(line)),gear:[...main.querySelectorAll('.page-studio-customize')].filter(n=>n.checkVisibility()).length,zeros:shown.filter(n=>[...n.querySelectorAll('b')].every(x=>/^0\D*$/.test(x.textContent.trim()))).length,tall:shown.filter(n=>b(n).height>(innerWidth<360?80:60)).length};
+    return {dots:dots.length,right:Math.round(innerWidth-b(dots[0]).right),level:Math.abs(mid(line)-mid(b(dots[0])))<3,top:Math.round(mid(line)),gear:[...main.querySelectorAll('.page-studio-customize')].filter(n=>n.checkVisibility()).length,zeros:shown.filter(n=>[...n.querySelectorAll('b')].every(x=>/^0\D*$/.test(x.textContent.trim()))).length,tall:shown.filter(n=>b(n).height>(innerWidth<360?125:105)).length};
    });
   }
   const first=seen['my-tasks'];
   for(const [key,x] of Object.entries(seen))assert.deepEqual({key,dots:x.dots,right:x.right,level:x.level,top:Math.abs(x.top-first.top)<=1,gear:x.gear,zeros:x.zeros,tall:x.tall},{key,dots:1,right:first.right,level:true,top:true,gear:0,zeros:0,tall:0});
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+// Arranging the start page on a phone: one bar from edge to edge that never covers the header, everything on the same edges.
+for(const [lang,width] of [['de',390],['en',320]])await test(lang+' 0.91 the start page editor fits a phone '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height:844},screen:{width,height:844},isMobile:true,hasTouch:true}),tr=(a,b)=>lang==='de'?a:b;
+ try{
+  const day=fixture.today,rows=[{id:'r1',task:'t',name:'A',person:'p',date:day,minutes:20,done:false},{id:'r2',task:'t',name:'B',person:'p',date:day,minutes:5,done:true},{id:'r3',task:'t',name:'C',person:'p',date:day,minutes:5,done:true},{id:'r4',task:'t',name:'D',person:'p',date:day,minutes:5,done:true}];
+  await openHost077(page,lang,{data:{...lookData,people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],self_person:'p',rows,overdue:[],family_focus:{personal:{done:3,total:4,reward_points:26},goals:[{id:'tasks',current:1,target:10}]}}});
+  // The same gap between all panels of the start page.
+  const gaps=await page.evaluate(()=>{const m=window.panel.shadowRoot.querySelector('main'),goal=m.querySelector('.family-progress').getBoundingClientRect(),above=[...m.querySelectorAll('.experience-today section,.experience-today>*')].filter(x=>x.offsetHeight).map(x=>x.getBoundingClientRect().bottom);return goal.top-Math.max(...above)});
+  assert.ok(Math.abs(gaps-8)<1.5,'gap '+gaps);
+  await page.evaluate(()=>{window.panel.shadowRoot.querySelector('[data-look-start]:last-of-type,[data-look-start]').parentElement.querySelectorAll('[data-look-start]').forEach(x=>{if(/anpassen|Customize/.test(x.textContent))x.click()})});
+  await page.locator('.studio-editbar').waitFor();
+  const look=()=>page.evaluate(()=>{const R=window.panel.shadowRoot,b=q=>R.querySelector(q).getBoundingClientRect(),tools=[...R.querySelectorAll('.studio-tool')].map(x=>x.getBoundingClientRect());return {left:b('.studio-toolbar').left,right:innerWidth-b('.studio-toolbar').right,rows:new Set(tools.map(x=>Math.round(x.top))).size,cut:[...R.querySelectorAll('.studio-tool span')].filter(x=>x.getBoundingClientRect().width>x.parentElement.getBoundingClientRect().width).length,over:document.documentElement.scrollWidth-innerWidth}});
+  assert.deepEqual(await look(),{left:0,right:0,rows:1,cut:0,over:0});
+  await page.locator('[data-studio-panel=presets]').click();await page.locator('.studio-preset').first().waitFor();
+  const cards=await page.locator('.studio-preset').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),p=n.querySelector('.studio-preset-preview'),last=p.lastElementChild.getBoundingClientRect();return [Math.round(r.left),Math.round(innerWidth-r.right),last.bottom<=p.getBoundingClientRect().bottom]}));
+  assert.equal(Math.min(...cards.map(x=>x[0])),16);assert.equal(Math.min(...cards.map(x=>x[1])),16);assert.ok(cards.every(x=>x[2]));
+  // Scrolled: the bar waits right below the header and Done stays in reach.
+  await page.evaluate(()=>scrollTo(0,420));await page.waitForTimeout(100);
+  const place=await page.evaluate(()=>{const R=window.panel.shadowRoot,h=R.querySelector('header').getBoundingClientRect(),bar=R.querySelector('.studio-editbar').getBoundingClientRect(),done=R.querySelector('[data-studio-done]').getBoundingClientRect(),dot=R.elementFromPoint(innerWidth-20,h.top+h.height/2);return {gap:Math.abs(bar.top-h.bottom)<3,done:R.elementFromPoint(done.left+done.width/2,done.top+done.height/2)?.closest('button')?.dataset.studioDone,header:!!dot?.closest('header')}});
+  assert.deepEqual(place,{gap:true,done:'true',header:true});
+  await page.locator('[data-studio-cancel]').click();await page.locator('.studio-editbar').waitFor({state:'detached'});
+  // Tasks: numbers in one card, the bar shows completed out of all. Calendar: the button says what it does.
+  await page.evaluate(()=>{window.panel.tab='my-tasks';window.panel.render()});
+  const tally=page.locator('main>.look-tally');assert.equal(await tally.locator('b').count(),3);
+  assert.equal(await tally.locator('.look-tally-bar>i').evaluate(n=>Math.round(n.getBoundingClientRect().width/n.parentElement.getBoundingClientRect().width*100)),75);
+  await page.evaluate(()=>{window.panel.tab='week';window.panel.render()});
+  assert.equal((await page.locator('[data-calendar-add]').innerText()).trim(),tr('+ Termin','+ Event'));
   assert.deepEqual(page.pageErrors077,[]);
  }finally{await page.close()}
 });

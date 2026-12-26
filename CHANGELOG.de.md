@@ -4,14 +4,21 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.91.0-beta.15
 
-Die fünfzehnte Vorabversion bessert nach der Beschleunigung in beta.14 zwei Kleinigkeiten nach.
+Die fünfzehnte Vorabversion räumt das Anpassen der Startseite auf dem Handy auf und bessert nach der Beschleunigung in beta.14 Kleinigkeiten nach.
 
 ### Handlungsbedarf
 
 - **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst auf 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Frühstückswahl verloren.
 
+### Verbessert
+
+- **Startseite anpassen:** Auf dem Handy stehen alle vier Werkzeuge in einer Reihe, und die Leiste reicht von Rand zu Rand. Beim Scrollen bleibt sie unter dem Kopf stehen. Vorlagen zeigen sich zu zweit nebeneinander mit klarer Vorschau. Auf größeren Bildschirmen siehst du sofort, welche Größe ein Widget hat.
+- **Aufgaben:** Offen, erledigt und Aufwand stehen in einer ruhigen Karte unter dem Titel. Ein Balken zeigt, wie weit du bist.
+- **Kalender:** Der Knopf oben heißt jetzt auch auf dem Handy **+ Termin** und ist nicht mehr nur ein Pluszeichen.
+
 ### Behoben
 
+- **Startseite:** Der Abstand über „Fortschritt & Ziele“ ist jetzt so groß wie alle anderen.
 - **Aufgaben:** „Rückgängig“ ist wieder sofort zu sehen. In beta.14 folgte die Seite einen Moment später.
 - **Antippen:** Ein Tipp geht nicht mehr verloren, wenn sich die Seite genau in diesem Moment neu aufbaut, zum Beispiel direkt nach dem Öffnen.
 

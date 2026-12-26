@@ -4,14 +4,21 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.91.0-beta.15
 
-The fifteenth pre-release makes two small corrections after the speed-up in beta.14.
+The fifteenth pre-release tidies up the start page editor on phones and makes small corrections after the speed-up in beta.14.
 
 ### Action needed
 
 - **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
 
+### Improved
+
+- **Customize start page:** On a phone all four tools stand in one row, and the bar reaches from edge to edge. It stays below the header while you scroll. Templates show two in a row with a clear preview. On larger screens you see at a glance which widget size is chosen.
+- **Tasks:** Open, completed and remaining effort stand in a calm card below the title. A bar shows how far you are.
+- **Calendar:** The button at the top now says **+ Event** on phones too, not just a plus sign.
+
 ### Fixed
 
+- **Start page:** The gap above "Progress & goals" is as wide as all the others.
 - **Tasks:** "Undo" shows at once again. In beta.14 the page followed a moment later.
 - **Taps:** A tap no longer gets lost when the page draws itself again at that very moment, for example right after opening.
 

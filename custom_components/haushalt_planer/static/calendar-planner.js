@@ -387,7 +387,7 @@ function renderImport(p,s,r,ids,t,box,zone){
 /** The same button in the page head of every calendar view. */
 export function addEventButton(p,s,t,ids){
  const r=record(p,s),label=t('Termin','Event'),add=button(p,label,()=>composeEvent(p,s,ids),'data-calendar-add');add.className='active month-action';add.title=label;add.setAttribute('aria-label',t('Neuer Termin','New event'));
- add.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16 M4 12h16"/></svg>';add.append(node(p,'span',label));
+ add.replaceChildren(node(p,'span','+ '+label));
  add.disabled=r.busy||!!r.draft||!!r.compose||!!p.busy||!p.platformClient.isOnline();return add;
 }
 /** Tap or Enter on an event in the week and in the list opens it. */

@@ -162,6 +162,7 @@ The progress hub shows the level ring first, then the two weekly goals side by s
 - Lists in widgets use spacing, no separator lines. Touch targets 44px, 52px on wall tablets.
 - While a panel (library, templates, transfer) is open, the edit bar is not sticky.
 - Accessibility is tested automatically with axe-core (WCAG 2 A/AA) on the main pages and the editor; new UI must pass it.
+- On phones the edit bar is a panel from edge to edge, sticky at `--page-top`: title with device, four tools in one row, then Cancel and Done. An open tool panel lies in the same surface on the same left and right edge, scrolls with the page and keeps the bar in sight. Templates are tonal cards, two in a row on phones and three on larger screens.
 - Never use `aria-expanded` on studio buttons, the global chevron rule would add arrows; use `aria-pressed`.
 
 ## Child dashboards
@@ -438,7 +439,7 @@ The look everybody sees since 0.91.0-beta.11. There is no switch in the app. The
 - Content sits in quiet panels on the tinted page: no frame, no shadow. On a phone they reach from edge to edge, above 740 px they have a 16 px radius. Lines appear only between rows of one panel. A box inside a panel loses its own frame. A panel without content is hidden.
 - A part that opens is one row, at least 48 px high: name on the left edge, arrow on the right edge. Icon buttons end with their symbol on the edge, not with their invisible tap area.
 - Every page has the same head: title, at most one filled main action, then the three dots at the far right, all at the height of the first title line. Arranging the page waits behind the dots. No second icon for it. A button that starts with "+" is always filled with the main colour (`.active`), on every page. The next part begins 14 px below the title.
-- Numbers of a page are one short line below the title (`.look-tally`): bold number, muted word. When all of them are zero the line disappears, because the list below already says so.
+- Numbers of a page stand in one calm card below the title (`main>.look-tally`): number in 22px, its word in 13px below, thin lines between them. On the task page a 6px bar shows completed out of open and completed. Inside a panel, as on the shopping list, they stay one short line: bold number, muted word. When all of them are zero the line disappears, because the list below already says so.
 - Inside a panel there is at most one filled button and one quiet button beside the heading. Every further action is a row (`.look-link`): name on the left, arrow on the right, 48 px high. Rows that add something start with a plus in the accent colour and have no arrow.
 - In a list the first action stays visible, the others move behind the three dots of the entry. The dots sit at the height of the entry's title.
 - Empty states are left aligned: one heading, one sentence, one button.
