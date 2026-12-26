@@ -1,5 +1,5 @@
-import {priced} from './money.js?v=0.91.0-beta.14';
-import {storeBadgeHTML} from './store-badges.js?v=0.91.0-beta.14';
+import {priced} from './money.js?v=0.91.0-beta.15';
+import {storeBadgeHTML} from './store-badges.js?v=0.91.0-beta.15';
 // Optional structured recipe editor, compatible with the legacy text representation.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);

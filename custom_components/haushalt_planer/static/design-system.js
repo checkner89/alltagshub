@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.14';
-import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.14';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.15';
+import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.15';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -25,8 +25,10 @@ export function drawSoon(p){
  arriving.set(p,{since,timer:win.setTimeout(()=>{arriving.delete(p);if(!p.isConnected)return;if(p.activeDialog)drawSoon(p);else p.render()},Math.max(0,Math.min(SOON,since+LATEST-now)))});
 }
 // The tick shows at once, the page around it follows a moment later. On a slow phone that is easy to feel.
-export function tickFirst(p){
- const win=p.ownerDocument?.defaultView;if(!win?.requestAnimationFrame||p.ownerDocument.hidden||!p.isConnected){p.renderInPlace();return}
+// Where nothing shows the new state yet, such as after "Undo", the page is drawn right away.
+export function tickFirst(p,{id,done}){
+ const win=p.ownerDocument?.defaultView,shown=[...p.shadowRoot?.querySelectorAll('input[type=checkbox][data-toggle]')||[]].some(x=>x.dataset.toggle===String(id)&&x.checked===done);
+ if(!shown||!win?.requestAnimationFrame||p.ownerDocument.hidden||!p.isConnected){p.renderInPlace();return}
  win.requestAnimationFrame(()=>win.setTimeout(()=>{if(p.isConnected&&!p.activeDialog)p.renderInPlace()}));
 }
 export function drawnNow(p){const w=arriving.get(p);if(w){arriving.delete(p);p.ownerDocument.defaultView.clearTimeout(w.timer)}}

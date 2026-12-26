@@ -1,23 +1,23 @@
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.14';
-import {formatMoney} from './money.js?v=0.91.0-beta.14';
-import {paintAvatar} from './person-photo.js?v=0.91.0-beta.14';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.14';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.91.0-beta.14';
-import {cycleCard} from './cycle-ui.js?v=0.91.0-beta.14';
-import {petCard} from './pets-card.js?v=0.91.0-beta.14';
-import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.91.0-beta.14';
-import {todoCard,todoLists} from './todos-ui.js?v=0.91.0-beta.14';
-import {messageCard} from './messages-ui.js?v=0.91.0-beta.14';
-import {connectedCard} from './connected-ui.js?v=0.91.0-beta.14';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.91.0-beta.14';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.91.0-beta.14';
-import {renderDailyBrief} from './ai-ui.js?v=0.91.0-beta.14';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0-beta.15';
+import {formatMoney} from './money.js?v=0.91.0-beta.15';
+import {paintAvatar} from './person-photo.js?v=0.91.0-beta.15';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0-beta.15';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.91.0-beta.15';
+import {cycleCard} from './cycle-ui.js?v=0.91.0-beta.15';
+import {petCard} from './pets-card.js?v=0.91.0-beta.15';
+import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.91.0-beta.15';
+import {todoCard,todoLists} from './todos-ui.js?v=0.91.0-beta.15';
+import {messageCard} from './messages-ui.js?v=0.91.0-beta.15';
+import {connectedCard} from './connected-ui.js?v=0.91.0-beta.15';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.91.0-beta.15';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.91.0-beta.15';
+import {renderDailyBrief} from './ai-ui.js?v=0.91.0-beta.15';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.14';
-import {navIconSvg} from './design-system.js?v=0.91.0-beta.14';
+import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.15';
+import {navIconSvg} from './design-system.js?v=0.91.0-beta.15';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);

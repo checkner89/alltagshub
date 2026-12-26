@@ -1,6 +1,6 @@
 // Long shopping lists stay quick. Ticking an item moves only its own row, the page is drawn again once nobody taps any more.
 // Rows far away from the screen are left out by the browser until they come close, see "Long shopping lists" in design-rules.js.
-import {updateBasket} from './basket.js?v=0.91.0-beta.14';
+import {updateBasket} from './basket.js?v=0.91.0-beta.15';
 const LONG=40,CALM=900;
 const waiting=new WeakMap(),heights=new WeakMap();
 const mainOf=p=>p.shadowRoot?.querySelector('main'),idOf=row=>row.querySelector('[data-shopping-toggle]')?.dataset.shoppingToggle;

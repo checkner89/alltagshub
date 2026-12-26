@@ -2,6 +2,18 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.15
+
+Die fünfzehnte Vorabversion bessert beim Abhaken von Aufgaben eine Kleinigkeit nach.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst auf 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Frühstückswahl verloren.
+
+### Behoben
+
+- **Aufgaben:** „Rückgängig“ ist wieder sofort zu sehen. In beta.14 folgte die Seite einen Moment später.
+
 ## 0.91.0-beta.14
 
 Die vierzehnte Vorabversion öffnet schneller und reagiert schneller, wenn du Aufgaben abhakst.

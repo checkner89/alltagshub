@@ -1,5 +1,5 @@
 // How the household likes a recipe. Everybody rates for themselves, the page shows the average.
-import {displayNumber} from './design-system.js?v=0.91.0-beta.14';
+import {displayNumber} from './design-system.js?v=0.91.0-beta.15';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>';
 /** The average of all votes, or the shared rating while nobody has voted. */

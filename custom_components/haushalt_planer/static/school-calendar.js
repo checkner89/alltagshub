@@ -1,9 +1,9 @@
 // Days off, exams and school dates of the timetables inside the family calendar. They are entries of their own kind:
 // visible in every view next to the Home Assistant calendars, but changed only on the timetable page.
-import {timeInZone} from './calendar-planner.js?v=0.91.0-beta.14';
-import {calendarLocalDate} from './calendar-ui.js?v=0.91.0-beta.14';
-import {el} from './wall-widgets.js?v=0.91.0-beta.14';
-import {WORK_KINDS,mixed,personName,plansOf,schoolEntries,schoolLabel,span} from './timetable-card.js?v=0.91.0-beta.14';
+import {timeInZone} from './calendar-planner.js?v=0.91.0-beta.15';
+import {calendarLocalDate} from './calendar-ui.js?v=0.91.0-beta.15';
+import {el} from './wall-widgets.js?v=0.91.0-beta.15';
+import {WORK_KINDS,mixed,personName,plansOf,schoolEntries,schoolLabel,span} from './timetable-card.js?v=0.91.0-beta.15';
 
 export const SCHOOL='alltagshub.timetable';
 export const isSchool=row=>row?.calendar===SCHOOL;

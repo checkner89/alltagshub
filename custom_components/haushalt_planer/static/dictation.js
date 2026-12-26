@@ -1,7 +1,7 @@
 // Dictation through the speech recognition that is set up in Home Assistant (Assist). Without one there is no button.
 // The microphone is on only while the small window is open. What was said is shown first and saved only by the person.
-import {spokenAppointment,spokenItems,tidy} from './spoken-words.js?v=0.91.0-beta.14';
-import {uiLanguage} from './i18n.js?v=0.91.0-beta.14';
+import {spokenAppointment,spokenItems,tidy} from './spoken-words.js?v=0.91.0-beta.15';
+import {uiLanguage} from './i18n.js?v=0.91.0-beta.15';
 
 const known=new WeakMap(),ASK=600000,LONGEST=60000;
 const MIC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>';

@@ -2,6 +2,18 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.15
+
+The fifteenth pre-release makes a small correction to ticking off tasks.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### Fixed
+
+- **Tasks:** "Undo" shows at once again. In beta.14 the page followed a moment later.
+
 ## 0.91.0-beta.14
 
 The fourteenth pre-release opens faster and reacts faster when you tick off tasks.
