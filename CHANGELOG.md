@@ -2,6 +2,44 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.12
+
+The twelfth pre-release opens faster, tidies up pantry and inventory, and gives school and university one place of their own.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### New
+
+- **School & uni:** Timetable, homework, tests, study plan, grades and parent meetings now live on one page with one switch.
+- **School & uni:** Bring along what you entered in the family area. Upcoming tests, homework, parent meetings and school dates come with the lessons. Grades and notes stay private.
+- **Pantry:** "+ Stock" is at the top like on every other page. One tap shows what is low, runs out soon, is about to expire or is frozen.
+
+### Improved
+
+- **Start:** Alltagshub loads far fewer and smaller files. The first start on a phone is about a quarter faster on mobile data, and a first picture appears right away.
+- **Start:** If loading fails, you see why and can try again.
+- **Pantry:** Every item is one row with name, place, best-before date and quantity. Rare actions wait behind ⋯.
+- **Inventory:** The list is calmer, with search and categories above it and "+ Item" always at the top.
+- **Home maintenance:** Entries sit close together with the due date first. Large gaps on phones are gone.
+- **Projects:** Finished steps are crossed out, and a small pencil replaces the wide "Edit" button in every row.
+- **Calendar:** Giving a task back now waits behind ⋯ instead of standing beside every task.
+- **Start page:** When today's appointments are over, it says so instead of "No appointments today".
+- **Settings:** Breakfast is no longer listed as a module. You find it in the meal plan under ⋯.
+- **Family:** A child profile no longer has its own buttons for school. It leads to School & uni. Entries you already made stay where they are.
+
+### Fixed
+
+- **Pantry:** "Review restocking needs" no longer counts expired food as stock. Milk past its date now shows up there too.
+
+### Under the hood
+
+- The release package contains the interface as a few packed files. The readable files stay in it as a fallback.
+- README and user guides describe the new look, with fresh pictures and clear headings.
+- A product website in German and English can be built from the repository (`tools/build-site.mjs`).
+- All new texts are available in nine languages.
+
 ## 0.91.0-beta.11
 
 The eleventh pre-release brings the new look to everybody. Repeating tasks and the integrations are much easier to understand, and breakfast gets its own place in the meal plan.

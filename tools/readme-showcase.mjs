@@ -45,6 +45,8 @@ const COPY={
      en:['Made for Home Assistant','Native to-do lists and calendars, actions, events and voice questions through Assist.',['Assist','NFC','Automations']]},
  room:{de:['Ein ruhiges Display am Bett','Kinder sehen, wann sie aufstehen dürfen. Großeltern sehen Uhr, Termine und Medikamente in großer Schrift und rufen die Familie mit einem Tipp.',['Aufsteh-Uhr','Große Schrift','Nachts dunkel']],
        en:['A calm display by the bed','Children see when they may get up. Grandparents see clock, appointments and medicines in large type and call the family with one tap.',['Wake-up clock','Large type','Dark at night']]},
+ school:{de:['Schule und Uni auf einer Seite','Stundenplan, Hausaufgaben, Klassenarbeiten mit Lernplan und Noten. Abends erinnert dich Alltagshub, was in die Tasche muss.',['Stundenplan','Lernplan','Noten']],
+         en:['School and university on one page','Timetable, homework, tests with a study plan and grades. In the evening Alltagshub reminds you what goes into the bag.',['Timetable','Study plan','Grades']]},
  medicine:{de:['Medikamente gemeinsam im Blick','Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es noch zu früh, fragt es nach.',['Erinnerung','Vorrat','Verlauf']],
            en:['Keep track of medicines together','Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early, it asks first.',['Reminders','Stock','History']]},
  connected:{de:['Zwei Zuhause, ein Überblick','Seht, ob Oma ihre Medikamente genommen hat, und schreibt euch direkt. Jeder bestimmt selbst, was das andere Zuhause sieht.',['Verschlüsselt','Nachrichten','Betreuungsplan']],
@@ -106,17 +108,17 @@ const tablet=(src,x,y,w,r=0)=>`<div class="tablet" style="left:${x}px;top:${y}px
 
 async function stage(key,lang){
  const L=lang;
- if(key==='today')return laptop(await img(L+'-today-overview-desktop.png'),0,130,600,440)+phone(await img(L+'-today-overview-mobile.png'),450,110,0,0,0.96);
+ if(key==='today')return laptop(await img(L+'-tour-dashboard-desktop.png'),0,130,600,440)+phone(await img(L+'-tour-dashboard-mobile.png'),450,110,0,0,0.96);
  if(key==='wall')return tablet(await img(L+'-wall-calendar.png'),150,50,540,2)+tablet(await img(L+'-wall-background.png'),30,330,540,-2);
- if(key==='kitchen')return phone(await img(L+'-meal-plan-mobile.png'),10,120,-5)+phone(await img(L+'-shopping-mobile.png'),450,120,5)+phone(await img(L+'-recipe-mobile.png'),230,90,0);
- if(key==='calendar')return laptop(await img(L+'-calendar-live.png'),0,130,600,440)+phone(await img(L+'-calendar-agenda-mobile.png'),450,110,0,0,0.96);
+ if(key==='kitchen')return phone(await img(L+'-meal-plan-mobile.png'),10,120,-5)+phone(await img(L+'-shopping-mobile.png'),450,120,5)+phone(await img(L+'-tour-recipe-mobile.png'),230,90,0);
+ if(key==='calendar')return laptop(await img(L+'-tour-week-desktop.png'),0,130,600,440)+phone(await img(L+'-tour-week-mobile.png'),450,110,0,0,0.96);
  if(key==='family')return phone(await img(L+'-child-teen-mobile.png'),10,120,-5)+phone(await img(L+'-child-picture-mode.png'),450,120,5,170)+phone(await img(L+'-child-routine-step.png'),230,90,0);
- if(key==='studio')return laptop(await img(L+'-studio-desktop-light.png'),0,130,600,440)+phone(await img(L+'-studio-mobile-edit-light.png'),450,110,0,0,0.96);
+ if(key==='studio')return laptop(await img(L+'-tour-studio-desktop.png'),0,130,600,440)+phone(await img(L+'-tour-studio-mobile.png'),450,110,0,0,0.96);
  if(key==='shopping')return laptop(await img(L+'-shopping-desktop.png'),0,130,600,440)+phone(await img(L+'-shopping-focus-mobile.png'),450,110,0,0,0.96);
- if(key==='progress')return laptop(await img(L+'-progress-studio.png'),0,130,600,440)+phone(await img(L+'-progress-mobile.png'),450,110,0,0,0.96);
- if(key==='home')return laptopFull(await img(L+'-projects.png'),150,70,560,330)+laptopFull(await img(L+'-maintenance.png'),0,260,620,420);
+ if(key==='progress')return laptop(await img(L+'-tour-goals-desktop.png'),0,130,600,440)+phone(await img(L+'-progress-mobile.png'),450,110,0,0,0.96);
+ if(key==='home')return laptop(await img(L+'-tour-projects-desktop.png'),0,130,600,440)+phone(await img(L+'-tour-maintenance-mobile.png'),450,110,0,0,0.96);
  if(key==='finance'){const de=lang==='de';const rows=de?[['Kontoauszug','CSV · CAMT'],['Doppelte','werden erkannt'],['Bankabruf','optional, nur lesend']]:[['Statement','CSV · CAMT'],['Duplicates','are skipped'],['Bank sync','optional, read only']];
-  return laptopFull(await img(L+'-finance.png'),0,110,640,470)+`<div class="card entities" style="left:430px;top:430px;width:290px">${rows.map(([a,b])=>`<span><b>${a}</b> · ${b}</span>`).join('')}</div>`;}
+  return laptop(await img(L+'-tour-finance-desktop.png'),0,110,640,470)+`<div class="card entities" style="left:430px;top:430px;width:290px">${rows.map(([a,b])=>`<span><b>${a}</b> · ${b}</span>`).join('')}</div>`;}
  if(key==='start')return phone(await img(L+'-setup-mobile.png'),10,120,-5)+phone(await img(L+'-page-help.png'),450,120,5)+phone(await img(L+'-first-steps.png'),230,90,0);
  if(key==='kids'){const order=[['space',0,-5,5,150],['ocean',136,-2.5,4,124],['jungle',272,0,3,104],['forest',408,2.5,2,124],['retro',544,5,1,150]];let html='';
   for(const [design,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-child-design-'+design+'.png')}"></div></div>`;
@@ -128,7 +130,8 @@ async function stage(key,lang){
   return html;
  }
  if(key==='room')return tablet(await img(L+'-room-night.png'),190,26,470,2)+tablet(await img(L+'-room-care.png'),10,312,500,-2);
- if(key==='medicine')return phone(await img(L+'-medicine.png'),390,110,4,L==='de'?300:250)+phone(await img(L+'-medicine.png'),90,90,-2);
+ if(key==='school')return phone(await img(L+'-timetable-study.png'),10,120,-5)+phone(await img(L+'-timetable-tests.png'),450,120,5)+phone(await img(L+'-timetable-phone.png'),230,90,0);
+ if(key==='medicine')return phone(await img(L+'-medicine-editor.png'),390,110,4,235)+phone(await img(L+'-medicine.png'),90,90,-2);
  if(key==='pets')return phone(await img(L+'-pets-health.png'),10,120,-5)+phone(await img(L+'-pets-heat.png'),450,120,5)+phone(await img(L+'-pets.png'),230,90,0);
  if(key==='connected')return phone(await img(L+'-messages-chat.png'),390,120,4)+phone(await img(L+'-connected.png'),90,90,-2);
  if(key==='personal')return phone(await img(L+'-todos.png'),10,120,-5)+phone(await img(L+'-cycle-day.png'),450,120,5)+phone(await img(L+'-cycle.png'),230,90,0);
@@ -139,7 +142,7 @@ async function stage(key,lang){
   for(const [shot,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-'+shot+'.png')}"></div></div>`;
   return html;}
  if(key==='tour')return laptopFull(await img(L+'-guided-tour-desktop.png'),0,130,600,400)+phone(await img(L+'-guided-tour-center-mobile.png'),450,110,0,0,0.96);
- if(key==='design')return laptop(await img(L+'-designstudio-desktop.png'),0,130,600,440)+phone(await img(L+'-designstudio-dark-mobile.png'),450,110,0,0,0.96);
+ if(key==='design')return laptop(await img(L+'-tour-blue-desktop.png'),0,130,600,440)+phone(await img(L+'-tour-dark-mobile.png'),450,110,0,0,0.96);
  if(key==='ha'){
   const de=lang==='de';
   const chat=de?[['me','Was gibt es heute zu essen?'],['ai','Heute gibt es Mittagessen: Kürbissuppe und Abendessen: Pizza.'],['me','Zimmer aufräumen ist erledigt'],['ai','Erledigt: Zimmer aufräumen von Mia.']]:[['me','What’s for dinner today?'],['ai','Today: Sheet pan pizza.'],['me','Tidy your room is done'],['ai','Done: Tidy your room for Mia.']];

@@ -1,4 +1,4 @@
-import {DASHBOARD_CARD_CSS} from './design-rules.js?v=0.91.0-beta.11';
+import {DASHBOARD_CARD_CSS} from './design-rules.js?v=0.91.0-beta.12';
 
 const definitions={
     tasks:['Meine Aufgaben','My tasks','clipboard-check-outline','my-tasks'],

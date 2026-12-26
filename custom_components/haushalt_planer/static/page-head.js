@@ -1,7 +1,7 @@
 // The same page head everywhere: title, settings gear and one row of actions with the main action last.
 // Existing buttons are moved, never copied, so permissions, handlers and focus stay where they were.
-import {uiLanguage} from './i18n.js?v=0.91.0-beta.11';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.11';
+import {uiLanguage} from './i18n.js?v=0.91.0-beta.12';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.12';
 // Rarely needed entries stand behind the dots next to the gear, the everyday action stays a button.
 const RARE='[data-household-tools],.org-related-link,[data-page-more],[data-household-plan=tasks],[data-action=edit-planning]';
 const SKIP='.settings-pageintro,.calendar-pageintro,.private-focus-intro,.custom-page-hero';

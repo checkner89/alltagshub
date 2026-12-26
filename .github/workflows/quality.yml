@@ -30,7 +30,7 @@ jobs:
         run: for file in custom_components/haushalt_planer/static/*.js; do node --input-type=module --check < "$file" || exit 1; done
       # Every file but the browser tests, which follow with their own browsers.
       - run: node --test $(ls tests/*.test.mjs | grep -v browser)
-      - run: npm install --no-save --package-lock=false playwright@1.56.1 axe-core@4.10.2
+      - run: npm install --no-save --package-lock=false playwright@1.56.1 axe-core@4.10.2 esbuild@0.25.12
       - run: npx playwright install --with-deps chromium webkit
       - run: node --test tests/browser.test.mjs
       - name: WebKit mobile experience regression
@@ -125,7 +125,11 @@ jobs:
             git -C "$docsdir" push origin HEAD:refs/heads/documentation-assets
           fi
           git worktree remove "$docsdir"
+          # The interface in a few compressed files. Only the package carries them, the repository stays readable.
+          npm install --no-save --package-lock=false esbuild@0.25.12
+          node tools/build-app.mjs custom_components/haushalt_planer
           # Integration files at the zip root, as the Marketplace expects for zip releases.
           (cd custom_components/haushalt_planer && zip -qr -X "$GITHUB_WORKSPACE/haushalt_planer.zip" . -x '*__pycache__*' '*.pyc')
           unzip -l haushalt_planer.zip | grep -q ' manifest.json$'
+          unzip -l haushalt_planer.zip | grep -q ' static/app/files.json$'
           gh release create "$version" --target "$GITHUB_SHA" --title "Alltagshub $version" --notes-file release-notes.md --latest haushalt_planer.zip

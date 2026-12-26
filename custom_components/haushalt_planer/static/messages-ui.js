@@ -1,12 +1,12 @@
 // Messages inside the household and with connected households. The data has its own endpoint, stays
 // in memory here and is redrawn in place, so that nobody loses the sentence they are writing.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.11';
-import {displayDate} from './design-system.js?v=0.91.0-beta.11';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.11';
-import {paintAvatar} from './person-photo.js?v=0.91.0-beta.11';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineText} from './own-page.js?v=0.91.0-beta.11';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.11';
-import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.91.0-beta.11';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.12';
+import {displayDate} from './design-system.js?v=0.91.0-beta.12';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.12';
+import {paintAvatar} from './person-photo.js?v=0.91.0-beta.12';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineText} from './own-page.js?v=0.91.0-beta.12';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.12';
+import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.91.0-beta.12';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=30000,LIMIT=2000;
 const isChild=p=>p.data?.access?.role==='child';

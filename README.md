@@ -1,7 +1,9 @@
+<h1 align="center">Alltagshub: the family hub for Home Assistant</h1>
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.11-115e55" alt="Version 0.91.0-beta.11">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.12-115e55" alt="Version 0.91.0-beta.12">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -17,7 +19,7 @@
 <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=haushalt_planer"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Add integration"></a>
 </p>
 
-<h3 align="center">One home. One plan.</h3>
+<p align="center"><strong>One home. One plan.</strong></p>
 <p align="center"><b>The family hub for Home Assistant.</b> Like a family wall display or a family organizer app, but on the tablet you already own.<br>Private, local and free.</p>
 
 After the installation, Alltagshub sits in the sidebar of Home Assistant. One click opens it, and the assistant takes you from there.
@@ -26,101 +28,157 @@ Your household runs on five apps and a lot of “who was supposed to do that?”
 
 https://github.com/user-attachments/assets/be516ea7-be95-47d5-bceb-20b10107bc7d
 
+## What Alltagshub does
+
+### Today: chores, appointments and dinner at a glance
+
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-today-en.jpg" width="100%" alt="Today page with tasks, appointments, meals and shopping"></p>
 
-**Today.** The start page sums up your day in one line: open tasks, appointments and what is for dinner. Tick off your chores right there and see what is still missing in the kitchen. Everyone sees their own tasks first. If you like, "Tomorrow at a glance" shows in the evening appointments, dinner and what is still missing, and one tap plans it all. Recurring chores are shared fairly, with rotations, substitutes and a voluntary task pool if you like. If something does not suit you, ask somebody to swap.
+The start page sums up your day in one line: open tasks, appointments and what is for dinner. Tick off your chores right there and see what is still missing in the kitchen. Everyone sees their own tasks first. If you like, "Tomorrow at a glance" shows in the evening appointments, dinner and what is still missing, and one tap plans it all. Recurring chores are shared fairly, with rotations, substitutes and a voluntary task pool if you like. If something does not suit you, ask somebody to swap.
+
+### Easy to start
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-en.jpg" width="100%" alt="Three phones with the setup assistant, the first steps and the short page help"></p>
 
-**A good start.** A short assistant asks which areas you want to use. After that, a card on the start page leads you through what matters for exactly those areas and ticks off finished steps by itself. On every page, "Explain this page" tells you in a few sentences what you can do there.
+A short assistant asks which areas you want to use. After that, a card on the start page leads you through what matters for exactly those areas and ticks off finished steps by itself. On every page, "Explain this page" tells you in a few sentences what you can do there.
+
+### Moving from another app
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-moving-en.jpg" width="100%" alt="Two phones with the preview of a move from another app and the first steps"></p>
 
-**Moving in.** Already use KidsChores, ChoreOps or Family Hub in Home Assistant? Bring people, tasks, points and rewards along. A preview shows what will be added, and the other app keeps its data.
+Already use KidsChores, ChoreOps or Family Hub in Home Assistant? Bring people, tasks, points and rewards along. A preview shows what will be added, and the other app keeps its data.
+
+### A start page you put together yourself
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-studio-en.jpg" width="100%" alt="Start page in edit mode with widgets on a laptop and a phone"></p>
 
-**Your start page.** Choose from widgets for tasks, calendar, weather, waste collection, shopping budget, notes and more. Each one comes in four sizes and shows more the larger it gets. Desktop, tablet, phone and wall tablet each keep their own layout. Nothing changes until you tap Done, and templates such as "My day" give you a quick start.
+Choose from widgets for tasks, calendar, weather, waste collection, shopping budget, notes and more. Each one comes in four sizes and shows more the larger it gets. Desktop, tablet, phone and wall tablet each keep their own layout. Nothing changes until you tap Done, and templates such as "My day" give you a quick start.
+
+### Family wall display on your own tablet
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Two wall displays: chores per person and a calendar with an own background picture"></p>
 
-**Wall display.** An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. For every tablet you choose a template, such as kitchen or children's room, and open it there with a QR code. It can show other cards in the morning than in the evening. When nobody is looking, it turns into a photo frame, and with a motion sensor it wakes up as soon as somebody stands in front of it. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
+An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. For every tablet you choose a template, such as kitchen or children's room, and open it there with a QR code. It can show other cards in the morning than in the evening. When nobody is looking, it turns into a photo frame, and with a motion sensor it wakes up as soon as somebody stands in front of it. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
+
+### A display by the bed for children and grandparents
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-room-en.jpg" width="100%" alt="Two tablets by the bed: a dark wake-up clock for a child and a day display in large type for grandparents"></p>
 
-**By the bed.** A small tablet becomes a display for one person. Children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call the family with one tap.
+A small tablet becomes a display for one person. Children see when they may get up. Grandparents see clock, appointments and medicines in large type and can call the family with one tap.
+
+### Meal planner and recipes
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kitchen-en.jpg" width="100%" alt="Meal plan, recipe and shopping list on phones"></p>
 
-**Kitchen.** Plan the week with fixed places for lunch and dinner, also with different dishes for the same meal. Recipes come from websites, PDFs, photos or Mela files, scale to any number of servings and open in a cooking mode with large steps. One tap sends only the missing ingredients to the shared list. If you like, the optional AI suggests a week from your own recipes.
+Plan the week with fixed places for lunch and dinner, also with different dishes for the same meal. Recipes come from websites, PDFs, photos or Mela files, scale to any number of servings and open in a cooking mode with large steps. One tap sends only the missing ingredients to the shared list. If you like, the optional AI suggests a week from your own recipes.
+
+### Shared shopping list
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="100%" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
 
-**Shopping.** One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Scan barcodes, take a photo of the receipt and update the pantry in one step. From your receipts Alltagshub knows roughly what the shopping costs and which store is cheaper. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
+One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Scan barcodes, take a photo of the receipt and update the pantry in one step. From your receipts Alltagshub knows roughly what the shopping costs and which store is cheaper. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
+
+### Receipts and prices
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-prices-en.jpg" width="100%" alt="Three phones with a scanned receipt, the price of butter over time and spending per month"></p>
 
-**Receipts and prices.** Take a photo of the receipt, check it, done. It may lie crooked or further away. The statistics show what you buy where, what a trip costs on average and which prices changed most in twelve months.
+Take a photo of the receipt, check it, done. It may lie crooked or further away. The statistics show what you buy where, what a trip costs on average and which prices changed most in twelve months.
+
+### Family calendar
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-calendar-en.jpg" width="100%" alt="Family calendar with appointments, meals and holidays"></p>
 
-**Calendar.** Your Home Assistant calendars, household tasks and the meal plan in one place, as week, month, list or by person. School holidays and public holidays for all 16 German states and 16 more countries are built in. Find a time that suits everyone and edit events in writable calendars. Planning a surprise? Hide an event from others in your household, and it stays off the wall display too.
+Your Home Assistant calendars, household tasks and the meal plan in one place, as week, month, list or by person. School holidays and public holidays for all 16 German states and 16 more countries are built in. Find a time that suits everyone and edit events in writable calendars. Planning a surprise? Hide an event from others in your household, and it stays off the wall display too.
+
+### Kids choose their own design
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kids-en.jpg" width="100%" alt="Five phones with the child designs Space, Under the sea, Dinos and jungle, Magic forest and Retro"></p>
 
-**Kids choose their own design.** Space, under the sea, dinos and jungle, magic forest and more: seven designs for younger children and four calmer ones for teens, all drawn for Alltagshub. A picture grows with every finished task. It never shrinks, and nobody loses anything on a slow day.
+Space, under the sea, dinos and jungle, magic forest and more: seven designs for younger children and four calmer ones for teens, all drawn for Alltagshub. A picture grows with every finished task. It never shrinks, and nobody loses anything on a slow day.
+
+### Chores and routines for kids
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-family-en.jpg" width="100%" alt="Child and teen views with routines and points"></p>
 
-**Family.** Picture routines split brushing teeth into small steps. Big pictures help children who cannot read yet, and a savings jar fills up for each wish. A task can ask for a photo before a parent approves it. Teens get a calmer list. Parents decide which profiles exist and what each child can see.
+Picture routines split brushing teeth into small steps. Big pictures help children who cannot read yet, and a savings jar fills up for each wish. A task can ask for a photo before a parent approves it. Teens get a calmer list. Parents decide which profiles exist and what each child can see.
+
+### School and university
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-school-en.jpg" width="100%" alt="Three phones with the timetable, tests with a study plan and the exams at university"></p>
+
+Timetable, homework, tests, a study plan, grades and parents’ evenings live on one page, for school children and for students. You see what is cancelled today and what has to go into the bag, and in the evening Alltagshub reminds you. Lessons come in from a calendar file or a pasted table.
+
+### Personal to-dos and cycle diary
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-personal-en.jpg" width="100%" alt="Three phones with a personal to-do list, the cycle calendar and the daily entry"></p>
 
-**Just for you.** Your own to-do lists, for example for work, are visible only to you until you share them. The cycle diary shows when the next period is expected and how you feel on which days. You decide for each person what they may see.
+Your own to-do lists, for example for work, are visible only to you until you share them. The cycle diary shows when the next period is expected and how you feel on which days. You decide for each person what they may see.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-medicine-en.jpg" width="100%" alt="Two phones with the medicines due today, medicines when needed and the stock"></p>
+### Medicines for the whole family
 
-**Medicines.** Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early for the next dose, it asks first. It follows the limits you enter and does not replace medical advice.
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-medicine-en.jpg" width="100%" alt="Two phones with the medicines due today and the settings for times and reminders"></p>
+
+Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early for the next dose, it asks first. It follows the limits you enter and does not replace medical advice.
+
+### Pet care
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-pets-en.jpg" width="100%" alt="Three phones with the pet tasks of today, the heat cycle and the check-ups"></p>
 
-**Pets.** Everybody sees whether food and walks are done and who did it. Vaccinations and worming come up on time, the food stock says how many days it lasts, and a card holds everything the sitter needs. If a female dog is in heat, the page shows the day, and everybody knows to keep her on the lead. An estimate, not veterinary advice.
+Everybody sees whether food and walks are done and who did it. Vaccinations and worming come up on time, the food stock says how many days it lasts, and a card holds everything the sitter needs. If a female dog is in heat, the page shows the day, and everybody knows to keep her on the lead. An estimate, not veterinary advice.
+
+### Two homes, one overview
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-connected-en.jpg" width="100%" alt="Two phones with a connected household, its medicines for today and a chat"></p>
 
-**Two homes, one overview.** Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.
+Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.
+
+### Points, badges and rewards
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
 
-**Progress.** Every little task counts. Collect Hubits for finished tasks and missions, grow your everyday level and reach personal or shared weekly goals. Reward points are kept separately, so redeeming them never costs you a level. 35 badges with their own pictures mark what you have done, from the first shop to 1000 tasks. Choose Minimal, Motivation or Family Game, or switch progress off completely.
+Every little task counts. Collect Hubits for finished tasks and missions, grow your everyday level and reach personal or shared weekly goals. Reward points are kept separately, so redeeming them never costs you a level. 35 badges with their own pictures mark what you have done, from the first shop to 1000 tasks. Choose Minimal, Motivation or Family Game, or switch progress off completely.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Maintenance list and projects"></p>
+### Home maintenance, projects and inventory
 
-**House.** Filters, heating service and smoke alarm tests come up on time, by date or by operating hours of a device. Bigger plans become projects with steps, budget and progress. The inventory keeps receipts, serial numbers and warranty dates, and pets have a page of their own: tick off food and walks, vaccinations, heat, food stock and a card for the sitter. Vehicles bring a fuel log, car maintenance and optional Spritmonitor sync.
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-home-en.jpg" width="100%" alt="Projects on a laptop and the maintenance list on a phone"></p>
+
+Filters, heating service and smoke alarm tests come up on time, by date or by operating hours of a device. Bigger plans become projects with steps, budget and progress. The inventory keeps receipts, serial numbers and warranty dates, and pets have a page of their own: tick off food and walks, vaccinations, heat, food stock and a card for the sitter. Vehicles bring a fuel log, car maintenance and optional Spritmonitor sync.
+
+### Your car and your currency
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-units-en.jpg" width="100%" alt="Two phones with the same car, once with miles, mpg and dollars and once with kilometres, litres and Swiss francs"></p>
 
-**Your car, your currency.** Fuel log, consumption and maintenance in kilometres and litres or in miles and gallons. If the car is leased, you see today whether the distance lasts until the return. Amounts appear in one of 68 currencies, taken from Home Assistant or chosen by you.
+Fuel log, consumption and maintenance in kilometres and litres or in miles and gallons. If the car is leased, you see today whether the distance lasts until the return. Amounts appear in one of 68 currencies, taken from Home Assistant or chosen by you.
+
+### Household budget and finances
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="100%" alt="Finance page with budget, savings goal and statement import"></p>
 
-**Money.** Budgets per category, fixed costs, contracts and savings goals, private for each person unless you share a book. Bank statements come in as CSV or CAMT files, duplicates are recognised and rules sort the bookings for you. If you want, bookings can be fetched read only through Enable Banking with your own free account. Your bank login never touches Alltagshub.
+Budgets per category, fixed costs, contracts and savings goals, private for each person unless you share a book. Bank statements come in as CSV or CAMT files, duplicates are recognised and rules sort the bookings for you. If you want, bookings can be fetched read only through Enable Banking with your own free account. Your bank login never touches Alltagshub.
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-en.jpg" width="100%" alt="Design studio in light and dark mode"></p>
+### Colours, dark mode and nine languages
 
-**Your look.** Choose from eight colour themes, light, dark or following the system. The look carries through every page and stays readable with large text. Alltagshub speaks nine languages and follows the language of your Home Assistant user.
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-en.jpg" width="100%" alt="Start page in ocean blue on a laptop and dark on a phone"></p>
+
+Choose from eight colour themes, light, dark or following the system. The look carries through every page and stays readable with large text. Alltagshub speaks nine languages and follows the language of your Home Assistant user.
+
+### Seasonal themes
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-seasons-en.jpg" width="100%" alt="Five phones with the Christmas, New Year’s Eve, Winter, Easter and Summer themes"></p>
 
-**Seasonal themes.** Christmas with a waving Santa, New Year’s Eve with fireworks, Winter with snowy firs, Easter with painted eggs, Summer with sun and sea, plus Autumn and Halloween. Choose subtle, festive or playful and switch the small animations off if you like. With reduced motion, everything stays still.
+Christmas with a waving Santa, New Year’s Eve with fireworks, Winter with snowy firs, Easter with painted eggs, Summer with sun and sea, plus Autumn and Halloween. Choose subtle, festive or playful and switch the small animations off if you like. With reduced motion, everything stays still.
+
+### Assist, automations and native lists
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-ha-en.jpg" width="100%" alt="Assist answers, native entities and an NFC automation"></p>
 
-**Made for Home Assistant.** Alltagshub is a real Home Assistant integration. Shopping list, tasks and meal plan appear as native to-do lists and calendars. Automations tick off chores, for example when the robot vacuum finishes or an NFC tag is scanned. Assist answers questions such as "What is for dinner?", and reminders go to the Home Assistant app.
+Alltagshub is a real Home Assistant integration. Shopping list, tasks and meal plan appear as native to-do lists and calendars. Automations tick off chores, for example when the robot vacuum finishes or an NFC tag is scanned. Assist answers questions such as "What is for dinner?", and reminders go to the Home Assistant app.
+
+### Guided tour
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-tour-en.jpg" width="100%" alt="Guided tour with a practice task on a laptop and the tutorial center on a phone"></p>
 
-**Guided tour.** The tour walks you through the real interface and always shows which step you are on. You practise with a test task, and your lists, finances and points stay as they are. Skip or pause at any time and carry on later. Kids get their own small practice mission. You find it all again under … → Help & tutorials, together with a searchable FAQ.
+The tour walks you through the real interface and always shows which step you are on. You practise with a test task, and your lists, finances and points stay as they are. Skip or pause at any time and carry on later. Kids get their own small practice mission. You find it all again under … → Help & tutorials, together with a searchable FAQ.
 
 ## Why Alltagshub
 
@@ -220,19 +278,33 @@ Household data is stored locally in Home Assistant. Optional AI services and imp
 
 ## Questions
 
-**Can Home Assistant be our family organizer?** Yes, with Alltagshub. It adds a family calendar, a chore chart with fair rotation, a meal planner, a shared shopping list, a pantry list and rewards for kids. You install it as an integration and open it from the sidebar, without writing YAML.
+### Can Home Assistant be our family organizer?
 
-**Can I turn a tablet into a family wall calendar?** Yes. Any tablet with a browser works. Choose a template, scan the QR code on the tablet, and it shows calendar, chores, meals and shopping for everyone.
+Yes, with Alltagshub. It adds a family calendar, a chore chart with fair rotation, a meal planner, a shared shopping list, a pantry list and rewards for kids. You install it as an integration and open it from the sidebar, without writing YAML.
 
-**Does my household data leave my home?** Only if you want it to. Everything is stored locally in Home Assistant. Optional AI services and imports you start yourself contact those services. If you connect households, the data you share goes encrypted to that household.
+### Can I turn a tablet into a family wall calendar?
 
-**Do I need AI or an account somewhere?** No. Meal suggestions, fair chore planning and the guided tour work without AI. AI is optional and only sends data after you agree.
+Yes. Any tablet with a browser works. Choose a template, scan the QR code on the tablet, and it shows calendar, chores, meals and shopping for everyone.
 
-**Who can use it?** Everyone with a Home Assistant user. Kids get their own simple view, a wall tablet gets its own account and a child lock.
+### Does my household data leave my home?
 
-**What does it cost?** Nothing. No subscription, no locked features.
+Only if you want it to. Everything is stored locally in Home Assistant. Optional AI services and imports you start yourself contact those services. If you connect households, the data you share goes encrypted to that household.
 
-**Which languages?** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following each person's Home Assistant language.
+### Do I need AI or an account somewhere?
+
+No. Meal suggestions, fair chore planning and the guided tour work without AI. AI is optional and only sends data after you agree.
+
+### Who can use it?
+
+Everyone with a Home Assistant user. Kids get their own simple view, a wall tablet gets its own account and a child lock.
+
+### What does it cost?
+
+Nothing. No subscription, no locked features.
+
+### Which languages?
+
+German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following each person's Home Assistant language.
 
 ## Help and support
 

@@ -250,6 +250,15 @@ class Plans(Base):
         self.assertEqual([m.day_view(plan,date(2027,1,x))['state'] for x in (13,20)],['none','school'])
         with self.assertRaises(ValueError): m.from_family(self.data,{'events':{}},NOW,user='u',person='',people=set(),zone=TZ)
 
+    def test_tests_homework_and_school_dates_come_along_from_the_family_area(self):
+        def entry(i,kind,start,**more): return {'id':str(i),'kind':kind,'title':'','start':at(start).isoformat(),'repeat':'none',**more}
+        rows=[entry(1,'exam','2027-01-20T09:00',title='Brüche',subject='Mathe',end=at('2027-01-20T09:45').isoformat(),note='Nur für uns'),entry(2,'homework','2027-01-18T16:00',title='Seite 12',subject='Mathe'),
+              entry(3,'parent_meeting','2027-01-21T19:00',title='Elternabend 3b'),entry(4,'homework','2027-01-18T16:00',title='Fertig',done=True),entry(5,'exam','2026-12-01T09:00',title='Lange her'),entry(6,'grade','2027-01-19T09:00',title='Test',grade='1')]
+        record={'name':'Tom','person':'','events':{x['id']:x for x in rows}}
+        plan=m.find(self.data['timetables'],m.from_family(self.data,record,NOW,user='u',person='alex',people=set(PEOPLE),zone=TZ))
+        self.assertEqual([(x['kind'],x['title'],x['date'],x['start'],x['end'],x['note'],x['grade']) for x in plan['work']],[('homework','Seite 12','2027-01-18','','','',None),('exam','Brüche','2027-01-20','09:00','09:45','',None),('parents','Elternabend 3b','2027-01-21','19:00','','',None)])
+        self.assertEqual(([x['name'] for x in plan['subjects']],plan['cells'],bool(plan['grid'])),(['Mathe'],[],True))
+
     def test_a_backup_brings_everything_back_and_rejects_anything_odd(self):
         self.do('timetable_change',change={'date':'2027-01-13','kind':'cancelled','slot':'g1'}); self.data['people']=[]; saved=json.loads(json.dumps(backup.export_data(self.data,'all')))
         back=backup.validated(saved,'all',planner.initial(),NOW.date())['timetables'][0]

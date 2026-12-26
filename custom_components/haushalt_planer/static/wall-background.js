@@ -1,8 +1,8 @@
 // Background of the wall display: the theme, a calm surface, a drawn scene or an own picture.
 // Pictures are stored in Home Assistant and read through the same signed-in connection as
 // everything else. The settings only name the picture, so they stay small.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.11';
-import {WALL_SCENES,sceneName,sceneUrl} from './wall-scenes.js?v=0.91.0-beta.11';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.12';
+import {WALL_SCENES,sceneName,sceneUrl} from './wall-scenes.js?v=0.91.0-beta.12';
 
 const REF=/^[0-9a-f]{64}$/,MAX_SIDE=2560,MAX_BASE64=3_300_000,RETRY=5*60*1000;
 const caches=new WeakMap();

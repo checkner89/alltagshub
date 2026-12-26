@@ -1,4 +1,4 @@
-import {wallSetupShow} from './wall-setup.js?v=0.91.0-beta.11';
+import {wallSetupShow} from './wall-setup.js?v=0.91.0-beta.12';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -34,7 +34,7 @@ const ENTRIES=[
  ['modules','[data-pref="planned_time"]','Geplante Zeit eingeben','Enter planned time','dauer minuten schätzung duration'],
  ['modules','[data-pref="actual_time"]','Tatsächliche Zeit erfassen','Track actual time','dauer stoppuhr duration'],
  ['modules','[data-pref="seasonal_greetings"]','Saisonale Begrüßungen','Seasonal greetings','weihnachten neujahr ostern advent feiertag christmas new year easter'],
- ['modules','[data-pref="meal_breakfast"]','Frühstück fest einplanen','Always plan breakfast','essensplan mahlzeit morgens meal plan morning','meals_enabled'],
+ ['@meals','','Frühstück fest einplanen','Always plan breakfast','essensplan mahlzeit morgens meal plan morning','meals_enabled'],
  ['modules','[data-pref="currency"]','Währung','Currency','euro dollar pfund franken geld betrag pound money'],
  ['modules','[data-pref="units"]','Einheiten für Fahrzeuge','Vehicle units','meilen gallonen kilometer liter mpg miles gallons litres','vehicles_enabled'],
  ['shopping','','Supermarkt hinzufügen','Add a supermarket','laden markt geschäft rewe edeka aldi lidl dm store shop',"shopping_enabled"],
@@ -76,7 +76,7 @@ const ENTRIES=[
  ['','.local-appearance','Design und Farben','Design and colours','dunkelmodus dark mode theme schrift farbe color hell'],
  ['spritmonitor','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel'],
  ['@medicine','','Medikamente und Erinnerungen','Medicines and reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
- ['@timetable','','Stundenplan','Timetable','schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],
+ ['@timetable','','Schule & Uni','School & uni','stundenplan timetable elternabend schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],
  ['@homeoffice','','Homeoffice','Working from home','homeoffice remote büro arbeit zu hause tage woche wfh office days week tasks aufgaben verteilen','homeoffice_enabled'],
  ['@pets','','Haustiere und Läufigkeit','Pets and heat','hund hündin katze tier füttern gassi läufig impfung wurmkur futter tierarzt dog cat feed walk heat season vaccination vet','pets_enabled'],
  ['@cycle','','Zyklustagebuch','Cycle diary','periode menstruation zyklus regel eisprung fruchtbar stimmung period ovulation fertile mood tracker','cycle_enabled'],
@@ -89,7 +89,7 @@ const ENTRIES=[
  ['@planning','','Wiederholung und Zuständigkeit','Repeats and assignment','plan rhythmus wöchentlich schedule weekly']
 ];
 const PAGES={general:['Allgemein','General'],ai:['Integrationen','Integrations'],people:['Mitglieder','Members'],tasks:['Aufgaben','Tasks'],planning:['Planung','Scheduling']};
-const OTHER={vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],timetable:['Stundenplan','Timetable'],homeoffice:['Homeoffice','Working from home'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
+const OTHER={meals:['Essensplan','Meal plan'],vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],timetable:['Schule & Uni','School & uni'],homeoffice:['Homeoffice','Working from home'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
 const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 
 export {open as openSetting};

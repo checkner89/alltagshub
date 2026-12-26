@@ -1,13 +1,13 @@
 // Connected households: two Alltagshubs that share exactly what somebody released. The data has its
 // own endpoint and stays in memory here. After an outage nothing is guessed: what is not known is
 // called unknown.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.11';
-import {displayDate} from './design-system.js?v=0.91.0-beta.11';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.11';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.11';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.11';
-import {canScan,scanQR} from './qr-scan.js?v=0.91.0-beta.11';
-import {showRoom,messagesOn} from './messages-ui.js?v=0.91.0-beta.11';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.12';
+import {displayDate} from './design-system.js?v=0.91.0-beta.12';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.12';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.12';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.12';
+import {canScan,scanQR} from './qr-scan.js?v=0.91.0-beta.12';
+import {showRoom,messagesOn} from './messages-ui.js?v=0.91.0-beta.12';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=60000;
 export const connectedOn=p=>p.data?.preferences?.connected_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;

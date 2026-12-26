@@ -1460,7 +1460,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0-beta.11 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0-beta.12 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1599,6 +1599,53 @@ export const SETTINGS_CSS = String.raw`
 :host main .collection-settings:not(#x):not(#y){margin-block-start:16px}
 :host main .org-family-timers .org-shared-timers:not(#x):not(#y){padding:12px 0 0;margin:0;border:0;background:none;box-shadow:none}
 :host main .org-family-timers:not(#x),:host main .pantry-history:not(#x){margin-block:16px}
+/* A list of things: name and facts on the left, the amount on the right, everything else behind the dots. */
+:host main .pantry-workspace.is-list:not(#x){grid-template-columns:minmax(0,1fr)!important}
+:host main .pantry-tools:not([hidden]):not(#x){display:grid;gap:12px;margin:0}
+:host main .pantry-tools>input:not(#x){width:100%;min-width:0;margin:0}
+:host main .pantry-filters:not(#x){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--row-bleed,0px));padding-inline:var(--row-bleed,0px)}
+:host main .pantry-filters::-webkit-scrollbar{display:none}
+:host main .pantry-filters>button:not(#x#y#z){flex:0 0 auto;min-width:0;min-height:44px;margin:0;padding:8px 14px;font-size:14px;white-space:nowrap}
+:host main .pantry-filters>button>span{margin-left:2px;font-weight:700}
+:host main .pantry-row:not(#x#y#z){display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:0 12px;padding:12px 0;margin:0}
+:host main .pantry-row>.catalog-main:not(#x#y#z){grid-column:1;min-width:0;width:auto}
+:host main .pantry-row>.pantry-amount:not(#x#y#z){grid-column:2;font-size:16px;font-weight:650;text-align:end;font-variant-numeric:tabular-nums}
+:host main .pantry-row>.pantry-actions:not(#x#y#z){display:contents!important}
+:host main .pantry-row .row-more:not(#x#y#z){grid-column:3;grid-row:1;margin:0;justify-self:end}
+:host main .pantry-row [data-action=pantry-restock]:not(#x#y#z){grid-column:1/-1;grid-row:2;justify-self:start;width:auto;margin:8px 0 0}
+:host main .org-inventory-rows:not(#x){display:block}
+:host main .day-heading h2:not(#x)::first-letter,:host main .meal-day-date>strong:not(#x)::first-letter{text-transform:uppercase}
+:host main .meal-day-date>strong:not(#x){display:inline-block}
+:host main .calendar-strip>button>:first-child:not(#x#y){white-space:nowrap}
+@media(max-width:359px){:host main .calendar-strip>button:not(#x#y#z){padding-inline:0}:host main .calendar-strip>button>:first-child:not(#x#y){font-size:11px;letter-spacing:0}}
+:host main .thing-row:not(:has(>.row-more)):not(#x#y#z){grid-template-columns:minmax(0,1fr)}
+:host main .maintenance-row:not(#x#y#z){display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:0 12px;padding:12px 0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+:host main .fields+.maintenance-row:not(#x#y#z){border-top:0;margin-top:4px}
+:host main .fields:has(>label>[data-maintenance-filter]):not(#x#y#z){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:host main .fields>label:has(>[data-maintenance-filter],>[data-maintenance-room])>select:not(#x#y){width:100%;min-width:0;text-overflow:ellipsis}
+:host main .maintenance-row>.catalog-main:not(#x#y#z){grid-column:1;display:block;min-width:0;width:auto}
+:host main .maintenance-row>.catalog-main>small:not(#x#y#z){display:block;margin:0;line-height:20px}
+:host main .maintenance-row>.maintenance-actions:not(#x#y#z){grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+:host main .maintenance-row>.maintenance-actions.has-row-menu:not(#x#y#z){display:contents!important}
+:host main .maintenance-row>.has-row-menu>[data-action=maintenance-complete]:not(#x#y#z){grid-column:2;grid-row:1;width:auto;margin:0}
+:host main .maintenance-row .row-more:not(#x#y#z){grid-column:3;grid-row:1;margin:0;justify-self:end}
+@media(max-width:359px){:host main .maintenance-row:not(#x#y#z){grid-template-columns:minmax(0,1fr) 44px}:host main .maintenance-row .row-more:not(#x#y#z){grid-column:2}:host main .maintenance-row>.has-row-menu>[data-action=maintenance-complete]:not(#x#y#z){grid-column:1/-1;grid-row:2;justify-self:start;margin-top:8px}}
+:host main .project-item>button[data-action=task-edit-single]:not(#x#y#z){flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none!important;box-shadow:none;color:var(--muted);display:grid;place-items:center}
+:host main .project-item.is-done strong:not(#x#y){color:var(--muted);font-weight:500;text-decoration:line-through}
+@media(min-width:1000px){:host main .project-toolbar:not(#x#y){grid-template-columns:2fr 1fr 1fr;align-items:end}:host main .project-toolbar>label:first-child:not(#x#y){grid-column:1}}
+:host main .thing-row:not(#x#y#z){display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:0 12px;padding:12px 0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+:host main .thing-row:first-child:not(#x#y#z){border-top:0}
+:host main .thing-row>.row-more:not(#x#y#z){margin:0!important;padding:0!important;border:0!important;justify-self:end}
+:host main .thing-row:has(>.thing-facts[open]):not(#x#y#z){align-items:start}
+:host main .thing-row .thing-facts:not(#x#y#z){min-width:0;margin:0!important;padding:0!important;border:0!important;background:none!important}
+:host main .thing-row .thing-facts>summary:not(#x#y#z){min-height:44px;padding:0!important;align-items:center;cursor:pointer}
+:host main .thing-row .thing-words:not(#x#y#z){flex:1 1 auto;min-width:0;font-weight:400;overflow-wrap:anywhere}
+:host main .thing-row h3:not(#x#y#z){margin:0;font-size:16px;line-height:24px;font-weight:600}
+:host main .thing-row .thing-facts small:not(#x#y#z){display:block;margin:0;line-height:20px}
+:host main .thing-row .thing-facts[open]>summary:not(#x#y#z){margin-bottom:8px}
+:host main .thing-row .thing-list:not(#x#y#z){margin-top:8px}
+:host main .thing-row .thing-list>strong:not(#x#y#z){font-size:var(--fs-label);font-weight:600}
+:host main .thing-row .thing-list p:not(#x#y#z){margin:2px 0;font-size:var(--fs-caption);color:var(--muted)}
 :host main .pantry-workspace:has(>.pantry-inventory[hidden]){grid-template-columns:minmax(0,1fr)!important}
 :host main .pantry-workspace:has(>.pantry-inventory[hidden]) .pantry-inventory{display:none!important}
 :host main .kitchen-food-catalog[open]:not(#x),:host main .kitchen-recipe-collections[open]:not(#x),:host main .ai-plan-constraints[open]:not(#x){padding-block-end:16px}
@@ -1613,7 +1660,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0-beta.11: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0-beta.12: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2384,7 +2431,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0-beta.11: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0-beta.12: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2902,7 +2949,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0-beta.11 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0-beta.12 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

@@ -2,10 +2,10 @@
 // pace. The start page offers it from New Year's Eve to 6 January, the statistics page from December
 // to the end of January. The server counts and decides what this person may see. It comes back every
 // year by itself.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.11';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.11';
-import {formatMoney} from './money.js?v=0.91.0-beta.11';
-import {distance,distanceUnit} from './units.js?v=0.91.0-beta.11';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.12';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.12';
+import {formatMoney} from './money.js?v=0.91.0-beta.12';
+import {distance,distanceUnit} from './units.js?v=0.91.0-beta.12';
 
 const states=new WeakMap(),installed=new WeakSet();
 /** Which year is on, and where: `home` for the start page, `stats` for the statistics page. */

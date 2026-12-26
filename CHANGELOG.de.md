@@ -2,6 +2,44 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.12
+
+Die zwölfte Vorabversion öffnet schneller, räumt Vorräte und Inventar auf und gibt Schule und Uni einen eigenen Platz.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst auf 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Frühstückswahl verloren.
+
+### Neu
+
+- **Schule & Uni:** Stundenplan, Hausaufgaben, Klassenarbeiten, Lernplan, Noten und Elternabende stehen jetzt auf einer Seite mit einem Schalter.
+- **Schule & Uni:** Nimm mit, was du im Familienbereich eingetragen hast. Mit dem Unterricht kommen auch anstehende Klassenarbeiten, Hausaufgaben, Elternabende und Schultermine. Noten und Notizen bleiben privat.
+- **Vorräte:** „+ Vorrat“ steht oben wie auf jeder anderen Seite. Ein Tipp zeigt, was knapp ist, bald ausgeht, abläuft oder gefroren ist.
+
+### Verbessert
+
+- **Start:** Alltagshub lädt viel weniger und kleinere Dateien. Der erste Start am Handy ist mit mobilen Daten rund ein Viertel schneller, und ein erstes Bild erscheint sofort.
+- **Start:** Klappt das Laden nicht, siehst du warum und kannst es noch einmal versuchen.
+- **Vorräte:** Jeder Artikel ist eine Zeile mit Name, Ort, Haltbarkeit und Menge. Seltenes wartet hinter ⋯.
+- **Inventar:** Die Liste ist ruhiger, mit Suche und Kategorien darüber und „+ Gegenstand“ immer oben.
+- **Hauswartung:** Die Einträge stehen dicht beieinander, die Fälligkeit zuerst. Große Lücken am Handy sind weg.
+- **Projekte:** Erledigte Schritte sind durchgestrichen, und ein kleiner Stift ersetzt den breiten Knopf „Bearbeiten“ in jeder Zeile.
+- **Kalender:** Eine Aufgabe wieder freigeben wartet jetzt hinter ⋯, statt neben jeder Aufgabe zu stehen.
+- **Startseite:** Sind die Termine von heute vorbei, steht das auch so da, statt „Heute keine Termine“.
+- **Einstellungen:** Das Frühstück steht nicht mehr bei den Modulen. Du findest es im Essensplan unter ⋯.
+- **Familie:** Ein Kinderprofil hat keine eigenen Knöpfe für die Schule mehr, sondern führt zu Schule & Uni. Was du schon eingetragen hast, bleibt dort.
+
+### Behoben
+
+- **Vorräte:** „Nachkaufbedarf prüfen“ zählt abgelaufene Lebensmittel nicht mehr als Vorrat. Abgelaufene Milch steht jetzt auch dort.
+
+### Technisches
+
+- Das Paket enthält die Oberfläche als wenige gepackte Dateien. Die lesbaren Dateien bleiben als Rückfall dabei.
+- README und Anleitungen beschreiben die neue Optik, mit frischen Bildern und klaren Überschriften.
+- Aus dem Repository lässt sich eine Produkt-Website auf Deutsch und Englisch bauen (`tools/build-site.mjs`).
+- Alle neuen Texte gibt es in neun Sprachen.
+
 ## 0.91.0-beta.11
 
 Die elfte Vorabversion bringt das neue Design für alle. Wiederholungen und Integrationen sind viel leichter zu verstehen, und das Frühstück bekommt einen eigenen Platz im Essensplan.

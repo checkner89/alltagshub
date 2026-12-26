@@ -1,0 +1,41 @@
+# Puts the product website (tools/build-site.mjs) on GitHub Pages.
+# Before the first run: Settings → Pages → Source "GitHub Actions". Then start it here by hand, or set the
+# repository variable WEBSITE to "on" so that every stable release refreshes it.
+# With a domain of your own, set the variable SITE_URL, for example https://www.example.org.
+name: Website
+on:
+  workflow_dispatch:
+  release:
+    types: [released]
+concurrency:
+  group: website
+permissions:
+  contents: read
+jobs:
+  website:
+    if: github.event_name == 'workflow_dispatch' || vars.WEBSITE == 'on'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the pages
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -n "$SITE_URL" ]; then export SITE_CNAME=1; fi
+          node tools/build-site.mjs site-build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-build
+      - id: deploy
+        uses: actions/deploy-pages@v4

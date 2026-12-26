@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.11 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.12 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -590,13 +590,15 @@ Mela files are imported under **Recipes**.
 
 ### Pantry
 
-Under Shopping → Pantry, enter product, quantity, unit, storage location and optional expiry. Configure separate warning, reorder and target stock levels. Record consumption explicitly or correct the quantity. Automatic shopping list replenishment is opt-in and avoids duplicate open items with the same name. Restoring pantry data does not re-enable automation automatically. Weekly suggestions reserve each lot only once, considering the actual planned meal date; eligible lots with the earliest recorded date are used first. Cooking consumption suggestions exclude lots past their recorded date, checked again when confirming. Manual stock bookings are still available; the recorded date does not determine food safety.
+**At a glance:** **Pantry** has **+ Stock** at the top. Below it you search or tap **All**, **Low**, **Runs out soon**, **Expiring** or **Frozen**. The number beside it says how many entries there are. Each row shows name, place, best-before date and quantity. When something is low, **Add to shopping** is right below it. Consume, discard, edit and delete are behind **⋯**. **Review restocking needs** at the bottom shows how much is missing. Expired items do not count as stock there.
 
-**Combined stock:** Create separate entries for different packages, dates or locations. For replenishment, equal normalized names are grouped across locations (g/kg and ml/l are converted; pieces and packs remain separate). Past recorded dates are excluded without judging food safety. Each configured warning, reorder and target level applies to the combined stock in its own unit; do not add up thresholds. The row still shows its own lot quantity and, where different, the date-adjusted total. Opt-in automation runs after adding, editing or consuming stock, uses the largest compatible shortfall and skips conflicting list destinations. Existing open shopping items are not overwritten. A date passing alone does not trigger a scheduled purchase suggestion.
+Tap **+ Stock** and enter product, quantity, unit, storage location and optional expiry. Configure separate warning, reorder and target stock levels. Record consumption explicitly or correct the quantity. Automatic shopping list replenishment is opt-in and avoids duplicate open items with the same name. Restoring pantry data does not re-enable automation automatically. Weekly suggestions reserve each lot only once, considering the actual planned meal date; eligible lots with the earliest recorded date are used first. Cooking consumption suggestions exclude lots past their recorded date, checked again when confirming. Manual stock bookings are still available; the recorded date does not determine food safety.
+
+**Combined stock:** Create separate entries for different packages, dates or locations. For replenishment, equal normalized names are grouped across locations (g/kg and ml/l are converted; pieces and packs remain separate). Past recorded dates are excluded without judging food safety. Each configured warning, reorder and target level applies to the combined stock in its own unit; do not add up thresholds. The row shows its own quantity and, where different, how much of the total is still in date under **Usable in total**. Opt-in automation runs after adding, editing or consuming stock, uses the largest compatible shortfall and skips conflicting list destinations. Existing open shopping items are not overwritten. A date passing alone does not trigger a scheduled purchase suggestion.
 
 **How long it lasts:** Once you have recorded a few uses of an item over some time, Alltagshub works out from your own records how long the stock lasts, for example “Lasts about 12 more days”. The filter **Runs out soon** shows what is used up within a week. The restock button then suggests an amount for about four weeks. Without enough records there is no estimate.
 
-**Freezer and thaw reminders:** In the pantry editor choose **Storage type → Freezer**, enter the optional freezing date and location (e.g. drawer), then save. Filter by **Freezer** to see those lots. Select **Thaw reminder** on a nonempty lot, enter date, time and an optional note. The shared reminder records the lot and quantity at creation and remains independently editable; subsequent stock changes do not update it. It does not deduct stock or calculate a safe thawing time. Existing entries have no inferred storage type.
+**Freezer and thaw reminders:** In the pantry editor choose **Storage type → Freezer**, enter the optional freezing date and location (e.g. drawer), then save. Tap **Frozen** above the list to see those lots. Select **Thaw reminder** on a nonempty lot, enter date, time and an optional note. The shared reminder records the lot and quantity at creation and remains independently editable; subsequent stock changes do not update it. It does not deduct stock or calculate a safe thawing time. Existing entries have no inferred storage type.
 
 ![Freezer inventory – fictional fixture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pantry-freezer.png)
 
@@ -651,7 +653,7 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 
 ### Meal plan
 
-**Plan breakfast:** Do you plan breakfast too? Then give it a place of its own in the meal plan under **⋯ → Always plan breakfast**. You also find the switch in the settings for meals. It applies to the whole household and only administrators can change it. When you switch it off, everything already entered stays. For a single day, **Show breakfast & snacks** is enough.
+**Plan breakfast:** Do you plan breakfast too? Then give it a place of its own in the meal plan under **⋯ → Always plan breakfast**. It applies to the whole household and only administrators can change it. When you switch it off, everything already entered stays. For a single day, **Show breakfast & snacks** is enough.
 
 Show breakfast & snacks opens extra slots. Copy meals or drag them to another day or slot on desktop; both open a draft that must be saved explicitly. Local weekly suggestions support maximum cooking time, weekday rules, repetition limits and avoiding recently cooked recipes. Household vacation dates are skipped. Apply all suggestions saves only empty slots after confirmation; the shopping list is unchanged. Ingredient checks show the source recipe names.
 
@@ -695,7 +697,7 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 
 ## 7. Inventory and maintenance
 
-**Home → Inventory:** Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. In addition to document references you can upload files under Appliance costs and files. An https link or an HA media path (/media/…, /local/…) shows as an “Open” link; links containing access tokens are refused so they never end up in backups, and the message says so; authorized household members can see them. Search by name, brand, model, room, HA entity or spare part. In the item editor, optionally enter an HA entity ID. Maintenance created from a template inherits it. Add spare parts and consumables with stock and minimum stock; below-minimum stock is highlighted with text. Stock is maintained manually. Inventory also supports pet profiles with feeding, walk, vet, vaccination, medication and handover logs. Plan care reminders from the pet card; only existing authorized household members can access them. For individually restricted care, create a Pet profile in Family, then use its sharing settings to select existing authorized accounts. The owner can revoke access; caregivers can add care entries, edit their own entries and acknowledge tasks, but cannot change sharing or delete other authors' entries. Pet appointments and handovers in private profiles are not included in the shared family agenda. Shared inventory entries and reminders remain household-wide; do not enter restricted information there. Tag references can be searched manually, read from a QR image where the browser supports BarcodeDetector, or read from NFC on compatible browsers. Never use a tag as an access credential. Absolute sensor thresholds can be configured as at-or-above or at-or-below a numeric value, with exact sensor unit matching and calendar fallback. They rearm after the reading leaves the threshold range. Counter-linked maintenance can suggest an interval after four completions; review and save it yourself. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
+**Home → Inventory:** Tap **+ Item**. The list shows name, room, warranty and low stock one below the other, with search and categories above. Edit, add maintenance and delete are behind **⋯** at each item. Add an item with name, category, room, brand, model, serial number, purchase date and warranty date. In addition to document references you can upload files under Appliance costs and files. An https link or an HA media path (/media/…, /local/…) shows as an “Open” link; links containing access tokens are refused so they never end up in backups, and the message says so; authorized household members can see them. Search by name, brand, model, room, HA entity or spare part. In the item editor, optionally enter an HA entity ID. Maintenance created from a template inherits it. Add spare parts and consumables with stock and minimum stock; below-minimum stock is highlighted with text. Stock is maintained manually. Inventory also supports pet profiles with feeding, walk, vet, vaccination, medication and handover logs. Plan care reminders from the pet card; only existing authorized household members can access them. For individually restricted care, create a Pet profile in Family, then use its sharing settings to select existing authorized accounts. The owner can revoke access; caregivers can add care entries, edit their own entries and acknowledge tasks, but cannot change sharing or delete other authors' entries. Pet appointments and handovers in private profiles are not included in the shared family agenda. Shared inventory entries and reminders remain household-wide; do not enter restricted information there. Tag references can be searched manually, read from a QR image where the browser supports BarcodeDetector, or read from NFC on compatible browsers. Never use a tag as an access credential. Absolute sensor thresholds can be configured as at-or-above or at-or-below a numeric value, with exact sensor unit matching and calendar fallback. They rearm after the reading leaves the threshold range. Counter-linked maintenance can suggest an interval after four completions; review and save it yourself. Choose Create maintenance and a template such as filter replacement, descaling or annual maintenance, then set the first due date.
 
 ![Inventory with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-inventory.png)
 
@@ -876,16 +878,16 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 | Profile type | Purpose |
 | --- | --- |
 | Baby | Care, diapers, bottles, nursing, sleep, growth and packing lists. |
-| Child / school | Grades with subject and optional assessment, exams, homework, school events and parent meetings. |
+| Child | Appointments, routines, holiday childcare, notes and tasks. School has a page of its own, [School & uni](#school--uni). |
 | Adult / parents / relatives | Care appointments, routines, organizational notes and tasks. |
 | Shared family | Appointments and tasks shared with explicitly authorized people. |
 | Only me (private) | Personal to-dos and appointments. Cannot be shared or converted to a shared space. |
 
-**Grades:** Choose Add grade in a school profile, enter the subject, free-form grade, optional assessment and date. No automatic average or assessment is calculated. The latest 20 grades appear in the overview; older grades remain in the filterable history.
+**Earlier school entries:** Grades, tests and homework you have already entered in a child profile stay there and can still be edited. Add new ones under **School & uni**. If that area is switched off, you can still add them here in profiles that already have such entries. The latest 20 grades appear in the overview; older grades remain in the filterable history.
 
-**To-dos:** Add a task or homework item with a title and due date. The overview shows open and overdue tasks. Check off completed tasks and reopen them from history. The first 20 open tasks appear directly.
+**To-dos:** Add a task with a title and due date. The overview shows open and overdue tasks. Check off completed tasks and reopen them from history. The first 20 open tasks appear directly.
 
-**Appointments:** Add parent meetings, school events, exams, family or care appointments with date and time. The next twelve appear in the overview. Routines may repeat daily or weekly. 
+**Appointments:** Add family or care appointments with date and time. The next twelve appear in the overview. Routines may repeat daily or weekly. 
 
 **Linked HA calendars:** In the family profile, choose up to 20 calendars your HA account has permission to read. Optionally enable automatic loading when opening the profile. Events for this week and next are refreshed after five minutes while the view is open; expired events are hidden and overlaps deduplicated. Selection is stored locally per account and profile, but calendar contents are not. Other members see calendar contents only under their own calendar permissions. Use **Copy as draft** to adopt an individual event into the profile. Review the title and dates, especially for all-day events, and save deliberately: the new event is independent and is not synchronized with the original calendar. Shared profile members can then see it. No calendar entries are permanently stored without confirmation.
 
@@ -903,9 +905,11 @@ Open Home → Family & organization and choose **Add profile**. Set a name and a
 
 **Preparation task:** While editing an appointment, “Add preparation task” creates a shared task “Prepare: …” for the day before, after you confirm. The title becomes visible to the household; notes stay private. If the task already exists, no second one is created.
 
-### Timetable
+### School & uni
 
-For school, training and university: who has lessons when, what is cancelled, what to pack and what to study for the next exam. Switch on the **Timetable** under **Settings → General → Household → Modules** and open the page **Timetable** in the menu.
+Everything about school and university is on one page: timetable, homework, tests and exams with a study plan, grades and parent meetings. For school, training and university: who has lessons when, what is cancelled, what to pack and what to study for the next exam. Switch on **School & uni** under **Settings → General → Household → Modules** and open the page **School & uni** in the menu.
+
+**Entered in the family area before?** Tap **⋯ → School entries from the family area**. Regular lessons become a timetable, and upcoming tests, homework, parent meetings and school dates come along. After that the whole household sees them, so Alltagshub asks first. Grades and notes stay private, and the original stays as it is.
 
 ![Timetable of one week](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-timetable.png)
 
@@ -1811,7 +1815,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 ## Automatic school holiday status in the timetable
 
-This section is about lessons in a private family area. For the timetable everybody sees, use the page [Timetable](#timetable). It can bring the existing lessons along.
+This section is about lessons in a private family area. For the timetable everybody sees, use the page [School & uni](#school--uni). New lessons can only be added in the family area when it already has school entries and **School & uni** is switched off. It can bring the existing lessons along.
 
 1. **Settings → General → Dates & reminders → Calendar:** select a region and switch on **School breaks**. The setting applies to the whole household.
 2. **Family → authorized child profile → Timetable:** create or edit a lesson and choose “Cancel during school holidays” in the school holiday pause field. Existing lessons are off by default; holiday childcare and other activities are unchanged.

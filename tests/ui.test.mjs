@@ -541,6 +541,8 @@ test('restocking review uses reorder threshold, target and open name matches wit
   shopping:[{name:'  RICE ',quantity:'1 g',done:false},{name:'Milk',quantity:'1 l',done:true}]};
  const before=JSON.stringify(data);
  assert.deepEqual(stockReview(data).map(x=>[x.name,x.shortfall,x.onList]),[['Milk',0.9,false],['Salt',1,false],['Rice',400,true]]);
+ // Expired milk is no milk: the list says "below minimum", so the review has to agree.
+ assert.deepEqual(stockReview({...data,pantry:[{id:'m',name:'Milk',quantity:1000,stock_quantity:0,minimum:500,unit:'g'},{id:'r',name:'Rice',quantity:100,stock_quantity:900,minimum:500,unit:'g'}]}).map(x=>[x.name,x.stock,x.shortfall]),[['Milk',0,500]]);
  assert.deepEqual(stockReview({...data,access:{restricted:true}}),[]);
  assert.deepEqual(stockReview({...data,preferences:{shopping_enabled:false}}),[]);
  assert.deepEqual(stockReview({...data,shopping:undefined}),[]);

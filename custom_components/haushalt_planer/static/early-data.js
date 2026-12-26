@@ -22,7 +22,7 @@ export function earlyAnswers(conn,limit){
 }
 /** Puts files on the device without using them. Only Alltagshub's own versioned files, one after the other. */
 export async function download(files,get=globalThis.fetch){
- if(globalThis.navigator?.connection?.saveData||!files?.length||!files.every(x=>/^\/haushalt_planer_static\/[\w.-]+\.js\?v=\d[\w.-]*$/.test(x)))return false;
+ if(globalThis.navigator?.connection?.saveData||!files?.length||!files.every(x=>/^\/haushalt_planer_static\/(?:[\w.-]+\.js\?v=\d[\w.-]*|app\/panel\.js\?v=\d[\w.-]*|app\/part-[A-Z0-9]{8}\.js)$/.test(x)))return false;
  for(const file of files){const answer=await get(file,{priority:'low'});await answer.arrayBuffer();if(!answer.ok)return false}
  return true;
 }

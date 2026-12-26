@@ -111,7 +111,7 @@ export function rowMenu(p,label,buttons){
 }
 // Lists with many buttons per entry: the everyday action stays visible, the rest moves behind the dots.
 const ROWS=[
- ['.pantry-actions',['kitchen-consume','pantry-restock'],'.catalog-row strong'],
+ ['.pantry-actions',['pantry-restock'],'.catalog-row strong'],
  ['.maintenance-actions',['maintenance-complete'],'.maintenance-row strong,.catalog-row strong,h3'],
  ['.project-card-actions',['project-quick-task'],'.project-card h3']
 ];

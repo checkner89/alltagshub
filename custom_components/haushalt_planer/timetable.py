@@ -36,6 +36,8 @@ REMIND_WHEN=('always','bring','changes')
 SHOW=('times','rooms','teachers','breaks','family')
 ACTIONS=('timetable_add','timetable_edit','timetable_delete','timetable_copy','timetable_grid','timetable_subject_save','timetable_subject_delete',
          'timetable_cells','timetable_fill','timetable_import','timetable_change','timetable_change_delete','timetable_work','timetable_work_delete','timetable_work_done','timetable_steps','timetable_family')
+# What the family area calls it, and what it is called here.
+FROM_FAMILY={'exam':'exam','homework':'homework','parent_meeting':'parents','school_event':'other'}
 CHILD_ACTIONS=('timetable_change','timetable_change_delete','timetable_work','timetable_work_delete','timetable_work_done','timetable_steps')
 IDENT=re.compile(r'^[A-Za-z0-9_-]{1,64}$')
 
@@ -356,6 +358,11 @@ def times_for(found):
     return [{'id':uuid4().hex,'kind':'lesson','title':'','start':a,'end':b} for a,b in times]
 
 
+def first_grid():
+    """The usual school morning, for a plan that starts without lessons. The page offers the same times."""
+    return [{'id':uuid4().hex,'kind':'lesson','title':'','start':a,'end':b} for a,b in (('08:00','08:45'),('08:50','09:35'),('09:55','10:40'),('10:45','11:30'),('11:40','12:25'),('12:30','13:15'))]
+
+
 def in_grid(grid,x):
     slot=next((s for s in reversed(grid) if s['start']<=x['start']),grid[0]); own={} if (slot['start'],slot['end'])==(x['start'],x['end']) else {'start':x['start'],'end':x['end']}
     return {**{k:x[k] for k in ('name','room','teacher','note','type') if k in x},'week':x.get('week',-1),'day':x['day'],'slot':slot['id'],**own}
@@ -479,16 +486,22 @@ def change_timetables(data,p,now,*,user='',person='',people=(),child=False):
 
 
 def from_family(data,record,now,*,user,person,people,zone):
-    """A plan made from the lessons of one private child profile. The private entries stay as they are."""
+    """A plan made from the school entries of one private child profile: lessons that repeat, and tests, homework and
+    school dates that are still ahead. The private entries stay as they are, and notes and grades stay private."""
     lessons=[x for x in record.get('events',{}).values() if x.get('kind')=='lesson' and x.get('repeat') in ('daily','weekly','biweekly')]
-    if not lessons: raise ValueError('Dort steht noch kein regelmäßiger Unterricht.')
+    ahead=[]
+    for x in record.get('events',{}).values():
+        kind=FROM_FAMILY.get(x.get('kind'))
+        if not kind or x.get('done') or x.get('repeat') not in (None,'','none'): continue
+        begin=datetime.fromisoformat(x['start']).astimezone(zone); stop=datetime.fromisoformat(x['end']).astimezone(zone) if x.get('end') else None
+        if begin.date()>=now.date(): ahead.append((x,kind,begin,stop))
     found=[]
     for x in lessons:
         begin,stop=datetime.fromisoformat(x['start']).astimezone(zone),datetime.fromisoformat(x['end']).astimezone(zone)
         if stop.date()!=begin.date() or stop<=begin: continue
         found.append((x,begin,stop))
-    if not found: raise ValueError('Dort steht noch kein regelmäßiger Unterricht.')
-    grid=times_for([{'start':b.strftime('%H:%M'),'end':e.strftime('%H:%M')} for _,b,e in found])
+    if not found and not ahead: raise ValueError('Dort steht nichts, was hierher passt.')
+    grid=times_for([{'start':b.strftime('%H:%M'),'end':e.strftime('%H:%M')} for _,b,e in found]) if found else first_grid()
     rotation=2 if any(x['repeat']=='biweekly' for x,_,_ in found) else 1; anchor=monday(now.date()); subjects={}; cells=[]
     for x,begin,stop in found:
         name=(x.get('subject') or x.get('title') or '').strip()[:60]; start,end=begin.strftime('%H:%M'),stop.strftime('%H:%M')
@@ -496,11 +509,24 @@ def from_family(data,record,now,*,user,person,people,zone):
         subjects.setdefault(name.casefold(),{'name':name,'color':COLORS[len(subjects)%len(COLORS)]})
         week=(monday(begin.date())-anchor).days//7%2 if x['repeat']=='biweekly' else -1
         for weekday in range(5) if x['repeat']=='daily' else (begin.weekday(),): cells.append(in_grid(grid,{'name':name,'week':week,'day':weekday,'start':start,'end':end}))
+    for x,*_ in ahead:
+        name=(x.get('subject') or '').strip()[:60]
+        if name: subjects.setdefault(name.casefold(),{'name':name,'color':COLORS[len(subjects)%len(COLORS)]})
     if len(subjects)>MAX_SUBJECTS: raise ValueError('Zu viele Fächer.')
     member=record.get('person') if record.get('person') in people else ''
     pause=any(x.get('school_break_pause') for x in lessons)
-    return change_timetables(data,{'action':'timetable_add','person':member,'name':str(record.get('name',''))[:60],'start':now.date().isoformat(),'rotation':rotation,'anchor':anchor.isoformat(),
+    made=change_timetables(data,{'action':'timetable_add','person':member,'name':str(record.get('name',''))[:60],'start':now.date().isoformat(),'rotation':rotation,'anchor':anchor.isoformat(),
         'days':sorted({*range(5),*(c['day'] for c in cells)}),'pause_school':pause,'grid':grid,'subjects':list(subjects.values()),'cells':cells},now,user=user,person=person,people=people)
+    plan=find(plans(data),made); ids={x['name'].casefold():x['id'] for x in plan['subjects']}
+    for x,kind,begin,stop in sorted(ahead,key=lambda y:y[2])[:MAX_WORK]:
+        start,end=begin.strftime('%H:%M'),stop.strftime('%H:%M') if stop and stop.date()==begin.date() and stop>begin else ''
+        # Homework has a day, not a time. An entry without one starts at midnight.
+        if kind=='homework' or start=='00:00': start=end=''
+        subject=ids.get((x.get('subject') or '').strip()[:60].casefold(),''); title=(x.get('title') or '').strip()[:120]
+        if title.casefold()==(x.get('subject') or '').strip().casefold(): title=''
+        if not subject and not title and kind not in DATES[:3]: continue
+        plan['work'].append({'id':uuid4().hex,**clean_work(plan,{'kind':kind,'subject':subject,'title':title,'date':begin.date().isoformat(),'start':start,'end':end}),'done':False,'steps':[]})
+    return made
 
 
 # ---- messages --------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
-import {weightless} from './quick-rules.js?v=0.91.0-beta.11';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.11';
+import {weightless} from './quick-rules.js?v=0.91.0-beta.12';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.12';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages and the only look people see since 0.91.0-beta.11.
+// It is a layer over the existing pages and the only look people see since 0.91.0-beta.12.
 // EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
 // previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
 export const CLASSIC_FALLBACK=false;
@@ -74,7 +74,7 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  ['main .page-studio-actions button,main .page-more>summary,main .calendar-more-menu>summary,main .studio-customize','background-color:transparent;border:0;box-shadow:none'],
  // A part that opens is one row: name on the left edge, arrow on the right edge.
  [FOLD,'background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0'],
- [FOLD+'+details','border-top:1px solid var(--look-line)'],
+ [FOLD+'+details:not('+MENUS+')','border-top:1px solid var(--look-line)'],
  // The same row standing on its own is a panel.
  ['main :is('+ALONE+'):not(section:not(.experience-today,.shopping-workspace) *,.look-fold-body *,details *)','background:var(--surface);border:0;border-radius:16px;padding:4px var(--look-p);margin-block:0 var(--look-gap)'],
  [FOLD+'>summary','display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:48px;padding:8px 0;margin:0;background:none;border:0;border-radius:0;list-style:none;font-size:15px;font-weight:600;line-height:1.35;text-align:start;justify-content:flex-start'],
