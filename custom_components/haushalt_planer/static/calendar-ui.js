@@ -1,11 +1,11 @@
-import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.13';
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.13';
-import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.13';
-import {displayDate} from './design-system.js?v=0.91.0-beta.13';
-import {connectHelp} from './calendar-connect.js?v=0.91.0-beta.13';
-import {addEventButton,composeEvent,openable,renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.13';
-import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.13';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.13';
+import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.14';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.14';
+import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.14';
+import {displayDate,drawSoon} from './design-system.js?v=0.91.0-beta.14';
+import {connectHelp} from './calendar-connect.js?v=0.91.0-beta.14';
+import {addEventButton,composeEvent,openable,renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.14';
+import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.14';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.14';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -182,14 +182,14 @@ async function load(p,s){
  if(!permitted(p)||!observeCalendarConnection(s,p.platformClient)||s.busy||p.busy||p.activeDialog||!ids.length)return;
  const epoch=++s.epoch,id=key(p),week=currentWeek(p),accessEpoch=p.accessEpoch;
  const sourceKey=JSON.stringify(ids);
- const keep=s.week===week&&s.sourceKey===sourceKey&&Array.isArray(s.events);s.week=week;s.sourceKey=sourceKey;s.busy=true;s.loaded=true;if(!keep){s.events=null;s.visible=CALENDAR_PAGE_SIZE}s.failed=[];s.error=false;s.stale=keep;p.render();
+ const keep=s.week===week&&s.sourceKey===sourceKey&&Array.isArray(s.events);s.week=week;s.sourceKey=sourceKey;s.busy=true;s.loaded=true;if(!keep){s.events=null;s.visible=CALENDAR_PAGE_SIZE}s.failed=[];s.error=false;s.stale=keep;if(p.tab==='dashboard')drawSoon(p);else p.render();
  try{
   const result=await p.request('calendar_read',{calendars:ids,week});
   if(epoch!==s.epoch||id!==key(p)||p.accessEpoch!==accessEpoch||!p.isConnected||!p.platformClient.isOnline()||!permitted(p)||currentWeek(p)!==week||JSON.stringify(calendarSources(s.ids,p.platformClient.entityStates('calendar')))!==sourceKey)return;
   s.events=sortEvents(Array.isArray(result?.events)?result.events.filter(x=>ids.includes(x?.calendar)):[]).slice(0,MAX_CALENDAR_ROWS);
   s.failed=cleanSelection(result?.failed).filter(x=>ids.includes(x));s.lastSync=Date.now();s.expires=s.lastSync+CALENDAR_TTL;s.stale=false;
  }catch(error){if(epoch===s.epoch&&id===key(p)&&p.accessEpoch===accessEpoch&&permitted(p)){if(['unauthorized','session_required','forbidden','invalid_auth','not_ready'].includes(error?.code)){s.events=null;s.visible=CALENDAR_PAGE_SIZE}s.error=true;s.stale=Array.isArray(s.events);s.expires=Date.now()+CALENDAR_TTL}}
- finally{if(epoch===s.epoch){s.busy=false;if(p.isConnected&&permitted(p))p.render()}}
+ finally{if(epoch===s.epoch){s.busy=false;if(p.isConnected&&permitted(p))drawSoon(p)}}
 }
 export function matchesScope(row,scope){
  if(!scope)return true;
@@ -532,7 +532,7 @@ async function loadRegional(p,s,kind,week){
   if(result?.week!==week||result.region!==region||result.kind!==kind||!Array.isArray(result.events))throw Error('Invalid holiday response');
   request.rows=cleanRegionalRows(result.events);request.upcoming=cleanRegionalRows(result.upcoming).slice(0,3);request.expires=Date.now()+86400000;
  }catch{if(valid()){request.error=true;request.expires=Date.now()+60000}}
- finally{request.busy=false;if(valid())p.render()}
+ finally{request.busy=false;if(valid())drawSoon(p)}
 }
 function shortDate(day,locale){return new Date(day+'T12:00:00Z').toLocaleDateString(locale,{timeZone:'UTC',day:'numeric',month:'short'})}
 function lastDay(row){const d=new Date(row.end+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}

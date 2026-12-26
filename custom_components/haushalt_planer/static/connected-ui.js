@@ -1,13 +1,13 @@
 // Connected households: two Alltagshubs that share exactly what somebody released. The data has its
 // own endpoint and stays in memory here. After an outage nothing is guessed: what is not known is
 // called unknown.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.13';
-import {displayDate} from './design-system.js?v=0.91.0-beta.13';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.13';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.13';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.13';
-import {canScan,scanQR} from './qr-scan.js?v=0.91.0-beta.13';
-import {showRoom,messagesOn} from './messages-ui.js?v=0.91.0-beta.13';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.14';
+import {displayDate,drawSoon} from './design-system.js?v=0.91.0-beta.14';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.14';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.14';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.14';
+import {canScan,scanQR} from './qr-scan.js?v=0.91.0-beta.14';
+import {showRoom,messagesOn} from './messages-ui.js?v=0.91.0-beta.14';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=60000;
 export const connectedOn=p=>p.data?.preferences?.connected_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -32,7 +32,7 @@ const typing=r=>!!r.form&&r.form.kind!=='invite-open';
 function arm(p,r){clearTimeout(r.timer);r.timer=setTimeout(()=>{if(records.get(p)!==r||p.isConnected===false)return;if(p.ownerDocument.hidden)arm(p,r);else loadConnected(p,true)},TTL)}
 export function loadConnected(p,force=false){
  const r=record(p);if(!connectedOn(p)||r.pending||!readDue(p,r,TTL,force))return r.pending;
- r.pending=p.request('connected',{action:'read',...(p.token?{token:p.token}:{})}).then(x=>{if(records.get(p)!==r)return;arm(p,r);const plain=v=>v&&JSON.stringify({...v,now:'',links:v.links.map(l=>({...l,last:''}))}),before=plain(r.view),back=readDone(r);accept(r,x);if(back||plain(r.view)!==before){if(!typing(r)&&!p.activeDialog&&!p.hasActiveEditor?.())p.render();else banner(p)}else for(const l of x.links)for(const n of p.shadowRoot?.querySelectorAll('[data-link-last="'+l.id+'"]')||[])n.textContent=since(p,p.constructor.connectedWords,l.last)})
+ r.pending=p.request('connected',{action:'read',...(p.token?{token:p.token}:{})}).then(x=>{if(records.get(p)!==r)return;arm(p,r);const plain=v=>v&&JSON.stringify({...v,now:'',links:v.links.map(l=>({...l,last:''}))}),before=plain(r.view),back=readDone(r);accept(r,x);if(back||plain(r.view)!==before){if(!typing(r)&&!p.activeDialog&&!p.hasActiveEditor?.())drawSoon(p);else banner(p)}else for(const l of x.links)for(const n of p.shadowRoot?.querySelectorAll('[data-link-last="'+l.id+'"]')||[])n.textContent=since(p,p.constructor.connectedWords,l.last)})
   .catch(e=>{if(records.get(p)!==r)return;arm(p,r);if(readLost(p,r,e,()=>loadConnected(p,true),()=>{if(!typing(r)&&!p.activeDialog&&!p.hasActiveEditor?.())p.render()}))return;r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null;if(r.again){r.again=false;loadConnected(p,true)}});
  return r.pending;
 }

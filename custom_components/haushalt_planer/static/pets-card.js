@@ -1,9 +1,9 @@
 // What every view of the pets shares: names, pictures, the duties of today and the note to keep a dog on the lead.
 // The page itself is in pets-ui.js. The start page, the wall display and the child view only need this file.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.13';
-import {uploadedAvatar} from './person-photo.js?v=0.91.0-beta.13';
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.13';
-import {displayDate} from './design-system.js?v=0.91.0-beta.13';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.14';
+import {uploadedAvatar} from './person-photo.js?v=0.91.0-beta.14';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.14';
+import {displayDate} from './design-system.js?v=0.91.0-beta.14';
 
 export const SPECIES=[['dog','Hund','Dog','🐶'],['cat','Katze','Cat','🐱'],['rabbit','Kaninchen','Rabbit','🐰'],['rodent','Nager','Rodent','🐹'],['bird','Vogel','Bird','🐦'],['fish','Fisch','Fish','🐟'],['reptile','Reptil','Reptile','🦎'],['horse','Pferd','Horse','🐴'],['other','Anderes Tier','Other animal','🐾']];
 export const DUTIES=[['food','Futter','Feeding'],['walk','Gassi','Walk'],['medicine','Tablette','Pill'],['other','Sonstiges','Other']];

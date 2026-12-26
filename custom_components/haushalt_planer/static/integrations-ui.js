@@ -1,8 +1,8 @@
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.13';
-import {spritmonitorStatus} from './vehicles-ui.js?v=0.91.0-beta.13';
-import {serverStatus} from './home-server-ui.js?v=0.91.0-beta.13';
-import {aiReady} from './ai-ui.js?v=0.91.0-beta.13';
-import {chosenCalendars} from './calendar-ui.js?v=0.91.0-beta.13';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.14';
+import {spritmonitorStatus} from './vehicles-ui.js?v=0.91.0-beta.14';
+import {serverStatus} from './home-server-ui.js?v=0.91.0-beta.14';
+import {aiReady} from './ai-ui.js?v=0.91.0-beta.14';
+import {chosenCalendars} from './calendar-ui.js?v=0.91.0-beta.14';
 // The page Integrations: one row for every service, with its state at the edge. The groups themselves come from the
 // panels and keep their fields and permissions. Rows of services that are set up elsewhere lead there.
 const ICONS={

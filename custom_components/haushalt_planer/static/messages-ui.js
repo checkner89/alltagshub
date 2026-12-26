@@ -1,12 +1,12 @@
 // Messages inside the household and with connected households. The data has its own endpoint, stays
 // in memory here and is redrawn in place, so that nobody loses the sentence they are writing.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.13';
-import {displayDate} from './design-system.js?v=0.91.0-beta.13';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.13';
-import {paintAvatar} from './person-photo.js?v=0.91.0-beta.13';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineText} from './own-page.js?v=0.91.0-beta.13';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.13';
-import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.91.0-beta.13';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.14';
+import {displayDate,drawSoon} from './design-system.js?v=0.91.0-beta.14';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.14';
+import {paintAvatar} from './person-photo.js?v=0.91.0-beta.14';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineText} from './own-page.js?v=0.91.0-beta.14';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.14';
+import {MAX_SECONDS,canRecord,clock,forgetMedia,mediaNode,mediaWord,photoOf,record as recordVoice,stopVoice,voicePlayer} from './message-media.js?v=0.91.0-beta.14';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=30000,LIMIT=2000;
 const isChild=p=>p.data?.access?.role==='child';
@@ -71,7 +71,7 @@ function refresh(p,r,cards=false){
  const log=host.querySelector('.chat-log');if(log)fillLog(p,t,r,log);
  const note=host.querySelector('.chat-error');if(note){note.textContent=r.error;note.hidden=!r.error}
 }
-function redraw(p,r){const host=p.shadowRoot?.querySelector('.chat');if(!host){p.render();return}host.replaceWith(chat(p,words(p),r))}
+function redraw(p,r){const host=p.shadowRoot?.querySelector('.chat');if(!host){drawSoon(p);return}host.replaceWith(chat(p,words(p),r))}
 function badge(p){
  const n=unreadCount(p),t=words(p);
  for(const b of p.shadowRoot?.querySelectorAll('nav [data-action="messages"],.workspace-sidebar [data-action="messages"],[data-chat-open]')||[]){

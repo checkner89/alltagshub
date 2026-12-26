@@ -1,14 +1,14 @@
 // Cycle diary: calendar, daily entry, evaluation, sharing in parts and settings.
 // The data has its own endpoint and stays in memory only: never in localStorage, never in the
 // household snapshot. Every date in the future is an estimate and is shown as one.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.13';
-import {displayDate} from './design-system.js?v=0.91.0-beta.13';
-import {fuelChart,fuelTable} from './fuel-chart.js?v=0.91.0-beta.13';
-import {loadDictionary,uiLanguage} from './i18n.js?v=0.91.0-beta.13';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.13';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.13';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.13';
-import {Found,readFile,readText} from './cycle-import.js?v=0.91.0-beta.13';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.14';
+import {displayDate,drawSoon} from './design-system.js?v=0.91.0-beta.14';
+import {fuelChart,fuelTable} from './fuel-chart.js?v=0.91.0-beta.14';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.91.0-beta.14';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.14';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.14';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.14';
+import {Found,readFile,readText} from './cycle-import.js?v=0.91.0-beta.14';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=120000;
 const on=p=>p.data?.preferences?.cycle_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -46,7 +46,7 @@ function accept(p,r,x){
 }
 function load(p,force=false){
  const r=record(p);if(!on(p)||r.pending||!readDue(p,r,TTL,force))return r.pending;
- r.pending=p.request('cycle',{action:'read',...(r.key?{key:r.key}:{})}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view),back=readDone(r);accept(p,r,x);if((back||JSON.stringify(r.view)!==before)&&!r.dirty&&!r.formDirty&&!p.activeDialog)p.render()})
+ r.pending=p.request('cycle',{action:'read',...(r.key?{key:r.key}:{})}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view),back=readDone(r);accept(p,r,x);if((back||JSON.stringify(r.view)!==before)&&!r.dirty&&!r.formDirty&&!p.activeDialog)drawSoon(p)})
   .catch(e=>{if(records.get(p)!==r||readLost(p,r,e,()=>load(p,true),()=>{if(!r.dirty&&!r.formDirty&&!p.activeDialog)p.render()}))return;r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
  return r.pending;
 }

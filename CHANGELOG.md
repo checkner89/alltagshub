@@ -2,6 +2,23 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.14
+
+The fourteenth pre-release opens faster and reacts faster when you tick off tasks.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### Improved
+
+- **Start:** The start page is complete sooner. Calendar, holidays, medicine and messages are now drawn together instead of one after the other.
+- **Tasks:** The tick shows at once. The rest of the page follows a moment later, which helps on older phones and tablets.
+
+### Under the hood
+
+- **Website:** The demo also runs in a folder of any name.
+
 ## 0.91.0-beta.13
 
 The thirteenth pre-release lets you add events from Alltagshub and sends them back to your calendar, for example Apple Calendar. It also keeps Tandoor and Grocy connected.

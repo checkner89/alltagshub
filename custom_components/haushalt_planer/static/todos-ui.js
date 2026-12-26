@@ -1,10 +1,10 @@
 // Personal to-do lists, for example for work. No household tasks: they earn no points, are not
 // planned or counted and never appear on the wall display. The data has its own endpoint.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.13';
-import {displayDate} from './design-system.js?v=0.91.0-beta.13';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.13';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.13';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.13';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.14';
+import {displayDate,drawSoon} from './design-system.js?v=0.91.0-beta.14';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.14';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.14';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.14';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=60000;
 const on=p=>p.data?.preferences?.todos_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -20,7 +20,7 @@ const REPEATS=[['','Nie','Never'],['daily','Jeden Tag','Every day'],['workdays',
 function accept(p,r,x){r.view=x;r.at=Date.now();r.error='';if(r.list!=='today'&&!x.lists.some(l=>l.id===r.list))r.list='today'}
 function load(p,force=false){
  const r=record(p);if(!on(p)||r.pending||!readDue(p,r,TTL,force))return r.pending;
- r.pending=p.request('todos',{action:'read'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view),back=readDone(r);accept(p,r,x);if((back||JSON.stringify(r.view)!==before)&&!busyTyping(r)&&!p.activeDialog)p.render()})
+ r.pending=p.request('todos',{action:'read'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.view),back=readDone(r);accept(p,r,x);if((back||JSON.stringify(r.view)!==before)&&!busyTyping(r)&&!p.activeDialog)drawSoon(p)})
   .catch(e=>{if(records.get(p)!==r||readLost(p,r,e,()=>load(p,true),()=>{if(!busyTyping(r)&&!p.activeDialog)p.render()}))return;r.error=serverMessage(p,e);if(!r.view)p.render()}).finally(()=>{r.pending=null});
  return r.pending;
 }

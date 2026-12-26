@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.13';
-import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.13';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.14';
+import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.14';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -16,6 +16,20 @@ export function drawPage(root,css,html){
  else while(design.nextSibling)try{design.nextSibling.remove()}catch(e){if(e?.name!=='NotFoundError')throw e}
  const template=doc.createElement('template');template.innerHTML=html;root.append(template.content);
 }
+// After the start many answers arrive one by one: calendar, holidays, medicine, messages. Each one used to draw the
+// whole page again. They now wait a moment for each other and are drawn together. Any other redraw takes them along.
+const SOON=90,LATEST=260,arriving=new WeakMap();
+export function drawSoon(p){
+ const win=p.ownerDocument?.defaultView;if(!win?.setTimeout||!p.isConnected){p.render();return}
+ const now=Date.now(),w=arriving.get(p),since=w?.since??now;if(w)win.clearTimeout(w.timer);
+ arriving.set(p,{since,timer:win.setTimeout(()=>{arriving.delete(p);if(!p.isConnected)return;if(p.activeDialog)drawSoon(p);else p.render()},Math.max(0,Math.min(SOON,since+LATEST-now)))});
+}
+// The tick shows at once, the page around it follows a moment later. On a slow phone that is easy to feel.
+export function tickFirst(p){
+ const win=p.ownerDocument?.defaultView;if(!win?.requestAnimationFrame||p.ownerDocument.hidden||!p.isConnected){p.renderInPlace();return}
+ win.requestAnimationFrame(()=>win.setTimeout(()=>{if(p.isConnected&&!p.activeDialog)p.renderInPlace()}));
+}
+export function drawnNow(p){const w=arriving.get(p);if(w){arriving.delete(p);p.ownerDocument.defaultView.clearTimeout(w.timer)}}
 // "3 days ago" in the chosen language; the browser knows the plural forms.
 export function displayAgo(iso,today){return new Intl.RelativeTimeFormat(DATE_LOCALES[dateLanguage],{numeric:'auto'}).format(Math.min(0,Math.round((Date.parse(iso)-Date.parse(today))/86400000)),'day')}
 /** 4.3 or 4,3, whatever the language writes. */

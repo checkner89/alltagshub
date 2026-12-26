@@ -2,6 +2,23 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.14
+
+Die vierzehnte Vorabversion öffnet schneller und reagiert schneller, wenn du Aufgaben abhakst.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst auf 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Frühstückswahl verloren.
+
+### Verbessert
+
+- **Start:** Die Startseite ist früher vollständig. Kalender, Ferien, Medikamente und Nachrichten erscheinen jetzt gemeinsam statt nacheinander.
+- **Aufgaben:** Das Häkchen erscheint sofort. Der Rest der Seite folgt einen Moment später, das hilft auf älteren Handys und Tablets.
+
+### Technisches
+
+- **Website:** Die Demo läuft auch in einem Ordner mit beliebigem Namen.
+
 ## 0.91.0-beta.13
 
 Mit der dreizehnten Vorabversion legst du Termine direkt in Alltagshub an, und sie gehen zurück an euren Kalender, zum Beispiel an Apple. Außerdem bleiben Tandoor und Grocy dauerhaft verbunden.

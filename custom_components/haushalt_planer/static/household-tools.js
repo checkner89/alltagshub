@@ -1,9 +1,9 @@
-import {basketPlan} from './basket.js?v=0.91.0-beta.13';
-import {monthFirst} from './units.js?v=0.91.0-beta.13';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.91.0-beta.13';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.91.0-beta.13';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0-beta.13';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.91.0-beta.13';
+import {basketPlan} from './basket.js?v=0.91.0-beta.14';
+import {monthFirst} from './units.js?v=0.91.0-beta.14';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.91.0-beta.14';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.91.0-beta.14';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0-beta.14';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.91.0-beta.14';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');

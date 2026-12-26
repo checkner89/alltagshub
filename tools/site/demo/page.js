@@ -1,5 +1,5 @@
 // The page around the demo: starts the backend in the background, then opens the real interface with an invented household.
-const root=document.documentElement,{base,app,language}=root.dataset,de=language==='de',t=(a,b)=>de?a:b,$=id=>document.getElementById(id);
+const root=document.documentElement,{language}=root.dataset,[base,app]=[root.dataset.base,root.dataset.app].map(x=>new URL(x,location.href).href),de=language==='de',t=(a,b)=>de?a:b,$=id=>document.getElementById(id);
 // The interface remembers its view on the device. In the demo that ends with the tab.
 for(const name of ['localStorage','sessionStorage'])try{const kept=new Map();Object.defineProperty(window,name,{configurable:true,value:{getItem:k=>kept.has(String(k))?kept.get(String(k)):null,setItem:(k,v)=>{kept.set(String(k),String(v))},removeItem:k=>{kept.delete(String(k))},clear:()=>kept.clear(),key:i=>[...kept.keys()][i]??null,get length(){return kept.size}}})}catch{}
 

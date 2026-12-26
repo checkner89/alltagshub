@@ -1,15 +1,15 @@
 // Pages that the first screen does not need. Name, menu entry and switch are there from the start; the page itself
 // is fetched in a quiet moment after the start, or at once when somebody opens it. Areas nobody uses are never fetched.
-import {installOwnPage} from './own-page.js?v=0.91.0-beta.13';
-import {timetableChild,timetableOn} from './timetable-card.js?v=0.91.0-beta.13';
-import {swapChild} from './task-swap.js?v=0.91.0-beta.13';
-import {leashNote,petChild,petsOn} from './pets-card.js?v=0.91.0-beta.13';
-import {loadGroceries} from './experience-ui.js?v=0.91.0-beta.13';
+import {installOwnPage} from './own-page.js?v=0.91.0-beta.14';
+import {timetableChild,timetableOn} from './timetable-card.js?v=0.91.0-beta.14';
+import {swapChild} from './task-swap.js?v=0.91.0-beta.14';
+import {leashNote,petChild,petsOn} from './pets-card.js?v=0.91.0-beta.14';
+import {loadGroceries} from './experience-ui.js?v=0.91.0-beta.14';
 // Many browsers remember that an address failed and never ask for it again, so every new try has an address of its own.
 const LOAD={
- timetable:again=>import('./timetable-ui.js?v=0.91.0-beta.13'+again),
- pets:again=>import('./pets-ui.js?v=0.91.0-beta.13'+again),
- homeoffice:again=>import('./homeoffice-ui.js?v=0.91.0-beta.13'+again)
+ timetable:again=>import('./timetable-ui.js?v=0.91.0-beta.14'+again),
+ pets:again=>import('./pets-ui.js?v=0.91.0-beta.14'+again),
+ homeoffice:again=>import('./homeoffice-ui.js?v=0.91.0-beta.14'+again)
 };
 const QUIET=1800,installed=new WeakSet(),quiet=new WeakSet(),ready={},coming={},failed={};
 export function loadPage(id){return coming[id]??=LOAD[id](failed[id]?'&again='+failed[id]:'').then(m=>ready[id]=m.page).catch(e=>{delete coming[id];failed[id]=(failed[id]||0)+1;throw e})}

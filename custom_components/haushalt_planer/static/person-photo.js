@@ -1,6 +1,6 @@
 // Profile pictures of household members, shared by the wall display and the pages.
 // A member without a picture gets the first letter in a colour of their own.
-import {el} from './wall-widgets.js?v=0.91.0-beta.13';
+import {el} from './wall-widgets.js?v=0.91.0-beta.14';
 
 export const TONES=[['#e8efff','#3563d8'],['#fdebd8','#c2611a'],['#e3f4e8','#1f8a4c'],['#f6e3f1','#a63d8c'],['#e2f3f5','#13808c'],['#f4eedb','#8a6a12']];
 

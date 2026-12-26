@@ -1,7 +1,7 @@
-import {navIconSvg,displayDate} from './design-system.js?v=0.91.0-beta.13';
-import {calendarLocalDate} from './calendar-ui.js?v=0.91.0-beta.13';
-import {eventClock} from './wall-calendar.js?v=0.91.0-beta.13';
-import {schoolTomorrow} from './timetable-card.js?v=0.91.0-beta.13';
+import {navIconSvg,displayDate,drawSoon} from './design-system.js?v=0.91.0-beta.14';
+import {calendarLocalDate} from './calendar-ui.js?v=0.91.0-beta.14';
+import {eventClock} from './wall-calendar.js?v=0.91.0-beta.14';
+import {schoolTomorrow} from './timetable-card.js?v=0.91.0-beta.14';
 // Tomorrow at a glance: appointments, dinner, what is missing, what has to be used up and who has
 // what to do. Everything but the appointments comes from the server's household rules. Appointments
 // are read with the rights of this account and only decide here whether the evening needs a quick
@@ -53,7 +53,7 @@ async function load(p,s,key,{calendars,extra,redraw}){
 }
 const amount=(x,t)=>[x.quantity,x.unit==='piece'?t('Stk.','pcs'):x.unit==='pack'?t('Pack.','pack'):x.unit].filter(Boolean).join(' ');
 /** The card. `wall` leaves out headings and buttons that the wall display brings itself or must not offer. */
-export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=false,discreet=false,people=null,hide=null,redraw=()=>p.render()}={}){
+export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=false,discreet=false,people=null,hide=null,redraw=()=>drawSoon(p)}={}){
  const s=record(p),day=nextDay(p.data.today),key=JSON.stringify([day,p.data.revision,calendars,s.skip]);
  const box=el(p,'section',null,'tomorrow-card'+(wall?' is-wall':''));box.dataset.tomorrow='';box.setAttribute('aria-label',t('Morgen im Blick','Tomorrow at a glance'));
  if(s.key!==key||Date.now()-s.at>TTL)queueMicrotask(()=>{if(states.get(p)===s&&tomorrowAllowed(p))load(p,s,key,{calendars,extra,redraw})});

@@ -1,11 +1,11 @@
 // Medicines: today's doses, medicines taken when needed, stock and who may see what. The data has
 // its own endpoint and never enters the household snapshot, so this file keeps it only in memory.
 // Alltagshub reminds. It does not judge doses and knows no active ingredients.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.13';
-import {displayDate} from './design-system.js?v=0.91.0-beta.13';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.13';
-import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.13';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.13';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.14';
+import {displayDate,drawSoon} from './design-system.js?v=0.91.0-beta.14';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.14';
+import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.14';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.14';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=45000;
 const scopeOf=p=>JSON.stringify([p.hass?.user?.id||'',p.accessEpoch||0,p.accessSession||'']);
@@ -20,7 +20,7 @@ function accept(p,r,result){r.list=result?.medicines||[];if(result?.phones){r.ph
 // Reads quietly in the background. Something that is being typed is never interrupted.
 export function loadCare(p,force=false){
  const r=record(p);if(!careOn(p)||r.pending||!readDue(p,r,TTL,force))return r.pending;
- r.pending=p.request('care',{action:'list'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.list),back=readDone(r);accept(p,r,x);if((back||JSON.stringify(r.list)!==before)&&!r.draft&&!p.activeDialog)p.render()})
+ r.pending=p.request('care',{action:'list'}).then(x=>{if(records.get(p)!==r)return;const before=JSON.stringify(r.list),back=readDone(r);accept(p,r,x);if((back||JSON.stringify(r.list)!==before)&&!r.draft&&!p.activeDialog)drawSoon(p)})
   .catch(e=>{if(records.get(p)!==r||readLost(p,r,e,()=>loadCare(p,true),()=>{if(!r.draft&&!p.activeDialog)p.render()}))return;r.error=serverMessage(p,e);if(!r.list){r.list=[];r.failed=true;p.render()}}).finally(()=>{r.pending=null});
  return r.pending;
 }
