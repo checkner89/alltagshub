@@ -301,7 +301,8 @@ ${H}main>.look-tally>.look-tally-bar${W}{display:block!important;grid-column:1/-
 ${H}.look-tally-bar>i${W}{display:block;height:100%;border-radius:3px;background:var(--accent)}
 ${H}.my-task-filters>button${W}{flex:1 1 auto!important}
 @media(max-width:359px){${H}.my-task-filters>button${W}{flex:1 1 30%!important}
-${H}.shopping-workflow-toolbar>*${W}{flex:1 1 100%!important}
+${H}.shopping-workflow-toolbar>.experience-shopping-mode${W}{max-width:48%;white-space:normal!important;line-height:1.25!important}
+${H}.experience-shopping-source>summary${W},${H}.experience-shopping-source>summary${W} *{white-space:normal!important;overflow:visible!important;overflow-wrap:break-word;font-size:14px!important;line-height:1.25!important}
 ${H}.shopping-tools>button${W}{flex-direction:column;padding-inline:4px!important;text-align:center}
 ${H}.task-break${W}{gap:6px!important}
 ${H}.task-break>span${W}{flex:1 0 100%}
