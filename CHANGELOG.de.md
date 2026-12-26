@@ -4,7 +4,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 
 ## 0.91.0-beta.15
 
-Die fünfzehnte Vorabversion bessert beim Abhaken von Aufgaben eine Kleinigkeit nach.
+Die fünfzehnte Vorabversion bessert nach der Beschleunigung in beta.14 zwei Kleinigkeiten nach.
 
 ### Handlungsbedarf
 
@@ -13,6 +13,7 @@ Die fünfzehnte Vorabversion bessert beim Abhaken von Aufgaben eine Kleinigkeit 
 ### Behoben
 
 - **Aufgaben:** „Rückgängig“ ist wieder sofort zu sehen. In beta.14 folgte die Seite einen Moment später.
+- **Antippen:** Ein Tipp geht nicht mehr verloren, wenn sich die Seite genau in diesem Moment neu aufbaut, zum Beispiel direkt nach dem Öffnen.
 
 ### Technisches
 

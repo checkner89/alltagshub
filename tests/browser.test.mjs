@@ -6691,6 +6691,21 @@ for(const lang of ['de','en'])await test(lang+' 0.91 tasks: ticked at once, sent
  }finally{await page.close()}
 });
 
+// A redraw in the background must not take away the button under a finger, or the tap would be lost.
+for(const lang of ['de','en'])await test(lang+' 0.91 a tap is not lost while the page draws itself again',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await careHousehold(page,lang,{});await settledNavigation(page);await page.waitForTimeout(400);
+  const soon=()=>page.evaluate(async()=>{const src=[...performance.getEntriesByType('resource')].map(x=>x.name).find(x=>/\/design-system\.js\?v=/.test(x)),{drawSoon}=await import(src),p=window.panel,was=p.render;window.drawn=0;p.render=function(...a){window.drawn++;return was.apply(this,a)};drawSoon(p)});
+  const more=page.locator('.mobile-dock [data-mobile-more]'),box=await more.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();await soon();await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>window.drawn),0,'nothing moves under the finger');await page.mouse.up();
+  await page.locator('[data-mobile-area]').first().waitFor({timeout:3000});
+  // Without a finger on the screen it is drawn as usual.
+  await page.locator('[data-mobile-close]').click();await soon();await page.waitForFunction(()=>window.drawn>0,null,{timeout:3000});
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
 // A week that gets too full is said early, once, and with a way to look at it.
 for(const lang of ['de','en'])await test(lang+' 0.91 tasks: a full week is announced early',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));

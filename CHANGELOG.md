@@ -4,7 +4,7 @@ Release notes on GitHub and in the Home Assistant Marketplace come from this fil
 
 ## 0.91.0-beta.15
 
-The fifteenth pre-release makes a small correction to ticking off tasks.
+The fifteenth pre-release makes two small corrections after the speed-up in beta.14.
 
 ### Action needed
 
@@ -13,6 +13,7 @@ The fifteenth pre-release makes a small correction to ticking off tasks.
 ### Fixed
 
 - **Tasks:** "Undo" shows at once again. In beta.14 the page followed a moment later.
+- **Taps:** A tap no longer gets lost when the page draws itself again at that very moment, for example right after opening.
 
 ### Under the hood
 

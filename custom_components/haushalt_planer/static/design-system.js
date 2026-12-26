@@ -21,17 +21,27 @@ export function drawPage(root,css,html){
 const SOON=90,LATEST=260,arriving=new WeakMap();
 export function drawSoon(p){
  const win=p.ownerDocument?.defaultView;if(!win?.setTimeout||!p.isConnected){p.render();return}
- const now=Date.now(),w=arriving.get(p),since=w?.since??now;if(w)win.clearTimeout(w.timer);
- arriving.set(p,{since,timer:win.setTimeout(()=>{arriving.delete(p);if(!p.isConnected)return;if(p.activeDialog)drawSoon(p);else p.render()},Math.max(0,Math.min(SOON,since+LATEST-now)))});
+ watchPress(win);const now=Date.now(),w=arriving.get(p),since=w?.since??now;if(w)win.clearTimeout(w.timer);
+ const wait=ms=>arriving.set(p,{since,timer:win.setTimeout(()=>{if(pressed(win)){wait(40);return}arriving.delete(p);if(!p.isConnected)return;if(p.activeDialog)drawSoon(p);else p.render()},ms)});
+ wait(Math.max(0,Math.min(SOON,since+LATEST-now)));
 }
+// A tap only counts when the same button is there from touching to letting go. While a finger or the mouse is down,
+// and until its click has arrived, nothing is drawn in the background. A press that never ends holds it up for 5 seconds at most.
+const presses=new WeakMap();
+function watchPress(win){
+ if(presses.has(win)||!win.addEventListener)return;const s={down:0,until:0};presses.set(win,s);
+ win.addEventListener('pointerdown',()=>{s.down=Date.now()},{capture:true,passive:true});
+ for(const type of ['pointerup','pointercancel'])win.addEventListener(type,()=>{s.down=0;s.until=Date.now()+60},{capture:true,passive:true});
+}
+const pressed=win=>{const s=presses.get(win),now=Date.now();return !!s&&(s.down>0&&now-s.down<5000||now<s.until&&s.until-now<=60)};
 // The tick shows at once, the page around it follows a moment later. On a slow phone that is easy to feel.
 // Where nothing shows the new state yet, such as after "Undo", the page is drawn right away.
 export function tickFirst(p,{id,done}){
  const win=p.ownerDocument?.defaultView,shown=[...p.shadowRoot?.querySelectorAll('input[type=checkbox][data-toggle]')||[]].some(x=>x.dataset.toggle===String(id)&&x.checked===done);
  if(!shown||!win?.requestAnimationFrame||p.ownerDocument.hidden||!p.isConnected){p.renderInPlace();return}
- win.requestAnimationFrame(()=>win.setTimeout(()=>{if(p.isConnected&&!p.activeDialog)p.renderInPlace()}));
+ watchPress(win);const draw=()=>{if(pressed(win))win.setTimeout(draw,40);else if(p.isConnected&&!p.activeDialog)p.renderInPlace()};win.requestAnimationFrame(()=>win.setTimeout(draw));
 }
-export function drawnNow(p){const w=arriving.get(p);if(w){arriving.delete(p);p.ownerDocument.defaultView.clearTimeout(w.timer)}}
+export function drawnNow(p){const win=p.ownerDocument?.defaultView;if(win)watchPress(win);const w=arriving.get(p);if(w){arriving.delete(p);p.ownerDocument.defaultView.clearTimeout(w.timer)}}
 // "3 days ago" in the chosen language; the browser knows the plural forms.
 export function displayAgo(iso,today){return new Intl.RelativeTimeFormat(DATE_LOCALES[dateLanguage],{numeric:'auto'}).format(Math.min(0,Math.round((Date.parse(iso)-Date.parse(today))/86400000)),'day')}
 /** 4.3 or 4,3, whatever the language writes. */

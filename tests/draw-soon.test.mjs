@@ -30,3 +30,8 @@ test('undo is drawn right away, because nothing shows it yet',()=>{
  const p=panel();p.shadowRoot={querySelectorAll:()=>[{dataset:{toggle:'a'},checked:true}]};
  tickFirst(p,{id:'a',done:false});assert.equal(p.inPlace,1);
 });
+test('nothing is drawn while a finger is down, and a press that never ends only holds it up for a while',async()=>{
+ const p=panel(),on={},win=p.ownerDocument.defaultView;win.addEventListener=(type,run)=>{on[type]=run};
+ drawSoon(p);on.pointerdown();await wait(300);assert.equal(p.drawn,0);on.pointerup();await wait(20);assert.equal(p.drawn,0);await wait(180);assert.equal(p.drawn,1);
+ const real=Date.now;try{on.pointerdown();Date.now=()=>real()+6000;drawSoon(p);await wait(200);assert.equal(p.drawn,2)}finally{Date.now=real}
+});
