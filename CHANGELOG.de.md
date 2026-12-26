@@ -2,6 +2,67 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0
+
+Alltagshub bekommt ein neues, ruhigeres Design, eine Seite für Schule und Uni, Homeoffice-Tage, die beim Verteilen der Aufgaben zählen, und ein Wanddisplay, das in wenigen Schritten steht. Es öffnet schneller und hält euren Kalender, Tandoor und Grocy aktuell.
+
+### Neu
+
+- **Neues Design:** Weniger Rahmen, größere Überschriften und dieselbe Ordnung auf jeder Seite, in allen Farben, hell und dunkel. Auf der Startseite begrüßt dich ein Haus, und mit jeder erledigten Aufgabe geht ein weiteres Licht an.
+- **Schule & Uni:** Stundenplan mit wechselnden Wochen, Ausfällen und dem, was mitkommt, dazu Hausaufgaben, Klassenarbeiten und Klausuren mit Lernplan, Noten, Elternabende und freie Tage. Auch als Widget, auf dem Wanddisplay, im Kalender und auf eurem Dashboard in Home Assistant (#234).
+- **Kalender:** Termine kannst du direkt hier anlegen, ändern und löschen. Änderungen gehen zurück an Apple Kalender (iCloud), andere CalDAV-Kalender und lokale Kalender.
+- **Kalender:** Ein Termin über mehrere Tage ist ein durchgehender Balken. Zieh am Ende, um ihn zu verlängern.
+- **Homeoffice & Urlaub:** Trag feste Tage ein oder stell sie jede Woche neu ein. Du wählst, welche Aufgaben zuerst an die Person im Homeoffice gehen. Frei zu Hause und verreist sind jetzt zwei verschiedene Dinge.
+- **Krank melden:** Zweimal tippen, und deine Aufgaben gehen an die anderen.
+- **Aufgaben tauschen:** Frag jemanden, ob ihr tauscht oder ob die Person übernimmt. Der Plan ändert sich erst nach der Zusage.
+- **Kurz Zeit?** Tippe auf 15, 30 oder 60 Minuten und sieh, welche Aufgaben passen.
+- **Volle Woche:** Du erfährst früh, wenn diese oder die nächste Woche zu voll wird. Jede offene Aufgabe verrät dir, warum sie bei dir gelandet ist.
+- **Rückgängig:** Geht bei Einkaufsliste, Vorräten, Mahlzeiten und Erinnerungen und wenn du eine Aufgabe aussetzt, verschiebst oder abgibst.
+- **Abzeichen:** 18 Abzeichen mit eigenen Bildern für dich und deine Kinder.
+- **Einkaufsliste:** Sieh, was der Einkauf ungefähr kostet und wo es günstiger ist, mit den Preisen von deinen eigenen Bons.
+- **Vorräte:** Alltagshub errechnet aus deinen eigenen Einträgen, wie lange etwas reicht, und schlägt vor, wie viel du kaufst.
+- **Essensplan:** Plane auf Wunsch auch das Frühstück. Ein Kochplan sorgt dafür, dass alle Gerichte gleichzeitig fertig sind.
+- **Rezepte:** Jede Person vergibt ihre eigenen Sterne.
+- **Tandoor und Grocy:** Einmal verbinden. Neue Rezepte kommen von selbst dazu, und euer Bestand bleibt an beiden Orten aktuell.
+- **Fahrzeuge:** Finanziert, geleast oder bezahlt: Laufzeit, Rate und Kilometer an einem Ort, mit Hochrechnung und einer Liste für die Rückgabe.
+- **Haustiere:** Eure Tierarztpraxis mit Telefon, Adresse, Sprechzeiten und Notfallnummer, auch auf der Karte für die Betreuung.
+- **Diktieren:** Sprich statt zu tippen, für Einkaufsliste, Aufgaben, Mahlzeiten und Termine. Das nutzt die Spracherkennung aus Home Assistant und braucht eine sichere Adresse (https).
+- **Wanddisplay:** Wähle, wofür es da ist, und es steht. Das Tablet öffnet es mit einem QR-Code.
+- **Wanddisplay:** Neue Karten für Stundenplan, Müllabfuhr, Notiz, Countdown und Geräte. Morgens und abends andere Karten, ein dunkler Bildschirm, wenn niemand da ist, und Schutz vor dem Einbrennen.
+
+### Verbessert
+
+- **Start:** Beim ersten Start werden viel weniger und kleinere Dateien geladen, und sofort erscheint ein erstes Bild. Klappt etwas nicht, siehst du warum und kannst es erneut versuchen.
+- **Aufgaben:** Ein Haken ist sofort zu sehen, auch ohne Verbindung. Er wird später mit der Uhrzeit gesendet, zu der du getippt hast.
+- **Aufgaben:** Wiederholen geht mit einem Tipp: einmalig, täglich, wöchentlich, monatlich, jährlich oder nach dem Erledigen. Ein Satz nennt dir die nächsten Termine.
+- **Aufgaben und Kalender:** In überfälligen Zeilen hat der Name die ganze Breite. Die Knöpfe stehen geordnet daneben oder darunter, auf jeder Bildschirmgröße.
+- **Weniger Nachfragen:** Löschst du etwas aus Einkaufsliste, Vorräten oder Essensplan, wird nicht mehr nachgefragt. Dafür kannst du es zurückholen.
+- **Vorräte, Inventar und Hauswartung:** Ruhige Zeilen mit Suche und Filtern. Seltene Aktionen warten hinter ⋯.
+- **Integrationen:** Jede Verbindung hat ihre eigene Zeile mit ihrem Zustand, nach Themen sortiert.
+- **Startseite anpassen:** Alle Werkzeuge in einer Reihe, Vorlagen mit klarer Vorschau.
+- **Wetter:** Klappt auch mit Diensten, die nur stündliche Werte oder Werte für Tag und Nacht liefern.
+- **Dieses Gerät:** Vergisst der Browser deine Einstellungen für dieses Gerät, kommen sie aus deinem Konto in Home Assistant zurück.
+- **Kleine Handys:** Knöpfe und Filter brechen nicht mehr mitten im Wort um und teilen sich die Breite gleichmäßig.
+
+### Behoben
+
+- **Alle Seiten:** Nach dem Antippen erscheint kein dicker Rahmen mehr um einen Knopf. Wer mit der Tastatur bedient, sieht ihn weiterhin.
+- **Alle Seiten:** Eine Seite bleibt stehen, während du tippst und wenn sie sich aktualisiert. Ein Tipp geht in diesem Moment nicht mehr verloren.
+- **Fahrzeuge und Einkaufsliste:** Ein Bon über 100 verliert seine erste Ziffer nicht mehr.
+- **Vorräte:** „Nachkaufbedarf prüfen“ zählt Abgelaufenes nicht mehr als Bestand.
+- **Start:** Sehr alte Einträge ohne Namen verhindern das Öffnen nicht mehr.
+- **Kopfzeile und Leiste unten:** Sie rutschen nicht mehr unter die Uhr des Handys und verdecken keine Knöpfe.
+- **Tandoor und Grocy:** Eine Verbindung bleibt bestehen, wenn Home Assistant Alltagshub mitten im Abgleich neu lädt.
+
+### Technisches
+
+- **Rückweg:** 0.90.5 kann eure Daten weiterhin lesen. Speicherst du dort die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Auswahl fürs Frühstück verloren.
+- **Bisheriges Design:** Es bleibt für den Notfall im Code und wird weiter getestet.
+- **Website:** Aus dem Repository lässt sich eine Website mit einer Demo zum Durchklicken bauen.
+- Neue Tests prüfen Seiten auf Handy, Tablet und Computer, Einträge aus frühen Versionen, den Start sowie Tandoor, Grocy und CalDAV mit laufendem Home Assistant.
+- Alle neuen Texte gibt es in neun Sprachen.
+- Die einzelnen Schritte von 0.91.0-beta.1 bis beta.15 stehen darunter.
+
 ## 0.91.0-beta.15
 
 Die fünfzehnte Vorabversion räumt das Anpassen der Startseite auf dem Handy auf und bessert nach der Beschleunigung in beta.14 Kleinigkeiten nach.

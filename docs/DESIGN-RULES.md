@@ -121,7 +121,7 @@ The week header has one row for moving between weeks and one row of equal button
 
 ## Accessibility
 
-- Keyboard focus: a solid 3 px accent outline with 2 px offset on every control, never only a shadow. Search fields show it on the wrapper.
+- Keyboard focus: a solid 3 px accent outline with 2 px offset on every control, never only a shadow. Search fields show it on the wrapper. It belongs to the keyboard: `drawPage` puts `data-touch` on the panel when somebody taps or clicks and removes it with the first key that moves the focus (Tab, arrows, Enter, Escape). With `data-touch` buttons, rows and selects show no frame, because Safari draws one whenever a redraw gives the focus back. Text fields show a slim 2 px frame on their own edge instead.
 - Contrast: text, muted text and accent text reach 4.5:1 on background, surface and accent-soft in every palette, light and dark; field borders reach 3:1. `tests/theme.test.mjs` checks this.
 - Motion: with “reduce motion” switched on in the system, animations and transitions are off.
 - Calm display: with `data-effects="light"` on the panel (chosen under Device settings, or automatic on slow devices) animations, transitions and background blur are off. Never hide information behind motion or blur, and keep surfaces readable without `backdrop-filter`.
@@ -431,12 +431,13 @@ Compare prices within one shop only. Show the change as a signed percentage in t
 
 ## New look (from 0.91.0)
 
-The look everybody sees since 0.91.0-beta.11. There is no switch in the app. The previous look stays in the code for an emergency: set `CLASSIC_FALLBACK` in `look-new.js` to `true` and every browser starts in the previous look again, with the switch back in the menu. The browser tests keep it working with the stored value `alltagshub:look:v1` = `classic`. Code: `look-new.js` (switch and calm surfaces for every page), `look-pages.js` (Today, Family, Finance, page heads), `look-kids.js` (child view).
+The look everybody sees since 0.91.0. There is no switch in the app. The previous look stays in the code for an emergency: set `CLASSIC_FALLBACK` in `look-new.js` to `true` and every browser starts in the previous look again, with the switch back in the menu. The browser tests keep it working with the stored value `alltagshub:look:v1` = `classic`. Code: `look-new.js` (switch and calm surfaces for every page), `look-pages.js` (Today, Family, Finance, page heads), `look-kids.js` (child view).
 
 - `data-look="new"` on the panel carries it. Without the attribute the previous look applies. New rules are written for the new look first.
 - Parts are moved, never rebuilt. Every button keeps its handler and its permission check. A browser test compares the functions of each page in both looks.
 - One grid for every page. `--look-g` is the page edge (16 px on phones), `--look-p` the inner edge of a panel, `--look-gap` the space between panels (8 px on phones, 12 px above 740 px). Headings, fields, rows and arrows start and end on these edges and nowhere else.
 - Content sits in quiet panels on the tinted page: no frame, no shadow. On a phone they reach from edge to edge, above 740 px they have a 16 px radius. Lines appear only between rows of one panel. A box inside a panel loses its own frame. A panel without content is hidden.
+- A task row with buttons gives the name the whole line up to 600 px, the buttons follow right-aligned below it. From 601 px they stand on the first line in this order: catch up, take over, handle, three dots. Below 360 px filters share the width evenly in up to two rows and icon buttons put the symbol above the text.
 - A part that opens is one row, at least 48 px high: name on the left edge, arrow on the right edge. Icon buttons end with their symbol on the edge, not with their invisible tap area.
 - Every page has the same head: title, at most one filled main action, then the three dots at the far right, all at the height of the first title line. Arranging the page waits behind the dots. No second icon for it. A button that starts with "+" is always filled with the main colour (`.active`), on every page. The next part begins 14 px below the title.
 - Numbers of a page stand in one calm card below the title (`main>.look-tally`): number in 22px, its word in 13px below, thin lines between them. On the task page a 6px bar shows completed out of open and completed. Inside a panel, as on the shopping list, they stay one short line: bold number, muted word. When all of them are zero the line disappears, because the list below already says so.

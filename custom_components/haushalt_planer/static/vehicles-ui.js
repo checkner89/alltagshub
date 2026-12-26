@@ -1,12 +1,12 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.15';
-import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.15';
-import {mendAmounts,readPhoto} from './photo-text.js?v=0.91.0-beta.15';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.15';
-import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.91.0-beta.15';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.15';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.15';
+import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0';
+import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0';
+import {mendAmounts,readPhoto} from './photo-text.js?v=0.91.0';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0';
+import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.91.0';
+import {openSetting} from './settings-guide.js?v=0.91.0';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0';
 const TOTAL_PAID=new RegExp('(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\\s*[:=]?\\s*'+MONEY_MARK+'?\\s*(\\d{1,5}[.,]\\d{2})\\b','i');
 const MARKED_AMOUNT=new RegExp('\\b(\\d{1,5}[.,]\\d{2})\\s*'+MONEY_MARK+'(?!\\s*\\/)','i');
 const installed=new WeakSet();

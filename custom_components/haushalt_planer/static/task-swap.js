@@ -1,6 +1,6 @@
 // Asking somebody to swap or take over a task. The plan only changes once that person agrees.
-import {displayDate} from './design-system.js?v=0.91.0-beta.15';
-import {planSend} from './timetable-card.js?v=0.91.0-beta.15';
+import {displayDate} from './design-system.js?v=0.91.0';
+import {planSend} from './timetable-card.js?v=0.91.0';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const SWAP_ACTIONS=new Set(['swap-ask','swap-yes','swap-no','swap-cancel']);

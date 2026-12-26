@@ -1,6 +1,6 @@
 // Reads one QR code, and only after somebody tapped the button. The Home Assistant app brings its own
 // scanner. Other browsers use the camera when they recognise codes themselves. No picture leaves the device.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.15';
+import {el,button} from './wall-widgets.js?v=0.91.0';
 
 const windowOf=p=>p.ownerDocument.defaultView;
 const appScanner=p=>{const bus=p.hass?.auth?.external;return bus?.config?.hasBarCodeScanner&&typeof bus.fireMessage==='function'?bus:null};

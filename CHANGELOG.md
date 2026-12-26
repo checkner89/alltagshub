@@ -2,6 +2,67 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0
+
+Alltagshub gets a new, calmer look, a page for school and university, days at home that count when tasks are shared out, and a wall display you set up in a few steps. It opens faster and keeps your calendar, Tandoor and Grocy up to date.
+
+### New
+
+- **New look:** Fewer frames, larger headings and the same order on every page, in all colours, light and dark. A house greets you on the start page, and every finished task switches on another light.
+- **School & uni:** Timetable with alternating weeks, cancelled lessons and what to pack, homework, tests with a study plan, grades, parents' evenings and days off. Also as a widget, on the wall display, in the calendar and on your Home Assistant dashboard (#234).
+- **Calendar:** Add, change and delete events right here. Changes go back to Apple Calendar (iCloud), other CalDAV calendars and local calendars.
+- **Calendar:** An event over several days is one continuous bar. Pull its end to make it longer.
+- **Home office & time off:** Enter usual days or set them every week. You choose which tasks go first to whoever works from home. Time off at home and trips are two different things now.
+- **Call in sick:** Two taps, and your tasks go to the others.
+- **Swap tasks:** Ask somebody to swap or to take over. The plan only changes once they agree.
+- **Got a moment?** Tap 15, 30 or 60 minutes and see which tasks fit.
+- **Full week:** You hear early when this week or the next one gets too full. Every open task tells you why it went to you.
+- **Undo:** Works for the shopping list, the pantry, meals and reminders, and when you skip, move or hand over a task.
+- **Badges:** 18 badges with pictures of their own for you and your children.
+- **Shopping list:** See roughly what the shopping costs and where it is cheaper, with prices from your own receipts.
+- **Pantry:** Alltagshub works out from your own records how long something lasts and suggests how much to buy.
+- **Meal plan:** Plan breakfast too, if you like. A cooking plan gets every dish ready at the same time.
+- **Recipes:** Everybody gives their own stars.
+- **Tandoor and Grocy:** Connect them once. New recipes follow on their own, and your stock stays up to date in both places.
+- **Vehicles:** Financed, leased or paid: term, rate and distance in one place, with a forecast and a list for the return.
+- **Pets:** Your vet with phone, address, opening hours and emergency number, on the card for the sitter too.
+- **Dictation:** Speak instead of type for the shopping list, tasks, meals and events. It uses the speech recognition set up in Home Assistant and needs a secure address (https).
+- **Wall display:** Choose what it is for, and it is ready. The tablet opens it with a QR code.
+- **Wall display:** New cards for timetable, waste collection, note, countdown and devices. Other cards in the morning and evening, a dark screen when nobody is there and protection against burn-in.
+
+### Improved
+
+- **Start:** The first start loads far fewer and smaller files, and a first picture appears right away. If something fails, you see why and can try again.
+- **Tasks:** A tick shows at once, even without a connection. It is sent later with the time you tapped.
+- **Tasks:** Repeating is one tap: one time, daily, weekly, monthly, yearly or after completion. One sentence tells you the next dates.
+- **Tasks and calendar:** Overdue rows give the name the whole line. The buttons stand in order next to or below it, on every screen size.
+- **Fewer questions:** Deleting something from the shopping list, the pantry or the meal plan no longer asks first. You can take it back instead.
+- **Pantry, inventory and home maintenance:** Calm rows with search and filters. Rare actions wait behind ⋯.
+- **Integrations:** Every connection has its own row with its state, sorted by topic.
+- **Customize start page:** All tools in one row, templates with a clear preview.
+- **Weather:** Also works with services that only have hourly values or values for day and night.
+- **This device:** If the browser forgets your settings for this device, they come back from your account in Home Assistant.
+- **Small phones:** Buttons and filters no longer break inside a word and share the width evenly.
+
+### Fixed
+
+- **All pages:** The thick frame around a button no longer appears after a tap. Whoever uses the keyboard still sees it.
+- **All pages:** A page stays where it is while you type and when it updates itself. A tap no longer gets lost at that moment.
+- **Vehicles and shopping list:** A receipt over 100 no longer loses its first digit.
+- **Pantry:** "Review restocking needs" no longer counts expired food as stock.
+- **Start:** Very old records without a name no longer keep the app from opening.
+- **Header and bottom bar:** They no longer slide under the clock of the phone or cover buttons.
+- **Tandoor and Grocy:** A connection survives when Home Assistant reloads Alltagshub in the middle of an update.
+
+### Under the hood
+
+- **Way back:** 0.90.5 can still read your data. If you save the general settings there, time off at home, sick days and the breakfast choice are lost.
+- **Previous look:** It stays in the code for an emergency and is still tested.
+- **Website:** A product website with a demo to click through can be built from the repository.
+- New tests cover pages on phones, tablets and computers, records from early versions, the start, and Tandoor, Grocy and CalDAV with a running Home Assistant.
+- All new texts are available in nine languages.
+- The steps from 0.91.0-beta.1 to beta.15 are listed below.
+
 ## 0.91.0-beta.15
 
 The fifteenth pre-release tidies up the start page editor on phones and makes small corrections after the speed-up in beta.14.

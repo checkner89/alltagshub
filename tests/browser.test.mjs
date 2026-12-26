@@ -5862,6 +5862,30 @@ for(const lang of ['de','en'])await test(lang+' 0.89.5 price and vehicle stories
 });
 
 // The frame around the magnifier and the field is the focus ring. The field itself must not add a second one.
+for(const width of [320,390,820,1280])await test('overdue rows keep name and buttons in order '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<900,isMobile:width<900});
+ const day=new Date(fixture.today+'T12:00:00Z');day.setUTCDate(day.getUTCDate()-1);const late=day.toISOString().slice(0,10);
+ const rows=[{id:'free',task:'t',name:'Geschenke einpacken',person:'',date:late,minutes:45,done:false}];
+ await openHost077(page,'de',{data:{rows,overdue:rows,self_person:'p',people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}]}});
+ await page.evaluate(()=>{panel.tab='week';panel.render()});
+ const row=await page.evaluate(()=>{const t=[...panel.shadowRoot.querySelectorAll('main .task')].find(x=>x.querySelector('.claim-button'));const box=s=>{const r=t.querySelector(s)?.getBoundingClientRect();return r&&r.width?{l:r.left,r:r.right,t:r.top,b:r.bottom}:null};return {row:{l:t.getBoundingClientRect().left,r:t.getBoundingClientRect().right},name:box('.taskcheck'),claim:box('.claim-button'),late:box('.task-overdue>summary'),more:box('.task-options:not(.task-overdue)>summary')}});
+ assert(row.claim.r<=row.row.r+1&&row.name.r<=row.row.r+1,JSON.stringify(row));
+ if(width<=600)assert(row.name.r-row.name.l>=(row.row.r-row.row.l)*.75&&row.claim.t>=row.name.b-1,'the name has the line, buttons follow below: '+JSON.stringify(row));
+ else assert(row.more.l>=row.claim.r-1&&row.claim.t<=row.name.b,'the three dots are last: '+JSON.stringify(row));
+ if(row.late)assert(Math.abs(row.late.t-row.claim.t)<=1&&row.late.r<=row.claim.l,'both buttons on one line: '+JSON.stringify(row));
+ assert.deepEqual(page.pageErrors077,[]);await page.close();
+});
+for(const phone of [true,false])await test('the focus frame belongs to the keyboard, not to a tap '+(phone?'phone':'desktop'),async()=>{
+ const page=await browser.newPage({viewport:{width:phone?390:1280,height:844},hasTouch:phone,isMobile:phone});await openHost077(page,'de');
+ await page.evaluate(()=>{panel.tab='recipes';panel.render()});
+ const frame=sel=>page.evaluate(sel=>{panel.render();const x=[...panel.shadowRoot.querySelectorAll(sel)].find(x=>x.offsetHeight);x.focus({preventScroll:true});const c=getComputedStyle(x);return c.outlineStyle!=='none'&&parseFloat(c.outlineWidth)>0},sel);
+ if(phone)assert.equal(await frame('main .recipe-tools button,main button'),false,'nothing was pressed yet');
+ const search=page.locator('main .recipe-search-field input').first();await (phone?search.tap():search.click());await page.keyboard.type('Suppe');await page.keyboard.press('Enter');
+ assert.equal(await frame('main .page-more summary,main summary'),false,'typing is not moving');
+ await page.keyboard.press('Tab');assert.equal(await frame('main .page-more summary,main summary'),true,'keys show where they are');
+ await page.mouse.click(5,400);assert.equal(await frame('main .page-more summary,main summary'),false,'back to tapping');
+ assert.deepEqual(page.pageErrors077,[]);await page.close();
+});
 for(const scheme of ['light','dark'])await test('recipe search shows a single focus ring '+scheme,async()=>{
  const page=await browser.newPage({viewport:{width:1100,height:800},colorScheme:scheme});
  try{

@@ -31,9 +31,9 @@ def public_status(source,cfg,busy=False):
     return {'enabled':on,'busy':busy,**({'address':cfg['url'],'interval':cfg['interval'],'last_run':cfg.get('last_run',''),'last_attempt':cfg.get('last_attempt',0),'report':cfg.get('report',{}),'error':cfg.get('error',''),**({'write':cfg.get('write',False)} if source=='grocy' else {})} if on else {})}
 
 class Connections:
-    def __init__(self,hass,rt,store,config,allowed,enabled,now):
+    def __init__(self,hass,rt,store,config,allowed,enabled,now,active=lambda:True):
         self.hass=hass;self.rt=rt;self.store=store;self.config=config if isinstance(config,dict) else {}
-        self.allowed=allowed;self.enabled=enabled;self.now=now
+        self.allowed=allowed;self.enabled=enabled;self.now=now;self.active=active
         self.locks={x:asyncio.Lock() for x in INTERVALS};self.timer=None
 
     def status(self,source): return public_status(source,self.config.get(source,{}),self.locks[source].locked())
@@ -79,7 +79,8 @@ class Connections:
         if self.locks[source].locked(): return
         async with self.locks[source]:
             cfg=self.config.get(source,{})
-            if not cfg.get('token') or not self.enabled(source): return
+            # After a reload of Alltagshub a new instance looks after the connections. This one must not write any more.
+            if not cfg.get('token') or not self.active() or not self.enabled(source): return
             stamp=self.now().timestamp()
             # A little slack, because the clock tick never comes at exactly the same second.
             if not force and stamp-cfg.get('last_attempt',0)<cfg['interval']*3600-300: return
@@ -92,8 +93,9 @@ class Connections:
             except ServerError as err: result['error']=str(err)
             except TimeoutError: result['error']=MESSAGES['unreachable']
             except Exception:
+                if not self.active(): return
                 _LOGGER.exception('Alltagshub sync with %s failed',source); result['error']='Der Abgleich hat nicht geklappt. Mehr steht im Protokoll von Home Assistant.'
-            await self.save(source,result)
+            if self.active(): await self.save(source,result)
 
     def session(self):
         from homeassistant.helpers.aiohttp_client import async_get_clientsession

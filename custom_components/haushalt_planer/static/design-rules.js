@@ -65,6 +65,9 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) button:not([class]):active:not([disabled]),:host :is(main,dialog) button[class=""]:active:not([disabled]),:host :is(main,dialog) button.active:active:not([disabled]),:host :is(main,dialog) button.secondary:active:not([disabled]){transform:scale(.98)}
 :host :is(main,dialog) button:not([class])[disabled],:host :is(main,dialog) button[class=""][disabled],:host :is(main,dialog) button.active[disabled],:host :is(main,dialog) button.secondary[disabled]{opacity:.45;cursor:not-allowed}
 :host :is(main,dialog,nav,aside,header) :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px;box-shadow:none}
+/* Nobody who taps needs the frame. data-touch comes from drawPage and goes with the first key that moves the focus. */
+:host([data-touch]) :is(button,a,summary,select,[tabindex]:not(input,textarea,[data-wall-item]),input:is([type=checkbox],[type=radio],[type=range],[type=file],[type=color])):focus-visible,:host([data-touch]) .recipe-favorite-filter>input:focus-visible+span{outline:none!important}
+:host([data-touch]) :is(main,dialog) input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]):not(.recipe-search-field>input):focus-visible,:host([data-touch]) :is(main,dialog) textarea:not(._):not(.recipe-search-field>input):focus-visible{outline-width:2px!important;outline-offset:-1px!important}
 :host .recipe-search-field:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 /* The frame around icon and field shows the focus. A second ring inside it would be one too many. */
 :host main .recipe-search-field>input:not(#x#y):focus,:host main .recipe-search-field>input:not(#x#y):focus-visible{outline:none!important;box-shadow:none!important}
@@ -1492,7 +1495,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0-beta.15 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1692,7 +1695,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0-beta.15: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2414,9 +2417,6 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:360px){
  :host main .insight-row:not(#x#y){grid-template-columns:minmax(0,1fr);gap:4px}
  :host main .insight-row>small:not(#x#y),:host main .insight-row>progress:not(#x#y){grid-column:auto;grid-row:auto;text-align:start}
- :host main .task:has(>.claim-button):not(#x#y){flex-wrap:wrap}
- :host main .task:has(>.claim-button)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
- :host main .task>.claim-button:not(#x#y){margin-inline-start:32px}
  :host main .pageintro h2:not(#x#y){font-size:21px;overflow-wrap:normal}
  :host main .private-actions>button:not(#x#y){hyphens:auto;padding-inline:8px}
  :host main .calendar-filter-actions>button:not(#x#y){padding-inline:10px;overflow-wrap:normal}
@@ -2466,7 +2466,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0-beta.15: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2621,12 +2621,12 @@ export const POLISH088_CSS=String.raw`
  :host main .insight-people .insight-row:not(#x#y){grid-template-columns:minmax(0,1fr);gap:4px}
  :host main .insight-people .insight-row>small:not(#x#y),:host main .insight-people .insight-row>progress:not(#x#y){grid-column:auto;grid-row:auto;text-align:start}
 }
-/* Overdue row on phones: the text keeps the full width, the buttons follow on the right. */
+/* Rows with buttons on phones: the text keeps the full width, the buttons follow on the right. */
 @media(max-width:600px){
- :host main .task:has(>.task-overdue):not(#x#y){flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
- :host main .task:has(>.task-overdue)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
+ :host main .task:has(>.task-overdue,>.claim-button):not(#x#y){flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
+ :host main .task:has(>.task-overdue,>.claim-button)>.taskcheck:not(#x#y){flex:1 1 calc(100% - 60px)}
  :host main .task:has(>.task-overdue)>.task-overdue:not(#x#y){order:2}
- :host main .task:has(>.task-overdue)>.claim-button:not(#x#y){order:3}
+ :host main .task>.claim-button:not(#x#y){order:3}
 }
 :host main .calendar .calendar-view-toolbar .calendar-event-views>button .calendar-label-short:not(#x#y){font-size:12px!important}
 /* On the tinted card of today, events and meals stand on a plain surface. */
@@ -2984,7 +2984,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0-beta.15 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

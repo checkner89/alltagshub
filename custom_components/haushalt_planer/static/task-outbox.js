@@ -1,6 +1,6 @@
 // Ticks on tasks that count at once and reach Home Assistant a moment later, also after a break in the connection.
 // The same rules as for the shopping list: one record per change, no snapshot and no session on the device.
-import {ShoppingOutbox,outboxScope,newRequestId} from './shopping-outbox.js?v=0.91.0-beta.15';
+import {ShoppingOutbox,outboxScope,newRequestId} from './shopping-outbox.js?v=0.91.0';
 const LISTS=['rows','overdue','calendar_rows'],LIMIT=100;
 const text=(value,max)=>typeof value==='string'&&value.length<=max;
 

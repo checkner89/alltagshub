@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.15 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -961,7 +961,7 @@ A university timetable has courses instead of subjects, with the type of class, 
 
 Everything else is under **⋯ → Details, visibility and reminders**:
 
-- **What is shown:** times, rooms, teachers and breaks, each on its own. New timetables show everything. A timetable from before 0.91.0-beta.6 keeps its setting.
+- **What is shown:** times, rooms, teachers and breaks, each on its own. New timetables show everything.
 - **Calendar:** **Days off, exams and school dates in the family calendar** decides whether they are on the Calendar page.
 - **Who sees the timetable:** everybody at home or only certain people. Timetables for everybody can appear on the wall display and be provided as a calendar in Home Assistant, for example for automations. Every Home Assistant account can see that calendar.
 - **Children:** An account with the role child sees its own timetable in its view. If you allow it, the child enters cancelled lessons, homework and tests.
@@ -1155,11 +1155,11 @@ Checkboxes, labels and supporting text share a consistent spacing scale; phone a
 
 The phone dock remains visible in regular settings. Leaving with unsaved edits requires confirmation; Done closes an unchanged view. Navigation stays hidden in locked access views. AI suggestions are validated against a structured response format. If access remains denied, check the signed-in HA account, session and relevant entity permissions.
 
-**Accessibility:** Every control shows a clear outline when you use the keyboard. Text and the accent colour reach at least a 4.5:1 contrast ratio in every colour scheme, light and dark. With “reduce motion” on in your system, there are no animations.
+**Accessibility:** Every control shows a clear outline when you use the keyboard. After a tap there is none. Text and the accent colour reach at least a 4.5:1 contrast ratio in every colour scheme, light and dark. With “reduce motion” on in your system, there are no animations.
 
 ### How Alltagshub is laid out
 
-Since 0.91.0-beta.11 everybody sees the new, calmer look. There is nothing to switch on. Your colour, light and dark and your own start page stay, and your data does not change.
+Since 0.91.0 everybody sees the new, calmer look. There is nothing to switch on. Your colour, light and dark and your own start page stay, and your data does not change.
 
 - **All pages:** quiet panels with the same edges and distances, large headings, the logo with the switch for light and dark at the top and a fixed bar at the bottom. Three dots stand to the right of every title. They hold **Customize page** and everything you rarely need. The coloured **+** beside them adds something new on every page. The most important numbers stand in a card below the title. On the task page a bar there shows how far you are. Your colour, light and dark and the seasonal themes work as usual.
 - **Today:** There is a house at the top. Every finished task switches on another light. This also works when you have arranged the start page yourself. On tablets and phones held sideways you start the **Wall display** right in the greeting. On a phone held upright it is in the three-dot menu at the very top right, together with **Customize start page**.

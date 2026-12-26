@@ -1,6 +1,6 @@
 // Read-only per-user, per-profile HA calendar overlay. Calendar contents are never stored.
-import {cleanSelection,calendarSources,sortEvents,eventTime,CALENDAR_TTL,CALENDAR_PAGE_SIZE,MAX_CALENDAR_SOURCES,MAX_CALENDAR_ROWS,observeCalendarConnection,calendarRefreshDue,filterCalendarEvents} from './calendar-ui.js?v=0.91.0-beta.15';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.15';
+import {cleanSelection,calendarSources,sortEvents,eventTime,CALENDAR_TTL,CALENDAR_PAGE_SIZE,MAX_CALENDAR_SOURCES,MAX_CALENDAR_ROWS,observeCalendarConnection,calendarRefreshDue,filterCalendarEvents} from './calendar-ui.js?v=0.91.0';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0';
 const states=new WeakMap(),entityPattern=/^calendar\.[a-z0-9_]{1,200}$/;
 const dayAt=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 export function upcomingFamilyEvents(rows,today,now=Date.now()){

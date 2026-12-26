@@ -1,5 +1,5 @@
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.15';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.15';
+import {serverMessage} from './server-messages.js?v=0.91.0';
+import {openSetting} from './settings-guide.js?v=0.91.0';
 // Tandoor and Grocy on the page Integrations: connect with a look at the result first, then the state of the lasting
 // connection. The key is only kept in memory while this is open. It never comes back from the server.
 const states=new WeakMap();

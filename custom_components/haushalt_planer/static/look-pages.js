@@ -1,7 +1,7 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.15';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.15';
+import {rowMenu} from './menu-ui.js?v=0.91.0';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -300,6 +300,22 @@ ${H}main>.look-tally small${W}{font-size:13px!important;line-height:1.35!importa
 ${H}main>.look-tally>.look-tally-bar${W}{display:block!important;grid-column:1/-1;box-sizing:border-box;height:6px;margin:12px var(--look-p) 0!important;padding:0!important;border:0!important;border-radius:3px;background:var(--look-tint)!important;overflow:hidden}
 ${H}.look-tally-bar>i${W}{display:block;height:100%;border-radius:3px;background:var(--accent)}
 ${H}.my-task-filters>button${W}{flex:1 1 auto!important}
+@media(max-width:359px){${H}.my-task-filters>button${W}{flex:1 1 30%!important}
+${H}.shopping-workflow-toolbar>*${W}{flex:1 1 100%!important}
+${H}.shopping-tools>button${W}{flex-direction:column;padding-inline:4px!important;text-align:center}
+${H}.task-break${W}{gap:6px!important}
+${H}.task-break>span${W}{flex:1 0 100%}
+${H}.task-break>button${W}{flex:1 1 0;padding-inline:4px!important}
+${H}main>.look-tally small${W}{font-size:12px!important}
+${H}main .segmented>button${W}{padding-inline:8px!important}}
+@media(max-width:600px){${H}main .task>.task-overdue${W},${H}main .task>.claim-button${W}{margin-block-start:0!important}}
+${H}main .people-settings>.head${W}{padding-inline-end:0!important}
+${H}main .people-settings>.head>select${W}{flex:1 1 0!important;min-width:0}
+${H}.project-deadline-summary${W}{margin-block-start:6px!important}
+@media(min-width:601px){${H}main .task>.task-overdue${W},${H}main .task>.claim-button${W}{align-self:start!important;margin-block-start:-6px!important}
+${H}main .task>.claim-button${W}{order:1}
+${H}main .task:has(>.task-overdue,>.claim-button)>.draghandle${W}{order:2;align-self:start!important;margin-block-start:3px!important}
+${H}main .task:has(>.task-overdue,>.claim-button)>.task-options:not(.task-overdue)${W}{order:3;align-self:start!important;margin-block-start:-6px!important}}
 ${H}.experience-today${W}{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--look-gap)}
 ${H}.experience-today>*${W}{margin-block:0!important}
 ${H}.studio-preset${W}{padding:10px!important;border:0!important;border-radius:12px!important;background:var(--look-tint)!important}

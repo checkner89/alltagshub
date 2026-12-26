@@ -1,6 +1,7 @@
 import sys,pathlib;sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/'custom_components'))
 """Tandoor, Grocy and CalDAV with a running Home Assistant and small stand-ins for the other servers."""
 import json
+from copy import deepcopy
 from datetime import datetime,timedelta,timezone
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -75,6 +76,20 @@ async def test_tandoor_connection_reads_changed_recipes_only(hass,hass_ws_client
         await rt['connections'].run('tandoor',force=True);assert app.reads==reads and len(rt['data']['recipes'])==1
         await rt['connections'].run('tandoor');assert app.reads==reads
     finally: await server.close()
+
+async def test_reload_during_a_sync_keeps_the_connection(hass,hass_ws_client,ready):
+    # The old instance is still talking to Grocy while Home Assistant already runs the new one.
+    rt=ready;fake=Grocy();server=TestServer(fake.app());await server.start_server();client=await hass_ws_client(hass)
+    try:
+        await client.send_json_auto_id({'type':'haushalt_planer/import','payload':{'source':'grocy','action':'connect','url':f'http://127.0.0.1:{server.port}','token':KEY,'interval':1,'write':True,'confirmed':True}})
+        assert (await client.receive_json())['success'];await hass.async_block_till_done(wait_background_tasks=True)
+        hub=rt['connections'];before=deepcopy(hub.config);assert before['grocy']['token']==KEY
+        hass.data['haushalt_planer']={**rt}
+        await hub.run('grocy',force=True)
+        await client.send_json_auto_id({'type':'haushalt_planer/import','payload':{'source':'grocy','action':'status'}})
+        hass.data['haushalt_planer']=rt
+        assert (await client.receive_json())['result']['enabled'] is True and hub.config==before
+    finally: rt['connections'].stop();await server.close()
 
 ZONE='BEGIN:VTIMEZONE\r\nTZID:Europe/Berlin\r\nBEGIN:STANDARD\r\nDTSTART:19701025T030000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\n'
 def file(body): 

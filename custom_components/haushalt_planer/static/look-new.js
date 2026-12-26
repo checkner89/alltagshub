@@ -1,7 +1,7 @@
-import {weightless} from './quick-rules.js?v=0.91.0-beta.15';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.15';
+import {weightless} from './quick-rules.js?v=0.91.0';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages and the only look people see since 0.91.0-beta.15.
+// It is a layer over the existing pages and the only look people see since 0.91.0.
 // EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
 // previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
 export const CLASSIC_FALLBACK=false;
@@ -81,8 +81,9 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  // Buttons: one filled main action, everything else a calm tone without a frame
  [BUTTON,'border-radius:10px;box-shadow:none'],
  [BUTTON+':not(.active,.primary,.danger-button,[aria-pressed=true],[aria-current],[data-state])','border-color:transparent'],
- ['main :is(button.secondary,button:not([class]),button[class=""],.workspace-add,.localized-file-trigger,.actual-button,.cyc-step,.finance-secondary-add,.meal-slot-add,.meal-recipe-link,[aria-pressed=false],[data-recovery],.pet-card-link,.recipe-shop-button,.hp-primary,.calendar-setup-action,.settings-exit,.catalog-edit-action):not('+ROUND+')','background:var(--look-tint);border-color:transparent;border-radius:10px;box-shadow:none'],
+ ['main :is(button.secondary,button:not([class]),button[class=""],.workspace-add,.localized-file-trigger,.actual-button,.cyc-step,.finance-secondary-add,.meal-slot-add,.meal-recipe-link,[aria-pressed=false],[data-recovery],.claim-button,.pet-card-link,.recipe-shop-button,.hp-primary,.calendar-setup-action,.settings-exit,.catalog-edit-action):not('+ROUND+')','background:var(--look-tint);border-color:transparent;border-radius:10px;box-shadow:none'],
  ['main .task-overdue>summary','background:var(--look-tint);border-color:transparent;border-radius:10px;min-height:44px;padding:0 14px'],
+ ['main .task>.claim-button','background:var(--look-tint);border-color:transparent;border-radius:10px;min-height:44px;padding:0 14px;font-size:13px;font-weight:600'],
  ['main .task-overdue','margin-block-start:-6px'],
  ['.app-dialog button:not(.active,.primary,.danger-button,.dialog-danger)','border-color:transparent;border-radius:10px;background:var(--look-tint);box-shadow:none'],
  ['.app-dialog button','border-radius:10px'],

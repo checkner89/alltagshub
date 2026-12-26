@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.15';
-import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.15';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0';
+import {PREMIUM_CSS} from './premium-design.js?v=0.91.0';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -7,9 +7,25 @@ let dateLanguage='de',formatCache=null,weekdayPattern=null;
 // The same few formats are needed for every row of a page. Creating one is slow, using it is not.
 const dayFormats=new Map();
 export function dayFormat(locale,options){const key=locale+JSON.stringify(options);let format=dayFormats.get(key);if(!format)dayFormats.set(key,format=new Intl.DateTimeFormat(locale,options));return format}
+// After a redraw the focus goes back to where it was. On a phone the browser takes that for keyboard use and draws a
+// frame around the button. So the frame only shows for somebody who really moves with keys (design-rules.js).
+const inputs=new WeakMap(),MOVES=/^(Arrow|Page|Enter$|Escape$|Home$|End$| $)/;
+const typing=x=>x?.matches?.('textarea,[contenteditable=true],input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button])');
+function markTouch(root){
+ const win=root.ownerDocument?.defaultView,host=root.host;if(!win?.addEventListener||!host?.toggleAttribute)return;
+ let s=inputs.get(win);
+ if(!s){
+  s={touch:!!win.matchMedia?.('(pointer:coarse)').matches,hosts:new Set()};inputs.set(win,s);
+  const set=touch=>{if(s.touch===touch)return;s.touch=touch;for(const x of s.hosts)if(x.isConnected)x.toggleAttribute('data-touch',touch);else s.hosts.delete(x)};
+  win.addEventListener('pointerdown',()=>set(true),{capture:true,passive:true});
+  // Keys that write into a field say nothing about moving around, and the keyboard on the screen sends them as well.
+  win.addEventListener('keydown',e=>{if(e.key==='Tab'||MOVES.test(e.key)&&!typing(e.composedPath()[0]))set(false)},{capture:true,passive:true});
+ }
+ s.hosts.add(host);if(host.hasAttribute('data-touch')!==s.touch)host.toggleAttribute('data-touch',s.touch);
+}
 // The design is half a megabyte of text. It stays in place while the page below it is drawn anew.
 export function drawPage(root,css,html){
- const design=root.firstElementChild,doc=root.ownerDocument;
+ const design=root.firstElementChild,doc=root.ownerDocument;markTouch(root);
  if(!doc||!root.append){root.innerHTML='<style>'+css+'</style>'+html;return}
  if(design?.designText!==css){root.innerHTML='<style></style>';root.firstElementChild.textContent=css;root.firstElementChild.designText=css}
  // A field that loses focus on the way out may draw the page itself. Whatever that left behind goes as well.

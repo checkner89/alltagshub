@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.15 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -961,7 +961,7 @@ Ein Studienplan hat Kurse statt Fächer, mit Art der Veranstaltung, ECTS und Lin
 
 Alles Weitere steht unter **⋯ → Angaben, Sichtbarkeit und Erinnerungen**:
 
-- **Was zu sehen ist:** Uhrzeiten, Räume, Lehrkräfte und Pausen einzeln. In neuen Plänen ist alles an. Ein Plan, den es vor 0.91.0-beta.6 schon gab, behält seine Einstellung.
+- **Was zu sehen ist:** Uhrzeiten, Räume, Lehrkräfte und Pausen einzeln. In neuen Plänen ist alles an.
 - **Kalender:** Mit **Freie Tage, Prüfungen und Schultermine im Familienkalender** bestimmst du, ob sie auf der Seite Kalender stehen.
 - **Wer den Plan sieht:** alle im Haushalt oder nur bestimmte Personen. Pläne für alle können am Wanddisplay erscheinen und als Kalender in Home Assistant stehen, zum Beispiel für Automationen. Diesen Kalender sehen alle Konten in Home Assistant.
 - **Kinder:** Ein Konto mit der Rolle Kind sieht den eigenen Plan in seiner Ansicht. Wenn du es erlaubst, trägt es Ausfälle, Hausaufgaben und Arbeiten selbst ein.
@@ -1155,11 +1155,11 @@ Checkboxen, Beschriftungen und Hilfetexte folgen einem gemeinsamen Abstands­ras
 
 In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar. Beim Verlassen mit ungespeicherten Änderungen erscheint eine Rückfrage; „Fertig“ schließt eine unveränderte Ansicht. Bei gesperrtem Zugriff bleibt die Navigation ausgeblendet. KI-Vorschläge werden anhand eines strukturierten Antwortformats geprüft. Bei weiterhin verweigertem Zugriff das angemeldete HA-Konto, die Sitzung und gegebenenfalls Entitätsrechte prüfen.
 
-**Barrierefreiheit:** Jedes Bedienelement zeigt beim Arbeiten mit der Tastatur einen deutlichen Rahmen. Texte und Akzentfarbe erreichen in allen Farbschemata, hell und dunkel, mindestens das Kontrastverhältnis 4,5:1. Ist „Bewegung reduzieren“ im System aktiv, laufen keine Animationen.
+**Barrierefreiheit:** Jedes Bedienelement zeigt beim Arbeiten mit der Tastatur einen deutlichen Rahmen. Nach dem Antippen erscheint keiner. Texte und Akzentfarbe erreichen in allen Farbschemata, hell und dunkel, mindestens das Kontrastverhältnis 4,5:1. Ist „Bewegung reduzieren“ im System aktiv, laufen keine Animationen.
 
 ### So ist Alltagshub aufgebaut
 
-Seit 0.91.0-beta.11 sehen alle das neue, ruhigere Design. Umschalten musst du dafür nichts. Deine Farbe, Hell und Dunkel und deine Anordnung der Startseite bleiben, und an euren Daten ändert sich nichts.
+Seit 0.91.0 sehen alle das neue, ruhigere Design. Umschalten musst du dafür nichts. Deine Farbe, Hell und Dunkel und deine Anordnung der Startseite bleiben, und an euren Daten ändert sich nichts.
 
 - **Alle Seiten:** ruhige Flächen mit denselben Kanten und Abständen, große Überschriften, oben das Logo mit dem Knopf für Hell und Dunkel und unten eine feste Leiste. Neben jedem Titel stehen rechts die drei Punkte. Dort findest du **Seite anpassen** und alles Seltene. Etwas Neues legst du überall mit dem farbigen **+** daneben an. Die wichtigsten Zahlen stehen in einer Karte unter dem Titel. Bei den Aufgaben zeigt dort ein Balken, wie weit du bist. Deine Farbe, Hell und Dunkel und die saisonalen Designs gelten wie gewohnt.
 - **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an. Das gilt auch, wenn du die Startseite selbst angeordnet hast. Den **Wandmodus** startest du auf Tablets und quer gehaltenen Handys direkt in der Begrüßung. Auf einem Handy im Hochformat steht er mit **Startseite anpassen** im Drei-Punkte-Menü ganz oben rechts.
