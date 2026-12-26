@@ -6754,8 +6754,8 @@ for(const lang of ['de','en'])await test(lang+' 0.91 shopping: what the list cos
   await plan.locator('details').last().locator('summary').click();assert.match(await plan.locator('details').last().innerText(),new RegExp(names[2]));
   for(const width of [320,820,390]){await page.setViewportSize({width,height:844});const box=await page.locator('.hp-dialog').evaluate(n=>[n.scrollWidth-n.clientWidth,...[...n.querySelectorAll('.basket-plan summary')].map(x=>x.getBoundingClientRect().height)]);assert.ok(box[0]<=1&&box.slice(1).every(h=>h>=43.5),JSON.stringify(box))}
   await page.setViewportSize({width:430,height:900});await shoot(page,lang+'-shopping-compare');
-  // Without any price nothing is claimed.
-  await page.locator('.hp-dialog').getByRole('button',{name:tr('Schließen','Close')}).click();await page.evaluate(()=>{const p=window.panel;p.data={...p.data,shopping_prices:{}};p.render()});assert.equal(await line.isVisible(),false);
+  // Without any price nothing is claimed. The server forgets them too, or a refresh in the background would bring them back.
+  await page.locator('.hp-dialog').getByRole('button',{name:tr('Schließen','Close')}).click();await page.evaluate(()=>{const p=window.panel;window.careData.shopping_prices={};p.data={...p.data,shopping_prices:{}};p.render()});assert.equal(await line.isVisible(),false);
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
