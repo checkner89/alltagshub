@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.9 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.10 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -1613,6 +1613,8 @@ Settings → General → Data & security → Backup & restore: choose scope and 
 | Problem | Solution |
 | --- | --- |
 | Old interface after update | Restart HA, reload the view, compare backend/frontend versions in diagnostics. |
+| "Alltagshub is still starting" | Home Assistant is still loading. The page opens by itself after a moment. |
+| "Alltagshub cannot open right now" | Your data is safe. Tap **Try again** or restart Home Assistant. Administrators find the reason under **Open logs**, and **Technical reason** shows the short text for a bug report. |
 | Missing module | Check enabled modules and role permissions. |
 | Empty calendar | Check read permission, availability, selected week and calendar source; load events. |
 | Tablet does not stay awake | Enable tablet/kiosk mode; check browser support and tab visibility. |

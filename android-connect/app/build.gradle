@@ -8,7 +8,7 @@ android {
         targetSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         versionCode 9100
-        versionName '0.91.0-beta.9-connect-beta'
+        versionName '0.91.0-beta.10-connect-beta'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

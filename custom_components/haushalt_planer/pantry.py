@@ -89,12 +89,16 @@ FORECAST_DAYS=120
 def daily_use(data,today):
     """Consumption per day in base units, from booked consumption only. Three days of use over two weeks are the least to go by."""
     since=(today-timedelta(days=FORECAST_DAYS)).isoformat(); used={}
+    # Bookings of earlier versions may lack the name. Then the item they belong to knows it.
+    names={row.get('id'):row.get('name') for row in data.get('pantry',[])}
     for row in data.get('pantry_history',[]):
         unit=ARCHIVE_UNITS.get(row.get('unit'))
-        if row.get('kind')!='consume' or not unit or not since<=row.get('date','')<=today.isoformat(): continue
-        delta=Decimal(str(row['before']))-Decimal(str(row['after']))
+        name=row.get('name') or names.get(row.get('stock_id'))
+        if row.get('kind')!='consume' or not unit or not name or not since<=(row.get('date') or '')<=today.isoformat(): continue
+        try: delta=Decimal(str(row['before']))-Decimal(str(row['after']))
+        except (KeyError,ArithmeticError): continue
         if delta<=0: continue
-        days=used.setdefault((ingredient_key(row['name']),unit[0]),{}); days[row['date']]=days.get(row['date'],Decimal(0))+delta*unit[1]
+        days=used.setdefault((ingredient_key(name),unit[0]),{}); days[row['date']]=days.get(row['date'],Decimal(0))+delta*unit[1]
     result={}
     for key,days in used.items():
         first=min(days); span=(today-date.fromisoformat(first)).days

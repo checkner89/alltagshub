@@ -1,7 +1,7 @@
 // Small building blocks for a page with forms of its own: rows, sections and fields that write into one draft and
 // never redraw while somebody types. The look comes from the care-* rules in design-rules.js.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.9';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.9';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.10';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.10';
 
 export const label=(node,text)=>{node.setAttribute('aria-label',text);return node};
 export const icon=(b,name)=>{b.dataset.menuIcon=name;return b};

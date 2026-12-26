@@ -1,8 +1,8 @@
 // Small helpers on the task pages: something that fits into a short break, why a task is with somebody,
 // how long a task really takes, and calling in sick. Plain functions, panel_de.js puts the markup in place.
-import {displayDate} from './design-system.js?v=0.91.0-beta.9';
-import {timeOff} from './homeoffice-days.js?v=0.91.0-beta.9';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.9';
+import {displayDate} from './design-system.js?v=0.91.0-beta.10';
+import {timeOff} from './homeoffice-days.js?v=0.91.0-beta.10';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.10';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const BREAKS=[15,30,60];

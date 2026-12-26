@@ -2,6 +2,35 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.10
+
+The tenth pre-release repairs the start. In 0.91.0-beta.9 Alltagshub stayed closed in homes that have used the pantry for a long time.
+
+### Action needed
+
+- **If Alltagshub shows "Unknown error":** Install this version and restart Home Assistant. Nothing is lost, your data was only not shown.
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home and sick days, as with the last pre-releases.
+
+### Improved
+
+- **Start:** If Alltagshub cannot open, the page says so in plain words, offers a button and tries again on its own.
+- **Start:** If a single part fails, for example a price or a suggestion, everything else still opens.
+- **Reminders:** If one kind of reminder fails, all the others still arrive.
+- **Vehicles:** Four and more vehicles stay in one row on the phone that you can swipe.
+
+### Fixed
+
+- **Start:** Old pantry records without a name no longer keep the whole app closed.
+- **Old records:** Receipts, vehicles and tasks from early versions no longer cause errors when a detail is missing.
+- **Menu:** The switch for the new design no longer shows a huge icon while nothing is loaded.
+- **Working from home:** The row of a person no longer breaks apart on wide screens.
+
+### Under the hood
+
+- New tests open the app with records from earlier versions, so that this cannot happen again unnoticed.
+- Every field of the stored data was removed once in a test run and compared with 0.90.5.
+- All new texts are available in nine languages.
+
 ## 0.91.0-beta.9
 
 The ninth pre-release helps you share the work: swap tasks, see full weeks early, compare shops and get every dish ready at the same time.

@@ -228,7 +228,7 @@ def schedule(item):
 def known_odometer(data,vehicle_id):
     values=[f['odometer'] for f in fuelings(data) if f['vehicle']==vehicle_id]
     vehicle=next((v for v in vehicles(data) if v['id']==vehicle_id),{})
-    values+=[r['odometer'] for r in vehicle.get('readings',[])]
+    values+=[r['odometer'] for r in vehicle.get('readings') or []]
     values+=[x for x in (vehicle.get('start_odometer'),vehicle.get('reported_odometer')) if isinstance(x,int)]
     return max(values) if values else None
 

@@ -41,6 +41,7 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - On a phone, two or more buttons of one `.care-footer` share the full width of the row. What does not fit moves to a full line of its own, so no button stands alone at the edge.
 - An action that ends something the card is about, such as **Withdraw** for an invitation, sits in the title line (`.link-top`) and not next to Copy, Share or Save. In a footer, a danger button is the last one and stands apart on the right.
 - A missing connection is not an error of the person. A refresh that nobody asked for repeats itself and stays silent for eight seconds. After that a calm note (`.offline-note`) says that this is the last known state. Red is only for something the person tapped that was not sent.
+- When nothing could be loaded at all, `start-state.js` shows one card (`.start-problem`): what happened, that the data is safe, one filled button and, for administrators, the way to the logs. "Unknown error" never appears as a headline. The page tries again every 15 seconds. All styles belong to this state too, so check it in both designs.
 
 ## Everyday views and configuration
 

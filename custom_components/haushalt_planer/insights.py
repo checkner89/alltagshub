@@ -37,7 +37,7 @@ def duration_hints(data,today):
         result.append({'task':t['id'],'name':t['name'],'minutes':planned,'usual':usual,'times':len(rows)})
     return sorted(result,key=lambda x:(-abs(x['usual']-x['minutes']),x['name']))
 
-def _week_minutes(rows,person): return sum(r.get('minutes',0) for r in rows if r.get('person')==person and not r.get('skipped') and r.get('assignment_kind')!='device')
+def _week_minutes(rows,person): return sum(r.get('minutes') or 0 for r in rows if r.get('person')==person and not r.get('skipped') and r.get('assignment_kind')!='device')
 
 def heavy_weeks(data,today,preview):
     """Whose week gets too full, seen early enough to change something: this week and the next one.

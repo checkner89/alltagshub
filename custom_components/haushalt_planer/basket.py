@@ -12,7 +12,7 @@ def offers(data, measure):
     for store in data.get('shopping_stores', []): lists.setdefault(store.get('list_id', ''), []).append(store['id'])
     for prod in data.get('shopping_products', []):
         size = measure(prod.get('quantity')); price = prod.get('price_cents')
-        if not price or not size: continue
+        if not price or not size or not prod.get('name'): continue
         known = found[ingredient_key(prod['name']), size[0]]
         for store in ['', *(lists.get(prod['list_id'], []) if prod.get('list_id') else [])]:
             old = known.get(store)
@@ -20,7 +20,8 @@ def offers(data, measure):
     names = {x['id'] for x in data.get('shopping_stores', [])}
     for spend in data.get('shopping_spend', []):
         for line in spend.get('lines', []):
-            if line['cents'] <= 0 or line['quantity'] <= 0: continue
+            # Receipts of earlier versions may lack a part. Then they simply do not count.
+            if not line.get('name') or not (line.get('cents') or 0) > 0 or not (line.get('quantity') or 0) > 0 or line.get('unit') not in ARCHIVE_UNITS: continue
             unit, factor = ARCHIVE_UNITS[line['unit']]
             for store in {'', spend.get('store') if spend.get('store') in names else ''}:
                 known = found[ingredient_key(line['name']), unit]; old = known.get(store)
@@ -38,7 +39,7 @@ def pack_sizes(data, measure):
     out = {}
     for prod in data.get('shopping_products', []):
         size = measure(prod.get('quantity')) if prod.get('quantity') else None
-        if size and size[0] in ('g', 'ml'): out.setdefault((ingredient_key(prod['name']), size[0]), size[1])
+        if size and size[0] in ('g', 'ml') and prod.get('name'): out.setdefault((ingredient_key(prod['name']), size[0]), size[1])
     return out
 
 

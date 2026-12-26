@@ -1,12 +1,12 @@
-import {setCurrency,currencyFor} from './money.js?v=0.91.0-beta.9';
-import {setUnits,unitsFor} from './units.js?v=0.91.0-beta.9';
-import {measureViewport} from './mobile-ui.js?v=0.91.0-beta.9';
-import {wallStands,redrawWall} from './wall-ui.js?v=0.91.0-beta.9';
-import {holdScroll,resetScroll} from './page-studio.js?v=0.91.0-beta.9';
-import {holdForm,holdFocus} from './form-place.js?v=0.91.0-beta.9';
-import {keepRows} from './shopping-tick.js?v=0.91.0-beta.9';
-import {scrollHints} from './scroll-hint.js?v=0.91.0-beta.9';
-import {noteRedraw} from './device-ui.js?v=0.91.0-beta.9';
+import {setCurrency,currencyFor} from './money.js?v=0.91.0-beta.10';
+import {setUnits,unitsFor} from './units.js?v=0.91.0-beta.10';
+import {measureViewport} from './mobile-ui.js?v=0.91.0-beta.10';
+import {wallStands,redrawWall} from './wall-ui.js?v=0.91.0-beta.10';
+import {holdScroll,resetScroll} from './page-studio.js?v=0.91.0-beta.10';
+import {holdForm,holdFocus} from './form-place.js?v=0.91.0-beta.10';
+import {keepRows} from './shopping-tick.js?v=0.91.0-beta.10';
+import {scrollHints} from './scroll-hint.js?v=0.91.0-beta.10';
+import {noteRedraw} from './device-ui.js?v=0.91.0-beta.10';
 // Installed last, so it surrounds every other render step. It keeps one redraw cheap:
 // sizes are measured once before anything changes, and a standing wall display is drawn on its own.
 // Full redraws are timed on this device only, at most once every ten seconds, for the automatic calm mode.

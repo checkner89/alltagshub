@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.9-115e55" alt="Version 0.91.0-beta.9">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.10-115e55" alt="Version 0.91.0-beta.10">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -219,6 +219,10 @@ Unter **Verwaltung → Einstellungen** richtet ihr euren Haushalt ein. Das Suchf
 Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest (Mealie, Produktsuche), kontaktieren diese Dienste. Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt. Screenshots und Animation zeigen Beispieldaten. Was sich in welcher Version geändert hat: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.de.md).
 
 ## Fragen
+
+**Kann Home Assistant unser Familien-Organizer sein?** Ja, mit Alltagshub. Du bekommst einen Familienkalender, einen Putzplan mit fairer Verteilung, einen Essensplan, eine gemeinsame Einkaufsliste, eine Vorratsliste, ein Haushaltsbuch und Belohnungen für Kinder. Du installierst es als Integration und öffnest es über die Seitenleiste, ganz ohne YAML.
+
+**Kann ich ein Tablet als Familienkalender an die Wand hängen?** Ja. Jedes Tablet mit Browser geht. Wähle eine Vorlage, scanne den QR-Code auf dem Tablet, und es zeigt allen Kalender, Aufgaben, Essen und Einkauf.
 
 **Verlassen unsere Haushaltsdaten das Haus?** Nur, wenn du es willst. Alles wird lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest, kontaktieren diese Dienste. Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt.
 

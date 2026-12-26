@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.9 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.10 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -1613,6 +1613,8 @@ Einstellungen → Allgemein → Daten & Sicherheit → Datensicherung: passenden
 | Problem | Lösung |
 | --- | --- |
 | Nach Update alte Oberfläche | HA neu starten, Ansicht neu laden, Backend-/Frontend-Version in Diagnose vergleichen. |
+| „Alltagshub startet noch“ | Home Assistant lädt noch. Die Seite öffnet sich nach einem Moment von allein. |
+| „Alltagshub lässt sich gerade nicht öffnen“ | Eure Daten sind sicher gespeichert. Tippe auf **Erneut versuchen** oder starte Home Assistant neu. Administratoren finden den Grund unter **Protokolle öffnen**, und unter **Technischer Grund** steht der kurze Text für eine Fehlermeldung. |
 | Modul fehlt | Aktivierung und Rollenfreigaben prüfen. |
 | Kalender leer | Leseberechtigung, Verfügbarkeit, ausgewählte Woche und Kalenderquelle kontrollieren; Termine laden. |
 | Tablet bleibt nicht wach | Tablet-/Kiosk-Modus aktivieren, Browserunterstützung und sichtbaren Tab prüfen. |

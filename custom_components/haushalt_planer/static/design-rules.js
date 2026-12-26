@@ -1403,7 +1403,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0-beta.9 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0-beta.10 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1556,7 +1556,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0-beta.9: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0-beta.10: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2320,7 +2320,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0-beta.9: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0-beta.10: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2428,6 +2428,8 @@ export const POLISH088_CSS=String.raw`
 :host .r5-settings-choices>button[aria-pressed=true]:not(#x#y#z#w)::after{content:'';flex:none;width:6px;height:11px;margin:-3px 4px 0 0;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 :host main .settings-category:not(#x#y){font-size:var(--fs-label,13px);font-weight:600;letter-spacing:normal;text-transform:none;color:var(--muted)}
 :host main .vehicles-view>.vehicle-switch:not(#x#y){margin:0}
+/* Four and more vehicles stay in one row that can be swiped, instead of a lonely name in a second row. */
+@media(max-width:600px){:host main .vehicles-view>.vehicle-switch:not(#x#y):has(>:nth-child(4)){flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}:host main .vehicles-view>.vehicle-switch:not(#x#y):has(>:nth-child(4))>button:not(#x#y#z){flex:0 0 auto}}
 /* Folded rows of a page share one type size, weight and distance to the arrow. */
 :host main>.points-help:not(#x#y#z),:host main>.progress-detail:not(#x#y#z),:host main>.experience-disclosure:not(#x#y#z){padding-block:0;padding-inline:16px}
 :host main>.points-help[open]:not(#x#y#z),:host main>.progress-detail[open]:not(#x#y#z),:host main>.experience-disclosure[open]:not(#x#y#z){padding-bottom:16px}
@@ -2836,7 +2838,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0-beta.9 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0-beta.10 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -2860,6 +2862,16 @@ ${REWARD089_CSS}
 @media(hover:hover){:host header>button[data-action=menu]:not(#x#y):hover,:host header .header-more>summary:not(#x#y):hover,:host header .workspace-header-theme:not(#x#y):hover{background:var(--tonal)}}
 :host header .header-more[open]>summary:not(#x#y){background:var(--tonal)}
 ${CARE_CSS}
+/* Nothing could be loaded: one calm card with the way on. */
+:host main .start-problem:not(#x#y){display:grid;gap:12px;max-width:560px;margin:24px auto;padding:20px}
+:host main .start-problem>h2:not(#x#y),:host main .start-problem>p:not(#x#y){margin:0}
+:host main .start-problem-actions:not(#x#y){display:flex;flex-wrap:wrap;gap:8px}
+:host main .start-problem-actions>button:not(#x#y),:host main .start-problem-actions>a:not(#x#y){display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0}
+:host main .start-problem-actions>button:not(#x#y#z#w){background:var(--accent)!important;border:1px solid transparent!important;color:var(--onaccent,#fff)!important}
+:host main .start-problem-actions>a:not(#x#y#z#w){padding:8px 16px;border:1px solid var(--btn-line);border-radius:12px;color:var(--ink);font-weight:600;text-decoration:none}
+:host main .start-problem details:not(#x#y){margin:0;padding:0;border:0;background:none}
+:host main .start-problem details>summary:not(#x#y){display:flex;align-items:center;min-height:44px;color:var(--muted);font-size:14px;cursor:pointer}
+:host main .start-problem details>p:not(#x#y){margin:0;font-size:14px;overflow-wrap:anywhere}
 /* Cycle diary. Colour is never the only sign: a filled day, a dashed day and a line below mean different things. */
 :host main .cyc-columns{display:grid;gap:16px;align-items:start;min-width:0}
 :host main .cyc-column{display:grid;gap:16px;min-width:0}
@@ -3267,7 +3279,7 @@ export const ROOM_CSS=String.raw`
 :host main .ho-tasks>li{padding:6px 12px;border-radius:999px;background:var(--tonal,var(--soft));font-size:14px;overflow-wrap:anywhere}
 :host main .ho-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));column-gap:24px}
 :host main .ho-choices>.checkline:not(#x#y){display:flex;align-items:center;gap:12px;min-height:56px;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
-@media(min-width:760px){:host main .ho-person{grid-template-columns:minmax(200px,1fr) minmax(0,420px);align-items:center;gap:16px}:host main .ho-who{flex-wrap:wrap}:host main .ho-who>.ho-undo:not(#x#y#z){margin-inline-start:44px;padding-inline:0}}
+@media(min-width:760px){:host main .ho-person{grid-template-columns:minmax(200px,1fr) minmax(0,420px);align-items:center;gap:16px}:host main .ho-who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}:host main .ho-who>.ho-undo:not(#x#y#z){grid-column:2;justify-self:start;margin-inline-start:0;border:0;background:transparent;padding-inline:0}}
 /* Timetable: the colour belongs to the subject and is always joined by its name. Tables scroll inside their card, never the page. */
 :host [data-color]{--tt:#6b7280}
 :host [data-color=sage]{--tt:#2f7d6b}:host [data-color=ocean]{--tt:#2f6fb3}:host [data-color=sky]{--tt:#3fa0c8}:host [data-color=violet]{--tt:#7a5cc0}:host [data-color=rose]{--tt:#cc5c92}:host [data-color=red]{--tt:#c4493d}:host [data-color=orange]{--tt:#d9772b}:host [data-color=amber]{--tt:#c9a01e}:host [data-color=lime]{--tt:#7fa32c}:host [data-color=teal]{--tt:#1f9494}:host [data-color=brown]{--tt:#8a6242}
@@ -3277,7 +3289,8 @@ export const ROOM_CSS=String.raw`
 :host main .timetable-view .tt-week{gap:12px;min-width:0}
 :host main .tt-bar{display:flex;align-items:center;gap:8px;min-width:0}
 :host main .tt-week>.tt-bar{position:sticky;top:calc(var(--page-top,60px) + 4px);z-index:2;margin:-4px 0;padding:4px 0;background:var(--surface)}
-:host main .tt-bar>.tt-today:not(#x#y){flex:none;min-height:44px;margin:0;padding:0 12px}
+:host main .tt-bar>.tt-today:not(#x#y){flex:none;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:999px;background:var(--tonal,var(--soft));font-weight:600}
+:host([data-look=new]) main .tt-bar>.tt-today:not(#x#y){border-radius:12px}
 @media(max-width:380px){:host main .tt-week>.tt-bar{gap:4px}:host main .tt-week>.tt-bar>.tt-step:not(#x#y#z){width:44px;min-width:44px;height:44px;min-height:44px}:host main .tt-week>.tt-bar>.tt-today:not(#x#y#z){padding:0 6px;font-size:14px}:host main .tt-week .tt-title h2:not(#x#y#z){font-size:15px}}
 :host main .tt-title{flex:1 1 auto;min-width:0;text-align:center}
 :host main .tt-title h2:not(#x#y){margin:0;font-size:var(--fs-title,18px);line-height:1.3;overflow-wrap:anywhere}

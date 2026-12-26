@@ -1,6 +1,6 @@
 // The child view in the new look: one drawn scene, one task that counts right now, the rest below it.
-import {KIDS_THEMES} from './kids-themes.js?v=0.91.0-beta.9';
-import {litWindows} from './look-pages.js?v=0.91.0-beta.9';
+import {KIDS_THEMES} from './kids-themes.js?v=0.91.0-beta.10';
+import {litWindows} from './look-pages.js?v=0.91.0-beta.10';
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 // Sky, far hill, near ground, tree and house of each design.
 const SCENE={

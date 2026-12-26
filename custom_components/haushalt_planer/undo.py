@@ -29,8 +29,8 @@ def step(previous,data,action,now):
     else:
         for name in LISTS: _changed(previous.get(name),data.get(name),(name,),rows)
         # A consumed amount that is taken back must not count in the statistics either.
-        known={x['id'] for x in previous.get('pantry_history',[])}
-        rows+=[{'path':('pantry_history',),'id':x['id'],'at':0,'before':None,'after':deepcopy(x)} for x in data.get('pantry_history',[]) if x['id'] not in known]
+        known={x.get('id') for x in previous.get('pantry_history',[])}
+        rows+=[{'path':('pantry_history',),'id':x['id'],'at':0,'before':None,'after':deepcopy(x)} for x in data.get('pantry_history',[]) if x.get('id') not in known]
     return {'token':uuid4().hex,'action':action,'at':now,'rows':rows} if rows else None
 
 def take_back(data,saved,token,now):

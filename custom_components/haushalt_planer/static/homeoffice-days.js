@@ -1,5 +1,5 @@
 // Who is at home on which day. The server (planner.py) reads the same fields.
-import {monday,weekday} from './timetable-days.js?v=0.91.0-beta.9';
+import {monday,weekday} from './timetable-days.js?v=0.91.0-beta.10';
 /** The days of one week. A week that was entered wins over the usual days. */
 export function homeDays(person,start){const entered=person?.homeoffice_weeks?.[start];return entered||(person?.homeoffice_mode==='weekly'?[]:person?.homeoffice||[])}
 /** 'away': not there, nothing is planned. 'sick': at home without tasks. 'home': days off at home. Otherwise empty. Family holidays count for everybody. */

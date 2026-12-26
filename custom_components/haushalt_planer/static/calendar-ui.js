@@ -1,10 +1,10 @@
-import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.9';
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.9';
-import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.9';
-import {displayDate} from './design-system.js?v=0.91.0-beta.9';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.9';
-import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.9';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.9';
+import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.10';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.10';
+import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.10';
+import {displayDate} from './design-system.js?v=0.91.0-beta.10';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.10';
+import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.10';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.10';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;

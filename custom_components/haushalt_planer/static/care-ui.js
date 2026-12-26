@@ -1,11 +1,11 @@
 // Medicines: today's doses, medicines taken when needed, stock and who may see what. The data has
 // its own endpoint and never enters the household snapshot, so this file keeps it only in memory.
 // Alltagshub reminds. It does not judge doses and knows no active ingredients.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.9';
-import {displayDate} from './design-system.js?v=0.91.0-beta.9';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.9';
-import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.9';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.9';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.10';
+import {displayDate} from './design-system.js?v=0.91.0-beta.10';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.10';
+import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.91.0-beta.10';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.10';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=45000;
 const scopeOf=p=>JSON.stringify([p.hass?.user?.id||'',p.accessEpoch||0,p.accessSession||'']);

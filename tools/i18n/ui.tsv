@@ -7526,3 +7526,13 @@ This swap is not possible: the task is not open or somebody is not available tha
 This request no longer fits the plan.	Cette demande ne correspond plus au planning.	Dit verzoek past niet meer bij het plan.
 Request not found.	Demande introuvable.	Verzoek niet gevonden.
 Invalid request.	Demande non valide.	Ongeldig verzoek.
+Alltagshub cannot open right now	Alltagshub ne peut pas s’ouvrir pour le moment	Alltagshub kan nu niet worden geopend
+Your data is safe. Something went wrong while loading. Try again or restart Home Assistant.	Vos données sont en sécurité. Un problème est survenu au chargement. Réessayez ou redémarrez Home Assistant.	Jullie gegevens zijn veilig. Bij het laden ging iets mis. Probeer het opnieuw of herstart Home Assistant.
+Open logs	Ouvrir les journaux	Logboeken openen
+Technical reason	Raison technique	Technische reden
+Alltagshub is still starting	Alltagshub démarre encore	Alltagshub start nog op
+Home Assistant is loading everything. This usually takes a moment, then the page opens by itself.	Home Assistant charge tout. Cela prend en général un instant, puis la page s’ouvre d’elle-même.	Home Assistant laadt alles. Dat duurt meestal even, daarna opent de pagina vanzelf.
+No connection to Home Assistant	Pas de connexion à Home Assistant	Geen verbinding met Home Assistant
+As soon as the connection is back, this page continues by itself.	Dès que la connexion est rétablie, la page continue d’elle-même.	Zodra de verbinding terug is, gaat deze pagina vanzelf verder.
+No access	Pas d’accès	Geen toegang
+That did not work. Please try again. The exact reason is in the Home Assistant logs.	Cela n’a pas fonctionné. Réessayez. La raison exacte se trouve dans les journaux de Home Assistant.	Dat is niet gelukt. Probeer het opnieuw. De precieze reden staat in de logboeken van Home Assistant.

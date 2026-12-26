@@ -1,5 +1,5 @@
 // Local UI for shared inventory and notification centre, using the existing authorized change endpoint.
-import {contractView} from './vehicle-contract.js?v=0.91.0-beta.9';
+import {contractView} from './vehicle-contract.js?v=0.91.0-beta.10';
 const state=new WeakMap();
 const categories={appliance:['Haushaltsgerät','Appliance'],electronics:['Elektronik','Electronics'],furniture:['Möbel','Furniture'],tools:['Werkzeug','Tools'],vehicle:['Fahrzeug','Vehicle'],pet:['Haustier','Pet'],other:['Sonstiges','Other']};
 const templates={filter:['Filter wechseln','Replace filter'],descale:['Entkalken','Descale'],annual:['Jahreswartung','Annual maintenance'],battery:['Batterie prüfen','Check battery']};

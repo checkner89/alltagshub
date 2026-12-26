@@ -937,7 +937,7 @@ def resting(person):
 def home_on(person,day):
     """Works from home on this day: a week entered on its own wins over the usual days, time off over both."""
     if time_off(person,day): return False
-    entered=person.get('homeoffice_weeks',{}).get(monday(day).isoformat())
+    entered=(person.get('homeoffice_weeks') or {}).get(monday(day).isoformat())
     if entered is not None: return day.weekday() in entered
     return person.get('homeoffice_mode')!='weekly' and day.weekday() in person.get('homeoffice',[])
 

@@ -1,5 +1,5 @@
-import {weightless} from './quick-rules.js?v=0.91.0-beta.9';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.9';
+import {weightless} from './quick-rules.js?v=0.91.0-beta.10';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.10';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
 // It is a layer over the existing pages. Off by default, chosen per browser, no change to stored household data.
 const KEY='alltagshub:look:v1';
@@ -169,9 +169,9 @@ export function installLook(Panel,locale){
    // Moving an element drops its focus. Inside a closed row the row itself takes it.
    if(before?.isConnected&&root.activeElement!==before){const row=before.closest('details:not([open])');(row&&!row.querySelector(':scope>summary')?.contains(before)?row.querySelector(':scope>summary'):before)?.focus({preventScroll:true})}
   }
-  if(this.demoActive)return out;
+  if(this.demoActive||!this.data&&!this.error)return out;
   const toggle=cls=>{const b=el(this,'button',cls,name);b.type='button';b.dataset.lookToggle='';b.addEventListener('click',()=>choose(this,on?'classic':'new'));return b};
-  const menu=root.querySelector('.header-more-menu');if(menu){const b=toggle('');b.dataset.menuIcon='device';const device=[...menu.children].find(x=>x.localName==='button'&&x.textContent.trim()===t('Geräteeinstellungen','Device settings'));if(device)device.after(b);else menu.append(b)}
+  const menu=root.querySelector('.header-more-menu');if(menu){const b=toggle('');b.dataset.menuIcon='device';const device=[...menu.children].find(x=>x.localName==='button'&&x.textContent.trim()===t('Geräteeinstellungen','Device settings'));if(device)device.after(b);else menu.insertBefore(b,menu.querySelector(':scope>.support-link,:scope>.header-version-row'))}
   const kids=root.querySelector('main.child-dashboard .kid-tools');if(kids)kids.append(toggle('kid-picture-toggle'));
   const panel=root.querySelector('.local-appearance>.appearance-panel,.local-appearance>:not(summary)');if(panel){const row=el(this,'div','look-choice');row.append(el(this,'strong','',t('Neues Design (Beta)','New look (beta)')),el(this,'small','',t('Gilt nur für diesen Browser. Du kannst jederzeit zurück.','Applies to this browser only. You can go back at any time.')),toggle('secondary'));panel.before(row)}
   return out;

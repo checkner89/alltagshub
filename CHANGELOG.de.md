@@ -2,6 +2,35 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.10
+
+Die zehnte Vorabversion repariert den Start. In 0.91.0-beta.9 blieb Alltagshub zu, wenn ihr die Vorräte schon lange nutzt.
+
+### Handlungsbedarf
+
+- **Wenn bei dir „Unknown error“ steht:** Installiere diese Version und starte Home Assistant neu. Es ist nichts verloren, eure Daten wurden nur nicht angezeigt.
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen Urlaub zu Hause und Krankheitstage verloren, wie bei den letzten Vorabversionen.
+
+### Verbessert
+
+- **Start:** Lässt sich Alltagshub nicht öffnen, steht das in klaren Worten da, mit einem Knopf. Die Seite versucht es auch von allein wieder.
+- **Start:** Klappt ein einzelner Teil nicht, zum Beispiel ein Preis oder ein Vorschlag, öffnet sich alles andere trotzdem.
+- **Erinnerungen:** Klappt eine Art von Erinnerung nicht, kommen alle anderen trotzdem an.
+- **Fahrzeuge:** Vier und mehr Fahrzeuge bleiben auf dem Handy in einer Reihe, die du wischen kannst.
+
+### Behoben
+
+- **Start:** Alte Einträge im Vorrat ohne Namen halten nicht mehr die ganze App geschlossen.
+- **Alte Einträge:** Bons, Fahrzeuge und Aufgaben aus frühen Versionen führen nicht mehr zu Fehlern, wenn eine Angabe fehlt.
+- **Menü:** Der Schalter für das neue Design zeigt kein riesiges Symbol mehr, solange nichts geladen ist.
+- **Homeoffice:** Die Zeile einer Person bricht auf breiten Bildschirmen nicht mehr auseinander.
+
+### Technisches
+
+- Neue Tests öffnen die App mit Einträgen aus früheren Versionen, damit so etwas nicht noch einmal unbemerkt passiert.
+- In einem Testlauf fehlte jedes Feld der gespeicherten Daten einmal, verglichen mit 0.90.5.
+- Alle neuen Texte gibt es in neun Sprachen.
+
 ## 0.91.0-beta.9
 
 Die neunte Vorabversion hilft beim Aufteilen: Aufgaben tauschen, volle Wochen früh sehen, Läden vergleichen und alle Gerichte gleichzeitig fertig haben.

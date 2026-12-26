@@ -2,11 +2,11 @@
 // is time to get up, for older people a large clock with appointments, medicines and a button that
 // calls the family. It runs inside the wall mode, which brings the wake lock, the full screen and
 // the PIN for leaving.
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.9';
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.9';
-import {eventsOn,nextDay} from './tomorrow-ui.js?v=0.91.0-beta.9';
-import {speak} from './kids-plus.js?v=0.91.0-beta.9';
-import {forgetMedia,mediaNode} from './message-media.js?v=0.91.0-beta.9';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.10';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.10';
+import {eventsOn,nextDay} from './tomorrow-ui.js?v=0.91.0-beta.10';
+import {speak} from './kids-plus.js?v=0.91.0-beta.10';
+import {forgetMedia,mediaNode} from './message-media.js?v=0.91.0-beta.10';
 
 const TTL=60000,CALL_TTL=5000,COUNTDOWN=5,SOON=15,FRESH=60;
 const SVG={

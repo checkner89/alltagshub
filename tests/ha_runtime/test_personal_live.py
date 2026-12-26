@@ -1,6 +1,7 @@
 import sys,pathlib;sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]));sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 import custom_components.haushalt_planer  # the test package brings its own custom_components folder; ours has to be found first
 from datetime import date,timedelta
+from unittest.mock import patch
 from pytest_homeassistant_custom_component.common import async_mock_service
 from homeassistant.util import dt as dt_util
 from test_care_live import start
@@ -84,6 +85,31 @@ async def test_cycle_reminder_says_nothing_on_the_lock_screen(hass,hass_ws_clien
     freezer.move_to(day(16)+' 09:00:20+00:00'); await rt['personal_tick'](dt_util.now()); await hass.async_block_till_done()
     assert len(pushes)==1; assert not any(w in str(pushes[0].data).lower() for w in ('periode','zyklus','period','cycle diary'))
     await rt['personal_tick'](dt_util.now()); await hass.async_block_till_done(); assert len(pushes)==1
+
+
+async def test_one_failing_reminder_does_not_hold_back_the_others(hass,hass_ws_client,hass_admin_user,freezer,caplog):
+    from custom_components.haushalt_planer import cycle
+    rt,entry,erna,alex_calls,erna_calls,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
+    await erna_calls('cycle',action='start',settings={'cycle':28,'period':5},last=day(-10))
+    lid=(await erna_calls('todos',action='list_save',list={'name':'Work','colour':'blue','workdays':True}))['result']['id']
+    assert (await erna_calls('todos',action='item_save',list=lid,item={'text':'Write report','due':day(1),'remind':True,'time':'09:00'}))['success']
+    freezer.move_to(day(1)+' 09:00:20+00:00')
+    with patch.object(cycle,'notices',side_effect=ValueError('Secret note')):
+        await rt['personal_tick'](dt_util.now()); await hass.async_block_till_done()
+    assert [x.data['message'] for x in pushes]==['Write report'] and 'cycle_notes' in caplog.text and 'Secret note' not in caplog.text
+
+
+async def test_records_of_earlier_versions_open(hass,hass_ws_client,hass_admin_user):
+    """Stock bookings had no name before 0.81.6. In 0.91.0-beta.8 and beta.9 the whole app stayed closed because of them."""
+    rt,entry,erna,alex_calls,erna_calls,ws,pushes=await household(hass,hass_admin_user,hass_ws_client,None)
+    def seed(d,t):
+        d['settings'].update(pantry_enabled=True)
+        d['pantry']=[{'id':'r','name':'Reis','quantity':5.0,'unit':'kg','minimum':1.0,'location':'','expiry':'','category':'pantry'}]
+        d['pantry_history']=[{'id':'h%d'%n,'stock_id':'r','date':day(-40+n*8),'before':9-n,'after':8-n,'unit':'kg','kind':'consume'} for n in range(5)]
+    await rt['apply'](seed,'test')
+    await ws.send_json_auto_id({'type':'haushalt_planer/get'}); seen=await ws.receive_json()
+    assert seen['success'],seen
+    assert seen['result']['pantry'][0]['days_left']>0
 
 
 async def test_todo_lists_belong_to_one_person_until_shared(hass,hass_ws_client,hass_admin_user):
