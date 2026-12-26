@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0--beta.12-115e55" alt="Version 0.91.0-beta.12">
+<img src="https://img.shields.io/badge/Version-0.91.0--beta.13-115e55" alt="Version 0.91.0-beta.13">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -219,6 +219,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - **Faire Aufgabenverteilung:** Plane Aufgaben zum Beispiel jeden zweiten Tag oder jede zweite Woche. Die Vorschau zeigt die nächsten Termine oder Zeiträume. Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt. Plane Abwesenheiten für einzelne Personen oder den gesamten Haushalt, prüfe die Neuplanung in einer Vorschau und lege fest, was mit überfälligen wiederkehrenden Aufgaben geschieht. Aufgaben wie Filter wechseln können sich eine feste Zeit nach der letzten Erledigung wiederholen.
 - **Vom Rezept zur Einkaufsliste:** Woche planen oder aus deinen Rezepten vorschlagen lassen, auch ohne KI, Portionen umrechnen, fehlende Zutaten auf die gemeinsame Liste. Rezepte aus Mela oder Mealie übernehmen, optional mit Mealie-Rezeptbildern.
 - **Ein Kalender:** HA-Kalender, Essensplan, Aufgaben sowie Schulferien und Feiertage für alle 16 Bundesländer und 16 weitere Länder. Termine, die andere im Haushalt nicht sehen sollen, blendest du aus.
+- **Tandoor und Grocy:** Rezepte aus Tandoor und den Bestand aus Grocy dauerhaft verbinden. Grocy auf Wunsch in beide Richtungen.
 - **Einfach umziehen:** Personen, Aufgaben, Punkte und Belohnungen aus KidsChores, ChoreOps oder Family Hub mitnehmen, mit Vorschau. Listen aus Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do oder jeder anderen HA-To-do-Liste übernehmen, oder eine aus Cozi kopierte Liste einfügen.
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In deiner Währung:** 68 Währungen, aus Home Assistant übernommen oder selbst gewählt. Fahrzeuge rechnen auch in Meilen, Gallonen und mpg.

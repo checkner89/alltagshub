@@ -1,13 +1,13 @@
 // The timetable page: one plan per child with the week as a table or a day as a list, the usual week to fill in by
 // tapping, changes for single days, subjects, lesson times and who sees the plan. The server checks every change.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.12';
-import {displayDate} from './design-system.js?v=0.91.0-beta.12';
-import {uiLanguage} from './i18n.js?v=0.91.0-beta.12';
-import {scopeOf} from './own-page.js?v=0.91.0-beta.12';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.12';
-import {fields,fold,foot,hint,icon,label,more,problem,row,section} from './page-kit.js?v=0.91.0-beta.12';
-import {DATE_KINDS,EXAM_KINDS,datesOn,isDone,lastDay,onDay,agenda,average,blocks,clockOf,current,dayView,isoWeek,makeGrid,minutes,monday,plus,readCalendar,readTable,running,studyPlan,subjectGrade,weekOf,weekday} from './timetable-days.js?v=0.91.0-beta.12';
-import {coverParts,dateLines,datesText,livePlans,stateText,titleNode,workTitle,mixed,names,planTitle,LESSON_TYPES,WORK_KINDS,bringLine,dateOf,dayBody,dayLabel,inDays,isStudy,kindName,liveNow,subjectOf,typeName,workLines,workName,own,personName,planName,planSend,restText,shortOf,span,upcoming,weekLetter,when} from './timetable-card.js?v=0.91.0-beta.12';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.13';
+import {displayDate} from './design-system.js?v=0.91.0-beta.13';
+import {uiLanguage} from './i18n.js?v=0.91.0-beta.13';
+import {scopeOf} from './own-page.js?v=0.91.0-beta.13';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.13';
+import {fields,fold,foot,hint,icon,label,more,problem,row,section} from './page-kit.js?v=0.91.0-beta.13';
+import {DATE_KINDS,EXAM_KINDS,datesOn,isDone,lastDay,onDay,agenda,average,blocks,clockOf,current,dayView,isoWeek,makeGrid,minutes,monday,plus,readCalendar,readTable,running,studyPlan,subjectGrade,weekOf,weekday} from './timetable-days.js?v=0.91.0-beta.13';
+import {coverParts,dateLines,datesText,livePlans,stateText,titleNode,workTitle,mixed,names,planTitle,LESSON_TYPES,WORK_KINDS,bringLine,dateOf,dayBody,dayLabel,inDays,isStudy,kindName,liveNow,subjectOf,typeName,workLines,workName,own,personName,planName,planSend,restText,shortOf,span,upcoming,weekLetter,when} from './timetable-card.js?v=0.91.0-beta.13';
 
 const records=new WeakMap(),VIEW='timetable-view';
 export const COLORS=[['sage','Salbei','Sage'],['ocean','Blau','Blue'],['sky','Hellblau','Light blue'],['violet','Violett','Violet'],['rose','Rosa','Pink'],['red','Rot','Red'],['orange','Orange','Orange'],['amber','Gelb','Yellow'],['lime','Hellgrün','Light green'],['teal','Türkis','Turquoise'],['brown','Braun','Brown'],['slate','Grau','Grey']];

@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.12 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.13 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -49,7 +49,7 @@ Drag an open item by its **⠿** handle to another visible store. While you drag
 
 As an admin, select a Home Assistant entity under **Vehicles → Edit**. Where device information is available, Alltagshub suggests odometer, range and fuel level sensors. Review the selection and choose a status entity. An uploaded profile photo takes precedence over the local entity image.
 
-Open **+ Fuel up → Scan fuel receipt**. Choose a photo and your device reads it right away. **Read photo** starts it again. Alternatively paste the receipt text. Review the date, quantity, total and station. Add the odometer reading if missing. The photo is discarded.
+Open **+ Fuel up → Scan fuel receipt**. Choose a photo and your device reads it right away. **Read photo** starts it again. Alternatively paste the receipt text. Review the date, quantity, total and station. Add the odometer reading if missing. Alltagshub multiplies quantity and unit price and puts back a lost first digit, for example 100.42 instead of 00.42. If the amount still does not fit, a note says so. If the price per unit is far from your last fuel ups, Alltagshub asks before saving. The photo is discarded.
 
 Under **Tyres, driving style and fuel details**, add road types, extras, distance, location and country code. Electric vehicles also support power, duration, current and measurement source. The optional fuel ID overrides the linked tank default. Enter amounts in euros. Sync sends new entries. Edits to previously synced entries stay local.
 
@@ -420,7 +420,10 @@ Some things are no household task, for example what is waiting at work. For that
 
 **Calendar planning:** **Month** shows linked HA appointments across complete calendar weeks. On small screens the days are stacked. Open a day to see all its events, or select **+** to prepare a draft. In **People**, each household member has a column. Under **Assign calendars to people**, assign one or more calendars and save the selection. Assignments apply to your HA account. The week view still includes tasks and meals; private family entries are not automatically copied to other calendars.
 
-- **Add and edit events:** Tap **Event**. Choose a writable HA calendar, title, start, end, location and notes. For all-day events the **last day** is included. **Save** writes straight to the linked calendar, if supported and permitted by HA. Drag an event to another day to prepare a rescheduling draft; Save confirms it and **Discard** cancels it.
+- **Add an event:** Tap **+ Event** at the top, in every view. A title is enough, everything else is filled in already. You can add calendar, place, notes and a repeat. If you move the start, the end moves along. For all-day events the **last day** is included. The quick menu on the start page has **Event** as well.
+- **Open and change an event:** Tap an event. **Save** writes the change straight to the linked calendar, so it shows up in the calendar app on your phone too. Dragging an event to another day opens a draft with the new dates. **Discard** leaves everything as it was. If a calendar is read-only, it says so.
+- **Connect Apple Calendar (iCloud):** Alltagshub uses the calendars in Home Assistant. Open account.apple.com, create one under **App-Specific Passwords**, then add the integration **CalDAV** in Home Assistant: address `https://caldav.icloud.com`, user name is the email address of your Apple Account, password is the one you just created. Then choose the calendars in Alltagshub. New and changed events go back to iPhone, iPad and Mac. Google and a local calendar without a cloud work the same way. The steps are also in the calendar settings under **Connect Apple, Google or another calendar**.
+- **What stays in the calendar app with Apple and other CalDAV calendars:** You can view series and events with invited people in Alltagshub, but not change them. This way nobody receives a wrong invitation and no series breaks. Alerts and other details of an event are kept when you change it.
 - **Several days:** A holiday or a school trip is one continuous bar in the month. Pull the end of the bar and the event opens with the new last day. Only **Save** applies it. Without pulling, use the **Last day** field.
 - **Hide an event:** Open the event and expand **Visibility**. Choose who should not see it: single people, everyone except you or only the wall display. Read more under [Hide events](#hide-events).
 - **Recurring events:** Create daily, weekly, monthly or yearly repeats. Change or delete a single occurrence, or this and future occurrences, where your calendar provider supports it. Deleting the entire series requires explicit confirmation. Stale edits are rejected; refresh before retrying.
@@ -1966,9 +1969,18 @@ In the optional AI dashboard briefing widget, choose **Suggest a weekly plan** t
 
 **Connected Assist:** Ask “Alltagshub weekly overview” for recorded seven-day task counts. Voice requests now require an authenticated whole-household account without a managed session or household password. Say the exact name of a unique task due today followed by “is done” to preview completion. In the same conversation say “Alltagshub confirm task” within two minutes. If Assist cannot supply a user or conversation ID, use the panel. No private information is exposed. The old immediate fuzzy-name completion is replaced.
 
-**Tandoor (development adapter):** Administrators can use the `haushalt_planer/import` WebSocket with `source: tandoor`, `action: preview`, HTTPS `url`, API `token` and `confirmed: true`. Review the returned report, then send `action: apply`, the returned `ticket` and `confirmed: true`. The ticket expires after five minutes and any household revision change. Imported recipe details are matched by instance and upstream ID; local edits and deleted recipes are preserved. No upstream writes or stored API token. A dedicated UI and live provider verification are pending.
+#### Connect Tandoor and Grocy
 
-Administrators open the row **Tandoor** or **Grocy** under **Settings → Integrations → Recipes & pantry**. Enter an HTTPS server URL and API token, confirm the connection, review counts and conflicts, then confirm the import. Grocy imports recognised units and stock lots only; subsequent changed or deleted local lots are not overwritten or recreated. Review stock differences manually. No credentials are stored or upstream data changed.
+Open **Settings → Integrations → Recipes & pantry** and choose **Tandoor** or **Grocy**. You need an account with administrator rights.
+
+1. Create the key. In Tandoor under **Settings → API** with the scope “read”, in Grocy via the wrench under **Manage API keys**.
+2. Enter address and key and tap **Check connection**. Inside the home network `http://` works, from outside only `https://`. If you use the Grocy app in Home Assistant, give it a port in its network settings, for example 9192.
+3. See what will be added. Then choose **Connect permanently** or **Take over once only**.
+
+- **Tandoor:** New and changed recipes follow on their own with their picture, every 6, 12 or 24 hours. What you changed or deleted here stays that way. Nothing changes in Tandoor.
+- **Grocy:** The stock arrives every hour, every 6 or every 24 hours. Matching items are linked. With **Send changes back to Grocy**, whatever you use up, throw away or buy again here is booked there too. Items Grocy weighs with their container are booked there. If Alltagshub does not know a unit, it counts pieces and puts the unit into the note.
+- **If something does not fit:** **Not taken over** lists every item with the reason. If Grocy suddenly reports no stock at all, Alltagshub changes nothing to be safe.
+- **Disconnect:** Address and key are deleted, recipes and pantry stay. Both are stored in Home Assistant only and are never part of an Alltagshub backup.
 
 **Connected HA lists and calendars:** Use `connected_todo_preview` with an external HA to-do entity and optional Alltagshub list ID, then review counts and call `connected_todo_apply` with the returned ticket and `confirmed: true`. Stable source IDs prevent duplicate retries and locally deleted entries from being re-added. This is a one-way manual import, not bidirectional sync. `connected_calendar_overview` reads one to five authorized calendars and returns daily event counts for seven days; failed sources are reported. Neither service writes upstream.
 

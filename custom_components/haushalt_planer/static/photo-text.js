@@ -4,6 +4,15 @@ const FOLDER=new URL('./ocr/',import.meta.url).href;
 const MAX_FILE=25*1024*1024,PIXELS=6_000_000,RECEIPT_PIXELS=12_600_000,PATIENCE=90_000,QUIET=25_000;
 const failure=code=>Object.assign(Error(code),{code});
 
+/** Repairs amounts the reader has torn apart: "1 00,42", "100 ,42", "1O0,42" or "I00,42" all mean 100,42. */
+export function mendAmounts(text){
+ return String(text||'')
+  .replace(/(?<=\d)[oO](?=[\doO]?[oO\d]*[.,]\d)/g,'0')
+  .replace(/(\d)[ \t]+([.,]\d{2})(?!\d)/g,'$1$2')
+  .replace(/(\d,)[ \t]+(\d{2})(?![\d.,])/g,'$1$2')
+  .replace(/(^|[^\p{L}\d])[Il|](?=0\d[.,]\d{2}(?!\d))/gmu,'$11')
+  .replace(/(?<![\d.,])(\d{1,2})[ \t]+(?=0\d[.,]\d{2}(?!\d|\.\d))/g,'$1');
+}
 /** Large enough for the small print of a long receipt, small enough for the memory of a phone. */
 export function readingSize(width,height,pixels=PIXELS){
  const scale=Math.min(1,Math.sqrt(pixels/(width*height)));

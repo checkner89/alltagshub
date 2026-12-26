@@ -2,6 +2,37 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.13
+
+The thirteenth pre-release lets you add events from Alltagshub and sends them back to your calendar, for example Apple Calendar. It also keeps Tandoor and Grocy connected.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### New
+
+- **Calendar:** "+ Event" is at the top of every view and in the quick menu. A title is enough.
+- **Calendar:** Tap an event to open it. Changes and deletions now also go back to Apple Calendar (iCloud) and other CalDAV calendars. Series and events with invited people can be viewed here and are changed in the calendar app.
+- **Calendar:** Alltagshub explains step by step how to connect Apple, Google or a local calendar.
+- **Tandoor:** Connect Tandoor once, and new and changed recipes follow on their own.
+- **Grocy:** Connect Grocy once and your stock stays up to date. If you like, what you use up or buy again here is booked in Grocy too.
+
+### Improved
+
+- **Tandoor and Grocy:** Both work inside your home network without https. You see what will be added before anything happens.
+- **Vehicles:** Before saving, Alltagshub asks if the price per litre is far from your last fuel ups.
+
+### Fixed
+
+- **Vehicles:** A fuel receipt over 100 no longer loses its first digit. 100.42 stays 100.42, not 00.42. The amount is checked against quantity and unit price.
+- **Shopping list:** The same correction applies to supermarket receipts.
+
+### Under the hood
+
+- **Website:** The website gets a demo to click through: the real app with an invented family, running in the visitor's browser only. A new test makes sure that it keeps working.
+- New tests with a running Home Assistant cover Tandoor, Grocy and CalDAV. Both connections were also tried with real Tandoor and Grocy servers and a real CalDAV server.
+
 ## 0.91.0-beta.12
 
 The twelfth pre-release opens faster, tidies up pantry and inventory, and gives school and university one place of their own.

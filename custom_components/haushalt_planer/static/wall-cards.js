@@ -1,7 +1,7 @@
 // The cards that came with 0.91 and everything a single display can set for itself: when it dims, how
 // fast the photos change, what it shows in the morning and in the evening. Pure rules first, drawing after.
-import {el,button,sideCard,WALL_WIDGETS,widgetAvailable} from './wall-widgets.js?v=0.91.0-beta.12';
-import {timetableWall} from './timetable-card.js?v=0.91.0-beta.12';
+import {el,button,sideCard,WALL_WIDGETS,widgetAvailable} from './wall-widgets.js?v=0.91.0-beta.13';
+import {timetableWall} from './timetable-card.js?v=0.91.0-beta.13';
 
 const DEFAULTS={night_from:'22:00',night_to:'06:00',night_dim:45,photo_seconds:20,clock_size:100,done_tasks:'line',rest_first:false,waste:'',note_title:'',note:'',countdowns:[],devices:[],devices_tap:true,timetable_range:'day',parts:{},home_only:false,home_cards:{},motion:[],motion_dark:0,burn_in:false};
 /** A display follows the default display in everything it does not set itself. */

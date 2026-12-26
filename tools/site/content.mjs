@@ -7,8 +7,8 @@ export const FLOW='https://my.home-assistant.io/redirect/config_flow_start/?doma
 export const GUIDE={de:REPO+'/blob/main/docs/USER-GUIDE.de.md',en:REPO+'/blob/main/docs/USER-GUIDE.en.md'};
 
 export const UI={
- de:{slogan:'Ein Zuhause. Ein Plan.',tagline:'Der Familien-Hub für Home Assistant.',install:'Installieren',guide:'Anleitung',other:'English',areas:'Bereiche',more:'Auch interessant',menu:'Hauptmenü',skip:'Zum Inhalt',community:'Community',releases:'Versionen',foot:'Alltagshub ist kostenlos und quelloffen (Apache 2.0). Alle Bilder zeigen Beispieldaten.',home:'Startseite',privacy:'Diese Website setzt keine Cookies und lädt nichts von anderen Servern.'},
- en:{slogan:'One home. One plan.',tagline:'The family hub for Home Assistant.',install:'Install',guide:'User guide',other:'Deutsch',areas:'Areas',more:'You may also like',menu:'Main menu',skip:'Skip to content',community:'Community',releases:'Releases',foot:'Alltagshub is free and open source (Apache 2.0). All pictures show sample data.',home:'Home',privacy:'This website sets no cookies and loads nothing from other servers.'}
+ de:{slogan:'Ein Zuhause. Ein Plan.',tagline:'Der Familien-Hub für Home Assistant.',install:'Installieren',start:'Demo starten',guide:'Anleitung',other:'English',areas:'Bereiche',more:'Auch interessant',menu:'Hauptmenü',skip:'Zum Inhalt',community:'Community',releases:'Versionen',foot:'Alltagshub ist kostenlos und quelloffen (Apache 2.0). Alle Bilder zeigen Beispieldaten.',home:'Startseite',privacy:'Diese Website setzt keine Cookies und lädt nichts von anderen Servern.'},
+ en:{slogan:'One home. One plan.',tagline:'The family hub for Home Assistant.',install:'Install',start:'Open the demo',guide:'User guide',other:'Deutsch',areas:'Areas',more:'You may also like',menu:'Main menu',skip:'Skip to content',community:'Community',releases:'Releases',foot:'Alltagshub is free and open source (Apache 2.0). All pictures show sample data.',home:'Home',privacy:'This website sets no cookies and loads nothing from other servers.'}
 };
 
 // key: same page in both languages. image: assets/readme/showcase-<image>-<lang>.jpg. nav: short name for menus.
@@ -143,14 +143,18 @@ export const PAGES=[
     ['Just ask','“What’s for dinner today?” or “Take out the trash is done”. Assist answers without further setup, in English and German.']]}},
 
  {key:'demo',image:'tour',more:['install','faq','wall'],
-  de:{slug:'demo',nav:'Demo',title:'Alltagshub ausprobieren: Demo-Haushalt | Alltagshub',description:'Sieh dir Alltagshub mit einem Beispiel-Haushalt an, bevor du eigene Daten einträgst. Danach führt dich ein Rundgang durch die echte Oberfläche.',
-   h1:'Erst ansehen, dann einrichten',lead:'Nach der Installation kannst du einen Demo-Haushalt öffnen. Er zeigt die Seiten mit Beispieldaten und ändert nichts an deinem Home Assistant.',
-   parts:[['So geht es',['Alltagshub installieren und in der Seitenleiste öffnen','Im Einrichtungsassistenten den Demo-Haushalt wählen','Umsehen, abhaken, ausprobieren und mit einem Tipp wieder beenden']],
-    ['Danach hilft der Rundgang','Du übst mit einer Testaufgabe in der echten Oberfläche. Eure Listen, Finanzen und Punkte bleiben, wie sie sind.']]},
-  en:{slug:'demo',nav:'Demo',title:'Try Alltagshub: the demo household | Alltagshub',description:'Look at Alltagshub with a sample household before you enter anything of your own. After that a tour takes you through the real interface.',
-   h1:'Look first, set up later',lead:'After the installation you can open a demo household. It shows the pages with sample data and changes nothing in your Home Assistant.',
-   parts:[['How it works',['Install Alltagshub and open it in the sidebar','Choose the demo household in the setup assistant','Look around, tick things off and leave the demo with one tap']],
-    ['Then the tour helps','You practise with a test task in the real interface. Your lists, finances and points stay as they are.']]}},
+  de:{slug:'demo',nav:'Demo',title:'Alltagshub im Browser ausprobieren: Demo ohne Anmeldung | Alltagshub',description:'Klick dich durch die echte App mit einer erfundenen Familie. Ohne Installation, ohne Anmeldung und ohne eigene Daten.',
+   h1:'Ausprobieren, bevor du installierst',lead:'Die Demo ist die echte App mit einer erfundenen Familie. Hake Aufgaben ab, plane das Abendessen, trag einen Termin ein. Du kannst nichts kaputt machen.',
+   parts:[['Zum Ausprobieren',['Eine Aufgabe abhaken und sehen, wie im Haus ein Licht angeht','Ein Rezept in den Essensplan legen und die Zutaten auf die Einkaufsliste setzen','Oben zu Mia wechseln und die Ansicht für Kinder öffnen']],
+    ['Was mit deinen Eingaben passiert','Alles läuft in deinem Browser. Die Demo lädt beim ersten Mal etwa 8 MB und sendet nichts. Wenn du neu lädst oder die Seite schließt, beginnt sie wieder von vorn.'],
+    ['Was in der Demo fehlt','Ohne Home Assistant gibt es keine echten Geräte, keine Mitteilungen aufs Handy und keine Verbindung zu deinen Kalendern. Fotos lassen sich nicht speichern.'],
+    ['Auch nach der Installation','Im Einrichtungsassistenten wartet ein Demo-Haushalt, und ein Rundgang führt dich durch die Oberfläche. Eure eigenen Listen bleiben dabei, wie sie sind.']]},
+  en:{slug:'demo',nav:'Demo',title:'Try Alltagshub in the browser: demo without an account | Alltagshub',description:'Click through the real app with an invented family. Nothing to install, no account and none of your own data.',
+   h1:'Try it before you install it',lead:'The demo is the real app with an invented family. Tick off chores, plan dinner, add an event. You cannot break anything.',
+   parts:[['Things to try',['Tick off a chore and watch a light come on in the house','Put a recipe into the meal plan and its ingredients on the shopping list','Switch to Mia at the top and open the view for children']],
+    ['What happens to what you enter','Everything runs in your browser. The demo loads about 8 MB the first time and sends nothing. When you reload or close the page, it starts from the beginning.'],
+    ['What the demo leaves out','Without Home Assistant there are no real devices, no messages to your phone and no connection to your calendars. Photos cannot be saved.'],
+    ['After the installation too','A demo household waits in the setup assistant, and a tour takes you through the interface. Your own lists stay as they are.']]}},
 
  {key:'install',image:'start',more:['demo','faq','wall'],
   de:{slug:'installation',nav:'Installation',title:'Alltagshub in Home Assistant installieren | Alltagshub',description:'Alltagshub in vier Schritten installieren: über den Home-Assistant-Marketplace oder HACS. Du brauchst Home Assistant 2026.11 oder neuer.',

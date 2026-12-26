@@ -1,6 +1,7 @@
 // Local UI for shared inventory and notification centre, using the existing authorized change endpoint.
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.12';
-import {contractView} from './vehicle-contract.js?v=0.91.0-beta.12';
+import {renderServerConnections} from './home-server-ui.js?v=0.91.0-beta.13';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.13';
+import {contractView} from './vehicle-contract.js?v=0.91.0-beta.13';
 const state=new WeakMap();
 const categories={appliance:['Haushaltsgerät','Appliance'],electronics:['Elektronik','Electronics'],furniture:['Möbel','Furniture'],tools:['Werkzeug','Tools'],vehicle:['Fahrzeug','Vehicle'],pet:['Haustier','Pet'],other:['Sonstiges','Other']};
 const templates={filter:['Filter wechseln','Replace filter'],descale:['Entkalken','Descale'],annual:['Jahreswartung','Annual maintenance'],battery:['Batterie prüfen','Check battery']};
@@ -160,36 +161,6 @@ function checkPopup(p,r,t){
  if(r.shown.size>1000)r.shown.clear();
  if(row&&!r.popup){r.shown.add(row.key+':'+row.manual.version);r.popup=row;p.render()}
 }
-const externalImports=new WeakMap();
-function importSettingsAllowed(p){return p.tab==='settings'&&p.editTab==='ai'&&p.hass?.user?.is_admin&&permitted(p)&&(!p.data.protected||p.data.settings_unlocked)&&!p.taskFocusId}
-function renderExternalImport(p,t,main){
- const anchors=[...main.querySelectorAll('[data-external-import]')];
- if(!anchors.length||!importSettingsAllowed(p)){externalImports.delete(p);return}
- let states=externalImports.get(p);if(!states){states=new Map();externalImports.set(p,states)}
- for(const anchor of anchors)renderImportSource(p,t,anchor,anchor.dataset.externalImport,states);
-}
-function renderImportSource(p,t,anchor,source,states){
- const name=source==='tandoor'?'Tandoor':'Grocy',scope=JSON.stringify([id(p),p.accessEpoch,p.data.revision,source]);let state=states.get(source);
- if(state?.scope!==scope){state={scope,busy:false,error:'',preview:null};states.set(source,state)}
- const valid=()=>externalImports.get(p)===states&&states.get(source)===state&&importSettingsAllowed(p)&&!p.settingsDirty?.()&&JSON.stringify([id(p),p.accessEpoch,p.data.revision,source])===scope;
- const section=el(p,'section'),details=section;section.className='org-external-import';section.dataset.importSource=source;details.append(el(p,'p',t('Einmaliger Import mit Vorschau. Alltagshub liest nur und speichert die Zugangsdaten nicht.','One-time import with a preview. Alltagshub only reads and does not store the credentials.')));
- const url=el(p,'input');url.type='url';url.placeholder='https://';url.autocomplete='off';
- const token=el(p,'input');token.type='password';token.autocomplete='off';
- const fields=el(p,'div');fields.className='org-fields';fields.append(label(p,t('Serveradresse (HTTPS)','Server URL (HTTPS)'),url),label(p,t('API-Token','API token'),token));details.append(fields);
- const reportLabels={added:t('Neu','New'),updated:t('Aktualisiert','Updated'),unchanged:t('Unverändert','Unchanged'),missing:t('Nicht mehr in Quelle','Missing upstream'),duplicate_sources:t('Doppelte Quell-IDs','Duplicate source IDs')};
- const preview=button(p,t('Vorschau abrufen','Fetch preview'),async()=>{if(p.settingsDirty?.()){p.error=t('Speichere oder verwirf zuerst deine Einstellungen.','Save or discard your settings first.');p.render();return}if(!valid()||state.busy||p.busy||!url.value.startsWith('https://')||!token.value.trim())return;
- const address=url.value.trim(),secret=token.value.trim();if(!await p.confirmDialog(t('Verbindung zu diesem Server herstellen?','Connect to this server?')+' '+address)||!valid())return;
- token.value='';state.busy=true;state.error='';state.preview=null;p.render();
- try{const response=await p.request('import',{source,action:'preview',url:address,token:secret,confirmed:true});if(valid())state.preview=response}
- catch{if(valid())state.error=t('Importvorschau fehlgeschlagen. Prüfe Verbindung und Token.','Import preview failed. Check connection and token.')}
- finally{state.busy=false;if(valid())p.render()}
- },'active');preview.disabled=state.busy||p.busy;details.append(preview);
- if(state.error){const error=el(p,'p',state.error);error.setAttribute('role','alert');details.append(error)}
- if(state.preview){const result=state.preview;for(const [k,v] of Object.entries(result.report||{}))if(Number.isInteger(v))details.append(el(p,'p',(reportLabels[k]||k)+': '+v));details.append(el(p,'p',t('Nicht importierbar','Could not import')+': '+(result.failed||0)));
- const conflicts=result.report?.conflicts||[];if(conflicts.length){const list=el(p,'details');list.append(el(p,'summary',t('Konflikte (bleiben unverändert)','Conflicts (left unchanged)')+' ('+conflicts.length+')'));for(const x of conflicts.slice(0,50))list.append(el(p,'p',String(x.title||'')+' · '+String(x.reason||'')));details.append(list)}
- const controls=el(p,'div');controls.className='org-actions';controls.append(button(p,t('Import bestätigen','Confirm import'),async()=>{if(!valid()||state.busy||p.busy||!await p.confirmDialog(t('Vorschau jetzt übernehmen?','Apply this preview now?'))||!valid())return;state.busy=true;p.render();try{await p.request('import',{source,action:'apply',ticket:result.ticket,confirmed:true});if(valid()){states.delete(source);await p.reloadDraft?.();if(importSettingsAllowed(p))p.notice=t('Import übernommen.','Import applied.');}}catch{if(valid()){state.preview=null;state.error=t('Vorschau abgelaufen oder Daten geändert. Erstelle eine neue Vorschau.','Preview expired or data changed. Fetch a new preview.')}}finally{state.busy=false;if(permitted(p))p.render()}},'active'),button(p,t('Verwerfen','Discard'),()=>{state.preview=null;p.render()}));details.append(controls)}
- anchor.append(section)
-}
 const recoveryUI=new WeakMap(),layoutUI=new WeakMap();
 function renderSettingsRecovery(p,t,main){
  const anchor=main.querySelector('[data-backup-scope]')?.closest('.reminders');
@@ -255,7 +226,7 @@ export function installOrganizationUI(Panel,locale){
  if(this.tab==='maintenance'&&this.maintenanceDraft?.suggested_interval_days){const draft=this.maintenanceDraft,editor=main.querySelector('.shopping-editor');if(editor){const hint=el(this,'p',t('Vorschlag aus den letzten Wartungsabständen: ','Suggestion from recent service intervals: ')+draft.suggested_interval_days+' '+t('Tage','days'));const apply=button(this,t('Intervall übernehmen','Use interval'),()=>{draft.unit='days';draft.interval=draft.suggested_interval_days;this.render()});editor.append(hint,apply)}}
  if(['inventory','notifications'].includes(this.tab)){if(this.tab==='inventory'&&this.data.preferences?.maintenance_enabled===false){this.tab='dashboard';this.render();return}for(const node of [...main.children])if(!node.matches('nav,.device-tools,.device-settings,.notice,.error,.error-actionable'))node.remove();const view=el(this,'div');view.className='organization-view';if(r.error){const err=el(this,'p',r.error);err.className='error';err.setAttribute('role','alert');view.append(err)}if(this.tab==='inventory')renderInventory(this,r,t,view);else renderNotifications(this,r,t,view);main.append(view);updateSharedTimers(this)}
  if(this.tab==='family'&&this.data.preferences?.family_enabled&&!this.privateDraft&&canWrite(this,'timer_start')){const group=el(this,'details');group.className='org-family-timers';group.append(el(this,'summary',t('Gemeinsame Timer','Shared timers')));main.append(group);renderSharedTimers(this,r,t,group)}
- renderExternalImport(this,t,main);
+ renderServerConnections(this,t,main);
  renderSettingsRecovery(this,t,main);
  renderLayoutRecovery(this,t,main);
  if(r.popup&&!currentReminder(this.data,r.popup,new Date(),this.hass?.config?.time_zone))r.popup=null;

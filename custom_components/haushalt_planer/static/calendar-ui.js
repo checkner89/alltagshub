@@ -1,10 +1,11 @@
-import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.12';
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.12';
-import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.12';
-import {displayDate} from './design-system.js?v=0.91.0-beta.12';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.12';
-import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.12';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.12';
+import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.13';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.13';
+import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.13';
+import {displayDate} from './design-system.js?v=0.91.0-beta.13';
+import {connectHelp} from './calendar-connect.js?v=0.91.0-beta.13';
+import {addEventButton,composeEvent,openable,renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.13';
+import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.13';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.13';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -302,7 +303,7 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
    const when=el(p,'span',(view==='sources'?displayDate(day)+' · ':'')+timeLabel(row,day,zone,locale,t));when.className='calendar-list-time';
    const copy=el(p,'div');if(isSchool(row))copy.append(schoolTitle(p,t,'strong',row),schoolFacts(p,t,row));else copy.append(el(p,'strong',String(row.summary||t('Termin','Event'))));if(view==='agenda'&&s.ids.length>1&&!isSchool(row))copy.append(el(p,'small',name(row.calendar)));if(row.hide?.length){const mark=el(p,'small',hiddenLabel(p,t,row.hide));mark.className='calendar-hidden-mark';copy.append(mark)}
    if(view==='sources'){const last=eventAgendaDays(row,days,zone).at(-1);if(last&&last!==day)copy.append(el(p,'small',t('Bis ','Through ')+displayDate(last)))}
-   item.append(when,copy);group.append(item);remaining--;
+   item.append(when,copy);openable(p,s,s.ids,row,item,t);group.append(item);remaining--;
   }
   if(view==='agenda')appendTasks(group,byTaskDay.get(key));
   list.append(group)
@@ -327,6 +328,7 @@ function renderCalendarManagement(p,s,t,anchor){
  const options=el(p,'div');options.className='calendar-options';details.append(options);
  const captions={normal:t('Termine','Events'),holiday:t('Feiertage','Holidays'),break:t('Ferien','School breaks'),birthday:t('Geburtstage','Birthdays'),absence:t('Abwesenheiten','Absences')};
  if(!entities.length&&!s.ids.length)options.append(el(p,'small',t('Keine Kalender in Home Assistant.','No calendars in Home Assistant.')));
+ const guide=el(p,'details');guide.className='connect-guide-way';guide.open=!entities.length;guide.append(el(p,'summary',t('Apple, Google oder einen anderen Kalender verbinden','Connect Apple, Google or another calendar')),connectHelp(p,t,false));details.append(guide);
  for(const id of [...new Set([...entities,...s.ids])].sort()){
   const row=el(p,'div');row.className='calendar-option';row.style.setProperty('--calendar-source',sourceColors[Math.max(0,s.ids.indexOf(id))%sourceColors.length]);
   const label=el(p,'label'),input=el(p,'input');input.type='checkbox';input.dataset.nativeCalendar=id;input.checked=s.ids.includes(id);input.disabled=!input.checked&&s.ids.length>=MAX_CALENDAR_SOURCES;
@@ -408,7 +410,7 @@ function renderCalendar(p,s,t){
  const title=main.querySelector('.calendar-pageintro>div:first-child');
  if(title&&calendar){
   const actions=advanced?calendar.querySelector('.month-tools'):el(p,'div');
-  if(actions){if(!advanced)actions.append(tools);title.parentElement.classList.add('calendar-with-title-tools');title.classList.add('calendar-title-actions');actions.classList.add('calendar-title-tools');title.append(actions)}
+  if(actions){if(!advanced){if(!p.readOnlySample)actions.append(addEventButton(p,s,t,valid));actions.append(tools)}title.parentElement.classList.add('calendar-with-title-tools');title.classList.add('calendar-title-actions');actions.classList.add('calendar-title-tools');title.append(actions)}
  }
  if(advanced)return;
  // Problems only: a quiet line under the week strip.
@@ -442,7 +444,7 @@ function renderCalendar(p,s,t){
   let group=card.querySelector('.daily-appointments');if(!group){group=el(p,'div');group.className='daily-appointments';(card.querySelector('.calendar-special-days')||card.querySelector('.day-heading'))?.after(group)}
   const item=el(p,'div');item.className='calendar-event';item.style.setProperty('--calendar-source',sourceColors[Math.max(0,s.ids.indexOf(row.calendar))%sourceColors.length]);
   const time=el(p,'span',timeLabel(row,day,zone,locale,t));time.className='event-time';const copy=el(p,'div');copy.className='event-copy';if(isSchool(row))copy.append(schoolTitle(p,t,'strong',row),schoolFacts(p,t,row));else copy.append(el(p,'strong',typeof row.summary==='string'&&row.summary?row.summary:t('Termin','Event')));if(multiple&&!isSchool(row))copy.append(el(p,'small',name(row.calendar)));
-  item.append(time,copy);group.append(item);
+  item.append(time,copy);openable(p,s,valid,row,item,t);group.append(item);
  }
  if(p.data.preferences?.meals_enabled!==false&&!s.eventFilter?.kind&&!s.eventFilter?.scope){
   for(const meal of p.data.calendar_meals||[]){
@@ -588,6 +590,9 @@ export function installCalendarUI(Panel,locale){
  Panel.prototype.renderRegionalSetup=function(details){renderRegionalSetup(this,(de,en)=>locale==='de'?de:en,details)};
  Panel.prototype.retryCalendar=function(){const s=record(this);if(!safeScope(this)||s.busy||!this.platformClient.isOnline())return;s.expires=1;return load(this,s)};
  Panel.prototype.calendarDashboardStatus=function(){const s=record(this);if(!safeScope(this)||!dashboardAllowed(this,s)||!s.ids.length)return 'disabled';if(!this.platformClient.isOnline())return 'offline';if(s.error||s.failed.length||!calendarSources(s.ids,this.platformClient.entityStates('calendar')).length)return 'unavailable';if(!Array.isArray(s.events)||s.busy)return 'loading';return 'ready'};
+ Panel.prototype.openCalendarManager=function(){clearCalendarPlanner(this);openCalendarSettings(this)};
+ /** From the quick menu: open the calendar with an empty event form. */
+ Panel.prototype.newCalendarEvent=function(){const s=record(this);composeEvent(this,s,calendarSources(s.ids,this.platformClient.entityStates('calendar')))};
  Panel.prototype.openCalendarSetup=function(){
   if(!safeScope(this)||this.busy||this.activeDialog||this.hasActiveEditor?.()||this.tab!=='dashboard')return;
   const s=record(this);s.setupDraft={ids:[...s.ids],dashboard:s.dashboard,epoch:this.accessEpoch};this.render();

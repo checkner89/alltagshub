@@ -407,6 +407,10 @@ def validated(data,scope,current,today):
         # Import tombstones and audit metadata are local operational state, not portable data.
         for key in ('tandoor_baseline','grocy_imports','connected_todo_ledger','connected_audit','connected_mcp_enabled'):
             if key in current: out[key]=deepcopy(current[key])
+    # Older amounts must not be booked in Grocy as if somebody had used them up. Grocy leads again.
+    if 'pantry' in data:
+        from .grocy_import import forget_amounts
+        forget_amounts(out,{x['id'] for x in current.get('pantry',[])})
     out['revision']=current['revision']+1
     ensure(out,today)
     return out

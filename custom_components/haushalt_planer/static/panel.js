@@ -1,20 +1,20 @@
 // The element Home Assistant opens. It is small on purpose: it shows a first picture and fetches the rest meanwhile.
-import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.91.0-beta.12';
-import {askEarly} from './early-data.js?v=0.91.0-beta.12';
-import {DeviceMemory} from './device-memory.js?v=0.91.0-beta.12';
-import {startFrame} from './start-frame.js?v=0.91.0-beta.12';
+import {uiLanguage,loadDictionary,attachTranslator} from './i18n.js?v=0.91.0-beta.13';
+import {askEarly} from './early-data.js?v=0.91.0-beta.13';
+import {DeviceMemory} from './device-memory.js?v=0.91.0-beta.13';
+import {startFrame} from './start-frame.js?v=0.91.0-beta.13';
 const memory=new DeviceMemory();
 // Load only the requested language; share in-flight imports across hosts.
 const loaders={
-    de:()=>import('./panel_de.js?v=0.91.0-beta.12'),
-    en:()=>import('./panel_en.js?v=0.91.0-beta.12')
+    de:()=>import('./panel_de.js?v=0.91.0-beta.13'),
+    en:()=>import('./panel_en.js?v=0.91.0-beta.13')
 };
 const pendingModules=new Map();
 let parts=null;
 const tagFor=locale=>'haushalt-panel-'+locale+'-v049';
 function ensureLanguage(locale){
     if(!pendingModules.has(locale)){
-        pendingModules.set(locale,Promise.all([loaders[locale](),import('./panel-parts.js?v=0.91.0-beta.12')]).then(([{HaushaltPanel},loaded])=>{
+        pendingModules.set(locale,Promise.all([loaders[locale](),import('./panel-parts.js?v=0.91.0-beta.13')]).then(([{HaushaltPanel},loaded])=>{
             parts=loaded;
             if(!customElements.get(tagFor(locale))){parts.installParts(HaushaltPanel,locale);customElements.define(tagFor(locale),HaushaltPanel);}
         }).finally(()=>pendingModules.delete(locale)));
@@ -74,10 +74,10 @@ class HouseholdHost extends HTMLElement {
             const next=document.createElement('haushalt-panel-'+locale+'-v049');
             this.locale=locale;
             // So that this device can fetch the next version before it is needed.
-            try{localStorage.setItem('alltagshub-start',JSON.stringify({lang:locale,version:'0.91.0-beta.12'}))}catch{}
+            try{localStorage.setItem('alltagshub-start',JSON.stringify({lang:locale,version:'0.91.0-beta.13'}))}catch{}
             if(old&&!identityChanged){for(const k of ['accessSession','settingsReturnTab','accessGate','accessDeviceState','accessLastTouch','accessError','tab','filter','weekStart','selectedDay','editTab','statsPeriod','conflict','draft','draftBaseline','data','token','unlockUntil','wizard','guideOffered','pendingEdit','demoActive','demoPage','demoWeek','demoDone','demoState','demoCounter','demoBase','templateQuery','templateGroup','templateSelected','kitchenList','kitchenIngredientList','kitchenProductDraft','shoppingSource','shoppingNative','shoppingNativeLoaded','shoppingDraft','pantryDraft','pantryFilter','pantryQuery','recipeDraft','recipeEditing','recipeSelected','recipeQuery','recipeCategory','recipeCategoryList','recipeFavorites','recipeServings','recipeBaseOverride','recipeChecked','recipeCooking','recipeCookStep','importImages','importProgress','importResume','recipeItems','recipeTotal','recipePage','recipeDetail','recipePictures','importReport','importStatus','mealWeek','mealRows','mealEvents','mealDraft','mealQuery','mealRecipes','mealRecipePage','mealRecipeTotal','mealError','mealExternalError','mealPickerOpen','roomFilter','catalogRoom','catalogQuery','catalogStatus','catalogPriority','catalogProject','focusFilter','myTaskFilter','searchQuery','searchKind','openChecklists','templateRoom','ingredientReport','maintenanceDraft','maintenanceCompletion','maintenanceHistory','maintenanceFilter','maintenanceRoom','backupScope','backupPreview','backupSession','backupProgress','backupResume','backupBytes','importBytes','dashboardLayout','dashboardDraft','dashboardLoaded','dashboardInitialized','dashboardError','areaCatalog','areaEntities','areaError','areaLoaded','settingOpen','customPageId'])next[k]=old[k];}
             this.uiLang=lang;this.detachI18n?.();this.detachI18n=null;
-            if(lang!=='de'&&lang!=='en'){const epoch=this.loadEpoch;loadDictionary(lang,'0.91.0-beta.12').then(dict=>{if(this.innerPanel===next&&this.loadEpoch===epoch&&next.shadowRoot)this.detachI18n=attachTranslator(next.shadowRoot,dict)}).catch(()=>{});}
+            if(lang!=='de'&&lang!=='en'){const epoch=this.loadEpoch;loadDictionary(lang,'0.91.0-beta.13').then(dict=>{if(this.innerPanel===next&&this.loadEpoch===epoch&&next.shadowRoot)this.detachI18n=attachTranslator(next.shadowRoot,dict)}).catch(()=>{});}
             this.innerPanel=next; next.hass=h; this.syncHaChrome();
             this.replaceChildren(next);this.frame?.leave(next);this.frame=null;if(next.data?.access)next.accessPoll();if(next.accessGate)next.accessGateRefresh();if(next.tab==='search'&&!next.demoActive)next.scheduleGlobalSearch();if(next.tab==='rewards'&&!next.demoActive&&next.data)next.rewardLoad();
         }else this.innerPanel.hass=h;

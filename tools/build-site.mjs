@@ -1,7 +1,8 @@
 // Builds the product website from tools/site/content.mjs and the pictures in assets/readme.
-// Plain files without scripts, cookies or anything from other servers. No packages needed.
+// Plain files without cookies or anything from other servers. Only the demo runs scripts. No packages needed without it.
 // Usage: node tools/build-site.mjs [folder]            default folder: site-build
 // SITE_URL=https://example.org node tools/build-site.mjs   address the site will have, default is GitHub Pages of this repository.
+// DEMO_PYODIDE=<folder of the npm package pyodide> node tools/build-site.mjs   also builds the demo people can click through.
 // SITE_CNAME=1 also writes the CNAME file GitHub Pages needs for a domain of your own.
 import {mkdir,rm,writeFile,copyFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -58,6 +59,14 @@ function structured(page,lang){
  if(c.faq)out.push({'@context':'https://schema.org','@type':'FAQPage',inLanguage:lang,about:{'@id':id},mainEntity:c.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
  return out.map(data).join('');
 }
+// The demo needs more than Node, so a build without DEMO_PYODIDE leaves its buttons out.
+const demo=!!process.env.DEMO_PYODIDE,start=lang=>path(by('demo'),lang)+'start/';
+function buttons(page,lang){
+ const u=UI[lang],to=(text,url,main)=>`<a class="button${main?' main':''}" href="${esc(url)}">${esc(text)}</a>`,install=main=>to(u.install,href(by('install'),lang),main);
+ if(page.key==='install')return to('Home Assistant Marketplace',MARKETPLACE,true)+to(lang==='de'?'Integration hinzufügen':'Add integration',FLOW);
+ if(!demo)return install(true)+to(u.guide,GUIDE[lang]);
+ return page.key==='demo'?to(u.start,base+start(lang),true)+install():install(true)+to(u.start,base+start(lang));
+}
 function html(page,lang){
  const c=page[lang],u=UI[lang],other=lang==='de'?'en':'de',image=picture(page,lang),home=page.key==='home',areas=home?PAGES.filter(x=>x!==page).map(x=>x.key):page.more;
  return `<!doctype html>
@@ -69,7 +78,7 @@ function html(page,lang){
 <link rel="icon" href="${base}logo.svg" type="image/svg+xml"><link rel="stylesheet" href="${base}style.css">${structured(page,lang)}</head>
 <body><a class="skip" href="#main">${u.skip}</a>
 <header><div class="wrap"><a class="brand" href="${href(by('home'),lang)}"><img src="${base}logo.svg" width="40" height="40" alt="">Alltagshub</a><nav aria-label="${u.menu}">${['demo','install','faq'].map(k=>link(k,lang,page)).join('')}<a class="code" href="${REPO}">GitHub</a><a href="${href(page,other)}" lang="${other}" hreflang="${other}">${u.other}</a></nav></div></header>
-<main id="main" class="wrap"><div class="hero"><div><h1>${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p><div class="go"><a class="button main" href="${page.key==='install'?esc(MARKETPLACE):href(by('install'),lang)}">${page.key==='install'?'Home Assistant Marketplace':u.install}</a><a class="button" href="${page.key==='install'?esc(FLOW):GUIDE[lang]}">${page.key==='install'?(lang==='de'?'Integration hinzufügen':'Add integration'):u.guide}</a></div></div><img class="shot" src="${base}${image}" width="2560" height="1440" alt="${esc(c.nav)}: ${lang==='de'?'Alltagshub mit Beispieldaten':'Alltagshub with sample data'}" fetchpriority="high"></div>
+<main id="main" class="wrap"><div class="hero"><div><h1>${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p><div class="go">${buttons(page,lang)}</div></div><img class="shot" src="${base}${image}" width="2560" height="1440" alt="${esc(c.nav)}: ${lang==='de'?'Alltagshub mit Beispieldaten':'Alltagshub with sample data'}" fetchpriority="high"></div>
 ${c.steps?`<div class="steps"><ol>${c.steps.map(([a,b])=>`<li><div><h2>${esc(a)}</h2><p>${esc(b)}</p></div></li>`).join('')}</ol></div>`:''}${c.parts.length?`<div class="parts">${c.parts.map(block).join('')}</div>`:''}${c.faq?`<div class="faq">${c.faq.map(block).join('')}</div>`:''}
 <nav class="areas" aria-labelledby="areas"><h2 id="areas">${home?u.areas:u.more}</h2><ul>${areas.map(k=>`<li>${link(k,lang)}</li>`).join('')}</ul></nav></main>
 <footer><div class="wrap"><nav aria-label="Links"><a href="${REPO}">GitHub</a><a href="${COMMUNITY}">${u.community}</a><a href="${GUIDE[lang]}">${u.guide}</a><a href="${REPO}/releases">${u.releases}</a></nav><p>${u.foot}</p><p>${u.privacy}</p></div></footer>
@@ -90,3 +99,7 @@ await writeFile(join(out,'llms.txt'),`# Alltagshub\n\n> ${by('home').en.descript
 await writeFile(join(out,'404.html'),html(by('home'),'en').replace(/<link rel="canonical"[^>]*>/,'<meta name="robots" content="noindex">').replace(/<link rel="alternate"[^>]*>/g,'').replace(/<script type="application\/ld\+json">.*?<\/script>/g,''));
 await writeFile(join(out,'.nojekyll'),'');if(process.env.SITE_CNAME)await writeFile(join(out,'CNAME'),new URL(SITE).hostname+'\n');
 console.log(`${PAGES.length*2} pages for ${SITE} in ${out}`);
+if(demo){
+ const {buildDemo}=await import('./site/demo/build.mjs');
+ await buildDemo({root,out,site:base,pyodide:process.env.DEMO_PYODIDE,esbuild:process.env.ALLTAGSHUB_ESBUILD,python:process.env.PYTHON||'python3',pages:Object.fromEntries(['de','en'].map(lang=>[lang,{start:start(lang),install:path(by('install'),lang),home:path(by('demo'),lang)}]))});
+}

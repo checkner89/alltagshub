@@ -30,7 +30,10 @@ def sync_recipes(data,incoming,baseline):
     for source,remote in incoming:
         if source in seen:
             report['duplicate_sources']+=1;continue
-        seen.add(source); local=known.get(source); remote_hash=fingerprint(remote); base=previous.get(source)
+        seen.add(source)
+        # Without content: the source has not changed it since the last run.
+        if remote is None: report['unchanged']+=1;continue
+        local=known.get(source); remote_hash=fingerprint(remote); base=previous.get(source)
         if local is None:
             if base is not None:
                 conflict(source,remote,'local_deleted'); continue

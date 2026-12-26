@@ -75,7 +75,7 @@ class ReviewContractTests(unittest.TestCase):
         self.assertTrue({"json.loads","mealie_recipe"} <= set(offloaded))
         self.assertFalse({"grocy_import.sync_stock","mealie_sync.sync_recipes","mealie_recipe"} &
                          {ast.unparse(node.func) for node in calls})
-        for module in ("grocy_import","mealie_sync","tandoor_sync"):
+        for module in ("home_server","mealie_sync"):
             tree=ast.parse((MODULE.parent/(module+".py")).read_text())
             self.assertTrue(any(isinstance(node,ast.Await) and isinstance(node.value,ast.Call)
                                 and ast.unparse(node.value.func)=="asyncio.to_thread"

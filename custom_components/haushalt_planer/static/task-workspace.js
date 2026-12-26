@@ -1,7 +1,7 @@
-import {canPrefer} from './homeoffice-days.js?v=0.91.0-beta.12';
-import {displayDate,resetScroll,settingInfo} from './design-system.js?v=0.91.0-beta.12';
-import {arrangeIntegrations} from './integrations-ui.js?v=0.91.0-beta.12';
-import {followStart} from './repeat-ui.js?v=0.91.0-beta.12';
+import {canPrefer} from './homeoffice-days.js?v=0.91.0-beta.13';
+import {displayDate,resetScroll,settingInfo} from './design-system.js?v=0.91.0-beta.13';
+import {arrangeIntegrations} from './integrations-ui.js?v=0.91.0-beta.13';
+import {followStart} from './repeat-ui.js?v=0.91.0-beta.13';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

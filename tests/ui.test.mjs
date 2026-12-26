@@ -922,6 +922,7 @@ test('photos for reading keep small print but fit into the memory of a phone',as
 });
 
 import {readEanLine} from '../custom_components/haushalt_planer/static/household-tools.js';
+import {mendAmounts} from '../custom_components/haushalt_planer/static/photo-text.js';
 import {parseFuelReceipt} from '../custom_components/haushalt_planer/static/vehicles-ui.js';
 test('EAN scan accepts both directions and checks the final digit',()=>{
  const line=last=>[...('000000000101'+'0001101'+'0100111'+'0101111'+'0111101'+'0001001'+'0110011'+'01010'+'1000010'.repeat(3)+'1110100'+'1000010'+last+'101000000000')].flatMap(b=>Array(3).fill(b==='1'?0:255));
@@ -929,6 +930,13 @@ test('EAN scan accepts both directions and checks the final digit',()=>{
  assert.equal(readEanLine(pixels),'4006381333931');
  assert.equal(readEanLine(pixels.reverse()),'4006381333931');
  assert.equal(readEanLine(line('1110010')),'');
+});
+test('a fuel receipt over 100 keeps its first digit',()=>{
+ for(const total of ['1 00,42','100 ,42','1O0,42','I00,42','00,42','0,42'])assert.equal(parseFuelReceipt('60,49 L\n1,660 EUR/L\nSumme EUR '+total).price,'100,42',total);
+ assert.deepEqual(parseFuelReceipt('60,49 L 1,660 EUR/L\nSumme 42,10 EUR'),{quantity:'60,49',price:'42,10',unsure:true});
+ assert.equal(parseFuelReceipt('Summe 00,42 EUR').unsure,true);
+ assert.equal(parseFuelReceipt('Kunde 1 05.12.2026\nSumme 50,00 EUR').date,'2026-12-05');
+ assert.equal(mendAmounts('Milch 2 x 0,99 1,98 A\nTeil 7 0,50'),'Milch 2 x 0,99 1,98 A\nTeil 7 0,50');
 });
 test('fuel receipt separates total from unit price and ignores invalid dates',()=>{
  assert.deepEqual(parseFuelReceipt('Aral\n21.12.26\n32,48 L x 1,599 EUR/L\nSumme EUR 51,94\nKM-Stand: 45678'),{station:'Aral',date:'2026-12-21',quantity:'32,48',price:'51,94',odometer:'45678'});

@@ -7600,3 +7600,97 @@ Usable in total	Utilisable au total	In totaal bruikbaar
 Warranty ended on	Garantie terminée le	Garantie verlopen op
 There is nothing there that fits here.	Il n’y a rien là-bas qui convienne ici.	Daar staat niets dat hier past.
 Today’s appointments are over.	Les rendez-vous d’aujourd’hui sont terminés.	De afspraken van vandaag zijn voorbij.
+Sign in at account.apple.com and open “App-Specific Passwords”. Create one there, for example named Home Assistant.	Connecte-toi sur account.apple.com et ouvre « Mots de passe pour application ». Crées-en un, par exemple nommé Home Assistant.	Log in op account.apple.com en open ‘App-specifieke wachtwoorden’. Maak er daar een aan, bijvoorbeeld met de naam Home Assistant.
+Add the integration “CalDAV” in Home Assistant. Address: https://caldav.icloud.com. User name: the email address of your Apple Account. Password: the one you just created.	Ajoute l’intégration « CalDAV » dans Home Assistant. Adresse : https://caldav.icloud.com. Nom d’utilisateur : l’adresse e-mail de ton compte Apple. Mot de passe : celui que tu viens de créer.	Voeg in Home Assistant de integratie ‘CalDAV’ toe. Adres: https://caldav.icloud.com. Gebruikersnaam: het e-mailadres van je Apple Account. Wachtwoord: het wachtwoord dat je net hebt gemaakt.
+Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well.	Choisis ensuite les calendriers ici. Les nouveaux rendez-vous apparaissent alors aussi sur iPhone, iPad et Mac.	Kies daarna hier de agenda’s. Nieuwe afspraken verschijnen dan ook op iPhone, iPad en Mac.
+Add the integration “Google Calendar” in Home Assistant. Home Assistant guides you through signing in.	Ajoute l’intégration « Google Agenda » dans Home Assistant. Home Assistant te guide pour la connexion.	Voeg in Home Assistant de integratie ‘Google Agenda’ toe. Home Assistant helpt je bij het inloggen.
+To add events, the integration needs “Read and write” access. You find it in its options.	Pour ajouter des rendez-vous, l’intégration a besoin de l’accès « Lecture et écriture ». Tu le trouves dans ses options.	Om afspraken toe te voegen heeft de integratie toegang ‘Lezen en schrijven’ nodig. Je vindt dit bij de opties.
+Then choose the calendars here.	Choisis ensuite les calendriers ici.	Kies daarna hier de agenda’s.
+Add the integration “Local Calendar” in Home Assistant and give it a name. It stays entirely in your home.	Ajoute l’intégration « Calendrier local » dans Home Assistant et donne-lui un nom. Il reste entièrement chez vous.	Voeg in Home Assistant de integratie ‘Lokale agenda’ toe en geef hem een naam. Hij blijft helemaal bij jullie thuis.
+Then choose it here.	Choisis-le ensuite ici.	Kies hem daarna hier.
+Connect a calendar first	Connecte d’abord un calendrier	Verbind eerst een agenda
+To add events, Alltagshub needs a calendar in Home Assistant that allows writing.	Pour ajouter des rendez-vous, Alltagshub a besoin d’un calendrier dans Home Assistant qui autorise l’écriture.	Om afspraken toe te voegen heeft Alltagshub een agenda in Home Assistant nodig waarin geschreven mag worden.
+Someone with administrator rights sets this up.	Une personne avec les droits d’administration s’en charge.	Iemand met beheerdersrechten stelt dit in.
+Add in Home Assistant	Ajouter dans Home Assistant	Toevoegen in Home Assistant
+Apple Calendar (iCloud)	Calendrier Apple (iCloud)	Apple Agenda (iCloud)
+Google Calendar	Google Agenda	Google Agenda
+Without Apple and Google	Sans Apple ni Google	Zonder Apple en Google
+People are invited to this event. Change it in your calendar app so everyone is told.	Des personnes sont invitées à ce rendez-vous. Modifie-le dans ton app de calendrier pour que tout le monde soit prévenu.	Voor deze afspraak zijn mensen uitgenodigd. Wijzig hem in je agenda-app, zodat iedereen het weet.
+This event repeats. Change series in your calendar app.	Ce rendez-vous se répète. Modifie les séries dans ton app de calendrier.	Deze afspraak wordt herhaald. Reeksen wijzig je in je agenda-app.
+This event repeats. Change series in your calendar app, for example in Apple Calendar.	Ce rendez-vous se répète. Modifie les séries dans ton app de calendrier, par exemple Calendrier d’Apple.	Deze afspraak wordt herhaald. Reeksen wijzig je in je agenda-app, bijvoorbeeld in Apple Agenda.
+You can only view this calendar here. Change the event where it comes from.	Tu peux seulement consulter ce calendrier ici. Modifie le rendez-vous là d’où il vient.	Deze agenda kun je hier alleen bekijken. Wijzig de afspraak waar hij vandaan komt.
+Open event:	Ouvrir le rendez-vous :	Afspraak openen:
+Connect Apple, Google or another calendar	Connecter Apple, Google ou un autre calendrier	Apple, Google of een andere agenda verbinden
+changed here, your version stays	modifié ici, votre version reste	hier gewijzigd, jullie versie blijft
+differs, your version stays	différent, votre version reste	wijkt af, jullie versie blijft
+deleted here, does not come back	supprimé ici, ne revient pas	hier verwijderd, komt niet terug
+the recipe list is full	la liste de recettes est pleine	de receptenlijst is vol
+no room left, 500 items are possible	plus de place, 500 articles possibles	geen plaats meer, 500 artikelen mogelijk
+has a different unit here	a une autre unité ici	heeft hier een andere eenheid
+is weighed with its container in Grocy, please book it there	est pesé avec son récipient dans Grocy, à saisir là-bas	wordt in Grocy met verpakking gewogen, boek het daar
+Grocy refused the booking	Grocy a refusé l’enregistrement	Grocy heeft de boeking geweigerd
+amount differs, please check	quantité différente, à vérifier	hoeveelheid wijkt af, controleer zelf
+already exists here	existe déjà ici	bestaat hier al
+Every hour	Toutes les heures	Elk uur
+Every 6 hours	Toutes les 6 heures	Elke 6 uur
+Every 12 hours	Toutes les 12 heures	Elke 12 uur
+Once a day	Une fois par jour	Eén keer per dag
+Send changes back to Grocy	Renvoyer les changements à Grocy	Wijzigingen terugmelden aan Grocy
+What you use up, throw away or buy again here is booked in Grocy as well.	Ce que vous consommez, jetez ou rachetez ici est aussi enregistré dans Grocy.	Wat jullie hier opmaken, weggooien of bijkopen, wordt ook in Grocy geboekt.
+Not taken over	Non repris	Niet overgenomen
+Alltagshub brings your recipes over from Tandoor, every day if you like. Nothing changes in Tandoor.	Alltagshub reprend vos recettes de Tandoor, chaque jour si vous voulez. Rien ne change dans Tandoor.	Alltagshub haalt jullie recepten uit Tandoor, als je wilt elke dag. In Tandoor verandert niets.
+Alltagshub brings your stock over from Grocy and keeps it up to date. If you like, changes go back as well.	Alltagshub reprend votre stock de Grocy et le tient à jour. Si vous voulez, les changements repartent aussi.	Alltagshub haalt jullie voorraad uit Grocy en houdt die actueel. Als je wilt gaan wijzigingen ook terug.
+Open Tandoor and go to Settings → API.	Ouvre Tandoor et va dans Paramètres → API.	Open Tandoor en ga naar Instellingen → API.
+Create a new token. The scope “read” is enough, Alltagshub only reads.	Crée une nouvelle clé. La portée « read » suffit, Alltagshub ne fait que lire.	Maak een nieuwe sleutel aan. Het bereik ‘read’ is genoeg, Alltagshub leest alleen.
+Copy it and paste it here together with the address you open Tandoor with.	Copie-la et colle-la ici avec l’adresse à laquelle tu ouvres Tandoor.	Kopieer hem en plak hem hier samen met het adres waarmee je Tandoor opent.
+Open Grocy, tap the wrench and then “Manage API keys”.	Ouvre Grocy, touche la clé à molette puis « Gérer les clés API ».	Open Grocy, tik op de moersleutel en dan op ‘API-sleutels beheren’.
+Create a new key and copy it.	Crée une nouvelle clé et copie-la.	Maak een nieuwe sleutel aan en kopieer hem.
+Paste it here together with the address you open Grocy with. The Grocy app in Home Assistant needs a port in its network settings for this, for example 9192.	Colle-la ici avec l’adresse à laquelle tu ouvres Grocy. L’app Grocy dans Home Assistant a besoin pour cela d’un port dans ses réglages réseau, par exemple 9192.	Plak hem hier samen met het adres waarmee je Grocy opent. De Grocy-app in Home Assistant heeft hiervoor een poort nodig in de netwerkinstellingen, bijvoorbeeld 9192.
+Checking …	Vérification …	Wordt gecontroleerd …
+Check connection	Vérifier la connexion	Verbinding controleren
+Inside the home network http:// works, from outside only https://.	Dans le réseau domestique, http:// convient, de l’extérieur seulement https://.	In het thuisnetwerk werkt http://, van buiten alleen https://.
+API key	Clé API	API-sleutel
+The connection works.	La connexion fonctionne.	De verbinding werkt.
+Will be added	Seront ajoutés	Wordt toegevoegd
+Already here	Déjà ici	Al hier
+Not readable	Illisible	Niet leesbaar
+Items you already have are linked. Their amount then comes from Grocy.	Les articles que vous avez déjà sont reliés. Leur quantité vient alors de Grocy.	Artikelen die jullie al hebben, worden gekoppeld. De hoeveelheid komt dan uit Grocy.
+When you connect, Alltagshub stores the address and key in Home Assistant. They are never part of a backup.	À la connexion, Alltagshub enregistre l’adresse et la clé dans Home Assistant. Elles ne font jamais partie d’une sauvegarde.	Bij het verbinden bewaart Alltagshub adres en sleutel in Home Assistant. Ze zijn nooit onderdeel van een back-up.
+Take over once only	Reprendre une seule fois	Slechts één keer overnemen
+The preview has expired or something has changed. Please check again.	L’aperçu a expiré ou quelque chose a changé. Vérifie encore une fois.	Het voorbeeld is verlopen of er is iets veranderd. Controleer opnieuw.
+Taken over.	Repris.	Overgenomen.
+Connect permanently	Connecter durablement	Blijvend verbinden
+Not yet	Pas encore	Nog niet
+Running now …	En cours …	Loopt nu …
+Last synced	Dernière synchronisation	Laatst gesynchroniseerd
+Result	Résultat	Resultaat
+The first sync can take a few minutes. You can leave this page.	La première synchronisation peut prendre quelques minutes. Tu peux quitter cette page.	De eerste synchronisatie kan een paar minuten duren. Je kunt deze pagina verlaten.
+Syncing …	Synchronisation …	Synchroniseren …
+Go to the recipes	Aller aux recettes	Naar de recepten
+Go to the pantry	Aller aux provisions	Naar de voorraad
+Disconnect Tandoor	Déconnecter Tandoor	Tandoor loskoppelen
+Disconnect Grocy	Déconnecter Grocy	Grocy loskoppelen
+Disconnect Tandoor? Address and key are deleted, your recipes stay here.	Déconnecter Tandoor ? L’adresse et la clé sont supprimées, vos recettes restent ici.	Tandoor loskoppelen? Adres en sleutel worden verwijderd, jullie recepten blijven hier.
+Disconnect Grocy? Address and key are deleted, your pantry stays here.	Déconnecter Grocy ? L’adresse et la clé sont supprimées, vos provisions restent ici.	Grocy loskoppelen? Adres en sleutel worden verwijderd, jullie voorraad blijft hier.
+used up	épuisés	opgebruikt
+sent back	renvoyés	teruggemeld
+Please check	À vérifier	Controleer
+Bring recipes over from Tandoor and keep them up to date	Reprendre les recettes de Tandoor et les tenir à jour	Recepten uit Tandoor halen en actueel houden
+Keep your stock in step with Grocy	Synchroniser votre stock avec Grocy	Jullie voorraad gelijk houden met Grocy
+The amount does not match quantity and unit price. Please compare it with the receipt.	Le montant ne correspond pas à la quantité et au prix unitaire. Compare avec le ticket.	Het bedrag klopt niet met hoeveelheid en prijs per eenheid. Vergelijk het met de bon.
+The price per unit is far from your last fuel ups. Is the amount right?	Le prix unitaire est très éloigné de vos derniers pleins. Le montant est-il juste ?	De prijs per eenheid wijkt sterk af van jullie laatste tankbeurten. Klopt het bedrag?
+Please enter the full address, for example http://homeassistant.local:9192.	Indique l’adresse complète, par exemple http://homeassistant.local:9192.	Vul het volledige adres in, bijvoorbeeld http://homeassistant.local:9192.
+Without https this only works inside your own home network.	Sans https, cela ne marche que dans votre réseau domestique.	Zonder https werkt dit alleen in jullie eigen thuisnetwerk.
+The server cannot be reached. Check the address and whether it is running.	Le serveur est injoignable. Vérifie l’adresse et s’il est en marche.	De server is niet bereikbaar. Controleer het adres en of hij draait.
+Home Assistant does not trust the certificate of this server. Inside the home network the address with http:// works too.	Home Assistant ne fait pas confiance au certificat de ce serveur. Dans le réseau domestique, l’adresse en http:// marche aussi.	Home Assistant vertrouwt het certificaat van deze server niet. In het thuisnetwerk werkt ook het adres met http://.
+The server rejected the key.	Le serveur a refusé la clé.	De server heeft de sleutel geweigerd.
+The server forwards to another address. Use the address shown in your browser.	Le serveur redirige vers une autre adresse. Prends celle affichée dans le navigateur.	De server verwijst door naar een ander adres. Gebruik het adres uit je browser.
+The expected service does not answer at this address.	Le service attendu ne répond pas à cette adresse.	Op dit adres antwoordt niet de verwachte dienst.
+The stock in Grocy is too large. 500 entries are possible.	Le stock dans Grocy est trop grand. 500 entrées sont possibles.	De voorraad in Grocy is te groot. 500 items zijn mogelijk.
+Grocy reports no stock at all any more. To be safe, nothing was changed.	Grocy n’annonce plus aucun stock. Par sécurité, rien n’a été modifié.	Grocy meldt helemaal geen voorraad meer. Voor de zekerheid is er niets gewijzigd.
+The sync is running right now. Please try again in a moment.	La synchronisation est en cours. Réessaie dans un instant.	De synchronisatie loopt nu. Probeer het zo nog eens.
+This area is switched off.	Cette rubrique est désactivée.	Dit onderdeel is uitgeschakeld.
+The sync did not work. The Home Assistant log says more.	La synchronisation a échoué. Le journal de Home Assistant en dit plus.	De synchronisatie is niet gelukt. In het logboek van Home Assistant staat meer.
+Invalid selection.	Sélection non valide.	Ongeldige keuze.
+Administrator required.	Droits d’administration requis.	Beheerder vereist.
+The state cannot be loaded right now.	L’état ne peut pas être chargé pour l’instant.	De status kan nu niet worden geladen.

@@ -2,6 +2,37 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.13
+
+Mit der dreizehnten Vorabversion legst du Termine direkt in Alltagshub an, und sie gehen zurück an euren Kalender, zum Beispiel an Apple. Außerdem bleiben Tandoor und Grocy dauerhaft verbunden.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst auf 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen freie Tage zu Hause, Krankmeldungen und die Frühstückswahl verloren.
+
+### Neu
+
+- **Kalender:** „+ Termin“ steht oben in jeder Ansicht und im Schnellmenü. Ein Titel reicht.
+- **Kalender:** Tippe auf einen Termin, um ihn zu öffnen. Ändern und Löschen geht jetzt auch zurück an Apple Kalender (iCloud) und andere CalDAV-Kalender. Serien und Termine mit eingeladenen Personen siehst du hier, geändert werden sie in der Kalender-App.
+- **Kalender:** Alltagshub erklärt Schritt für Schritt, wie du Apple, Google oder einen lokalen Kalender verbindest.
+- **Tandoor:** Einmal verbinden, danach kommen neue und geänderte Rezepte von selbst.
+- **Grocy:** Einmal verbinden, danach bleibt euer Bestand aktuell. Auf Wunsch wird in Grocy auch gebucht, was ihr hier verbraucht oder nachkauft.
+
+### Verbessert
+
+- **Tandoor und Grocy:** Beide gehen im Heimnetz auch ohne https. Du siehst vorher, was dazukommt.
+- **Fahrzeuge:** Vor dem Speichern fragt Alltagshub nach, wenn der Literpreis stark von euren letzten Tankungen abweicht.
+
+### Behoben
+
+- **Fahrzeuge:** Ein Tankbeleg über 100 Euro verliert seine erste Ziffer nicht mehr. Aus 100,42 wird nicht mehr 00,42. Der Betrag wird mit Menge und Literpreis geprüft.
+- **Einkaufsliste:** Dieselbe Korrektur gilt für Kassenbons aus dem Supermarkt.
+
+### Technisches
+
+- **Website:** Die Website bekommt eine Demo zum Durchklicken: die echte App mit einer erfundenen Familie, nur im Browser der Besucher. Ein neuer Test achtet darauf, dass sie weiter funktioniert.
+- Neue Tests mit laufendem Home Assistant decken Tandoor, Grocy und CalDAV ab. Beide Verbindungen liefen außerdem mit echten Servern von Tandoor und Grocy und einem echten CalDAV-Server.
+
 ## 0.91.0-beta.12
 
 Die zwölfte Vorabversion öffnet schneller, räumt Vorräte und Inventar auf und gibt Schule und Uni einen eigenen Platz.

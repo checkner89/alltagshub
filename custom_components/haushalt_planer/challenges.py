@@ -607,7 +607,7 @@ def evidence_days(data,today,cfg):
             merge('menu',row['date'],row['date'])
             if row.get('leftover_source_id'):merge('leftovers',row['date'],row['date'])
     for row in data.get('pantry_history',[]):
-        if shared_row(row) and row.get('kind')=='consume' and row.get('date'):
+        if shared_row(row) and row.get('kind')=='consume' and row.get('date') and row.get('source')!='grocy':
             merge('stock',row['date'],row['date'])
     for index,item in enumerate(data.get('maintenance',[])):
         if not shared_row(item):continue

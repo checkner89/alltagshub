@@ -22,6 +22,7 @@ from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
 from . import calendar_privacy as privacy
 from .calendar_read import clean_calendar_ids,clean_days,calendar_events,CalendarReadSlots,MAX_CALENDAR_SOURCES
 from . import calendar_planning as cp
+from . import caldav_edit
 from .bridge_entity import DATA_SIGNAL,shared_identity
 from .entity import CARE_SIGNAL
 import homeassistant.helpers.config_validation as cv
@@ -91,8 +92,10 @@ from .wall import PinGuard,check_pin,clean_pin,hash_pin
 from .wall_identity import WallSessions, wall_options, redact_calendar, kiosk_pin, append_wall_audit
 from .wall_background import BackgroundError,WallBackgrounds,used as used_backgrounds
 from .wall_actions import address_qr, action_key, action_lookup, clean_secret, action_response, prune_secrets
+from .home_server import ServerError
 from .importers import MAX_MEALIE,MAX_MEALIE_IMAGE,MAX_MEALIE_PHOTOS,add_recipes,clean_base_url,clean_token,mealie_image_path,mealie_recipe,shopping_rows
 from . import voice
+from .connections import Connections,MODULES,clean_config as clean_connection,clean_options
 from .push_texts import push_language, push_date, tx
 from functools import partial
 from .entity import SIGNAL
@@ -143,6 +146,7 @@ def fire_changes(hass,before,after,source):
             hass.bus.async_fire('haushalt_planer_shopping_item_added',{'name':item.get('name',''),'quantity':item.get('quantity',''),'source':source})
     fire_pets(hass,before,after,source)
     rt=hass.data.get(DOMAIN)
+    if rt and source!='grocy' and before.get('pantry')!=after.get('pantry') and 'connections' in rt: rt['connections'].pantry_changed()
     if rt and preferences(after)['celebrations']['enabled'] and (reached:=celebrations.finished(before,after,dt_util.now().date().isoformat())):
         celebrate(hass,rt,*reached)
 
@@ -243,7 +247,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.91.0-beta.12')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.91.0-beta.13')
     hass.http.register_view(FrontendFilesView(files)); hass.data[DOMAIN+'_frontend']=files
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -518,6 +522,7 @@ async def async_setup_entry(hass,entry):
     spritmonitor_store=Store(hass,1,DOMAIN+'_spritmonitor',private=True)
     spritmonitor_config=await spritmonitor_store.async_load() or {}
     mealie_config=await mealie_store.async_load() or {}
+    sources_store=Store(hass,1,DOMAIN+'_connections',private=True); sources_config=await sources_store.async_load()
     calendar_privacy_store=Store(hass,1,DOMAIN+'_calendar_privacy',private=True); calendar_rules=await calendar_privacy_store.async_load()
     care_store=Store(hass,1,DOMAIN+'_care',private=True); care_data=await care_store.async_load()
     if care_data is None: care_data=care.initial()
@@ -602,6 +607,10 @@ async def async_setup_entry(hass,entry):
             await mealie_store.async_save(next_cfg);rt['mealie_config']=next_cfg
             return mealie_sync.public_status(next_cfg)
     rt['run_mealie_sync']=run_mealie_sync
+    async def connection_owner(uid):
+        owner=await hass.auth.async_get_user(uid)
+        return hass.data.get(DOMAIN) is rt and policy.valid_user(owner) and owner.is_admin
+    rt['connections']=Connections(hass,rt,sources_store,sources_config,connection_owner,lambda source:preferences(rt['data'])[MODULES[source]],dt_util.now)
     async def refresh_week(now):
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt: return
@@ -1115,8 +1124,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.91.0-beta.12',require_admin=False)
-    start_url=URL+'/start.js?v=0.91.0-beta.12'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.91.0-beta.13',require_admin=False)
+    start_url=URL+'/start.js?v=0.91.0-beta.13'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1162,6 +1171,7 @@ async def async_setup_entry(hass,entry):
     entry.async_on_unload(async_track_time_change(hass,dispatch_reminders,second=0))
     entry.async_on_unload(async_track_time_change(hass,dispatch_shopping_zones,second=20))
     entry.async_on_unload(async_track_time_change(hass,run_mealie_sync,minute=35,second=0))
+    entry.async_on_unload(async_track_time_change(hass,rt['connections'].tick,minute=20,second=0)); entry.async_on_unload(rt['connections'].stop)
     entry.async_on_unload(async_track_time_change(hass,dispatch_timers,second=list(range(0,60,5))))
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
     rt['care_tick']=dispatch_care; rt['personal_tick']=dispatch_personal
@@ -3155,7 +3165,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.91.0-beta.12')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.91.0-beta.13')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3176,7 +3186,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.91.0-beta.12','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.91.0-beta.13','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3222,7 +3232,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.91.0-beta.12 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.91.0-beta.13 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()
@@ -3394,8 +3404,11 @@ async def ws_calendar_plan(hass,connection,msg):
     def capabilities(entity,user):
         features=entity.supported_features or 0
         control=user.permissions.check_entity(entity.entity_id,POLICY_CONTROL)
-        return {key:bool(control and features & flag) for key,flag in (
-            ('create',CalendarEntityFeature.CREATE_EVENT),('update',CalendarEntityFeature.UPDATE_EVENT),('delete',CalendarEntityFeature.DELETE_EVENT))}
+        # Apple and other CalDAV calendars: Home Assistant only creates there, single events are changed by us.
+        dav=caldav_edit.calendar_of(entity) is not None
+        return {**{key:bool(control and (features & flag or dav and key!='create')) for key,flag in (
+            ('create',CalendarEntityFeature.CREATE_EVENT),('update',CalendarEntityFeature.UPDATE_EVENT),('delete',CalendarEntityFeature.DELETE_EVENT))},
+            'series':not dav}
     try:
         if action=='read':
             ids=[] if p.get('include_tasks') is True and p.get('calendars')==[] else clean_calendar_ids(p.get('calendars')); start,end=cp.date_window(p)
@@ -3481,14 +3494,22 @@ async def ws_calendar_plan(hass,connection,msg):
                     if action=='create' and p.get('hide'): pending=[privacy.clean_rule({'calendar':id,'title':title,'hide':p['hide']},uid,rt['data']['people'])]
                     if pending: await keep_rules({**rt['calendar_privacy'],'rules':[*rt['calendar_privacy']['rules'],*pending]})
             if action=='create': await entity.async_create_event(**event)
+            elif caldav_edit.calendar_of(entity) is not None:
+                if identity[1]['recurrence_id'] or match['rrule']: raise caldav_edit.CannotEdit('series')
+                began=cp.wall_time(match['start'],tz)
+                if action=='update': await caldav_edit.async_update(hass,entity,identity[0],began,event,dt_util.utcnow())
+                else: await caldav_edit.async_delete(hass,entity,identity[0],began)
             elif action=='update': await entity.async_update_event(identity[0],event,**identity[1])
             else: await entity.async_delete_event(identity[0],**identity[1])
+            await caldav_edit.async_refresh(entity)
             result={'saved':True}
             if pending:
                 try:
                     async with asyncio.timeout(15): rows=await identified_events(hass,id,date.fromisoformat(day),date.fromisoformat(day)+timedelta(days=1),tz)
                 except (HomeAssistantError,TimeoutError,ValueError,TypeError,AttributeError,OSError): rows=[]
                 async with rt['lock']: await keep_rules(privacy.settle(rt['calendar_privacy'],pending,rows,day))
+    except caldav_edit.CannotEdit as err:
+        connection.send_error(msg['id'],{'gone':'conflict'}.get(err.reason,'calendar_'+err.reason),'Change this event in the calendar app.'); return
     except (ValueError,TypeError,OverflowError,UnicodeError,KeyError,OSError,TimeoutError,HomeAssistantError):
         connection.send_error(msg['id'],'calendar_error','Calendar request could not be completed. Refresh before retrying.'); return
     finally:
@@ -3761,25 +3782,45 @@ async def ws_import(hass,connection,msg):
                 if not policy.valid_user(user) or not user.is_admin: raise ValueError('Nur Administratoren dürfen Daten übernehmen.')
             def bring(data,today): return moving.move(data,found,p,entities,today,connection.user.id,lambda:uuid4().hex,'de' if p.get('language')=='de' else 'en')
             connection.send_result(msg['id'],await rt['apply'](bring,'import',guard=guard,in_executor=True)); return
+        if source in MODULES and p.get('action') in ('status','connect','configure','run','disconnect'):
+            # The lasting connection. The key goes in once and never comes back out.
+            if not connection.user.is_admin: raise ValueError('Administrator erforderlich.')
+            links=rt['connections']; action=p['action']
+            if action!='status':
+                if not rt['access'].allowed(connection.user,p.get('unlock'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise ValueError('Einstellungen sind gesperrt.')
+                if links.locks[source].locked(): raise ValueError('Der Abgleich läuft gerade. Bitte gleich noch einmal versuchen.')
+                if action!='disconnect' and not preferences(rt['data'])[MODULES[source]]: raise ValueError('Dieser Bereich ist ausgeschaltet.')
+                if action=='connect': await links.connect(source,clean_connection(source,p,connection.user.id))
+                elif action=='configure': await links.configure(source,clean_options(source,p))
+                elif action=='disconnect': await links.disconnect(source)
+                if action in ('connect','run'):
+                    # A first sync can take minutes. The page asks for the state while it runs.
+                    hass.async_create_background_task(links.run(source,force=True),'alltagshub '+source)
+                    await asyncio.sleep(0)
+            connection.send_result(msg['id'],links.status(source)); return
         if source=='grocy':
             if not connection.user.is_admin or not preferences(rt['data'])['pantry_enabled']: raise ValueError('Administrator and pantry module required')
             action=p.get('action')
             if action=='preview':
                 if p.get('confirmed') is not True: raise ValueError('Explicit connection consent required')
                 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-                try: namespace,incoming,failed=await asyncio.wait_for(grocy_import.fetch_stock(async_get_clientsession(hass),p.get('url'),p.get('token')),timeout=90)
-                except (ClientError,asyncio.TimeoutError): raise ValueError('Grocy unavailable') from None
+                try: stock=await asyncio.wait_for(grocy_import.read_stock(async_get_clientsession(hass),p.get('url'),p.get('token')),timeout=90)
+                except asyncio.TimeoutError: raise ServerError('unreachable') from None
+                namespace,failed=stock['namespace'],stock['failed']; incoming=[(x['source'],x['value']) for x in stock['lots']]
                 async with rt['lock']:
                     if await authorize(hass,rt,connection,msg,'import') is None: return
                     if not preferences(rt['data'])['pantry_enabled']: raise ValueError('Pantry disabled')
                     report=await hass.async_add_executor_job(grocy_import.sync_stock,deepcopy(rt['data']),incoming,namespace)
+                    # What a lasting connection would do. Its first run links what is already here.
+                    trial=deepcopy(rt['data']); grocy_import.forget_amounts(trial)
+                    connect=await hass.async_add_executor_job(grocy_import.merge_stock,trial,stock,dt_util.now().date())
                     previews=rt.setdefault('grocy_previews',{})
                     now=monotonic()
                     for key in list(previews):
                         if previews[key][0]<=now: del previews[key]
                     if len(previews)>=5: raise ValueError('Too many pending imports')
                     ticket=uuid4().hex;previews[ticket]=(now+300,connection.user.id,rt['data']['revision'],namespace,incoming)
-                    connection.send_result(msg['id'],{'ticket':ticket,'report':report,'failed':failed,'found':len(incoming)});return
+                    connection.send_result(msg['id'],{'ticket':ticket,'report':report,'connect':connect,'failed':failed,'found':len(incoming)});return
             if action!='apply' or p.get('confirmed') is not True: raise ValueError('Explicit import confirmation required')
             async with rt['lock']:
                 if await authorize(hass,rt,connection,msg,'import') is None: return
@@ -3800,13 +3841,14 @@ async def ws_import(hass,connection,msg):
             if action=='preview':
                 if p.get('confirmed') is not True: raise ValueError('Explicit connection consent required')
                 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-                try: incoming,failed=await asyncio.wait_for(tandoor_sync.fetch_recipes(async_get_clientsession(hass),p.get('url'),p.get('token')),timeout=300)
-                except (ClientError,asyncio.TimeoutError): raise ValueError('Tandoor unavailable') from None
+                try: found=await asyncio.wait_for(tandoor_sync.fetch_recipes(async_get_clientsession(hass),p.get('url'),p.get('token')),timeout=300)
+                except asyncio.TimeoutError: raise ServerError('unreachable') from None
+                incoming,failed=found['incoming'],found['failed']
                 async with rt['lock']:
                     if await authorize(hass,rt,connection,msg,'import') is None: return
                     if not preferences(rt['data'])['recipes_enabled']: raise ValueError('Recipe module disabled')
-                    candidate=deepcopy(rt['data'])
-                    _,report=await hass.async_add_executor_job(mealie_sync.sync_recipes,candidate,incoming,rt['data'].get('tandoor_baseline',{}))
+                    candidate=deepcopy(rt['data']); baseline=tandoor_sync.adopt(candidate,rt['data'].get('tandoor_baseline',{}),incoming)
+                    _,report=await hass.async_add_executor_job(mealie_sync.sync_recipes,candidate,incoming,baseline)
                     previews=rt.setdefault('tandoor_previews',{})
                     now=monotonic()
                     for key in list(previews):
@@ -3823,7 +3865,7 @@ async def ws_import(hass,connection,msg):
                 if not preview or preview[0]<=monotonic() or preview[1]!=connection.user.id or preview[2]!=rt['data']['revision']: raise ValueError('Import preview expired or changed')
                 previous=rt['data'];updated=deepcopy(previous)
                 if not preferences(updated)['recipes_enabled']: raise ValueError('Recipe module disabled')
-                baseline,report=await hass.async_add_executor_job(mealie_sync.sync_recipes,updated,preview[3],updated.get('tandoor_baseline',{}))
+                baseline,report=await hass.async_add_executor_job(mealie_sync.sync_recipes,updated,preview[3],tandoor_sync.adopt(updated,updated.get('tandoor_baseline',{}),preview[3]))
                 updated['tandoor_baseline']=baseline;connected_household.record_audit(updated,'tandoor_import',connection.user.id,dt_util.now());updated['revision']+=1
                 await rt['store'].async_save(updated);rt['data']=updated
                 del rt['tandoor_previews'][ticket];publish_metrics(hass,rt)

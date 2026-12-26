@@ -823,7 +823,6 @@ export const RELEASE077_CSS=String.raw`
 :host .appearance-options[data-seasonal]{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
 
 /* 0.81.1: fit native month inputs and show integration imports without nested cards. */
-:host main [data-external-import] .org-external-import:not(#x){padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 :host main [data-page-section=finance-overview] .head>label:not(#x){min-width:0;max-width:100%;box-sizing:border-box}
 :host main [data-private-filter=month]:not(#x){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 @media(max-width:600px){:host main [data-page-section=finance-overview] .head:not(#x){display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}:host main [data-page-section=finance-overview] .head>label:not(#x){width:100%}:host .studio-grid[data-studio-device=mobile] .studio-widget:not(.studio-editing):not(#x){min-height:0;align-content:start}:host .studio-grid[data-studio-device=mobile] .studio-widget-body:not(#x){flex:0 1 auto;justify-content:flex-start}:host .studio-grid[data-studio-device=mobile] .studio-list:not(#x){align-content:start}}
@@ -986,7 +985,7 @@ export const KITCHEN081_CSS = `
 :host .ah-faq-answer ol{padding-inline-start:24px;margin:8px 0;line-height:1.55}
 :host .ah-faq-answer li+li{margin-block-start:6px}
 :host .ah-faq-answer button{min-height:44px;max-width:100%;white-space:normal}
-:host main .org-external-import details>summary:not(#x),:host main .recipe-import-card details>summary:not(#x),:host main .recipe-library-management details>summary:not(#x),:host dialog.experience-import-dialog details>summary:not(#x){min-height:44px;box-sizing:border-box;display:flex;align-items:center;overflow-wrap:anywhere;cursor:pointer}
+:host main .recipe-import-card details>summary:not(#x),:host main .recipe-library-management details>summary:not(#x),:host dialog.experience-import-dialog details>summary:not(#x){min-height:44px;box-sizing:border-box;display:flex;align-items:center;overflow-wrap:anywhere;cursor:pointer}
 
 /* Finance: booked balance has priority, filters are a single disclosure. */
 :host main .finance-filter-disclosure{min-width:0;margin-block:8px 12px;border-block-end:1px solid var(--line);padding-block-end:4px}
@@ -1109,6 +1108,42 @@ export const KITCHEN081_CSS = `
 :host main .integration-link strong{font-size:16px;font-weight:600;line-height:1.35}
 :host main .integration-link small{font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
 :host main .integration-link:not(#x)::after{content:"";flex:none;width:8px;height:8px;margin-inline-end:4px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+/* Connecting a calendar: one closed row per way, steps inside. */
+:host main .connect-guide:not(#x#y){display:grid;gap:12px;min-width:0}
+:host main .connect-guide>h3:not(#x),:host main .connect-guide>p:not(#x){margin:0}
+:host main .connect-guide-way:not(#x#y){margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+:host main .connect-guide-way>summary:not(#x#y){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;padding:0;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;list-style:none}
+:host main .connect-guide-way>summary::-webkit-details-marker{display:none}
+:host main .connect-guide-way>button:not(#x){min-height:44px;margin:12px 0 16px}
+:host main .connect-guide .step-help{overflow-wrap:anywhere}
+:host main .connect-guide-choose:not(#x){display:flex;flex-wrap:wrap;gap:8px}
+:host main .connect-guide-choose>button:not(#x){min-height:44px;margin:0}
+@media(max-width:600px){:host main .connect-guide :is(.connect-guide-way,.connect-guide-choose)>button:not(#x){width:100%}}
+/* Events in the week and in the list open on tap. */
+:host main .is-openable{cursor:pointer}
+@media(hover:hover){:host main .is-openable:hover strong{text-decoration:underline;text-underline-offset:3px}}
+:host main .is-openable:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* A lasting connection to a service at home: steps, fields, then its state as a short list of facts. */
+:host main .server-connection:not(#x#y){display:grid;gap:16px;min-width:0;max-width:640px;margin:0;padding:4px 0 16px;border:0;border-radius:0;background:none;box-shadow:none}
+:host main .server-connection>p:not(#x),:host main .server-connection>small:not(#x){margin:0;line-height:1.45;overflow-wrap:anywhere}
+:host main .server-connection>p:not(.server-error,.server-good){font-size:14px;color:var(--muted)}
+:host main .server-connection>.server-good:not(#x){color:var(--accent);font-weight:600}
+:host main .server-connection>.server-error:not(#x){color:var(--danger-ink,var(--danger));font-weight:600}
+:host main .server-field:not(#x#y){display:grid;gap:6px;margin:0;min-width:0;font-size:14px;font-weight:600}
+:host main .server-field>small{font-weight:400;color:var(--muted)}
+:host main .server-field input:not(#x),:host main .server-field select:not(#x){width:100%;min-width:0;height:44px;box-sizing:border-box;margin:0}
+:host main .server-facts:not(#x){display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;margin:0}
+:host main .server-facts>dt:not(#x){color:var(--muted);font-size:14px;margin:0}
+:host main .server-facts>dd:not(#x){margin:0;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@media(max-width:600px){:host main .server-facts>dd:not(#x){text-align:end}}
+:host main .server-actions:not(#x){display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
+:host main .server-actions>button:not(#x){min-height:44px;margin:0}
+@media(max-width:600px){:host main .server-actions:not(#x){display:grid;grid-template-columns:minmax(0,1fr)}:host main .server-actions>button:not(#x){width:100%}}
+:host main .server-conflicts>summary:not(#x){min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+:host main .server-conflicts ul:not(#x){display:grid;gap:0;margin:0;padding:0;list-style:none}
+:host main .server-conflicts li:not(#x){display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+:host main .server-conflicts li>small{color:var(--muted)}
 /* How often a task comes back: choice, the few fields that belong to it, one sentence with the next dates. */
 :host main .task-recurrence-fields>small:not(#x){margin:-4px 0 0}
 :host main .repeat-choice,:host main .repeat-days{display:grid;gap:8px;min-width:0}
@@ -1460,7 +1495,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0-beta.12 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.91.0-beta.13 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1660,7 +1695,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0-beta.12: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.91.0-beta.13: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2369,6 +2404,9 @@ export const POLISH088_CSS=String.raw`
 :host .wall-editor-panel>section>*:not(#x#y){margin-block:0}
 :host .wall-editor-panel>section>:not(:first-child):is(h3):not(#x#y){margin-top:12px}
 :host main .calendar-planner-editor>h3:not(#x#y){margin-bottom:12px}
+:host main .calendar-planner-editor:not(#x#y){padding:16px;border-radius:14px;gap:12px;scroll-margin-top:84px}
+:host main .calendar-composer:not(#x){margin:0 0 24px}
+:host main .calendar-planner-editor>.calendar-planner-note:not(#x){margin:0;color:var(--muted);line-height:1.45}
 :host main .calendar-planner-actions:not(#x#y){gap:8px}
 :host main .calendar-visibility [data-calendar-hide-save]:not(#x#y){justify-self:start;width:auto}
 :host main .family-quick-actions:not(#x#y){display:flex!important;flex-wrap:wrap;gap:8px}
@@ -2431,7 +2469,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0-beta.12: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.91.0-beta.13: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2949,7 +2987,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0-beta.12 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.91.0-beta.13 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

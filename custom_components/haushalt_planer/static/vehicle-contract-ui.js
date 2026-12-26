@@ -1,9 +1,9 @@
 // The contract of a car on the vehicles page: leased, financed or paid. The numbers come from
 // vehicle-contract.js, the small page helpers from vehicles-ui.js.
-import {CHECKS,contractView,endAfter,monthsBetween} from './vehicle-contract.js?v=0.91.0-beta.12';
-import {distance,distanceUnit,storedDistance} from './units.js?v=0.91.0-beta.12';
-import {displayDate} from './design-system.js?v=0.91.0-beta.12';
-import {priced} from './money.js?v=0.91.0-beta.12';
+import {CHECKS,contractView,endAfter,monthsBetween} from './vehicle-contract.js?v=0.91.0-beta.13';
+import {distance,distanceUnit,storedDistance} from './units.js?v=0.91.0-beta.13';
+import {displayDate} from './design-system.js?v=0.91.0-beta.13';
+import {priced} from './money.js?v=0.91.0-beta.13';
 
 const MILE=1.609344;
 const TASKS={appointment:['Termin für die Rückgabe vereinbaren','Arrange the return appointment'],damage:['Schäden ansehen und Fotos machen','Check for damage and take photos'],papers:['Serviceheft, Rechnungen und Fahrzeugschein bereitlegen','Have the service record, invoices and registration ready'],keys:['Alle Schlüssel und Ladekabel zusammensuchen','Collect all keys and charging cables'],wheels:['Zweiten Radsatz und Zubehör einpacken','Pack the second set of wheels and accessories'],next:['Klären, welches Auto danach kommt','Decide which car comes next']};

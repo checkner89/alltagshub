@@ -27,9 +27,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Python for the browser and the packer for the interface, both only needed for the demo.
+      - run: npm install --no-save --package-lock=false pyodide@314.0.8 esbuild@0.25.12
       - name: Build the pages
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          DEMO_PYODIDE: node_modules/pyodide
         run: |
           if [ -n "$SITE_URL" ]; then export SITE_CNAME=1; fi
           node tools/build-site.mjs site-build

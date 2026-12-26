@@ -1,4 +1,4 @@
-import {wallSetupShow} from './wall-setup.js?v=0.91.0-beta.12';
+import {wallSetupShow} from './wall-setup.js?v=0.91.0-beta.13';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -25,8 +25,8 @@ const GROUPS=[
  ['calendar-link','ai','Kalender aus Home Assistant','Home Assistant calendars','Welche Termine ihr im Alltagshub seht','See your events in Alltagshub'],
  ['automations','ai','Automations-Vorlagen','Automation recipes','Fertige Vorlagen für Home Assistant','Ready-made templates for Home Assistant'],
  ['ai','ai','KI-Assistent','AI assistant','Vorschläge für Rezepte, Einkauf und Essen','Suggestions for recipes, shopping and meals'],
- ['tandoor','ai','Tandoor','Tandoor','Rezepte einmalig übernehmen','Import recipes once'],
- ['grocy','ai','Grocy','Grocy','Vorräte einmalig übernehmen','Import pantry items once'],
+ ['tandoor','ai','Tandoor','Tandoor','Rezepte aus Tandoor holen und aktuell halten','Bring recipes over from Tandoor and keep them up to date'],
+ ['grocy','ai','Grocy','Grocy','Bestand mit Grocy abgleichen','Keep your stock in step with Grocy'],
  ['spritmonitor','ai','Spritmonitor','Spritmonitor','Tankungen mit deinem Konto abgleichen','Sync fuel-ups with your account']
 ];
 // Single settings people look for. [group, field, German, English, other words, module that has to be on]

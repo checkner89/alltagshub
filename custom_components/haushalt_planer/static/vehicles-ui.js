@@ -1,12 +1,12 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.12';
-import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.12';
-import {readPhoto} from './photo-text.js?v=0.91.0-beta.12';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.12';
-import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.91.0-beta.12';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.12';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.12';
+import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.13';
+import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.13';
+import {mendAmounts,readPhoto} from './photo-text.js?v=0.91.0-beta.13';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.13';
+import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.91.0-beta.13';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.13';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.13';
 const TOTAL_PAID=new RegExp('(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\\s*[:=]?\\s*'+MONEY_MARK+'?\\s*(\\d{1,5}[.,]\\d{2})\\b','i');
 const MARKED_AMOUNT=new RegExp('\\b(\\d{1,5}[.,]\\d{2})\\s*'+MONEY_MARK+'(?!\\s*\\/)','i');
 const installed=new WeakSet();
@@ -106,8 +106,27 @@ function showProfile(p,t,v,name,card){
  if(info.childElementCount)card.append(info)
 }
 
+// Litres times the price per litre say what the total must be, almost to the cent.
+const PER_UNIT=/(?:^|[^\d.,])(\d{1,2}[.,]\d{3})(?!\d)(?!\s*(?:l|liter|litres?|liters?|gal|gallons?|kwh|kg)\b)/gi;
+const plain=text=>Number(String(text).replace(',','.'));
+/** The total from the receipt, checked against quantity and unit price. A lost first digit is put back. */
+export function checkedTotal(raw,quantity,price){
+ const odd=/^0\d/.test(price||'');
+ if(!(quantity>0))return {price,unsure:odd};
+ const units=[...raw.matchAll(PER_UNIT)].map(m=>plain(m[1])).filter(x=>x>.1&&x<20),near=(a,b)=>Math.abs(a-b)<=Math.max(.06,b*.01);
+ if(!units.length)return {price,unsure:odd};
+ const expected=units.map(u=>u*quantity);
+ if(price&&expected.some(x=>near(plain(price),x)))return {price,unsure:false};
+ const seen=[...raw.matchAll(/(?<![\d.,])(\d{1,5}[.,]\d{2})(?!\d)/g)].map(m=>m[1]),fits=seen.find(a=>expected.some(x=>near(plain(a),x)));
+ if(fits)return {price:fits,unsure:false};
+ if(price){
+  const tail=price.replace(',','.');
+  for(const x of expected)for(let front=1;front<=99;front++)for(const joined of [front+tail,front+tail.replace(/^0+(?=\d{2}\.)/,'')])if(near(Number(joined),x))return {price:price.includes(',')?joined.replace('.',','):joined,unsure:false};
+ }
+ return {price,unsure:!!price};
+}
 export function parseFuelReceipt(text){
- const raw=String(text||'').slice(0,24000),result={};
+ const raw=mendAmounts(String(text||'').slice(0,24000)),result={};
  const date=raw.match(/\b(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})\b/);
  if(date){
   const [d,m]=monthFirst()&&date[0].includes('/')?[date[2],date[1]]:[date[1],date[2]];
@@ -118,7 +137,8 @@ export function parseFuelReceipt(text){
  if(amount){const typed=Number(amount[1].replace(',','.')),own=/^[lg]/i.test(amount[2])?readQuantity(typed,/^g/i.test(amount[2])):typed;result.quantity=own===typed?amount[1]:String(own)}
  const total=raw.match(TOTAL_PAID);
  const fallback=raw.match(MARKED_AMOUNT);
- if(total||fallback)result.price=(total||fallback)[1];
+ const checked=checkedTotal(raw,amount?plain(amount[1]):0,(total||fallback)?.[1]);
+ if(checked.price)result.price=checked.price;if(checked.unsure)result.unsure=true;
  const brand=raw.match(/\b(?:Aral|Shell|JET|Esso|TotalEnergies|Total Tankstelle|AVIA|HEM|OMV|BP|Westfalen|Q1|Star Tankstelle|Agip|Eni|Orlen|Raiffeisen)\b/i);
  if(brand)result.station=brand[0];
  const km=raw.match(/(?:kilometerstand|km-?stand|odometer)\s*:?\s*(\d{1,7})\b/i);
@@ -130,11 +150,13 @@ function fuelReceipt(p,t,r,box,fields){
  details.append(el(p,'summary',t('Tankbeleg scannen','Scan fuel receipt')),el(p,'small',t('Der Beleg wird auf deinem Gerät gelesen. Das Foto wird nicht gespeichert.','The receipt is read on your device. The photo is not stored.')),field(p,t('Foto aufnehmen','Take photo'),photo));
  const draft=r.draft;
  function apply(){
-  const values=parseFuelReceipt(raw.value);
+  const {unsure,...values}=parseFuelReceipt(raw.value),before=draft.scanned||{};
+  // What an earlier photo has filled in may be replaced, what somebody typed stays.
   for(const [key,value] of Object.entries(values)){
-   if(!fields[key].value||key==='date'&&!draft.receiptDateEdited)fields[key].value=draft[key]=value;
+   if(!fields[key].value||fields[key].value===before[key]||key==='date'&&!draft.receiptDateEdited)fields[key].value=draft[key]=value;
   }
-  status.textContent=Object.keys(values).length?t('Bitte alle Angaben vor dem Speichern prüfen.','Review all fields before saving.'):t('Keine Werte erkannt. Bitte ergänzen.','No values detected. Enter them manually.')
+  draft.scanned={...before,...values};
+  status.textContent=unsure?t('Der Betrag passt nicht zu Menge und Literpreis. Bitte mit dem Beleg vergleichen.','The amount does not match quantity and unit price. Please compare it with the receipt.'):Object.keys(values).length?t('Bitte alle Angaben vor dem Speichern prüfen.','Review all fields before saving.'):t('Keine Werte erkannt. Bitte ergänzen.','No values detected. Enter them manually.')
  }
  fields.date.addEventListener('input',()=>{draft.receiptDateEdited=true});
  const scan=button(p,t('Foto lesen','Read photo'),async()=>{
@@ -234,6 +256,9 @@ function fuelEditor(p,t,r,view,v){
  actions.append(button(p,t('Abbrechen','Cancel'),()=>{r.draft=null;p.render()}),button(p,t('Speichern','Save'),async()=>{
   const q=decimal(qty.value),cents=euroToCents(price.value);
   if(!date.value||odo.value===''||q===null||cents===null){r.error=t('Bitte Datum, Kilometerstand, Menge und Betrag eintragen.','Please enter date, odometer, quantity and amount.');p.render();return}
+  // A slipped digit would spoil the statistics and go on to Spritmonitor. A price far away from the last ones is asked about.
+  const usual=(v.fuelings||[]).filter(f=>f.id!==d.id&&f.price_cents>0&&f.quantity>0).slice(0,10).map(f=>f.price_cents/quantity(f.quantity,v.unit)).sort((a,b)=>a-b),middle=usual[Math.floor(usual.length/2)],now=q>0?cents/q:0;
+  if(middle&&cents>0&&(now<middle/2.5||now>middle*2.5)&&!await p.confirmDialog(t('Der Preis je Einheit weicht stark von euren letzten Tankungen ab. Stimmt der Betrag?','The price per unit is far from your last fuel ups. Is the amount right?')))return;
   const payload={details:{...d.details,...(d.details?.trip!=null?{trip:storedDistance(d.details.trip,d.stored?.details?.trip,1)}:{})},action:d.id?'fuel_edit':'fuel_add',vehicle:v.id,date:date.value,odometer:storedDistance(odo.value,d.stored?.odometer),quantity:storedQuantity(q,v.unit,d.stored?.quantity),price_cents:cents,fill:fill.value,station:station.value,note:note.value,...(d.id?{id:d.id,version:d.version}:{})};
   const chosen=book?.value,target=(r.books||[]).find(b=>b.id===chosen);
   const ok=await send(p,t,payload,t('Tankung gespeichert.','Fuel up saved.'));

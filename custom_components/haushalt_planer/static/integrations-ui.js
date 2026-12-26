@@ -1,7 +1,8 @@
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.12';
-import {spritmonitorStatus} from './vehicles-ui.js?v=0.91.0-beta.12';
-import {aiReady} from './ai-ui.js?v=0.91.0-beta.12';
-import {chosenCalendars} from './calendar-ui.js?v=0.91.0-beta.12';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.13';
+import {spritmonitorStatus} from './vehicles-ui.js?v=0.91.0-beta.13';
+import {serverStatus} from './home-server-ui.js?v=0.91.0-beta.13';
+import {aiReady} from './ai-ui.js?v=0.91.0-beta.13';
+import {chosenCalendars} from './calendar-ui.js?v=0.91.0-beta.13';
 // The page Integrations: one row for every service, with its state at the edge. The groups themselves come from the
 // panels and keep their fields and permissions. Rows of services that are set up elsewhere lead there.
 const ICONS={
@@ -26,7 +27,7 @@ function stateOf(p,key){
  if(key==='calendar-link'){const n=chosenCalendars(p);return n?[true,n===1?'1 Kalender':n+' Kalender',n===1?'1 calendar':n+' calendars',n]:[false,'Keiner gewählt','None chosen']}
  if(key==='ai')return prefs.ai_enabled!==true?[false,'Aus','Off']:aiReady(p)?[true,'An','On']:[false,'Anbieter fehlt','No service chosen'];
  if(key==='spritmonitor')return spritmonitorStatus(p)?[true,'Verbunden','Connected']:[false,'Nicht verbunden','Not connected'];
- if(key==='tandoor'||key==='grocy')return [false,'Einmaliger Import','One-time import'];
+ if(key==='tandoor'||key==='grocy'){const s=serverStatus(p,key);return !s?.enabled?[false,'Nicht verbunden','Not connected']:s.error?[false,'Bitte prüfen','Please check']:[true,'Verbunden','Connected']}
  return null;
 }
 function pill(p,t,key){
@@ -67,4 +68,6 @@ export function arrangeIntegrations(p,t,parent,groups){
  if(check){const holder=check.closest('.settings-integration-actions');check.className='integration-link';const text=el('span');text.append(el('strong','',check.textContent.trim()),el('small','',t('Prüfen, ob alles läuft','Check that everything works')));check.replaceChildren(icon('diagnosis'),text);block(t('Hilfe','Help'),[check]);if(holder&&!holder.children.length)holder.remove()}
  parent.addEventListener('change',()=>queueMicrotask(()=>refreshIntegrations(p,t)));
  spritmonitorStatus(p,()=>refreshIntegrations(p,t));
+ const prefsNow=p.data?.preferences||{};
+ if(prefsNow.recipes_enabled!==false)serverStatus(p,'tandoor',()=>p.render());if(prefsNow.pantry_enabled!==false)serverStatus(p,'grocy',()=>p.render());
 }
