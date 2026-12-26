@@ -37,7 +37,7 @@ const BY_ACTION={
  'access-personal':'key','access-lock':'lock','demo-start':'play',refresh:'refresh',restore:'restore',skip:'skip',
  'shopping-edit':'edit','shopping-delete':'delete','pantry-edit':'edit','pantry-delete':'delete','kitchen-consume':'minus','kitchen-discard':'box','pantry-thaw-reminder':'snow',
  'maintenance-edit':'edit','maintenance-history':'clock','maintenance-archive':'box','maintenance-delete':'delete',
- 'claim-task':'people','release-task':'people','project-open':'list','project-new-template':'edit','edit-planning':'clock','meal-toggle-extras':'list','meal-toggle-past':'clock'
+ 'claim-task':'people','release-task':'people','project-open':'list','project-new-template':'edit','edit-planning':'clock','meal-toggle-extras':'list','meal-toggle-breakfast':'clock','meal-toggle-past':'clock'
 };
 const RECOVERY={move:'move',redistribute:'people',skip:'skip'};
 export function menuIcon(name){return '<svg class="ah-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+PATHS[name]+'"/></svg>'}

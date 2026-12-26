@@ -1,5 +1,5 @@
 // What the shopping list roughly costs. The prices come from own receipts and own products, see basket.py.
-import {formatMoney} from './money.js?v=0.91.0-beta.10';
+import {formatMoney} from './money.js?v=0.91.0-beta.11';
 const make=(p,tag,text,name)=>{const n=p.ownerDocument.createElement(tag);if(text!==undefined)n.textContent=text;if(name)n.className=name;return n};
 function sums(p){
  const known=p.data?.shopping_prices,out={open:0,cart:0,missing:0,known:0};if(!known||p.shoppingSource!=='local'||p.demoActive)return null;

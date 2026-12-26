@@ -1,5 +1,5 @@
-import {priced} from './money.js?v=0.91.0-beta.10';
-import {suggestModeSwitch} from './design-rules.js?v=0.91.0-beta.10';
+import {priced} from './money.js?v=0.91.0-beta.11';
+import {suggestModeSwitch} from './design-rules.js?v=0.91.0-beta.11';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
@@ -47,6 +47,10 @@ function errorText(t,key){return ({
  })[key]||t('KI-Anfrage fehlgeschlagen.','AI request failed.')}
 
 function imageEntities(p){return Object.entries(p.platformClient.entityStates('ai_task')).filter(([id,state])=>imageEntityStatus(id,state))}
+/** Open the settings with the row of the assistant unfolded. */
+function openAISettings(p){p.settingOpen=[...new Set([...(p.settingOpen||[]),'ai'])];p.openSettings('edit-ai')}
+/** Is a text service chosen that Home Assistant knows? */
+export function aiReady(p){const id=p.draft?.preferences?.ai_text_entity||p.data?.preferences?.ai_text_entity||'';return entities(p).some(([e])=>e===id)}
 function defaultEntity(p){const id=p.data?.preferences?.ai_text_entity||'';return entities(p).some(([e])=>e===id)?id:''}
 function defaultImageEntity(p){const id=p.data?.preferences?.ai_image_entity||'';return imageEntities(p).some(([e])=>e===id)?id:''}
 function settingsAllowed(p){return p.isConnected&&p.hass?.user?.id&&p.hass.user.is_admin&&p.tab==='settings'&&!p.accessGate&&!p.accessAdmin&&!p.accessPersonal&&!p.platformPanel&&!p.data?.access?.restricted&&!p.ownerDocument.hidden&&(!p.data.protected||p.data.settings_unlocked)}
@@ -91,7 +95,7 @@ function renderSettings(p,t,locale){
   const user=p.hass.user.id,epoch=p.accessEpoch;
   if(!await p.confirmDialog(t('Alle offenen allgemeinen Einstellungen jetzt speichern? Danach kehrst du zur KI-Einrichtung zurück.','Save all pending general settings now? You will then return to AI setup.')))return;
   if(!settingsAllowed(p)||p.hass.user.id!==user||p.accessEpoch!==epoch||p.busy||p.conflict||p.draft?.preferences?.ai_enabled!==true||!p.validateSettings())return;
-  if(await p.mutate({action:'configure',...p.draft})&&p.hass?.user?.id===user&&p.accessEpoch===epoch&&p.data?.preferences?.ai_enabled===true)p.openSettings('edit-ai');
+  if(await p.mutate({action:'configure',...p.draft})&&p.hass?.user?.id===user&&p.accessEpoch===epoch&&p.data?.preferences?.ai_enabled===true)openAISettings(p);
  },'active');save.dataset.aiSaveActivation='true';const sync=()=>{save.disabled=!checkbox?.checked||p.busy||p.conflict||p.wizard};sync();checkbox?.addEventListener('change',sync);area.append(save,el(p,'small',t('Speichere zuerst die Einstellungen und teste anschließend die Verbindung.','Save settings first, then test the connection.')));
  }
  if(st.status){const msg=el(p,'p',st.status==='ok'?t('Verbindung erfolgreich: gültige KI-Testantwort erhalten.','Connection successful: valid AI test response received.'):errorText(t,st.status));msg.setAttribute('role','status');msg.dataset.aiTestStatus=st.status;area.append(msg)}
@@ -168,16 +172,16 @@ function renderLocked(p,t){
  const weekly=main.querySelector('section.weekly-suggestions');
  if(weekly){
   // The local week suggestion stays usable; AI is shown as the greyed second source with a short setup hint.
-  const hint=el(p,'div');hint.className='ai-locked';hint.setAttribute('aria-disabled','true');hint.append(el(p,'p',t('Für Vorschläge mit KI muss zuerst KI eingerichtet werden.','AI needs to be set up first for AI suggestions.')));
-  if(p.hass?.user?.is_admin){const setup=button(p,t('KI einrichten','Set up AI'),()=>p.openSettings('edit-ai'));setup.dataset.aiLockedSetup='true';hint.append(setup)}
+  const hint=el(p,'div');hint.className='ai-locked';hint.append(el(p,'p',t('Für Vorschläge mit KI muss zuerst KI eingerichtet werden.','AI needs to be set up first for AI suggestions.')));
+  if(p.hass?.user?.is_admin){const setup=button(p,t('KI einrichten','Set up AI'),()=>openAISettings(p));setup.dataset.aiLockedSetup='true';hint.append(setup)}
   weekly.append(hint);return
  }
- const section=el(p,'section');section.className='alltagshub-ai ai-locked';section.setAttribute('aria-disabled','true');
+ const section=el(p,'section');section.className='alltagshub-ai ai-locked';
  section.append(el(p,'style','.ai-locked>h3,.ai-locked textarea,.ai-locked button[disabled]{opacity:.55}.ai-locked h3{margin:0 0 8px;font-size:var(--font-heading)}.ai-locked p{margin:0 0 12px;color:var(--muted)}.ai-locked textarea{width:100%;min-height:72px;box-sizing:border-box}.ai-locked .ai-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'));
- section.append(el(p,'h3',t('Mahlzeiten vorschlagen (KI)','Suggest meals (AI)')),el(p,'p',t('Dafür muss zuerst KI eingerichtet werden: einen KI-Anbieter in Home Assistant hinzufügen und unter Einstellungen → KI auswählen.','AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → AI.')));
+ section.append(el(p,'h3',t('Mahlzeiten vorschlagen (KI)','Suggest meals (AI)')),el(p,'p',t('Dafür muss zuerst KI eingerichtet werden: einen KI-Anbieter in Home Assistant hinzufügen und unter Einstellungen → Integrationen auswählen.','AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → Integrations.')));
  const area=el(p,'textarea');area.disabled=true;area.placeholder=t('z. B. Drei schnelle Abendessen …','e.g. Three quick dinners …');section.append(area);
  const controls=el(p,'div');controls.className='ai-controls';const run=button(p,t('Vorschläge prüfen','Review suggestions'),()=>{});run.disabled=true;controls.append(run);
- if(p.hass?.user?.is_admin){const setup=button(p,t('KI einrichten','Set up AI'),()=>p.openSettings('edit-ai'));setup.dataset.aiLockedSetup='true';controls.append(setup)}
+ if(p.hass?.user?.is_admin){const setup=button(p,t('KI einrichten','Set up AI'),()=>openAISettings(p));setup.dataset.aiLockedSetup='true';controls.append(setup)}
  section.append(controls);main.append(section);
 }
 function libraryMatch(s,row){return s.useLibrary!==true?null:(s.library||[]).find(r=>titleKey(r.title)===titleKey(row.title))||null}
@@ -255,7 +259,7 @@ function render(p,s,t,locale){
    finally{if(list.isConnected)search.disabled=false}
   });local.append(label,search,list);details.append(local);
  }
- if(!configured){details.append(el(p,'p',t('Der KI-Anbieter ist noch nicht eingerichtet oder aktuell nicht verfügbar.','The AI provider is not configured or is currently unavailable.')));if(p.hass?.user?.is_admin)details.append(button(p,t('KI-Einstellungen öffnen','Open AI settings'),()=>p.openSettings('edit-ai')))}
+ if(!configured){details.append(el(p,'p',t('Der KI-Anbieter ist noch nicht eingerichtet oder aktuell nicht verfügbar.','The AI provider is not configured or is currently unavailable.')));if(p.hass?.user?.is_admin)details.append(button(p,t('KI-Einstellungen öffnen','Open AI settings'),()=>openAISettings(p)))}
  else{
   const inputLabel=el(p,'label',t('Was wünschst du dir?','What would you like?')),input=el(p,'textarea');input.dataset.aiText='true';input.maxLength=12000;input.value=s.text;input.disabled=s.busy;input.placeholder=({recipe:t('z. B. Pasta für zwei Personen …','e.g. Pasta for two people …'),meals:t('z. B. Drei schnelle Abendessen …','e.g. Three quick dinners …'),shopping:t('z. B. Milch, Äpfel und Brot …','e.g. Milk, apples and bread …'),todos:t('z. B. Eine Geburtstagsfeier vorbereiten …','e.g. Prepare a birthday party …')})[mode];inputLabel.append(input);details.append(inputLabel);
   if(mode==='meals'||recipe){
@@ -290,7 +294,7 @@ function render(p,s,t,locale){
   for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));const own=mode==='meals'?libraryMatch(s,row):null;if(own){const badge=el(p,'p',t('Aus deinen Rezepten','From your recipes'));badge.className='ai-own-recipe';result.append(badge)}else if(mode==='meals'&&row.ingredients)renderSuggestionImage(p,s,row,result,t,locale);if(!own&&(recipe||mode==='meals'&&row.ingredients)){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')],['description',t('Beschreibung','Description')],['prep_time',t('Vorbereitung (geschätzt)','Prep (estimated)')],['cook_time',t('Kochzeit (geschätzt)','Cook time (estimated)')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));let target;let dateSelect,slotSelect;
   if(mode==='meals'){
    const slotLabel=el(p,'label',t('Mahlzeit','Meal')),dayLabel=el(p,'label',t('Freier Tag','Free day'));slotSelect=el(p,'select');dateSelect=el(p,'select');slotSelect.dataset.aiMealSlot='true';dateSelect.dataset.aiMealDate='true';
-   for(const [value,name] of [['dinner',t('Abendessen','Dinner')],['lunch',t('Mittagessen','Lunch')]]){const opt=el(p,'option',name);opt.value=value;slotSelect.append(opt)}
+   for(const [value,name] of [['dinner',t('Abendessen','Dinner')],['lunch',t('Mittagessen','Lunch')],...(p.data.preferences?.meal_breakfast===true?[['breakfast',t('Frühstück','Breakfast')]]:[])]){const opt=el(p,'option',name);opt.value=value;slotSelect.append(opt)}
    const sync=()=>{dateSelect.replaceChildren();for(const day of availableMealDates(p.mealWeek||(p.mealDefaultWeek?.()||p.data.week),p.data.today,p.mealRows||[],p.mealEvents||[],slotSelect.value)){const opt=el(p,'option',day);opt.value=day;dateSelect.append(opt)}if(!dateSelect.options.length){const opt=el(p,'option',t('Kein freier Tag','No free day'));opt.value='';dateSelect.append(opt)}};
    sync();slotSelect.addEventListener('change',()=>{sync();use.disabled=!dateSelect.value||s.busy||p.busy});slotLabel.append(slotSelect);dayLabel.append(dateSelect);result.append(slotLabel,dayLabel);
   }

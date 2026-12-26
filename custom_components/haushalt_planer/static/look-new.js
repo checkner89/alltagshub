@@ -1,10 +1,15 @@
-import {weightless} from './quick-rules.js?v=0.91.0-beta.10';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.10';
+import {weightless} from './quick-rules.js?v=0.91.0-beta.11';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.91.0-beta.11';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages. Off by default, chosen per browser, no change to stored household data.
-const KEY='alltagshub:look:v1';
-export function readLook(){try{return globalThis.localStorage.getItem(KEY)==='new'?'new':'classic'}catch{return 'classic'}}
-export function writeLook(value){try{value==='new'?globalThis.localStorage.setItem(KEY,'new'):globalThis.localStorage.removeItem(KEY)}catch{}}
+// It is a layer over the existing pages and the only look people see since 0.91.0-beta.11.
+// EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
+// previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
+export const CLASSIC_FALLBACK=false;
+// A browser that stores the value 'classic' keeps the previous look. Nothing in the app writes it while the switch is
+// off; the tests use it to keep the previous look working.
+const KEY='alltagshub:look:v1',BASE=CLASSIC_FALLBACK?'classic':'new',OTHER=CLASSIC_FALLBACK?'new':'classic';
+export function readLook(){try{return globalThis.localStorage.getItem(KEY)===OTHER?OTHER:BASE}catch{return BASE}}
+export function writeLook(value){try{value===OTHER?globalThis.localStorage.setItem(KEY,OTHER):globalThis.localStorage.removeItem(KEY)}catch{}}
 export function applyLook(p){if(readLook()==='new')p.setAttribute('data-look','new');else p.removeAttribute('data-look')}
 
 // Every rule weighs the same and stands above the older ones, so inside this sheet simply the later one counts.
@@ -26,7 +31,7 @@ const STACKS='.today-attention,.meal-list,.week-grid,.experience-today-grid,.tod
 const ALONE='details.experience-disclosure:not(.experience-shopping-source),details.shared-family-plan,details.household-advice,details.org-family-timers,details.progress-detail,details.smart-week-outlook,details.shopping-budget';
 // Phones carry a quiet page head, the bar at the bottom reaches from edge to edge.
 const PHONE=[
- ['main .shopping-workflow-toolbar','margin-inline:calc(var(--look-g)*-1);width:calc(100% + var(--look-g)*2);max-width:none;border-radius:0;margin-block:0 var(--look-gap);padding-block:4px 12px'],
+ ['main .shopping-workflow-toolbar','margin-inline:calc(var(--look-g)*-1);width:calc(100% + var(--look-g)*2);max-width:none;border-radius:0;margin-block:4px var(--look-gap);padding-block:12px'],
  ['main .shopping-workflow-toolbar>*','flex:1 1 0;width:auto;min-width:0'],
  ['main .shopping-workflow-toolbar>button','flex:0 1 auto'],
  ['main .shopping-workflow-toolbar>details[open]','flex:1 1 100%'],
@@ -79,11 +84,11 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  ['main :is(button.secondary,button:not([class]),button[class=""],.workspace-add,.localized-file-trigger,.actual-button,.cyc-step,.finance-secondary-add,.meal-slot-add,.meal-recipe-link,[aria-pressed=false],[data-recovery],.pet-card-link,.recipe-shop-button,.hp-primary,.calendar-setup-action,.settings-exit,.catalog-edit-action):not('+ROUND+')','background:var(--look-tint);border-color:transparent;border-radius:10px;box-shadow:none'],
  ['main .task-overdue>summary','background:var(--look-tint);border-color:transparent;border-radius:10px;min-height:44px;padding:0 14px'],
  ['main .task-overdue','margin-block-start:-6px'],
- ['.app-dialog button:not(.active,.primary,.danger-button)','border-color:transparent;border-radius:10px;background:var(--look-tint);box-shadow:none'],
+ ['.app-dialog button:not(.active,.primary,.danger-button,.dialog-danger)','border-color:transparent;border-radius:10px;background:var(--look-tint);box-shadow:none'],
  ['.app-dialog button','border-radius:10px'],
  ['main details.task-room-picker','border:1px solid var(--btn-line);border-radius:12px;padding-inline:12px'],
  ['main :is(.appearance-modes,.appearance-decor)>[aria-pressed=true]','background:var(--accent-soft);border-color:var(--accent);border-radius:10px'],
- ['main .shopping-row button,main .icon-button','background:none;border-color:transparent'],
+ ['main .shopping-row button,main .icon-button,main .star-buttons>button','background:none;border-color:transparent'],
  ['main .segmented,main .calendar-planner-tabs,main .my-task-filters','border:0;border-radius:12px;background:var(--look-tint);margin-block:0 var(--look-gap)'],
  ['main .segmented button,main .calendar-planner-tabs button,main .my-task-filters button','border-radius:9px;box-shadow:none'],
  // Numbers stand on the page
@@ -102,7 +107,7 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  ['main .studio-open','border:0;background:none'],
  ['main .studio-toolbar:not([data-studio-editing=true])','margin:0;min-height:0'],
  // Shopping: choosing the list and starting belong together
- ['main .shopping-workflow-toolbar','display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;background:var(--surface);border-radius:16px;padding:8px var(--look-p) 12px;margin-block:0 var(--look-gap)'],
+ ['main .shopping-workflow-toolbar','display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;background:var(--surface);border-radius:16px;padding:12px var(--look-p);margin-block:4px var(--look-gap)'],
  ['main .shopping-workflow-toolbar>*','margin:0;flex:1 1 240px'],
  ['main .shopping-workflow-toolbar>details','background:none;padding:0;margin:0;border-radius:0'],
  ['main .today-meal-picture:not(:has(img))','background:var(--look-tint);border:0;border-radius:10px'],
@@ -169,7 +174,7 @@ export function installLook(Panel,locale){
    // Moving an element drops its focus. Inside a closed row the row itself takes it.
    if(before?.isConnected&&root.activeElement!==before){const row=before.closest('details:not([open])');(row&&!row.querySelector(':scope>summary')?.contains(before)?row.querySelector(':scope>summary'):before)?.focus({preventScroll:true})}
   }
-  if(this.demoActive||!this.data&&!this.error)return out;
+  if(!CLASSIC_FALLBACK||this.demoActive||!this.data&&!this.error)return out;
   const toggle=cls=>{const b=el(this,'button',cls,name);b.type='button';b.dataset.lookToggle='';b.addEventListener('click',()=>choose(this,on?'classic':'new'));return b};
   const menu=root.querySelector('.header-more-menu');if(menu){const b=toggle('');b.dataset.menuIcon='device';const device=[...menu.children].find(x=>x.localName==='button'&&x.textContent.trim()===t('Geräteeinstellungen','Device settings'));if(device)device.after(b);else menu.insertBefore(b,menu.querySelector(':scope>.support-link,:scope>.header-version-row'))}
   const kids=root.querySelector('main.child-dashboard .kid-tools');if(kids)kids.append(toggle('kid-picture-toggle'));

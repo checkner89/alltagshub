@@ -1,12 +1,12 @@
 // Vehicles page: fuel log, consumption, car maintenance by date or odometer and
 // the optional Spritmonitor link. Uses the shared change endpoint for local data.
-import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.10';
-import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.10';
-import {readPhoto} from './photo-text.js?v=0.91.0-beta.10';
-import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.10';
-import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.91.0-beta.10';
-import {openSetting} from './settings-guide.js?v=0.91.0-beta.10';
-import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.10';
+import {formatMoney,priced,withoutSign,MONEY_MARK} from './money.js?v=0.91.0-beta.11';
+import {distance,distanceUnit,economy,economyUnit,interval,monthFirst,perVolume,quantity,readQuantity,sensorKm,storedDistance,storedQuantity,volumeUnit} from './units.js?v=0.91.0-beta.11';
+import {readPhoto} from './photo-text.js?v=0.91.0-beta.11';
+import {FUEL_METRICS,FUEL_CHART_CSS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary,fuelTable} from './fuel-chart.js?v=0.91.0-beta.11';
+import {CONTRACT_CSS,contractEditor,contractRow,contractSection,readingEditor} from './vehicle-contract-ui.js?v=0.91.0-beta.11';
+import {openSetting} from './settings-guide.js?v=0.91.0-beta.11';
+import {displayDate,formatVisibleDates} from './design-system.js?v=0.91.0-beta.11';
 const TOTAL_PAID=new RegExp('(?:summe|gesamt(?:betrag)?|total|zu zahlen|endbetrag|betrag)\\s*[:=]?\\s*'+MONEY_MARK+'?\\s*(\\d{1,5}[.,]\\d{2})\\b','i');
 const MARKED_AMOUNT=new RegExp('\\b(\\d{1,5}[.,]\\d{2})\\s*'+MONEY_MARK+'(?!\\s*\\/)','i');
 const installed=new WeakSet();
@@ -261,6 +261,12 @@ function serviceEditor(p,t,r,view,v){
 }
 
 function account(p){const scope=JSON.stringify([p.hass?.user?.id,p.accessEpoch]);let r=accounts.get(p);if(r?.scope!==scope){r={scope,sm:null,remote:null};accounts.set(p,r)}return r}
+/** Is an account of Spritmonitor connected? The answer is kept here; with a callback it is asked for once. */
+export function spritmonitorStatus(p,done){
+ const r=account(p);if(r.sm)return !!r.sm.enabled;if((p.data?.vehicles||[]).some(v=>v.spritmonitor?.vehicle!=null))return true;
+ if(done&&!r.asked&&p.data?.preferences?.vehicles_enabled===true){r.asked=true;sm(p,{action:'status'}).then(x=>{r.known=!!x?.enabled;done()}).catch(()=>{})}
+ return r.known===true;
+}
 async function fetchAccount(p,r){try{r.sm=await sm(p,{action:'status'});if(r.sm.enabled)r.remote=(await sm(p,{action:'vehicles'})).vehicles||[]}catch(e){r.sm??={failed:true};r.smError=e.message||String(e)}}
 
 /** On the vehicle itself: sync when it is linked, otherwise the way to the settings. */

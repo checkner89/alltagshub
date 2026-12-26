@@ -1,5 +1,7 @@
-import {canPrefer} from './homeoffice-days.js?v=0.91.0-beta.10';
-import {displayDate,settingInfo} from './design-system.js?v=0.91.0-beta.10';
+import {canPrefer} from './homeoffice-days.js?v=0.91.0-beta.11';
+import {displayDate,resetScroll,settingInfo} from './design-system.js?v=0.91.0-beta.11';
+import {arrangeIntegrations} from './integrations-ui.js?v=0.91.0-beta.11';
+import {followStart} from './repeat-ui.js?v=0.91.0-beta.11';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -48,6 +50,8 @@ export function quickTaskDate(today,when='today'){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(result))throw Error('Invalid quick task date');
  return result;
 }
+// A one-time task is due on the chosen day, a recurring one starts there.
+function setQuickDate(panel,task,date){if(task.mode==='once'){task.due_date=date;return}const was=task.start_date;task.start_date=date;followStart(panel,task,was)}
 export function quickTaskValues(data,project=''){
  const due_date=quickTaskDate(data?.today);
  const self=(data.people||[]).some(x=>x.id===data.self_person)?data.self_person:'';
@@ -97,7 +101,7 @@ function compactTaskDetails(panel,t,editor,task){
  if(!card||!plan||card.dataset.compactDetails)return;
  card.dataset.compactDetails='true';
  const doc=panel.ownerDocument,field=key=>card.querySelector('[data-field="'+key+'"]')?.closest('label');
- const name=field('name'),due=field(task.mode==='once'?'due_date':'start_date'),fixed=field('fixed'),minutes=field('minutes');
+ const name=field('name'),due=task.mode==='once'?field('due_date'):null,fixed=field('fixed'),minutes=field('minutes');
  const core=doc.createElement('div');core.className='task-core-fields';
  if(name){name.after(core);for(const n of [due,fixed,minutes])if(n)core.append(n)}
  const openState=state(panel);if(openState.detailTask!==task.id){openState.detailTask=task.id;openState.detailSections={}}
@@ -257,7 +261,7 @@ export function installTaskWorkspace(Panel,locale){
    const rows=[...(this.data?.rows||[]),...(this.data?.overdue||[]),...(this.data?.calendar_rows||[])],byId=new Map(rows.map(r=>[r.id,r]));
    for(const node of this.shadowRoot?.querySelectorAll?.('main [data-action="toggle"]')||[]){const row=byId.get(node.dataset.id);if(!row?.dependency_blockers?.length||row.done)continue;node.disabled=true;node.title=t('Wartet auf: ','Waiting for: ')+row.dependency_blockers.join(', ');const parent=node.closest('.task');if(parent&&!parent.querySelector('[data-dependency-hint]')){const hint=this.ownerDocument.createElement('small');hint.dataset.dependencyHint='';hint.textContent=node.title;parent.append(hint)}}
   }
-  if(form&&!form.dataset.quickBound){form.dataset.quickBound='true';form.querySelector('[data-quick-task-custom-date]')?.addEventListener('change',e=>{const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId),value=e.target.value;if(!this.busy&&!this.conflict&&task&&state(this).quickId===task.id&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&e.target.validity.valid){task.due_date=value;this.render();this.shadowRoot.querySelector('[data-quick-task-custom-date]')?.focus({preventScroll:true})}});const save=()=>{if(!this.busy&&!this.activeDialog&&!this.conflict)form.querySelector('[data-action="save"]')?.click()};form.addEventListener('submit',e=>{e.preventDefault();save()});form.querySelector('[data-field="name"]')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();save()}})}
+  if(form&&!form.dataset.quickBound){form.dataset.quickBound='true';form.querySelector('[data-quick-task-custom-date]')?.addEventListener('change',e=>{const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId),value=e.target.value;if(!this.busy&&!this.conflict&&task&&state(this).quickId===task.id&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&e.target.validity.valid){setQuickDate(this,task,value);this.render();this.shadowRoot.querySelector('[data-quick-task-custom-date]')?.focus({preventScroll:true})}});const save=()=>{if(!this.busy&&!this.activeDialog&&!this.conflict)form.querySelector('[data-action="save"]')?.click()};form.addEventListener('submit',e=>{e.preventDefault();save()});form.querySelector('[data-field="name"]')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();save()}})}
   if(['my-tasks','catalog'].includes(this.tab)&&!this.taskFocusId)taskSwitch(this,t);
   // The menu above the page on tablets lists the page once as well.
   const all=this.shadowRoot?.querySelector('nav.group-nav [data-action="catalog"]'),own=this.shadowRoot?.querySelector('nav.group-nav [data-action="my-tasks"]');
@@ -279,11 +283,7 @@ export function installTaskWorkspace(Panel,locale){
     const doc=this.ownerDocument;
     const groups=new Map([...parent.querySelectorAll(':scope > [data-settings-group]')].map(e=>[e.dataset.settingsGroup,e]));
     for(const heading of parent.querySelectorAll(':scope > .settings-category'))heading.remove();
-    if(this.editTab==='ai')for(const [title,keys] of [
-     [t('Home Assistant','Home Assistant'),['integration','calendar-link','automations']],
-     [t('KI & Importe','AI & imports'),['ai','external-imports']],
-     [t('Fahrzeuge','Vehicles'),['spritmonitor']]
-    ]){const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;const heading=doc.createElement('h3');heading.className='settings-category';heading.textContent=title;parent.append(heading,...nodes)}
+    if(this.editTab==='ai')arrangeIntegrations(this,t,parent,groups);
     else for(const [key,de,en,hintDe,hintEn,keys] of AREAS){
      const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;
      const area=doc.createElement('details'),summary=doc.createElement('summary'),title=doc.createElement('span'),hint=doc.createElement('small'),body=doc.createElement('div');
@@ -323,11 +323,11 @@ export function installTaskWorkspace(Panel,locale){
  Panel.prototype.singleTaskView=function(){
   const s=state(this),task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);
   // AH-094: the full form opened from the quick task offers a way back; the draft stays the same.
-  if(task&&task.mode==='once'&&s.detailsFrom===task.id&&s.quickId!==task.id){const back=`<button type="button" class="quick-task-back" data-action="quick-task-back">${t('← Zurück zur schnellen Aufgabe','← Back to quick task')}</button>`;const html=originalSingle.call(this);return html.includes('<div class="pageintro">')?html.replace('<div class="pageintro">','<div class="pageintro">'+back):back+html}
+  if(task&&s.detailsFrom===task.id&&s.quickId!==task.id){const back=`<button type="button" class="quick-task-back" data-action="quick-task-back">${t('← Zurück zur schnellen Aufgabe','← Back to quick task')}</button>`;return back+originalSingle.call(this)}
   if(!task||s.quickId!==task.id)return originalSingle.call(this);
   const today=quickTaskDate(this.data.today),tomorrow=quickTaskDate(today,'tomorrow');
-  const selected=task.due_date===today?'today':task.due_date===tomorrow?'tomorrow':'';
-  return `<div class="pageintro"><div><h2>${t('Schnelle Aufgabe','Quick task')}</h2><p>${t('Einmalig oder wiederkehrend','One time or recurring')}</p></div></div><form class="single-task-editor quick-task-editor"><article class="task-editor-card task-library-card"><h3>${t('Was steht an?','What needs doing?')}</h3>${this.field(task,'tasks','name',t('Aufgabe','Task'),'text','maxlength="100"')}<div class="quick-task-date" role="group" aria-label="${t('Fälligkeit','Due date')}"><span>${t('Fällig am','Due on')} · ${esc(displayDate(task.due_date))}</span><div class="quick-task-date-actions">${[['today',t('Heute','Today')],['tomorrow',t('Morgen','Tomorrow')]].map(([key,title])=>`<button type="button" data-action="quick-task-date" data-id="${key}" aria-pressed="${selected===key}" class="${selected===key?'active':''}" ${this.busy||this.conflict?'disabled':''}>${title}</button>`).join('')}</div><label class="quick-task-custom-date">${t('Datum wählen','Choose date')}<input type="date" data-quick-task-custom-date value="${esc(task.due_date||today)}" ${this.busy||this.conflict?'disabled':''}></label></div><label class="quick-task-assignee">${t('Zuständigkeit','Assignee')}<select data-kind="tasks" data-id="${esc(task.id)}" data-field="fixed" ${this.busy||this.conflict?'disabled':''}><option value="">${t('Automatisch','Automatic')}</option>${(this.draft?.people||this.data.people||[]).map(person=>`<option value="${esc(person.id)}" ${task.fixed===person.id?'selected':''}>${esc(person.name)}</option>`).join('')}</select></label>${this.taskRoomsField(task)}${task.project?`<p class="quick-task-context">${esc(task.project)}</p>`:''}<button type="button" data-action="quick-task-repeat">${t('Wiederholung festlegen','Set recurrence')}</button><button type="button" data-action="quick-task-details">${t('Weitere Details','More details')}</button></article><div class="head task-editor-actions"><button type="button" data-action="task-cancel-single">${t('Abbrechen','Cancel')}</button><button type="button" class="active" data-action="save" ${this.busy||this.conflict?'disabled':''}>${t('Aufgabe speichern','Save task')}</button></div></form>`;
+  const recurring=task.mode!=='once',date=recurring?task.start_date:task.due_date,selected=date===today?'today':date===tomorrow?'tomorrow':'';
+  return `<div class="pageintro"><div><h2>${t('Schnelle Aufgabe','Quick task')}</h2><p>${t('Einmalig oder wiederkehrend','One time or recurring')}</p></div></div><form class="single-task-editor quick-task-editor"><article class="task-editor-card task-library-card"><h3>${t('Was steht an?','What needs doing?')}</h3>${this.field(task,'tasks','name',t('Aufgabe','Task'),'text','maxlength="100"')}<div class="quick-task-date" role="group" aria-label="${recurring?t('Startdatum','Start date'):t('Fälligkeit','Due date')}"><span>${recurring?t('Beginnt am','Starts on'):t('Fällig am','Due on')} · ${esc(displayDate(date))}</span><div class="quick-task-date-actions">${[['today',t('Heute','Today')],['tomorrow',t('Morgen','Tomorrow')]].map(([key,title])=>`<button type="button" data-action="quick-task-date" data-id="${key}" aria-pressed="${selected===key}" class="${selected===key?'active':''}" ${this.busy||this.conflict?'disabled':''}>${title}</button>`).join('')}</div><label class="quick-task-custom-date">${t('Datum wählen','Choose date')}<input type="date" data-quick-task-custom-date value="${esc(date||today)}" ${this.busy||this.conflict?'disabled':''}></label></div>${this.interval(task,{quick:true})}<label class="quick-task-assignee">${t('Zuständigkeit','Assignee')}<select data-kind="tasks" data-id="${esc(task.id)}" data-field="fixed" ${this.busy||this.conflict?'disabled':''}><option value="">${t('Automatisch','Automatic')}</option>${(this.draft?.people||this.data.people||[]).map(person=>`<option value="${esc(person.id)}" ${task.fixed===person.id?'selected':''}>${esc(person.name)}</option>`).join('')}</select></label>${this.taskRoomsField(task)}${task.project?`<p class="quick-task-context">${esc(task.project)}</p>`:''}<button type="button" data-action="quick-task-details">${t('Weitere Details','More details')}</button></article><div class="head task-editor-actions"><button type="button" data-action="task-cancel-single">${t('Abbrechen','Cancel')}</button><button type="button" class="active" data-action="save" ${this.busy||this.conflict?'disabled':''}>${t('Aufgabe speichern','Save task')}</button></div></form>`;
  };
  Panel.prototype.myTasksView=function(){
   let html=originalMy.call(this);if(this.taskFocusId||!canCreate(this))return html;
@@ -350,12 +350,11 @@ export function installTaskWorkspace(Panel,locale){
   if(action==='quick-task-date'){
    const s=state(this),task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);
    if(!canCreate(this)||this.conflict||!task||s.quickId!==task.id||!['today','tomorrow'].includes(b.dataset.id))return;
-   task.due_date=quickTaskDate(this.data.today,b.dataset.id);this.render();
+   setQuickDate(this,task,quickTaskDate(this.data.today,b.dataset.id));this.render();
    this.shadowRoot.querySelector('[data-action="quick-task-date"][data-id="'+b.dataset.id+'"]')?.focus();return;
   }
-  if(action==='quick-task-repeat'){const s=state(this),task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);if(task&&s.quickId===task.id&&!this.conflict){Object.assign(task,{mode:'weekly',start_date:task.due_date||this.data.today,every:1,count:1,days:[0,1,2,3,4,5,6]});s.detailsFrom=task.id;s.quickId='';this.render();this.shadowRoot.querySelector('[data-field="count"]')?.focus({preventScroll:true})}return}
-  if(action==='quick-task-details'){const s=state(this);if(s.quickId===this.taskFocusId){s.detailsFrom=s.quickId;s.quickId='';this.render();this.shadowRoot.querySelector('[data-action="quick-task-back"]')?.focus({preventScroll:true})}return}
-  if(action==='quick-task-back'){const s=state(this);if(s.detailsFrom&&s.detailsFrom===this.taskFocusId&&this.draft?.tasks?.some(x=>x.id===this.taskFocusId)){s.quickId=s.detailsFrom;s.detailsFrom='';this.render();this.shadowRoot.querySelector('.quick-task-editor [data-field="name"],.quick-task-editor input')?.focus({preventScroll:true})}return}
+  if(action==='quick-task-details'){const s=state(this);if(s.quickId===this.taskFocusId){s.detailsFrom=s.quickId;s.quickId='';this.render();resetScroll(this);this.shadowRoot.querySelector('[data-action="quick-task-back"]')?.focus({preventScroll:true})}return}
+  if(action==='quick-task-back'){const s=state(this);if(s.detailsFrom&&s.detailsFrom===this.taskFocusId&&this.draft?.tasks?.some(x=>x.id===this.taskFocusId)){s.quickId=s.detailsFrom;s.detailsFrom='';this.render();resetScroll(this);this.shadowRoot.querySelector('.quick-task-editor [data-field="name"],.quick-task-editor input')?.focus({preventScroll:true})}return}
   if(['project-preview-toggle','project-preview-collapse'].includes(action)&&this.tab==='projects'){
    const s=state(this),g=filterProjects(this.data.projects,s.query,s.filter,this.data.today).find(g=>g.name===b.dataset.id);if(!g)return;
    const total=projectPreviewTasks(g,s.query,s.filter,this.data.today).length,visible=projectVisibleCount(s.visible.get(g.name),total);if(total<=PROJECT_PREVIEW_SIZE)return;

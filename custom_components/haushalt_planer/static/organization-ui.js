@@ -1,5 +1,5 @@
 // Local UI for shared inventory and notification centre, using the existing authorized change endpoint.
-import {contractView} from './vehicle-contract.js?v=0.91.0-beta.10';
+import {contractView} from './vehicle-contract.js?v=0.91.0-beta.11';
 const state=new WeakMap();
 const categories={appliance:['Haushaltsgerät','Appliance'],electronics:['Elektronik','Electronics'],furniture:['Möbel','Furniture'],tools:['Werkzeug','Tools'],vehicle:['Fahrzeug','Vehicle'],pet:['Haustier','Pet'],other:['Sonstiges','Other']};
 const templates={filter:['Filter wechseln','Replace filter'],descale:['Entkalken','Descale'],annual:['Jahreswartung','Annual maintenance'],battery:['Batterie prüfen','Check battery']};
@@ -152,17 +152,16 @@ function checkPopup(p,r,t){
 const externalImports=new WeakMap();
 function importSettingsAllowed(p){return p.tab==='settings'&&p.editTab==='ai'&&p.hass?.user?.is_admin&&permitted(p)&&(!p.data.protected||p.data.settings_unlocked)&&!p.taskFocusId}
 function renderExternalImport(p,t,main){
- const anchor=main.querySelector('[data-external-imports]');
- if(!anchor||!importSettingsAllowed(p)){externalImports.delete(p);return}
- anchor.append(el(p,'p',t('Einmalige Importe mit Vorschau. Zugangsdaten werden nicht gespeichert.','One-time imports with preview. Credentials are not stored.')));
+ const anchors=[...main.querySelectorAll('[data-external-import]')];
+ if(!anchors.length||!importSettingsAllowed(p)){externalImports.delete(p);return}
  let states=externalImports.get(p);if(!states){states=new Map();externalImports.set(p,states)}
- for(const source of ['tandoor','grocy'])if(p.data.preferences?.[source==='tandoor'?'recipes_enabled':'pantry_enabled']!==false)renderImportSource(p,t,anchor,source,states);
+ for(const anchor of anchors)renderImportSource(p,t,anchor,anchor.dataset.externalImport,states);
 }
 function renderImportSource(p,t,anchor,source,states){
  const name=source==='tandoor'?'Tandoor':'Grocy',scope=JSON.stringify([id(p),p.accessEpoch,p.data.revision,source]);let state=states.get(source);
  if(state?.scope!==scope){state={scope,busy:false,error:'',preview:null};states.set(source,state)}
  const valid=()=>externalImports.get(p)===states&&states.get(source)===state&&importSettingsAllowed(p)&&!p.settingsDirty?.()&&JSON.stringify([id(p),p.accessEpoch,p.data.revision,source])===scope;
- const section=el(p,'section'),details=el(p,'details');section.className='org-external-import';section.dataset.importSource=source;details.open=!!state.preview||state.busy||!!state.error;details.append(el(p,'summary',name+' · '+t('Importieren','Import')),el(p,'p',t('Nur lesender Zugriff. Prüfe die Vorschau, bevor du Daten übernimmst.','Read-only access. Review the preview before importing.')));
+ const section=el(p,'section'),details=section;section.className='org-external-import';section.dataset.importSource=source;details.append(el(p,'p',t('Einmaliger Import mit Vorschau. Alltagshub liest nur und speichert die Zugangsdaten nicht.','One-time import with a preview. Alltagshub only reads and does not store the credentials.')));
  const url=el(p,'input');url.type='url';url.placeholder='https://';url.autocomplete='off';
  const token=el(p,'input');token.type='password';token.autocomplete='off';
  const fields=el(p,'div');fields.className='org-fields';fields.append(label(p,t('Serveradresse (HTTPS)','Server URL (HTTPS)'),url),label(p,t('API-Token','API token'),token));details.append(fields);
@@ -178,7 +177,7 @@ function renderImportSource(p,t,anchor,source,states){
  if(state.preview){const result=state.preview;for(const [k,v] of Object.entries(result.report||{}))if(Number.isInteger(v))details.append(el(p,'p',(reportLabels[k]||k)+': '+v));details.append(el(p,'p',t('Nicht importierbar','Could not import')+': '+(result.failed||0)));
  const conflicts=result.report?.conflicts||[];if(conflicts.length){const list=el(p,'details');list.append(el(p,'summary',t('Konflikte (bleiben unverändert)','Conflicts (left unchanged)')+' ('+conflicts.length+')'));for(const x of conflicts.slice(0,50))list.append(el(p,'p',String(x.title||'')+' · '+String(x.reason||'')));details.append(list)}
  const controls=el(p,'div');controls.className='org-actions';controls.append(button(p,t('Import bestätigen','Confirm import'),async()=>{if(!valid()||state.busy||p.busy||!await p.confirmDialog(t('Vorschau jetzt übernehmen?','Apply this preview now?'))||!valid())return;state.busy=true;p.render();try{await p.request('import',{source,action:'apply',ticket:result.ticket,confirmed:true});if(valid()){states.delete(source);await p.reloadDraft?.();if(importSettingsAllowed(p))p.notice=t('Import übernommen.','Import applied.');}}catch{if(valid()){state.preview=null;state.error=t('Vorschau abgelaufen oder Daten geändert. Erstelle eine neue Vorschau.','Preview expired or data changed. Fetch a new preview.')}}finally{state.busy=false;if(permitted(p))p.render()}},'active'),button(p,t('Verwerfen','Discard'),()=>{state.preview=null;p.render()}));details.append(controls)}
- section.append(details);anchor.append(section)
+ anchor.append(section)
 }
 const recoveryUI=new WeakMap(),layoutUI=new WeakMap();
 function renderSettingsRecovery(p,t,main){

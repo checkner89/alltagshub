@@ -35,6 +35,7 @@ class Panel{
  render(){}
  taskRoomsField(){return '<fieldset class="task-room-field"></fieldset>'}
  singleTaskView(){return 'full editor'}
+ interval(){return '<div class="task-repeat"></div>'}
  myTasksView(){return ''}
  catalog(){return '<p></p>'}
  click(){}

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0-beta.10 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.91.0-beta.11 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -330,7 +330,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 ![Abwesenheitszeitraum im Kalender auswählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-absence-range-mobile.png)
 
-**Überfällige wiederkehrende Aufgaben:** Im vollständigen Aufgabeneditor wählst du unter den Planungsregeln bei **Wenn nicht rechtzeitig erledigt**: **Offen halten** (Standard), **Verschieben** (gleiche Person), **Neu verteilen** (geeignete Person) oder **Überspringen** (zählt nicht als erledigt). Die automatische Neuplanung sucht verfügbare, erlaubte Tage in der aktuellen Woche, ohne eine Ausführung zu verdoppeln. Gibt es keinen passenden Termin, bleibt die Aufgabe offen. Manuell geänderte Ausführungen werden nicht automatisch verändert. Einmalige Aufgaben und Aufgaben mit Geräteauslöser nutzen keine automatische Rückstandsregel. Ist dieselbe Aufgabe wieder fällig, ersetzt sie die ältere offene Ausführung. So steht zum Beispiel „Treppe abfegen“ nie zweimal in der Liste. Die ältere bleibt im Verlauf als übersprungen stehen und lässt sich wieder aktivieren.
+**Überfällige wiederkehrende Aufgaben:** Im vollständigen Aufgabeneditor wählst du unter **Weitere Planungsregeln** bei **Wenn nicht rechtzeitig erledigt**: **Offen halten** (Standard), **Verschieben** (gleiche Person), **Neu verteilen** (geeignete Person) oder **Überspringen** (zählt nicht als erledigt). Die automatische Neuplanung sucht verfügbare, erlaubte Tage in der aktuellen Woche, ohne eine Ausführung zu verdoppeln. Gibt es keinen passenden Termin, bleibt die Aufgabe offen. Manuell geänderte Ausführungen werden nicht automatisch verändert. Einmalige Aufgaben und Aufgaben mit Geräteauslöser nutzen keine automatische Rückstandsregel. Ist dieselbe Aufgabe wieder fällig, ersetzt sie die ältere offene Ausführung. So steht zum Beispiel „Treppe abfegen“ nie zweimal in der Liste. Die ältere bleibt im Verlauf als übersprungen stehen und lässt sich wieder aktivieren.
 
 **Aufgabenmenüs:** **Nachholen** und **⋯** öffnen ein kleines Menü neben der Aufgabe, die Zeile bleibt dabei stehen. Ein Klick daneben schließt es. Bei überfälligen Aufgaben steht Überspringen nur noch unter **Nachholen**, nicht doppelt im **⋯**-Menü. Person, Tag, Tauschen und **Freigeben** findest du unter **⋯**.
 
@@ -341,21 +341,25 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 ![Aufgaben – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks.png)
 ![Wochenplan – Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-calendar.png)
 
-**Wiederholung & Planung** zeigt beim Bearbeiten eine Vorschau. Das Startdatum bestimmt den Rhythmus. Du kannst einen Abstand von 1 bis 52 wählen.
+**Wiederholung:** Tippe an, wie oft die Aufgabe dran ist: **Einmalig**, **Täglich**, **Wöchentlich**, **Monatlich**, **Jährlich** oder **Nach Erledigung**. Darunter erscheint nur, was dazu gehört. Ein Satz sagt dir, was herauskommt, zum Beispiel „Alle 2 Wochen · Montag“, mit den nächsten drei Terminen.
 
-- Für **jeden 2. Tag** wähle **Tagesabstand** und gib **2** ein. Bei Start am Montag folgen Mittwoch, Freitag, Sonntag und Dienstag. Wenn du Sonntag abwählst, entfällt dieser Termin. Dienstag bleibt bestehen.
-- Für **jede 2. Woche** wähle **Wochenabstand**, gib **2** ein und setze **Anzahl pro aktiver Woche** auf **1**. Wähle nur Montag für einen festen Montagstermin. Bei mehreren erlaubten Tagen zeigt die Vorschau mögliche Zeiträume. Die Verteilung berücksichtigt auch Verfügbarkeit und Urlaub.
+- **Wie oft:** Wähle den Abstand, zum Beispiel jede Woche, alle 2 Wochen oder jedes Quartal. Unter **Anderer Abstand …** trägst du jede Zahl von 1 bis 52 ein. Gezählt wird ab dem **Startdatum**.
+- **Feste Tage:** Die Aufgabe kommt genau an den Wochentagen, die du antippst. Bei monatlichen und jährlichen Aufgaben wählst du stattdessen den Tag im Monat.
+- **Flexibel:** Du sagst nur, wie oft pro Woche oder in welchem Monat. Alltagshub nimmt einen Tag, an dem es gut passt, und beachtet Verfügbarkeit und Urlaub.
+- Bei **Täglich** kannst du Wochentage abwählen. Alle 2 Tage ab Montag heißt Montag, Mittwoch, Freitag, Sonntag, Dienstag. Ohne Sonntag entfällt nur dieser Termin.
+- Du kannst gefahrlos ausprobieren: Wechselst du zurück, sind deine Angaben noch da. Seltene Regeln wie Mindestabstand, Zuständigkeitsart oder Homeoffice liegen unter **Weitere Planungsregeln**.
+- Aufgaben aus früheren Versionen behalten ihren Rhythmus.
 - In **Aufgaben planen** markierst du zuerst die Aufgaben. **Zuteilen** überträgt sie an die gewählte Person. **Als Paket sichern** speichert eine benannte Vorlage für die spätere Verwendung.
 
 ![Vorschau der Wiederholung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-task-rhythm.png)
 
 **Wiederholung nach Erledigung:** Unter **Wiederholung** gibt es „Nach Erledigung“. Du legst fest, nach wie vielen Tagen, Wochen oder Monaten die Aufgabe wieder fällig wird, gezählt ab dem Tag, an dem sie zuletzt erledigt wurde. Wird sie später erledigt, verschiebt sich auch die nächste Fälligkeit. **Startdatum** ist die erste Fälligkeit; geplant wird am ersten erlaubten Wochentag ab der Fälligkeit. Solange eine fällige Aufgabe offen ist, plant Alltagshub keine weitere ein. Nimmst du das Abhaken zurück, verschwindet die schon geplante Folgeaufgabe wieder. Gut geeignet für Dinge wie Filter wechseln oder Pflanzen düngen.
 
-**Mindestabstand:** Wird eine Aufgabe mal früher und mal später erledigt, kann die nächste sehr schnell folgen. Trage unter **Wiederholung** ein, wie viele Tage nach dem Erledigen mindestens frei bleiben sollen. Die Planung nimmt dann den nächsten erlaubten Tag. Ohne Eintrag bleibt alles wie bisher.
+**Mindestabstand:** Wird eine Aufgabe mal früher und mal später erledigt, kann die nächste sehr schnell folgen. Trage unter **Weitere Planungsregeln** ein, wie viele Tage nach dem Erledigen mindestens frei bleiben sollen. Die Planung nimmt dann den nächsten erlaubten Tag. Ohne Eintrag bleibt alles wie bisher.
 
 **Aufgaben über mehrere Tage:** Hat eine Aufgabe eine Checkliste, zählen „Nach Erledigung“ und der Mindestabstand ab dem Tag, an dem du den ersten Punkt abgehakt hast. Beispiel: Du putzt am Montag das Bad und am Freitag den Spiegel. Bei sieben Tagen ist das Bad am nächsten Montag wieder fällig, nicht erst am Freitag. Der nächste Termin liegt frühestens am Tag nach dem Abschluss. Soll der letzte Tag zählen, wähle unter **Nächsten Termin zählen ab** den **Abschluss der Aufgabe**. In der neuen Runde steht am Spiegel zum Beispiel „Zuletzt vor 3 Tagen“. Ist er noch sauber, hakst du ihn einfach ab.
 
-**Gerät als Zuständiger:** Unter **Planungsregeln → Zuständigkeitsart** wählst du statt „Person“ auch „Gerät“, zum Beispiel einen Saugroboter, und darunter das **zuständige Gerät**. **Maschinenlaufzeit (Min.)** hält fest, wie lange das Gerät läuft. **Menschlicher Aufwand (Min.)** ist die Zeit, die trotzdem bei einer Person anfällt, etwa den Boden freiräumen. Bei 0 Minuten bekommt niemand die Aufgabe: Sie zählt bei keinem Zeitbudget, erscheint nicht als „nicht zugeteilt“, und im Plan steht der Gerätename. Mit menschlichem Aufwand verteilt Alltagshub diesen Teil wie gewohnt an eine Person. Ist das Gerät in Home Assistant nicht verfügbar, bleibt die Zuordnung erhalten und die Aufgabe zeigt einen Hinweis. Abgehakt wird die Aufgabe von Hand oder automatisch über die Geräteverknüpfung (siehe unten). Alltagshub startet das Gerät nicht selbst; dafür brauchst du eine eigene Automation in Home Assistant, siehe [Automationsrezepte](#automationsrezepte).
+**Gerät als Zuständiger:** Unter **Weitere Planungsregeln → Zuständigkeitsart** wählst du statt „Person“ auch „Gerät“, zum Beispiel einen Saugroboter, und darunter das **zuständige Gerät**. **Maschinenlaufzeit (Min.)** hält fest, wie lange das Gerät läuft. **Menschlicher Aufwand (Min.)** ist die Zeit, die trotzdem bei einer Person anfällt, etwa den Boden freiräumen. Bei 0 Minuten bekommt niemand die Aufgabe: Sie zählt bei keinem Zeitbudget, erscheint nicht als „nicht zugeteilt“, und im Plan steht der Gerätename. Mit menschlichem Aufwand verteilt Alltagshub diesen Teil wie gewohnt an eine Person. Ist das Gerät in Home Assistant nicht verfügbar, bleibt die Zuordnung erhalten und die Aufgabe zeigt einen Hinweis. Abgehakt wird die Aufgabe von Hand oder automatisch über die Geräteverknüpfung (siehe unten). Alltagshub startet das Gerät nicht selbst; dafür brauchst du eine eigene Automation in Home Assistant, siehe [Automationsrezepte](#automationsrezepte).
 
 **Automatisch erledigt:** Erledigt ein verknüpftes Gerät eine Aufgabe, steht in der Aufgabe „Automatisch erledigt durch …“ mit dem Gerätenamen. Pro Termin passiert das nur einmal; mit dem Haken nimmst du es zurück.
 
@@ -368,7 +372,7 @@ Wer zu Hause arbeitet, kann nebenbei die Wäsche anstellen oder ein Paket annehm
 - **Immer gleich:** Wähle unter **Feste Tage → Ändern** die Wochentage, zum Beispiel Dienstag und Donnerstag.
 - **Jede Woche neu:** Wechseln deine Tage, tippst du sie jede Woche an. Auf Wunsch fragt dich Alltagshub sonntags nach der nächsten Woche. Dafür braucht die Person unter **Mitglieder → Erinnerungen** ein Handy.
 - **Einzelne Tage ändern:** Tippe in der Wochenansicht auf einen Tag. Das gilt nur für diese Woche, und deine festen Tage bleiben. **Wie immer** holt sie zurück. Du kannst bis zu 26 Wochen vorausplanen, vergangene Tage lassen sich nicht mehr ändern.
-- **Welche Aufgaben ins Homeoffice gehören:** Unter **Zuerst ins Homeoffice → Aufgaben auswählen** hakst du sie an. Dasselbe geht bei jeder Aufgabe in den Planungsregeln. Diese Aufgaben bekommt, wer an dem Tag zu Hause arbeitet. Die übrigen gleichen aus, damit es fair bleibt. Ist niemand zu Hause, wird verteilt wie sonst.
+- **Welche Aufgaben ins Homeoffice gehören:** Unter **Zuerst ins Homeoffice → Aufgaben auswählen** hakst du sie an. Dasselbe geht bei jeder Aufgabe unter **Weitere Planungsregeln**. Diese Aufgaben bekommt, wer an dem Tag zu Hause arbeitet. Die übrigen gleichen aus, damit es fair bleibt. Ist niemand zu Hause, wird verteilt wie sonst.
 - **Feste Zuständigkeit:** Gehört eine Aufgabe fest zu einer Person, landet sie möglichst auf einem ihrer Tage zu Hause.
 - **Wer darf was?** Jede Person ändert ihre eigenen Tage. Administratoren ändern alle Tage und wählen die Aufgaben.
 
@@ -647,11 +651,13 @@ Der Button **Importieren** öffnet einen begrenzten Dialog; schließen über Sch
 
 ### Essensplan
 
-Über Frühstück und Snacks anzeigen lassen sich zusätzliche Plätze öffnen. Mahlzeiten kopieren oder am Desktop auf einen anderen Tag bzw. Platz ziehen; beide Aktionen öffnen einen Entwurf, der ausdrücklich gespeichert werden muss. Die lokalen Wochenvorschläge erlauben eine maximale Kochzeit, Tagesregeln, Wiederholungsgrenzen und den Ausschluss kürzlich gekochter Rezepte. Haushaltsurlaub wird bei Vorschlägen ausgelassen. Alle Vorschläge übernehmen speichert nach Bestätigung nur freie Plätze; die Einkaufsliste bleibt unverändert. Im Zutatenabgleich werden die beteiligten Rezeptnamen angezeigt.
+**Frühstück einplanen:** Plant ihr auch das Frühstück? Dann schalte im Essensplan unter **⋯ → Frühstück fest einplanen** einen eigenen Platz dafür ein. Du findest den Schalter auch in den Einstellungen bei den Mahlzeiten. Das gilt für den ganzen Haushalt und lässt sich nur von Administratoren ändern. Schaltest du es aus, bleibt Eingetragenes erhalten. Für einen einzelnen Tag reicht **Frühstück & Snacks anzeigen**.
+
+Über Frühstück & Snacks anzeigen lassen sich zusätzliche Plätze öffnen. Mahlzeiten kopieren oder am Desktop auf einen anderen Tag bzw. Platz ziehen; beide Aktionen öffnen einen Entwurf, der ausdrücklich gespeichert werden muss. Die lokalen Wochenvorschläge erlauben eine maximale Kochzeit, Tagesregeln, Wiederholungsgrenzen und den Ausschluss kürzlich gekochter Rezepte. Haushaltsurlaub wird bei Vorschlägen ausgelassen. Alle Vorschläge übernehmen speichert nach Bestätigung nur freie Plätze; die Einkaufsliste bleibt unverändert. Im Zutatenabgleich werden die beteiligten Rezeptnamen angezeigt.
 
 Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhandenes Rezept oder eine freie Bezeichnung wählen, Portionen und optional die zuständige Kochperson hinterlegen. Fehlende Zutaten prüfen und gezielt zur gewünschten Einkaufsliste hinzufügen. Anschließend **Gewählte Einkaufsliste öffnen** wählen und beim Einkauf über **Vorräte aktualisieren** weiterarbeiten. Es werden keine Bestände automatisch aufgrund eines Einkaufs verändert. Wochen als Vorlagen speichern und ergänzen, ohne bereits geplante Mahlzeiten zu überschreiben.
 
-**Wochenansicht:** Jeder Tag ist eine Zeile mit festen Plätzen für Mittag- und Abendessen. Ein leerer Platz heißt „+ Mittagessen“ oder „+ Abendessen“; ein Tipp darauf legt genau diese Mahlzeit an. Ein Tipp auf eine geplante Mahlzeit öffnet sie zum Bearbeiten, „Rezept“ öffnet das verknüpfte Rezept, der Papierkorb löscht. Ab Samstag zeigt der Essensplan die nächste Woche, mit „Heute“ springst du zurück. Vergangene Tage ohne Essen werden ausgeblendet. Unter **⋯** neben dem Titel blendest du **Frühstück & Snacks** und **Vergangene Tage** ein. Ein Haken zeigt, was gerade eingeblendet ist.
+**Wochenansicht:** Jeder Tag ist eine Zeile mit festen Plätzen für Mittag- und Abendessen. Ein leerer Platz heißt „+ Mittagessen“ oder „+ Abendessen“; ein Tipp darauf legt genau diese Mahlzeit an. Ein Tipp auf eine geplante Mahlzeit öffnet sie zum Bearbeiten, „Rezept“ öffnet das verknüpfte Rezept, der Papierkorb löscht. Ab Samstag zeigt der Essensplan die nächste Woche, mit „Heute“ springst du zurück. Vergangene Tage ohne Essen werden ausgeblendet. Unter **⋯** neben dem Titel schaltest du das Frühstück fest dazu und blendest **Frühstück & Snacks** und **Vergangene Tage** ein. Ein Haken zeigt, was gerade eingeblendet ist.
 
 **Zutaten zur Einkaufsliste:** „1 Zucchini“ wird zu Artikel „Zucchini“ mit Menge „1“, die Kategorie kommt aus dem Katalog. Zutaten, die in ausreichender Menge im Vorrat sind, bleiben weg; der Dialog sagt, wie viele.
 **Alles gleichzeitig fertig:** Gibt es mehrere Gerichte, sagst du, wann ihr essen wollt. Alltagshub rechnet aus, womit du wann anfängst, und stellt auf Wunsch für jedes Gericht einen Timer. Dein Handy meldet sich dann mit **Jetzt anfangen**. Du findest das im Drei-Punkte-Menü der heutigen Mahlzeit und jedes Rezepts. Beilagen kannst du dazuschreiben.
@@ -664,7 +670,7 @@ Küche → Essensplan öffnen und Mahlzeit für einen Tag anlegen. Ein vorhanden
 
 ### KI-Assistent (Beta)
 
-Der Assistent ist standardmäßig deaktiviert. Richte eine `ai_task.*`-Entität in Home Assistant ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Öffne als Administrator **Mehr → Integrationen** (Desktop: Verwaltung → Integrationen). Aktiviere den Assistenten, wähle den Standard-Textanbieter und optional einen bildfähigen Anbieter. Wähle **KI-Einstellungen speichern** und bestätige das Speichern der offenen allgemeinen Einstellungen. Die Anbieter gelten haushaltsweit auf allen Geräten. Teste anschließend die Verbindung; der Test sendet erst nach Bestätigung eine feste Nachricht ohne Haushaltsdaten. API-Schlüssel und Modelle werden in HA verwaltet. Anbieter können Kosten berechnen.
+Der Assistent ist standardmäßig deaktiviert. Richte eine `ai_task.*`-Entität in Home Assistant ein (siehe [AI Task](https://www.home-assistant.io/integrations/ai_task/)). Öffne als Administrator **Mehr → Integrationen** (Desktop: Verwaltung → Integrationen) und tippe auf **KI-Assistent**. Aktiviere den Assistenten, wähle den Standard-Textanbieter und optional einen bildfähigen Anbieter. Wähle **KI-Einstellungen speichern** und bestätige das Speichern der offenen allgemeinen Einstellungen. Die Anbieter gelten haushaltsweit auf allen Geräten. Teste anschließend die Verbindung; der Test sendet erst nach Bestätigung eine feste Nachricht ohne Haushaltsdaten. API-Schlüssel und Modelle werden in HA verwaltet. Anbieter können Kosten berechnen.
 
 Nutze die jeweilige kontextbezogene KI-Aktion in Rezepten, Essensplan oder Einkauf. Der Anbieter wird aus den gespeicherten Einstellungen übernommen; es gibt keine erneute Auswahl pro Anfrage. Im Essensplan können Mahlzeitenanzahl, Kochzeit, Budget, vorhandene Zutaten und ausdrücklich ausgewählte Ernährungsprofile in die Anfrage übernommen werden. Prüfe den vollständigen Text vor dem Senden (maximal 12.000 Zeichen). Ohne geeigneten Anbieter bleibt die manuelle Eingabe möglich. Die HA-Entitätsberechtigungen gelten unverändert.
 
@@ -1143,23 +1149,23 @@ In den regulären Einstellungen bleibt die Smartphone-Navigation unten sichtbar.
 
 **Barrierefreiheit:** Jedes Bedienelement zeigt beim Arbeiten mit der Tastatur einen deutlichen Rahmen. Texte und Akzentfarbe erreichen in allen Farbschemata, hell und dunkel, mindestens das Kontrastverhältnis 4,5:1. Ist „Bewegung reduzieren“ im System aktiv, laufen keine Animationen.
 
-### Neues Design testen (Beta)
+### So ist Alltagshub aufgebaut
 
-Ab 0.91.0-beta.1 kannst du ein ruhigeres Design ausprobieren. Ausgeschaltet ist es von Anfang an. Öffne oben rechts **… → Neues Design testen**. Zurück geht es am selben Platz mit **Bisheriges Design**. Du findest den Schalter auch unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät**, und Kinder finden ihn am Ende ihrer Ansicht. Die Auswahl gilt nur für diesen Browser. Alle anderen sehen weiter das bisherige Design, und an euren Daten ändert sich nichts. Vergisst der Browser seine Einstellungen, holt Alltagshub die Auswahl für dieses Gerät aus deinem Konto in Home Assistant zurück.
+Seit 0.91.0-beta.11 sehen alle das neue, ruhigere Design. Umschalten musst du dafür nichts. Deine Farbe, Hell und Dunkel und deine Anordnung der Startseite bleiben, und an euren Daten ändert sich nichts.
 
-- **Alle Seiten:** ruhige Flächen mit denselben Kanten und Abständen, große Überschriften, oben das Logo mit dem Knopf für Hell und Dunkel und unten eine feste Leiste. Neben jedem Titel stehen rechts die drei Punkte. Dort findest du **Seite anpassen** und alles Seltene. Die wichtigsten Zahlen stehen als kurze Zeile unter dem Titel. Deine Farbe, Hell und Dunkel und die saisonalen Designs gelten wie gewohnt.
+- **Alle Seiten:** ruhige Flächen mit denselben Kanten und Abständen, große Überschriften, oben das Logo mit dem Knopf für Hell und Dunkel und unten eine feste Leiste. Neben jedem Titel stehen rechts die drei Punkte. Dort findest du **Seite anpassen** und alles Seltene. Etwas Neues legst du überall mit dem farbigen **+** daneben an. Die wichtigsten Zahlen stehen als kurze Zeile unter dem Titel. Deine Farbe, Hell und Dunkel und die saisonalen Designs gelten wie gewohnt.
 - **Heute:** Oben steht ein Haus. Mit jeder erledigten Aufgabe geht ein weiteres Licht an. Das gilt auch, wenn du die Startseite selbst angeordnet hast. Den **Wandmodus** startest du auf Tablets und quer gehaltenen Handys direkt in der Begrüßung. Auf einem Handy im Hochformat steht er mit **Startseite anpassen** im Drei-Punkte-Menü ganz oben rechts.
 - **Familie:** Wähle oben eine Person, darunter steht ihre Woche. Alles Neue trägst du über **Eintragen** ein.
 - **Finanzen:** Oben siehst du, was bis Monatsende bleibt. Budgets und Haushaltsbuch folgen, der Rest liegt in Zeilen zum Aufklappen. Bearbeiten und Löschen stehen hinter den drei Punkten.
 - **Kinderansicht:** Ein Baumhaus in den Farben des gewählten Kinderdesigns, die nächste Aufgabe groß darunter und danach die übrigen.
 
-Auch das Wanddisplay hat im neuen Design ruhige Flächen ohne Rahmen. Auf einem quer gehaltenen Handy stehen Uhrzeit, Datum, Anzeige und Person dort in einer Zeile, damit mehr Platz für Aufgaben und Termine bleibt.
+Auch das Wanddisplay hat ruhige Flächen ohne Rahmen. Auf einem quer gehaltenen Handy stehen Uhrzeit, Datum, Anzeige und Person dort in einer Zeile, damit mehr Platz für Aufgaben und Termine bleibt.
 
-![Heute im neuen Design](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-today.png)
+![Heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-today.png)
 
-![Finanzen im neuen Design](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-finance.png)
+![Finanzen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-finance.png)
 
-![Kinderansicht im neuen Design](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-child.png)
+![Kinderansicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-look-child.png)
 
 ### Sprachen
 
@@ -1411,7 +1417,7 @@ Das Feiern ist zunächst aus und läuft nur in der eingestellten Zeit, anfangs v
 
 ### Listen, Kalender, Aktionen und Ereignisse
 
-Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter **Einstellungen → Integrationen → Home-Assistant-Entitäten**.
+Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter **Einstellungen → Integrationen → Alltagshub in Home Assistant**.
 
 | Entität | Was sie kann |
 |---|---|
@@ -1600,7 +1606,7 @@ view: tasks
 
 Alternativen: `shopping` oder `calendar` (Datum der nächsten geplanten Mahlzeit, keine externen Termine). Prüfe die tatsächliche Sensor-ID in HA. Die Karte ist lesend und nutzt die vorhandenen HA-Sensorberechtigungen.
 
-Systemdiagnose & Verlauf unter Einstellungen → Integrationen → Home-Assistant-Integration: Verbindungsstatus, Backend-/Frontend-Version und bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen. Nur unveränderte Einkaufslistenstatus sind rückgängig machbar. Nur die lokale Einkaufsliste puffert Änderungen.
+Systemdiagnose & Verlauf unter Einstellungen → Integrationen → Hilfe: Verbindungsstatus, Backend-/Frontend-Version und bis zu 300 gemeinsame Schreibvorgänge aus maximal 30 Tagen. Nur unveränderte Einkaufslistenstatus sind rückgängig machbar. Nur die lokale Einkaufsliste puffert Änderungen.
 
 ## 14. Datensicherung und Fehlerbehebung
 
@@ -1657,6 +1663,9 @@ Unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung sind d
 
 ![Dateiauswahl](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-backup.png)
 
+**Integrationen:** Jede Verbindung hat eine eigene Zeile, sortiert nach Home Assistant, künstlicher Intelligenz, Fahrzeugen, Rezepten und Vorräten. Rechts oder darunter steht, ob sie eingerichtet ist. Tippe auf eine Zeile, um sie zu öffnen. Was auf einer anderen Seite eingerichtet wird, findest du unter **An anderer Stelle eingerichtet**.
+
+![Alle Integrationen auf einen Blick](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-integrations.png)
 ![Integration](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-integration.png)
 
 ![Module mobil](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-modules-mobile.png)
@@ -1956,7 +1965,7 @@ Im optionalen KI-Briefing-Widget der Startseite kannst du **Wochenplanung vorsch
 
 **Tandoor (Entwicklungsadapter):** Administratoren können den WebSocket `haushalt_planer/import` mit `source: tandoor`, `action: preview`, HTTPS-`url`, API-`token` und `confirmed: true` nutzen. Prüfe den Bericht und sende anschließend `action: apply`, das erhaltene `ticket` und `confirmed: true`. Das Ticket verfällt nach fünf Minuten oder bei geänderter Haushaltsrevision. Rezeptdetails werden anhand Instanz und Quell-ID zugeordnet. Lokale Änderungen und Löschungen bleiben erhalten. Keine Schreibzugriffe auf Tandoor und kein gespeicherter API-Token. Eine eigene Oberfläche und Live-Provider-Prüfung stehen aus.
 
-Administratoren öffnen unter **Einstellungen → Integrationen → Externe Datenimporte** den Eintrag **Tandoor · Importieren** oder **Grocy · Importieren**. HTTPS-Adresse und API-Token eingeben, Verbindung bestätigen, Anzahlen und Konflikte prüfen und den Import separat bestätigen. Grocy übernimmt nur bekannte Einheiten und Vorratschargen. Lokal geänderte oder gelöschte Chargen werden nicht überschrieben oder neu angelegt. Prüfe Bestandsunterschiede manuell. Zugangsdaten werden nicht gespeichert und Quelldaten nicht verändert.
+Administratoren öffnen unter **Einstellungen → Integrationen → Rezepte & Vorräte** die Zeile **Tandoor** oder **Grocy**. HTTPS-Adresse und API-Token eingeben, Verbindung bestätigen, Anzahlen und Konflikte prüfen und den Import separat bestätigen. Grocy übernimmt nur bekannte Einheiten und Vorratschargen. Lokal geänderte oder gelöschte Chargen werden nicht überschrieben oder neu angelegt. Prüfe Bestandsunterschiede manuell. Zugangsdaten werden nicht gespeichert und Quelldaten nicht verändert.
 
 **Vernetzte HA-Listen und Kalender:** Nutze `connected_todo_preview` mit einer externen HA-To-do-Entität und optionaler Alltagshub-Listen-ID. Prüfe die Anzahlen und rufe `connected_todo_apply` mit dem erhaltenen Ticket und `confirmed: true` auf. Stabile Quell-IDs verhindern doppelte Übernahmen und das erneute Anlegen lokal gelöschter Einträge. Das ist ein manueller Einweg-Import, keine bidirektionale Synchronisierung. `connected_calendar_overview` liest ein bis fünf freigegebene Kalender und liefert tägliche Terminanzahlen für sieben Tage. Fehlgeschlagene Quellen werden ausgewiesen. Beide Dienste schreiben nicht in die Quelle.
 
@@ -1978,7 +1987,7 @@ Die Heute-Karte zeigt den Fortschritt als Balken. Offene Aufgaben werden einmal 
 
 Bei der schnellen Aufgabenanlage kannst du die Zuständigkeit direkt nach der Fälligkeit wählen, ohne Weitere Details zu öffnen.
 
-Der vollständige Aufgabeneditor zeigt Fälligkeit bzw. Startdatum, Zuständigkeit und Aufwand direkt. Wiederholung und Planung, Beschreibung und Checkliste, Raum/Projekt/Priorität sowie automatische Erledigung sind aufklappbar.
+Der vollständige Aufgabeneditor zeigt Fälligkeit bzw. Startdatum, Zuständigkeit und Aufwand direkt. Wiederholung, Beschreibung und Checkliste, Raum/Projekt/Priorität sowie automatische Erledigung sind aufklappbar.
 
 Kalenderansichten und Filter stehen in einer kompakten Leiste. Öffne Filter, um Termine zu suchen oder einen Kalender auszuwählen. Die Zahl zeigt aktive Filterkriterien.
 

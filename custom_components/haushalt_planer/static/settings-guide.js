@@ -1,4 +1,4 @@
-import {wallSetupShow} from './wall-setup.js?v=0.91.0-beta.10';
+import {wallSetupShow} from './wall-setup.js?v=0.91.0-beta.11';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -21,18 +21,20 @@ const GROUPS=[
  ['help','general','Einrichtung & Demo','Setup & demo','Assistent noch einmal starten oder mit Beispielen üben','Run the assistant again or practise with examples'],
  ['support','general','Alltagshub unterstützen','Support Alltagshub','Freiwillig, alle Funktionen bleiben kostenlos','Voluntary, all features stay free'],
  ['danger','general','Daten löschen','Delete data','Alles entfernen und neu beginnen','Remove everything and start again'],
- ['integration','ai','Home-Assistant-Integration','Home Assistant integration','Listen und Kalender in Home Assistant, Diagnose','Lists and calendars in Home Assistant, diagnostics'],
- ['calendar-link','ai','Kalender aus Home Assistant','Home Assistant calendars','Welche Kalender Alltagshub anzeigt','Which calendars Alltagshub shows'],
+ ['integration','ai','Alltagshub in Home Assistant','Alltagshub in Home Assistant','Einkaufsliste, Aufgaben und Pläne in Home Assistant nutzen','Use shopping list, tasks and plans in Home Assistant'],
+ ['calendar-link','ai','Kalender aus Home Assistant','Home Assistant calendars','Welche Termine ihr im Alltagshub seht','See your events in Alltagshub'],
  ['automations','ai','Automations-Vorlagen','Automation recipes','Fertige Vorlagen für Home Assistant','Ready-made templates for Home Assistant'],
- ['ai','ai','KI-Assistent','AI assistant','Optional: Anbieter für Text und Bilder wählen','Optional: choose services for text and images'],
- ['external-imports','ai','Import aus Tandoor & Grocy','Import from Tandoor & Grocy','Rezepte und Vorräte einmalig übernehmen','Import recipes and pantry items once'],
- ['spritmonitor','ai','Spritmonitor','Spritmonitor','Optional: Tankungen mit deinem Konto abgleichen','Optional: sync fuel-ups with your account']
+ ['ai','ai','KI-Assistent','AI assistant','Vorschläge für Rezepte, Einkauf und Essen','Suggestions for recipes, shopping and meals'],
+ ['tandoor','ai','Tandoor','Tandoor','Rezepte einmalig übernehmen','Import recipes once'],
+ ['grocy','ai','Grocy','Grocy','Vorräte einmalig übernehmen','Import pantry items once'],
+ ['spritmonitor','ai','Spritmonitor','Spritmonitor','Tankungen mit deinem Konto abgleichen','Sync fuel-ups with your account']
 ];
 // Single settings people look for. [group, field, German, English, other words, module that has to be on]
 const ENTRIES=[
  ['modules','[data-pref="planned_time"]','Geplante Zeit eingeben','Enter planned time','dauer minuten schätzung duration'],
  ['modules','[data-pref="actual_time"]','Tatsächliche Zeit erfassen','Track actual time','dauer stoppuhr duration'],
  ['modules','[data-pref="seasonal_greetings"]','Saisonale Begrüßungen','Seasonal greetings','weihnachten neujahr ostern advent feiertag christmas new year easter'],
+ ['modules','[data-pref="meal_breakfast"]','Frühstück fest einplanen','Always plan breakfast','essensplan mahlzeit morgens meal plan morning','meals_enabled'],
  ['modules','[data-pref="currency"]','Währung','Currency','euro dollar pfund franken geld betrag pound money'],
  ['modules','[data-pref="units"]','Einheiten für Fahrzeuge','Vehicle units','meilen gallonen kilometer liter mpg miles gallons litres','vehicles_enabled'],
  ['shopping','','Supermarkt hinzufügen','Add a supermarket','laden markt geschäft rewe edeka aldi lidl dm store shop',"shopping_enabled"],

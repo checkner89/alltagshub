@@ -1,10 +1,10 @@
 // What every view of the timetables shares: names, colours, one school day as a list, and the cards for the start
 // page, the wall display, the child view and tomorrow. The page itself is in timetable-ui.js.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.10';
-import {serverMessage} from './server-messages.js?v=0.91.0-beta.10';
-import {uiLanguage} from './i18n.js?v=0.91.0-beta.10';
-import {displayDate} from './design-system.js?v=0.91.0-beta.10';
-import {DATE_KINDS,agenda,blocks,current,datesOn,dayView,daysTo,lastDay,nextDay,plus,running,weekday} from './timetable-days.js?v=0.91.0-beta.10';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.11';
+import {serverMessage} from './server-messages.js?v=0.91.0-beta.11';
+import {uiLanguage} from './i18n.js?v=0.91.0-beta.11';
+import {displayDate} from './design-system.js?v=0.91.0-beta.11';
+import {DATE_KINDS,agenda,blocks,current,datesOn,dayView,daysTo,lastDay,nextDay,plus,running,weekday} from './timetable-days.js?v=0.91.0-beta.11';
 
 export const timetableOn=p=>p.data?.preferences?.timetable_enabled===true&&!p.demoActive;
 export const plansOf=p=>timetableOn(p)?p.data.timetables||[]:[];

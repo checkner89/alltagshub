@@ -1,10 +1,10 @@
-import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.10';
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.10';
-import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.10';
-import {displayDate} from './design-system.js?v=0.91.0-beta.10';
-import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.10';
-import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.10';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.10';
+import {showSettingsGroup} from './task-workspace.js?v=0.91.0-beta.11';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.91.0-beta.11';
+import {holidayRegions} from './holiday-regions.js?v=0.91.0-beta.11';
+import {displayDate} from './design-system.js?v=0.91.0-beta.11';
+import {renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.91.0-beta.11';
+import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0-beta.11';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.91.0-beta.11';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;
@@ -315,6 +315,8 @@ function renderEventViews(p,s,t,calendar,rows,name,week,zone,locale){
  if(total>s.visible){const more=el(p,'button',t('Weitere Termine','More events')+' ('+Math.min(s.visible,total)+'/'+total+')');more.type='button';more.dataset.calendarListMore='true';more.addEventListener('click',()=>{if(!permitted(p)||states.get(p)!==s)return;s.visible+=CALENDAR_PAGE_SIZE;p.render();p.shadowRoot.querySelector('[data-calendar-list-more]')?.focus()});list.append(more)}
  calendar.append(list);
 }
+/** How many calendars this person has chosen. */
+export function chosenCalendars(p){return p.hass?.user?.id?record(p).ids.length:0}
 function calendarSettingsAnchor(p){if(!safeScope(p))return null;if(p.tab==='settings'&&p.editTab==='ai'&&p.hass?.user?.is_admin&&(!p.data.protected||p.data.settings_unlocked))return p.shadowRoot.querySelector('[data-calendar-source-settings]');if(!p.hass?.user?.is_admin)return p.shadowRoot.querySelector('.device-settings');return null}
 function renderCalendarManagement(p,s,t,anchor){
  const week=currentWeek(p),sourceStates=p.platformClient.entityStates('calendar')||{},entities=Object.keys(sourceStates).filter(x=>pattern.test(x)).sort(),valid=calendarSources(s.ids,sourceStates),name=id=>sourceStates[id]?.attributes?.friendly_name||id;

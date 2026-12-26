@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.10';
-import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.10';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0-beta.11';
+import {PREMIUM_CSS} from './premium-design.js?v=0.91.0-beta.11';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -21,6 +21,7 @@ export function displayAgo(iso,today){return new Intl.RelativeTimeFormat(DATE_LO
 /** 4.3 or 4,3, whatever the language writes. */
 export const displayNumber=n=>new Intl.NumberFormat(DATE_LOCALES[dateLanguage],{maximumFractionDigits:1}).format(n);
 export function setDateLanguage(lang){const next=DATE_LOCALES[lang]?lang:'en';if(next!==dateLanguage){dateLanguage=next;formatCache=null}}
+export const dateLocale=()=>DATE_LOCALES[dateLanguage];
 function formats(){
  if(formatCache)return formatCache;const locale=DATE_LOCALES[dateLanguage],utc={timeZone:'UTC'};
  formatCache={day:new Intl.DateTimeFormat(locale,{...utc,weekday:'short',day:'numeric',month:'short'}),year:new Intl.DateTimeFormat(locale,{...utc,day:'numeric',month:'short',year:'numeric'}),month:new Intl.DateTimeFormat(locale,{...utc,month:'short',year:'numeric'})};
@@ -1103,4 +1104,10 @@ export function settingInfo(target,title,body,t){
  });
  box.append(button,text);
  target.prepend(box);
+}
+// AH-023: a new area always opens at its heading, not at the scroll position of the previous one.
+export function resetScroll(p){
+ const main=p.shadowRoot?.querySelector('main');if(main?.scrollTop)main.scrollTop=0;
+ for(let n=p;n;n=n.parentElement||n.getRootNode?.()?.host||null)if(n.scrollTop)n.scrollTop=0;
+ const view=p.ownerDocument?.defaultView;if(view?.scrollY)view.scrollTo({top:0,left:view.scrollX,behavior:'instant'});
 }

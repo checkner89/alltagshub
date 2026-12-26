@@ -115,7 +115,7 @@ One measure at a time, one scale, one colour. Every chart has a tooltip for touc
 
 ## Meal plan
 
-One row per day with fixed places for lunch and dinner (breakfast and snack only when planned). An empty place is a dashed button "+ Lunch". A planned meal is one tonal tile: tapping it edits, "Recipe" opens the recipe, a bin button deletes. On phones the day label sits above the places.
+One row per day with fixed places for lunch and dinner (breakfast when the household switched it on, otherwise breakfast and snack only when planned). An empty place is a dashed button "+ Lunch". A planned meal is one tonal tile: tapping it edits, "Recipe" opens the recipe, a bin button deletes. On phones the day label sits above the places.
 
 The week header has one row for moving between weeks and one row of equal buttons for the view. Everything used less than weekly (templates, import, export, budget) belongs in the ⋯ menu. All controls in a row share the 44 px height.
 
@@ -252,6 +252,10 @@ Use a native horizontal progress bar for daily task completion, not a second cir
 
 Quick task creation places the assignee directly after the due date. Use the existing draft and assignment field, not a second assignment model. On My tasks the secondary action is labelled Library.
 
+
+Repeating a task (`repeat-ui.js`): six plain choices first (one time, daily, weekly, monthly, yearly, after completion), then only the fields of that choice, then one sentence with the next three dates. Rare rules wait under "More scheduling rules". Trying another choice never loses an entry, and opening a task never changes its stored rule.
+
+Dialogs: the button that throws something away is filled with the danger colour and its text reaches 4.5:1.
 
 Detailed task editor: keep due/start date, assignee and effort in the visible core fields. Group existing recurrence, description/checklist, metadata and automatic completion controls in labelled disclosures. Preserve draft bindings and expanded state across renders.
 
@@ -424,21 +428,22 @@ A page has one filled button. Adding becomes the filled one only once something 
 
 Compare prices within one shop only. Show the change as a signed percentage in the text colour, without red or green, because a higher price is no error.
 
-## New look (beta, from 0.91.0)
+## New look (from 0.91.0)
 
-A second appearance next to the rules above. It is off by default and belongs to one browser (`alltagshub:look:v1`). Code: `look-new.js` (switch and calm surfaces for every page), `look-pages.js` (Today, Family, Finance, page heads), `look-kids.js` (child view).
+The look everybody sees since 0.91.0-beta.11. There is no switch in the app. The previous look stays in the code for an emergency: set `CLASSIC_FALLBACK` in `look-new.js` to `true` and every browser starts in the previous look again, with the switch back in the menu. The browser tests keep it working with the stored value `alltagshub:look:v1` = `classic`. Code: `look-new.js` (switch and calm surfaces for every page), `look-pages.js` (Today, Family, Finance, page heads), `look-kids.js` (child view).
 
-- `data-look="new"` on the panel turns it on. Without it nothing changes, neither in the page nor in the styles.
+- `data-look="new"` on the panel carries it. Without the attribute the previous look applies. New rules are written for the new look first.
 - Parts are moved, never rebuilt. Every button keeps its handler and its permission check. A browser test compares the functions of each page in both looks.
 - One grid for every page. `--look-g` is the page edge (16 px on phones), `--look-p` the inner edge of a panel, `--look-gap` the space between panels (8 px on phones, 12 px above 740 px). Headings, fields, rows and arrows start and end on these edges and nowhere else.
 - Content sits in quiet panels on the tinted page: no frame, no shadow. On a phone they reach from edge to edge, above 740 px they have a 16 px radius. Lines appear only between rows of one panel. A box inside a panel loses its own frame. A panel without content is hidden.
 - A part that opens is one row, at least 48 px high: name on the left edge, arrow on the right edge. Icon buttons end with their symbol on the edge, not with their invisible tap area.
-- Every page has the same head: title, at most one filled main action, then the three dots at the far right, all at the height of the first title line. Arranging the page waits behind the dots. No second icon for it.
+- Every page has the same head: title, at most one filled main action, then the three dots at the far right, all at the height of the first title line. Arranging the page waits behind the dots. No second icon for it. A button that starts with "+" is always filled with the main colour (`.active`), on every page. The next part begins 14 px below the title.
 - Numbers of a page are one short line below the title (`.look-tally`): bold number, muted word. When all of them are zero the line disappears, because the list below already says so.
 - Inside a panel there is at most one filled button and one quiet button beside the heading. Every further action is a row (`.look-link`): name on the left, arrow on the right, 48 px high. Rows that add something start with a plus in the accent colour and have no arrow.
 - In a list the first action stays visible, the others move behind the three dots of the entry. The dots sit at the height of the entry's title.
 - Empty states are left aligned: one heading, one sentence, one button.
 - Explanations in the settings stand as one sentence below the heading. No info button.
+- Settings, Integrations: one row per integration, sorted by what it is for (`integrations-ui.js`). Icon, name, one short sentence, and the state as a small pill beside it, on phones below it. All rows start closed. What is set up on another page is a row that leads there. A new integration gets its own row, never a shared box.
 - A connection to another service is set up under Settings, Integrations. The page that uses it links there as long as nothing is connected.
 - Colour and theme tiles hold symbol and name in the middle, a check in the corner marks the active one.
 - The header sticks below the status bar of the phone (`--safe-area-inset-top`) and covers the area behind it.

@@ -2,6 +2,43 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.91.0-beta.11
+
+The eleventh pre-release brings the new look to everybody. Repeating tasks and the integrations are much easier to understand, and breakfast gets its own place in the meal plan.
+
+### Action needed
+
+- **Before you test:** Create a backup in Home Assistant. You can go back to 0.90.5. But saving the general settings there loses time off at home, sick days and the breakfast choice.
+
+### New
+
+- **Meal plan:** Under ⋯ you can now always plan breakfast. It is off until you want it.
+
+### Improved
+
+- **Design:** Everybody now sees the new look, there is nothing to switch on. Your colours and your data stay as they are.
+- **Tasks:** Repeating is now one tap: one time, daily, weekly, monthly, yearly or after completion. One sentence tells you the next dates.
+- **Tasks:** Rare rules wait under "More scheduling rules". Your existing tasks keep their rhythm.
+- **Integrations:** Every connection has its own row with its state, sorted by Home Assistant, artificial intelligence, vehicles, recipes and pantry.
+- **All pages:** The coloured + button and the distances below the title are the same everywhere.
+- **Calendar:** Room and person no longer stick together below an entry.
+- **Shopping list:** The rows have more air on the phone.
+
+### Fixed
+
+- **Tasks:** The button that discards a draft is readable again.
+- **Tasks:** "More details" opens at the top. The way back no longer hides behind the header.
+- **Shopping mode:** The bar no longer slides over the header and the clock of the phone.
+- **Recipes:** The rating stars no longer sit in grey boxes.
+- **Messages:** The bar at the bottom no longer covers the edge of the text field.
+- **Meal plan:** Screen readers no longer announce "Set up AI" as locked.
+
+### Under the hood
+
+- The previous look stays in the code for an emergency and is still tested.
+- The browser tests now check the new look first.
+- All new texts are available in nine languages.
+
 ## 0.91.0-beta.10
 
 The tenth pre-release repairs the start. In 0.91.0-beta.9 Alltagshub stayed closed in homes that have used the pantry for a long time.

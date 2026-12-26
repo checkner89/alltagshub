@@ -2322,7 +2322,7 @@ From your recipes	Z twoich przepisów	Fra dine opskrifter	De tus recetas	Dalle t
 Unable to generate image. Check the image provider in AI settings and its model in Home Assistant.	Nie udało się utworzyć obrazu. Sprawdź dostawcę obrazów w ustawieniach AI i jego model w Home Assistant.	Billedet kunne ikke oprettes. Tjek billedudbyderen i AI-indstillingerne og dens model i Home Assistant.	No se pudo crear la imagen. Revisa el proveedor de imágenes en los ajustes de IA y su modelo en Home Assistant.	Impossibile creare l'immagine. Controlla il fornitore di immagini nelle impostazioni IA e il suo modello in Home Assistant.	Bilden kunde inte skapas. Kontrollera bildleverantören i AI-inställningarna och dess modell i Home Assistant.
 Include my recipes (titles are sent)	Uwzględnij moje przepisy (tytuły są wysyłane)	Medtag mine opskrifter (titler sendes med)	Incluir mis recetas (se envían los títulos)	Includi le mie ricette (i titoli vengono inviati)	Ta med mina recept (titlarna skickas)
 Suggest meals (AI)	Zaproponuj posiłki (AI)	Foreslå måltider (AI)	Sugerir comidas (IA)	Suggerisci pasti (IA)	Föreslå måltider (AI)
-AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → AI.	Najpierw trzeba skonfigurować AI: dodaj dostawcę AI w Home Assistant i wybierz go w Ustawienia → AI.	AI skal først sættes op: tilføj en AI-udbyder i Home Assistant, og vælg den under Indstillinger → AI.	Primero hay que configurar la IA: añade un proveedor de IA en Home Assistant y elígelo en Ajustes → IA.	Prima va configurata l'IA: aggiungi un fornitore IA in Home Assistant e sceglilo in Impostazioni → IA.	AI måste först ställas in: lägg till en AI-leverantör i Home Assistant och välj den under Inställningar → AI.
+AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → Integrations.	Najpierw trzeba skonfigurować AI: dodaj dostawcę AI w Home Assistant i wybierz go w Ustawienia → Integracje.	AI skal først sættes op: tilføj en AI-udbyder i Home Assistant, og vælg den under Indstillinger → Integrationer.	Primero hay que configurar la IA: añade un proveedor de IA en Home Assistant y elígelo en Ajustes → Integraciones.	Prima va configurata l'IA: aggiungi un fornitore IA in Home Assistant e sceglilo in Impostazioni → Integrazioni.	AI måste först ställas in: lägg till en AI-leverantör i Home Assistant och välj den under Inställningar → Integrationer.
 Set up AI	Skonfiguruj AI	Sæt AI op	Configurar IA	Configura IA	Ställ in AI
 Season	Pora roku	Årstid	Temporada	Stagione	Årstid
 prefer seasonal ingredients	preferuj sezonowe składniki	foretræk sæsonens råvarer	preferir ingredientes de temporada	preferire ingredienti di stagione	föredra säsongens råvaror
@@ -7536,3 +7536,48 @@ No connection to Home Assistant	Brak połączenia z Home Assistant	Ingen forbind
 As soon as the connection is back, this page continues by itself.	Gdy połączenie wróci, strona ruszy dalej sama.	Så snart forbindelsen er tilbage, fortsætter siden af sig selv.	En cuanto vuelva la conexión, la página continúa sola.	Appena torna la connessione, la pagina prosegue da sola.	Så snart anslutningen är tillbaka fortsätter sidan av sig själv.
 No access	Brak dostępu	Ingen adgang	Sin acceso	Nessun accesso	Ingen åtkomst
 That did not work. Please try again. The exact reason is in the Home Assistant logs.	To się nie udało. Spróbuj ponownie. Dokładny powód jest w dziennikach Home Assistant.	Det lykkedes ikke. Prøv igen. Den præcise årsag står i Home Assistants logfiler.	No ha funcionado. Inténtalo de nuevo. El motivo exacto está en los registros de Home Assistant.	Non ha funzionato. Riprova. Il motivo esatto è nei log di Home Assistant.	Det gick inte. Försök igen. Den exakta orsaken finns i Home Assistants loggar.
+Alltagshub picks a day that fits well and shares the tasks fairly.	Alltagshub wybiera pasujący dzień i sprawiedliwie dzieli zadania.	Alltagshub vælger en dag, der passer godt, og fordeler opgaverne retfærdigt.	Alltagshub elige un día que encaja bien y reparte las tareas de forma justa.	Alltagshub sceglie un giorno adatto e distribuisce le attività in modo equo.	Alltagshub väljer en dag som passar bra och fördelar uppgifterna rättvist.
+Always plan breakfast	Zawsze planuj śniadanie	Planlæg altid morgenmad	Planificar siempre el desayuno	Pianifica sempre la colazione	Planera alltid frukost
+Artificial intelligence	Sztuczna inteligencja	Kunstig intelligens	Inteligencia artificial	Intelligenza artificiale	Artificiell intelligens
+Breakfast is no longer always planned. What is already entered stays.	Śniadanie nie jest już stale planowane. Wpisane pozycje pozostają.	Morgenmad planlægges ikke længere altid. Det, der allerede er skrevet ind, bliver stående.	El desayuno ya no se planifica siempre. Lo que ya está anotado se conserva.	La colazione non viene più pianificata sempre. Ciò che è già inserito resta.	Frukost planeras inte längre alltid. Det som redan är inskrivet finns kvar.
+Breakfast is now in the meal plan for everybody.	Śniadanie jest teraz w planie posiłków dla wszystkich.	Morgenmad står nu i madplanen for alle.	El desayuno ya está en el plan de comidas para todos.	La colazione è ora nel piano pasti per tutti.	Frukost finns nu i matsedeln för alla.
+Check that everything works	Sprawdź, czy wszystko działa	Tjek, at alt virker	Comprobar que todo funciona	Controlla che tutto funzioni	Kontrollera att allt fungerar
+Every connection has its own row. Tap it to set it up. All of them are optional.	Każde połączenie ma własny wiersz. Dotknij go, aby je skonfigurować. Wszystkie są opcjonalne.	Hver forbindelse har sin egen linje. Tryk på den for at sætte den op. Alle er valgfrie.	Cada conexión tiene su propia línea. Tócala para configurarla. Todas son opcionales.	Ogni connessione ha la propria riga. Toccala per configurarla. Sono tutte facoltative.	Varje anslutning har en egen rad. Tryck på den för att ställa in den. Alla är frivilliga.
+Fixed day	Stały dzień	Fast dag	Día fijo	Giorno fisso	Fast dag
+Fixed days	Stałe dni	Faste dage	Días fijos	Giorni fissi	Fasta dagar
+Flexible	Elastycznie	Fleksibel	Flexible	Flessibile	Flexibelt
+For the first time	Po raz pierwszy	Første gang	La primera vez	La prima volta	Första gången
+General → Data & security	Ogólne → Dane i bezpieczeństwo	Generelt → Data og sikkerhed	General → Datos y seguridad	Generale → Dati e sicurezza	Allmänt → Data och säkerhet
+General → Household	Ogólne → Gospodarstwo domowe	Generelt → Husstand	General → Hogar	Generale → Casa	Allmänt → Hushåll
+How often	Jak często	Hvor ofte	Con qué frecuencia	Ogni quanto	Hur ofta
+Import pantry items once	Jednorazowo zaimportuj zapasy	Importér forråd én gang	Importar la despensa una vez	Importa la dispensa una volta	Importera förrådet en gång
+Import recipes once	Jednorazowo zaimportuj przepisy	Importér opskrifter én gang	Importar las recetas una vez	Importa le ricette una volta	Importera recept en gång
+Interval in months	Odstęp w miesiącach	Interval i måneder	Intervalo en meses	Intervallo in mesi	Intervall i månader
+Interval in quarters	Odstęp w kwartałach	Interval i kvartaler	Intervalo en trimestres	Intervallo in trimestri	Intervall i kvartal
+Interval in years	Odstęp w latach	Interval i år	Intervalo en años	Intervallo in anni	Intervall i år
+Its own page	Osobna strona	Egen side	Página propia	Pagina dedicata	Egen sida
+More scheduling rules	Więcej reguł planowania	Flere planlægningsregler	Más reglas de planificación	Altre regole di pianificazione	Fler planeringsregler
+Moving from other apps	Przeniesienie z innych aplikacji	Flytning fra andre apps	Cambio desde otras aplicaciones	Passaggio da altre app	Flytt från andra appar
+Next dates	Najbliższe terminy	Næste datoer	Próximas fechas	Prossime date	Nästa datum
+No service chosen	Nie wybrano usługi	Ingen tjeneste valgt	Ningún servicio elegido	Nessun servizio scelto	Ingen tjänst vald
+None chosen	Nie wybrano	Ingen valgt	Ninguno elegido	Nessuno scelto	Ingen vald
+Not connected	Nie połączono	Ikke forbundet	Sin conectar	Non connesso	Inte ansluten
+On these days	W te dni	På disse dage	En estos días	In questi giorni	Dessa dagar
+One-time import	Jednorazowy import	Engangsimport	Importación única	Importazione unica	Engångsimport
+One-time import with a preview. Alltagshub only reads and does not store the credentials.	Jednorazowy import z podglądem. Alltagshub tylko odczytuje dane i nie zapisuje danych dostępowych.	Engangsimport med forhåndsvisning. Alltagshub læser kun og gemmer ikke adgangsoplysningerne.	Importación única con vista previa. Alltagshub solo lee y no guarda los datos de acceso.	Importazione unica con anteprima. Alltagshub legge soltanto e non salva le credenziali.	Engångsimport med förhandsvisning. Alltagshub läser bara och sparar inte inloggningsuppgifterna.
+Only on these weekdays	Tylko w te dni tygodnia	Kun på disse ugedage	Solo en estos días de la semana	Solo in questi giorni della settimana	Bara dessa veckodagar
+Other interval …	Inny odstęp …	Andet interval …	Otro intervalo …	Altro intervallo …	Annat intervall …
+Possible days	Możliwe dni	Mulige dage	Días posibles	Giorni possibili	Möjliga dagar
+Recipes & pantry	Przepisy i zapasy	Opskrifter og forråd	Recetas y despensa	Ricette e dispensa	Recept och förråd
+See your events in Alltagshub	Zobacz swoje wydarzenia w Alltagshub	Se dine begivenheder i Alltagshub	Ver tus eventos en Alltagshub	Vedi i tuoi eventi in Alltagshub	Se dina händelser i Alltagshub
+Set up elsewhere	Ustawiane w innym miejscu	Sættes op et andet sted	Se configura en otro lugar	Si configura altrove	Ställs in på annan plats
+Show snacks	Pokaż przekąski	Vis snacks	Mostrar tentempiés	Mostra gli spuntini	Visa mellanmål
+Suggestions for recipes, shopping and meals	Propozycje przepisów, zakupów i posiłków	Forslag til opskrifter, indkøb og måltider	Sugerencias de recetas, compras y comidas	Suggerimenti per ricette, spesa e pasti	Förslag på recept, inköp och måltider
+This task is only in the list and gets no date.	To zadanie jest tylko na liście i nie ma terminu.	Denne opgave står kun på listen og får ingen dato.	Esta tarea solo está en la lista y no tiene fecha.	Questa attività è solo nell’elenco e non ha una data.	Den här uppgiften finns bara i listan och får inget datum.
+Times per week	Razy w tygodniu	Gange om ugen	Veces por semana	Volte a settimana	Gånger per vecka
+Use shopping list, tasks and plans in Home Assistant	Korzystaj z listy zakupów, zadań i planów w Home Assistant	Brug indkøbsliste, opgaver og planer i Home Assistant	Usar la lista de la compra, las tareas y los planes en Home Assistant	Usa lista della spesa, attività e piani in Home Assistant	Använd inköpslista, uppgifter och planer i Home Assistant
+Weather, warnings & product data	Pogoda, ostrzeżenia i dane produktów	Vejr, advarsler og produktdata	Tiempo, avisos y datos de productos	Meteo, avvisi e dati dei prodotti	Väder, varningar och produktdata
+Alltagshub in Home Assistant	Alltagshub w Home Assistant	Alltagshub i Home Assistant	Alltagshub en Home Assistant	Alltagshub in Home Assistant	Alltagshub i Home Assistant
+flexible day	elastyczny dzień	fleksibel dag	día flexible	giorno flessibile	flexibel dag
+on day	dnia	den	el día	il giorno	den
+only on	tylko	kun	solo	solo	bara

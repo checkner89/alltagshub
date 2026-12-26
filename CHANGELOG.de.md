@@ -2,6 +2,43 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.91.0-beta.11
+
+Die elfte Vorabversion bringt das neue Design für alle. Wiederholungen und Integrationen sind viel leichter zu verstehen, und das Frühstück bekommt einen eigenen Platz im Essensplan.
+
+### Handlungsbedarf
+
+- **Vor dem Testen:** Lege in Home Assistant eine Sicherung an. Du kannst zu 0.90.5 zurück. Speicherst du dort aber die allgemeinen Einstellungen, gehen Urlaub zu Hause, Krankheitstage und die Wahl fürs Frühstück verloren.
+
+### Neu
+
+- **Essensplan:** Unter ⋯ kannst du das Frühstück jetzt fest einplanen. Es ist aus, bis du es möchtest.
+
+### Verbessert
+
+- **Design:** Alle sehen jetzt das neue Design, umschalten musst du nichts. Eure Farben und Daten bleiben, wie sie sind.
+- **Aufgaben:** Wiederholen geht jetzt mit einem Tipp: einmalig, täglich, wöchentlich, monatlich, jährlich oder nach Erledigung. Ein Satz nennt dir die nächsten Termine.
+- **Aufgaben:** Seltene Regeln liegen unter „Weitere Planungsregeln“. Eure vorhandenen Aufgaben behalten ihren Rhythmus.
+- **Integrationen:** Jede Verbindung hat eine eigene Zeile mit ihrem Zustand, sortiert nach Home Assistant, künstlicher Intelligenz, Fahrzeugen, Rezepten und Vorräten.
+- **Alle Seiten:** Der farbige Plus-Knopf und die Abstände unter dem Titel sind überall gleich.
+- **Kalender:** Raum und Person kleben unter einem Eintrag nicht mehr aneinander.
+- **Einkaufsliste:** Die Zeilen haben auf dem Handy mehr Luft.
+
+### Behoben
+
+- **Aufgaben:** Der Knopf zum Verwerfen eines Entwurfs ist wieder lesbar.
+- **Aufgaben:** „Weitere Details“ öffnet sich ganz oben. Der Weg zurück steckt nicht mehr hinter dem Kopf.
+- **Einkaufsmodus:** Die Leiste rutscht nicht mehr über den Kopf und die Uhr des Handys.
+- **Rezepte:** Die Sterne zum Bewerten stehen nicht mehr in grauen Kästen.
+- **Nachrichten:** Die Leiste unten verdeckt nicht mehr den Rand des Textfelds.
+- **Essensplan:** Vorlesehilfen melden „KI einrichten“ nicht mehr als gesperrt.
+
+### Technisches
+
+- Das bisherige Design bleibt für den Notfall im Code und wird weiter getestet.
+- Die Browser-Tests prüfen jetzt zuerst das neue Design.
+- Alle neuen Texte gibt es in neun Sprachen.
+
 ## 0.91.0-beta.10
 
 Die zehnte Vorabversion repariert den Start. In 0.91.0-beta.9 blieb Alltagshub zu, wenn ihr die Vorräte schon lange nutzt.

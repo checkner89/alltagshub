@@ -1,14 +1,14 @@
 // Pets: one profile per animal with the duties of today, the heat of a dog, health, food, costs and a card for
 // whoever looks after the animal. Everything belongs to the household and is changed through the shared endpoint.
-import {el,button} from './wall-widgets.js?v=0.91.0-beta.10';
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.10';
-import {displayDate} from './design-system.js?v=0.91.0-beta.10';
-import {scopeOf} from './own-page.js?v=0.91.0-beta.10';
-import {fuelChart} from './fuel-chart.js?v=0.91.0-beta.10';
-import {formatMoney,currencySign,withoutSign} from './money.js?v=0.91.0-beta.10';
-import {unitSystem} from './units.js?v=0.91.0-beta.10';
-import {uiLanguage,loadDictionary} from './i18n.js?v=0.91.0-beta.10';
-import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.91.0-beta.10';
+import {el,button} from './wall-widgets.js?v=0.91.0-beta.11';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.11';
+import {displayDate} from './design-system.js?v=0.91.0-beta.11';
+import {scopeOf} from './own-page.js?v=0.91.0-beta.11';
+import {fuelChart} from './fuel-chart.js?v=0.91.0-beta.11';
+import {formatMoney,currencySign,withoutSign} from './money.js?v=0.91.0-beta.11';
+import {unitSystem} from './units.js?v=0.91.0-beta.11';
+import {uiLanguage,loadDictionary} from './i18n.js?v=0.91.0-beta.11';
+import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.91.0-beta.11';
 
 const records=new WeakMap();
 const BLEEDING=[['none','Keine','None'],['light','Leicht','Slight'],['medium','Mittel','Medium'],['strong','Stark','Heavy'],['pale','Heller geworden','Paler now']];
@@ -393,7 +393,7 @@ function render(p,t,main){
  if(!pet){
   const empty=el(p,'section',null,'care-empty');empty.append(el(p,'h2',t('Noch kein Haustier','No pet yet')),el(p,'p',t('Lege ein Profil an. Dann sieht jede und jeder, ob schon gefüttert wurde, wann die nächste Impfung ansteht und wie lange das Futter reicht.','Create a profile. Then everybody sees whether the pet has been fed, when the next vaccination is due and how long the food lasts.')),foot(p,add('active'),button(p,t('Frühere Einträge übernehmen','Bring earlier entries along'),()=>{r.areas=null;show(p,r,'bring')},offer?'active':'')));view.append(empty);return;
  }
- head.append(add(''));const extra=(name,ic,fn)=>{const b=icon(button(p,name,fn),ic);b.dataset.pageMore='';head.append(b);return b};
+ head.append(add('active'));const extra=(name,ic,fn)=>{const b=icon(button(p,name,fn),ic);b.dataset.pageMore='';head.append(b);return b};
  extra(t('Profil bearbeiten','Edit profile'),'edit',()=>petEdit(p,r,pet));extra(t('Feste Zeiten','Fixed times'),'clock',()=>planEdit(p,r,pet));extra(t('Tierarztpraxis','Vet'),'edit',()=>vetEdit(p,r,pet));extra(t('Karte für die Betreuung','Card for the sitter'),'share',()=>show(p,r,'card',{off:['chip','insurance']}));extra(t('Erinnerungen','Reminders'),'bell',()=>show(p,r,'remind',structuredClone(pet.remind)));
  if(p.hass?.user?.is_admin)extra(t('Knöpfe und Sensoren','Buttons and sensors'),'device',()=>show(p,r,'devices',{triggers:structuredClone(pet.triggers||[])}));extra(t('Frühere Einträge übernehmen','Bring earlier entries along'),'export',()=>{r.areas=null;show(p,r,'bring')});
  if(pets.length>1){const nav=el(p,'div',null,'care-chips pet-switch');nav.setAttribute('role','group');nav.setAttribute('aria-label',t('Tier wählen','Choose a pet'));for(const x of [...live,...old]){const b=button(p,'',()=>{r.pet=x.id;r.inline=null;r.note=null;r.error='';r.all={};p.render()});b.append(petPhoto(p,x),own(el(p,'span',x.name)));b.dataset.petPick=x.id;b.setAttribute('aria-pressed',String(x===pet));nav.append(b)}view.append(nav)}

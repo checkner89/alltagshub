@@ -1,7 +1,7 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.91.0-beta.10';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.10';
+import {rowMenu} from './menu-ui.js?v=0.91.0-beta.11';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0-beta.11';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -113,6 +113,8 @@ function heads(p,t,main){
   if(!list){const menu=rowMenu(p,t('Weitere Aktionen','More actions'),[]);menu.classList.add('page-more');holder.after(menu);list=menu.querySelector('.row-more-list')}
   list.append(gear);if(!holder.children.length)holder.remove();
  }
+ // Adding something is the main action of a page and looks like it everywhere.
+ for(const b of intro?.querySelectorAll('button')||[])if(/^\+\s/.test(b.textContent.trim())&&!b.closest('details'))b.classList.add('active');
  if(intro&&intro.children.length<5&&intro.querySelectorAll(':scope>.page-actions button').length<2)intro.classList.add('look-head');
 }
 // The numbers of a list are one short line below its title: "3 offen  4 erledigt  45 Min. Aufwand".
@@ -236,6 +238,7 @@ ${H}.look-empty${W}{display:none!important}
 ${H}.pageintro.look-head h2${W}{display:flex!important;align-items:center;min-height:44px}
 ${H}.pageintro.look-head h2+p${W}{margin-top:-2px!important}
 ${H}.pageintro.look-head h2+p:empty${W}{display:none!important}
+${H}.care-view>.pageintro.look-head${W}{margin-bottom:6px!important}
 ${H}.pageintro.has-tally${W}{margin-bottom:0!important}
 ${H}.metrics:not(.look-tally,.look-empty)${W}{background:var(--surface)!important;padding:12px var(--look-p)!important;border-radius:16px!important;margin:0 0 var(--look-gap)!important}
 ${H}.look-home>.page-more${W}{grid-column:2!important;grid-row:1!important;justify-self:end;align-self:start;position:relative;z-index:3;margin:-6px 0 0!important}
@@ -278,7 +281,7 @@ ${H}.pd-stat${W}{border:0!important;margin:0!important;padding:0!important}
 ${H}.task:not(.done-today-compact)>:is(.task-options:not(.task-overdue),.actual-button.icon-button)${W}{align-self:start!important;margin-block-start:-12px!important}
 ${H}.task.r5-task>.draghandle${W}{align-self:start!important;margin-block-start:-12px!important}
 ${H}.workspace-card-heading h3${W}{font-size:18px!important;font-weight:700!important}
-${H}.look-tally${W}{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:2px 16px!important;margin:0 0 14px!important;padding:0!important;background:none!important;border:0!important;width:auto!important}
+${H}.look-tally${W}{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:2px 16px!important;margin:8px 0 14px!important;padding:0!important;background:none!important;border:0!important;width:auto!important}
 ${H}.look-tally>*${W}{display:flex!important;align-items:baseline;gap:5px;width:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;text-align:start}
 ${H}.look-tally b${W}{order:-1;margin:0!important;font-size:15px!important;font-weight:700!important;line-height:1.5!important;color:var(--ink)!important}
 ${H}.look-tally b span${W}{font-size:inherit!important;font-weight:inherit!important;color:inherit!important}
@@ -289,7 +292,7 @@ ${H}.ho-person .tt-days>button[data-off=away]${W}{background:repeating-linear-gr
 ${H}.task-help-wanted .claim-button${W}{padding-inline:16px!important;background:var(--accent-soft)!important;color:var(--accent)!important}
 ${H}.shopping-list-content>h2${W}{margin:12px 0 0!important}
 ${H}.shopping-completed-stack>section${W}{margin:0!important;padding:0!important;background:none!important}
-${H}.hp-entry.shopping-tools>button${W}{align-content:start!important;justify-content:start!important}
+${H}.hp-entry.shopping-tools>button${W}{align-content:center!important;justify-content:start!important;min-height:52px!important;padding:8px 10px!important;line-height:1.3!important}
 ${H}.look-folded${W}{padding:0 var(--look-p)!important;margin-block:0!important}
 ${H}.look-folded+.look-folded${W}{border-top:1px solid var(--look-line)!important}
 ${H}.look-folded+:not(.look-folded)${W}{margin-top:8px!important}

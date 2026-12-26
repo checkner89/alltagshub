@@ -2322,7 +2322,7 @@ From your recipes	De vos recettes	Uit je recepten
 Unable to generate image. Check the image provider in AI settings and its model in Home Assistant.	Impossible de créer l'image. Vérifie le fournisseur d'images dans les réglages IA et son modèle dans Home Assistant.	Afbeelding kon niet worden gemaakt. Controleer de beeldaanbieder in de AI-instellingen en het model in Home Assistant.
 Include my recipes (titles are sent)	Inclure mes recettes (les titres sont envoyés)	Mijn recepten meenemen (titels worden verstuurd)
 Suggest meals (AI)	Proposer des repas (IA)	Maaltijden voorstellen (AI)
-AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → AI.	L'IA doit d'abord être configurée : ajoute un fournisseur d'IA dans Home Assistant et choisis-le dans Réglages → IA.	Eerst moet AI worden ingesteld: voeg een AI-aanbieder toe in Home Assistant en kies die onder Instellingen → AI.
+AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → Integrations.	L'IA doit d'abord être configurée : ajoute un fournisseur d'IA dans Home Assistant et choisis-le dans Réglages → Intégrations.	Eerst moet AI worden ingesteld: voeg een AI-aanbieder toe in Home Assistant en kies die onder Instellingen → Integraties.
 Set up AI	Configurer l'IA	AI instellen
 Season	Saison	Seizoen
 prefer seasonal ingredients	privilégier les ingrédients de saison	bij voorkeur seizoensgebonden ingrediënten
@@ -7536,3 +7536,48 @@ No connection to Home Assistant	Pas de connexion à Home Assistant	Geen verbindi
 As soon as the connection is back, this page continues by itself.	Dès que la connexion est rétablie, la page continue d’elle-même.	Zodra de verbinding terug is, gaat deze pagina vanzelf verder.
 No access	Pas d’accès	Geen toegang
 That did not work. Please try again. The exact reason is in the Home Assistant logs.	Cela n’a pas fonctionné. Réessayez. La raison exacte se trouve dans les journaux de Home Assistant.	Dat is niet gelukt. Probeer het opnieuw. De precieze reden staat in de logboeken van Home Assistant.
+Alltagshub picks a day that fits well and shares the tasks fairly.	Alltagshub choisit un jour qui convient et répartit les tâches équitablement.	Alltagshub kiest een dag die goed past en verdeelt de taken eerlijk.
+Always plan breakfast	Toujours prévoir le petit-déjeuner	Ontbijt altijd plannen
+Artificial intelligence	Intelligence artificielle	Kunstmatige intelligentie
+Breakfast is no longer always planned. What is already entered stays.	Le petit-déjeuner n’est plus toujours prévu. Ce qui est déjà saisi reste.	Ontbijt wordt niet meer altijd gepland. Wat al is ingevuld, blijft staan.
+Breakfast is now in the meal plan for everybody.	Le petit-déjeuner figure maintenant dans le menu pour tout le monde.	Ontbijt staat nu voor iedereen in het maaltijdplan.
+Check that everything works	Vérifier que tout fonctionne	Controleren of alles werkt
+Every connection has its own row. Tap it to set it up. All of them are optional.	Chaque connexion a sa propre ligne. Touchez-la pour la configurer. Toutes sont facultatives.	Elke koppeling heeft een eigen regel. Tik erop om deze in te stellen. Ze zijn allemaal optioneel.
+Fixed day	Jour fixe	Vaste dag
+Fixed days	Jours fixes	Vaste dagen
+Flexible	Flexible	Flexibel
+For the first time	La première fois	Voor het eerst
+General → Data & security	Général → Données et sécurité	Algemeen → Gegevens en beveiliging
+General → Household	Général → Foyer	Algemeen → Huishouden
+How often	Fréquence	Hoe vaak
+Import pantry items once	Importer les provisions une fois	Voorraad eenmalig importeren
+Import recipes once	Importer les recettes une fois	Recepten eenmalig importeren
+Interval in months	Intervalle en mois	Interval in maanden
+Interval in quarters	Intervalle en trimestres	Interval in kwartalen
+Interval in years	Intervalle en années	Interval in jaren
+Its own page	Une page à part	Eigen pagina
+More scheduling rules	Autres règles de planification	Meer planningsregels
+Moving from other apps	Migration depuis d’autres applis	Overstappen van andere apps
+Next dates	Prochaines dates	Volgende datums
+No service chosen	Aucun service choisi	Geen dienst gekozen
+None chosen	Aucun choisi	Geen gekozen
+Not connected	Non connecté	Niet verbonden
+On these days	Ces jours-là	Op deze dagen
+One-time import	Importation unique	Eenmalige import
+One-time import with a preview. Alltagshub only reads and does not store the credentials.	Importation unique avec aperçu. Alltagshub ne fait que lire et n’enregistre pas les identifiants.	Eenmalige import met voorbeeld. Alltagshub leest alleen en slaat de toegangsgegevens niet op.
+Only on these weekdays	Seulement ces jours de la semaine	Alleen op deze weekdagen
+Other interval …	Autre intervalle …	Ander interval …
+Possible days	Jours possibles	Mogelijke dagen
+Recipes & pantry	Recettes et provisions	Recepten en voorraad
+See your events in Alltagshub	Voir vos événements dans Alltagshub	Je afspraken in Alltagshub zien
+Set up elsewhere	Configuré ailleurs	Ergens anders ingesteld
+Show snacks	Afficher les collations	Snacks tonen
+Suggestions for recipes, shopping and meals	Suggestions pour les recettes, les courses et les repas	Suggesties voor recepten, boodschappen en maaltijden
+This task is only in the list and gets no date.	Cette tâche est seulement dans la liste et n’a pas de date.	Deze taak staat alleen in de lijst en krijgt geen datum.
+Times per week	Fois par semaine	Keer per week
+Use shopping list, tasks and plans in Home Assistant	Utiliser la liste de courses, les tâches et les plans dans Home Assistant	Boodschappenlijst, taken en planningen in Home Assistant gebruiken
+Weather, warnings & product data	Météo, alertes et données produits	Weer, waarschuwingen en productgegevens
+Alltagshub in Home Assistant	Alltagshub dans Home Assistant	Alltagshub in Home Assistant
+flexible day	jour flexible	flexibele dag
+on day	le	op dag
+only on	seulement	alleen op

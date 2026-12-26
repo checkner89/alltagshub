@@ -1,11 +1,11 @@
 // Start page widgets for modules that had none. Like all studio widgets they read the snapshot that
 // this account may see anyway. Money and family records stay out on purpose: both live behind their
 // own access check, and a start page is often open on a tablet everyone walks past.
-import {contractHint} from './vehicle-contract-ui.js?v=0.91.0-beta.10';
-import {distance,distanceUnit} from './units.js?v=0.91.0-beta.10';
-import {displayDate} from './design-system.js?v=0.91.0-beta.10';
-import {effectiveReminderDate} from './organization-ui.js?v=0.91.0-beta.10';
-import {paintAvatar} from './person-photo.js?v=0.91.0-beta.10';
+import {contractHint} from './vehicle-contract-ui.js?v=0.91.0-beta.11';
+import {distance,distanceUnit} from './units.js?v=0.91.0-beta.11';
+import {displayDate} from './design-system.js?v=0.91.0-beta.11';
+import {effectiveReminderDate} from './organization-ui.js?v=0.91.0-beta.11';
+import {paintAvatar} from './person-photo.js?v=0.91.0-beta.11';
 
 export const MODULE_WIDGETS=Object.freeze({
  reminders:{group:'organize',icon:'notifications',size:'m',route:'notifications',module:'reminders',settings:['limit']},

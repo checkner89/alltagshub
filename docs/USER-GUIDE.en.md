@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0-beta.10 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.91.0-beta.11 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -341,21 +341,25 @@ Open **Tasks → ⋯ → Plan tasks**. The **Planning rules** are there too, und
 ![Tasks – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks.png)
 ![Weekly plan – demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-calendar.png)
 
-**Recurrence & scheduling** previews your schedule as you edit. The start date anchors the interval. Choose a value from 1 to 52.
+**Recurrence:** Tap how often the task is due: **One time**, **Daily**, **Weekly**, **Monthly**, **Yearly** or **After completion**. Below it you only see what belongs to your choice. One sentence tells you the result, for example "Every 2 weeks · Monday", with the next three dates.
 
-- For **every other day**, choose **By day** and enter **2**. Starting on Monday gives Wednesday, Friday, Sunday and Tuesday. Deselect Sunday to skip that occurrence. Tuesday stays in place.
-- For **every other week**, choose **By week**, enter **2** and set **Times per active week** to **1**. Select only Monday for a fixed Monday schedule. With multiple allowed days the preview shows possible periods. Assignment also accounts for availability and vacations.
+- **How often:** Choose the interval, for example every week, every 2 weeks or every quarter. Under **Other interval …** you enter any number from 1 to 52. Counting begins on the **Start date**.
+- **Fixed days:** The task comes on exactly the weekdays you tap. For monthly and yearly tasks you choose the day of the month instead.
+- **Flexible:** You only say how often per week, or in which month. Alltagshub picks a day that fits well and respects availability and vacations.
+- With **Daily** you can deselect weekdays. Every 2 days from Monday means Monday, Wednesday, Friday, Sunday, Tuesday. Without Sunday only that date is skipped.
+- Trying things out is safe: when you switch back, your entries are still there. Rare rules such as the minimum gap, the assignee type or working from home are under **More scheduling rules**.
+- Tasks from earlier versions keep their rhythm.
 - In **Plan tasks**, select the tasks first. **Assign** gives them to the selected person. **Save bundle** creates a named template for reuse.
 
 ![Recurrence preview](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-task-rhythm.png)
 
 **Repeat after completion:** Under **Recurrence**, choose "After completion". Set after how many days, weeks or months the task is due again, counted from the day it was last completed. If it is done late, the next due date moves with it. **Start date** is the first due date; the task is planned on the first allowed weekday from its due date. While a due occurrence is still open, Alltagshub plans no further one. If you untick it again, the follow-up that was already planned disappears. Good for things like changing a filter or feeding the plants.
 
-**Minimum gap:** When a task is done earlier one week and later the next, two occurrences can follow each other quickly. Under **Recurrence** enter how many days should stay free after completion. Scheduling then takes the next allowed day. Without a value nothing changes.
+**Minimum gap:** When a task is done earlier one week and later the next, two occurrences can follow each other quickly. Under **More scheduling rules** enter how many days should stay free after completion. Scheduling then takes the next allowed day. Without a value nothing changes.
 
 **Tasks over several days:** If a task has a checklist, "After completion" and the minimum gap count from the day you ticked the first point. Example: you clean the bathroom on Monday and the mirror on Friday. With seven days, the bathroom is due again next Monday, not on Friday. The next date is the day after completion at the earliest. If the last day should count, choose **Completion of the task** under **Count the next date from**. In the new round the mirror says, for example, "Last done 3 days ago". If it is still clean, just tick it.
 
-**Device as assignee:** Under **Scheduling rules → Assignee type**, choose "Device" instead of "Person", for example a robot vacuum, and pick the **Assigned device**. **Machine runtime (min)** records how long the device runs. **Human effort (min)** is the time a person still spends, such as clearing the floor. With 0 minutes nobody gets the task: it counts towards no time budget, does not show up as unassigned, and the plan shows the device name. With human effort, Alltagshub assigns that part to a person as usual. If the device is unavailable in Home Assistant, the assignment is kept and the task shows a note. The task is ticked off by hand or automatically through the device link (see below). Alltagshub does not start the device itself; use your own Home Assistant automation for that, see [Automation recipes](#automation-recipes).
+**Device as assignee:** Under **More scheduling rules → Assignee type**, choose "Device" instead of "Person", for example a robot vacuum, and pick the **Assigned device**. **Machine runtime (min)** records how long the device runs. **Human effort (min)** is the time a person still spends, such as clearing the floor. With 0 minutes nobody gets the task: it counts towards no time budget, does not show up as unassigned, and the plan shows the device name. With human effort, Alltagshub assigns that part to a person as usual. If the device is unavailable in Home Assistant, the assignment is kept and the task shows a note. The task is ticked off by hand or automatically through the device link (see below). Alltagshub does not start the device itself; use your own Home Assistant automation for that, see [Automation recipes](#automation-recipes).
 
 **Completed automatically:** When a linked device completes a task, the task shows “Completed automatically by …” with the device name. This happens once per occurrence; untick to undo.
 
@@ -368,7 +372,7 @@ Whoever works from home can start the laundry or take in a parcel. Switch on **H
 - **Always the same:** Choose the weekdays under **Usual days → Change**, for example Tuesday and Thursday.
 - **New every week:** If your days change, tap them every week. If you like, Alltagshub asks you on Sunday about the next week. For that the person needs a phone under **Members → Reminders**.
 - **Change single days:** Tap a day in the week view. This only counts for that week, and your usual days stay. **As usual** brings them back. You can plan up to 26 weeks ahead, days that are over cannot be changed.
-- **Which tasks belong at home:** Tick them under **First to whoever is at home → Choose tasks**. You can do the same for every task in its planning rules. These tasks go to whoever works from home that day. The other tasks even it out, so it stays fair. When nobody is at home, they are shared out as usual.
+- **Which tasks belong at home:** Tick them under **First to whoever is at home → Choose tasks**. You can do the same for every task under **More scheduling rules**. These tasks go to whoever works from home that day. The other tasks even it out, so it stays fair. When nobody is at home, they are shared out as usual.
 - **Fixed responsibility:** If a task always belongs to one person, it lands on one of their days at home where possible.
 - **Who may do what?** Everybody changes their own days. Administrators change all days and choose the tasks.
 
@@ -647,11 +651,13 @@ The **Import** button opens a bounded dialog; close with Close or Escape. An act
 
 ### Meal plan
 
-Show breakfast and snacks opens extra slots. Copy meals or drag them to another day or slot on desktop; both open a draft that must be saved explicitly. Local weekly suggestions support maximum cooking time, weekday rules, repetition limits and avoiding recently cooked recipes. Household vacation dates are skipped. Apply all suggestions saves only empty slots after confirmation; the shopping list is unchanged. Ingredient checks show the source recipe names.
+**Plan breakfast:** Do you plan breakfast too? Then give it a place of its own in the meal plan under **⋯ → Always plan breakfast**. You also find the switch in the settings for meals. It applies to the whole household and only administrators can change it. When you switch it off, everything already entered stays. For a single day, **Show breakfast & snacks** is enough.
+
+Show breakfast & snacks opens extra slots. Copy meals or drag them to another day or slot on desktop; both open a draft that must be saved explicitly. Local weekly suggestions support maximum cooking time, weekday rules, repetition limits and avoiding recently cooked recipes. Household vacation dates are skipped. Apply all suggestions saves only empty slots after confirmation; the shopping list is unchanged. Ingredient checks show the source recipe names.
 
 Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appear in the ingredient checklist as kitchen fractions; other quantities remain decimals. Choose a recipe or free-text title, servings and optionally a cook. Review missing ingredients and add them to the selected shopping list. Then use **Open selected shopping list** and **Update pantry** to continue. Shopping does not automatically alter stock. Save weeks as templates and append them without overwriting existing meals.
 
-**Week view:** Each day is one row with fixed places for lunch and dinner. An empty place reads "+ Lunch" or "+ Dinner"; tapping it adds exactly that meal. Tapping a planned meal opens it for editing, "Recipe" opens the linked recipe, the bin deletes it. From Saturday the meal plan shows next week; "Today" jumps back. Past days without meals are hidden. Under **⋯** beside the title you show **breakfast & snacks** and **past days**. A tick marks what is shown.
+**Week view:** Each day is one row with fixed places for lunch and dinner. An empty place reads "+ Lunch" or "+ Dinner"; tapping it adds exactly that meal. Tapping a planned meal opens it for editing, "Recipe" opens the linked recipe, the bin deletes it. From Saturday the meal plan shows next week; "Today" jumps back. Past days without meals are hidden. Under **⋯** beside the title you add breakfast for good and show **breakfast & snacks** and **past days**. A tick marks what is shown.
 
 **Ingredients to the shopping list:** "1 courgette" becomes item "courgette" with quantity "1", the category comes from the catalogue. Ingredients with enough stock are left out; the dialog says how many.
 **Everything ready together:** With several dishes you say when you want to eat. Alltagshub works out what to start when and sets a timer for each dish if you like. Your phone then says **Start now**. You find it in the three-dot menu of today's meal and of every recipe. You can add side dishes by hand.
@@ -664,7 +670,7 @@ Open Kitchen → Meal plan and add a meal for a day. Exact common fractions appe
 
 ### AI assistant (beta)
 
-The assistant is disabled by default. Configure an `ai_task.*` entity in Home Assistant (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, open **More → Integrations** (desktop: Manage → Integrations). Enable the assistant, choose the default text provider and optionally an image-capable provider. Select **Save AI settings** and confirm saving pending general settings. Provider selection is household-wide across devices. Then test the connection: only a fixed message without household data is sent after confirmation. Manage API keys and models in HA. Providers may charge fees.
+The assistant is disabled by default. Configure an `ai_task.*` entity in Home Assistant (see [AI Task](https://www.home-assistant.io/integrations/ai_task/)). As an administrator, open **More → Integrations** (desktop: Manage → Integrations) and tap **AI assistant**. Enable the assistant, choose the default text provider and optionally an image-capable provider. Select **Save AI settings** and confirm saving pending general settings. Provider selection is household-wide across devices. Then test the connection: only a fixed message without household data is sent after confirmation. Manage API keys and models in HA. Providers may charge fees.
 
 Use the contextual AI action in recipes, meal planning or shopping. The saved provider is used directly, with no provider selection per request. Meal planning can include meal count, cooking time, budget, available ingredients and explicitly selected dietary profiles. Review the exact request before sending (maximum 12,000 characters). Manual entry remains available without a suitable provider. HA entity permissions still apply.
 
@@ -1143,23 +1149,23 @@ The phone dock remains visible in regular settings. Leaving with unsaved edits r
 
 **Accessibility:** Every control shows a clear outline when you use the keyboard. Text and the accent colour reach at least a 4.5:1 contrast ratio in every colour scheme, light and dark. With “reduce motion” on in your system, there are no animations.
 
-### Try the new look (beta)
+### How Alltagshub is laid out
 
-From 0.91.0-beta.1 you can try a calmer look. It is off at the start. Open **… → Try the new look** at the top right. **Previous look** in the same place takes you back. You also find the switch under **Settings → General → Design & colours on this device**, and children find it at the end of their view. The choice applies to this browser only. Everyone else keeps the previous look, and your data does not change. If the browser forgets its settings, Alltagshub brings the choices for this device back from your account in Home Assistant.
+Since 0.91.0-beta.11 everybody sees the new, calmer look. There is nothing to switch on. Your colour, light and dark and your own start page stay, and your data does not change.
 
-- **All pages:** quiet panels with the same edges and distances, large headings, the logo with the switch for light and dark at the top and a fixed bar at the bottom. Three dots stand to the right of every title. They hold **Customize page** and everything you rarely need. The most important numbers are one short line below the title. Your colour, light and dark and the seasonal themes work as usual.
+- **All pages:** quiet panels with the same edges and distances, large headings, the logo with the switch for light and dark at the top and a fixed bar at the bottom. Three dots stand to the right of every title. They hold **Customize page** and everything you rarely need. The coloured **+** beside them adds something new on every page. The most important numbers are one short line below the title. Your colour, light and dark and the seasonal themes work as usual.
 - **Today:** There is a house at the top. Every finished task switches on another light. This also works when you have arranged the start page yourself. On tablets and phones held sideways you start the **Wall display** right in the greeting. On a phone held upright it is in the three-dot menu at the very top right, together with **Customize start page**.
 - **Family:** Choose a person at the top, their week follows below. Everything new goes in through **Add**.
 - **Finances:** The top shows what is left until the end of the month. Budgets and the ledger follow, the rest waits in rows that open. Edit and delete are behind the three dots.
 - **Child view:** A tree house in the colours of the chosen child design, the next task large below it and the others after that.
 
-The wall display has calm surfaces without borders in the new look as well. On a phone held sideways, time, date, display and person share one line there, so tasks and appointments get more space.
+The wall display has calm surfaces without borders as well. On a phone held sideways, time, date, display and person share one line there, so tasks and appointments get more space.
 
-![Today in the new look](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-today.png)
+![Today](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-today.png)
 
-![Finances in the new look](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-finance.png)
+![Finances](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-finance.png)
 
-![Child view in the new look](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-child.png)
+![Child view](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-look-child.png)
 
 ### Languages
 
@@ -1411,7 +1417,7 @@ Celebrations are off at first and only run between the times you set, 8 am to 8 
 
 ### Lists, calendars, actions and events
 
-Alltagshub provides four native entities. Switch them off under **Settings → Integrations → Home Assistant entities**.
+Alltagshub provides four native entities. Switch them off under **Settings → Integrations → Alltagshub in Home Assistant**.
 
 | Entity | What it does |
 |---|---|
@@ -1600,7 +1606,7 @@ view: tasks
 
 Alternatives: `shopping` or `calendar` (date of the next planned meal, not external appointments). Check the actual sensor entity ID in HA. The read-only card uses existing HA sensor permissions.
 
-System diagnostics & history under Settings → Integrations → Home Assistant integration: connection status, backend/frontend version, and up to 300 shared writes over 30 days. Only unchanged shopping status actions can be undone. Only local shopping additions and check-offs are queued. After the existing live subscription reconnects, the connection indicator returns to live and shared data refreshes as soon as no active draft, dialog or protected view blocks the refresh.
+System diagnostics & history under Settings → Integrations → Help: connection status, backend/frontend version, and up to 300 shared writes over 30 days. Only unchanged shopping status actions can be undone. Only local shopping additions and check-offs are queued. After the existing live subscription reconnects, the connection indicator returns to live and shared data refreshes as soon as no active draft, dialog or protected view blocks the refresh.
 
 ## 14. Backup and troubleshooting
 
@@ -1658,6 +1664,10 @@ In Settings → General, modules appear as equal-sized switch tiles. Select the 
 ![File picker](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-backup.png)
 
 ![Integration](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-integration.png)
+
+**Integrations:** Every connection has its own row, sorted by Home Assistant, artificial intelligence, vehicles, recipes and pantry. Beside it or below it you see whether it is set up. Tap a row to open it. What is set up on another page is listed under **Set up elsewhere**.
+
+![All integrations at a glance](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-integrations.png)
 
 ![Modules on mobile](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-modules-mobile.png)
 
@@ -1954,7 +1964,7 @@ In the optional AI dashboard briefing widget, choose **Suggest a weekly plan** t
 
 **Tandoor (development adapter):** Administrators can use the `haushalt_planer/import` WebSocket with `source: tandoor`, `action: preview`, HTTPS `url`, API `token` and `confirmed: true`. Review the returned report, then send `action: apply`, the returned `ticket` and `confirmed: true`. The ticket expires after five minutes and any household revision change. Imported recipe details are matched by instance and upstream ID; local edits and deleted recipes are preserved. No upstream writes or stored API token. A dedicated UI and live provider verification are pending.
 
-Administrators can open **Tandoor · Import** or **Grocy · Import** under **Settings → Integrations → External data imports**. Enter an HTTPS server URL and API token, confirm the connection, review counts and conflicts, then confirm the import. Grocy imports recognised units and stock lots only; subsequent changed or deleted local lots are not overwritten or recreated. Review stock differences manually. No credentials are stored or upstream data changed.
+Administrators open the row **Tandoor** or **Grocy** under **Settings → Integrations → Recipes & pantry**. Enter an HTTPS server URL and API token, confirm the connection, review counts and conflicts, then confirm the import. Grocy imports recognised units and stock lots only; subsequent changed or deleted local lots are not overwritten or recreated. Review stock differences manually. No credentials are stored or upstream data changed.
 
 **Connected HA lists and calendars:** Use `connected_todo_preview` with an external HA to-do entity and optional Alltagshub list ID, then review counts and call `connected_todo_apply` with the returned ticket and `confirmed: true`. Stable source IDs prevent duplicate retries and locally deleted entries from being re-added. This is a one-way manual import, not bidirectional sync. `connected_calendar_overview` reads one to five authorized calendars and returns daily event counts for seven days; failed sources are reported. Neither service writes upstream.
 
@@ -1976,7 +1986,7 @@ The Today card shows completion in a horizontal progress bar. Open tasks are cou
 
 Quick task creation lets you choose the assignee directly after the due date, without opening More details.
 
-The detailed task editor keeps due/start date, assignee and effort visible. Open the labelled sections for recurrence and scheduling, description and checklist, room/project/priority, and automatic completion.
+The detailed task editor keeps due/start date, assignee and effort visible. Open the labelled sections for recurrence, description and checklist, room/project/priority, and automatic completion.
 
 Calendar event views and Filters share a compact toolbar. Expand Filters to search events or choose a calendar; the number shows how many criteria are active.
 
