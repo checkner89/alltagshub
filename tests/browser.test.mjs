@@ -6392,7 +6392,9 @@ for(const lang of ['de','en'])await test(lang+' 0.91 events over several days ar
     return old(v)};
    installCalendarUI(p.constructor,lang);p.render();
   },lang);
-  await page.locator('[data-calendar-plan-mode="month"]').click();const bars=page.locator('.calendar-plan-bar'),bar=(text,n=0)=>bars.filter({hasText:text}).nth(n),box=x=>x.boundingBox(),day=d=>page.locator('[data-calendar-plan-day="'+d+'"]');await bars.first().waitFor();
+  // The month shows what it knows at once and is drawn again when the calendars have answered. Measure only when it stands still.
+  const calm=async()=>{await page.locator('.calendar-plan-bar').first().waitFor();await page.evaluate(async()=>{const first=()=>window.panel.shadowRoot.querySelector('.calendar-plan-bar');for(let node=null,since=0,n=0;n<200;n++){if(first()!==node||!node){node=first();since=performance.now()}else if(performance.now()-since>400)return;await new Promise(r=>setTimeout(r,25))}throw Error('the month never comes to rest')})};
+  await page.locator('[data-calendar-plan-mode="month"]').click();const bars=page.locator('.calendar-plan-bar'),bar=(text,n=0)=>bars.filter({hasText:text}).nth(n),box=x=>x.boundingBox(),day=d=>page.locator('[data-calendar-plan-day="'+d+'"]');await calm();
   // The holiday runs over a week end, so it has one bar in each week. A party after midnight stays an entry of its days.
   const trip=de?'Urlaub':'Holiday',visit=de?'Besuch':'Grandma',camp=de?'Klassenfahrt':'School trip';assert.equal(await bars.count(),5);assert.equal(await bars.filter({hasText:trip}).count(),2);assert.equal(await bars.filter({hasText:de?'Feier':'Party'}).count(),0);
   assert.ok(await bar(trip).evaluate(n=>n.classList.contains('goes-on')&&!n.classList.contains('came-before')));assert.ok(await bar(trip,1).evaluate(n=>n.classList.contains('came-before')&&!n.classList.contains('goes-on')));
@@ -6407,7 +6409,7 @@ for(const lang of ['de','en'])await test(lang+' 0.91 events over several days ar
   await pull(bar(visit),'2026-11-21');assert.ok(await day('2026-11-20').evaluate(n=>n.classList.contains('is-planned')));await page.mouse.up();const form=page.locator('[data-calendar-planner-editor]');await form.waitFor();
   const last=form.getByLabel(de?'Letzter Tag':'Last day');assert.equal(await last.inputValue(),'2026-11-21');assert.equal(await page.evaluate(()=>window.plans.filter(x=>x.action==='update').length),0);
   await form.locator('[data-calendar-plan-save]').click();await page.waitForFunction(()=>window.plans.some(x=>x.action==='update'));assert.deepEqual(await page.evaluate(()=>{const x=window.plans.find(x=>x.action==='update').event;return [x.start,x.end]}),['2026-11-17','2026-11-22']);
-  await bars.first().waitFor();await inside(bar(visit),'2026-11-17','2026-11-21');
+  await calm();await inside(bar(visit),'2026-11-17','2026-11-21');
   // A single day grows into a bar the same way, and a tap still only opens the event.
   await pull(day('2026-11-24').locator('[data-calendar-plan-event]'),'2026-11-26');await page.mouse.up();await form.waitFor();assert.equal(await last.inputValue(),'2026-11-26');await page.locator('[data-calendar-plan-cancel]').click();
   await bar(de?'Messe':'Trade').click();await form.waitFor();assert.equal(await form.locator('input[type=datetime-local]').first().inputValue(),'2026-11-10T08:00');await page.locator('[data-calendar-plan-cancel]').click();
