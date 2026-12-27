@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.5-115e55" alt="Version 0.92.0-beta.5">
+<img src="https://img.shields.io/badge/Version-0.92.0--beta.6-115e55" alt="Version 0.92.0-beta.6">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -222,7 +222,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - **Stundenplan:** Schule und Studium mit wechselnden Wochen, Ausfall, Klassenarbeiten und Klausuren, Lernplan und Noten. Elternabende, Ausflüge und Schließtage für mehrere Kinder stehen auch im Familienkalender. Abends erinnert er daran, was morgen in die Tasche muss.
 - **Homeoffice & Urlaub:** Feste Tage oder jede Woche neu. Wäsche und Pakete bekommt dann, wer zu Hause arbeitet, und die übrigen Aufgaben gleichen es aus. Im Urlaub sagt ihr, ob ihr frei und zu Hause seid oder verreist. Und wer krank ist, meldet sich mit zwei Tippern ab, die anderen sehen, wo Hilfe fehlt.
 - **Für WGs und Paare:** gemeinsame Kasse mit wenigen Tippern oder direkt vom Kassenbon, Reservieren von Waschmaschine, Bad und Parkplatz, Abstimmungen, Pinnwand sowie Einzug und Auszug mit Kaution.
-- **Ab in den Urlaub:** eine Packliste für alle, passend zu Reise, Wetter und Zahl der Nächte, dazu die Prüfung, ob zu Hause alles zu und aus ist.
+- **Ab in den Urlaub:** eine Packliste für alle, passend zu Reise, Wetter und Zahl der Nächte, dazu die Adresse eurer Unterkunft auf der Karte, die Route für Google Maps und Apple Karten und die Prüfung, ob zu Hause alles zu und aus ist.
 - **Gesundheitswerte:** ein privates Tagebuch für Blutzucker, Blutdruck und Puls mit Plan, Erinnerung und Bericht für die Praxis. Werte können aus Sensoren in Home Assistant kommen. Es ist ein Tagebuch, kein Medizinprodukt.
 - **Diktieren:** „Milch und Brot“ oder „Zahnarzt morgen um 15 Uhr“ einfach sprechen, am Handy und am Wanddisplay. Dafür nutzt Alltagshub die Spracherkennung, die du in Home Assistant eingerichtet hast.
 - **Faire Aufgabenverteilung:** Plane Aufgaben zum Beispiel jeden zweiten Tag oder jede zweite Woche. Die Vorschau zeigt die nächsten Termine oder Zeiträume. Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt. Plane Abwesenheiten für einzelne Personen oder den gesamten Haushalt, prüfe die Neuplanung in einer Vorschau und lege fest, was mit überfälligen wiederkehrenden Aufgaben geschieht. Aufgaben wie Filter wechseln können sich eine feste Zeit nach der letzten Erledigung wiederholen.

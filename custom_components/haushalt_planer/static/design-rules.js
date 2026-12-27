@@ -230,6 +230,8 @@ export const RULES_CSS = String.raw`
 :host([data-ha-docked]:not([data-mobile-layout])) header:has(+main.workspace-main)>button[data-action=menu]{display:none}
 :host(:not([data-mobile-layout])) header:has(+main.workspace-main)>.brand+*{margin-inline-start:auto}
 }
+/* The side bar gets wider on a wide screen (premium-design.js), so the brand above it does as well. */
+@container ah-workspace (min-width:1500px){:host(:not([data-mobile-layout])) header:has(+main.workspace-main:not([data-sidebar-compact=true]))>.brand:not(#x){flex-basis:260px}}
 :host main .workspace-sidebar .sidebar-compact-toggle:not(#x){border-bottom:0!important;border-top:1px solid var(--line)!important;margin:8px 0 0;padding-top:12px}
 /* 0.67.0 finance category rules */
 :host main .bank-rules:not(#x){margin-top:12px;padding:4px 12px 12px;border:0;border-radius:14px;background:var(--soft)}
@@ -1514,7 +1516,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0-beta.5 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0-beta.6 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1714,7 +1716,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0-beta.5: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0-beta.6: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2488,7 +2490,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0-beta.5: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0-beta.6: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2763,10 +2765,70 @@ export const FLAT_CSS=String.raw`
 :host .trip-name>small{display:block;color:var(--muted);font-size:13px}
 :host .trip-check.is-done .trip-name{color:var(--muted);text-decoration:line-through}
 :host .trip-check.is-done .trip-name>small{display:inline-block;margin-inline-start:6px;text-decoration:none}
-:host main .trip-hero>.flat-sum:not(#x#y){margin:8px 0 0}
-:host main .trip-people{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-:host main .trip-hero>.trip-tags{display:block;margin-top:8px;color:var(--muted);font-size:14px}
-:host main .trip-hero>small{color:var(--muted)}
+:host main .trip-hero:not(#x#y){display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+:host main .trip-hero>*{min-width:0}
+:host main .trip-about{display:grid;align-content:start;gap:14px;min-width:0}
+:host main .trip-head{display:flex;align-items:flex-start;gap:14px;min-width:0}
+:host main .trip-head>.trip-title{flex:1;display:grid;gap:4px;min-width:0;padding-top:2px}
+:host main .trip-head h2:not(#x#y#z){margin:0;font-size:clamp(20px,5.4vw,24px);line-height:1.2;overflow-wrap:anywhere}
+:host main .trip-head small{color:var(--muted);font-size:14px;line-height:1.4}
+:host main .trip-days{flex:none;display:grid;justify-items:center;align-content:center;min-width:68px;min-height:68px;padding:6px 8px;box-sizing:border-box;border-radius:18px;background:var(--accent-soft);color:var(--ink);font-size:12px;font-weight:600;line-height:1.2;text-align:center}
+:host main .trip-days>strong{font-size:26px;font-weight:750;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+:host main .trip-days>strong.is-word{font-size:15px;letter-spacing:0}
+:host main .trip-people{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+:host main .trip-people>.trip-faces-row{display:inline-flex;gap:6px;margin-inline-end:4px}
+:host main .trip-tag{padding:5px 11px;border-radius:999px;background:var(--tonal,var(--soft));color:var(--ink);font-size:13px;line-height:1.35}
+:host main .trip-about>.flat-text:not(#x#y){margin:0}
+:host main .trip-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}
+:host main .trip-progress>.trip-bar{margin:0}
+:host main .trip-progress>small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+/* Where it goes: the map, the address and the way there belong together. */
+:host main .trip-place{display:grid;align-content:start;gap:12px;min-width:0}
+:host main .trip-map{position:relative;isolation:isolate;height:168px;border-radius:16px;background:var(--tonal,var(--soft));overflow:hidden}
+:host main .trip-tiles{position:absolute;inset:0;overflow:hidden;cursor:grab;filter:saturate(.82) sepia(.07)}
+:host main .trip-tiles:active{cursor:grabbing}
+:host main .trip-tiles>img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;margin:0;border-radius:0;user-select:none;-webkit-user-drag:none}
+:host([data-theme=dark]) main .trip-tiles{filter:invert(.92) hue-rotate(180deg) saturate(.6) brightness(1.05)}
+@media(prefers-color-scheme:dark){:host(:not([data-theme])) main .trip-tiles{filter:invert(.92) hue-rotate(180deg) saturate(.6) brightness(1.05)}}
+:host main .trip-pin{position:absolute;left:-16px;top:-41px;width:32px;height:42px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+:host main .trip-pin path{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+:host main .trip-pin circle{fill:var(--surface)}
+:host main .trip-zoom{position:absolute;inset-block-start:8px;inset-inline-end:8px;display:grid;gap:1px;border-radius:12px;background:var(--line);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+:host main .trip-zoom>button:not(#x#y#z){display:grid;place-items:center;width:44px;min-width:44px;height:40px;min-height:40px;margin:0;padding:0;border:0!important;border-radius:0!important;background:var(--surface)!important;color:var(--ink);font-size:20px;font-weight:500;line-height:1;box-shadow:none}
+:host main .trip-zoom>button:disabled{color:var(--muted)}
+:host main .trip-credit{position:absolute;inset-block-end:0;inset-inline-end:0;padding:2px 8px;border-start-start-radius:8px;background:color-mix(in srgb,var(--surface) 86%,transparent);color:var(--ink);font-size:11px;line-height:1.5;text-decoration:none}
+:host main .trip-map.is-none{display:grid;place-items:center;height:auto;min-height:96px;padding:52px 16px 12px;box-sizing:border-box}
+:host main .trip-map.is-none .trip-pin{left:calc(50% - 16px);top:10px;transform:none!important}
+:host main .trip-map.is-none p:not(#x#y){margin:0;color:var(--muted);font-size:13px;text-align:center}
+:host main .trip-address{display:grid;gap:2px;min-width:0}
+:host main .trip-address strong{font-size:16px;font-weight:650;overflow-wrap:anywhere}
+:host main .trip-address span{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+:host main .trip-address small{color:var(--muted);font-size:13px}
+:host main .trip-routes{display:flex;flex-wrap:wrap;gap:8px}
+:host .trip-route:not(#x#y){flex:1 1 128px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:12px;background:var(--tonal,var(--soft));color:var(--ink);font-size:15px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
+:host .trip-route>svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+:host .trip-route:not(#x#y):hover{background:var(--accent-soft)}
+:host .trip-route.is-main:not(#x#y){background:var(--accent);color:var(--onaccent,#fff)}
+:host .trip-route:not(#x#y):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:host main .trip-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px;line-height:1.45}
+:host main .trip-facts dt{color:var(--muted)}
+:host main .trip-facts dd{margin:0;min-width:0;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+:host main .trip-facts a{color:var(--accent);font-weight:600;text-underline-offset:3px}
+:host main .trip-hits{display:grid;gap:8px}
+:host main .trip-hits>button:not(#x#y){display:grid!important;gap:2px;justify-items:start;width:100%;min-height:52px;margin:0;padding:8px 14px;border-radius:14px;text-align:start;white-space:normal}
+:host main .trip-hits small{color:var(--muted);font-size:13px;font-weight:400}
+:host main .trip-found:not(#x#y){margin:0;color:var(--accent);font-weight:600;font-size:14px}
+:host main .trip-lookup{display:grid;gap:8px;justify-items:start;min-width:0}
+:host main .trip-lookup>.trip-hits,:host main .trip-lookup>.trip-map{width:100%}
+:host main .trip-lookup>.trip-map{max-width:640px}
+/* Wide: everything to read on the left, the map beside it over the full height. */
+@container ah-workspace (min-width:900px){
+:host main .trip-hero:has(>.trip-map):not(#x#y){grid-template-columns:minmax(0,1fr) minmax(320px,46%);grid-template-rows:auto 1fr;gap:16px 28px}
+:host main .trip-hero>.trip-map{grid-column:2;grid-row:1/span 2;height:auto;min-height:280px}
+:host main .trip-hero:has(>.trip-place:not(.is-short)):not(:has(>.trip-map)):not(#x#y){grid-template-columns:minmax(0,1fr) minmax(280px,36%);gap:28px}
+:host main .trip-place>.trip-routes{max-width:460px}
+:host main .trip-place.is-short>.trip-routes{max-width:640px}
+}
 :host main .trip-weather{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
 :host main .trip-weather>div{flex:1 0 52px;display:grid;justify-items:center;gap:2px;padding:6px 2px}
 :host main .trip-weather small{color:var(--muted);font-size:13px}
@@ -2778,6 +2840,10 @@ export const FLAT_CSS=String.raw`
 :host main .trip-phases small{min-width:20px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:inherit;font-size:12px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums;box-sizing:border-box}
 :host main .trip-list{grid-template-columns:minmax(0,1fr)}
 :host main .trip-group{break-inside:avoid;min-width:0}
+/* Without headings the entries stand in two even columns. */
+:host main .trip-groups.is-plain{columns:auto}
+@media(min-width:1000px){:host main .trip-groups.is-plain .trip-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}:host main .trip-groups.is-plain .trip-row:nth-child(2):not(#x){border-top:0}}
+:host main .trip-list>.trip-add:first-child:not(#x#y){margin-top:0}
 @media(min-width:1000px){:host main .trip-groups{columns:2;column-gap:40px}}
 @media(max-width:600px){:host main .trip-phases>button:not(#x#y){flex-direction:column;gap:2px;padding:6px 2px;min-height:56px}}
 :host main .trip-group>h3:not(#x#y){margin:0 0 4px;padding-top:20px;font-size:14px;font-weight:600;color:var(--muted)}
@@ -2788,7 +2854,7 @@ export const FLAT_CSS=String.raw`
 :host main .trip-faces>.trip-face:not(#x#y){display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0!important;border:0!important;border-radius:999px;background:none!important;box-shadow:none}
 :host main .trip-face>.person-face{opacity:.55}
 :host main .trip-face[aria-pressed=true]>.person-face{opacity:1;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
-:host main .trip-add:not(#x#y){display:flex;align-items:center;gap:8px;margin:12px 0 4px;padding:0;border:0;background:none;box-shadow:none}
+:host main .trip-add:not(#x#y){max-width:640px;display:flex;align-items:center;gap:8px;margin:12px 0 4px;padding:0;border:0;background:none;box-shadow:none}
 :host main .trip-add>:is(input,.dictate-field):not(#x#y){flex:1 1 0;width:auto;min-width:0;margin:0}
 :host main .trip-add>button:not(#x#y){flex:none;margin:0}
 :host main .trip-choice>button:not(#x#y){display:grid!important;gap:0!important;justify-items:start;border-radius:16px;padding-block:8px}
@@ -3241,7 +3307,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0-beta.5 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0-beta.6 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

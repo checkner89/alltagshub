@@ -2,6 +2,31 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.6
+
+Reisen zeigen jetzt, wo es genau hingeht: mit Adresse, Karte und Route in deiner Karten-App.
+
+### Neu
+
+- **Reisen & Packlisten:** Trag Unterkunft und genaue Adresse ein und lass sie dir auf der Karte zeigen. Die Adresse geht nur an OpenStreetMap, wenn du auf Suchen tippst. Kartenbilder gibt es ab Home Assistant 2026.12.
+- **Reisen & Packlisten:** Google Maps und Apple Karten öffnen die Route mit einem Tipp. Waze und die Route nach Hause stehen unter den drei Punkten.
+- **Reisen & Packlisten:** Platz für Abfahrtszeit, Einzug und Auszug, Telefon, Buchungsnummer und Link. Adresse, Telefon und Buchungsnummer stehen auch auf der gedruckten Liste.
+- **Startseite:** Am Tag der Abfahrt stehen die Knöpfe für die Route im Reise-Widget.
+
+### Verbessert
+
+- **Reisen & Packlisten:** Die Seite ist neu geordnet, mit Tagen bis zur Abfahrt, Fortschritt und Karte auf einen Blick. Am PC stehen die Punkte jetzt in zwei gleichmäßigen Spalten.
+- **Kalender:** Reisen zeigen die Unterkunft und die Adresse als Ort.
+- **Wanddisplay:** Eine Unwetterwarnung sagt, was die Zahl bedeutet, zum Beispiel „Warnung Stufe 2: Sturm“ statt „2 · Sturm“.
+
+### Behoben
+
+- **Seitenleiste:** Auf breiten Bildschirmen verdeckt die Kopfzeile die obere Ecke der offenen Seitenleiste nicht mehr.
+
+### Technisches
+
+- Neue Tests für Adresssuche, Karte, Routen und die Ansicht ohne Kartenbilder.
+
 ## 0.92.0-beta.5
 
 Der erste Start besteht jetzt aus ein paar kurzen Fragen. Alltagshub schaltet ein, was zu deinen Antworten passt, und du kannst gleich loslegen.

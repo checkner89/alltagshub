@@ -1,8 +1,9 @@
 // Trips and packing lists on the start page, the wall display and the child view. The page itself is in trips-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.5';
-import {displayDate} from './design-system.js?v=0.92.0-beta.5';
-import {flatOn,flatSend,label,own,personName} from './flat-cards.js?v=0.92.0-beta.5';
-import {itemName} from './trips-words.js?v=0.92.0-beta.5';
+import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.6';
+import {displayDate} from './design-system.js?v=0.92.0-beta.6';
+import {flatOn,flatSend,label,own,personName} from './flat-cards.js?v=0.92.0-beta.6';
+import {routeLink,routes} from './trip-map.js?v=0.92.0-beta.6';
+import {itemName} from './trips-words.js?v=0.92.0-beta.6';
 
 const DAY=864e5,day=x=>Date.parse(x+'T12:00:00Z');
 export const tripsOn=p=>flatOn(p,'trips');
@@ -34,6 +35,8 @@ export function tripWidget(p,t,size,s,{metric,empty,button:btn}){
  const list=mine(p,x),done=list.filter(i=>i.done).length,open=list.filter(i=>!i.done),box=el(p,'div',null,'care-card flat-card trip-card'),limit=size==='m'?3:s.limit||8;
  box.append(own(el(p,'p',x.title,'flat-sum')),el(p,'small',tripWhen(p,t,x)+' · '+done+' '+t('von','of')+' '+list.length+' '+t('erledigt','done')),bar(p,t,done,list.length));
  for(const i of open.slice(0,limit))box.append(checkRow(p,t,x,i,{who:!p.data.self_person}));if(open.length>limit)box.append(el(p,'small','+ '+(open.length-limit)+' '+t('weitere','more')));
+ // On the day they leave, the way there is one tap away.
+ if(daysTo(p,x)===0){const n=el(p,'div',null,'trip-routes');for(const [i,w] of routes(p,t,x).slice(0,2).entries())n.append(routeLink(p,w,t,i?'':'is-main'));if(n.childElementCount)box.append(n)}
  if(!open.length&&list.length)box.append(el(p,'p',t('Alles gepackt. Gute Reise!','All packed. Have a good trip!'),'caption'));return [box];
 }
 export function tripWall(p,t,{allowed=()=>false,extra=()=>({})}={}){

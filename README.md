@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.5-115e55" alt="Version 0.92.0-beta.5">
+<img src="https://img.shields.io/badge/Version-0.92.0--beta.6-115e55" alt="Version 0.92.0-beta.6">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -223,7 +223,7 @@ What that means on a normal Tuesday:
 - **Timetable:** school and university with alternating weeks, cancelled lessons, tests and exams, a study plan and grades. Parents’ evenings, school trips and closing days for several children are in the family calendar too. In the evening it reminds you what has to go into the bag.
 - **Home office & time off:** usual days or new every week. Laundry and parcels then go to whoever works from home, and the other tasks even it out. For time off you say whether you are at home or away. And whoever is ill signs off with two taps, and the others see where help is wanted.
 - **For flatmates and couples:** a shared kitty with a few taps or straight from the receipt, booking for the washing machine, bathroom and parking space, polls, a board, and moving in and out with deposits.
-- **Off on holiday:** a packing list for everyone that fits the trip, the weather and the number of nights, with a check whether everything at home is closed and off.
+- **Off on holiday:** a packing list for everyone that fits the trip, the weather and the number of nights, plus the address of your accommodation on a map, the route for Google Maps and Apple Maps, and a check whether everything at home is closed and off.
 - **Health readings:** a private diary for blood sugar, blood pressure and pulse with a plan, reminders and a report for the doctor. Values can come from Home Assistant sensors. It is a diary, not a medical device.
 - **Dictation:** just say "milk and bread" or "dentist tomorrow at 3 pm", on your phone and on the wall display. Alltagshub uses the speech recognition you have set up in Home Assistant.
 - **Fair chores:** schedule tasks every other day or every other week and preview upcoming dates or periods. Recurring tasks are shared by availability, absences and a weekly time budget. Plan absences for one person or the whole household, preview rescheduling and decide what happens to overdue recurring tasks. Tasks like changing a filter can repeat a set time after they were last done.

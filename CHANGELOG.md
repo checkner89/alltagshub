@@ -2,6 +2,31 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.6
+
+Trips now show where exactly you are going: with the address, a map and the route in your map app.
+
+### New
+
+- **Trips & packing lists:** Enter the accommodation and the exact address and see it on the map. The address is sent to OpenStreetMap only when you tap search. Map pictures need Home Assistant 2026.12 or later.
+- **Trips & packing lists:** Google Maps and Apple Maps open the route with one tap. Waze and the route home are under the three dots.
+- **Trips & packing lists:** Room for the time you leave, check-in and check-out, phone, booking number and a link. The address, phone and booking number are on the printed list, too.
+- **Start page:** On the day you leave, the trip widget holds the buttons for the route.
+
+### Improved
+
+- **Trips & packing lists:** The page has a new order, with days to go, progress and map at a glance. On a computer the entries now stand in two even columns.
+- **Calendar:** Trips show the accommodation and the address as the location.
+- **Wall display:** A weather warning says what the number means, for example "Warning level 2: Storm" instead of "2 · Storm".
+
+### Fixed
+
+- **Side bar:** On wide screens the header no longer covers the top corner of the open side bar.
+
+### Under the hood
+
+- New tests for the address search, the map, the routes and the view without map pictures.
+
 ## 0.92.0-beta.5
 
 The first start is now a few short questions. Alltagshub switches on what fits your answers, and your home is ready to use right away.

@@ -1,13 +1,13 @@
 // The frame every page of living together uses: head with one plus button, chips for its parts, forms with one draft,
 // and the pieces several of them need (faces, amounts, copy buttons, who is it for).
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.5';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.5';
-import {paintAvatar,TONES} from './person-photo.js?v=0.92.0-beta.5';
-import {currencySign,withoutSign} from './money.js?v=0.92.0-beta.5';
-import {loadDictionary,uiLanguage} from './i18n.js?v=0.92.0-beta.5';
-import {scopeOf} from './own-page.js?v=0.92.0-beta.5';
-import {fields,foot,icon,problem,section} from './page-kit.js?v=0.92.0-beta.5';
-import {flatSend,label,own,people} from './flat-cards.js?v=0.92.0-beta.5';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.6';
+import {paintAvatar,TONES} from './person-photo.js?v=0.92.0-beta.6';
+import {currencySign,withoutSign} from './money.js?v=0.92.0-beta.6';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.92.0-beta.6';
+import {scopeOf} from './own-page.js?v=0.92.0-beta.6';
+import {fields,foot,icon,problem,section} from './page-kit.js?v=0.92.0-beta.6';
+import {flatSend,label,own,people} from './flat-cards.js?v=0.92.0-beta.6';
 
 export const admin=p=>!!p.hass?.user?.is_admin||p.data?.access?.role==='admin';
 export const me=p=>p.data?.self_person||'';

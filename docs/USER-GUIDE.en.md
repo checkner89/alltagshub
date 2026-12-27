@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.92.0-beta.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.6 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -1097,6 +1097,14 @@ For holidays, a weekend or a school trip: who comes along, what goes into the ca
 **No need to start from zero:** At the top of the form you take over a trip of several days **from a calendar**, open entries **from a to-do list** in Home Assistant, an earlier trip or a template of your own.
 
 ![Plan a trip](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-form.png)
+
+**Address and map:** Under **Where do you stay?** you enter the accommodation and the exact address. **Find on the map** looks for the spot. If there are several results, you pick the right one. **Phone, booking and times** has room for check-in and check-out, a phone number, the booking number and a link. The trip page then shows the map with the spot and everything you need on arrival. Trips you already have get theirs with **Enter the address**.
+
+**Start the route:** **Google Maps** and **Apple Maps** open the route to your accommodation right in the map app. Without an address it leads to the town. **Route with Waze** (for trips by car) and **Route home** are under the three dots of the trip. On the day you leave, the buttons are in the widget on the start page, too. **Leaving at** notes when you set off.
+
+> **What leaves your home:** Only when you tap **Find on the map** or **Show on the map** does your Home Assistant send this one address to OpenStreetMap. The map pictures are also loaded by your Home Assistant, not by your phone. OpenStreetMap learns which part of the map is shown. Google, Apple or Waze get the destination only when you open the route there. Without a search the address stays with you. Children and the wall display see neither the address nor the booking. The calendar `calendar.alltagshub_reisen` holds the address as the location.
+
+Map pictures need Home Assistant 2026.12 or later. With an older version you see a short note in place of the map, the address and the route work anyway.
 
 **The four steps:** **Before** (check IDs, tell the neighbours), **Pack**, **Leaving** (close windows, take the keys) and **After** (unpack, fill the fridge). While packing you filter by person or see with **Only open** what is still missing. Things you still have to buy go **to the shopping list** with the three dots.
 

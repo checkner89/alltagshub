@@ -33,3 +33,17 @@ async def test_the_next_trip_in_home_assistant(hass,freezer,hass_ws_client):
     stranger=MockUser(name='Guest').add_to_hass(hass)
     with pytest.raises(HomeAssistantError): await hass.services.async_call('todo','add_item',{'item':'Bad'},target={'entity_id':LIST},blocking=True,context=Context(user_id=stranger.id+'x'))
     await rt['apply'](lambda d,t:d['settings'].update(trips_enabled=False),'test'); await hass.async_block_till_done(); assert hass.states.get(LIST).state=='unavailable'
+
+
+async def test_an_address_is_looked_up_for_a_trip(hass,freezer,hass_ws_client,aioclient_mock):
+    from custom_components.haushalt_planer import places
+    places._known.clear(); assert await async_setup_component(hass,'todo',{}); hass.config.country='DE'; rt,entry=await start(hass); ws=await hass_ws_client(hass); n=iter(range(1,99))
+    async def ask(words):
+        await ws.send_json({'id':next(n),'type':'haushalt_planer/home','payload':{'action':'place_find','words':words,'lang':'de'}}); return await ws.receive_json()
+    aioclient_mock.get('https://nominatim.openstreetmap.org/search',json=[{'lat':'53.5','lon':'11.25','name':'','address':{'road':'Strandweg','house_number':'12','postcode':'01234','town':'Musterhafen','country':'Deutschland','country_code':'de'}}])
+    # Nothing leaves the house while the module is off.
+    assert not (await ask('Strandweg 12'))['success'] and aioclient_mock.call_count==0
+    await rt['apply'](lambda d,t:d['settings'].update(trips_enabled=True),'test'); before=rt['data']['revision']; answer=await ask('Strandweg 12'); assert answer['success'],answer
+    assert answer['result']['places']==[{'name':'','address':'Strandweg 12, 01234 Musterhafen','geo':[53.5,11.25]}] and rt['data']['revision']==before
+    url,sent=aioclient_mock.mock_calls[0][1],aioclient_mock.mock_calls[0][3]; assert url.query['q']=='Strandweg 12' and 'Alltagshub' in sent['User-Agent'] and hass.config.location_name not in str(url)
+    assert not (await ask(''))['success']

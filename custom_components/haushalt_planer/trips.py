@@ -1,13 +1,14 @@
 """Trips and packing lists: what to take, what to do before leaving, and what waits at home afterwards.
 
 The household says where it goes, when and who. The list is suggested from that by the plain rules below, nothing is
-sent anywhere. Suggested things are stored by key, so that everybody reads them in the own language.
+sent anywhere. Only looking up an address asks OpenStreetMap, see places.py. Suggested things are stored by key, so that everybody reads them in the own language.
 """
 from datetime import date,timedelta
 from math import ceil
 from uuid import uuid4
 from .kitty import text
 from .living import find,flag,listed,moment,stamp,whole
+from .places import point
 
 ACTIONS=('trip_save','trip_delete','trip_item_add','trip_item_edit','trip_item_delete','trip_item_toggle','trip_shop','trip_template_save','trip_template_delete')
 CHILD_ACTIONS=('trip_item_add','trip_item_toggle')
@@ -95,6 +96,19 @@ def _day(value):
     except ValueError: found=None
     if not found or not 2000<=found.year<=2200: raise ValueError('Ungültiges Datum.')
     return found
+def _clock(value):
+    if value in (None,''): return ''
+    if not isinstance(value,str) or len(value)!=5 or value[2]!=':' or not (value[:2]+value[3:]).isdecimal() or not value.isascii() or int(value[:2])>23 or int(value[3:])>59: raise ValueError('Ungültige Uhrzeit.')
+    return value
+def _link(value):
+    value=text(value or '',500)
+    if value and not value.casefold().startswith(('https://','http://')): value='https://'+value
+    if value and (len(value)>500 or any(c.isspace() for c in value)): raise ValueError('Bitte den Link prüfen.')
+    return value
+def clean_stay(x):
+    """Where they stay, how to get there and when. Everything is optional."""
+    return {'stay':text(x.get('stay',''),80),'address':' '.join(text(x.get('address',''),200).split()),'geo':point(x.get('geo')),'phone':text(x.get('phone',''),40),'link':_link(x.get('link','')),'booking':text(x.get('booking',''),60),
+        'leave_at':_clock(x.get('leave_at')),'checkin':_clock(x.get('checkin')),'checkout':_clock(x.get('checkout'))}
 def clean_trip(x,people,pets):
     start,end=_day(x.get('start')),_day(x.get('end') or x.get('start'))
     if end<start: raise ValueError('Das Ende liegt vor dem Beginn.')
@@ -105,7 +119,7 @@ def clean_trip(x,people,pets):
     remind=whole(x.get('remind',2),0,7)
     if remind not in REMIND: raise ValueError('Ungültige Eingabe.')
     return {'title':text(x.get('title',''),80,True),'place':text(x.get('place',''),80),'start':start.isoformat(),'end':end.isoformat(),'kinds':_choices(x.get('kinds',[]),KINDS),'transport':transport,'weather':_choices(x.get('weather',[]),WEATHER),
-        'people':_choices(x.get('people',[]),list(people)),'pets':_choices(x.get('pets',[]),list(pets)),'laundry':flag(x.get('laundry',False)),'abroad':flag(x.get('abroad',False)),'note':text(x.get('note',''),1000),'remind':remind,'forecast':weather}
+        'people':_choices(x.get('people',[]),list(people)),'pets':_choices(x.get('pets',[]),list(pets)),'laundry':flag(x.get('laundry',False)),'abroad':flag(x.get('abroad',False)),'note':text(x.get('note',''),1000),'remind':remind,'forecast':weather,**clean_stay(x)}
 def clean_item(x,trip,user):
     group,phase,person=x.get('group','other'),x.get('phase','pack'),x.get('person','')
     if group not in GROUPS or phase not in PHASES: raise ValueError('Ungültige Eingabe.')
@@ -124,6 +138,8 @@ def change_trips(data,payload,now,user,actor,person,names,admin=False,child=Fals
     if action=='trip_save':
         old=find(rows,payload['id'],'Reise nicht gefunden.') if payload.get('id') else None
         value=clean_trip({**(old or {}),**payload},names,pets)
+        # A new address without a new pin: the old pin would point to the wrong house.
+        if old and 'geo' not in payload and value['address']!=old.get('address',''): value['geo']=None
         if old:
             if value['start']!=old['start'] or value['remind']!=old['remind']: old['told']=[]
             old.update(value); trip=old
@@ -205,13 +221,14 @@ def small_view(data,today,person='',child=False):
         out.append({**{k:x[k] for k in ('id','title','place','start','end','people')},'nights':nights(x),'items':items})
     return {'rows':out[:5]}
 
+def where(trip): return ', '.join(x for x in (trip.get('stay',''),trip.get('address','')) if x) if trip.get('address') else trip['place']
 def upcoming(data,today): return next((x for x in (data.get('trips') or empty())['rows'] if x['end']>=today.isoformat()),None)
 def open_items(trip,person=None,today=None):
     """Still to do before leaving, without what somebody keeps to themselves."""
     return [x for x in trip['items'] if not x['done'] and not x['private'] and x['phase']!='back' and (person is None or x['person'] in ('',person))]
 def progress(trip): rows=[x for x in trip['items'] if not x['private'] and x['phase']!='back']; return len(rows),sum(bool(x['done']) for x in rows)
 def trip_events(data,start,end):
-    return [{'uid':'trip-'+x['id'],'start':date.fromisoformat(x['start']),'end':date.fromisoformat(x['end'])+timedelta(days=1),'summary':x['title'],'location':x['place'] or None,'description':x['note'] or None} for x in (data.get('trips') or empty())['rows'] if x['start']<=end.isoformat() and x['end']>=start.isoformat()]
+    return [{'uid':'trip-'+x['id'],'start':date.fromisoformat(x['start']),'end':date.fromisoformat(x['end'])+timedelta(days=1),'summary':x['title'],'location':where(x) or None,'description':x['note'] or None} for x in (data.get('trips') or empty())['rows'] if x['start']<=end.isoformat() and x['end']>=start.isoformat()]
 
 def notices(data,now,services):
     """Reminders in the evening: some days before as chosen, and the evening before leaving."""

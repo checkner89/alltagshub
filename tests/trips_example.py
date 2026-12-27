@@ -11,7 +11,8 @@ def build(de,trips,planner):
     with patch.object(trips,'uuid4',fresh):
         data=planner.initial(); planner.configure(data,[{'id':k,'name':v,'days':[0,1,2,3,4,5,6],'absences':[]} for k,v in PEOPLE.items()],[],NOW.date()); data['pets']=[{'id':'luna','name':'Luna','archived':False}]
         do=lambda action,who='p',**extra: trips.change_trips(data,{'action':action,**extra},NOW,'u-'+who,PEOPLE[who],who,PEOPLE)
-        sea=do('trip_save',title=tr('Ostsee','Baltic Sea'),place='Boltenhagen',start='2027-06-26',end='2027-07-03',kinds=['beach','kids'],transport='car',weather=['warm','rain'],people=['p','m','k'],pets=['luna'],laundry=True,note=tr('Schlüssel liegt im Kasten am Haus, Einzug ab 16 Uhr.','The key is in the box at the house, check-in from 4 pm.'),remind=3)
+        sea=do('trip_save',title=tr('Ostsee','Baltic Sea'),place='Boltenhagen',start='2027-06-26',end='2027-07-03',kinds=['beach','kids'],transport='car',weather=['warm','rain'],people=['p','m','k'],pets=['luna'],laundry=True,note=tr('Schlüssel liegt im Kasten am Haus, Einzug ab 16 Uhr.','The key is in the box at the house, check-in from 4 pm.'),remind=3,
+            stay=tr('Ferienhaus Seestern','Starfish cottage'),address='Strandweg 12, 23946 Boltenhagen',geo=[53.98858,11.20168],leave_at='09:00',checkin='16:00',checkout='10:00',phone='030 23125 000',booking='FH-4821')
         do('trip_item_add',id=sea['id'],words=[tr('Drachen','Kite'),tr('Muschelglas','Jar for shells')],person='k',group='fun'); do('trip_item_add','m',id=sea['id'],words=[tr('Geburtstagsgeschenk für Alex','Birthday present for Alex')],private=True)
         pick=lambda keys,who=None:[x['id'] for x in sea['items'] if x['key'] in keys and (who is None or x['person']==who)]
         do('trip_item_toggle',id=sea['id'],items=pick(('booking','car_check','vignette','sunscreen','cash','first_aid','underwear','tops','child_papers')),done=True)

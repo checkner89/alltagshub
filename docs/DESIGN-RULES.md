@@ -421,6 +421,14 @@ A page has one filled button. Adding becomes the filled one only once something 
 - Time off is entered in this one place. The form asks who, from when to when and where: at home or away, each with one sentence about what follows from it. Other pages only link here.
 - First and last day stand side by side and share one height and one baseline. Both days are included.
 
+## Trips
+
+- The head answers in this order: how many days to go, where and when, how much is done, then the place. The day count is one quiet tile, never a banner.
+- On wide screens the map stands beside the text over the full height. On phones it follows the progress line, above the address.
+- A map has one pin, zoom buttons and the credit for OpenStreetMap. Pictures come through Home Assistant only. Without pictures a sentence takes their place and nothing else changes.
+- Route buttons stand side by side, the app that fits the device comes first. Everything rarer waits behind the three dots.
+- Nothing is looked up while somebody types. A search starts with a tap and says beside the button what is sent and to whom.
+
 ## Setting up wall displays
 
 - The list shows every display with a small live picture. A new display starts from a purpose (family, kitchen, calendar, picture frame, children, by the bed), never from an empty form.

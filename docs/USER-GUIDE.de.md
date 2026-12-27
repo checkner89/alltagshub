@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0-beta.5 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0-beta.6 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -1097,6 +1097,14 @@ Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer
 **Nicht bei null anfangen:** Oben im Formular übernimmst du eine mehrtägige Reise **aus einem Kalender**, offene Punkte **aus einer To-do-Liste** in Home Assistant, eine frühere Reise oder eine eigene Vorlage.
 
 ![Reise anlegen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-form.png)
+
+**Adresse und Karte:** Unter **Wo schlaft ihr?** trägst du Unterkunft und genaue Adresse ein. **Auf der Karte finden** sucht die Stelle. Gibt es mehrere Treffer, wählst du den richtigen aus. Unter **Telefon, Buchung und Uhrzeiten** ist Platz für Einzug und Auszug, Telefonnummer, Buchungsnummer und Link. Auf der Reiseseite siehst du dann die Karte mit der Stelle und alles, was ihr bei der Ankunft braucht. Schon angelegte Reisen ergänzt du mit **Adresse eintragen**.
+
+**Route starten:** **Google Maps** und **Apple Karten** öffnen die Route zu eurer Unterkunft direkt in der Karten-App. Ohne Adresse führt sie zum Ort. **Route mit Waze** (bei Reisen mit dem Auto) und **Route nach Hause** findest du unter den drei Punkten der Reise. Am Tag der Abfahrt stehen die Knöpfe auch im Widget auf der Startseite. Mit **Abfahrt um** hältst du fest, wann es losgeht.
+
+> **Was dabei das Haus verlässt:** Erst wenn du auf **Auf der Karte finden** oder **Auf der Karte zeigen** tippst, schickt dein Home Assistant diese eine Adresse an OpenStreetMap. Die Kartenbilder lädt ebenfalls dein Home Assistant, nicht dein Handy. Dabei erfährt OpenStreetMap den gezeigten Ausschnitt. Google, Apple oder Waze bekommen das Ziel erst, wenn du dort die Route öffnest. Ohne Suche bleibt die Adresse bei dir. Kinder und Wanddisplay sehen weder Adresse noch Buchung. Im Kalender `calendar.alltagshub_reisen` steht die Adresse als Ort.
+
+Kartenbilder gibt es ab Home Assistant 2026.12. Mit einer älteren Version siehst du statt der Karte einen Hinweis, Adresse und Route funktionieren trotzdem.
 
 **Die vier Schritte:** **Vorher** (Ausweise prüfen, Nachbarn Bescheid geben), **Packen**, **Abfahrt** (Fenster zu, Schlüssel mit) und **Danach** (auspacken, Kühlschrank füllen). Beim Packen filterst du nach Person oder siehst mit **Nur offene**, was noch fehlt. Was ihr noch kaufen müsst, setzt du über die drei Punkte **auf die Einkaufsliste**.
 

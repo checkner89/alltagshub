@@ -8737,3 +8737,33 @@ For example what to eat at the weekend.	Na przykład co jemy w weekend.	For ekse
 Note the deposit and who moved in	Zapisz kaucję i kto się wprowadził	Notér depositum og hvem der er flyttet ind	Anotar la fianza y quién se ha mudado	Annota la cauzione e chi è entrato	Anteckna depositionen och vem som flyttat in
 Then everything is settled when somebody moves out.	Wtedy wszystko jest jasne, gdy ktoś się wyprowadza.	Så er alt på plads, når nogen flytter ud.	Así todo queda claro cuando alguien se va.	Così è tutto chiaro quando qualcuno se ne va.	Då är allt klart när någon flyttar ut.
 Timetables	Plany lekcji	Skemaer	Horarios	Orari	Scheman
+Apple Maps	Apple Mapy	Apple Kort	Apple Mapas	Apple Mappe	Apple Kartor
+As the crow flies from home	W linii prostej od domu	I fugleflugt hjemmefra	En línea recta desde casa	In linea d’aria da casa	Fågelvägen hemifrån
+Route	Trasa	Rute	Ruta	Percorso	Rutt
+Map	Mapa	Kort	Mapa	Mappa	Karta
+Map pictures need Home Assistant 2026.12 or later. The route works anyway.	Obrazy mapy wymagają Home Assistant 2026.12 lub nowszego. Trasa działa mimo to.	Kortbilleder kræver Home Assistant 2026.12 eller nyere. Ruten virker alligevel.	Las imágenes del mapa necesitan Home Assistant 2026.12 o posterior. La ruta funciona igualmente.	Le immagini della mappa richiedono Home Assistant 2026.12 o successivo. Il percorso funziona comunque.	Kartbilder kräver Home Assistant 2026.12 eller senare. Rutten fungerar ändå.
+Zoom in	Przybliż	Zoom ind	Acercar	Ingrandisci	Zooma in
+Zoom out	Oddal	Zoom ud	Alejar	Riduci	Zooma ut
+Places found	Znalezione miejsca	Fundne steder	Lugares encontrados	Luoghi trovati	Hittade platser
+Nothing found for this. It often helps to enter only the street and the town.	Nic nie znaleziono. Często pomaga wpisanie samej ulicy i miejscowości.	Intet fundet. Det hjælper ofte kun at skrive vej og by.	No se ha encontrado nada. A menudo ayuda poner solo la calle y la población.	Nessun risultato. Spesso aiuta inserire solo via e località.	Inget hittades. Det hjälper ofta att bara skriva gata och ort.
+Looking …	Szukam …	Søger …	Buscando …	Ricerca …	Söker …
+Find on the map	Znajdź na mapie	Find på kortet	Buscar en el mapa	Trova sulla mappa	Hitta på kartan
+Found on the map. Is it the right spot?	Znaleziono na mapie. Czy to właściwe miejsce?	Fundet på kortet. Er det det rigtige sted?	Encontrado en el mapa. ¿Es el sitio correcto?	Trovato sulla mappa. È il punto giusto?	Hittad på kartan. Är det rätt ställe?
+Only this address is sent to OpenStreetMap for that. You can also simply save it without a map.	Do OpenStreetMap trafia tylko ten adres. Możesz go też zapisać bez mapy.	Kun denne adresse sendes til OpenStreetMap. Du kan også bare gemme den uden kort.	Solo esta dirección se envía a OpenStreetMap. También puedes guardarla sin mapa.	A OpenStreetMap va solo questo indirizzo. Puoi anche salvarlo senza mappa.	Bara den här adressen skickas till OpenStreetMap. Du kan också spara den utan karta.
+Only this address is sent to OpenStreetMap for that.	Do OpenStreetMap trafia tylko ten adres.	Kun denne adresse sendes til OpenStreetMap.	Solo esta dirección se envía a OpenStreetMap.	A OpenStreetMap va solo questo indirizzo.	Bara den här adressen skickas till OpenStreetMap.
+Phone, booking and times	Telefon, rezerwacja i godziny	Telefon, booking og tider	Teléfono, reserva y horarios	Telefono, prenotazione e orari	Telefon, bokning och tider
+Check-in from	Zameldowanie od	Indtjekning fra	Entrada desde	Check-in dalle	Incheckning från
+Check-out until	Wymeldowanie do	Udtjekning senest	Salida hasta	Check-out entro	Utcheckning senast
+Booking number	Numer rezerwacji	Bookingnummer	Número de reserva	Numero di prenotazione	Bokningsnummer
+Link to the place or the booking	Link do noclegu lub rezerwacji	Link til stedet eller bookingen	Enlace al alojamiento o a la reserva	Link all’alloggio o alla prenotazione	Länk till boendet eller bokningen
+Where do you stay?	Gdzie śpicie?	Hvor sover I?	¿Dónde os alojáis?	Dove dormite?	Var sover ni?
+For example: Lakeview cottage	Na przykład: Domek nad jeziorem	For eksempel: Hytten ved søen	Por ejemplo: Casa del lago	Per esempio: Casa sul lago	Till exempel: Stugan vid sjön
+Show on the map	Pokaż na mapie	Vis på kortet	Mostrar en el mapa	Mostra sulla mappa	Visa på kartan
+Enter the address	Wpisz adres	Skriv adressen	Añadir la dirección	Inserisci l’indirizzo	Skriv in adressen
+Start the route	Rozpocznij trasę	Start ruten	Iniciar la ruta	Avvia il percorso	Starta rutten
+Leaving at	Wyjazd o	Afrejse kl.	Salida a las	Partenza alle	Avresa kl.
+Route with Waze	Trasa w Waze	Rute med Waze	Ruta con Waze	Percorso con Waze	Rutt med Waze
+Route home	Trasa do domu	Rute hjem	Ruta a casa	Percorso verso casa	Rutt hem
+Warning level	Ostrzeżenie, stopień	Varsel niveau	Aviso de nivel	Allerta livello	Varning nivå
+The address search cannot be reached right now.	Wyszukiwanie adresów jest teraz niedostępne.	Adressesøgningen kan ikke nås lige nu.	La búsqueda de direcciones no está disponible ahora.	La ricerca indirizzi non è raggiungibile al momento.	Adressökningen går inte att nå just nu.
+Please check the link.	Sprawdź link.	Tjek linket.	Comprueba el enlace.	Controlla il link.	Kontrollera länken.
