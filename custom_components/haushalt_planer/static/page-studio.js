@@ -2,9 +2,9 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.92.0-beta.6';
-import {studioHelpers} from './experience-ui.js?v=0.92.0-beta.6';
-import {customNavIcons,resetScroll} from './design-system.js?v=0.92.0-beta.6';
+import {renderStudioScope} from './dashboard-studio.js?v=0.92.0-beta.7';
+import {studioHelpers} from './experience-ui.js?v=0.92.0-beta.7';
+import {customNavIcons,resetScroll} from './design-system.js?v=0.92.0-beta.7';
 
 export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles','medicine','cycle','pets','timetable','kitty','booking','polls','board','trips','vitals','moves','homeoffice','todos','messages','connected']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
@@ -14,8 +14,8 @@ const BLOCK=':is(section,div,details,article,form,ul,ol,table,aside,fieldset)';
 const {el,btn,record,permitted}=studioHelpers;
 function compactCustomize(button,t){
  button.classList.add('page-studio-customize');
- button.setAttribute('aria-label',t('Seite anpassen','Customize page'));
- button.title=t('Seite anpassen','Customize page');
+ button.setAttribute('aria-label',t('Seite anpassen','Customize Page'));
+ button.title=t('Seite anpassen','Customize Page');
  button.innerHTML='<svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/></svg>';
 }
 
@@ -25,7 +25,7 @@ export function sectionKey(signature){let h=0x811c9dc5;for(const ch of String(si
 const headingOf=node=>String((node.querySelector?.('h2')||node.querySelector?.('h3')||node.querySelector?.('summary'))?.textContent||'').replace(/[·:]\s*\d+.*$/,'').replace(/\s+/g,' ').trim();
 // Visible native blocks below the page heading. Short notes (small, p) stay with the block before.
 // Readable names for blocks without their own heading.
-const BLOCK_NAMES={'shopping-workflow-toolbar':['Liste wählen','Choose list'],'shopping-workspace':['Liste und Eingabe','List and input'],'metrics':['Kennzahlen','Key figures'],'calendar':['Kalenderansicht','Calendar view'],'week-grid':['Wochentage','Week days'],'catalog-filters':['Filter','Filters'],'catalog-summary':['Zusammenfassung','Summary'],'project-toolbar':['Filter','Filters'],'project-grid':['Projekte','Projects'],'pantry-workspace':['Bestände','Stock'],'meal-workspace':['Deine Woche','Your week'],'search-controls':['Suche','Search'],'org-inventory-search':['Suche','Search'],'org-grid':['Gegenstände','Items'],'org-notification-filter':['Filter','Filters'],'org-notification-settings':['Einstellungen','Settings'],'info-panel':['Hinweis','Note'],'recipe-library':['Rezeptbibliothek','Recipe library']};
+const BLOCK_NAMES={'shopping-workflow-toolbar':['Liste wählen','Choose List'],'shopping-workspace':['Liste und Eingabe','List and Input'],'metrics':['Kennzahlen','Key Figures'],'calendar':['Kalenderansicht','Calendar View'],'week-grid':['Wochentage','Week Days'],'catalog-filters':['Filter','Filters'],'catalog-summary':['Zusammenfassung','Summary'],'project-toolbar':['Filter','Filters'],'project-grid':['Projekte','Projects'],'pantry-workspace':['Bestände','Stock'],'meal-workspace':['Deine Woche','Your Week'],'search-controls':['Suche','Search'],'org-inventory-search':['Suche','Search'],'org-grid':['Gegenstände','Items'],'org-notification-filter':['Filter','Filters'],'org-notification-settings':['Einstellungen','Settings'],'info-panel':['Hinweis','Note'],'recipe-library':['Rezeptbibliothek','Recipe Library']};
 export function pageSections(main,fallback='Section',locale='de'){
  const result=new Map(),seen=new Map();let current=null,n=0;
  for(const node of [...main.children]){
@@ -64,9 +64,9 @@ export function installPagesUI(Panel,locale){
   const g=groups.call(this);if(!eligible(this))return g;
   const pages=customPages(this);for(const page of pages)customNavIcons.set('mypage:'+page.id,CUSTOM_PAGE_ICONS.includes(page.icon)?page.icon:'star');
   // "New page" lives under Manage; the group "My pages" appears only once there are own pages (0.79.1).
-  const admin=g.find(x=>x[0]==='admin'),create=pages.length<CUSTOM_PAGES_MAX?[['mypage-new',t('Neue Seite','New page')]]:[];
+  const admin=g.find(x=>x[0]==='admin'),create=pages.length<CUSTOM_PAGES_MAX?[['mypage-new',t('Neue Seite','New Page')]]:[];
   if(admin)admin[3].push(...create);
-  if(pages.length||!admin){const at=g.findIndex(x=>x[0]==='admin');g.splice(at<0?g.length:at,0,['mine',t('Meine Seiten','My pages'),'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',[...pages.map(x=>['mypage:'+x.id,x.title]),...(admin?[]:create)]])}
+  if(pages.length||!admin){const at=g.findIndex(x=>x[0]==='admin');g.splice(at<0?g.length:at,0,['mine',t('Meine Seiten','My Pages'),'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',[...pages.map(x=>['mypage:'+x.id,x.title]),...(admin?[]:create)]])}
   return g;
  };
  Panel.prototype.plan=function(...args){return this.tab==='mypage'?'':plan.apply(this,args)};
@@ -84,7 +84,7 @@ export function installPagesUI(Panel,locale){
  Panel.prototype.createCustomPage=async function(){
   if(!eligible(this)||this.busy||this.activeDialog)return;
   const pages=customPages(this);if(pages.length>=CUSTOM_PAGES_MAX){this.notice=t('Höchstens zwölf eigene Seiten.','At most twelve own pages.');this.render();return}
-  const title=cleanPageTitle(await this.askDialog(t('Wie soll die Seite heißen?','What should the page be called?'),{title:t('Neue Seite','New page'),input:true,inputLabel:t('Seitenname','Page name'),label:t('Anlegen','Create')}));
+  const title=cleanPageTitle(await this.askDialog(t('Wie soll die Seite heißen?','What should the page be called?'),{title:t('Neue Seite','New Page'),input:true,inputLabel:t('Seitenname','Page name'),label:t('Anlegen','Create')}));
   if(!title||!eligible(this))return;
   const device=studioHelpers.phoneViewport(this)?'mobile':this.getAttribute('data-device-mode')==='kiosk'?'kiosk':(this.renderPass?.width??this.getBoundingClientRect().width)<1000?'tablet':'desktop';
   const page={id:newPageId(),title,icon:'star',studio:{[device]:[]}};
@@ -113,11 +113,11 @@ export function installPagesUI(Panel,locale){
    stored:()=>page.studio||{},
    persist:(base,device,items)=>({...base,custom_pages:(base.custom_pages||[]).map(x=>x.id===page.id?{...x,studio:{...(x.studio||{}),[device]:items}}:x)}),
    defaults:({allowed})=>[{id:'tasks',size:'l'},{id:'notes',size:'m'}].filter(x=>allowed.has(x.id)),
-   text:{customize:t('Seite anpassen','Customize page'),edit:t('Seite bearbeiten','Edit page'),saved:t('Seite gespeichert.','Page saved.'),region:page.title},
+   text:{customize:t('Seite anpassen','Customize Page'),edit:t('Seite bearbeiten','Edit Page'),saved:t('Seite gespeichert.','Page saved.'),region:page.title},
    placeCustomize:button=>{compactCustomize(button,t);actions.append(button)},
    placeToolbar:entry=>intro.after(entry),
    moreExtras:panel=>panel.append(pageSettings(this,page,t)),
-   unchanged:()=>{const note=el(this,'p',t('Diese Seite ist auf diesem Gerät noch leer. Mit „Seite anpassen“ fügst du Widgets hinzu.','This page is still empty on this device. Add widgets with “Customize page”.'));note.className='studio-empty';note.setAttribute('role','status');slot.replaceWith(note)},
+   unchanged:()=>{const note=el(this,'p',t('Diese Seite ist auf diesem Gerät noch leer. Mit „Seite anpassen“ fügst du Widgets hinzu.','This page is still empty on this device. Add widgets with “Customize Page”.'));note.className='studio-empty';note.setAttribute('role','status');slot.replaceWith(note)},
    mount:studio=>slot.replaceWith(studio)
   };
   renderStudioScope(this,t,main,studioHelpers,scope);
@@ -133,8 +133,8 @@ function pageSettings(p,page,t){
  iconLabel.append(el(p,'span',t('Symbol','Icon')),icon);
  const t2=t;
  const update=async changes=>{const base=baseLayout(p);if(await saveLayout(p,{...base,custom_pages:customPages(p).map(x=>x.id===page.id?{...x,...changes}:x)},t2))p.notice=t2('Seite gespeichert.','Page saved.');p.render()};
- const apply=btn(p,t('Name und Symbol übernehmen','Apply name and icon'),()=>{const title=cleanPageTitle(name.value);if(!title){name.setAttribute('aria-invalid','true');name.focus();return}update({title,icon:icon.value})});apply.dataset.customPageApply='true';
- const remove=btn(p,t('Seite löschen','Delete page'),async()=>{if(p.busy||!await p.confirmDialog(t('Diese Seite auf allen Geräten löschen? Haushaltsdaten bleiben erhalten.','Delete this page on all devices? Household data stays.')))return;const r=record(p);if(r.studioDraft?.scope==='mypage:'+page.id)delete r.studioDraft;const base=baseLayout(p);if(await saveLayout(p,{...base,custom_pages:customPages(p).filter(x=>x.id!==page.id)},t2)){p.tab='dashboard';p.customPageId='';p.notice=t2('Seite gelöscht.','Page deleted.')}p.render()},'danger-button');remove.dataset.customPageDelete='true';
+ const apply=btn(p,t('Name und Symbol übernehmen','Apply Name and Icon'),()=>{const title=cleanPageTitle(name.value);if(!title){name.setAttribute('aria-invalid','true');name.focus();return}update({title,icon:icon.value})});apply.dataset.customPageApply='true';
+ const remove=btn(p,t('Seite löschen','Delete Page'),async()=>{if(p.busy||!await p.confirmDialog(t('Diese Seite auf allen Geräten löschen? Haushaltsdaten bleiben erhalten.','Delete this page on all devices? Household data stays.')))return;const r=record(p);if(r.studioDraft?.scope==='mypage:'+page.id)delete r.studioDraft;const base=baseLayout(p);if(await saveLayout(p,{...base,custom_pages:customPages(p).filter(x=>x.id!==page.id)},t2)){p.tab='dashboard';p.customPageId='';p.notice=t2('Seite gelöscht.','Page deleted.')}p.render()},'danger-button');remove.dataset.customPageDelete='true';
  const row=el(p,'div');row.className='studio-transfer-row';row.append(apply,remove);
  box.append(nameLabel,iconLabel,row);return box;
 }
@@ -188,7 +188,7 @@ export function installPageLayoutUI(Panel,locale){
    stored:()=>this.dashboardLayout?.pages?.[tab]||{},
    persist:(base,device,items)=>({...base,pages:{...(base.pages||{}),[tab]:{...(base.pages?.[tab]||{}),[device]:items}}}),
    defaults:()=>[],
-   text:{customize:t('Seite anpassen','Customize page'),edit:t('Seite bearbeiten','Edit page'),saved:t('Seite gespeichert.','Page saved.'),region:t('Bereiche dieser Seite','Sections of this page')},
+   text:{customize:t('Seite anpassen','Customize Page'),edit:t('Seite bearbeiten','Edit Page'),saved:t('Seite gespeichert.','Page saved.'),region:t('Bereiche dieser Seite','Sections of This Page')},
    placeCustomize:button=>{compactCustomize(button,t);if(!actions){actions=el(this,'div');actions.className='page-studio-actions';intro.append(actions)}actions.append(button)},
    placeToolbar:entry=>intro.after(entry),
    mount:(studio,{edit})=>{
@@ -198,7 +198,7 @@ export function installPageLayoutUI(Panel,locale){
     for(const child of [...studio.children]){
      const key=child.dataset.studioSectionSlot;
      if(key){run=null;seq.push(...sections.get(key).nodes);continue}
-     if(!run){run=el(this,'div');run.className='studio-grid page-studio-widgets';run.dataset.pageStudioWidgets='true';run.dataset.studioDevice=studio.dataset.studioDevice;run.setAttribute('role','list');run.setAttribute('aria-label',t('Eigene Widgets','Own widgets'));seq.push(run)}
+     if(!run){run=el(this,'div');run.className='studio-grid page-studio-widgets';run.dataset.pageStudioWidgets='true';run.dataset.studioDevice=studio.dataset.studioDevice;run.setAttribute('role','list');run.setAttribute('aria-label',t('Eigene Widgets','Own Widgets'));seq.push(run)}
      run.append(child);
     }
     const shown=new Set(seq);for(const s of sections.values())for(const n of s.nodes)if(!shown.has(n))hide(n);

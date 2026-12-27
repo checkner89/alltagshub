@@ -1,7 +1,7 @@
 // The wall display as a pure calendar: a day, a week or a month, together or one column per person.
 // This file only draws. Loading, privacy and locks stay in wall-ui.js.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
-import {calendarLocalDate,eventAgendaDays,eventBars,barRows} from './calendar-ui.js?v=0.92.0-beta.6';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
+import {calendarLocalDate,eventAgendaDays,eventBars,barRows} from './calendar-ui.js?v=0.92.0-beta.7';
 
 export const CALENDAR_RANGES=['day','week','month'];
 const VIEW={mode:'cards',range:'week',group:'person',tasks:true};
@@ -102,7 +102,7 @@ export function wallCalendar(p,t,ctx){
  const members=people.filter(x=>owned.has(x.id)||showTasks&&(ctx.tasks||[]).some(r=>r.person===x.id));
  const everyone={id:'',name:t('Alle','Everyone')};
  if(members.length){
-  const row=el(p,'div',null,'wall-cal-people');row.setAttribute('role','group');row.setAttribute('aria-label',t('Personen ein- und ausblenden','Show and hide people'));
+  const row=el(p,'div',null,'wall-cal-people');row.setAttribute('role','group');row.setAttribute('aria-label',t('Personen ein- und ausblenden','Show and Hide People'));
   for(const person of [...members,...(shared?[everyone]:[])]){
    const on=!hidden.has(person.id),b=focusable(button(p,'',()=>{const next=new Set(hidden);if(on)next.add(person.id);else next.delete(person.id);ctx.change({...ctx.now,range:win.range,day:win.anchor,hidden:[...next]})},'wall-cal-person'),'person-'+(person.id||'all'));
    b.setAttribute('aria-pressed',String(on));b.style.setProperty('--wall-event',tone(person.id));const dot=el(p,'span',on?'✓':'','wall-cal-check');dot.setAttribute('aria-hidden','true');b.append(dot,el(p,'span',person.name));row.append(b);

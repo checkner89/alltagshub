@@ -1,9 +1,9 @@
 // Trips and packing lists on the start page, the wall display and the child view. The page itself is in trips-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.6';
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
-import {flatOn,flatSend,label,own,personName} from './flat-cards.js?v=0.92.0-beta.6';
-import {routeLink,routes} from './trip-map.js?v=0.92.0-beta.6';
-import {itemName} from './trips-words.js?v=0.92.0-beta.6';
+import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.7';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
+import {flatOn,flatSend,label,own,personName} from './flat-cards.js?v=0.92.0-beta.7';
+import {routeLink,routes} from './trip-map.js?v=0.92.0-beta.7';
+import {itemName} from './trips-words.js?v=0.92.0-beta.7';
 
 const DAY=864e5,day=x=>Date.parse(x+'T12:00:00Z');
 export const tripsOn=p=>flatOn(p,'trips');
@@ -30,17 +30,17 @@ export function checkRow(p,t,trip,item,{extra=()=>({}),who=true,off=false}={}){
 const mine=(p,x)=>{const me=p.data.self_person;return beforeLeaving(x).filter(i=>!me||!x.people.includes(me)||i.person===me||!i.person)};
 export function tripWidget(p,t,size,s,{metric,empty,button:btn}){
  const all=coming(p),x=all[0],go=start=>()=>{if(p.busy||p.activeDialog)return;if(start)p.flatStart=start;p.tab='trips';p.render()};
- if(!x)return [empty(t('Keine Reise geplant','No trip planned')),btn(t('Reise planen','Plan a trip'),go('add'))];
+ if(!x)return [empty(t('Keine Reise geplant','No trip planned')),btn(t('Reise planen','Plan a Trip'),go('add'))];
  if(size==='s')return [under(p,x)?metric(1-daysTo(p,x),t('Tag unterwegs','day on the way')):metric(daysTo(p,x),t('Tage bis zur Reise','days until the trip'))];
  const list=mine(p,x),done=list.filter(i=>i.done).length,open=list.filter(i=>!i.done),box=el(p,'div',null,'care-card flat-card trip-card'),limit=size==='m'?3:s.limit||8;
  box.append(own(el(p,'p',x.title,'flat-sum')),el(p,'small',tripWhen(p,t,x)+' · '+done+' '+t('von','of')+' '+list.length+' '+t('erledigt','done')),bar(p,t,done,list.length));
  for(const i of open.slice(0,limit))box.append(checkRow(p,t,x,i,{who:!p.data.self_person}));if(open.length>limit)box.append(el(p,'small','+ '+(open.length-limit)+' '+t('weitere','more')));
  // On the day they leave, the way there is one tap away.
- if(daysTo(p,x)===0){const n=el(p,'div',null,'trip-routes');for(const [i,w] of routes(p,t,x).slice(0,2).entries())n.append(routeLink(p,w,t,i?'':'is-main'));if(n.childElementCount)box.append(n)}
+ if(daysTo(p,x)===0){const n=el(p,'div',null,'trip-routes');for(const [i,w] of routes(p,t,x).entries())n.append(routeLink(p,w,t,i?'':'is-main'));if(n.childElementCount)box.append(n)}
  if(!open.length&&list.length)box.append(el(p,'p',t('Alles gepackt. Gute Reise!','All packed. Have a good trip!'),'caption'));return [box];
 }
 export function tripWall(p,t,{allowed=()=>false,extra=()=>({})}={}){
- const x=coming(p)[0],card=sideCard(p,t('Nächste Reise','Next trip'),[],t('Keine Reise geplant','No trip planned'));if(!x)return card;
+ const x=coming(p)[0],card=sideCard(p,t('Nächste Reise','Next Trip'),[],t('Keine Reise geplant','No trip planned'));if(!x)return card;
  const list=beforeLeaving(x),done=list.filter(i=>i.done).length;card.lastElementChild.remove();
  const head=el(p,'div',null,'wall-trip');head.append(own(el(p,'strong',x.title)),el(p,'small',tripWhen(p,t,x)+' · '+tripDates(t,x)),bar(p,t,done,list.length),el(p,'small',done+' '+t('von','of')+' '+list.length+' '+t('erledigt','done')));card.append(head);
  // What still has to be done at home comes first, then the cases.
@@ -52,10 +52,10 @@ const kidOpen=new Set();
 export function tripChild(p,t){
  const main=p.shadowRoot?.querySelector('main.child-dashboard');if(!main||p.data?.access?.role!=='child'||main.querySelector('.child-trip'))return;const x=coming(p)[0];if(!x)return;
  const box=el(p,'section',null,'child-week-card child-trip'),n=daysTo(p,x),done=x.items.filter(i=>i.done).length;
- box.append(el(p,'h2',t('Dein Koffer','Your suitcase')),own(el(p,'strong',x.title,'trip-title')),el(p,'p',n>1?t('Noch ','')+n+' '+t('Mal schlafen','more sleeps'):n===1?t('Noch einmal schlafen, dann geht es los!','One more sleep, then off you go!'):tripWhen(p,t,x),'trip-count'),bar(p,t,done,x.items.length));
+ box.append(el(p,'h2',t('Dein Koffer','Your Suitcase')),own(el(p,'strong',x.title,'trip-title')),el(p,'p',n>1?t('Noch ','')+n+' '+t('Mal schlafen','more sleeps'):n===1?t('Noch einmal schlafen, dann geht es los!','One more sleep, then off you go!'):tripWhen(p,t,x),'trip-count'),bar(p,t,done,x.items.length));
  // The own things first. What is for everybody is the business of the grown-ups, so it stays folded.
   const sorted=list=>[...list].sort((a,b)=>!!a.done-!!b.done),part=(key,name,list)=>{if(!list.length)return;const f=el(p,'details',null,'trip-fold');f.open=kidOpen.has(key);f.append(el(p,'summary',name+' ('+list.filter(i=>!i.done).length+')'),...list.map(i=>checkRow(p,t,x,i,{who:false})));f.addEventListener('toggle',()=>{f.open?kidOpen.add(key):kidOpen.delete(key)});box.append(f)},own_=sorted(x.items.filter(i=>i.person)),all=sorted(x.items.filter(i=>!i.person)),first=own_.slice(0,8);
-  for(const i of first)box.append(checkRow(p,t,x,i,{who:false}));part('own',t('Mehr aus deinem Koffer','More from your suitcase'),own_.slice(8));part('all',t('Für alle zusammen','For everybody together'),all);
+  for(const i of first)box.append(checkRow(p,t,x,i,{who:false}));part('own',t('Mehr aus deinem Koffer','More from Your Suitcase'),own_.slice(8));part('all',t('Für alle zusammen','For everybody together'),all);
  if(done===x.items.length&&done)box.append(el(p,'p',t('Alles drin. Super gemacht!','Everything is in. Well done!'),'caption'));
  const add=el(p,'form',null,'trip-add'),i=el(p,'input'),b=button(p,t('Dazu','Add'),()=>add.requestSubmit(),'active');i.type='text';i.maxLength=120;i.placeholder=t('Was muss noch mit?','What else has to come along?');label(i,i.placeholder);i.dataset.tripChildAdd='';
  for(const type of ['input','change'])i.addEventListener(type,e=>e.stopPropagation());add.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const word=i.value.trim();if(word)flatSend(p,t,{action:'trip_item_add',id:x.id,words:[word]})});add.append(i,b);box.append(add);

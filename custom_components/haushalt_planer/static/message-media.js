@@ -1,11 +1,11 @@
 // Photos and voice messages: made small before they leave the phone, loaded only when somebody
 // looks at the conversation, and never given an address of their own.
-import {shrinkPhoto} from './photo-proof.js?v=0.92.0-beta.6';
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
+import {shrinkPhoto} from './photo-proof.js?v=0.92.0-beta.7';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
 
 const caches=new WeakMap(),MAX=60;
 export const MAX_SECONDS=180;
-export const mediaWord=(t,kind)=>kind==='photo'?t('Foto','Photo'):t('Sprachnachricht','Voice message');
+export const mediaWord=(t,kind)=>kind==='photo'?t('Foto','Photo'):t('Sprachnachricht','Voice Message');
 export const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 const TYPES=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
 export const canRecord=p=>{const w=p.ownerDocument.defaultView;return w.isSecureContext===true&&!!w.navigator.mediaDevices?.getUserMedia&&!!w.MediaRecorder&&TYPES.some(x=>w.MediaRecorder.isTypeSupported?.(x))};

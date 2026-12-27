@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0-beta.6 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0-beta.7 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -415,7 +415,7 @@ Nach einer Änderung verteilt Alltagshub die offenen Aufgaben der betroffenen Wo
 **Urlaub:** Mit **Urlaub eintragen** wählst du, wer frei hat, den ersten und den letzten Tag. Beide zählen mit. Danach sagst du, wo ihr seid:
 
 - **Frei, zu Hause:** kein Homeoffice an diesen Tagen. Aufgaben und Essen laufen weiter wie sonst.
-- **Verreist:** kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter.
+- **Verreist:** kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter. Mit **Reise planen** neben dem Eintrag legst du gleich die Reise mit Packliste an.
 
 **Krank melden:** Unter **Aufgaben** steht **Krank melden** im Drei-Punkte-Menü der Seite, unter **Homeoffice & Urlaub** direkt in der Karte. Sag nur, wie lange es ungefähr dauert. Bis dahin bekommst du keine Aufgaben. Was sich verteilen lässt, übernehmen die anderen. Aufgaben, die fest zu dir gehören, stehen bei ihnen unter **Hilfe gesucht**, und wer mag, tippt auf **Übernehmen**. Essen bleibt eingeplant, Medikamente erinnern weiter und Serien laufen danach weiter. Mit **Wieder gesund** ist es vorbei. Der ganze Haushalt sieht, dass jemand krank ist. Was die Person hat, fragt Alltagshub nicht.
 
@@ -1098,15 +1098,29 @@ Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer
 
 ![Reise anlegen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-form.png)
 
-**Adresse und Karte:** Unter **Wo schlaft ihr?** trägst du Unterkunft und genaue Adresse ein. **Auf der Karte finden** sucht die Stelle. Gibt es mehrere Treffer, wählst du den richtigen aus. Unter **Telefon, Buchung und Uhrzeiten** ist Platz für Einzug und Auszug, Telefonnummer, Buchungsnummer und Link. Auf der Reiseseite siehst du dann die Karte mit der Stelle und alles, was ihr bei der Ankunft braucht. Schon angelegte Reisen ergänzt du mit **Adresse eintragen**.
+**Adresse und Karte:** Unter **Wo schlaft ihr?** trägst du Unterkunft und genaue Adresse ein. **Auf der Karte finden** sucht die Stelle. Gibt es mehrere Treffer, wählst du den richtigen aus. Auf der Reiseseite siehst du dann die Karte mit der Stelle. Schon angelegte Reisen ergänzt du mit **Adresse eintragen**.
 
-**Route starten:** **Google Maps** und **Apple Karten** öffnen die Route zu eurer Unterkunft direkt in der Karten-App. Ohne Adresse führt sie zum Ort. **Route mit Waze** (bei Reisen mit dem Auto) und **Route nach Hause** findest du unter den drei Punkten der Reise. Am Tag der Abfahrt stehen die Knöpfe auch im Widget auf der Startseite. Mit **Abfahrt um** hältst du fest, wann es losgeht.
+**Check-in und Check-out:** Trag ein, ab wann ihr hineinkönnt und bis wann ihr hinausmüsst. Beides steht groß auf der Reiseseite, ein Tipp darauf ändert es. Unter **Kontakt und Buchung** ist Platz für den Namen des Anbieters, Telefon, E-Mail, seine Adresse (zum Beispiel für die Schlüsselübergabe), Buchungsnummer und Link. Telefonnummer und E-Mail öffnest du mit einem Tipp.
 
-> **Was dabei das Haus verlässt:** Erst wenn du auf **Auf der Karte finden** oder **Auf der Karte zeigen** tippst, schickt dein Home Assistant diese eine Adresse an OpenStreetMap. Die Kartenbilder lädt ebenfalls dein Home Assistant, nicht dein Handy. Dabei erfährt OpenStreetMap den gezeigten Ausschnitt. Google, Apple oder Waze bekommen das Ziel erst, wenn du dort die Route öffnest. Ohne Suche bleibt die Adresse bei dir. Kinder und Wanddisplay sehen weder Adresse noch Buchung. Im Kalender `calendar.alltagshub_reisen` steht die Adresse als Ort.
+**Wann losfahren?** Mit **Abfahrt berechnen** rechnet Alltagshub von eurer Ankunft zurück: Fahrzeit mit dem Verkehr zu dieser Stunde, Pausen und Puffer. Beginnen oder enden an dem Tag Ferien, ist Feiertag oder Ferienwochenende, kommt mehr Puffer dazu, und der Grund steht dabei. Für die Rückfahrt rechnet er vom Check-out aus und sagt, wann ihr ungefähr zu Hause seid. **Als Abfahrt übernehmen** trägt die Zeit bei der Reise ein.
+
+- Liegt die Reise mehr als eine Woche in der Zukunft, zählt der übliche Verkehr an diesem Wochentag. In der Woche davor wird es genauer, und am Reisetag siehst du auch, wann ihr ankommt, wenn ihr jetzt losfahrt.
+- Dafür brauchst du die kostenlose Integration **Waze Travel Time** in Home Assistant, ein Konto ist nicht nötig. Admins richten sie mit **Waze einrichten** direkt von der Reiseseite aus ein. Welche Strecke du dabei angibst, spielt keine Rolle, Alltagshub fragt für jede Reise selbst.
+- Es bleibt eine Schätzung. Schau vor der Abfahrt noch einmal nach.
+
+![Check-in, Kontakt und Abfahrtszeit einer Reise](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-drive.png)
+
+**Route starten:** **Google Maps**, **Apple Karten** und **Waze** öffnen die Route zu eurer Unterkunft direkt in der App. Waze gibt es bei Reisen mit dem Auto. Ohne Adresse führt die Route zum Ort. **Route nach Hause** findest du unter den drei Punkten der Reise. Am Tag der Abfahrt stehen die Knöpfe auch im Widget auf der Startseite. Mit **Abfahrt um** hältst du fest, wann es losgeht.
+
+> **Was dabei das Haus verlässt:** Erst wenn du auf **Auf der Karte finden** oder **Auf der Karte zeigen** tippst, schickt dein Home Assistant diese eine Adresse an OpenStreetMap. Die Kartenbilder lädt ebenfalls dein Home Assistant, nicht dein Handy. Dabei erfährt OpenStreetMap den gezeigten Ausschnitt. Google, Apple oder Waze bekommen das Ziel erst, wenn du dort die Route öffnest. Schaltest du **Abfahrt berechnen** ein, fragt dein Home Assistant bei Waze nach der Fahrzeit. Waze bekommt dafür nur euer Zuhause, das Ziel und die Uhrzeit, keine Namen und keine Buchung. Ohne Suche und ohne Berechnung bleibt die Adresse bei dir. Kinder und Wanddisplay sehen weder Adresse noch Buchung. Im Kalender `calendar.alltagshub_reisen` steht die Adresse als Ort.
 
 Kartenbilder gibt es ab Home Assistant 2026.12. Mit einer älteren Version siehst du statt der Karte einen Hinweis, Adresse und Route funktionieren trotzdem.
 
 **Die vier Schritte:** **Vorher** (Ausweise prüfen, Nachbarn Bescheid geben), **Packen**, **Abfahrt** (Fenster zu, Schlüssel mit) und **Danach** (auspacken, Kühlschrank füllen). Beim Packen filterst du nach Person oder siehst mit **Nur offene**, was noch fehlt. Was ihr noch kaufen müsst, setzt du über die drei Punkte **auf die Einkaufsliste**.
+
+**Fehlt noch etwas?** **+ Sache hinzufügen** öffnet ein Fenster und fragt der Reihe nach: Was, für wen und wie viele? Mehrere Dinge trennst du mit einem Komma. Mit **Hinzufügen und weiter** bleibt das Fenster für das Nächste offen.
+
+![Fenster zum Hinzufügen einer Sache](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-item.png)
 
 **Nur für mich:** Einen Eintrag wie ein Geschenk kannst du verstecken. Den sieht dann niemand sonst, auch kein Admin. Er steht auch nicht in der Liste für Home Assistant. **Meine Medikamente dazu** übernimmt auf Wunsch deine Medikamente aus dem Plan, ebenfalls nur für dich sichtbar.
 
@@ -1116,7 +1130,11 @@ Kartenbilder gibt es ab Home Assistant 2026.12. Mit einer älteren Version siehs
 
 **Erinnerung:** Einige Tage vorher und am Abend vor der Abfahrt bekommt jede Person mit offenen Punkten eine Mitteilung. Dafür muss ihr Handy unter **Einstellungen → Mitglieder → Erinnerungen** eingetragen sein.
 
-**Als verreist eintragen:** Damit trägst du die Abwesenheit aller Mitreisenden ein. Aufgaben werden für die Zeit anders verteilt, das Essen wird ohne euch geplant.
+**Urlaub und Reise gehören zusammen:** Lass beim Anlegen **Für diese Zeit als verreist eintragen** an, dann seid ihr für diese Tage auch unter **Homeoffice & Urlaub** weg. Aufgaben gehen an andere, beim Essen und im Homeoffice seid ihr nicht eingeplant. Verschiebst du die Reise oder fährt jemand doch nicht mit, ändert sich das mit. Eigene Einträge bleiben, wie sie sind. Ohne Adminrechte trägst du nur dich ein, die anderen tippen bei der Reise auf **Eintragen**.
+
+**Zu Hause, während ihr weg seid:** Die Reiseseite zeigt dir außerdem, was daheim noch offen ist. Ist Essen geplant, obwohl niemand da ist, nimmst du es mit **Streichen** aus dem Essensplan. Läuft in den Vorräten etwas ab, bevor ihr zurück seid, setzt **Vorher aufbrauchen** es auf die Liste unter **Vorher**.
+
+**Aus Urlaub wird eine Reise:** Steht schon jemand als verreist im Kalender, schlägt Alltagshub unter **Urlaub ohne Packliste** eine Reise mit diesen Tagen und Personen vor. Mit **Nicht nötig** ist der Vorschlag weg.
 
 **Beim nächsten Mal:** **Als Vorlage speichern** merkt sich die Liste ohne Häkchen und ohne private Einträge. Frühere Reisen kannst du ebenfalls wieder verwenden. Mit **Liste drucken** hängt sie am Koffer.
 

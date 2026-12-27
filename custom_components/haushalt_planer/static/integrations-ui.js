@@ -1,8 +1,8 @@
-import {openSetting} from './settings-guide.js?v=0.92.0-beta.6';
-import {spritmonitorStatus} from './vehicles-ui.js?v=0.92.0-beta.6';
-import {serverStatus} from './home-server-ui.js?v=0.92.0-beta.6';
-import {aiReady} from './ai-ui.js?v=0.92.0-beta.6';
-import {chosenCalendars} from './calendar-ui.js?v=0.92.0-beta.6';
+import {openSetting} from './settings-guide.js?v=0.92.0-beta.7';
+import {spritmonitorStatus} from './vehicles-ui.js?v=0.92.0-beta.7';
+import {serverStatus} from './home-server-ui.js?v=0.92.0-beta.7';
+import {aiReady} from './ai-ui.js?v=0.92.0-beta.7';
+import {chosenCalendars} from './calendar-ui.js?v=0.92.0-beta.7';
 // The page Integrations: one row for every service, with its state at the edge. The groups themselves come from the
 // panels and keep their fields and permissions. Rows of services that are set up elsewhere lead there.
 const ICONS={
@@ -15,9 +15,9 @@ const ICONS={
 };
 const GROUPS=[
  ['Home Assistant','Home Assistant',['calendar-link','integration','automations']],
- ['Künstliche Intelligenz','Artificial intelligence',['ai']],
+ ['Künstliche Intelligenz','Artificial Intelligence',['ai']],
  ['Fahrzeuge','Vehicles',['spritmonitor']],
- ['Rezepte & Vorräte','Recipes & pantry',['tandoor','grocy']]
+ ['Rezepte & Vorräte','Recipes & Pantry',['tandoor','grocy']]
 ];
 const svg=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[name]+'"/></svg>';
 /** The state of one service: [on, German, English]. Nothing for services without a state of their own. */
@@ -57,15 +57,15 @@ export function arrangeIntegrations(p,t,parent,groups){
   const b=el('button','integration-link'),text=el('span');b.type='button';b.dataset.integrationLink=key;text.append(el('strong','',t(...name)),el('small','',t(...hint)));b.append(icon(key),text);
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!p.busy)go()});return b;
  };
- block(t('An anderer Stelle eingerichtet','Set up elsewhere'),[
-  link('sources',['Wetter, Warnungen & Produktdaten','Weather, warnings & product data'],['Allgemein → Haushalt','General → Household'],()=>openSetting(p,'general','sources')),
-  link('home',['Geräte, Licht & Ansagen','Devices, lights & voice'],['Allgemein → Haushalt','General → Household'],()=>openSetting(p,'general','home')),
-  link('import',['Umzug aus anderen Apps','Moving from other apps'],['Allgemein → Daten & Sicherheit','General → Data & security'],()=>openSetting(p,'general','import')),
-  ...(prefs.connected_enabled===true?[link('connected',['Verbundene Haushalte','Connected households'],['Eigene Seite','Its own page'],()=>openSetting(p,'connected',''))]:[])
+ block(t('An anderer Stelle eingerichtet','Set Up Elsewhere'),[
+  link('sources',['Wetter, Warnungen & Produktdaten','Weather, Warnings & Product Data'],['Allgemein → Haushalt','General → Household'],()=>openSetting(p,'general','sources')),
+  link('home',['Geräte, Licht & Ansagen','Devices, Lights & Voice'],['Allgemein → Haushalt','General → Household'],()=>openSetting(p,'general','home')),
+  link('import',['Umzug aus anderen Apps','Moving from Other Apps'],['Allgemein → Daten & Sicherheit','General → Data & Security'],()=>openSetting(p,'general','import')),
+  ...(prefs.connected_enabled===true?[link('connected',['Verbundene Haushalte','Connected Households'],['Eigene Seite','Its Own Page'],()=>openSetting(p,'connected',''))]:[])
  ]);
  // Looking for a mistake is not a connection. It stands at the end, below everything else.
  const check=groups.get('integration')?.querySelector('[data-action="platform-refresh"]');
- if(check){const holder=check.closest('.settings-integration-actions');check.className='integration-link';const text=el('span');text.append(el('strong','',check.textContent.trim()),el('small','',t('Prüfen, ob alles läuft','Check that everything works')));check.replaceChildren(icon('diagnosis'),text);block(t('Hilfe','Help'),[check]);if(holder&&!holder.children.length)holder.remove()}
+ if(check){const holder=check.closest('.settings-integration-actions');check.className='integration-link';const text=el('span');text.append(el('strong','',check.textContent.trim()),el('small','',t('Prüfen, ob alles läuft','Check That Everything Works')));check.replaceChildren(icon('diagnosis'),text);block(t('Hilfe','Help'),[check]);if(holder&&!holder.children.length)holder.remove()}
  parent.addEventListener('change',()=>queueMicrotask(()=>refreshIntegrations(p,t)));
  spritmonitorStatus(p,()=>refreshIntegrations(p,t));
  const prefsNow=p.data?.preferences||{};

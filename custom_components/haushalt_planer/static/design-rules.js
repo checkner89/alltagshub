@@ -374,7 +374,7 @@ export const KIDS_CSS = String.raw`
 // One "Suggest week" card with two sources: own recipes (local, always available) and AI (only when set up).
 export function suggestModeSwitch(p,t,current,aiReady){
  const d=p.ownerDocument||document,wrap=d.createElement('div');wrap.className='segmented meal-suggest-mode';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',t('Vorschläge aus','Suggestions from'));
- for(const [key,de,en] of [['local','Meine Rezepte','My recipes'],['ai','Mit KI','With AI']]){
+ for(const [key,de,en] of [['local','Meine Rezepte','My Recipes'],['ai','Mit KI','With AI']]){
   const b=d.createElement('button');b.type='button';b.textContent=t(de,en);b.dataset.mealSuggestMode=key;b.setAttribute('aria-pressed',String(current===key));if(current===key)b.classList.add('active');
   if(key==='ai'&&!aiReady){b.disabled=true;b.setAttribute('aria-disabled','true')}
   b.addEventListener('click',e=>{e.stopPropagation();if(b.disabled||current===key)return;p.mealSuggestMode=key;if(key==='ai')p.mealSuggestOpenAI=true;p.render()});wrap.append(b)
@@ -1516,7 +1516,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0-beta.6 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0-beta.7 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1716,7 +1716,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0-beta.6: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0-beta.7: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2490,7 +2490,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0-beta.6: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0-beta.7: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2800,13 +2800,72 @@ export const FLAT_CSS=String.raw`
 :host main .trip-map.is-none{display:grid;place-items:center;height:auto;min-height:96px;padding:52px 16px 12px;box-sizing:border-box}
 :host main .trip-map.is-none .trip-pin{left:calc(50% - 16px);top:10px;transform:none!important}
 :host main .trip-map.is-none p:not(#x#y){margin:0;color:var(--muted);font-size:13px;text-align:center}
+:host main .trip-hours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:420px}
+:host main .trip-hour:not(#x#y){display:grid;justify-items:start;align-content:start;gap:2px;min-width:0;min-height:44px;margin:0;padding:10px 14px;border:0;border-radius:14px;background:var(--tonal,var(--soft))!important;color:var(--ink);font-weight:400;line-height:1.3;text-align:start;box-shadow:none;white-space:normal}
+:host main button.trip-hour:not(#x#y):hover{background:var(--accent-soft)!important}
+:host main .trip-hour>span,:host main .trip-hour>small{color:var(--muted);font-size:13px;font-weight:400}
+:host main .trip-hour>strong{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+:host main .trip-hour>strong.is-open{font-size:15px;font-weight:600;line-height:26px;color:var(--accent)}
+:host main .trip-contact{display:grid;gap:4px;justify-items:start;min-width:0}
+:host main .trip-quiet:not(#x#y){min-height:44px;margin:0;padding:8px 0;border:0;background:none!important;color:var(--accent);font-size:14px;font-weight:600;text-align:start;box-shadow:none}
+:host main .trip-quiet:not(#x#y):hover{text-decoration:underline;text-underline-offset:3px}
+:host main .trip-drive-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+:host main .trip-drive-head>h2:not(#x#y){margin:0}
+:host main .trip-rides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 40px;align-items:start}
+:host main .trip-ride{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;align-items:start;min-width:0}
+:host main .trip-ride.is-busy{opacity:.6}
+:host main .trip-ride>:not(.trip-ride-time):not(.trip-facts){grid-column:1/-1;margin:0}
+:host main .trip-ride-time{display:grid;justify-items:center;align-content:center;gap:2px;min-width:116px;min-height:96px;padding:10px 14px;box-sizing:border-box;border-radius:18px;background:var(--accent-soft);color:var(--ink);font-size:13px;font-weight:600;line-height:1.3;text-align:center}
+:host main .trip-ride>button:not(#x#y){justify-self:start}
+:host main .trip-ride>small{color:var(--muted);font-size:13px}
+:host main .trip-ride-time>strong{font-size:30px;font-weight:750;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+:host main .trip-ride>.trip-facts{align-self:center}
+:host main .trip-live{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:var(--tonal,var(--soft));font-size:15px;line-height:1.35}
+:host main .trip-live>strong{font-weight:650}
+:host main .trip-live>small,:host main .trip-source:not(#x#y){color:var(--muted);font-size:13px}
+:host main .trip-source:not(#x#y){margin:-6px 0 0}
+:host dialog.app-dialog.trip-window{width:min(560px,calc(100vw - 24px));box-sizing:border-box;padding:24px}
+:host .trip-window>form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
+:host .trip-window>form>*:not(#x#y){margin:0;min-width:0}
+:host .trip-window h2:not(#x#y){font-size:20px;line-height:1.25;outline:0}
+:host .trip-window label:not(.checkline):not(#x#y){display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0;font-size:14px;font-weight:600}
+:host .trip-window input:not([type=checkbox]):not(#x#y),:host .trip-window select:not(._):not(#x#y){box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin:0}
+:host .trip-window :is(label,.trip-ask)>small{color:var(--muted);font-size:13px;font-weight:400;line-height:1.4}
+:host .trip-window .care-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;align-items:start}
+:host .trip-window .trip-short{grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr))}
+:host .trip-window-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+:host .trip-window-head>button:not(#x#y#z){display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin:-8px -10px -8px 0;padding:0;border:0!important;border-radius:999px!important;background:none!important;color:var(--muted);font-size:24px;font-weight:400;line-height:1;box-shadow:none}
+:host .trip-window .care-chips{display:flex;flex-wrap:wrap;gap:8px}
+:host .trip-window .care-chips>button:not(#x#y#z){display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;margin:0;padding:6px 14px;border:1px solid transparent!important;border-radius:999px!important;background:var(--tonal,var(--soft))!important;color:var(--ink);font-size:14px;font-weight:500;box-shadow:none}
+:host .trip-window .care-chips>button:has(.person-face):not(#x#y#z){padding-inline-start:8px}
+:host .trip-window .care-chips>button[aria-pressed=true]:not(#x#y#z){border-color:var(--accent)!important;background:var(--accent-soft)!important;font-weight:600}
+@media(max-width:560px){:host .trip-window .trip-ideas:not(#x#y){flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px!important;padding:2px 16px;scrollbar-width:none}}
+:host .trip-window .trip-ideas{margin-top:-8px!important}
+:host .trip-window .trip-ideas[hidden]{display:none}
+:host .trip-ask{display:grid;gap:6px;min-width:0}
+:host .trip-ask-name{font-size:14px;font-weight:600}
+:host .trip-amount{display:grid;grid-template-columns:48px minmax(40px,1fr) 48px;align-items:center;max-width:200px;min-height:48px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+:host .trip-amount>button:not(#x#y#z){width:48px;min-width:48px;height:46px;min-height:46px;margin:0;padding:0;border:0!important;border-radius:0!important;background:var(--tonal,var(--soft))!important;color:var(--ink);font-size:20px;font-weight:500;line-height:1;box-shadow:none}
+:host .trip-amount>button:disabled{color:var(--muted)}
+:host .trip-amount>output{font-size:17px;font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
+:host .trip-window .care-hint{margin-top:-10px!important;color:var(--muted);font-size:13px;line-height:1.4}
+:host .trip-window .trip-window-note{color:var(--accent);font-size:14px;font-weight:600}
+:host .trip-window .trip-window-note:empty{display:none}
+:host .trip-window .dialog-actions{position:sticky;bottom:-24px;z-index:1;display:flex;gap:8px;justify-content:flex-end;margin:0 -24px -24px!important;padding:12px 24px 24px;background:var(--surface)}
+:host .trip-window .dialog-actions>button:not(#x#y){flex:0 1 auto;margin:0}
+@media(max-width:560px){:host dialog.app-dialog.trip-window{padding:20px 16px}:host .trip-window .dialog-actions{bottom:-20px;margin:0 -16px -20px!important;padding:12px 16px 20px}:host .trip-window .dialog-actions>button:not(#x#y){flex:1 1 0;padding-inline:10px}}
+:host main .trip-tools{display:flex;flex-wrap:wrap-reverse;align-items:center;gap:12px 16px;min-width:0}
+:host main .trip-tools>.care-chips{flex:1 1 260px;margin:0}
+:host main .trip-tools>button:not(#x#y){flex:none;margin:0 0 0 auto}
+@media(max-width:600px){:host main .trip-tools>button:not(#x#y){flex:1 1 100%;margin:0}}
 :host main .trip-address{display:grid;gap:2px;min-width:0}
 :host main .trip-address strong{font-size:16px;font-weight:650;overflow-wrap:anywhere}
 :host main .trip-address span{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 :host main .trip-address small{color:var(--muted);font-size:13px}
 :host main .trip-routes{display:flex;flex-wrap:wrap;gap:8px}
-:host .trip-route:not(#x#y){flex:1 1 128px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:12px;background:var(--tonal,var(--soft));color:var(--ink);font-size:15px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
+:host .trip-route:not(#x#y){flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 10px;white-space:nowrap;box-sizing:border-box;border-radius:12px;background:var(--tonal,var(--soft));color:var(--ink);font-size:14px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
 :host .trip-route>svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+@media(max-width:480px){:host .trip-route>svg{display:none}}
 :host .trip-route:not(#x#y):hover{background:var(--accent-soft)}
 :host .trip-route.is-main:not(#x#y){background:var(--accent);color:var(--onaccent,#fff)}
 :host .trip-route:not(#x#y):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -2826,7 +2885,7 @@ export const FLAT_CSS=String.raw`
 :host main .trip-hero:has(>.trip-map):not(#x#y){grid-template-columns:minmax(0,1fr) minmax(320px,46%);grid-template-rows:auto 1fr;gap:16px 28px}
 :host main .trip-hero>.trip-map{grid-column:2;grid-row:1/span 2;height:auto;min-height:280px}
 :host main .trip-hero:has(>.trip-place:not(.is-short)):not(:has(>.trip-map)):not(#x#y){grid-template-columns:minmax(0,1fr) minmax(280px,36%);gap:28px}
-:host main .trip-place>.trip-routes{max-width:460px}
+:host main .trip-place>.trip-routes{max-width:560px}
 :host main .trip-place.is-short>.trip-routes{max-width:640px}
 }
 :host main .trip-weather{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
@@ -3307,7 +3366,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0-beta.6 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0-beta.7 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

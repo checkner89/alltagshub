@@ -33,7 +33,7 @@ export function visibilityEditor(p,t,draft,{busy,saved}){
  let save=null;
  if(draft.original){
   if(draft.original.rrule||draft.original.recurrence_id)body.append(el(p,'small',t('Bei Serien gilt es für alle Wiederholungen.','For recurring events it applies to every occurrence.')));
-  save=el(p,'button',t('Sichtbarkeit speichern','Save visibility'),'secondary');save.type='button';save.dataset.calendarHideSave='';save.disabled=true;
+  save=el(p,'button',t('Sichtbarkeit speichern','Save Visibility'),'secondary');save.type='button';save.dataset.calendarHideSave='';save.disabled=true;
   save.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();if(p.busy)return;save.disabled=true;
    try{await p.request('calendar_plan',{action:'privacy',op:'set',scope:'event',calendar:draft.calendar,uid:draft.original.uid||'',title:draft.original.summary||'',hide:draft.hide});status.textContent=t('Sichtbarkeit gespeichert.','Visibility saved.');draft.original.hide=[...draft.hide];saved?.()}
    catch{status.textContent=t('Nicht gespeichert. Bitte versuche es noch einmal.','Not saved. Please try again.');save.disabled=false}});
@@ -44,7 +44,7 @@ export function visibilityEditor(p,t,draft,{busy,saved}){
 // Everything this account hides, in one place, plus whole calendars.
 const lists=new WeakMap();
 export function privacyManager(p,t){
- const box=el(p,'details',null,'settings-part calendar-visibility');box.dataset.calendarPrivacy='';box.append(el(p,'summary',t('Ausgeblendete Termine und Kalender','Hidden events and calendars')));
+ const box=el(p,'details',null,'settings-part calendar-visibility');box.dataset.calendarPrivacy='';box.append(el(p,'summary',t('Ausgeblendete Termine und Kalender','Hidden Events and Calendars')));
  const body=el(p,'div'),state=lists.get(p)||{open:false,data:null,user:'',choice:'',hide:[]};lists.set(p,state);
  if(state.user!==p.hass?.user?.id)Object.assign(state,{user:p.hass?.user?.id,data:null,open:false,choice:'',hide:[]});
  const status=el(p,'p');status.setAttribute('role','status');
@@ -60,18 +60,18 @@ export function privacyManager(p,t){
   if(state.data&&!rules.length)body.append(el(p,'p',t('Du verbirgst gerade nichts.','You are not hiding anything.')));
   for(const rule of rules){
    const row=el(p,'div',null,'calendar-hidden-row'),copy=el(p,'div');copy.append(el(p,'strong',rule.scope==='calendar'?name(rule.calendar):rule.title||t('Termin','Event')),el(p,'small',(rule.scope==='calendar'?t('Ganzer Kalender','Whole calendar'):name(rule.calendar))+' · '+hiddenLabel(p,t,rule.hide)));
-   const show=act(t('Wieder zeigen','Show again'),()=>send({op:'remove',id:rule.id},t('Wieder für alle sichtbar.','Visible to everyone again.')));show.setAttribute('aria-label',t('Wieder zeigen','Show again')+': '+copy.firstChild.textContent);row.append(copy,show);body.append(row);
+   const show=act(t('Wieder zeigen','Show Again'),()=>send({op:'remove',id:rule.id},t('Wieder für alle sichtbar.','Visible to everyone again.')));show.setAttribute('aria-label',t('Wieder zeigen','Show Again')+': '+copy.firstChild.textContent);row.append(copy,show);body.append(row);
   }
   const ids=Object.keys(p.hass?.states||{}).filter(x=>x.startsWith('calendar.')).sort();
   if(ids.length){
    const field=el(p,'label',t('Ganzen Kalender ausblenden','Hide a whole calendar'),'settings-field'),pick=el(p,'select');pick.dataset.calendarHideCalendar='';
    for(const id of ['',...ids]){const o=el(p,'option',id?name(id):t('Kalender auswählen','Choose a calendar'));o.value=id;pick.append(o)}pick.value=state.choice;
    pick.addEventListener('change',e=>{e.stopPropagation();state.choice=pick.value;state.hide=[...(rules.find(r=>r.scope==='calendar'&&r.calendar===pick.value)?.hide||[])];draw();body.querySelector('select')?.focus()});field.append(pick);body.append(field);
-   if(state.choice){const save=act(t('Kalender ausblenden','Hide calendar'),()=>{const choice=state.choice;state.choice='';send({op:'set',scope:'calendar',calendar:choice,hide:state.hide},t('Sichtbarkeit gespeichert.','Visibility saved.'))});save.dataset.calendarHideApply='';save.disabled=!state.hide.length;body.append(audience(p,t,state.hide,next=>{state.hide=next;save.disabled=!next.length}),save)}
+   if(state.choice){const save=act(t('Kalender ausblenden','Hide Calendar'),()=>{const choice=state.choice;state.choice='';send({op:'set',scope:'calendar',calendar:choice,hide:state.hide},t('Sichtbarkeit gespeichert.','Visibility saved.'))});save.dataset.calendarHideApply='';save.disabled=!state.hide.length;body.append(audience(p,t,state.hide,next=>{state.hide=next;save.disabled=!next.length}),save)}
   }
   for(const other of state.data?.others||[]){
    const row=el(p,'div',null,'calendar-hidden-row'),copy=el(p,'div');copy.append(el(p,'strong',other.name||t('Entferntes Konto','Removed account')),el(p,'small',other.count+' '+t('ausgeblendet. Was genau, siehst auch du als Admin nicht.','hidden. Even as an admin you cannot see what.')));
-   row.append(copy,act(t('Alle wieder zeigen','Show all again'),async()=>{if(await p.confirmDialog(t('Alles wieder zeigen, was dieses Konto verbirgt? Damit könnten Überraschungen sichtbar werden.','Show everything this account hides again? Surprises may become visible.')))send({op:'clear',owner:other.owner})}));body.append(row);
+   row.append(copy,act(t('Alle wieder zeigen','Show All Again'),async()=>{if(await p.confirmDialog(t('Alles wieder zeigen, was dieses Konto verbirgt? Damit könnten Überraschungen sichtbar werden.','Show everything this account hides again? Surprises may become visible.')))send({op:'clear',owner:other.owner})}));body.append(row);
   }
   body.append(note(p,t),status);
  }

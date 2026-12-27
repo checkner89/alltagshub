@@ -10,7 +10,7 @@ const KINDS=[
  ['washer','🧺',['Waschmaschine','Washing machine'],['Wäsche aufhängen','Hang up the laundry'],15,true,/wasch|wash|laundry|lave.?linge|wasmachine|pralka|vaskemaskin|lavadora|lavatrice|tv[äa]tt/i],
  ['dryer','🌀',['Trockner','Dryer'],['Wäsche zusammenlegen','Fold the laundry'],15,true,/trockner|dryer|tumble|s[èe]che|droger|suszark|t[øo]rretumbler|secadora|asciugatrice|torktumlare/i],
  ['dishwasher','🍽',['Spülmaschine','Dishwasher'],['Spülmaschine ausräumen','Empty the dishwasher'],10,true,/sp[üu]l|geschirr|dish|vaisselle|vaatwas|zmywark|opvask|lavavajillas|lavastoviglie|diskmaskin/i],
- ['other','🔌',['Anderes Gerät','Another device'],['',''],10,false,null]
+ ['other','🔌',['Anderes Gerät','Another Device'],['',''],10,false,null]
 ];
 const nameOf=(p,id)=>String(p.hass?.states?.[id]?.attributes?.friendly_name||id);
 const deviceTasks=draft=>(draft?.tasks||[]).filter(x=>x.event_only&&x.create_trigger?.entity);
@@ -32,7 +32,7 @@ function askDevice(p,t,task=null){
  return new Promise(resolve=>{
   const user=p.hass?.user?.id,previous=p.shadowRoot.activeElement,dialog=el(p,'dialog',null,'app-dialog device-task-dialog'),form=el(p,'form');form.noValidate=true;dialog.setAttribute('aria-labelledby','device-task-title');
   const rule=task?.create_trigger||{},value={kind:task?'':'washer',name:task?.name||t(...KINDS[0][3]),minutes:task?.minutes||15,entity:rule.entity||'',to:rule.to||'',from:rule.from||'',below:rule.below??5,hold:rule.hold??3,who:task?task.fixed||(task.allocation==='home'?'@home':'@fair'):'@home',notify:task?task.event_notify===true:true,repeat:task?task.event_repeat===true:true,query:''};
-  const title=el(p,'h2',task?t('Verbindung bearbeiten','Edit connection'):t('Gerät legt Aufgabe an','Device creates a task'));title.id='device-task-title';form.append(title);
+  const title=el(p,'h2',task?t('Verbindung bearbeiten','Edit Connection'):t('Gerät legt Aufgabe an','Device Creates a Task'));title.id='device-task-title';form.append(title);
   let edited=!!task;
   const words=()=>KINDS.find(k=>k[0]===value.kind)?.[6]||null;
   const labelled=(text,input,note='')=>{const l=el(p,'label',text,'settings-field');l.append(input);if(note)l.append(el(p,'small',note));return l};
@@ -58,7 +58,7 @@ function askDevice(p,t,task=null){
   };
   const when=()=>{
    whenBox.replaceChildren();const state=p.hass?.states?.[value.entity];if(!value.entity)return;
-   const now=el(p,'small',t('Gerade','Right now')+': '+(state?state.state+(state.attributes?.unit_of_measurement?' '+state.attributes.unit_of_measurement:''):t('Nicht verfügbar','Unavailable')));
+   const now=el(p,'small',t('Gerade','Right Now')+': '+(state?state.state+(state.attributes?.unit_of_measurement?' '+state.attributes.unit_of_measurement:''):t('Nicht verfügbar','Unavailable')));
    if(value.entity.startsWith('sensor.')&&(rule.kind==='below'&&rule.entity===value.entity||numericDevice(state))){
     value.mode='below';const unit=String(state?.attributes?.unit_of_measurement||''),row=el(p,'div',null,'device-task-pair');
     row.append(labelled(t('Fertig, wenn der Wert unter','Done when the value is below')+(unit?' ('+unit+')':''),input('number','below',{step:'any',min:'0'})),labelled(t('so viele Minuten bleibt','for this many minutes'),input('number','hold',{min:'1',max:'120',step:'1'})));
@@ -106,7 +106,7 @@ async function commit(p,change){const clean=!p.settingsDirty();change();p.settin
 
 function devicesPart(p,t){
  const box=el(p,'div',null,'home-devices-part');box.dataset.homeDevices='tasks';
- box.append(el(p,'h3',t('Geräte legen Aufgaben an','Devices create tasks')),el(p,'p',t('Ist die Waschmaschine fertig, steht „Wäsche aufhängen“ auf der Liste, und zwar bei jemandem, der zu Hause ist.','When the washing machine is done, “Hang up the laundry” is on the list, for someone who is at home.')));
+ box.append(el(p,'h3',t('Geräte legen Aufgaben an','Devices Create Tasks')),el(p,'p',t('Ist die Waschmaschine fertig, steht „Wäsche aufhängen“ auf der Liste, und zwar bei jemandem, der zu Hause ist.','When the washing machine is done, “Hang up the laundry” is on the list, for someone who is at home.')));
  const rows=deviceTasks(p.draft);
  if(rows.length){
   const list=el(p,'ul',null,'home-devices-list');
@@ -117,7 +117,7 @@ function devicesPart(p,t){
    edit.setAttribute('aria-label',t('Bearbeiten','Edit')+': '+task.name);remove.setAttribute('aria-label',t('Entfernen','Remove')+': '+task.name);const act=el(p,'div',null,'home-devices-actions');act.append(edit,remove);li.append(copy,act);list.append(li);
   }box.append(list);
  }
- const add=button(p,t('Gerät verbinden','Connect a device'),async()=>{const next=await askDevice(p,t);if(next&&p.draft)await commit(p,()=>{p.draft.tasks.push({id:uid(p),...next})})},rows.length?'secondary':'active');add.dataset.deviceTaskAdd='';box.append(add);return box;
+ const add=button(p,t('Gerät verbinden','Connect a Device'),async()=>{const next=await askDevice(p,t);if(next&&p.draft)await commit(p,()=>{p.draft.tasks.push({id:uid(p),...next})})},rows.length?'secondary':'active');add.dataset.deviceTaskAdd='';box.append(add);return box;
 }
 function celebrationsPart(p,t){
  const prefs=p.draft.preferences,cfg=()=>({...CELEBRATION_DEFAULTS,...(prefs.celebrations||{})}),box=el(p,'div',null,'home-devices-part');box.dataset.homeDevices='celebrations';
@@ -132,7 +132,7 @@ function celebrationsPart(p,t){
   for(const id of rows)d.append(toggle(key+':'+id,nameOf(p,id),chosen.includes(id),on=>{const next=on?[...cfg()[key],id].slice(0,10):cfg()[key].filter(x=>x!==id);set({[key]:next});d.firstElementChild.textContent=title+' · '+(next.length?next.length+' '+t('ausgewählt','selected'):t('Keine','None'))}));
   return d;
  };
- box.append(el(p,'h3',t('Feiern mit Licht und Ansage','Celebrate with lights and a voice')),el(p,'p',t('Ist alles geschafft, leuchten eure Lampen kurz auf und ein Lautsprecher sagt es an. Danach ist das Licht wieder genau wie vorher.','When everything is done, your lamps light up for a moment and a speaker announces it. Afterwards the lights are exactly as before.')),toggle('enabled',t('Erfolge feiern','Celebrate achievements'),v.enabled,on=>set({enabled:on},true),true));
+ box.append(el(p,'h3',t('Feiern mit Licht und Ansage','Celebrate with Lights and a Voice')),el(p,'p',t('Ist alles geschafft, leuchten eure Lampen kurz auf und ein Lautsprecher sagt es an. Danach ist das Licht wieder genau wie vorher.','When everything is done, your lamps light up for a moment and a speaker announces it. Afterwards the lights are exactly as before.')),toggle('enabled',t('Erfolge feiern','Celebrate achievements'),v.enabled,on=>set({enabled:on},true),true));
  if(!v.enabled)return box;
  const names={day:t('Alle Aufgaben des Tages sind erledigt','All tasks of the day are done'),person:t('Jemand ist mit allem fertig','Someone has finished everything'),reward:t('Eine Belohnung wird eingelöst','A reward is redeemed'),progress:t('Neue Stufe oder neuer Erfolg','New level or achievement')};
  const when=el(p,'fieldset',null,'home-devices-set');when.append(el(p,'legend',t('Wann?','When?')));for(const [id,text] of Object.entries(names)){if(id==='reward'&&prefs.rewards_enabled!==true||id==='progress'&&(prefs.challenges_enabled!==true||prefs.progress_ha!==true))continue;when.append(toggle('occasion:'+id,text,v.occasions.includes(id),on=>set({occasions:Object.keys(names).filter(x=>x===id?on:cfg().occasions.includes(x))})))}
@@ -144,7 +144,7 @@ function celebrationsPart(p,t){
  const time=key=>{const i=el(p,'input');i.type='time';i.required=true;i.value=v[key];i.dataset.celebration=key;stop(i,'input',()=>{if(i.value)set({[key]:i.value})});return i},pair=el(p,'div',null,'device-task-pair');
  pair.append(field(t('Frühestens','Not before'),time('start')),field(t('Spätestens','Not after'),time('end')));box.append(pair);
  const status=el(p,'small');status.setAttribute('role','status');
- const test=button(p,t('Jetzt ausprobieren','Try it now'),async()=>{
+ const test=button(p,t('Jetzt ausprobieren','Try It Now'),async()=>{
   if(p.settingsDirty()){status.textContent=t('Bitte zuerst speichern.','Please save first.');return}
   test.disabled=true;try{const r=await p.request('home',{action:'celebrate_test',token:p.token});status.textContent=r?.started?t('Läuft. Schau auf deine Lampen.','Running. Look at your lamps.'):t('Wähle zuerst eine Lampe oder Stimme und Lautsprecher.','Choose a lamp or a voice and a speaker first.')}catch{status.textContent=t('Das hat nicht geklappt. Prüfe die Geräte in Home Assistant.','That did not work. Check the devices in Home Assistant.')}finally{test.disabled=false}
  },'secondary');test.dataset.celebrationTest='';box.append(test,status);return box;
@@ -153,7 +153,7 @@ function eventsPart(p,t){
  const prefs=p.draft.preferences,box=el(p,'div',null,'home-devices-part');box.dataset.homeDevices='events';
  if(prefs.rewards_enabled!==true)return null;
  const l=el(p,'label',null,'checkline setting-switch'),i=el(p,'input');i.type='checkbox';i.setAttribute('role','switch');i.dataset.pref='reward_events';i.checked=prefs.reward_events===true;l.append(i,el(p,'span',t('Eingelöste Belohnungen mit Namen an Home Assistant melden','Report redeemed rewards with names to Home Assistant')));
- box.append(el(p,'h3',t('Für eigene Automationen','For your own automations')),l,el(p,'small',t('Das Ereignis alltagshub_reward_granted enthält Person, Belohnung und Punkte. Alle Automationen in Home Assistant können es lesen.','The event alltagshub_reward_granted contains person, reward and points. Every automation in Home Assistant can read it.')));return box;
+ box.append(el(p,'h3',t('Für eigene Automationen','For Your Own Automations')),l,el(p,'small',t('Das Ereignis alltagshub_reward_granted enthält Person, Belohnung und Punkte. Alle Automationen in Home Assistant können es lesen.','The event alltagshub_reward_granted contains person, reward and points. Every automation in Home Assistant can read it.')));return box;
 }
 export function installHomeDevices(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,render=Panel.prototype.render;
@@ -182,7 +182,7 @@ export function rewardDeviceFields(p,t,current,networks={}){
 // A switch can be the guest network of the router. Then the person gets its QR code while the reward runs.
 function networkFields(p,t){
  const box=el(p,'details',null,'reward-network');box.dataset.rewardNetwork='';box.append(el(p,'summary',t('Ist das euer Gäste-WLAN?','Is this your guest Wi-Fi?')));
- const saved=el(p,'p',null,'reward-network-saved'),remove=el(p,'label',null,'checkline'),off=el(p,'input');off.type='checkbox';off.dataset.networkRemove='';remove.append(off,el(p,'span',t('Zugang entfernen','Remove access details')));
+ const saved=el(p,'p',null,'reward-network-saved'),remove=el(p,'label',null,'checkline'),off=el(p,'input');off.type='checkbox';off.dataset.networkRemove='';remove.append(off,el(p,'span',t('Zugang entfernen','Remove Access Details')));
  const input=(name,title,type)=>{const l=el(p,'label',title),i=el(p,'input');i.type=type;i.autocomplete=type==='password'?'new-password':'off';i.maxLength=type==='password'?63:32;i.dataset.network=name;i.setAttribute('autocapitalize','off');i.spellcheck=false;l.append(i);return [l,i]};
  const [nameLabel,ssid]=input('ssid',t('WLAN-Name (SSID)','Network name (SSID)'),'text'),[passLabel,password]=input('password',t('WLAN-Passwort','Wi-Fi password'),'password');
  const authLabel=el(p,'label',t('Verschlüsselung','Security')),auth=el(p,'select');auth.dataset.network='auth';for(const [v,n] of [['WPA','WPA/WPA2'],['nopass',t('Ohne Passwort','No password')]]){const o=el(p,'option',n);o.value=v;auth.append(o)}authLabel.append(auth);
@@ -207,7 +207,7 @@ function networkAccess(p,t,x){
  const draw=(message='')=>{
   box.replaceChildren();const s=networkOf(p,x);
   if(!s){
-   const open=button(p,t('WLAN-Zugang zeigen','Show Wi-Fi access'),async()=>{
+   const open=button(p,t('WLAN-Zugang zeigen','Show Wi-Fi Access'),async()=>{
     open.disabled=true;const scope=p.platformClient?.requestScope?.();
     try{
      const r=await p.request('reward',{action:'wifi_read',id:x.id});if(scope!==p.platformClient?.requestScope?.())return;
@@ -216,10 +216,10 @@ function networkAccess(p,t,x){
     }catch{if(box.isConnected){draw(t('Gerade nicht verfügbar. Vielleicht ist die Zeit schon um.','Not available right now. The time may already be up.'));box.querySelector('button')?.focus({preventScroll:true})}}
    });open.dataset.rewardWifiShow='';box.append(open);if(message){const m=el(p,'small',message);m.setAttribute('role','alert');box.append(m)}return;
   }
-  const img=el(p,'img',null,'reward-wifi-code');img.alt=t('QR-Code für das Gäste-WLAN','QR code for the guest Wi-Fi');img.src='data:image/png;base64,'+s.qr;
+  const img=el(p,'img',null,'reward-wifi-code');img.alt=t('QR-Code für das Gäste-WLAN','QR Code for the Guest Wi-Fi');img.src='data:image/png;base64,'+s.qr;
   const facts=el(p,'dl');for(const [k,v] of [[t('WLAN','Wi-Fi'),s.ssid],[t('Passwort','Password'),s.password]])if(v){const line=el(p,'div');line.append(el(p,'dt',k),el(p,'dd',v));facts.append(line)}
   const actions=el(p,'div',null,'reward-wifi-actions'),clip=p.ownerDocument.defaultView?.navigator?.clipboard;
-  if(s.password&&clip?.writeText){const copy=button(p,t('Passwort kopieren','Copy password'),async()=>{try{await clip.writeText(s.password);copy.textContent=t('Kopiert','Copied')}catch{copy.textContent=t('Bitte von Hand kopieren','Please copy by hand')}});copy.dataset.rewardWifiCopy='';actions.append(copy)}
+  if(s.password&&clip?.writeText){const copy=button(p,t('Passwort kopieren','Copy Password'),async()=>{try{await clip.writeText(s.password);copy.textContent=t('Kopiert','Copied')}catch{copy.textContent=t('Bitte von Hand kopieren','Please copy by hand')}});copy.dataset.rewardWifiCopy='';actions.append(copy)}
   const hide=button(p,t('Ausblenden','Hide'),()=>{shownNetworks.delete(p);draw();box.querySelector('button')?.focus({preventScroll:true})});hide.dataset.rewardWifiHide='';actions.append(hide);
   box.append(el(p,'p',t('Mit der Kamera eines anderen Geräts scannen oder das Passwort auf diesem Gerät eingeben.','Scan it with the camera of another device or enter the password on this one.')),img,facts,actions);
   const left=s.until-Date.now();p.ownerDocument.defaultView?.setTimeout(()=>{if(!networkOf(p,x)&&box.isConnected)box.closest('.reward-running>div')?.remove()},Math.min(left+50,2**31-1));
@@ -230,6 +230,6 @@ function networkAccess(p,t,x){
 export function rewardSessions(p,t,sessions,stop=null){
  const running=(sessions||[]).filter(x=>Date.parse(x.until)>Date.now());if(!running.length)return null;
  const box=el(p,'div',null,'reward-running');box.setAttribute('role','status');
- for(const x of running){const row=el(p,'div'),left=Math.max(1,Math.ceil((Date.parse(x.until)-Date.now())/60000)),copy=el(p,'div');copy.append(el(p,'strong',x.title),el(p,'small',t('Noch','Remaining')+': '+left+' '+t('Min.','min')+' · '+t('bis','until')+' '+clock(p,x.until)));row.append(copy);if(stop){const b=button(p,t('Jetzt beenden','Stop now'),()=>stop(x.id));b.dataset.rewardStop=x.id;row.append(b)}else if(x.wifi===true)row.append(networkAccess(p,t,x));box.append(row)}
+ for(const x of running){const row=el(p,'div'),left=Math.max(1,Math.ceil((Date.parse(x.until)-Date.now())/60000)),copy=el(p,'div');copy.append(el(p,'strong',x.title),el(p,'small',t('Noch','Remaining')+': '+left+' '+t('Min.','min')+' · '+t('bis','until')+' '+clock(p,x.until)));row.append(copy);if(stop){const b=button(p,t('Jetzt beenden','Stop Now'),()=>stop(x.id));b.dataset.rewardStop=x.id;row.append(b)}else if(x.wifi===true)row.append(networkAccess(p,t,x));box.append(row)}
  return box;
 }

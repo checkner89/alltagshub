@@ -2,6 +2,34 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.7
+
+Trips now know when you should leave, and they think along with your time off, your meal plan and your pantry. The English app got consistent capital letters.
+
+### New
+
+- **Trips & Packing Lists:** Check-in, check-out and the contact of your host (name, phone, email, address, booking) are right on the trip page.
+- **Trips & Packing Lists:** Alltagshub works out when to leave. It counts back from your arrival with the traffic at that hour, breaks, and extra time around school holidays and public holidays. For the way back it tells you when you will be home. This needs the free integration Waze Travel Time in Home Assistant. An administrator sets it up from the trip page.
+- **Trips & Packing Lists:** Whoever is on a trip counts as away for that time: no tasks, no meals, no work from home. If the trip changes, this changes with it.
+- **Trips & Packing Lists:** The trip page shows meals planned for days when nobody is home and food that goes off before you are back. One tap takes the meals off the plan or puts the food on your list.
+- **Trips & Packing Lists:** Is somebody entered as away without a trip? Alltagshub suggests one with these days and people. **Plan a Trip** is also right beside the entry in Home Office & Time Off.
+
+### Improved
+
+- **Trips & Packing Lists:** Adding something to the list now opens a window that asks what, for whom and how many. You can add several things in a row.
+- **Trips & Packing Lists:** Waze stands beside Google Maps and Apple Maps.
+- **English:** Headings, buttons and menus are in Title Case everywhere, explanations and questions are normal sentences. The README and the guide follow the same rule.
+
+### Fixed
+
+- **Trips & Packing Lists:** The hint for missing map pictures no longer gets lost when the page updates at that moment.
+- **School & Uni:** "Breaks" between lessons is no longer translated as holidays.
+
+### Under the hood
+
+- A new rule for capital letters in the design rules, with a test for code, README and guide.
+- New tests for the departure time, the days away and the suggestions, also inside Home Assistant.
+
 ## 0.92.0-beta.6
 
 Trips now show where exactly you are going: with the address, a map and the route in your map app.

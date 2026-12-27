@@ -1,11 +1,11 @@
 // Start page widgets for modules that had none. Like all studio widgets they read the snapshot that
 // this account may see anyway. Money and family records stay out on purpose: both live behind their
 // own access check, and a start page is often open on a tablet everyone walks past.
-import {contractHint} from './vehicle-contract-ui.js?v=0.92.0-beta.6';
-import {distance,distanceUnit} from './units.js?v=0.92.0-beta.6';
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
-import {effectiveReminderDate} from './organization-ui.js?v=0.92.0-beta.6';
-import {paintAvatar} from './person-photo.js?v=0.92.0-beta.6';
+import {contractHint} from './vehicle-contract-ui.js?v=0.92.0-beta.7';
+import {distance,distanceUnit} from './units.js?v=0.92.0-beta.7';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
+import {effectiveReminderDate} from './organization-ui.js?v=0.92.0-beta.7';
+import {paintAvatar} from './person-photo.js?v=0.92.0-beta.7';
 
 export const MODULE_WIDGETS=Object.freeze({
  reminders:{group:'organize',icon:'notifications',size:'m',route:'notifications',module:'reminders',settings:['limit']},
@@ -18,13 +18,13 @@ export const MODULE_WIDGETS=Object.freeze({
  vehicles:{group:'home',icon:'vehicles',size:'m',route:'vehicles',module:'fuel',settings:[]}
 });
 export const moduleNames=t=>({
- reminders:[t('Erinnerungen & Timer','Reminders & timers'),t('Eigene Erinnerungen, zum Abhaken, und laufende Timer','Your own reminders to tick off, and running timers')],
- approvals:[t('Wartet auf Kontrolle','Waiting for a check'),t('Erledigt gemeldet, aber noch nicht bestätigt','Reported as done, but not confirmed yet')],
- balance:[t('Aufgabenverteilung','Who does what'),t('Geplante Zeit pro Person in den letzten vier Wochen','Planned time per person over the last four weeks')],
- 'meal-week':[t('Essen diese Woche','Meals this week'),t('Was ab heute geplant ist','What is planned from today on')],
- 'recipe-idea':[t('Rezept-Idee','Recipe idea'),t('Jeden Tag ein Vorschlag aus euren Rezepten','One suggestion a day from your own recipes')],
+ reminders:[t('Erinnerungen & Timer','Reminders & Timers'),t('Eigene Erinnerungen, zum Abhaken, und laufende Timer','Your own reminders to tick off, and running timers')],
+ approvals:[t('Wartet auf Kontrolle','Waiting for a Check'),t('Erledigt gemeldet, aber noch nicht bestätigt','Reported as done, but not confirmed yet')],
+ balance:[t('Aufgabenverteilung','Who Does What'),t('Geplante Zeit pro Person in den letzten vier Wochen','Planned time per person over the last four weeks')],
+ 'meal-week':[t('Essen diese Woche','Meals This Week'),t('Was ab heute geplant ist','What is planned from today on')],
+ 'recipe-idea':[t('Rezept-Idee','Recipe Idea'),t('Jeden Tag ein Vorschlag aus euren Rezepten','One suggestion a day from your own recipes')],
  rooms:[t('Räume','Rooms'),t('Wo heute noch etwas zu tun ist','Where something is still to be done today')],
- inventory:[t('Geräte & Inventar','Devices & inventory'),t('Wie viele Geräte erfasst sind und welche Garantie bald endet','How many devices are recorded and which warranty ends soon')],
+ inventory:[t('Geräte & Inventar','Devices & Inventory'),t('Wie viele Geräte erfasst sind und welche Garantie bald endet','How many devices are recorded and which warranty ends soon')],
  vehicles:[t('Fahrzeuge','Vehicles'),t('Kilometerstand und nächste Wartung','Mileage and next service')]
 });
 export function moduleEnabled(p,routes){
@@ -113,8 +113,8 @@ export function moduleRenderers(p,t,k){
    const r=idea(p);if(r===undefined){body.append(empty(t('Wird geladen …','Loading …')));return}
    if(!r){body.append(empty(t('Gerade gibt es keinen Vorschlag.','No suggestion right now.')));return}
    const box=metric(r.title,t('Wie wäre es damit?','How about this?'));box.classList.add('studio-metric-text');body.append(box);
-   const actions=el(p,'div');actions.className='studio-row-actions';const open=btn(p,t('Rezept öffnen','Open recipe'),()=>{if(p.busy||p.activeDialog)return;p.tab='recipes';p.recipeOpen(r.id)},'studio-action');open.setAttribute('aria-label',t('Rezept öffnen: ','Open recipe: ')+r.title);actions.append(open);
-   if(size!=='s'&&p.data.recipe_count>1)actions.append(btn(p,t('Andere Idee','Another idea'),()=>{idea(p,1);p.render()},'studio-action'));body.append(actions);
+   const actions=el(p,'div');actions.className='studio-row-actions';const open=btn(p,t('Rezept öffnen','Open Recipe'),()=>{if(p.busy||p.activeDialog)return;p.tab='recipes';p.recipeOpen(r.id)},'studio-action');open.setAttribute('aria-label',t('Rezept öffnen: ','Open recipe: ')+r.title);actions.append(open);
+   if(size!=='s'&&p.data.recipe_count>1)actions.append(btn(p,t('Andere Idee','Another Idea'),()=>{idea(p,1);p.render()},'studio-action'));body.append(actions);
   },
   rooms(size,s,body){
    const rows=roomRows(data),limit=cap(size,s,4,8);

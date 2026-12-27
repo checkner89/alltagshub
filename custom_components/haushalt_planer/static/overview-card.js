@@ -1,8 +1,8 @@
-import './dashboard-cards.js?v=0.92.0-beta.6';
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
+import './dashboard-cards.js?v=0.92.0-beta.7';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
 // Read-only Lovelace card for existing HA metrics; no privileged data API.
 const defaults={tasks:'sensor.alltagshub_aufgaben_heute',shopping:'sensor.alltagshub_einkaufsartikel',calendar:'sensor.alltagshub_nachste_mahlzeit_datum'};
-const labels={tasks:['Aufgaben heute','Tasks today'],shopping:['Einkaufsartikel','Shopping items'],calendar:['Nächster Essensplan-Termin','Next planned meal date']};
+const labels={tasks:['Aufgaben heute','Tasks Today'],shopping:['Einkaufsartikel','Shopping Items'],calendar:['Nächster Essensplan-Termin','Next Planned Meal Date']};
 export function cleanCardConfig(c){if(!c||!Object.hasOwn(defaults,c.view||'tasks'))throw Error('Invalid Alltagshub card view');const view=c.view||'tasks',entity=c.entity||defaults[view];if(typeof entity!=='string'||!/^sensor\.[a-z0-9_]+$/.test(entity))throw Error('Choose a sensor entity');return {view,entity,title:typeof c.title==='string'?c.title.slice(0,100):''}}
 class AlltagshubOverviewCard extends HTMLElement {
  constructor(){super();this.attachShadow({mode:'open'})}
@@ -15,4 +15,4 @@ class AlltagshubOverviewCard extends HTMLElement {
 }
 if(!customElements.get('alltagshub-overview-card'))customElements.define('alltagshub-overview-card',AlltagshubOverviewCard);
 globalThis.customCards=globalThis.customCards||[];
-if(!globalThis.customCards.some(x=>x.type==='alltagshub-overview-card'))globalThis.customCards.push({type:'alltagshub-overview-card',name:'Alltagshub overview',description:'Read-only HA sensor card for tasks, shopping and meal calendar.'});
+if(!globalThis.customCards.some(x=>x.type==='alltagshub-overview-card'))globalThis.customCards.push({type:'alltagshub-overview-card',name:'Alltagshub Overview',description:'Read-only HA sensor card for tasks, shopping and meal calendar.'});

@@ -655,9 +655,13 @@ def free_view(data,today):
 def wants_free(data,today):
     """Which kinds of free days have to be loaded: the module is on, a region is chosen and a plan pauses."""
     settings=data.get('settings',{})
-    if settings.get('timetable_enabled') is not True or not settings.get('holiday_region'): return []
+    if not settings.get('holiday_region'): return []
+    kinds=[k for k in ('school','public') if settings.get('holiday_'+k) is True]
+    # A suggested time to leave leaves more room when the holidays begin or end.
+    if settings.get('trips_enabled') is True and any(x.get('drive') and x['end']>=today.isoformat() for x in (data.get('trips') or {}).get('rows',[])): return kinds
+    if settings.get('timetable_enabled') is not True: return []
     live=[x for x in data.get('timetables',[]) if not x['end'] or x['end']>=today.isoformat()]
-    return [k for k in ('school','public') if settings.get('holiday_'+k) is True and any(x['pause_'+k] for x in live)]
+    return [k for k in kinds if any(x['pause_'+k] for x in live)]
 
 
 def learn_free(free,region,kind,entries):

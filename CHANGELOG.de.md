@@ -2,6 +2,34 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.7
+
+Reisen wissen jetzt, wann ihr losfahren solltet, und denken bei Urlaub, Essensplan und Vorräten mit. Die englische App hat eine einheitliche Großschreibung bekommen.
+
+### Neu
+
+- **Reisen & Packlisten:** Check-in, Check-out und der Kontakt des Anbieters (Name, Telefon, E-Mail, Adresse, Buchung) stehen direkt auf der Reiseseite.
+- **Reisen & Packlisten:** Alltagshub rechnet aus, wann ihr losfahren solltet. Er zählt von eurer Ankunft zurück, mit dem Verkehr zu dieser Stunde, Pausen und mehr Puffer rund um Ferien und Feiertage. Für die Rückfahrt sagt er, wann ihr zu Hause seid. Dafür braucht es die kostenlose Integration Waze Travel Time in Home Assistant. Ein Admin richtet sie von der Reiseseite aus ein.
+- **Reisen & Packlisten:** Wer auf Reisen ist, gilt für die Zeit als verreist: keine Aufgaben, kein Essen, kein Homeoffice. Ändert sich die Reise, ändert sich das mit.
+- **Reisen & Packlisten:** Die Reiseseite zeigt Essen, das für Tage ohne euch geplant ist, und Vorräte, die vor eurer Rückkehr ablaufen. Ein Tipp streicht das Essen oder setzt den Vorrat auf eure Liste.
+- **Reisen & Packlisten:** Ist jemand als verreist eingetragen, aber es gibt keine Reise? Alltagshub schlägt eine mit diesen Tagen und Personen vor. **Reise planen** steht auch direkt neben dem Eintrag unter Homeoffice & Urlaub.
+
+### Verbessert
+
+- **Reisen & Packlisten:** Etwas zur Liste hinzufügen öffnet jetzt ein Fenster, das fragt: Was, für wen und wie viele? Mehrere Dinge gehen direkt nacheinander.
+- **Reisen & Packlisten:** Waze steht jetzt neben Google Maps und Apple Karten.
+- **Englisch:** Überschriften, Knöpfe und Menüs sind überall gleich groß geschrieben (Title Case), Erklärungen und Fragen sind normale Sätze. README und Anleitung folgen derselben Regel.
+
+### Behoben
+
+- **Reisen & Packlisten:** Der Hinweis auf fehlende Kartenbilder geht nicht mehr verloren, wenn sich die Seite in dem Moment aktualisiert.
+- **Schule & Uni:** Pausen zwischen den Stunden heißen in den anderen Sprachen nicht mehr Ferien.
+
+### Technisches
+
+- Eine neue Regel zur Groß- und Kleinschreibung in den Designregeln, mit einem Test für Code, README und Anleitung.
+- Neue Tests für die Abfahrtszeit, die Abwesenheiten und die Vorschläge, auch in Home Assistant.
+
 ## 0.92.0-beta.6
 
 Reisen zeigen jetzt, wo es genau hingeht: mit Adresse, Karte und Route in deiner Karten-App.

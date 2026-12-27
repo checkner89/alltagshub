@@ -1,7 +1,7 @@
-import {navIconSvg,displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.6';
-import {calendarLocalDate} from './calendar-ui.js?v=0.92.0-beta.6';
-import {eventClock} from './wall-calendar.js?v=0.92.0-beta.6';
-import {schoolTomorrow} from './timetable-card.js?v=0.92.0-beta.6';
+import {navIconSvg,displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.7';
+import {calendarLocalDate} from './calendar-ui.js?v=0.92.0-beta.7';
+import {eventClock} from './wall-calendar.js?v=0.92.0-beta.7';
+import {schoolTomorrow} from './timetable-card.js?v=0.92.0-beta.7';
 // Tomorrow at a glance: appointments, dinner, what is missing, what has to be used up and who has
 // what to do. Everything but the appointments comes from the server's household rules. Appointments
 // are read with the rights of this account and only decide here whether the evening needs a quick
@@ -55,12 +55,12 @@ const amount=(x,t)=>[x.quantity,x.unit==='piece'?t('Stk.','pcs'):x.unit==='pack'
 /** The card. `wall` leaves out headings and buttons that the wall display brings itself or must not offer. */
 export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=false,discreet=false,people=null,hide=null,redraw=()=>drawSoon(p)}={}){
  const s=record(p),day=nextDay(p.data.today),key=JSON.stringify([day,p.data.revision,calendars,s.skip]);
- const box=el(p,'section',null,'tomorrow-card'+(wall?' is-wall':''));box.dataset.tomorrow='';box.setAttribute('aria-label',t('Morgen im Blick','Tomorrow at a glance'));
+ const box=el(p,'section',null,'tomorrow-card'+(wall?' is-wall':''));box.dataset.tomorrow='';box.setAttribute('aria-label',t('Morgen im Blick','Tomorrow at a Glance'));
  if(s.key!==key||Date.now()-s.at>TTL)queueMicrotask(()=>{if(states.get(p)===s&&tomorrowAllowed(p))load(p,s,key,{calendars,extra,redraw})});
  if(!wall){
   const head=el(p,'div',null,'tomorrow-head'),icon=el(p,'span',null,'workspace-icon'),copy=el(p,'div');icon.append(navIconSvg(p.ownerDocument,'week'));
-  copy.append(el(p,'h3',t('Morgen im Blick','Tomorrow at a glance')),el(p,'small',weekday(p,day)));head.append(icon,copy);box.append(head);
-  if(hide){const more=el(p,'details',null,'row-more'),name=t('Mehr zu Morgen im Blick','More about tomorrow at a glance'),sum=el(p,'summary'),list=el(p,'div',null,'row-more-list'),off=button(p,t('Ausblenden','Hide'),hide);sum.setAttribute('aria-label',name);sum.title=name;off.dataset.tomorrowHide='';off.dataset.menuIcon='hide';list.append(off);more.append(sum,list);head.append(more)}
+  copy.append(el(p,'h3',t('Morgen im Blick','Tomorrow at a Glance')),el(p,'small',weekday(p,day)));head.append(icon,copy);box.append(head);
+  if(hide){const more=el(p,'details',null,'row-more'),name=t('Mehr zu Morgen im Blick','More About Tomorrow at a Glance'),sum=el(p,'summary'),list=el(p,'div',null,'row-more-list'),off=button(p,t('Ausblenden','Hide'),hide);sum.setAttribute('aria-label',name);sum.title=name;off.dataset.tomorrowHide='';off.dataset.menuIcon='hide';list.append(off);more.append(sum,list);head.append(more)}
  }
  const v=s.data?.date===day?s.data:null;
  if(!v){box.append(el(p,'p',s.error?t('Gerade nicht verfügbar.','Not available right now.'):t('Lädt …','Loading …'),'tomorrow-empty'));return box}
@@ -83,15 +83,15 @@ export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=fals
   if(dish){
    const n=line(dish.title,minutes(dish.minutes),'is-idea');n.dataset.tomorrowIdea=dish.recipe_id;n.firstChild.append(' ',el(p,'em',t('Vorschlag','Suggestion')));body.append(n);
    if(dish.quick)body.append(el(p,'small',t('Abends steht etwas an, darum geht es schnell.','Something is on in the evening, so this one is quick.')));
-   if(v.more&&!readOnly){const other=button(p,t('Anderer Vorschlag','Another suggestion'),()=>{s.skip=[...s.skip,dish.recipe_id].slice(-50);s.message='';redraw()},'tomorrow-other');other.disabled=!!s.pending||p.busy;body.append(other)}
+   if(v.more&&!readOnly){const other=button(p,t('Anderer Vorschlag','Another Suggestion'),()=>{s.skip=[...s.skip,dish.recipe_id].slice(-50);s.message='';redraw()},'tomorrow-other');other.disabled=!!s.pending||p.busy;body.append(other)}
   }
  }else if(!v.vacation&&s.skip.length&&!readOnly){
-  const again=button(p,t('Vorschläge von vorn','Start suggestions again'),()=>{s.skip=[];redraw()},'tomorrow-other');row('meals',t('Essen','Meals'),line(t('Keine weiteren Vorschläge','No more suggestions')),again);
+  const again=button(p,t('Vorschläge von vorn','Start Suggestions Again'),()=>{s.skip=[];redraw()},'tomorrow-other');row('meals',t('Essen','Meals'),line(t('Keine weiteren Vorschläge','No more suggestions')),again);
  }
  const names=rows=>rows.map(x=>x.name).join(', '),open=v.missing.filter(x=>!x.on_list),listed=v.missing.filter(x=>x.on_list);
- if(v.missing.length)row('missing',t('Fehlt noch','Still missing'),...(open.length?[chips(open)]:[]),...(listed.length?[line(names(listed),t('Schon auf der Liste','Already on the list'))]:[]));
+ if(v.missing.length)row('missing',t('Fehlt noch','Still Missing'),...(open.length?[chips(open)]:[]),...(listed.length?[line(names(listed),t('Schon auf der Liste','Already on the list'))]:[]));
  const used=v.expiring.filter(x=>x.used),left=v.expiring.filter(x=>!x.used);
- if(v.expiring.length)row('expiring',t('Bald aufbrauchen','Use soon'),...(used.length?[line(names(used),t('Kommt morgen auf den Tisch','On the table tomorrow'))]:[]),...left.map(x=>line(x.name,displayDate(x.expiry))));
+ if(v.expiring.length)row('expiring',t('Bald aufbrauchen','Use Soon'),...(used.length?[line(names(used),t('Kommt morgen auf den Tisch','On the table tomorrow'))]:[]),...left.map(x=>line(x.name,displayDate(x.expiry))));
  const mine=v.tasks.filter(r=>!people||!r.person||people.includes(r.person));
  if(mine.length){
   const groups=new Map();for(const r of mine){const k=r.person||'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
@@ -102,7 +102,7 @@ export function tomorrowCard(p,t,{calendars=[],extra={},wall=false,readOnly=fals
  const actions=p.data.access.actions||[],prefs=p.data.preferences||{};
  const plan=!!dish&&actions.includes('meal_add'),shop=open.length>0&&prefs.shopping_enabled!==false&&actions.includes('shopping_add');
  if(!readOnly&&(plan||shop)){
-  const label=plan&&shop?t('Alles übernehmen','Plan it all'):plan?t('Gericht einplanen','Plan this dish'):t('Auf die Einkaufsliste','Add to shopping list');
+  const label=plan&&shop?t('Alles übernehmen','Plan It All'):plan?t('Gericht einplanen','Plan This Dish'):t('Auf die Einkaufsliste','Add to Shopping List');
   const go=button(p,label,async()=>{
    if(p.busy||s.pending||!tomorrowAllowed(p))return;p.busy=true;p.error='';redraw();
    try{

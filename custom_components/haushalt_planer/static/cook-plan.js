@@ -13,7 +13,7 @@ export function startTimes(ready,now,dishes){
  return {rows,late:rows.length>0&&rows[0].in<0};
 }
 const houseNow=p=>{const parts=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZone:p.hass?.config?.time_zone||undefined}).formatToParts(new Date()),get=k=>Number(parts.find(x=>x.type===k).value);return {minute:get('hour')*60+get('minute'),second:get('second')}};
-export const cookPlanButton=(p,tr)=>`<button data-action="recipe-plan-cooking">${tr('Alles gleichzeitig fertig','Everything ready together')}</button>`;
+export const cookPlanButton=(p,tr)=>`<button data-action="recipe-plan-cooking">${tr('Alles gleichzeitig fertig','Everything Ready Together')}</button>`;
 
 export function cookPlan(p,t,meals){
  if(p.activeDialog||p.busy||p.demoActive||!p.isConnected)return Promise.resolve(false);
@@ -24,11 +24,11 @@ export function cookPlan(p,t,meals){
   for(const type of ['click','input','change','keydown'])dialog.addEventListener(type,e=>e.stopPropagation());
   dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false)});dialog.addEventListener('close',()=>finish(false));
   const dishes=meals.slice(0,LIMIT).map(x=>({title:String(x.title||''),recipe:x.recipe_id||'',minutes:0}));
-  const head=el(p,'h2',t('Alles gleichzeitig fertig','Everything ready together'));head.id='cook-plan-title';
+  const head=el(p,'h2',t('Alles gleichzeitig fertig','Everything Ready Together'));head.id='cook-plan-title';
   const ready=el(p,'input');ready.type='time';ready.required=true;const when=el(p,'label',t('Essen um','Eat at'),'cook-plan-time');when.append(ready);
   const list=el(p,'div',null,'cook-plan-dishes'),out=el(p,'div',null,'cook-plan-result'),status=el(p,'p','','cook-plan-status');out.setAttribute('role','status');status.setAttribute('role','alert');status.hidden=true;
-  const add=button(p,t('Weiteres Gericht','Another dish'),()=>{dishes.push({title:'',recipe:'',minutes:0});rows();list.querySelector('.cook-plan-dish:last-child input')?.focus()});
-  const tell=button(p,t('Erinnere mich','Remind me'),send,'active'),actions=el(p,'div',null,'dialog-actions');actions.append(button(p,t('Schließen','Close'),()=>finish(false)));
+  const add=button(p,t('Weiteres Gericht','Another Dish'),()=>{dishes.push({title:'',recipe:'',minutes:0});rows();list.querySelector('.cook-plan-dish:last-child input')?.focus()});
+  const tell=button(p,t('Erinnere mich','Remind Me'),send,'active'),actions=el(p,'div',null,'dialog-actions');actions.append(button(p,t('Schließen','Close'),()=>finish(false)));
   const may=p.data?.access?.actions?p.accessAllowed?.('timer_plan')!==false:true;if(may)actions.append(tell);
   const suggest=()=>{if(!touched)ready.value=clock(earliest(houseNow(p).minute,dishes))};
   function draw(){
@@ -36,7 +36,7 @@ export function cookPlan(p,t,meals){
    if(plan.rows.length){
     out.append(el(p,'h3',t('So geht es auf','This is the order')));const ol=el(p,'ol');
     for(const x of plan.rows){const li=el(p,'li'),b=el(p,'b',x.at),name=el(p,'span',x.title);b.dataset.noI18n='';name.dataset.noI18n='';li.append(b,name);if(x.in<=0)li.append(el(p,'small',t('jetzt anfangen','start now')));ol.append(li)}out.append(ol);
-    if(plan.late){const first=clock(earliest(now.minute,dishes)),box=el(p,'div',null,'cook-plan-late');const text=el(p,'p');text.append(el(p,'span',t('Das wird knapp. Frühestens fertig um','That is too soon. Ready at the earliest at')),' ',el(p,'b',first));box.append(text,button(p,t('Uhrzeit übernehmen','Use this time'),()=>{ready.value=first;touched=true;draw()}));out.append(box)}
+    if(plan.late){const first=clock(earliest(now.minute,dishes)),box=el(p,'div',null,'cook-plan-late');const text=el(p,'p');text.append(el(p,'span',t('Das wird knapp. Frühestens fertig um','That is too soon. Ready at the earliest at')),' ',el(p,'b',first));box.append(text,button(p,t('Uhrzeit übernehmen','Use This Time'),()=>{ready.value=first;touched=true;draw()}));out.append(box)}
    }else out.append(el(p,'p',t('Trag ein, wie viele Minuten jedes Gericht braucht.','Enter how many minutes each dish takes.')));
    tell.disabled=busy||!plan.rows.some(x=>x.in>0);return plan;
   }

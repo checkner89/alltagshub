@@ -1,9 +1,9 @@
 // Where the trip goes: a small map, the way there in the map app of your choice, and looking up an address.
 // The pictures come through Home Assistant itself (its own map service since 2026.12), so no device asks a map service.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
-import {label,own} from './flat-cards.js?v=0.92.0-beta.6';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.6';
-import {distance,distanceUnit} from './units.js?v=0.92.0-beta.6';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
+import {label,own} from './flat-cards.js?v=0.92.0-beta.7';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.7';
+import {distance,distanceUnit} from './units.js?v=0.92.0-beta.7';
 
 const SIZE=256,MIN=3,MAX=18,START=15;
 const PIN='<svg viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1Z"/><circle cx="16" cy="15.5" r="5.6"/></svg>';
@@ -56,11 +56,11 @@ export function mapView(p,t,geo,name,view){
   for(const [id,i] of old)if(!keep.has(id))i.remove();pin.style.transform='translate('+Math.round(w/2-view.x)+'px,'+Math.round(h/2-view.y)+'px)';minus.disabled=z<=MIN;plus.disabled=z>=MAX;
  };
  const zoom=by=>{const z=Math.min(MAX,Math.max(MIN,view.zoom+by)),f=2**(z-view.zoom);view.zoom=z;view.x*=f;view.y*=f;ticket(p).then(paint)};
- const tools=el(p,'div',null,'trip-zoom'),plus=button(p,'+',()=>zoom(1)),minus=button(p,'−',()=>zoom(-1)),credit=el(p,'a','© OpenStreetMap','trip-credit');label(plus,t('Näher heran','Zoom in'));label(minus,t('Weiter weg','Zoom out'));tools.append(plus,minus);
+ const tools=el(p,'div',null,'trip-zoom'),plus=button(p,'+',()=>zoom(1)),minus=button(p,'−',()=>zoom(-1)),credit=el(p,'a','© OpenStreetMap','trip-credit');label(plus,t('Näher heran','Zoom In'));label(minus,t('Weiter weg','Zoom Out'));tools.append(plus,minus);
  credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noopener noreferrer';box.append(tools,credit);
  // A finger scrolls the page as everywhere else. With a mouse the picture can be moved.
  let from=null;layer.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button)return;from=[e.clientX+view.x,e.clientY+view.y];layer.setPointerCapture?.(e.pointerId)});
  layer.addEventListener('pointermove',e=>{if(!from)return;view.x=from[0]-e.clientX;view.y=from[1]-e.clientY;paint(pass.token)});for(const type of ['pointerup','pointercancel'])layer.addEventListener(type,()=>{from=null});
  if(pass.none){none();if(Date.now()-pass.at>6e4)ticket(p).then(x=>{if(x)p.render()})}
- const Watch=p.ownerDocument.defaultView.ResizeObserver,seen=new Watch(()=>{if(!pass.none)ticket(p).then(x=>x?paint(x):none())});seen.observe(box);return box;
+ const Watch=p.ownerDocument.defaultView.ResizeObserver,seen=new Watch(()=>{if(pass.none)none();else ticket(p).then(x=>x?paint(x):none())});seen.observe(box);return box;
 }

@@ -1,5 +1,5 @@
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.6';
-import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.92.0-beta.6';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.7';
+import {encryptPrivateBackup,decryptPrivateBackup} from './private-backup-ui.js?v=0.92.0-beta.7';
 
 function node(parent,tag,value,cls){
  const el=parent.ownerDocument.createElement(tag);
@@ -44,7 +44,7 @@ function download(doc,x){
 function openPanel(p,t,family){
  if(p.activeDialog||p.busy||!p.isConnected||p.demoActive||p.accessGate)return;
  const root=p.shadowRoot,dialog=node(root,'dialog',null,'hp-dialog'),scope=p.platformClient.requestScope();
- const heading=bar(dialog),title=node(heading,'h2',family?t('Familienkreise','Family circles'):t('Aufgaben planen','Plan tasks'));
+ const heading=bar(dialog),title=node(heading,'h2',family?t('Familienkreise','Family Circles'):t('Aufgaben planen','Plan Tasks'));
  title.id='hp-title';dialog.setAttribute('aria-labelledby',title.id);
  const status=node(dialog,'p',null,'hp-status');status.setAttribute('role','status');
  const body=node(dialog,'div',null,'hp-body');
@@ -94,7 +94,7 @@ function openPanel(p,t,family){
    if(active())await planning(next);
   };
   if(filter==='inbox'){
-   const form=bar(body),name=field(form,t('Neue Aufgabe','New task')),minutes=field(form,t('Minuten','Minutes'),'number','15'),due=field(form,t('Fällig','Due'),'date',data.today);
+   const form=bar(body),name=field(form,t('Neue Aufgabe','New Task')),minutes=field(form,t('Minuten','Minutes'),'number','15'),due=field(form,t('Fällig','Due'),'date',data.today);
    minutes.min=1;minutes.max=480;name.maxLength=100;due.min=data.today;
    button(form,t('Ablegen','Add'),()=>save('inbox',{name:name.value,minutes:Number(minutes.value),date:due.value}),true);
    node(body,'small',t('Unzugeteilte Aufgaben. Neue Einträge sind für die laufende Woche bestimmt.','Unassigned tasks. Add items for this week.'));
@@ -114,8 +114,8 @@ function openPanel(p,t,family){
     const group=section(body,b.name+' · '+b.items.length);
     for(const entry of b.items)node(group,'p',entry.name+' · '+entry.minutes+' min');
     const due=field(group,t('Datum dieser Woche','Date this week'),'date',data.today);
-    button(group,t('Paket verwenden','Apply bundle'),()=>save('use_bundle',{bundle:b.id,date:due.value},'inbox'),true);
-    if(p.hass.user.is_admin&&(!p.data.protected||p.data.settings_unlocked))button(group,t('Paket löschen','Delete bundle'),()=>{if(confirm(t('Vorlage löschen?','Delete template?')))return save('remove_bundle',{bundle:b.id})});
+    button(group,t('Paket verwenden','Apply Bundle'),()=>save('use_bundle',{bundle:b.id,date:due.value},'inbox'),true);
+    if(p.hass.user.is_admin&&(!p.data.protected||p.data.settings_unlocked))button(group,t('Paket löschen','Delete Bundle'),()=>{if(confirm(t('Vorlage löschen?','Delete template?')))return save('remove_bundle',{bundle:b.id})});
    }
    return;
   }
@@ -131,7 +131,7 @@ function openPanel(p,t,family){
    const target=node(body,'div');
    node(body,'small',t('Du verknüpfst einzelne Einträge. Nur der Status wird auf Anforderung abgeglichen. Der Import übernimmt den Titel in den gemeinsamen Eingang.','Link individual entries. Only status is synced on demand. Import copies the title into the shared inbox.'));
    list.onchange=()=>target.replaceChildren();
-   button(body,t('Liste laden','Load list'),async()=>{
+   button(body,t('Liste laden','Load List'),async()=>{
     const entity=list.value,r=await work('remote',{entity});if(!active())return;
     target.replaceChildren();
     if(!r.items.length)node(target,'p',t('Keine Einträge mit eindeutiger ID.','No items with a unique ID.'));
@@ -143,14 +143,14 @@ function openPanel(p,t,family){
       const local=data.rows.find(x=>x.id===link.id);
       node(group,'p',local?local.name+' · '+(local.done?t('Erledigt','Done'):t('Offen','Open')):t('Außerhalb der aktuellen Woche','Outside current week'));
       if(r.writable)button(group,t('Abgleichen','Sync'),()=>save('sync',values),true);
-      else button(group,t('Status übernehmen','Use external status'),()=>save('pull',values),true);
+      else button(group,t('Status übernehmen','Use External Status'),()=>save('pull',values),true);
       button(group,t('Verknüpfung lösen','Unlink'),()=>save('unlink',values));
      }else{
-      if(!item.done)button(group,t('In den Eingang importieren','Import into inbox'),()=>save('import',values,'inbox'));
+      if(!item.done)button(group,t('In den Eingang importieren','Import into Inbox'),()=>save('import',values,'inbox'));
       if(data.rows.length){
        const local=select(group,t('Verknüpfen mit','Pair with'),data.rows.map(x=>[x.id,x.name+' · '+date(x.date)]));
-       button(group,t('Status übernehmen','Use external status'),()=>save('pull',{...values,id:local.value}));
-       if(r.writable)button(group,t('Status an HA senden','Send status to HA'),()=>save('push',{...values,id:local.value}));
+       button(group,t('Status übernehmen','Use External Status'),()=>save('pull',{...values,id:local.value}));
+       if(r.writable)button(group,t('Status an HA senden','Send Status to HA'),()=>save('push',{...values,id:local.value}));
       }
      }
     }
@@ -172,10 +172,10 @@ function openPanel(p,t,family){
     button(assign,t('Zuteilen','Assign'),()=>save('assign',{...ids(),person:who.value}));
    }
    const bundle=pair(),name=field(bundle,t('Paketname','Bundle name'));
-   button(bundle,t('Als Paket sichern','Save bundle'),()=>save('bundle',{...ids(),name:name.value},'bundles'));
+   button(bundle,t('Als Paket sichern','Save Bundle'),()=>save('bundle',{...ids(),name:name.value},'bundles'));
   }else{
    button(actions,t('Freigeben','Approve'),()=>save('approve',ids()),true);
-   button(actions,t('Zurückgeben','Send back'),()=>save('return',ids()));
+   button(actions,t('Zurückgeben','Send Back'),()=>save('return',ids()));
   }
   node(body,'small',t('Wähle bis zu 40 Aufgaben aus. Ein Paket speichert die Auswahl als Vorlage für später.','Select up to 40 tasks. A bundle saves your selection as a reusable template.'));
   const reasons={manual:t('Manuell zugeteilt','Manually assigned'),fair:t('Auslastung und verfügbare Tage','Workload and available days'),rotation:t('Rotation','Rotation'),fixed:t('Feste Person','Fixed assignee'),substitute:t('Vertretung','Substitute'),unassigned:t('Ohne Zuteilung','Unassigned')};
@@ -186,7 +186,7 @@ function openPanel(p,t,family){
    if(!check.disabled)boxes.push(check);
    check.onchange=()=>check.checked?picked.add(x.id):picked.delete(x.id);
    node(el,'small',[date(x.date),x.slot?.join('–')||x.window?.join('–'),x.minutes+' min',x.person?x.person_name:t('Eingang','Inbox'),x.review_returned&&t('Zurückgegeben','Returned'),x.slot_unavailable&&t('Kein freies Zeitfenster bestätigt','No free time confirmed')].filter(Boolean).join(' · '));
-   const extra=section(el,t('Zuteilung und Anhänge','Assignment and files')+' ('+x.files.length+')');
+   const extra=section(el,t('Zuteilung und Anhänge','Assignment and Files')+' ('+x.files.length+')');
    node(extra,'p',reasons[x.reason]||x.reason);
    const a=x.allocation_info;
    if(a?.home&&!x.manual)node(extra,'p',t('Im Homeoffice, deshalb zuerst hier','Working from home, so it comes here first'));
@@ -240,14 +240,14 @@ function openPanel(p,t,family){
    node(body,'small',t('Zugriff bis ','Access until ')+new Date(c.until).toLocaleString(t('de-DE','en-GB')));
   }
   const header=bar(body);
-  button(header,t('Alle Kreise','All circles'),circles);
+  button(header,t('Alle Kreise','All Circles'),circles);
   node(header,'h3',c.name);
   button(header,t('Aktualisieren','Refresh'),async()=>show(await circle('open',base),tab));
   if(c.permission==='child'){
    const w=c.wall;
    if(!w.wake){node(body,'p',t('Deine Aufstehzeit ist noch nicht eingestellt.','Your wake-up time has not been set.'));return}
    if(body.requestFullscreen&&p.ownerDocument.fullscreenEnabled){
-    button(header,t('Vollbild','Full screen'),async()=>{
+    button(header,t('Vollbild','Full Screen'),async()=>{
      if(p.ownerDocument.fullscreenElement)await p.ownerDocument.exitFullscreen();
      else await body.requestFullscreen();
     });
@@ -268,7 +268,7 @@ function openPanel(p,t,family){
    };
    tick();timer=setInterval(tick,1000);
    for(const part of ['morning','evening']){
-    node(body,'h3',part==='morning'?t('Mein Morgen','My morning'):t('Mein Abend','My evening'));
+    node(body,'h3',part==='morning'?t('Mein Morgen','My Morning'):t('Mein Abend','My Evening'));
     if(p.data.child_progress&&w[part].length&&c.checked.date===c.today&&w[part].every((_,i)=>c.checked[part]?.includes(i))){
      node(body,'strong',part==='morning'?t('✓ Morgenroutine geschafft!','✓ Morning routine complete!'):t('✓ Abendroutine geschafft!','✓ Evening routine complete!'));
     }
@@ -294,13 +294,13 @@ function openPanel(p,t,family){
     const row=node(body,'article');node(row,'strong',m.sender+' · '+new Date(m.at).toLocaleString(t('de-DE','en-GB')));
     node(row,'p',m.body);
     if(m.mine)node(row,'small',m.receipts.length?t('Gelesen von ','Read by ')+m.receipts.map(x=>x.name+' ('+new Date(x.at).toLocaleString(t('de-DE','en-GB'))+')').join(', '):t('Noch keine Lesebestätigung','No read receipts yet'));
-    else if(!m.read)button(row,t('Als gelesen bestätigen','Confirm read'),()=>apply('ack',{item:m.id}));
+    else if(!m.read)button(row,t('Als gelesen bestätigen','Confirm Read'),()=>apply('ack',{item:m.id}));
     else node(row,'small',t('Gelesen','Read'));
     remove(row,m);
    }
   }else if(tab==='contacts'){
    if(member){
-    const form=section(body,t('Kontakt hinzufügen','Add contact'),!c.contacts.length);
+    const form=section(body,t('Kontakt hinzufügen','Add Contact'),!c.contacts.length);
     const name=field(form,t('Name','Name')),relation=field(form,t('Bezug, z. B. Schule','Relationship, e.g. school')),phone=field(form,t('Telefon','Phone'),'tel'),email=field(form,'E-Mail','email');
     button(form,t('Speichern','Save'),()=>apply('contact',{name:name.value,phone:phone.value,email:email.value,relation:relation.value}),true);
    }
@@ -321,10 +321,10 @@ function openPanel(p,t,family){
    }
   }else if(tab==='files'&&member){
    node(body,'p',t('Nur für Mitglieder. Wähle einen neutralen sichtbaren Titel. Der Inhalt wird hier verschlüsselt. Ohne das Passwort gibt es keine Wiederherstellung.','Members only. Choose a neutral visible label. This browser encrypts the file. The password cannot be recovered.'));
-   const form=section(body,t('Dokument schützen','Protect document'));
+   const form=section(body,t('Dokument schützen','Protect Document'));
    const name=field(form,t('Sichtbarer Titel','Visible title')),file=field(form,'PDF, JPG, PNG · 512 KiB','file');
    const pass=field(form,t('Passwort, mindestens 12 Zeichen','Password, at least 12 characters'),'password'),again=field(form,t('Passwort wiederholen','Repeat password'),'password');
-   button(form,t('Verschlüsseln und speichern','Encrypt and save'),async()=>{
+   button(form,t('Verschlüsseln und speichern','Encrypt and Save'),async()=>{
     if(pass.value!==again.value||pass.value.length<12)throw Error('Password');
     const doc=await encryptPrivateBackup({...await binaryFile(file.files[0]),circle:c.id},pass.value);
     pass.value='';again.value='';
@@ -332,7 +332,7 @@ function openPanel(p,t,family){
    },true);
    for(const x of c.files){
     const row=section(body,x.name),pw=field(row,t('Passwort','Password'),'password');
-    button(row,t('Entschlüsselt herunterladen','Download decrypted file'),async()=>{
+    button(row,t('Entschlüsselt herunterladen','Download Decrypted File'),async()=>{
      const result=await circle('download',{...base,item:x.id});
      if(!active())return;
      const doc=await decryptPrivateBackup(result.document,pw.value);pw.value='';
@@ -344,7 +344,7 @@ function openPanel(p,t,family){
   }else if(tab==='members'&&owner){
    node(body,'p',t('Gäste können bis zum Ablauf alle Kontakte, Nachrichten und Termine des Kreises sehen und Nachrichten bestätigen. Für begrenzte Inhalte einen eigenen Kreis anlegen.','Visitors see all contacts, messages and events in this circle until expiry and can acknowledge messages. Create a separate circle to share less.'));
    const add=node(body,'div');
-   button(add,t('HA-Konto auswählen','Select HA account'),async()=>{
+   button(add,t('HA-Konto auswählen','Select HA Account'),async()=>{
     const result=await circle('accounts',base);if(!active())return;
     add.replaceChildren();
     if(!result.accounts.length){node(add,'small',t('Kein weiteres Konto verfügbar.','No other accounts available.'));return}
@@ -355,23 +355,23 @@ function openPanel(p,t,family){
      const kind=select(detail,t('Zugriff','Access'),role==='child'?[['child',t('Kinderdisplay','Child display')]]:[['visitor',t('Besuch auf Zeit','Temporary visitor')],...(role==='guest'?[]:[['member',t('Mitglied','Member')]])]);
      const until=field(detail,t('Zugriff bis (Ortszeit dieses Geräts)','Access until (device local time)'),'datetime-local');
      kind.onchange=()=>{until.parentElement.hidden=kind.value!=='visitor'};kind.onchange();
-     button(detail,t('Freigeben','Grant access'),()=>apply('grant',{user:who.value,kind:kind.value,until:kind.value==='visitor'?new Date(until.value).toISOString():''}),true);
+     button(detail,t('Freigeben','Grant Access'),()=>apply('grant',{user:who.value,kind:kind.value,until:kind.value==='visitor'?new Date(until.value).toISOString():''}),true);
     };who.onchange();
    });
    for(const [id,g] of Object.entries(c.grants)){
     const row=node(body,'article');node(row,'strong',g.name);
     node(row,'small',g.until?new Date(g.until).toLocaleString(t('de-DE','en-GB')):g.kind==='child'?t('Kinderdisplay','Child display'):t('Mitglied','Member'));
     if(g.kind==='child'){
-     const wall=c.walls[id]||{},group=section(row,t('Kinderdisplay einrichten','Set up child display'));
+     const wall=c.walls[id]||{},group=section(row,t('Kinderdisplay einrichten','Set Up Child Display'));
      const wake=field(group,t('Aufstehen','Wake up'),'time',wall.wake||'07:00');
      const morning=field(group,t('Morgenroutine, ein Schritt je Zeile','Morning routine, one step per line'),'textarea',(wall.morning||[]).join('\n'));
      const evening=field(group,t('Abendroutine, ein Schritt je Zeile','Evening routine, one step per line'),'textarea',(wall.evening||[]).join('\n'));
      const lines=el=>el.value.split('\n').map(s=>s.trim()).filter(Boolean);
-     button(group,t('Display speichern','Save display'),()=>apply('wall',{user:id,wake:wake.value,morning:lines(morning),evening:lines(evening)}),true);
+     button(group,t('Display speichern','Save Display'),()=>apply('wall',{user:id,wake:wake.value,morning:lines(morning),evening:lines(evening)}),true);
     }
-    button(row,t('Zugriff entziehen','Revoke access'),()=>apply('revoke',{user:id}));
+    button(row,t('Zugriff entziehen','Revoke Access'),()=>apply('revoke',{user:id}));
    }
-   button(body,t('Kreis löschen','Delete circle'),()=>{if(confirm(t('Kreis mit allen Inhalten endgültig löschen?','Permanently delete this circle and its contents?')))return apply('delete',{confirm:'DELETE'})});
+   button(body,t('Kreis löschen','Delete Circle'),()=>{if(confirm(t('Kreis mit allen Inhalten endgültig löschen?','Permanently delete this circle and its contents?')))return apply('delete',{confirm:'DELETE'})});
   }
  }
  void run(family?circles:()=>planning());
@@ -389,7 +389,7 @@ export function installHouseholdPlanning(Panel,lang){
   if(!family&&(access.restricted||!['my-tasks','catalog','week'].includes(this.tab)))return out;
   node(root,'style',HOUSEHOLD_PLANNING_CSS);
   const entry=node(main,'div',null,'hp-entry');
-  const label=family?(access.role==='child'?t('Mein Kinderdisplay','My display'):t('Familienkreise','Family circles')):t('Aufgaben planen','Plan tasks');
+  const label=family?(access.role==='child'?t('Mein Kinderdisplay','My Display'):t('Familienkreise','Family Circles')):t('Aufgaben planen','Plan Tasks');
   const b=node(entry,'button',label,'hp-primary');b.type='button';b.dataset.householdPlan=family?'family':'tasks';b.dataset.menuIcon='people';
   b.onclick=e=>{e.stopPropagation();openPanel(this,t,family)};
   const anchor=main.querySelector(':scope > .pageintro')||main.querySelector(':scope > .organization-view > .pageintro')||main.querySelector(':scope > .page-header,:scope > .page-title,:scope > .workspace-title,:scope > h1,:scope > header,:scope > nav');
@@ -407,7 +407,7 @@ export function installHouseholdPlanning(Panel,lang){
    const rows=new Map([...(this.data.rows||[]),...(this.data.overdue||[]),...(this.data.calendar_rows||[])].map(x=>[x.id,x]));
    for(const toggle of main.querySelectorAll('[data-action="toggle"]')){
     const row=rows.get(toggle.dataset.id);if(!row)continue;
-    const label=[row.slot?.join('–'),row.review_pending&&t('Wartet auf Freigabe','Awaiting review'),row.review_returned&&t('Bitte nachbessern','Needs another look')].filter(Boolean).join(' · ');
+    const label=[row.slot?.join('–'),row.review_pending&&t('Wartet auf Freigabe','Awaiting Review'),row.review_returned&&t('Bitte nachbessern','Needs another look')].filter(Boolean).join(' · ');
     if(label){const note=node(toggle.parentNode,'small',label,'hp-task-state');toggle.after(note)}
     if(row.review_pending)toggle.disabled=true;
    }

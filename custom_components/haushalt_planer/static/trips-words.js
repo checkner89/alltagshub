@@ -1,9 +1,9 @@
 // Names for the suggested things to pack and for everything a trip can be. The server has the same words in trip_words.py.
-export const KINDS=[['beach','Strand & See','Beach & sea'],['city','Stadt','City'],['hike','Wandern & Natur','Hiking & nature'],['ski','Ski & Schnee','Skiing & snow'],['camping','Camping','Camping'],['visit','Besuch bei Freunden oder Familie','Visiting friends or family'],['business','Beruflich','Work'],['kids','Mit Kindern','With children'],['baby','Mit Baby','With a baby']];
+export const KINDS=[['beach','Strand & See','Beach & Sea'],['city','Stadt','City'],['hike','Wandern & Natur','Hiking & nature'],['ski','Ski & Schnee','Skiing & snow'],['camping','Camping','Camping'],['visit','Besuch bei Freunden oder Familie','Visiting friends or family'],['business','Beruflich','Work'],['kids','Mit Kindern','With children'],['baby','Mit Baby','With a baby']];
 export const TRANSPORT=[['','Noch offen','Not decided'],['car','Auto','Car'],['train','Bahn','Train'],['plane','Flugzeug','Plane'],['bike','Fahrrad','Bicycle']];
 export const WEATHER=[['warm','Warm','Warm'],['cold','Kalt','Cold'],['rain','Regen möglich','Rain possible']];
-export const GROUPS=[['docs','Papiere & Geld','Papers & money'],['clothes','Kleidung','Clothes'],['wash','Bad','Bathroom'],['health','Gesundheit','Health'],['tech','Technik','Tech'],['kids','Kinder','Children'],['pets','Haustier','Pet'],['fun','Freizeit','Leisure'],['gear','Ausrüstung','Gear'],['food','Unterwegs','On the way'],['other','Sonstiges','Other']];
-export const PHASES=[['before','Vorher erledigen','Do beforehand'],['pack','Einpacken','Pack'],['leave','Kurz vor der Abfahrt','Just before leaving'],['back','Nach der Rückkehr','After coming home']];
+export const GROUPS=[['docs','Papiere & Geld','Papers & Money'],['clothes','Kleidung','Clothes'],['wash','Bad','Bathroom'],['health','Gesundheit','Health'],['tech','Technik','Tech'],['kids','Kinder','Children'],['pets','Haustier','Pet'],['fun','Freizeit','Leisure'],['gear','Ausrüstung','Gear'],['food','Unterwegs','On the Way'],['other','Sonstiges','Other']];
+export const PHASES=[['before','Vorher erledigen','Do Beforehand'],['pack','Einpacken','Pack'],['leave','Kurz vor der Abfahrt','Just Before Leaving'],['back','Nach der Rückkehr','After Coming Home']];
 export const ITEMS={
  id_card:['Personalausweis','ID card'],
  health_card:['Krankenkassenkarte','Health insurance card'],
@@ -114,6 +114,36 @@ export const ITEMS={
  water_plants:['Blumen gießen','Water the plants'],
  heating_on:['Heizung wieder hochdrehen','Turn the heating up again'],
 };
+// Where each suggestion belongs: kind, step, and whether everybody needs an own one. The same as CATALOG in trips.py.
+export const HOME={};
+for(const [group,phase,each,keys] of [
+ ['docs','pack',true,'id_card health_card passport'],
+ ['docs','pack',false,'tickets booking cash car_papers pet_passport child_papers'],
+ ['clothes','pack',true,'underwear socks tops trousers sweater pyjamas shoes shorts sun_hat sunglasses swimwear rain_jacket warm_jacket hat_gloves thermals hiking_shoes business_outfit'],
+ ['wash','pack',true,'toothbrush wash_bag towel'],
+ ['wash','pack',false,'sunscreen insect_spray travel_detergent liquids_bag'],
+ ['health','pack',true,'medicine glasses'],
+ ['health','pack',false,'first_aid'],
+ ['tech','pack',true,'charger headphones'],
+ ['tech','pack',false,'powerbank adapter laptop car_charger camera'],
+ ['kids','pack',false,'cuddly_toy travel_games spare_clothes child_seat diapers wipes baby_food buggy travel_cot baby_monitor sand_toys'],
+ ['pets','pack',false,'pet_food pet_bowl leash pet_bed pet_bags'],
+ ['fun','pack',false,'book card_games'],
+ ['gear','pack',false,'beach_umbrella beach_bag hiking_map bike_lock repair_kit tent stove camping_dishes headlamp bags gift'],
+ ['gear','pack',true,'backpack helmet ski_gear ski_goggles ski_pass sleeping_bag sleeping_mat'],
+ ['food','pack',true,'water_bottle'],
+ ['food','pack',false,'snacks'],
+ ['docs','before',false,'check_papers vignette check_in'],
+ ['gear','before',false,'car_check'],
+ ['tech','before',false,'phone_abroad offline_maps charge_devices'],
+ ['other','before',false,'plants mail_stop neighbours'],
+ ['food','before',false,'empty_fridge'],
+ ['pets','before',false,'pet_care'],
+ ['other','leave',false,'windows lights stove_off taps unplug heating bins lock_doors keys'],
+ ['other','back',false,'unpack empty_mail water_plants heating_on'],
+ ['clothes','back',false,'wash_clothes'],
+ ['food','back',false,'restock']
+])for(const key of keys.split(' '))HOME[key]={group,phase,each};
 const found=(list,t,id)=>{const x=list.find(x=>x[0]===id);return x?t(x[1],x[2]):id};
 export const word=(t,list,id)=>found(list,t,id);
 export const itemName=(t,x)=>x.text||(ITEMS[x.key]?t(...ITEMS[x.key]):x.key);

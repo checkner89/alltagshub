@@ -4,24 +4,24 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {wallDictation} from './dictation.js?v=0.92.0-beta.6';
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.0-beta.6';
-import {canMove,movingBlock} from './moving-ui.js?v=0.92.0-beta.6';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.92.0-beta.6';
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.92.0-beta.6';
-import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.92.0-beta.6';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.92.0-beta.6';
-import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.92.0-beta.6';
-import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.92.0-beta.6';
-import {openWallEditor} from './wall-editor.js?v=0.92.0-beta.6';
-import {bindPointsReset} from './points-reset.js?v=0.92.0-beta.6';
-import {flatWall} from './flat-cards.js?v=0.92.0-beta.6';
-import {tripWall} from './trips-card.js?v=0.92.0-beta.6';
-import {leashLines,petWall} from './pets-card.js?v=0.92.0-beta.6';
-import {cardFits,drift,homePeople,moving,presenceKey,saverPlace,sensing} from './wall-presence.js?v=0.92.0-beta.6';
-import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.92.0-beta.6';
-import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.92.0-beta.6';
-import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.92.0-beta.6';
+import {wallDictation} from './dictation.js?v=0.92.0-beta.7';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.0-beta.7';
+import {canMove,movingBlock} from './moving-ui.js?v=0.92.0-beta.7';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.92.0-beta.7';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.92.0-beta.7';
+import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.92.0-beta.7';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.92.0-beta.7';
+import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.92.0-beta.7';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.92.0-beta.7';
+import {openWallEditor} from './wall-editor.js?v=0.92.0-beta.7';
+import {bindPointsReset} from './points-reset.js?v=0.92.0-beta.7';
+import {flatWall} from './flat-cards.js?v=0.92.0-beta.7';
+import {tripWall} from './trips-card.js?v=0.92.0-beta.7';
+import {leashLines,petWall} from './pets-card.js?v=0.92.0-beta.7';
+import {cardFits,drift,homePeople,moving,presenceKey,saverPlace,sensing} from './wall-presence.js?v=0.92.0-beta.7';
+import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.92.0-beta.7';
+import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.92.0-beta.7';
+import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.92.0-beta.7';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -173,7 +173,7 @@ function switchProfile(p,id){
 }
 function profileSwitch(p,t){
  const profiles=basePrefs(p).wall_profiles||[];if(!profiles.length||basePrefs(p).wall_profile_switch===false)return null;
- const pick=el(p,'select',null,'wall-display-pick'),now=activeProfile(p)?.id||'';pick.dataset.wallFocus='profile';pick.setAttribute('aria-label',t('Anzeige','Layout'));pick.title=t('Welche Anzeige dieses Display zeigt','Which layout this display shows');
+ const pick=el(p,'select',null,'wall-display-pick'),now=activeProfile(p)?.id||'';pick.dataset.wallFocus='profile';pick.setAttribute('aria-label',t('Anzeige','Layout'));pick.title=t('Welche Anzeige dieses Display zeigt','Which Layout This Display Shows');
  for(const x of [{id:'',name:t('Standard','Default')},...profiles]){const o=el(p,'option',x.name);o.value=x.id;o.selected=x.id===now;pick.append(o)}
  pick.addEventListener('change',e=>{e.stopPropagation();const id=pick.value;if(showsMore(p,id)){pick.value=now;requestExit(p,()=>switchProfile(p,id))}else switchProfile(p,id)});
  // A bare "Default" says nothing. The screen symbol and the caption tell it apart from the person next to it.
@@ -317,7 +317,7 @@ function personColumn(p,t,c,i=0){
  const head=el(p,'div',null,'wall-person-head');const avatar=el(p,'span',(c.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');
  col.dataset.wallPattern=String(i%6);paintAvatar(p,avatar,c);
  const open=c.rows.filter(r=>!r.done).length;
- const name=el(p,'div');name.append(el(p,'span',c.name,'wall-person-name'),el(p,'span',open?open+' '+t('offen','open'):t('Alles erledigt','All done'),'wall-person-count'));if(p.data.preferences?.homeoffice_enabled===true){const who=(p.data.people||[]).find(x=>x.id===c.id),off=timeOff(who,p.data.today,p.data.preferences.vacations);if(off||homeOn(who,p.data.today))name.lastChild.append(el(p,'span',' · '),el(p,'span',off==='away'?t('Verreist','Away'):off==='sick'?t('Krank','Ill'):off?t('Frei','Day off'):t('Homeoffice','Working from home')))}
+ const name=el(p,'div');name.append(el(p,'span',c.name,'wall-person-name'),el(p,'span',open?open+' '+t('offen','open'):t('Alles erledigt','All done'),'wall-person-count'));if(p.data.preferences?.homeoffice_enabled===true){const who=(p.data.people||[]).find(x=>x.id===c.id),off=timeOff(who,p.data.today,p.data.preferences.vacations);if(off||homeOn(who,p.data.today))name.lastChild.append(el(p,'span',' · '),el(p,'span',off==='away'?t('Verreist','Away'):off==='sick'?t('Krank','Ill'):off?t('Frei','Day off'):t('Homeoffice','Working from Home')))}
  head.append(avatar,name);col.append(head);
  const list=el(p,'div',null,'wall-tasks'),s=state(p),how=options(p).done_tasks,done=c.rows.filter(r=>r.done),all=how==='list'||(s.doneOpen||(s.doneOpen=new Set())).has(c.id);
  for(const r of c.rows)if(!r.done||all)list.append(taskButton(p,t,r));
@@ -401,7 +401,7 @@ function renderPin(p,t,root){
  const panel=el(p,'div',null,'wall-pin-panel');const heading=el(p,'div',s.pin===null?t('Sperre prüfen','Check lock'):t('PIN eingeben','Enter PIN'),'wall-pin-title');heading.id='wall-pin-heading';panel.append(heading);
  if(s.pin===null){
   const status=el(p,'p',s.pinStatusFailed?t('Sperrstatus nicht verfügbar. Der Wandmodus bleibt aktiv.','Lock status unavailable. Wall display stays active.'):t('Sperrstatus wird geprüft …','Checking lock status …'),'wall-pin-status');status.setAttribute('role','status');panel.append(status);
-  if(s.pinStatusFailed){const retry=button(p,t('Erneut versuchen','Try again'),()=>requestExit(p,s.pinThen),'wall-key');retry.dataset.wallPinRetry='true';retry.dataset.wallFocus='retry';panel.append(retry)}
+  if(s.pinStatusFailed){const retry=button(p,t('Erneut versuchen','Try Again'),()=>requestExit(p,s.pinThen),'wall-key');retry.dataset.wallPinRetry='true';retry.dataset.wallFocus='retry';panel.append(retry)}
   const cancel=button(p,t('Abbrechen','Cancel'),()=>{s.pinOpen=false;s.pinValue='';s.pinError='';s.focusAfter='exit';p.render()},'wall-key');cancel.dataset.wallFocus='cancel';panel.append(cancel);
   box.append(panel);root.append(box);return;
  }
@@ -420,7 +420,7 @@ function renderQuickAction(p,t,root,action){
  if(isProtected(action)){
   const result=s.actionResult,validResult=result?.id===action.id&&result.kind===action.kind&&result.scope===actionScope(p)&&Date.now()<s.actionExpires;
   if(validResult){
-   if(action.kind==='wifi_local'&&typeof result.qr==='string'&&result.qr.length<=250000&&/^[A-Za-z0-9+/]+={0,2}$/.test(result.qr)){const img=el(p,'img',null,'wall-qr-image');img.alt=t('Gäste-WLAN QR-Code','Guest Wi-Fi QR code');img.src='data:image/png;base64,'+result.qr;card.append(img)}
+   if(action.kind==='wifi_local'&&typeof result.qr==='string'&&result.qr.length<=250000&&/^[A-Za-z0-9+/]+={0,2}$/.test(result.qr)){const img=el(p,'img',null,'wall-qr-image');img.alt=t('Gäste-WLAN QR-Code','Guest Wi-Fi QR Code');img.src='data:image/png;base64,'+result.qr;card.append(img)}
    else if(action.kind==='private'&&typeof result.text==='string')card.append(el(p,'p',result.text,'wall-action-text'));
    card.append(el(p,'small',t('Inhalt wird nach 60 Sekunden ausgeblendet.','Content is hidden after 60 seconds.')))
   }else{
@@ -433,13 +433,13 @@ function renderQuickAction(p,t,root,action){
    if(s.actionError){const error=el(p,'small',s.actionError);error.setAttribute('role','alert');card.append(error)}
   }
  }
- else if(action.kind==='wifi'){const src=entityMedia(p,action.content,'image');if(src){const img=el(p,'img',null,'wall-qr-image');img.alt=t('Gäste-WLAN QR-Code','Guest Wi-Fi QR code');img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable'))),{once:true});card.append(img);img.src=src}else card.append(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable')))}
- else if(action.kind==='link'){const url=safeHttps(action.content);card.append(el(p,'p',url||t('Link nicht verfügbar','Link unavailable'),'wall-action-text'));if(url&&s.pin===false){card.append(button(p,t('Extern öffnen','Open externally'),()=>{p.ownerDocument.defaultView.open(url,'_blank','noopener,noreferrer')},'wall-action-button'))}else if(url)card.append(el(p,'small',t('Bei aktiver Kindersperre sind externe Links nur zur Ansicht verfügbar.','With child lock enabled, external links are view-only.')))}
+ else if(action.kind==='wifi'){const src=entityMedia(p,action.content,'image');if(src){const img=el(p,'img',null,'wall-qr-image');img.alt=t('Gäste-WLAN QR-Code','Guest Wi-Fi QR Code');img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable'))),{once:true});card.append(img);img.src=src}else card.append(el(p,'p',t('QR-Code nicht verfügbar','QR code unavailable')))}
+ else if(action.kind==='link'){const url=safeHttps(action.content);card.append(el(p,'p',url||t('Link nicht verfügbar','Link unavailable'),'wall-action-text'));if(url&&s.pin===false){card.append(button(p,t('Extern öffnen','Open Externally'),()=>{p.ownerDocument.defaultView.open(url,'_blank','noopener,noreferrer')},'wall-action-button'))}else if(url)card.append(el(p,'small',t('Bei aktiver Kindersperre sind externe Links nur zur Ansicht verfügbar.','With child lock enabled, external links are view-only.')))}
  else card.append(el(p,'p',action.content,'wall-action-text'));
  const close=button(p,t('Schließen','Close'),()=>{clearAction(s);s.focusAfter='action-'+action.id;p.render()},'wall-action-button');close.dataset.wallFocus='action-close';card.append(close);overlay.append(card);root.append(overlay)
 }
 function renderSaver(p,t,root,locale){
- const s=state(p),cfg=experience(p);const saver=el(p,'div',null,'wall-saver'+(s.dark?' is-dark':''));saver.tabIndex=0;saver.dataset.wallFocus='saver';saver.setAttribute('role','button');saver.setAttribute('aria-label',t('Bildschirmschoner beenden','Dismiss screensaver'));
+ const s=state(p),cfg=experience(p);const saver=el(p,'div',null,'wall-saver'+(s.dark?' is-dark':''));saver.tabIndex=0;saver.dataset.wallFocus='saver';saver.setAttribute('role','button');saver.setAttribute('aria-label',t('Bildschirmschoner beenden','Dismiss Screensaver'));
  saver.dataset.position=options(p).burn_in?saverPlace(cfg.position,Date.now(),s.saverAt||Date.now()):cfg.position;saver.dataset.fit=cfg.fit;saver.style.setProperty('--wall-media-size',Math.min(100,Math.max(40,Number(cfg.scale)||100))+'%');
  const fallback=()=>el(p,'div',t('Medien nicht verfügbar – zum Beenden tippen','Media unavailable – tap to dismiss'),'wall-saver-fallback');
  const appendMedia=(node,src)=>{node.classList.add('wall-saver-media');node.addEventListener('error',()=>{if(node.isConnected)node.replaceWith(fallback())},{once:true});saver.append(node);node.src=src};
@@ -452,7 +452,7 @@ function renderSaver(p,t,root,locale){
   else if(s.videoKey==='video:'+cfg.source&&s.videoUrl){const video=el(p,'video');video.muted=true;video.autoplay=true;video.loop=true;video.playsInline=true;video.preload='metadata';appendMedia(video,s.videoUrl)}
   else if(s.videoFailed||!cfg.source)saver.append(fallback());else saver.append(el(p,'div',t('Video wird geladen …','Loading video …'),'wall-saver-fallback'))
  }
- else if(cfg.mode==='website'&&!reducedWallMotion(p)){const url=safeHttps(cfg.source);if(url){const frame=el(p,'iframe');frame.title=t('Externe Anzeige','External display');frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';frame.tabIndex=-1;frame.className='wall-saver-media';frame.setAttribute('aria-hidden','true');saver.append(frame);frame.src=url;const hint=el(p,'small',t('Externe Anzeige · Falls sie leer bleibt, zum Beenden tippen','External display · If blank, tap to dismiss'),'wall-saver-web-hint');saver.append(hint)}else saver.append(fallback())}
+ else if(cfg.mode==='website'&&!reducedWallMotion(p)){const url=safeHttps(cfg.source);if(url){const frame=el(p,'iframe');frame.title=t('Externe Anzeige','External Display');frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';frame.tabIndex=-1;frame.className='wall-saver-media';frame.setAttribute('aria-hidden','true');saver.append(frame);frame.src=url;const hint=el(p,'small',t('Externe Anzeige · Falls sie leer bleibt, zum Beenden tippen','External display · If blank, tap to dismiss'),'wall-saver-web-hint');saver.append(hint)}else saver.append(fallback())}
  const info=el(p,'div',null,'wall-saver-info'),overlays=Array.isArray(cfg.overlays)?cfg.overlays:['clock','tasks'];
  if(!s.dark){
  if(overlays.includes('clock'))info.append(el(p,'span',clockText(locale),'wall-clock'),el(p,'span',dateText(locale),'wall-date'));
@@ -481,7 +481,7 @@ function renderIdentityLock(p,t,root,kind,locale){
  const login=button(p,t('Entsperren','Unlock'),()=>{const pin=input.value;input.value='';signIn(pin)},'wall-action-button');login.disabled=!!s.identityPending||kind==='kiosk'&&!s.identityPerson;if(needsPin)box.append(login);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();login.click()}});
  if(s.identityError){const error=el(p,'p',s.identityError);error.setAttribute('role','alert');box.append(error)}
- const exit=button(p,t('Wandmodus beenden','Leave wall display'),()=>requestExit(p),'wall-action-button');exit.dataset.wallFocus='exit';box.append(exit);panel.append(box);root.append(panel)
+ const exit=button(p,t('Wandmodus beenden','Leave Wall Display'),()=>requestExit(p),'wall-action-button');exit.dataset.wallFocus='exit';box.append(exit);panel.append(box);root.append(panel)
 }
 function refreshWarnings(p,t,root){
  if(!root)return;
@@ -519,7 +519,7 @@ function wallWidget(p,t,id){
  if(id==='calendar')return calendarIds(p).length?calendarCard(p,t,state(p)):null;
  if(id==='weather')return weatherCard(p,t);
  if(id==='tomorrow'){
-  const access=wallAccess(p),chosen=activeProfile(p)?.people,card=sideCard(p,t('Morgen im Blick','Tomorrow at a glance'),[],'');card.lastElementChild.remove();
+  const access=wallAccess(p),chosen=activeProfile(p)?.people,card=sideCard(p,t('Morgen im Blick','Tomorrow at a Glance'),[],'');card.lastElementChild.remove();
   // A display that asks who is there, or that hides details, only shows and never plans.
   card.append(tomorrowCard(p,t,{calendars:calendarIds(p),extra:wallRequest(p,state(p)),wall:true,readOnly:!!preview(p)||access.kiosk===true||access.privacy!=='off',discreet:access.privacy==='discreet',people:Array.isArray(chosen)?chosen:null,redraw:()=>redraw(p)}));
   return card;
@@ -592,13 +592,13 @@ function renderWall(p,t,locale){
  const lockKind=lockedKind(p,s);if(lockKind){s.events=null;s.eventsKey='';s.eventsPending=null;s.saver=false;clearAction(s)}
  const actions=lockKind?[]:experience(p).actions||[],activeAction=actions.find(a=>a.id===s.actionId);if(!activeAction)clearAction(s);
  sr.querySelector('.wall')?.remove();
- const room=!!p.wallRoom&&!lockKind,root=el(p,'div',null,'wall'+(room?' is-room':night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall display'));root.tabIndex=-1;decorateWall(p,root);clockSize(p,root);
+ const room=!!p.wallRoom&&!lockKind,root=el(p,'div',null,'wall'+(room?' is-room':night(p)?' is-night':''));root.setAttribute('role','region');root.setAttribute('aria-label',t('Wandmodus','Wall Display'));root.tabIndex=-1;decorateWall(p,root);clockSize(p,root);
  if(room){root.classList.remove('is-calendar');if(roomRecord(p).view?.eink)root.dataset.wallEink=root.dataset.wallMotion='true'}
  const top=el(p,'div',null,'wall-top');const when=wallWhen(p,locale,lockKind);
- const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave wall display'));exit.title=t('Wandmodus beenden','Leave wall display');exit.dataset.wallFocus='exit';
+ const exit=button(p,'',()=>requestExit(p),'wall-exit');exit.innerHTML=state(p).pin===false?EXIT:LOCK;exit.setAttribute('aria-label',t('Wandmodus beenden','Leave Wall Display'));exit.title=t('Wandmodus beenden','Leave Wall Display');exit.dataset.wallFocus='exit';
  const controls=el(p,'div',null,'wall-session');if(!room)top.append(when);
  if(!lockKind&&!room){const strip=seasonStrip(p),pick=profileSwitch(p,t);if(strip)top.append(strip);if(pick)controls.append(pick);const access=wallAccess(p);if(!preview(p)&&access.kiosk!==true&&access.privacy==='off'&&!s.saver){const say=wallDictation(p,t,{calendars:calendarIds(p),calendarName:id=>p.platformClient?.entityStates('calendar')?.[id]?.attributes?.friendly_name||id,request:(endpoint,payload)=>p.request(endpoint,payload),today:today(p),touched:()=>{s.lastInput=Date.now()}});if(say)controls.append(say)}}
- if(!lockKind&&wallAccess(p).privacy==='locked'){const b=button(p,t('Privat sperren','Lock privacy'),()=>{dropWallLeases(p,s);p.render()},'wall-action-button');b.dataset.wallFocus='privacy-lock';top.append(b)}if(!lockKind&&wallAccess(p).kiosk){const person=(p.data?.people||[]).find(x=>x.id===s.kioskLease?.person);const b=button(p,'',()=>{dropWallLeases(p,s,'kiosk');s.identityPerson='';s.identityError='';s.focusAfter=person?'identity-'+person.id:'exit';p.render()},'wall-action-button wall-profile-switch');const avatar=el(p,'span',(person?.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');if(person)paintAvatar(p,avatar,person);b.append(avatar,el(p,'span',person?.name||'','wall-profile-name'),el(p,'span',t('Wechseln','Switch'),'wall-profile-hint'));b.setAttribute('aria-label',t('Profil wechseln, aktiv: ','Switch profile, active: ')+(person?.name||''));b.dataset.wallFocus='kiosk-logout';controls.append(b)}if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{clearAction(s);s.actionId=action.id;s.focusAfter=isProtected(action)?'action-pin':'action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}controls.append(exit);top.append(controls);root.append(top);
+ if(!lockKind&&wallAccess(p).privacy==='locked'){const b=button(p,t('Privat sperren','Lock Privacy'),()=>{dropWallLeases(p,s);p.render()},'wall-action-button');b.dataset.wallFocus='privacy-lock';top.append(b)}if(!lockKind&&wallAccess(p).kiosk){const person=(p.data?.people||[]).find(x=>x.id===s.kioskLease?.person);const b=button(p,'',()=>{dropWallLeases(p,s,'kiosk');s.identityPerson='';s.identityError='';s.focusAfter=person?'identity-'+person.id:'exit';p.render()},'wall-action-button wall-profile-switch');const avatar=el(p,'span',(person?.name||'?').trim().charAt(0).toUpperCase(),'wall-avatar');if(person)paintAvatar(p,avatar,person);b.append(avatar,el(p,'span',person?.name||'','wall-profile-name'),el(p,'span',t('Wechseln','Switch'),'wall-profile-hint'));b.setAttribute('aria-label',t('Profil wechseln, aktiv: ','Switch profile, active: ')+(person?.name||''));b.dataset.wallFocus='kiosk-logout';controls.append(b)}if(actions.length){const shortcuts=el(p,'div',null,'wall-quick-actions');for(const action of actions){const b=button(p,action.title,()=>{clearAction(s);s.actionId=action.id;s.focusAfter=isProtected(action)?'action-pin':'action-close';s.lastInput=Date.now();p.render()},'wall-action-button');b.dataset.wallFocus='action-'+action.id;shortcuts.append(b)}top.append(shortcuts)}controls.append(exit);top.append(controls);root.append(top);
  const body=lockKind?el(p,'div',null,'wall-body'):wallBody(p,t,false,locale);
  if(lockKind){top.remove();renderIdentityLock(p,t,root,lockKind,locale)}else root.append(body);
  if(s.saver)renderSaver(p,t,root,locale);
@@ -627,7 +627,7 @@ function renderWall(p,t,locale){
  sr.append(root);refreshWarnings(p,t,root);if(!room&&!lockKind){s.presence=presenceKey(p,options(p));moveAlong(p)}
  if(!lockKind&&!room&&!root.classList.contains('is-calendar')){const open=s.moreOpen||(s.moreOpen=new Set());fitWall(p,t,root,{open,fixed:new Set(Object.keys(wallLayout(p).zones||{})),expand:id=>{open.add(id);s.lastInput=Date.now();s.focusAfter='exit';p.render()}})}
  // A column that scrolls but holds nothing to press is otherwise out of reach for the keyboard.
- for(const [selector,name] of [['.wall-main',t('Aufgaben','Tasks')],['.wall-side',t('Weitere Inhalte','More content')]]){const n=root.querySelector(selector);if(n&&n.scrollHeight>n.clientHeight+1&&!n.querySelector('button,a[href],input,select')){n.tabIndex=0;n.dataset.wallFocus=selector.slice(1);n.setAttribute('role','group');n.setAttribute('aria-label',name)}}
+ for(const [selector,name] of [['.wall-main',t('Aufgaben','Tasks')],['.wall-side',t('Weitere Inhalte','More Content')]]){const n=root.querySelector(selector);if(n&&n.scrollHeight>n.clientHeight+1&&!n.querySelector('button,a[href],input,select')){n.tabIndex=0;n.dataset.wallFocus=selector.slice(1);n.setAttribute('role','group');n.setAttribute('aria-label',name)}}
  const scope=s.pinOpen?root.querySelector('.wall-pin'):lockKind?root.querySelector('.wall-identity-lock'):s.saver?root.querySelector('.wall-saver'):activeAction?root.querySelector('.wall-action-overlay'):root;
  const focusKey=s.focusAfter||s.lastFocus;s.focusAfter=null;
  const candidates=[...(scope?.matches('[data-wall-focus]')?[scope]:[]),...(scope?.querySelectorAll('[data-wall-focus]')||[])].filter(n=>!n.disabled&&!n.closest('[inert]'));
@@ -733,7 +733,7 @@ function bindMemberAvatars(p,t){
   const active=()=>p.draft===draft&&wallScope(p)===scope&&card.isConnected&&draft.people.includes(person);
   input.addEventListener('input',e=>e.stopPropagation());
   input.addEventListener('change',async e=>{e.stopPropagation();const file=input.files?.[0];if(!file)return;input.disabled=true;remove.disabled=true;status.textContent=t('Bild wird verarbeitet …','Processing photo …');try{const encoded=await resizeAvatar(p,file);if(!active())return;person.avatar=encoded;p.render()}catch{if(active())status.textContent=t('Bild konnte nicht geladen werden. JPG, PNG oder WebP bis 10 MB wählen.','Could not load photo. Choose JPG, PNG or WebP up to 10 MB.')}finally{if(active()){input.disabled=false;remove.disabled=!person.avatar;input.value=''}}});
-  const remove=button(p,t('Profilbild entfernen','Remove profile photo'),()=>{if(!active())return;person.avatar='';p.render()},'danger');remove.disabled=!person.avatar;
+  const remove=button(p,t('Profilbild entfernen','Remove Profile Photo'),()=>{if(!active())return;person.avatar='';p.render()},'danger');remove.disabled=!person.avatar;
   label.append(input);row.append(label,remove,status);card.querySelector('.person-card-heading')?.after(row)
  }
 }
@@ -748,10 +748,10 @@ function quickActions(p,t,host,{config:read,save:store,profileId=''}){
   const textField=(title,current,onChange,placeholder='',multiline=false)=>{const label=el(p,'label',title,'settings-field'),input=el(p,multiline?'textarea':'input');if(!multiline)input.type='text';else input.rows=3;input.maxLength=multiline?2000:500;input.value=current||'';input.placeholder=placeholder;input.addEventListener('input',e=>{e.stopPropagation();onChange(input.value);changed()});input.addEventListener('change',e=>e.stopPropagation());label.append(input);body.append(label);return input};
   const entities=(domain,current,onChange)=>{const ids=Object.keys(p.hass?.states||{}).filter(x=>x.startsWith(domain+'.')).sort();if(current&&!ids.includes(current))ids.push(current);return select(t('Entität','Entity'),[['',t('Auswählen','Choose')],...ids.map(id=>[id,p.hass?.states?.[id]?.attributes?.friendly_name||id])],current,onChange)};
   body.append(el(p,'small',t('Bis zu acht Knöpfe oben am Display, zum Beispiel für Notfallnummern oder das Gäste-WLAN. Geschützte Notizen und erstellte WLAN-Codes öffnen sich nur mit PIN.','Up to eight buttons at the top of the display, for example for emergency numbers or the guest Wi-Fi. Protected notes and generated Wi-Fi codes open with a PIN only.')));
-  const add=button(p,t('Button hinzufügen','Add button'),()=>{if(config.actions.length>=8)return;config.actions.push({id:'action-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join(''),kind:'info',title:t('Information','Information'),content:''});changed();draw()});add.disabled=config.actions.length>=8;body.append(add);
+  const add=button(p,t('Button hinzufügen','Add Button'),()=>{if(config.actions.length>=8)return;config.actions.push({id:'action-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join(''),kind:'info',title:t('Information','Information'),content:''});changed();draw()});add.disabled=config.actions.length>=8;body.append(add);
   for(const action of config.actions){
    const item=el(p,'div',null,'wall-quick-editor'),title=textField(t('Button-Titel','Button title'),action.title,v=>action.title=v);title.maxLength=60;item.append(title.parentNode);
-   const kind=select(t('Art','Type'),[['info',t('Information','Information')],['contacts',t('Notfallkontakte','Emergency contacts')],['babysitter',t('Babysitter','Babysitter')],['link',t('Externer Link','External link')],['wifi',t('Gäste-WLAN QR-Code (HA-Bild)','Guest Wi-Fi QR code (HA image)')],['wifi_local',t('Gäste-WLAN QR-Code erstellen','Generate guest Wi-Fi QR code')],['private',t('Geschützte Notiz','Protected note')]],action.kind,v=>{action.kind=v;action.content='';changed();draw()});item.append(kind.parentNode);
+   const kind=select(t('Art','Type'),[['info',t('Information','Information')],['contacts',t('Notfallkontakte','Emergency Contacts')],['babysitter',t('Babysitter','Babysitter')],['link',t('Externer Link','External Link')],['wifi',t('Gäste-WLAN QR-Code (HA-Bild)','Guest Wi-Fi QR code (HA image)')],['wifi_local',t('Gäste-WLAN QR-Code erstellen','Generate Guest Wi-Fi QR Code')],['private',t('Geschützte Notiz','Protected Note')]],action.kind,v=>{action.kind=v;action.content='';changed();draw()});item.append(kind.parentNode);
    if(isProtected(action)){
     const savedCfg=profile?p.data?.preferences?.wall_profiles?.find(x=>x.id===profileId)?.experience:p.data?.preferences?.wall_experience;
     const saved=savedCfg?.actions?.some(x=>x.id===action.id&&x.kind===action.kind),admin=p.hass?.user?.is_admin===true;
@@ -764,10 +764,10 @@ function quickActions(p,t,host,{config:read,save:store,profileId=''}){
      else{ssid=field(t('WLAN-Name (SSID)','Network name (SSID)'));password=field(t('WLAN-Passwort','Wi-Fi password'),'password');const authLabel=el(p,'label',t('Verschlüsselung','Security'),'settings-field');auth=el(p,'select');for(const [v,n] of [['WPA','WPA/WPA2'],['nopass',t('Offen','Open')]]){const o=el(p,'option',n);o.value=v;auth.append(o)}auth.addEventListener('change',e=>{e.stopPropagation();password.disabled=auth.value==='nopass';if(password.disabled)password.value=''});authLabel.append(auth);fields.append(authLabel);const l=el(p,'label',null,'checkline');hidden=el(p,'input');hidden.type='checkbox';hidden.addEventListener('change',e=>e.stopPropagation());l.append(hidden,p.ownerDocument.createTextNode(' '+t('Verstecktes WLAN','Hidden network')));fields.append(l)}
      const update=async(clear)=>{if(p.settingsDirty?.()){status.textContent=t('Zuerst alle Einstellungen speichern.','Save all settings first.');return}if(!p.hass?.user?.is_admin)return;const payload={action:clear?'secret_clear':'secret_set',profile:profile?profileId:'',id:action.id,token:p.token||''};if(!clear)payload.secret=action.kind==='private'?note.value:{ssid:ssid.value,password:password.value,auth:auth.value,hidden:hidden.checked};if(note)note.value='';if(password)password.value='';if(ssid)ssid.value='';saveSecret.disabled=deleteSecret.disabled=true;
       try{await p.request('wall',payload);status.textContent=clear?t('Inhalt entfernt.','Content removed.'):t('Inhalt gespeichert.','Content saved.');p.load?.(true)}catch{status.textContent=t('Speichern nicht möglich. Berechtigung und Eingaben prüfen.','Unable to save. Check permissions and input.')}finally{saveSecret.disabled=deleteSecret.disabled=false}};
-     const saveSecret=button(p,t('Geschützten Inhalt speichern','Save protected content'),()=>update(false)),deleteSecret=button(p,t('Geschützten Inhalt löschen','Delete protected content'),async()=>{if(await p.confirmDialog(t('Geschützten Inhalt wirklich löschen?','Delete protected content?')))update(true)},'danger');fields.append(saveSecret,deleteSecret,status);item.append(fields)
+     const saveSecret=button(p,t('Geschützten Inhalt speichern','Save Protected Content'),()=>update(false)),deleteSecret=button(p,t('Geschützten Inhalt löschen','Delete Protected Content'),async()=>{if(await p.confirmDialog(t('Geschützten Inhalt wirklich löschen?','Delete protected content?')))update(true)},'danger');fields.append(saveSecret,deleteSecret,status);item.append(fields)
     }
    }else{const content=action.kind==='wifi'?entities('image',action.content,v=>{action.content=v;changed()}):textField(action.kind==='link'?t('HTTPS-Adresse','HTTPS address'):t('Inhalt','Content'),action.content,v=>action.content=v,'',action.kind!=='link');item.append(content.parentNode)}
-   item.append(button(p,t('Button entfernen','Remove button'),()=>{config.actions=config.actions.filter(x=>x.id!==action.id);changed();draw()},'danger'));body.append(item)
+   item.append(button(p,t('Button entfernen','Remove Button'),()=>{config.actions=config.actions.filter(x=>x.id!==action.id);changed();draw()},'danger'));body.append(item)
   }
  };
  draw();return body
@@ -793,7 +793,7 @@ function bindSettings(p,t,locale){
   }
   const ids=Object.keys(p.hass.states||{}).sort(),friendly=id=>p.hass.states[id]?.attributes?.friendly_name||id;
   const states='Baden-Württemberg Bayern Berlin Brandenburg Bremen Hamburg Hessen Mecklenburg-Vorpommern Niedersachsen Nordrhein-Westfalen Rheinland-Pfalz Saarland Sachsen Sachsen-Anhalt Schleswig-Holstein Thüringen'.split(' ').map(n=>[n.toLowerCase().replaceAll('-','').replace('ü','ue'),n]);
-  grid.append(el(p,'h3',t('Einkauf und Vorräte','Shopping and pantry')));
+  grid.append(el(p,'h3',t('Einkauf und Vorräte','Shopping and Pantry')));
   source('facts_enabled',t('Produktdaten beim Scannen nachschlagen','Look up product data when scanning'),{last:'facts',note:'Open Food Facts, Open Beauty Facts, Open Pet Food Facts, Open Products Facts · ODbL 1.0'});
   source('receipt_ai',t('Fotos von Kassenbons mit KI lesen','Read receipt photos with AI'),{last:'ai',note:t('KI-Anbieter: ','AI service: ')+(draft.ai_text_entity||t('noch keiner gewählt','none chosen yet'))});
   source('recalls_enabled',t('Vor Rückrufen von Lebensmitteln warnen','Warn about food recalls'),{last:'recalls',note:'lebensmittelwarnung.de · © BVL / Länder'});
@@ -830,17 +830,17 @@ function renderImport(p,t,host){
  if(canMove(p))host.append(movingBlock(p,t));
  const lists=Object.keys(p.hass?.states||{}).filter(id=>id.startsWith('todo.')&&!id.startsWith('todo.alltagshub_')).sort();
  if((p.data?.preferences||{}).shopping_enabled!==false){
-  const row=el(p,'div',null,'import-block');row.append(el(p,'h3',t('Einkaufsliste aus Home Assistant','Shopping list from Home Assistant')));
+  const row=el(p,'div',null,'import-block');row.append(el(p,'h3',t('Einkaufsliste aus Home Assistant','Shopping List from Home Assistant')));
   const field=el(p,'div',null,'import-row');const select=el(p,'select');select.setAttribute('aria-label',t('Liste','List'));select.dataset.importList='';
   select.append(el(p,'option',lists.length?t('Liste wählen','Choose a list'):t('Keine Liste gefunden','No list found')));select.firstChild.value='';
   for(const id of lists){const o=el(p,'option',p.hass.states[id]?.attributes?.friendly_name||id);o.value=id;if(id===s.entity)o.selected=true;select.append(o)}
   select.addEventListener('change',e=>{e.stopPropagation();s.entity=select.value});
   const go=button(p,s.busy==='todo'?t('Übernehme …','Importing …'):t('Übernehmen','Import'),()=>{if(s.entity)run('todo',{source:'todo',entity:s.entity},r=>t(r.added+' von '+r.found+' Einträgen übernommen.',r.added+' of '+r.found+' items imported.'))});go.disabled=!lists.length||!!s.busy;go.dataset.importTodo='';
   field.append(select,go);row.append(field,el(p,'small',t('Zum Beispiel Bring!, Mealie, Grocy, Google Tasks oder Microsoft To Do.','For example Bring!, Mealie, Grocy, Google Tasks or Microsoft To Do.')));host.append(row);
-  const paste=el(p,'div',null,'import-block');paste.append(el(p,'h3',t('Liste einfügen','Paste a list')));
-  const area=el(p,'textarea');area.rows=4;area.value=s.text;area.placeholder=t('Eine Zeile pro Artikel, z. B. aus Cozi kopiert','One item per line, e.g. copied from Cozi');area.setAttribute('aria-label',t('Liste einfügen','Paste a list'));area.dataset.importText='';
+  const paste=el(p,'div',null,'import-block');paste.append(el(p,'h3',t('Liste einfügen','Paste a List')));
+  const area=el(p,'textarea');area.rows=4;area.value=s.text;area.placeholder=t('Eine Zeile pro Artikel, z. B. aus Cozi kopiert','One item per line, e.g. copied from Cozi');area.setAttribute('aria-label',t('Liste einfügen','Paste a List'));area.dataset.importText='';
   area.addEventListener('input',e=>{e.stopPropagation();s.text=area.value});area.addEventListener('change',e=>e.stopPropagation());
-  const add=button(p,s.busy==='text'?t('Übernehme …','Importing …'):t('Auf die Einkaufsliste','Add to shopping list'),()=>{if(s.text.trim())run('text',{source:'text',text:s.text},r=>t(r.added+' Artikel hinzugefügt.',r.added+' items added.'))});add.disabled=!!s.busy;add.dataset.importPaste='';
+  const add=button(p,s.busy==='text'?t('Übernehme …','Importing …'):t('Auf die Einkaufsliste','Add to Shopping List'),()=>{if(s.text.trim())run('text',{source:'text',text:s.text},r=>t(r.added+' Artikel hinzugefügt.',r.added+' items added.'))});add.disabled=!!s.busy;add.dataset.importPaste='';
   paste.append(area,add);host.append(paste);
  }
  if((p.data?.preferences||{}).recipes_enabled!==false&&p.hass?.user?.is_admin){
@@ -849,17 +849,17 @@ function renderImport(p,t,host){
   const token=el(p,'input');token.type='password';token.autocomplete='off';token.placeholder=t('API-Token','API token');token.value=s.token;token.setAttribute('aria-label',t('API-Token','API token'));token.dataset.importToken='';
   for(const [node,key] of [[url,'url'],[token,'token']]){node.addEventListener('input',e=>{e.stopPropagation();s[key]=node.value});node.addEventListener('change',e=>e.stopPropagation())}
   const photoLabel=el(p,'label',null,'checkline');const photos=el(p,'input');photos.type='checkbox';photos.checked=s.images!==false;photos.disabled=!!s.busy;photos.dataset.importMealiePhotos='';photos.addEventListener('change',e=>{e.stopPropagation();s.images=photos.checked});photoLabel.append(photos,p.ownerDocument.createTextNode(t('Rezeptbilder übernehmen und fehlende Bilder ergänzen','Import recipe photos and restore missing covers')));
-  const go=button(p,s.busy==='mealie'?t('Importiere …','Importing …'):t('Rezepte übernehmen','Import recipes'),()=>{if(s.url&&s.token)run('mealie',{source:'mealie',url:s.url,token:s.token,keep_images:s.images!==false},r=>t(r.added+' Rezepte übernommen, '+r.duplicates+' schon vorhanden. '+(r.images_added||0)+' Bilder neu, '+(r.images_restored||0)+' ergänzt, '+((r.images_unavailable||0)+(r.images_skipped||0))+' nicht verfügbar. '+(r.failed||0)+' Rezepte fehlgeschlagen.',r.added+' recipes imported, '+r.duplicates+' already there. '+(r.images_added||0)+' new photos, '+(r.images_restored||0)+' restored, '+((r.images_unavailable||0)+(r.images_skipped||0))+' unavailable. '+(r.failed||0)+' recipe failures.'))});go.disabled=!!s.busy;go.dataset.importMealie='';
+  const go=button(p,s.busy==='mealie'?t('Importiere …','Importing …'):t('Rezepte übernehmen','Import Recipes'),()=>{if(s.url&&s.token)run('mealie',{source:'mealie',url:s.url,token:s.token,keep_images:s.images!==false},r=>t(r.added+' Rezepte übernommen, '+r.duplicates+' schon vorhanden. '+(r.images_added||0)+' Bilder neu, '+(r.images_restored||0)+' ergänzt, '+((r.images_unavailable||0)+(r.images_skipped||0))+' nicht verfügbar. '+(r.failed||0)+' Rezepte fehlgeschlagen.',r.added+' recipes imported, '+r.duplicates+' already there. '+(r.images_added||0)+' new photos, '+(r.images_restored||0)+' restored, '+((r.images_unavailable||0)+(r.images_skipped||0))+' unavailable. '+(r.failed||0)+' recipe failures.'))});go.disabled=!!s.busy;go.dataset.importMealie='';
   box.append(url,token,photoLabel,go,el(p,'small',t('Den Token erstellst du in Mealie unter Profil › API-Tokens. Er wird nicht gespeichert.','Create the token in Mealie under Profile › API tokens. It is not stored.')));host.append(box);
-  const sync=el(p,'div',null,'import-block');sync.append(el(p,'h3',t('Mealie regelmäßig abgleichen','Recurring Mealie sync')));
+  const sync=el(p,'div',null,'import-block');sync.append(el(p,'h3',t('Mealie regelmäßig abgleichen','Recurring Mealie Sync')));
   sync.append(el(p,'small',t('Einseitiger Abgleich: lokale Änderungen und Löschungen bleiben erhalten. Konflikte werden gemeldet. Der API-Token wird bei Aktivierung separat in HA gespeichert.','One-way sync: local changes and deletions are preserved. Conflicts are reported. Enabling sync stores the API token separately in HA.')));
   const interval=el(p,'select');interval.setAttribute('aria-label',t('Abgleichintervall','Sync interval'));for(const h of [6,12,24]){const o=el(p,'option',h+' h');o.value=String(h);o.selected=h===(s.syncInterval||24);interval.append(o)}interval.addEventListener('change',()=>s.syncInterval=Number(interval.value));sync.append(interval);
   const syncRun=async(payload)=>{if(s.busy||!active())return;s.busy='sync';p.render();try{const result=await p.request('import',{source:'mealie_sync',...payload});if(!active())return;s.syncStatus=result;s.token='';p.error='';if(payload.action==='run')p.load?.(true)}catch(err){if(active())p.error=err.message||String(err)}finally{s.busy='';if(active())p.render()}};
   const controls=[
    [t('Aktivieren','Enable'),async()=>{if(!s.url||!s.token){p.error=t('Mealie-Adresse und Token oben eingeben.','Enter Mealie URL and token above.');p.render();return}if(await p.confirmDialog(t('Token für wiederkehrenden Abruf dauerhaft in Home Assistant speichern?','Store the token in Home Assistant for recurring access?'))&&active())await syncRun({action:'configure',url:s.url,token:s.token,interval:s.syncInterval||24,confirmed:true})}],
-   [t('Status / Konflikte','Status / conflicts'),()=>syncRun({action:'status'})],
-   [t('Jetzt abgleichen','Sync now'),()=>syncRun({action:'run'})],
-   [t('Deaktivieren & Token löschen','Disable & delete token'),async()=>{if(await p.confirmDialog(t('Wiederkehrenden Abgleich deaktivieren und gespeicherten Token entfernen?','Disable recurring sync and remove stored token?'))&&active())await syncRun({action:'disable'})}]
+   [t('Status / Konflikte','Status / Conflicts'),()=>syncRun({action:'status'})],
+   [t('Jetzt abgleichen','Sync Now'),()=>syncRun({action:'run'})],
+   [t('Deaktivieren & Token löschen','Disable & Delete Token'),async()=>{if(await p.confirmDialog(t('Wiederkehrenden Abgleich deaktivieren und gespeicherten Token entfernen?','Disable recurring sync and remove stored token?'))&&active())await syncRun({action:'disable'})}]
   ];
   const row=el(p,'div',null,'mealie-sync-actions');for(const [i,[label,fn]] of controls.entries()){const b=button(p,label,fn,i===controls.length-1?'danger':'');b.disabled=!!s.busy;row.append(b)}sync.append(row);
   if(s.syncStatus){const status=s.syncStatus,report=status.report||{};sync.append(el(p,'p',status.busy?t('Abgleich läuft bereits.','Sync already running.'):(status.enabled?t('Aktiv','Enabled')+' · '+status.interval+' h':t('Deaktiviert','Disabled'))+(status.last_run?' · '+status.last_run:'')));if(report.error)sync.append(el(p,'p',report.error));else if(report.found!==undefined){sync.append(el(p,'p',t('Neu / aktualisiert / unverändert / fehlend / Fehler: ','New / updated / unchanged / missing / failed: ')+[report.added,report.updated,report.unchanged,report.missing,report.failed].join(' / ')));for(const conflict of report.conflicts||[])sync.append(el(p,'p',t('Konflikt – lokal beibehalten: ','Conflict – kept local: ')+conflict.title+' ('+conflict.reason+')'))}}
@@ -870,12 +870,12 @@ function renderImport(p,t,host){
 function launchButton(p,t){
  const main=p.shadowRoot.querySelector('main');const intro=main?.querySelector('.pageintro');
  if(!intro||intro.querySelector('.wall-launch,[data-wall-launch]'))return;
- const b=button(p,'',()=>{p.wallProfileId='';startWall(p)},'wall-launch');b.innerHTML=SCREEN;b.append(el(p,'span',t('Wandmodus','Wall display')));b.title=t('Wandmodus für Tablets','Wall display for tablets');
+ const b=button(p,'',()=>{p.wallProfileId='';startWall(p)},'wall-launch');b.innerHTML=SCREEN;b.append(el(p,'span',t('Wandmodus','Wall Display')));b.title=t('Wandmodus für Tablets','Wall Display for Tablets');
  intro.append(b);
 }
 function childRoomButton(p,t){
  const main=p.shadowRoot?.querySelector('main.child-dashboard'),id=p.data?.room_display;if(!main||!id||p.data.access?.role!=='child'||main.querySelector('.child-room-start'))return;
- const b=button(p,t('Uhr für mein Zimmer','Clock for my room'),()=>startWall(p,true,id),'child-room-start');(main.querySelector(':scope>.head')||main).append(b);
+ const b=button(p,t('Uhr für mein Zimmer','Clock for My Room'),()=>startWall(p,true,id),'child-room-start');(main.querySelector(':scope>.head')||main).append(b);
 }
 function urlRoom(){try{return new URL(globalThis.location?.href||'').searchParams.get('wall_room')||''}catch{return ''}}
 function wantedByUrl(){try{const u=new URL(globalThis.location?.href||'');return u.searchParams.get('wall')==='1'||/(^|[#&])wall(=1)?($|&)/.test(u.hash.slice(1))}catch{return false}}

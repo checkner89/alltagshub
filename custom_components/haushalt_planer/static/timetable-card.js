@@ -1,10 +1,10 @@
 // What every view of the timetables shares: names, colours, one school day as a list, and the cards for the start
 // page, the wall display, the child view and tomorrow. The page itself is in timetable-ui.js.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.6';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.6';
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
-import {DATE_KINDS,agenda,blocks,current,datesOn,dayView,daysTo,lastDay,nextDay,plus,running,weekday} from './timetable-days.js?v=0.92.0-beta.6';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.7';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.7';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
+import {DATE_KINDS,agenda,blocks,current,datesOn,dayView,daysTo,lastDay,nextDay,plus,running,weekday} from './timetable-days.js?v=0.92.0-beta.7';
 
 export const timetableOn=p=>p.data?.preferences?.timetable_enabled===true&&!p.demoActive;
 export const plansOf=p=>timetableOn(p)?p.data.timetables||[]:[];
@@ -64,13 +64,13 @@ export function lessonList(p,t,plan,view,options={}){
   row.dataset.color=x.color;row.dataset.ttLesson=x.slot;time.dateTime=x.start;if(show.times!==false)time.append(el(p,'small',x.end));dot.setAttribute('aria-hidden','true');copy.append(name);
   if(facts.length)copy.append(mixed(p,'small',facts));const cover=coverLine(p,t,x);if(cover)copy.append(cover);
   if(x.state&&!cover)copy.append(el(p,'em',stateText(t,x),'tt-flag'));if(x.note)copy.append(own(el(p,'small',x.note)));
-  if(x.link&&options.links!==false&&x.state!=='cancelled'){const a=el(p,'a',t('Online teilnehmen','Join online'),'tt-link');a.href=x.link;a.target='_blank';a.rel='noopener noreferrer';copy.append(a)}
+  if(x.link&&options.links!==false&&x.state!=='cancelled'){const a=el(p,'a',t('Online teilnehmen','Join Online'),'tt-link');a.href=x.link;a.target='_blank';a.rel='noopener noreferrer';copy.append(a)}
   row.append(time,dot,copy);const extra=action?.(x);if(extra)row.append(extra);list.append(row);
  }
  if(limit&&rows.length>limit)list.append(el(p,'li','+ '+(rows.length-limit)+' '+t('weitere','more'),'tt-more'));
  return list;
 }
-export function bringLine(p,t,view){if(!view.bring.length)return null;const n=el(p,'p',null,'tt-bring');n.append(el(p,'span',t('Mitnehmen','Take along')),own(el(p,'strong',view.bring.join(', '))));return n}
+export function bringLine(p,t,view){if(!view.bring.length)return null;const n=el(p,'p',null,'tt-bring');n.append(el(p,'span',t('Mitnehmen','Take Along')),own(el(p,'strong',view.bring.join(', '))));return n}
 /** A day with everything that matters on it, for cards that show one child at a time. */
 export function dayBody(p,t,plan,view,options={}){
  const out=[],rest=restText(t,view,plan);
@@ -94,7 +94,7 @@ export function workLines(p,t,plan,{days=14,limit=3,tick=false}={}){
  const line=(color,name,small,done,ours=false)=>{const row=el(p,'li',null,'tt-lesson'),dot=el(p,'span',null,'tt-dot'),copy=el(p,'span',null,'tt-copy');row.dataset.color=color||'slate';dot.setAttribute('aria-hidden','true');copy.append(ours?el(p,'strong',name):own(el(p,'strong',name)),small);
   if(done){const b=button(p,'',done,'tt-tick');b.setAttribute('role','checkbox');b.setAttribute('aria-checked','false');b.setAttribute('aria-label',t('Erledigt: ','Done: ')+name);row.append(b,copy)}else row.append(dot,copy);list.append(row)};
  const send=(x,step)=>()=>planSend(p,{action:'timetable_work_done',id:plan.id,work_id:x.id,...(step?{step_id:step.id}:{}),done:true});
- for(const {work,step} of a.study.slice(0,limit)){const s=el(p,'small');s.append(el(p,'span',t('Heute lernen','To study today')),own(el(p,'span',' · '+workName(plan,work))));if(step.minutes)s.append(own(el(p,'span',' · '+step.minutes+' min')));line(subjectOf(plan,work.subject)?.color,step.text,s,tick&&send(work,step))}
+ for(const {work,step} of a.study.slice(0,limit)){const s=el(p,'small');s.append(el(p,'span',t('Heute lernen','To Study Today')),own(el(p,'span',' · '+workName(plan,work))));if(step.minutes)s.append(own(el(p,'span',' · '+step.minutes+' min')));line(subjectOf(plan,work.subject)?.color,step.text,s,tick&&send(work,step))}
  for(const x of next.slice(0,limit)){
   const named=workName(plan,x),dated=DATE_KINDS.includes(x.kind),going=x.until&&x.date<p.data.today,facts=[named&&[kindName(t,plan,x.kind)],[going?t('bis ','until ')+dateOf(p,x.until,'short'):inDays(p,t,x.date)],dated&&span(x),dated&&plan.show?.rooms!==false&&x.room];
   line(subjectOf(plan,x.subject)?.color,workTitle(t,plan,x),mixed(p,'small',facts),tick&&['homework','deadline'].includes(x.kind)&&send(x),!named);
@@ -173,19 +173,19 @@ export function timetableChild(p,t){
  for(const plan of livePlans(p)){
   const view=upcoming(p,plan),work=workLines(p,t,plan,{limit:5,tick:p.accessAllowed?p.accessAllowed('timetable_work_done')!==false:true});if(!view&&!work)continue;const box=el(p,'section',null,'child-week-card child-school'),head=el(p,'div',null,'tt-card-head'),can=plan.self_edit&&view?.state==='school'&&(p.accessAllowed?p.accessAllowed('timetable_change')!==false:true);
   head.append(el(p,'h2',isStudy(plan)?t('Uni','University'):t('Schule','School')));if(view)head.append(el(p,'span',when(p,t,view.date)+(span(view)?' · '+span(view):''),'tt-card-when'));box.append(head);if(view)box.append(...dayBody(p,t,plan,view,{now:liveNow(p,view),action:can?x=>childButton(p,t,plan,view,x):null}));
-  if(work)box.append(el(p,'h3',t('Steht an','Coming up')),work);if(plan.self_edit)box.append(childWork(p,t,plan));
+  if(work)box.append(el(p,'h3',t('Steht an','Coming Up')),work);if(plan.self_edit)box.append(childWork(p,t,plan));
   (main.querySelector('.child-hero')||main.firstElementChild)?.after(box);
  }
 }
 const drafts=new WeakMap();
 /** Homework in two fields, so that a child can note it down right after school. */
 function childWork(p,t,plan){
- const all=drafts.get(p)||drafts.set(p,new Map()).get(p),d=all.get(plan.id)||all.set(plan.id,{open:false,subject:'',title:'',date:plus(p.data.today,1)}).get(plan.id),box=el(p,'details',null,'tt-homework');box.open=d.open;box.addEventListener('toggle',()=>{d.open=box.open});box.append(el(p,'summary',t('Hausaufgabe eintragen','Add homework')));
+ const all=drafts.get(p)||drafts.set(p,new Map()).get(p),d=all.get(plan.id)||all.set(plan.id,{open:false,subject:'',title:'',date:plus(p.data.today,1)}).get(plan.id),box=el(p,'details',null,'tt-homework');box.open=d.open;box.addEventListener('toggle',()=>{d.open=box.open});box.append(el(p,'summary',t('Hausaufgabe eintragen','Add Homework')));
  const field=(name,node,key)=>{const l=el(p,'label',name);node.value=d[key];for(const type of ['input','change'])node.addEventListener(type,e=>{e.stopPropagation();d[key]=node.value});l.append(node);return l},subject=el(p,'select'),title=el(p,'input'),date=el(p,'input');for(const [v,n] of [['',t('Fach wählen','Choose a subject')],...plan.subjects.map(x=>[x.id,x.name])]){const o=el(p,'option',n);o.value=v;subject.append(o)}names(subject);title.maxLength=120;date.type='date';
  box.append(field(t('Fach','Subject'),subject,'subject'),field(t('Was ist zu tun?','What is to be done?'),title,'title'),field(t('Bis wann?','By when?'),date,'date'),button(p,t('Speichern','Save'),()=>{if(!d.title.trim()&&!d.subject||!d.date)return;planSend(p,{action:'timetable_work',id:plan.id,work:{kind:'homework',subject:d.subject,title:d.title.trim(),date:d.date}},{after:()=>all.delete(plan.id)})},'active'));return box;
 }
 function childButton(p,t,plan,view,x){
- const off=x.state==='cancelled',entry=off&&plan.changes.filter(c=>c.date===view.date&&x.slots.includes(c.slot)),b=button(p,off?t('Findet statt','Takes place'):t('Entfällt','Cancelled'),async()=>{
+ const off=x.state==='cancelled',entry=off&&plan.changes.filter(c=>c.date===view.date&&x.slots.includes(c.slot)),b=button(p,off?t('Findet statt','Takes Place'):t('Entfällt','Cancelled'),async()=>{
   if(p.busy)return;if(!off&&!await p.confirmDialog(t('Fällt diese Stunde aus?','Is this lesson cancelled?')+'\n'+x.name+' · '+x.start))return;
   for(const slot of x.slots){const done=off?await planSend(p,{action:'timetable_change_delete',id:plan.id,change_id:entry.find(c=>c.slot===slot)?.id}):await planSend(p,{action:'timetable_change',id:plan.id,change:{date:view.date,kind:'cancelled',slot}});if(!done)return}
  });b.setAttribute('aria-label',b.textContent+': '+x.name);return b;

@@ -56,20 +56,20 @@ function previewLogo(doc,key){
 function node(doc,tag,value){const n=doc.createElement(tag);if(value!==undefined)n.textContent=value;return n}
 export function renderAppearance(doc,pref,locale,update,includeMode=true){
  const t=(de,en)=>locale==='de'?de:en,box=node(doc,'div');box.className='appearance-panel';box.dataset.appearance='true';
- box.append(node(doc,'h3',t('Design & Farben','Design & colours')),node(doc,'p',''));
+ box.append(node(doc,'h3',t('Design & Farben','Design & Colours')),node(doc,'p',''));
  const controls=[];
  const add=(parent,key,value,label,swatches,description)=>{const b=node(doc,'button');b.type='button';b.dataset[key==='theme'?'themeChoice':'colorChoice']=value;b.setAttribute('aria-pressed',String(pref[key]===value));b.className=swatches?'appearance-choice':'';
  if(swatches){const sample=node(doc,'span');sample.className='appearance-samples';sample.setAttribute('aria-hidden','true');for(const colour of swatches){const chip=node(doc,'i');chip.style.background=colour;sample.append(chip)}b.append(previewLogo(doc,value),sample)}
  b.append(node(doc,'span',label));if(description){const caption=node(doc,'span',description);caption.className='appearance-description';b.append(caption)}if(swatches){const active=node(doc,'span',t('✓ Aktiv','✓ Active'));active.className='appearance-active';b.append(active)}controls.push({b,key,value});b.addEventListener('click',e=>{e.stopPropagation();pref=update(key,value);for(const row of controls)row.b.setAttribute('aria-pressed',String(pref[row.key]===row.value));saved.textContent=t('Auf diesem Gerät gespeichert.','Saved on this device.')});parent.append(b)};
  if(includeMode){box.append(node(doc,'div',t('Erscheinungsbild','Appearance')));box.lastChild.className='appearance-title';const modes=node(doc,'div');modes.className='appearance-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label',t('Erscheinungsbild','Appearance'));for(const [id,label] of [['system',t('System','System')],['light',t('Hell','Light')],['dark',t('Dunkel','Dark')]])add(modes,'theme',id,label);box.append(modes)}
- box.append(node(doc,'div',t('Farbthemen','Colour themes')));box.lastChild.className='appearance-title';const grid=node(doc,'div');grid.className='appearance-options';grid.setAttribute('role','group');grid.setAttribute('aria-label',t('Farbthemen','Colour themes'));
+ box.append(node(doc,'div',t('Farbthemen','Colour Themes')));box.lastChild.className='appearance-title';const grid=node(doc,'div');grid.className='appearance-options';grid.setAttribute('role','group');grid.setAttribute('aria-label',t('Farbthemen','Colour Themes'));
  for(const [id,p] of Object.entries(PALETTES))if(!p.seasonal)add(grid,'accent',id,t(...p.label),p.swatches);box.append(grid);
- box.append(node(doc,'div',t('Saisonale Designs','Seasonal themes')));box.lastChild.className='appearance-title';
- const seasonal=node(doc,'div');seasonal.className='appearance-options';seasonal.dataset.seasonal='true';seasonal.setAttribute('role','group');seasonal.setAttribute('aria-label',t('Saisonale Designs','Seasonal themes'));
+ box.append(node(doc,'div',t('Saisonale Designs','Seasonal Themes')));box.lastChild.className='appearance-title';
+ const seasonal=node(doc,'div');seasonal.className='appearance-options';seasonal.dataset.seasonal='true';seasonal.setAttribute('role','group');seasonal.setAttribute('aria-label',t('Saisonale Designs','Seasonal Themes'));
  for(const id of SEASONAL_PALETTE_KEYS){const p=PALETTES[id];add(seasonal,'accent',id,t(...p.label),p.swatches,t(...p.description))}box.append(seasonal);
  // AH-038: decoration intensity and motion, both only on this device.
- box.append(node(doc,'div',t('Saisonale Dekoration','Seasonal decoration')));box.lastChild.className='appearance-title';
- const decor=node(doc,'div');decor.className='appearance-decor';decor.setAttribute('role','group');decor.setAttribute('aria-label',t('Saisonale Dekoration','Seasonal decoration'));
+ box.append(node(doc,'div',t('Saisonale Dekoration','Seasonal Decoration')));box.lastChild.className='appearance-title';
+ const decor=node(doc,'div');decor.className='appearance-decor';decor.setAttribute('role','group');decor.setAttribute('aria-label',t('Saisonale Dekoration','Seasonal Decoration'));
  const levels=[['subtle',t('Dezent','Subtle')],['festive',t('Festlich','Festive')],['playful',t('Verspielt','Playful')]],levelButtons=[];
  for(const [id,label] of levels){const b=node(doc,'button',label);b.type='button';b.dataset.decorChoice=id;b.setAttribute('aria-pressed',String((pref.decor||'festive')===id));b.addEventListener('click',e=>{e.stopPropagation();pref=update('decor',id);for(const x of levelButtons)x.setAttribute('aria-pressed',String(x.dataset.decorChoice===pref.decor));saved.textContent=t('Auf diesem Gerät gespeichert.','Saved on this device.')});levelButtons.push(b);decor.append(b)}
  box.append(decor);

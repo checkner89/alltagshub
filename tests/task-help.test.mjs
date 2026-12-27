@@ -42,7 +42,7 @@ test('tomorrow can be done today, also from Sunday to Monday',()=>{
 test('what is done comes latest first, ten at a time, and others stay in their own closed group',()=>{
  const done=Array.from({length:12},(_,i)=>row('d'+i,{done:true,completed_at:'2026-12-02T'+String(i+8).padStart(2,'0')+':00:00Z'})),sorted=latestDone([row('old',{done:true,date:'2026-11-30'}),...done]);
  assert.deepEqual([sorted[0].id,sorted.at(-1).id],['d11','old']);const p={taskFolds:[]},show=limit=>taskGroup(p,tr,{key:'done',name:'Done',rows:sorted,folded:true,limit},r=>`<i>${r.id}</i>`);
- const html=show(DONE_STEP);assert.equal((html.match(/<i>/g)||[]).length,10);assert.match(html,/Show more \(3\)/);assert.doesNotMatch(html,/ open>/);assert.doesNotMatch(show(20),/Show more/);p.taskFolds=['done'];assert.match(show(10),/ open>/);
+ const html=show(DONE_STEP);assert.equal((html.match(/<i>/g)||[]).length,10);assert.match(html,/Show More \(3\)/);assert.doesNotMatch(html,/ open>/);assert.doesNotMatch(show(20),/Show More/);p.taskFolds=['done'];assert.match(show(10),/ open>/);
  assert.deepEqual(othersToday(data([row('mine'),row('b',{person:'b'}),row('free',{person:''}),row('b2',{person:'b',date:'2026-12-03'}),row('b3',{person:'b',done:true})])).map(x=>x.id),['b']);
 });
 test('after a new task it says who has it and when',()=>{

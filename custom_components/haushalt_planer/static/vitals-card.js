@@ -1,12 +1,12 @@
 // Blood sugar, blood pressure and pulse: the data of the page, the hints and what the start page and children see.
 // The diaries have an endpoint of their own and never enter the household snapshot. The page itself is in vitals-ui.js.
 // Alltagshub is a diary. It compares a value with limits and says what is generally advised. It never works out a dose.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
-import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.6';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.6';
-import {offlineNote,readDone,readDue,readLost,scopeOf} from './own-page.js?v=0.92.0-beta.6';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.6';
-import {label,now,own} from './flat-cards.js?v=0.92.0-beta.6';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
+import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.7';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.7';
+import {offlineNote,readDone,readDue,readLost,scopeOf} from './own-page.js?v=0.92.0-beta.7';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.7';
+import {label,now,own} from './flat-cards.js?v=0.92.0-beta.7';
 
 const stores=new WeakMap(),TTL=45000,MMOL=18.016;
 const child=p=>p.data?.access?.role==='child';
@@ -43,7 +43,7 @@ export const tagName=(t,id)=>{const x=TAGS.find(y=>y[0]===id);return x?t(x[1],x[
 /** The number to call depends on where the home is. 112 works across Europe and on mobile phones in many other countries. */
 export const emergency=p=>({US:'911',CA:'911',MX:'911',AU:'000',NZ:'111',JP:'119',BR:'192'})[p.hass?.config?.country]||'112';
 export function whenRead(p,t,at){const day=at.slice(0,10),today=now(p).slice(0,10);return (day===today?t('Heute','Today'):displayDate(day))+' '+at.slice(11)}
-export const STEP=[['glucose','Blutzucker messen','Measure blood sugar'],['bp','Blutdruck messen','Measure blood pressure'],['insulin','Insulin','Insulin'],['meal','Essen oder Trinken','Food or drink'],['other','Etwas anderes','Something else']];
+export const STEP=[['glucose','Blutzucker messen','Measure Blood Sugar'],['bp','Blutdruck messen','Measure Blood Pressure'],['insulin','Insulin','Insulin'],['meal','Essen oder Trinken','Food or drink'],['other','Etwas anderes','Something else']];
 export const stepName=(t,x)=>{const s=STEP.find(y=>y[0]===x.kind);return ['glucose','bp'].includes(x.kind)||!x.text?t(s[1],s[2]):x.text};
 
 // ---- what to do now --------------------------------------------------------------------------------------------------------
@@ -72,10 +72,10 @@ export function hints(p,d){
 }
 export function hintBox(p,t,d,{kind,x,level},measure=null){
  const a=advice(t,kind,level),tone=LEVEL[level][2],box=el(p,'section',null,'care-section vital-hint is-'+tone),list=el(p,'ol'),own_=kind==='g'?(['very_low','low'].includes(level)?d.help_low:d.help_high):kind==='bp'&&['severe','high'].includes(level)?d.help_bp:'';box.dataset.vitalHint=kind;if(tone==='bad')box.setAttribute('role','alert');
- box.append(el(p,'h2',a.title),el(p,'p',valueText(p,kind,x,d.unit)+' · '+whenRead(p,t,x.at),'vital-was'));if(own_){const mine=el(p,'div',null,'vital-own');mine.append(el(p,'strong',t('Euer eigener Plan','Your own plan')),own(el(p,'p',own_)));box.append(mine)}
+ box.append(el(p,'h2',a.title),el(p,'p',valueText(p,kind,x,d.unit)+' · '+whenRead(p,t,x.at),'vital-was'));if(own_){const mine=el(p,'div',null,'vital-own');mine.append(el(p,'strong',t('Euer eigener Plan','Your Own Plan')),own(el(p,'p',own_)));box.append(mine)}
  for(const s of a.steps)list.append(el(p,'li',s));
  const again=d.again?.[kind],actions=el(p,'div',null,'vital-actions');if(d.phone){const call=el(p,'a',t('Anrufen: ','Call: ')+d.phone,'vital-call');call.href='tel:'+d.phone.replace(/[^\d+]/g,'');actions.append(call)}if(a.urgent&&tone==='bad'){const sos=emergency(p),call=el(p,'a',t('Notruf ','Emergency ')+sos,'vital-call is-sos');call.href='tel:'+sos;actions.append(call)}
- if(measure)actions.append(button(p,t('Noch einmal messen','Measure again'),measure,'active'));// When it is dangerous the buttons come before the reading.
+ if(measure)actions.append(button(p,t('Noch einmal messen','Measure Again'),measure,'active'));// When it is dangerous the buttons come before the reading.
  if(tone==='bad'&&actions.childElementCount)box.append(actions);if(a.urgent&&tone==='bad')box.append(el(p,'p',a.urgent,'vital-urgent'));box.append(list);if(a.urgent&&tone!=='bad')box.append(el(p,'p',a.urgent,'vital-urgent'));
  if(again)box.append(el(p,'p',t('Erinnerung an die nächste Messung: ','Reminder for the next measurement: ')+again.slice(11),'caption'));if(tone!=='bad'&&actions.childElementCount)box.append(actions);return box;
 }
@@ -122,18 +122,18 @@ export function nowTiles(p,t,d){
 }
 export function vitalsWidget(p,t,size,{metric,empty,button:btn}){
  loadVitals(p,false,()=>typing(p));keepFresh(p,()=>typing(p));const s=store(p),all=s.data?.profiles,go=()=>{if(p.busy||p.activeDialog)return;p.tab='vitals';p.render()};if(!all)return [empty(t('Lädt …','Loading …'))];
- if(!all.length)return [empty(s.data.failed?s.error:t('Noch kein Tagebuch angelegt','No diary set up yet')),btn(t('Einrichten','Set up'),go)];
+ if(!all.length)return [empty(s.data.failed?s.error:t('Noch kein Tagebuch angelegt','No diary set up yet')),btn(t('Einrichten','Set Up'),go)];
  const me=s.data.person,d=all.find(x=>x.person===me)||all[0];if(size==='s'){const kind=d.now.g?'g':d.now.bp?'bp':'',x=d.now[kind];return [x?metric(kind==='g'?sugarNumber(p,x.g,d.unit):x.s+'/'+x.d,kindName(t,kind)):metric('–',d.person_name)]}
  const box=el(p,'div',null,'care-card vital-card');for(const y of all)for(const h of hints(p,y).filter(h=>LEVEL[h.level][2]==='bad')){const b=button(p,'',go,'vital-alert');b.append(own(el(p,'strong',y.person_name)),el(p,'span',advice(t,h.kind,h.level).title));box.append(b)}
  if(all.length>1)box.append(own(el(p,'strong',d.person_name,'vital-who')));const tiles=nowTiles(p,t,d);if(tiles.childElementCount)box.append(tiles);else box.append(el(p,'p',t('Noch kein Wert eingetragen.','No value recorded yet.'),'caption'));
  for(const {y,x} of all.flatMap(y=>y.today.filter(x=>!x.done).map(x=>({y,x}))).sort((a,b)=>a.x.time.localeCompare(b.x.time)).slice(0,size==='m'?2:6))box.append(planRow(p,t,y,x,{who:all.length>1}));
- box.append(...offlineNote(p,s,t));if(size!=='m'&&d.lead!==false)box.append(quickForm(p,t,d));return size==='m'?[box,btn(t('Wert eintragen','Enter a value'),go)]:[box];
+ box.append(...offlineNote(p,s,t));if(size!=='m'&&d.lead!==false)box.append(quickForm(p,t,d));return size==='m'?[box,btn(t('Wert eintragen','Enter a Value'),go)]:[box];
 }
 /** Children enter their own values. A value far off says one thing first: tell a grown-up now. */
 export function vitalsChild(p,t){
  const main=p.shadowRoot?.querySelector('main.child-dashboard');if(!main||!child(p)||!vitalsOn(p)||main.querySelector('.child-vitals'))return;loadVitals(p,false,()=>typing(p));keepFresh(p,()=>typing(p));const all=store(p).data?.profiles||[];
  for(const d of all){
-  const box=el(p,'section',null,'child-week-card child-vitals'),bad=hints(p,d)[0];box.append(el(p,'h2',t('Meine Werte','My values')));
+  const box=el(p,'section',null,'child-week-card child-vitals'),bad=hints(p,d)[0];box.append(el(p,'h2',t('Meine Werte','My Values')));
   if(bad){const low=bad.kind==='g'&&['very_low','low'].includes(bad.level),n=el(p,'div',null,'vital-tell');n.setAttribute('role','alert');n.append(el(p,'strong',t('Sag jetzt einem Erwachsenen Bescheid!','Tell a grown-up now!')),el(p,'p',low?t('Dein Zucker ist zu niedrig. Iss sofort Traubenzucker oder trink Saft, so wie ihr es geübt habt.','Your sugar is too low. Eat glucose tablets or drink juice at once, the way you practised.'):bad.kind==='g'?t('Dein Zucker ist zu hoch. Trink Wasser und hol Hilfe.','Your sugar is too high. Drink water and get help.'):t('Setz dich ruhig hin und hol Hilfe.','Sit down quietly and get help.')));box.append(n)}
   const tiles=nowTiles(p,t,d);if(tiles.childElementCount)box.append(tiles);for(const x of d.today)box.append(planRow(p,t,d,x));box.append(quickForm(p,t,d));(main.querySelector('.child-medicine')||main.querySelector('.child-hero')||main.firstElementChild)?.after(box);
  }

@@ -28,7 +28,7 @@ function askPassword(p,t,confirm){
  if(p.activeDialog||!allowed(p))return Promise.resolve(null);
  return new Promise(resolve=>{
   const key=scope(p),previous=p.shadowRoot.activeElement,dialog=el(p,'dialog'),form=el(p,'form');dialog.className='app-dialog';dialog.setAttribute('aria-labelledby','private-backup-password-title');form.noValidate=true;
-  const title=el(p,'h2',confirm?t('Sicherung verschlüsseln','Encrypt backup'):t('Sicherung entschlüsseln','Decrypt backup'));title.id='private-backup-password-title';
+  const title=el(p,'h2',confirm?t('Sicherung verschlüsseln','Encrypt Backup'):t('Sicherung entschlüsseln','Decrypt Backup'));title.id='private-backup-password-title';
   form.append(title,el(p,'p',confirm?t('Wähle ein separates Passwort mit mindestens 12 Zeichen. Es wird nicht gespeichert und kann nicht wiederhergestellt werden.','Choose a separate password of at least 12 characters. It is not stored and cannot be recovered.'):t('Gib das Passwort der verschlüsselten Sicherung ein.','Enter the password of the encrypted backup.')));
   const field=(label)=>{const l=el(p,'label',label),i=el(p,'input');i.type='password';i.autocomplete=confirm?'new-password':'off';i.minLength=12;i.maxLength=128;i.required=true;l.append(i);form.append(l);return i};
   const first=field(t('Sicherungspasswort','Backup password')),second=confirm?field(t('Passwort wiederholen','Repeat password')):null,error=el(p,'p');error.setAttribute('role','alert');form.append(error);
@@ -64,6 +64,6 @@ export function installPrivateBackupUI(Panel,locale){
   catch{if(current(this,key)){this.privateError=t('Sicherung konnte nicht entschlüsselt werden. Passwort oder Datei prüfen.','Could not decrypt backup. Check password or file.');this.render()}}finally{working.delete(this)}
  };
  Panel.prototype.render=function(){original.call(this);if(this.activeDialog||!allowed(this)||!this.privateRecord?.can_manage)return;
-  const actions=[...this.shadowRoot.querySelectorAll('.private-actions')].find(x=>!x.closest('.private-form'));if(!actions||this.privateDraft)return;const b=el(this,'button',t('Verschlüsselte Sicherung','Encrypted backup'));b.type='button';b.dataset.privateEncryptedExport='true';b.disabled=!cryptoFor(this)?.subtle||this.busy;if(b.disabled)b.title=t('Sicherer Browserkontext (HTTPS) erforderlich.','Secure browser context (HTTPS) required.');b.addEventListener('click',e=>{e.stopPropagation();exportEncrypted(this,t)});actions.prepend(b)
+  const actions=[...this.shadowRoot.querySelectorAll('.private-actions')].find(x=>!x.closest('.private-form'));if(!actions||this.privateDraft)return;const b=el(this,'button',t('Verschlüsselte Sicherung','Encrypted Backup'));b.type='button';b.dataset.privateEncryptedExport='true';b.disabled=!cryptoFor(this)?.subtle||this.busy;if(b.disabled)b.title=t('Sicherer Browserkontext (HTTPS) erforderlich.','Secure browser context (HTTPS) required.');b.addEventListener('click',e=>{e.stopPropagation();exportEncrypted(this,t)});actions.prepend(b)
  };
 }

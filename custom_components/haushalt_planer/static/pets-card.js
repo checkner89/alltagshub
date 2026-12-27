@@ -1,9 +1,9 @@
 // What every view of the pets shares: names, pictures, the duties of today and the note to keep a dog on the lead.
 // The page itself is in pets-ui.js. The start page, the wall display and the child view only need this file.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
-import {uploadedAvatar} from './person-photo.js?v=0.92.0-beta.6';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.6';
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
+import {uploadedAvatar} from './person-photo.js?v=0.92.0-beta.7';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.7';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
 
 export const SPECIES=[['dog','Hund','Dog','🐶'],['cat','Katze','Cat','🐱'],['rabbit','Kaninchen','Rabbit','🐰'],['rodent','Nager','Rodent','🐹'],['bird','Vogel','Bird','🐦'],['fish','Fisch','Fish','🐟'],['reptile','Reptil','Reptile','🦎'],['horse','Pferd','Horse','🐴'],['other','Anderes Tier','Other animal','🐾']];
 export const DUTIES=[['food','Futter','Feeding'],['walk','Gassi','Walk'],['medicine','Tablette','Pill'],['other','Sonstiges','Other']];
@@ -86,7 +86,7 @@ export function leashNote(p,t){
   const line=el(p,'section',null,'pet-leash');line.setAttribute('aria-label',t('Hinweis','Note'));
   text.append(own(el(p,'strong',pet.name)),el(p,'span',t('Bitte an der Leine lassen.','Please keep on the lead.')));if(heat)text.append(el(p,'small',t('Läufig, Tag ','In heat, day ')+pet.heat.now.day));
   line.append(petPhoto(p,pet,{emoji:!heat}),text);
-  if(heat)line.append(button(p,t('Ansehen','Have a look'),()=>{if(p.busy||p.activeDialog)return;p.petOpen=pet.id;p.petTab='heat';p.tab='pets';p.render()}),label(button(p,'×',()=>{try{store(p)?.setItem(seenKey(p),JSON.stringify([...seen.slice(-9),heat]))}catch{}p.render()},'pet-leash-close'),t('Hinweis auf diesem Gerät ausblenden','Hide this note on this device')));
+  if(heat)line.append(button(p,t('Ansehen','Have a Look'),()=>{if(p.busy||p.activeDialog)return;p.petOpen=pet.id;p.petTab='heat';p.tab='pets';p.render()}),label(button(p,'×',()=>{try{store(p)?.setItem(seenKey(p),JSON.stringify([...seen.slice(-9),heat]))}catch{}p.render()},'pet-leash-close'),t('Hinweis auf diesem Gerät ausblenden','Hide This Note on This Device')));
   const place=main.querySelector(':scope>.child-hero,:scope>.pageintro,:scope>.workspace-greeting,:scope>.studio-root');
   if(place?.matches('.child-hero'))place.after(line);else if(place)place.before(line);else main.prepend(line);
  }
@@ -110,7 +110,7 @@ export function petWall(p,t,{allowed=false,extra=()=>({}),people=null}={}){
 // ---- child view ----------------------------------------------------------------------------------------------------
 export function petChild(p,t){
  const main=p.shadowRoot?.querySelector('main.child-dashboard'),pets=petList(p).filter(x=>x.today.length);if(!main||!pets.length||p.data?.access?.role!=='child'||main.querySelector('.child-pets'))return;
- const box=el(p,'section',null,'child-week-card child-pets'),can=p.accessAllowed?p.accessAllowed('pet_log')!==false:true;box.append(el(p,'h2',t('Haustiere versorgen','Look after the pets')));
+ const box=el(p,'section',null,'child-week-card child-pets'),can=p.accessAllowed?p.accessAllowed('pet_log')!==false:true;box.append(el(p,'h2',t('Haustiere versorgen','Look After the Pets')));
  for(const pet of pets){
   const head=el(p,'div',null,'child-pet');head.append(petPhoto(p,pet,{emoji:true}),own(el(p,'h3',pet.name)));box.append(head);
   for(const x of pet.today){const row=dutyRow(p,t,pet,x);if(!can)row.querySelector('button')?.remove();box.append(row)}

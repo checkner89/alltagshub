@@ -1,9 +1,9 @@
 // The contract of a car on the vehicles page: leased, financed or paid. The numbers come from
 // vehicle-contract.js, the small page helpers from vehicles-ui.js.
-import {CHECKS,contractView,endAfter,monthsBetween} from './vehicle-contract.js?v=0.92.0-beta.6';
-import {distance,distanceUnit,storedDistance} from './units.js?v=0.92.0-beta.6';
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
-import {priced} from './money.js?v=0.92.0-beta.6';
+import {CHECKS,contractView,endAfter,monthsBetween} from './vehicle-contract.js?v=0.92.0-beta.7';
+import {distance,distanceUnit,storedDistance} from './units.js?v=0.92.0-beta.7';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
+import {priced} from './money.js?v=0.92.0-beta.7';
 
 const MILE=1.609344;
 const TASKS={appointment:['Termin für die Rückgabe vereinbaren','Arrange the return appointment'],damage:['Schäden ansehen und Fotos machen','Check for damage and take photos'],papers:['Serviceheft, Rechnungen und Fahrzeugschein bereitlegen','Have the service record, invoices and registration ready'],keys:['Alle Schlüssel und Ladekabel zusammensuchen','Collect all keys and charging cables'],wheels:['Zweiten Radsatz und Zubehör einpacken','Pack the second set of wheels and accessories'],next:['Klären, welches Auto danach kommt','Decide which car comes next']};
@@ -44,7 +44,7 @@ export function openContract(p,r,v){
 
 export function contractEditor(p,t,h,r,view,v){
  const d=r.draft,box=h.el('section',null,'vehicle-editor'),lease=d.type==='lease',mi=distanceUnit()==='mi';box.dataset.contractEditor='';
- box.append(h.el('h2',t('Finanzierung und Leasing','Financing and leasing')));
+ box.append(h.el('h2',t('Finanzierung und Leasing','Financing and Leasing')));
  const kinds=h.el('div',null,'segmented');kinds.setAttribute('role','group');kinds.setAttribute('aria-label',t('Wie gehört euch das Auto?','How do you hold the car?'));
  for(const [key,label] of [['owned',t('Bezahlt','Paid')],['finance',t('Finanziert','Financed')],['lease',t('Geleast','Leased')]]){const b=h.button(label,()=>{d.type=key;p.render();p.shadowRoot.querySelector('[data-contract-kind="'+key+'"]')?.focus({preventScroll:true})});b.dataset.contractKind=key;b.setAttribute('aria-pressed',String(d.type===key));kinds.append(b)}
  box.append(kinds);
@@ -68,7 +68,7 @@ export function contractEditor(p,t,h,r,view,v){
   const line=h.el('label',null,'checkline setting-switch');line.append(share,h.el('span',t('Beträge für alle Erwachsenen zeigen','Show amounts to all adults')));
   pay.append(line,h.el('small',t('Sonst sehen nur Admins, was das Auto kostet. Kilometer und Laufzeit sehen alle.','Otherwise only admins see what the car costs. Everyone sees distance and term.')));
   const remind=h.select([['0',t('Nicht erinnern','No reminder')],...[30,60,90,180].map(n=>[String(n),n+' '+t('Tage vorher','days before')]),...([0,30,60,90,180].includes(Number(d.remind_days))?[]:[[d.remind_days,d.remind_days+' '+t('Tage vorher','days before')]])],d.remind_days);remind.dataset.contractField='remind_days';h.bindDraft(d,{remind_days:remind});
-  group(t('Ende im Blick','Before it ends'),h.field(lease?t('An die Rückgabe erinnern','Remind of the return'):t('An das Vertragsende erinnern','Remind of the end'),remind),text('note',t('Notiz (optional)','Note (optional)'),{maxlength:'300'}));
+  group(t('Ende im Blick','Before It Ends'),h.field(lease?t('An die Rückgabe erinnern','Remind of the return'):t('An das Vertragsende erinnern','Remind of the end'),remind),text('note',t('Notiz (optional)','Note (optional)'),{maxlength:'300'}));
  }else box.append(h.el('p',t('Dann gibt es hier nichts weiter zu tun.','Then there is nothing else to do here.'),'caption'));
  const bad=message=>{r.error=message;p.render();p.shadowRoot.querySelector('.vehicles-view>.error')?.focus?.({preventScroll:true})};
  const save=h.button(t('Speichern','Save'),()=>{
@@ -83,13 +83,13 @@ export function contractEditor(p,t,h,r,view,v){
   h.send({action:'vehicle_contract',vehicle:d.vehicle,version:d.version,contract},d.type==='owned'?t('Gespeichert.','Saved.'):t('Vertrag gespeichert.','Contract saved.'));
  },'active');
  const actions=h.el('div',null,'vehicle-actions');actions.append(h.button(t('Abbrechen','Cancel'),()=>{r.draft=null;p.render()}),save);
- if(d.stored?.start)actions.append(h.button(t('Vertrag entfernen','Remove contract'),async()=>{if(await p.confirmDialog(t('Vertrag entfernen? Tankbuch, Wartung und Kilometerstände bleiben.','Remove the contract? Fuel log, maintenance and odometer readings stay.')+'\n'+v.name))h.send({action:'vehicle_contract',vehicle:d.vehicle,version:d.version,contract:{kind:'owned'}},t('Vertrag entfernt.','Contract removed.'))},'danger'));
+ if(d.stored?.start)actions.append(h.button(t('Vertrag entfernen','Remove Contract'),async()=>{if(await p.confirmDialog(t('Vertrag entfernen? Tankbuch, Wartung und Kilometerstände bleiben.','Remove the contract? Fuel log, maintenance and odometer readings stay.')+'\n'+v.name))h.send({action:'vehicle_contract',vehicle:d.vehicle,version:d.version,contract:{kind:'owned'}},t('Vertrag entfernt.','Contract removed.'))},'danger'));
  box.append(actions);view.append(box);
 }
 
 /** Odometer by hand, for cars without a sensor and between two fuel ups. */
 export function readingEditor(p,t,h,r,view,v){
- const d=r.draft,box=h.el('section',null,'vehicle-editor');box.dataset.readingEditor='';box.append(h.el('h2',t('Kilometerstand eintragen','Enter odometer')));
+ const d=r.draft,box=h.el('section',null,'vehicle-editor');box.dataset.readingEditor='';box.append(h.el('h2',t('Kilometerstand eintragen','Enter Odometer')));
  const day=h.input('date',d.date,{max:p.data.today}),odo=h.input('number',d.odometer??'',{min:'0',max:'5000000',inputmode:'numeric'});h.bindDraft(d,{date:day,odometer:odo});
  const grid=h.el('div',null,'vehicle-fields');grid.append(h.field(t('Datum','Date'),day),h.field(t('Kilometerstand','Odometer'),odo));box.append(grid);
  const actions=h.el('div',null,'vehicle-actions');actions.append(h.button(t('Abbrechen','Cancel'),()=>{r.draft=null;p.render()}),h.button(t('Speichern','Save'),()=>{if(!day.value||odo.value===''){r.error=t('Bitte Datum und Kilometerstand eintragen.','Please enter date and odometer.');p.render();return}h.send({action:'vehicle_odometer',vehicle:v.id,date:day.value,odometer:storedDistance(odo.value)},t('Kilometerstand gespeichert.','Odometer saved.'))},'active'));box.append(actions);
@@ -108,7 +108,7 @@ export function contractSection(p,t,h,r,v,live){
  if(h.admin){const edit=h.button(t('Bearbeiten','Edit'),()=>openContract(p,r,v));edit.setAttribute('aria-label',t('Vertrag bearbeiten: ','Edit contract: ')+v.name);edit.dataset.contractOpen='';head.append(edit)}
  box.append(head);
  const tick=(key,done)=>h.send({action:'vehicle_contract_check',vehicle:v.id,key,done},'');
- if(view.remind&&!view.noted){const note=h.el('div',null,'contract-note'),copy=h.el('div');note.setAttribute('role','status');copy.append(h.el('strong',lease?t('Die Rückgabe rückt näher','The return is getting closer'):t('Der Vertrag endet bald','The contract ends soon')),h.el('small',displayDate(c.end)));note.append(copy);if(h.can('vehicle_contract_check'))note.append(h.button(t('Verstanden','Got it'),()=>tick('noted',true)));box.append(note)}
+ if(view.remind&&!view.noted){const note=h.el('div',null,'contract-note'),copy=h.el('div');note.setAttribute('role','status');copy.append(h.el('strong',lease?t('Die Rückgabe rückt näher','The return is getting closer'):t('Der Vertrag endet bald','The contract ends soon')),h.el('small',displayDate(c.end)));note.append(copy);if(h.can('vehicle_contract_check'))note.append(h.button(t('Verstanden','Got It'),()=>tick('noted',true)));box.append(note)}
  if(view.verdict){
   const text=h.el('div',null,'contract-verdict');text.dataset.verdict=view.verdict;
   const ended=view.state==='ended',amount=(ended?far:about)(h,Math.abs(view.over));
@@ -138,9 +138,9 @@ export function contractSection(p,t,h,r,v,live){
  if(view.limit!=null&&view.driven==null&&view.state==='running')notes.push(t('Für die Hochrechnung fehlt noch ein Kilometerstand.','The forecast still needs an odometer reading.'));
  if(view.driven!=null&&view.on)notes.push(t('Letzter Kilometerstand: ','Latest odometer reading: ')+displayDate(view.on));
  if(notes.length){const list=h.el('div',null,'contract-facts');for(const text of notes)list.append(h.el('small',text));box.append(list)}
- if(view.limit!=null&&view.state==='running'&&(view.driven==null||view.stale)&&h.can('vehicle_odometer')){const acts=h.el('div',null,'vehicle-actions');acts.append(h.button(t('Kilometerstand eintragen','Enter odometer'),()=>h.reading()));box.append(acts)}
+ if(view.limit!=null&&view.state==='running'&&(view.driven==null||view.stale)&&h.can('vehicle_odometer')){const acts=h.el('div',null,'vehicle-actions');acts.append(h.button(t('Kilometerstand eintragen','Enter Odometer'),()=>h.reading()));box.append(acts)}
  if(lease&&view.state!=='before'){
-  const done=c.checks||[],list=h.el('details',null,'contract-return'),sum=h.el('summary',t('Rückgabe vorbereiten','Prepare the return'));
+  const done=c.checks||[],list=h.el('details',null,'contract-return'),sum=h.el('summary',t('Rückgabe vorbereiten','Prepare the Return'));
   sum.append(h.el('small',CHECKS.filter(x=>done.includes(x)).length+' '+t('von','of')+' '+CHECKS.length));list.open=r.returnOpen??view.remind;list.addEventListener('toggle',()=>{r.returnOpen=list.open});list.append(sum);
   for(const key of CHECKS){const line=h.el('label',null,'checkline'),i=h.input('checkbox','');i.checked=done.includes(key);i.dataset.contractCheck=key;i.disabled=!h.can('vehicle_contract_check');i.addEventListener('change',()=>{r.returnOpen=true;tick(key,i.checked)});line.append(i,h.el('span',t(...TASKS[key])));list.append(line)}
   box.append(list);

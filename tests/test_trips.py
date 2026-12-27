@@ -18,6 +18,62 @@ def day(n): return (TODAY+timedelta(days=n)).isoformat()
 def plan(data,**extra): return act(data,'trip_save',**{'title':'Meer','start':day(3),'end':day(9),'kinds':['beach'],'people':['a','k'],**extra})
 def keys(trip,person=None): return {x['key'] for x in trip['items'] if person is None or x['person']==person}
 
+def off(data,who): return [(x['start'],x['end']) for x in next(p for p in data['people'] if p['id']==who)['absences']]
+def boss(data,action,**extra): return trips.change_trips(data,{'action':action,**extra},NOW,'ua','Alex','a',NAMES,admin=True)
+
+class Away(unittest.TestCase):
+    """Whoever comes along is away: the days follow the trip, and time away without a trip is offered as one."""
+    def test_days_follow_the_trip(self):
+        data=home(); trip=boss(data,'trip_save',title='Meer',start=day(3),end=day(9),people=['a','k'],away=True); span=(day(3),day(9))
+        self.assertEqual((off(data,'a'),off(data,'k'),off(data,'m')),([span],[span],[])); self.assertEqual(trips.trips_view(data,TODAY,'ua')['rows'][0]['missing'],[]); self.assertNotIn('booked',trips.trips_view(data,TODAY,'ua')['rows'][0])
+        boss(data,'trip_save',id=trip['id'],start=day(4),end=day(10)); self.assertEqual((off(data,'a'),off(data,'k')),([(day(4),day(10))],)*2)
+        boss(data,'trip_save',id=trip['id'],people=['a','m']); self.assertEqual((off(data,'k'),off(data,'m')),([],[(day(4),day(10))]))
+        # Taken out by hand stays out, also when the trip moves, until somebody asks for it.
+        planner.set_time_off(data,{'people':['m'],'old':{'kind':'away','start':day(4),'end':day(10)}},TODAY,'m'); boss(data,'trip_save',id=trip['id'],note='x'); self.assertEqual(off(data,'m'),[])
+        boss(data,'trip_save',id=trip['id'],start=day(5)); self.assertEqual((off(data,'m'),off(data,'a')),([],[(day(5),day(10))])); self.assertEqual(trips.trips_view(data,TODAY,'ua')['rows'][0]['missing'],['m'])
+        boss(data,'trip_save',id=trip['id'],away=True,mark=True); self.assertEqual(off(data,'m'),[(day(5),day(10))])
+        boss(data,'trip_save',id=trip['id'],away=False); self.assertEqual((off(data,'a'),off(data,'m')),([],[])); boss(data,'trip_save',id=trip['id'],away=True); boss(data,'trip_delete',id=trip['id']); self.assertEqual((off(data,'a'),off(data,'m')),([],[]))
+    def test_own_entries_are_never_touched(self):
+        data=home(); own={'kind':'away','start':day(1),'end':day(20)}; planner.set_time_off(data,{'people':['a'],'new':own},TODAY,'a'); trip=boss(data,'trip_save',title='Meer',start=day(3),end=day(9),people=['a','k'],away=True)
+        self.assertEqual(off(data,'a'),[(day(1),day(20))]); boss(data,'trip_delete',id=trip['id']); self.assertEqual((off(data,'a'),off(data,'k')),([(day(1),day(20))],[]))
+        # A day trip and a finished trip change nothing. What was, stays.
+        boss(data,'trip_save',title='Zoo',start=day(2),end=day(2),people=['k'],away=True); self.assertEqual(off(data,'k'),[]); trip=boss(data,'trip_save',title='Alt',start=day(1),end=day(3),people=['k'],away=True)
+        trips.change_trips(data,{'action':'trip_delete','id':trip['id']},NOW+timedelta(days=30),'ua','Alex','a',NAMES,admin=True); self.assertEqual(off(data,'k'),[(day(1),day(3))])
+    def test_two_trips_at_the_same_time(self):
+        data=home(); one,two=(boss(data,'trip_save',title=x,start=day(3),end=day(9),people=['a'],away=True) for x in 'AB'); self.assertEqual(off(data,'a'),[(day(3),day(9))]); boss(data,'trip_delete',id=one['id']); self.assertEqual(off(data,'a'),[(day(3),day(9))]); boss(data,'trip_delete',id=two['id']); self.assertEqual(off(data,'a'),[])
+    def test_everybody_only_enters_the_own_days(self):
+        data=home(); trip=plan(data,away=True); self.assertEqual((off(data,'a'),off(data,'k')),([(day(3),day(9))],[])); self.assertEqual(trips.trips_view(data,TODAY,'ua')['rows'][0]['missing'],['k'])
+        act(data,'trip_save',user='uk',who='k',id=trip['id'],away=True,mark=True); self.assertEqual(off(data,'k'),[(day(3),day(9))]); self.assertRaises(ValueError,act,data,'trip_item_add',child=True,who='m',id=trip['id'],words=['x'])
+        # Trips from before stay as they are until somebody taps.
+        old=plan(data,title='Alt',start=day(30),end=day(32)); self.assertFalse(old['away']); self.assertEqual(len(off(data,'a')),1)
+    def test_time_away_is_offered_as_a_trip(self):
+        data=home(); new=lambda a,b:{'kind':'away','start':day(a),'end':day(b)}; planner.set_time_off(data,{'people':['a','k'],'new':new(5,12)},TODAY,'a',True); planner.set_time_off(data,{'people':['m'],'new':new(5,5)},TODAY,'m'); offers=lambda:trips.trips_view(data,TODAY,'ua')['offers']
+        self.assertEqual(offers(),[{'start':day(5),'end':day(12),'people':['a','k']}]); trip=boss(data,'trip_save',title='Meer',start=day(6),end=day(11),people=['a'],away=True); self.assertEqual(offers()[0]['people'],['k'])
+        boss(data,'trip_skip',start=day(5),end=day(12)); self.assertEqual(offers(),[]); self.assertRaises(ValueError,boss,data,'trip_skip',start='x',end=''); boss(data,'trip_delete',id=trip['id'])
+        data['settings']['vacations']=[{'start':day(20),'end':day(25)}]; self.assertEqual(offers(),[{'start':day(20),'end':day(25),'people':list(NAMES)}])
+    def test_meals_and_food_while_nobody_is_there(self):
+        data=home(); data['meals']=[{'id':str(n),'date':day(d),'slot':'dinner','title':'Suppe','diners':who} for n,(d,who) in enumerate([(3,[]),(5,[]),(6,['a']),(7,['m'])])]; data['pantry']=[{'id':'1','name':'Joghurt','quantity':2,'expiry':day(6)},{'id':'2','name':'Reis','quantity':1,'expiry':day(90)},{'id':'3','name':'Milch','quantity':0,'expiry':day(6)}]
+        trip=boss(data,'trip_save',title='Meer',start=day(3),end=day(9),people=list(NAMES)); seen=lambda:trips.trips_view(data,TODAY,'ua')['rows'][0]['meanwhile']; self.assertEqual([x['date'] for x in seen()['meals']],[day(5),day(6),day(7)]); self.assertEqual(seen()['food'],[{'name':'Joghurt','date':day(6)}])
+        # Somebody who stays at home eats the yoghurt.
+        boss(data,'trip_save',id=trip['id'],people=['a','k']); self.assertEqual([x['id'] for x in seen()['meals']],['2']); self.assertNotIn('food',seen()); data['settings']['meals_enabled']=False; self.assertEqual(seen(),{})
+    def test_backup_keeps_the_link(self):
+        data=home(); trip=boss(data,'trip_save',title='Meer',start=day(3),end=day(9),people=['a'],away=True); boss(data,'trip_skip',start=day(5),end=day(12)); again=trips.restore(json.loads(json.dumps(data['trips']))); self.assertEqual((again['rows'][0]['away'],again['rows'][0]['booked'],again['skipped']),(True,[['a',day(3),day(9)]],[day(5)+day(12)]))
+
+class Stay(unittest.TestCase):
+    def test_contact_hours_and_people(self):
+        data=home(); trip=plan(data,host=' Familie Muster ',email='haus@example.com',host_address='Hafen 3',checkin='16:00',checkout='10:00',arrive_at='17:00',pause=30,drive=True); self.assertEqual((trip['host'],trip['email'],trip['pause'],trip['drive']),('Familie Muster','haus@example.com',30,True))
+        for bad in ({'email':'haus'},{'email':'a b@c'},{'email':'<a@b>'},{'pause':999},{'arrive_at':'25:00'},{'checkin':'7'}): self.assertRaises(ValueError,plan,data,**bad)
+        # One entry for each person, and a thing of the list comes back when somebody wants it after all.
+        act(data,'trip_item_add',id=trip['id'],words=['Buch'],people=['a','k'],qty=2); self.assertEqual([(x['person'],x['qty']) for x in trip['items'] if x['text']=='Buch'],[('a',2),('k',2)])
+        gone=[x['id'] for x in trip['items'] if x['key']=='passport' or x['key']=='swimwear']; act(data,'trip_item_delete',id=trip['id'],items=gone); self.assertNotIn('swimwear',keys(trip)); act(data,'trip_item_add',id=trip['id'],key='swimwear',group='clothes',people=['a']); act(data,'trip_save',id=trip['id']); self.assertEqual(keys(trip,'a')&{'swimwear'},{'swimwear'}); self.assertNotIn('swimwear',keys(trip,'k')); self.assertRaises(ValueError,act,data,'trip_item_add',id=trip['id'],key='nope')
+        # Children and displays do not learn whom to call or when the house is empty.
+        small=str(trips.small_view(data,TODAY,'k',True))+str(trips.small_view(data,TODAY)); [self.assertNotIn(x,small) for x in ('Muster','example.com','Hafen','16:00','drive','booked','missing')]
+    def test_the_evening_before_names_the_departure(self):
+        job={'title':'Meer','days':1,'open':2,'leave':'09:30'}; self.assertIn('Abfahrt um 09:30.',trips.message(job,'de',tx)[1]); self.assertNotIn('09:30',trips.message({**job,'days':2},'de',tx)[1])
+    def test_window_and_server_know_the_same_things(self):
+        source=(Path(__file__).parents[1]/'custom_components/haushalt_planer/static/trips-words.js').read_text(encoding='utf-8'); found={key:(group,phase,each=='true') for group,phase,each,names in re.findall(r"^ \['(\w+)','(\w+)',(true|false),'([\w ]+)'\]",source,re.M) for key in names.split()}
+        self.assertEqual(found,{x[0]:tuple(x[1:4]) for x in trips.CATALOG})
+
 class Suggestions(unittest.TestCase):
     def test_the_list_follows_the_trip(self):
         data=home(); sea=plan(data,transport='car',weather=['warm']); self.assertLessEqual({'swimwear','sun_hat','car_check','plants','windows','unpack'},keys(sea)); self.assertFalse({'ski_gear','passport','liquids_bag','pet_food','diapers'}&keys(sea))

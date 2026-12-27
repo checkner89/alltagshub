@@ -1,10 +1,10 @@
 // Living together: what the start page, the wall display and the child view need of the shared kitty, bookings,
 // polls and the board. The pages themselves are in kitty-ui.js, booking-ui.js, polls-ui.js and board-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.6';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.6';
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
-import {formatMoney} from './money.js?v=0.92.0-beta.6';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.6';
+import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.7';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.7';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
+import {formatMoney} from './money.js?v=0.92.0-beta.7';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.7';
 
 export const flatOn=(p,id)=>p.data?.preferences?.[id+'_enabled']===true&&!p.demoActive;
 export const own=n=>{n.dataset.noI18n='';return n};
@@ -92,20 +92,20 @@ export function flatWidget(p,t,id,size,s,{metric,empty,button:btn}){
   const k=d.kitty,me=d.self_person;if(!k)return [empty(t('Die Kasse ist noch leer','The kitty is still empty'))];
   const mine=me?k.balances[me]||0:0;if(size==='s')return [metric(money(p,Math.abs(mine)),mine>0?t('bekommst du','you get back'):mine<0?t('schuldest du','you owe'):t('Alles ausgeglichen','All settled'))];
   if(me)box.append(el(p,'p',balanceText(p,t,mine),'flat-sum'));cut(k.transfers.map(x=>line(p,personName(p,x.from)+' → '+personName(p,x.to),money(p,x.cents))));
-  if(!k.transfers.length&&!me)box.append(el(p,'p',t('Alles ausgeglichen','All settled'),'caption'));return [box,btn(t('Ausgabe eintragen','Add an expense'),()=>openPage(p,'kitty','add'))];
+  if(!k.transfers.length&&!me)box.append(el(p,'p',t('Alles ausgeglichen','All settled'),'caption'));return [box,btn(t('Ausgabe eintragen','Add an Expense'),()=>openPage(p,'kitty','add'))];
  }
  if(id==='booking'){
-  const all=d.bookings?.places||[];if(!all.length)return [empty(t('Noch nichts zum Reservieren','Nothing to book yet')),btn(t('Einrichten','Set up'),()=>openPage(p,'booking','place'))];
+  const all=d.bookings?.places||[];if(!all.length)return [empty(t('Noch nichts zum Reservieren','Nothing to book yet')),btn(t('Einrichten','Set Up'),()=>openPage(p,'booking','place'))];
   if(size==='s'){const free=all.filter(x=>!placeNow(p,x).busy).length;return [metric(free+' / '+all.length,t('gerade frei','free right now'))]}
   cut(all.map(x=>line(p,x.name,placeText(p,t,x))));return [box,btn(t('Reservieren','Book'),()=>openPage(p,'booking','add'))];
  }
  if(id==='polls'){
   const all=openPolls(p),wait=all.filter(x=>x.can_vote&&!x.mine.length);if(size==='s')return [metric(wait.length,t('warten auf deine Stimme','waiting for your vote'))];
-  if(!all.length)return [empty(t('Gerade steht nichts zur Wahl','Nothing to vote on right now')),btn(t('Abstimmung starten','Start a poll'),()=>openPage(p,'polls','add'))];
+  if(!all.length)return [empty(t('Gerade steht nichts zur Wahl','Nothing to vote on right now')),btn(t('Abstimmung starten','Start a Poll'),()=>openPage(p,'polls','add'))];
   for(const x of [...wait,...all.filter(x=>!wait.includes(x))].slice(0,size==='m'?1:s.limit===3?3:2)){const one=el(p,'div',null,'poll-card');one.append(own(el(p,'strong',x.question)),el(p,'small',pollInfo(p,t,x)),pollChoices(p,t,x));box.append(one)}return [box];
  }
  const notes=d.board?.notes||[],due=(d.board?.meters||[]).filter(x=>x.due);if(size==='s')return [metric(notes.length,t('Zettel','notes'))];
- if(!notes.length&&!due.length)return [empty(t('Noch hängt nichts an der Pinnwand','Nothing on the board yet')),btn(t('Zettel anlegen','Add a note'),()=>openPage(p,'board','add'))];
+ if(!notes.length&&!due.length)return [empty(t('Noch hängt nichts an der Pinnwand','Nothing on the board yet')),btn(t('Zettel anlegen','Add a Note'),()=>openPage(p,'board','add'))];
  cut([...due.map(x=>line(p,x.name,t('Zählerstand ablesen','Read the meter'),null,true)),...notes.map(x=>line(p,x.title,x.text.split('\n')[0].slice(0,90)||x.phone||x.ssid))]);return [box];
 }
 
@@ -114,7 +114,7 @@ export function flatWall(p,t,id,{allowed=()=>false,extra=()=>({}),redraw=()=>p.r
  const d=p.data||{};
  if(id==='booking'){
   const rows=(d.bookings?.places||[]).map(x=>{const s=placeNow(p,x),mark=el(p,'span',s.busy?t('belegt','taken'):t('frei','free'),'wall-end flat-state'+(s.busy?' is-busy':''));return [x.name,null,mark,placeText(p,t,x,s)]});
-  const card=sideCard(p,t('Belegt oder frei','Taken or free'),rows,t('Noch nichts zum Reservieren','Nothing to book yet'),12);
+  const card=sideCard(p,t('Belegt oder frei','Taken or Free'),rows,t('Noch nichts zum Reservieren','Nothing to book yet'),12);
   card.querySelectorAll('.wall-row').forEach((n,i)=>{const copy=n.firstElementChild;own(copy);copy.append(el(p,'small',rows[i][3]))});return card;
  }
  if(id==='polls'){
@@ -129,8 +129,8 @@ export function flatChild(p,t){
  const main=p.shadowRoot?.querySelector('main.child-dashboard');if(!main||p.data?.access?.role!=='child'||main.querySelector('.child-flat'))return;
  const polls=openPolls(p),places=p.data.bookings?.places||[],notes=p.data.board?.notes||[];if(!polls.length&&!places.length&&!notes.length)return;
  const box=el(p,'section',null,'child-week-card child-flat');
- if(polls.length){box.append(el(p,'h2',t('Stimm mit ab','Have your say')));for(const x of polls){const one=el(p,'div',null,'poll-card');one.append(own(el(p,'strong',x.question)),el(p,'small',pollInfo(p,t,x)),pollChoices(p,t,x));box.append(one)}}
- if(places.length){box.append(el(p,'h2',t('Belegt oder frei','Taken or free')));for(const x of places)box.append(line(p,x.name,placeText(p,t,x)))}
- if(notes.length){box.append(el(p,'h2',t('Gut zu wissen','Good to know')));for(const x of notes)box.append(line(p,x.title,x.text||x.phone))}
+ if(polls.length){box.append(el(p,'h2',t('Stimm mit ab','Have Your Say')));for(const x of polls){const one=el(p,'div',null,'poll-card');one.append(own(el(p,'strong',x.question)),el(p,'small',pollInfo(p,t,x)),pollChoices(p,t,x));box.append(one)}}
+ if(places.length){box.append(el(p,'h2',t('Belegt oder frei','Taken or Free')));for(const x of places)box.append(line(p,x.name,placeText(p,t,x)))}
+ if(notes.length){box.append(el(p,'h2',t('Gut zu wissen','Good to Know')));for(const x of notes)box.append(line(p,x.title,x.text||x.phone))}
  (main.querySelector('.child-pets')||main.querySelector('.child-medicine')||main.querySelector('.child-hero')||main.firstElementChild)?.after(box);
 }

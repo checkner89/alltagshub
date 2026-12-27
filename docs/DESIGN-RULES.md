@@ -66,6 +66,14 @@ No other sizes. No hyphenation in buttons, labels or headings.
 
 One format, made by `displayDate`, `displayMonth`, `displayDateTime` and `formatDuration` in design-system.js. This year "Fr., 18. Dez." / "Fri 18 Dec", other years "18. Dez. 2027", months "Dez. 2026", date with time "Fr., 18. Dez., 19:00", durations "25 Min." / "1 Std. 30 Min.". Never put a weekday in front of a date; the date already has it. No ISO dates or months in visible text.
 
+## Capital letters
+
+- English: Title Case for everything that names a thing or a command: page titles, headings, areas, tabs, buttons, menu entries and window titles ("Shopping List", "Add to Shopping List"). Articles, conjunctions and short prepositions stay small unless they come first or last or belong to the verb ("Bring In from Another App", "Turn On a Light").
+- English: everything that says or asks something is a normal sentence: explanations, questions, answers, messages, states and empty pages ("No pet yet"), labels of fields and switches, options, and the household's own words, sample tasks included.
+- The rule is code: `tools/title-case.mjs`. It also applies to the headings of the English README and guide. Names of areas are written there exactly as in the app.
+- German, French, Dutch, Polish, Danish, Spanish, Italian and Swedish have no Title Case. A text starts with a capital letter, after that only names and what the language itself writes with a capital.
+- Names for Home Assistant (entities, actions, setup dialogue) follow Home Assistant and stay in sentence case.
+
 ## Lists and separators
 
 - One separator between two rows, never two: a row's bottom line and the next block's top line must not meet.
@@ -428,6 +436,10 @@ A page has one filled button. Adding becomes the filled one only once something 
 - A map has one pin, zoom buttons and the credit for OpenStreetMap. Pictures come through Home Assistant only. Without pictures a sentence takes their place and nothing else changes.
 - Route buttons stand side by side, the app that fits the device comes first. Everything rarer waits behind the three dots.
 - Nothing is looked up while somebody types. A search starts with a tap and says beside the button what is sent and to whom.
+- Check-in and check-out are two equal tiles: name, hour, day. A tap edits them. Contact facts stand below as name and value, a phone number and an email address are links.
+- When to leave is one large hour per way, the facts of the calculation beside it in the same order for both ways. It says how sure it is and when it was worked out. Extra time that is more than usual gets its reason.
+- What the trip changes at home stands in one section: who counts as away, planned meals, food that goes off. Each line has at most one button, and lines without a finding are not shown.
+- New things for the list are asked for in a window: what, for whom, when, how many. "Add and Continue" keeps it open for the next one, focus returns to the name.
 
 ## Setting up wall displays
 

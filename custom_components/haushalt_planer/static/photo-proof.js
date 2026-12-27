@@ -35,7 +35,7 @@ function askPhoto(panel,t,name){
   const text=doc.createElement('p');text.textContent=name;
   const status=doc.createElement('small');status.setAttribute('role','status');
   const input=doc.createElement('input');input.type='file';input.accept='image/*';input.setAttribute('capture','environment');input.hidden=true;
-  const take=doc.createElement('button');take.type='button';take.className='active';take.textContent=t('Foto aufnehmen','Take photo');
+  const take=doc.createElement('button');take.type='button';take.className='active';take.textContent=t('Foto aufnehmen','Take Photo');
   const cancel=doc.createElement('button');cancel.type='button';cancel.textContent=t('Abbrechen','Cancel');
   const actions=doc.createElement('div');actions.className='photo-proof-actions';actions.append(cancel,take);
   box.append(title,text,status,actions,input);shade.append(box);root.append(shade);

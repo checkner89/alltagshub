@@ -1,7 +1,7 @@
 // Dictation through the speech recognition that is set up in Home Assistant (Assist). Without one there is no button.
 // The microphone is on only while the small window is open. What was said is shown first and saved only by the person.
-import {spokenAppointment,spokenItems,tidy} from './spoken-words.js?v=0.92.0-beta.6';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.6';
+import {spokenAppointment,spokenItems,tidy} from './spoken-words.js?v=0.92.0-beta.7';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.7';
 
 const known=new WeakMap(),ASK=600000,LONGEST=60000;
 const MIC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>';
@@ -72,11 +72,11 @@ const reasons=t=>({
 });
 
 /** The small window. onText(text,window) may keep it open and show what to do with the text. Resolves with the text or null. */
-export function dictate(p,t,{hint='',after}={}){
- const pipeline=dictation(p);if(!pipeline||p.activeDialog||p.busy)return Promise.resolve(null);
+export function dictate(p,t,{hint='',after,over=false}={}){
+ const pipeline=dictation(p),below=over?p.activeDialog:null;if(!pipeline||p.activeDialog&&!over||p.busy)return Promise.resolve(null);
  return new Promise(resolve=>{
   const doc=p.ownerDocument,dialog=el(p,'dialog',null,'app-dialog dictate'),before=p.shadowRoot.activeElement,user=p.hass.user.id;let ear=null,done=false;
-  const finish=value=>{if(done)return;done=true;ear?.cancel();p.activeDialog=null;try{dialog.close()}catch{}dialog.remove();if(p.dialogRenderPending){p.dialogRenderPending=false;if(p.isConnected)p.render()}if(before?.isConnected)before.focus({preventScroll:true});resolve(p.hass?.user?.id===user?value:null)};
+  const finish=value=>{if(done)return;done=true;ear?.cancel();p.activeDialog=below;try{dialog.close()}catch{}dialog.remove();if(!below&&p.dialogRenderPending){p.dialogRenderPending=false;if(p.isConnected)p.render()}if(before?.isConnected)before.focus({preventScroll:true});resolve(p.hass?.user?.id===user?value:null)};
   p.activeDialog={element:dialog,finish};dialog.setAttribute('aria-labelledby','dictate-title');
   for(const type of ['click','input','change','keydown'])dialog.addEventListener(type,e=>e.stopPropagation());
   dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null)});dialog.addEventListener('close',()=>finish(null));
@@ -85,7 +85,7 @@ export function dictate(p,t,{hint='',after}={}){
    title.id='dictate-title';title.setAttribute('role','status');orb.innerHTML=MIC;ok.disabled=true;ok.dataset.dictateDone='';row.append(stop,ok);box.append(orb,title);if(hint)box.append(text);box.append(row);dialog.replaceChildren(box);
    ear=listen(p,pipeline,{level:n=>orb.style.setProperty('--loud',Math.min(1,n*2.500).toFixed(2)),phase:x=>{const on=x==='listening';title.textContent=on?t('Sprich jetzt','Speak now'):t('Wird geschrieben …','Writing it down …');dialog.dataset.phase=x;ok.disabled=!on;if(!on)orb.style.removeProperty('--loud')}});
    ear.result.then(value=>{if(done)return;delete dialog.dataset.phase;if(!after){finish(value);return}after(value,{dialog,finish,again:start})},e=>{
-    if(done||e.code==='cancelled')return;delete dialog.dataset.phase;title.textContent=t('Das hat nicht geklappt','That did not work');text.textContent=reasons(t)[e.code]||reasons(t).failed;if(!text.isConnected)row.before(text);const again=button(p,t('Noch einmal','Once more'),start,'active');ok.replaceWith(again);again.focus({preventScroll:true})});
+    if(done||e.code==='cancelled')return;delete dialog.dataset.phase;title.textContent=t('Das hat nicht geklappt','That did not work');text.textContent=reasons(t)[e.code]||reasons(t).failed;if(!text.isConnected)row.before(text);const again=button(p,t('Noch einmal','Once More'),start,'active');ok.replaceWith(again);again.focus({preventScroll:true})});
   };
   p.shadowRoot.append(dialog);try{dialog.showModal()}catch{finish(null);return}start();dialog.querySelector('button')?.focus({preventScroll:true});
  });
@@ -94,15 +94,16 @@ export function dictate(p,t,{hint='',after}={}){
 const fire=(p,n)=>{const w=p.ownerDocument.defaultView;for(const type of ['input','change'])n.dispatchEvent(new w.Event(type,{bubbles:true,composed:true}))};
 function micButton(p,t,name,run){const b=button(p,'',run,'dictate-mic');b.innerHTML=MIC;b.dataset.dictate='';b.setAttribute('aria-label',t('Diktieren','Dictate')+(name?': '+name:''));b.title=t('Diktieren','Dictate');return b}
 /** Puts the button into the field. The field keeps its value, its listeners and the focus. */
-export function micInField(p,t,input,{hint,use}={}){
+/** over: the field is in a window that stays open below. */
+export function micInField(p,t,input,{hint,use,over=false}={}){
  if(!input||input.closest('.dictate-field')||input.disabled||input.readOnly||!dictation(p))return;
  const root=p.shadowRoot,focused=root.activeElement===input,name=(input.getAttribute('aria-label')||[...(input.closest('label')?.childNodes||[])].filter(x=>x.nodeType===3).map(x=>x.textContent).join('')).trim(),wrap=el(p,'span',null,'dictate-field');
  if(!input.hasAttribute('aria-label')&&name)input.setAttribute('aria-label',name);
- input.before(wrap);wrap.append(input,micButton(p,t,name,async()=>{const text=await dictate(p,t,{hint});if(!text||!input.isConnected)return;if(use)use(text);else{input.value=(input.value.trim()?input.value.trim()+' ':'')+text;if(input.maxLength>0)input.value=input.value.slice(0,input.maxLength);fire(p,input)}if(input.isConnected)input.focus({preventScroll:true})}));
+ input.before(wrap);wrap.append(input,micButton(p,t,name,async()=>{const text=await dictate(p,t,{hint,over});if(!text||!input.isConnected)return;if(use)use(text);else{input.value=(input.value.trim()?input.value.trim()+' ':'')+text;if(input.maxLength>0)input.value=input.value.slice(0,input.maxLength);fire(p,input)}if(input.isConnected)input.focus({preventScroll:true})}));
  if(focused)input.focus({preventScroll:true});
 }
 
-const FIELDS=['[data-shopping-field="name"]','[data-todo-quick]','[data-trip-quick]','.single-task-editor [data-field="name"]','.quick-task-editor [data-field="name"]','[data-meal-field="title"]','[data-private-field="title"]'];
+const FIELDS=['[data-shopping-field="name"]','[data-todo-quick]','.single-task-editor [data-field="name"]','.quick-task-editor [data-field="name"]','[data-meal-field="title"]','[data-private-field="title"]'];
 export function mountDictation(p,t){
  const root=p.shadowRoot;if(!root||p.wallMode||p.demoActive||p.accessGate||p.tab==='locked')return;
  const fields=FIELDS.flatMap(x=>[...root.querySelectorAll(x)]);if(!fields.length||!dictation(p,()=>mountDictation(p,t)))return;
@@ -131,11 +132,11 @@ export function wallDictation(p,t,{calendars,calendarName,request,today,touched}
    const run=async(change,done)=>{if(busy)return;busy=true;error='';draw();try{const data=await change();if(data?.people)p.data=data;p.dialogRenderPending=true;const over=el(p,'div',null,'dictate-body'),orb=el(p,'div',null,'dictate-orb is-done'),title=el(p,'h2',done);orb.innerHTML=DONE;title.id='dictate-title';title.setAttribute('role','status');over.append(orb,title);dialog.replaceChildren(over);p.ownerDocument.defaultView.setTimeout(()=>finish(text),1600)}catch(e){busy=false;error=e?.message||t('Das hat nicht geklappt','That did not work');draw()}};
    if(!where){
     box.append(say);const list=el(p,'div',null,'dictate-choices'),pick=(name,key)=>{const b=button(p,name,()=>{if(!tidy(text))return;where=key;draw()});b.dataset.dictateTo=key;list.append(b)};
-    if(shop)pick(t('Einkaufsliste','Shopping list'),'shopping');if(calendars.length)pick(t('Termin','Appointment'),'event');if(task)pick(t('Aufgabe','Task'),'task');box.append(list);row.append(button(p,t('Abbrechen','Cancel'),()=>finish(null)),button(p,t('Noch einmal','Once more'),again));
+    if(shop)pick(t('Einkaufsliste','Shopping List'),'shopping');if(calendars.length)pick(t('Termin','Appointment'),'event');if(task)pick(t('Aufgabe','Task'),'task');box.append(list);row.append(button(p,t('Abbrechen','Cancel'),()=>finish(null)),button(p,t('Noch einmal','Once More'),again));
    }else{
     let save=null;const back=button(p,t('Zurück','Back'),()=>{where='';error='';form=null;draw()});
-    if(where==='shopping'){const items=spokenItems(text,lang),list=el(p,'ul',null,'dictate-items');list.dataset.noI18n='';for(const x of items)list.append(el(p,'li',x));box.append(list);save=button(p,t('Auf die Einkaufsliste','Add to shopping list'),()=>run(()=>request('change',{action:'shopping_add_many',items:items.map(name=>({name}))}),t('Steht auf der Einkaufsliste.','It is on the shopping list.')),'active')}
-    if(where==='task'){const x=spokenAppointment(text,today,lang),name=(x.title||tidy(text)).slice(0,100),due=x.date||today;const what=el(p,'p',name,'dictate-what');what.dataset.noI18n='';box.append(what,el(p,'p',p.dayText?.(due)||new Intl.DateTimeFormat(lang,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(due+'T12:00:00Z'))));save=button(p,t('Aufgabe anlegen','Create task'),()=>run(()=>request('change',{action:'task_add',task:{name,description:'',planned:true,mode:'once',due_date:due,minutes:15,days:[],count:1,fixed:''}}),t('Aufgabe angelegt.','Task created.')),'active')}
+    if(where==='shopping'){const items=spokenItems(text,lang),list=el(p,'ul',null,'dictate-items');list.dataset.noI18n='';for(const x of items)list.append(el(p,'li',x));box.append(list);save=button(p,t('Auf die Einkaufsliste','Add to Shopping List'),()=>run(()=>request('change',{action:'shopping_add_many',items:items.map(name=>({name}))}),t('Steht auf der Einkaufsliste.','It is on the shopping list.')),'active')}
+    if(where==='task'){const x=spokenAppointment(text,today,lang),name=(x.title||tidy(text)).slice(0,100),due=x.date||today;const what=el(p,'p',name,'dictate-what');what.dataset.noI18n='';box.append(what,el(p,'p',p.dayText?.(due)||new Intl.DateTimeFormat(lang,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(due+'T12:00:00Z'))));save=button(p,t('Aufgabe anlegen','Create Task'),()=>run(()=>request('change',{action:'task_add',task:{name,description:'',planned:true,mode:'once',due_date:due,minutes:15,days:[],count:1,fixed:''}}),t('Aufgabe angelegt.','Task created.')),'active')}
     if(where==='event'){
      if(!form){const d=fillAppointment(text,today,lang,{start:today},day=>plus(day,1)),timed=d.allDay===false,start=d.start||today;form={summary:d.summary,day:start.slice(0,10),from:timed?d.start.slice(11):'',to:timed?d.end.slice(11):'',calendar:''}}
      const grid=el(p,'div',null,'dictate-fields'),field=(label,key,type)=>{const l=el(p,'label',label),n=el(p,'input');if(type)n.type=type;else n.maxLength=250;n.value=form[key];n.addEventListener('input',()=>{form[key]=n.value});l.append(n);grid.append(l)};
@@ -143,7 +144,7 @@ export function wallDictation(p,t,{calendars,calendarName,request,today,touched}
      if(!writable)request('calendar_plan',{action:'read',calendars,start:today,end:plus(today,1)}).then(r=>calendars.filter(id=>r?.capabilities?.[id]?.create),()=>[]).then(ids=>{writable=ids;if(dialog.isConnected&&where==='event')draw()});
      else if(writable.length){if(!writable.includes(form.calendar))form.calendar=writable[0];const l=el(p,'label',t('Kalender','Calendar')),pick=el(p,'select');for(const id of writable){const o=el(p,'option',calendarName(id));o.value=id;pick.append(o)}pick.value=form.calendar;pick.addEventListener('change',()=>{form.calendar=pick.value});l.append(pick);grid.append(l)}
      box.append(grid,el(p,'small',writable&&!writable.length?t('Kein Kalender lässt sich von hier aus beschreiben.','No calendar can be written to from here.'):t('Ohne Uhrzeit wird es ein ganzer Tag.','Without a time it becomes an all-day event.')));
-     save=button(p,t('Termin speichern','Save appointment'),()=>{
+     save=button(p,t('Termin speichern','Save Appointment'),()=>{
       const x=form,summary=x.summary.trim();if(!summary||!x.day||x.from&&x.to&&x.to<=x.from){error=t('Prüfe Titel, Tag und Uhrzeit.','Check title, day and time.');draw();return}
       const event={summary,start:x.from?x.day+'T'+x.from:x.day,end:x.from?x.day+'T'+(x.to||hourLater(x.from)):plus(x.day,1),description:'',location:'',rrule:''};
       run(async()=>{const r=await request('calendar_plan',{action:'create',calendar:x.calendar,event});if(r?.saved!==true)throw Error(t('Der Termin wurde nicht gespeichert.','The appointment was not saved.'))},t('Termin gespeichert.','Event saved.'))},'active');save.disabled=!writable?.length;

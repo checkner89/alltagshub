@@ -15,7 +15,7 @@ const logo=(await readFile(new URL('assets/alltagshub.svg',root),'utf8')).replac
 // Slogan and wording follow the brand guide: slogan exactly "One home. One plan." / "Ein Zuhause. Ein Plan."
 const COPY={
  de:{slogan:'Ein Zuhause. Ein Plan.',text:'Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant.',chips:['Privat & lokal','Faire Aufgabenverteilung','Kostenlos, ohne Abo']},
- en:{slogan:'One home. One plan.',text:'Chores, meals, shopping and the family calendar in one place, built into Home Assistant.',chips:['Private & local','Fair chore sharing','Free, no subscription']},
+ en:{slogan:'One home. One plan.',text:'Chores, meals, shopping and the family calendar in one place, built into Home Assistant.',chips:['Private & Local','Fair Chore Sharing','Free, No Subscription']},
 };
 
 const CSS=`

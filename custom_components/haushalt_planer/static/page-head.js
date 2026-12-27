@@ -1,7 +1,7 @@
 // The same page head everywhere: title, settings gear and one row of actions with the main action last.
 // Existing buttons are moved, never copied, so permissions, handlers and focus stay where they were.
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.6';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.6';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.7';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.7';
 // Rarely needed entries stand behind the dots next to the gear, the everyday action stays a button.
 const RARE='[data-household-tools],.org-related-link,[data-page-more],[data-household-plan=tasks],[data-action=edit-planning]';
 const SKIP='.settings-pageintro,.calendar-pageintro,.private-focus-intro,.custom-page-hero';
@@ -25,7 +25,7 @@ function pageHead(p,t){
  if(!p.data?.access?.restricted&&left.length===1&&!left[0].matches('.active,.primary,[aria-pressed]')&&!/^(\+|Bearbeiten|Edit)/.test(left[0].textContent.trim())&&!parts.some(x=>x.querySelector('details,select,input')))rare.push(left[0]);
  if(rare.length){
   for(const button of rare)button.classList.remove('hp-primary','org-related-link');
-  const menu=rowMenu(p,t('Weitere Aktionen','More actions'),rare);menu.classList.add('page-more');intro.append(menu);
+  const menu=rowMenu(p,t('Weitere Aktionen','More Actions'),rare);menu.classList.add('page-more');intro.append(menu);
   if(p.pageMoreFocus){p.pageMoreFocus=false;menu.querySelector('summary').focus({preventScroll:true})}
   if(tools&&!tools.children.length)tools.remove();
   parts.splice(0,parts.length,...parts.filter(x=>!rare.includes(x)&&(x.matches('button')||x.querySelector('button'))));

@@ -1,8 +1,8 @@
 // Small helpers on the task pages: something that fits into a short break, why a task is with somebody,
 // how long a task really takes, and calling in sick. Plain functions, panel_de.js puts the markup in place.
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
-import {timeOff} from './homeoffice-days.js?v=0.92.0-beta.6';
-import {openSetting} from './settings-guide.js?v=0.92.0-beta.6';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
+import {timeOff} from './homeoffice-days.js?v=0.92.0-beta.7';
+import {openSetting} from './settings-guide.js?v=0.92.0-beta.7';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const BREAKS=[15,30,60];
@@ -34,7 +34,7 @@ export function rememberFold(p,box){
 /** One group. "folded" makes it a closed line with its number that opens on tap. */
 export function taskGroup(p,tr,{key,name,rows,hint='',folded=false,limit=0},row){
  const shown=limit?rows.slice(0,limit):rows,rest=rows.length-shown.length,count=`<span class="count">${rows.length}</span>`,
-  body=`${hint?`<p class="my-task-hint">${hint}</p>`:''}${shown.map(row).join('')||`<p>${tr('Keine Aufgaben.','No tasks.')}</p>`}${rest?`<button class="my-task-more" data-action="my-more">${tr('Weitere anzeigen','Show more')} (${rest})</button>`:''}`;
+  body=`${hint?`<p class="my-task-hint">${hint}</p>`:''}${shown.map(row).join('')||`<p>${tr('Keine Aufgaben.','No tasks.')}</p>`}${rest?`<button class="my-task-more" data-action="my-more">${tr('Weitere anzeigen','Show More')} (${rest})</button>`:''}`;
  const cls={overdue:'overdue',help:'task-help-wanted'}[key]||'';
  return folded?`<section class="my-task-fold"><details data-my-fold="${key}" ${foldOpen(p,key)?'open':''}><summary><h2>${name}</h2>${count}</summary>${body}</details></section>`:`<section class="${cls}" data-my-group="${key}"><div class="head"><h2>${name}</h2>${count}</div>${body}</section>`;
 }
@@ -74,7 +74,7 @@ export function toggleBreak(p,minutes,claimable){
 }
 export function breakSection(p,tr,row){
  const rows=breakRows(p),open=rows.filter(r=>!r.done),sum=open.reduce((n,r)=>n+r.minutes,0);
- return `<section class="task-break-list"><div class="head"><h2>${tr('Das passt jetzt','This fits now')}</h2><span class="count">${sum} ${tr('Min.','min')}</span></div>${rows.map(row).join('')||`<p>${tr('Dafür ist gerade keine Aufgabe kurz genug.','No task is short enough for that right now.')}</p>`}</section>`;
+ return `<section class="task-break-list"><div class="head"><h2>${tr('Das passt jetzt','This Fits Now')}</h2><span class="count">${sum} ${tr('Min.','min')}</span></div>${rows.map(row).join('')||`<p>${tr('Dafür ist gerade keine Aufgabe kurz genug.','No task is short enough for that right now.')}</p>`}</section>`;
 }
 
 // ---- why is this task with me? ------------------------------------------------------------------------------------------------------
@@ -86,20 +86,20 @@ export function why(row,data,tr){
  if(row.assignment_reason==='substitute'){const owner=(data.people||[]).find(x=>x.id===task?.fixed),off=owner&&timeOff(owner,row.date,data.preferences?.vacations);return {reason:off==='sick'?tr('Vertretung, weil die feste Person krank ist.','Standing in, because the usual person is ill.'):tr('Vertretung für die feste Person.','Standing in for the usual person.'),facts}}
  if(task?.fixed===row.person)reason=me?tr('Diese Aufgabe ist fest bei dir eingetragen.','This task is always yours.'):tr('Diese Aufgabe ist fest bei dieser Person eingetragen.','This task always goes to this person.');
  else if(a?.home)reason=tr('Wer an dem Tag zu Hause arbeitet, bekommt sie zuerst.','Whoever works from home that day gets it first.');
- else if(task?.allocation==='rotation'){reason=tr('Ihr wechselt euch ab. Dran ist, wer sie am seltensten hatte.','You take turns. It goes to whoever had it least often.');if(a)facts.push([tr('In den letzten 12 Wochen','In the last 12 weeks'),a.rotations+' ×'])}
+ else if(task?.allocation==='rotation'){reason=tr('Ihr wechselt euch ab. Dran ist, wer sie am seltensten hatte.','You take turns. It goes to whoever had it least often.');if(a)facts.push([tr('In den letzten 12 Wochen','In the Last 12 Weeks'),a.rotations+' ×'])}
  else reason=a?.choices===1?me?tr('An dem Tag konntest nur du.','Only you were available that day.'):tr('An dem Tag konnte nur diese Person.','Only this person was available that day.'):me?tr('Du hattest in dieser Woche noch am wenigsten vor.','You had the least to do this week.'):tr('Sie ging an die Person, die in dieser Woche am wenigsten vorhatte.','It went to the person with the least to do this week.');
  if(a&&task?.fixed!==row.person)facts.push([tr('Davor in dieser Woche verplant','Already planned this week'),a.week_before+min],[tr('Davon am selben Tag','Of that on the same day'),a.day_before+min]);
  return {reason,facts};
 }
 export function whyMarkup(p,row,tr){
  if(p.whyTask!==row.id)return '';const x=why(row,p.data,tr);
- return `<div class="task-why" role="note"><p>${x.reason}</p>${x.facts.length?`<dl>${x.facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}<button data-action="why-task" data-id="${esc(row.id)}">${tr('Verstanden','Got it')}</button></div>`;
+ return `<div class="task-why" role="note"><p>${x.reason}</p>${x.facts.length?`<dl>${x.facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}<button data-action="why-task" data-id="${esc(row.id)}">${tr('Verstanden','Got It')}</button></div>`;
 }
 
 // ---- what a task really takes ---------------------------------------------------------------------------------------------------------
 export function durationMarkup(p,tr){
  const rows=p.hass?.user?.is_admin?p.data.insights?.durations||[]:[];if(!rows.length)return '';const min=' '+tr('Min.','min');
- return `<section class="task-durations"><h2>${tr('Dauert meistens anders','Usually takes a different time')}</h2><p>${tr('Aus euren eingetragenen Zeiten. Mit der richtigen Dauer verteilt Alltagshub fairer.','From the times you recorded. With the right duration Alltagshub shares tasks out more fairly.')}</p>${rows.slice(0,3).map(x=>`<div class="care-row"><div class="care-copy"><strong data-no-i18n>${esc(x.name)}</strong><small><span>${tr('Eingetragen','Entered')}</span> <b>${x.minutes}${min}</b> · <span>${tr('Meistens','Usually')}</span> <b>${x.usual}${min}</b></small></div><div class="care-actions"><button data-action="duration-keep" data-id="${esc(x.task)}" aria-label="${tr('So lassen','Keep it')}: ${esc(x.name)}">${tr('So lassen','Keep it')}</button><button class="active" data-action="duration-take" data-id="${esc(x.task)}" aria-label="${tr('Übernehmen','Use it')}: ${esc(x.name)}">${tr('Übernehmen','Use it')}</button></div></div>`).join('')}</section>`;
+ return `<section class="task-durations"><h2>${tr('Dauert meistens anders','Usually Takes a Different Time')}</h2><p>${tr('Aus euren eingetragenen Zeiten. Mit der richtigen Dauer verteilt Alltagshub fairer.','From the times you recorded. With the right duration Alltagshub shares tasks out more fairly.')}</p>${rows.slice(0,3).map(x=>`<div class="care-row"><div class="care-copy"><strong data-no-i18n>${esc(x.name)}</strong><small><span>${tr('Eingetragen','Entered')}</span> <b>${x.minutes}${min}</b> · <span>${tr('Meistens','Usually')}</span> <b>${x.usual}${min}</b></small></div><div class="care-actions"><button data-action="duration-keep" data-id="${esc(x.task)}" aria-label="${tr('So lassen','Keep It')}: ${esc(x.name)}">${tr('So lassen','Keep It')}</button><button class="active" data-action="duration-take" data-id="${esc(x.task)}" aria-label="${tr('Übernehmen','Use It')}: ${esc(x.name)}">${tr('Übernehmen','Use It')}</button></div></div>`).join('')}</section>`;
 }
 
 // ---- a week that gets too full -----------------------------------------------------------------------------------------------------------
@@ -112,7 +112,7 @@ export function heavyMarkup(p,tr,onlyMine=false){
  const rows=heavyWeeks(p).filter(x=>!onlyMine||x.mine).slice(0,3);if(!rows.length)return '';const min=' '+tr('Min.','min');
  return `<section class="task-heavy">${rows.map(x=>{const id=esc(heavyId(x)),title=!x.person?x.next?tr('Nächste Woche fehlt noch jemand','Somebody is still missing next week'):tr('Diese Woche fehlt noch jemand','Somebody is still missing this week'):x.mine?x.next?tr('Nächste Woche wird voll für dich','Next week is getting full for you'):tr('Diese Woche ist voll für dich','This week is full for you'):x.next?tr('Nächste Woche wird voll für','Next week is getting full for'):tr('Diese Woche ist voll für','This week is full for');
   const facts=x.person?`<span>${tr('Geplant','Planned')}</span> <b>${x.planned}${min}</b> · <span>${x.budget?tr('Vorgesehen','Intended'):tr('Sonst etwa','Usually about')}</span> <b>${x.limit}${min}</b> · <span>${tr('Am meisten','Most of it')}</span> <b data-no-i18n>${esc(displayDate(x.day))}</b>`:`<span>${tr('Aufgaben ohne freie Person','Tasks without anybody free')}</span> <b>${x.tasks}</b> · <b>${x.planned}${min}</b>`;
-  return `<div class="care-row"><div class="care-copy"><strong><span>${title}</span>${x.person&&!x.mine?` <span data-no-i18n>${esc(x.name)}</span>`:''}</strong><small>${facts}</small></div><div class="care-actions"><button data-action="heavy-ok" data-id="${id}">${tr('Verstanden','Got it')}</button><button data-action="heavy-week" data-id="${id}">${tr('Woche ansehen','View week')}</button></div></div>`}).join('')}</section>`;
+  return `<div class="care-row"><div class="care-copy"><strong><span>${title}</span>${x.person&&!x.mine?` <span data-no-i18n>${esc(x.name)}</span>`:''}</strong><small>${facts}</small></div><div class="care-actions"><button data-action="heavy-ok" data-id="${id}">${tr('Verstanden','Got It')}</button><button data-action="heavy-week" data-id="${id}">${tr('Woche ansehen','View Week')}</button></div></div>`}).join('')}</section>`;
 }
 
 // ---- calling in sick --------------------------------------------------------------------------------------------------------------------
@@ -127,10 +127,10 @@ export function helpWanted(data){
  }).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name));
 }
 const maySet=p=>typeof p.accessAllowed!=='function'||p.accessAllowed('time_off_set')!==false;
-export const sickButton=(p,tr)=>maySet(p)&&(p.hass?.user?.is_admin||p.data.self_person)?`<button data-action="sick-report" data-page-more>${tr('Krank melden','Call in sick')}</button>`:'';
+export const sickButton=(p,tr)=>maySet(p)&&(p.hass?.user?.is_admin||p.data.self_person)?`<button data-action="sick-report" data-page-more>${tr('Krank melden','Call In Sick')}</button>`:'';
 export function sickMarkup(p,tr){
  const all=p.data.people||[],rows=all.map(x=>[x,sickNow(x,p.data.today)]).filter(([x,s])=>s&&(x.id===p.data.self_person||p.hass?.user?.is_admin));
- return rows.map(([x,s])=>`<section class="task-sick"><div class="care-row"><div class="care-copy">${x.id===p.data.self_person?`<strong>${tr('Gute Besserung!','Get well soon!')}</strong>`:`<strong data-no-i18n>${esc(x.name)}</strong>`}<small><span>${tr('Krank bis','Ill until')}</span> <span data-no-i18n>${esc(displayDate(s.end))}</span> · <span>${tr('die anderen helfen aus','the others help out')}</span></small></div>${maySet(p)?`<div class="care-actions"><button data-action="sick-over" data-id="${esc(x.id)}">${tr('Wieder gesund','Well again')}</button></div>`:''}</div></section>`).join('');
+ return rows.map(([x,s])=>`<section class="task-sick"><div class="care-row"><div class="care-copy">${x.id===p.data.self_person?`<strong>${tr('Gute Besserung!','Get well soon!')}</strong>`:`<strong data-no-i18n>${esc(x.name)}</strong>`}<small><span>${tr('Krank bis','Ill until')}</span> <span data-no-i18n>${esc(displayDate(s.end))}</span> · <span>${tr('die anderen helfen aus','the others help out')}</span></small></div>${maySet(p)?`<div class="care-actions"><button data-action="sick-over" data-id="${esc(x.id)}">${tr('Wieder gesund','Well Again')}</button></div>`:''}</div></section>`).join('');
 }
 /** Ended yesterday, or gone when it only started today. */
 export const wellAgain=(person,s,today)=>({action:'time_off_set',people:[person],old:{kind:'sick',start:s.start,end:s.end},...(s.start<today?{new:{kind:'sick',start:s.start,end:next(today,-1)}}:{})});
@@ -151,7 +151,7 @@ export async function helpClick(p,a,k,tr,claimable){
  if(a==='sick-over'){const x=(p.data.people||[]).find(y=>y.id===k),s=sickNow(x,p.data.today);if(s)await saved(wellAgain(k,s,p.data.today),tr('Schön, dass es wieder geht. Neue Aufgaben kommen wieder dazu.','Good to have you back. New tasks come in again.'));return true}
  if(a==='sick-report'){
   const today=p.data.today,all=(p.data.people||[]).filter(x=>!sickNow(x,today));let who=p.data.self_person;if(!all.length)return true;
-  if(p.hass?.user?.is_admin&&all.length>1)who=await p.askDialog(tr('Wer ist krank?','Who is ill?'),{title:tr('Krank melden','Call in sick'),choices:all.map(x=>[x.id,x.name])});
+  if(p.hass?.user?.is_admin&&all.length>1)who=await p.askDialog(tr('Wer ist krank?','Who is ill?'),{title:tr('Krank melden','Call In Sick'),choices:all.map(x=>[x.id,x.name])});
   if(!who||!all.some(x=>x.id===who))return true;
   const days=await p.askDialog(tr('Bis dahin gibt es keine Aufgaben. Die anderen übernehmen oder sehen, wo Hilfe fehlt. Serien laufen danach weiter. Der ganze Haushalt sieht das.','Until then there are no tasks. The others take over or see where help is wanted. Streaks go on afterwards. The whole household can see it.'),{title:tr('Wie lange ungefähr?','For about how long?'),choices:[['0',tr('Nur heute','Just today')],['1',tr('Bis morgen','Until tomorrow')],['2',tr('Bis übermorgen','Until the day after tomorrow')],['6',tr('Eine Woche','One week')]]});
   if(!['0','1','2','6'].includes(days))return true;

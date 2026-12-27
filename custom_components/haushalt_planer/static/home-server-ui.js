@@ -1,5 +1,5 @@
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.6';
-import {openSetting} from './settings-guide.js?v=0.92.0-beta.6';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.7';
+import {openSetting} from './settings-guide.js?v=0.92.0-beta.7';
 // Tandoor and Grocy on the page Integrations: connect with a look at the result first, then the state of the lasting
 // connection. The key is only kept in memory while this is open. It never comes back from the server.
 const states=new WeakMap();
@@ -54,13 +54,13 @@ function draw(p,t,anchor,source,r){
  const row=(text,control,hint)=>{const l=el(p,'label',null,'server-field');l.append(el(p,'span',text),control);if(hint)l.append(el(p,'small',hint));return l};
  const hours=n=>n===1?t('Jede Stunde','Every hour'):n===24?t('Einmal am Tag','Once a day'):n===12?t('Alle 12 Stunden','Every 12 hours'):t('Alle 6 Stunden','Every 6 hours');
  const interval=(value,change)=>{const s=el(p,'select');s.dataset.serverInterval=source;for(const n of HOURS[source]){const o=el(p,'option',hours(n));o.value=String(n);o.selected=n===value;s.append(o)}s.disabled=!!r.busy;s.addEventListener('change',e=>{e.stopPropagation();change(Number(s.value))});return row(t('Abgleichen','Sync'),s)};
- const writeSwitch=(value,change)=>{const l=el(p,'label',null,'checkline setting-switch'),i=el(p,'input'),words=el(p,'span');i.type='checkbox';i.setAttribute('role','switch');i.checked=value;i.disabled=!!r.busy;i.dataset.serverWrite='';words.append(el(p,'strong',t('Änderungen an Grocy zurückmelden','Send changes back to Grocy')),el(p,'small',t('Was ihr hier verbraucht, wegwerft oder nachkauft, bucht Alltagshub auch in Grocy.','What you use up, throw away or buy again here is booked in Grocy as well.')));i.addEventListener('change',e=>{e.stopPropagation();change(i.checked)});l.append(i,words);return l};
+ const writeSwitch=(value,change)=>{const l=el(p,'label',null,'checkline setting-switch'),i=el(p,'input'),words=el(p,'span');i.type='checkbox';i.setAttribute('role','switch');i.checked=value;i.disabled=!!r.busy;i.dataset.serverWrite='';words.append(el(p,'strong',t('Änderungen an Grocy zurückmelden','Send Changes Back to Grocy')),el(p,'small',t('Was ihr hier verbraucht, wegwerft oder nachkauft, bucht Alltagshub auch in Grocy.','What you use up, throw away or buy again here is booked in Grocy as well.')));i.addEventListener('change',e=>{e.stopPropagation();change(i.checked)});l.append(i,words);return l};
  const problem=text=>{const n=el(p,'p',text,'server-error');n.setAttribute('role','alert');box.append(n)};
  const conflicts=list=>{if(!list?.length)return;const d=el(p,'details',null,'server-conflicts');d.append(el(p,'summary',t('Nicht übernommen','Not taken over')+' ('+list.length+')'));const ul=el(p,'ul');for(const x of list.slice(0,50)){const li=el(p,'li'),title=el(p,'span',String(x.title||''));title.dataset.noI18n='';li.append(title,el(p,'small',REASONS[x.reason]?t(...REASONS[x.reason]):String(x.reason||'')));ul.append(li)}d.append(ul);box.append(d)};
  const facts=rows=>{const dl=el(p,'dl',null,'server-facts');for(const [k,v,raw] of rows){const dd=el(p,'dd',String(v));if(raw)dd.dataset.noI18n='';dl.append(el(p,'dt',k),dd)}box.append(dl)};
  const actions=(...nodes)=>{const a=el(p,'div',null,'server-actions');a.append(...nodes);for(const b of nodes)b.disabled=b.disabled||!!r.busy||!!p.busy;box.append(a)};
  anchor.append(box);
- if(!r.status&&r.failed){box.append(el(p,'p',t('Der Stand lässt sich gerade nicht laden.','The state cannot be loaded right now.')));actions(button(p,t('Erneut versuchen','Try again'),()=>{r.failed=r.asked=false;p.render()}));return}
+ if(!r.status&&r.failed){box.append(el(p,'p',t('Der Stand lässt sich gerade nicht laden.','The state cannot be loaded right now.')));actions(button(p,t('Erneut versuchen','Try Again'),()=>{r.failed=r.asked=false;p.render()}));return}
  if(!r.status){box.append(el(p,'p',r.asked?t('Wird geladen …','Loading …'):''));return}
  if(r.status.enabled)return connected();
  return r.preview?preview():connect();
@@ -78,7 +78,7 @@ function draw(p,t,anchor,source,r){
    t('Füge ihn hier mit der Adresse ein, unter der du Grocy öffnest. Bei der Grocy-App in Home Assistant brauchst du dafür einen Port in deren Netzwerk-Einstellungen, zum Beispiel 9192.','Paste it here together with the address you open Grocy with. The Grocy app in Home Assistant needs a port in its network settings for this, for example 9192.')
   ])steps.append(el(p,'li',text));
   const url=el(p,'input'),token=el(p,'input');url.type='url';url.placeholder=LOCAL[source];url.autocomplete='off';url.maxLength=300;url.value=r.url;url.dataset.serverUrl='';url.setAttribute('autocapitalize','none');token.type='password';token.autocomplete='off';token.maxLength=2000;token.value=r.token;token.dataset.serverToken='';
-  const check=button(p,r.busy==='preview'?t('Wird geprüft …','Checking …'):t('Verbindung prüfen','Check connection'),()=>act('preview',async()=>{r.preview=await call(p,source,{action:'preview',url:r.url.trim(),token:r.token.trim(),confirmed:true})}),'active');
+  const check=button(p,r.busy==='preview'?t('Wird geprüft …','Checking …'):t('Verbindung prüfen','Check Connection'),()=>act('preview',async()=>{r.preview=await call(p,source,{action:'preview',url:r.url.trim(),token:r.token.trim(),confirmed:true})}),'active');
   const ready=()=>{check.disabled=!!r.busy||!!p.busy||!r.url.trim()||r.token.trim().length<8};
   for(const [n,key] of [[url,'url'],[token,'token']]){n.disabled=!!r.busy;n.addEventListener('input',e=>{e.stopPropagation();r[key]=n.value;ready()});n.addEventListener('change',e=>e.stopPropagation())}
   box.append(steps,row(t('Adresse','Address'),url,t('Im Heimnetz geht http://, von außen nur https://.','Inside the home network http:// works, from outside only https://.')),row(t('API-Schlüssel','API key'),token));
@@ -88,16 +88,16 @@ function draw(p,t,anchor,source,r){
  function preview(){
   const x=r.preview,report=x.connect||x.report||{};r.interval||=source==='grocy'?1:24;
   box.append(el(p,'p',t('Die Verbindung klappt.','The connection works.'),'server-good'));
-  facts([[t('Gefunden','Found'),x.found],[t('Kommt neu dazu','Will be added'),report.added||0],[t('Schon hier','Already here'),(report.linked||0)+(report.unchanged||0)+(report.updated||0)],...(x.failed?[[t('Nicht lesbar','Not readable'),x.failed]]:[])]);
+  facts([[t('Gefunden','Found'),x.found],[t('Kommt neu dazu','Will Be Added'),report.added||0],[t('Schon hier','Already Here'),(report.linked||0)+(report.unchanged||0)+(report.updated||0)],...(x.failed?[[t('Nicht lesbar','Not Readable'),x.failed]]:[])]);
   if(report.linked)box.append(el(p,'p',t('Gleiche Artikel, die ihr schon habt, werden verknüpft. Ihre Menge kommt dann aus Grocy.','Items you already have are linked. Their amount then comes from Grocy.')));
   conflicts(report.conflicts);
   if(source==='grocy')box.append(writeSwitch(r.write,v=>{r.write=v}));
   box.append(interval(r.interval,v=>{r.interval=v}),el(p,'small',t('Beim Verbinden speichert Alltagshub Adresse und Schlüssel in Home Assistant. Sie sind nie Teil einer Sicherung.','When you connect, Alltagshub stores the address and key in Home Assistant. They are never part of a backup.')));
   if(r.error)problem(r.error);
-  const once=button(p,t('Nur einmal übernehmen','Take over once only'),()=>act('apply',async()=>{
+  const once=button(p,t('Nur einmal übernehmen','Take Over Once Only'),()=>act('apply',async()=>{
    try{await call(p,source,{action:'apply',ticket:x.ticket,confirmed:true})}catch{r.preview=null;throw new Error(t('Die Vorschau ist abgelaufen oder es hat sich etwas geändert. Bitte noch einmal prüfen.','The preview has expired or something has changed. Please check again.'))}
    r.preview=null;r.token='';r.note=t('Übernommen.','Taken over.');if(!p.settingsDirty?.())await p.reloadDraft?.()}));once.dataset.serverOnce='';
-  actions(button(p,r.busy==='connect'?t('Wird verbunden …','Connecting …'):t('Dauerhaft verbinden','Connect permanently'),()=>act('connect',async()=>{r.status=await call(p,source,{action:'connect',url:r.url.trim(),token:r.token.trim(),interval:r.interval,...(source==='grocy'?{write:r.write}:{}),confirmed:true});r.preview=null;r.token='';r.url='';watch(p,source)}),'active'),once,button(p,t('Abbrechen','Cancel'),()=>{r.preview=null;r.error='';p.render()}));
+  actions(button(p,r.busy==='connect'?t('Wird verbunden …','Connecting …'):t('Dauerhaft verbinden','Connect Permanently'),()=>act('connect',async()=>{r.status=await call(p,source,{action:'connect',url:r.url.trim(),token:r.token.trim(),interval:r.interval,...(source==='grocy'?{write:r.write}:{}),confirmed:true});r.preview=null;r.token='';r.url='';watch(p,source)}),'active'),once,button(p,t('Abbrechen','Cancel'),()=>{r.preview=null;r.error='';p.render()}));
  }
  function connected(){
   const s=r.status,report=s.report||{},when=s.last_run?new Date(s.last_run):null,number=n=>Number.isInteger(n)?n:0;watch(p,source);
@@ -110,8 +110,8 @@ function draw(p,t,anchor,source,r){
   const configure=change=>act('configure',async()=>{r.status=await call(p,source,{action:'configure',interval:s.interval,...(source==='grocy'?{write:s.write}:{}),...change})});
   if(source==='grocy')box.append(writeSwitch(s.write===true,v=>configure({write:v})));
   box.append(interval(s.interval,v=>configure({interval:v})));
-  const go=button(p,t(source==='tandoor'?'Zu den Rezepten':'Zum Vorrat',source==='tandoor'?'Go to the recipes':'Go to the pantry'),()=>{if(!p.busy)openSetting(p,source==='tandoor'?'recipes':'pantry')});
-  const run=button(p,s.busy?t('Wird abgeglichen …','Syncing …'):t('Jetzt abgleichen','Sync now'),()=>act('run',async()=>{r.status=await call(p,source,{action:'run'});watch(p,source)}),'active');run.disabled=!!s.busy;
+  const go=button(p,t(source==='tandoor'?'Zu den Rezepten':'Zum Vorrat',source==='tandoor'?'Go to the Recipes':'Go to the Pantry'),()=>{if(!p.busy)openSetting(p,source==='tandoor'?'recipes':'pantry')});
+  const run=button(p,s.busy?t('Wird abgeglichen …','Syncing …'):t('Jetzt abgleichen','Sync Now'),()=>act('run',async()=>{r.status=await call(p,source,{action:'run'});watch(p,source)}),'active');run.disabled=!!s.busy;
   const off=button(p,source==='tandoor'?t('Tandoor trennen','Disconnect Tandoor'):t('Grocy trennen','Disconnect Grocy'),async()=>{if(!await p.confirmDialog(source==='tandoor'?t('Tandoor trennen? Adresse und Schlüssel werden gelöscht, eure Rezepte bleiben hier.','Disconnect Tandoor? Address and key are deleted, your recipes stay here.'):t('Grocy trennen? Adresse und Schlüssel werden gelöscht, euer Vorrat bleibt hier.','Disconnect Grocy? Address and key are deleted, your pantry stays here.')))return;await act('disconnect',async()=>{r.status=await call(p,source,{action:'disconnect'})})},'danger');off.disabled=!!s.busy;
   actions(run,go,off);
  }

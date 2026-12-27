@@ -129,6 +129,7 @@ _TEXTS={
  'Own open tasks':('Mes tâches ouvertes','Eigen open taken','Własne otwarte zadania','Egne åbne opgaver','Tareas propias pendientes','Attività personali aperte','Egna öppna uppgifter'),
  'Please check your private reminders.':('Vérifie tes rappels privés.','Bekijk je privéherinneringen.','Sprawdź swoje prywatne przypomnienia.','Tjek dine private påmindelser.','Revisa tus recordatorios privados.','Controlla i tuoi promemoria privati.','Kontrollera dina privata påminnelser.'),
  'You leave tomorrow.':('Le départ est demain.','Morgen vertrek je.','Jutro wyjazd.','I morgen går turen af sted.','Mañana es la salida.','Si parte domani.','I morgon bär det av.'),
+ 'Leaving at {time}.':('Départ à {time}.','Vertrek om {time}.','Wyjazd o {time}.','Afgang kl. {time}.','Salida a las {time}.','Partenza alle {time}.','Avfärd kl. {time}.'),
  'You leave in {n} days.':('Départ dans {n} jours.','Over {n} dagen vertrek je.','Wyjazd za {n} dni.','Turen går om {n} dage.','La salida es en {n} días.','Si parte tra {n} giorni.','Resan börjar om {n} dagar.'),
  'Still open on your packing list: {n}':('Encore à faire sur ta liste de bagages : {n}','Nog open op je paklijst: {n}','Zostało na liście do spakowania: {n}','Mangler på din pakkeliste: {n}','Pendiente en tu lista de equipaje: {n}','Ancora aperti sulla tua lista dei bagagli: {n}','Kvar på din packlista: {n}'),
  'Health readings':('Mesures de santé','Gezondheidswaarden','Pomiary zdrowotne','Helbredsmålinger','Valores de salud','Valori di salute','Hälsovärden'),

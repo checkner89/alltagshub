@@ -1,14 +1,14 @@
 // Pets: one profile per animal with the duties of today, the heat of a dog, health, food, costs and a card for
 // whoever looks after the animal. Everything belongs to the household and is changed through the shared endpoint.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.6';
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
-import {scopeOf} from './own-page.js?v=0.92.0-beta.6';
-import {fuelChart} from './fuel-chart.js?v=0.92.0-beta.6';
-import {formatMoney,currencySign,withoutSign} from './money.js?v=0.92.0-beta.6';
-import {unitSystem} from './units.js?v=0.92.0-beta.6';
-import {uiLanguage,loadDictionary} from './i18n.js?v=0.92.0-beta.6';
-import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.92.0-beta.6';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.7';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
+import {scopeOf} from './own-page.js?v=0.92.0-beta.7';
+import {fuelChart} from './fuel-chart.js?v=0.92.0-beta.7';
+import {formatMoney,currencySign,withoutSign} from './money.js?v=0.92.0-beta.7';
+import {unitSystem} from './units.js?v=0.92.0-beta.7';
+import {uiLanguage,loadDictionary} from './i18n.js?v=0.92.0-beta.7';
+import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.92.0-beta.7';
 
 const records=new WeakMap();
 const BLEEDING=[['none','Keine','None'],['light','Leicht','Slight'],['medium','Mittel','Medium'],['strong','Stark','Heavy'],['pale','Heller geworden','Paler now']];
@@ -18,7 +18,7 @@ const EVERY=[['','Einmalig','Once'],['month','Jeden Monat','Every month'],['quar
 const UNITS=[['days','Tage','Days'],['weeks','Wochen','Weeks'],['months','Monate','Months'],['years','Jahre','Years']];
 const PHASES={
  pre:['Vor den Stehtagen','Before the fertile days','Oft blutet sie jetzt, und Rüden interessieren sich schon für sie. Im Schnitt dauert das 9 Tage, möglich sind 2 Tage bis 3 Wochen.','She often bleeds now and males are already interested. This takes 9 days on average, 2 days to 3 weeks are possible.'],
- stand:['Stehtage','Fertile days','Jetzt lässt sie Rüden zu und kann trächtig werden. Die Blutung ist oft heller oder schon vorbei.','She accepts males now and can become pregnant. The bleeding is often paler or already over.'],
+ stand:['Stehtage','Fertile Days','Jetzt lässt sie Rüden zu und kann trächtig werden. Die Blutung ist oft heller oder schon vorbei.','She accepts males now and can become pregnant. The bleeding is often paler or already over.'],
  late:['Klingt ab','Fading out','Sie kann noch einige Tage für Rüden interessant sein. Lass sie an der Leine, bis alles vorbei ist.','Males may still be interested for some days. Keep her on the lead until it is over.']
 };
 const MERCK='https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/management-of-reproduction-in-dogs',WOMB='https://vcahospitals.com/know-your-pet/pyometra-in-dogs';
@@ -88,11 +88,11 @@ function logForm(p,t,r,pet){
  return box;
 }
 function foodBox(p,t,r,pet){
- const box=section(p,t('Futtervorrat','Food stock')),shop=p.data.preferences?.shopping_enabled!==false;
+ const box=section(p,t('Futtervorrat','Food Stock')),shop=p.data.preferences?.shopping_enabled!==false;
  for(const x of pet.foods){
   const line=row(p,[own(el(p,'strong',x.name)),x.left===null?el(p,'small',t('Trage Vorrat und Menge am Tag ein, dann zählt Alltagshub mit.','Enter the stock and the daily amount, then Alltagshub keeps count.')):el(p,'small',t('Reicht noch: ','Lasts for: ')+dayCount(t,x.left)+' · '+t('bis ','until ')+displayDate(x.ends),x.low?'care-late':''),x.per_day?el(p,'small',t('Am Tag: ','Per day: ')+shown(p,x.per_day,true)):null,x.listed?el(p,'small',t('Steht auf der Einkaufsliste.','It is on the shopping list.')):null],
-   [button(p,t('Neue Packung','New pack'),()=>{r.inline={kind:'refill',food:x.id,grams:typed(x.pack,false),cents:''};r.error='';p.render();p.shadowRoot.querySelector('[data-pet-field=grams]')?.focus({preventScroll:true})}),
-    more(p,t,x.name,[shop&&!x.listed&&icon(button(p,t('Auf die Einkaufsliste','Add to shopping list'),()=>petSend(p,t,{action:'pet_food_shop',id:pet.id,food_id:x.id},{notice:t('Steht auf der Einkaufsliste.','It is on the shopping list.')})),'add'),icon(button(p,t('Bearbeiten','Edit'),()=>foodEdit(p,r,x)),'edit'),
+   [button(p,t('Neue Packung','New Pack'),()=>{r.inline={kind:'refill',food:x.id,grams:typed(x.pack,false),cents:''};r.error='';p.render();p.shadowRoot.querySelector('[data-pet-field=grams]')?.focus({preventScroll:true})}),
+    more(p,t,x.name,[shop&&!x.listed&&icon(button(p,t('Auf die Einkaufsliste','Add to Shopping List'),()=>petSend(p,t,{action:'pet_food_shop',id:pet.id,food_id:x.id},{notice:t('Steht auf der Einkaufsliste.','It is on the shopping list.')})),'add'),icon(button(p,t('Bearbeiten','Edit'),()=>foodEdit(p,r,x)),'edit'),
      icon(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Dieses Futter löschen?','Delete this food?')+'\n'+x.name))petSend(p,t,{action:'pet_food_delete',id:pet.id,food_id:x.id},{notice:t('Gelöscht.','Deleted.')})},'danger'),'delete')])]);
   if(r.inline?.kind==='refill'&&r.inline.food===x.id){
    const d=r.inline,m=maker(p,t,r,d,{inline:true}),form=el(p,'form',null,'care-given pet-form'),ok=el(p,'button',t('Auffüllen','Add'),'active');ok.type='submit';
@@ -102,18 +102,18 @@ function foodBox(p,t,r,pet){
   box.append(line);
  }
  if(!pet.foods.length)box.append(el(p,'p',t('Sag Alltagshub, wie viel da ist und was am Tag gefressen wird. Dann seht ihr, wie lange es reicht.','Tell Alltagshub how much there is and what is eaten per day. Then you see how long it lasts.'),'caption'));
- box.append(foot(p,Object.assign(button(p,t('+ Futter','+ Pet food'),()=>foodEdit(p,r)),{disabled:pet.foods.length>=6})));return box;
+ box.append(foot(p,Object.assign(button(p,t('+ Futter','+ Pet Food'),()=>foodEdit(p,r)),{disabled:pet.foods.length>=6})));return box;
 }
 const foodEdit=(p,r,x=null)=>show(p,r,'food',{id:x?.id||'',name:x?.name||'',per_day:typed(x?.per_day,true),pack:typed(x?.pack,false),stock:'',warn:x?.warn||7,auto:x?.auto||false,old:x});
 function foodForm(p,t,r,pet,view){
  const d=r.form,m=maker(p,t,r,d),big=unitOf(false)[0],tiny=unitOf(true)[0];
- const e=editor(p,t,r,d.id?t('Futter bearbeiten','Edit food'):t('Futter anlegen','Add food'),()=>{
+ const e=editor(p,t,r,d.id?t('Futter bearbeiten','Edit Food'):t('Futter anlegen','Add Food'),()=>{
   const per_day=readAmount(d.per_day,true,d.old?.per_day),pack=readAmount(d.pack,false,d.old?.pack),stock=d.stock.trim()?readAmount(d.stock,false):undefined;
   if(!d.name.trim()){wrong(p,r,t('Bitte einen Namen eintragen.','Please enter a name.'));return}if(per_day===null||pack===null||stock===null){wrong(p,r,t('Bitte prüfe die Mengen.','Please check the amounts.'));return}
   petSend(p,t,{action:'pet_food_save',id:pet.id,...(d.id?{food_id:d.id}:{}),food:{name:d.name.trim(),per_day,pack,warn:d.warn,auto:d.auto},...(stock===undefined?{}:{stock})},{notice:t('Gespeichert.','Saved.'),after:done(r)});
  });
  e.box.append(m.part('',m.grid(m.field(t('Name','Name'),m.input('name','text',{maxLength:80,placeholder:t('z. B. Trockenfutter','e.g. dry food')})),m.field(t('Verbrauch am Tag','Eaten per day')+' ('+tiny+')',m.input('per_day','text',{inputMode:'decimal'})),m.field(t('Packung','Pack')+' ('+big+')',m.input('pack','text',{inputMode:'decimal'})),m.field(t('Jetzt da','There now')+' ('+big+')',m.input('stock','text',{inputMode:'decimal'}),d.id?t('Leer lassen, wenn sich nichts geändert hat.','Leave empty if nothing changed.'):''))),
-  m.part(t('Wenn es knapp wird','When it runs low'),m.grid(m.field(t('Bescheid geben, wenn es noch reicht für','Tell us when it lasts for'),m.select('warn',[3,5,7,10,14,21].concat([3,5,7,10,14,21].includes(d.warn)?[]:[d.warn]).sort((a,b)=>a-b).map(n=>[n,dayCount(t,n)])))),p.data.preferences?.shopping_enabled!==false?m.toggle('auto',t('Dann auf die Einkaufsliste setzen','Then put it on the shopping list')):[]));
+  m.part(t('Wenn es knapp wird','When It Runs Low'),m.grid(m.field(t('Bescheid geben, wenn es noch reicht für','Tell us when it lasts for'),m.select('warn',[3,5,7,10,14,21].concat([3,5,7,10,14,21].includes(d.warn)?[]:[d.warn]).sort((a,b)=>a-b).map(n=>[n,dayCount(t,n)])))),p.data.preferences?.shopping_enabled!==false?m.toggle('auto',t('Dann auf die Einkaufsliste setzen','Then put it on the shopping list')):[]));
  e.end(view);
 }
 function todayView(p,t,r,pet,view){
@@ -124,20 +124,20 @@ function todayView(p,t,r,pet,view){
  for(const x of [...open,...pet.today.filter(x=>x.at)])box.append(dutyRow(p,t,pet,x));
  const start=what=>{r.inline={kind:'log',what,date:p.data.today,time:nowAt(p),person:'me',note:''};r.error='';p.render();p.shadowRoot.querySelector('[data-pet-field=time]')?.focus({preventScroll:true})};
  if(r.inline?.kind==='log')box.append(logForm(p,t,r,pet));
- else box.append(foot(p,Object.assign(button(p,t('+ Eintrag','+ Entry'),()=>start('food')),{title:t('Außer der Reihe oder nachträglich','In between or afterwards')}),button(p,pet.today.length?t('Feste Zeiten ändern','Change fixed times'):t('Feste Zeiten anlegen','Set fixed times'),()=>planEdit(p,r,pet),pet.today.length?'':'active')));
+ else box.append(foot(p,Object.assign(button(p,t('+ Eintrag','+ Entry'),()=>start('food')),{title:t('Außer der Reihe oder nachträglich','In between or afterwards')}),button(p,pet.today.length?t('Feste Zeiten ändern','Change Fixed Times'):t('Feste Zeiten anlegen','Set Fixed Times'),()=>planEdit(p,r,pet),pet.today.length?'':'active')));
  const side=el(p,'div',null,'cyc-column'),main=el(p,'div',null,'cyc-column'),cols=el(p,'div',null,'cyc-columns');main.append(box);
  const log=section(p,t('Verlauf','History')),rows=pet.log.slice(0,r.all.log?80:8);
  for(const x of rows){const title=x.kind==='note'?t('Notiz','Note'):x.slot&&pet.plan.find(y=>y.id===x.slot)?.title||word(t,DUTIES,x.kind),strong=el(p,'strong',title);if(x.slot&&pet.plan.find(y=>y.id===x.slot)?.title)own(strong);
-  log.append(row(p,[strong,el(p,'small',(x.at.slice(0,10)===p.data.today?t('Heute','Today'):displayDate(x.at.slice(0,10)))+' · '+x.at.slice(11,16)+(x.by?' · '+x.by:'')),x.note?own(el(p,'small',x.note)):null],[more(p,t,title+' '+x.at.slice(11,16),[icon(button(p,t('Eintrag löschen','Delete entry'),()=>petSend(p,t,{action:'pet_log_delete',id:pet.id,entry:x.id},{notice:t('Gelöscht.','Deleted.')}),'danger'),'delete')])]))}
+  log.append(row(p,[strong,el(p,'small',(x.at.slice(0,10)===p.data.today?t('Heute','Today'):displayDate(x.at.slice(0,10)))+' · '+x.at.slice(11,16)+(x.by?' · '+x.by:'')),x.note?own(el(p,'small',x.note)):null],[more(p,t,title+' '+x.at.slice(11,16),[icon(button(p,t('Eintrag löschen','Delete Entry'),()=>petSend(p,t,{action:'pet_log_delete',id:pet.id,entry:x.id},{notice:t('Gelöscht.','Deleted.')}),'danger'),'delete')])]))}
  if(!rows.length)log.append(el(p,'p',t('Noch keine Einträge.','No entries yet.'),'caption'));if(pet.log.length>8)log.append(foot(p,toggleAll(p,t,r,'log')));
  side.append(foodBox(p,t,r,pet));main.append(log);cols.append(main,side);view.append(cols);
 }
-const toggleAll=(p,t,r,key)=>button(p,r.all[key]?t('Weniger anzeigen','Show less'):t('Alle anzeigen','Show all'),()=>{r.all[key]=!r.all[key];p.render()});
+const toggleAll=(p,t,r,key)=>button(p,r.all[key]?t('Weniger anzeigen','Show Less'):t('Alle anzeigen','Show All'),()=>{r.all[key]=!r.all[key];p.render()});
 
 // ---- fixed times ------------------------------------------------------------------------------------------------------
 const planEdit=(p,r,pet)=>show(p,r,'plan',{plan:pet.plan.length?structuredClone(pet.plan):[{kind:'food',time:'07:30',title:'',amount:'',until:''},{kind:'food',time:'18:00',title:'',amount:'',until:''}]});
 function planForm(p,t,r,pet,view){
- const d=r.form,m=maker(p,t,r,d),e=editor(p,t,r,t('Feste Zeiten','Fixed times'),()=>{if(d.plan.some(x=>!x.time)){wrong(p,r,t('Bitte überall eine Uhrzeit eintragen.','Please enter a time everywhere.'));return}petSend(p,t,{action:'pet_plan',id:pet.id,plan:d.plan},{notice:t('Gespeichert.','Saved.'),after:done(r)})});
+ const d=r.form,m=maker(p,t,r,d),e=editor(p,t,r,t('Feste Zeiten','Fixed Times'),()=>{if(d.plan.some(x=>!x.time)){wrong(p,r,t('Bitte überall eine Uhrzeit eintragen.','Please enter a time everywhere.'));return}petSend(p,t,{action:'pet_plan',id:pet.id,plan:d.plan},{notice:t('Gespeichert.','Saved.'),after:done(r)})});
  e.box.append(hint(p,t('Jeden Tag gleich. Tabletten, die nur ein paar Tage dauern, bekommen einen letzten Tag.','The same every day. Pills that are only for some days get a last day.')));
  d.plan.forEach((x,i)=>{
   const line=el(p,'div',null,'pet-plan'),del=label(button(p,'×',()=>{d.plan.splice(i,1);r.dirty=true;p.render()},'care-remove'),t('Zeit entfernen: ','Remove time: ')+x.time),kinds=texts(t,DUTIES.filter(y=>y[0]!=='walk'||['dog','horse'].includes(pet.species)||x.kind==='walk'));
@@ -148,7 +148,7 @@ function planForm(p,t,r,pet,view){
 }
 
 // ---- heat ----------------------------------------------------------------------------------------------------------------
-function heatLine(p,t,r,pet){const n=el(p,'section',null,'pet-leash');n.append(petPhoto(p,pet),el(p,'span',null,'pet-leash-text'),button(p,t('Ansehen','Have a look'),()=>{r.tab='heat';p.render()}));n.children[1].append(el(p,'strong',t('Läufig, Tag ','In heat, day ')+pet.heat.now.day),el(p,'span',t('Bitte an der Leine lassen.','Please keep on the lead.')));return n}
+function heatLine(p,t,r,pet){const n=el(p,'section',null,'pet-leash');n.append(petPhoto(p,pet),el(p,'span',null,'pet-leash-text'),button(p,t('Ansehen','Have a Look'),()=>{r.tab='heat';p.render()}));n.children[1].append(el(p,'strong',t('Läufig, Tag ','In heat, day ')+pet.heat.now.day),el(p,'span',t('Bitte an der Leine lassen.','Please keep on the lead.')));return n}
 function heatRing(p,t,h,start,today){
  const n=h.now,total=Math.max(between(start,n.end)+1,n.day),R=52,all=2*Math.PI*R,f=x=>x.toFixed(2),box=el(p,'div',null,'cyc-ring');
  const arc=(from,to,cls,r=R)=>{const c=2*Math.PI*r,gap=2.5*r/R,a=(from-1)/total*c+gap/2,b=Math.max(1,(to-from+1)/total*c-gap);return '<circle class="'+cls+'" cx="64" cy="64" r="'+r+'" stroke-dasharray="'+f(b)+' '+f(c-b)+'" stroke-dashoffset="'+f(-a)+'"/>'};
@@ -160,13 +160,13 @@ function heatRing(p,t,h,start,today){
 /** "Today", "Yesterday" or another day, without a calendar in the way. */
 function askDay(p,t,r,key,title,min,run){
  const box=el(p,'div',null,'cyc-ask'),line=el(p,'div',null,'cyc-answers'),d=r.inline;box.append(el(p,'h3',title));
- const other=button(p,t('Anderer Tag','Another day'),()=>{d.day=d.day?'':plus(p.data.today,-2);p.render()});other.setAttribute('aria-expanded',String(!!d.day));
+ const other=button(p,t('Anderer Tag','Another Day'),()=>{d.day=d.day?'':plus(p.data.today,-2);p.render()});other.setAttribute('aria-expanded',String(!!d.day));
  line.append(button(p,t('Heute','Today'),()=>run(p.data.today),'active'),...(!min||plus(p.data.today,-1)>=min?[button(p,t('Gestern','Yesterday'),()=>run(plus(p.data.today,-1)))]:[]),other);box.append(line);
  if(d.day){const m=maker(p,t,r,d,{inline:true}),form=el(p,'form',null,'care-given pet-form'),ok=el(p,'button',t('Eintragen','Record'),'active');ok.type='submit';form.append(m.grid(m.field(t('Datum','Date'),m.input('day','date',{max:p.data.today,min:min||'1980-01-01',required:true}))),foot(p,ok));form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(d.day)run(d.day)});box.append(form)}
  box.append(button(p,t('Abbrechen','Cancel'),()=>{r.inline=null;p.render()},'cyc-quiet'));return box;
 }
 function heatNow(p,t,r,pet){
- const h=pet.heat,n=h.now,heat=pet.heats.find(x=>x.id===n.id),[de,en,dt,et]=PHASES[n.phase],box=section(p,t('Läufigkeit','Heat cycle')),status=el(p,'div',null,'cyc-status'),text=el(p,'div',null,'cyc-status-text');box.classList.add('pet-heat');
+ const h=pet.heat,n=h.now,heat=pet.heats.find(x=>x.id===n.id),[de,en,dt,et]=PHASES[n.phase],box=section(p,t('Läufigkeit','Heat Cycle')),status=el(p,'div',null,'cyc-status'),text=el(p,'div',null,'cyc-status-text');box.classList.add('pet-heat');
  text.append(el(p,'p',t(de,en),'cyc-phase'),el(p,'p',t(dt,et)));status.append(heatRing(p,t,h,heat.start,p.data.today),text);box.append(status);
  const facts=el(p,'dl',null,'cyc-facts'),fact=(a,b)=>{const d=el(p,'div');d.append(el(p,'dt',a),el(p,'dd',b));facts.append(d)};fact(t('Begonnen','Started'),displayDate(heat.start));fact(n.seen?t('Stehtage nach eurem Eintrag','Fertile days by your entry'):t('Stehtage ungefähr','Fertile days, roughly'),displayDate(n.stand_from)+t(' bis ',' to ')+displayDate(n.stand_until));fact(t('Vorbei ungefähr','Over, roughly'),displayDate(n.end));box.append(facts);
  if(r.inline?.kind==='heat_end')box.append(askDay(p,t,r,'end',t('Welcher Tag war der letzte?','Which day was the last one?'),heat.start,end=>petSend(p,t,{action:'pet_heat_end',id:pet.id,heat_id:n.id,end},{notice:t('Eingetragen. Der Hinweis zur Leine ist weg.','Recorded. The note about the lead is gone.'),after:()=>{r.inline=null}})));
@@ -176,7 +176,7 @@ function heatNow(p,t,r,pet){
 function heatDay(p,t,r,pet){
  const heat=pet.heats.find(x=>x.id===pet.heat.now.id),today=p.data.today;let d=r.note;if(!d||d.heat!==heat.id||d.pet!==pet.id){const date=d?.heat===heat.id?d.date:today,old=heat.notes.find(x=>x.date===date);d=r.note={pet:pet.id,heat:heat.id,date,bleeding:old?.bleeding||'',signs:[...(old?.signs||[])],note:old?.note||'',dirty:false}}
  const m=maker(p,t,r,d,{inline:true}),box=section(p,''),head=el(p,'div',null,'cyc-day-head'),mid=el(p,'div'),name=d.date===today?t('Heute','Today'):d.date===plus(today,-1)?t('Gestern','Yesterday'):'';box.classList.add('cyc-entry');
- const move=async n=>{if(d.dirty&&!await saveNote(p,t,r,pet,true))return;r.note={heat:heat.id,date:plus(d.date,n)};p.render()},prev=label(button(p,'‹',()=>move(-1),'cyc-step'),t('Einen Tag zurück','One day back')),next=label(button(p,'›',()=>move(1),'cyc-step'),t('Einen Tag weiter','One day forward'));prev.disabled=d.date<=heat.start;next.disabled=d.date>=today;
+ const move=async n=>{if(d.dirty&&!await saveNote(p,t,r,pet,true))return;r.note={heat:heat.id,date:plus(d.date,n)};p.render()},prev=label(button(p,'‹',()=>move(-1),'cyc-step'),t('Einen Tag zurück','One Day Back')),next=label(button(p,'›',()=>move(1),'cyc-step'),t('Einen Tag weiter','One Day Forward'));prev.disabled=d.date<=heat.start;next.disabled=d.date>=today;
  mid.append(el(p,'h2',name||displayDate(d.date)),name?el(p,'small',displayDate(d.date)):'');head.append(prev,mid,next);box.append(head,hint(p,t('Trag ein, was dir auffällt. Nichts davon ist Pflicht.','Note what you see. Nothing here is required.')));
  const write=n=>{for(const type of ['input','change'])n.addEventListener(type,()=>{d.dirty=true;save.disabled=false});return n},save=button(p,t('Speichern','Save'),()=>saveNote(p,t,r,pet),'active');save.disabled=!d.dirty;
  box.append(m.part(t('Blutung','Bleeding'),m.chips(t('Blutung','Bleeding'),texts(t,BLEEDING),v=>d.bleeding===v,v=>{d.bleeding=d.bleeding===v?'':v;d.dirty=true},'care-chips pet-level')),m.part(t('Anzeichen','Signs'),m.chips(t('Anzeichen','Signs'),texts(t,SIGNS),v=>d.signs.includes(v),v=>{d.signs=d.signs.includes(v)?d.signs.filter(x=>x!==v):[...d.signs,v];d.dirty=true},'cyc-picks'),d.signs.includes('accepts')?hint(p,t('Damit rechnet Alltagshub die Stehtage ab dem ersten Tag, an dem das eingetragen ist.','Alltagshub now counts the fertile days from the first day this is noted.')):null),m.part('',m.grid(m.field(t('Notiz (optional)','Note (optional)'),write(m.input('note','text',{maxLength:500}))))),...problem(p,r),foot(p,save));return box;
@@ -187,7 +187,7 @@ function heatView(p,t,r,pet,view){
  const h=pet.heat,cols=el(p,'div',null,'cyc-columns'),main=el(p,'div',null,'cyc-column'),side=el(p,'div',null,'cyc-column');cols.append(main,side);view.append(cols);
  if(h.now)main.append(heatNow(p,t,r,pet),heatDay(p,t,r,pet));
  else{
-  const box=section(p,t('Läufigkeit','Heat cycle')),next=h.next;box.classList.add('pet-heat');
+  const box=section(p,t('Läufigkeit','Heat Cycle')),next=h.next;box.classList.add('pet-heat');
   if(next){const n=el(p,'div',null,'cyc-next');n.append(el(p,'p',next.days<0?t('Sie kann jederzeit beginnen.','It may start any day.'):t('Nächste Läufigkeit ungefähr ','Next heat around ')+displayDate(next.date)),el(p,'small',t('Möglich: ','Possible: ')+displayDate(next.from)+t(' bis ',' to ')+displayDate(next.until)));
    n.append(el(p,'small',next.own?t('Geschätzt aus euren letzten Einträgen. Abstand: ','Estimated from your last entries. Gap: ')+dayCount(t,h.gap):t('Noch grob, nach dem Abstand im Profil. Mit der zweiten Läufigkeit rechnet Alltagshub mit euren eigenen Tagen.','Still rough, from the gap in the profile. From the second heat on Alltagshub uses your own days.')));box.append(n)}
   else box.append(el(p,'p',t('Trage den ersten Tag ein. Dann zählt Alltagshub mit und erinnert alle daran, sie an der Leine zu lassen.','Enter the first day. Then Alltagshub keeps count and reminds everybody to keep her on the lead.'),'caption'));
@@ -195,14 +195,14 @@ function heatView(p,t,r,pet,view){
   else{const a=el(p,'div',null,'cyc-ask');a.append(button(p,t('Läufigkeit hat begonnen','The heat has started'),()=>{r.inline={kind:'heat_start',day:''};p.render()},'active'));box.append(a)}
   main.append(box);
  }
- if(h.after){const box=section(p,t('Nach der Läufigkeit','After the heat'));box.append(el(p,'p',h.after.active?t('Jetzt gut beobachten: In diesen Wochen kann sich die Gebärmutter entzünden. Das ist ein Notfall.','Keep a close eye on her now: the womb can become infected in these weeks. That is an emergency.'):t('Einige Wochen danach kann sich die Gebärmutter entzünden. Alltagshub erinnert dich rechtzeitig daran.','Some weeks later the womb can become infected. Alltagshub reminds you in time.')),el(p,'p',t('Trinkt sie viel, frisst schlecht, ist schlapp, erbricht oder hat Ausfluss, dann ruf gleich in der Tierarztpraxis an.','If she drinks a lot, eats badly, is weak, vomits or has discharge, call the vet right away.')),el(p,'p',t('Besonders aufmerksam sein: ','Pay special attention: ')+displayDate(h.after.from)+t(' bis ',' to ')+displayDate(h.after.until),'care-hint'));
-  const call=pet.card.vet_phone?own(dial(p,pet.card.vet_phone)):null;if(call)box.append(row(p,[el(p,'strong',t('Tierarztpraxis','Vet')),call]));box.append(foot(p,button(p,t('Alles gut','All is well'),()=>petSend(p,t,{action:'pet_heat_ok',id:pet.id,heat_id:h.after.id},{notice:t('Gut. Der Hinweis ist weg.','Good. The note is gone.')})),link(p,t('Mehr dazu (englisch)','Read more'),WOMB)));(h.now?side:main).append(box)}
- const past=section(p,t('Bisherige Läufigkeiten','Earlier heats')),heats=[...pet.heats].reverse();
- for(const x of heats){const name=displayDate(x.start)+(x.end?t(' bis ',' to ')+displayDate(x.end):''),line=row(p,[el(p,'strong',name),el(p,'small',x.end?t('Dauer: ','Length: ')+dayCount(t,between(x.start,x.end)+1):t('Läuft gerade','Going on now'))],[more(p,t,name,[icon(button(p,t('Tage ändern','Change the days'),()=>{r.inline={kind:'heat_edit',id:x.id,start:x.start,end:x.end};p.render()}),'edit'),icon(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Diese Läufigkeit mit allen Notizen löschen?','Delete this heat with all its notes?')+'\n'+name))petSend(p,t,{action:'pet_heat_delete',id:pet.id,heat_id:x.id},{notice:t('Gelöscht.','Deleted.')})},'danger'),'delete')])]);
+ if(h.after){const box=section(p,t('Nach der Läufigkeit','After the Heat'));box.append(el(p,'p',h.after.active?t('Jetzt gut beobachten: In diesen Wochen kann sich die Gebärmutter entzünden. Das ist ein Notfall.','Keep a close eye on her now: the womb can become infected in these weeks. That is an emergency.'):t('Einige Wochen danach kann sich die Gebärmutter entzünden. Alltagshub erinnert dich rechtzeitig daran.','Some weeks later the womb can become infected. Alltagshub reminds you in time.')),el(p,'p',t('Trinkt sie viel, frisst schlecht, ist schlapp, erbricht oder hat Ausfluss, dann ruf gleich in der Tierarztpraxis an.','If she drinks a lot, eats badly, is weak, vomits or has discharge, call the vet right away.')),el(p,'p',t('Besonders aufmerksam sein: ','Pay special attention: ')+displayDate(h.after.from)+t(' bis ',' to ')+displayDate(h.after.until),'care-hint'));
+  const call=pet.card.vet_phone?own(dial(p,pet.card.vet_phone)):null;if(call)box.append(row(p,[el(p,'strong',t('Tierarztpraxis','Vet')),call]));box.append(foot(p,button(p,t('Alles gut','All is well'),()=>petSend(p,t,{action:'pet_heat_ok',id:pet.id,heat_id:h.after.id},{notice:t('Gut. Der Hinweis ist weg.','Good. The note is gone.')})),link(p,t('Mehr dazu (englisch)','Read More'),WOMB)));(h.now?side:main).append(box)}
+ const past=section(p,t('Bisherige Läufigkeiten','Earlier Heats')),heats=[...pet.heats].reverse();
+ for(const x of heats){const name=displayDate(x.start)+(x.end?t(' bis ',' to ')+displayDate(x.end):''),line=row(p,[el(p,'strong',name),el(p,'small',x.end?t('Dauer: ','Length: ')+dayCount(t,between(x.start,x.end)+1):t('Läuft gerade','Going on now'))],[more(p,t,name,[icon(button(p,t('Tage ändern','Change the Days'),()=>{r.inline={kind:'heat_edit',id:x.id,start:x.start,end:x.end};p.render()}),'edit'),icon(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Diese Läufigkeit mit allen Notizen löschen?','Delete this heat with all its notes?')+'\n'+name))petSend(p,t,{action:'pet_heat_delete',id:pet.id,heat_id:x.id},{notice:t('Gelöscht.','Deleted.')})},'danger'),'delete')])]);
   if(r.inline?.kind==='heat_edit'&&r.inline.id===x.id)line.append(heatDates(p,t,r,pet,x));if(x.notes.length){const fold=el(p,'details',null,'care-more pet-fold');fold.open=r.open.has(x.id);fold.addEventListener('toggle',()=>{if(fold.isConnected)fold.open?r.open.add(x.id):r.open.delete(x.id)});fold.append(el(p,'summary',t('Notizen: ','Notes: ')+x.notes.length),noteLines(p,t,x));line.append(fold)}past.append(line)}
  if(!heats.length)past.append(el(p,'p',t('Noch keine eingetragen. Mit früheren Daten wird die Schätzung schneller genau.','None yet. Earlier dates make the estimate better sooner.'),'caption'));
- past.append(r.inline?.kind==='heat_past'?heatDates(p,t,r,pet):foot(p,button(p,t('+ Frühere eintragen','+ Add an earlier one'),()=>{r.inline={kind:'heat_past',start:'',end:''};p.render()})));side.append(past);
- const how=section(p,''),why=el(p,'details',null,'care-more');how.classList.add('pet-how');why.append(el(p,'summary',t('Wie rechnet Alltagshub?','How does Alltagshub calculate?')),hint(p,t('Bis zu euren eigenen Daten gelten Durchschnittswerte aus dem Merck-Handbuch für Tierhalter: etwa 9 Tage bis zu den Stehtagen, etwa 9 Stehtage, alle 7 Monate, möglich sind 4 bis 13. Große Hündinnen sind oft seltener läufig.','Until there is data of your own, averages from the Merck manual for pet owners apply: about 9 days before the fertile days, about 9 fertile days, every 7 months, 4 to 13 are possible. Large dogs are often in heat less often.')),link(p,t('Zum Merck-Handbuch (englisch)','To the Merck manual'),MERCK));how.append(why);side.append(how);
+ past.append(r.inline?.kind==='heat_past'?heatDates(p,t,r,pet):foot(p,button(p,t('+ Frühere eintragen','+ Add an Earlier One'),()=>{r.inline={kind:'heat_past',start:'',end:''};p.render()})));side.append(past);
+ const how=section(p,''),why=el(p,'details',null,'care-more');how.classList.add('pet-how');why.append(el(p,'summary',t('Wie rechnet Alltagshub?','How does Alltagshub calculate?')),hint(p,t('Bis zu euren eigenen Daten gelten Durchschnittswerte aus dem Merck-Handbuch für Tierhalter: etwa 9 Tage bis zu den Stehtagen, etwa 9 Stehtage, alle 7 Monate, möglich sind 4 bis 13. Große Hündinnen sind oft seltener läufig.','Until there is data of your own, averages from the Merck manual for pet owners apply: about 9 days before the fertile days, about 9 fertile days, every 7 months, 4 to 13 are possible. Large dogs are often in heat less often.')),link(p,t('Zum Merck-Handbuch (englisch)','To the Merck Manual'),MERCK));how.append(why);side.append(how);
  view.append(said(p,t('Alles hier ist eine Schätzung und ersetzt keinen tierärztlichen Rat. Sie taugt nicht dazu, eine Trächtigkeit zu verhindern.','Everything here is an estimate and does not replace veterinary advice. It is not suitable for preventing a pregnancy.')));
 }
 function heatDates(p,t,r,pet,x=null){
@@ -215,7 +215,7 @@ function heatDates(p,t,r,pet,x=null){
 const careEdit=(p,r,x=null,kind='vaccination')=>show(p,r,'care',{id:x?.id||'',kind:x?.kind||kind,title:x?.title||'',every:x?String(x.every||''):'',unit:x?.unit||'months',next:x?.next||'',time:x?.time||'',ahead:x?.ahead??7,note:x?.note||'',repeat:!!x?.every});
 const rhythm=(t,x)=>{if(!x.every)return '';if(x.every===1)return {days:t('Jeden Tag','Every day'),weeks:t('Jede Woche','Every week'),months:t('Jeden Monat','Every month'),years:t('Jedes Jahr','Every year')}[x.unit];return t('Alle '+x.every+' '+word((a,b)=>a,UNITS,x.unit),'Every '+x.every+' '+word((a,b)=>b,UNITS,x.unit).toLowerCase())};
 function careForm(p,t,r,pet,view){
- const d=r.form,m=maker(p,t,r,d),e=editor(p,t,r,d.id?t('Termin bearbeiten','Edit appointment'):t('Termin anlegen','Add appointment'),()=>{
+ const d=r.form,m=maker(p,t,r,d),e=editor(p,t,r,d.id?t('Termin bearbeiten','Edit Appointment'):t('Termin anlegen','Add Appointment'),()=>{
   const every=d.repeat?Number(d.every):0;if(d.repeat&&(!Number.isInteger(every)||every<1||every>365)){wrong(p,r,t('Bitte trage den Abstand als ganze Zahl ein.','Please enter the interval as a whole number.'));return}
   petSend(p,t,{action:'pet_care_save',id:pet.id,...(d.id?{care_id:d.id}:{}),care:{kind:d.kind,title:d.title.trim(),every,unit:d.unit,next:d.next,time:d.time,ahead:d.ahead,note:d.note.trim()}},{notice:t('Gespeichert.','Saved.'),after:done(r)})});
  e.box.append(m.part('',m.grid(m.field(t('Was?','What?'),m.select('kind',texts(t,CARES),true)),m.field(t('Bezeichnung (optional)','Name (optional)'),m.input('title','text',{maxLength:80,placeholder:d.kind==='vaccination'?t('z. B. Tollwut','e.g. rabies'):''})),m.field(t('Nächster Termin','Next date'),m.input('next','date')),m.field(t('Uhrzeit (optional)','Time (optional)'),m.input('time','time')))),
@@ -231,7 +231,7 @@ function careRow(p,t,r,pet,x){
   form.append(m.grid(m.field(t('Datum','Date'),m.input('date','date',{max:p.data.today,required:true})),m.field(t('Kosten (optional)','Cost (optional)'),m.input('cents','text',{inputMode:'decimal'})),m.field(t('Notiz (optional)','Note (optional)'),m.input('note','text',{maxLength:200}))),...problem(p,r),foot(p,ok,button(p,t('Abbrechen','Cancel'),()=>{r.inline=null;r.error='';p.render()})));
   form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const cents=readCents(d.cents);if(cents===null){wrong(p,r,t('Bitte prüfe den Betrag.','Please check the amount.'));return}petSend(p,t,{action:'pet_care_done',id:pet.id,care_id:x.id,date:d.date,note:d.note.trim(),...(cents?{cents}:{})},{notice:t('Eingetragen.','Recorded.'),after:()=>{r.inline=null}})});line.append(form);
  }
- if(r.inline?.id===x.id&&r.inline.kind==='care_log'){const box=el(p,'div',null,'care-log');[...x.history].reverse().forEach((y,i)=>{const n=el(p,'small',displayDate(y.date)+(y.by?' · '+y.by:''));if(y.note)n.append(' · ',own(el(p,'span',y.note)));box.append(n);if(!i)box.append(button(p,t('Letzten Eintrag zurücknehmen','Take back the last entry'),()=>petSend(p,t,{action:'pet_care_undo',id:pet.id,care_id:x.id,entry:y.id},{notice:t('Zurückgenommen.','Taken back.'),after:()=>{r.inline=null}})))});line.append(box)}
+ if(r.inline?.id===x.id&&r.inline.kind==='care_log'){const box=el(p,'div',null,'care-log');[...x.history].reverse().forEach((y,i)=>{const n=el(p,'small',displayDate(y.date)+(y.by?' · '+y.by:''));if(y.note)n.append(' · ',own(el(p,'span',y.note)));box.append(n);if(!i)box.append(button(p,t('Letzten Eintrag zurücknehmen','Take Back the Last Entry'),()=>petSend(p,t,{action:'pet_care_undo',id:pet.id,care_id:x.id,entry:y.id},{notice:t('Zurückgenommen.','Taken back.'),after:()=>{r.inline=null}})))});line.append(box)}
  return line;
 }
 // The practice: call, find the way and see the hours at a glance.
@@ -239,12 +239,12 @@ const vetOf=pet=>({vet:pet?.card?.vet||'',vet_phone:pet?.card?.vet_phone||'',add
 const vetEdit=(p,r,pet)=>show(p,r,'vet',vetOf(pet));
 function vetBox(p,t,r,pet){
  const v=vetOf(pet),box=section(p,t('Tierarztpraxis','Vet'));box.dataset.petVet='';
- if(!hasVet(pet)){box.append(el(p,'p',t('Trag eure Praxis mit Telefon und Adresse ein. Im Notfall ist dann alles griffbereit.','Enter your vet with phone and address. Then everything is at hand in an emergency.'),'caption'),foot(p,button(p,t('+ Praxis eintragen','+ Add your vet'),()=>vetEdit(p,r,pet))));return box}
+ if(!hasVet(pet)){box.append(el(p,'p',t('Trag eure Praxis mit Telefon und Adresse ein. Im Notfall ist dann alles griffbereit.','Enter your vet with phone and address. Then everything is at hand in an emergency.'),'caption'),foot(p,button(p,t('+ Praxis eintragen','+ Add Your Vet'),()=>vetEdit(p,r,pet))));return box}
  const line=(name,node)=>{const n=el(p,'div',null,'care-row pet-vet-line'),c=el(p,'div',null,'care-copy');c.append(el(p,'small',name),own(node));n.append(c);return n};
  if(v.vet)box.append(own(el(p,'p',v.vet,'pet-vet-name')));
  if(v.vet_phone)box.append(line(t('Telefon','Phone'),dial(p,v.vet_phone)));if(v.emergency)box.append(line(t('Notdienst','Emergency number'),dial(p,v.emergency)));
  if(v.address)box.append(line(t('Adresse','Address'),mapLink(p,v.address)));if(v.hours)box.append(line(t('Sprechzeiten','Opening hours'),el(p,'p',v.hours)));
- box.append(foot(p,button(p,t('Praxis bearbeiten','Edit vet'),()=>vetEdit(p,r,pet))));return box;
+ box.append(foot(p,button(p,t('Praxis bearbeiten','Edit Vet'),()=>vetEdit(p,r,pet))));return box;
 }
 function vetForm(p,t,r,pet,view){
  const d=r.form,m=maker(p,t,r,d),other=(p.data.pets||[]).find(x=>x.id!==pet.id&&hasVet(x)),e=editor(p,t,r,t('Tierarztpraxis','Vet'),()=>petSend(p,t,{action:'pet_vet',id:pet.id,...Object.fromEntries(Object.entries(d).map(([k,v])=>[k,v.trim()]))},{notice:t('Gespeichert.','Saved.'),after:done(r)}));
@@ -254,11 +254,11 @@ function vetForm(p,t,r,pet,view){
  e.end(view);
 }
 function healthView(p,t,r,pet,view){
- const cols=el(p,'div',null,'cyc-columns'),main=el(p,'div',null,'cyc-column'),side=el(p,'div',null,'cyc-column'),care=section(p,t('Vorsorge und Termine','Check-ups and appointments'));
+ const cols=el(p,'div',null,'cyc-columns'),main=el(p,'div',null,'cyc-column'),side=el(p,'div',null,'cyc-column'),care=section(p,t('Vorsorge und Termine','Check-Ups and Appointments'));
  for(const x of pet.care)care.append(careRow(p,t,r,pet,x));
  if(!pet.care.length)care.append(el(p,'p',t('Womit möchtest du anfangen?','Where would you like to start?'),'caption'));
  const free=CARES.filter(x=>['vaccination','worming','ticks','vet'].includes(x[0])&&!pet.care.some(y=>y.kind===x[0])&&(x[0]!=='ticks'||['dog','cat','horse'].includes(pet.species)));
- const f=foot(p,...(pet.care.length?[]:free.map(x=>button(p,'+ '+t(x[1],x[2]),()=>careEdit(p,r,null,x[0])))),button(p,pet.care.length?t('+ Termin','+ Appointment'):t('+ Anderer Termin','+ Other appointment'),()=>careEdit(p,r,null,pet.care.length?free[0]?.[0]||'vet':'other'),pet.care.length?'active':''));if(!pet.care.length)f.classList.add('pet-start');care.append(f);main.append(care);
+ const f=foot(p,...(pet.care.length?[]:free.map(x=>button(p,'+ '+t(x[1],x[2]),()=>careEdit(p,r,null,x[0])))),button(p,pet.care.length?t('+ Termin','+ Appointment'):t('+ Anderer Termin','+ Other Appointment'),()=>careEdit(p,r,null,pet.care.length?free[0]?.[0]||'vet':'other'),pet.care.length?'active':''));if(!pet.care.length)f.classList.add('pet-start');care.append(f);main.append(care);
  const tiny=small(pet),unit=unitOf(tiny)[0],weights=pet.weights,last=weights.at(-1),box=section(p,t('Gewicht','Weight'));
  if(last){const before=weights.at(-2),delta=before?last.grams-before.grams:0,n=el(p,'div',null,'pet-weight');n.append(el(p,'strong',shown(p,last.grams,tiny),'cyc-big'),el(p,'small',displayDate(last.date)));if(before)n.append(el(p,'small',delta?(delta>0?'+ ':'− ')+shown(p,Math.abs(delta),tiny)+' · '+t('Davor: ','Before: ')+displayDate(before.date):t('Unverändert seit ','Unchanged since ')+displayDate(before.date)));box.append(n)}
  if(weights.length>1){const f=v=>num(p,v,unitOf(tiny)[2]);box.append(fuelChart(p,t,null,'weight',{height:180,rows:weights.map(x=>({at:x.date,value:x.grams/unitOf(tiny)[1]})),label:t('Gewicht','Weight'),format:{value:v=>f(v)+' '+unit,tick:(v,ticks)=>num(p,v,ticks[1]-ticks[0]>=1?0:ticks[1]-ticks[0]>=.1?1:2),date:(x,short)=>short?new Intl.DateTimeFormat(p.hass?.locale?.language||places(p),{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(x+'T12:00:00Z')):displayDate(x)}}))}
@@ -273,11 +273,11 @@ function healthView(p,t,r,pet,view){
 // ---- costs -------------------------------------------------------------------------------------------------------------------
 const costEdit=(p,r,x=null)=>show(p,r,'cost',{id:x?.id||'',kind:x?.kind||'food',cents:x?String(x.cents/100):'',date:x?.date||p.data.today,every:x?.every||'',end:x?.end||'',note:x?.note||''});
 function costForm(p,t,r,pet,view){
- const d=r.form,m=maker(p,t,r,d),e=editor(p,t,r,d.id?t('Ausgabe bearbeiten','Edit expense'):t('Ausgabe eintragen','Add expense'),()=>{const cents=readCents(d.cents);if(!cents||!d.date){wrong(p,r,t('Bitte prüfe Betrag und Datum.','Please check amount and date.'));return}petSend(p,t,{action:'pet_cost_save',id:pet.id,...(d.id?{cost_id:d.id}:{}),cost:{kind:d.kind,cents,date:d.date,every:d.every,end:d.every?d.end:'',note:d.note.trim()}},{notice:t('Gespeichert.','Saved.'),after:done(r)})});
+ const d=r.form,m=maker(p,t,r,d),e=editor(p,t,r,d.id?t('Ausgabe bearbeiten','Edit Expense'):t('Ausgabe eintragen','Add Expense'),()=>{const cents=readCents(d.cents);if(!cents||!d.date){wrong(p,r,t('Bitte prüfe Betrag und Datum.','Please check amount and date.'));return}petSend(p,t,{action:'pet_cost_save',id:pet.id,...(d.id?{cost_id:d.id}:{}),cost:{kind:d.kind,cents,date:d.date,every:d.every,end:d.every?d.end:'',note:d.note.trim()}},{notice:t('Gespeichert.','Saved.'),after:done(r)})});
  e.box.append(m.part('',m.grid(m.field(t('Betrag','Amount')+' ('+currencySign()+')',m.input('cents','text',{inputMode:'decimal'})),m.field(t('Wofür?','What for?'),m.select('kind',texts(t,COSTS))),m.field(t('Wie oft?','How often?'),m.select('every',texts(t,EVERY),true)),m.field(d.every?t('Erste Zahlung','First payment'):t('Datum','Date'),m.input('date','date',{required:true})),d.every?m.field(t('Endet am (optional)','Ends on (optional)'),m.input('end','date')):null,m.field(t('Notiz (optional)','Note (optional)'),m.input('note','text',{maxLength:120})))));e.end(view);
 }
 function costsView(p,t,r,pet,view){
- const s=pet.spent,cols=el(p,'div',null,'cyc-columns'),a=section(p,t('Kosten im Jahr ','Costs in ')+s.year),b=section(p,t('Ausgaben','Expenses')),top=Math.max(1,...s.kinds.map(x=>x.cents)),rows=[...pet.costs].sort((x,y)=>y.date.localeCompare(x.date));
+ const s=pet.spent,cols=el(p,'div',null,'cyc-columns'),a=section(p,t('Kosten im Jahr ','Costs In ')+s.year),b=section(p,t('Ausgaben','Expenses')),top=Math.max(1,...s.kinds.map(x=>x.cents)),rows=[...pet.costs].sort((x,y)=>y.date.localeCompare(x.date));
  const n=el(p,'div',null,'pet-weight');n.append(el(p,'strong',money(p,s.total),'cyc-big'),el(p,'small',t('Bis heute','Up to today')));if(s.last)n.append(el(p,'small',t('Letztes Jahr: ','Last year: ')+money(p,s.last)));a.append(n);
  for(const x of s.kinds){const line=el(p,'div',null,'pet-cost'),bar=el(p,'span',null,'pet-bar');bar.style.setProperty('--share',(x.cents/top*100).toFixed(1)+'%');bar.setAttribute('aria-hidden','true');line.append(el(p,'span',word(t,COSTS,x.kind)),el(p,'strong',money(p,x.cents)),bar);a.append(line)}
  for(const x of rows.slice(0,r.all.cost?600:8)){const name=word(t,COSTS,x.kind);b.append(row(p,[el(p,'strong',name),el(p,'small',displayDate(x.date)+(x.every?' · '+word(t,EVERY,x.every):'')+(x.end?' · '+t('bis ','until ')+displayDate(x.end):'')),x.note?own(el(p,'small',x.note)):null],[el(p,'strong',money(p,x.cents),'pet-amount'),more(p,t,name,[icon(button(p,t('Bearbeiten','Edit'),()=>costEdit(p,r,x)),'edit'),icon(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Diese Ausgabe löschen?','Delete this expense?')+'\n'+name+' · '+money(p,x.cents)))petSend(p,t,{action:'pet_cost_delete',id:pet.id,cost_id:x.id},{notice:t('Gelöscht.','Deleted.')})},'danger'),'delete')])]))}
@@ -303,17 +303,17 @@ async function readPicture(p,file){
 }
 function petForm(p,t,r,view){
  const d=r.form,m=maker(p,t,r,d),card=d.card,female=d.species==='dog'&&d.sex==='female',sexes=d.species==='dog'?[['female',t('Hündin','Female')],['male',t('Rüde','Male')]]:[['female',t('Weiblich','Female')],['male',t('Männlich','Male')]];
- const e=editor(p,t,r,d.id?t('Profil bearbeiten','Edit profile'):t('Haustier anlegen','Add a pet'),()=>{
+ const e=editor(p,t,r,d.id?t('Profil bearbeiten','Edit Profile'):t('Haustier anlegen','Add a Pet'),()=>{
   if(!d.name.trim()){wrong(p,r,t('Bitte einen Namen eintragen.','Please enter a name.'));return}if(d.birthday&&d.birthday>p.data.today){wrong(p,r,t('Der Geburtstag liegt in der Zukunft.','The birthday is in the future.'));return}
   const {id,version,own:_,...x}=d;petSend(p,t,{action:id?'pet_edit':'pet_add',...(id?{id,version}:{}),...x,name:x.name.trim()},{notice:id?t('Gespeichert.','Saved.'):t('Angelegt. Lege jetzt feste Zeiten fest, wenn du magst.','Added. Set fixed times now if you like.'),after:()=>{done(r)();if(!id){r.pet=p.data.pets.at(-1)?.id||'';r.tab='today'}}});
- },{remove:d.id?button(p,t('Haustier löschen','Delete pet'),async()=>{if(await p.confirmDialog(t('Dieses Tier mit allen Einträgen löschen? Das lässt sich nicht rückgängig machen.','Delete this pet with all its entries? This cannot be undone.')+'\n'+d.name))petSend(p,t,{action:'pet_delete',id:d.id,confirmation:'DELETE_PET'},{notice:t('Gelöscht.','Deleted.'),after:()=>{done(r)();r.pet=''}})},'danger'):null});
+ },{remove:d.id?button(p,t('Haustier löschen','Delete Pet'),async()=>{if(await p.confirmDialog(t('Dieses Tier mit allen Einträgen löschen? Das lässt sich nicht rückgängig machen.','Delete this pet with all its entries? This cannot be undone.')+'\n'+d.name))petSend(p,t,{action:'pet_delete',id:d.id,confirmation:'DELETE_PET'},{notice:t('Gelöscht.','Deleted.'),after:()=>{done(r)();r.pet=''}})},'danger'):null});
  const picture=el(p,'div',null,'pet-picture'),choose=()=>choosePicture(p,t,photo=>{if(records.get(p)!==r||r.form!==d)return;d.photo=photo;r.dirty=true;r.error='';p.render()},text=>{if(r.form===d)wrong(p,r,text)});
  let preview=petPhoto(p,{...d,photo:''},{cls:'is-large'});if(d.photo){preview=el(p,'span',null,'pet-photo is-large');const img=el(p,'img');img.alt='';img.src='data:image/'+(d.photo.startsWith('/9j')?'jpeg':'png')+';base64,'+d.photo;preview.append(img)}
- picture.append(preview,foot(p,button(p,d.photo?t('Anderes Foto','Another photo'):t('Foto auswählen','Choose a photo'),choose),d.photo?button(p,t('Foto entfernen','Remove photo'),()=>{d.photo='';r.dirty=true;p.render()}):null));
+ picture.append(preview,foot(p,button(p,d.photo?t('Anderes Foto','Another Photo'):t('Foto auswählen','Choose a Photo'),choose),d.photo?button(p,t('Foto entfernen','Remove Photo'),()=>{d.photo='';r.dirty=true;p.render()}):null));
  e.box.append(picture,m.part('',m.grid(m.field(t('Name','Name'),m.input('name','text',{maxLength:60,autocomplete:'off'})),m.field(t('Tierart','Species'),m.select('species',texts(t,SPECIES),true)),m.field(t('Rasse (optional)','Breed (optional)'),m.input('breed','text',{maxLength:80})),m.field(t('Geburtstag (optional)','Birthday (optional)'),m.input('birthday','date',{max:p.data.today})))),
-  m.part('',el(p,'span',t('Geschlecht','Sex'),'care-label'),m.chips(t('Geschlecht','Sex'),sexes,v=>d.sex===v,v=>{d.sex=d.sex===v?'':v}),m.toggle('neutered',t('Kastriert','Neutered'),'',true),female&&!d.neutered?hint(p,t('Für eine Hündin, die nicht kastriert ist, gibt es den Bereich „Läufigkeit“.','A female dog that is not neutered gets the "Heat cycle" area.')):null,female&&!d.neutered&&!d.own?m.grid(m.field(t('Läufig ungefähr alle','In heat about every'),m.select('interval_months',Array.from({length:10},(_,i)=>[i+4,t((i+4)+' Monate',(i+4)+' months')])),t('Ab der zweiten eingetragenen Läufigkeit zählen eure eigenen Tage.','From the second recorded heat on your own days count.'))):null));
+  m.part('',el(p,'span',t('Geschlecht','Sex'),'care-label'),m.chips(t('Geschlecht','Sex'),sexes,v=>d.sex===v,v=>{d.sex=d.sex===v?'':v}),m.toggle('neutered',t('Kastriert','Neutered'),'',true),female&&!d.neutered?hint(p,t('Für eine Hündin, die nicht kastriert ist, gibt es den Bereich „Läufigkeit“.','A female dog that is not neutered gets the "Heat Cycle" area.')):null,female&&!d.neutered&&!d.own?m.grid(m.field(t('Läufig ungefähr alle','In heat about every'),m.select('interval_months',Array.from({length:10},(_,i)=>[i+4,t((i+4)+' Monate',(i+4)+' months')])),t('Ab der zweiten eingetragenen Läufigkeit zählen eure eigenen Tage.','From the second recorded heat on your own days count.'))):null));
  const text=(key,name,ph='')=>m.field(name,m.area(key,{maxLength:1000,placeholder:ph},card)),line=(key,name,attrs={})=>m.field(name,m.input(key,attrs.type||'text',{maxLength:160,...attrs},card)),fold=el(p,'details',null,'care-more');fold.open=r.open.has('card')||Object.values(card).some(Boolean);fold.addEventListener('toggle',()=>{if(fold.isConnected)fold.open?r.open.add('card'):r.open.delete('card')});
- fold.append(el(p,'summary',t('Für alle, die sich kümmern','For everyone who helps')),hint(p,t('Das steht auf der Karte, die du teilen oder drucken kannst.','This is on the card you can share or print.')),m.grid(text('about',t('Eigenheiten','Habits'),t('z. B. mag keine Radfahrer','e.g. does not like cyclists')),text('health',t('Gesundheit und Unverträglichkeiten','Health and intolerances')),text('home',t('Wo ist was?','Where is what?'),t('z. B. Leine im Flur, Futter im Keller','e.g. lead in the hall, food in the cellar')),line('contact',t('So erreicht man euch','How to reach you')),line('chip',t('Chipnummer','Chip number')),line('insurance',t('Versicherung','Insurance'))));
+ fold.append(el(p,'summary',t('Für alle, die sich kümmern','For Everyone Who Helps')),hint(p,t('Das steht auf der Karte, die du teilen oder drucken kannst.','This is on the card you can share or print.')),m.grid(text('about',t('Eigenheiten','Habits'),t('z. B. mag keine Radfahrer','e.g. does not like cyclists')),text('health',t('Gesundheit und Unverträglichkeiten','Health and intolerances')),text('home',t('Wo ist was?','Where is what?'),t('z. B. Leine im Flur, Futter im Keller','e.g. lead in the hall, food in the cellar')),line('contact',t('So erreicht man euch','How to reach you')),line('chip',t('Chipnummer','Chip number')),line('insurance',t('Versicherung','Insurance'))));
  e.box.append(m.part('',fold));if(d.id)e.box.append(m.part('',m.toggle('archived',t('Ins Archiv','Archive'),t('Das Tier verschwindet aus Startseite, Wanddisplay und Erinnerungen. Alle Einträge bleiben.','The pet disappears from the start page, wall display and reminders. All entries stay.'))));e.end(view);
 }
 
@@ -327,7 +327,7 @@ export function sitterCard(p,say,pet){
  add('about',say('Eigenheiten','Habits'),c.about);add('health',say('Gesundheit','Health'),c.health);add('home',say('Wo ist was?','Where is what?'),c.home);add('vet',say('Tierarztpraxis','Vet'),c.vet,c.vet_phone,pet.practice?.address,pet.practice?.hours);add('emergency',say('Notdienst','Emergency number'),pet.practice?.emergency);add('contact',say('So erreicht man uns','How to reach us'),c.contact);add('chip',say('Chipnummer','Chip number'),c.chip);add('insurance',say('Versicherung','Insurance'),c.insurance);return out;
 }
 function cardView(p,t,r,pet,view){
- const all=sitterCard(p,t,pet),off=r.form.off,box=section(p,t('Karte für die Betreuung','Card for the sitter')),m=maker(p,t,r,r.form,{inline:true}),nav=p.ownerDocument.defaultView.navigator;
+ const all=sitterCard(p,t,pet),off=r.form.off,box=section(p,t('Karte für die Betreuung','Card for the Sitter')),m=maker(p,t,r,r.form,{inline:true}),nav=p.ownerDocument.defaultView.navigator;
  const text=async()=>{const say=await speech(p,t);return sitterCard(p,say,pet).filter(x=>!off.includes(x.key))},plain=rows=>pet.name+'\n\n'+rows.map(x=>x.title+'\n'+x.lines.join('\n')).join('\n\n');
  if(!all.length)box.append(el(p,'p',t('Noch ist nichts da, was auf die Karte könnte. Trage im Profil ein, was andere wissen sollten.','There is nothing for the card yet. Enter in the profile what others should know.'),'caption'));
  else{
@@ -338,7 +338,7 @@ function cardView(p,t,r,pet,view){
   const print=button(p,t('Drucken','Print'),()=>{const w=p.ownerDocument.defaultView.open('','_blank');if(!w){p.error=t('Drucken geht hier nicht. Teile oder kopiere die Karte.','Printing does not work here. Share or copy the card.');p.render();return}w.opener=null;text().then(rows=>{const doc=w.document,put=(tag,x)=>{const n=doc.createElement(tag);n.textContent=x;doc.body.append(n)};doc.title=pet.name;doc.body.style.cssText='font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem';put('h1',pet.name);for(const x of rows){put('h2',x.title);for(const y of x.lines)for(const z of y.split('\n'))put('p',z)}w.focus();w.print()})});
   box.append(foot(p,nav.share?share:null,nav.clipboard?copy:null,print));
  }
- box.append(foot(p,button(p,t('Angaben im Profil ergänzen','Add details in the profile'),()=>{r.open.add('card');petEdit(p,r,pet)})));view.append(box);
+ box.append(foot(p,button(p,t('Angaben im Profil ergänzen','Add Details in the Profile'),()=>{r.open.add('card');petEdit(p,r,pet)})));view.append(box);
 }
 
 // ---- reminders, devices and earlier entries -------------------------------------------------------------------------------------------
@@ -350,20 +350,20 @@ function remindForm(p,t,r,pet,view){
 const TRIGGERS=/^(?:button|input_button|event|binary_sensor|input_boolean|switch)\./;
 function deviceForm(p,t,r,pet,view){
  const d=r.form,m=maker(p,t,r,d),states=p.hass?.states||{},name=id=>states[id]?.attributes?.friendly_name||id,ids=Object.keys(states).filter(x=>TRIGGERS.test(x)&&!/^button\.alltagshub_/.test(x)).sort((a,b)=>name(a).localeCompare(name(b)));
- const e=editor(p,t,r,t('Knöpfe und Sensoren','Buttons and sensors'),()=>petSend(p,t,{action:'pet_triggers',id:pet.id,triggers:d.triggers.filter(x=>x.entity)},{notice:t('Gespeichert.','Saved.'),after:done(r)}));
+ const e=editor(p,t,r,t('Knöpfe und Sensoren','Buttons and Sensors'),()=>petSend(p,t,{action:'pet_triggers',id:pet.id,triggers:d.triggers.filter(x=>x.entity)},{notice:t('Gespeichert.','Saved.'),after:done(r)}));
  e.box.append(hint(p,t('Ein Knopf an der Tür trägt „Gassi“ ein, ein Sensor am Futterschrank „Gefüttert“. Innerhalb von 20 Minuten zählt nur das erste Mal.','A button by the door records "Walk", a sensor on the food cupboard "Fed". Within 20 minutes only the first time counts.')));
- d.triggers.forEach((x,i)=>{const line=el(p,'div',null,'pet-plan'),tag=n=>{n.dataset.petField+=i;return n},list=ids.includes(x.entity)||!x.entity?ids:[x.entity,...ids];line.append(m.grid(m.field(t('Gerät','Device'),own(tag(m.select('entity',[['',t('Bitte wählen','Please choose')],...list.map(id=>[id,name(id)+' · '+id])],false,x)))),m.field(t('Trägt ein','Records'),tag(m.select('kind',texts(t,DUTIES.filter(y=>y[0]!=='medicine')),false,x)))),label(button(p,'×',()=>{d.triggers.splice(i,1);r.dirty=true;p.render()},'care-remove'),t('Gerät entfernen','Remove device')));e.box.append(line)});
+ d.triggers.forEach((x,i)=>{const line=el(p,'div',null,'pet-plan'),tag=n=>{n.dataset.petField+=i;return n},list=ids.includes(x.entity)||!x.entity?ids:[x.entity,...ids];line.append(m.grid(m.field(t('Gerät','Device'),own(tag(m.select('entity',[['',t('Bitte wählen','Please choose')],...list.map(id=>[id,name(id)+' · '+id])],false,x)))),m.field(t('Trägt ein','Records'),tag(m.select('kind',texts(t,DUTIES.filter(y=>y[0]!=='medicine')),false,x)))),label(button(p,'×',()=>{d.triggers.splice(i,1);r.dirty=true;p.render()},'care-remove'),t('Gerät entfernen','Remove Device')));e.box.append(line)});
  if(d.triggers.length<10)e.box.append(foot(p,button(p,t('+ Gerät','+ Device'),()=>{d.triggers.push({entity:'',kind:'walk'});r.dirty=true;p.render()})));
  e.box.append(hint(p,t('Andersherum geht es auch: In Home Assistant hat jedes Tier eigene Knöpfe und Sensoren für Karten, Automationen und Sprache.','It works the other way round, too: in Home Assistant every pet has buttons and sensors of its own for cards, automations and voice.')));e.end(view);
 }
 const bringable=p=>(p.data.inventory||[]).filter(x=>x.category==='pet'&&!(p.data.pets||[]).some(y=>y.source==='inventory:'+x.id));
 async function areas(p,r){r.areas=[];if(p.data.preferences?.family_enabled===false)return;try{const list=await p.request('private',{module:'family',action:'list'});r.areas=(list||[]).filter(x=>x.profile_type==='pet'&&x.can_manage&&!(p.data.pets||[]).some(y=>y.source==='family:'+x.id))}catch{}if(records.get(p)===r&&r.screen==='bring')p.render()}
 function bringView(p,t,r,view){
- const box=section(p,t('Frühere Einträge übernehmen','Bring earlier entries along')),all=p.data.pets||[];if(!r.areas)areas(p,r);
- const rows=[...bringable(p).map(x=>({source:'inventory',id:x.id,name:x.name,from:t('Aus dem Inventar','From the inventory')})),...(r.areas||[]).map(x=>({source:'family',id:x.id,name:x.name,from:t('Aus deinem privaten Familienbereich','From your private family area')}))];
+ const box=section(p,t('Frühere Einträge übernehmen','Bring Earlier Entries Along')),all=p.data.pets||[];if(!r.areas)areas(p,r);
+ const rows=[...bringable(p).map(x=>({source:'inventory',id:x.id,name:x.name,from:t('Aus dem Inventar','From the Inventory')})),...(r.areas||[]).map(x=>({source:'family',id:x.id,name:x.name,from:t('Aus deinem privaten Familienbereich','From Your Private Family Area')}))];
  box.append(hint(p,t('Die Einträge werden kopiert. Das Original bleibt, wie es ist.','The entries are copied. The original stays as it is.')));
- for(const x of rows){const pick=el(p,'select');label(pick,t('Übernehmen in: ','Bring into: ')+x.name);for(const [v,n] of [['',t('Neues Profil','New profile')],...all.map(y=>[y.id,y.name])]){const o=el(p,'option',n);o.value=v;pick.append(o)}pick.value=all.find(y=>y.name===x.name)?.id||'';
-  const line=row(p,[own(el(p,'strong',x.name)),el(p,'small',x.from),x.source==='family'?el(p,'small',t('Danach sieht der ganze Haushalt diese Einträge.','After that the whole household sees these entries.'),'care-late'):null],[...(all.length?[pick]:[]),button(p,t('Übernehmen','Bring in'),async()=>{
+ for(const x of rows){const pick=el(p,'select');label(pick,t('Übernehmen in: ','Bring into: ')+x.name);for(const [v,n] of [['',t('Neues Profil','New Profile')],...all.map(y=>[y.id,y.name])]){const o=el(p,'option',n);o.value=v;pick.append(o)}pick.value=all.find(y=>y.name===x.name)?.id||'';
+  const line=row(p,[own(el(p,'strong',x.name)),el(p,'small',x.from),x.source==='family'?el(p,'small',t('Danach sieht der ganze Haushalt diese Einträge.','After that the whole household sees these entries.'),'care-late'):null],[...(all.length?[pick]:[]),button(p,t('Übernehmen','Bring In'),async()=>{
    if(x.source==='family'&&!await p.confirmDialog(t('Diese privaten Einträge für den ganzen Haushalt sichtbar machen?','Make these private entries visible to the whole household?')+'\n'+x.name))return;
    const target=pick.value;petSend(p,t,{action:'pet_import',source:x.source,ref:x.id,...(target?{id:target}:{}),...(x.source==='family'?{confirmation:'SHARE_WITH_HOUSEHOLD'}:{})},{notice:t('Übernommen. Bitte prüfe die Tierart im Profil.','Done. Please check the species in the profile.'),after:()=>{r.areas=null;r.pet=target||p.data.pets.at(-1)?.id||'';r.tab='today';done(r)()}})},'active')]);line.classList.add('pet-bring');box.append(line)}
  if(!rows.length)box.append(el(p,'p',t('Hier gibt es nichts zu übernehmen.','There is nothing to bring along here.'),'caption'));view.append(box);
@@ -374,9 +374,9 @@ const CAMERA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function hero(p,t,r,pet){
  const box=el(p,'section',null,'pet-hero'),copy=el(p,'div',null,'care-copy'),kind=pet.breed||'';copy.append(own(el(p,'h2',pet.name)));
  const facts=el(p,'p',null,'pet-facts'),put=(text,mine)=>{if(!text)return;if(facts.childNodes.length)facts.append(' · ');const s=el(p,'span',text);if(mine)own(s);facts.append(s)};put(word(t,SPECIES,pet.species));put(kind,true);put(age(t,pet.birthday,p.data.today));if(pet.weights.length)put(shown(p,pet.weights.at(-1).grams,small(pet)));copy.append(facts);
- if(pet.archived)copy.append(el(p,'small',t('Im Archiv','Archived')));copy.append(button(p,t('Karte zum Teilen','Card to share'),()=>show(p,r,'card',{off:['chip','insurance']}),'pet-card-link'));
+ if(pet.archived)copy.append(el(p,'small',t('Im Archiv','Archived')));copy.append(button(p,t('Karte zum Teilen','Card to Share'),()=>show(p,r,'card',{off:['chip','insurance']}),'pet-card-link'));
  // The picture itself is the way to a photo. It is saved at once.
- const face=label(button(p,'',()=>choosePicture(p,t,photo=>{const now=(p.data?.pets||[]).find(x=>x.id===pet.id);if(records.get(p)===r&&now)petSend(p,t,{action:'pet_edit',...profile(now),photo},{notice:t('Foto gespeichert.','Photo saved.')})},text=>{p.error=text;p.render()}),'pet-face'),pet.photo?t('Foto ändern','Change photo'):t('Foto hinzufügen','Add a photo')),badge=el(p,'span',null,'pet-face-badge');
+ const face=label(button(p,'',()=>choosePicture(p,t,photo=>{const now=(p.data?.pets||[]).find(x=>x.id===pet.id);if(records.get(p)===r&&now)petSend(p,t,{action:'pet_edit',...profile(now),photo},{notice:t('Foto gespeichert.','Photo saved.')})},text=>{p.error=text;p.render()}),'pet-face'),pet.photo?t('Foto ändern','Change Photo'):t('Foto hinzufügen','Add a Photo')),badge=el(p,'span',null,'pet-face-badge');
  badge.setAttribute('aria-hidden','true');badge.innerHTML=CAMERA;face.append(petPhoto(p,pet,{cls:'is-large'}),badge);box.append(face,copy);return box;
 }
 function render(p,t,main){
@@ -391,14 +391,14 @@ function render(p,t,main){
   r.screen='';
  }
  if(!pet){
-  const empty=el(p,'section',null,'care-empty');empty.append(el(p,'h2',t('Noch kein Haustier','No pet yet')),el(p,'p',t('Lege ein Profil an. Dann sieht jede und jeder, ob schon gefüttert wurde, wann die nächste Impfung ansteht und wie lange das Futter reicht.','Create a profile. Then everybody sees whether the pet has been fed, when the next vaccination is due and how long the food lasts.')),foot(p,add('active'),button(p,t('Frühere Einträge übernehmen','Bring earlier entries along'),()=>{r.areas=null;show(p,r,'bring')},offer?'active':'')));view.append(empty);return;
+  const empty=el(p,'section',null,'care-empty');empty.append(el(p,'h2',t('Noch kein Haustier','No pet yet')),el(p,'p',t('Lege ein Profil an. Dann sieht jede und jeder, ob schon gefüttert wurde, wann die nächste Impfung ansteht und wie lange das Futter reicht.','Create a profile. Then everybody sees whether the pet has been fed, when the next vaccination is due and how long the food lasts.')),foot(p,add('active'),button(p,t('Frühere Einträge übernehmen','Bring Earlier Entries Along'),()=>{r.areas=null;show(p,r,'bring')},offer?'active':'')));view.append(empty);return;
  }
  head.append(add('active'));const extra=(name,ic,fn)=>{const b=icon(button(p,name,fn),ic);b.dataset.pageMore='';head.append(b);return b};
- extra(t('Profil bearbeiten','Edit profile'),'edit',()=>petEdit(p,r,pet));extra(t('Feste Zeiten','Fixed times'),'clock',()=>planEdit(p,r,pet));extra(t('Tierarztpraxis','Vet'),'edit',()=>vetEdit(p,r,pet));extra(t('Karte für die Betreuung','Card for the sitter'),'share',()=>show(p,r,'card',{off:['chip','insurance']}));extra(t('Erinnerungen','Reminders'),'bell',()=>show(p,r,'remind',structuredClone(pet.remind)));
- if(p.hass?.user?.is_admin)extra(t('Knöpfe und Sensoren','Buttons and sensors'),'device',()=>show(p,r,'devices',{triggers:structuredClone(pet.triggers||[])}));extra(t('Frühere Einträge übernehmen','Bring earlier entries along'),'export',()=>{r.areas=null;show(p,r,'bring')});
- if(pets.length>1){const nav=el(p,'div',null,'care-chips pet-switch');nav.setAttribute('role','group');nav.setAttribute('aria-label',t('Tier wählen','Choose a pet'));for(const x of [...live,...old]){const b=button(p,'',()=>{r.pet=x.id;r.inline=null;r.note=null;r.error='';r.all={};p.render()});b.append(petPhoto(p,x),own(el(p,'span',x.name)));b.dataset.petPick=x.id;b.setAttribute('aria-pressed',String(x===pet));nav.append(b)}view.append(nav)}
+ extra(t('Profil bearbeiten','Edit Profile'),'edit',()=>petEdit(p,r,pet));extra(t('Feste Zeiten','Fixed Times'),'clock',()=>planEdit(p,r,pet));extra(t('Tierarztpraxis','Vet'),'edit',()=>vetEdit(p,r,pet));extra(t('Karte für die Betreuung','Card for the Sitter'),'share',()=>show(p,r,'card',{off:['chip','insurance']}));extra(t('Erinnerungen','Reminders'),'bell',()=>show(p,r,'remind',structuredClone(pet.remind)));
+ if(p.hass?.user?.is_admin)extra(t('Knöpfe und Sensoren','Buttons and Sensors'),'device',()=>show(p,r,'devices',{triggers:structuredClone(pet.triggers||[])}));extra(t('Frühere Einträge übernehmen','Bring Earlier Entries Along'),'export',()=>{r.areas=null;show(p,r,'bring')});
+ if(pets.length>1){const nav=el(p,'div',null,'care-chips pet-switch');nav.setAttribute('role','group');nav.setAttribute('aria-label',t('Tier wählen','Choose a Pet'));for(const x of [...live,...old]){const b=button(p,'',()=>{r.pet=x.id;r.inline=null;r.note=null;r.error='';r.all={};p.render()});b.append(petPhoto(p,x),own(el(p,'span',x.name)));b.dataset.petPick=x.id;b.setAttribute('aria-pressed',String(x===pet));nav.append(b)}view.append(nav)}
  view.append(hero(p,t,r,pet));
- const tabs=[['today',t('Heute','Today')],...(pet.heat?[['heat',t('Läufigkeit','Heat cycle')]]:[]),['health',t('Gesundheit','Health')],['costs',t('Kosten','Costs')]],seg=el(p,'div',null,'segmented pet-tabs');if(!tabs.some(x=>x[0]===r.tab))r.tab='today';
+ const tabs=[['today',t('Heute','Today')],...(pet.heat?[['heat',t('Läufigkeit','Heat Cycle')]]:[]),['health',t('Gesundheit','Health')],['costs',t('Kosten','Costs')]],seg=el(p,'div',null,'segmented pet-tabs');if(!tabs.some(x=>x[0]===r.tab))r.tab='today';
  seg.setAttribute('role','group');seg.setAttribute('aria-label',t('Ansicht','View'));for(const [id,name] of tabs){const b=button(p,name,()=>{r.tab=id;r.inline=null;r.error='';p.render()});b.dataset.petTab=id;b.setAttribute('aria-pressed',String(r.tab===id));b.classList.toggle('active',r.tab===id);seg.append(b)}view.append(seg);
  ({today:todayView,heat:heatView,health:healthView,costs:costsView})[r.tab](p,t,r,pet,view);
 }

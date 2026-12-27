@@ -1,43 +1,43 @@
-import {navIconSvg} from './design-system.js?v=0.92.0-beta.6';
+import {navIconSvg} from './design-system.js?v=0.92.0-beta.7';
 // One order for everything Alltagshub can do. The menus, the list of modules in the settings and the setup use the same groups.
 export const CLUSTERS=[
  ['home','Alltag','Everyday',['dashboard','my-tasks','todos','catalog','tasks','week','calendar','messages','search','notifications']],
- ['kitchen','Küche & Einkauf','Kitchen & shopping',['shopping','meals','recipes','pantry']],
- ['household','Zuhause','Around the home',['maintenance','projects','inventory','vehicles','finance']],
+ ['kitchen','Küche & Einkauf','Kitchen & Shopping',['shopping','meals','recipes','pantry']],
+ ['household','Zuhause','Around the Home',['maintenance','projects','inventory','vehicles','finance']],
  ['family','Familie','Family',['family','people-view','people','pets','challenges','rewards','stats','connected']],
- ['away','Arbeit, Schule & Reisen','Work, school & travel',['homeoffice','timetable','trips']],
- ['living','Zusammen wohnen','Living together',['kitty','booking','polls','board','moves']],
+ ['away','Arbeit, Schule & Reisen','Work, School & Travel',['homeoffice','timetable','trips']],
+ ['living','Zusammen wohnen','Living Together',['kitty','booking','polls','board','moves']],
  ['health','Gesundheit','Health',['medicine','vitals','cycle']]
 ];
 export const clusterOf=key=>CLUSTERS.find(x=>x[3].includes(key))||CLUSTERS[0];
 // What every module is called and what it is for: area, name, one sentence.
 export const MODULE_INFO={
- todos:['Eigene To-do-Listen','Personal to-do lists','Für Arbeit und Privates, nur für dich sichtbar','For work and private things, only you see them'],
+ todos:['Eigene To-do-Listen','Personal To-Do Lists','Für Arbeit und Privates, nur für dich sichtbar','For work and private things, only you see them'],
  messages:['Nachrichten','Messages','Kurze Absprachen im Haushalt, ohne fremden Dienst','Quick arrangements in the household, without another service'],
- shopping:['Einkaufsliste','Shopping list','Gemeinsam einkaufen, mit Katalog und Mengen','Shared list with catalog and quantities'],
- meals:['Essensplan','Meal plan','Woche planen, Zutaten direkt auf die Liste','Plan the week, ingredients straight to the list'],
+ shopping:['Einkaufsliste','Shopping List','Gemeinsam einkaufen, mit Katalog und Mengen','Shared list with catalog and quantities'],
+ meals:['Essensplan','Meal Plan','Woche planen, Zutaten direkt auf die Liste','Plan the week, ingredients straight to the list'],
  recipes:['Rezepte','Recipes','Rezepte sammeln, importieren und Schritt für Schritt kochen','Collect and import recipes and cook them step by step'],
  pantry:['Vorräte','Pantry','Bestände und Mindesthaltbarkeit','Stock levels and best-before dates'],
- maintenance:['Hauswartung & Inventar','Home maintenance & inventory','Filter, Rauchmelder, Heizung und Fristen, dazu Geräte mit Garantie','Filters, smoke alarms, heating and deadlines, plus devices with their warranty'],
+ maintenance:['Hauswartung & Inventar','Home Maintenance & Inventory','Filter, Rauchmelder, Heizung und Fristen, dazu Geräte mit Garantie','Filters, smoke alarms, heating and deadlines, plus devices with their warranty'],
  projects:['Projekte','Projects','Größere Vorhaben mit mehreren Aufgaben','Bigger plans with several tasks'],
- vehicles:['Fahrzeuge & Tankbuch','Vehicles & fuel log','Tankungen, Verbrauch und Autowartung','Fuel ups, consumption and car maintenance'],
+ vehicles:['Fahrzeuge & Tankbuch','Vehicles & Fuel Log','Tankungen, Verbrauch und Autowartung','Fuel ups, consumption and car maintenance'],
  finance:['Finanzen','Finance','Haushaltsbuch, Budgets und Verträge','Household ledger, budgets and contracts'],
  family:['Familie','Family','Termine, Taschengeld, Ziele und Notizen','Events, pocket money, goals and notes'],
  pets:['Haustiere','Pets','Füttern, Gassi, Läufigkeit, Gesundheit, Futtervorrat und Kosten','Feeding, walks, heat, health, food stock and costs'],
- challenges:['Erfolgswelt','Progress hub','Hubits sammeln, Wochenziele und Missionen schaffen','Collect Hubits, reach weekly goals and complete missions'],
- rewards:['Belohnungswelt','Reward world','Punkte gegen Wünsche eintauschen, zusammen mit der Erfolgswelt','Swap points for wishes, together with the progress hub'],
- connected:['Verbundene Haushalte','Connected households','Medikamente, Termine und Betreuungsplan mit einem anderen Alltagshub teilen','Share medicines, appointments and the care plan with another Alltagshub'],
- homeoffice:['Homeoffice & Urlaub','Home office & time off','Wer arbeitet wann zu Hause, wer hat frei und welche Aufgaben passen dann','Who works from home and when, who has time off and which tasks fit then'],
- timetable:['Schule & Uni','School & uni','Stundenplan, Hausaufgaben, Prüfungen, Noten und was mitkommt','Timetable, homework, exams, grades and what to pack'],
- trips:['Reisen & Packlisten','Trips & packing lists','Packliste für jede Person, Wetter am Ziel und alles, was vor der Abfahrt zu tun ist','A packing list for everyone, the weather there and everything to do before leaving'],
- kitty:['Gemeinsame Kasse','Shared kitty','Wer hat bezahlt, wer schuldet wem wie viel, auch direkt vom Kassenbon','Who paid, who owes whom how much, straight from the receipt too'],
+ challenges:['Erfolgswelt','Progress Hub','Hubits sammeln, Wochenziele und Missionen schaffen','Collect Hubits, reach weekly goals and complete missions'],
+ rewards:['Belohnungswelt','Reward World','Punkte gegen Wünsche eintauschen, zusammen mit der Erfolgswelt','Swap points for wishes, together with the progress hub'],
+ connected:['Verbundene Haushalte','Connected Households','Medikamente, Termine und Betreuungsplan mit einem anderen Alltagshub teilen','Share medicines, appointments and the care plan with another Alltagshub'],
+ homeoffice:['Homeoffice & Urlaub','Home Office & Time Off','Wer arbeitet wann zu Hause, wer hat frei und welche Aufgaben passen dann','Who works from home and when, who has time off and which tasks fit then'],
+ timetable:['Schule & Uni','School & Uni','Stundenplan, Hausaufgaben, Prüfungen, Noten und was mitkommt','Timetable, homework, exams, grades and what to pack'],
+ trips:['Reisen & Packlisten','Trips & Packing Lists','Packliste für jede Person, Wetter am Ziel und alles, was vor der Abfahrt zu tun ist','A packing list for everyone, the weather there and everything to do before leaving'],
+ kitty:['Gemeinsame Kasse','Shared Kitty','Wer hat bezahlt, wer schuldet wem wie viel, auch direkt vom Kassenbon','Who paid, who owes whom how much, straight from the receipt too'],
  booking:['Reservieren','Booking','Waschmaschine, Bad, Parkplatz oder Wohnzimmer für eine Zeit reservieren','Reserve the washing machine, bathroom, parking space or living room for a while'],
  polls:['Abstimmungen','Polls','Gemeinsam entscheiden, am Handy und am Wanddisplay','Decide together, on the phone and on the wall display'],
  board:['Pinnwand','Board','Hausregeln, WLAN, Kontakte und Zählerstände','House rules, Wi-Fi, contacts and meter readings'],
- moves:['Einzug & Auszug','Moving in & out','Aufgaben übergeben, Kasse klären und Kaution notieren','Hand over tasks, settle the kitty and note the deposit'],
+ moves:['Einzug & Auszug','Moving In & Out','Aufgaben übergeben, Kasse klären und Kaution notieren','Hand over tasks, settle the kitty and note the deposit'],
  medicine:['Medikamente','Medicines','Erinnerung, Vorrat und wer was wann gegeben hat','Reminders, stock and who gave what and when'],
- vitals:['Gesundheitswerte','Health readings','Blutzucker, Blutdruck und Puls mit Tagesplan, Hinweisen und Verlauf, privat für jede Person','Blood sugar, blood pressure and pulse with a plan, hints and history, private for each person'],
- cycle:['Zyklustagebuch','Cycle diary','Periode, Befinden und Schätzung, privat für jede Person','Period, how you feel and estimates, private for each person']
+ vitals:['Gesundheitswerte','Health Readings','Blutzucker, Blutdruck und Puls mit Tagesplan, Hinweisen und Verlauf, privat für jede Person','Blood sugar, blood pressure and pulse with a plan, hints and history, private for each person'],
+ cycle:['Zyklustagebuch','Cycle Diary','Periode, Befinden und Schätzung, privat für jede Person','Period, how you feel and estimates, private for each person']
 };
 const MARK='<path d="M4 4h16v16H4z"/>';
 /** The same entries as before, sorted into the shared groups. Own pages and the administration stay as they are. */

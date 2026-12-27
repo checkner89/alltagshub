@@ -7,10 +7,11 @@ from datetime import date,timedelta
 from math import ceil
 from uuid import uuid4
 from .kitty import text
+from . import trip_days
 from .living import find,flag,listed,moment,stamp,whole
 from .places import point
 
-ACTIONS=('trip_save','trip_delete','trip_item_add','trip_item_edit','trip_item_delete','trip_item_toggle','trip_shop','trip_template_save','trip_template_delete')
+ACTIONS=('trip_save','trip_delete','trip_item_add','trip_item_edit','trip_item_delete','trip_item_toggle','trip_shop','trip_template_save','trip_template_delete','trip_skip')
 CHILD_ACTIONS=('trip_item_add','trip_item_toggle')
 KINDS=('beach','city','hike','ski','camping','visit','business','kids','baby')
 TRANSPORT=('','car','train','plane','bike')
@@ -105,9 +106,14 @@ def _link(value):
     if value and not value.casefold().startswith(('https://','http://')): value='https://'+value
     if value and (len(value)>500 or any(c.isspace() for c in value)): raise ValueError('Bitte den Link prüfen.')
     return value
+def _mail(value):
+    value=text(value or '',120)
+    if value and (any(c.isspace() or c in '<>,;"' for c in value) or not 0<value.find('@')<len(value)-1 or value.count('@')!=1): raise ValueError('Bitte die E-Mail-Adresse prüfen.')
+    return value
 def clean_stay(x):
     """Where they stay, how to get there and when. Everything is optional."""
     return {'stay':text(x.get('stay',''),80),'address':' '.join(text(x.get('address',''),200).split()),'geo':point(x.get('geo')),'phone':text(x.get('phone',''),40),'link':_link(x.get('link','')),'booking':text(x.get('booking',''),60),
+        'host':text(x.get('host',''),80),'email':_mail(x.get('email','')),'host_address':' '.join(text(x.get('host_address',''),200).split()),'arrive_at':_clock(x.get('arrive_at')),'pause':whole(x.get('pause',-1),-1,240),'drive':flag(x.get('drive',False)),
         'leave_at':_clock(x.get('leave_at')),'checkin':_clock(x.get('checkin')),'checkout':_clock(x.get('checkout'))}
 def clean_trip(x,people,pets):
     start,end=_day(x.get('start')),_day(x.get('end') or x.get('start'))
@@ -119,7 +125,7 @@ def clean_trip(x,people,pets):
     remind=whole(x.get('remind',2),0,7)
     if remind not in REMIND: raise ValueError('Ungültige Eingabe.')
     return {'title':text(x.get('title',''),80,True),'place':text(x.get('place',''),80),'start':start.isoformat(),'end':end.isoformat(),'kinds':_choices(x.get('kinds',[]),KINDS),'transport':transport,'weather':_choices(x.get('weather',[]),WEATHER),
-        'people':_choices(x.get('people',[]),list(people)),'pets':_choices(x.get('pets',[]),list(pets)),'laundry':flag(x.get('laundry',False)),'abroad':flag(x.get('abroad',False)),'note':text(x.get('note',''),1000),'remind':remind,'forecast':weather,**clean_stay(x)}
+        'people':_choices(x.get('people',[]),list(people)),'pets':_choices(x.get('pets',[]),list(pets)),'laundry':flag(x.get('laundry',False)),'abroad':flag(x.get('abroad',False)),'note':text(x.get('note',''),1000),'remind':remind,'forecast':weather,'away':flag(x.get('away',False)),**clean_stay(x)}
 def clean_item(x,trip,user):
     group,phase,person=x.get('group','other'),x.get('phase','pack'),x.get('person','')
     if group not in GROUPS or phase not in PHASES: raise ValueError('Ungültige Eingabe.')
@@ -155,22 +161,28 @@ def change_trips(data,payload,now,user,actor,person,names,admin=False,child=Fals
             for x in listed_words(payload.get('words',[])): trip['items'].append(fresh_item(user,'',x))
             rows.append(trip)
         if flag(payload.get('suggest',True)): refill(trip,bool(pets))
-        rows.sort(key=lambda x:(x['start'],x['id'])); return trip
+        rows.sort(key=lambda x:(x['start'],x['id'])); trip_days.follow(data,trip,today,person,admin,again=flag(payload.get('mark',False))); return trip
     if action=='trip_template_delete': box['templates'].remove(find(box['templates'],payload.get('id'),'Vorlage nicht gefunden.')); return
+    if action=='trip_skip': return trip_days.skip(data,payload)
     trip=find(rows,payload.get('id'),'Reise nicht gefunden.')
     if child and person not in trip['people']: raise ValueError('Reise nicht gefunden.')
     def own(rid):
         row=find(trip['items'],rid)
         if not seen(row,user) or child and row['person'] not in ('',person): raise ValueError('Eintrag nicht gefunden.')
         return row
-    if action=='trip_delete': rows.remove(trip)
+    if action=='trip_delete': rows.remove(trip); trip_days.follow(data,trip,today,person,admin,gone=True)
     elif action=='trip_item_add':
-        value=clean_item(payload,trip,user)
-        if child: value.update(person=person,private=False,by='',phase='pack')
-        words=listed_words(payload.get('words'),True)
-        if len(trip['items'])+len(words)>MAX_ITEMS: raise ValueError('Mehr Einträge sind nicht möglich.')
-        have={(x['text'].casefold(),x['person']) for x in trip['items'] if x['text'] and seen(x,user)}
-        trip['items'].extend({**fresh_item(user,'',x),**value} for x in words if (x.casefold(),value['person']) not in have)
+        value=clean_item(payload,trip,user); key=payload.get('key') or ''
+        # One thing for several people is one thing for each of them, so that everybody ticks the own one.
+        everyone=_choices(payload.get('people') or [],trip['people']) or [value['person']]
+        if child: value.update(private=False,by='',phase='pack'); everyone=[person]
+        if key and key not in KEYS: raise ValueError('Ungültige Eingabe.')
+        words=[''] if key else listed_words(payload.get('words'),True)
+        if len(trip['items'])+len(words)*len(everyone)>MAX_ITEMS: raise ValueError('Mehr Einträge sind nicht möglich.')
+        have={(x['key'] or x['text'].casefold(),x['person']) for x in trip['items'] if seen(x,user)}
+        for who in everyone:
+            if key: trip['gone']=[x for x in trip['gone'] if x!=[key,who]]
+            trip['items'].extend({**fresh_item(user,key,x),**value,'person':who,**({'kept':True} if key else {})} for x in words if (key or x.casefold(),who) not in have)
     elif action=='trip_item_edit':
         row=own(payload.get('item')); value=clean_item({**row,**payload},trip,row['by'] or user); words=text(payload.get('text',row['text']),120)
         if words!=row['text'] or not row['key']:
@@ -210,8 +222,8 @@ def _some(value):
 
 def trips_view(data,today,user=''):
     box=data.get('trips') or empty()
-    rows=[{**{k:v for k,v in x.items() if k not in ('by','gone','told','items')},'nights':nights(x),'items':[{k:v for k,v in i.items() if k!='by'} for i in x['items'] if seen(i,user)]} for x in box['rows']]
-    return {'rows':rows,'templates':[{'id':x['id'],'name':x['name'],'count':len(x['items'])} for x in box['templates']]}
+    rows=[{**{k:v for k,v in x.items() if k not in ('by','gone','told','items','booked')},'nights':nights(x),'missing':trip_days.missing(data,x,today),'meanwhile':trip_days.meanwhile(data,x,today),'items':[{k:v for k,v in i.items() if k!='by'} for i in x['items'] if seen(i,user)]} for x in box['rows']]
+    return {'rows':rows,'offers':trip_days.offers(data,today),'templates':[{'id':x['id'],'name':x['name'],'count':len(x['items'])} for x in box['templates']]}
 def small_view(data,today,person='',child=False):
     """For children and displays. A child gets the own case and the things for everybody, a display only what is still open for all."""
     stamp_=today.isoformat(); out=[]
@@ -245,10 +257,11 @@ def notices(data,now,services):
         for who in x['people'] or services:
             n=len(open_items(x,who))
             if services.get(who) and n: phones.setdefault(services[who],(who,n))
-        jobs+=[{'service':k,'to':who,'title':x['title'],'days':left,'open':n} for k,(who,n) in phones.items()]
+        jobs+=[{'service':k,'to':who,'title':x['title'],'days':left,'open':n,'leave':x.get('leave_at','')} for k,(who,n) in phones.items()]
     return jobs
 def message(job,lang,tx):
     when=tx(lang,'Morgen geht es los.','You leave tomorrow.') if job['days']==1 else tx(lang,'In {n} Tagen geht es los.','You leave in {n} days.').format(n=job['days'])
+    if job['days']==1 and job.get('leave'): when+=' '+tx(lang,'Abfahrt um {time}.','Leaving at {time}.').format(time=job['leave'])
     return job['title'],when+' '+tx(lang,'Noch offen auf deiner Packliste: {n}','Still open on your packing list: {n}').format(n=job['open'])
 
 def add_action(data,call,now,names,person=''):
@@ -268,9 +281,10 @@ def _item(x):
 def restore(value):
     out=empty(); known=lambda ids:{x:x for x in ids if isinstance(x,str)} if isinstance(ids,list) else {}
     for x in listed(value.get('rows',[]),MAX_TRIPS*5):
-        row={'id':x['id'],**clean_trip(x,known(x.get('people')),known(x.get('pets'))),'by':text(x.get('by',''),64),'actor':text(x.get('actor',''),100),'created':stamp(moment(x.get('created'))),'told':[],
+        row={'id':x['id'],**clean_trip(x,known(x.get('people')),known(x.get('pets'))),'by':text(x.get('by',''),64),'actor':text(x.get('actor',''),100),'created':stamp(moment(x.get('created'))),'told':[],'booked':[[text(a,64),_day(b).isoformat(),_day(c).isoformat()] for a,b,c in x.get('booked',[])][:200],
             'gone':[[text(a,40),text(b,64)] for a,b in x.get('gone',[])][:MAX_ITEMS]}
         row['items']=[{'id':i['id'],**_item(i),'private':flag(i.get('private',False)),'by':text(i.get('by',''),64),'done':stamp(moment(i['done'])) if i.get('done') else '','done_by':text(i.get('done_by',''),60),**({'kept':True} if i.get('kept') is True else {})} for i in listed(x.get('items',[]),MAX_ITEMS)]
         out['rows'].append(row)
+    out['skipped']=[text(x,20) for x in value.get('skipped',[])][-trip_days.MAX_SKIPPED:]
     out['templates']=[{'id':x['id'],'name':text(x.get('name',''),60,True),'items':[_item(i) for i in x.get('items',[])][:MAX_ITEMS]} for x in listed(value.get('templates',[]),MAX_TEMPLATES)]
     return out

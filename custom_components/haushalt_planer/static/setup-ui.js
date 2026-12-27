@@ -1,11 +1,11 @@
-import {makeGrid} from './timetable-days.js?v=0.92.0-beta.6';
-import {speech} from './flat-parts.js?v=0.92.0-beta.6';
-import {CLUSTERS,clusterOf} from './areas.js?v=0.92.0-beta.6';
-import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.6';
-import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.6';
-import {navIconSvg} from './design-system.js?v=0.92.0-beta.6';
-import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.6';
-import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.6';
+import {makeGrid} from './timetable-days.js?v=0.92.0-beta.7';
+import {speech} from './flat-parts.js?v=0.92.0-beta.7';
+import {CLUSTERS,clusterOf} from './areas.js?v=0.92.0-beta.7';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.7';
+import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.7';
+import {navIconSvg} from './design-system.js?v=0.92.0-beta.7';
+import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.7';
+import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.7';
 // Setup assistant: a few questions to tap, one per screen. The answers switch the areas on, a follow-up question
 // only appears when it fits, and an overview shows the result. Runs on its own tab ('setup') and never writes
 // anything before the last button.
@@ -26,73 +26,73 @@ const STARTERS=[
  ['windows','Fenster putzen','Clean windows','Fenster, Rahmen und Fensterbänke reinigen.','Clean windows, frames and sills.',8,1,60,false],
 ];
 export const MODULES=[
- ['shopping',['shopping_enabled'],'Einkaufsliste','Shopping list','Gemeinsam einkaufen, mit Katalog und Mengen','Shared list with catalog and quantities',true],
- ['kitchen',['meals_enabled','recipes_enabled'],'Essensplan & Rezepte','Meal plan & recipes','Woche planen, Zutaten direkt auf die Liste','Plan the week, ingredients straight to the list',true],
+ ['shopping',['shopping_enabled'],'Einkaufsliste','Shopping List','Gemeinsam einkaufen, mit Katalog und Mengen','Shared list with catalog and quantities',true],
+ ['kitchen',['meals_enabled','recipes_enabled'],'Essensplan & Rezepte','Meal Plan & Recipes','Woche planen, Zutaten direkt auf die Liste','Plan the week, ingredients straight to the list',true],
  ['pantry',['pantry_enabled'],'Vorräte','Pantry','Bestände und Mindesthaltbarkeit','Stock levels and best-before dates',false],
- ['maintenance',['maintenance_enabled'],'Hauswartung','Home maintenance','Filter, Rauchmelder, Heizung und Fristen','Filters, smoke alarms, heating and deadlines',false],
+ ['maintenance',['maintenance_enabled'],'Hauswartung','Home Maintenance','Filter, Rauchmelder, Heizung und Fristen','Filters, smoke alarms, heating and deadlines',false],
  ['family',['family_enabled'],'Familie','Family','Termine, Taschengeld, Ziele und Notizen','Events, pocket money, goals and notes',false],
- ['timetable',['timetable_enabled'],'Schule & Uni','School & uni','Stundenplan, Hausaufgaben, Klassenarbeiten und Klausuren, Lernplan, Noten, Elternabende und was mitkommt','Timetable, homework, tests and exams, a study plan, grades, parent meetings and what to pack',false],
- ['homeoffice',['homeoffice_enabled'],'Homeoffice & Urlaub','Home office & time off','Wer arbeitet wann zu Hause, wer hat frei und welche Aufgaben passen dann','Who works from home and when, who has time off and which tasks fit then',false],
- ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
- ['kitty',['kitty_enabled'],'Gemeinsame Kasse','Shared kitty','Wer hat bezahlt, wer schuldet wem wie viel, auch direkt vom Kassenbon','Who paid, who owes whom how much, straight from the receipt too',false],
+ ['timetable',['timetable_enabled'],'Schule & Uni','School & Uni','Stundenplan, Hausaufgaben, Klassenarbeiten und Klausuren, Lernplan, Noten, Elternabende und was mitkommt','Timetable, homework, tests and exams, a study plan, grades, parent meetings and what to pack',false],
+ ['homeoffice',['homeoffice_enabled'],'Homeoffice & Urlaub','Home Office & Time Off','Wer arbeitet wann zu Hause, wer hat frei und welche Aufgaben passen dann','Who works from home and when, who has time off and which tasks fit then',false],
+ ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & Rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
+ ['kitty',['kitty_enabled'],'Gemeinsame Kasse','Shared Kitty','Wer hat bezahlt, wer schuldet wem wie viel, auch direkt vom Kassenbon','Who paid, who owes whom how much, straight from the receipt too',false],
  ['booking',['booking_enabled'],'Reservieren','Booking','Waschmaschine, Bad, Parkplatz oder Wohnzimmer für eine Zeit reservieren','Reserve the washing machine, bathroom, parking space or living room for a while',false],
  ['polls',['polls_enabled'],'Abstimmungen','Polls','Gemeinsam entscheiden, am Handy und am Wanddisplay','Decide together, on the phone and on the wall display',false],
  ['board',['board_enabled'],'Pinnwand','Board','Hausregeln, WLAN, Kontakte und Zählerstände','House rules, Wi-Fi, contacts and meter readings',false],
- ['trips',['trips_enabled'],'Reisen & Packlisten','Trips & packing lists','Packliste für jede Person, Wetter am Ziel und alles, was vor der Abfahrt zu tun ist','A packing list for everyone, the weather there and everything to do before leaving',false],
- ['vitals',['vitals_enabled'],'Gesundheitswerte','Health readings','Blutzucker, Blutdruck und Puls mit Tagesplan, Hinweisen und Verlauf, privat für jede Person','Blood sugar, blood pressure and pulse with a plan, hints and history, private for each person',false],
- ['moves',['moves_enabled'],'Einzug & Auszug','Moving in & out','Aufgaben übergeben, Kasse klären und Kaution notieren','Hand over tasks, settle the kitty and note the deposit',false],
+ ['trips',['trips_enabled'],'Reisen & Packlisten','Trips & Packing Lists','Packliste für jede Person, Wetter am Ziel und alles, was vor der Abfahrt zu tun ist','A packing list for everyone, the weather there and everything to do before leaving',false],
+ ['vitals',['vitals_enabled'],'Gesundheitswerte','Health Readings','Blutzucker, Blutdruck und Puls mit Tagesplan, Hinweisen und Verlauf, privat für jede Person','Blood sugar, blood pressure and pulse with a plan, hints and history, private for each person',false],
+ ['moves',['moves_enabled'],'Einzug & Auszug','Moving In & Out','Aufgaben übergeben, Kasse klären und Kaution notieren','Hand over tasks, settle the kitty and note the deposit',false],
  ['medicine',['medicine_enabled'],'Medikamente','Medicines','Erinnerung, Vorrat und wer was wann gegeben hat','Reminders, stock and who gave what and when',false],
  ['pets',['pets_enabled'],'Haustiere','Pets','Füttern, Gassi, Läufigkeit, Gesundheit, Futtervorrat und Kosten','Feeding, walks, heat, health, food stock and costs',false],
- ['todos',['todos_enabled'],'Eigene To-do-Listen','Personal to-do lists','Für Arbeit und Privates, nur für dich sichtbar','For work and private things, only you see them',false],
+ ['todos',['todos_enabled'],'Eigene To-do-Listen','Personal To-Do Lists','Für Arbeit und Privates, nur für dich sichtbar','For work and private things, only you see them',false],
  ['messages',['messages_enabled'],'Nachrichten','Messages','Kurze Absprachen im Haushalt, ohne fremden Dienst','Quick arrangements in the household, without another service',false],
- ['connected',['connected_enabled'],'Verbundene Haushalte','Connected households','Medikamente, Termine und Betreuungsplan mit einem anderen Alltagshub teilen','Share medicines, appointments and the care plan with another Alltagshub',false],
- ['cycle',['cycle_enabled'],'Zyklustagebuch','Cycle diary','Periode, Befinden und Schätzung, privat für jede Person','Period, how you feel and estimates, private for each person',false],
+ ['connected',['connected_enabled'],'Verbundene Haushalte','Connected Households','Medikamente, Termine und Betreuungsplan mit einem anderen Alltagshub teilen','Share medicines, appointments and the care plan with another Alltagshub',false],
+ ['cycle',['cycle_enabled'],'Zyklustagebuch','Cycle Diary','Periode, Befinden und Schätzung, privat für jede Person','Period, how you feel and estimates, private for each person',false],
  ['projects',['projects_enabled'],'Projekte','Projects','Größere Vorhaben mit mehreren Aufgaben','Bigger plans with several tasks',false],
  ['finance',['finance_enabled'],'Finanzen','Finance','Haushaltsbuch, Budgets und Verträge','Household ledger, budgets and contracts',false],
- ['vehicles',['vehicles_enabled'],'Fahrzeuge & Tankbuch','Vehicles & fuel log','Tankungen, Verbrauch und Autowartung','Fuel ups, consumption and car maintenance',false],
+ ['vehicles',['vehicles_enabled'],'Fahrzeuge & Tankbuch','Vehicles & Fuel Log','Tankungen, Verbrauch und Autowartung','Fuel ups, consumption and car maintenance',false],
 ];
 const REGIONS=[['BW','Baden-Württemberg'],['BY','Bayern'],['BE','Berlin'],['BB','Brandenburg'],['HB','Bremen'],['HH','Hamburg'],['HE','Hessen'],['MV','Mecklenburg-Vorpommern'],['NI','Niedersachsen'],['NW','Nordrhein-Westfalen'],['RP','Rheinland-Pfalz'],['SL','Saarland'],['SN','Sachsen'],['ST','Sachsen-Anhalt'],['SH','Schleswig-Holstein'],['TH','Thüringen']];
 // How the household lives. The choice sets the areas, everything can be changed in the overview.
 export const HOUSEHOLDS=[
- ['single','Allein','On my own','Nur das, was du für dich brauchst','Just what you need for yourself','M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a8 8 0 0 1 16 0v2'],
- ['couple','Zu zweit','As a couple','Aufgaben teilen und Ausgaben gemeinsam tragen','Share chores and split what you spend','M12 20 4.500 12.500a4.500 4.500 0 0 1 6.400-6.400L12 7.200l1.100-1.100a4.500 4.500 0 0 1 6.400 6.400z'],
+ ['single','Allein','On My Own','Nur das, was du für dich brauchst','Just what you need for yourself','M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a8 8 0 0 1 16 0v2'],
+ ['couple','Zu zweit','As a Couple','Aufgaben teilen und Ausgaben gemeinsam tragen','Share chores and split what you spend','M12 20 4.500 12.500a4.500 4.500 0 0 1 6.400-6.400L12 7.200l1.100-1.100a4.500 4.500 0 0 1 6.400 6.400z'],
  ['family','Familie','Family','Mit Kindern, Kalender und Aufgaben für alle','With children, a calendar and tasks for everyone','M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 20v-3a5 5 0 0 1 10 0v3M13.500 13.200A5 5 0 0 1 21 17v3'],
- ['flat','WG','Shared flat','Kasse, Reservieren, Abstimmen und Pinnwand','Kitty, booking, polls and board','M4 21V9l8-6 8 6v12M4 21h16M9 21v-6h6v6M9 11h.1M15 11h.1']
+ ['flat','WG','Shared Flat','Kasse, Reservieren, Abstimmen und Pinnwand','Kitty, booking, polls and board','M4 21V9l8-6 8 6v12M4 21h16M9 21v-6h6v6M9 11h.1M15 11h.1']
 ];
 const FOR_CHILDREN=['family','timetable','fun'];
 // Everyday questions. Every tile stands for one area: key, icon, title, one line, and for whom it is asked (empty = everyone).
 const LIFE=[
- ['vehicles','vehicles','Auto','A car','Tanken, Kosten und TÜV','Fuel, costs and inspections',[]],
- ['pets','pets','Haustier','A pet','Futter, Gassi und Tierarzt','Food, walks and the vet',[]],
- ['timetable','timetable','Schule oder Uni','School or uni','Stundenplan und Prüfungen','Timetable and exams',[]],
- ['homeoffice','homeoffice','Homeoffice','Working from home','Wer wann zu Hause ist','Who is at home and when',[]],
- ['maintenance','maintenance','Haus und Technik','House and appliances','Heizung, Filter und Garantien','Heating, filters and warranties',[]],
+ ['vehicles','vehicles','Auto','A Car','Tanken, Kosten und TÜV','Fuel, costs and inspections',[]],
+ ['pets','pets','Haustier','A Pet','Futter, Gassi und Tierarzt','Food, walks and the vet',[]],
+ ['timetable','timetable','Schule oder Uni','School or Uni','Stundenplan und Prüfungen','Timetable and exams',[]],
+ ['homeoffice','homeoffice','Homeoffice','Working from Home','Wer wann zu Hause ist','Who is at home and when',[]],
+ ['maintenance','maintenance','Haus und Technik','House and Appliances','Heizung, Filter und Garantien','Heating, filters and warranties',[]],
  ['trips','trips','Reisen','Travelling','Packlisten, die fast von selbst entstehen','Packing lists that almost write themselves',[]],
- ['connected','connected','Zweites Zuhause','A second home','Zum Beispiel beim anderen Elternteil','For example at the other parent’s',['family']]
+ ['connected','connected','Zweites Zuhause','A Second Home','Zum Beispiel beim anderen Elternteil','For example at the other parent’s',['family']]
 ];
-const SHORT={kitchen:['Essensplan','Meal plan'],homeoffice:['Homeoffice','Working from home'],fun:['Belohnungen','Rewards'],kitty:['Kasse','Kitty'],trips:['Reisen','Trips'],todos:['Eigene To-dos','Personal to-dos'],connected:['Zweites Zuhause','A second home'],vehicles:['Fahrzeuge','Vehicles']};
+const SHORT={kitchen:['Essensplan','Meal Plan'],homeoffice:['Homeoffice','Working from Home'],fun:['Belohnungen','Rewards'],kitty:['Kasse','Kitty'],trips:['Reisen','Trips'],todos:['Eigene To-dos','Personal To-Dos'],connected:['Zweites Zuhause','A Second Home'],vehicles:['Fahrzeuge','Vehicles']};
 const HEALTH=[
  ['medicine','medicine','Medikamente','Medicines','Erinnerung und Vorrat','Reminders and stock',[]],
- ['vitals','vitals','Blutdruck und Blutzucker','Blood pressure and sugar','Werte notieren, nur für dich','Note your readings, just for you',[]],
+ ['vitals','vitals','Blutdruck und Blutzucker','Blood Pressure and Sugar','Werte notieren, nur für dich','Note your readings, just for you',[]],
  ['cycle','cycle','Zyklus','Cycle','Periode und Befinden, nur für dich','Period and how you feel, just for you',[]]
 ];
 const HELP=[
  ['shopping','shopping','Einkaufen','Shopping','Eine Liste, die überall aktuell ist','One list that is up to date everywhere',[]],
- ['kitchen','meals','Essen planen','Planning meals','Wochenplan und Rezepte','Weekly plan and recipes',[]],
+ ['kitchen','meals','Essen planen','Planning Meals','Wochenplan und Rezepte','Weekly plan and recipes',[]],
  ['pantry','pantry','Vorräte','Pantry','Was da ist und was bald abläuft','What is there and what expires soon',[]],
- ['kitty','kitty','Ausgaben teilen','Splitting costs','Wer hat bezahlt, wer schuldet wem','Who paid, who owes whom',['couple','flat','family']],
+ ['kitty','kitty','Ausgaben teilen','Splitting Costs','Wer hat bezahlt, wer schuldet wem','Who paid, who owes whom',['couple','flat','family']],
  ['finance','finance','Geld im Blick','Money','Einnahmen, Fixkosten und Budgets','Income, fixed costs and budgets',[]],
- ['booking','booking','Dinge reservieren','Booking things','Waschmaschine, Bad oder Parkplatz','Washing machine, bathroom or parking',['flat']],
+ ['booking','booking','Dinge reservieren','Booking Things','Waschmaschine, Bad oder Parkplatz','Washing machine, bathroom or parking',['flat']],
  ['polls','polls','Abstimmen','Voting','Entscheiden, was für alle passt','Decide what works for everyone',['flat']],
  ['board','board','Pinnwand','Board','WLAN, Hausregeln und Kontakte','Wi-Fi, house rules and contacts',['flat']],
  ['fun','challenges','Motivation','Motivation','Punkte und Belohnungen für Erledigtes','Points and rewards for what is done',[]],
- ['projects','projects','Größere Vorhaben','Bigger plans','Renovieren, Garten oder ein Fest','Renovating, the garden or a party',[]],
- ['todos','todos','Eigene To-dos','Personal to-dos','Für Arbeit und Privates, nur für dich','For work and private things, just for you',[]],
- ['messages','messages','Kurz absprechen','Quick messages','Nachrichten an alle, die hier wohnen','Messages to everyone who lives here',['couple','flat','family']]
+ ['projects','projects','Größere Vorhaben','Bigger Plans','Renovieren, Garten oder ein Fest','Renovating, the garden or a party',[]],
+ ['todos','todos','Eigene To-dos','Personal To-Dos','Für Arbeit und Privates, nur für dich','For work and private things, just for you',[]],
+ ['messages','messages','Kurz absprechen','Quick Messages','Nachrichten an alle, die hier wohnen','Messages to everyone who lives here',['couple','flat','family']]
 ];
 const FUELS=[['petrol','Benzin','Petrol'],['diesel','Diesel','Diesel'],['electric','Elektro','Electric'],['lpg','Gas','LPG'],['other','Anderer','Other']];
 const HELD=[['owned','Bezahlt','Paid'],['finance','Finanziert','Financed'],['lease','Geleast','Leased']];
-const SPECIES=[['dog','Hund','Dog'],['cat','Katze','Cat'],['rabbit','Kaninchen','Rabbit'],['rodent','Nagetier','Rodent'],['bird','Vogel','Bird'],['fish','Fische','Fish'],['horse','Pferd','Horse'],['other','Anderes Tier','Other pet']];
+const SPECIES=[['dog','Hund','Dog'],['cat','Katze','Cat'],['rabbit','Kaninchen','Rabbit'],['rodent','Nagetier','Rodent'],['bird','Vogel','Bird'],['fish','Fische','Fish'],['horse','Pferd','Horse'],['other','Anderes Tier','Other Pet']];
 // What a few taps can already fill in. The first line of a list is what is stored, so it is translated like the starter tasks.
 const DAYS=[['Mo','Mon'],['Di','Tue'],['Mi','Wed'],['Do','Thu'],['Fr','Fri']];
 const CARE=[
@@ -154,7 +154,7 @@ function header(p,t,s,title,lead=''){
  const head=el(p,'div',null,'setup-head'),all=setupSteps(s).slice(1),i=all.indexOf(s.at);
  const top=el(p,'div',null,'setup-top');
  if(i>=0){const back=button(p,'',()=>step(p,s,-1),'setup-back');back.append(navIconSvg(p.ownerDocument,'back-arrow'));back.querySelector('path').setAttribute('d','M15 5l-7 7 7 7');back.setAttribute('aria-label',t('Zurück','Back'));back.disabled=s.busy;top.append(back)}
- if(i>=0){const bar=el(p,'div',null,'setup-bar'),fill=el(p,'span');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(all.length));bar.setAttribute('aria-valuenow',String(i+1));bar.setAttribute('aria-label',t('Fortschritt der Einrichtung','Setup progress'));fill.style.width=Math.round((i+1)/all.length*100)+'%';bar.append(fill);top.append(bar)}
+ if(i>=0){const bar=el(p,'div',null,'setup-bar'),fill=el(p,'span');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(all.length));bar.setAttribute('aria-valuenow',String(i+1));bar.setAttribute('aria-label',t('Fortschritt der Einrichtung','Setup Progress'));fill.style.width=Math.round((i+1)/all.length*100)+'%';bar.append(fill);top.append(bar)}
  else top.append(el(p,'small','Alltagshub','setup-step'));
  top.append(button(p,t('Später','Later'),()=>leave(p),'setup-later'));
  const h=el(p,'h2',title);h.tabIndex=-1;head.append(top,h);if(lead)head.append(el(p,'p',lead,'setup-lead'));
@@ -163,7 +163,7 @@ function header(p,t,s,title,lead=''){
 function footer(p,t,s,{next=()=>step(p,s,1),nextLabel,disabled=false,skip=false}={}){
  const foot=el(p,'div',null,'setup-foot');
  const go=button(p,nextLabel||t('Weiter','Next'),next,'active setup-next');go.disabled=disabled||s.busy;foot.append(go);
- if(skip)foot.append(button(p,t('Rest überspringen','Skip the rest'),()=>goTo(p,s,'overview'),'setup-skip'));
+ if(skip)foot.append(button(p,t('Rest überspringen','Skip the Rest'),()=>goTo(p,s,'overview'),'setup-skip'));
  return foot;
 }
 const laterKey=p=>'alltagshub:setup-later:v1:'+(p.hass?.user?.id||'');
@@ -171,8 +171,8 @@ function leave(p){try{globalThis.localStorage.setItem(laterKey(p),'1')}catch{}p.
 function deferred(p){try{return globalThis.localStorage.getItem(laterKey(p))==='1'}catch{return false}}
 function resumeCard(p,t){
  const main=p.shadowRoot.querySelector('main');if(!main||main.querySelector('.setup-resume'))return;
- const card=el(p,'section',null,'setup-resume');const text=el(p,'div');text.append(el(p,'strong',t('Alltagshub passend machen','Make Alltagshub fit')),el(p,'small',t('Ein paar kurze Fragen, und du siehst nur noch, was du brauchst.','A few short questions, and you only see what you need.')));
- card.append(text,button(p,t('Los geht’s','Let’s go'),()=>{p.tab='setup';p.render()},'active'));
+ const card=el(p,'section',null,'setup-resume');const text=el(p,'div');text.append(el(p,'strong',t('Alltagshub passend machen','Make Alltagshub Fit')),el(p,'small',t('Ein paar kurze Fragen, und du siehst nur noch, was du brauchst.','A few short questions, and you only see what you need.')));
+ card.append(text,button(p,t('Los geht’s','Let’s Go'),()=>{p.tab='setup';p.render()},'active'));
  const intro=main.querySelector('.pageintro');if(intro)intro.after(card);else main.prepend(card);
  const style=el(p,'style');style.textContent=SETUP_CSS;main.append(style);
 }
@@ -197,15 +197,15 @@ function stepWelcome(p,t,s,box){
  box.append(header(p,t,s,t('Schön, dass du da bist','Good to have you here'),t('Ein paar kurze Fragen, dann passt Alltagshub zu deinem Zuhause. Fast alles geht mit einem Fingertipp, und du kannst später alles ändern.','A few short questions, then Alltagshub fits your home. Almost everything takes a single tap, and you can change it all later.')));
  const plan=el(p,'ul',null,'setup-plan');for(const [icon,line] of [['family',t('Du sagst, wie du wohnst und was dir hilft.','You say how you live and what helps you.')],['dashboard',t('Alltagshub schaltet ein, was dazu passt. Der Rest bleibt aus.','Alltagshub switches on what fits. The rest stays off.')],['my-tasks',t('Die ersten Aufgaben sind schon verteilt.','The first tasks are already shared out.')]]){const li=el(p,'li'),mark=el(p,'span');mark.append(navIconSvg(p.ownerDocument,icon));li.append(mark,el(p,'span',line));plan.append(li)}box.append(plan);
  const choices=el(p,'div',null,'setup-actions');
- choices.append(button(p,t('Los geht’s','Let’s go'),()=>step(p,s,1),'active setup-next'));
+ choices.append(button(p,t('Los geht’s','Let’s Go'),()=>step(p,s,1),'active setup-next'));
  // Only offered when another household app has left something to bring over.
  const others=movingSources(p,()=>{if(p.tab==='setup'&&p.setupState===s&&s.at==='welcome'&&!s.moving)p.render()});
- if(others.length){const b=button(p,t('Aus einer anderen App umziehen','Move from another app'),()=>{s.moving=true;p.render()},'setup-moving');b.append(Object.assign(el(p,'small',[...new Set(others.map(x=>x.app))].join(', ')),{translate:false}));b.lastChild.dataset.noI18n='';choices.append(b)}
- if(typeof p.startDemo==='function')choices.append(button(p,t('Erst die Demo ansehen','Try the demo first'),()=>{p.setupState=null;p.guideOffered=true;p.startDemo()},'setup-demo-button'));
+ if(others.length){const b=button(p,t('Aus einer anderen App umziehen','Move from Another App'),()=>{s.moving=true;p.render()},'setup-moving');b.append(Object.assign(el(p,'small',[...new Set(others.map(x=>x.app))].join(', ')),{translate:false}));b.lastChild.dataset.noI18n='';choices.append(b)}
+ if(typeof p.startDemo==='function')choices.append(button(p,t('Erst die Demo ansehen','Try the Demo First'),()=>{p.setupState=null;p.guideOffered=true;p.startDemo()},'setup-demo-button'));
  box.append(choices);
 }
 function stepMoving(p,t,s,box){
- box.append(header(p,t,s,t('Umzug aus einer anderen App','Moving from another app')));
+ box.append(header(p,t,s,t('Umzug aus einer anderen App','Moving from Another App')));
  // Afterwards the assistant starts again with the people and tasks that are here now.
  box.append(movingBlock(p,t,{heading:false,done:()=>{p.setupState=null;const next=setupState(p);next.moving=next.moved=true}}));
  const foot=el(p,'div',null,'setup-foot');foot.append(button(p,s.moved?t('Weiter','Next'):t('Zurück','Back'),()=>{s.moving=false;if(s.moved)goTo(p,s,'home');else p.render()},s.moved?'active setup-next':'setup-skip'));box.append(foot);
@@ -239,7 +239,7 @@ function stepPeople(p,t,s,box){
   row.append(toggleRow(p,{title:person.name,own:true,subtitle:person.existing?t('Bereits angelegt','Already added'):person.me?t('Das bist du','This is you'):'',checked:person.on,onChange:v=>{const one=alone(s)&&s.fresh;if(one&&v)for(const x of s.people)x.on=x===person;person.on=v;if(one)p.render();else{draw();foot.querySelector('.setup-next').disabled=!count()}}}),kid,extra);draw();list.append(row);
  }
  if(s.people.length)box.append(list);
- const add=el(p,'form',null,'setup-add');const input=el(p,'input');input.placeholder=s.people.length?t('Weitere Person','Another person'):t('Name','Name');input.maxLength=60;input.value=s.extra;input.setAttribute('aria-label',t('Name','Name'));input.addEventListener('input',()=>{s.extra=input.value});
+ const add=el(p,'form',null,'setup-add');const input=el(p,'input');input.placeholder=s.people.length?t('Weitere Person','Another Person'):t('Name','Name');input.maxLength=60;input.value=s.extra;input.setAttribute('aria-label',t('Name','Name'));input.addEventListener('input',()=>{s.extra=input.value});
  const plus=el(p,'button',t('Hinzufügen','Add'));plus.type='submit';
  add.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const name=s.extra.trim();if(!name||s.people.length>=12||s.people.some(x=>norm(x.name)===norm(name)))return;if(alone(s)&&s.fresh)for(const x of s.people)x.on=false;s.people.push({key:'n:'+uid(),name,entity:'',on:true});s.extra='';p.render();p.shadowRoot.querySelector('.setup-add input')?.focus({preventScroll:true})});
  add.append(input,plus);box.append(add,foot);
@@ -252,7 +252,7 @@ function stepTiles(p,t,s,box,{title,lead,list,none,more=[]}){
  label();box.append(foot);
 }
 const stepLife=(p,t,s,box)=>stepTiles(p,t,s,box,{title:alone(s)?t('Was gehört zu deinem Alltag?','What is part of your everyday life?'):t('Was gehört zu eurem Alltag?','What is part of your everyday life?'),lead:t('Tippe alles an, was passt.','Tap everything that fits.'),list:LIFE,more:[[t('Gesundheit','Health'),HEALTH]],none:t('Nichts davon','None of these')});
-const stepHelp=(p,t,s,box)=>stepTiles(p,t,s,box,{title:t('Wobei soll Alltagshub helfen?','What should Alltagshub help with?'),lead:t('Ein paar Vorschläge sind schon ausgewählt.','A few suggestions are already selected.'),list:HELP,none:t('Nur Aufgaben und Kalender','Just tasks and the calendar')});
+const stepHelp=(p,t,s,box)=>stepTiles(p,t,s,box,{title:t('Wobei soll Alltagshub helfen?','What should Alltagshub help with?'),lead:t('Ein paar Vorschläge sind schon ausgewählt.','A few suggestions are already selected.'),list:HELP,none:t('Nur Aufgaben und Kalender','Just Tasks and the Calendar')});
 const carName=(t,s,i)=>s.cars.length>1?t('Auto','Car')+' '+(i+1):alone(s)?t('Mein Auto','My car'):t('Unser Auto','Our car');
 function stepCars(p,t,s,box){
  const there=p.data?.vehicles||[];if(!s.cars.length&&!there.length)s.cars.push({fuel:'petrol',held:'owned'});
@@ -286,7 +286,7 @@ function several(p,label,list,has,change){
 }
 /** One short page for everything that a tap can fill in. Whatever needs typing waits for the area itself. */
 function stepDetails(p,t,s,box){
- box.append(header(p,t,s,t('Kurz nachgefragt','A few quick details'),t('Tippe an, was du schon weißt. Alles andere hat Zeit.','Tap what you already know. Everything else can wait.')));
+ box.append(header(p,t,s,t('Kurz nachgefragt','A Few Quick Details'),t('Tippe an, was du schon weißt. Alles andere hat Zeit.','Tap what you already know. Everything else can wait.')));
  const part=(key,title,hint='')=>{const b=el(p,'div',null,'setup-part setup-detail');b.dataset.detail=key;b.append(el(p,'h3',title));if(hint)b.append(el(p,'p',hint,'setup-hint'));box.append(b);return b};
  const person=(host,x,answers)=>{const row=el(p,'div',null,'setup-answer');if(s.people.filter(y=>y.on).length>1){const n=el(p,'strong',x.name);n.translate=false;n.dataset.noI18n='';row.append(n)}row.append(answers);host.append(row)};
  if(asked(s,'timetable')){
@@ -317,7 +317,7 @@ function frequency(t,every,count){
 }
 function stepCalendar(p,t,s,box){
  const names=p.hass?.states||{},label=id=>String(names[id]?.attributes?.friendly_name||id);
- box.append(header(p,t,s,s.calendars.length?t('Welche Kalender möchtest du sehen?','Which calendars would you like to see?'):t('Ferien und Feiertage','School breaks and holidays'),s.calendars.length?t('Sie kommen aus Home Assistant. Bis zu fünf für den Start.','They come from Home Assistant. Up to five to begin with.'):''));
+ box.append(header(p,t,s,s.calendars.length?t('Welche Kalender möchtest du sehen?','Which calendars would you like to see?'):t('Ferien und Feiertage','School Breaks and Holidays'),s.calendars.length?t('Sie kommen aus Home Assistant. Bis zu fünf für den Start.','They come from Home Assistant. Up to five to begin with.'):''));
  if(s.calendars.length){
   const list=el(p,'div',null,'setup-chips'),full=()=>{for(const b of list.children)b.disabled=b.getAttribute('aria-pressed')!=='true'&&s.selected.length>=5};
   for(const id of s.calendars){const b=button(p,label(id),()=>{const on=!s.selected.includes(id);if(on&&s.selected.length>=5)return;s.selected=on?[...s.selected,id]:s.selected.filter(x=>x!==id);b.setAttribute('aria-pressed',String(on));full()},'setup-chip');b.translate=false;b.dataset.noI18n='';b.dataset.calendar=id;b.setAttribute('aria-pressed',String(s.selected.includes(id)));list.append(b)}
@@ -335,7 +335,7 @@ function stepCalendar(p,t,s,box){
    more.append(owners);box.append(more);
   }
  }
- const region=el(p,'label',null,'setup-field');region.append(el(p,'span',s.calendars.length?t('Ferien und Feiertage für','School breaks and holidays for'):t('Deine Region','Your region')));
+ const region=el(p,'label',null,'setup-field');region.append(el(p,'span',s.calendars.length?t('Ferien und Feiertage für','School breaks and holidays for'):t('Deine Region','Your Region')));
  const select=el(p,'select');select.dataset.region='';select.append(Object.assign(el(p,'option',t('Nicht anzeigen','Do not show')),{value:''}));for(const [c,n] of holidayRegions(REGIONS)){const o=el(p,'option',n);o.value=c;select.append(o)}select.value=s.region;select.addEventListener('change',()=>{s.region=select.value});region.append(select);box.append(region,footer(p,t,s));
 }
 const chosenTasks=(p,s)=>{const taken=new Set((p.data?.tasks||[]).map(x=>norm(x.name)));return STARTERS.filter(x=>s.tasks[x[0]]&&!taken.has(norm(x[1]))&&!taken.has(norm(x[2])))};
@@ -351,7 +351,7 @@ function stepOverview(p,t,s,box){
  area('my-tasks',t('Aufgaben','Tasks'));area('week',t('Kalender','Calendar'));
  for(const [id] of CLUSTERS)for(const [key,prefs,de,en] of MODULES)if(s.modules[key]&&clusterOf(prefs[0].slice(0,-8))[0]===id)area(prefs[0].slice(0,-8),t(...(SHORT[key]||[de,en])),key);
  box.append(chips);
- const more=el(p,'details',null,'setup-more');more.open=s.moreOpen===true;more.addEventListener('toggle',()=>{s.moreOpen=more.open});more.append(el(p,'summary',t('Bereiche ändern','Change areas')));
+ const more=el(p,'details',null,'setup-more');more.open=s.moreOpen===true;more.addEventListener('toggle',()=>{s.moreOpen=more.open});more.append(el(p,'summary',t('Bereiche ändern','Change Areas')));
  for(const [id,name,english] of CLUSTERS){
   const rows=MODULES.filter(x=>clusterOf(x[1][0].slice(0,-8))[0]===id);if(!rows.length)continue;const list=el(p,'div',null,'setup-list');
   for(const [key,,de,en,sde,sen] of rows){const row=toggleRow(p,{title:t(de,en),subtitle:t(sde,sen),checked:s.modules[key],onChange:v=>{s.modules[key]=v;p.render();p.shadowRoot.querySelector('.setup-more [data-switch='+key+']')?.focus({preventScroll:true})}});row.querySelector('input').dataset.switch=key;list.append(row)}
@@ -360,7 +360,7 @@ function stepOverview(p,t,s,box){
  box.append(more);
  const extras=el(p,'div',null,'setup-result');
  const line=(icon,title,text,own=false)=>{const row=el(p,'div',null,'setup-result-row'),mark=el(p,'span',null,'setup-tile-icon'),copy=el(p,'span',null,'setup-tile-copy'),small=el(p,'small',text);if(own){small.translate=false;small.dataset.noI18n=''}mark.append(navIconSvg(p.ownerDocument,icon));copy.append(el(p,'strong',title),small);row.append(mark,copy);extras.append(row);return small};
- const sum=line('catalog',t('Erste Aufgaben','First tasks'),tasksLine(p,t,s)),adjust=el(p,'details',null,'setup-more setup-adjust');adjust.open=s.tasksOpen===true;adjust.addEventListener('toggle',()=>{s.tasksOpen=adjust.open});adjust.append(el(p,'summary',t('Aufgaben anpassen','Adjust the tasks')));
+ const sum=line('catalog',t('Erste Aufgaben','First tasks'),tasksLine(p,t,s)),adjust=el(p,'details',null,'setup-more setup-adjust');adjust.open=s.tasksOpen===true;adjust.addEventListener('toggle',()=>{s.tasksOpen=adjust.open});adjust.append(el(p,'summary',t('Aufgaben anpassen','Adjust the Tasks')));
  const taken=new Set((p.data?.tasks||[]).map(x=>norm(x.name))),grid=el(p,'div',null,'setup-chips');
  for(const [key,de,en,,,every,count,minutes] of STARTERS){
   const exists=taken.has(norm(de))||taken.has(norm(en)),chip=button(p,'',()=>{if(exists)return;s.tasks[key]=!s.tasks[key];chip.setAttribute('aria-pressed',String(s.tasks[key]));sum.textContent=tasksLine(p,t,s)},'setup-chip');
@@ -372,11 +372,11 @@ function stepOverview(p,t,s,box){
  if(s.modules.vehicles&&s.cars.length)names('vehicles',t('Fahrzeuge','Vehicles'),say=>s.cars.map((c,i)=>c.name?.trim()||carName(say,s,i)));
  if(s.modules.pets&&s.pets.length)names('pets',t('Haustiere','Pets'),say=>s.pets.map(x=>petName(say,x)));
  if(schooled(s).length)line('timetable',t('Stundenpläne','Timetables'),schooled(s).map(x=>x.name).join(', '),true);
- if(atHome(s).length)line('homeoffice',t('Homeoffice','Working from home'),atHome(s).map(x=>x.name).join(', '),true);
- for(const [k,icon,title,list] of [['care','maintenance',t('Hauswartung','Home maintenance'),CARE],['places','booking',t('Reservieren','Booking'),PLACES]]){const rows=picked(s,k,list);if(rows.length)names(icon,title,say=>rows.map(x=>say(x[1],x[2])))}
+ if(atHome(s).length)line('homeoffice',t('Homeoffice','Working from Home'),atHome(s).map(x=>x.name).join(', '),true);
+ for(const [k,icon,title,list] of [['care','maintenance',t('Hauswartung','Home Maintenance'),CARE],['places','booking',t('Reservieren','Booking'),PLACES]]){const rows=picked(s,k,list);if(rows.length)names(icon,title,say=>rows.map(x=>say(x[1],x[2])))}
  box.append(extras);
  if(s.error){const err=el(p,'p',s.error,'setup-error');err.setAttribute('role','alert');box.append(err)}
- box.append(footer(p,t,s,{next:()=>finish(p,t,s),nextLabel:s.busy?t('Wird gespeichert …','Saving …'):t('Fertig, loslegen','Done, start now')}));
+ box.append(footer(p,t,s,{next:()=>finish(p,t,s),nextLabel:s.busy?t('Wird gespeichert …','Saving …'):t('Fertig, loslegen','Done, Start Now')}));
 }
 const petName=(t,x)=>{const k=SPECIES.find(y=>y[0]===x.species);return x.name?.trim()||t(k[1],k[2])};
 

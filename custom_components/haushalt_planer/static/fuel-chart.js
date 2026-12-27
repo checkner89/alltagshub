@@ -1,8 +1,8 @@
 // Fuel history as a chart: consumption, price and cost per month of one vehicle.
 // Used on the vehicles page and as a widget. One measure at a time, so there is one scale and one colour.
-import {formatMoney} from './money.js?v=0.92.0-beta.6';
-import {economy,economyUnit,meanEconomy,perVolume,volumeUnit} from './units.js?v=0.92.0-beta.6';
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
+import {formatMoney} from './money.js?v=0.92.0-beta.7';
+import {economy,economyUnit,meanEconomy,perVolume,volumeUnit} from './units.js?v=0.92.0-beta.7';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
 
 export const FUEL_METRICS=Object.freeze(['consumption','price','cost']);
 const NS='http://www.w3.org/2000/svg';
@@ -98,7 +98,7 @@ export function fuelChart(p,t,vehicle,metric,{height=190,rows=fuelSeries(vehicle
 
 export function fuelTable(p,t,vehicle,metric,{rows=fuelSeries(vehicle,metric,p.data.today),label=fuelLabels(t)[metric],format=fuelFormat(p,vehicle,metric),axis=metric==='cost'?t('Monat','Month'):t('Datum','Date')}={}){
  const doc=p.ownerDocument,details=doc.createElement('details');details.className='fuel-table';
- const summary=doc.createElement('summary');summary.textContent=t('Werte als Tabelle','Values as a table');const table=doc.createElement('table'),head=table.createTHead().insertRow(),body=table.createTBody();
+ const summary=doc.createElement('summary');summary.textContent=t('Werte als Tabelle','Values as a Table');const table=doc.createElement('table'),head=table.createTHead().insertRow(),body=table.createTBody();
  for(const text of [axis,label]){const th=doc.createElement('th');th.scope='col';th.textContent=text;head.append(th)}
  for(const x of [...rows].reverse()){const tr=body.insertRow();tr.insertCell().textContent=format.date(x.at);tr.insertCell().textContent=format.value(x.value)}
  details.append(summary,table);return details;

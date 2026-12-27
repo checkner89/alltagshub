@@ -1,7 +1,7 @@
 // The cards that came with 0.91 and everything a single display can set for itself: when it dims, how
 // fast the photos change, what it shows in the morning and in the evening. Pure rules first, drawing after.
-import {el,button,sideCard,WALL_WIDGETS,widgetAvailable} from './wall-widgets.js?v=0.92.0-beta.6';
-import {timetableWall} from './timetable-card.js?v=0.92.0-beta.6';
+import {el,button,sideCard,WALL_WIDGETS,widgetAvailable} from './wall-widgets.js?v=0.92.0-beta.7';
+import {timetableWall} from './timetable-card.js?v=0.92.0-beta.7';
 
 const DEFAULTS={night_from:'22:00',night_to:'06:00',night_dim:45,photo_seconds:20,clock_size:100,done_tasks:'line',rest_first:false,waste:'',note_title:'',note:'',countdowns:[],devices:[],devices_tap:true,timetable_range:'day',parts:{},home_only:false,home_cards:{},motion:[],motion_dark:0,burn_in:false};
 /** A display follows the default display in everything it does not set itself. */
@@ -49,7 +49,7 @@ function wasteCard(p,t,o,rows){
  // Without the list, the calendar itself still names its next event.
  if(!list.some(x=>x.name)&&a.message&&a.start_time)list=[{day:String(a.start_time).slice(0,10),name:String(a.message)}];
  list=list.filter(x=>x.name&&x.day>=today&&!seen.has(x.day+x.name)&&seen.add(x.day+x.name)).sort((x,y)=>x.day.localeCompare(y.day)).slice(0,6);
- const card=sideCard(p,t('Müllabfuhr','Waste collection'),list.map(x=>[x.name,null,el(p,'span',at(x.day)-at(today)<2*DAY?inDays(t,Math.round((at(x.day)-at(today))/DAY)):longDay(p,x.day),'wall-end')]),!id?t('Wähle in der Einrichtung den Abfallkalender','Choose the collection calendar in the setup'):live?t('Keine Abholung geplant','No pickup planned'):t('Kalender nicht verfügbar','Calendar unavailable'));
+ const card=sideCard(p,t('Müllabfuhr','Waste Collection'),list.map(x=>[x.name,null,el(p,'span',at(x.day)-at(today)<2*DAY?inDays(t,Math.round((at(x.day)-at(today))/DAY)):longDay(p,x.day),'wall-end')]),!id?t('Wähle in der Einrichtung den Abfallkalender','Choose the collection calendar in the setup'):live?t('Keine Abholung geplant','No pickup planned'):t('Kalender nicht verfügbar','Calendar unavailable'));
  for(const n of card.querySelectorAll('.wall-row-text'))own(n);
  if(list[0]&&at(list[0].day)-at(today)===DAY)card.append(el(p,'p',t('Heute Abend rausstellen','Put it out tonight'),'wall-card-hint'));
  return card;

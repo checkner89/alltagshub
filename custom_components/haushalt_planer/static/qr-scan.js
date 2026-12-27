@@ -1,6 +1,6 @@
 // Reads one QR code, and only after somebody tapped the button. The Home Assistant app brings its own
 // scanner. Other browsers use the camera when they recognise codes themselves. No picture leaves the device.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
 
 const windowOf=p=>p.ownerDocument.defaultView;
 const appScanner=p=>{const bus=p.hass?.auth?.external;return bus?.config?.hasBarCodeScanner&&typeof bus.fireMessage==='function'?bus:null};
@@ -17,13 +17,13 @@ function inApp(p,t,bus,{title,text,wrong,fits}){
   bus.fireMessage({id:m.id,type:'result',success:true,result:null});if(m.command==='bar_code/aborted')return end('');
   const value=String(m.payload?.rawValue||'').trim();if(fits(value))end(value);else bus.fireMessage({type:'bar_code/notify',payload:{message:wrong}});
  }
- w.externalBus=listen;bus.fireMessage({type:'bar_code/scan',payload:{title,description:text,alternative_option_label:t('Text einfügen','Paste the text')}});
+ w.externalBus=listen;bus.fireMessage({type:'bar_code/scan',payload:{title,description:text,alternative_option_label:t('Text einfügen','Paste the Text')}});
  return {result,stop:()=>end('')};
 }
 function inPage(p,t,host,{wrong,fits}){
  const w=windowOf(p),box=el(p,'div',null,'qr-scan'),video=el(p,'video'),state=el(p,'p',t('Halte den Code vor die Kamera.','Hold the code in front of the camera.'));let stream,timer,done,open=true;
  const result=new Promise(resolve=>{done=resolve}),end=value=>{if(!open)return;open=false;clearTimeout(timer);stream?.getTracks().forEach(x=>x.stop());box.remove();done(value)};
- video.muted=true;video.setAttribute('playsinline','');video.setAttribute('aria-label',t('Bild der Kamera','Camera picture'));state.setAttribute('role','status');box.append(video,state,button(p,t('Kamera aus','Stop camera'),()=>end('')));host.append(box);
+ video.muted=true;video.setAttribute('playsinline','');video.setAttribute('aria-label',t('Bild der Kamera','Camera picture'));state.setAttribute('role','status');box.append(video,state,button(p,t('Kamera aus','Stop Camera'),()=>end('')));host.append(box);
  (async()=>{
   try{
    const found=await w.navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});if(!open){found.getTracks().forEach(x=>x.stop());return}

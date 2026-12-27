@@ -1,7 +1,7 @@
-import {weightless} from './quick-rules.js?v=0.92.0-beta.6';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.6';
+import {weightless} from './quick-rules.js?v=0.92.0-beta.7';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.7';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages and the only look people see since 0.92.0-beta.6.
+// It is a layer over the existing pages and the only look people see since 0.92.0-beta.7.
 // EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
 // previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
 export const CLASSIC_FALLBACK=false;
@@ -88,7 +88,10 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  ['main .task>.claim-button','background:var(--look-tint);border-color:transparent;border-radius:10px;min-height:44px;padding:0 14px;font-size:13px;font-weight:600'],
  ['main .task-overdue','margin-block-start:-6px'],
  ['.app-dialog button:not(.active,.primary,.danger-button,.dialog-danger)','border-color:transparent;border-radius:10px;background:var(--look-tint);box-shadow:none'],
- ['.app-dialog button','border-radius:10px'],
+ ['.app-dialog button:not(.trip-window-head>button)','border-radius:10px'],
+ // What is chosen in a window has to look chosen.
+ ['.app-dialog button[aria-pressed=true]:not(.active,.primary)','border-color:var(--accent);background:var(--accent-soft)'],
+ ['.app-dialog .trip-window-head>button','background:none;box-shadow:none'],
  ['main details.task-room-picker','border:1px solid var(--btn-line);border-radius:12px;padding-inline:12px'],
  ['main :is(.appearance-modes,.appearance-decor)>[aria-pressed=true]','background:var(--accent-soft);border-color:var(--accent);border-radius:10px'],
  ['main .shopping-row button,main .icon-button,main .star-buttons>button','background:none;border-color:transparent'],
@@ -171,7 +174,7 @@ export function installLook(Panel,locale){
  const choose=(p,value)=>{writeLook(value);p.render();p.shadowRoot.querySelector('.header-more summary,[data-look-toggle]')?.focus({preventScroll:true})};
  Panel.prototype.render=function(...args){
   const out=render.apply(this,args);if(this.activeDialog)return out;
-  applyLook(this);const root=this.shadowRoot,on=readLook()==='new',name=on?t('Bisheriges Design','Previous look'):t('Neues Design testen','Try the new look');
+  applyLook(this);const root=this.shadowRoot,on=readLook()==='new',name=on?t('Bisheriges Design','Previous Look'):t('Neues Design testen','Try the New Look');
   if(on){
    attach(this,root);const before=root.activeElement;try{arrangePages(this,t)}catch(err){console.warn('Alltagshub new look',err)}
    // Moving an element drops its focus. Inside a closed row the row itself takes it.
@@ -179,9 +182,9 @@ export function installLook(Panel,locale){
   }
   if(!CLASSIC_FALLBACK||this.demoActive||!this.data&&!this.error)return out;
   const toggle=cls=>{const b=el(this,'button',cls,name);b.type='button';b.dataset.lookToggle='';b.addEventListener('click',()=>choose(this,on?'classic':'new'));return b};
-  const menu=root.querySelector('.header-more-menu');if(menu){const b=toggle('');b.dataset.menuIcon='device';const device=[...menu.children].find(x=>x.localName==='button'&&x.textContent.trim()===t('Geräteeinstellungen','Device settings'));if(device)device.after(b);else menu.insertBefore(b,menu.querySelector(':scope>.support-link,:scope>.header-version-row'))}
+  const menu=root.querySelector('.header-more-menu');if(menu){const b=toggle('');b.dataset.menuIcon='device';const device=[...menu.children].find(x=>x.localName==='button'&&x.textContent.trim()===t('Geräteeinstellungen','Device Settings'));if(device)device.after(b);else menu.insertBefore(b,menu.querySelector(':scope>.support-link,:scope>.header-version-row'))}
   const kids=root.querySelector('main.child-dashboard .kid-tools');if(kids)kids.append(toggle('kid-picture-toggle'));
-  const panel=root.querySelector('.local-appearance>.appearance-panel,.local-appearance>:not(summary)');if(panel){const row=el(this,'div','look-choice');row.append(el(this,'strong','',t('Neues Design (Beta)','New look (beta)')),el(this,'small','',t('Gilt nur für diesen Browser. Du kannst jederzeit zurück.','Applies to this browser only. You can go back at any time.')),toggle('secondary'));panel.before(row)}
+  const panel=root.querySelector('.local-appearance>.appearance-panel,.local-appearance>:not(summary)');if(panel){const row=el(this,'div','look-choice');row.append(el(this,'strong','',t('Neues Design (Beta)','New Look (Beta)')),el(this,'small','',t('Gilt nur für diesen Browser. Du kannst jederzeit zurück.','Applies to this browser only. You can go back at any time.')),toggle('secondary'));panel.before(row)}
   return out;
  };
 }

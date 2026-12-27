@@ -1,6 +1,6 @@
 // Asking somebody to swap or take over a task. The plan only changes once that person agrees.
-import {displayDate} from './design-system.js?v=0.92.0-beta.6';
-import {planSend} from './timetable-card.js?v=0.92.0-beta.6';
+import {displayDate} from './design-system.js?v=0.92.0-beta.7';
+import {planSend} from './timetable-card.js?v=0.92.0-beta.7';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const SWAP_ACTIONS=new Set(['swap-ask','swap-yes','swap-no','swap-cancel']);
@@ -12,7 +12,7 @@ const running=(p,id)=>(p.data.swaps||[]).some(x=>x.state==='open'&&x.row===id);
 export function swapButton(p,r,tr){
  const d=p.data;
  if(!d.self_person||r.person!==d.self_person||!openRow(r)||!(d.rows||[]).some(x=>x.id===r.id)||running(p,r.id)||!partners(p).length||p.accessAllowed?.('swap_ask')===false)return '';
- return `<button data-action="swap-ask" data-id="${esc(r.id)}">${tr('Tauschen fragen','Ask to swap')}</button>`;
+ return `<button data-action="swap-ask" data-id="${esc(r.id)}">${tr('Tauschen fragen','Ask to Swap')}</button>`;
 }
 const fact=(x,tr)=>`<b data-no-i18n>${esc(x.name)}</b> <span data-no-i18n>${esc(displayDate(x.date))}</span>`;
 const line=(label,x,tr)=>`<small><span>${label}</span> ${fact(x,tr)}</small>`;
@@ -20,7 +20,7 @@ const line=(label,x,tr)=>`<small><span>${label}</span> ${fact(x,tr)}</small>`;
 export function swapMarkup(p,tr,onlyAsked=false){
  const all=p.data.swaps||[],asked=all.filter(x=>!x.mine),own=onlyAsked?[]:all.filter(x=>x.mine);if(!asked.length&&!own.length)return '';
  const button=(action,x,text,main=false)=>`<button ${main?'class="active"':''} data-action="${action}" data-id="${esc(x.id)}" ${p.busy?'disabled':''} aria-label="${esc(text+': '+x.name)}">${text}</button>`;
- return `<section class="task-swaps"><h2>${tr('Tauschen','Swapping')}</h2>${asked.map(x=>`<div class="care-row"><div class="care-copy"><strong><span data-no-i18n>${esc(x.name)}</span> <span>${x.give?tr('möchte mit dir tauschen','would like to swap with you'):tr('bittet dich um Hilfe','asks for your help')}</span></strong>${line(tr('Du übernimmst','You take over'),x.get,tr)}${x.give?line(tr('Du gibst ab','You hand over'),x.give,tr):''}</div><div class="care-actions">${button('swap-no',x,tr('Lieber nicht','Rather not'))}${button('swap-yes',x,x.give?tr('Tauschen','Swap'):tr('Übernehmen','Take over'),true)}</div></div>`).join('')}${own.map(x=>`<div class="care-row"><div class="care-copy"><strong>${x.state==='open'?`<span>${tr('Du wartest auf','You are waiting for')}</span> <span data-no-i18n>${esc(x.name)}</span>`:`<span data-no-i18n>${esc(x.name)}</span> <span>${x.state==='yes'?tr('hat zugesagt','has agreed'):tr('hat abgesagt','has declined')}</span>`}</strong>${line(tr('Du gibst ab','You hand over'),x.give,tr)}${x.get?line(tr('Du übernimmst','You take over'),x.get,tr):''}</div><div class="care-actions">${button('swap-cancel',x,x.state==='open'?tr('Zurückziehen','Withdraw'):tr('Verstanden','Got it'))}</div></div>`).join('')}</section>`;
+ return `<section class="task-swaps"><h2>${tr('Tauschen','Swapping')}</h2>${asked.map(x=>`<div class="care-row"><div class="care-copy"><strong><span data-no-i18n>${esc(x.name)}</span> <span>${x.give?tr('möchte mit dir tauschen','would like to swap with you'):tr('bittet dich um Hilfe','asks for your help')}</span></strong>${line(tr('Du übernimmst','You take over'),x.get,tr)}${x.give?line(tr('Du gibst ab','You hand over'),x.give,tr):''}</div><div class="care-actions">${button('swap-no',x,tr('Lieber nicht','Rather Not'))}${button('swap-yes',x,x.give?tr('Tauschen','Swap'):tr('Übernehmen','Take Over'),true)}</div></div>`).join('')}${own.map(x=>`<div class="care-row"><div class="care-copy"><strong>${x.state==='open'?`<span>${tr('Du wartest auf','You are waiting for')}</span> <span data-no-i18n>${esc(x.name)}</span>`:`<span data-no-i18n>${esc(x.name)}</span> <span>${x.state==='yes'?tr('hat zugesagt','has agreed'):tr('hat abgesagt','has declined')}</span>`}</strong>${line(tr('Du gibst ab','You hand over'),x.give,tr)}${x.get?line(tr('Du übernimmst','You take over'),x.get,tr):''}</div><div class="care-actions">${button('swap-cancel',x,x.state==='open'?tr('Zurückziehen','Withdraw'):tr('Verstanden','Got It'))}</div></div>`).join('')}</section>`;
 }
 export async function swapClick(p,a,k,tr){
  const send=async(payload,notice)=>{const before=p.data.revision;await p.mutate(payload,true);if(p.data.revision!==before&&!p.error){p.notice=notice;p.render()}},x=(p.data.swaps||[]).find(y=>y.id===k);

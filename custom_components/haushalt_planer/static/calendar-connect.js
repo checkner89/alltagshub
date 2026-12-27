@@ -1,7 +1,7 @@
 // How a calendar gets into Home Assistant, in plain steps. Alltagshub itself never asks for the account.
 const el=(p,tag,text,cls)=>{const n=p.ownerDocument.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
 // The same address Home Assistant uses for its own "add integration" links.
-function addIntegration(p,domain){const win=p.ownerDocument.defaultView;win.history.pushState(null,'','/config/integrations/dashboard/add?domain='+domain);win.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}))}
+export function addIntegration(p,domain){const win=p.ownerDocument.defaultView;win.history.pushState(null,'','/config/integrations/dashboard/add?domain='+domain);win.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}))}
 const WAYS=[
  {key:'apple',de:'Apple Kalender (iCloud)',en:'Apple Calendar (iCloud)',domain:'caldav',steps:[
   ['Melde dich auf account.apple.com an und öffne „Anwendungsspezifische Passwörter“. Lege dort eins an, zum Beispiel mit dem Namen Home Assistant.','Sign in at account.apple.com and open “App-Specific Passwords”. Create one there, for example named Home Assistant.'],
@@ -20,7 +20,7 @@ const WAYS=[
 ];
 export function connectHelp(p,t,headed=true){
  const box=el(p,'div',null,'connect-guide'),admin=!!p.hass?.user?.is_admin;
- if(headed)box.append(el(p,'h3',t('Zuerst einen Kalender verbinden','Connect a calendar first')));
+ if(headed)box.append(el(p,'h3',t('Zuerst einen Kalender verbinden','Connect a Calendar First')));
  box.append(el(p,'p',t('Zum Eintragen braucht Alltagshub einen Kalender in Home Assistant, in den geschrieben werden darf.','To add events, Alltagshub needs a calendar in Home Assistant that allows writing.')+(admin?'':' '+t('Das richtet jemand mit Administratorrechten ein.','Someone with administrator rights sets this up.'))));
  for(const way of WAYS){
   const d=el(p,'details',null,'connect-guide-way');d.dataset.connectWay=way.key;d.append(el(p,'summary',t(way.de,way.en)));
@@ -28,6 +28,6 @@ export function connectHelp(p,t,headed=true){
   if(admin){const b=el(p,'button',t('In Home Assistant hinzufügen','Add in Home Assistant'));b.type='button';b.addEventListener('click',e=>{e.stopPropagation();if(!p.busy)addIntegration(p,way.domain)});d.append(b)}
   box.append(d);
  }
- if(headed){const own=el(p,'button',t('Kalender auswählen','Choose calendars'));own.type='button';own.className='active';own.addEventListener('click',e=>{e.stopPropagation();p.openCalendarManager?.()});const row=el(p,'div',null,'connect-guide-choose');row.append(own);box.append(row)}
+ if(headed){const own=el(p,'button',t('Kalender auswählen','Choose Calendars'));own.type='button';own.className='active';own.addEventListener('click',e=>{e.stopPropagation();p.openCalendarManager?.()});const row=el(p,'div',null,'connect-guide-choose');row.append(own);box.append(row)}
  return box;
 }

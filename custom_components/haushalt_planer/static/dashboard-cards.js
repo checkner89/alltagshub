@@ -1,14 +1,14 @@
-import {DASHBOARD_CARD_CSS} from './design-rules.js?v=0.92.0-beta.6';
+import {DASHBOARD_CARD_CSS} from './design-rules.js?v=0.92.0-beta.7';
 
 const definitions={
-    tasks:['Meine Aufgaben','My tasks','clipboard-check-outline','my-tasks'],
-    calendar:['Familienkalender','Family calendar','calendar-month-outline','week'],
-    meals:['Essensplanung','Meal plan','silverware-fork-knife','meals'],
-    shopping:['Einkaufsliste','Shopping list','cart-outline','shopping'],
-    progress:['Familienfortschritt','Family progress','chart-donut','stats'],
+    tasks:['Meine Aufgaben','My Tasks','clipboard-check-outline','my-tasks'],
+    calendar:['Familienkalender','Family Calendar','calendar-month-outline','week'],
+    meals:['Essensplanung','Meal Plan','silverware-fork-knife','meals'],
+    shopping:['Einkaufsliste','Shopping List','cart-outline','shopping'],
+    progress:['Familienfortschritt','Family Progress','chart-donut','stats'],
     pantry:['Vorräte','Pantry','food-apple-outline','pantry'],
     maintenance:['Wartung','Maintenance','tools','maintenance'],
-    family:['Familienübersicht','Family overview','account-group-outline','people-view'],
+    family:['Familienübersicht','Family Overview','account-group-outline','people-view'],
     timetable:['Stundenplan','Timetable','school-outline','timetable']
 };
 const options={
@@ -159,7 +159,7 @@ export function cardView(kind,config,data,h,calendar){
             if(config.filter==='low'&&!x.low||config.filter==='expiry'&&(!x.expiry||x.expiry>datePlus(today,7)||!x.quantity))continue;
             const unit=x.unit==='piece'?t('Stk.','pcs'):x.unit==='pack'?t('Pack.','pack'):x.unit;
             row(x.name,Number(x.quantity).toLocaleString(lang?'en-GB':'de-DE')+' '+unit,
-                x.expiry&&(t('MHD ','Best before ')+day(x.expiry)),x.low&&t('Unter Mindestbestand','Low stock'));
+                x.expiry&&(t('MHD ','Best before ')+day(x.expiry)),x.low&&t('Unter Mindestbestand','Low Stock'));
         }
         break;
     case 'maintenance':
@@ -236,7 +236,7 @@ class HouseholdCard extends CardBase {
             text(parent,'small',label+' · '+x.done+' / '+x.total);
             const bar=text(parent,'progress');bar.max=Math.max(1,x.total);bar.value=x.done;bar.setAttribute('aria-label',label);
         };
-        if(view.total)meter(body,view.total,this.t('Diese Woche','This week'));
+        if(view.total)meter(body,view.total,this.t('Diese Woche','This Week'));
         if(view.plans?.length)this.renderPlans(body,view.plans);
         if(view.notice)text(body,'p',view.notice).setAttribute('role','status');
         if(view.rows?.length){
@@ -323,9 +323,9 @@ class CardEditor extends CardBase {
         if(kind==='shopping'){
             request(this._hass,kind).then(data=>{
                 if(gen!==this.generation||!this.ready)return;
-                const values=[['*','Alle Listen','All lists'],['','Standardliste','Default list'],...(data.lists||[]).map(x=>[x.id,x.name,x.name])];
+                const values=[['*','Alle Listen','All Lists'],['','Standardliste','Default List'],...(data.lists||[]).map(x=>[x.id,x.name,x.name])];
                 if(!values.some(v=>v[0]===c.list_id))values.push([c.list_id,'Nicht verfügbar','Unavailable']);
-                select('list_id',t('Einkaufsliste','Shopping list'),values);
+                select('list_id',t('Einkaufsliste','Shopping List'),values);
             }).catch(()=>{if(gen===this.generation)text(this.root,'p',t('Listen nicht verfügbar.','Lists unavailable.'))});
         }
         if(kind==='timetable'){
@@ -337,7 +337,7 @@ class CardEditor extends CardBase {
             }).catch(()=>{if(gen===this.generation)text(this.root,'p',t('Stundenpläne nicht verfügbar.','Timetables unavailable.'))});
         }
         if(kind==='calendar'){
-            const group=text(this.root,'fieldset');text(group,'legend',t('Kalenderquellen','Calendar sources'));
+            const group=text(this.root,'fieldset');text(group,'legend',t('Kalenderquellen','Calendar Sources'));
             text(group,'small',t('Bis zu 20 auswählen. Ohne Auswahl gilt deine Einstellung in Alltagshub.','Select up to 20. Leave empty to use your selection in Alltagshub.'));
             const states=this._hass.states||{};
             const ids=new Set([...c.calendars,...Object.keys(states).filter(k=>/^calendar\.[a-z0-9_]{1,200}$/.test(k))]);

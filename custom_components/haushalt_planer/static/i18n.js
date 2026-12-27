@@ -4,7 +4,7 @@
 // including texts that are added later by modules. Dictionaries live in i18n-<lang>.js.
 // User content stays untouched unless it is exactly a known interface phrase.
 
-import {priced,unpriced} from './money.js?v=0.92.0-beta.6';
+import {priced,unpriced} from './money.js?v=0.92.0-beta.7';
 export const EXTRA_LANGUAGES=['fr','nl','pl','da','es','it','sv'];
 
 export function uiLanguage(hass){
@@ -30,6 +30,9 @@ export function compile(raw){
  const strings=new Map(Object.entries(raw.strings||{}));
  // "Label: value" is split at the colon, so the label alone has to be known as well.
  for(const [k,v] of [...strings]){const m=k.match(/^(.*[^\s:]):\s*$/);if(m&&!strings.has(m[1]))strings.set(m[1],v.replace(/\s*:\s*$/,''))}
+ // Headings and buttons are in Title Case ("Shopping List"). Inside a longer text the same words stand as "Shopping list" or "shopping list".
+ const loose=new Map([...strings].filter(([k])=>/\s\S*\p{Lu}/u.test(k)).map(([k,v])=>[k.toLowerCase(),v]));
+ const find=k=>{const v=strings.get(k);if(v!==undefined||!k.includes(' '))return v;const x=loose.get(k.toLowerCase());return x===undefined?x:/^\p{Ll}/u.test(k)?x.charAt(0).toLowerCase()+x.slice(1):x};
  const start=k=>strings.get(k+' ')??(strings.has(k)?strings.get(k)+' ':null);
  const words=raw.words||{};
  const plurals=raw.plurals||{};
@@ -37,8 +40,8 @@ export function compile(raw){
  const form=n=>n===1?0:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?1:2;
  const wordRe=Object.keys(words).length?new RegExp('\\b('+Object.keys(words).sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu'):null;
  const exact=core=>{
-  if(strings.has(core))return strings.get(core);
-  const plus=core.match(/^([+\-−]\s*)(.+)$/);if(plus&&strings.has(plus[2]))return plus[1]+strings.get(plus[2]);
+  const known=find(core);if(known!==undefined)return known;
+  const plus=core.match(/^([+\-−]\s*)(.+)$/);if(plus&&find(plus[2])!==undefined)return plus[1]+find(plus[2]);
   const tick=core.match(/^(✓\s+)(.+)$/);if(tick){const v=exact(tick[2])??piece(tick[2],true);if(v!=null)return tick[1]+v}
   // "Help for tasks", "Type of entry": a fixed start with a known word behind it.
   const lead=core.match(/^(Help for|Type of|Hidden from) (.+)$/);if(lead&&strings.has(lead[1]))return strings.get(lead[1])+' '+(exact(lead[2])??lead[2]);

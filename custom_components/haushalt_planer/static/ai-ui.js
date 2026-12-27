@@ -1,5 +1,5 @@
-import {priced} from './money.js?v=0.92.0-beta.6';
-import {suggestModeSwitch} from './design-rules.js?v=0.92.0-beta.6';
+import {priced} from './money.js?v=0.92.0-beta.7';
+import {suggestModeSwitch} from './design-rules.js?v=0.92.0-beta.7';
 // Optional, explicitly consented AI drafting. No AI input or output persisted.
 const states=new WeakMap(),settingsState=new WeakMap(),entityPattern=/^ai_task\.[a-z0-9_]{1,200}$/;
 const modes={recipes:'recipe',meals:'meals',shopping:'shopping'};
@@ -58,7 +58,7 @@ function renderSettings(p,t,locale){
  const area=p.shadowRoot.querySelector('[data-ai-settings]');if(!area||!settingsAllowed(p))return;
  const scope=JSON.stringify([p.hass.user.id,p.accessEpoch]);let st=settingsState.get(p);if(!st||st.scope!==scope){st={scope,status:'',busy:false};settingsState.set(p,st)}
  const saved=p.data.preferences?.ai_enabled===true,draft=p.draft?.preferences?.ai_enabled===true,list=entities(p);
- const steps=el(p,'details');steps.append(el(p,'summary',t('Einrichtungshilfe','Setup help')),el(p,'p',''));area.append(steps);
+ const steps=el(p,'details');steps.append(el(p,'summary',t('Einrichtungshilfe','Setup Help')),el(p,'p',''));area.append(steps);
  const info=el(p,'p',saved?t('KI-Assistent ist aktiviert.','AI assistant is enabled.'):t('KI-Assistent ist deaktiviert.','AI assistant is disabled.'));area.append(info);
  area.append(el(p,'small',''));
  const label=el(p,'label',t('Standard-KI-Entität','Default AI entity')),select=el(p,'select');select.dataset.aiDefault='true';
@@ -77,9 +77,9 @@ function renderSettings(p,t,locale){
  imageSelect.addEventListener('change',()=>{if(!settingsAllowed(p)||!p.draft||st.busy)return;p.draft.preferences.ai_image_entity=imageSelect.value;st.status='';p.render()});
  if(!list.length)area.append(el(p,'p',t('Keine verfügbare textfähige AI-Task-Entität gefunden.','No available text-capable AI Task entity found.')));
  const unavailable=Object.entries(p.hass?.states||{}).filter(([id,state])=>['unavailable','unsupported'].includes(aiEntityStatus(id,state)));
- if(unavailable.length){const detail=el(p,'details');detail.append(el(p,'summary',t('Nicht geeignete / verfügbare Entitäten','Unsupported / unavailable entities')+' ('+unavailable.length+')'));for(const [id,state] of unavailable)detail.append(el(p,'p',String(state.attributes?.friendly_name||id)+' · '+(aiEntityStatus(id,state)==='unsupported'?t('Keine Datengenerierung','No data generation'):t('Nicht verfügbar','Unavailable'))));area.append(detail)}
- const link=el(p,'a',t('KI-Integrationen in Home Assistant öffnen','Open AI integrations in Home Assistant'));link.href='/config/integrations';link.target='_blank';link.rel='noopener noreferrer';area.append(link);
- const check=button(p,st.busy?t('Verbindung wird geprüft …','Testing connection …'):t('Verbindung testen','Test connection'),async()=>{
+ if(unavailable.length){const detail=el(p,'details');detail.append(el(p,'summary',t('Nicht geeignete / verfügbare Entitäten','Unsupported / Unavailable Entities')+' ('+unavailable.length+')'));for(const [id,state] of unavailable)detail.append(el(p,'p',String(state.attributes?.friendly_name||id)+' · '+(aiEntityStatus(id,state)==='unsupported'?t('Keine Datengenerierung','No data generation'):t('Nicht verfügbar','Unavailable'))));area.append(detail)}
+ const link=el(p,'a',t('KI-Integrationen in Home Assistant öffnen','Open AI Integrations in Home Assistant'));link.href='/config/integrations';link.target='_blank';link.rel='noopener noreferrer';area.append(link);
+ const check=button(p,st.busy?t('Verbindung wird geprüft …','Testing connection …'):t('Verbindung testen','Test Connection'),async()=>{
   if(!settingsAllowed(p)||st.busy||p.busy||p.activeDialog||!saved||!draft||!defaultEntity(p)||p.draft?.preferences?.ai_text_entity!==defaultEntity(p))return;
   const entity=defaultEntity(p);
   if(!await p.confirmDialog(t('Eine feste Testnachricht ohne Haushaltsdaten an die KI senden? Der Anbieter kann Kosten berechnen.','Send a fixed test message without household data to the AI? The provider may charge fees.')))return;
@@ -90,7 +90,7 @@ function renderSettings(p,t,locale){
  },'active');check.dataset.aiTest='true';check.disabled=st.busy||!saved||!draft||!defaultEntity(p)||p.draft?.preferences?.ai_text_entity!==defaultEntity(p)||p.busy;area.append(check);
  if(!saved||p.settingsDirty()){
  const checkbox=p.shadowRoot.querySelector('[data-pref="ai_enabled"]');
- const save=button(p,t('KI-Einstellungen speichern','Save AI settings'),async()=>{
+ const save=button(p,t('KI-Einstellungen speichern','Save AI Settings'),async()=>{
   if(!settingsAllowed(p)||p.busy||p.activeDialog||p.wizard||p.conflict||p.draft?.preferences?.ai_enabled!==true||!p.settingsDirty()||!p.validateSettings())return;
   const user=p.hass.user.id,epoch=p.accessEpoch;
   if(!await p.confirmDialog(t('Alle offenen allgemeinen Einstellungen jetzt speichern? Danach kehrst du zur KI-Einrichtung zurück.','Save all pending general settings now? You will then return to AI setup.')))return;
@@ -139,7 +139,7 @@ async function generate(p,s,t,locale){
  const source=effectiveRequest(p,s,t,locale);
  if(!permitted(p)||p.busy||s.busy||p.activeDialog||!source.trim()||source.length>12000||!s.entity||s.entity!==defaultEntity(p))return;
  const epoch=++s.epoch,mode=modes[p.tab],entity=s.entity;
- if(await p.askDialog(t('Dieser Text wird an den konfigurierten Anbieter gesendet. Externe Verarbeitung und Kosten sind möglich. Keine Namen oder Diagnosen eingeben. KI ersetzt keine Allergensicherheitsprüfung.','This text will be sent to the configured provider. External processing and charges may apply. Do not enter names or diagnoses. AI cannot verify allergen safety.')+'\n\n'+source,{title:t('Anfrage prüfen','Review request'),label:t('Senden','Send')})!==true||!current(p,s,epoch)||effectiveRequest(p,s,t,locale)!==source||s.entity!==entity)return;
+ if(await p.askDialog(t('Dieser Text wird an den konfigurierten Anbieter gesendet. Externe Verarbeitung und Kosten sind möglich. Keine Namen oder Diagnosen eingeben. KI ersetzt keine Allergensicherheitsprüfung.','This text will be sent to the configured provider. External processing and charges may apply. Do not enter names or diagnoses. AI cannot verify allergen safety.')+'\n\n'+source,{title:t('Anfrage prüfen','Review Request'),label:t('Senden','Send')})!==true||!current(p,s,epoch)||effectiveRequest(p,s,t,locale)!==source||s.entity!==entity)return;
  s.busy=true;s.error='';s.result=null;p.render();
  try{
   const wireMode=mode==='meals'&&p.data.preferences?.recipes_enabled!==false?'meal_recipes':mode;
@@ -155,7 +155,7 @@ export function availableMealDates(week,today,rows,events,slot='dinner'){
 function renderSuggestionImage(p,s,row,result,t,locale){
  const entity=defaultImageEntity(p);if(!entity||p.hass?.user?.is_admin!==true||p.data.preferences?.recipes_enabled===false)return;
  if(row.image){const img=el(p,'img');img.className='ai-suggestion-image';img.src='data:image/jpeg;base64,'+row.image;img.alt=t('KI-Illustration des Gerichts','AI illustration of the dish');result.append(img);return}
- const make=button(p,row.imageBusy?t('Bild wird erstellt …','Generating image …'):t('Bild erzeugen','Generate image'),async()=>{
+ const make=button(p,row.imageBusy?t('Bild wird erstellt …','Generating image …'):t('Bild erzeugen','Generate Image'),async()=>{
   const title=String(row.title||'').trim().slice(0,160),epoch=s.epoch;if(!title||row.imageBusy||s.busy||p.busy||p.activeDialog||defaultImageEntity(p)!==entity)return;
   if(!await p.confirmDialog(t('Nur diesen Gerichtstitel an den gewählten Bildanbieter senden? Es können Kosten entstehen: ','Send only this dish title to the selected image provider? Charges may apply: ')+title)||!current(p,s,epoch))return;
   row.imageBusy=true;row.imageError='';p.render();
@@ -173,15 +173,15 @@ function renderLocked(p,t){
  if(weekly){
   // The local week suggestion stays usable; AI is shown as the greyed second source with a short setup hint.
   const hint=el(p,'div');hint.className='ai-locked';hint.append(el(p,'p',t('Für Vorschläge mit KI muss zuerst KI eingerichtet werden.','AI needs to be set up first for AI suggestions.')));
-  if(p.hass?.user?.is_admin){const setup=button(p,t('KI einrichten','Set up AI'),()=>openAISettings(p));setup.dataset.aiLockedSetup='true';hint.append(setup)}
+  if(p.hass?.user?.is_admin){const setup=button(p,t('KI einrichten','Set Up AI'),()=>openAISettings(p));setup.dataset.aiLockedSetup='true';hint.append(setup)}
   weekly.append(hint);return
  }
  const section=el(p,'section');section.className='alltagshub-ai ai-locked';
  section.append(el(p,'style','.ai-locked>h3,.ai-locked textarea,.ai-locked button[disabled]{opacity:.55}.ai-locked h3{margin:0 0 8px;font-size:var(--font-heading)}.ai-locked p{margin:0 0 12px;color:var(--muted)}.ai-locked textarea{width:100%;min-height:72px;box-sizing:border-box}.ai-locked .ai-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'));
- section.append(el(p,'h3',t('Mahlzeiten vorschlagen (KI)','Suggest meals (AI)')),el(p,'p',t('Dafür muss zuerst KI eingerichtet werden: einen KI-Anbieter in Home Assistant hinzufügen und unter Einstellungen → Integrationen auswählen.','AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → Integrations.')));
+ section.append(el(p,'h3',t('Mahlzeiten vorschlagen (KI)','Suggest Meals (AI)')),el(p,'p',t('Dafür muss zuerst KI eingerichtet werden: einen KI-Anbieter in Home Assistant hinzufügen und unter Einstellungen → Integrationen auswählen.','AI needs to be set up first: add an AI provider in Home Assistant and choose it under Settings → Integrations.')));
  const area=el(p,'textarea');area.disabled=true;area.placeholder=t('z. B. Drei schnelle Abendessen …','e.g. Three quick dinners …');section.append(area);
- const controls=el(p,'div');controls.className='ai-controls';const run=button(p,t('Vorschläge prüfen','Review suggestions'),()=>{});run.disabled=true;controls.append(run);
- if(p.hass?.user?.is_admin){const setup=button(p,t('KI einrichten','Set up AI'),()=>openAISettings(p));setup.dataset.aiLockedSetup='true';controls.append(setup)}
+ const controls=el(p,'div');controls.className='ai-controls';const run=button(p,t('Vorschläge prüfen','Review Suggestions'),()=>{});run.disabled=true;controls.append(run);
+ if(p.hass?.user?.is_admin){const setup=button(p,t('KI einrichten','Set Up AI'),()=>openAISettings(p));setup.dataset.aiLockedSetup='true';controls.append(setup)}
  section.append(controls);main.append(section);
 }
 function libraryMatch(s,row){return s.useLibrary!==true?null:(s.library||[]).find(r=>titleKey(r.title)===titleKey(row.title))||null}
@@ -207,7 +207,7 @@ async function adopt(p,s,row,t,target){
   }else if(mode==='shopping'){
    p.shoppingDraft={...p.blankShopping(),name:row.name,quantity:row.quantity};
   }else if(mode==='todos'){
-   p.notice=t('KI-Vorschlag als Entwurf übernommen. Bitte prüfen und selbst speichern.','AI suggestion copied as a draft. Review and save it yourself.');p.privateOpenDraft('event',{kind:'todo',title:row.title,note:row.note,start:'',heading:t('KI-Aufgabenentwurf','AI task draft')});return;
+   p.notice=t('KI-Vorschlag als Entwurf übernommen. Bitte prüfen und selbst speichern.','AI suggestion copied as a draft. Review and save it yourself.');p.privateOpenDraft('event',{kind:'todo',title:row.title,note:row.note,start:'',heading:t('KI-Aufgabenentwurf','AI Task Draft')});return;
   }
  }
  if(mode==='recipe')clear(p);p.notice=t('KI-Vorschlag als Entwurf übernommen. Bitte prüfen und selbst speichern.','AI suggestion copied as a draft. Review and save it yourself.');p.render();
@@ -218,10 +218,10 @@ function addDays(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getU
 export function aiPromptTemplates(mode,locale){
  const de=locale==='de',pick=(a,b)=>de?a:b;
  return ({
- recipe:[['quick',pick('Schnelles Rezept','Quick recipe'),pick('Erstelle ein einfaches Rezept für 2 Personen mit maximal 30 Minuten Zubereitungszeit. Frage nicht nach privaten Daten.','Create a simple recipe for 2 people taking at most 30 minutes. Do not request private data.')],['vegetarian',pick('Vegetarisch','Vegetarian'),pick('Schlage ein vegetarisches Abendessen für 2 Personen vor. Gib genaue Zutatenmengen und Zubereitungsschritte an.','Suggest a vegetarian dinner for 2 people. Include exact quantities and cooking steps.')]],
- meals:[['week',pick('Wochenideen','Weekly ideas'),pick('Schlage fünf abwechslungsreiche, alltagstaugliche Abendessen vor.','Suggest five varied, practical weeknight dinners.')],['quick',pick('Schnelle Gerichte','Quick dinners'),pick('Schlage drei Gerichte mit maximal 30 Minuten Zubereitung vor.','Suggest three dinners taking at most 30 minutes.')]],
- shopping:[['basics',pick('Grundvorrat','Pantry basics'),pick('Erstelle eine allgemeine Einkaufsliste für einen kleinen Haushaltsgrundvorrat.','Create a generic shopping list for a small household pantry.')],['breakfast',pick('Frühstück','Breakfast'),pick('Schlage Einkaufsartikel für ein einfaches Frühstück für zwei Personen vor.','Suggest shopping items for a simple breakfast for two people.')]],
- todos:[['weekend',pick('Wochenende vorbereiten','Prepare the weekend'),pick('Erstelle eine kurze allgemeine Checkliste zur Vorbereitung eines Wochenendes.','Create a short generic checklist for preparing a weekend.')],['party',pick('Feier planen','Plan a party'),pick('Erstelle eine allgemeine Checkliste für eine kleine Feier zu Hause.','Create a generic checklist for a small celebration at home.')]]
+ recipe:[['quick',pick('Schnelles Rezept','Quick Recipe'),pick('Erstelle ein einfaches Rezept für 2 Personen mit maximal 30 Minuten Zubereitungszeit. Frage nicht nach privaten Daten.','Create a simple recipe for 2 people taking at most 30 minutes. Do not request private data.')],['vegetarian',pick('Vegetarisch','Vegetarian'),pick('Schlage ein vegetarisches Abendessen für 2 Personen vor. Gib genaue Zutatenmengen und Zubereitungsschritte an.','Suggest a vegetarian dinner for 2 people. Include exact quantities and cooking steps.')]],
+ meals:[['week',pick('Wochenideen','Weekly Ideas'),pick('Schlage fünf abwechslungsreiche, alltagstaugliche Abendessen vor.','Suggest five varied, practical weeknight dinners.')],['quick',pick('Schnelle Gerichte','Quick Dinners'),pick('Schlage drei Gerichte mit maximal 30 Minuten Zubereitung vor.','Suggest three dinners taking at most 30 minutes.')]],
+ shopping:[['basics',pick('Grundvorrat','Pantry Basics'),pick('Erstelle eine allgemeine Einkaufsliste für einen kleinen Haushaltsgrundvorrat.','Create a generic shopping list for a small household pantry.')],['breakfast',pick('Frühstück','Breakfast'),pick('Schlage Einkaufsartikel für ein einfaches Frühstück für zwei Personen vor.','Suggest shopping items for a simple breakfast for two people.')]],
+ todos:[['weekend',pick('Wochenende vorbereiten','Prepare the Weekend'),pick('Erstelle eine kurze allgemeine Checkliste zur Vorbereitung eines Wochenendes.','Create a short generic checklist for preparing a weekend.')],['party',pick('Feier planen','Plan a Party'),pick('Erstelle eine allgemeine Checkliste für eine kleine Feier zu Hause.','Create a generic checklist for a small celebration at home.')]]
  })[mode]||[];
 }
 
@@ -234,14 +234,14 @@ function render(p,s,t,locale){
  section.append(el(p,'style','.alltagshub-ai{min-width:0;overflow-wrap:anywhere;scroll-margin-top:80px}.ai-context-trigger{min-height:44px;white-space:normal;flex-shrink:0;color:var(--accent);border-color:var(--line)}@media(max-width:600px){.pageintro:has(.ai-context-trigger){flex-wrap:wrap}.ai-context-trigger{max-width:100%}}.alltagshub-ai summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}.alltagshub-ai .ai-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.alltagshub-ai textarea{width:100%;min-height:120px;resize:vertical;box-sizing:border-box}.alltagshub-ai .ai-result{border:1px solid var(--line);border-radius:var(--radius-card-mobile);padding:var(--space-3);margin:var(--space-2) 0;white-space:pre-wrap;overflow-wrap:anywhere}.ai-result h4{margin:0 0 var(--space-3);font-size:var(--font-heading)}.ai-result-field h5{font-size:var(--font-label);margin:0 0 var(--space-1);color:var(--muted)}.ai-result-field p{margin:0 0 var(--space-3)}.ai-collapse{margin-top:var(--space-2);min-height:44px}.ai-setup-steps{padding-inline-start:24px;line-height:1.55}.ai-setup-steps li+li{margin-top:var(--space-2)}[data-ai-settings] a{display:block;color:var(--accent);padding-block:var(--space-2);overflow-wrap:anywhere} .alltagshub-ai .ai-main>summary{font-size:var(--font-heading);gap:10px;color:var(--accent);list-style:none}.alltagshub-ai .ai-main>summary::-webkit-details-marker{display:none}.alltagshub-ai .ai-main>summary::before{content:"›";font-size:24px}.alltagshub-ai .ai-main[open]>summary::before{transform:rotate(90deg)}.alltagshub-ai .ai-main>p{margin:8px 0 16px}.alltagshub-ai .ai-main>label{display:grid;gap:6px;margin:12px 0}.alltagshub-ai .ai-main>details{border:1px solid var(--line);border-radius:var(--radius-control);padding:4px 12px;margin:12px 0;min-width:0}.alltagshub-ai .ai-main>details>summary{color:var(--ink);font-weight:600;white-space:normal}.alltagshub-ai .ai-main>details input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}.alltagshub-ai .ai-main>details>button{margin:8px 0 12px;max-width:100%;white-space:normal}.alltagshub-ai .ai-controls>button{flex:1 1 130px;min-height:44px;min-width:0;white-space:normal}.alltagshub-ai .ai-result button{white-space:normal}.alltagshub-ai .ai-reset{border-color:transparent;color:var(--muted);background:transparent}.alltagshub-ai label{margin-block-start:var(--space-3)}.alltagshub-ai .ai-result{box-shadow:none}.alltagshub-ai .ai-result [data-ai-adopt]{background:var(--accent-soft);border-color:transparent;color:var(--ink)}.alltagshub-ai small{display:block;line-height:1.5}.alltagshub-ai fieldset{min-width:0;min-inline-size:0;box-sizing:border-box}.alltagshub-ai .ai-local-recipes,.alltagshub-ai .ai-food-profiles{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:var(--radius-control);padding:12px;margin:12px 0}.alltagshub-ai .ai-local-recipes input{width:100%;min-width:0}.alltagshub-ai .ai-food-profiles button,.alltagshub-ai .ai-local-recipes button{max-width:100%;white-space:normal;min-height:44px}'));
  const weekly=mode==='meals'?main.querySelector('section.weekly-suggestions'):null;
  if(weekly){section.append(suggestModeSwitch(p,t,'ai',true));if(p.mealSuggestOpenAI){p.mealSuggestOpenAI=false;s.open=true}}
- const details=el(p,'details'),summary=el(p,'summary',({recipe:p.recipeCurrent?.()?t('Rezeptvarianten erstellen','Create recipe variations'):t('Rezept erstellen mit KI','Create recipe with AI'),meals:t('Mahlzeiten vorschlagen','Suggest meals'),shopping:t('Einkaufsartikel aus Text','Shopping items from text')})[mode]);details.className='ai-main';details.open=s.open||!!weekly;details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});details.append(summary);
+ const details=el(p,'details'),summary=el(p,'summary',({recipe:p.recipeCurrent?.()?t('Rezeptvarianten erstellen','Create Recipe Variations'):t('Rezept erstellen mit KI','Create Recipe with AI'),meals:t('Mahlzeiten vorschlagen','Suggest Meals'),shopping:t('Einkaufsartikel aus Text','Shopping Items from Text')})[mode]);details.className='ai-main';details.open=s.open||!!weekly;details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});details.append(summary);
  details.append(el(p,'p',({recipe:'',meals:'',shopping:'',todos:t('Aus einer Beschreibung konkrete Aufgaben ableiten.','Turn a description into concrete tasks.')})[mode]));
  
  if(mode==='meals'&&p.data.preferences?.recipes_enabled!==false){
-  const local=el(p,'details');local.className='ai-local-recipes';local.append(el(p,'summary',t('Vorhandene Rezepte suchen','Find existing recipes')),el(p,'small',''));
+  const local=el(p,'details');local.className='ai-local-recipes';local.append(el(p,'summary',t('Vorhandene Rezepte suchen','Find Existing Recipes')),el(p,'small',''));
   const label=el(p,'label',t('Rezept suchen','Search recipe')),query=el(p,'input');query.type='search';query.maxLength=200;query.placeholder=t('Name oder Zutat','Name or ingredient');label.append(query);
   const list=el(p,'div');list.className='ai-local-results';
-  const search=button(p,t('Bibliothek durchsuchen','Search library'),async()=>{
+  const search=button(p,t('Bibliothek durchsuchen','Search Library'),async()=>{
    if(!permitted(p)||p.busy||s.busy||p.activeDialog)return;
    const epoch=s.epoch;search.disabled=true;list.textContent=t('Suche …','Searching …');
    try{
@@ -259,20 +259,20 @@ function render(p,s,t,locale){
    finally{if(list.isConnected)search.disabled=false}
   });local.append(label,search,list);details.append(local);
  }
- if(!configured){details.append(el(p,'p',t('Der KI-Anbieter ist noch nicht eingerichtet oder aktuell nicht verfügbar.','The AI provider is not configured or is currently unavailable.')));if(p.hass?.user?.is_admin)details.append(button(p,t('KI-Einstellungen öffnen','Open AI settings'),()=>openAISettings(p)))}
+ if(!configured){details.append(el(p,'p',t('Der KI-Anbieter ist noch nicht eingerichtet oder aktuell nicht verfügbar.','The AI provider is not configured or is currently unavailable.')));if(p.hass?.user?.is_admin)details.append(button(p,t('KI-Einstellungen öffnen','Open AI Settings'),()=>openAISettings(p)))}
  else{
   const inputLabel=el(p,'label',t('Was wünschst du dir?','What would you like?')),input=el(p,'textarea');input.dataset.aiText='true';input.maxLength=12000;input.value=s.text;input.disabled=s.busy;input.placeholder=({recipe:t('z. B. Pasta für zwei Personen …','e.g. Pasta for two people …'),meals:t('z. B. Drei schnelle Abendessen …','e.g. Three quick dinners …'),shopping:t('z. B. Milch, Äpfel und Brot …','e.g. Milk, apples and bread …'),todos:t('z. B. Eine Geburtstagsfeier vorbereiten …','e.g. Prepare a birthday party …')})[mode];inputLabel.append(input);details.append(inputLabel);
   if(mode==='meals'||recipe){
    const profiles=(p.hass?.user?.is_admin&&p.data.settings_unlocked?(p.data.people||[]):[]).filter(person=>person.food&&Object.values(person.food).some(Boolean));
    if(profiles.length){
-    const group=el(p,'details');group.className='ai-food-profiles';group.append(el(p,'summary',t('Ernährung & Vorlieben','Food preferences')));
+    const group=el(p,'details');group.className='ai-food-profiles';group.append(el(p,'summary',t('Ernährung & Vorlieben','Food Preferences')));
     group.append(el(p,'small',''));
     for(const person of profiles){const label=el(p,'label');label.className='checkline';const check=el(p,'input');check.type='checkbox';check.checked=s.foodIds.has(person.id);check.disabled=s.busy;check.addEventListener('change',()=>{if(check.checked)s.foodIds.add(person.id);else s.foodIds.delete(person.id);s.result=null;sync()});label.append(check,el(p,'span',person.name));group.append(label)}
     details.append(group);
    }
   }
   if(mode==='meals'){
-   const fields=el(p,'details');fields.className='ai-plan-constraints';fields.append(el(p,'summary',t('Anzahl, Kochzeit & Budget','Number, cooking time & budget')));
+   const fields=el(p,'details');fields.className='ai-plan-constraints';fields.append(el(p,'summary',t('Anzahl, Kochzeit & Budget','Number, Cooking Time & Budget')));
    for(const [key,title,placeholder] of [['count',t('Anzahl Mahlzeiten','Number of meals'),'3'],['minutes',t('Max. Kochzeit (Min.)','Max. cooking time (min)'),'30'],['budget',t('Budget (optional)','Budget (optional)'),priced('30 EUR')],['stock',t('Vorhandene Zutaten','Available ingredients'),'Reis / rice']]){
     const label=el(p,'label',title),field=el(p,'input');field.type=key==='count'||key==='minutes'?'number':'text';if(field.type==='number'){field.min='1';field.max=key==='count'?'7':'1440';field.step='1'}field.maxLength=key==='stock'?500:100;field.placeholder=placeholder;field.value=s.plan[key]||'';field.disabled=s.busy;field.addEventListener('input',()=>{s.plan[key]=field.value;s.result=null;sync()});label.append(field);fields.append(label);
    }
@@ -280,16 +280,16 @@ function render(p,s,t,locale){
    if(p.data.preferences?.recipes_enabled!==false){const own=el(p,'label');own.className='checkline ai-own-recipes';const check=el(p,'input');check.type='checkbox';check.dataset.aiOwnRecipes='true';check.checked=s.useLibrary===true;check.disabled=s.busy;check.addEventListener('change',()=>{s.useLibrary=check.checked;s.result=null;sync()});own.append(check,el(p,'span',t('Eigene Rezepte einbeziehen (Titel werden mitgesendet)','Include my recipes (titles are sent)')));details.append(own)}
   }
   const presets=el(p,'div');presets.className='ai-controls ai-prompt-presets';presets.setAttribute('role','group');presets.setAttribute('aria-label',t('Optionale Textvorlagen','Optional prompt templates'));const templates=aiPromptTemplates(mode,locale);if(recipe&&p.recipeCurrent?.()&&!p.recipeEditing)templates.push(['alternative',t('Vegetarische Alternative','Vegetarian alternative'),t('Schlage eine vegetarische Alternative zu folgendem Gericht vor: ','Suggest a vegetarian alternative to this dish: ')+String(p.recipeCurrent()?.title||'').slice(0,200)+t('. Gib Zutatenmengen und Zubereitungsschritte an.','. Include ingredient quantities and cooking steps.')]);for(const [id,title,prompt] of templates){const preset=button(p,title,()=>{if(!permitted(p)||states.get(p)!==s||s.busy||p.busy||p.activeDialog||s.text.trim())return;s.text=prompt;s.result=null;s.error='';input.value=prompt;sync();input.focus()});preset.dataset.aiPreset=id;preset.disabled=s.busy||p.busy||!!s.text.trim();presets.append(preset)}inputLabel.after(presets);
-  const controls=el(p,'div');controls.className='ai-controls';const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Vorschläge prüfen','Review suggestions'),()=>generate(p,s,t,locale),'active');run.dataset.aiGenerate='true';
+  const controls=el(p,'div');controls.className='ai-controls';const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Vorschläge prüfen','Review Suggestions'),()=>generate(p,s,t,locale),'active');run.dataset.aiGenerate='true';
   const sync=()=>{const source=effectiveRequest(p,s,t,locale);run.disabled=s.busy||!s.entity||!source.trim()||source.length>12000||p.busy||[...details.querySelectorAll('.ai-plan-constraints input')].some(x=>!x.checkValidity());for(const preset of presets.querySelectorAll('button'))preset.disabled=s.busy||p.busy||!!s.text.trim()};sync();
  
   input.addEventListener('input',()=>{s.text=input.value;s.result=null;sync()});
-  if(recipe&&p.recipeEditing){const copy=button(p,t('Text aus Entwurf übernehmen','Copy text from draft'),()=>{if(s.busy)return;const source=recipeInput(p.recipeDraft);if(source.length>12000){s.error=t('Rezepttext überschreitet 12.000 Zeichen. Bitte einen kürzeren Ausschnitt manuell eingeben.','Recipe text exceeds 12,000 characters. Enter a shorter excerpt manually.');s.open=true;p.render();return}s.text=source;s.error='';s.open=true;s.result=null;p.render()});copy.dataset.aiCopyRecipe='true';copy.disabled=s.busy;controls.append(copy)}
+  if(recipe&&p.recipeEditing){const copy=button(p,t('Text aus Entwurf übernehmen','Copy Text from Draft'),()=>{if(s.busy)return;const source=recipeInput(p.recipeDraft);if(source.length>12000){s.error=t('Rezepttext überschreitet 12.000 Zeichen. Bitte einen kürzeren Ausschnitt manuell eingeben.','Recipe text exceeds 12,000 characters. Enter a shorter excerpt manually.');s.open=true;p.render();return}s.text=source;s.error='';s.open=true;s.result=null;p.render()});copy.dataset.aiCopyRecipe='true';copy.disabled=s.busy;controls.append(copy)}
   const reset=button(p,t('Zurücksetzen','Reset'),()=>{clear(p);record(p).open=true;p.render()});reset.className='ai-reset';reset.disabled=s.busy;controls.append(run,reset);details.append(controls);
  }
  if(s.error){const err=el(p,'p',s.error);err.setAttribute('role','alert');details.append(err)}
  if(s.result){
-  details.append(el(p,'h3',t('KI-Vorschläge · bitte prüfen','AI suggestions · review required')),el(p,'small',t('KI kann Fehler machen. Prüfe Mengen, Inhalte, Termine und Eignung. Es wird nichts automatisch gespeichert.','AI may make mistakes. Check amounts, content, dates and suitability. Nothing is saved automatically.')));
+  details.append(el(p,'h3',t('KI-Vorschläge · bitte prüfen','AI Suggestions · Review Required')),el(p,'small',t('KI kann Fehler machen. Prüfe Mengen, Inhalte, Termine und Eignung. Es wird nichts automatisch gespeichert.','AI may make mistakes. Check amounts, content, dates and suitability. Nothing is saved automatically.')));
   const rows=recipe?[s.result]:mode==='meals'?s.result.suggestions:s.result.items;
   for(const row of rows||[]){const result=el(p,'article');result.className='ai-result';result.append(el(p,'h4',row.title||row.name||''));const own=mode==='meals'?libraryMatch(s,row):null;if(own){const badge=el(p,'p',t('Aus deinen Rezepten','From your recipes'));badge.className='ai-own-recipe';result.append(badge)}else if(mode==='meals'&&row.ingredients)renderSuggestionImage(p,s,row,result,t,locale);if(!own&&(recipe||mode==='meals'&&row.ingredients)){for(const [key,name] of [['servings',t('Originalportionen','Original servings')],['ingredients',t('Zutaten','Ingredients')],['instructions',t('Zubereitung','Instructions')],['notes',t('Notizen','Notes')],['description',t('Beschreibung','Description')],['prep_time',t('Vorbereitung (geschätzt)','Prep (estimated)')],['cook_time',t('Kochzeit (geschätzt)','Cook time (estimated)')]])if(row[key]){const field=el(p,'div');field.className='ai-result-field';field.append(el(p,'h5',name),el(p,'p',row[key]));result.append(field)}}else if(row.note||row.quantity)result.append(el(p,'p',row.note||row.quantity));let target;let dateSelect,slotSelect;
   if(mode==='meals'){
@@ -298,7 +298,7 @@ function render(p,s,t,locale){
    const sync=()=>{dateSelect.replaceChildren();for(const day of availableMealDates(p.mealWeek||(p.mealDefaultWeek?.()||p.data.week),p.data.today,p.mealRows||[],p.mealEvents||[],slotSelect.value)){const opt=el(p,'option',day);opt.value=day;dateSelect.append(opt)}if(!dateSelect.options.length){const opt=el(p,'option',t('Kein freier Tag','No free day'));opt.value='';dateSelect.append(opt)}};
    sync();slotSelect.addEventListener('change',()=>{sync();use.disabled=!dateSelect.value||s.busy||p.busy});slotLabel.append(slotSelect);dayLabel.append(dateSelect);result.append(slotLabel,dayLabel);
   }
-  const use=button(p,t('Als Entwurf übernehmen','Copy as draft'),()=>adopt(p,s,row,t,slotSelect?{slot:slotSelect.value,day:dateSelect.value}:undefined));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy||!!dateSelect&&!dateSelect.value;result.append(use);details.append(result)}
+  const use=button(p,t('Als Entwurf übernehmen','Copy as Draft'),()=>adopt(p,s,row,t,slotSelect?{slot:slotSelect.value,day:dateSelect.value}:undefined));use.dataset.aiAdopt='true';use.disabled=s.busy||p.busy||!!dateSelect&&!dateSelect.value;result.append(use);details.append(result)}
  }
  section.append(details);
  if(weekly)weekly.after(section);else main.append(section);
@@ -307,12 +307,12 @@ function renderDemo(p,t){
  const mode=modes[p.demoPage];if(!mode||!p.demoState)return;
  const main=p.shadowRoot.querySelector('main');if(!main)return;
  const section=el(p,'section');section.className='alltagshub-ai-demo';
- const details=el(p,'details'),summary=el(p,'summary',t('KI-Assistent · Demo','AI assistant · demo'));details.open=p.demoState.aiDemoOpen===p.demoPage;details.addEventListener('toggle',()=>{if(details.isConnected)p.demoState.aiDemoOpen=details.open?p.demoPage:''});details.append(summary,el(p,'p',t('Fiktiver Vorschlag. Es wird keine KI-Anfrage gestellt und kein echter Datensatz verändert.','Fictional suggestion. No AI request is sent and no real data is changed.')));
+ const details=el(p,'details'),summary=el(p,'summary',t('KI-Assistent · Demo','AI Assistant · Demo'));details.open=p.demoState.aiDemoOpen===p.demoPage;details.addEventListener('toggle',()=>{if(details.isConnected)p.demoState.aiDemoOpen=details.open?p.demoPage:''});details.append(summary,el(p,'p',t('Fiktiver Vorschlag. Es wird keine KI-Anfrage gestellt und kein echter Datensatz verändert.','Fictional suggestion. No AI request is sent and no real data is changed.')));
  const source=({recipe:t('Pasta für zwei Personen mit Tomaten','Pasta for two with tomatoes'),meals:t('Ein schnelles vegetarisches Gericht','A quick vegetarian dish'),shopping:t('2 Tomaten und 200 g Reis','2 tomatoes and 200 g rice'),todos:t('Unterlagen für den nächsten Termin vorbereiten','Prepare documents for the next appointment')})[mode];
  details.append(el(p,'small',source));
  const results=({recipe:t('Tomatenpasta · 2 Portionen · 200 g Pasta · 2 Tomaten · Pasta kochen und mit Tomaten vermengen.','Tomato pasta · 2 servings · 200 g pasta · 2 tomatoes · Cook pasta and combine with tomatoes.'),meals:t('Gemüsereis · mit saisonalem Gemüse','Vegetable rice · with seasonal vegetables'),shopping:t('Tomaten · 2 Stück; Reis · 200 g','Tomatoes · 2; rice · 200 g'),todos:t('Unterlagen zusammenstellen · Fälligkeit selbst festlegen','Collect documents · set due date yourself')})[mode];
- if(p.demoState.aiDemoResult===p.demoPage)details.append(el(p,'h3',t('Beispielergebnis','Sample result')),el(p,'p',results));
- const run=button(p,t('Beispielvorschlag anzeigen','Show sample suggestion'),()=>{p.demoState.aiDemoOpen=p.demoPage;p.demoState.aiDemoResult=p.demoPage;p.render()},'active');run.dataset.aiDemo='true';details.append(run);section.append(details);main.append(section)
+ if(p.demoState.aiDemoResult===p.demoPage)details.append(el(p,'h3',t('Beispielergebnis','Sample Result')),el(p,'p',results));
+ const run=button(p,t('Beispielvorschlag anzeigen','Show Sample Suggestion'),()=>{p.demoState.aiDemoOpen=p.demoPage;p.demoState.aiDemoResult=p.demoPage;p.render()},'active');run.dataset.aiDemo='true';details.append(run);section.append(details);main.append(section)
 }
 export function imageEntityStatus(id,state){return entityPattern.test(id)&&state?.state!=='unavailable'&&Number.isInteger(state?.attributes?.supported_features)&&!!(state.attributes.supported_features&4)}
 const imageDrafts=new WeakMap();
@@ -337,10 +337,10 @@ function renderImageDraft(p,t,locale){
  const imageEntity=defaultImageEntity(p);
  let state=imageDrafts.get(p);const scope=JSON.stringify([p.hass.user.id,p.accessEpoch]);if(state?.draft!==draft||state.scope!==scope||state.entity!==imageEntity){state={draft,scope,entity:imageEntity,busy:false,error:'',preview:''};imageDrafts.set(p,state)}
  const valid=()=>imageDraftAllowed(p)&&p.isConnected&&p.recipeDraft===draft&&imageDrafts.get(p)===state&&defaultImageEntity(p)===state.entity&&JSON.stringify([p.hass.user.id,p.accessEpoch])===scope;
- const section=el(p,'section');section.className='ai-image-draft';const hint=el(p,'small','');section.append(el(p,'h3',t('Optionales KI-Rezeptbild','Optional AI recipe image')),hint);
+ const section=el(p,'section');section.className='ai-image-draft';const hint=el(p,'small','');section.append(el(p,'h3',t('Optionales KI-Rezeptbild','Optional AI Recipe Image')),hint);
  if(!imageEntity)return;
  
- const generate=button(p,state.busy?t('Bild wird erstellt …','Generating image …'):t('Bild generieren','Generate image'),async()=>{
+ const generate=button(p,state.busy?t('Bild wird erstellt …','Generating image …'):t('Bild generieren','Generate Image'),async()=>{
   const title=String(draft.title||'').trim(),entity=state.entity;if(!valid()||p.busy||state.busy||p.activeDialog||!title||title.length>160||defaultImageEntity(p)!==entity)return;
   if(!await p.confirmDialog(t('Nur diesen Gerichtstitel an den gewählten Bildanbieter senden? Es können Kosten entstehen: ','Send only this dish title to the selected image provider? Charges may apply: ')+title)||!valid()||draft.title.trim()!==title)return;
   state.busy=true;state.preview='';state.error='';p.render();
@@ -350,7 +350,7 @@ function renderImageDraft(p,t,locale){
  },'active');generate.dataset.aiImageGenerate='true';
  const sync=()=>{const named=!!String(draft.title||'').trim();generate.disabled=state.busy||p.busy||!state.entity||!named;hint.textContent=named?'':t('Gib zuerst einen Rezeptnamen ein.','Enter a recipe name first.')};main.querySelector('[data-recipe-field="title"]')?.addEventListener('input',()=>{queueMicrotask(sync);state.preview='';section.querySelector('.ai-image-preview')?.remove()});sync();section.append(generate);
  if(state.error){const note=el(p,'p',state.error);note.setAttribute('role','alert');section.append(note)}
- if(state.preview){const preview=el(p,'div');preview.className='ai-image-preview';const img=el(p,'img');img.src='data:image/jpeg;base64,'+state.preview;img.alt=t('KI-Illustration des Gerichts','AI illustration of the dish');preview.append(img,button(p,t('Bild zum Entwurf hinzufügen','Add image to draft'),()=>{if(!valid()||state.busy||!state.preview||draft.images.length>=10)return;draft.images.push(state.preview);state.preview='';p.notice=t('KI-Bild zum Entwurf hinzugefügt. Erst Speichern übernimmt das Rezeptbild.','AI image added to draft. Save the recipe to keep the image.');p.render()}),button(p,t('Verwerfen','Discard'),()=>{state.preview='';p.render()}));section.append(preview)}
+ if(state.preview){const preview=el(p,'div');preview.className='ai-image-preview';const img=el(p,'img');img.src='data:image/jpeg;base64,'+state.preview;img.alt=t('KI-Illustration des Gerichts','AI illustration of the dish');preview.append(img,button(p,t('Bild zum Entwurf hinzufügen','Add Image to Draft'),()=>{if(!valid()||state.busy||!state.preview||draft.images.length>=10)return;draft.images.push(state.preview);state.preview='';p.notice=t('KI-Bild zum Entwurf hinzugefügt. Erst Speichern übernimmt das Rezeptbild.','AI image added to draft. Save the recipe to keep the image.');p.render()}),button(p,t('Verwerfen','Discard'),()=>{state.preview='';p.render()}));section.append(preview)}
  main.append(section)
 }
 
@@ -379,12 +379,12 @@ function renderWeeklyBrief(p,t,locale,body){
  const payload=JSON.stringify(counts),entity=defaultEntity(p),scope=JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,entity,payload]);
  let s=weeklyBriefStates.get(p);if(s?.scope!==scope){s={scope,busy:false,error:'',result:null,open:false};weeklyBriefStates.set(p,s)}
  const valid=()=>dailyAllowed(p)&&weeklyBriefStates.get(p)===s&&JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,defaultEntity(p),JSON.stringify(weeklyBriefCounts(p.data))])===scope;
- const section=el(p,'details');section.className='ai-weekly-brief';section.open=s.panelOpen===true||s.busy||!!s.result||!!s.error;section.append(el(p,'summary',t('Wochenplanung','Weekly planning')));section.addEventListener('toggle',()=>{if(section.isConnected)s.panelOpen=section.open});
- const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('Datengrundlage für sieben Tage','Data for seven days')),el(p,'p',t('Nur Anzahlen. Vorschauwerte können sich ändern.','Counts only. Preview values may change.')));details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
- const labels={open_tasks:t('Offene Aufgaben','Open tasks'),unassigned:t('Nicht zugewiesen','Unassigned'),planned_minutes:t('Geplante Minuten','Planned minutes'),available_members:t('Verfügbare Mitglieder','Available members'),preview:t('Vorschau (1 = ja)','Preview (1 = yes)'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),expiring_lots:t('Ablaufende Vorräte','Expiring stock')};
+ const section=el(p,'details');section.className='ai-weekly-brief';section.open=s.panelOpen===true||s.busy||!!s.result||!!s.error;section.append(el(p,'summary',t('Wochenplanung','Weekly Planning')));section.addEventListener('toggle',()=>{if(section.isConnected)s.panelOpen=section.open});
+ const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('Datengrundlage für sieben Tage','Data for Seven Days')),el(p,'p',t('Nur Anzahlen. Vorschauwerte können sich ändern.','Counts only. Preview values may change.')));details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
+ const labels={open_tasks:t('Offene Aufgaben','Open Tasks'),unassigned:t('Nicht zugewiesen','Unassigned'),planned_minutes:t('Geplante Minuten','Planned minutes'),available_members:t('Verfügbare Mitglieder','Available members'),preview:t('Vorschau (1 = ja)','Preview (1 = yes)'),open_shopping:t('Offene Einkaufsartikel','Open Shopping Items'),expiring_lots:t('Ablaufende Vorräte','Expiring stock')};
  const summary=counts.days.map((row,i)=>t('Tag','Day')+' '+(i+1)+': '+Object.entries(row).map(([k,v])=>labels[k]+': '+v).join(', ')).concat(Object.entries(counts).filter(([k])=>k!=='days').map(([k,v])=>labels[k]+': '+v)).join('\n');
  const lines=el(p,'div');for(const line of summary.split('\n'))lines.append(el(p,'p',line));details.append(lines);
- const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Wochenplanung vorschlagen','Suggest a weekly plan'),async()=>{
+ const run=button(p,s.busy?t('KI arbeitet …','Generating …'):t('Wochenplanung vorschlagen','Suggest a Weekly Plan'),async()=>{
   if(!valid()||s.busy||p.busy||p.activeDialog)return;
   if(!await p.confirmDialog(t('Diese Anzahlen an den eingestellten KI-Anbieter senden? Kosten möglich.','Send these counts to the configured AI provider? Charges may apply.')+'\n'+summary)||!valid())return;
   s.busy=true;s.error='';s.result=null;p.render();
@@ -419,12 +419,12 @@ export function renderDailyBrief(p,t,locale,body){
  let s=dailyStates.get(p);if(s?.scope!==scope){s={scope,busy:false,error:'',result:null,open:false};dailyStates.set(p,s)}
  const valid=()=>dailyAllowed(p)&&!!p.shadowRoot.querySelector('[data-studio-id="ai-brief"]')&&dailyStates.get(p)===s&&JSON.stringify([p.hass.user.id,p.accessEpoch,p.platformClient.requestScope(),p.data.revision,p.data.today,defaultEntity(p),JSON.stringify(dailyBriefCounts(p.data))])===scope;
  const section=el(p,'div');section.className='ai-daily-brief';
- const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('Datengrundlage ansehen','View data used')),el(p,'p',t('Nur Anzahlen, keine Namen oder privaten Texte.','Counts only, no names or private text.')));
+ const details=el(p,'details');details.open=s.open;details.append(el(p,'summary',t('Datengrundlage ansehen','View Data Used')),el(p,'p',t('Nur Anzahlen, keine Namen oder privaten Texte.','Counts only, no names or private text.')));
  details.addEventListener('toggle',()=>{if(details.isConnected)s.open=details.open});
- const labels={open_tasks:t('Heute offene Aufgaben','Open tasks today'),overdue_tasks:t('Überfällige Aufgaben','Overdue tasks'),completed_tasks:t('Heute erledigt','Completed today'),known_task_minutes:t('Bekannte offene Minuten','Known open minutes'),open_shopping:t('Offene Einkaufsartikel','Open shopping items'),planned_meals:t('Geplante Mahlzeiten','Planned meals'),overdue_maintenance:t('Überfällige Wartung','Overdue maintenance')};
+ const labels={open_tasks:t('Heute offene Aufgaben','Open Tasks Today'),overdue_tasks:t('Überfällige Aufgaben','Overdue Tasks'),completed_tasks:t('Heute erledigt','Completed Today'),known_task_minutes:t('Bekannte offene Minuten','Known open minutes'),open_shopping:t('Offene Einkaufsartikel','Open Shopping Items'),planned_meals:t('Geplante Mahlzeiten','Planned Meals'),overdue_maintenance:t('Überfällige Wartung','Overdue Maintenance')};
  const summary=Object.entries(counts).map(([k,v])=>labels[k]+': '+v).join(' · ');
  details.append(el(p,'small',summary));
- const run=button(p,s.busy?t('KI arbeitet …','Generating …'):s.result?t('Neue Vorschläge','New suggestions'):t('Planungsideen anzeigen','Get planning ideas'),async()=>{
+ const run=button(p,s.busy?t('KI arbeitet …','Generating …'):s.result?t('Neue Vorschläge','New Suggestions'):t('Planungsideen anzeigen','Get Planning Ideas'),async()=>{
   if(!valid()||s.busy||p.busy||p.activeDialog)return;
   if(!await p.confirmDialog(t('Diese Anzahlen an den eingestellten KI-Anbieter senden? Kosten möglich. ','Send these counts to the configured AI provider? Charges may apply. ')+summary)||!valid())return;
   s.busy=true;s.error='';s.result=null;p.render();

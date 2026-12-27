@@ -14,7 +14,7 @@ export function startProblem(p,tr){
   :denied?[tr('Kein Zugriff','No access'),plainError(text,tr)]
   :[tr('Alltagshub lässt sich gerade nicht öffnen','Alltagshub cannot open right now'),tr('Eure Daten sind sicher gespeichert. Beim Laden ist etwas schiefgegangen. Versuch es noch einmal oder starte Home Assistant neu.','Your data is safe. Something went wrong while loading. Try again or restart Home Assistant.')];
  const logs=!offline&&!starting&&!denied&&p.hass?.user?.is_admin;
- return `<section class="info-panel start-problem" role="alert"><h2>${title}</h2><p>${esc(help)}</p><div class="start-problem-actions"><button type="button" class="primary" data-action="refresh">${tr('Erneut versuchen','Try again')}</button>${logs?`<a class="secondary" href="/config/logs" target="_top">${tr('Protokolle öffnen','Open logs')}</a>`:''}</div>${offline||starting||denied?'':`<details><summary>${tr('Technischer Grund','Technical reason')}</summary><p data-no-i18n>${esc(text)}</p></details>`}</section>`;
+ return `<section class="info-panel start-problem" role="alert"><h2>${title}</h2><p>${esc(help)}</p><div class="start-problem-actions"><button type="button" class="primary" data-action="refresh">${tr('Erneut versuchen','Try Again')}</button>${logs?`<a class="secondary" href="/config/logs" target="_top">${tr('Protokolle öffnen','Open logs')}</a>`:''}</div>${offline||starting||denied?'':`<details><summary>${tr('Technischer Grund','Technical Reason')}</summary><p data-no-i18n>${esc(text)}</p></details>`}</section>`;
 }
 /** Tries again by itself while there is nothing to see, but only when somebody looks at the page. */
 export function retryStart(p){

@@ -1,7 +1,7 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.6';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.0-beta.6';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.7';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.0-beta.7';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -33,9 +33,9 @@ function today(p,t,main){
  const gear=hero.querySelector('.studio-customize'),wall=hero.querySelector('.wall-launch');
  if((gear||wall)&&!hero.querySelector('.page-more')){
   const items=[];
-  if(wall){const again=p.ownerDocument.createElement('button');again.type='button';again.textContent=t('Wandmodus','Wall display');again.dataset.wallLaunch='';again.dataset.menuIcon='device';again.onclick=()=>wall.click();items.push(again)}
-  if(gear){const box=gear.parentElement;gear.replaceChildren(t('Startseite anpassen','Customize start page'));gear.className='';gear.dataset.menuIcon='list';items.push(gear);if(box!==hero&&!box.children.length)box.remove()}
-  const menu=rowMenu(p,t('Weitere Aktionen','More actions'),items);menu.classList.add('page-more');hero.append(menu);
+  if(wall){const again=p.ownerDocument.createElement('button');again.type='button';again.textContent=t('Wandmodus','Wall Display');again.dataset.wallLaunch='';again.dataset.menuIcon='device';again.onclick=()=>wall.click();items.push(again)}
+  if(gear){const box=gear.parentElement;gear.replaceChildren(t('Startseite anpassen','Customize Start Page'));gear.className='';gear.dataset.menuIcon='list';items.push(gear);if(box!==hero&&!box.children.length)box.remove()}
+  const menu=rowMenu(p,t('Weitere Aktionen','More Actions'),items);menu.classList.add('page-more');hero.append(menu);
   // On a phone the header and the greeting stand right below each other. There these entries open the header menu, so there is one row of dots.
   const top=p.shadowRoot.querySelector('.header-more-menu');
   if(top&&!top.querySelector('[data-look-start]'))top.prepend(...items.map(item=>{const b=p.ownerDocument.createElement('button');b.type='button';b.textContent=item.textContent;b.dataset.menuIcon=item.dataset.menuIcon;b.dataset.lookStart='';b.onclick=()=>{const box=b.closest('details');if(box)box.open=false;item.click()};return b}));
@@ -49,7 +49,7 @@ function family(p,t,main){
  const list=main.querySelector('.experience-profile-list'),spaces=main.querySelector(':scope>[data-page-section="private-spaces"]'),head=main.querySelector(':scope>.pageintro');
  if(!list||!spaces||!head)return;
  p.setAttribute('data-look-page','family');
- const people=el(p,'div','look-people');people.setAttribute('role','group');people.setAttribute('aria-label',t('Person wählen','Choose a person'));
+ const people=el(p,'div','look-people');people.setAttribute('role','group');people.setAttribute('aria-label',t('Person wählen','Choose a Person'));
  for(const b of [...list.querySelectorAll('[data-experience-profile]')]){const on=b.dataset.experienceProfile===p.privateId;b.setAttribute('aria-pressed',String(on));people.append(b)}
  list.closest('details')?.remove();
  const add=spaces.querySelector(':scope>.head [data-action="private-new-record"]');
@@ -58,7 +58,7 @@ function family(p,t,main){
  const agenda=main.querySelector(':scope>.experience-family-agenda'),profile=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector(':scope>.private-actions>[data-action="private-new-event"]'));
  if(agenda){
   people.after(agenda);agenda.classList.add('look-first');
-  const title=agenda.querySelector('.head h2'),row=agenda.querySelector('.head');if(title)title.textContent=t('Diese Woche','This week');agenda.querySelector('.head small')?.remove();
+  const title=agenda.querySelector('.head h2'),row=agenda.querySelector('.head');if(title)title.textContent=t('Diese Woche','This Week');agenda.querySelector('.head small')?.remove();
   const kinds=[...(profile?.querySelectorAll(':scope>.private-actions>button')||[]),...agenda.querySelectorAll('.family-quick-actions>button')];
   if(row&&kinds.length){
    const menu=el(p,'details','row-more look-enter'),items=el(p,'div','row-more-list');menu.append(el(p,'summary','',t('Eintragen','Add')),items);
@@ -87,7 +87,7 @@ function finance(p,t,main){
  if(book)row.append(book);
  if(month){
   const box=el(p,'div','look-month'),step=(by,label,sign)=>{const b=el(p,'button','look-step',sign);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('click',()=>{const [y,m]=(month.value||p.privateRecord?.month||'').split('-').map(Number);if(!y)return;const d=new Date(Date.UTC(y,m-1+by,1));month.value=d.toISOString().slice(0,7);month.dispatchEvent(new Event('change',{bubbles:true}))});return b};
-  month.setAttribute('aria-label',t('Monat','Month'));const old=month.closest('label');box.append(step(-1,t('Voriger Monat','Previous month'),'‹'),month,step(1,t('Nächster Monat','Next month'),'›'));old?.remove();row.append(box);
+  month.setAttribute('aria-label',t('Monat','Month'));const old=month.closest('label');box.append(step(-1,t('Voriger Monat','Previous Month'),'‹'),month,step(1,t('Nächster Monat','Next Month'),'›'));old?.remove();row.append(box);
  }
  const planned=overview.querySelector('.finance-planned-balance'),amount=planned?.querySelector('strong'),current=String(p.privateRecord?.month||'')===String(p.data?.today||'').slice(0,7);
  const main2=el(p,'div','look-band-main'),sum=el(p,'div','look-sum');
@@ -98,7 +98,7 @@ function finance(p,t,main){
  // Where the money goes, then the latest bookings, then everything else as one row each.
  const charts=[...main.querySelectorAll(':scope>.private-chart')],category=charts[0],r=p.privateRecord||{},budgets=part('finance-budgets');
  // Each entry keeps its amount in sight. Edit and delete wait behind the three dots.
- for(const row of main.querySelectorAll('.private-row')){const acts=row.querySelector(':scope>.private-row-actions'),buttons=[...acts?.querySelectorAll(':scope>button')||[]];if(buttons.length>1){acts.append(rowMenu(p,t('Weitere Aktionen','More actions')+' · '+(row.querySelector('strong')?.textContent||''),buttons));row.classList.add('look-row')}}
+ for(const row of main.querySelectorAll('.private-row')){const acts=row.querySelector(':scope>.private-row-actions'),buttons=[...acts?.querySelectorAll(':scope>button')||[]];if(buttons.length>1){acts.append(rowMenu(p,t('Weitere Aktionen','More Actions')+' · '+(row.querySelector('strong')?.textContent||''),buttons));row.classList.add('look-row')}}
  let last=overview;for(const x of [r.budgets?.length?budgets:null,r.categories?.length?category:null,part('finance-ledger')])if(x){last.after(x);last=x}
  for(const [key,count] of [['finance-budgets',r.budgets?.length],['finance-contracts',r.contracts?.length],['finance-goals',r.goals?.length],['finance-recurring',r.templates?.length],['finance-bank',0],['finance-annual',0],['finance-splits',0],['finance-pro',0],['finance-archive',0],['finance-milestones',0]]){const s=part(key);if(s&&!(key==='finance-budgets'&&count))fold(p,s,key,count?String(count):'')}
  charts.forEach((x,i)=>{if(x!==category||!r.categories?.length)fold(p,x,'chart'+i)});
@@ -109,8 +109,8 @@ function finance(p,t,main){
 function heads(p,t,main){
  const intro=main.querySelector('.pageintro:not(.look-home)'),gear=intro?.querySelector('.page-studio-customize');let list=intro?.querySelector('.row-more-list,.calendar-more-list');
  if(gear){
-  const name=gear.getAttribute('aria-label')||gear.title||t('Seite anpassen','Customize page'),holder=gear.parentElement;gear.replaceChildren(name);gear.className='';gear.dataset.menuIcon='list';
-  if(!list){const menu=rowMenu(p,t('Weitere Aktionen','More actions'),[]);menu.classList.add('page-more');holder.after(menu);list=menu.querySelector('.row-more-list')}
+  const name=gear.getAttribute('aria-label')||gear.title||t('Seite anpassen','Customize Page'),holder=gear.parentElement;gear.replaceChildren(name);gear.className='';gear.dataset.menuIcon='list';
+  if(!list){const menu=rowMenu(p,t('Weitere Aktionen','More Actions'),[]);menu.classList.add('page-more');holder.after(menu);list=menu.querySelector('.row-more-list')}
   list.append(gear);if(!holder.children.length)holder.remove();
  }
  // Adding something is the main action of a page and looks like it everywhere.
@@ -150,7 +150,7 @@ function actionRows(p,t,main){
   b.classList.add('look-link');if(/^\+/.test(b.textContent.trim()))b.classList.add('look-plus');
  }
  // A list entry keeps its first action in sight, the others wait behind the dots.
- for(const row of main.querySelectorAll('.org-reminder-row')){const acts=row.querySelector(':scope>.org-actions'),all=[...acts?.querySelectorAll(':scope>button')||[]];if(all.length>1)acts.append(rowMenu(p,t('Weitere Aktionen','More actions')+' · '+(row.querySelector('strong')?.textContent||''),all.slice(1)))}
+ for(const row of main.querySelectorAll('.org-reminder-row')){const acts=row.querySelector(':scope>.org-actions'),all=[...acts?.querySelectorAll(':scope>button')||[]];if(all.length>1)acts.append(rowMenu(p,t('Weitere Aktionen','More Actions')+' · '+(row.querySelector('strong')?.textContent||''),all.slice(1)))}
 }
 export function arrangePages(p,t){
  p.removeAttribute('data-look-page');

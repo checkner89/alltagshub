@@ -1,11 +1,11 @@
 // Medicines: today's doses, medicines taken when needed, stock and who may see what. The data has
 // its own endpoint and never enters the household snapshot, so this file keeps it only in memory.
 // Alltagshub reminds. It does not judge doses and knows no active ingredients.
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.6';
-import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.6';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.6';
-import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.92.0-beta.6';
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.6';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.7';
+import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.7';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.7';
+import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.92.0-beta.7';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=45000;
 const scopeOf=p=>JSON.stringify([p.hass?.user?.id||'',p.accessEpoch||0,p.accessSession||'']);
@@ -36,7 +36,7 @@ const label=(b,text)=>{b.setAttribute('aria-label',text);return b};
 // ---- one planned dose ----------------------------------------------------------------------
 export function openDoses(list){return (list||[]).flatMap(m=>m.today.filter(d=>d.status==='open').map(dose=>({m,dose}))).sort((a,b)=>a.dose.slot.localeCompare(b.dose.slot)||a.m.name.localeCompare(b.m.name))}
 function doneDoses(list){return (list||[]).flatMap(m=>m.today.filter(d=>d.status!=='open').map(dose=>({m,dose}))).sort((a,b)=>a.dose.slot.localeCompare(b.dose.slot))}
-function skipMenu(p,t,m,dose,what){const b=button(p,t('Diesmal auslassen','Skip this dose'),()=>send(p,t,{action:'take',id:m.id,slot:dose.slot,status:'skipped'}));b.dataset.menuIcon='skip';return rowMenu(p,t('Weitere Aktionen: ','More actions: ')+what,[b])}
+function skipMenu(p,t,m,dose,what){const b=button(p,t('Diesmal auslassen','Skip This Dose'),()=>send(p,t,{action:'take',id:m.id,slot:dose.slot,status:'skipped'}));b.dataset.menuIcon='skip';return rowMenu(p,t('Weitere Aktionen: ','More actions: ')+what,[b])}
 function doseRow(p,t,{m,dose},{compact=false}={}){
  const row=el(p,'div',null,'care-row'),copy=el(p,'div',null,'care-copy'),open=dose.status==='open',late=open&&dose.time<=clockNow(p);
  row.dataset.careDose=m.id+'|'+dose.slot;row.classList.toggle('is-done',!open);
@@ -85,7 +85,7 @@ function needed(p,t,r,m){
 const days=(p,list)=>list.map(d=>new Intl.DateTimeFormat(p.hass?.locale?.language||'en',{weekday:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2024,0,1+d)))).join(', ');
 function rhythm(p,t,m){
  const times=m.times.join(', ');
- if(m.kind==='needed')return [t('Bei Bedarf','When needed'),limits(t,m)].filter(Boolean).join(' · ');
+ if(m.kind==='needed')return [t('Bei Bedarf','When Needed'),limits(t,m)].filter(Boolean).join(' · ');
  const base=m.kind==='daily'?t('Jeden Tag','Every day'):m.kind==='weekdays'?days(p,m.weekdays):t('Alle '+m.every+' Tage','Every '+m.every+' days');
  return base+' · '+times+(m.end?' · '+t('bis ','until ')+displayDate(m.end):'');
 }
@@ -98,7 +98,7 @@ function planRow(p,t,r,m){
  const actions=el(p,'div',null,'care-actions');
  const edit=label(button(p,t('Bearbeiten','Edit'),()=>{r.draft=toDraft(m);p.render()}),t('Bearbeiten: ','Edit: ')+m.name);
  const items=[];
- if(m.stock!==null){const add=button(p,t('Vorrat auffüllen','Add stock'),()=>{r.stock={id:m.id,amount:''};p.render();p.shadowRoot.querySelector('.care-stock input')?.focus({preventScroll:true})});add.dataset.menuIcon='add';items.push(add)}
+ if(m.stock!==null){const add=button(p,t('Vorrat auffüllen','Add Stock'),()=>{r.stock={id:m.id,amount:''};p.render();p.shadowRoot.querySelector('.care-stock input')?.focus({preventScroll:true})});add.dataset.menuIcon='add';items.push(add)}
  const log=button(p,t('Verlauf','History'),async()=>{r.log={id:m.id,rows:null};p.render();try{const x=await p.request('care',{action:'history',id:m.id});if(r.log?.id===m.id)r.log.rows=x.log||[]}catch(e){r.log=null;r.error=serverMessage(p,e)}p.render()});log.dataset.menuIcon='clock';items.push(log);
  actions.append(edit,rowMenu(p,t('Weitere Aktionen: ','More actions: ')+m.name,items));row.append(actions);
  if(r.stock?.id===m.id){
@@ -131,7 +131,7 @@ export function draftError(d,t){
 }
 function editor(p,t,r,view){
  const d=r.draft,box=el(p,'section',null,'care-editor'),people=p.data.people||[];
- box.append(el(p,'h2',d.id?t('Medikament bearbeiten','Edit medicine'):t('Medikament anlegen','Add medicine')));
+ box.append(el(p,'h2',d.id?t('Medikament bearbeiten','Edit Medicine'):t('Medikament anlegen','Add Medicine')));
  const redraw=focus=>{p.render();if(focus)p.shadowRoot.querySelector(focus)?.focus({preventScroll:true})};
  const hold=(node,set,again=false)=>{for(const type of ['input','change'])node.addEventListener(type,e=>{e.stopPropagation();set();if(r.error){r.error='';box.querySelector('.error')?.remove()}if(again&&type==='change')redraw('[data-care="'+node.dataset.care+'"]')});return node};
  const field=(text,node,hint='')=>{const l=el(p,'label',text);l.append(node);if(hint)l.append(el(p,'small',hint));return l};
@@ -180,7 +180,7 @@ function editor(p,t,r,view){
  actions.append(button(p,t('Abbrechen','Cancel'),()=>close(p,r)),button(p,t('Speichern','Save'),async()=>{
   const problem=draftError(d,t);if(problem){r.error=problem;p.render();return}
   const {id,...medicine}=d;medicine.times=[...new Set(medicine.times)];if(await send(p,t,{action:'save',medicine,...(id?{id}:{})},t('Medikament gespeichert.','Medicine saved.'))===true){close(p,r)}},'active'));
- if(d.id)actions.append(button(p,t('Medikament löschen','Delete medicine'),async()=>{if(await p.confirmDialog(t('Medikament mit seinem Verlauf löschen?','Delete this medicine and its history?')+'\n'+d.name)&&await send(p,t,{action:'delete',id:d.id,confirmation:'DELETE_MEDICINE'},t('Medikament gelöscht.','Medicine deleted.'))===true)close(p,r)},'danger'));
+ if(d.id)actions.append(button(p,t('Medikament löschen','Delete Medicine'),async()=>{if(await p.confirmDialog(t('Medikament mit seinem Verlauf löschen?','Delete this medicine and its history?')+'\n'+d.name)&&await send(p,t,{action:'delete',id:d.id,confirmation:'DELETE_MEDICINE'},t('Medikament gelöscht.','Medicine deleted.'))===true)close(p,r)},'danger'));
  box.append(actions);view.append(box);
 }
 function close(p,r){r.draft=null;r.error='';r.span=undefined;r.stockOpen=undefined;p.render()}
@@ -207,8 +207,8 @@ function render(p,t,main){
  if(people.length>1){const seg=el(p,'div',null,'segmented care-people');seg.setAttribute('role','group');seg.setAttribute('aria-label',t('Person wählen','Choose person'));for(const [id,name] of [['',t('Alle','Everyone')],...people]){const b=button(p,name,()=>{r.filter=id;p.render()});b.setAttribute('aria-pressed',String(id===r.filter));seg.append(b)}view.append(seg)}
  const list=r.list.filter(m=>!r.filter||m.person===r.filter),open=openDoses(list),done=doneDoses(list),spare=list.filter(m=>m.kind==='needed'&&!m.paused);
  if(open.length||done.length||list.some(m=>m.kind!=='needed'))view.append(section(p,t('Heute','Today'),[...(open.length?open.map(x=>doseRow(p,t,x)):[el(p,'p',done.length?t('Alles eingetragen für heute.','Everything is recorded for today.'):t('Heute steht nichts an.','Nothing planned today.'),'caption')]),...done.map(x=>doseRow(p,t,x))],'care-today'));
- if(spare.length)view.append(section(p,t('Bei Bedarf','When needed'),spare.map(m=>needed(p,t,r,m))));
- view.append(section(p,t('Alle Medikamente','All medicines'),list.map(m=>planRow(p,t,r,m))),note(p,t));
+ if(spare.length)view.append(section(p,t('Bei Bedarf','When Needed'),spare.map(m=>needed(p,t,r,m))));
+ view.append(section(p,t('Alle Medikamente','All Medicines'),list.map(m=>planRow(p,t,r,m))),note(p,t));
 }
 function note(p,t){return el(p,'p',t('Alltagshub erinnert nur und ersetzt keinen ärztlichen Rat. Verlass dich bei wichtigen Medikamenten nicht allein auf eine Mitteilung: Handy, Internet oder Home Assistant können ausfallen.','Alltagshub only reminds and does not replace medical advice. For vital medicines, do not rely on a notification alone: phone, internet or Home Assistant can fail.'),'care-note')}
 
@@ -228,7 +228,7 @@ export function careCard(p,t,{limit=4}={}){
 function childCard(p,t){
  const main=p.shadowRoot?.querySelector('main.child-dashboard'),r=record(p);if(!main||!child(p)||!careOn(p)||main.querySelector('.child-medicine'))return;
  loadCare(p);if(!r.list?.some(m=>m.today.length))return;
- const box=el(p,'section',null,'child-week-card child-medicine');box.append(el(p,'h2',t('Meine Medikamente','My medicines')),...openDoses(r.list).map(x=>doseRow(p,t,x)),...doneDoses(r.list).map(x=>doseRow(p,t,x)));
+ const box=el(p,'section',null,'child-week-card child-medicine');box.append(el(p,'h2',t('Meine Medikamente','My Medicines')),...openDoses(r.list).map(x=>doseRow(p,t,x)),...doneDoses(r.list).map(x=>doseRow(p,t,x)));
  (main.querySelector('.child-hero')||main.firstElementChild)?.after(box);
 }
 
