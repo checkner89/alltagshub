@@ -50,6 +50,19 @@ class RecipeDocumentTests(unittest.IsolatedAsyncioTestCase):
         image.save(buf,format='PNG')
         self.assertIn('Pasta',await document.extract_document('image',buf.getvalue(),'en'))
 
+    async def test_host_without_limits_reads_nothing_and_says_so(self):
+        import subprocess,sys
+        from pathlib import Path
+        worker=Path(document.__file__).with_name('recipe_document_worker.py')
+        code="import sys,runpy; sys.modules['resource']=None; sys.argv=['w','image','en']; runpy.run_path(%r,run_name='__main__')"%str(worker)
+        self.assertEqual(subprocess.run([sys.executable,'-c',code],input=b'',capture_output=True).returncode,5)
+        class Proc:
+            returncode=5; pid=0
+            async def communicate(self,raw): return b'',b''
+        async def start(*a,**k): return Proc()
+        with patch.object(document.asyncio,'create_subprocess_exec',start):
+            with self.assertRaisesRegex(ValueError,'Linux or macOS'): await document.extract_document('image',b'\x89PNG\r\n\x1a\n','en')
+
     async def test_missing_ocr_is_clear(self):
         with patch.dict('os.environ',{'PATH':''}):
             with self.assertRaisesRegex(ValueError,'Local OCR unavailable'):

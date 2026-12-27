@@ -1,8 +1,8 @@
-import {CLUSTERS,clusterOf} from './areas.js?v=0.92.0-beta.3';
-import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.3';
-import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.3';
-import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.3';
-import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.3';
+import {CLUSTERS,clusterOf} from './areas.js?v=0.92.0-beta.4';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.4';
+import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.4';
+import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.4';
+import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.4';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".

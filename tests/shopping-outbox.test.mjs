@@ -90,6 +90,10 @@ test('blocked storage fails explicitly and leaves the visible list unchanged',as
     await assert.rejects(a.change(tick),/Not saved offline/);
     assert.equal(a.panel.data.shopping[0].done,false);
 });
+test('the hundred and first change says why it cannot wait',async()=>{
+    const a=client();for(let i=0;i<100;i++)await a.change({...bread,name:'Item '+i});
+    assert.equal(a.c.queueFull(),true);assert.equal(a.c.pendingCount(),100);await assert.rejects(a.change({...bread,name:'One more'}),/at most 100 changes/);assert.equal(a.c.pendingCount(),100);
+});
 test('old account response cannot clear durable work, even after tab closes',async()=>{
     let finish;
     const a=client({send:()=>new Promise(resolve=>finish=resolve)});

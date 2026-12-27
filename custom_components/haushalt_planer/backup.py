@@ -87,6 +87,32 @@ def create_archive(data,scope,media,file):
             z.write(p,'media/'+ref[6:]+'.jpg',compress_type=zipfile.ZIP_STORED)
     check(file.tell()<=LIMIT)
     return file.tell()
+def carry_marks(out,data,current):
+    """What was already sent stays sent, what is still to come stays due.
+
+    Known are the backup and, when it returns to the same household, what went out since then."""
+    def rows(source,key,inner=''):
+        found=(source.get(key) or ({} if inner else []))
+        found=found.get(inner,[]) if inner and isinstance(found,dict) else found
+        return {x['id']:x for x in found if isinstance(x,dict) and isinstance(x.get('id'),str)} if isinstance(found,list) else {}
+    known=[data,current]
+    for key,inner,allowed in (('trips','rows',('early','start')),('polls','',('new','last','result'))):
+        for old in (rows(x,key,inner) for x in known if key in data):
+            for rid,row in rows(out,key,inner).items():
+                before=old.get(rid,{}); told=before.get('told',[]) if all(before.get(k)==row.get(k) for k in ('start','until')) else []; check(isinstance(told,list))
+                row['told']=[x for x in allowed if x in row['told'] or x in told]
+    if 'bookings' in data:
+        for old in (rows(x,'bookings','rows') for x in known):
+            for rid,row in rows(out,'bookings','rows').items():
+                # Moved to another time since the backup: that one was not announced yet.
+                if old.get(rid,{}).get('sent') is True and old[rid].get('start')==row['start']: row['sent']=True
+    for key in ('pets','timetables'):
+        if key not in data: continue
+        for old in (rows(x,key) for x in known):
+            for rid,row in rows(out,key).items():
+                sent=old.get(rid,{}).get('sent',{}); check(isinstance(sent,dict) and len(sent)<=5000)
+                row['sent']={**row['sent'],**{txt(k,300,True):day(v).isoformat() for k,v in sent.items()}}
+
 def validated(data,scope,current,today):
     check(isinstance(data,dict))
     expected=set(SCOPES[scope])
@@ -150,8 +176,15 @@ def validated(data,scope,current,today):
                 if x.get('checklist_days'):
                     check(isinstance(x['checklist_days'],dict) and set(x['checklist_days'])<=set(row['checklist_done']))
                     row['checklist_days']={k:day(v).isoformat() for k,v in x['checklist_days'].items()}
-                for k in ('manual','manual_date','skipped','one_time','event_created'):
+                if x.get('checklist_auto') and row['done']:
+                    # Points closed together with the task. Reopening it opens exactly these again, archives from before 0.92 have none.
+                    auto=clean_checklist(x['checklist_auto']); check(set(auto)<=set(row['checklist_done']))
+                    row['checklist_auto']=auto
+                for k in ('manual','manual_date','skipped','one_time','event_created','after_next'):
                     if k in x: row[k]=flag(x[k])
+                if x.get('gap_skip') and row.get('skipped'): row['gap_skip']=txt(x['gap_skip'],240)
+                if x.get('early_for'):
+                    check(day(x['early_for'])==start+timedelta(days=7)); row['early_for']=day(x['early_for']).isoformat()
                 if 'postponed_from' in x:
                     original=day(x['postponed_from']); check(original<day(row['date']))
                     row['postponed_from']=original.isoformat()
@@ -329,6 +362,7 @@ def validated(data,scope,current,today):
         known={x['id'] for x in out.get('people',[])}
         for key,build in (('kitty',lambda x:kitty.restore(x,known)),('bookings',living.restore_bookings),('polls',living.restore_polls),('board',living.restore_board),('moves',moves.restore),('trips',trips.restore)):
             if key in data: check(isinstance(data[key],list if key=='polls' else dict)); out[key]=build(data[key])
+    carry_marks(out,data,current)
     if scope=='all':
         # Restoring a backup must not opt another installation into HA history.
         out['settings']['progress_ha']=False

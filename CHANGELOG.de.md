@@ -2,6 +2,40 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.4
+
+Deine Aufgabenliste ist aufgeräumter, und was morgen dran ist, geht auch schon heute. Außerdem sind die Punkte aus einer externen Prüfung erledigt.
+
+### Neu
+
+- **Aufgaben:** Du siehst, was morgen dran ist, und kannst es heute schon abhaken. Hast du nur noch wenig vor, bietet es dir auch die Startseite an.
+- **Aufgaben:** Was heute bei den anderen liegt, steht eingeklappt unter deiner Liste.
+
+### Verbessert
+
+- **Aufgaben:** Erledigtes ist eingeklappt. Ein Tipp zeigt die letzten 10 und auf Wunsch weitere.
+- **Aufgaben:** Die Checkliste gehört jetzt sichtbar zu ihrer Aufgabe und steht nicht mehr in einem eigenen Kasten.
+- **Aufgaben:** Nach dem Anlegen siehst du sofort, wer die Aufgabe hat und wann sie dran ist.
+- **Kassenbon:** Passen Artikel und Summe nicht zusammen, siehst du die Differenz und entscheidest selbst. Bisher trug Alltagshub sie als Korrektur ein, und ein falsch gelesener Preis konnte untergehen.
+- **Kassenbon:** Fehlt Datum, Summe oder Artikel, steht das sofort da.
+- **Einkaufsliste:** Ohne Verbindung können 100 Änderungen warten. Ist das erreicht, sagt dir das eine klare Meldung, und dein Text bleibt stehen.
+- **Seitenleiste:** Die geöffnete Seite bleibt sichtbar, wenn das Fenster niedriger wird, und lange Kontonamen passen hinein.
+
+### Behoben
+
+- **Aufgaben:** Eine wöchentliche Aufgabe ohne festen Tag konnte am Sonntag und gleich am Dienstag wieder anstehen. Jetzt beginnt sie am gewählten Tag, mit mindestens fünf Tagen Abstand.
+- **Sicherung:** Nach dem Einspielen einer Sicherung kommen alte Erinnerungen nicht noch einmal.
+- **Sicherung:** Checklisten, die ihre Aufgabe abschließen, tun das auch nach dem Einspielen.
+- **Handy:** Das Feld, in das du tippst, bleibt sichtbar, wenn auf kleinen Bildschirmen oder im Querformat die Tastatur aufgeht.
+- **Handy:** Die Tage unter Reservieren und die Woche im Essensplan haben auf sehr schmalen Bildschirmen genug Platz.
+
+### Technisches
+
+- **Kinder:** Die Kinderansicht fragt nicht mehr nach einer Startseite, die sie gar nicht haben darf.
+- **Paket:** Das Release-Paket lässt sich auch unter Windows bauen. Auf Systemen ohne Speichergrenzen sagt das Lesen von Fotos und PDFs klar, dass es dort nicht geht.
+- **Rückweg:** Version 0.91.0 startet weiter mit den Daten dieser Version. Eine einen Tag früher erledigte Aufgabe kann dort an ihrem eigentlichen Tag noch einmal erscheinen.
+- **Sprachen:** Alle neuen Texte gibt es in allen neun Sprachen.
+
 ## 0.92.0-beta.3
 
 In Menüs und Einstellungen findest du dich leichter zurecht, vor allem am PC. Jedes Modul sagt jetzt in einem Satz, wofür es gut ist.

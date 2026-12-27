@@ -2,11 +2,15 @@
 // An answer belongs to the connection that asked, is used at most once and only while it is fresh.
 const FIRST=[{type:'haushalt_planer/get'},{type:'haushalt_planer/dashboard',payload:{action:'get'}}];
 const FRESH=20000;
+// A child, a guest and a wall screen have no layout of their own. Asking for one would only be refused, so the device remembers that.
+const NO_LAYOUT='alltagshub:no-layout:v1';
+const first=()=>{try{return globalThis.localStorage?.getItem(NO_LAYOUT)?FIRST.slice(0,1):FIRST}catch{return FIRST}};
+export function rememberLayout(own){try{if(own)globalThis.localStorage?.removeItem(NO_LAYOUT);else globalThis.localStorage?.setItem(NO_LAYOUT,'1')}catch{}}
 const asked=new Map();
 const usable=(entry,conn)=>!!entry&&entry.conn===conn&&conn?.connected!==false&&Date.now()-entry.at<FRESH;
 export function askEarly(conn){
  if(typeof conn?.sendMessagePromise!=='function'||earlyAsked(conn))return;
- for(const message of FIRST){
+ for(const message of first()){
   const entry={conn,at:Date.now()};
   entry.answer=conn.sendMessagePromise({...message}).then(value=>({value}),()=>null);
   asked.set(JSON.stringify(message),entry);
@@ -14,7 +18,7 @@ export function askEarly(conn){
  globalThis.setTimeout?.(()=>{for(const [key,entry] of asked)if(entry.conn===conn&&Date.now()-entry.at>=FRESH)asked.delete(key)},FRESH+50)?.unref?.();
 }
 /** True while the first answers are on their way or waiting. An empty page is then not worth drawing. */
-export function earlyAsked(conn){return FIRST.every(message=>usable(asked.get(JSON.stringify(message)),conn))}
+export function earlyAsked(conn){return first().every(message=>usable(asked.get(JSON.stringify(message)),conn))}
 /** Resolves when the first answers are here or cannot be had, at the latest after the given time. */
 export function earlyAnswers(conn,limit){
  const open=[...asked.values()].filter(entry=>usable(entry,conn)).map(entry=>entry.answer);

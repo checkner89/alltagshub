@@ -255,19 +255,23 @@ def notices(data,now,services,prefs):
         box=data.get('bookings') or no_bookings(); places={x['id']:x['name'] for x in box['places']}
         for x in box['rows']:
             if x['sent'] or not x['remind'] or stamp(moment(x['start'])-timedelta(minutes=x['remind']))>clock: continue
+            if x['start']>=clock and not services.get(x['person']): continue
             x['sent']=True
             if x['start']>=clock and services.get(x['person']): jobs.append({'service':services[x['person']],'to':x['person'],'type':'booking','name':places.get(x['place'],''),'start':x['start'],'end':x['end']})
     if prefs['polls_enabled']:
         for x in data.get('polls',[]):
-            shut=is_closed(x,now); to=lambda skip:{services[k]:k for k in names if services.get(k) and k not in skip}
+            shut=is_closed(x,now); old=shut and max(x['closed'],x['until'] if x['until']<=clock else '')<stamp(now-timedelta(days=2)); to=lambda skip:{services[k]:k for k in names if services.get(k) and k not in skip}
             def tell(kind,people,**extra): jobs.extend({'service':a,'to':b,'type':kind,'name':x['question'],**extra} for a,b in people.items())
             if 'new' not in x['told']:
                 x['told'].append('new')
                 if not shut: tell('poll',to({x['person']}),author=names.get(x['person'],x['actor']))
+            elif not services and not old: continue
             elif 'last' not in x['told'] and not shut and x['until'] and stamp(now+timedelta(hours=3))>=x['until'] and stamp(moment(x['created'])+timedelta(hours=6))<=x['until']:
                 x['told'].append('last'); tell('poll_last',to(set(x['votes'])),until=x['until'])
             elif shut and 'result' not in x['told'] and '08:00'<=clock[11:]<'22:00':
-                x['told'].append('result'); count={o['id']:sum(o['id'] in v for v in x['votes'].values()) for o in x['options']}; best=max(count.values(),default=0)
+                x['told'].append('result')
+                if old: continue
+                count={o['id']:sum(o['id'] in v for v in x['votes'].values()) for o in x['options']}; best=max(count.values(),default=0)
                 if best: tell('poll_result',to(set()),best=[o['text'] for o in x['options'] if count[o['id']]==best])
     return jobs
 
@@ -290,14 +294,14 @@ def restore_bookings(value):
     for x in listed(value.get('rows',[]),MAX_BOOKINGS):
         start,end=stamp(moment(x.get('start'))),stamp(moment(x.get('end')))
         if end<=start or x.get('place') not in known or x.get('remind',0) not in REMIND: raise ValueError('Ungültige Eingabe.')
-        rows.append({'id':x['id'],'place':x['place'],'person':text(x.get('person',''),64),'start':start,'end':end,'note':text(x.get('note',''),200),'remind':x.get('remind',0),'by':text(x.get('by',''),64),'sent':True,**({'series':text(x['series'],64)} if x.get('series') else {})})
+        rows.append({'id':x['id'],'place':x['place'],'person':text(x.get('person',''),64),'start':start,'end':end,'note':text(x.get('note',''),200),'remind':x.get('remind',0),'by':text(x.get('by',''),64),'sent':False,**({'series':text(x['series'],64)} if x.get('series') else {})})
     return {'places':places,'rows':rows}
 def restore_polls(value):
     out=[]
     for x in listed(value,MAX_POLLS):
         options=[{'id':o['id'],'text':text(o.get('text',''),100,True)} for o in listed(x.get('options'),12)]; known={o['id'] for o in options}; votes=x.get('votes',{})
         if len(options)<2 or not isinstance(votes,dict) or any(not isinstance(v,list) or not set(v)<=known for v in votes.values()): raise ValueError('Ungültige Eingabe.')
-        out.append({'id':x['id'],**clean_question(x),'options':options,'until':until_of(x.get('until','')),'votes':{text(k,64,True):list(v) for k,v in votes.items()},'by':text(x.get('by',''),64),'person':text(x.get('person',''),64),'actor':text(x.get('actor',''),100),'created':stamp(moment(x.get('created'))),'closed':until_of(x.get('closed','')),'told':['new','last','result']})
+        out.append({'id':x['id'],**clean_question(x),'options':options,'until':until_of(x.get('until','')),'votes':{text(k,64,True):list(v) for k,v in votes.items()},'by':text(x.get('by',''),64),'person':text(x.get('person',''),64),'actor':text(x.get('actor',''),100),'created':stamp(moment(x.get('created'))),'closed':until_of(x.get('closed','')),'told':['new']})
     return out
 def restore_board(value):
     notes=[{'id':x['id'],**clean_note(x),'actor':text(x.get('actor',''),100),'updated':stamp(moment(x.get('updated')))} for x in listed(value.get('notes',[]),MAX_NOTES)]; meters=[]

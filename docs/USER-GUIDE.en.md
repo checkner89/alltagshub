@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.92.0-beta.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -67,12 +67,21 @@ Use **+ Another dish** for a second dish at the same time. Select diners and ser
 
 - **Undo** reopens the task you just checked off. Completion-based schedules can show the next occurrence immediately.
 - **Undo for more:** When you delete, change or use up a shopping item, something in the pantry or a meal, or skip, move or hand over a task, **Undo** stays at the bottom for a few seconds. That is why Alltagshub no longer asks first for the shopping list, the pantry and meals. If somebody else has changed the same entry in the meantime, their change stays and you get a note.
+- **Tomorrow, or already today:** Under **Tasks** you see what is up for you tomorrow. If you have time today, just tick it off. It is then done for tomorrow. Remove the tick and the task goes back to tomorrow. When you have little left today, the start page offers up to two of them as well.
+- **Today with the others:** What other people have to do today is folded away below. When you create a task, the message afterwards says who has it and on which day.
+- **Completed:** Finished tasks are folded away in the view **All**. A tap shows the last 10, newest first. **Show more** adds 10 at a time.
+- **Checklist:** The steps of a task are indented right below it. Once everything is ticked, the task counts as done.
+- **Once a week on any day:** The first time is on the day you choose when creating it. After that there are at least five days in between, so the same task is not up on Sunday and again on Tuesday.
 - **Got a moment?** Under **Tasks**, tap 15, 30 or 60 minutes. Alltagshub shows what fits: your overdue and important tasks first, then free ones. Another tap shows everything again.
 - **Why me?** The three-dot menu of a task says why it went to this person, for example a fixed responsibility, taking turns, working from home or the least to do this week, with the minutes behind it.
 - **Usually takes a different time:** If you often record the real time of a task and it differs clearly, Alltagshub suggests the usual duration to administrators under **All tasks**. **Use it** changes it, **Keep it** hides the suggestion. Nothing changes on its own.
 - **Tick off without a connection:** A tick on a task shows at once, even in the basement or on the road. Alltagshub sends it as soon as Home Assistant can be reached again, with the time you tapped. If somebody else has changed the task in the meantime, their version stays and you get a note. Tasks with an approval or a photo still need a connection.
 - **Ask to swap:** In the three-dot menu of a task you ask somebody else to swap or simply to take it over. They get a message and answer under **Tasks**. The plan only changes once they agree. You can ask everybody who has an account of their own.
 - **Full week:** If this week or the next one gets too full, you see it under **Tasks**, with the fullest day. Your weekly budget is the measure. Without a budget Alltagshub compares with your last weeks as soon as it knows three of them. On Sundays the note about next week is part of your daily message, too. **Got it** hides it.
+
+![Tasks for today, with the task for tomorrow below](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-tomorrow-mobile.png)
+
+![The tasks finished last](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-done-mobile.png)
 
 ![A request to swap with its answers](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-swap.png)
 
@@ -468,11 +477,13 @@ Picking up a present or a doctor's appointment: not everyone has to see everythi
 
 Open **Shopping → Receipts, scanner and prices**. Choose a local list. The estimate covers open items with matching names and compatible units. Missing prices are counted separately. The comparison uses the list assigned to each store and the latest confirmed receipts. Stores sharing a list may show the same catalogue prices. Catalogue estimates round up to whole packs. Receipt prices are proportional to purchased quantities.
 
-In **Import receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Tap it to change its name, amount, price, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total and reconcile the sum with the receipt. **Confirm purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally post to ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
+In **Import receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Tap it to change its name, amount, price, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total. If the items and the receipt total do not match, Alltagshub shows how much is missing or too much, and only saves once the sum is right. Check the prices first, because usually one of them was misread. Only if all of them are right, tap **Apply the rest as adjustment**. Discounts and returned deposits printed on the receipt are already included. If the receipt has no date, a note asks you to check it. **Confirm purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally post to ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
 
 **Scan multiple products** accepts known barcodes via a camera with BarcodeDetector, keyboard or external scanner. Move the code out of view briefly before scanning another unit. Check quantities and add up to 80 different products to the list or pantry. Pantry imports require readable pack sizes.
 
 ![Review receipt lines before saving](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-receipt-review-mobile.png)
+
+![A note about a difference to the receipt total](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-receipt-difference-mobile.png)
 
 ### Counts and transfers
 

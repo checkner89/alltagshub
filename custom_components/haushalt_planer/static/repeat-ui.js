@@ -1,5 +1,5 @@
 // How often a task comes back: plain choices first, then only what belongs to the chosen one.
-import {displayDate,dayFormat,dateLocale} from './design-system.js?v=0.92.0-beta.3';
+import {displayDate,dayFormat,dateLocale} from './design-system.js?v=0.92.0-beta.4';
 const DAY=86400000,ALL=[0,1,2,3,4,5,6];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayNo=iso=>Date.parse(iso)/DAY,isoOf=n=>new Date(n*DAY).toISOString().slice(0,10),weekday=n=>((n+3)%7+7)%7;
@@ -72,7 +72,7 @@ export function nextRepeats(task,today,style){
   const base=start-weekday(start),stride=step*7;
   for(let d=base+Math.max(0,Math.floor((now-base)/stride))*stride,i=0;i<8&&out.length<3;i++,d+=stride){
    const open=days.map(n=>d+n).filter(n=>n>=Math.max(start,now));if(!open.length)continue;
-   if(style==='fixed'||days.length===1)open.forEach(n=>add(n));else add(open[0],open.at(-1));
+   if(style==='fixed'||days.length===1)open.forEach(n=>add(n));else if(count===1&&open[0]===start)add(start);else add(open[0],open.at(-1));
   }
  }else{
   const months=step*({months:1,quarters:3}[task.monthly_unit||'months']||(choice==='yearly'?12:1)),first=new Date(start*DAY);
@@ -81,7 +81,7 @@ export function nextRepeats(task,today,style){
    if(new Date(a*DAY).getUTCFullYear()>2200)break;
    for(let d=a;d<=b;d++)if(days.includes(weekday(d)))open.push(d);
    if(!open.length)continue;
-   if(style==='flexible'){const free=open.filter(d=>d>=Math.max(start,now));if(free.length)add(free[0],free.at(-1));continue}
+   if(style==='flexible'){const free=open.filter(d=>d>=Math.max(start,now));if(free.length)free[0]===start?add(start):add(free[0],free.at(-1));continue}
    const target=Math.min(b,a+Math.max(1,Number(task.monthday)||1)-1),hit=open.find(d=>d>=target)??open.at(-1);
    if(hit>=now&&hit>=start)add(hit);
   }

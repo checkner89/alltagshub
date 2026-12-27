@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0-beta.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0-beta.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -67,12 +67,21 @@ Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wäh
 
 - **Rückgängig** öffnet die gerade abgehakte Aufgabe wieder. Bei Wiederholung ab Erledigung kann der nächste Termin sofort erscheinen.
 - **Rückgängig für mehr:** Auch wenn du einen Artikel, einen Vorrat oder ein Essen löschst, änderst oder verbrauchst, eine Aufgabe auslässt, verschiebst oder umverteilst, steht unten für einige Sekunden **Rückgängig**. Deshalb fragt Alltagshub bei der Einkaufsliste, bei Vorräten und beim Essen nicht mehr vorher nach. Hat inzwischen jemand anderes denselben Eintrag geändert, bleibt dessen Änderung bestehen und du bekommst einen Hinweis.
+- **Morgen, geht auch heute:** Unter **Aufgaben** steht, was morgen bei dir dran ist. Hast du heute schon Zeit, hakst du es einfach ab. Dann ist es für morgen erledigt. Nimmst du den Haken zurück, steht die Aufgabe wieder bei morgen. Hast du heute nur noch wenig vor, bietet dir auch die Startseite bis zu zwei davon an.
+- **Heute bei den anderen:** Was heute bei anderen Personen liegt, steht eingeklappt darunter. Legst du eine Aufgabe an, sagt dir die Meldung danach, wer sie hat und an welchem Tag sie dran ist.
+- **Erledigt:** Erledigte Aufgaben sind in der Ansicht **Alle** eingeklappt. Ein Tipp zeigt die letzten 10, das Neueste oben. **Weitere anzeigen** holt jeweils 10 dazu.
+- **Checkliste:** Die Schritte einer Aufgabe stehen eingerückt direkt darunter. Ist alles abgehakt, gilt die Aufgabe als erledigt.
+- **Einmal pro Woche mit freiem Tag:** Das erste Mal ist an dem Tag, den du beim Anlegen wählst. Danach liegen mindestens fünf Tage dazwischen, damit dieselbe Aufgabe nicht am Sonntag und gleich am Dienstag wieder ansteht.
 - **Kurz Zeit?** Tippe unter **Aufgaben** auf 15, 30 oder 60 Minuten. Alltagshub zeigt, was da hineinpasst: zuerst Überfälliges und Wichtiges von dir, dann freie Aufgaben. Noch ein Tipp zeigt wieder alles.
 - **Warum ich?** Im Drei-Punkte-Menü einer Aufgabe steht, warum sie bei dieser Person gelandet ist, zum Beispiel feste Zuständigkeit, Abwechseln, Homeoffice oder die wenigste Zeit in dieser Woche, mit den Minuten dahinter.
 - **Dauert meistens anders:** Tragt ihr bei einer Aufgabe öfter die echte Zeit ein und weicht sie deutlich ab, schlägt Alltagshub Administratoren unter **Alle Aufgaben** die übliche Dauer vor. **Übernehmen** ändert sie, **So lassen** blendet den Vorschlag aus. Von selbst ändert sich nichts.
 - **Abhaken ohne Verbindung:** Ein Haken an einer Aufgabe ist sofort da, auch im Keller oder unterwegs. Alltagshub schickt ihn nach, sobald Home Assistant wieder erreichbar ist, mit der Zeit, zu der du getippt hast. Hat inzwischen jemand anderes die Aufgabe geändert, bleibt dessen Stand und du bekommst einen Hinweis. Aufgaben mit Freigabe oder Beweisfoto brauchen weiter eine Verbindung.
 - **Tauschen fragen:** Im Drei-Punkte-Menü einer Aufgabe fragst du eine andere Person, ob sie tauscht oder einfach übernimmt. Sie bekommt eine Nachricht und antwortet unter **Aufgaben**. Erst mit einer Zusage ändert sich der Plan. Fragen kannst du alle, die ein eigenes Konto haben.
 - **Volle Woche:** Wird diese oder die nächste Woche zu voll, steht das unter **Aufgaben**, mit dem vollsten Tag. Gemessen wird an deinem Wochenbudget. Ohne Budget vergleicht Alltagshub mit euren letzten Wochen, sobald drei davon bekannt sind. Sonntags steht der Hinweis für die nächste Woche auch in deiner Tagesnachricht. **Verstanden** blendet ihn aus.
+
+![Aufgaben für heute, darunter die Aufgabe von morgen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-tomorrow-mobile.png)
+
+![Die zuletzt erledigten Aufgaben](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-done-mobile.png)
 
 ![Eine Anfrage zum Tauschen mit den Antworten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-swap.png)
 
@@ -468,11 +477,13 @@ Ein Geschenk abholen oder ein Arzttermin: Nicht jeder muss alles sehen.
 
 Öffne **Einkauf → Bon, Scanner und Preise**. Wähle die lokale Liste. Die Summe gilt für offene Positionen mit passendem Namen und vergleichbarer Einheit. Fehlende Preise zeigt Alltagshub separat. Der Vergleich nutzt die mit dem Markt verknüpfte Liste und zuletzt bestätigte Bonpreise. Bei gemeinsamen Listen können Märkte denselben Katalogpreis zeigen. Katalogpreise gelten je ganzer Packung, Bonpreise anteilig nach gekaufter Menge.
 
-Unter **Kassenbon übernehmen** wählst du ein Foto aus oder gibst den Text ein. Fotografiere den ganzen Bon von oben, am besten auf dunklem Untergrund. Alltagshub sucht den Bon im Bild, zieht ihn gerade und gleicht Schatten aus. Er darf also schief liegen oder etwas weiter weg sein. Dein Gerät liest ihn sofort, das Bild wird nicht übertragen oder gespeichert. Auch Mengenzeilen wie „2 Stk x 1,19“ und Pfand werden erkannt. Stornierte Artikel fallen zusammen mit ihrem Storno weg, und mehrfach gescannte Artikel werden zu einer Zeile. Druckt ein Markt Artikelnummern, merkt sich Alltagshub diese: Du korrigierst einen Namen einmal, beim nächsten Mal steht er schon da. Jeder Artikel ist eine kurze Zeile mit Menge und Preis. Tippe darauf, um Name, Menge, Preis, Artikelnummer und Produkt zu ändern. Prüfe jede Zeile, besonders gewogene Ware, Pfand und Rabatte. Ergänze fehlende Artikel. Gib den gesamten Positionspreis ein und gleiche die Summe mit dem Bonbetrag ab. Erst **Einkauf bestätigen** bucht den Einkauf in das gemeinsame Einkaufsbudget. Haushaltsteilnehmer sehen die Positionen. Mit **Auch als Vorräte einbuchen** legst du Chargen an. Wähle für eine zusätzliche Buchung vor der Bestätigung **Optional ins Haushaltsbuch übertragen** und ein zugängliches Buch. Bei einem Banktreffer oder einer fehlgeschlagenen Übertragung bleibt der Einkauf gespeichert. Prüfe die Zuordnung unter Finanzen.
+Unter **Kassenbon übernehmen** wählst du ein Foto aus oder gibst den Text ein. Fotografiere den ganzen Bon von oben, am besten auf dunklem Untergrund. Alltagshub sucht den Bon im Bild, zieht ihn gerade und gleicht Schatten aus. Er darf also schief liegen oder etwas weiter weg sein. Dein Gerät liest ihn sofort, das Bild wird nicht übertragen oder gespeichert. Auch Mengenzeilen wie „2 Stk x 1,19“ und Pfand werden erkannt. Stornierte Artikel fallen zusammen mit ihrem Storno weg, und mehrfach gescannte Artikel werden zu einer Zeile. Druckt ein Markt Artikelnummern, merkt sich Alltagshub diese: Du korrigierst einen Namen einmal, beim nächsten Mal steht er schon da. Jeder Artikel ist eine kurze Zeile mit Menge und Preis. Tippe darauf, um Name, Menge, Preis, Artikelnummer und Produkt zu ändern. Prüfe jede Zeile, besonders gewogene Ware, Pfand und Rabatte. Ergänze fehlende Artikel. Gib den gesamten Positionspreis ein. Passen Artikel und Bonbetrag nicht zusammen, zeigt Alltagshub, wie viel noch fehlt oder zu viel ist, und speichert erst, wenn die Summe stimmt. Prüfe zuerst die Preise, denn meist ist einer falsch gelesen. Nur wenn alle stimmen, tippst du auf **Rest als Korrektur übernehmen**. Rabatte und Pfandrückgabe, die auf dem Bon stehen, sind schon eingerechnet. Fehlt das Datum auf dem Bon, bittet dich ein Hinweis, es zu prüfen. Erst **Einkauf bestätigen** bucht den Einkauf in das gemeinsame Einkaufsbudget. Haushaltsteilnehmer sehen die Positionen. Mit **Auch als Vorräte einbuchen** legst du Chargen an. Wähle für eine zusätzliche Buchung vor der Bestätigung **Optional ins Haushaltsbuch übertragen** und ein zugängliches Buch. Bei einem Banktreffer oder einer fehlgeschlagenen Übertragung bleibt der Einkauf gespeichert. Prüfe die Zuordnung unter Finanzen.
 
 **Mehrere Produkte scannen** erkennt gespeicherte Barcodes per Kamera mit BarcodeDetector, Tastatur oder externem Scanner. Führe für ein weiteres Stück den Barcode kurz aus dem Bild. Prüfe die Anzahl und übernimm bis zu 80 unterschiedliche Produkte in die Liste oder als Vorrat. Dafür müssen die Packungsgrößen lesbar sein.
 
 ![Bonpositionen vor der Bestätigung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-receipt-review-mobile.png)
+
+![Hinweis auf eine Differenz zum Bonbetrag](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-receipt-difference-mobile.png)
 
 ### Zählen und Umbuchen
 

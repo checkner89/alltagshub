@@ -1,7 +1,7 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.3';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.0-beta.3';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.4';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.0-beta.4';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -335,6 +335,7 @@ ${H}.studio-tool[data-studio-panel=more] svg${W}{stroke-width:3.2!important}
 ${H}main:has(>.studio-toolbar[data-studio-editing=true]) :is(.dashboard-hero>.page-actions,.ah-tour-entry)${W}{display:none!important}
 ${H}.ho-person .tt-days>button[data-off]${W}{background:transparent!important;border:1px dashed var(--muted)!important;color:var(--muted)!important;opacity:1!important}
 ${H}.ho-person .tt-days>button[data-off=away]${W}{background:repeating-linear-gradient(135deg,var(--accent-soft) 0 5px,transparent 5px 10px)!important}
+${H}main .task+.task-checklist${W},${H}main .task+.task-why+.task-checklist${W}{margin:-6px 0 4px 28px!important}
 ${H}.task-help-wanted .claim-button${W}{padding-inline:16px!important;background:var(--accent-soft)!important;color:var(--accent)!important}
 ${H}.shopping-list-content>h2${W}{margin:12px 0 0!important}
 ${H}.shopping-completed-stack>section${W}{margin:0!important;padding:0!important;background:none!important}

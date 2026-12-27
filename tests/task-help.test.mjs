@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {breakRows,doable,fitting,helpWanted,toggleBreak,wellAgain,why} from '../custom_components/haushalt_planer/static/task-help.js';
+import {breakRows,doable,DONE_STEP,fitting,helpWanted,latestDone,newTaskNotice,othersToday,taskGroup,tomorrowRows,toggleBreak,wellAgain,why} from '../custom_components/haushalt_planer/static/task-help.js';
 
 const today='2026-12-02',row=(id,x={})=>({id,task:x.task||id,name:id,date:today,person:'a',minutes:10,...x}),tr=(de,en)=>en;
 const data=(rows,x={})=>({today,self_person:'a',people:[{id:'a',name:'Alex'},{id:'b',name:'Bea'}],tasks:[],rows,...x});
@@ -32,4 +32,21 @@ test('tasks of somebody who is ill are shown to the others only',()=>{
 test('well again ends yesterday, or takes the entry away when it began today',()=>{
  assert.equal('new' in wellAgain('a',{start:today,end:'2026-12-05'},today),false);
  assert.equal(wellAgain('a',{start:'2026-11-30',end:'2026-12-05'},today).new.end,'2026-12-01');
+});
+
+test('tomorrow can be done today, also from Sunday to Monday',()=>{
+ const sunday='2026-12-27',vac=row('vac',{date:'2026-12-28'}),d=data([row('now',{date:sunday}),row('mon',{date:'2026-12-28',priority:'high'})],{today:sunday,next_rows:[vac,row('theirs',{person:'b',date:'2026-12-28'}),row('done',{date:'2026-12-28',done:true}),row('late',{date:'2026-12-29'})]});
+ assert.deepEqual(tomorrowRows(d).map(x=>x.id),['mon','vac']);assert.deepEqual(tomorrowRows(d,'b').map(x=>x.id),['theirs']);assert.deepEqual(tomorrowRows(d,'').map(x=>x.id),['mon','theirs','vac']);
+ assert.deepEqual(tomorrowRows(data([],{self_person:null})),[]);assert.deepEqual(tomorrowRows({}),[]);assert.ok(doable(d,()=>true).some(x=>x.id==='vac'));
+});
+test('what is done comes latest first, ten at a time, and others stay in their own closed group',()=>{
+ const done=Array.from({length:12},(_,i)=>row('d'+i,{done:true,completed_at:'2026-12-02T'+String(i+8).padStart(2,'0')+':00:00Z'})),sorted=latestDone([row('old',{done:true,date:'2026-11-30'}),...done]);
+ assert.deepEqual([sorted[0].id,sorted.at(-1).id],['d11','old']);const p={taskFolds:[]},show=limit=>taskGroup(p,tr,{key:'done',name:'Done',rows:sorted,folded:true,limit},r=>`<i>${r.id}</i>`);
+ const html=show(DONE_STEP);assert.equal((html.match(/<i>/g)||[]).length,10);assert.match(html,/Show more \(3\)/);assert.doesNotMatch(html,/ open>/);assert.doesNotMatch(show(20),/Show more/);p.taskFolds=['done'];assert.match(show(10),/ open>/);
+ assert.deepEqual(othersToday(data([row('mine'),row('b',{person:'b'}),row('free',{person:''}),row('b2',{person:'b',date:'2026-12-03'}),row('b3',{person:'b',done:true})])).map(x=>x.id),['b']);
+});
+test('after a new task it says who has it and when',()=>{
+ const d=data([row('r',{task:'new',person:'b',person_name:'Bea'})],{tasks:[{id:'old'},{id:'new'}]}),say=()=>newTaskNotice(d,new Set(['old']),tr,x=>'on '+x);
+ assert.equal(say(),' Today with Bea.');d.rows[0].person='a';assert.equal(say(),' Today with you.');Object.assign(d.rows[0],{date:'2026-12-03',person:''});assert.equal(say(),' Tomorrow.');d.rows[0].date='2026-12-06';assert.equal(say(),' on 2026-12-06.');
+ assert.equal(newTaskNotice(d,new Set(['old','new']),tr,String),'');d.rows=[];assert.equal(say(),'');
 });

@@ -1,10 +1,10 @@
-import {householdType} from './household-words.js?v=0.92.0-beta.3';
-import {basketPlan} from './basket.js?v=0.92.0-beta.3';
-import {monthFirst} from './units.js?v=0.92.0-beta.3';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0-beta.3';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0-beta.3';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.3';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0-beta.3';
+import {householdType} from './household-words.js?v=0.92.0-beta.4';
+import {basketPlan} from './basket.js?v=0.92.0-beta.4';
+import {monthFirst} from './units.js?v=0.92.0-beta.4';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0-beta.4';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0-beta.4';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.4';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0-beta.4';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -340,6 +340,8 @@ function openTools(panel,t,area,title,lang,initial=0){
    const stamp=raw.value.match(/\b(\d{1,2})[./ ] ?(\d{1,2})[./] ?(20\d{2}|\d{2})\b/);
    if(parsed.date)date.value=parsed.date;
    else if(stamp){const [day,month]=monthFirst()&&stamp[0].includes('/')?[stamp[2],stamp[1]]:[stamp[1],stamp[2]];date.value=stamp[3].padStart(4,'20')+'-'+month.padStart(2,'0')+'-'+day.padStart(2,'0')}
+   // Without a date the purchase cannot be saved, so say it here and not only at the end.
+   const undated=node(date.closest('label'),'small',null,'caption'),dated=read=>{undated.textContent=date.value?t('Auf dem Bon nicht gefunden. Bitte prüfen, ob es heute war.','Not found on the receipt. Please check whether it was today.'):t('Bitte das Kaufdatum eintragen.','Please enter the purchase date.');undated.hidden=!!date.value&&read!==false};date.addEventListener('input',dated);date.addEventListener('change',dated);dated(!!(parsed.date||stamp)||!raw.value.trim());
    const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI(?:\s*(?:S[ÜU]D|NORD))?|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
    store.value=d.stores.find(s=>normalized(parsed.store||raw.value.slice(0,200)).includes(normalized(s.name)))?.id||'';
    const items=node(draft,'div'),lines=[];items.className='hp-receipt-items';
@@ -391,11 +393,16 @@ function openTools(panel,t,area,title,lang,initial=0){
    }
    for(const x of parsed.lines.length?parsed.lines:[{}])add(x);
    const extra=button(draft,t('Artikel ergänzen','Add item'),()=>{const n=add();pool?.sync();n.focus()});
-   const totals=bar(draft),adjust=number(totals,priced(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price(parsed.total==null?parsed.adjustment:parsed.total-parsed.lines.reduce((sum,x)=>sum+x.cents,0)),-100000,'.01'),
+   const totals=bar(draft),adjust=number(totals,priced(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price(parsed.adjustment||0),-100000,'.01'),
     total=number(totals,priced(t('Bonbetrag (€)','Receipt total (€)')),parsed.total?price(parsed.total):'',.01,'.01');
+   // What does not add up is never balanced on its own: either a price is wrong, or somebody takes over the rest on purpose.
+   const open=node(draft,'div',null,'hp-receipt-gap'),openText=node(open,'strong'),take=(node(open,'small',t('Prüfe zuerst die Preise. Übernimm den Rest nur, wenn alle stimmen.','Check the prices first. Only apply the rest if all of them are right.')),button(open,t('Rest als Korrektur übernehmen','Apply the rest as adjustment'),()=>{adjust.value=price(cents(adjust.value)+missing());calculate();adjust.focus()}));
+   open.setAttribute('role','status');open.hidden=true;
+   const missing=()=>{try{return total.value===''?0:cents(total.value)-read().reduce((s,x)=>s+x.cents,cents(adjust.value))}catch{return 0}};
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
    function calculate(){
-    try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?' · '+t('Differenz übernommen','Difference applied'):'')}catch{summary.textContent=''}
+    try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?' · '+t('Korrektur enthalten','Adjustment included'):'')}catch{summary.textContent=''}
+    const rest=missing();open.hidden=!rest;if(rest){openText.replaceChildren();node(openText,'span',rest>0?t('Es fehlen noch bis zum Bonbetrag:','Still missing up to the receipt total:'):t('Die Artikel ergeben mehr als der Bonbetrag:','The items add up to more than the receipt total:'));openText.append(' ',money(Math.abs(rest)))}
    }
    draft.oninput=calculate;calculate();
    const stock=prefs.pantry_enabled===false?null:field(draft,t('Auch als Vorräte einbuchen','Also add to pantry'),'checkbox');
@@ -419,8 +426,12 @@ function openTools(panel,t,area,title,lang,initial=0){
    });
    act(draft,t('Einkauf bestätigen','Confirm purchase'),async()=>{
     for(const line of lines)if(line.row.isConnected){const wrong=line.problem();if(wrong)fail(wrong)}
+    const at=(box,text)=>{setTimeout(()=>box.isConnected&&box.focus());fail(text)};
+    if(!date.value)at(date,t('Bitte das Kaufdatum eintragen.','Please enter the purchase date.'));
+    if(!(Number(total.value)>0))at(total,t('Bitte den Bonbetrag eintragen.','Please enter the receipt total.'));
     const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
-    if(!rows.length||rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)fail(t('Bonbetrag und Positionen stimmen nicht überein.','Receipt and line totals differ.'));
+    if(!rows.length)fail(t('Bitte mindestens einen Artikel eintragen.','Please enter at least one item.'));
+    if(rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)at(take,t('Die Artikel passen noch nicht zum Bonbetrag. Prüfe die Preise oder übernimm den Rest als Korrektur.','The items do not match the receipt total yet. Check the prices or apply the rest as adjustment.'));
     const target=account?.value,split=pool?.read();if(split&&!split.people.length&&split.lines.some(x=>!x))fail(t('Bitte wählen, wer sich den Rest teilt.','Please choose who shares the rest.'));
     const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,note:market.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),...(split?{kitty:split}:{}),confirmed:true});
     changed=true;
@@ -435,7 +446,7 @@ function openTools(panel,t,area,title,lang,initial=0){
     await refresh();return message;
    },true);
    // A misread price must not disappear silently in the adjustment.
-   const gap=parsed.total==null||parsed.adjustment==null?0:parsed.total-parsed.adjustment-parsed.lines.reduce((sum,x)=>sum+x.cents,0);
+   const gap=parsed.total==null?0:parsed.total-(parsed.adjustment||0)-parsed.lines.reduce((sum,x)=>sum+x.cents,0);
    return {count:parsed.lines.length,gap};
   }
   scanner(group(t('Mehrere Produkte scannen','Scan multiple products'),2));

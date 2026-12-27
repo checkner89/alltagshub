@@ -28,6 +28,8 @@ test('flexible asks for a number, fixed days for the days',()=>{
  assert.doesNotMatch(repeatFields(p,t,de),/data-field="count"/);setStyle(p,t,'flexible');assert.equal(t.count,3);
  // Flexible periods begin today and never reach into the past.
  assert.deepEqual(iso(nextRepeats(t,today,'flexible').dates),[['2026-12-16','2026-12-20'],['2026-12-21','2026-12-27'],['2026-12-28','2027-01-03']]);
+ // Once a week: the first time is the chosen day itself, after that the day is free again.
+ assert.deepEqual(iso(nextRepeats({...t,count:1},today,'flexible').dates),[['2026-12-16','2026-12-16'],['2026-12-21','2026-12-27'],['2026-12-28','2027-01-03']]);
 });
 test('a rule of an older version keeps its meaning and is only shown',()=>{
  const [p,t]=make({mode:'weekly',days:[0,1,2],count:2,every:3,start_date:'2026-12-01'}),before=JSON.stringify(t);

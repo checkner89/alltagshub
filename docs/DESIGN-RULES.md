@@ -319,7 +319,7 @@ Hidden events are filtered on the server. If the reading fails or an account has
 
 ### Task scheduling
 
-Leave 12 px after a checklist before the next task. Keep recurrence feedback on its own line below the fields. In bulk planning, pair each input with its action, align their bottom edges and stack the pair on phones.
+A checklist belongs to its task: no frame and no fill of its own, indented to the text of the task, directly below it. The task list starts with what is due today for this person. Tomorrow, the tasks of others and finished ones follow, the last two folded. Long finished lists show 10 entries and a button for more. Leave 12 px after a checklist before the next task. Keep recurrence feedback on its own line below the fields. In bulk planning, pair each input with its action, align their bottom edges and stack the pair on phones.
 
 ### Supermarket badges
 

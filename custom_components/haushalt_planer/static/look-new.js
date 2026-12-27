@@ -1,7 +1,7 @@
-import {weightless} from './quick-rules.js?v=0.92.0-beta.3';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.3';
+import {weightless} from './quick-rules.js?v=0.92.0-beta.4';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.4';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages and the only look people see since 0.92.0-beta.3.
+// It is a layer over the existing pages and the only look people see since 0.92.0-beta.4.
 // EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
 // previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
 export const CLASSIC_FALLBACK=false;
@@ -100,7 +100,7 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  // No icon plates in front of headings, no plates behind empty states
  ['main .workspace-card-heading>.workspace-icon,main .empty-mark,main .module-empty>.workspace-icon,main .empty-icon,main .care-empty-icon,main .studio-widget-head>.studio-widget-icon','display:none'],
  ['main .workspace-card-heading>button','background:none;border:0'],
- ['main .care-note,main .cyc-said,main .bank-rules,main details.task-checklist','background:none;border:0;border-top:1px solid var(--look-line);border-radius:0;padding-inline:0'],
+ ['main .care-note,main .cyc-said,main .bank-rules','background:none;border:0;border-top:1px solid var(--look-line);border-radius:0;padding-inline:0'],
  // Meals and appointments of a day as plain rows
  ['main .meal-entry,main .calendar-event,main .agenda-meal,main .person-editor-card,main .food-profile','background:none;border:0;border-top:1px solid var(--look-line);border-radius:0;box-shadow:none;padding-inline:0'],
  ['main .market-head','background:none;border:0;border-radius:0;padding-inline:0;margin-inline:0'],

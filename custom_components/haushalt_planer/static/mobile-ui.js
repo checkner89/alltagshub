@@ -1,5 +1,6 @@
-import {sharedTaskPage} from './task-workspace.js?v=0.92.0-beta.3';
-import {navIconSvg} from './design-system.js?v=0.92.0-beta.3';
+import {keepFieldSeen} from './form-place.js?v=0.92.0-beta.4';
+import {sharedTaskPage} from './task-workspace.js?v=0.92.0-beta.4';
+import {navIconSvg} from './design-system.js?v=0.92.0-beta.4';
 // Optional compact mobile navigation and screen wake lock; never changes authorization.
 export const MOBILE_DEFAULTS=['dashboard','my-tasks','shopping','week'];
 export const MOBILE_KEYS=['dashboard','my-tasks','shopping','week','pantry','meals','recipes','maintenance','inventory','finance','notifications','search'];
@@ -68,7 +69,8 @@ function startViewport(p){
  // Safari keeps the row heights of a narrow moment while the phone turns. One invisible change of the
  // text, taken back at once, makes it measure every row again. Nothing scrolls and no field loses focus.
  const measureAgain=()=>{fresh=null;if(!p.isConnected)return;p.style.setProperty('letter-spacing','.01px');void p.offsetHeight;p.style.removeProperty('letter-spacing')};
- const update=()=>{frame=0;if(!p.isConnected)return;syncViewport(p);const width=p.clientWidth;if(width===laidOut)return;if(laidOut){if(fresh)w.clearTimeout(fresh);fresh=w.setTimeout(measureAgain,180)}laidOut=width};
+ let tall=0,watch=0;
+ const update=()=>{frame=0;if(!p.isConnected)return;syncViewport(p);const high=viewportGeometry(p).height;if(tall&&high<tall-40)watch=Date.now()+900;tall=high;if(Date.now()<watch)keepFieldSeen(p);const width=p.clientWidth;if(width===laidOut)return;if(laidOut){if(fresh)w.clearTimeout(fresh);fresh=w.setTimeout(measureAgain,180)}laidOut=width};
  const request=()=>{if(!frame)frame=w.requestAnimationFrame(update)};
  const settle=()=>{if(p.isConnected)syncViewport(p);request();for(const t of timers)w.clearTimeout(t);timers=[100,300,700].map(ms=>w.setTimeout(request,ms))};
  const ro=w.ResizeObserver?new w.ResizeObserver(request):null;

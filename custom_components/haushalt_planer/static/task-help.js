@@ -1,17 +1,56 @@
 // Small helpers on the task pages: something that fits into a short break, why a task is with somebody,
 // how long a task really takes, and calling in sick. Plain functions, panel_de.js puts the markup in place.
-import {displayDate} from './design-system.js?v=0.92.0-beta.3';
-import {timeOff} from './homeoffice-days.js?v=0.92.0-beta.3';
-import {openSetting} from './settings-guide.js?v=0.92.0-beta.3';
+import {displayDate} from './design-system.js?v=0.92.0-beta.4';
+import {timeOff} from './homeoffice-days.js?v=0.92.0-beta.4';
+import {openSetting} from './settings-guide.js?v=0.92.0-beta.4';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const BREAKS=[15,30,60];
+
+// ---- the tasks page: tomorrow, the others, what is done --------------------------------------------------------------------------
+/** Open tasks of one person for tomorrow, also on Sundays, when tomorrow belongs to a week that is only a preview yet. */
+export function tomorrowRows(data,person=data.self_person){
+ if(!data.today)return [];
+ const day=next(data.today,1),all=new Map();
+ for(const r of [...(data.next_rows||[]),...(data.rows||[])])if(r.date===day&&(person===''||r.person===person)&&!r.done&&!r.skipped&&!r.review_pending)all.set(r.id,r);
+ return person===undefined||person===null?[]:[...all.values()].sort((a,b)=>Number(b.priority==='high')-Number(a.priority==='high')||String(a.name).localeCompare(String(b.name)));
+}
+/** What the others still have today, so that a new task never seems to be lost. */
+export const othersToday=data=>data.self_person?(data.rows||[]).filter(r=>r.date===data.today&&r.person&&r.person!==data.self_person&&!r.done&&!r.skipped).sort((a,b)=>String(a.person_name).localeCompare(String(b.person_name))||String(a.name).localeCompare(String(b.name))):[];
+export const DONE_STEP=10;
+/** The latest first. Without a time of its own the day counts. */
+export const latestDone=rows=>{const at=r=>Date.parse(r.completed_at||'')||Date.parse(r.date+'T00:00:00Z')||0;return [...rows].sort((a,b)=>at(b)-at(a)||String(b.date).localeCompare(String(a.date))||String(a.name).localeCompare(String(b.name)))};
+const foldKey=p=>'alltagshub:task-folds:v1:'+(p.hass?.user?.id||'');
+/** Groups that stay closed until somebody opens them. The choice stays on this device. */
+export function foldOpen(p,key){
+ if(!p.taskFolds){try{p.taskFolds=(JSON.parse(localStorage.getItem(foldKey(p)))||[]).filter(x=>['others','done'].includes(x))}catch{p.taskFolds=[]}}
+ return p.taskFolds.includes(key);
+}
+export function rememberFold(p,box){
+ const key=box?.dataset?.myFold;if(!key||!box.isConnected||foldOpen(p,key)===box.open)return;
+ p.taskFolds=box.open?[...p.taskFolds,key]:p.taskFolds.filter(x=>x!==key);
+ try{localStorage.setItem(foldKey(p),JSON.stringify(p.taskFolds))}catch{}
+}
+/** One group. "folded" makes it a closed line with its number that opens on tap. */
+export function taskGroup(p,tr,{key,name,rows,hint='',folded=false,limit=0},row){
+ const shown=limit?rows.slice(0,limit):rows,rest=rows.length-shown.length,count=`<span class="count">${rows.length}</span>`,
+  body=`${hint?`<p class="my-task-hint">${hint}</p>`:''}${shown.map(row).join('')||`<p>${tr('Keine Aufgaben.','No tasks.')}</p>`}${rest?`<button class="my-task-more" data-action="my-more">${tr('Weitere anzeigen','Show more')} (${rest})</button>`:''}`;
+ const cls={overdue:'overdue',help:'task-help-wanted'}[key]||'';
+ return folded?`<section class="my-task-fold"><details data-my-fold="${key}" ${foldOpen(p,key)?'open':''}><summary><h2>${name}</h2>${count}</summary>${body}</details></section>`:`<section class="${cls}" data-my-group="${key}"><div class="head"><h2>${name}</h2>${count}</div>${body}</section>`;
+}
+/** After a new task: who has it and when, because it is often shared out to somebody else. */
+export function newTaskNotice(data,before,tr,label){
+ const task=(data.tasks||[]).find(x=>!before.has(x.id));if(!task)return '';
+ const row=[...(data.overdue||[]),...(data.rows||[]),...(data.next_rows||[])].filter(r=>r.task===task.id&&!r.skipped&&!r.done).sort((a,b)=>a.date.localeCompare(b.date))[0];if(!row)return '';
+ const day=row.date===data.today?tr('Heute','Today'):row.date===next(data.today,1)?tr('Morgen','Tomorrow'):label(row.date),who=!row.person?'':row.person===data.self_person?tr('bei dir','with you'):tr('bei','with')+' '+row.person_name;
+ return ' '+day+(who?' '+who:'')+'.';
+}
 
 // ---- a short break ---------------------------------------------------------------------------------------------------------------
 /** Tasks somebody can do now: their own up to today and those nobody has yet, then their own of this week. */
 export function doable(data,claimable){
  const self=data.self_person,all=new Map();
- for(const r of [...(data.overdue||[]),...(data.rows||[])])if(!r.done&&!r.skipped&&!r.review_pending&&!r.dependency_blockers?.length&&r.assignment_kind!=='device'&&r.minutes>0&&(r.person===self||!r.person&&r.date<=data.today&&claimable(r)))all.set(r.id,r);
+ for(const r of [...(data.overdue||[]),...(data.rows||[]),...tomorrowRows(data)])if(!r.done&&!r.skipped&&!r.review_pending&&!r.dependency_blockers?.length&&r.assignment_kind!=='device'&&r.minutes>0&&(r.person===self||!r.person&&r.date<=data.today&&claimable(r)))all.set(r.id,r);
  const rank=r=>[r.date<=data.today?0:1,r.priority==='high'?0:1,r.person===self?0:1,r.date,r.minutes,r.name];
  return [...all.values()].map(r=>[rank(r),r]).sort(([a],[b])=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]<b[i]?-1:1;return 0}).map(x=>x[1]);
 }
@@ -27,7 +66,7 @@ export function breakChoice(p,tr,rows){
 }
 /** The choice stays as it was made, so ticking a task never shuffles the list. */
 export function breakRows(p){
- const all=new Map([...(p.data.overdue||[]),...(p.data.rows||[])].map(r=>[r.id,r]));
+ const all=new Map([...(p.data.next_rows||[]),...(p.data.overdue||[]),...(p.data.rows||[])].map(r=>[r.id,r]));
  return (p.taskBreak?.ids||[]).map(id=>all.get(id)).filter(r=>r&&!r.skipped);
 }
 export function toggleBreak(p,minutes,claimable){

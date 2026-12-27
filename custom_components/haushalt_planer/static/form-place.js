@@ -34,3 +34,15 @@ export function holdFocus(p){
   const next=numbered(now.querySelectorAll(FIELDS),name).get(key);if(next&&!next.disabled&&next.checkVisibility?.())next.focus({preventScroll:true});
  };
 }
+
+/** After the window got lower, for example with a keyboard, the field somebody writes in stays between the header and the bar below. */
+export function keepFieldSeen(p){
+ let field=p.shadowRoot?.activeElement;while(field?.shadowRoot?.activeElement)field=field.shadowRoot.activeElement;
+ const w=p.ownerDocument?.defaultView,main=p.shadowRoot?.querySelector('main');if(!w||!field||!main?.contains(field)||p.activeDialog||!field.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),select,textarea'))return false;
+ const vv=w.visualViewport,box=field.getBoundingClientRect(),shown=n=>n?.checkVisibility?.()?n.getBoundingClientRect():null,
+  bar=shown(p.shadowRoot.querySelector('.mobile-dock')),head=shown(p.shadowRoot.querySelector('header')),end=(vv?vv.offsetTop+vv.height:w.innerHeight);
+ const top=Math.max(vv?.offsetTop||0,head&&head.top<=1&&head.bottom>0?head.bottom:0)+8,bottom=(bar&&bar.top<end&&bar.top>end/2?Math.min(end,bar.top):end)-8;
+ if(!box.height||box.top>=top&&box.bottom<=bottom)return false;
+ const by=box.height>bottom-top||box.top<top?box.top-top:box.bottom-bottom;
+ scroller(field).scrollTop+=by;return true;
+}

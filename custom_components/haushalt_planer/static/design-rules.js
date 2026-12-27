@@ -1078,8 +1078,18 @@ export const KITCHEN081_CSS = `
 :host main .task-room-options label.checkline{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:6px 0;overflow-wrap:anywhere}
 :host main .task-room-options input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
 :host main .task-room-picker>summary span{min-width:0}
-:host main .task-checklist:not(#x){padding:0 12px!important;margin-block:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+:host main .task:has(+.task-checklist,+.task-why+.task-checklist):not(#x){padding-block-end:0}
+/* The checklist belongs to the task above it: no frame, no line, and it starts where the name of the task starts. */
+:host main .task-checklist:not(#x){padding:0!important;margin-block:0 8px;margin-inline-start:28px!important;border:0;border-radius:0;background:none;min-width:0}
 :host main .task-checklist:last-child:not(#x){margin-bottom:0}
+:host main .task.done+.task-checklist>summary:not(#x){color:var(--muted)}
+/* Groups on the tasks page that stay closed until somebody opens them. */
+:host main .my-task-fold>details>summary:not(#x#y){display:flex;align-items:center;gap:12px;min-height:44px;padding:0;margin:0;list-style:none;cursor:pointer}
+:host main .my-task-fold>details>summary::-webkit-details-marker{display:none}
+:host main .my-task-fold>details>summary>h2:not(#x#y){flex:1;margin:0}
+:host main .shopping-full:not(#x#y){margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--ink)}
+:host main .my-task-hint:not(#x#y){margin:0 0 4px;font-size:13px;line-height:1.4;color:var(--muted)}
+:host main .my-task-more:not(#x#y){margin-top:12px}
 /* The page header stays below the clock of the phone. Everything that stays in place on scrolling starts under it. */
 :host{--page-top:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 61px)}
 :host(:not([data-look])) header:not(.access-header):not(#x){top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));box-shadow:0 calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px))*-1) 0 0 var(--surface)}
@@ -1181,9 +1191,9 @@ export const KITCHEN081_CSS = `
 :host main .task-plan-on>p{margin:0;flex:1 1 220px;color:var(--muted)}
 :host main .task-checklist>summary:not(#x){display:flex;align-items:center;gap:8px;min-height:44px;padding:0!important;margin:0;font-size:var(--fs-label);line-height:1.35;list-style:none;cursor:pointer}
 :host main .task-checklist>summary::before{flex:none;margin:0!important;color:var(--accent)}
-:host main .task-checklist-label{min-width:0;flex:1}
+:host main .task-checklist-label{min-width:0;flex:0 1 auto}
 :host main .task-checklist-count{font-variant-numeric:tabular-nums;flex:none;color:var(--muted);font-weight:600}
-:host main .task-checklist-items:not(#x){padding:0;margin:0;border-top:1px solid var(--line)}
+:host main .task-checklist-items:not(#x){padding:0;margin:0}
 :host main .task-checklist-items>label:not(#x){display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;margin:0;overflow-wrap:anywhere}
 :host main .task-checklist-items .checklist-recent:not(#x){display:block;margin:2px 0 0;font-size:13px;color:var(--muted)}
 :host main .task-checklist-items>label>input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
@@ -1437,6 +1447,10 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-kitty fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:0 12px;min-width:0;margin:0;padding:0;border:0}
 .hp-dialog .hp-kitty legend:not(#x#y){padding:0 0 4px;font-size:14px;font-weight:600}
 .hp-dialog .hp-kitty small{margin:0}
+.hp-dialog .hp-receipt-gap:not([hidden]){display:grid;gap:8px;margin:0 0 12px;padding:14px;border:1px solid var(--danger);border-radius:16px}
+.hp-dialog .hp-receipt-gap>*{margin:0}
+.hp-dialog .hp-receipt-gap>strong{font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
+.hp-dialog .hp-receipt-gap>button{justify-self:start}
 .hp-dialog .hp-receipt-items{border:1px solid var(--line);border-radius:16px}
 .hp-dialog .hp-receipt-items:empty{display:none}
 .hp-dialog .hp-receipt-items>article{display:block;border:0;border-radius:0;padding:0}
@@ -1500,7 +1514,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0-beta.3 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0-beta.4 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1700,7 +1714,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0-beta.3: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0-beta.4: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -1987,6 +2001,9 @@ export const POLISH088_CSS=String.raw`
  :host main .hp-entry.shopping-tools>button:not(#x#y#z#w){font-size:12px;gap:4px;padding:4px!important}
  :host main .meal-list .meal-people-part>span:not(.person-stack):not(#x#y){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  :host main :is(.meal-week,.week-controls,.calendar-header,.calendar-week-picker) h2:not(#x#y#z){font-size:17px;white-space:nowrap}
+ :host main .meal-week .calendar-top h2:not(#x#y#z#w){font-size:15px;letter-spacing:-.01em}
+ :host main .meal-week .calendar-top .week-controls:not(#x#y#z#w){gap:2px}
+ :host main .meal-week .week-controls>[data-action=meal-today]:not(#x#y#z#w){padding-inline:8px!important}
  :host main .meal-week .meal-view-tools:not(#x#y#z){display:flex;flex-wrap:wrap;gap:6px}
  :host main .meal-week .meal-view-tools>button:not(#x#y#z#w){flex:1 1 auto;justify-content:center;padding:0 8px;white-space:nowrap;font-size:13px}
 }
@@ -2471,7 +2488,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0-beta.3: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0-beta.4: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2717,6 +2734,7 @@ export const FLAT_CSS=String.raw`
 :host main .flat-days>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 :host main .flat-days small{font-size:12px;font-weight:500;color:var(--muted)}
 :host main .flat-days [aria-pressed=true] small{color:inherit}
+@media(max-width:360px){:host main .flat-days{grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px;gap:2px}:host main .flat-days small{font-size:11px;letter-spacing:-.02em;max-width:100%;overflow:hidden}}
 :host main .flat-days strong{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 :host main .flat-days .has-dot::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 :host main .flat-place{display:flex;align-items:center;gap:12px;min-width:0}
@@ -3223,7 +3241,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0-beta.3 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0-beta.4 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -4143,7 +4161,7 @@ export const WALL_SETUP_CSS=String.raw`
 :host main .task-help-wanted .task>.task-options:not(#x#y#z),:host main .task-help-wanted .task>.draghandle:not(#x#y#z){display:none!important}
 :host main .task-help-wanted .task>.claim-button:not(#x#y#z){flex:none;align-self:center;margin:0}
 /* 0.92: the side bar keeps settings and account at the bottom, the areas scroll above without a bar next to the symbols */
-.workspace-sidebar .workspace-sidebar-scroll,.workspace-sidebar .workspace-sidebar-foot{display:grid;gap:2px;align-content:start;min-width:0}
+.workspace-sidebar .workspace-sidebar-scroll,.workspace-sidebar .workspace-sidebar-foot{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-content:start;min-width:0}
 @container ah-workspace (min-width:1100px){
 :host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-inner:not(#x){display:flex;flex-direction:column;height:calc(100dvh - 92px);max-height:none;overflow:visible}
 :host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-block:2px}

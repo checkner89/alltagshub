@@ -32,6 +32,7 @@ async def extract_document(kind,raw,language):
         except ProcessLookupError: pass
         await proc.wait()
         raise
+    if proc.returncode==5: raise ValueError('Photos and PDFs can only be read by Home Assistant on Linux or macOS')
     if proc.returncode==3: raise ValueError('Local OCR unavailable: install Tesseract and the selected language on the Home Assistant host')
     if proc.returncode==4: raise ValueError('No readable text found; scanned PDFs require a separate image or manual entry')
     if proc.returncode!=0 or len(output)>MAX_TEXT*4: raise ValueError('Document could not be read within resource limits')

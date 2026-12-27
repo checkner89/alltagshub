@@ -216,7 +216,8 @@ def trip_events(data,start,end):
 def notices(data,now,services):
     """Reminders in the evening: some days before as chosen, and the evening before leaving."""
     jobs=[]
-    if not 18<=now.hour<22: return jobs
+    # Without a device nothing counts as sent. Right after an import the devices are off until somebody turns them on.
+    if not 18<=now.hour<22 or not services: return jobs
     today=now.date()
     for x in (data.get('trips') or empty())['rows']:
         left=(date.fromisoformat(x['start'])-today).days
@@ -250,7 +251,7 @@ def _item(x):
 def restore(value):
     out=empty(); known=lambda ids:{x:x for x in ids if isinstance(x,str)} if isinstance(ids,list) else {}
     for x in listed(value.get('rows',[]),MAX_TRIPS*5):
-        row={'id':x['id'],**clean_trip(x,known(x.get('people')),known(x.get('pets'))),'by':text(x.get('by',''),64),'actor':text(x.get('actor',''),100),'created':stamp(moment(x.get('created'))),'told':['early','start'],
+        row={'id':x['id'],**clean_trip(x,known(x.get('people')),known(x.get('pets'))),'by':text(x.get('by',''),64),'actor':text(x.get('actor',''),100),'created':stamp(moment(x.get('created'))),'told':[],
             'gone':[[text(a,40),text(b,64)] for a,b in x.get('gone',[])][:MAX_ITEMS]}
         row['items']=[{'id':i['id'],**_item(i),'private':flag(i.get('private',False)),'by':text(i.get('by',''),64),'done':stamp(moment(i['done'])) if i.get('done') else '','done_by':text(i.get('done_by',''),60),**({'kept':True} if i.get('kept') is True else {})} for i in listed(x.get('items',[]),MAX_ITEMS)]
         out['rows'].append(row)

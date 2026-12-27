@@ -483,12 +483,13 @@ def clean_proof(value):
         raise ValueError('Foto als Nachweis ist ungültig.') from err
     return base64.b64encode(out.getvalue()).decode('ascii')
 
-def task_conflict(data,payload):
+def task_conflict(data,payload,today=None):
     """A tick from a device that was offline: does it still meet the state it was made for?"""
     if 'offline_base' not in payload: return False
     base=payload['offline_base']
     if not isinstance(base,dict) or set(base)!={'done'} or type(base['done']) is not bool or type(payload.get('done')) is not bool: raise ValueError('Invalid offline baseline')
     row=next((r for rows in data.get('weeks',{}).values() for r in rows if r['id']==payload.get('id')),None)
+    if row is None and today is not None: row=early_row(data,today,payload.get('id'))
     return row is None or bool(row.get('done')) not in (base['done'],payload['done'])
 
 def ticked_at(value,now):
@@ -1189,6 +1190,23 @@ def monthly_interval_active(task,year,month):
     distance=(year-anchor.year)*12+month-anchor.month
     return distance>=0 and distance%interval==0
 
+def last_occurrence(data,t,before):
+    """Day this task was last due or done before a date. Skipped occurrences do not count."""
+    days=[completion_day(r) if r.get('done') else date.fromisoformat(r['date']) for rows in data['weeks'].values() for r in rows if r['task']==t['id'] and not r.get('skipped') and r['date']<before.isoformat()]
+    return max(days,default=None)
+
+def pick_days(data,t,options,before,key=lambda x:x):
+    """Narrow the days Alltagshub may choose from, so that a new period does not repeat a chore right after the last time.
+
+    The first time is the start date the household chose. Without a better day the options stay as they are."""
+    last=last_occurrence(data,t,before)
+    if last is None:
+        first=[x for x in options if key(x).isoformat()==t.get('start_date')]
+        return first or options
+    if t.get('mode')=='monthly': gap=15*t.get('every',1)*{'quarters':3,'years':12}.get(t.get('monthly_unit'),1)
+    else: gap=21*t.get('every',1)//(4*max(1,t['count']))
+    return [x for x in options if (key(x)-last).days>=gap] or options
+
 def monthly_dates(data,year,month,start=None):
     """Deterministic month-wide balancing; fixed dates retain priority."""
     length=monthrange(year,month)[1]
@@ -1204,7 +1222,7 @@ def monthly_dates(data,year,month,start=None):
         for row in rows:
             task=monthly.get(row['task'])
             if not task or row.get('one_time'): continue
-            d=date.fromisoformat(row['date'])
+            d=date.fromisoformat(row.get('early_for') or row['date'])
             if d not in load: continue
             if closed(row) or row.get('manual') or (start and d<start):
                 result[task['id']]=d
@@ -1224,6 +1242,7 @@ def monthly_dates(data,year,month,start=None):
         target=min(t.get('monthday',1),length)
         if t.get('monthly_flexible'):
             # Balance against all other work and prefer a spread across the month.
+            candidates=pick_days(data,t,candidates,dates[0])
             chosen=min(candidates,key=lambda d:(load[d],abs(d.day-(1+sum(ord(c) for c in t['id'])%length)),d.day))
         else:
             chosen=next((d for d in candidates if d.day>=target),candidates[-1])
@@ -1550,6 +1569,9 @@ def generate(data,week,existing=None,start=None):
             for r in old:
                 who=credited(r)
                 if who in history and not r.get('skipped'): history[who]+=r.get('actual_minutes',r['minutes']) if r.get('done') else r['minutes']
+    # Done on Sunday although it was only due in this week: that day is taken care of.
+    for r in data['weeks'].get((week-timedelta(days=7)).isoformat(),[]):
+        if r.get('early_for') and not r.get('skipped') and monday(ahead:=date.fromisoformat(r['early_for']))==week: used.setdefault(r['task'],set()).add(ahead.weekday())
     def preserve(r):
         rows.append(dict(r)); day=date.fromisoformat(r['date']).weekday(); task=tasks.get(r['task']);
         if not r.get('event_created') and (task is None or bool(r.get('one_time'))==(task.get('mode')=='once')): used.setdefault(r['task'],set()).add(day)
@@ -1605,6 +1627,9 @@ def generate(data,week,existing=None,start=None):
             rotations=rotation_counts(data,t,week,rows)
             def at_home(person,d): return home_on(person,week+timedelta(days=d))
             def spacing(d): return min((abs(d-v) for v in prev),default=7)
+            if t.get('mode','weekly')=='weekly' and len(t['days'])>t['count']:
+                if candidates and not prev: candidates=pick_days(data,t,candidates,week,lambda x:week+timedelta(days=x[0]))
+                elif not prev: available=pick_days(data,t,available,week,lambda x:week+timedelta(days=x))
             if candidates:
                 d,p=min(candidates,key=lambda x:(rotations.get(x[1]['id'],0),prefers_home(t) and not at_home(x[1],x[0]),(load[x[1]['id']]+t['minutes'])/capacity[x[1]['id']],history[x[1]['id']]/capacity[x[1]['id']],0 if set(t.get('required_skills',[]))&set(x[1].get('task_preferences',[])) else 1,0 if at_home(x[1],x[0]) else 1,-spacing(x[0]),daily.get((x[1]['id'],x[0]),0),x[0],x[1]['id']))
                 who=p['id']; name=p['name']; load[who]+=t['minutes']; daily[who,d]=daily.get((who,d),0)+t['minutes']
@@ -1867,6 +1892,43 @@ def month_task_rows(data,today,start,end):
         week+=timedelta(days=7)
     return result
 
+def early_row(data,today,row_id):
+    """Tomorrow's task when tomorrow belongs to a week that is not written down yet, which is the case on Sundays."""
+    day=today+timedelta(days=1); week=monday(day)
+    if not isinstance(row_id,str) or week.isoformat() in data['weeks']: return None
+    return next((r for r in visible_rows(data,generate(data,week)) if r['id']==row_id and r['date']==day.isoformat() and not closed(r)),None)
+
+def take_early(data,today,row_id):
+    """Write tomorrow's task into today, so that it can be done a day early."""
+    row=early_row(data,today,row_id)
+    if row is None: return None
+    row.pop('dependency_blockers',None)
+    row.update(early_for=row['date'],date=today.isoformat(),manual=True)
+    data['weeks'].setdefault(monday(today).isoformat(),[]).append(row)
+    return row
+
+def give_back(data,row,today):
+    """An early task that was not done after all returns to its own day."""
+    day=row.get('early_for')
+    if not day or row.get('done') or row.get('review_pending'): return
+    for rows in data['weeks'].values():
+        if row in rows: rows.remove(row); break
+    target=data['weeks'].get(monday(date.fromisoformat(day)).isoformat())
+    if target is None: return
+    row.pop('early_for'); row.pop('manual',None); row['date']=day
+    if not any(r['id']==row['id'] for r in target): target.append(row); target.sort(key=lambda x:(x['date'],x['name'],x['id']))
+
+def preview_week(data,week):
+    """Rows of a future week. The weeks before it are planned first, so that one week knows what the last one brought."""
+    stored=max((date.fromisoformat(k) for k in data['weeks'] if k<week.isoformat()),default=week-timedelta(days=7))
+    ahead={**data,'weeks':dict(data['weeks'])}
+    # Only tasks without fixed days depend on the weeks before; five of them also cover a whole month.
+    flexible=any(t.get('monthly_flexible') or t.get('mode','weekly')=='weekly' and len(t['days'])>t['count'] for t in data['tasks'] if is_planned(t))
+    step=max(stored,week-timedelta(weeks=6))+timedelta(days=7) if flexible else week
+    while step<week:
+        ahead['weeks'][step.isoformat()]=generate(ahead,step); step+=timedelta(days=7)
+    return generate(ahead,week)
+
 def calendar_view(data,today,requested=None):
     """Read-only calendar navigation, at most 12 weeks in either direction."""
     current=monday(today)
@@ -1875,7 +1937,7 @@ def calendar_view(data,today,requested=None):
     if selected.weekday()!=0 or abs(delta)>84: raise ValueError('Bitte eine Woche innerhalb von zwölf Wochen wählen.')
     key=selected.isoformat()
     if selected>current:
-        return {'calendar_week':key,'calendar_rows':generate(data,selected),'calendar_mode':'preview'}
+        return {'calendar_week':key,'calendar_rows':preview_week(data,selected),'calendar_mode':'preview'}
     return {'calendar_week':key,'calendar_rows':data['weeks'].get(key,[]),'calendar_mode':'current' if selected==current else 'history','calendar_recorded':key in data['weeks']}
 
 def ensure_once(data,today):
@@ -1903,6 +1965,8 @@ def ensure(data,today):
     changed=run_due(data,today) if data.get('settings',{}).get('kitty_enabled') is True and data.get('kitty') else False
     if key not in data['weeks']:
         data['weeks'][key]=generate(data,week,start=today); changed=True
+    for row in [r for r in data['weeks'].get((week-timedelta(days=7)).isoformat(),[]) if r.get('early_for') and not r['done'] and not r.get('review_pending')]:
+        give_back(data,row,today); changed=True
     changed=ensure_once(data,today) or changed
     changed=ensure_after(data,today,settle_progress=False) or changed
     changed=drop_superseded(data,today) or changed

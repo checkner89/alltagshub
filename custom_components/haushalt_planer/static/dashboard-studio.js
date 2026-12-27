@@ -1,27 +1,28 @@
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.0-beta.3';
-import {formatMoney} from './money.js?v=0.92.0-beta.3';
-import {paintAvatar} from './person-photo.js?v=0.92.0-beta.3';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.92.0-beta.3';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.92.0-beta.3';
-import {cycleCard} from './cycle-ui.js?v=0.92.0-beta.3';
-import {homeName,householdType} from './household-words.js?v=0.92.0-beta.3';
-import {flatWidget} from './flat-cards.js?v=0.92.0-beta.3';
-import {tripWidget} from './trips-card.js?v=0.92.0-beta.3';
-import {vitalsWidget} from './vitals-card.js?v=0.92.0-beta.3';
-import {petCard} from './pets-card.js?v=0.92.0-beta.3';
-import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.92.0-beta.3';
-import {todoCard,todoLists} from './todos-ui.js?v=0.92.0-beta.3';
-import {messageCard} from './messages-ui.js?v=0.92.0-beta.3';
-import {connectedCard} from './connected-ui.js?v=0.92.0-beta.3';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.92.0-beta.3';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.92.0-beta.3';
-import {renderDailyBrief} from './ai-ui.js?v=0.92.0-beta.3';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.0-beta.4';
+import {tomorrowRows} from './task-help.js?v=0.92.0-beta.4';
+import {formatMoney} from './money.js?v=0.92.0-beta.4';
+import {paintAvatar} from './person-photo.js?v=0.92.0-beta.4';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.92.0-beta.4';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.92.0-beta.4';
+import {cycleCard} from './cycle-ui.js?v=0.92.0-beta.4';
+import {homeName,householdType} from './household-words.js?v=0.92.0-beta.4';
+import {flatWidget} from './flat-cards.js?v=0.92.0-beta.4';
+import {tripWidget} from './trips-card.js?v=0.92.0-beta.4';
+import {vitalsWidget} from './vitals-card.js?v=0.92.0-beta.4';
+import {petCard} from './pets-card.js?v=0.92.0-beta.4';
+import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.92.0-beta.4';
+import {todoCard,todoLists} from './todos-ui.js?v=0.92.0-beta.4';
+import {messageCard} from './messages-ui.js?v=0.92.0-beta.4';
+import {connectedCard} from './connected-ui.js?v=0.92.0-beta.4';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.92.0-beta.4';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.92.0-beta.4';
+import {renderDailyBrief} from './ai-ui.js?v=0.92.0-beta.4';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.0-beta.3';
-import {navIconSvg} from './design-system.js?v=0.92.0-beta.3';
+import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.0-beta.4';
+import {navIconSvg} from './design-system.js?v=0.92.0-beta.4';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -398,7 +399,7 @@ export function renderStudioScope(p,t,main,h,scope){
  const resolvePerson=s=>{const v=s?.person;if(v==='all')return '';if(v&&v!=='self')return (data.people||[]).some(x=>x.id===v)?v:'';const own=data.access?.others===true?(p.dashboardLayout?.person||data.self_person||''):data.self_person||'';return own};
  const metric=(value,caption)=>{const box=el(p,'div');box.className='studio-metric';box.append(el(p,'strong',String(value)),el(p,'small',caption));return box};
  const list=()=>{const ul=el(p,'ul');ul.className='studio-list';return ul};
- const taskItem=row=>{const li=el(p,'li');li.className='studio-row studio-task'+(row.done?' done':'');const label=el(p,'label');label.className='workspace-row-check';const check=el(p,'input');check.type='checkbox';check.dataset.toggle=row.id;check.checked=!!row.done;check.disabled=!!edit||p.busy||!p.accessAllowed?.('toggle',row);check.setAttribute('aria-label',String(row.name||''));label.append(check);const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(row.name||'')),el(p,'small',[row.date<data.today?t('Überfällig','Overdue'):row.date===data.today?t('Heute','Today'):row.date,row.room_name,p.rowPerson?.(row)||personName(row.person)].filter(Boolean).join(' · ')));li.append(label,copy);return li};
+ const taskItem=row=>{const li=el(p,'li');li.className='studio-row studio-task'+(row.done?' done':'');const label=el(p,'label');label.className='workspace-row-check';const check=el(p,'input');check.type='checkbox';check.dataset.toggle=row.id;check.checked=!!row.done;check.disabled=!!edit||p.busy||!p.accessAllowed?.('toggle',row);check.setAttribute('aria-label',String(row.name||''));label.append(check);const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(row.name||'')),el(p,'small',[row.date<data.today?t('Überfällig','Overdue'):row.date===data.today?t('Heute','Today'):row.early?t('Morgen, geht auch heute','Tomorrow, or already today'):row.date,row.room_name,p.rowPerson?.(row)||personName(row.person)].filter(Boolean).join(' · ')));li.append(label,copy);return li};
  const more=(n,route)=>{const b=btn(p,'+ '+n+' '+t('weitere','more'),()=>route&&go(p,route),'studio-more');b.disabled=!!edit;return b};
  const textRow=(main_,sub)=>{const li=el(p,'li');li.className='studio-row';const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(main_)));if(sub)copy.append(el(p,'small',String(sub)));li.append(copy);return li};
  const bar=(done,total)=>{const b=el(p,'progress');b.max=Math.max(1,total);b.value=Math.min(done,total);b.className='studio-progress';return b};
@@ -410,8 +411,10 @@ export function renderStudioScope(p,t,main,h,scope){
   tasks(size,s,body){
    const person=resolvePerson(s),rows=studioTaskRows(data,{person,range:s.range||'today'}),open=rows.filter(x=>!x.done),done=rows.filter(x=>x.done&&(s.range==='week'||x.date===data.today)),late=open.filter(x=>x.date<data.today),limit=s.limit||(size==='xl'?8:5);
    if(size==='s'){body.append(metric(open.length,s.range==='week'?t('offen diese Woche','open this week'):t('heute & überfällig','today & overdue')));return}
+   // With little left for today, tomorrow's tasks are offered as well.
+   const ahead=s.range==='week'||open.length>2?[]:tomorrowRows(data,person).slice(0,3-open.length).map(x=>({...x,early:true}));
    if(size==='m'){body.append(metric(open.length,t('offen','open')));const meta=el(p,'p',[done.length+' '+t('erledigt','done'),late.length?late.length+' '+t('überfällig','overdue'):''].filter(Boolean).join(' · '));meta.className='studio-meta';body.append(meta);if(open[0]){const next=el(p,'p');next.className='studio-next';next.append(el(p,'small',t('Als Nächstes','Next')),el(p,'strong',String(open[0].name||'')));body.append(next)}else body.append(empty(s.range==='week'?t('Diese Woche nichts mehr offen.','Nothing else due this week.'):t('Heute und überfällig nichts offen.','Nothing due today or overdue.')));return}
-   const ul=list();for(const row of [...open,...done].slice(0,limit))ul.append(taskItem(row));
+   const ul=list();for(const row of [...open,...ahead,...done].slice(0,limit))ul.append(taskItem(row));
    if(ul.children.length)body.append(ul);else body.append(empty(s.range==='week'?t('Diese Woche keine offenen Aufgaben.','No open tasks this week.'):t('Heute und überfällig nichts offen.','Nothing due today or overdue.')));
    if(open.length+done.length>limit)body.append(more(open.length+done.length-limit,'my-tasks'));
   },

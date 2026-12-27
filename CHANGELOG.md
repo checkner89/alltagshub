@@ -2,6 +2,40 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.4
+
+Your task list is tidier, and what is due tomorrow can be done today. This version also takes care of the findings of an external review.
+
+### New
+
+- **Tasks:** You see what is due tomorrow and can tick it off today. With little left to do, the start page offers it too.
+- **Tasks:** What the others have to do today is folded away below your own list.
+
+### Improved
+
+- **Tasks:** Finished tasks are folded away. A tap shows the last 10, and more if you want them.
+- **Tasks:** The checklist now clearly belongs to its task instead of sitting in a box of its own.
+- **Tasks:** After creating a task, you see at once who has it and when.
+- **Receipts:** If items and total do not match, you see the difference and decide yourself. Before, Alltagshub filled it in as an adjustment, which could hide a misread price.
+- **Receipts:** A missing date, total or item is named right away.
+- **Shopping list:** Without a connection, 100 changes can wait. When that is reached, one clear message says so, and what you typed stays.
+- **Side bar:** The page you are on stays in view when the window gets lower, and long account names fit.
+
+### Fixed
+
+- **Tasks:** A weekly task without a fixed day could be up on Sunday and again on Tuesday. Now it starts on the day you choose, with at least five days in between.
+- **Backup:** After importing a backup, old reminders are no longer sent again.
+- **Backup:** Checklists that complete their task keep doing so after an import.
+- **Phone:** The field you type in stays visible when the keyboard opens on small screens and in landscape.
+- **Phone:** Day names under Booking and the week in the meal plan have enough room on very narrow screens.
+
+### Under the hood
+
+- **Children:** The child view no longer asks for a start page layout it is not allowed to have.
+- **Build:** The release package can also be built on Windows. Reading photos and PDFs on a system without memory limits now says clearly that it is not possible there.
+- **Going back:** Version 0.91.0 still starts with the data of this version. A task you did a day early can show up there once more on its original day.
+- **Languages:** All new texts are available in all nine languages.
+
 ## 0.92.0-beta.3
 
 Menus and settings are easier to find your way around in, above all on a computer. Every module now says in one sentence what it is for.

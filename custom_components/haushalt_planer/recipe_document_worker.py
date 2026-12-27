@@ -1,11 +1,16 @@
 """Resource-limited document reader; invoked only by recipe_document.py."""
 import io
 import os
-import resource
 import shutil
 import subprocess
 import sys
 import warnings
+
+try:
+    import resource
+except ImportError:
+    # Without these limits a broken file could take the whole host with it, so nothing is read there.
+    sys.exit(5)
 
 MAX_BYTES=1536*1024
 MAX_TEXT=48000

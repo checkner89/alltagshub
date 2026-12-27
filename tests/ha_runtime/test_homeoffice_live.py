@@ -18,7 +18,7 @@ async def test_everybody_enters_their_own_days_and_tasks_follow(hass,hass_ws_cli
     assert not (await erna_calls('change',action='homeoffice_set',person='erna',week=(this-timedelta(weeks=1)).isoformat(),days=[2]))['success']
     # A daily task for whoever is at home lands on Erna on that day.
     await ws.send_json_auto_id({'type':'haushalt_planer/get'}); now=(await ws.receive_json())['result']
-    task={'id':'wash','name':'Laundry','person':'','minutes':20,'interval':1,'unit':'days','start':today.isoformat(),'days':[0,1,2,3,4,5,6],'enabled':True}
+    task={'id':'wash','name':'Laundry','person':'','minutes':20,'count':7,'interval':1,'unit':'days','start':today.isoformat(),'days':[0,1,2,3,4,5,6],'enabled':True}
     saved=await alex_calls('change',action='configure',revision=now['revision'],people=now['people'],tasks=[task],preferences=now['preferences']); assert saved['success'],saved
     chosen=await alex_calls('change',action='homeoffice_tasks',ids=['wash']); assert chosen['success'],chosen
     assert next(x for x in chosen['result']['tasks'] if x['id']=='wash')['prefer_home'] is True
