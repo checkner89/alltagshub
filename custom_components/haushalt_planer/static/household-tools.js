@@ -1,9 +1,10 @@
-import {basketPlan} from './basket.js?v=0.91.0';
-import {monthFirst} from './units.js?v=0.91.0';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.91.0';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.91.0';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.91.0';
+import {householdType} from './household-words.js?v=0.92.0-beta.1';
+import {basketPlan} from './basket.js?v=0.92.0-beta.1';
+import {monthFirst} from './units.js?v=0.92.0-beta.1';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0-beta.1';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0-beta.1';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.1';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0-beta.1';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -332,6 +333,8 @@ function openTools(panel,t,area,title,lang,initial=0){
   receipt.append(draft);
   function review(aiDraft){
    draft.replaceChildren();
+   // The shared kitty: who paid, for whom, and single items that only one person pays for.
+   const people=(panel.data.people||[]).map(x=>({id:x.id,name:x.name})),kitty=prefs.kitty_enabled===true&&people.length>1,wanted=new Map((panel.data.shopping||[]).filter(x=>x.for_person).map(x=>[normalized(x.name),x.for_person]));let pool=null;
    const parsed=aiDraft||parseReceipt(raw.value),choice=bar(draft),store=picker(choice,t('Supermarkt','Store'),d.stores,t('Ohne Profil','No profile'));
    const date=field(choice,t('Kaufdatum','Purchase date'),'date',d.today);
    const stamp=raw.value.match(/\b(\d{1,2})[./ ] ?(\d{1,2})[./] ?(20\d{2}|\d{2})\b/);
@@ -351,6 +354,7 @@ function openTools(panel,t,area,title,lang,initial=0){
     line.className='hp-receipt-numbers';unit.value=item.unit||'piece';
     const article=field(fold,t('Artikelnummer (optional)','Article number (optional)'),'text',item.code||''),code=()=>article.value.replace(/\s/g,'');article.inputMode='numeric';article.maxLength=20;article.autocomplete='off';
     const product=picker(fold,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
+    const whose=kitty?picker(fold,t('Für wen?','For whom?'),people,t('Für alle','For everyone')):null;if(whose){whose.dataset.receiptOwner='';whose.closest('label').dataset.noI18n='';whose.value=item.owner||wanted.get(normalized(item.name))||''}
     const suggest=button(fold,'',()=>{chosen=true;product.value=suggest.dataset.product;suggest.hidden=true;show();product.focus()});
     // What someone chose stays, also when a field changes later.
     let chosen=false;product.addEventListener('change',()=>{chosen=true;suggest.hidden=true});
@@ -372,6 +376,7 @@ function openTools(panel,t,area,title,lang,initial=0){
      part((Number(qty.value)||0).toLocaleString(lang==='de'?'de-DE':'en-GB',{maximumFractionDigits:3})+' '+unitName(unit.value,t));
      if(code()){part(t('Nr.','No.'));more.append(' ');node(more,'span',code()).dataset.noI18n=''}
      if(linked&&normalized(linked)!==normalized(title))part(linked,true);
+     if(whose&&pool?.on()&&whose.value){part(t('nur für','just for'));more.append(' ');node(more,'span',whose.selectedOptions[0].textContent).dataset.noI18n=''}
      const amount=Number(cost.value);sum.textContent=amount?money(Math.round(amount*100)):t('Preis fehlt','Price missing');row.classList.toggle('hp-incomplete',!title||!amount);
     }
     name.onchange=article.onchange=match;row.addEventListener('input',show);row.addEventListener('change',show);match();fold.open=open;
@@ -380,12 +385,12 @@ function openTools(panel,t,area,title,lang,initial=0){
      const [box,text]=!name.value.trim()?[name,t('Bitte den Namen des Artikels eintragen.','Please enter the name of the item.')]:!(Number(qty.value)>0)?[qty,t('Bitte die Menge prüfen.','Please check the quantity.')]:!(Number(cost.value)>0)?[cost,t('Bitte den Preis prüfen.','Please check the price.')]:code()&&!/^\d{4,14}$/.test(code())?[article,t('Eine Artikelnummer hat 4 bis 14 Ziffern.','An article number has 4 to 14 digits.')]:[];
      if(box){fold.open=true;setTimeout(()=>box.isConnected&&box.focus())}return text;
     };
-    lines.push({row,match,problem,read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
+    lines.push({row,match,problem,show,whose,read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
     button(fold,t('Entfernen','Remove'),()=>{const next=row.nextElementSibling||row.previousElementSibling;row.remove();calculate();(next?.querySelector('summary')||extra).focus()});
     return name;
    }
    for(const x of parsed.lines.length?parsed.lines:[{}])add(x);
-   const extra=button(draft,t('Artikel ergänzen','Add item'),()=>add().focus());
+   const extra=button(draft,t('Artikel ergänzen','Add item'),()=>{const n=add();pool?.sync();n.focus()});
    const totals=bar(draft),adjust=number(totals,priced(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price(parsed.total==null?parsed.adjustment:parsed.total-parsed.lines.reduce((sum,x)=>sum+x.cents,0)),-100000,'.01'),
     total=number(totals,priced(t('Bonbetrag (€)','Receipt total (€)')),parsed.total?price(parsed.total):'',.01,'.01');
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
@@ -397,6 +402,13 @@ function openTools(panel,t,area,title,lang,initial=0){
    const stockDetails=node(draft,'div');stockDetails.hidden=true;
    if(stock)stock.onchange=()=>{stockDetails.hidden=!stock.checked};
    const location=stock?destination(stockDetails):()=>({});
+   if(kitty){
+    const on=field(draft,t('In die gemeinsame Kasse','Into the shared kitty'),'checkbox'),box=node(draft,'div',null,'hp-kitty'),payer=picker(box,t('Wer hat bezahlt?','Who paid?'),people),group=node(box,'fieldset'),info=node(box,'small',t('Tippe oben auf einen Artikel, wenn er nur für eine Person ist.','Tap an item above when it is only for one person.'));
+    on.checked=householdType(panel)==='flat';on.dataset.receiptKitty='';info.className='caption';payer.value=people.some(x=>x.id===panel.data.self_person)?panel.data.self_person:people[0].id;node(group,'legend',t('Den Rest teilen sich','The rest is shared by'));
+    const who=people.map(x=>{const c=field(group,x.name,'checkbox');c.checked=true;c.closest('label').dataset.noI18n='';return [x.id,c]});payer.closest('label').querySelectorAll('option').forEach(o=>o.dataset.noI18n='');
+    const sync=()=>{box.hidden=!on.checked;for(const l of lines){if(l.whose)l.whose.closest('label').hidden=!on.checked;l.show()}};on.addEventListener('change',sync);
+    pool={on:()=>on.checked,sync,read:()=>on.checked?{payer:payer.value,people:who.filter(x=>x[1].checked).map(x=>x[0]),lines:lines.filter(l=>l.row.isConnected).map(l=>l.whose?.value||''),title:t('Einkauf','Groceries')}:null};sync();
+   }
    let account;const booking=node(draft,'div');
    if(prefs.finance_enabled)act(draft,t('Optional ins Haushaltsbuch übertragen','Optionally post to ledger'),async()=>{
     if(account){account.focus();return}
@@ -409,10 +421,10 @@ function openTools(panel,t,area,title,lang,initial=0){
     for(const line of lines)if(line.row.isConnected){const wrong=line.problem();if(wrong)fail(wrong)}
     const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
     if(!rows.length||rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)fail(t('Bonbetrag und Positionen stimmen nicht überein.','Receipt and line totals differ.'));
-    const target=account?.value;
-    const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,note:market.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),confirmed:true});
+    const target=account?.value,split=pool?.read();if(split&&!split.people.length&&split.lines.some(x=>!x))fail(t('Bitte wählen, wer sich den Rest teilt.','Please choose who shares the rest.'));
+    const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,note:market.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),...(split?{kitty:split}:{}),confirmed:true});
     changed=true;
-    let message=t('Einkauf gespeichert.','Purchase saved.');
+    let message=split?t('Einkauf gespeichert und in die Kasse eingetragen.','Purchase saved and added to the kitty.'):t('Einkauf gespeichert.','Purchase saved.');
     if(target){
      try{
       const latest=(await catalog()).find(x=>x.id===target);

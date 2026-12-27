@@ -4,22 +4,23 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {wallDictation} from './dictation.js?v=0.91.0';
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0';
-import {canMove,movingBlock} from './moving-ui.js?v=0.91.0';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0';
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.91.0';
-import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.91.0';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.91.0';
-import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.91.0';
-import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.91.0';
-import {openWallEditor} from './wall-editor.js?v=0.91.0';
-import {bindPointsReset} from './points-reset.js?v=0.91.0';
-import {leashLines,petWall} from './pets-card.js?v=0.91.0';
-import {cardFits,drift,homePeople,moving,presenceKey,saverPlace,sensing} from './wall-presence.js?v=0.91.0';
-import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.91.0';
-import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.91.0';
-import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.91.0';
+import {wallDictation} from './dictation.js?v=0.92.0-beta.1';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.0-beta.1';
+import {canMove,movingBlock} from './moving-ui.js?v=0.92.0-beta.1';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.92.0-beta.1';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.92.0-beta.1';
+import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.92.0-beta.1';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.92.0-beta.1';
+import {decorateBackground,effectiveBackground,backgroundPicker} from './wall-background.js?v=0.92.0-beta.1';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.92.0-beta.1';
+import {openWallEditor} from './wall-editor.js?v=0.92.0-beta.1';
+import {bindPointsReset} from './points-reset.js?v=0.92.0-beta.1';
+import {flatWall} from './flat-cards.js?v=0.92.0-beta.1';
+import {leashLines,petWall} from './pets-card.js?v=0.92.0-beta.1';
+import {cardFits,drift,homePeople,moving,presenceKey,saverPlace,sensing} from './wall-presence.js?v=0.92.0-beta.1';
+import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.92.0-beta.1';
+import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.92.0-beta.1';
+import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.92.0-beta.1';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -521,6 +522,7 @@ function wallWidget(p,t,id){
   card.append(tomorrowCard(p,t,{calendars:calendarIds(p),extra:wallRequest(p,state(p)),wall:true,readOnly:!!preview(p)||access.kiosk===true||access.privacy!=='off',discreet:access.privacy==='discreet',people:Array.isArray(chosen)?chosen:null,redraw:()=>redraw(p)}));
   return card;
  }
+ if(['booking','polls','board'].includes(id))return flatWall(p,t,id,{allowed:()=>!preview(p)&&!lockedKind(p,state(p))&&(typeof p.accessAllowed==='function'?p.accessAllowed('poll_vote')!==false:true),extra:()=>{state(p).lastInput=Date.now();return wallRequest(p,state(p))},redraw:()=>redraw(p)});
  if(id==='pets')return petWall(p,t,{allowed:()=>!preview(p)&&!lockedKind(p,state(p))&&(typeof p.accessAllowed==='function'?p.accessAllowed('pet_log')!==false:true),extra:()=>{state(p).lastInput=Date.now();return wallRequest(p,state(p))}});
  const chosen=activeProfile(p)?.people,people=Array.isArray(chosen)?chosen:null;
  return newCard(p,t,id,{options:options(p),people,part:partNow(p),waste:state(p).waste,api:deviceApi(p,t)})||dataWidget(p,t,id,people);

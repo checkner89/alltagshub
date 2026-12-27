@@ -1,6 +1,7 @@
-import {movingBlock,movingSources} from './moving-ui.js?v=0.91.0';
-import {holidayRegions} from './holiday-regions.js?v=0.91.0';
-import {startFirstSteps} from './first-steps.js?v=0.91.0';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.1';
+import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.1';
+import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.1';
+import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.1';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".
@@ -29,6 +30,11 @@ const MODULES=[
  ['timetable',['timetable_enabled'],'Schule & Uni','School & uni','Stundenplan, Hausaufgaben, Klassenarbeiten und Klausuren, Lernplan, Noten, Elternabende und was mitkommt','Timetable, homework, tests and exams, a study plan, grades, parent meetings and what to pack',false],
  ['homeoffice',['homeoffice_enabled'],'Homeoffice & Urlaub','Home office & time off','Wer arbeitet wann zu Hause, wer hat frei und welche Aufgaben passen dann','Who works from home and when, who has time off and which tasks fit then',false],
  ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
+ ['kitty',['kitty_enabled'],'Gemeinsame Kasse','Shared kitty','Wer hat bezahlt, wer schuldet wem wie viel, auch direkt vom Kassenbon','Who paid, who owes whom how much, straight from the receipt too',false],
+ ['booking',['booking_enabled'],'Belegen','Booking','Waschmaschine, Bad, Parkplatz oder Wohnzimmer für eine Zeit reservieren','Reserve the washing machine, bathroom, parking space or living room for a while',false],
+ ['polls',['polls_enabled'],'Abstimmungen','Polls','Gemeinsam entscheiden, am Handy und am Wanddisplay','Decide together, on the phone and on the wall display',false],
+ ['board',['board_enabled'],'Pinnwand','Board','Hausregeln, WLAN, Kontakte und Zählerstände','House rules, Wi-Fi, contacts and meter readings',false],
+ ['moves',['moves_enabled'],'Einzug & Auszug','Moving in & out','Aufgaben übergeben, Kasse klären und Kaution notieren','Hand over tasks, settle the kitty and note the deposit',false],
  ['medicine',['medicine_enabled'],'Medikamente','Medicines','Erinnerung, Vorrat und wer was wann gegeben hat','Reminders, stock and who gave what and when',false],
  ['pets',['pets_enabled'],'Haustiere','Pets','Füttern, Gassi, Läufigkeit, Gesundheit, Futtervorrat und Kosten','Feeding, walks, heat, health, food stock and costs',false],
  ['todos',['todos_enabled'],'Eigene To-do-Listen','Personal to-do lists','Für Arbeit und Privates, nur für dich sichtbar','For work and private things, only you see them',false],
@@ -40,7 +46,14 @@ const MODULES=[
  ['vehicles',['vehicles_enabled'],'Fahrzeuge & Tankbuch','Vehicles & fuel log','Tankungen, Verbrauch und Autowartung','Fuel ups, consumption and car maintenance',false],
 ];
 const REGIONS=[['BW','Baden-Württemberg'],['BY','Bayern'],['BE','Berlin'],['BB','Brandenburg'],['HB','Bremen'],['HH','Hamburg'],['HE','Hessen'],['MV','Mecklenburg-Vorpommern'],['NI','Niedersachsen'],['NW','Nordrhein-Westfalen'],['RP','Rheinland-Pfalz'],['SL','Saarland'],['SN','Sachsen'],['ST','Sachsen-Anhalt'],['SH','Schleswig-Holstein'],['TH','Thüringen']];
-const STEPS=5;
+const STEPS=6;
+// How the household lives. Choosing sets the areas of the next step, everything can be changed there.
+export const HOUSEHOLDS=[
+ ['family','Familie','Family','Mit Kindern, Kalender und Aufgaben für alle','With children, a calendar and tasks for everyone','M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 20v-3a5 5 0 0 1 10 0v3M13.500 13.200A5 5 0 0 1 21 17v3'],
+ ['couple','Paar','Couple','Zu zweit, mit gemeinsamer Kasse','The two of you, with a shared kitty','M12 20 4.500 12.500a4.500 4.500 0 0 1 6.400-6.400L12 7.200l1.100-1.100a4.500 4.500 0 0 1 6.400 6.400z'],
+ ['flat','WG','Shared flat','Kasse, Belegen, Abstimmen und Pinnwand, ohne Kinderbereiche','Kitty, booking, polls and board, without areas for children','M4 21V9l8-6 8 6v12M4 21h16M9 21v-6h6v6M9 11h.1M15 11h.1']
+];
+const FOR_CHILDREN=['family','timetable','fun'];
 
 function el(p,tag,text,cls){const n=p.ownerDocument?.createElement?p.ownerDocument.createElement(tag):document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
 function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler()});return b}
@@ -57,7 +70,7 @@ export function setupState(p){
  const taken=new Set((d.tasks||[]).map(t=>norm(t.name)));
  const tasks={};for(const s of STARTERS)tasks[s[0]]=!taken.has(norm(s[1]))&&!taken.has(norm(s[2]))&&s[8]&&!(d.tasks||[]).length;
  const calendars=Object.keys(states).filter(id=>/^calendar\.[a-z0-9_]+$/.test(id)).sort();
- p.setupState={step:0,people,modules,tasks,region:prefs.holiday_region||'',calendars,selected:[...(p.dashboardLayout?.calendars?.ids||[])].filter(x=>calendars.includes(x)).slice(0,5),owners:{},extra:'',busy:false,error:''};
+ p.setupState={step:0,household:prefs.household_type||'',fresh:!existing.length&&!d.tasks?.length,people,modules,tasks,region:prefs.holiday_region||'',calendars,selected:[...(p.dashboardLayout?.calendars?.ids||[])].filter(x=>calendars.includes(x)).slice(0,5),owners:{},extra:'',busy:false,error:''};
  return p.setupState;
 }
 
@@ -82,7 +95,7 @@ function leave(p){try{globalThis.localStorage.setItem(laterKey(p),'1')}catch{}p.
 function deferred(p){try{return globalThis.localStorage.getItem(laterKey(p))==='1'}catch{return false}}
 function resumeCard(p,t){
  const main=p.shadowRoot.querySelector('main');if(!main||main.querySelector('.setup-resume'))return;
- const card=el(p,'section',null,'setup-resume');const text=el(p,'div');text.append(el(p,'strong',t('Haushalt fertig einrichten','Finish setting up your household')),el(p,'small',t('Personen, Funktionen, erste Aufgaben und Kalender in vier Schritten.','People, features, first tasks and calendars in four steps.')));
+ const card=el(p,'section',null,'setup-resume');const text=el(p,'div');text.append(el(p,'strong',t('Haushalt fertig einrichten','Finish setting up your household')),el(p,'small',t('Personen, Funktionen, erste Aufgaben und Kalender in fünf Schritten.','People, features, first tasks and calendars in five steps.')));
  card.append(text,button(p,t('Weiter','Continue'),()=>{p.setupState=null;p.tab='setup';p.render()},'active'));
  const intro=main.querySelector('.pageintro');if(intro)intro.after(card);else main.prepend(card);
  const style=el(p,'style');style.textContent=SETUP_CSS;main.append(style);
@@ -96,7 +109,7 @@ function toggleRow(p,{title,subtitle,checked,onChange,disabled=false}){
 function stepWelcome(p,t,s,box){
  box.append(header(p,t,s,t('Willkommen bei Alltagshub','Welcome to Alltagshub')));
  box.append(el(p,'p',t('In zwei Minuten steht euer Haushaltsplan: wer hier wohnt, was ihr nutzen wollt, die ersten Aufgaben und eure Kalender.','Your household plan is ready in two minutes: who lives here, what you want to use, the first tasks and your calendars.'),'setup-lead'));
- const plan=el(p,'ol',null,'setup-plan');for(const line of [t('Wer wohnt bei euch?','Who lives with you?'),t('Was wollt ihr nutzen?','What do you want to use?'),t('Womit fangt ihr an?','What do you start with?'),t('Kalender & Ferien','Calendars & holidays')])plan.append(el(p,'li',line));box.append(plan);
+ const plan=el(p,'ol',null,'setup-plan');for(const line of [t('Wie wohnt ihr?','How do you live?'),t('Wer wohnt bei euch?','Who lives with you?'),t('Was wollt ihr nutzen?','What do you want to use?'),t('Womit fangt ihr an?','What do you start with?'),t('Kalender & Ferien','Calendars & holidays')])plan.append(el(p,'li',line));box.append(plan);
  const choices=el(p,'div',null,'setup-actions');
  choices.append(button(p,t('Einrichten','Set up'),()=>{s.step=1;p.render()},'active setup-next'));
  // Only offered when another household app has left something to bring over.
@@ -111,6 +124,16 @@ function stepMoving(p,t,s,box){
  box.append(movingBlock(p,t,{heading:false,done:()=>{p.setupState=null;const next=setupState(p);next.moving=next.moved=true}}));
  const foot=el(p,'div',null,'setup-foot');foot.append(button(p,s.moved?t('Weiter','Next'):t('Zurück','Back'),()=>{s.moving=false;if(s.moved)s.step=1;p.render()},s.moved?'active setup-next':'setup-back'));box.append(foot);
 }
+/** A new household gets exactly the areas that fit. One that is in use only gets more, nothing is switched off. */
+export function chooseHousehold(s,id){
+ s.household=id;const more=HOUSEHOLD_AREAS[id];
+ if(s.fresh)for(const [key,,,,,,def] of MODULES)s.modules[key]=(def||more.includes(key))&&!(id!=='family'&&FOR_CHILDREN.includes(key));else for(const key of more)s.modules[key]=true;
+}
+function stepHousehold(p,t,s,box){
+ box.append(header(p,t,s,t('Wie wohnt ihr?','How do you live?')),el(p,'p',t('Danach schlagen wir dir passende Bereiche vor. Ändern kannst du alles, jetzt und später.','We then suggest the areas that fit. You can change everything, now and later.'),'setup-lead'));
+ const list=el(p,'div',null,'setup-homes');for(const [id,de,en,sde,sen,path] of HOUSEHOLDS){const b=button(p,'',()=>{chooseHousehold(s,id);s.step=2;p.render()},'setup-home'),icon=el(p,'span'),copy=el(p,'span');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';copy.append(el(p,'strong',t(de,en)),el(p,'small',t(sde,sen)));b.append(icon,copy);b.dataset.household=id;b.setAttribute('aria-pressed',String(s.household===id));list.append(b)}
+ const nav=footer(p,t,s,{next:()=>{s.step=2;p.render()}});box.append(list,nav);
+}
 function stepPeople(p,t,s,box){
  box.append(header(p,t,s,t('Wer wohnt bei euch?','Who lives with you?')));
  const list=el(p,'div',null,'setup-list');
@@ -121,14 +144,14 @@ function stepPeople(p,t,s,box){
  add.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const name=s.extra.trim();if(!name||s.people.length>=12||s.people.some(x=>norm(x.name)===norm(name)))return;s.people.push({key:'n:'+uid(),name,entity:'',on:true});s.extra='';p.render();p.shadowRoot.querySelector('.setup-add input')?.focus()});
  add.append(input,plus);box.append(add);
  const count=s.people.filter(x=>x.on).length;
- box.append(footer(p,t,s,{next:()=>{s.step=2;p.render()},disabled:!count}));
+ box.append(footer(p,t,s,{next:()=>{s.step=3;p.render()},disabled:!count}));
 }
 function stepModules(p,t,s,box){
  box.append(header(p,t,s,t('Was wollt ihr nutzen?','What do you want to use?')));
  box.append(el(p,'p',t('Aufgaben und Kalender sind immer dabei. Wähle nur, was ihr wirklich braucht. Danach zeigen wir dir zu jedem Bereich die wichtigsten Schritte.','Tasks and calendar are always included. Choose only what you really need. Afterwards we show you the most important steps for each area.'),'setup-lead'));
  const list=el(p,'div',null,'setup-list');
  for(const [key,,de,en,sde,sen] of MODULES)list.append(toggleRow(p,{title:t(de,en),subtitle:t(sde,sen),checked:s.modules[key],onChange:v=>{s.modules[key]=v}}));
- box.append(list,footer(p,t,s,{next:()=>{s.step=3;p.render()}}));
+ box.append(list,footer(p,t,s,{next:()=>{s.step=4;p.render()}}));
 }
 function frequency(t,every,count){
  if(every===1&&count===7)return t('täglich','daily');
@@ -151,7 +174,7 @@ function stepTasks(p,t,s,box){
  const chosen=STARTERS.filter(x=>s.tasks[x[0]]);
  const minutes=chosen.reduce((a,[, , , , ,every,count,m])=>a+m*count/every,0),people=Math.max(1,s.people.filter(x=>x.on).length);
  if(chosen.length)box.append(el(p,'p',chosen.length+' '+t(chosen.length===1?'Aufgabe':'Aufgaben',chosen.length===1?'task':'tasks')+' · '+t('etwa ','about ')+Math.round(minutes/people)+' '+t('Min. pro Person und Woche','min per person and week'),'setup-summary'));
- box.append(footer(p,t,s,{next:()=>{s.step=4;p.render()}}));
+ box.append(footer(p,t,s,{next:()=>{s.step=5;p.render()}}));
 }
 function stepCalendar(p,t,s,box){
  box.append(header(p,t,s,t('Kalender & Ferien','Calendars & holidays')));
@@ -164,7 +187,7 @@ function stepCalendar(p,t,s,box){
   box.append(list);
   const people=s.people.filter(x=>x.on);
   if(people.length){
-   box.append(el(p,'h3',t('Wem gehört welcher Kalender?','Whose calendar is whose?'),'setup-subhead'),el(p,'p',t('Optional. Der Kalender erscheint dann unter dem Namen der Person im Familienkalender.','Optional. The calendar then appears under the person’s name in the family calendar.'),'setup-lead'));
+   box.append(el(p,'h3',t('Wem gehört welcher Kalender?','Whose calendar is whose?'),'setup-subhead'),el(p,'p',t('Optional. Der Kalender erscheint dann unter dem Namen der Person.','Optional. The calendar then appears under the person’s name.'),'setup-lead'));
    const owners=el(p,'div',null,'setup-owners');
    for(const person of people){
     const field=el(p,'label',null,'setup-field'),pick=el(p,'select');field.append(Object.assign(el(p,'span',person.name),{translate:false}),pick);
@@ -192,7 +215,7 @@ export function setupPayload(p,s,t){
   const name=t(de,en);if(!s.tasks[key]||taken.has(norm(de))||taken.has(norm(en))||tasks.length>=100)continue;
   tasks.push({id:uid(),name,description:t(dde,den),priority:'normal',project:'',checklist:[],room_id:'',planned:true,days:[0,1,2,3,4,5,6],count,minutes,fixed:'',mode:'weekly',every,monthday:1,anchor:p.data.week});
  }
- const preferences={...draft.preferences,guide_done:true};
+ const preferences={...draft.preferences,guide_done:true,...(s.household?{household_type:s.household}:{})};
  for(const [key,prefKeys] of MODULES)for(const k of prefKeys)preferences[k]=!!s.modules[key];
  if(!preferences.challenges_enabled)preferences.rewards_enabled=false;
  preferences.holiday_region=s.region||'';preferences.holiday_school=!!s.region;preferences.holiday_public=!!s.region;
@@ -228,7 +251,7 @@ function renderSetup(p,t){
  const s=setupState(p);
  const box=el(p,'section',null,'setup-assistant');box.setAttribute('aria-live','polite');
  if(s.moving)stepMoving(p,t,s,box);
- else [stepWelcome,stepPeople,stepModules,stepTasks,stepCalendar][Math.max(0,Math.min(STEPS-1,s.step))](p,t,s,box);
+ else [stepWelcome,stepHousehold,stepPeople,stepModules,stepTasks,stepCalendar][Math.max(0,Math.min(STEPS-1,s.step))](p,t,s,box);
  main.replaceChildren(box);
  const style=el(p,'style');style.textContent=SETUP_CSS;main.append(style);
 }
@@ -247,6 +270,15 @@ const SETUP_CSS=`
 :host main .setup-head h2{font-size:26px;line-height:1.2;margin:14px 0 0}
 :host main .setup-lead{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
 :host main .setup-actions{display:grid;gap:10px}
+:host main .setup-homes{display:grid;gap:10px}
+:host main .setup-home:not(#x#y){display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:var(--surface);text-align:start;white-space:normal}
+:host main .setup-home[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft)}
+:host main .setup-home>span:first-child{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--accent-soft);color:var(--accent)}
+:host main .setup-home[aria-pressed=true]>span:first-child{background:var(--surface)}
+:host main .setup-home svg{width:24px;height:24px}
+:host main .setup-home>span:last-child{display:grid;gap:2px;min-width:0}
+:host main .setup-home strong{font-size:17px;font-weight:700}
+:host main .setup-home small{font-size:13px;line-height:1.4;font-weight:400;color:var(--muted)}
 :host main .setup-plan{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:plan}
 :host main .setup-plan li{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;counter-increment:plan}
 :host main .setup-plan li::before{content:counter(plan);display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:14px}

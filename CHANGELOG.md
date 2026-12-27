@@ -2,6 +2,33 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.1
+
+Alltagshub now fits shared flats and couples, not just families. Split what you spend, book the washing machine, vote on things and keep house rules in one place. All of it is optional.
+
+### New
+
+- **Setup:** Choose how you live: family, couple or shared flat. The areas that fit are suggested, and a shared flat reads without family words. You can change it later under Settings, Modules.
+- **Kitty:** See in one line who owes whom. Add an expense with a few taps, split it your way, and let rent or power enter themselves. As few payments as possible settle everything.
+- **Receipts:** One switch puts the purchase into the kitty. Mark single items that are only for one person.
+- **Pantry and shopping list:** Say who something belongs to. Own food does not count for recipes and warnings, and "just for me" items stay out of the shared bill.
+- **Booking:** Washing machine, bathroom, parking space or living room. See what is free, book now with one tap or choose a time, every week if you like. Every place has its own calendar in Home Assistant.
+- **Polls:** Ask a question and everybody votes, on the phone or on the wall display. With an end, several answers or in secret if you want.
+- **Board:** House rules, contacts, Wi-Fi with a QR code, and meter readings with your use per day.
+- **Moving in & out:** One flow for tasks, kitty, own supplies, deposit and access.
+- **Wall display:** New cards for booking, polls and the board.
+- **Start page:** Widgets for kitty, booking, polls and the board.
+
+### Improved
+
+- **Who may do what:** The app and the guide say openly what administrators of Home Assistant see and change.
+
+### Under the hood
+
+- **Languages:** All new texts are available in all nine languages.
+- **Tests:** New tests for the rules of the kitty, bookings, polls, board and moves, and for all new pages in German and English.
+- **Going back:** Version 0.91.0 still starts with the data of this version. The new areas are simply missing there.
+
 ## 0.91.0
 
 Alltagshub gets a new, calmer look, a page for school and university, days at home that count when tasks are shared out, and a wall display you set up in a few steps. It opens faster and keeps your calendar, Tandoor and Grocy up to date.

@@ -127,7 +127,7 @@ test('every German and English pair in the interface is known in the other langu
  const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url),known=compile(fr),draft=/^(Create a|Suggest (a|five|three|shopping)) /,fixed=new Set(['ArrowUp']),missing=[];
  for(const file of readdirSync(root).filter(f=>f.endsWith('.js')&&!/^(i18n|guided-tour|star-hint|server-messages|grocery-catalog|seasonal-greetings)/.test(f))){
   for(const [,de,raw] of readFileSync(new URL(file,root),'utf8').replace(/const (?:FAMILY_REWARD_EXAMPLES|STARTERS|TEMPLATES)=[^;]*?\]\)?;/g,'').matchAll(/'((?:[^'\\\n]|\\.){3,})',(?= ?'((?:[^'\\\n]|\\.){3,})'\s*[\],)])/g)){
-   const en=raw.replace(/\\'/g,"'").trim();if(!/^[A-ZÄÖÜ+]/.test(de)||!/^[A-Z+]/.test(en)||!/[a-z]{3}/.test(en)||/[äöüß<>{}=]|(?<!\p{L})(und|der|die|das|dem|den|oder|mit|für|nach|ist|auf|nur|dich|legt|alle|Welche|Kurze|Nur|Wer)(?!\p{L})/u.test(en)||de===raw||draft.test(en)||fixed.has(en)||/\.b\+$/.test(en))continue;
+   const en=raw.replace(/\\'/g,"'").trim();if(!/^[A-ZÄÖÜ+]/.test(de)||!/^[A-Z+]/.test(en)||!/[a-z]{3}/.test(en)||/[äöüß<>{}=]|(?<!\p{L})(und|der|die|das|dem|den|oder|mit|für|nach|ist|auf|nur|dich|legt|alle|Welche|Kurze|Nur|Wer|Zum|wem)(?!\p{L})/u.test(en)||de===raw||draft.test(en)||fixed.has(en)||/\.b\+$/.test(en))continue;
    if(known.translate(en)===null&&known.translate(en+' 5')===null)missing.push(file+': '+en);
   }
   // Calls inside a longer markup text can escape the search above, so tr('..','..') and t('..','..') are looked up once more.

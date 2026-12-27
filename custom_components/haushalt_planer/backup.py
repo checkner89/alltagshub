@@ -23,7 +23,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('progress_preferences','year_tally','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','year_tally','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables','kitty','bookings','polls','board','moves'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -205,7 +205,7 @@ def validated(data,scope,current,today):
         for rid,x in identified(data['pantry_history'],1000):
             check(x['unit'] in UNITS); day(x['date'])
             out['pantry_history'].append({'id':rid,'stock_id':txt(x['stock_id'],100,True),'date':x['date'],'before':amount(x['before']),'after':amount(x['after']),'unit':x['unit'],**({'kind':x['kind']} if x.get('kind') in ('consume','discard','add','edit','delete','move','count') else {}),
-                **{k:txt(x[k],120) for k in ('name','location','origin','destination') if k in x}})
+                **{k:txt(x[k],120) for k in ('name','location','origin','destination','owner') if k in x}})
     if 'shopping_budget' in data:
         b=data['shopping_budget']; check(isinstance(b,dict)); out['shopping_budget']={'monthly_cents':integer(b.get('monthly_cents',0),0,100000000)}
     if 'shopping_spend' in data:
@@ -324,6 +324,11 @@ def validated(data,scope,current,today):
     if 'timetables' in data:
         from .timetable import restore as restore_timetables
         out['timetables']=restore_timetables(data['timetables'])
+    if any(k in data for k in ('kitty','bookings','polls','board','moves')):
+        from . import kitty,living,moves
+        known={x['id'] for x in out.get('people',[])}
+        for key,build in (('kitty',lambda x:kitty.restore(x,known)),('bookings',living.restore_bookings),('polls',living.restore_polls),('board',living.restore_board),('moves',moves.restore)):
+            if key in data: check(isinstance(data[key],list if key=='polls' else dict)); out[key]=build(data[key])
     if scope=='all':
         # Restoring a backup must not opt another installation into HA history.
         out['settings']['progress_ha']=False

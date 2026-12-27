@@ -27,7 +27,7 @@ def consumption_preview(data,rid,servings,base_override=0,today=None):
         row['needed']+=quantity*scale
     stocks=defaultdict(list);stock_units=defaultdict(set)
     for row in data.get('pantry',[]):
-        if Decimal(str(row['quantity']))<=0 or (row.get('expiry') and row['expiry']<day): continue
+        if row.get('owner') or Decimal(str(row['quantity']))<=0 or (row.get('expiry') and row['expiry']<day): continue
         name=ingredient_key(resolve(row['name']))
         unit=UNITS.get(row['unit'])
         stock_units[name].add(unit[0] if unit else row['unit'])

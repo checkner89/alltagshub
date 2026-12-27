@@ -2,6 +2,33 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.1
+
+Alltagshub passt jetzt auch zu WGs und Paaren, nicht nur zu Familien. Teilt eure Ausgaben, belegt die Waschmaschine, stimmt ab und haltet Hausregeln an einem Ort fest. Alles ist freiwillig.
+
+### Neu
+
+- **Einrichtung:** Wählt, wie ihr wohnt: Familie, Paar oder WG. Passende Bereiche werden vorgeschlagen, und in einer WG kommen keine Familienwörter vor. Später änderst du das unter Einstellungen, Module.
+- **Kasse:** In einer Zeile steht, wer wem wie viel schuldet. Ausgaben trägst du mit wenigen Tippern ein und teilst sie, wie ihr mögt. Miete oder Strom tragen sich von allein ein. So wenige Zahlungen wie möglich gleichen alles aus.
+- **Kassenbon:** Ein Schalter bringt den Einkauf in die Kasse. Einzelne Artikel markierst du als nur für eine Person.
+- **Vorräte und Einkaufsliste:** Sag dazu, wem etwas gehört. Eigene Lebensmittel zählen bei Rezepten und Warnungen nicht mit, und was nur für dich ist, zahlst du allein.
+- **Belegen:** Waschmaschine, Bad, Parkplatz oder Wohnzimmer. Du siehst, was frei ist, belegst mit einem Tipp sofort oder wählst eine Zeit, auf Wunsch jede Woche. Alles, was ihr anlegt, bekommt einen eigenen Kalender in Home Assistant.
+- **Abstimmen:** Stellt eine Frage, und alle stimmen ab, am Handy oder am Wanddisplay. Auf Wunsch mit Ende, mehreren Antworten oder geheim.
+- **Pinnwand:** Hausregeln, Kontakte, WLAN mit QR-Code und Zählerstände mit eurem Verbrauch pro Tag.
+- **Einzug & Auszug:** Aufgaben, Kasse, eigene Vorräte, Kaution und Zugang in einem Ablauf.
+- **Wanddisplay:** Neue Karten für Belegen, Abstimmungen und die Pinnwand.
+- **Startseite:** Widgets für Kasse, Belegen, Abstimmungen und die Pinnwand.
+
+### Verbessert
+
+- **Wer darf was:** App und Anleitung sagen offen, was Admins von Home Assistant sehen und ändern.
+
+### Technisches
+
+- **Sprachen:** Alle neuen Texte gibt es in allen neun Sprachen.
+- **Tests:** Neue Tests für die Regeln von Kasse, Belegen, Abstimmungen, Pinnwand und Umzug sowie für alle neuen Seiten auf Deutsch und Englisch.
+- **Zurückgehen:** Version 0.91.0 startet weiterhin mit den Daten dieser Version. Die neuen Bereiche fehlen dort einfach.
+
 ## 0.91.0
 
 Alltagshub bekommt ein neues, ruhigeres Design, eine Seite für Schule und Uni, Homeoffice-Tage, die beim Verteilen der Aufgaben zählen, und ein Wanddisplay, das in wenigen Schritten steht. Es öffnet schneller und hält euren Kalender, Tandoor und Grocy aktuell.

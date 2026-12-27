@@ -39,7 +39,7 @@ def missing_items(data,day):
 
 def expiring(data,today,day):
     if not preferences(data)['pantry_enabled']: return []
-    rows=[x for x in data.get('pantry',[]) if x.get('expiry') and today.isoformat()<=x['expiry']<=(day+timedelta(days=1)).isoformat() and x['quantity']>0]
+    rows=[x for x in data.get('pantry',[]) if x.get('expiry') and today.isoformat()<=x['expiry']<=(day+timedelta(days=1)).isoformat() and x['quantity']>0 and not x.get('owner')]
     return [{'name':x['name'],'expiry':x['expiry']} for x in sorted(rows,key=lambda x:(x['expiry'],x['name']))]
 
 def used_names(data,recipe_id):

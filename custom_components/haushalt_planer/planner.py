@@ -2,6 +2,7 @@ from datetime import date,datetime,timedelta
 from calendar import monthrange
 from copy import deepcopy
 from uuid import uuid4
+from .kitty import run_due
 from .currency import clean_currency,clean_units
 from .availability import clean_calendar, clock_minutes, find_slot
 from .holidays import REGIONS
@@ -37,13 +38,15 @@ WALL_WIDGETS_090=('calendar','meals','shopping','weather','tomorrow','progress',
 WALL_EXTRA_SWITCHES=tuple('wall_'+k for k in WALL_WIDGETS_090[4:])
 # Cards that came with 0.91. 0.90 refuses a layout that names them, so pack_wall keeps them apart.
 WALL_WIDGETS_091=('timetable','waste','countdown','note','devices')
-WALL_WIDGETS=(*WALL_WIDGETS_090,*WALL_WIDGETS_091)
-WALL_NEW_SWITCHES=tuple('wall_'+k for k in WALL_WIDGETS_091)
+# The same for the cards that came with 0.92, see set_apart.
+WALL_WIDGETS_092=('booking','polls','board')
+WALL_WIDGETS=(*WALL_WIDGETS_090,*WALL_WIDGETS_091,*WALL_WIDGETS_092)
+WALL_NEW_SWITCHES=tuple('wall_'+k for k in (*WALL_WIDGETS_091,*WALL_WIDGETS_092))
 WALL_SWITCHES=('wall_season','wall_clock','wall_date','wall_tasks','wall_empty_people','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast',*WALL_EXTRA_SWITCHES,*WALL_NEW_SWITCHES)
 
 def preferences(data):
-    settings=unpack_wall(data.get('settings',{}))
-    return {'currency':'','units':'','seasonal_greetings':True,'facts_enabled':True,'recall_recipient':'','receipt_ai':False,'recalls_enabled':False,'recall_region':'','warning_entities':[],'forecast_entity':'','progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'meal_breakfast':False,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'pets_enabled':False,'timetable_enabled':False,'homeoffice_enabled':any(x.get('homeoffice') or x.get('homeoffice_mode')=='weekly' or x.get('homeoffice_weeks') for x in data.get('people',[])),'medicine_enabled':False,'cycle_enabled':False,'todos_enabled':False,'messages_enabled':False,'connected_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,**{k:False for k in (*WALL_EXTRA_SWITCHES,*WALL_NEW_SWITCHES)},'wall_options':{},'wall_layout':{},'wall_background':{},'wall_profile_switch':True,'wall_calendar_view':{},'reward_events':False,'celebrations':dict(CELEBRATION_DEFAULTS),'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in settings.items() if k in ('currency','units','seasonal_greetings','facts_enabled','reward_events','celebrations','recall_recipient','receipt_ai','recalls_enabled','recall_region','warning_entities','forecast_entity','progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','meal_breakfast','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','pets_enabled','timetable_enabled','homeoffice_enabled','medicine_enabled','cycle_enabled','todos_enabled','messages_enabled','connected_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_layout','wall_background','wall_profile_switch','wall_calendar_view',*WALL_EXTRA_SWITCHES,*WALL_NEW_SWITCHES,'wall_options','wall_profiles','wall_experience','wall_accessibility')}}
+    settings=bring_back(unpack_wall(data.get('settings',{})))
+    return {'currency':'','units':'','seasonal_greetings':True,'facts_enabled':True,'recall_recipient':'','receipt_ai':False,'recalls_enabled':False,'recall_region':'','warning_entities':[],'forecast_entity':'','progress_mode':'motivation','progress_ha':False,'progress_missions':True,'progress_badges':True,'progress_seasons':True,'season_ids':list(SEASON_IDS),'progress_compare':True,'level_step':100,'level_growth':0,'xp_weighted':True,'xp_fixed':1,'xp_pool':False,'xp_priority':False,'xp_substitute':False,'xp_difficulty':False,'xp_responsibility':False,'streak_enabled':True,'streak_target':1,'streak_frequency':'weekly','weekly_bonus':0,'series_bonus':0,'series_bonus_every':7,'level_titles':[list(t) for t in LEVEL_TITLES],'planned_time':True,'actual_time':True,'guide_done':False,'vacation_mode':False,'vacations':[],'shopping_enabled':True,'pantry_enabled':True,'recipes_enabled':True,'meals_enabled':True,'meal_breakfast':False,'maintenance_enabled':True,'challenges_enabled':False,'projects_enabled':True,'vehicles_enabled':False,'pets_enabled':False,'timetable_enabled':False,'household_type':'','kitty_enabled':False,'booking_enabled':False,'polls_enabled':False,'board_enabled':False,'moves_enabled':False,'homeoffice_enabled':any(x.get('homeoffice') or x.get('homeoffice_mode')=='weekly' or x.get('homeoffice_weeks') for x in data.get('people',[])),'medicine_enabled':False,'cycle_enabled':False,'todos_enabled':False,'messages_enabled':False,'connected_enabled':False,'rewards_enabled':False,'family_enabled':False,'finance_enabled':False,'ai_enabled':False,'ai_text_entity':'','ai_image_entity':'','holiday_region':'','holiday_school':False,'holiday_public':False,'ha_lists':True,'wall_idle':5,'wall_photos':'','wall_night':True,'wall_tasks':True,'wall_calendar':True,'wall_meals':True,'wall_shopping':True,'wall_weather':False,'wall_forecast':True,'wall_weather_entity':'','wall_clock':True,'wall_date':True,'wall_season':False,'wall_empty_people':False,**{k:False for k in (*WALL_EXTRA_SWITCHES,*WALL_NEW_SWITCHES)},'wall_options':{},'wall_layout':{},'wall_background':{},'wall_profile_switch':True,'wall_calendar_view':{},'reward_events':False,'celebrations':dict(CELEBRATION_DEFAULTS),'wall_profiles':[],'wall_experience':clean_wall_experience({}),'wall_accessibility':clean_wall_accessibility({}),**{k:v for k,v in settings.items() if k in ('currency','units','seasonal_greetings','facts_enabled','reward_events','celebrations','recall_recipient','receipt_ai','recalls_enabled','recall_region','warning_entities','forecast_entity','progress_mode','progress_ha','progress_missions','progress_badges','progress_seasons','season_ids','progress_compare','level_step','level_growth','xp_weighted','xp_fixed','xp_pool','xp_priority','xp_substitute','xp_difficulty','xp_responsibility','streak_enabled','streak_target','streak_frequency','weekly_bonus','series_bonus','series_bonus_every','level_titles','planned_time','actual_time','guide_done','vacation_mode','vacations','shopping_enabled','pantry_enabled','recipes_enabled','meals_enabled','meal_breakfast','maintenance_enabled','challenges_enabled','projects_enabled','vehicles_enabled','pets_enabled','timetable_enabled','kitty_enabled','booking_enabled','polls_enabled','board_enabled','moves_enabled','household_type','homeoffice_enabled','medicine_enabled','cycle_enabled','todos_enabled','messages_enabled','connected_enabled','rewards_enabled','family_enabled','finance_enabled','ai_enabled','ai_text_entity','ai_image_entity','holiday_region','holiday_school','holiday_public','ha_lists','wall_idle','wall_photos','wall_night','wall_tasks','wall_calendar','wall_meals','wall_shopping','wall_weather','wall_forecast','wall_weather_entity','wall_clock','wall_date','wall_season','wall_empty_people','wall_layout','wall_background','wall_profile_switch','wall_calendar_view',*WALL_EXTRA_SWITCHES,*WALL_NEW_SWITCHES,'wall_options','wall_profiles','wall_experience','wall_accessibility')}}
 
 WALL_IDLE=(0,1,2,5,10,30)
 def clean_avatar(value):
@@ -149,6 +152,31 @@ def clean_wall_calendar(value):
         if not isinstance(rows,dict) or len(rows)>20 or any(not isinstance(k,str) or not re.fullmatch(r'calendar\.[a-z0-9_]{1,150}',k) or not isinstance(v,str) or len(v)>100 for k,v in rows.items()): raise ValueError('Ungültige Kalenderauswahl.')
         out['calendars']=dict(rows)
     return out
+
+def without_092(value):
+    """The same settings as 0.91 would know them."""
+    if isinstance(value,dict): return {k:without_092(v) for k,v in value.items() if k not in WALL_WIDGETS_092 and k not in ('wall_'+x for x in WALL_WIDGETS_092)}
+    return [without_092(x) for x in value if not (isinstance(x,str) and x in WALL_WIDGETS_092)] if isinstance(value,list) else value
+def set_apart(prefs):
+    """0.91 refuses a display that names the cards of 0.92. It gets a version it knows, the full one waits next to it."""
+    out=dict(prefs); full={}
+    for key in ('wall_layout','wall_options'):
+        known=without_092(prefs[key])
+        if known!=prefs[key]: full[key]=prefs[key]; out[key]=known
+    known=without_092(prefs['wall_profiles']); rows={p['id']:p for p,q in zip(prefs['wall_profiles'],known) if p!=q}
+    if rows: full['wall_profiles']=rows; out['wall_profiles']=known
+    return {**out,'wall_new':full}
+def bring_back(settings):
+    """The full version again, as long as nobody changed the display with 0.91 in between."""
+    full=settings.get('wall_new')
+    if not isinstance(full,dict) or not full: return settings
+    try:
+        out=dict(settings)
+        for key in ('wall_layout','wall_options'):
+            if key in full and without_092(full[key])==settings.get(key,{}): out[key]=deepcopy(full[key])
+        if full.get('wall_profiles'): out['wall_profiles']=[deepcopy(full['wall_profiles'][p['id']]) if without_092(full['wall_profiles'].get(p['id']))==p else p for p in settings.get('wall_profiles',[])]
+        return out
+    except (TypeError,KeyError,AttributeError): return settings
 
 def pack_wall(prefs):
     """Store what 0.90 would refuse in a place of its own, so that going back to 0.90 keeps every display."""
@@ -314,6 +342,8 @@ def clean_preferences(value):
     for k,v in result.items():
         if k=='progress_mode':
             if v not in ('minimal','motivation','family'): raise ValueError('Ungültiger Modus.')
+        elif k=='household_type':
+            if v not in ('','family','couple','flat'): raise ValueError('Ungültige Einstellungen.')
         elif k=='currency': result[k]=clean_currency(v)
         elif k=='units': result[k]=clean_units(v)
         elif k=='season_ids':
@@ -376,7 +406,7 @@ def clean_preferences(value):
             if v and not re.fullmatch(r'media-source://[^\s]{1,300}',v): raise ValueError('Ungültiger Fotoordner.')
         elif type(v) is not bool: raise ValueError('Ungültige Einstellungen.')
     if not result['holiday_region']: result['holiday_school']=result['holiday_public']=False
-    return pack_wall(result)
+    return pack_wall(set_apart(result))
 
 def clean_device(value):
     if not isinstance(value,dict): raise ValueError('Ungültige Geräteverknüpfung.')
@@ -561,7 +591,7 @@ def quiet_at(cfg,clock):
     start,end=cfg['quiet_start'],cfg['quiet_end']
     return start<=clock<end if start<end else clock>=start or clock<end
 
-def reminder_summary(data, cfg, today, own, lang, clock='23:59'):
+def reminder_summary(data, cfg, today, own, lang, clock='23:59', person=''):
     stamp=today.isoformat(); p=preferences(data)
     lines=[]
     def group(title,items):
@@ -574,10 +604,10 @@ def reminder_summary(data, cfg, today, own, lang, clock='23:59'):
     if cfg['maintenance'] and p['maintenance_enabled']:
         group(tx(lang,'Fällige Wartungen','Due maintenance'),[r['name'] for r in data.get('maintenance',[]) if not r['archived'] and not r['completed'] and r['due']<=stamp])
     if p['pantry_enabled']:
-        if cfg['low_stock']: group(tx(lang,'Niedrige Vorräte','Low stock'),[x['name'] for x in data.get('pantry',[]) if x['quantity']<x['minimum']])
+        if cfg['low_stock']: group(tx(lang,'Niedrige Vorräte','Low stock'),[x['name'] for x in data.get('pantry',[]) if x['quantity']<x['minimum'] and x.get('owner','') in ('',person)])
         if cfg['expiry']:
             cutoff=(today+timedelta(days=3)).isoformat()
-            group(tx(lang,'MHD prüfen (bis +3 Tage)','Check best-before (within 3 days)'),[x['name']+' · '+x['expiry'] for x in data.get('pantry',[]) if x['quantity']>0 and x.get('expiry') and x['expiry']<=cutoff])
+            group(tx(lang,'MHD prüfen (bis +3 Tage)','Check best-before (within 3 days)'),[x['name']+' · '+x['expiry'] for x in data.get('pantry',[]) if x['quantity']>0 and x.get('expiry') and x['expiry']<=cutoff and x.get('owner','') in ('',person)])
     # New cross-module rules are explicit opt-ins. Push only aggregate counts, never titles or notes.
     def count_line(title,count):
         if count: lines.append(title+': '+str(count))
@@ -665,7 +695,7 @@ def reminder_jobs(data,today,clock,language='de',presence=None):
         extra=any(cfg[k] for k in ('maintenance','low_stock','expiry','digest','manual_reminders','warranty','meal_gap','unassigned','shopping_pending')) or (cfg['gamification'] and preferences(data)['challenges_enabled'])
         if extra and clock==cfg['time']:
             key=person['id']+':daily'
-            message='\n'.join(filter(None,[full_week(data,today,person['id'],lang),reminder_summary(data,cfg,today,own,lang,clock)]))
+            message='\n'.join(filter(None,[full_week(data,today,person['id'],lang),reminder_summary(data,cfg,today,own,lang,clock,person['id'])]))
             if cfg['gamification'] and preferences(data)['challenges_enabled'] and preferences(data)['progress_mode']!='minimal':
                 from .challenges import challenge_summary
                 progress=challenge_summary(data,today,person['id'])
@@ -1870,7 +1900,7 @@ def ensure_once(data,today):
 
 def ensure(data,today):
     week=monday(today); key=week.isoformat()
-    changed=False
+    changed=run_due(data,today) if data.get('settings',{}).get('kitty_enabled') is True and data.get('kitty') else False
     if key not in data['weeks']:
         data['weeks'][key]=generate(data,week,start=today); changed=True
     changed=ensure_once(data,today) or changed

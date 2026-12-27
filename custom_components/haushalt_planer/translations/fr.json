@@ -129,6 +129,9 @@
       },
       "stundenplan": {
         "name": "{plan} : emploi du temps"
+      },
+      "belegung": {
+        "name": "{plan} : réservations"
       }
     },
     "button": {

@@ -18,6 +18,7 @@ def suggest_recipes(data, servings, limit=8):
     stock = defaultdict(Decimal)
     stock_units = defaultdict(set)
     for item in data.get("pantry", []):
+        if item.get("owner"): continue  # belongs to one person, not to the shared meal
         name = ingredient_key(resolve(item["name"]))
         unit = item["unit"]
         canonical, factor = UNITS.get(unit, (unit, 1))

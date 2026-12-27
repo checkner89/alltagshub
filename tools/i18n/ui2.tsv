@@ -2713,7 +2713,6 @@ Heart	Serce	Hjerte	Corazón	Cuore	Hjärta
 Food	Jedzenie	Mad	Comida	Cibo	Mat
 Money	Pieniądze	Penge	Dinero	Denaro	Pengar
 Tools	Narzędzia	Værktøj	Herramientas	Attrezzi	Verktyg
-Book	Książka	Bog	Libro	Libro	Bok
 Trophy	Puchar	Pokal	Trofeo	Trofeo	Pokal
 Add booking	Dodaj transakcję	Tilføj postering	Añadir movimiento	Aggiungi movimento	Lägg till bokföring
 Edit booking	Edytuj transakcję	Rediger postering	Editar movimiento	Modifica movimento	Redigera bokföring
@@ -7694,3 +7693,401 @@ The sync did not work. The Home Assistant log says more.	Synchronizacja się nie
 Invalid selection.	Nieprawidłowy wybór.	Ugyldigt valg.	Selección no válida.	Selezione non valida.	Ogiltigt val.
 Administrator required.	Wymagany administrator.	Administrator påkrævet.	Se necesita un administrador.	Serve un amministratore.	Administratör krävs.
 The state cannot be loaded right now.	Nie można teraz wczytać stanu.	Status kan ikke hentes lige nu.	Ahora no se puede cargar el estado.	Lo stato non si può caricare in questo momento.	Statusen går inte att ladda just nu.
+"I paid for everyone": enter the amount, done.	„Zapłaciłem za wszystkich”: wpisz kwotę i gotowe.	"Jeg har betalt for alle": skriv beløbet, færdig.	«He pagado por todos»: escribe el importe y listo.	«Ho pagato per tutti»: inserisci l’importo, fatto.	"Jag har betalat för alla": skriv beloppet, klart.
+"Meters" shows how much you use per day.	„Liczniki” pokazują zużycie na dzień.	"Målere" viser, hvor meget I bruger om dagen.	«Contadores» muestra cuánto gastáis al día.	«Contatori» mostra quanto consumi al giorno.	"Mätare" visar hur mycket ni använder per dag.
+"Now 1 h" books at once, "Choose a time" is for later.	„Teraz 1 godz.” rezerwuje od razu, „Wybierz czas” jest na później.	"Nu 1 t." reserverer med det samme, "Vælg tid" er til senere.	«Ahora 1 h» reserva al momento, «Elegir hora» es para más tarde.	«Ora 1 h» prenota subito, «Scegli un orario» serve per dopo.	"Nu 1 h" bokar direkt, "Välj tid" är för senare.
+1 day	1 dzień	1 dag	1 día	1 giorno	1 dag
+1 hour before	1 godzinę wcześniej	1 time før	1 hora antes	1 ora prima	1 timme innan
+10 minutes before	10 minut wcześniej	10 minutter før	10 minutos antes	10 minuti prima	10 minuter innan
+2 hours before	2 godziny wcześniej	2 timer før	2 horas antes	2 ore prima	2 timmar innan
+30 minutes before	30 minut wcześniej	30 minutter før	30 minutos antes	30 minuti prima	30 minuter innan
+Add rent and power once under "Fixed costs".	Dodaj czynsz i prąd raz w „Kosztach stałych”.	Tilføj husleje og strøm én gang under "Faste udgifter".	Añade el alquiler y la luz una sola vez en «Gastos fijos».	Aggiungi affitto e corrente una volta sola in «Spese fisse».	Lägg till hyra och el en gång under "Fasta kostnader".
+Add what you share	Dodaj to, co dzielicie	Tilføj det, I deler	Añade lo que compartís	Aggiungi quello che condividete	Lägg till det ni delar
+After shopping, one switch puts the receipt straight into the kitty.	Po zakupach jeden przełącznik dodaje paragon od razu do wspólnej kasy.	Efter indkøbet lægger én kontakt bonen direkte i fælleskassen.	Después de la compra, un interruptor pone el ticket directamente en el bote.	Dopo la spesa, un interruttore mette lo scontrino direttamente nella cassa.	Efter inköpet lägger en brytare kvittot direkt i kassan.
+Ask a question and everybody votes.	Zadaj pytanie, a wszyscy zagłosują.	Stil et spørgsmål, så stemmer alle.	Haz una pregunta y todos votan.	Fai una domanda e tutti votano.	Ställ en fråga så röstar alla.
+Board and meter readings	Tablica i stany liczników	Opslagstavle og måleraflæsninger	Tablón y lecturas de contadores	Bacheca e letture dei contatori	Anslagstavla och mätarställningar
+Book the washing machine, bathroom or parking space	Zarezerwuj pralkę, łazienkę lub miejsce parkingowe	Reservér vaskemaskine, bad eller parkeringsplads	Reservar la lavadora, el baño o el aparcamiento	Prenotare lavatrice, bagno o posto auto	Boka tvättmaskin, badrum eller parkeringsplats
+Decide together, on the phone and on the wall display	Decydujcie razem, na telefonie i na ekranie ściennym	Bestem sammen, på telefonen og på vægskærmen	Decidir juntos, en el móvil y en la pantalla de pared	Decidere insieme, sul telefono e sul display a parete	Bestäm tillsammans, på mobilen och på väggskärmen
+Deposit (optional)	Kaucja (opcjonalnie)	Depositum (valgfrit)	Fianza (opcional)	Cauzione (facoltativa)	Deposition (valfritt)
+Ends on (optional)	Kończy się (opcjonalnie)	Slutter den (valgfrit)	Termina el (opcional)	Finisce il (facoltativo)	Slutar den (valfritt)
+Enter the first expense in the kitty	Wpisz pierwszy wydatek do kasy	Skriv den første udgift i fælleskassen	Anotar el primer gasto en el bote	Inserire la prima spesa nella cassa	Skriv in den första utgiften i kassan
+Every week for	Co tydzień przez	Hver uge i	Cada semana durante	Ogni settimana per	Varje vecka i
+Family, couple or shared flat	Rodzina, para lub wspólne mieszkanie	Familie, par eller bofællesskab	Familia, pareja o piso compartido	Famiglia, coppia o casa condivisa	Familj, par eller kollektiv
+For	Dla	Til	Para	Per	För
+For example the washing machine or the parking space.	Na przykład pralkę lub miejsce parkingowe.	For eksempel vaskemaskinen eller parkeringspladsen.	Por ejemplo, la lavadora o el aparcamiento.	Per esempio la lavatrice o il posto auto.	Till exempel tvättmaskinen eller parkeringsplatsen.
+For example: guest Wi-Fi	Na przykład: Wi-Fi dla gości	For eksempel: gæste-Wi-Fi	Por ejemplo: wifi de invitados	Per esempio: Wi-Fi ospiti	Till exempel: gäst-Wi-Fi
+For example: how to open the bin room	Na przykład: jak otworzyć śmietnik	For eksempel: sådan åbnes affaldsrummet	Por ejemplo: cómo abrir el cuarto de basuras	Per esempio: come aprire il locale rifiuti	Till exempel: så öppnas soprummet
+For example: property management	Na przykład: administracja budynku	For eksempel: ejendomsadministration	Por ejemplo: administración de la finca	Per esempio: amministratore	Till exempel: fastighetsförvaltning
+For example: quiet after 10 pm	Na przykład: cisza po 22	For eksempel: ro efter kl. 22	Por ejemplo: silencio a partir de las 22 h	Per esempio: silenzio dopo le 22	Till exempel: tyst efter 22
+Free	Wolne	Ledig	Libre	Libero	Ledig
+Hand over tasks, settle the kitty and note the deposit	Przekazać zadania, rozliczyć kasę i zapisać kaucję	Overdrag opgaver, gør fælleskassen op og notér depositum	Traspasar tareas, saldar el bote y anotar la fianza	Passare i compiti, saldare la cassa e annotare la cauzione	Lämna över uppgifter, gör upp kassan och notera depositionen
+House rules, Wi-Fi, contacts and meter readings	Zasady, Wi-Fi, kontakty i stany liczników	Husregler, Wi-Fi, kontakter og måleraflæsninger	Normas, wifi, contactos y lecturas de contadores	Regole, Wi-Fi, contatti e letture dei contatori	Husregler, Wi-Fi, kontakter och mätarställningar
+House rules, Wi-Fi, contacts and meter readings in one place.	Zasady, Wi-Fi, kontakty i stany liczników w jednym miejscu.	Husregler, Wi-Fi, kontakter og måleraflæsninger ét sted.	Normas, wifi, contactos y lecturas de contadores en un solo sitio.	Regole, Wi-Fi, contatti e letture dei contatori in un unico posto.	Husregler, Wi-Fi, kontakter och mätarställningar på ett ställe.
+If you finish early, tap "Done".	Jeśli skończysz wcześniej, dotknij „Gotowe”.	Er du færdig før tid, så tryk på "Færdig".	Si terminas antes, toca «Hecho».	Se finisci prima, tocca «Fatto».	Är du klar tidigare, tryck på "Klar".
+Kitty, booking, polls and board, without areas for children	Kasa, rezerwacje, głosowania i tablica, bez części dla dzieci	Fælleskasse, reservation, afstemning og opslagstavle, uden børneområder	Bote, reservas, votaciones y tablón, sin zonas para niños	Cassa, prenotazioni, votazioni e bacheca, senza aree per bambini	Kassa, bokning, omröstningar och anslagstavla, utan barndelar
+Something else	Coś innego	Noget andet	Otra cosa	Qualcos’altro	Något annat
+Meter number (optional)	Numer licznika (opcjonalnie)	Målernummer (valgfrit)	Número del contador (opcional)	Numero del contatore (facoltativo)	Mätarnummer (valfritt)
+Meters	Liczniki	Målere	Contadores	Contatori	Mätare
+More about it (optional)	Więcej informacji (opcjonalnie)	Mere om det (valgfrit)	Más detalles (opcional)	Altri dettagli (facoltativo)	Mer om det (valfritt)
+Moving in and moving out in one step.	Wprowadzka i wyprowadzka w jednym kroku.	Ind- og fraflytning i ét trin.	Entrada y salida en un solo paso.	Arrivo e partenza in un solo passaggio.	Inflyttning och utflyttning i ett steg.
+Moving in, moving out and deposit	Wprowadzka, wyprowadzka i kaucja	Indflytning, fraflytning og depositum	Entrada, salida y fianza	Arrivo, partenza e cauzione	Inflyttning, utflyttning och deposition
+On day	Dnia	På dag	El día	Il giorno	På dag
+Only administrators and the person see a deposit.	Kaucję widzą tylko administratorzy i dana osoba.	Kun administratorer og personen selv ser et depositum.	Solo los administradores y la persona ven una fianza.	Solo gli amministratori e la persona vedono una cauzione.	Bara administratörer och personen själv ser en deposition.
+Open again	Otwórz ponownie	Åbn igen	Volver a abrir	Riapri	Öppna igen
+Pin important notes to the top. They also show on the wall display.	Przypnij ważne notatki na górze. Pojawią się też na ekranie ściennym.	Sæt vigtige sedler øverst. De vises også på vægskærmen.	Fija las notas importantes arriba. También salen en la pantalla de pared.	Fissa in alto le note importanti. Compaiono anche sul display a parete.	Fäst viktiga lappar överst. De visas också på väggskärmen.
+Put Wi-Fi and house rules on the board	Umieść Wi-Fi i zasady na tablicy	Sæt Wi-Fi og husregler på opslagstavlen	Poner el wifi y las normas en el tablón	Mettere Wi-Fi e regole in bacheca	Sätt Wi-Fi och husregler på anslagstavlan
+Reason for a deduction (optional)	Powód potrącenia (opcjonalnie)	Grund til fradrag (valgfrit)	Motivo de un descuento (opcional)	Motivo di una trattenuta (facoltativo)	Skäl till avdrag (valfritt)
+Reserve the washing machine, bathroom, parking space or living room for a while	Zarezerwuj na chwilę pralkę, łazienkę, miejsce parkingowe lub salon	Reservér vaskemaskine, bad, parkeringsplads eller stue i en periode	Reservar un rato la lavadora, el baño, el aparcamiento o el salón	Prenotare per un po’ lavatrice, bagno, posto auto o soggiorno	Boka tvättmaskin, badrum, parkeringsplats eller vardagsrum en stund
+Secret polls only show the result.	Tajne głosowania pokazują tylko wynik.	Hemmelige afstemninger viser kun resultatet.	Las votaciones secretas solo muestran el resultado.	Le votazioni segrete mostrano solo il risultato.	Hemliga omröstningar visar bara resultatet.
+Shared kitty	Wspólna kasa	Fælleskasse	Bote común	Cassa comune	Gemensam kassa
+Still missing:	Brakuje jeszcze:	Mangler stadig:	Faltan todavía:	Mancano ancora:	Saknas fortfarande:
+Tap an answer. Another tap takes it back.	Dotknij odpowiedzi. Kolejne dotknięcie ją cofa.	Tryk på et svar. Et tryk mere fortryder.	Toca una respuesta. Otro toque la retira.	Tocca una risposta. Un altro tocco la annulla.	Tryck på ett svar. Ett tryck till tar tillbaka det.
+The Wi-Fi password only appears after a tap.	Hasło Wi-Fi pojawia się dopiero po dotknięciu.	Wi-Fi-adgangskoden vises først efter et tryk.	La contraseña del wifi solo aparece al tocar.	La password del Wi-Fi appare solo dopo un tocco.	Wi-Fi-lösenordet syns först efter ett tryck.
+The bar shows the whole day, the line is now.	Pasek pokazuje cały dzień, linia to teraz.	Bjælken viser hele dagen, stregen er nu.	La barra muestra todo el día, la línea es ahora.	La barra mostra tutta la giornata, la linea è adesso.	Stapeln visar hela dagen, strecket är nu.
+The two of you, with a shared kitty	We dwoje, ze wspólną kasą	Jer to, med fælleskasse	Los dos, con un bote común	In due, con una cassa comune	Ni två, med en gemensam kassa
+Then nobody has to ask for the password again.	Wtedy nikt nie musi już pytać o hasło.	Så behøver ingen spørge om adgangskoden igen.	Así nadie tiene que volver a preguntar la contraseña.	Così nessuno deve più chiedere la password.	Då behöver ingen fråga om lösenordet igen.
+Then you see who owes whom how much.	Wtedy widzicie, kto komu ile jest winien.	Så ser I, hvem der skylder hvem hvor meget.	Así veis quién debe cuánto a quién.	Così vedete chi deve quanto a chi.	Då ser ni vem som är skyldig vem hur mycket.
+What is free right now, and who needs it when?	Co jest teraz wolne i kto kiedy tego potrzebuje?	Hvad er ledigt nu, og hvem skal bruge det hvornår?	¿Qué está libre ahora y quién lo necesita cuándo?	Cosa è libero adesso, e a chi serve e quando?	Vad är ledigt nu, och vem behöver det när?
+When someone moves out you hand over tasks, settle the kitty and end the access.	Gdy ktoś się wyprowadza, przekazujesz zadania, rozliczasz kasę i kończysz dostęp.	Når nogen flytter ud, overdrager du opgaver, gør fælleskassen op og lukker adgangen.	Cuando alguien se va, traspasas tareas, saldas el bote y cierras el acceso.	Quando qualcuno se ne va passi i compiti, saldi la cassa e chiudi l’accesso.	När någon flyttar ut lämnar du över uppgifter, gör upp kassan och avslutar åtkomsten.
+Where is it? (optional)	Gdzie jest? (opcjonalnie)	Hvor er den? (valgfrit)	¿Dónde está? (opcional)	Dove si trova? (facoltativo)	Var sitter den? (valfritt)
+Who paid for what, and who owes whom how much?	Kto za co zapłacił i kto komu ile jest winien?	Hvem betalte hvad, og hvem skylder hvem hvor meget?	¿Quién pagó qué y quién debe cuánto a quién?	Chi ha pagato cosa, e chi deve quanto a chi?	Vem betalade vad, och vem är skyldig vem hur mycket?
+Who paid, who owes whom how much, straight from the receipt too	Kto zapłacił, kto komu ile jest winien, także prosto z paragonu	Hvem betalte, hvem skylder hvem hvor meget, også direkte fra bonen	Quién pagó y quién debe cuánto a quién, también directo del ticket	Chi ha pagato, chi deve quanto a chi, anche direttamente dallo scontrino	Vem betalade, vem är skyldig vem hur mycket, även direkt från kvittot
+Who to call, where to read more? (optional)	Do kogo dzwonić, gdzie przeczytać więcej? (opcjonalnie)	Hvem ringer man til, hvor kan man læse mere? (valgfrit)	¿A quién llamar, dónde leer más? (opcional)	Chi chiamare, dove leggere di più? (facoltativo)	Vem ska man ringa, var står det mer? (valfritt)
+With children, a calendar and tasks for everyone	Z dziećmi, kalendarzem i zadaniami dla wszystkich	Med børn, kalender og opgaver til alle	Con niños, un calendario y tareas para todos	Con bambini, un calendario e compiti per tutti	Med barn, kalender och uppgifter för alla
+You	Ty	Du	Tú	Tu	Du
+You can vote on the wall display, too.	Możecie głosować także na ekranie ściennym.	I kan også stemme på vægskærmen.	También podéis votar en la pantalla de pared.	Potete votare anche sul display a parete.	Ni kan också rösta på väggskärmen.
+per day	dziennie	om dagen	al día	al giorno	per dag
+taken	zajęte	optaget	ocupado	occupato	upptaget
+every week	co tydzień	hver uge	cada semana	ogni settimana	varje vecka
+hour at a time.	godzina bez przerwy.	time ad gangen.	hora seguida.	ora di seguito.	timme i taget.
+hours at a time.	godzin bez przerwy.	timer ad gangen.	horas seguidas.	ore di seguito.	timmar i taget.
+Deposit	Kaucja	Depositum	Fianza	Cauzione	Deposition
+Fixed cost	Koszt stały	Fast udgift	Gasto fijo	Spesa fissa	Fast kostnad
+Meter	Licznik	Måler	Contador	Contatore	Mätare
+Option	Opcja	Mulighed	Opción	Opzione	Alternativ
+Poll	Głosowanie	Afstemning	Votación	Votazione	Omröstning
+1 person has voted	1 osoba zagłosowała	1 person har stemt	1 persona ha votado	1 persona ha votato	1 person har röstat
+people have voted	osoby zagłosowały	personer har stemt	personas han votado	persone hanno votato	personer har röstat
+1 vote	1 głos	1 stemme	1 voto	1 voto	1 röst
+votes	głosy	stemmer	votos	voti	röster
+A new sofa, a party on Saturday or the cleaning day: ask a question and everybody votes on the phone or on the wall display.	Nowa sofa, impreza w sobotę albo dzień sprzątania: zadaj pytanie, a wszyscy zagłosują na telefonie lub ekranie ściennym.	En ny sofa, en fest på lørdag eller rengøringsdagen: stil et spørgsmål, så stemmer alle på telefonen eller vægskærmen.	Un sofá nuevo, una fiesta el sábado o el día de limpieza: haz una pregunta y todos votan en el móvil o en la pantalla de pared.	Un nuovo divano, una festa sabato o il giorno delle pulizie: fai una domanda e tutti votano dal telefono o dal display a parete.	En ny soffa, en fest på lördag eller städdagen: ställ en fråga så röstar alla på mobilen eller väggskärmen.
+Add a fixed cost	Dodaj koszt stały	Tilføj en fast udgift	Añadir un gasto fijo	Aggiungi una spesa fissa	Lägg till en fast kostnad
+Add a meter	Dodaj licznik	Tilføj en måler	Añadir un contador	Aggiungi un contatore	Lägg till en mätare
+Add a note	Dodaj notatkę	Tilføj en seddel	Añadir una nota	Aggiungi una nota	Lägg till en lapp
+Add an expense	Dodaj wydatek	Tilføj en udgift	Añadir un gasto	Aggiungi una spesa	Lägg till en utgift
+Add something else to book	Dodaj coś jeszcze do rezerwacji	Tilføj noget andet, der kan reserveres	Añadir otra cosa para reservar	Aggiungi altro da prenotare	Lägg till något mer att boka
+Add what you share: washing machine, bathroom, parking space or living room. Then everybody sees what is free and books it.	Dodaj to, co dzielicie: pralkę, łazienkę, miejsce parkingowe lub salon. Wtedy każdy widzi, co jest wolne, i rezerwuje.	Tilføj det, I deler: vaskemaskine, bad, parkeringsplads eller stue. Så kan alle se, hvad der er ledigt, og reservere det.	Añade lo que compartís: lavadora, baño, aparcamiento o salón. Así todos ven qué está libre y lo reservan.	Aggiungi quello che condividete: lavatrice, bagno, posto auto o soggiorno. Così tutti vedono cosa è libero e lo prenotano.	Lägg till det ni delar: tvättmaskin, badrum, parkeringsplats eller vardagsrum. Då ser alla vad som är ledigt och bokar.
+Adds up exactly.	Zgadza się co do grosza.	Går præcis op.	Cuadra exacto.	Torna esatto.	Går jämnt upp.
+All entries	Wszystkie wpisy	Alle poster	Todas las entradas	Tutte le voci	Alla poster
+All readings	Wszystkie odczyty	Alle aflæsninger	Todas las lecturas	Tutte le letture	Alla avläsningar
+All settled	Wszystko rozliczone	Alt er gjort op	Todo saldado	Tutto in pari	Allt är uppgjort
+Another meter	Inny licznik	En anden måler	Otro contador	Altro contatore	En annan mätare
+As few payments as possible: after these, everything is settled.	Jak najmniej płatności: potem wszystko jest rozliczone.	Så få betalinger som muligt: derefter er alt gjort op.	Los mínimos pagos posibles: después, todo queda saldado.	Meno pagamenti possibile: dopo questi è tutto in pari.	Så få betalningar som möjligt: sedan är allt uppgjort.
+As long as needed	Tak długo, jak trzeba	Så længe det er nødvendigt	El tiempo necesario	Finché serve	Så länge det behövs
+At 6 pm everyone who still owes something gets a message.	O 18:00 każdy, kto jest jeszcze coś winien, dostaje wiadomość.	Kl. 18 får alle, der stadig skylder noget, en besked.	A las 18 h, quien todavía debe algo recibe un mensaje.	Alle 18 chi deve ancora qualcosa riceve un messaggio.	Klockan 18 får alla som fortfarande är skyldiga något ett meddelande.
+At most at a time	Najwyżej bez przerwy	Højst ad gangen	Como máximo seguido	Al massimo di seguito	Högst i taget
+Belongs to	Należy do	Tilhører	Pertenece a	Appartiene a	Tillhör
+Board	Tablica	Opslagstavle	Tablón	Bacheca	Anslagstavla
+Book now	Zarezerwuj teraz	Reservér nu	Reservar ahora	Prenota ora	Boka nu
+book now for	zarezerwuj teraz na	reservér nu i	reservar ahora durante	prenota ora per	boka nu i
+Booked.	Zarezerwowane.	Reserveret.	Reservado.	Prenotato.	Bokat.
+Booking	Rezerwacje	Reservation	Reservas	Prenotazioni	Bokning
+By parts	Według części	Efter andele	Por partes	Per quote	I andelar
+Cancel booking	Odwołaj rezerwację	Annullér reservation	Cancelar la reserva	Annulla prenotazione	Avboka
+Cancel this and all following	Odwołaj tę i wszystkie następne	Annullér denne og alle følgende	Cancelar esta y las siguientes	Annulla questa e le successive	Avboka denna och alla följande
+Cancel this and all following weeks?	Odwołać ten i wszystkie następne tygodnie?	Annullér denne og alle følgende uger?	¿Cancelar esta semana y todas las siguientes?	Annullare questa settimana e tutte le successive?	Avboka denna och alla följande veckor?
+Cancel this booking?	Odwołać tę rezerwację?	Annullér denne reservation?	¿Cancelar esta reserva?	Annullare questa prenotazione?	Avboka den här bokningen?
+Cancelled.	Odwołano.	Annulleret.	Cancelado.	Annullato.	Avbokat.
+Change booking	Zmień rezerwację	Ændr reservation	Cambiar la reserva	Modifica prenotazione	Ändra bokning
+Changed by	Zmienione przez	Ændret af	Cambiado por	Modificato da	Ändrat av
+Changes the words in the app. With "Couple" and "Shared flat" the matching areas below are switched on, nothing is switched off.	Zmienia słowa w aplikacji. Przy „Para” i „Wspólne mieszkanie” włączają się pasujące obszary poniżej, nic nie jest wyłączane.	Ændrer ordene i appen. Med "Par" og "Bofællesskab" slås de passende områder nedenfor til, intet slås fra.	Cambia las palabras de la app. Con «Pareja» y «Piso compartido» se activan abajo las áreas adecuadas, no se desactiva nada.	Cambia le parole nell’app. Con «Coppia» e «Casa condivisa» si attivano qui sotto le aree adatte, non si disattiva nulla.	Ändrar orden i appen. Med "Par" och "Kollektiv" slås passande områden nedan på, inget stängs av.
+Choose a time	Wybierz czas	Vælg tid	Elegir hora	Scegli un orario	Välj tid
+Close now	Zakończ teraz	Afslut nu	Cerrar ahora	Chiudi ora	Avsluta nu
+Closed.	Zakończono.	Afsluttet.	Cerrado.	Chiuso.	Avslutad.
+Cold water	Zimna woda	Koldt vand	Agua fría	Acqua fredda	Kallvatten
+Contact	Kontakt	Kontakt	Contacto	Contatto	Kontakt
+Couple	Para	Par	Pareja	Coppia	Par
+Date, note, money back	Data, notatka, zwrot pieniędzy	Dato, note, penge tilbage	Fecha, nota, dinero devuelto	Data, nota, denaro reso	Datum, notering, pengar tillbaka
+Delete it with all bookings?	Usunąć razem ze wszystkimi rezerwacjami?	Slet med alle reservationer?	¿Eliminar con todas las reservas?	Eliminare con tutte le prenotazioni?	Ta bort med alla bokningar?
+Delete this deposit?	Usunąć tę kaucję?	Slet dette depositum?	¿Eliminar esta fianza?	Eliminare questa cauzione?	Ta bort den här depositionen?
+Delete this expense? It stays visible for 30 days and can be restored.	Usunąć ten wydatek? Pozostanie widoczny przez 30 dni i można go przywrócić.	Slet denne udgift? Den er synlig i 30 dage og kan gendannes.	¿Eliminar este gasto? Sigue visible 30 días y se puede recuperar.	Eliminare questa spesa? Resta visibile per 30 giorni e si può ripristinare.	Ta bort den här utgiften? Den syns i 30 dagar och kan återställas.
+Delete this fixed cost? Amounts already entered stay.	Usunąć ten koszt stały? Wpisane już kwoty pozostaną.	Slet denne faste udgift? Beløb, der allerede er skrevet ind, bliver stående.	¿Eliminar este gasto fijo? Los importes ya anotados se quedan.	Eliminare questa spesa fissa? Gli importi già inseriti restano.	Ta bort den här fasta kostnaden? Belopp som redan skrivits in ligger kvar.
+Delete this meter with all readings?	Usunąć ten licznik ze wszystkimi odczytami?	Slet denne måler med alle aflæsninger?	¿Eliminar este contador con todas las lecturas?	Eliminare questo contatore con tutte le letture?	Ta bort mätaren med alla avläsningar?
+Delete this note?	Usunąć tę notatkę?	Slet denne seddel?	¿Eliminar esta nota?	Eliminare questa nota?	Ta bort den här lappen?
+Delete this payment? The amount is open again then.	Usunąć tę płatność? Kwota znów będzie otwarta.	Slet denne betaling? Beløbet er så åbent igen.	¿Eliminar este pago? El importe vuelve a quedar pendiente.	Eliminare questo pagamento? L’importo torna aperto.	Ta bort betalningen? Beloppet är då öppet igen.
+Delete this poll?	Usunąć to głosowanie?	Slet denne afstemning?	¿Eliminar esta votación?	Eliminare questa votazione?	Ta bort den här omröstningen?
+Deposit has been paid back	Kaucja została zwrócona	Depositum er betalt tilbage	La fianza se ha devuelto	La cauzione è stata restituita	Depositionen har betalats tillbaka
+Deposit paid back	Kaucja zwrócona	Depositum betalt tilbage	Fianza devuelta	Cauzione restituita	Deposition återbetald
+Deposits	Kaucje	Deposita	Fianzas	Cauzioni	Depositioner
+Edit fixed cost	Edytuj koszt stały	Redigér fast udgift	Editar gasto fijo	Modifica spesa fissa	Redigera fast kostnad
+Edit meter	Edytuj licznik	Redigér måler	Editar contador	Modifica contatore	Redigera mätare
+Edit note	Edytuj notatkę	Redigér seddel	Editar nota	Modifica nota	Redigera lapp
+Edit poll	Edytuj głosowanie	Redigér afstemning	Editar votación	Modifica votazione	Redigera omröstning
+Email	E-mail	E-mail	Correo	E-mail	E-post
+End access to Alltagshub	Zakończ dostęp do Alltagshub	Luk adgangen til Alltagshub	Cerrar el acceso a Alltagshub	Chiudi l’accesso ad Alltagshub	Avsluta åtkomsten till Alltagshub
+Enter a reading	Wpisz odczyt	Skriv en aflæsning	Anotar una lectura	Inserisci una lettura	Skriv in en avläsning
+Enter again	Wpisz ponownie	Skriv igen	Anotar de nuevo	Inserisci di nuovo	Skriv in igen
+Enter amounts	Wpisz kwoty	Skriv beløb	Escribir importes	Inserisci importi	Skriv in belopp
+Enter reading	Wpisz stan	Skriv aflæsning	Anotar lectura	Inserisci lettura	Skriv in ställning
+Enter the name, share the fixed costs, note the deposit. The tasks are shared out right away.	Wpisz imię, podziel koszty stałe, zapisz kaucję. Zadania zostaną od razu rozdzielone.	Skriv navnet, del de faste udgifter, notér depositum. Opgaverne fordeles med det samme.	Escribe el nombre, reparte los gastos fijos, anota la fianza. Las tareas se reparten al momento.	Inserisci il nome, dividi le spese fisse, annota la cauzione. I compiti vengono ridistribuiti subito.	Skriv namnet, dela de fasta kostnaderna, notera depositionen. Uppgifterna fördelas direkt.
+Equally	Po równo	Ligeligt	A partes iguales	In parti uguali	Lika
+Every six months	Co pół roku	Hvert halve år	Cada seis meses	Ogni sei mesi	Varje halvår
+Everybody may add options	Każdy może dodawać opcje	Alle må tilføje muligheder	Todos pueden añadir opciones	Tutti possono aggiungere opzioni	Alla får lägga till alternativ
+Everyone together	Wszyscy razem	Alle sammen	Todos juntos	Tutti insieme	Alla tillsammans
+Everything in the kitty is settled.	W kasie wszystko jest rozliczone.	Alt i fælleskassen er gjort op.	En el bote está todo saldado.	Nella cassa è tutto in pari.	Allt i kassan är uppgjort.
+Fixed costs	Koszty stałe	Faste udgifter	Gastos fijos	Spese fisse	Fasta kostnader
+For children too	Także dla dzieci	Også til børn	También para niños	Anche per i bambini	Även för barn
+For children, guests and displays too	Także dla dzieci, gości i ekranów	Også til børn, gæster og skærme	También para niños, invitados y pantallas	Anche per bambini, ospiti e display	Även för barn, gäster och skärmar
+For everyone	Dla wszystkich	Til alle	Para todos	Per tutti	För alla
+For everyone at home	Dla wszystkich w domu	Til alle derhjemme	Para todos en casa	Per tutti in casa	För alla hemma
+For example rent	Na przykład czynsz	For eksempel husleje	Por ejemplo, alquiler	Per esempio affitto	Till exempel hyra
+For example weekly shop	Na przykład zakupy na tydzień	For eksempel ugens indkøb	Por ejemplo, compra semanal	Per esempio spesa settimanale	Till exempel veckohandling
+For example: basement, on the left	Na przykład: piwnica, po lewej	For eksempel: kælder, til venstre	Por ejemplo: sótano, a la izquierda	Per esempio: cantina, a sinistra	Till exempel: källaren, till vänster
+For example: landlord	Na przykład: właściciel	For eksempel: udlejer	Por ejemplo: casero	Per esempio: proprietario	Till exempel: hyresvärd
+For example: leave the door open afterwards	Na przykład: potem zostaw otwarte drzwiczki	For eksempel: lad døren stå åben bagefter	Por ejemplo: deja la puerta abierta después	Per esempio: dopo lascia aperto lo sportello	Till exempel: lämna luckan öppen efteråt
+For example: which sofa do we buy?	Na przykład: którą sofę kupujemy?	For eksempel: hvilken sofa køber vi?	Por ejemplo: ¿qué sofá compramos?	Per esempio: quale divano compriamo?	Till exempel: vilken soffa köper vi?
+Free again.	Znowu wolne.	Ledig igen.	Libre de nuevo.	Di nuovo libero.	Ledigt igen.
+Free until	Wolne do	Ledig til	Libre hasta	Libero fino a	Ledigt till
+From next time on, these costs are split among one more person. Earlier entries stay.	Od następnego razu te koszty dzieli jedna osoba więcej. Wcześniejsze wpisy pozostają.	Fra næste gang deles disse udgifter med én person mere. Tidligere poster bliver stående.	A partir de la próxima vez, estos gastos se reparten entre una persona más. Las entradas anteriores se quedan.	Dalla prossima volta queste spese si dividono con una persona in più. Le voci precedenti restano.	Från nästa gång delas kostnaderna med en person till. Tidigare poster ligger kvar.
+From whom?	Od kogo?	Fra hvem?	¿De quién?	Da chi?	Från vem?
+Gas	Gaz	Gas	Gas	Gas	Gas
+Get started	Zaczynamy	Kom i gang	Empezar	Inizia	Kom igång
+Go to the kitty	Przejdź do kasy	Til fælleskassen	Ir al bote	Vai alla cassa	Till kassan
+Groceries	Zakupy spożywcze	Dagligvarer	Compra	Spesa	Matinköp
+Guest room	Pokój gościnny	Gæsteværelse	Habitación de invitados	Camera degli ospiti	Gästrum
+Hand over fixed tasks	Przekaż stałe zadania	Overdrag faste opgaver	Traspasar tareas fijas	Passare i compiti fissi	Lämna över fasta uppgifter
+Hand over tasks, settle the kitty, pay back the deposit and end the access, all in one step.	Przekazać zadania, rozliczyć kasę, zwrócić kaucję i zakończyć dostęp, wszystko w jednym kroku.	Overdrag opgaver, gør fælleskassen op, betal depositum tilbage og luk adgangen, alt i ét trin.	Traspasar tareas, saldar el bote, devolver la fianza y cerrar el acceso, todo en un paso.	Passare i compiti, saldare la cassa, restituire la cauzione e chiudere l’accesso, tutto in un passaggio.	Lämna över uppgifter, gör upp kassan, betala tillbaka depositionen och avsluta åtkomsten, allt i ett steg.
+Have your say	Zagłosuj	Stem med	Da tu voto	Di’ la tua	Rösta du med
+Here at most	Tutaj najwyżej	Her højst	Aquí como máximo	Qui al massimo	Här högst
+Hot water	Ciepła woda	Varmt vand	Agua caliente	Acqua calda	Varmvatten
+House rule	Zasada domowa	Husregel	Norma de la casa	Regola di casa	Husregel
+House rules, Wi-Fi, the number of the property management: write it down once and nobody has to ask again.	Zasady, Wi-Fi, numer do administracji: zapisz raz i nikt nie musi już pytać.	Husregler, Wi-Fi, nummeret til administrationen: skriv det ned én gang, så behøver ingen spørge igen.	Normas, wifi, el número de la administración: apúntalo una vez y nadie tiene que volver a preguntar.	Regole, Wi-Fi, il numero dell’amministratore: scrivilo una volta e nessuno deve più chiedere.	Husregler, Wi-Fi, numret till förvaltningen: skriv ner det en gång så behöver ingen fråga igen.
+House rules, contacts and what everybody needs to know	Zasady, kontakty i to, co każdy powinien wiedzieć	Husregler, kontakter og det, alle skal vide	Normas, contactos y lo que todos deben saber	Regole, contatti e quello che tutti devono sapere	Husregler, kontakter och det alla behöver veta
+How do you live?	Jak mieszkacie?	Hvordan bor I?	¿Cómo vivís?	Come vivete?	Hur bor ni?
+How is it split?	Jak to podzielić?	Hvordan deles det?	¿Cómo se reparte?	Come si divide?	Hur delas det?
+How people pay you	Jak można ci zapłacić	Sådan betaler man dig	Cómo pagarte	Come pagarti	Så betalar man dig
+How you live	Jak mieszkacie	Sådan bor I	Cómo vivís	Come vivete	Så bor ni
+I paid for everyone	Zapłaciłem za wszystkich	Jeg har betalt for alle	He pagado por todos	Ho pagato per tutti	Jag har betalat för alla
+IBAN, PayPal link or whatever you like	IBAN, link PayPal lub cokolwiek innego	IBAN, PayPal-link eller hvad du vil	IBAN, enlace de PayPal o lo que quieras	IBAN, link PayPal o quello che vuoi	IBAN, PayPal-länk eller vad du vill
+Internet and phone	Internet i telefon	Internet og telefon	Internet y teléfono	Internet e telefono	Internet och telefon
+Into the shared kitty	Do wspólnej kasy	I fælleskassen	Al bote común	Nella cassa comune	Till den gemensamma kassan
+It is already taken then:	Wtedy jest już zajęte:	Det er allerede optaget der:	Ya está ocupado entonces:	È già occupato:	Det är redan upptaget då:
+It works without an account, too. You can link the person later under Settings, Members.	Działa też bez konta. Osobę możesz powiązać później w Ustawieniach, Członkowie.	Det virker også uden konto. Du kan forbinde personen senere under Indstillinger, Medlemmer.	También funciona sin cuenta. Puedes vincular a la persona después en Ajustes, Miembros.	Funziona anche senza account. Puoi collegare la persona più tardi in Impostazioni, Membri.	Det fungerar även utan konto. Du kan koppla personen senare under Inställningar, Medlemmar.
+Just a note for you. Only administrators and the person see it.	To tylko notatka dla was. Widzą ją administratorzy i dana osoba.	Bare en note til jer. Kun administratorer og personen ser den.	Solo una nota para vosotros. La ven los administradores y la persona.	Solo una nota per voi. La vedono gli amministratori e la persona.	Bara en notering för er. Den syns för administratörer och personen.
+Just for	Tylko dla	Kun til	Solo para	Solo per	Bara för
+Just for you	Tylko dla ciebie	Kun til dig	Solo para ti	Solo per te	Bara för dig
+Just this once	Tylko ten raz	Kun denne gang	Solo esta vez	Solo questa volta	Bara den här gången
+Keep an eye on the meters	Miej oko na liczniki	Hold øje med målerne	Vigilar los contadores	Tenere d’occhio i contatori	Ha koll på mätarna
+Kitty	Kasa	Fælleskasse	Bote	Cassa	Kassa
+Leave empty if there is none	Zostaw puste, jeśli nie ma	Lad stå tomt, hvis der ikke er nogen	Déjalo vacío si no hay	Lascia vuoto se non c’è	Lämna tomt om det inte finns
+Leisure	Czas wolny	Fritid	Ocio	Tempo libero	Fritid
+Mine	Moje	Mine	Mío	Mio	Mitt
+Money back to	Zwrot dla	Penge tilbage til	Dinero devuelto a	Denaro reso a	Pengar tillbaka till
+Money back, for example a deposit or a refund	Zwrot pieniędzy, na przykład kaucja lub refundacja	Penge tilbage, for eksempel pant eller en refusion	Dinero devuelto, por ejemplo un envase o un reembolso	Denaro reso, per esempio un vuoto o un rimborso	Pengar tillbaka, till exempel pant eller en återbetalning
+Move in	Wprowadź	Flyt ind	Dar entrada	Registra l’arrivo	Flytta in
+Move out anyway. The amount stays visible in the kitty.	Wyprowadź mimo to. Kwota pozostaje widoczna w kasie.	Flyt ud alligevel. Beløbet er stadig synligt i fælleskassen.	Dar salida igualmente. El importe sigue visible en el bote.	Procedi comunque. L’importo resta visibile nella cassa.	Flytta ut ändå. Beloppet syns kvar i kassan.
+Moved in on	Wprowadzka dnia	Flyttet ind den	Entrada el	Arrivo il	Flyttade in den
+Moved out on	Wyprowadzka dnia	Flyttet ud den	Salida el	Partenza il	Flyttade ut den
+Moves are recorded by an administrator of the household. Administrators also see all deposits and can change every entry of the kitty.	Wprowadzki i wyprowadzki zapisuje administrator domu. Administratorzy widzą też wszystkie kaucje i mogą zmienić każdy wpis w kasie.	Flytninger registreres af en administrator. Administratorer ser også alle deposita og kan ændre alle poster i fælleskassen.	Las entradas y salidas las registra un administrador del hogar. También ve todas las fianzas y puede cambiar cualquier entrada del bote.	Arrivi e partenze li registra un amministratore della casa. Gli amministratori vedono anche tutte le cauzioni e possono modificare ogni voce della cassa.	Flyttar registreras av en administratör i hushållet. Administratörer ser också alla depositioner och kan ändra varje post i kassan.
+Moving in & out	Wprowadzka i wyprowadzka	Ind- og fraflytning	Entradas y salidas	Arrivi e partenze	In- och utflyttning
+Name of the network	Nazwa sieci	Netværkets navn	Nombre de la red	Nome della rete	Nätverkets namn
+New meter	Nowy licznik	Ny måler	Contador nuevo	Nuovo contatore	Ny mätare
+New meter: starts again	Nowy licznik: liczy od nowa	Ny måler: starter forfra	Contador nuevo: empieza de cero	Nuovo contatore: riparte da zero	Ny mätare: börjar om
+New option	Nowa opcja	Ny mulighed	Nueva opción	Nuova opzione	Nytt alternativ
+Next time	Następnym razem	Næste gang	Próxima vez	Prossima volta	Nästa gång
+No account yet	Jeszcze bez konta	Ingen konto endnu	Aún sin cuenta	Ancora nessun account	Inget konto än
+No deposit entered.	Nie wpisano kaucji.	Intet depositum skrevet ind.	No hay ninguna fianza anotada.	Nessuna cauzione inserita.	Ingen deposition inskriven.
+No end	Bez końca	Ingen slutdato	Sin fin	Senza fine	Inget slut
+No expense entered yet.	Nie ma jeszcze wydatków.	Ingen udgift skrevet ind endnu.	Aún no hay gastos anotados.	Ancora nessuna spesa inserita.	Ingen utgift inskriven än.
+No reading yet.	Brak odczytów.	Ingen aflæsning endnu.	Aún sin lecturas.	Ancora nessuna lettura.	Ingen avläsning än.
+No task belongs to this person alone. Everything else is shared out again by itself.	Żadne zadanie nie należy tylko do tej osoby. Reszta rozdzieli się sama.	Ingen opgave er kun denne persons. Resten fordeles af sig selv.	Ninguna tarea es solo de esta persona. Lo demás se reparte solo.	Nessun compito è solo di questa persona. Il resto si ridistribuisce da sé.	Ingen uppgift tillhör bara den här personen. Resten fördelas av sig själv.
+No votes yet	Brak głosów	Ingen stemmer endnu	Aún sin votos	Ancora nessun voto	Inga röster än
+Not settled yet	Jeszcze nierozliczone	Ikke gjort op endnu	Aún sin saldar	Non ancora saldato	Inte uppgjort än
+Nothing booked here on this day.	Tego dnia nic tu nie zarezerwowano.	Intet er reserveret her den dag.	Ese día no hay nada reservado aquí.	Qui non c’è nulla di prenotato quel giorno.	Inget är bokat här den dagen.
+Nothing booked here today.	Dziś nic tu nie zarezerwowano.	Intet er reserveret her i dag.	Hoy no hay nada reservado aquí.	Oggi qui non c’è nulla di prenotato.	Inget är bokat här i dag.
+Nothing entered in this month.	W tym miesiącu nic nie wpisano.	Intet skrevet ind i denne måned.	Nada anotado este mes.	Nulla inserito in questo mese.	Inget inskrivet den här månaden.
+Nothing on the board yet	Na tablicy nic jeszcze nie ma	Intet på opslagstavlen endnu	Aún no hay nada en el tablón	Ancora nulla in bacheca	Inget på anslagstavlan än
+Nothing to book yet	Nie ma jeszcze czego rezerwować	Intet at reservere endnu	Aún no hay nada que reservar	Ancora nulla da prenotare	Inget att boka än
+Nothing to vote on right now	Teraz nie ma nad czym głosować	Intet at stemme om lige nu	Ahora no hay nada que votar	Al momento nulla da votare	Inget att rösta om just nu
+Nothing to vote on right now.	Teraz nie ma nad czym głosować.	Intet at stemme om lige nu.	Ahora no hay nada que votar.	Al momento nulla da votare.	Inget att rösta om just nu.
+Now for	Teraz na	Nu i	Ahora durante	Ora per	Nu i
+One week ahead	Tydzień do przodu	En uge frem	Una semana adelante	Una settimana avanti	En vecka framåt
+One week back	Tydzień wstecz	En uge tilbage	Una semana atrás	Una settimana indietro	En vecka bakåt
+Only adults of the household see the password, and only after a tap.	Hasło widzą tylko dorośli domownicy i tylko po dotknięciu.	Kun husstandens voksne ser adgangskoden, og først efter et tryk.	Solo los adultos del hogar ven la contraseña, y solo al tocar.	Solo gli adulti della casa vedono la password, e solo dopo un tocco.	Bara hushållets vuxna ser lösenordet, och först efter ett tryck.
+Open again.	Znowu otwarte.	Åben igen.	Abierto de nuevo.	Di nuovo aperto.	Öppen igen.
+Open members	Otwórz członków	Åbn medlemmer	Abrir miembros	Apri i membri	Öppna medlemmar
+Open questions, vote with one tap	Otwarte pytania, głosuj jednym dotknięciem	Åbne spørgsmål, stem med ét tryk	Preguntas abiertas, vota con un toque	Domande aperte, vota con un tocco	Öppna frågor, rösta med ett tryck
+Open tasks of this week are shared out again, so that the new person takes part right away.	Otwarte zadania z tego tygodnia zostaną rozdzielone na nowo, aby nowa osoba od razu brała udział.	Ugens åbne opgaver fordeles igen, så den nye person er med fra starten.	Las tareas abiertas de esta semana se reparten de nuevo para que la nueva persona participe ya.	I compiti aperti di questa settimana vengono ridistribuiti, così la nuova persona partecipa subito.	Veckans öppna uppgifter fördelas om så att den nya personen är med direkt.
+Optional. The calendar then appears under the person’s name.	Opcjonalnie. Kalendarz pojawi się wtedy pod imieniem osoby.	Valgfrit. Kalenderen vises så under personens navn.	Opcional. El calendario aparece entonces con el nombre de la persona.	Facoltativo. Il calendario appare allora sotto il nome della persona.	Valfritt. Kalendern visas då under personens namn.
+Our flat	Nasze mieszkanie	Vores bofællesskab	Nuestro piso	La nostra casa	Vårt kollektiv
+Over several days	Przez kilka dni	Over flere dage	Varios días	Per più giorni	Över flera dagar
+Own supplies	Własne zapasy	Egne forråd	Provisiones propias	Scorte personali	Egna förråd
+Paid back	Zwrócono	Betalt tilbage	Devuelto	Restituito	Återbetalt
+Paid back:	Zwrócono:	Betalt tilbage:	Devuelto:	Restituito:	Återbetalt:
+Paid for everyone: into the kitty too	Zapłacone za wszystkich: także do kasy	Betalt for alle: også i fælleskassen	Pagado por todos: también al bote	Pagato per tutti: anche nella cassa	Betalt för alla: även till kassan
+Paid in:	Wpłacono:	Indbetalt:	Ingresado:	Versato:	Inbetalt:
+Paid on	Zapłacono dnia	Betalt den	Pagado el	Pagato il	Betalt den
+Parking space	Miejsce parkingowe	Parkeringsplads	Aparcamiento	Posto auto	Parkeringsplats
+Pause for now	Wstrzymaj na razie	Sæt på pause	Pausar por ahora	Metti in pausa	Pausa tills vidare
+Payment	Płatność	Betaling	Pago	Pagamento	Betalning
+Payment details and reminder	Dane do płatności i przypomnienie	Betalingsoplysninger og påmindelse	Datos de pago y recordatorio	Dati di pagamento e promemoria	Betaluppgifter och påminnelse
+Payments between you	Płatności między wami	Betalinger mellem jer	Pagos entre vosotros	Pagamenti tra di voi	Betalningar mellan er
+People, features, first tasks and calendars in five steps.	Osoby, funkcje, pierwsze zadania i kalendarze w pięciu krokach.	Personer, funktioner, første opgaver og kalendere i fem trin.	Personas, funciones, primeras tareas y calendarios en cinco pasos.	Persone, funzioni, primi compiti e calendari in cinque passaggi.	Personer, funktioner, första uppgifter och kalendrar i fem steg.
+Person in Home Assistant	Osoba w Home Assistant	Person i Home Assistant	Persona en Home Assistant	Persona in Home Assistant	Person i Home Assistant
+Pin a note to show it here	Przypnij notatkę, aby ją tu zobaczyć	Sæt en seddel fast for at se den her	Fija una nota para verla aquí	Fissa una nota per vederla qui	Fäst en lapp för att se den här
+Pin to the top	Przypnij na górze	Sæt fast øverst	Fijar arriba	Fissa in alto	Fäst överst
+Pin to the top and show on the wall display	Przypnij na górze i pokaż na ekranie ściennym	Sæt fast øverst og vis på vægskærmen	Fijar arriba y mostrar en la pantalla de pared	Fissa in alto e mostra sul display a parete	Fäst överst och visa på väggskärmen
+Pinned	Przypięte	Sat fast	Fijada	Fissata	Fäst
+Plan people	Osoby w planie	Personer i planen	Personas del plan	Persone del piano	Personer i planen
+Please choose two different people.	Wybierz dwie różne osoby.	Vælg to forskellige personer.	Elige dos personas distintas.	Scegli due persone diverse.	Välj två olika personer.
+Please choose who it was for.	Wybierz, dla kogo to było.	Vælg, hvem det var til.	Elige para quién era.	Scegli per chi era.	Välj vem det var för.
+Please choose who moves out.	Wybierz, kto się wyprowadza.	Vælg, hvem der flytter ud.	Elige quién se va.	Scegli chi se ne va.	Välj vem som flyttar ut.
+Please choose who shares the rest.	Wybierz, kto dzieli resztę.	Vælg, hvem der deler resten.	Elige quién comparte el resto.	Scegli chi divide il resto.	Välj vem som delar på resten.
+Please enter a question.	Wpisz pytanie.	Skriv et spørgsmål.	Escribe una pregunta.	Inserisci una domanda.	Skriv en fråga.
+Please enter a title.	Wpisz tytuł.	Skriv en titel.	Escribe un título.	Inserisci un titolo.	Skriv en titel.
+Please enter an amount, for example 24.50.	Wpisz kwotę, na przykład 24,50.	Skriv et beløb, for eksempel 24,50.	Escribe un importe, por ejemplo 24,50.	Inserisci un importo, per esempio 24,50.	Skriv ett belopp, till exempel 24,50.
+Please enter at least two options.	Wpisz co najmniej dwie opcje.	Skriv mindst to muligheder.	Escribe al menos dos opciones.	Inserisci almeno due opzioni.	Skriv minst två alternativ.
+Please enter day and time.	Wpisz dzień i godzinę.	Skriv dag og tid.	Escribe día y hora.	Inserisci giorno e ora.	Skriv dag och tid.
+Please enter the number on the meter, for example 1234.5.	Wpisz liczbę z licznika, na przykład 1234,5.	Skriv tallet på måleren, for eksempel 1234,5.	Escribe el número del contador, por ejemplo 1234,5.	Inserisci il numero sul contatore, per esempio 1234,5.	Skriv siffran på mätaren, till exempel 1234,5.
+Polls	Głosowania	Afstemninger	Votaciones	Votazioni	Omröstningar
+Power	Prąd	Strøm	Luz	Corrente	El
+Power, gas or water: enter the reading and you see how much you use per day, and you have it at hand when you move.	Prąd, gaz lub woda: wpisz stan, a zobaczysz dzienne zużycie i będziesz go mieć pod ręką przy przeprowadzce.	Strøm, gas eller vand: skriv aflæsningen, så ser I forbruget pr. dag og har den klar, når I flytter.	Luz, gas o agua: anota la lectura y verás cuánto gastáis al día, y la tendrás a mano al mudarte.	Corrente, gas o acqua: inserisci la lettura, vedi il consumo al giorno e ce l’hai pronta quando trasloci.	El, gas eller vatten: skriv in ställningen så ser ni förbrukningen per dag, och har den till hands vid flytt.
+Purchase saved and added to the kitty.	Zakup zapisany i dodany do kasy.	Købet er gemt og lagt i fælleskassen.	Compra guardada y añadida al bote.	Acquisto salvato e aggiunto alla cassa.	Köpet är sparat och tillagt i kassan.
+QR code for the Wi-Fi	Kod QR do Wi-Fi	QR-kode til Wi-Fi	Código QR del wifi	Codice QR del Wi-Fi	QR-kod för Wi-Fi
+Read on	Czytaj dalej	Læs videre	Seguir leyendo	Continua a leggere	Läs vidare
+Read the meter	Odczytaj licznik	Aflæs måleren	Leer el contador	Leggi il contatore	Läs av mätaren
+Reading	Odczyt	Aflæsning	Lectura	Lettura	Avläsning
+Record a move in	Zapisz wprowadzkę	Registrér indflytning	Anotar una entrada	Registra un arrivo	Registrera inflyttning
+Record a move out	Zapisz wyprowadzkę	Registrér fraflytning	Anotar una salida	Registra una partenza	Registrera utflyttning
+Record a payment	Zapisz płatność	Registrér en betaling	Anotar un pago	Registra un pagamento	Registrera en betalning
+Record here that money has changed hands. Nothing is transferred by this.	Zapisz tu, że pieniądze zostały przekazane. Nic nie jest przelewane.	Notér her, at pengene er betalt. Der overføres ikke noget.	Anota aquí que el dinero ya se ha entregado. Con esto no se transfiere nada.	Annota qui che il denaro è stato dato. Non viene trasferito nulla.	Notera här att pengarna har lämnats. Inget förs över.
+Record repayment	Zapisz zwrot	Registrér tilbagebetaling	Anotar la devolución	Registra la restituzione	Registrera återbetalning
+Record the move	Zapisz wyprowadzkę	Registrér flytningen	Anotar la salida	Registra la partenza	Registrera flytten
+Record the move now? The person leaves the plan. Earlier tasks and entries keep the name.	Zapisać wyprowadzkę teraz? Osoba zniknie z planu. Wcześniejsze zadania i wpisy zachowają imię.	Registrér flytningen nu? Personen forsvinder fra planen. Tidligere opgaver og poster beholder navnet.	¿Anotar la salida ahora? La persona sale del plan. Las tareas y entradas anteriores conservan el nombre.	Registrare la partenza ora? La persona esce dal piano. Compiti e voci precedenti mantengono il nome.	Registrera flytten nu? Personen lämnar planen. Tidigare uppgifter och poster behåller namnet.
+Remind about open amounts	Przypominaj o otwartych kwotach	Mind om åbne beløb	Recordar importes pendientes	Ricorda gli importi aperti	Påminn om öppna belopp
+Remove option	Usuń opcję	Fjern mulighed	Quitar opción	Rimuovi opzione	Ta bort alternativ
+Rent	Czynsz	Husleje	Alquiler	Affitto	Hyra
+Rent, power, internet: add it once, then every amount is entered by itself on the right day.	Czynsz, prąd, internet: dodaj raz, a każda kwota wpisze się sama we właściwym dniu.	Husleje, strøm, internet: tilføj det én gang, så skrives hvert beløb selv ind på den rigtige dag.	Alquiler, luz, internet: añádelo una vez y cada importe se anota solo el día que toca.	Affitto, corrente, internet: aggiungili una volta, poi ogni importo si inserisce da solo nel giorno giusto.	Hyra, el, internet: lägg till en gång så skrivs varje belopp in av sig självt på rätt dag.
+Restored.	Przywrócono.	Gendannet.	Recuperado.	Ripristinato.	Återställt.
+Rules	Zasady	Regler	Normas	Regole	Regler
+Save as a table	Zapisz jako tabelę	Gem som tabel	Guardar como tabla	Salva come tabella	Spara som tabell
+Scan it with the camera of another device.	Zeskanuj aparatem innego urządzenia.	Scan den med kameraet på en anden enhed.	Escanéalo con la cámara de otro dispositivo.	Inquadralo con la fotocamera di un altro dispositivo.	Skanna den med kameran på en annan enhet.
+Secret	Tajne	Hemmelig	Secreta	Segreta	Hemlig
+Secret: nobody sees who chose what	Tajne: nikt nie widzi, kto co wybrał	Hemmelig: ingen ser, hvem der valgte hvad	Secreta: nadie ve quién eligió qué	Segreta: nessuno vede chi ha scelto cosa	Hemlig: ingen ser vem som valde vad
+Several answers allowed	Można wybrać kilka odpowiedzi	Flere svar er tilladt	Se permiten varias respuestas	Più risposte possibili	Flera svar tillåtna
+Share it out	Do podziału	Fordel den	Repartir	Da distribuire	Fördela
+Shared by everyone:	Wspólnie dzielone:	Deles af alle:	Compartido por todos:	Diviso tra tutti:	Delas av alla:
+Shared flat	Wspólne mieszkanie	Bofællesskab	Piso compartido	Casa condivisa	Kollektiv
+Show access	Pokaż dostęp	Vis adgang	Mostrar acceso	Mostra accesso	Visa åtkomst
+Shown to everyone who owes you something, with a button to copy it.	Widoczne dla każdego, kto jest ci coś winien, z przyciskiem kopiowania.	Vises for alle, der skylder dig noget, med en knap til at kopiere.	Lo ve quien te debe algo, con un botón para copiarlo.	Lo vede chi ti deve qualcosa, con un pulsante per copiare.	Visas för alla som är skyldiga dig något, med en knapp för att kopiera.
+So far	Dotychczas	Indtil nu	Hasta ahora	Finora	Hittills
+Some items extra	Niektóre rzeczy osobno	Nogle varer ekstra	Algunos artículos aparte	Alcuni articoli a parte	Vissa varor extra
+Someone	Ktoś	Nogen	Alguien	Qualcuno	Någon
+Someone moves in	Ktoś się wprowadza	Nogen flytter ind	Alguien entra a vivir	Arriva qualcuno	Någon flyttar in
+Someone moves out	Ktoś się wyprowadza	Nogen flytter ud	Alguien se va	Qualcuno se ne va	Någon flyttar ut
+Someone with 2 parts pays twice as much as someone with 1 part.	Kto ma 2 części, płaci dwa razy tyle, co ktoś z 1 częścią.	En med 2 andele betaler dobbelt så meget som en med 1.	Quien tiene 2 partes paga el doble que quien tiene 1.	Chi ha 2 quote paga il doppio di chi ne ha 1.	Den som har 2 andelar betalar dubbelt så mycket som den som har 1.
+Split differently	Podziel inaczej	Del anderledes	Repartir de otra forma	Dividi diversamente	Dela på annat sätt
+Start a poll	Rozpocznij głosowanie	Start en afstemning	Iniciar una votación	Avvia una votazione	Starta en omröstning
+Stay for everyone	Zostają dla wszystkich	Bliver til alle	Se quedan para todos	Restano a tutti	Stannar för alla
+Stays as it is	Pozostaje bez zmian	Forbliver som den er	Se queda como está	Resta com’è	Förblir som det är
+Still to be assigned:	Do rozdzielenia:	Mangler at blive fordelt:	Falta por repartir:	Ancora da dividere:	Kvar att fördela:
+Taken along	Zabrane	Tages med	Se los lleva	Portate via	Tas med
+Taken or free	Zajęte czy wolne	Optaget eller ledig	Ocupado o libre	Occupato o libero	Upptaget eller ledigt
+Taken until	Zajęte do	Optaget til	Ocupado hasta	Occupato fino a	Upptaget till
+Takes part in	Uczestniczy w	Er med i	Participa en	Partecipa a	Är med i
+Tap an item above when it is only for one person.	Dotknij pozycji powyżej, jeśli jest tylko dla jednej osoby.	Tryk på en vare ovenfor, hvis den kun er til én person.	Toca un artículo arriba si es solo para una persona.	Tocca un articolo sopra se è solo per una persona.	Tryck på en vara ovan om den bara är för en person.
+That is more than the total.	To więcej niż suma.	Det er mere end det samlede beløb.	Es más que el total.	È più del totale.	Det är mer än totalen.
+The Home Assistant account stays. Delete it there when nobody needs it any more. Remember the Wi-Fi password and the keys, too.	Konto w Home Assistant pozostaje. Usuń je tam, gdy nikt go już nie potrzebuje. Pamiętaj też o haśle Wi-Fi i kluczach.	Kontoen i Home Assistant består. Slet den der, når ingen har brug for den. Husk også Wi-Fi-adgangskoden og nøglerne.	La cuenta de Home Assistant se queda. Bórrala allí cuando nadie la necesite. Piensa también en la contraseña del wifi y en las llaves.	L’account di Home Assistant resta. Eliminalo lì quando non serve più a nessuno. Pensa anche alla password del Wi-Fi e alle chiavi.	Kontot i Home Assistant finns kvar. Ta bort det där när ingen behöver det längre. Tänk också på Wi-Fi-lösenordet och nycklarna.
+The kitty is still empty	Kasa jest jeszcze pusta	Fælleskassen er stadig tom	El bote aún está vacío	La cassa è ancora vuota	Kassan är fortfarande tom
+The move is recorded.	Wyprowadzka została zapisana.	Flytningen er registreret.	La salida está anotada.	La partenza è registrata.	Flytten är registrerad.
+The poll is running.	Głosowanie trwa.	Afstemningen er i gang.	La votación está en marcha.	La votazione è in corso.	Omröstningen pågår.
+The reading does not fit the others. Please check number and date, or switch on "New meter".	Odczyt nie pasuje do pozostałych. Sprawdź liczbę i datę albo włącz „Nowy licznik”.	Aflæsningen passer ikke til de andre. Tjek tal og dato, eller slå "Ny måler" til.	La lectura no encaja con las demás. Revisa el número y la fecha, o activa «Contador nuevo».	La lettura non torna con le altre. Controlla numero e data, oppure attiva «Nuovo contatore».	Avläsningen stämmer inte med de andra. Kontrollera siffra och datum, eller slå på "Ny mätare".
+The rest is shared by	Resztę dzielą	Resten deles af	El resto lo comparten	Il resto lo dividono	Resten delas av
+The two of us	My dwoje	Os to	Nosotros dos	Noi due	Vi två
+There is still something open in the shared kitty.	We wspólnej kasie jest jeszcze coś otwartego.	Der er stadig noget åbent i fælleskassen.	Aún queda algo pendiente en el bote común.	C’è ancora qualcosa di aperto nella cassa comune.	Det finns fortfarande något öppet i den gemensamma kassan.
+This runs into the next day.	To potrwa do następnego dnia.	Det går ind i næste dag.	Esto llega hasta el día siguiente.	Si prolunga fino al giorno dopo.	Det går över till nästa dag.
+Too much assigned:	Za dużo rozdzielono:	Fordelt for meget:	Repartido de más:	Diviso troppo:	För mycket fördelat:
+Travel	Podróże	Transport	Viajes	Viaggi	Resor
+Unpin	Odepnij	Løsn	Desfijar	Sblocca	Lossa
+Until a day	Do dnia	Indtil en dag	Hasta un día	Fino a un giorno	Till en dag
+Until when?	Do kiedy?	Indtil hvornår?	¿Hasta cuándo?	Fino a quando?	Till när?
+Used	Zużyto	Brugt	Gastado	Consumato	Förbrukat
+Visible to everyone	Widoczne dla wszystkich	Synlig for alle	Visible para todos	Visibile a tutti	Synlig för alla
+Votes are in already. "Several" and "Secret" stay as they are.	Są już głosy. „Kilka” i „Tajne” pozostają bez zmian.	Der er allerede stemt. "Flere" og "Hemmelig" forbliver, som de er.	Ya hay votos. «Varias» y «Secreta» se quedan como están.	Ci sono già voti. «Più risposte» e «Segreta» restano come sono.	Det finns redan röster. "Flera" och "Hemlig" förblir som de är.
+We then suggest the areas that fit. You can change everything, now and later.	Potem zaproponujemy pasujące obszary. Wszystko możesz zmienić, teraz i później.	Så foreslår vi de områder, der passer. Du kan ændre alt, nu og senere.	Después te proponemos las áreas que encajan. Puedes cambiarlo todo, ahora y más tarde.	Poi ti proponiamo le aree adatte. Puoi cambiare tutto, ora e più tardi.	Sedan föreslår vi områden som passar. Du kan ändra allt, nu och senare.
+Welcome,	Witaj,	Velkommen,	Te damos la bienvenida,	Ti diamo il benvenuto,	Välkommen,
+What can you choose?	Co można wybrać?	Hvad kan man vælge?	¿Qué se puede elegir?	Cosa si può scegliere?	Vad kan man välja?
+What does everybody need to know?	Co każdy powinien wiedzieć?	Hvad skal alle vide?	¿Qué deben saber todos?	Cosa devono sapere tutti?	Vad behöver alla veta?
+What is free or taken right now	Co jest teraz wolne, a co zajęte	Hvad der er ledigt eller optaget nu	Qué está libre u ocupado ahora	Cosa è libero o occupato adesso	Vad som är ledigt eller upptaget nu
+What would you like to book?	Co chcesz zarezerwować?	Hvad vil du reservere?	¿Qué quieres reservar?	Cosa vuoi prenotare?	Vad vill du boka?
+What would you like to decide?	O czym chcecie zdecydować?	Hvad vil I bestemme?	¿Qué queréis decidir?	Cosa volete decidere?	Vad vill ni bestämma?
+Who and how often?	Kto i jak często?	Hvem og hvor ofte?	¿Quién y con qué frecuencia?	Chi e quanto spesso?	Vem och hur ofta?
+Who does it belong to?	Do kogo to należy?	Hvem tilhører det?	¿De quién es?	Di chi è?	Vem tillhör det?
+Who holds the money?	Kto trzyma pieniądze?	Hvem opbevarer pengene?	¿Quién guarda el dinero?	Chi tiene il denaro?	Vem har pengarna?
+Who may do what?	Kto co może?	Hvem må hvad?	¿Quién puede hacer qué?	Chi può fare cosa?	Vem får göra vad?
+Who moves out?	Kto się wyprowadza?	Hvem flytter ud?	¿Quién se va?	Chi se ne va?	Vem flyttar ut?
+Who needs what, and when?	Kto czego potrzebuje i kiedy?	Hvem skal bruge hvad, og hvornår?	¿Quién necesita qué y cuándo?	A chi serve cosa, e quando?	Vem behöver vad, och när?
+Who owes whom how much	Kto komu ile jest winien	Hvem skylder hvem hvor meget	Quién debe cuánto a quién	Chi deve quanto a chi	Vem är skyldig vem hur mycket
+Who paid?	Kto zapłacił?	Hvem betalte?	¿Quién pagó?	Chi ha pagato?	Vem betalade?
+Whoever is an administrator in Home Assistant sees and changes more than the others, for example members, deposits and every entry of the kitty. In a shared flat it is best to say so openly.	Administrator w Home Assistant widzi i zmienia więcej niż inni, na przykład członków, kaucje i każdy wpis w kasie. We wspólnym mieszkaniu najlepiej powiedzieć o tym otwarcie.	Den, der er administrator i Home Assistant, ser og ændrer mere end de andre, for eksempel medlemmer, deposita og alle poster i fælleskassen. I et bofællesskab er det bedst at sige det åbent.	Quien es administrador en Home Assistant ve y cambia más que los demás, por ejemplo miembros, fianzas y cada entrada del bote. En un piso compartido, lo mejor es decirlo abiertamente.	Chi è amministratore in Home Assistant vede e modifica più degli altri, per esempio membri, cauzioni e ogni voce della cassa. In una casa condivisa è meglio dirlo apertamente.	Den som är administratör i Home Assistant ser och ändrar mer än de andra, till exempel medlemmar, depositioner och varje post i kassan. I ett kollektiv är det bäst att säga det öppet.
+Wi-Fi	Wi-Fi	Wi-Fi	Wifi	Wi-Fi	Wi-Fi
+Yes	Tak	Ja	Sí	Sì	Ja
+Yes or no	Tak czy nie	Ja eller nej	Sí o no	Sì o no	Ja eller nej
+You can also record the repayment later.	Zwrot możesz też zapisać później.	Du kan også registrere tilbagebetalingen senere.	También puedes anotar la devolución más tarde.	Puoi registrare la restituzione anche più tardi.	Du kan också registrera återbetalningen senare.
+You get	Dostajesz	Du får	Te deben	Ti spettano	Du får
+You owe	Jesteś winien	Du skylder	Debes	Devi	Du är skyldig
+Your account is not linked to a person yet. You can do that under Settings, Members.	Twoje konto nie jest jeszcze powiązane z osobą. Zrobisz to w Ustawieniach, Członkowie.	Din konto er ikke forbundet med en person endnu. Det gør du under Indstillinger, Medlemmer.	Tu cuenta aún no está vinculada a una persona. Puedes hacerlo en Ajustes, Miembros.	Il tuo account non è ancora collegato a una persona. Puoi farlo in Impostazioni, Membri.	Ditt konto är inte kopplat till en person än. Det gör du under Inställningar, Medlemmar.
+Your deposit	Twoja kaucja	Dit depositum	Tu fianza	La tua cauzione	Din deposition
+Your share	Twoja część	Din andel	Tu parte	La tua quota	Din andel
+Yours	Twoje	Din	Tuyo	Tuo	Din
+e.g. Mon to Fri 8 am to 6 pm	np. pon. do pt. od 8 do 18	f.eks. man. til fre. kl. 8 til 18	p. ej., de lun. a vie. de 8 a 18 h	es. da lun. a ven. dalle 8 alle 18	t.ex. mån till fre 8 till 18
+free right now	teraz wolne	ledig nu	libre ahora	libero adesso	ledigt nu
+held by	trzyma	opbevares af	la guarda	la tiene	förvaras av
+just for	tylko dla	kun til	solo para	solo per	bara för
+just for them	tylko dla tej osoby	kun til den person	solo para esa persona	solo per quella persona	bara för den personen
+open for everyone	otwarte dla wszystkich	åben for alle	abierto para todos	aperto a tutti	öppet för alla
+recorded for everyone.	zapisane dla wszystkich.	skrevet ind for alle.	anotado para todos.	registrato per tutti.	inskrivet för alla.
+something is taken	coś jest zajęte	noget er optaget	algo está ocupado	qualcosa è occupato	något är upptaget
+still gets	dostanie jeszcze	får stadig	aún recibe	deve ancora ricevere	får fortfarande
+still owes	jest jeszcze winien	skylder stadig	aún debe	deve ancora	är fortfarande skyldig
+taken until	zajęte do	optaget til	ocupado hasta	occupato fino a	upptaget till
+the day after tomorrow	pojutrze	i overmorgen	pasado mañana	dopodomani	i övermorgon
+waiting for your vote	czeka na twój głos	venter på din stemme	espera tu voto	aspetta il tuo voto	väntar på din röst
+you get back	dostajesz z powrotem	du får tilbage	te devuelven	ti tornano	du får tillbaka
+you owe	jesteś winien	du skylder	debes	devi	du är skyldig
+your share	twoja część	din andel	tu parte	la tua quota	din andel
+Please say who paid.	Podaj, kto zapłacił.	Angiv, hvem der betalte.	Indica quién pagó.	Indica chi ha pagato.	Ange vem som betalade.
+The single amounts add up to more than the total.	Pojedyncze kwoty razem przekraczają sumę.	De enkelte beløb er tilsammen højere end det samlede.	Los importes sueltos suman más que el total.	I singoli importi superano il totale.	De enskilda beloppen är tillsammans högre än totalen.
+The single amounts do not add up to the total.	Pojedyncze kwoty nie dają sumy.	De enkelte beløb giver ikke det samlede beløb.	Los importes sueltos no suman el total.	I singoli importi non danno il totale.	De enskilda beloppen ger inte totalen.
+Only the person who entered it can do that.	Może to zrobić tylko osoba, która to wpisała.	Det kan kun den, der skrev det ind.	Solo puede hacerlo quien lo anotó.	Può farlo solo chi l’ha inserito.	Det får bara den som skrev in det.
+No more fixed costs are possible.	Więcej kosztów stałych nie można dodać.	Der kan ikke tilføjes flere faste udgifter.	No se pueden añadir más gastos fijos.	Non si possono aggiungere altre spese fisse.	Fler fasta kostnader går inte att lägga till.
+No more entries are possible.	Więcej wpisów nie można dodać.	Der kan ikke tilføjes flere poster.	No se pueden añadir más entradas.	Non si possono aggiungere altre voci.	Fler poster går inte att lägga till.
+Your account is not linked to a person.	Twoje konto nie jest powiązane z żadną osobą.	Din konto er ikke forbundet med en person.	Tu cuenta no está vinculada a ninguna persona.	Il tuo account non è collegato a nessuna persona.	Ditt konto är inte kopplat till någon person.
+The end has to be after the start.	Koniec musi być po początku.	Slutningen skal ligge efter starten.	El final debe ser posterior al inicio.	La fine deve essere dopo l’inizio.	Slutet måste vara efter början.
+This time is already over.	Ten czas już minął.	Det tidspunkt er allerede forbi.	Esa hora ya ha pasado.	Quest’ora è già passata.	Den tiden är redan förbi.
+The date is too far ahead.	Data jest zbyt odległa.	Datoen ligger for langt ude i fremtiden.	La fecha está demasiado lejos.	La data è troppo lontana.	Datumet ligger för långt fram.
+That is longer than allowed here.	To dłużej, niż tu można.	Det er længere, end der er tilladt her.	Es más largo de lo permitido aquí.	È più lungo di quanto consentito qui.	Det är längre än vad som är tillåtet här.
+Somebody else has booked something here.	Ktoś inny coś tu zarezerwował.	En anden har reserveret noget her.	Otra persona ha reservado algo aquí.	Qualcun altro ha prenotato qualcosa qui.	Någon annan har bokat något här.
+This booking is not running right now.	Ta rezerwacja teraz nie trwa.	Denne reservation er ikke i gang nu.	Esta reserva no está en curso.	Questa prenotazione non è in corso.	Den här bokningen pågår inte just nu.
+The end is in the past.	Koniec jest w przeszłości.	Slutningen ligger i fortiden.	El final está en el pasado.	La fine è nel passato.	Slutet ligger i det förflutna.
+An option is there twice.	Jedna opcja jest podwójna.	En mulighed står der to gange.	Una opción está repetida.	Un’opzione compare due volte.	Ett alternativ finns två gånger.
+Poll not found.	Nie znaleziono głosowania.	Afstemningen blev ikke fundet.	Votación no encontrada.	Votazione non trovata.	Omröstningen hittades inte.
+This poll has ended.	To głosowanie się zakończyło.	Denne afstemning er slut.	Esta votación ha terminado.	Questa votazione è terminata.	Den här omröstningen är avslutad.
+Votes are in already. This can no longer be changed.	Są już głosy. Tego nie można już zmienić.	Der er allerede stemt. Det kan ikke længere ændres.	Ya hay votos. Esto ya no se puede cambiar.	Ci sono già voti. Non si può più cambiare.	Det finns redan röster. Det går inte längre att ändra.
+Please enter an address with https://.	Wpisz adres z https://.	Skriv en adresse med https://.	Escribe una dirección con https://.	Inserisci un indirizzo con https://.	Skriv en adress med https://.
+Please check the phone number.	Sprawdź numer telefonu.	Tjek telefonnummeret.	Revisa el número de teléfono.	Controlla il numero di telefono.	Kontrollera telefonnumret.
+This person is already there.	Ta osoba już istnieje.	Denne person findes allerede.	Esta persona ya existe.	Questa persona c’è già.	Den här personen finns redan.
+The move has to be confirmed.	Wyprowadzkę trzeba potwierdzić.	Flytningen skal bekræftes.	Hay que confirmar la salida.	La partenza va confermata.	Flytten måste bekräftas.
+Somebody still has to live here.	Ktoś musi tu jeszcze mieszkać.	Der skal stadig bo nogen her.	Alguien tiene que seguir viviendo aquí.	Qualcuno deve ancora vivere qui.	Någon måste fortfarande bo här.
+The shared kitty is switched off.	Wspólna kasa jest wyłączona.	Fælleskassen er slået fra.	El bote común está desactivado.	La cassa comune è disattivata.	Den gemensamma kassan är avstängd.
++ Booking	+ Rezerwacja	+ Reservation	+ Reserva	+ Prenotazione	+ Bokning
+by	od	af	de	di	av
+Time for a reading	Czas odczytać	Tid til aflæsning	Toca leer	Lettura da fare	Dags att läsa av
+Book	Książka	Bog	Libro	Libro	Bok
+How do we split expenses?	Jak dzielimy wydatki?	Hvordan deler vi udgifter?	¿Cómo repartimos los gastos?	Come dividiamo le spese?	Hur delar vi på utgifter?
+Open the kitty, enter the amount under “I paid for everyone” and tap Add. At the top you see who owes whom how much. Saving a receipt has its own switch for this.	Otwórz kasę, wpisz kwotę w sekcji „Zapłaciłem za wszystkich” i dotknij Dodaj. U góry widzisz, kto komu ile jest winien. Przy zapisywaniu paragonu jest do tego osobny przełącznik.	Åbn Fælleskassen, skriv beløbet under »Jeg har betalt for alle«, og tryk på Tilføj. Øverst ser du, hvem der skylder hvem hvor meget. Når du gemmer en bon, er der en særskilt kontakt til det.	Abre el bote, escribe el importe en «He pagado por todos» y toca Añadir. Arriba ves quién debe cuánto a quién. Al guardar un tique hay un interruptor propio para esto.	Apri la cassa, inserisci l’importo sotto «Ho pagato per tutti» e tocca Aggiungi. In alto vedi chi deve quanto a chi. Quando salvi uno scontrino c’è un interruttore apposito.	Öppna kassan, skriv beloppet under ”Jag har betalat för alla” och tryck på Lägg till. Högst upp ser du vem som är skyldig vem hur mycket. När du sparar ett kvitto finns en egen brytare för det.
+What do we do when someone moves out?	Co zrobić, gdy ktoś się wyprowadza?	Hvad gør vi, når nogen flytter ud?	¿Qué hacemos cuando alguien se muda?	Cosa facciamo quando qualcuno se ne va?	Vad gör vi när någon flyttar ut?
+An administrator opens Moving in & out and taps Record a move out. There you hand over tasks, settle the kitty and end the access if you like. You delete the Home Assistant account there yourself.	Administrator otwiera Wprowadzka i wyprowadzka i dotyka Zapisz wyprowadzkę. Tam przekazujecie zadania, rozliczacie kasę i na życzenie kończycie dostęp. Konto w Home Assistant usuwasz tam samodzielnie.	En administrator åbner Ind- og fraflytning og trykker på Registrér fraflytning. Der overdrager I opgaver, gør kassen op og lukker adgangen, hvis I vil. Kontoen i Home Assistant sletter du selv der.	Una persona administradora abre Entradas y salidas y toca Anotar una salida. Allí traspasáis tareas, saldáis el bote y, si queréis, termináis el acceso. La cuenta de Home Assistant la eliminas allí.	Un amministratore apre Arrivi e partenze e tocca Registra una partenza. Lì passate i compiti, sistemate la cassa e, se volete, terminate l’accesso. L’account di Home Assistant lo elimini lì.	En administratör öppnar In- och utflyttning och trycker på Registrera utflyttning. Där lämnar ni över uppgifter, gör upp kassan och avslutar åtkomsten om ni vill. Kontot i Home Assistant tar du bort där.
+Who is voting?	Kto głosuje?	Hvem stemmer?	¿Quién vota?	Chi vota?	Vem röstar?
+Secret: please vote on your own device.	Tajne: głosuj na swoim urządzeniu.	Hemmelig: stem på din egen enhed.	Secreta: vota en tu propio dispositivo.	Segreto: vota sul tuo dispositivo.	Hemlig: rösta på din egen enhet.
+Secret polls only work on your own device.	W tajnych głosowaniach głosuje się tylko na własnym urządzeniu.	Hemmelige afstemninger kan kun ske på din egen enhed.	Las votaciones secretas solo funcionan en tu propio dispositivo.	Le votazioni segrete funzionano solo sul tuo dispositivo.	Hemliga omröstningar går bara på din egen enhet.

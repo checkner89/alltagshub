@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.91.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -181,6 +181,7 @@ In **Settings → General → Design & colours on this device** or **Device sett
 - [8. Reminders and notifications](#8-reminders-and-notifications)
 - [9. Projects, motivation and statistics](#9-projects-motivation-and-statistics)
 - [10. Family and finance](#10-family-and-finance)
+- [Living together: shared flat and couples](#living-together-shared-flat-and-couples)
 - [11. Themes, phones and wall tablets](#11-themes-phones-and-wall-tablets)
 - [12. Users and security](#12-users-and-security)
 - [13. Home Assistant, Lovelace and automations](#13-home-assistant-lovelace-and-automations)
@@ -191,9 +192,10 @@ In **Settings → General → Design & colours on this device** or **Device sett
 1. Open Home Assistant 2026.11 or newer. Under **Settings → Marketplace → Add from link**, add `https://github.com/checkner89/alltagshub` as an integration.
 2. Install Alltagshub and restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration**, select Alltagshub and confirm. You can set a settings password later under Password & security.
-4. Open the sidebar entry. On first open, the **setup assistant** takes four short steps. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
+4. Open the sidebar entry. On first open, the **setup assistant** takes five short steps. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
+   - **How do you live?** Family, couple or shared flat. The areas that fit are then already chosen, see [Living together](#living-together-shared-flat-and-couples).
    - **Who lives with you?** People from Home Assistant are preselected and linked; add further names directly.
-   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects, finance, medicines, personal to-do lists, the cycle diary, messages and connected households. Tasks and calendar are always included. Everything beyond the basics starts switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
+   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects, finance, medicines, personal to-do lists, the cycle diary, messages, connected households, the shared kitty, booking, polls, the board and moving in & out. Tasks and calendar are always included. Everything beyond the basics starts switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
    - **What do you start with?** Tap from twelve common chores with a sensible rhythm and duration, e.g. tidy the kitchen daily or change bed sheets every two weeks. Alltagshub schedules them automatically and shares them between everyone.
    - **Calendars & holidays:** choose a region for school breaks and public holidays and up to 20 HA calendars for the calendar and Today. Under **Whose calendar is whose?** you can give every person their own calendar.
    Only **Done** saves, all at once. **Later** closes the assistant without changes, **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**.
@@ -506,6 +508,8 @@ In the pantry view, **Open shopping list** returns to the local list. This short
 
 ### Shopping list
 
+**Just for one person:** in a shared flat, as a couple or with the kitty switched on, **For whom?** on an item says whether it is only for somebody. More under [Living together](#living-together-shared-flat-and-couples).
+
 **Clearing a search:** when you clear the item name after a product search, the category and quantity the search filled in are cleared too, so you can leave the list at once. A quantity you changed yourself keeps the draft protected.
 
 Open items appear in one grouped list with category headings. Quantities and notes are visible; edit and delete remain available through icon actions. Completed items are shown separately below the open list.
@@ -593,6 +597,8 @@ Good to know:
 Mela files are imported under **Recipes**.
 
 ### Pantry
+
+**Who does it belong to?** A supply can belong to everyone or to one person. Own supplies do not count for cooking or warnings, see [Living together](#living-together-shared-flat-and-couples).
 
 **At a glance:** **Pantry** has **+ Stock** at the top. Below it you search or tap **All**, **Low**, **Runs out soon**, **Expiring** or **Frozen**. The number beside it says how many entries there are. Each row shows name, place, best-before date and quantity. When something is low, **Add to shopping** is right below it. Consume, discard, edit and delete are behind **⋯**. **Review restocking needs** at the bottom shows how much is missing. Expired items do not count as stock there.
 
@@ -1137,6 +1143,115 @@ Screenshot: [Category rules](https://raw.githubusercontent.com/checkner89/alltag
 
 ![Finance – simplified demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-finance.png)
 
+## Living together: shared flat and couples
+
+Kitty, booking, polls, board and moving in & out are separate areas. Each can be switched on and off under **Settings → Modules**, in a family too. Everything stays in your Home Assistant, there is no other service involved.
+
+### Family, couple or shared flat
+
+The setup assistant first asks **How do you live?**. The areas that fit are then already chosen in the next step, and you can change every one of them:
+
+- **Family:** as before.
+- **Couple:** the shared kitty in addition.
+- **Shared flat:** kitty, booking, polls, board and moving in & out. The areas for children stay off.
+
+![Setup: how do you live?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-household.png)
+
+**Already using Alltagshub?** **Settings → Modules** starts with **How you live**. Your choice switches the matching areas on and nothing off. It also changes the words: in a shared flat the menu group is called "Our flat", for a couple "The two of us".
+
+### Kitty: who owes whom
+
+Open **Kitty**. One sentence at the top tells you where you stand, for example "You get €4.47". Below it are the payments that are still missing. Alltagshub sets everything off against each other, so that you need as few payments as possible. Once money has changed hands, tap **Paid** or **Received**. Alltagshub transfers nothing, it only remembers that somebody has paid.
+
+![Shared kitty with open amounts](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-flat-kitty.png)
+
+**Adding something**
+
+- **Quickly:** enter the amount under **I paid for everyone**, add "What for?" if you like, then tap **Add**.
+- **Split differently:** choose who it was for and how it is split: **Equally**, **Some items extra** (one person pays for something alone, the rest is shared), **By parts** (2 parts pay twice as much as 1) or **Enter amounts**.
+- **From a receipt:** switch on **Into the shared kitty** when you save a receipt. Tap an item that is only for one person and choose them under "For whom?". The people you tick share the rest. In a shared flat the switch is already on.
+- **From the shopping budget:** **Log shopping** has the switch **Paid for everyone: into the kitty too**.
+- **Fixed costs:** add rent, power or internet once. The amount is then entered by itself on the right day.
+- **Money back:** enter a deposit or a refund in the form under **Date, note, money back**.
+
+**Entries** shows one month with its total, your share and the categories. **⋯ → Save as a table** gives you the month as a CSV file. Deleted entries stay visible for 30 days and come back with **Restore**. A changed entry says who changed it.
+
+Under **⋯ → Payment details and reminder** you say how you would like to get your money, for example an IBAN. It is shown to everyone who owes you something, with a button to copy it. If you like, Alltagshub reminds everybody with an open amount once a month at 6 pm.
+
+Only adults of the household see the kitty. Children, guests and the wall display do not. An entry can be changed by whoever added it and by every administrator. The kitty is separate from **Finances**: that is where you keep your own ledger, here you only settle who paid for what.
+
+### Own supplies and "just for me"
+
+When you add a supply, choose a person or **Everyone** under **Who does it belong to?**. At the top of the page you filter by **All**, **Shared** and **Mine**.
+
+![Pantry with owners](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-flat-pantry.png)
+
+Everybody sees supplies that belong to one person, so that nobody takes them by mistake. They do not count for cooking: recipe suggestions, "missing" and the warnings for the household only use what belongs to everyone.
+
+On the shopping list you choose under **For whom?** whether an item is only for one person. The receipt then already knows this person, who pays for the item alone.
+
+### Booking: washing machine, bathroom, parking space
+
+First add what you share. There are ready buttons for **washing machine, bathroom, parking space and living room**, anything else gets the name you choose. **At most at a time** limits how long somebody can book, if you want that.
+
+![Booking with a bar for the day](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-flat-booking.png)
+
+- Every entry shows right away whether it is free and until when. The bar is the whole day, the line is now.
+- **30 min**, **1 h** or **2 h** next to "Now for" books at once. **Choose a time** is for later, also over several days or every week.
+- Two bookings cannot overlap. Alltagshub tells you who has already booked.
+- If you finish early, tap **Done**. You cancel under **⋯**, for a series just once or for all following weeks.
+- Alltagshub reminds you before your time if you like.
+
+Home Assistant gets a calendar for each of these entries, for example for the washing machine. It is on while something is booked, so you can use it in your own automations.
+
+### Polls
+
+Tap **+ Poll**, ask a question and enter the options. **Yes or no** fills them in with one tap. Everybody who may take part taps an answer, another tap takes it back.
+
+![Polls in the household](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-flat-polls.png)
+
+You can set an end and decide whether **several answers** are allowed, whether the poll is **secret**, whether **everybody may add options** and whether it is **for children too**. In a secret poll Alltagshub shows nobody who chose what, not even administrators. If notifications are set up, there is one for a new poll, one shortly before it ends for everybody who has not voted, and one with the result.
+
+On the wall display you tap an answer and then the name of the person who is voting. Secret votes only work on your own device.
+
+### Board and meter readings
+
+**Notes** is the place for house rules, contacts, the Wi-Fi and everything people keep asking about. You can tap a phone number, email address or link directly.
+
+![Board with notes](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-flat-board.png)
+
+- **Wi-Fi:** only adults of the household see the password, and only after tapping **Show access**. A QR code to scan appears with it. Children, guests and the wall display never get the password.
+- **Pinning:** pinned notes stay at the top and show on the wall display.
+- **For children, guests and displays too:** without this switch a note stays among adults.
+
+Under **Meters** you add power, gas or water and enter the reading. From the second reading on you see how much you use per day. The page can remind you to read the meter. If the meter was replaced, switch on **New meter: starts again** when you enter the reading.
+
+![Meter readings with use per day](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-flat-meters.png)
+
+### Moving in and moving out
+
+Moves are recorded by an administrator of the household.
+
+![Moving in, moving out and deposits](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-flat-moves.png)
+
+**Record a move in:** the name, the person in Home Assistant if there is one, the fixed costs they take part in, and a deposit. Open tasks of this week are shared out again right away.
+
+**Record a move out** goes through everything that is easily forgotten:
+
+1. **Hand over fixed tasks:** tasks that only this person does go to somebody else or are shared out.
+2. **Kitty:** if something is still open, you see the amount. Settle it first, or leave it on purpose. It then stays in the kitty under their name.
+3. **Own supplies:** they stay for everyone or move along.
+4. **Deposit:** record the repayment, with a reason if you keep a part.
+5. **Access:** access to Alltagshub can end here. You delete the Home Assistant account there yourself. Remember the Wi-Fi password and the keys, too.
+
+Earlier tasks and entries keep the name.
+
+Deposits are just a note for you. Only administrators and the person see them.
+
+### Who may do what in a shared flat?
+
+Whoever is an administrator in Home Assistant can do more than the others: manage members, see all deposits, change every entry of the kitty and every booking, and create backups that contain everything. There is no technical way around this, because the system belongs to that person. It is best to say so openly and to decide together who is an administrator. Alltagshub does not show personal to-do lists and the cycle diary to administrators either.
+
 ## 11. Themes, phones and wall tablets
 
 The design evolution aligns cards, fields, dialogs and focus indicators. Existing palettes and light/dark/system appearance remain available. Visual settings do not change sharing, tasks or stored records.
@@ -1223,7 +1338,7 @@ Open **Settings → General → Access & wall display → Wall display**. Every 
 
 ![A display with its five areas](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-setup.png)
 
-- **Content:** which cards appear, for which people and which calendars. New cards are **Timetable**, **Waste collection**, **Note**, **Countdown** and **Devices**. With devices you show lights and temperatures, for example, and switch them with a tap if you like. The rights of the account on the tablet apply. Under **Morning and evening** the cards change with the time of day, such as timetable and tasks before school.
+- **Content:** which cards appear, for which people and which calendars. New cards are **Timetable**, **Waste collection**, **Note**, **Countdown**, **Devices**, **Taken or free**, **Polls** and **Board**. With devices you show lights and temperatures, for example, and switch them with a tap if you like. The rights of the account on the tablet apply. Under **Morning and evening** the cards change with the time of day, such as timetable and tasks before school.
 - **Appearance:** background, size of the clock, text size, font, layout and spacing, plus everything that makes seeing and tapping easier.
 - **Idle and night:** when the screensaver starts, what it shows and when the display gets dimmer.
 - **Lock:** who sees appointments and whether people sign in with their PIN.
@@ -1254,7 +1369,7 @@ Tap **Arrange** at the display or its small picture. The editor shows the real w
 
 - **Move:** Drag a card to its place with a finger or the mouse. This works within the side column and between the side column and the main area. Drag the tasks to the other side to swap both areas.
 - **Size and width:** Tap a card and choose **Small**, **Normal** or **Large**. Use the divider to set the width of the side column.
-- **Content:** Turn cards on and off under **Content**. Besides appointments, meals, shopping and weather there are timetable, waste collection, note, countdown, devices, Hubits and weekly goal, missions, overdue tasks, unassigned tasks, pantry, home maintenance and projects. Cards of modules that are switched off are listed below.
+- **Content:** Turn cards on and off under **Content**. Besides appointments, meals, shopping and weather there are timetable, waste collection, note, countdown, devices, Hubits and weekly goal, missions, overdue tasks, unassigned tasks, pantry, home maintenance, projects, shared places and things such as the washing machine, polls and the board. Cards of modules that are switched off are listed below.
 - **View:** Check landscape and portrait. If not everything fits at a glance, the editor tells you.
 - **Keyboard:** Select a card with Tab. Arrow keys move it, plus and minus change the size, Delete hides it.
 - **Going back:** **Undo** reverts the last step, **Reset layout** restores the default arrangement and keeps content and people.

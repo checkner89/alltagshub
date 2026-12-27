@@ -1,23 +1,25 @@
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.91.0';
-import {formatMoney} from './money.js?v=0.91.0';
-import {paintAvatar} from './person-photo.js?v=0.91.0';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.91.0';
-import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.91.0';
-import {cycleCard} from './cycle-ui.js?v=0.91.0';
-import {petCard} from './pets-card.js?v=0.91.0';
-import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.91.0';
-import {todoCard,todoLists} from './todos-ui.js?v=0.91.0';
-import {messageCard} from './messages-ui.js?v=0.91.0';
-import {connectedCard} from './connected-ui.js?v=0.91.0';
-import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.91.0';
-import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.91.0';
-import {renderDailyBrief} from './ai-ui.js?v=0.91.0';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.0-beta.1';
+import {formatMoney} from './money.js?v=0.92.0-beta.1';
+import {paintAvatar} from './person-photo.js?v=0.92.0-beta.1';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.92.0-beta.1';
+import {careCard,careList,careOn,openDoses} from './care-ui.js?v=0.92.0-beta.1';
+import {cycleCard} from './cycle-ui.js?v=0.92.0-beta.1';
+import {homeName,householdType} from './household-words.js?v=0.92.0-beta.1';
+import {flatWidget} from './flat-cards.js?v=0.92.0-beta.1';
+import {petCard} from './pets-card.js?v=0.92.0-beta.1';
+import {plansOf,planName,timetableCard} from './timetable-card.js?v=0.92.0-beta.1';
+import {todoCard,todoLists} from './todos-ui.js?v=0.92.0-beta.1';
+import {messageCard} from './messages-ui.js?v=0.92.0-beta.1';
+import {connectedCard} from './connected-ui.js?v=0.92.0-beta.1';
+import {MODULE_WIDGETS,moduleEnabled,moduleNames,moduleRenderers} from './module-widgets.js?v=0.92.0-beta.1';
+import {FUEL_METRICS,fuelChart,fuelFormat,fuelLabels,fuelSeries,fuelSummary} from './fuel-chart.js?v=0.92.0-beta.1';
+import {renderDailyBrief} from './ai-ui.js?v=0.92.0-beta.1';
 // Dashboard Studio (0.63.0): personal, device specific start page layouts.
 // Widgets only read the permission filtered snapshot that the panel already holds and
 // reuse the existing write handlers (data-toggle, data-shopping-toggle, navigation).
 // Layouts are stored per Home Assistant account and device class in the dashboard store.
-import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.91.0';
-import {navIconSvg} from './design-system.js?v=0.91.0';
+import {badgeEarned,badgeNode,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.0-beta.1';
+import {navIconSvg} from './design-system.js?v=0.92.0-beta.1';
 
 export const STUDIO_SIZES=Object.freeze(['s','m','l','xl']);
 export const STUDIO_DEVICES=Object.freeze(['desktop','tablet','mobile','kiosk']);
@@ -56,6 +58,10 @@ export const STUDIO_WIDGETS=Object.freeze({
  cycle:{group:'organize',icon:'cycle',size:'m',route:'cycle',module:'cycle',settings:[]},
  timetable:{group:'organize',icon:'timetable',size:'m',route:'timetable',module:'timetable',multi:true,settings:['plan','range']},
  pets:{group:'organize',icon:'pets',size:'m',route:'pets',module:'pets',multi:true,settings:['pet','limit']},
+ kitty:{group:'organize',icon:'kitty',size:'m',route:'kitty',module:'kitty',settings:['limit']},
+ booking:{group:'organize',icon:'booking',size:'m',route:'booking',module:'booking',settings:['limit']},
+ polls:{group:'organize',icon:'polls',size:'m',route:'polls',module:'polls',settings:['limit']},
+ board:{group:'organize',icon:'board',size:'m',route:'board',module:'board',settings:['limit']},
  messages:{group:'organize',icon:'messages',size:'m',route:'messages',module:'messages',settings:[]},
  connected:{group:'organize',icon:'connected',size:'m',route:'connected',module:'connected',settings:[]},
  todos:{group:'organize',icon:'todos',size:'m',route:'todos',module:'todos',multi:true,settings:['list','limit']},
@@ -221,7 +227,7 @@ export function renderStudioScope(p,t,main,h,scope){
  const routes=new Set(p.navigationGroups().flatMap(g=>g[3]).map(([key])=>key));
  const prefs=data.preferences||{};
  const weatherStates=p.platformClient?.entityStates?.('weather')||{},calendarStates=p.platformClient?.entityStates?.('calendar')||{};
- const enabled={aiBrief:scope.key==='dashboard'&&prefs.ai_enabled===true&&!data.access?.restricted,weather:Object.keys(weatherStates).length>0,waste:Object.keys(calendarStates).length>0,budget:!!data.shopping_budget&&routes.has('shopping'),week:routes.has('week'),projects:routes.has('projects')||(data.projects||[]).length>0,meals:routes.has('meals'),shopping:routes.has('shopping'),pantry:routes.has('pantry'),maintenance:routes.has('maintenance'),fuel:routes.has('vehicles')&&(data.vehicles||[]).length>0,medicine:careOn(p)&&routes.has('medicine'),cycle:routes.has('cycle'),pets:routes.has('pets'),timetable:routes.has('timetable'),todos:routes.has('todos'),messages:routes.has('messages'),connected:routes.has('connected'),challenges:!!data.challenges&&prefs.challenges_enabled!==false};
+ const enabled={aiBrief:scope.key==='dashboard'&&prefs.ai_enabled===true&&!data.access?.restricted,weather:Object.keys(weatherStates).length>0,waste:Object.keys(calendarStates).length>0,budget:!!data.shopping_budget&&routes.has('shopping'),week:routes.has('week'),projects:routes.has('projects')||(data.projects||[]).length>0,meals:routes.has('meals'),shopping:routes.has('shopping'),pantry:routes.has('pantry'),maintenance:routes.has('maintenance'),fuel:routes.has('vehicles')&&(data.vehicles||[]).length>0,medicine:careOn(p)&&routes.has('medicine'),cycle:routes.has('cycle'),pets:routes.has('pets'),timetable:routes.has('timetable'),kitty:routes.has('kitty'),booking:routes.has('booking'),polls:routes.has('polls'),board:routes.has('board'),todos:routes.has('todos'),messages:routes.has('messages'),connected:routes.has('connected'),challenges:!!data.challenges&&prefs.challenges_enabled!==false};
  Object.assign(enabled,moduleEnabled(p,routes));
  const names=moduleNames(t);
  const game=data.challenges;
@@ -235,8 +241,8 @@ export function renderStudioScope(p,t,main,h,scope){
  });
  const allowed=new Set(Object.entries(STUDIO_WIDGETS).filter(([id,w])=>id==='section'?!!sections:!w.module||enabled[w.module]).map(([id])=>id));
  const familyRoute=routes.has('family')?'family':routes.has('people-view')?'people-view':null;
- const label=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):names[id]?names[id][0]:({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),tomorrow:t('Morgen im Blick','Tomorrow at a glance'),family:t('Familie','Family'),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),fuel:t('Tankverlauf','Fuel history'),medicine:t('Medikamente','Medicines'),cycle:t('Zyklus','Cycle'),pets:t('Haustiere','Pets'),timetable:t('Stundenplan','Timetable'),todos:t('To-dos','To-dos'),messages:t('Nachrichten','Messages'),connected:t('Verbundene Haushalte','Connected households'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),'ha-link':t('Home Assistant','Home Assistant'),section:t('Seitenbereich','Page section')})[id];
- const describe=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):names[id]?names[id][1]:({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),tomorrow:t('Termine, Essen, Einkauf und Aufgaben für morgen','Appointments, meals, shopping and tasks for tomorrow'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),fuel:t('Verbrauch, Preis oder Kosten als Diagramm','Consumption, price or cost as a chart'),medicine:t('Was heute noch genommen wird','What is still to be taken today'),cycle:t('Zyklustag und nächste Periode, für alle sichtbar, die deine Startseite sehen','Cycle day and next period, visible to everyone who sees your start page'),pets:t('Füttern, Gassi und was bald ansteht','Feeding, walks and what is coming up'),timetable:t('Wann Schule ist, was ausfällt und was mitkommt','When school is on, what is cancelled and what to pack'),todos:t('Eigene Listen, zum Beispiel für die Arbeit','Your own lists, for example for work'),messages:t('Neue Nachrichten, für alle sichtbar, die deine Startseite sehen','New messages, visible to everyone who sees your start page'),connected:t('Was verbundene Haushalte gerade mit dir teilen','What connected households share with you right now'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several'),'ha-link':t('Öffnet ein Home-Assistant-Dashboard','Opens a Home Assistant dashboard')})[id];
+ const label=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):names[id]?names[id][0]:({'ai-brief':t('KI-Tagesbriefing','AI daily briefing'),tasks:t('Aufgaben','Tasks'),calendar:t('Kalender','Calendar'),tomorrow:t('Morgen im Blick','Tomorrow at a glance'),family:homeName(p,t),overdue:t('Überfällig','Overdue'),projects:t('Projekte','Projects'),meals:t('Essensplan','Meal plan'),shopping:t('Einkaufsliste','Shopping list'),pantry:t('Vorräte','Pantry'),maintenance:t('Hauswartung','Maintenance'),fuel:t('Tankverlauf','Fuel history'),medicine:t('Medikamente','Medicines'),cycle:t('Zyklus','Cycle'),pets:t('Haustiere','Pets'),timetable:t('Stundenplan','Timetable'),kitty:t('Kasse','Kitty'),booking:t('Belegen','Booking'),polls:t('Abstimmungen','Polls'),board:t('Pinnwand','Board'),todos:t('To-dos','To-dos'),messages:t('Nachrichten','Messages'),connected:t('Verbundene Haushalte','Connected households'),hints:t('Hinweise','Reminders'),challenges:t('Wochenziele','Weekly goals'),quick:t('Schnellaktionen','Quick actions'),weather:t('Wetter','Weather'),waste:t('Abfuhr','Collection'),budget:t('Einkaufsbudget','Shopping budget'),notes:t('Notiz','Note'),'ha-link':t('Home Assistant','Home Assistant'),section:t('Seitenbereich','Page section')})[id];
+ const describe=id=>PROGRESS_LABELS[id]?t(...PROGRESS_LABELS[id]):names[id]?names[id][1]:({'ai-brief':t('Optionale Planungsideen auf Basis von Anzahlen','Optional planning ideas based on counts'),tasks:t('Offene und erledigte Aufgaben, zum Abhaken','Open and done tasks, tick them off'),calendar:t('Termine von heute und die Woche','Today’s events and the week'),tomorrow:t('Termine, Essen, Einkauf und Aufgaben für morgen','Appointments, meals, shopping and tasks for tomorrow'),family:t('Wer heute was zu tun hat','Who has what to do today'),overdue:t('Was liegen geblieben ist','What has been left'),projects:t('Fortschritt deiner Projekte','Progress of your projects'),meals:t('Was es heute zu essen gibt','What’s for food today'),shopping:t('Offene Artikel, zum Abhaken','Open items, tick them off'),pantry:t('Was knapp wird oder abläuft','What runs low or expires'),maintenance:t('Fällige Wartungen im Haus','Upkeep that is due'),fuel:t('Verbrauch, Preis oder Kosten als Diagramm','Consumption, price or cost as a chart'),medicine:t('Was heute noch genommen wird','What is still to be taken today'),cycle:t('Zyklustag und nächste Periode, für alle sichtbar, die deine Startseite sehen','Cycle day and next period, visible to everyone who sees your start page'),pets:t('Füttern, Gassi und was bald ansteht','Feeding, walks and what is coming up'),timetable:t('Wann Schule ist, was ausfällt und was mitkommt','When school is on, what is cancelled and what to pack'),kitty:t('Wer wem wie viel schuldet','Who owes whom how much'),booking:t('Was gerade frei oder belegt ist','What is free or taken right now'),polls:t('Offene Fragen, zum Abstimmen mit einem Tipp','Open questions, vote with one tap'),board:t('Hausregeln, Kontakte und was alle wissen müssen','House rules, contacts and what everybody needs to know'),todos:t('Eigene Listen, zum Beispiel für die Arbeit','Your own lists, for example for work'),messages:t('Neue Nachrichten, für alle sichtbar, die deine Startseite sehen','New messages, visible to everyone who sees your start page'),connected:t('Was verbundene Haushalte gerade mit dir teilen','What connected households share with you right now'),hints:t('Gesammelte Hinweise von heute','Today’s collected reminders'),challenges:t('Punkte und gemeinsame Ziele','Points and shared goals'),quick:t('Häufige Aktionen mit einem Tipp','Common actions in one tap'),weather:t('Aktuelles Wetter aus Home Assistant','Current weather from Home Assistant'),waste:t('Nächste Abholung aus einem Kalender','Next pickup from a calendar'),budget:t('Ausgaben und Rest im Monat','Spent and left this month'),notes:t('Eigener Text, auch mehrfach','Your own text, also several'),'ha-link':t('Öffnet ein Home-Assistant-Dashboard','Opens a Home Assistant dashboard')})[id];
  const groups=[['organize',t('Organisation','Organisation')],['kitchen',t('Küche & Einkauf','Kitchen & shopping')],['home',t('Zuhause','Home')],['motivation',t('Motivation & Schnellzugriff','Motivation & shortcuts')]];
  const deviceNames={desktop:t('Desktop','Desktop'),tablet:t('Tablet','Tablet'),mobile:t('Smartphone','Phone'),kiosk:t('Wandtablet','Wall tablet')};
  const legacy=todayCards(p);
@@ -336,7 +342,7 @@ export function renderStudioScope(p,t,main,h,scope){
    for(const [preset,name,desc] of [
     ['overview',t('Alltag','Everyday'),t('Ausgewogene Übersicht','Balanced overview')],
     ['focus',t('Mein Tag','My day'),t('Aufgaben und Termine zuerst','Tasks and events first')],
-    ['family',t('Familienzentrale','Family hub'),t('Termine und gemeinsame Aufgaben','Events and shared tasks')],
+    ['family',householdType(p)==='family'?t('Familienzentrale','Family hub'):t('Für alle zu Hause','For everyone at home'),t('Termine und gemeinsame Aufgaben','Events and shared tasks')],
     ['kitchen',t('Küche & Einkauf','Kitchen & shopping'),t('Essen, Einkauf und Vorräte','Meals, shopping and pantry')],
     ['compact',t('Minimalistisch','Minimal'),t('Nur das Wesentliche','Just the essentials')],
     ['wall',t('Wandtablet','Wall tablet'),t('Große Karten für den Kiosk-Modus','Large cards for kiosk mode')]
@@ -430,7 +436,7 @@ export function renderStudioScope(p,t,main,h,scope){
   family(size,s,body){
    const people=(data.people||[]).filter(x=>!x.archived),counts=new Map();
    for(const row of studioTaskRows(data,{range:'today'}))if(!row.done&&row.person)counts.set(row.person,(counts.get(row.person)||0)+1);
-   if(size==='s'){body.append(metric([...counts.values()].reduce((a,b)=>a+b,0),t('offen in der Familie','open in the family')));return}
+   if(size==='s'){body.append(metric([...counts.values()].reduce((a,b)=>a+b,0),householdType(p)==='family'?t('offen in der Familie','open in the family'):t('offen bei allen','open for everyone')));return}
    if(!people.length){body.append(empty(t('Keine Personen verfügbar.','No people available.')));return}
    const ul=list();ul.classList.add('studio-people');
    for(const person of people.slice(0,size==='m'?4:12)){const li=el(p,'li');li.className='studio-row studio-person';const avatar=el(p,'span',String(person.name||'?').trim().charAt(0).toLocaleUpperCase());avatar.className='studio-avatar';paintAvatar(p,avatar,person);const n=counts.get(person.id)||0;const copy=el(p,'div');copy.className='studio-row-copy';copy.append(el(p,'strong',String(person.name||'')),el(p,'small',n?n+' '+t('offen heute','open today'):t('Heute nichts mehr offen','Nothing else due today')));if(prefs.homeoffice_enabled===true){const off=timeOff(person,data.today,prefs.vacations);if(off||homeOn(person,data.today))copy.lastChild.append(el(p,'span',' · '),el(p,'span',off==='away'?t('Verreist','Away'):off==='sick'?t('Krank','Ill'):off?t('Frei','Day off'):t('Homeoffice','Working from home')))}li.append(avatar,copy);ul.append(li)}
@@ -482,6 +488,7 @@ export function renderStudioScope(p,t,main,h,scope){
   cycle(size,s,body){if(edit){body.append(empty(t('Zyklustag und nächste Periode','Cycle day and next period')));return}body.append(...cycleCard(p,t,size,{metric,empty,button:(name,run)=>btn(p,name,run,'studio-action')}))},
   timetable(size,s,body){if(edit){body.append(empty(t('Wann Schule ist und was mitkommt','When school is on and what to pack')));return}body.append(...timetableCard(p,t,size,s,{metric,empty,button:(name,run)=>btn(p,name,run,'studio-action')}))},
   pets(size,s,body){if(edit){body.append(empty(t('Füttern, Gassi und was bald ansteht','Feeding, walks and what is coming up')));return}body.append(...petCard(p,t,size,s,{metric,empty,button:(name,run)=>btn(p,name,run,'studio-action')}))},
+  ...Object.fromEntries(['kitty','booking','polls','board'].map(id=>[id,(size,s,body)=>{if(edit){body.append(empty(describe(id)));return}body.append(...flatWidget(p,t,id,size,s,{metric,empty,button:(name,run)=>btn(p,name,run,'studio-action')}))}])),
   todos(size,s,body){if(edit){body.append(empty(t('Was heute fällig oder wichtig ist','What is due or important today')));return}body.append(...todoCard(p,t,size,s,{metric,empty,button:(name,run)=>btn(p,name,run,'studio-action')}))},
   messages(size,s,body){if(edit){body.append(empty(t('Deine letzten Nachrichten','Your latest messages')));return}body.append(...messageCard(p,t,size,s,{metric,empty,button:(name,run)=>btn(p,name,run,'studio-action')}))},
   connected(size,s,body){if(edit){body.append(empty(t('Medikamente und Termine aus verbundenen Haushalten','Medicines and appointments from connected households')));return}body.append(...connectedCard(p,t,size,s,{metric,empty,button:(name,run)=>btn(p,name,run,'studio-action')}))},

@@ -2713,7 +2713,6 @@ Heart	Cœur	Hart
 Food	Repas	Eten
 Money	Argent	Geld
 Tools	Outils	Gereedschap
-Book	Livre	Boek
 Trophy	Trophée	Beker
 Add booking	Ajouter une écriture	Boeking toevoegen
 Edit booking	Modifier l’écriture	Boeking bewerken
@@ -7694,3 +7693,401 @@ The sync did not work. The Home Assistant log says more.	La synchronisation a é
 Invalid selection.	Sélection non valide.	Ongeldige keuze.
 Administrator required.	Droits d’administration requis.	Beheerder vereist.
 The state cannot be loaded right now.	L’état ne peut pas être chargé pour l’instant.	De status kan nu niet worden geladen.
+"I paid for everyone": enter the amount, done.	« J’ai payé pour tout le monde » : saisis le montant, c’est fait.	„Ik heb voor iedereen betaald”: vul het bedrag in, klaar.
+"Meters" shows how much you use per day.	« Compteurs » montre ta consommation par jour.	„Meters” laat zien hoeveel je per dag verbruikt.
+"Now 1 h" books at once, "Choose a time" is for later.	« Maintenant 1 h » réserve tout de suite, « Choisir une heure » sert pour plus tard.	„Nu 1 uur” reserveert meteen, „Tijd kiezen” is voor later.
+1 day	1 jour	1 dag
+1 hour before	1 heure avant	1 uur van tevoren
+10 minutes before	10 minutes avant	10 minuten van tevoren
+2 hours before	2 heures avant	2 uur van tevoren
+30 minutes before	30 minutes avant	30 minuten van tevoren
+Add rent and power once under "Fixed costs".	Ajoute le loyer et l’électricité une seule fois sous « Frais fixes ».	Voeg huur en stroom één keer toe onder „Vaste kosten”.
+Add what you share	Ajoute ce que vous partagez	Voeg toe wat jullie delen
+After shopping, one switch puts the receipt straight into the kitty.	Après les courses, un interrupteur met le ticket directement dans la caisse commune.	Na het boodschappen doen zet één schakelaar de bon meteen in de pot.
+Ask a question and everybody votes.	Pose une question et tout le monde vote.	Stel een vraag en iedereen stemt.
+Board and meter readings	Tableau et relevés de compteur	Prikbord en meterstanden
+Book the washing machine, bathroom or parking space	Réserver la machine à laver, la salle de bain ou la place de parking	Wasmachine, badkamer of parkeerplaats reserveren
+Decide together, on the phone and on the wall display	Décider ensemble, sur le téléphone et sur l’écran mural	Samen beslissen, op de telefoon en op het wandscherm
+Deposit (optional)	Caution (facultatif)	Borg (optioneel)
+Ends on (optional)	Se termine le (facultatif)	Eindigt op (optioneel)
+Enter the first expense in the kitty	Saisir la première dépense dans la caisse	De eerste uitgave in de pot zetten
+Every week for	Chaque semaine pendant	Elke week gedurende
+Family, couple or shared flat	Famille, couple ou colocation	Gezin, stel of woongroep
+For	Pour	Voor
+For example the washing machine or the parking space.	Par exemple la machine à laver ou la place de parking.	Bijvoorbeeld de wasmachine of de parkeerplaats.
+For example: guest Wi-Fi	Par exemple : Wi-Fi invités	Bijvoorbeeld: gastennetwerk
+For example: how to open the bin room	Par exemple : comment ouvrir le local poubelles	Bijvoorbeeld: zo gaat de afvalruimte open
+For example: property management	Par exemple : gestion de l’immeuble	Bijvoorbeeld: huisbeheer
+For example: quiet after 10 pm	Par exemple : calme après 22 h	Bijvoorbeeld: stil na 22 uur
+Free	Libre	Vrij
+Hand over tasks, settle the kitty and note the deposit	Transmettre les tâches, solder la caisse et noter la caution	Taken overdragen, de pot verrekenen en de borg noteren
+House rules, Wi-Fi, contacts and meter readings	Règles, Wi-Fi, contacts et relevés de compteur	Huisregels, wifi, contacten en meterstanden
+House rules, Wi-Fi, contacts and meter readings in one place.	Règles, Wi-Fi, contacts et relevés de compteur au même endroit.	Huisregels, wifi, contacten en meterstanden op één plek.
+If you finish early, tap "Done".	Si tu finis plus tôt, touche « Terminé ».	Ben je eerder klaar, tik dan op „Klaar”.
+Kitty, booking, polls and board, without areas for children	Caisse, réservations, votes et tableau, sans espaces pour enfants	Pot, reserveren, stemmen en prikbord, zonder kinderdelen
+Something else	Autre chose	Iets anders
+Meter number (optional)	Numéro du compteur (facultatif)	Meternummer (optioneel)
+Meters	Compteurs	Meters
+More about it (optional)	Plus de détails (facultatif)	Meer hierover (optioneel)
+Moving in and moving out in one step.	Emménagement et départ en une seule étape.	In- en uittrekken in één stap.
+Moving in, moving out and deposit	Emménagement, départ et caution	Intrekken, uittrekken en borg
+On day	Le jour	Op dag
+Only administrators and the person see a deposit.	Seuls les admins et la personne voient une caution.	Alleen beheerders en de persoon zelf zien een borg.
+Open again	Rouvrir	Opnieuw openen
+Pin important notes to the top. They also show on the wall display.	Épingle les notes importantes en haut. Elles s’affichent aussi sur l’écran mural.	Prik belangrijke briefjes bovenaan. Ze staan dan ook op het wandscherm.
+Put Wi-Fi and house rules on the board	Mettre le Wi-Fi et les règles sur le tableau	Wifi en huisregels op het prikbord zetten
+Reason for a deduction (optional)	Raison d’une retenue (facultatif)	Reden voor een inhouding (optioneel)
+Reserve the washing machine, bathroom, parking space or living room for a while	Réserver la machine à laver, la salle de bain, le parking ou le salon pour un moment	Wasmachine, badkamer, parkeerplaats of woonkamer een tijdje reserveren
+Secret polls only show the result.	Les votes secrets ne montrent que le résultat.	Geheime stemmingen tonen alleen de uitslag.
+Shared kitty	Caisse commune	Gezamenlijke pot
+Still missing:	Il manque encore :	Nog niet gestemd:
+Tap an answer. Another tap takes it back.	Touche une réponse. Touche encore pour l’annuler.	Tik op een antwoord. Nog een tik trekt het in.
+The Wi-Fi password only appears after a tap.	Le mot de passe Wi-Fi n’apparaît qu’après un appui.	Het wifi-wachtwoord verschijnt pas na een tik.
+The bar shows the whole day, the line is now.	La barre montre toute la journée, le trait indique maintenant.	De balk toont de hele dag, de lijn is nu.
+The two of you, with a shared kitty	À deux, avec une caisse commune	Met z’n tweeën, met een gezamenlijke pot
+Then nobody has to ask for the password again.	Plus personne n’aura à demander le mot de passe.	Dan hoeft niemand meer naar het wachtwoord te vragen.
+Then you see who owes whom how much.	Vous voyez alors qui doit combien à qui.	Dan zie je wie wie hoeveel schuldig is.
+What is free right now, and who needs it when?	Qu’est-ce qui est libre, et qui en a besoin quand ?	Wat is nu vrij, en wie heeft het wanneer nodig?
+When someone moves out you hand over tasks, settle the kitty and end the access.	Quand quelqu’un part, tu transmets les tâches, soldes la caisse et fermes l’accès.	Als iemand vertrekt draag je taken over, verreken je de pot en beëindig je de toegang.
+Where is it? (optional)	Où se trouve-t-il ? (facultatif)	Waar hangt hij? (optioneel)
+Who paid for what, and who owes whom how much?	Qui a payé quoi, et qui doit combien à qui ?	Wie heeft wat betaald, en wie is wie hoeveel schuldig?
+Who paid, who owes whom how much, straight from the receipt too	Qui a payé, qui doit combien à qui, aussi directement depuis le ticket	Wie heeft betaald, wie is wie hoeveel schuldig, ook direct van de bon
+Who to call, where to read more? (optional)	Qui appeler, où en savoir plus ? (facultatif)	Wie bellen, waar meer lezen? (optioneel)
+With children, a calendar and tasks for everyone	Avec enfants, un calendrier et des tâches pour tous	Met kinderen, een agenda en taken voor iedereen
+You	Toi	Jij
+You can vote on the wall display, too.	Tu peux aussi voter sur l’écran mural.	Je kunt ook op het wandscherm stemmen.
+per day	par jour	per dag
+taken	occupé	bezet
+every week	chaque semaine	elke week
+hour at a time.	heure d’affilée.	uur achter elkaar.
+hours at a time.	heures d’affilée.	uur achter elkaar.
+Deposit	Caution	Borg
+Fixed cost	Frais fixe	Vaste kosten
+Meter	Compteur	Meter
+Option	Choix	Optie
+Poll	Vote	Stemming
+1 person has voted	1 personne a voté	1 persoon heeft gestemd
+people have voted	personnes ont voté	personen hebben gestemd
+1 vote	1 voix	1 stem
+votes	voix	stemmen
+A new sofa, a party on Saturday or the cleaning day: ask a question and everybody votes on the phone or on the wall display.	Un nouveau canapé, une fête samedi ou le jour du ménage : pose une question et tout le monde vote sur le téléphone ou sur l’écran mural.	Een nieuwe bank, een feestje op zaterdag of de schoonmaakdag: stel een vraag en iedereen stemt op de telefoon of op het wandscherm.
+Add a fixed cost	Ajouter un frais fixe	Vaste kosten toevoegen
+Add a meter	Ajouter un compteur	Meter toevoegen
+Add a note	Ajouter une note	Briefje toevoegen
+Add an expense	Ajouter une dépense	Uitgave toevoegen
+Add something else to book	Ajouter autre chose à réserver	Nog iets om te reserveren toevoegen
+Add what you share: washing machine, bathroom, parking space or living room. Then everybody sees what is free and books it.	Ajoute ce que vous partagez : machine à laver, salle de bain, parking ou salon. Chacun voit alors ce qui est libre et le réserve.	Voeg toe wat jullie delen: wasmachine, badkamer, parkeerplaats of woonkamer. Dan ziet iedereen wat vrij is en reserveert het.
+Adds up exactly.	Le compte est bon.	Klopt precies.
+All entries	Toutes les entrées	Alle regels
+All readings	Tous les relevés	Alle standen
+All settled	Tout est réglé	Alles verrekend
+Another meter	Autre compteur	Andere meter
+As few payments as possible: after these, everything is settled.	Le moins de paiements possible : après cela, tout est réglé.	Zo weinig mogelijk betalingen: daarna is alles verrekend.
+As long as needed	Aussi longtemps que nécessaire	Zo lang als nodig
+At 6 pm everyone who still owes something gets a message.	À 18 h, toute personne qui doit encore quelque chose reçoit un message.	Om 18 uur krijgt iedereen die nog iets schuldig is een bericht.
+At most at a time	Maximum d’affilée	Hoogstens achter elkaar
+Belongs to	Appartient à	Van
+Board	Tableau	Prikbord
+Book now	Réserver maintenant	Nu reserveren
+book now for	réserver maintenant pour	nu reserveren voor
+Booked.	Réservé.	Gereserveerd.
+Booking	Réservations	Reserveren
+By parts	Par parts	In delen
+Cancel booking	Annuler la réservation	Reservering annuleren
+Cancel this and all following	Annuler celle-ci et les suivantes	Deze en alle volgende annuleren
+Cancel this and all following weeks?	Annuler cette semaine et toutes les suivantes ?	Deze en alle volgende weken annuleren?
+Cancel this booking?	Annuler cette réservation ?	Deze reservering annuleren?
+Cancelled.	Annulé.	Geannuleerd.
+Change booking	Modifier la réservation	Reservering wijzigen
+Changed by	Modifié par	Gewijzigd door
+Changes the words in the app. With "Couple" and "Shared flat" the matching areas below are switched on, nothing is switched off.	Change les mots dans l’app. Avec « Couple » et « Colocation », les espaces adaptés ci-dessous sont activés, rien n’est désactivé.	Verandert de woorden in de app. Bij „Stel” en „Woongroep” gaan de passende onderdelen hieronder aan, er gaat niets uit.
+Choose a time	Choisir une heure	Tijd kiezen
+Close now	Clore maintenant	Nu sluiten
+Closed.	Terminé.	Gesloten.
+Cold water	Eau froide	Koud water
+Contact	Contact	Contact
+Couple	Couple	Stel
+Date, note, money back	Date, note, argent rendu	Datum, notitie, geld terug
+Delete it with all bookings?	Supprimer avec toutes les réservations ?	Verwijderen met alle reserveringen?
+Delete this deposit?	Supprimer cette caution ?	Deze borg verwijderen?
+Delete this expense? It stays visible for 30 days and can be restored.	Supprimer cette dépense ? Elle reste visible 30 jours et peut être rétablie.	Deze uitgave verwijderen? Ze blijft 30 dagen zichtbaar en kan worden hersteld.
+Delete this fixed cost? Amounts already entered stay.	Supprimer ce frais fixe ? Les montants déjà saisis restent.	Deze vaste kosten verwijderen? Al ingevoerde bedragen blijven staan.
+Delete this meter with all readings?	Supprimer ce compteur avec tous ses relevés ?	Deze meter met alle standen verwijderen?
+Delete this note?	Supprimer cette note ?	Dit briefje verwijderen?
+Delete this payment? The amount is open again then.	Supprimer ce paiement ? Le montant sera de nouveau ouvert.	Deze betaling verwijderen? Het bedrag staat dan weer open.
+Delete this poll?	Supprimer ce vote ?	Deze stemming verwijderen?
+Deposit has been paid back	La caution a été remboursée	Borg is terugbetaald
+Deposit paid back	Caution remboursée	Borg terugbetaald
+Deposits	Cautions	Borgsommen
+Edit fixed cost	Modifier le frais fixe	Vaste kosten bewerken
+Edit meter	Modifier le compteur	Meter bewerken
+Edit note	Modifier la note	Briefje bewerken
+Edit poll	Modifier le vote	Stemming bewerken
+Email	E-mail	E-mail
+End access to Alltagshub	Fermer l’accès à Alltagshub	Toegang tot Alltagshub beëindigen
+Enter a reading	Saisir un relevé	Meterstand invoeren
+Enter again	Saisir à nouveau	Opnieuw invoeren
+Enter amounts	Saisir les montants	Bedragen invoeren
+Enter reading	Saisir le relevé	Stand invoeren
+Enter the name, share the fixed costs, note the deposit. The tasks are shared out right away.	Saisis le nom, partage les frais fixes, note la caution. Les tâches sont réparties aussitôt.	Vul de naam in, deel de vaste kosten, noteer de borg. De taken worden meteen verdeeld.
+Equally	À parts égales	Gelijk
+Every six months	Tous les six mois	Elk half jaar
+Everybody may add options	Tout le monde peut ajouter des choix	Iedereen mag opties toevoegen
+Everyone together	Tous ensemble	Iedereen samen
+Everything in the kitty is settled.	Tout est réglé dans la caisse.	In de pot is alles verrekend.
+Fixed costs	Frais fixes	Vaste kosten
+For children too	Pour les enfants aussi	Ook voor kinderen
+For children, guests and displays too	Aussi pour les enfants, les invités et les écrans	Ook voor kinderen, gasten en schermen
+For everyone	Pour tout le monde	Voor iedereen
+For everyone at home	Pour toute la maison	Voor iedereen thuis
+For example rent	Par exemple le loyer	Bijvoorbeeld huur
+For example weekly shop	Par exemple les courses de la semaine	Bijvoorbeeld weekboodschappen
+For example: basement, on the left	Par exemple : cave, à gauche	Bijvoorbeeld: kelder, links
+For example: landlord	Par exemple : propriétaire	Bijvoorbeeld: verhuurder
+For example: leave the door open afterwards	Par exemple : laisser la porte ouverte ensuite	Bijvoorbeeld: deur daarna open laten
+For example: which sofa do we buy?	Par exemple : quel canapé achetons-nous ?	Bijvoorbeeld: welke bank kopen we?
+Free again.	De nouveau libre.	Weer vrij.
+Free until	Libre jusqu’à	Vrij tot
+From next time on, these costs are split among one more person. Earlier entries stay.	Dès la prochaine fois, ces frais sont partagés avec une personne de plus. Les entrées passées restent.	Vanaf de volgende keer worden deze kosten met één persoon meer gedeeld. Eerdere regels blijven.
+From whom?	De qui ?	Van wie?
+Gas	Gaz	Gas
+Get started	Commencer	Aan de slag
+Go to the kitty	Vers la caisse	Naar de pot
+Groceries	Courses	Boodschappen
+Guest room	Chambre d’amis	Logeerkamer
+Hand over fixed tasks	Transmettre les tâches fixes	Vaste taken overdragen
+Hand over tasks, settle the kitty, pay back the deposit and end the access, all in one step.	Transmettre les tâches, solder la caisse, rendre la caution et fermer l’accès, en une seule étape.	Taken overdragen, de pot verrekenen, de borg terugbetalen en de toegang beëindigen, alles in één stap.
+Have your say	Donne ton avis	Stem mee
+Here at most	Ici au maximum	Hier hoogstens
+Hot water	Eau chaude	Warm water
+House rule	Règle de la maison	Huisregel
+House rules, Wi-Fi, the number of the property management: write it down once and nobody has to ask again.	Règles, Wi-Fi, numéro de la gestion de l’immeuble : note-le une fois et plus personne n’a à demander.	Huisregels, wifi, het nummer van het huisbeheer: schrijf het één keer op en niemand hoeft het meer te vragen.
+House rules, contacts and what everybody needs to know	Règles, contacts et ce que tout le monde doit savoir	Huisregels, contacten en wat iedereen moet weten
+How do you live?	Comment vivez-vous ?	Hoe wonen jullie?
+How is it split?	Comment partager ?	Hoe wordt het verdeeld?
+How people pay you	Comment te payer	Hoe men jou betaalt
+How you live	Votre foyer	Zo wonen jullie
+I paid for everyone	J’ai payé pour tout le monde	Ik heb voor iedereen betaald
+IBAN, PayPal link or whatever you like	IBAN, lien PayPal ou ce que tu veux	IBAN, PayPal-link of wat je wilt
+Internet and phone	Internet et téléphone	Internet en telefoon
+Into the shared kitty	Dans la caisse commune	In de gezamenlijke pot
+It is already taken then:	C’est déjà réservé à ce moment :	Dan is het al bezet:
+It works without an account, too. You can link the person later under Settings, Members.	Ça marche aussi sans compte. Tu peux lier la personne plus tard dans Paramètres, Membres.	Het werkt ook zonder account. Je kunt de persoon later koppelen onder Instellingen, Leden.
+Just a note for you. Only administrators and the person see it.	Juste une note pour vous. Seuls les admins et la personne la voient.	Alleen een notitie voor jullie. Alleen beheerders en de persoon zien hem.
+Just for	Juste pour	Alleen voor
+Just for you	Juste pour toi	Alleen voor jou
+Just this once	Juste cette fois	Alleen deze keer
+Keep an eye on the meters	Garder un œil sur les compteurs	Meters in de gaten houden
+Kitty	Caisse	Pot
+Leave empty if there is none	Laisser vide s’il n’y en a pas	Leeg laten als er geen is
+Leisure	Loisirs	Vrije tijd
+Mine	À moi	Van mij
+Money back to	Argent rendu à	Geld terug aan
+Money back, for example a deposit or a refund	Argent rendu, par exemple une consigne ou un remboursement	Geld terug, bijvoorbeeld statiegeld of een terugbetaling
+Move in	Emménager	Intrekken
+Move out anyway. The amount stays visible in the kitty.	Partir quand même. Le montant reste visible dans la caisse.	Toch laten vertrekken. Het bedrag blijft zichtbaar in de pot.
+Moved in on	Arrivée le	Ingetrokken op
+Moved out on	Départ le	Uitgetrokken op
+Moves are recorded by an administrator of the household. Administrators also see all deposits and can change every entry of the kitty.	Les emménagements et départs sont saisis par un admin du foyer. Les admins voient aussi toutes les cautions et peuvent modifier chaque entrée de la caisse.	In- en uittrekken legt een beheerder van het huishouden vast. Beheerders zien ook alle borgsommen en kunnen elke regel in de pot wijzigen.
+Moving in & out	Arrivées et départs	In- en uittrekken
+Name of the network	Nom du réseau	Naam van het netwerk
+New meter	Nouveau compteur	Nieuwe meter
+New meter: starts again	Nouveau compteur : repart de zéro	Nieuwe meter: begint opnieuw
+New option	Nouveau choix	Nieuwe optie
+Next time	Prochaine fois	Volgende keer
+No account yet	Pas encore de compte	Nog geen account
+No deposit entered.	Aucune caution saisie.	Geen borg ingevoerd.
+No end	Sans fin	Geen einde
+No expense entered yet.	Aucune dépense saisie.	Nog geen uitgave ingevoerd.
+No reading yet.	Aucun relevé.	Nog geen stand.
+No task belongs to this person alone. Everything else is shared out again by itself.	Aucune tâche n’est réservée à cette personne. Le reste est réparti tout seul.	Geen taak is alleen van deze persoon. De rest wordt vanzelf opnieuw verdeeld.
+No votes yet	Aucun vote	Nog geen stemmen
+Not settled yet	Pas encore réglé	Nog niet verrekend
+Nothing booked here on this day.	Rien de réservé ce jour-là.	Op deze dag is hier niets gereserveerd.
+Nothing booked here today.	Rien de réservé aujourd’hui.	Vandaag is hier niets gereserveerd.
+Nothing entered in this month.	Rien de saisi ce mois-ci.	In deze maand is niets ingevoerd.
+Nothing on the board yet	Rien sur le tableau pour l’instant	Nog niets op het prikbord
+Nothing to book yet	Rien à réserver pour l’instant	Nog niets om te reserveren
+Nothing to vote on right now	Rien à voter pour l’instant	Er is nu niets om over te stemmen
+Nothing to vote on right now.	Rien à voter pour l’instant.	Er is nu niets om over te stemmen.
+Now for	Maintenant pour	Nu voor
+One week ahead	Une semaine plus tard	Een week vooruit
+One week back	Une semaine plus tôt	Een week terug
+Only adults of the household see the password, and only after a tap.	Seuls les adultes du foyer voient le mot de passe, et seulement après un appui.	Alleen volwassenen van het huishouden zien het wachtwoord, en pas na een tik.
+Open again.	De nouveau ouvert.	Weer open.
+Open members	Ouvrir les membres	Leden openen
+Open questions, vote with one tap	Questions ouvertes, vote d’un seul appui	Open vragen, stem met één tik
+Open tasks of this week are shared out again, so that the new person takes part right away.	Les tâches ouvertes de la semaine sont réparties à nouveau pour que la nouvelle personne participe tout de suite.	Open taken van deze week worden opnieuw verdeeld, zodat de nieuwe persoon meteen meedoet.
+Optional. The calendar then appears under the person’s name.	Facultatif. Le calendrier apparaît alors sous le nom de la personne.	Optioneel. De agenda verschijnt dan onder de naam van de persoon.
+Our flat	Notre coloc	Onze woongroep
+Over several days	Sur plusieurs jours	Over meerdere dagen
+Own supplies	Provisions personnelles	Eigen voorraad
+Paid back	Remboursé	Terugbetaald
+Paid back:	Remboursé :	Terugbetaald:
+Paid for everyone: into the kitty too	Payé pour tous : aussi dans la caisse	Voor iedereen betaald: ook in de pot
+Paid in:	Versé :	Gestort:
+Paid on	Payé le	Betaald op
+Parking space	Place de parking	Parkeerplaats
+Pause for now	Mettre en pause	Voorlopig pauzeren
+Payment	Paiement	Betaling
+Payment details and reminder	Coordonnées de paiement et rappel	Betaalgegevens en herinnering
+Payments between you	Paiements entre vous	Betalingen tussen jullie
+People, features, first tasks and calendars in five steps.	Personnes, fonctions, premières tâches et calendriers en cinq étapes.	Personen, functies, eerste taken en agenda’s in vijf stappen.
+Person in Home Assistant	Personne dans Home Assistant	Persoon in Home Assistant
+Pin a note to show it here	Épingle une note pour la voir ici	Prik een briefje vast om het hier te zien
+Pin to the top	Épingler en haut	Bovenaan vastprikken
+Pin to the top and show on the wall display	Épingler en haut et afficher sur l’écran mural	Bovenaan vastprikken en op het wandscherm tonen
+Pinned	Épinglé	Vastgeprikt
+Plan people	Personnes du plan	Personen in het plan
+Please choose two different people.	Choisis deux personnes différentes.	Kies twee verschillende personen.
+Please choose who it was for.	Choisis pour qui c’était.	Kies voor wie het was.
+Please choose who moves out.	Choisis qui part.	Kies wie er vertrekt.
+Please choose who shares the rest.	Choisis qui partage le reste.	Kies wie de rest deelt.
+Please enter a question.	Saisis une question.	Vul een vraag in.
+Please enter a title.	Saisis un titre.	Vul een titel in.
+Please enter an amount, for example 24.50.	Saisis un montant, par exemple 24,50.	Vul een bedrag in, bijvoorbeeld 24,50.
+Please enter at least two options.	Saisis au moins deux choix.	Vul minstens twee opties in.
+Please enter day and time.	Saisis le jour et l’heure.	Vul dag en tijd in.
+Please enter the number on the meter, for example 1234.5.	Saisis le chiffre du compteur, par exemple 1234,5.	Vul het getal op de meter in, bijvoorbeeld 1234,5.
+Polls	Votes	Stemmen
+Power	Électricité	Stroom
+Power, gas or water: enter the reading and you see how much you use per day, and you have it at hand when you move.	Électricité, gaz ou eau : saisis le relevé, tu vois ta consommation par jour et tu l’as sous la main au déménagement.	Stroom, gas of water: vul de stand in en je ziet je verbruik per dag, en je hebt hem bij de hand als je verhuist.
+Purchase saved and added to the kitty.	Achat enregistré et ajouté à la caisse.	Aankoop opgeslagen en aan de pot toegevoegd.
+QR code for the Wi-Fi	Code QR du Wi-Fi	QR-code voor de wifi
+Read on	Lire la suite	Verder lezen
+Read the meter	Relever le compteur	Meter aflezen
+Reading	Relevé	Meterstand
+Record a move in	Saisir un emménagement	Intrekken invoeren
+Record a move out	Saisir un départ	Uittrekken invoeren
+Record a payment	Saisir un paiement	Betaling invoeren
+Record here that money has changed hands. Nothing is transferred by this.	Note ici que l’argent a été remis. Aucun virement n’est effectué.	Leg hier vast dat er geld is betaald. Hiermee wordt niets overgemaakt.
+Record repayment	Saisir le remboursement	Terugbetaling invoeren
+Record the move	Saisir le départ	Vertrek invoeren
+Record the move now? The person leaves the plan. Earlier tasks and entries keep the name.	Saisir le départ maintenant ? La personne quitte le plan. Les tâches et entrées passées gardent le nom.	Het vertrek nu invoeren? De persoon verdwijnt uit het plan. Eerdere taken en regels houden de naam.
+Remind about open amounts	Rappeler les montants ouverts	Aan open bedragen herinneren
+Remove option	Retirer le choix	Optie verwijderen
+Rent	Loyer	Huur
+Rent, power, internet: add it once, then every amount is entered by itself on the right day.	Loyer, électricité, internet : ajoute-les une fois, puis chaque montant s’inscrit tout seul le bon jour.	Huur, stroom, internet: voeg het één keer toe, daarna komt elk bedrag vanzelf op de juiste dag.
+Restored.	Rétabli.	Hersteld.
+Rules	Règles	Regels
+Save as a table	Enregistrer en tableau	Opslaan als tabel
+Scan it with the camera of another device.	Scanne-le avec l’appareil photo d’un autre appareil.	Scan hem met de camera van een ander apparaat.
+Secret	Secret	Geheim
+Secret: nobody sees who chose what	Secret : personne ne voit qui a choisi quoi	Geheim: niemand ziet wie wat koos
+Several answers allowed	Plusieurs réponses possibles	Meerdere antwoorden mogelijk
+Share it out	À répartir	Verdelen
+Shared by everyone:	Partagé par tous :	Door iedereen gedeeld:
+Shared flat	Colocation	Woongroep
+Show access	Afficher l’accès	Toegang tonen
+Shown to everyone who owes you something, with a button to copy it.	Visible pour toute personne qui te doit quelque chose, avec un bouton pour copier.	Zichtbaar voor iedereen die jou iets schuldig is, met een knop om te kopiëren.
+So far	Jusqu’ici	Tot nu toe
+Some items extra	Certains articles en plus	Sommige artikelen apart
+Someone	Quelqu’un	Iemand
+Someone moves in	Quelqu’un emménage	Iemand trekt in
+Someone moves out	Quelqu’un part	Iemand trekt uit
+Someone with 2 parts pays twice as much as someone with 1 part.	Qui a 2 parts paie deux fois plus que qui en a 1.	Wie 2 delen heeft betaalt twee keer zoveel als wie er 1 heeft.
+Split differently	Partager autrement	Anders verdelen
+Start a poll	Lancer un vote	Stemming starten
+Stay for everyone	Rester communes	Blijven voor iedereen
+Stays as it is	Reste tel quel	Blijft zoals het is
+Still to be assigned:	Reste à répartir :	Nog te verdelen:
+Taken along	Emportées	Meegenomen
+Taken or free	Occupé ou libre	Bezet of vrij
+Taken until	Occupé jusqu’à	Bezet tot
+Takes part in	Participe à	Doet mee met
+Tap an item above when it is only for one person.	Touche un article ci-dessus s’il n’est que pour une personne.	Tik hierboven op een artikel als het maar voor één persoon is.
+That is more than the total.	C’est plus que le total.	Dat is meer dan het totaal.
+The Home Assistant account stays. Delete it there when nobody needs it any more. Remember the Wi-Fi password and the keys, too.	Le compte Home Assistant reste. Supprime-le là-bas quand plus personne n’en a besoin. Pense aussi au mot de passe Wi-Fi et aux clés.	Het Home Assistant-account blijft. Verwijder het daar als niemand het meer nodig heeft. Denk ook aan het wifi-wachtwoord en de sleutels.
+The kitty is still empty	La caisse est encore vide	De pot is nog leeg
+The move is recorded.	Le départ est enregistré.	Het vertrek is ingevoerd.
+The poll is running.	Le vote est en cours.	De stemming loopt.
+The reading does not fit the others. Please check number and date, or switch on "New meter".	Ce relevé ne correspond pas aux autres. Vérifie le chiffre et la date, ou active « Nouveau compteur ».	De stand past niet bij de andere. Controleer getal en datum, of zet „Nieuwe meter” aan.
+The rest is shared by	Le reste est partagé par	De rest delen
+The two of us	Nous deux	Wij tweeën
+There is still something open in the shared kitty.	Il reste quelque chose d’ouvert dans la caisse commune.	Er staat nog iets open in de gezamenlijke pot.
+This runs into the next day.	Cela se prolonge jusqu’au lendemain.	Dit loopt door tot de volgende dag.
+Too much assigned:	Trop réparti :	Te veel verdeeld:
+Travel	Trajets	Onderweg
+Unpin	Détacher	Losmaken
+Until a day	Jusqu’à un jour	Tot een dag
+Until when?	Jusqu’à quand ?	Tot wanneer?
+Used	Consommé	Verbruikt
+Visible to everyone	Visible par tous	Zichtbaar voor iedereen
+Votes are in already. "Several" and "Secret" stay as they are.	Il y a déjà des votes. « Plusieurs » et « Secret » restent tels quels.	Er is al gestemd. „Meerdere” en „Geheim” blijven zoals ze zijn.
+We then suggest the areas that fit. You can change everything, now and later.	Nous proposons ensuite les espaces adaptés. Tu peux tout changer, maintenant et plus tard.	Daarna stellen we passende onderdelen voor. Je kunt alles wijzigen, nu en later.
+Welcome,	Bienvenue,	Welkom,
+What can you choose?	Quels sont les choix ?	Wat kun je kiezen?
+What does everybody need to know?	Que doit savoir tout le monde ?	Wat moet iedereen weten?
+What is free or taken right now	Ce qui est libre ou occupé en ce moment	Wat nu vrij of bezet is
+What would you like to book?	Que veux-tu réserver ?	Wat wil je reserveren?
+What would you like to decide?	Que voulez-vous décider ?	Wat willen jullie beslissen?
+Who and how often?	Qui et à quelle fréquence ?	Wie en hoe vaak?
+Who does it belong to?	À qui est-ce ?	Van wie is het?
+Who holds the money?	Qui garde l’argent ?	Wie bewaart het geld?
+Who may do what?	Qui peut faire quoi ?	Wie mag wat?
+Who moves out?	Qui part ?	Wie trekt uit?
+Who needs what, and when?	Qui a besoin de quoi, et quand ?	Wie heeft wat nodig, en wanneer?
+Who owes whom how much	Qui doit combien à qui	Wie is wie hoeveel schuldig
+Who paid?	Qui a payé ?	Wie heeft betaald?
+Whoever is an administrator in Home Assistant sees and changes more than the others, for example members, deposits and every entry of the kitty. In a shared flat it is best to say so openly.	Les admins de Home Assistant voient et modifient plus que les autres, par exemple les membres, les cautions et chaque entrée de la caisse. En colocation, mieux vaut le dire ouvertement.	Wie beheerder is in Home Assistant ziet en wijzigt meer dan de anderen, bijvoorbeeld leden, borgsommen en elke regel in de pot. In een woongroep kun je dat het best open zeggen.
+Wi-Fi	Wi-Fi	Wifi
+Yes	Oui	Ja
+Yes or no	Oui ou non	Ja of nee
+You can also record the repayment later.	Tu peux aussi saisir le remboursement plus tard.	Je kunt de terugbetaling ook later invoeren.
+You get	Tu reçois	Je krijgt
+You owe	Tu dois	Je bent schuldig
+Your account is not linked to a person yet. You can do that under Settings, Members.	Ton compte n’est pas encore lié à une personne. Tu peux le faire dans Paramètres, Membres.	Je account is nog niet aan een persoon gekoppeld. Dat kan onder Instellingen, Leden.
+Your deposit	Ta caution	Jouw borg
+Your share	Ta part	Jouw deel
+Yours	À toi	Van jou
+e.g. Mon to Fri 8 am to 6 pm	p. ex. lun. à ven. de 8 h à 18 h	bijv. ma t/m vr 8 tot 18 uur
+free right now	libre maintenant	nu vrij
+held by	gardée par	bewaard door
+just for	juste pour	alleen voor
+just for them	juste pour cette personne	alleen voor die persoon
+open for everyone	ouvert pour tous	open voor iedereen
+recorded for everyone.	saisi pour tous.	voor iedereen ingevoerd.
+something is taken	quelque chose est occupé	er is iets bezet
+still gets	doit encore recevoir	krijgt nog
+still owes	doit encore	is nog schuldig
+taken until	occupé jusqu’à	bezet tot
+the day after tomorrow	après-demain	overmorgen
+waiting for your vote	attend ton vote	wacht op jouw stem
+you get back	on te rend	je krijgt terug
+you owe	tu dois	je bent schuldig
+your share	ta part	jouw deel
+Please say who paid.	Indique qui a payé.	Geef aan wie heeft betaald.
+The single amounts add up to more than the total.	Les montants individuels dépassent le total.	De losse bedragen zijn samen hoger dan het totaal.
+The single amounts do not add up to the total.	Les montants individuels ne correspondent pas au total.	De losse bedragen komen niet uit op het totaal.
+Only the person who entered it can do that.	Seule la personne qui l’a saisi peut le faire.	Dat mag alleen wie het heeft ingevoerd.
+No more fixed costs are possible.	Impossible d’ajouter d’autres frais fixes.	Meer vaste kosten zijn niet mogelijk.
+No more entries are possible.	Impossible d’ajouter d’autres entrées.	Meer regels zijn niet mogelijk.
+Your account is not linked to a person.	Ton compte n’est lié à aucune personne.	Je account is aan geen persoon gekoppeld.
+The end has to be after the start.	La fin doit être après le début.	Het einde moet na het begin liggen.
+This time is already over.	Ce moment est déjà passé.	Deze tijd is al voorbij.
+The date is too far ahead.	La date est trop lointaine.	De datum ligt te ver vooruit.
+That is longer than allowed here.	C’est plus long que ce qui est permis ici.	Dat is langer dan hier is toegestaan.
+Somebody else has booked something here.	Quelqu’un d’autre a réservé quelque chose ici.	Iemand anders heeft hier iets gereserveerd.
+This booking is not running right now.	Cette réservation n’est pas en cours.	Deze reservering loopt nu niet.
+The end is in the past.	La fin est dans le passé.	Het einde ligt in het verleden.
+An option is there twice.	Un choix apparaît deux fois.	Een optie staat er dubbel.
+Poll not found.	Vote introuvable.	Stemming niet gevonden.
+This poll has ended.	Ce vote est terminé.	Deze stemming is beëindigd.
+Votes are in already. This can no longer be changed.	Il y a déjà des votes. Ce n’est plus modifiable.	Er is al gestemd. Dit kan niet meer worden gewijzigd.
+Please enter an address with https://.	Saisis une adresse avec https://.	Vul een adres met https:// in.
+Please check the phone number.	Vérifie le numéro de téléphone.	Controleer het telefoonnummer.
+This person is already there.	Cette personne existe déjà.	Deze persoon is er al.
+The move has to be confirmed.	Le départ doit être confirmé.	Het vertrek moet worden bevestigd.
+Somebody still has to live here.	Il faut que quelqu’un habite encore ici.	Er moet nog iemand hier wonen.
+The shared kitty is switched off.	La caisse commune est désactivée.	De gezamenlijke pot staat uit.
++ Booking	+ Réservation	+ Reservering
+by	de	van
+Time for a reading	Relevé à faire	Tijd om af te lezen
+Book	Livre	Boek
+How do we split expenses?	Comment partager les dépenses ?	Hoe verdelen we uitgaven?
+Open the kitty, enter the amount under “I paid for everyone” and tap Add. At the top you see who owes whom how much. Saving a receipt has its own switch for this.	Ouvre la caisse, saisis le montant sous « J’ai payé pour tout le monde » et touche Ajouter. En haut, tu vois qui doit combien à qui. L’enregistrement d’un ticket de caisse a son propre interrupteur pour cela.	Open de pot, vul het bedrag in onder ‘Ik heb voor iedereen betaald’ en tik op Toevoegen. Bovenaan zie je wie wie hoeveel schuldig is. Bij het opslaan van een kassabon is daar een eigen schakelaar voor.
+What do we do when someone moves out?	Que faire quand quelqu’un déménage ?	Wat doen we als iemand vertrekt?
+An administrator opens Moving in & out and taps Record a move out. There you hand over tasks, settle the kitty and end the access if you like. You delete the Home Assistant account there yourself.	Une personne admin ouvre Arrivées et départs et touche Saisir un départ. Là, vous transmettez les tâches, réglez la caisse et mettez fin à l’accès si vous le souhaitez. Le compte Home Assistant se supprime dans Home Assistant.	Een beheerder opent In- en uittrekken en tikt op Uittrekken invoeren. Daar draag je taken over, reken je de pot af en beëindig je de toegang als je wilt. Het account in Home Assistant verwijder je daar zelf.
+Who is voting?	Qui vote ?	Wie stemt er?
+Secret: please vote on your own device.	Vote secret : vote sur ton propre appareil.	Geheim: stem op je eigen apparaat.
+Secret polls only work on your own device.	Les votes secrets se font uniquement sur ton propre appareil.	Geheime stemmingen gaan alleen op je eigen apparaat.

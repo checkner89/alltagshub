@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0-beta.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -181,6 +181,7 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 - [8. Erinnerungen und Benachrichtigungen](#8-erinnerungen-und-benachrichtigungen)
 - [9. Projekte, Motivation und Statistiken](#9-projekte-motivation-und-statistiken)
 - [10. Familie und Finanzen](#10-familie-und-finanzen)
+- [Zusammen wohnen: WG und Paar](#zusammen-wohnen-wg-und-paar)
 - [11. Design, Smartphone und Wandtablet](#11-design-smartphone-und-wandtablet)
 - [12. Benutzer und Sicherheit](#12-benutzer-und-sicherheit)
 - [13. Home Assistant, Lovelace und Automatisierungen](#13-home-assistant-lovelace-und-automatisierungen)
@@ -191,9 +192,10 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 1. Home Assistant ab 2026.11 öffnen. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `https://github.com/checkner89/alltagshub` als Integration hinzufügen.
 2. Alltagshub installieren und Home Assistant neu starten.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen und bestätigen. Ein Passwort für die Einstellungen kannst du später unter Passwort & Sicherheit festlegen.
-4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit vier kurzen Schritten. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
+4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit fünf kurzen Schritten. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
+   - **Wie wohnt ihr?** Familie, Paar oder WG. Danach sind die passenden Bereiche schon ausgewählt, siehe [Zusammen wohnen](#zusammen-wohnen-wg-und-paar).
    - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
-   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen, Zyklustagebuch, Nachrichten und Verbundene Haushalte per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
+   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen, Zyklustagebuch, Nachrichten, Verbundene Haushalte, Gemeinsame Kasse, Belegen, Abstimmungen, Pinnwand sowie Einzug & Auszug per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
    - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
    - **Kalender & Ferien:** Region für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen. Unter **Wem gehört welcher Kalender?** ordnest du jeder Person ihren eigenen Kalender zu.
    Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
@@ -506,6 +508,8 @@ In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der
 
 ### Einkaufsliste
 
+**Nur für eine Person:** In einer WG, als Paar oder mit eingeschalteter Kasse wählst du beim Artikel unter **Für wen?**, ob er nur für jemanden ist. Mehr dazu unter [Zusammen wohnen](#zusammen-wohnen-wg-und-paar).
+
 **Suche löschen:** Löschst du den Artikelnamen nach einer Produktsuche, verschwinden auch Kategorie und Menge, die die Suche eingetragen hat. Du kannst die Liste dann sofort verlassen. Hast du die Menge selbst geändert, bleibt der Entwurf geschützt.
 
 Offene Artikel stehen in einer zusammenhängenden Liste nach Kategorien. Mengen und Notizen sind direkt sichtbar; Bearbeiten und Löschen bleiben über die Symbolaktionen erreichbar. Erledigte Artikel stehen separat unter der offenen Liste.
@@ -593,6 +597,8 @@ Gut zu wissen:
 Mela-Dateien importierst du unter **Rezepte**.
 
 ### Vorratsverwaltung
+
+**Wem gehört es?** Ein Vorrat kann allen oder einer Person gehören. Eigene Vorräte zählen beim Kochen und bei den Warnungen nicht mit, siehe [Zusammen wohnen](#zusammen-wohnen-wg-und-paar).
 
 **Auf einen Blick:** Unter **Vorräte** steht oben **+ Vorrat**. Darunter suchst du oder tippst auf **Alle**, **Knapp**, **Geht bald aus**, **Läuft ab** oder **Gefroren**. Die Zahl daneben sagt, wie viele Einträge es sind. Jede Zeile zeigt Name, Ort, Haltbarkeit und Menge. Ist etwas knapp, steht **Auf Einkaufsliste** direkt darunter. Verbrauchen, Entsorgen, Bearbeiten und Löschen stecken hinter **⋯**. Unten zeigt **Nachkaufbedarf prüfen**, wie viel fehlt. Abgelaufenes zählt dabei nicht als Vorrat.
 
@@ -1137,6 +1143,115 @@ Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise ode
 
 ![Finanzen – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-finance.png)
 
+## Zusammen wohnen: WG und Paar
+
+Kasse, Belegen, Abstimmen, Pinnwand sowie Einzug & Auszug sind eigene Bereiche. Jeder lässt sich einzeln unter **Einstellungen → Module** ein- und ausschalten, auch in einer Familie. Alles bleibt in deinem Home Assistant, es gibt keinen weiteren Dienst.
+
+### Familie, Paar oder WG
+
+Der Einrichtungsassistent fragt zuerst **Wie wohnt ihr?**. Danach sind im nächsten Schritt die passenden Bereiche schon ausgewählt, ändern kannst du jeden davon:
+
+- **Familie:** wie bisher.
+- **Paar:** zusätzlich die gemeinsame Kasse.
+- **WG:** Kasse, Belegen, Abstimmen, Pinnwand sowie Einzug & Auszug. Die Bereiche für Kinder bleiben aus.
+
+![Einrichtung: Wie wohnt ihr?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-household.png)
+
+**Alltagshub läuft schon?** Unter **Einstellungen → Module** steht oben **So wohnt ihr**. Die Auswahl schaltet die passenden Bereiche dazu und nichts aus. Außerdem ändert sie die Wörter: In einer WG heißt die Gruppe im Menü „WG“, bei einem Paar „Wir zwei“.
+
+### Kasse: wer schuldet wem wie viel
+
+Öffne **Kasse**. Ganz oben steht ein Satz, zum Beispiel „Du bekommst 4,47 €“. Darunter stehen die Zahlungen, die noch fehlen. Alltagshub rechnet dafür alles gegeneinander auf, damit ihr so wenig wie möglich hin und her überweisen müsst. Ist Geld geflossen, tippe auf **Bezahlt** oder **Erhalten**. Alltagshub überweist nichts, es merkt sich nur, dass bezahlt wurde.
+
+![Gemeinsame Kasse mit offenen Beträgen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-kitty.png)
+
+**Etwas eintragen**
+
+- **Schnell:** Unter **Ich habe für alle bezahlt** den Betrag eintragen, bei Bedarf „Wofür?“, dann **Eintragen**.
+- **Anders aufteilen:** Wähle, für wen es war, und wie geteilt wird: **Zu gleichen Teilen**, **Einzelnes extra** (eine Person zahlt etwas allein, der Rest wird geteilt), **Nach Anteilen** (2 Anteile zahlen doppelt so viel wie 1) oder **Beträge eintragen**.
+- **Vom Kassenbon:** Schalte beim Speichern eines Bons **In die gemeinsame Kasse** ein. Tippe auf einen Artikel, der nur für eine Person ist, und wähle sie unter „Für wen?“. Den Rest teilen sich die Personen, die du ankreuzt. In einer WG ist der Schalter schon an.
+- **Vom Einkaufsbudget:** Bei **Einkauf eintragen** gibt es den Schalter **Für alle bezahlt: auch in die Kasse**.
+- **Feste Kosten:** Miete, Strom oder Internet legst du einmal an. Der Betrag trägt sich dann am passenden Tag von allein ein.
+- **Geld zurück:** Pfand oder eine Rückzahlung trägst du im Formular unter **Datum, Notiz, Geld zurück** ein.
+
+**Einträge** zeigt einen Monat mit Summe, eurem Anteil und den Kategorien. Über **⋯ → Als Tabelle speichern** bekommst du den Monat als CSV-Datei. Gelöschte Einträge bleiben 30 Tage sichtbar und lassen sich mit **Wiederherstellen** zurückholen. Bei einer Änderung steht dabei, wer sie gemacht hat.
+
+Unter **⋯ → Zahlungsdaten und Erinnerung** hinterlegst du, wie du dein Geld bekommen möchtest, zum Beispiel eine IBAN. Sie steht bei allen, die dir etwas schulden, mit einem Knopf zum Kopieren. Auf Wunsch erinnert Alltagshub einmal im Monat um 18 Uhr alle, die noch etwas offen haben.
+
+Die Kasse sehen nur Erwachsene des Haushalts. Kinder, Gäste und das Wanddisplay sehen sie nicht. Einen Eintrag ändern darf, wer ihn eingetragen hat, und jeder Admin. Sie ist getrennt von **Finanzen**: Dort führst du dein eigenes Haushaltsbuch, hier klärt ihr nur, wer was ausgelegt hat.
+
+### Eigene Vorräte und „nur für mich“
+
+Beim Anlegen eines Vorrats wählst du unter **Wem gehört es?** eine Person oder **Allen**. Oben auf der Seite filterst du nach **Alle**, **Gemeinsam** und **Meins**.
+
+![Vorräte mit Besitzerin oder Besitzer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-pantry.png)
+
+Eigene Vorräte sehen alle, damit niemand versehentlich zugreift. Beim Kochen zählen sie nicht mit: Rezeptvorschläge, „Fehlt noch“ und die Warnungen für den Haushalt rechnen nur mit dem, was allen gehört.
+
+Auf der Einkaufsliste wählst du unter **Für wen?**, ob ein Artikel nur für eine Person ist. Beim Kassenbon ist diese Person dann schon eingetragen und zahlt den Artikel allein.
+
+### Belegen: Waschmaschine, Bad, Parkplatz
+
+Lege zuerst an, was ihr euch teilt. Für **Waschmaschine, Bad, Parkplatz und Wohnzimmer** gibt es fertige Knöpfe, alles andere benennst du selbst. Unter **Höchstens am Stück** begrenzt du bei Bedarf die Dauer.
+
+![Belegen mit Tagesbalken](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-booking.png)
+
+- Jeder Eintrag zeigt sofort, ob er gerade frei ist und bis wann. Der Balken ist der ganze Tag, die Linie ist jetzt.
+- **30 Min.**, **1 Std.** oder **2 Std.** unter „Jetzt für“ belegt sofort. **Zeit wählen** ist für später, auch über mehrere Tage oder jede Woche.
+- Zwei Belegungen können sich nicht überschneiden. Alltagshub nennt dir dann, wer schon eingetragen ist.
+- Bist du früher fertig, tippe auf **Fertig**. Absagen geht über **⋯**, bei einer Serie einzeln oder für alle folgenden Wochen.
+- Auf Wunsch erinnert dich Alltagshub vor deiner Zeit.
+
+Für jeden dieser Einträge gibt es in Home Assistant einen Kalender, zum Beispiel für die Waschmaschine. Er ist an, solange belegt ist. Damit kannst du eigene Automationen bauen.
+
+### Abstimmen
+
+Tippe auf **+ Abstimmung**, stelle eine Frage und trage die Möglichkeiten ein. **Ja oder nein** füllt sie mit einem Tipp aus. Wer mitmachen darf, tippt auf eine Antwort, ein zweiter Tipp nimmt sie zurück.
+
+![Abstimmungen im Haushalt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-polls.png)
+
+Du kannst ein Ende festlegen und einstellen, ob **mehrere Antworten** erlaubt sind, ob die Abstimmung **geheim** ist, ob **alle Möglichkeiten ergänzen** dürfen und ob sie **auch für Kinder** ist. Bei einer geheimen Abstimmung zeigt Alltagshub niemandem, wer was gewählt hat, auch Admins nicht. Sind Mitteilungen eingerichtet, gibt es eine bei einer neuen Abstimmung, kurz vor dem Ende für alle, die noch fehlen, und mit dem Ergebnis.
+
+Am Wanddisplay tippt ihr eine Antwort an und dann auf den Namen der Person, die abstimmt. Geheim abstimmen geht nur am eigenen Gerät.
+
+### Pinnwand und Zählerstände
+
+Unter **Zettel** stehen Hausregeln, Kontakte, das WLAN und alles, was sonst immer wieder gefragt wird. Telefonnummer, E-Mail und Link lassen sich direkt antippen.
+
+![Pinnwand mit Zetteln](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-board.png)
+
+- **WLAN:** Das Passwort sehen nur Erwachsene des Haushalts, und erst nach einem Tipp auf **Zugang zeigen**. Dann erscheint auch ein QR-Code zum Scannen. Kinder, Gäste und das Wanddisplay bekommen das Passwort nicht.
+- **Anheften:** Angeheftete Zettel stehen oben und am Wanddisplay.
+- **Auch für Kinder, Gäste und Anzeigen:** Ohne diesen Schalter bleibt ein Zettel unter Erwachsenen.
+
+Unter **Zählerstände** legst du Strom, Gas oder Wasser an und trägst den Stand ein. Ab dem zweiten Stand siehst du, wie viel ihr am Tag verbraucht. Auf Wunsch erinnert dich die Seite ans Ablesen. Wurde der Zähler getauscht, schalte beim Eintragen **Neuer Zähler: beginnt wieder von vorn** ein.
+
+![Zählerstände mit Verbrauch pro Tag](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-meters.png)
+
+### Einzug und Auszug
+
+Ein- und Auszüge trägt ein Admin des Haushalts ein.
+
+![Einzug, Auszug und Kautionen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-moves.png)
+
+**Einzug eintragen:** Name, auf Wunsch die Person in Home Assistant, die festen Kosten, an denen sie sich beteiligt, und eine Kaution. Offene Aufgaben dieser Woche werden gleich neu verteilt.
+
+**Auszug eintragen** geht der Reihe nach durch, was sonst leicht vergessen wird:
+
+1. **Feste Aufgaben übergeben:** Aufgaben, die nur diese Person macht, bekommen jemand anderes oder gehen reihum.
+2. **Kasse:** Ist noch etwas offen, siehst du den Betrag. Klärt ihn vorher, oder lass ihn bewusst stehen. Er bleibt dann mit Namen in der Kasse.
+3. **Eigene Vorräte:** Sie bleiben für alle oder ziehen mit um.
+4. **Kaution:** Rückzahlung eintragen, bei einem Abzug mit Grund.
+5. **Zugang:** Auf Wunsch endet der Zugang zu Alltagshub. Das Konto in Home Assistant löschst du dort selbst. Denk auch an das WLAN-Passwort und die Schlüssel.
+
+Frühere Aufgaben und Einträge bleiben mit Namen erhalten.
+
+Kautionen sind nur eine Notiz für euch. Sehen können sie Admins und die Person selbst.
+
+### Wer darf was in einer WG?
+
+Wer in Home Assistant Admin ist, kann mehr als die anderen: Mitglieder verwalten, alle Kautionen sehen, jeden Eintrag der Kasse und jede Belegung ändern sowie Sicherungen anlegen, in denen alles steht. Das lässt sich technisch nicht verhindern, denn das System gehört dieser Person. Sagt euch das am besten offen und legt gemeinsam fest, wer Admin ist. Eigene To-do-Listen und das Zyklustagebuch zeigt Alltagshub auch Admins nicht an.
+
 ## 11. Design, Smartphone und Wandtablet
 
 Die Design-Evolution vereinheitlicht Karten, Eingabefelder, Dialoge und Fokusmarkierungen. Die bestehenden Farbpaletten und der Hell-/Dunkel-/Systemmodus bleiben verfügbar. Die Darstellung verändert keine Freigaben, Aufgaben oder gespeicherten Daten.
@@ -1223,7 +1338,7 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 ![Ein Display mit seinen fünf Bereichen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-setup.png)
 
-- **Inhalt:** welche Karten erscheinen, für welche Personen und welche Kalender. Neu sind **Stundenplan**, **Müllabfuhr**, **Notiz**, **Countdown** und **Geräte**. Bei den Geräten zeigst du zum Beispiel Licht und Temperatur und schaltest sie auf Wunsch mit einem Tipp. Es gelten die Rechte des Kontos auf dem Tablet. Unter **Morgens und abends** wechseln die Karten mit der Tageszeit, etwa Stundenplan und Aufgaben vor der Schule.
+- **Inhalt:** welche Karten erscheinen, für welche Personen und welche Kalender. Neu sind **Stundenplan**, **Müllabfuhr**, **Notiz**, **Countdown**, **Geräte**, **Belegt oder frei**, **Abstimmungen** und **Pinnwand**. Bei den Geräten zeigst du zum Beispiel Licht und Temperatur und schaltest sie auf Wunsch mit einem Tipp. Es gelten die Rechte des Kontos auf dem Tablet. Unter **Morgens und abends** wechseln die Karten mit der Tageszeit, etwa Stundenplan und Aufgaben vor der Schule.
 - **Aussehen:** Hintergrund, Größe der Uhr, Textgröße, Schrift, Aufteilung und Abstände. Dazu alles, was das Sehen und Tippen leichter macht.
 - **Ruhe und Nacht:** wann der Bildschirmschoner kommt, was er zeigt und wann es dunkler wird.
 - **Sperre:** wer Termine sieht und ob sich Personen mit ihrer PIN anmelden.
@@ -1254,7 +1369,7 @@ Tippe beim Display auf **Gestalten** oder auf das kleine Bild. Der Editor zeigt 
 
 - **Verschieben:** Ziehe eine Karte mit Finger oder Maus an ihren Platz. Das geht innerhalb der Seitenspalte und zwischen Seitenspalte und Hauptbereich. Ziehst du die Aufgaben auf die andere Seite, tauschen beide Bereiche.
 - **Größe und Breite:** Tippe eine Karte an und wähle **Klein**, **Normal** oder **Groß**. Die Breite der Seitenspalte stellst du an der Trennlinie ein.
-- **Inhalte:** Unter **Inhalte** schaltest du Karten ein und aus. Neben Terminen, Essen, Einkauf und Wetter gibt es Stundenplan, Müllabfuhr, Notiz, Countdown, Geräte, Hubits und Wochenziel, Missionen, überfällige Aufgaben, Aufgaben ohne Zuständigkeit, Vorräte, Hauswartung und Projekte. Karten ausgeschalteter Module stehen darunter als Hinweis.
+- **Inhalte:** Unter **Inhalte** schaltest du Karten ein und aus. Neben Terminen, Essen, Einkauf und Wetter gibt es Stundenplan, Müllabfuhr, Notiz, Countdown, Geräte, Hubits und Wochenziel, Missionen, überfällige Aufgaben, Aufgaben ohne Zuständigkeit, Vorräte, Hauswartung, Projekte, belegte Plätze und Geräte wie die Waschmaschine, Abstimmungen und die Pinnwand. Karten ausgeschalteter Module stehen darunter als Hinweis.
 - **Ansicht:** Prüfe Quer- und Hochformat. Passt nicht alles auf einen Blick, sagt der Editor das.
 - **Tastatur:** Wähle eine Karte mit Tab. Pfeiltasten verschieben, Plus und Minus ändern die Größe, Entf blendet aus.
 - **Zurück:** **Rückgängig** nimmt den letzten Schritt zurück, **Anordnung zurücksetzen** stellt die Standardanordnung her und behält Inhalte und Personen.

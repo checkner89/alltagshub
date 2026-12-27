@@ -1,15 +1,21 @@
 // Pages that the first screen does not need. Name, menu entry and switch are there from the start; the page itself
 // is fetched in a quiet moment after the start, or at once when somebody opens it. Areas nobody uses are never fetched.
-import {installOwnPage} from './own-page.js?v=0.91.0';
-import {timetableChild,timetableOn} from './timetable-card.js?v=0.91.0';
-import {swapChild} from './task-swap.js?v=0.91.0';
-import {leashNote,petChild,petsOn} from './pets-card.js?v=0.91.0';
-import {loadGroceries} from './experience-ui.js?v=0.91.0';
+import {installOwnPage} from './own-page.js?v=0.92.0-beta.1';
+import {timetableChild,timetableOn} from './timetable-card.js?v=0.92.0-beta.1';
+import {swapChild} from './task-swap.js?v=0.92.0-beta.1';
+import {flatChild} from './flat-cards.js?v=0.92.0-beta.1';
+import {leashNote,petChild,petsOn} from './pets-card.js?v=0.92.0-beta.1';
+import {loadGroceries} from './experience-ui.js?v=0.92.0-beta.1';
 // Many browsers remember that an address failed and never ask for it again, so every new try has an address of its own.
 const LOAD={
- timetable:again=>import('./timetable-ui.js?v=0.91.0'+again),
- pets:again=>import('./pets-ui.js?v=0.91.0'+again),
- homeoffice:again=>import('./homeoffice-ui.js?v=0.91.0'+again)
+ timetable:again=>import('./timetable-ui.js?v=0.92.0-beta.1'+again),
+ pets:again=>import('./pets-ui.js?v=0.92.0-beta.1'+again),
+ homeoffice:again=>import('./homeoffice-ui.js?v=0.92.0-beta.1'+again),
+ kitty:again=>import('./kitty-ui.js?v=0.92.0-beta.1'+again),
+ booking:again=>import('./booking-ui.js?v=0.92.0-beta.1'+again),
+ polls:again=>import('./polls-ui.js?v=0.92.0-beta.1'+again),
+ board:again=>import('./board-ui.js?v=0.92.0-beta.1'+again),
+ moves:again=>import('./moves-ui.js?v=0.92.0-beta.1'+again)
 };
 const QUIET=1800,installed=new WeakSet(),quiet=new WeakSet(),ready={},coming={},failed={};
 export function loadPage(id){return coming[id]??=LOAD[id](failed[id]?'&again='+failed[id]:'').then(m=>ready[id]=m.page).catch(e=>{delete coming[id];failed[id]=(failed[id]||0)+1;throw e})}
@@ -38,4 +44,9 @@ export function installLaterPages(Panel,lang){
  Panel.prototype.homeofficeLink=function(){return this.data?.preferences?.homeoffice_enabled===true?`<div class="ho-link"><h3>${t('Homeoffice & Urlaub','Home office & time off').replace('&','&amp;')}</h3><small>${t('Homeoffice-Tage und Urlaub trägst du auf einer eigenen Seite ein.','Days at home and time off are entered on a page of their own.')}</small><button type="button" data-action="homeoffice">${t('Homeoffice und Urlaub öffnen','Open home office and time off')}</button></div>`:`<small>${t('Homeoffice-Tage und freie Tage zu Hause trägst du ein, sobald du unter „Module“ das Homeoffice einschaltest.','To enter days at home and days off, switch on Home office under "Modules".')}</small>`};
  add('homeoffice',['Homeoffice & Urlaub','Home office & time off'],['home','household']);
  add('pets',['Haustiere','Pets'],['family','household','home'],p=>{fetchQuietly(p);if(!petsOn(p))return;petChild(p,t);leashNote(p,t)});
+ add('kitty',['Kasse','Kitty'],['family','household','home']);
+ add('booking',['Belegen','Booking'],['family','household','home'],p=>flatChild(p,t));
+ add('polls',['Abstimmen','Polls'],['family','household','home']);
+ add('board',['Pinnwand','Board'],['family','household','home']);
+ add('moves',['Einzug & Auszug','Moving in & out'],['household','home']);
 }

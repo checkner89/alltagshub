@@ -1,12 +1,13 @@
 // The planning surface shares the native calendar selection; content stays in memory.
-import {micInField,fillAppointment} from './dictation.js?v=0.91.0';
-import {uiLanguage} from './i18n.js?v=0.91.0';
-import {photoText,photoUpload} from './photo-text.js?v=0.91.0';
-import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.91.0';
-import {isSchool,openSchool,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.91.0';
-import {connectHelp} from './calendar-connect.js?v=0.91.0';
-import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.91.0';
-import {eventAgendaDays,eventBars,barRows,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.91.0';
+import {householdType} from './household-words.js?v=0.92.0-beta.1';
+import {micInField,fillAppointment} from './dictation.js?v=0.92.0-beta.1';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.1';
+import {photoText,photoUpload} from './photo-text.js?v=0.92.0-beta.1';
+import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.92.0-beta.1';
+import {isSchool,openSchool,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.92.0-beta.1';
+import {connectHelp} from './calendar-connect.js?v=0.92.0-beta.1';
+import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.92.0-beta.1';
+import {eventAgendaDays,eventBars,barRows,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.92.0-beta.1';
 const records=new WeakMap(), DATE=/^\d{4}-\d{2}-\d{2}$/, TTL=5*60*1000;
 const dayAt=(d,n)=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+n);return a.toISOString().slice(0,10)};
 const monthStart=d=>d.slice(0,7)+'-01';
@@ -401,8 +402,8 @@ export function renderCalendarPlanner(p,s,t,calendar,legacyGrid,ids,name){
  if(!allowed(p)||!DATE.test(p.data.today||'')){clearCalendarPlanner(p);return false}
  const r=record(p,s),tabbar=node(p,'div',undefined,'calendar-planner-tabs');tabbar.setAttribute('role','group');tabbar.setAttribute('aria-label',t('Kalenderplanung','Calendar planning'));
  const style=node(p,'style',CALENDAR_PLANNER_CSS+`\n.calendar-planner-tabs{align-items:center;gap:6px;flex-wrap:wrap}.calendar-planner-tabs .calendar-family-menu{min-width:0;max-width:100%;margin:0}.calendar-family-menu>summary{cursor:pointer;padding:10px 12px;list-style:none;border-radius:12px;background:var(--secondary-background-color);min-height:44px;box-sizing:border-box}.calendar-family-menu>summary::-webkit-details-marker{display:none}.calendar-family-menu>div{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}.calendar-family-menu>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}\n:host main .calendar-planner-tabs:not(#x){display:flex;flex-wrap:wrap;overflow:visible;min-width:0}:host main .calendar-planner-tabs>.calendar-family-menu{flex:1 1 auto;min-width:0}:host main .calendar-family-menu[open]{flex-basis:100%}:host main .calendar-family-menu>summary{background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}:host main .calendar-family-menu>div>button{flex:1 1 100px;min-width:0;min-height:44px;white-space:normal}@media(max-width:360px){:host main .calendar-planner-tabs>.calendar-family-menu{flex-basis:100%}}`);
- const family=node(p,'details',undefined,'calendar-family-menu');family.open=r.familyMenuOpen??['people','availability','transport'].includes(r.mode);family.addEventListener('toggle',()=>{if(family.isConnected)r.familyMenuOpen=family.open});const familySummary=node(p,'summary',t('Familienplanung','Family planning'));const familyActions=node(p,'div');familySummary.title=familySummary.textContent;familySummary.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2 21v-2a7 6 0 0 1 14 0v2 M15 5a3 3 0 0 1 0 6 M17 14q5 1 5 7"/></svg>';
- familySummary.append(node(p,'span',familySummary.title,'calendar-label-full'),node(p,'span',t('Familie','Family'),'calendar-label-short'));family.append(familySummary,familyActions);
+ const family=node(p,'details',undefined,'calendar-family-menu');family.open=r.familyMenuOpen??['people','availability','transport'].includes(r.mode);family.addEventListener('toggle',()=>{if(family.isConnected)r.familyMenuOpen=family.open});const familySummary=node(p,'summary',householdType(p)==='family'?t('Familienplanung','Family planning'):t('Personen planen','Plan people'));const familyActions=node(p,'div');familySummary.title=familySummary.textContent;familySummary.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2 21v-2a7 6 0 0 1 14 0v2 M15 5a3 3 0 0 1 0 6 M17 14q5 1 5 7"/></svg>';
+ familySummary.append(node(p,'span',familySummary.title,'calendar-label-full'),node(p,'span',householdType(p)==='family'?t('Familie','Family'):t('Personen','People'),'calendar-label-short'));family.append(familySummary,familyActions);
  const primary=['week','month','agenda','sources'];
  const current=r.mode==='week'?s.eventView||'week':r.mode;
  for(const [key,label] of [['week',t('Woche','Week')],['month',t('Monat','Month')],['agenda',t('Liste','List')],['sources',t('Nach Quelle','By source')],['people',t('Personen','People')],['availability',t('Freie Zeit','Free time')],['transport',t('Fahrdienste','Transport')]]){

@@ -1,4 +1,4 @@
-import {wallSetupShow} from './wall-setup.js?v=0.91.0';
+import {wallSetupShow} from './wall-setup.js?v=0.92.0-beta.1';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -77,6 +77,12 @@ const ENTRIES=[
  ['spritmonitor','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel'],
  ['@medicine','','Medikamente und Erinnerungen','Medicines and reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
  ['@timetable','','Schule & Uni','School & uni','stundenplan timetable elternabend schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],
+ ['modules','[data-pref="household_type"]','Familie, Paar oder WG','Family, couple or shared flat','haushalt art wohngemeinschaft mitbewohner household type flatmates roommates'],
+ ['@kitty','','Gemeinsame Kasse','Shared kitty','geld schulden aufteilen miete ausgaben wg mitbewohner split bills debts money rent expenses flatmates','kitty_enabled'],
+ ['@booking','','Waschmaschine, Bad oder Parkplatz belegen','Book the washing machine, bathroom or parking space','reservieren buchen belegung raum reserve book room','booking_enabled'],
+ ['@polls','','Abstimmungen','Polls','umfrage frage wählen stimme vote survey question','polls_enabled'],
+ ['@board','','Pinnwand und Zählerstände','Board and meter readings','hausregeln wlan kontakte hausverwaltung strom gas wasser zähler house rules wifi contacts meter power gas water','board_enabled'],
+ ['@moves','','Einzug, Auszug und Kaution','Moving in, moving out and deposit','umzug mitbewohner auszug kaution move flatmate deposit','moves_enabled'],
  ['@homeoffice','','Homeoffice','Working from home','homeoffice remote büro arbeit zu hause tage woche wfh office days week tasks aufgaben verteilen','homeoffice_enabled'],
  ['@pets','','Haustiere und Läufigkeit','Pets and heat','hund hündin katze tier füttern gassi läufig impfung wurmkur futter tierarzt dog cat feed walk heat season vaccination vet','pets_enabled'],
  ['@cycle','','Zyklustagebuch','Cycle diary','periode menstruation zyklus regel eisprung fruchtbar stimmung period ovulation fertile mood tracker','cycle_enabled'],
@@ -89,7 +95,7 @@ const ENTRIES=[
  ['@planning','','Wiederholung und Zuständigkeit','Repeats and assignment','plan rhythmus wöchentlich schedule weekly']
 ];
 const PAGES={general:['Allgemein','General'],ai:['Integrationen','Integrations'],people:['Mitglieder','Members'],tasks:['Aufgaben','Tasks'],planning:['Planung','Scheduling']};
-const OTHER={meals:['Essensplan','Meal plan'],vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],timetable:['Schule & Uni','School & uni'],homeoffice:['Homeoffice','Working from home'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
+const OTHER={meals:['Essensplan','Meal plan'],vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],timetable:['Schule & Uni','School & uni'],homeoffice:['Homeoffice','Working from home'],kitty:['Kasse','Kitty'],booking:['Belegen','Booking'],polls:['Abstimmen','Polls'],board:['Pinnwand','Board'],moves:['Einzug & Auszug','Moving in & out'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
 const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 
 export {open as openSetting};

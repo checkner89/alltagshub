@@ -136,7 +136,7 @@ export const RULES_CSS = String.raw`
 /* 0.62.0: one look for disclosures inside cards */
 :host main :is(section,.settings-group,.shopping-quick,.pantry-workspace,.alltagshub-ai) details:not(.nav-group,.header-more,.task-options,.focused-row-actions,.recipe-tools,.ai-main)>summary:not(#x){color:var(--ink);font-size:var(--fs-label);font-weight:600}
 /* 0.62.0: smaller layout fixes from the second live audit */
-:host main .shopping-editor label:has(>select[data-pantry-field="category"]):not(#x){grid-column:1/-1}:host main .shopping-editor select[data-pantry-field="category"]:not(#x){width:100%}
+:host main .shopping-editor label:has(>select:is([data-pantry-field="category"],[data-pantry-field="owner"])):not(#x){grid-column:1/-1}:host main .shopping-editor select[data-pantry-field="category"]:not(#x){width:100%}
 :host main .pantry-actions:not(#x){display:flex;flex-wrap:wrap;gap:6px}
 :host main .pantry-actions>button:not(#x){padding-inline:14px}
 :host main .maintenance-row:not(#x){display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -1432,6 +1432,11 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog>.hp-bar>button{flex:none;white-space:nowrap;overflow-wrap:normal}
 .hp-dialog .hp-receipt-numbers{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1fr);align-items:end;gap:8px}
 .hp-dialog .hp-receipt-numbers label{margin:0}
+.hp-dialog .hp-kitty:not([hidden]){display:grid;gap:12px;margin:0 0 12px;padding:14px;border:1px solid var(--line);border-radius:16px}
+.hp-dialog .hp-kitty label{margin:0}
+.hp-dialog .hp-kitty fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:0 12px;min-width:0;margin:0;padding:0;border:0}
+.hp-dialog .hp-kitty legend:not(#x#y){padding:0 0 4px;font-size:14px;font-weight:600}
+.hp-dialog .hp-kitty small{margin:0}
 .hp-dialog .hp-receipt-items{border:1px solid var(--line);border-radius:16px}
 .hp-dialog .hp-receipt-items:empty{display:none}
 .hp-dialog .hp-receipt-items>article{display:block;border:0;border-radius:0;padding:0}
@@ -1495,7 +1500,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.91.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0-beta.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1695,7 +1700,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.91.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0-beta.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2466,7 +2471,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.91.0: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0-beta.1: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2662,6 +2667,140 @@ export const REWARD089_CSS=String.raw`:host .reward-device-fields{display:grid;g
 :host .reward-wifi dt{color:inherit;font-size:13px;line-height:24px;min-width:72px}
 :host .reward-wifi dd{margin:0;font-weight:600;line-height:24px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 :host .reward-wifi-actions{display:flex;flex-wrap:wrap;gap:8px}`;
+// The kitty, bookings, polls and the board. Also part of the child view and the wall display.
+export const FLAT_CSS=String.raw`
+:host main .flat-parts:not(#x#y){display:flex;width:100%;max-width:560px;box-sizing:border-box}
+:host main .flat-parts>button:not(#x#y){flex:1 1 auto;min-width:0;margin:0;padding-inline:8px;white-space:normal;line-height:1.2}
+:host main .flat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px;align-items:start;min-width:0}
+:host main .flat-grid>*:not(#x#y){margin:0}
+:host([data-look=new]) main .flat-grid{row-gap:0}
+:host main .flat-view .person-face,:host main .care-card .person-face{margin:0}
+:host main .flat-view .care-chips>button:not(#x#y){display:inline-flex;align-items:center;gap:8px}
+:host main .flat-view .care-chips .flat-icon{width:22px;height:22px;background:none;color:inherit}
+:host main .flat-view .care-chips .flat-icon svg{width:20px;height:20px}
+:host main .flat-view textarea{width:100%;box-sizing:border-box}
+/* One big line says who owes whom. */
+:host main .flat-sum:not(#x#y){margin:0;font-size:clamp(22px,6vw,28px);font-weight:700;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+:host main .care-card>.flat-sum:not(#x#y){margin:0 0 4px;font-size:19px}
+:host main .flat-balance>.flat-sum:not(:last-child):not(#x#y){margin-bottom:8px}
+:host main .flat-balance>.care-hint:not(#x#y){margin:8px 0 0}
+:host main .flat-sum.is-plus:not(#x#y){color:var(--accent)}
+:host main .flat-pair{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+:host main .flat-pair strong{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+:host main .flat-arrow{color:var(--muted)}
+:host main .flat-money{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+:host main .flat-pay{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--tonal,var(--soft));box-sizing:border-box}
+:host main .flat-pay>span{min-width:0;overflow-wrap:anywhere;font-size:14px;user-select:all;-webkit-user-select:all}
+:host main .flat-pay>button:not(#x#y){flex:none;margin:0}
+:host main .flat-quick:not(#x#y){display:grid;gap:12px;margin:0;padding:0;border:0;background:none;box-shadow:none}
+:host main .flat-quick>h2:not(#x#y#z){margin:0}
+:host main .flat-quick .care-fields{grid-template-columns:minmax(110px,1fr) minmax(0,2fr)}
+:host main .is-gone :is(strong,.flat-money){color:var(--muted);text-decoration:line-through;font-weight:500}
+:host main .flat-rest:not(#x#y){margin:0;font-variant-numeric:tabular-nums}
+:host main .flat-month{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:420px}
+:host main .flat-month>h2:not(#x#y){margin:0;font-size:18px;text-align:center}
+:host main .flat-month>button:not(#x#y){width:44px;min-width:44px;margin:0;padding:0;border-radius:999px;font-size:22px}
+:host main .flat-numbers:not(#x#y){gap:16px}
+:host main .flat-tiles{display:flex;flex-wrap:wrap;gap:12px 32px}
+:host main .flat-tiles>div{display:grid;gap:2px}
+:host main .flat-tiles small{color:var(--muted);font-size:13px}
+:host main .flat-tiles strong{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+:host main .flat-bars{display:grid;gap:10px;margin:0}
+:host main .flat-bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
+:host main .flat-bars dt{overflow-wrap:anywhere}
+:host main .flat-bars dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+:host main .flat-bars i{grid-column:1/-1;height:6px;border-radius:999px;background:var(--accent)}
+/* Bookings: the week as seven buttons, then one card per thing with the day as a bar. */
+:host main .flat-days{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr)) 44px;gap:4px;max-width:640px}
+:host main .flat-days>button:not(#x#y){position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:58px;margin:0;padding:6px 0 10px;border:1px solid transparent;border-radius:14px;background:none;color:var(--ink);box-shadow:none}
+:host main .flat-days>.flat-step:not(#x#y){padding:0;font-size:22px;color:var(--muted)}
+:host main .flat-days>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+:host main .flat-days small{font-size:12px;font-weight:500;color:var(--muted)}
+:host main .flat-days [aria-pressed=true] small{color:inherit}
+:host main .flat-days strong{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+:host main .flat-days .has-dot::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+:host main .flat-place{display:flex;align-items:center;gap:12px;min-width:0}
+:host main .flat-place .care-copy>h2:not(#x#y){margin:0;font-size:18px;line-height:1.25}
+:host main .flat-place-card>.care-hint:not(#x#y){margin:8px 0 0}
+:host main .flat-place-card>.care-footer{margin-top:12px}
+:host main .flat-place-card>.caption:not(#x#y){margin:10px 0 0}
+:host main .flat-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--accent-soft);color:var(--accent)}
+:host main .flat-icon svg{width:24px;height:24px}
+:host main .flat-now:not(#x#y){color:var(--accent);font-weight:600}
+:host main .flat-now.is-busy:not(#x#y){color:var(--ink)}
+:host main .flat-quickly{align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+:host main .flat-quickly>span{color:var(--muted);font-size:14px}
+:host main .flat-quickly>[data-book-place]:not(#x#y){margin-inline-start:auto}
+:host main .flat-strip{position:relative;height:14px;margin-top:14px;border-radius:999px;background:var(--tonal,var(--soft));overflow:hidden}
+:host main .flat-strip>i{position:absolute;inset-block:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 34%,transparent)}
+:host main .flat-strip>i.is-mine{background:var(--accent)}
+:host main .flat-strip>b{position:absolute;inset-block:0;width:2px;background:var(--danger)}
+:host main .flat-scale{display:flex;justify-content:space-between;margin-top:4px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+/* Polls: every option is one button with its share of the votes behind it. */
+:host .poll-card{min-width:0}
+:host main .child-flat{--accent-soft:color-mix(in srgb,var(--accent) 12%,transparent)}
+:host main .child-flat .poll-card+.poll-card{margin-top:20px}
+:host main .settings-field:has(>[data-pref=household_type])>small:not(#x#y){margin:6px 0 10px;font-size:13px;font-weight:400;color:var(--muted)}
+:host main .care-section.poll-card:not(#x#y){gap:12px}
+:host .poll-card>strong{display:block;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+:host .poll-card>small{display:block;margin:2px 0 10px;color:var(--muted);font-size:13px}
+:host main .care-section.poll-card>small:not(#x#y){margin:0}
+:host main .care-card>.poll-card+.poll-card{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+:host main .poll-head{display:flex;align-items:flex-start;gap:8px 12px;min-width:0}
+:host main .poll-head>.row-more:not(#x#y){margin-block:-6px}
+:host main .poll-head .care-copy>h2:not(#x#y),:host main .poll-head>.row-more:not(#x#y){margin-block:-6px}
+:host main .poll-head .care-copy>h3:not(#x#y){margin:0;font-size:18px;line-height:1.3}
+:host main .poll-note:not(#x#y){margin:0;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+:host .poll-options{display:grid;gap:8px;min-width:0}
+:host .poll-option:not(#x#y#z){position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;box-sizing:border-box;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font-size:15px;text-align:start;white-space:normal;overflow:hidden;box-shadow:none}
+:host .poll-option.is-mine:not(#x#y#z){border-color:var(--accent)}
+:host .poll-bar{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent-soft);transition:width .2s}
+:host .poll-mark{position:relative;flex:none;width:20px;height:20px;box-sizing:border-box;border:2px solid var(--muted);border-radius:50%}
+:host .poll-option.is-many .poll-mark{border-radius:6px}
+:host .poll-option.is-mine .poll-mark{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--surface)}
+:host div.poll-option .poll-mark{display:none}
+:host .poll-copy{position:relative;display:grid;gap:1px;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+:host .poll-copy strong{font-size:15px;font-weight:500;line-height:1.35}
+:host .poll-option:is(.is-mine,.is-best) .poll-copy strong{font-weight:700}
+:host .poll-copy small{color:var(--muted);font-size:13px;line-height:1.35}
+:host .poll-count{position:relative;flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+:host main .poll-missing{color:var(--muted);font-size:13px}
+:host main .poll-edit{display:grid;gap:8px}
+:host main .poll-edit>div:not(.care-footer){display:flex;gap:8px}
+:host main .poll-edit input:not(#x#y){flex:1 1 auto;min-width:0;margin:0}
+/* The board and the meters. */
+:host main .flat-note:not(#x#y){gap:10px}
+:host main .flat-text:not(#x#y){margin:0;font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+:host main .flat-links{display:flex;flex-wrap:wrap;gap:8px}
+:host main .flat-links a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 16px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:15px;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+:host main .flat-wifi{display:grid;gap:12px;justify-items:start}
+:host main .flat-wifi .care-hint:not(#x#y){margin:0}
+:host main .flat-meter>.poll-head+.care-row{margin-top:4px}
+:host main .flat-meter>.care-footer{margin-top:12px}
+:host .child-flat{display:grid;gap:12px}
+:host .child-flat>h2:not(:first-child):not(#x#y){margin-top:8px}
+/* Wall display. */
+:host .wall .flat-state{padding:.2em .7em;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.82em;font-weight:600;white-space:nowrap}
+:host .wall .flat-state.is-busy{background:color-mix(in srgb,var(--wall-ink,var(--ink)) 12%,transparent);color:inherit}
+:host .wall .wall-row-text>small{display:block;color:var(--wall-muted,var(--muted));font-size:.78em;font-weight:400}
+:host .wall .poll-card+.poll-card,:host .wall .wall-note+.wall-note{margin-top:14px;padding-top:14px;border-top:1px solid var(--wall-line,var(--line))}
+:host .wall .poll-card>strong{font-size:calc(19px*var(--wall-text-scale,1))}
+:host .wall .poll-card>small{font-size:calc(15px*var(--wall-text-scale,1));color:var(--wall-muted,var(--muted))}
+:host .wall .poll-option:not(#x#y#z){min-height:52px;border-color:var(--wall-line,var(--line));color:inherit;font-size:calc(17px*var(--wall-text-scale,1))}
+:host .wall .poll-option.is-mine:not(#x#y#z){border-color:var(--accent)}
+:host .wall .poll-copy strong{font-size:inherit}
+:host .wall .poll-voters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 0 6px}
+:host .wall .poll-voters>strong{flex:1 0 100%;font-size:calc(16px*var(--wall-text-scale,1));font-weight:600}
+:host .wall .poll-voters>button:not(#x#y#z){width:auto;min-width:64px;min-height:48px;margin:0;padding:8px 18px;border:1px solid var(--wall-line,var(--line));border-radius:14px;background:none;color:inherit;font-size:calc(17px*var(--wall-text-scale,1));font-weight:600;box-shadow:none}
+:host .wall .poll-voters>button.is-in:not(#x#y#z){border-color:var(--accent);background:var(--accent-soft)}
+:host .wall .poll-secret{color:var(--wall-muted,var(--muted));font-size:calc(15px*var(--wall-text-scale,1))}
+:host .wall .poll-copy small{color:var(--wall-muted,var(--muted));font-size:.8em}
+:host .wall .wall-note>strong{font-size:calc(19px*var(--wall-text-scale,1));font-weight:600}
+:host .wall .wall-note>p:not(#x#y){margin:4px 0 0;font-size:calc(17px*var(--wall-text-scale,1));line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+:host .wall[data-wall-eink=true] .poll-bar{background:#ddd}
+:host .wall[data-wall-eink=true] .flat-state{border:1px solid #000;background:#fff;color:#000}
+@media(max-width:620px){:host main .flat-quickly>span{flex:1 0 100%}:host main .flat-quickly>button:not(#x#y){padding-inline:12px}:host main .flat-grid{gap:8px}:host main .flat-owe>.care-actions{flex:1 0 100%;justify-content:space-between}:host main .flat-days{gap:2px;grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px}:host main .flat-days small{font-size:11px}}
+`;
 // These two parts are also used in the child view, which does not load the rest.
 export const CARE_CSS=String.raw`
 /* Medicines, and the settings for the display in a room. */
@@ -2984,7 +3123,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.91.0 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0-beta.1 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -2992,6 +3131,8 @@ ${REWARD089_CSS}
 :host main .shopping-budget-state:not(#x#y){display:grid;gap:8px}
 :host main .shopping-budget-body p:not(#x#y){margin:0;font-size:13px;line-height:1.45}
 :host main .shopping-budget-log:not(#x#y){display:grid;gap:4px}
+:host main .shopping-budget-log .checkline[hidden]:not(#x#y#z){display:none}
+:host main .owner-line:not(#x#y){color:var(--accent);font-weight:600}
 :host main .shopping-budget-log .checkline:not(#x#y){display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:0;justify-self:start}
 :host main .shopping-budget-entry:not(#x#y){display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
 :host main .shopping-budget-entry>label:not(#x#y){flex:1 1 130px;min-width:0;max-width:360px;margin:0;white-space:nowrap}
@@ -3008,6 +3149,7 @@ ${REWARD089_CSS}
 @media(hover:hover){:host header>button[data-action=menu]:not(#x#y):hover,:host header .header-more>summary:not(#x#y):hover,:host header .workspace-header-theme:not(#x#y):hover{background:var(--tonal)}}
 :host header .header-more[open]>summary:not(#x#y){background:var(--tonal)}
 ${CARE_CSS}
+${FLAT_CSS}
 /* Nothing could be loaded: one calm card with the way on. */
 :host main .start-problem:not(#x#y){display:grid;gap:12px;max-width:560px;margin:24px auto;padding:20px}
 :host main .start-problem>h2:not(#x#y),:host main .start-problem>p:not(#x#y){margin:0}

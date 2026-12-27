@@ -49,6 +49,8 @@ const COPY={
          en:['School and university on one page','Timetable, homework, tests with a study plan and grades. In the evening Alltagshub reminds you what goes into the bag.',['Timetable','Study plan','Grades']]},
  medicine:{de:['Medikamente gemeinsam im Blick','Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es noch zu früh, fragt es nach.',['Erinnerung','Vorrat','Verlauf']],
            en:['Keep track of medicines together','Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early, it asks first.',['Reminders','Stock','History']]},
+ flat:{de:['Zusammen wohnen, ohne Zettelkrieg','Wer schuldet wem wie viel, ist die Waschmaschine frei, und welches Sofa kaufen wir? Alles an einem Ort, für WGs und Paare.',['Kasse','Belegen','Abstimmen']],
+         en:['Living together, neatly sorted','Who owes whom, is the washing machine free, and which sofa do we buy? All in one place, for flatmates and couples.',['Kitty','Booking','Polls']]},
  connected:{de:['Zwei Zuhause, ein Überblick','Seht, ob Oma ihre Medikamente genommen hat, und schreibt euch direkt. Jeder bestimmt selbst, was das andere Zuhause sieht.',['Verschlüsselt','Nachrichten','Betreuungsplan']],
           en:['Two homes, one overview','See whether Grandma has taken her medicine, and write to each other right there. Everyone decides what the other home sees.',['Encrypted','Messages','Care plan']]},
  personal:{de:['Manches ist nur für dich','Eigene To-do-Listen und ein privates Zyklustagebuch. Du entscheidest für jede Person, was sie sehen darf.',['To-dos','Zyklus','Privat']],
@@ -133,6 +135,7 @@ async function stage(key,lang){
  if(key==='school')return phone(await img(L+'-timetable-study.png'),10,120,-5)+phone(await img(L+'-timetable-tests.png'),450,120,5)+phone(await img(L+'-timetable-phone.png'),230,90,0);
  if(key==='medicine')return phone(await img(L+'-medicine-editor.png'),390,110,4,235)+phone(await img(L+'-medicine.png'),90,90,-2);
  if(key==='pets')return phone(await img(L+'-pets-health.png'),10,120,-5)+phone(await img(L+'-pets-heat.png'),450,120,5)+phone(await img(L+'-pets.png'),230,90,0);
+ if(key==='flat')return phone(await img(L+'-flat-kitty.png'),10,120,-5)+phone(await img(L+'-flat-polls.png'),450,120,5)+phone(await img(L+'-flat-booking.png'),230,90,0);
  if(key==='connected')return phone(await img(L+'-messages-chat.png'),390,120,4)+phone(await img(L+'-connected.png'),90,90,-2);
  if(key==='personal')return phone(await img(L+'-todos.png'),10,120,-5)+phone(await img(L+'-cycle-day.png'),450,120,5)+phone(await img(L+'-cycle.png'),230,90,0);
  if(key==='prices')return phone(await img(L+'-receipt-review-mobile.png'),10,120,-5)+phone(await img(L+'-prices-overview.png'),450,120,5)+phone(await img(L+'-prices-article.png'),230,90,0);

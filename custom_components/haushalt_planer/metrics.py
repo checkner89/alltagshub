@@ -53,9 +53,9 @@ def metrics(data,today,signals=None):
         result['shopping_items']=sum(not x['done'] for x in data.get('shopping',[]))
         result['has_shopping']=result['shopping_items']>0
     if p['pantry_enabled']:
-        count=sum(x['quantity']<x['minimum'] for x in data.get('pantry',[]))
+        count=sum(x['quantity']<x['minimum'] for x in data.get('pantry',[]) if not x.get('owner'))
         result.update(low_stock=count,has_low_stock=count>0)
-        expired=sum(bool(x.get('expiry')) and x['expiry']<day for x in data.get('pantry',[]))
+        expired=sum(bool(x.get('expiry')) and x['expiry']<day for x in data.get('pantry',[]) if not x.get('owner'))
         result.update(expired_stock=expired,has_expired_stock=expired>0)
     if p['maintenance_enabled']:
         count=sum(not x['archived'] and not x['completed'] and x['due']<=day for x in data.get('maintenance',[]))

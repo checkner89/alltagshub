@@ -129,6 +129,9 @@
       },
       "stundenplan": {
         "name": "{plan}: timetable"
+      },
+      "belegung": {
+        "name": "{plan}: bookings"
       }
     },
     "button": {

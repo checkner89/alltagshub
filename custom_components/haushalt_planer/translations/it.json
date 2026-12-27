@@ -129,6 +129,9 @@
       },
       "stundenplan": {
         "name": "{plan}: orario"
+      },
+      "belegung": {
+        "name": "{plan}: prenotazioni"
       }
     },
     "button": {

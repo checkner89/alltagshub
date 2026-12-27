@@ -129,6 +129,9 @@
       },
       "stundenplan": {
         "name": "{plan}: Stundenplan"
+      },
+      "belegung": {
+        "name": "{plan}: Belegung"
       }
     },
     "button": {

@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -2440,7 +2440,7 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
  await page.waitForTimeout(600);
  const shot=async n=>{await noOverflow(page);assert.equal(await page.evaluate(()=>window.host.innerPanel.tab),n==='5-done'?'dashboard':'setup',n)};
  await shot('0-welcome');await page.locator('.setup-later').click();await page.locator('.setup-resume').waitFor();assert.equal(await page.evaluate(()=>window.host.innerPanel.tab),'dashboard');await page.locator('.setup-resume button').click();await page.locator('.setup-assistant').waitFor();
- await page.locator('.setup-next').click();await shot('1-people');
+ await page.locator('.setup-next').click();await shot('1-household');assert.equal(await page.locator('.setup-home').count(),3);await page.locator('.setup-home[data-household=family]').click();await shot('1-people');
  await page.locator('.setup-add input').fill('Mia');await page.locator('.setup-add button').click();await shot('1b-people');
  await page.locator('.setup-next').click();await shot('2-modules');
  if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await page.screenshot({path:new URL(lang+'-setup-mobile.png',folder).pathname,scale:'css',animations:'disabled'});await page.setViewportSize({width:390,height:844})}
@@ -7153,6 +7153,116 @@ await test('0.91 shopping mode stays below the header of an iPhone',async()=>{
   await page.locator('[data-shopping-focus]').first().click();await page.waitForTimeout(200);await page.evaluate(()=>scrollTo(0,900));await page.waitForTimeout(300);
   const spot=await page.evaluate(()=>{const r=window.panel.shadowRoot,head=r.querySelector('header').getBoundingClientRect(),bar=[...r.querySelectorAll('main *')].filter(n=>getComputedStyle(n).position==='sticky'&&n.getClientRects().length).map(n=>n.getBoundingClientRect()).filter(b=>b.top<300&&b.bottom>0);return {head:Math.round(head.bottom),bars:bar.map(b=>Math.round(b.top))}});
   assert.ok(spot.bars.length,JSON.stringify(spot));assert.ok(spot.bars.every(top=>top>=Math.max(59,spot.head)-1),JSON.stringify(spot));
+ }finally{await page.close()}
+});
+// Living together (0.92): every page draws what the real rules answer (tests/flat_example.py).
+const flatExample=JSON.parse(await readFile(new URL('./fixtures/flat-example.json',import.meta.url),'utf8'));
+const flatSwitches={household_type:'flat',kitty_enabled:true,booking_enabled:true,polls_enabled:true,board_enabled:true,moves_enabled:true};
+const flatHousehold=async(page,lang,{who='admin',data={},prefs={}}={})=>{
+ await page.clock.install({time:new Date('2027-01-12T12:40:00+01:00')});const x=structuredClone(flatExample[lang]),admin=who==='admin',me=admin?'p':'m';
+ await careHousehold(page,lang,{data:{today:'2027-01-12',week:'2027-01-11',calendar_week:'2027-01-11',self_person:me,people:x.people.map(p=>({...fixture.people[0],...p})),...x[who],
+  access:{role:admin?'admin':'member',managed:false,restricted:false,others:true,person_id:me,actions:['toggle','configure','kitty_add','booking_add','poll_vote','board_save','move_in']},...data,preferences:{...fixture.preferences,medicine_enabled:false,...flatSwitches,...prefs}}});
+ if(!admin)await page.evaluate(()=>{const h=window.panel;h.hass={...h.hass,user:{...h.hass.user,is_admin:false}};h.data.access.role='member';h.render()});
+};
+const flatPicture=async(page,lang,name,width,height)=>{await page.setViewportSize({width,height});await page.evaluate(()=>{scrollTo(0,0);for(const x of window.panel.shadowRoot.querySelectorAll('.notice'))x.hidden=true});await shoot(page,lang+'-'+name)};
+const flatSizes=async(page,check)=>{for(const width of [320,390,820,1280]){await page.setViewportSize({width,height:900});await check();await noOverflow(page)}await page.setViewportSize({width:390,height:844})};
+const flatTools=page=>({last:()=>page.evaluate(()=>window.careCalls.at(-1)),sent:action=>page.waitForFunction(a=>window.careCalls.at(-1)?.action===a&&!window.panel.busy,action),button:(root,name)=>root.getByRole('button',{name,exact:true})});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 shared kitty: who owes whom, one tap entry, own amounts, fixed costs and months',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,sent,button}=flatTools(page);page.on('pageerror',e=>errors.push(e.message));const view=page.locator('.kitty-view');
+ try{
+  await flatHousehold(page,lang);await route(page,'kitty');await view.locator('.flat-sum').waitFor();
+  assert.match(await view.locator('.flat-sum').innerText(),de?/^Du bekommst .*4,47/:/^You get .*4\.47/);assert.equal(await view.locator('.flat-owe').count(),2);
+  await flatSizes(page,async()=>assert.ok(await view.locator('.flat-sum').isVisible()));await flatPicture(page,lang,'flat-kitty',430,1000);await page.setViewportSize({width:390,height:844});
+  // Two fields and one tap: that is all it takes when the money was for everyone.
+  const quick=view.locator('.flat-quick');await quick.locator('[data-kit=amount]').fill('abc');await quick.locator('[data-kitty-quick]').click();assert.match(await view.innerText(),tr(/24,50/,/24\.50/));
+  await quick.locator('[data-kit=amount]').fill(tr('24,50','24.50'));await quick.locator('[data-kit=title]').fill(tr('Bäcker','Bakery'));await quick.locator('[data-kitty-quick]').click();await sent('kitty_add');
+  let x=await last();assert.deepEqual([x.title,x.cents,x.payer,x.people],[tr('Bäcker','Bakery'),2450,'p',{p:1,m:1,g:1}]);
+  // One yoghurt was only for Kim, everything else is shared.
+  await page.locator('[data-flat-add]').click();const form=view.locator('.care-editor');await form.locator('[data-kit=amount]').fill('20');await form.locator('[data-kit=title]').fill('Test');
+  await form.locator('[data-kit-chip=extra]').click();const own=form.locator('[data-kit$="-own"]');assert.equal(await own.count(),3);await own.nth(1).fill('5');assert.match(await form.innerText(),/15[.,]00/);
+  await button(form,tr('Speichern','Save')).click();await sent('kitty_add');x=await last();assert.deepEqual([x.cents,x.extra,x.people],[2000,{m:500},{p:1,m:1,g:1}]);
+  // Handing over money is written down, nothing is transferred.
+  await view.locator('[data-kitty-paid="m|p"]').click();await button(view.locator('.care-editor'),tr('Eintragen','Record')).click();await sent('kitty_settle');x=await last();assert.deepEqual([x.from,x.to,x.cents],['m','p',447]);
+  await view.locator('[data-flat-part=entries]').click();assert.match(await view.innerText(),tr(/Pizzaabend/,/Pizza night/));await flatSizes(page,async()=>assert.ok(await view.locator('.flat-month').isVisible()));
+  await view.locator('[data-flat-part=fixed]').click();assert.match(await view.innerText(),tr(/Miete/,/Rent/));await noOverflow(page);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 booking, polls and board: see what is free, vote with one tap, keep notes and meters',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,sent,button}=flatTools(page);page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await flatHousehold(page,lang);await route(page,'booking');let view=page.locator('.booking-view');await view.locator('[data-place]').first().waitFor();assert.equal(await view.locator('[data-place]').count(),3);
+  assert.match(await view.locator('[data-place]').first().innerText(),tr(/Frei bis 17:00/,/Free until 17:00/));assert.match(await view.locator('[data-place]').nth(1).innerText(),tr(/Belegt bis morgen 12:00/,/Taken until tomorrow 12:00/));
+  await flatSizes(page,async()=>assert.ok(await view.locator('[data-place]').first().isVisible()));await flatPicture(page,lang,'flat-booking',430,1000);await page.setViewportSize({width:390,height:844});
+  await view.locator('[data-place]').first().locator('[data-book-now="60"]').click();await sent('booking_add');let x=await last();assert.deepEqual([x.start,x.end,x.person],['2027-01-12T12:40','2027-01-12T13:40','p']);
+  // A time somebody else has is explained in words, never as a code.
+  await page.evaluate(()=>{const h=window.panel.hass,call=h.callWS;window.panel.hass={...h,callWS:async v=>{if(v.type.endsWith('/change')&&v.payload.action==='booking_add')throw {message:'booking_taken:2027-01-12T17:00|2027-01-12T19:00|Kim'};return call(v)}}});
+  await view.locator('[data-book-place]').first().click();await button(view.locator('.care-editor'),tr('Belegen','Book')).click();await view.locator('.care-editor [role=alert]').waitFor();const told=await view.locator('.care-editor [role=alert]').innerText();assert.match(told,/17:00.*19:00.*Kim/s);assert.doesNotMatch(told,/booking_taken/);
+
+  await flatHousehold(page,lang);await route(page,'polls');view=page.locator('.polls-view');await view.locator('[data-poll]').first().waitFor();assert.match(await view.innerText(),tr(/Es fehlen noch: Robin/,/Still missing: Robin/));
+  await flatSizes(page,async()=>assert.ok(await view.locator('[data-poll]').first().isVisible()));await flatPicture(page,lang,'flat-polls',430,1000);await page.setViewportSize({width:390,height:844});
+  const sofa=flatExample[lang].admin.polls.find(p=>!p.multi);await view.locator('[data-poll-option="'+sofa.options[0].id+'"]').click();await sent('poll_vote');x=await last();assert.deepEqual([x.id,x.options],[sofa.id,[sofa.options[0].id]]);
+  // Who voted in a secret poll is counted, but nobody is named with an answer.
+  const secret=flatExample[lang].admin.polls.find(p=>p.multi);assert.doesNotMatch(await view.locator('[data-poll="'+secret.id+'"] [data-poll-option]').first().innerText(),/Robin/);
+
+  await route(page,'board');view=page.locator('.board-view');await view.locator('[data-note]').first().waitFor();assert.doesNotMatch(await view.innerText(),/only-an-example/);await flatSizes(page,async()=>assert.ok(await view.locator('[data-note]').first().isVisible()));await flatPicture(page,lang,'flat-board',430,1000);await page.setViewportSize({width:390,height:844});
+  await view.locator('[data-flat-part=meters]').click();assert.match(await view.innerText(),tr(/Verbraucht 156,7 kWh, am Tag 4,9 kWh/,/Used 156\.7 kWh, per day 4\.9 kWh/));await noOverflow(page);await flatPicture(page,lang,'flat-meters',430,1000);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 moving out settles the kitty first, a member sees the own deposit only',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,sent,button}=flatTools(page);page.on('pageerror',e=>errors.push(e.message));const view=page.locator('.moves-view');
+ try{
+  await flatHousehold(page,lang);await route(page,'moves');await view.locator('[data-move=out]').waitFor();await flatSizes(page,async()=>assert.ok(await view.locator('[data-move=out]').isVisible()));await flatPicture(page,lang,'flat-moves',430,1100);await page.setViewportSize({width:390,height:844});
+  await button(view,tr('Auszug eintragen','Record a move out')).click();const form=view.locator('.care-editor');await form.locator('[data-kit-chip=m]').click();assert.match(await form.innerText(),tr(/schuldet noch .*30,73/,/still owes .*30\.73/));
+  const before=await page.evaluate(()=>window.careCalls.length);await button(form,tr('Auszug eintragen','Record the move')).click();await form.locator('[role=alert]').waitFor();assert.equal(await page.evaluate(()=>window.careCalls.length),before,'an open amount needs a decision first');
+  await flatHousehold(page,lang,{who:'member'});await route(page,'moves');await view.waitFor();assert.equal(await button(view,tr('Auszug eintragen','Record a move out')).count(),0);assert.match(await view.innerText(),/600[.,]00/);await noOverflow(page);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 own food and own shopping are marked, a shared flat reads without family words',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
+ try{
+  const stock=(id,name,owner)=>({id,name,quantity:2,unit:'piece',category:'dairy',minimum:0,location:tr('Kühlschrank','Fridge'),expiry:'',...(owner?{owner}:{})});
+  await flatHousehold(page,lang,{prefs:{pantry_enabled:true,shopping_enabled:true},data:{pantry:[stock('a',tr('Joghurt','Yoghurt'),'m'),stock('b',tr('Hafermilch','Oat milk'),'p'),stock('c',tr('Butter','Butter'))],shopping:[{id:'s',name:'Shampoo',quantity:'',category:'household',done:false,for_person:'p'},{id:'t',name:tr('Brot','Bread'),quantity:'',category:'bakery',done:false}]}});
+  await route(page,'pantry');const main=page.locator('main');await main.getByText(tr('Gehört Kim','Belongs to Kim')).first().waitFor();assert.ok(await main.getByText(tr('Gehört dir','Yours')).first().isVisible());await noOverflow(page);await flatPicture(page,lang,'flat-pantry',430,1000);
+  await route(page,'shopping');await main.getByText(tr('Nur für dich','Just for you')).first().waitFor();await noOverflow(page);
+  assert.equal(await page.evaluate(()=>window.panel.shadowRoot.querySelector('main,nav,aside')&&/Unsere Familie|Our family/.test(window.panel.shadowRoot.textContent)),false);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 the shared flat on the start page, the wall display and in the child view',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,sent}=flatTools(page);page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await flatHousehold(page,lang);await page.evaluate(()=>{const p=window.panel,items=['kitty','booking','polls','board'].map(id=>({id,size:'m'})),base=p.dashboardLayout||p.dashboardDefault();p.dashboardLayout={...base,studio:{...(base.studio||{}),phone:items,mobile:items,tablet:items,desktop:items}};p.tab='dashboard';p.render()});
+  const main=page.locator('.mainarea, main').first(),shown=()=>page.evaluate(()=>window.panel.shadowRoot.textContent);
+  for(const text of tr(['Du bekommst 4,47','Wann machen wir den großen Putz?','Ruhe ab 22 Uhr','Waschmaschine'],['You get €4.47','When is the big clean?','Quiet after 10 pm','Washing machine']))assert.ok((await shown()).replace(/\u00a0/g,' ').includes(text),text);
+  await flatSizes(page,async()=>assert.ok(await main.isVisible()));
+  // The wall display shows what is free, lets people vote and never shows a password.
+  await page.setViewportSize({width:1280,height:800});await page.evaluate(()=>{const p=window.panel,off=Object.fromEntries(['calendar','shopping','pantry','progress','quests','projects','waste','weather','meals','tasks'].map(x=>['wall_'+x,false]));
+   p.data.preferences.wall_profiles=[{calendar_view:{mode:'cards',range:'week',group:'person',tasks:true},people:null,calendars:null,order:['booking','polls','board'],zones:{},id:'wall-0000000000000001',name:'Flur',settings:{...off,wall_booking:true,wall_polls:true,wall_board:true},options:{}}];p.wallRoom='';p.wallProfileId='wall-0000000000000001';p.wallMode=true;p.render()});
+  const wall=page.locator('.wall');await wall.locator('[data-poll-option]').first().waitFor();const text=await wall.innerText();assert.match(text,tr(/Ruhe ab 22 Uhr/,/Quiet after 10 pm/));assert.match(text,/Robin/);assert.doesNotMatch(text,/only-an-example|Example-Guest/);
+  assert.equal(await wall.locator('.poll-secret').count(),1);assert.equal(await wall.locator('.poll-card').last().locator('button').count(),0,'secret votes stay on the own device');
+  const sofa=wall.locator('.poll-card').first();await sofa.locator('[data-poll-option]').first().click();const voters=sofa.locator('[data-poll-voter]');await voters.first().waitFor();assert.equal(await voters.count(),3);assert.equal(await sofa.locator('[data-poll-voter=g]').getAttribute('aria-pressed'),'false');await noOverflow(page);await shoot(page,lang+'-flat-wall');
+  await sofa.locator('[data-poll-voter=g]').click();await sent('poll_vote');const vote=await last();assert.equal(vote.voter,'g');assert.equal(vote.options.length,1);assert.equal(await page.locator('[data-poll-voter]').count(),0,'the question is gone after the vote');
+  await page.evaluate(()=>{const p=window.panel;p.wallMode=false;p.render()});
+  // A child votes where children may vote and sees nothing of the money.
+  const small=flatExample[lang].child;assert.equal(small.polls.length,1);await careHousehold(page,lang,{role:'child',data:{today:'2027-01-12',week:'2027-01-11',calendar_week:'2027-01-11',...structuredClone(small),people_names:Object.fromEntries(flatExample[lang].people.map(x=>[x.id,x.name])),preferences:{...fixture.preferences,medicine_enabled:false,booking_enabled:true,polls_enabled:true,board_enabled:true}}});
+  // The server sends a child no list of people, only the names.
+  await page.evaluate(()=>{const p=window.panel;delete p.data.people;p.render()});
+  await page.setViewportSize({width:390,height:844});const option=page.locator('[data-poll-option="'+small.polls[0].options[0].id+'"]');await option.waitFor();assert.ok((await shown()).includes(tr('Ruhe ab 22 Uhr','Quiet after 10 pm')));assert.doesNotMatch(await shown(),tr(/Pizzaabend|Du schuldest/,/Pizza night|You owe/));
+  await option.click();await sent('poll_vote');assert.deepEqual((await last()).options,[small.polls[0].options[0].id]);await noOverflow(page);assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+
+for(const lang of ['de','en'])await test(lang+' 0.92 the setup asks how you live and suggests what fits',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de';page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await flatHousehold(page,lang,{data:{people:[],tasks:[],rows:[],calendar_rows:[]},prefs:{household_type:'',kitty_enabled:false,booking_enabled:false,polls_enabled:false,board_enabled:false,moves_enabled:false}});await page.evaluate(()=>{window.panel.tab='setup';window.panel.render()});
+  await page.locator('.setup-next').click();await page.locator('.setup-home').first().waitFor();await noOverflow(page);await flatPicture(page,lang,'setup-household',430,900);
+  await page.locator('.setup-home[data-household=flat]').click();await page.locator('.setup-assistant').waitFor();assert.equal(await page.evaluate(()=>window.panel.setupState.household),'flat');
+  const on=await page.evaluate(()=>Object.entries(window.panel.setupState.modules).filter(x=>x[1]).map(x=>x[0]));for(const id of ['kitty','booking','polls','board'])assert.ok(on.includes(id),id+' of '+on);for(const id of ['family','timetable','fun'])assert.equal(on.includes(id),false,id);assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
 await browser.close();await new Promise(r=>server.close(r))}

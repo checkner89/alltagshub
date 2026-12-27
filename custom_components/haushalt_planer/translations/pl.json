@@ -129,6 +129,9 @@
       },
       "stundenplan": {
         "name": "{plan}: plan lekcji"
+      },
+      "belegung": {
+        "name": "{plan}: rezerwacje"
       }
     },
     "button": {

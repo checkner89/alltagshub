@@ -4,7 +4,7 @@
 // including texts that are added later by modules. Dictionaries live in i18n-<lang>.js.
 // User content stays untouched unless it is exactly a known interface phrase.
 
-import {priced,unpriced} from './money.js?v=0.91.0';
+import {priced,unpriced} from './money.js?v=0.92.0-beta.1';
 export const EXTRA_LANGUAGES=['fr','nl','pl','da','es','it','sv'];
 
 export function uiLanguage(hass){
@@ -59,6 +59,11 @@ export function compile(raw){
   if(upper!==core&&strings.has(upper)){const v=strings.get(upper);return v.charAt(0).toLowerCase()+v.slice(1)}
   // Connected households: "Photo from Ruth", "Tonight with us", "Mila is calling you." The name stays as it is.
   const far=core.match(/^(Photo from|Message from|New entry for|Appointments of|New proposal from|React with|Tonight|goes to|still open at|Valid until|Paused until|Started over on|No connection since|No connection, last seen|written at|next at) (.+)$/)||core.match(/^(last) (\d.*|yesterday.*)$/i)||core.match(/^(with) (\p{Lu}.{0,60})$/u);if(far&&start(far[1])!==null)return start(far[1])+(exact(far[2])??far[2]);
+  // Shared flat: "You get €20", "Paid by Alex", "Taken until 20:00", "Used 12 kWh". What follows is a name, a day or a number.
+  const flat=core.match(/^(You get|You owe|you owe|Money back to|Changed by|Paid by|Welcome,|held by|by|Option|For) ((?:\p{Lu}|\d|[€$£])[^·]*)$/u)||core.match(/^(Next time|Moved in on|Moved out on|Paid on|Taken until|taken until|Free until|Until|your share|per day|Used) ((?:\p{L}{2,12}\.?,? )?[€$£]?\d[^·]*)$/u);if(flat&&start(flat[1])!==null){const used=flat[1]==='Used'&&flat[2].match(/^(.+), (per day .+)$/);return start(flat[1])+(used?used[1]+', '+(exact(used[2])??used[2]):piece(flat[2],true)??flat[2])}
+  const over=core.match(/^((?:\p{L}{2,12}\.?,? )?(?:\d{1,2} \p{L}+\.? )?\d{1,2}[:.]\d{2}) to ((?:tomorrow |\p{L}{2,12}\.?,? )?(?:\d{1,2} \p{L}+\.? )?\d{1,2}[:.]\d{2})$/u);if(over&&strings.has('to a time'))return (piece(over[1],true)??over[1])+' '+strings.get('to a time')+' '+(piece(over[2],true)??over[2]);
+  const limit=core.match(/^(Here at most) (\d+) (hours? at a time\.)$/);if(limit&&start(limit[1])!==null&&strings.has(limit[3]))return start(limit[1])+limit[2]+' '+strings.get(limit[3]);
+  const owes=core.match(/^(.{1,60}?) (still gets|still owes) ([^ ].*)$/);if(owes&&start(owes[2])!==null&&/\d/.test(owes[3]))return owes[1]+' '+start(owes[2])+owes[3];
   const does=core.match(/^(.{1,60}?) (is (?:calling you|calling|on the way|coming to you)\.|cannot be reached right now\.|kindly reminds you of your medicines\.)$/);if(does&&strings.has(does[2]))return does[1]+' '+strings.get(does[2]);
   const euro=unpriced(core);if(euro!==core&&strings.has(euro))return priced(strings.get(euro));
   return undefined;

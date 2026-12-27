@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0-115e55" alt="Version 0.91.0">
+<img src="https://img.shields.io/badge/Version-0.92.0--beta.1-115e55" alt="Version 0.92.0-beta.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -132,6 +132,12 @@ Everybody sees whether food and walks are done and who did it. Vaccinations and 
 
 Connect your Alltagshub with that of your parents or the other parent. You see whether medicines have been taken, plan when your child is where, keep shared lists and write to each other, with photos and voice messages too. When someone there presses the help button, it rings at your place. Everyone decides what the other side sees, and there is no outside server in between.
 
+### Shared flats and couples
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-flat-en.jpg" width="100%" alt="Three phones with the shared kitty, booking the washing machine and a poll"></p>
+
+Who owes whom, is the washing machine free, and which sofa do we buy? One switch puts the receipt into the kitty, your own food is marked as yours, and house rules, Wi-Fi and meter readings hang on the board. When somebody moves out, you go through tasks, kitty and deposit in one step. During setup you choose family, couple or shared flat, and the areas for children stay off when you do not need them.
+
 ### Points, badges and rewards
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
@@ -216,6 +222,7 @@ What that means on a normal Tuesday:
 - **Wall display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list, plus timetable, waste collection, devices, pantry and more if you like. Six templates to start with, and you arrange everything live by dragging. Or show only the calendar, by person or together. Six drawn landscapes or your own background pictures, photo frame, dimmer at night, child lock with a PIN.
 - **Timetable:** school and university with alternating weeks, cancelled lessons, tests and exams, a study plan and grades. Parents’ evenings, school trips and closing days for several children are in the family calendar too. In the evening it reminds you what has to go into the bag.
 - **Home office & time off:** usual days or new every week. Laundry and parcels then go to whoever works from home, and the other tasks even it out. For time off you say whether you are at home or away. And whoever is ill signs off with two taps, and the others see where help is wanted.
+- **For flatmates and couples:** a shared kitty with a few taps or straight from the receipt, booking for the washing machine, bathroom and parking space, polls, a board, and moving in and out with deposits.
 - **Dictation:** just say "milk and bread" or "dentist tomorrow at 3 pm", on your phone and on the wall display. Alltagshub uses the speech recognition you have set up in Home Assistant.
 - **Fair chores:** schedule tasks every other day or every other week and preview upcoming dates or periods. Recurring tasks are shared by availability, absences and a weekly time budget. Plan absences for one person or the whole household, preview rescheduling and decide what happens to overdue recurring tasks. Tasks like changing a filter can repeat a set time after they were last done.
 - **From recipe to shopping list:** plan the week or let it be suggested from your own recipes, no AI needed, scale servings, send missing ingredients to the shared list. Import recipes from Mela or Mealie, optionally with Mealie recipe photos.
@@ -226,7 +233,7 @@ What that means on a normal Tuesday:
 - **In your currency:** 68 currencies, taken from Home Assistant or chosen by you. Vehicles also count in miles, gallons and mpg.
 - **Easy to set up:** a short assistant picks up your HA persons, features, starter chores and calendars. First steps on the start page then guide you through the areas you chose.
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
-- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, medicine reminders, personal to-do lists, timetable, working from home, cycle diary, messages, connected households, displays by the bed, pets with heat cycle and food stock, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
+- **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, medicine reminders, personal to-do lists, timetable, working from home, cycle diary, messages, connected households, shared kitty, booking, polls, board, moving in and out, displays by the bed, pets with heat cycle and food stock, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
 
 ## Made for Home Assistant
 
@@ -287,6 +294,10 @@ Yes, with Alltagshub. It adds a family calendar, a chore chart with fair rotatio
 
 Yes. Any tablet with a browser works. Choose a template, scan the QR code on the tablet, and it shows calendar, chores, meals and shopping for everyone.
 
+### Is Alltagshub a good fit for a shared flat?
+
+Yes. Choose "Shared flat" during setup. Kitty, booking, polls, board and moving in and out are then switched on, and the areas for children stay off. Important for flatmates: whoever is an administrator in Home Assistant sees and changes more than the others. The [guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md#living-together-shared-flat-and-couples) says what exactly.
+
 ### Does my household data leave my home?
 
 Only if you want it to. Everything is stored locally in Home Assistant. Optional AI services and imports you start yourself contact those services. If you connect households, the data you share goes encrypted to that household.
@@ -310,6 +321,10 @@ German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, fo
 ## Help and support
 
 [Illustrated guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md) · [Report a bug or suggest an idea](https://github.com/checkner89/alltagshub/issues/new/choose) · [Community thread](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
+
+## What comes next
+
+The [milestones on GitHub](https://github.com/checkner89/alltagshub/milestones) show openly what is planned for which version. Plans can change. If something is missing, [suggest it](https://github.com/checkner89/alltagshub/issues/new/choose).
 
 ## Support Alltagshub
 
