@@ -1,11 +1,11 @@
 // Medicines: today's doses, medicines taken when needed, stock and who may see what. The data has
 // its own endpoint and never enters the household snapshot, so this file keeps it only in memory.
 // Alltagshub reminds. It does not judge doses and knows no active ingredients.
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.9';
-import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.9';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.9';
-import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.92.0-beta.9';
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.9';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.10';
+import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.10';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.10';
+import {readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.92.0-beta.10';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.10';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=45000;
 const scopeOf=p=>JSON.stringify([p.hass?.user?.id||'',p.accessEpoch||0,p.accessSession||'']);
@@ -37,6 +37,8 @@ const label=(b,text)=>{b.setAttribute('aria-label',text);return b};
 export function openDoses(list){return (list||[]).flatMap(m=>m.today.filter(d=>d.status==='open').map(dose=>({m,dose}))).sort((a,b)=>a.dose.slot.localeCompare(b.dose.slot)||a.m.name.localeCompare(b.m.name))}
 function doneDoses(list){return (list||[]).flatMap(m=>m.today.filter(d=>d.status!=='open').map(dose=>({m,dose}))).sort((a,b)=>a.dose.slot.localeCompare(b.dose.slot))}
 function skipMenu(p,t,m,dose,what){const b=button(p,t('Diesmal auslassen','Skip This Dose'),()=>send(p,t,{action:'take',id:m.id,slot:dose.slot,status:'skipped'}));b.dataset.menuIcon='skip';return rowMenu(p,t('Weitere Aktionen: ','More actions: ')+what,[b])}
+/** A reminder that reached no phone is said here. Nobody should rely on a message that never went out. */
+export const untold=(t,phones,person)=>phones.includes(person)?t('Erinnerung nicht zugestellt','Reminder not delivered'):t('Erinnerung nicht gesendet · Kein Handy verbunden','Reminder not sent · no phone connected');
 function doseRow(p,t,{m,dose},{compact=false}={}){
  const row=el(p,'div',null,'care-row'),copy=el(p,'div',null,'care-copy'),open=dose.status==='open',late=open&&dose.time<=clockNow(p);
  row.dataset.careDose=m.id+'|'+dose.slot;row.classList.toggle('is-done',!open);
@@ -44,6 +46,7 @@ function doseRow(p,t,{m,dose},{compact=false}={}){
  copy.append(el(p,'strong',m.name),el(p,'small',doseLine(m)));
  if(!open)copy.append(el(p,'small',(dose.status==='taken'?t('Genommen','Taken'):t('Ausgelassen','Skipped'))+' '+timeOf(dose.at)+(dose.by?' · '+dose.by:'')));
  else if(late)copy.append(el(p,'small',t('Noch offen','Still open'),'care-late'));
+ if(open&&dose.untold&&!child(p))copy.append(el(p,'small',untold(t,record(p).phones,m.person),'care-late'));
  if(m.note&&!compact)copy.append(el(p,'small',m.note));
  row.append(time,copy);
  const what=m.name+', '+dose.time+(m.person_name?', '+m.person_name:'');

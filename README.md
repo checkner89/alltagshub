@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.9-115e55" alt="Version 0.92.0-beta.9">
+<img src="https://img.shields.io/badge/Version-0.92.0--beta.10-115e55" alt="Version 0.92.0-beta.10">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -166,7 +166,7 @@ Budgets per category, fixed costs, contracts and savings goals, private for each
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-en.jpg" width="100%" alt="Start page in ocean blue on a laptop and dark on a phone"></p>
 
-Choose from eight colour themes, light, dark or following the system. The look carries through every page and stays readable with large text. Alltagshub speaks nine languages and follows the language of your Home Assistant user.
+Choose from eight colour themes, light, dark or following the system, and two page styles: lists on light panels, or one sheet with lines only. The look carries through every page and stays readable with large text. Alltagshub speaks nine languages and follows the language of your Home Assistant user.
 
 ### Seasonal Themes
 

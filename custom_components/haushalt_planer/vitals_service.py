@@ -83,9 +83,10 @@ class Vitals:
         await self.tell(jobs)
 
     async def tick(self,now=None):
+        from . import care_services
         async with self.rt['lock']:
             if self.hass.data.get(DOMAIN) is not self.rt or not self.on or not self.data['profiles']: return
-            updated=vitals.fork(self.data); jobs=vitals.notices(updated,dt_util.now())
+            updated=vitals.fork(self.data); jobs=vitals.notices(updated,dt_util.now(),care_services(self.hass,self.rt['data']))
             if jobs: await self.commit(updated)
         await self.tell(jobs)
     async def tell(self,jobs):

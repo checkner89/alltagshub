@@ -1,7 +1,7 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.9';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.0-beta.9';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.10';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.0-beta.10';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -25,7 +25,7 @@ function today(p,t,main){
  if(line&&!p.demoActive){
   // The house tells what is open today, so the line keeps the date and what is overdue.
   const parts=line.textContent.split(' · ');if(parts.length>1)line.textContent=[parts[0],...parts.slice(1).filter(x=>/überfällig|overdue/i.test(x))].join(' · ');
-  if(total)line.after(el(p,'p','look-light',left===0?t('Alles geschafft. Im ganzen Haus brennt Licht.','All done. Every window is lit.'):left===1?t('Noch eine Aufgabe, dann brennt überall Licht.','One more task and every window is lit.'):t(`Noch ${left} Aufgaben, dann brennt überall Licht.`,`${left} more tasks and every window is lit.`)));
+  if(total)line.after(el(p,'p','look-light',left===0?t('Alles geschafft. Im ganzen Haus brennt Licht.','All done. Every window is lit.'):t('Heute offen','Open today')+': '+left+' '+(left===1?t('Aufgabe','task'):t('Aufgaben','tasks'))));
  }
  const words=hero.querySelector('h2')?.parentElement;if(words&&words!==hero)words.classList.add('look-words');
  const art=el(p,'div','look-house');art.innerHTML=houseSVG(done,total);hero.append(art);
@@ -38,7 +38,7 @@ function today(p,t,main){
   const menu=rowMenu(p,t('Weitere Aktionen','More Actions'),items);menu.classList.add('page-more');hero.append(menu);
   // On a phone the header and the greeting stand right below each other. There these entries open the header menu, so there is one row of dots.
   const top=p.shadowRoot.querySelector('.header-more-menu');
-  if(top&&!top.querySelector('[data-look-start]'))top.prepend(...items.map(item=>{const b=p.ownerDocument.createElement('button');b.type='button';b.textContent=item.textContent;b.dataset.menuIcon=item.dataset.menuIcon;b.dataset.lookStart='';b.onclick=()=>{const box=b.closest('details');if(box)box.open=false;item.click()};return b}));
+  if(top&&!top.querySelector('[data-look-start]'))top.prepend(...items.map(item=>{const b=p.ownerDocument.createElement('button');b.type='button';b.textContent=item.textContent;b.dataset.menuIcon=item.dataset.menuIcon;b.dataset.lookStart='studioEdit' in item.dataset?'edit':'';b.onclick=()=>{const box=b.closest('details');if(box)box.open=false;item.click()};return b}));
  }
  // Tasks and appointments come first, hints after them.
  const leash=main.querySelector(':scope>.pet-leash');if(leash)hero.after(leash);
@@ -118,7 +118,7 @@ function heads(p,t,main){
  if(intro&&intro.children.length<5&&intro.querySelectorAll(':scope>.page-actions button').length<2)intro.classList.add('look-head');
 }
 // The numbers of a page stand side by side in one calm card below its title, the word below its number.
-const PLAIN={Offen:'offen',Erledigt:'erledigt','Offener Aufwand':'Aufwand','Im Einkaufswagen':'im Einkaufswagen',Gesamt:'gesamt','Unter Mindestbestand':'unter Mindestbestand'};
+const PLAIN={Offen:'offen',Erledigt:'erledigt','Offener Aufwand':'Aufwand','Im Einkaufswagen':'im Wagen',Gesamt:'gesamt','Unter Mindestbestand':'unter Mindestbestand'};
 function tallies(p,t,main){
  const intro=main.querySelector('.pageintro.look-head');
  for(const box of main.querySelectorAll('.metrics')){

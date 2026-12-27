@@ -12,6 +12,7 @@ _TEXTS={
  'Remaining payment':('Solde', 'Restbetaling', 'Reszta płatności', 'Restbetaling', 'Pago restante', 'Saldo', 'Slutbetalning'),
  'Security deposit':('Caution', 'Borg', 'Kaucja', 'Depositum', 'Fianza', 'Cauzione', 'Deposition'),
  'Payment on site':('Paiement sur place', 'Betaling ter plaatse', 'Płatność na miejscu', 'Betaling på stedet', 'Pago en el lugar', 'Pagamento sul posto', 'Betalning på plats'),
+ 'Due car maintenance':('Entretien de la voiture à faire', 'Auto-onderhoud te doen', 'Zaległy serwis auta', 'Bilservice forfalden', 'Mantenimiento del coche pendiente', 'Manutenzione auto da fare', 'Bilservice att göra'),
  'Overdue. Paid already? Then tick it off on the trip.':('En retard. Déjà payé ? Alors coche-le dans le voyage.', 'Te laat. Al betaald? Vink het dan af bij de reis.', 'Po terminie. Już zapłacone? Odhacz to w podróży.', 'Forfaldent. Allerede betalt? Så sæt flueben på rejsen.', 'Vencido. ¿Ya está pagado? Márcalo en el viaje.', 'Scaduto. Già pagato? Allora spuntalo nel viaggio.', 'Försenad. Redan betald? Bocka av den på resan.'),
  'Due today.':('À payer aujourd’hui.', 'Vandaag te betalen.', 'Termin dzisiaj.', 'Forfalder i dag.', 'Vence hoy.', 'Scade oggi.', 'Förfaller i dag.'),
  'Due tomorrow.':('À payer demain.', 'Morgen te betalen.', 'Termin jutro.', 'Forfalder i morgen.', 'Vence mañana.', 'Scade domani.', 'Förfaller i morgon.'),

@@ -2,6 +2,7 @@
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
 import sys, types, unittest
+from zoneinfo import ZoneInfo
 
 pkg=types.ModuleType('care_tests')
 pkg.__path__=[str(Path(__file__).resolve().parents[1]/'custom_components'/'haushalt_planer')]
@@ -164,6 +165,58 @@ class Reminders(unittest.TestCase):
         row=self.add(); job=c.notices(self.store,at('2026-12-21T08:00'),self.phones)[0]
         self.assertEqual(c.by_token(self.store,job['token']),(row,'2026-12-21T08:00'))
         for bad in ('','0'*24,None,job['token']+'0'): self.assertIsNone(c.by_token(self.store,bad))
+
+    # ---- nobody there to be told: it must not look as if somebody had been ----
+    def untold(self,row,when): return [bool(x.get('untold')) for x in c.view(row,at(when),'user-alex',PEOPLE)['today']]
+
+    def test_without_any_phone_nothing_counts_as_sent(self):
+        row=self.add(again=15,missed=60,stock=3,refill_days=7); phones=self.phones; self.phones={}
+        self.assertEqual(self.tick('2026-12-21T08:00')+self.tick('2026-12-21T09:30'),[])
+        self.assertEqual((row['sent'],row['refill_sent']),({},False)); self.assertEqual(self.untold(row,'2026-12-21T09:30'),[True])
+        self.phones=phones
+        self.assertEqual(sorted(self.tick('2026-12-21T09:31')),[('due','oma'),('missed','alex'),('missed','sam'),('refill','alex'),('refill','oma'),('refill','sam')])
+        self.assertEqual(self.tick('2026-12-21T09:32'),[]); self.assertEqual(self.untold(row,'2026-12-21T09:32'),[False])
+
+    def test_a_phone_that_comes_back_too_late_does_not_ring(self):
+        row=self.add(); phones=self.phones; self.phones={}; self.tick('2026-12-21T08:00'); self.phones=phones
+        self.assertEqual(self.tick('2026-12-21T12:30'),[]); self.assertEqual(self.untold(row,'2026-12-21T12:30'),[True])
+
+    def test_the_second_ring_the_carers_and_the_refill_wait_for_a_phone_each(self):
+        row=self.add(again=15,missed=60,stock=3,refill_days=7,carers=['alex']); mine=self.phones
+        self.phones={'oma':mine['oma']}; self.assertEqual(self.tick('2026-12-21T08:00'),[('due','oma')])
+        self.phones={}; self.assertEqual(self.tick('2026-12-21T08:20'),[]); self.phones={'oma':mine['oma']}; self.assertEqual(self.tick('2026-12-21T08:30'),[('again','oma')])
+        self.assertEqual(self.tick('2026-12-21T09:00'),[('refill','oma')]); self.phones=mine; self.assertEqual(self.tick('2026-12-21T09:20'),[('missed','alex')]); self.assertEqual(self.tick('2026-12-21T09:21'),[])
+
+    def test_a_refused_message_is_offered_again_but_not_for_ever(self):
+        row=self.add(); tokens=set()
+        for minute in range(3):
+            jobs=c.notices(self.store,at(f'2026-12-21T08:0{minute}'),self.phones); self.assertEqual([x['type'] for x in jobs],['due']); tokens.add(jobs[0]['token']); c.refused(self.store,jobs)
+        self.assertEqual(len(tokens),1); self.assertEqual(self.tick('2026-12-21T08:03'),[]); self.assertEqual(self.untold(row,'2026-12-21T08:05'),[True])
+
+    def test_a_refused_refill_notice_stops_after_three_tries(self):
+        self.add(stock=3,refill_days=7,remind=False)
+        for minute in range(3): jobs=c.notices(self.store,at(f'2026-12-21T10:0{minute}'),self.phones); self.assertEqual({x['type'] for x in jobs},{'refill'}); c.refused(self.store,jobs)
+        self.assertEqual(self.tick('2026-12-21T10:03'),[])
+
+    def test_entries_of_older_versions_still_count_as_sent(self):
+        row=self.add(again=15); row['sent']['2026-12-21T08:00']={'token':'0'*24,'again':False,'missed':False}
+        self.assertEqual(self.tick('2026-12-21T08:05'),[]); self.assertEqual(self.untold(row,'2026-12-21T08:05'),[False]); self.assertEqual(self.tick('2026-12-21T08:15'),[('again','oma')])
+
+    def test_the_nights_when_the_clock_changes(self):
+        zone=ZoneInfo('Europe/Berlin'); utc=timezone.utc
+        def night(day,times,start,minutes):
+            self.store=c.initial(); c.save(self.store,{'medicine':{'person':'oma','name':'Drops','times':times,'again':15}},'user-alex','alex',PEOPLE,at('2027-01-01T07:00')); out=[]
+            for n in range(minutes):
+                now=(datetime.fromisoformat(start).replace(tzinfo=utc)+timedelta(minutes=n)).astimezone(zone); out+=[(x['type'],now.strftime('%H:%M %z')) for x in c.notices(self.store,now,self.phones)]
+            return out
+        # Spring: 02:30 does not exist. It rings right after the jump and again a real quarter of an hour later.
+        self.assertEqual(night('2027-03-28',['02:30'],'2027-03-28T00:00',180),[('due','03:00 +0200'),('again','03:15 +0200')])
+        self.assertEqual(night('2027-03-28',['01:55'],'2027-03-28T00:00',180),[('due','01:55 +0100'),('again','03:10 +0200')])
+        # Autumn: 02:30 comes twice and rings once.
+        self.assertEqual(night('2027-10-31',['02:30'],'2027-10-30T23:30',240),[('due','02:30 +0200'),('again','02:45 +0200')])
+        self.assertEqual(night('2027-10-31',['02:50'],'2027-10-30T23:30',240),[('due','02:50 +0200'),('again','02:05 +0100')])
+        # Home Assistant was off for a while: once it is back, one ring and the full wait before the next.
+        self.assertEqual(night('2027-10-31',['02:30'],'2027-10-31T01:10',60),[('due','02:10 +0100'),('again','02:25 +0100')])
 
 
 class Rooms(unittest.TestCase):

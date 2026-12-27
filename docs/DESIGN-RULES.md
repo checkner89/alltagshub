@@ -33,7 +33,7 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - Help (`.setting-info`): a 20 px muted outline icon in a 44 px hit area, without fill or border. Help never competes with the action beside it.
 - A **⋯** menu shows three centred dots of equal size, drawn as shapes and not as text.
 - Text stays on one line where possible. Long labels wrap balanced, never with hyphens. Action rows wrap so each button keeps its full label.
-- **Segmented switch** (`.segmented`): tonal track, the selected option is a white pill with ink text. Use it to switch between sources of the same thing, for example **My recipes / With AI** in Suggest week (`suggestModeSwitch` in design-rules.js). An option that is not available yet stays visible but disabled, with one short hint below.
+- **Segmented switch** (`.segmented`): words in one row, the chosen one in ink with a 2 px accent line below, 16 px above the content. Inside forms and editors it keeps the tonal track with a white pill. Use it to switch between sources of the same thing, for example **My recipes / With AI** in Suggest week (`suggestModeSwitch` in design-rules.js). An option that is not available yet stays visible but disabled, with one short hint below.
 - Icon-only buttons always carry an `aria-label` that names the object, for example “Remove room: Kitchen”.
 - Row menus (`details.task-options`) open as a popover anchored to their trigger (`.task-menu`). The row never reflows, the trigger stays in place, a click outside closes it, and only one row menu is open at a time.
 - Action buttons in one row share the same height (44 px), including text pills like **Catch up**, icon buttons and the drag handle.
@@ -42,6 +42,15 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - An action that ends something the card is about, such as **Withdraw** for an invitation, sits in the title line (`.link-top`) and not next to Copy, Share or Save. In a footer, a danger button is the last one and stands apart on the right.
 - A missing connection is not an error of the person. A refresh that nobody asked for repeats itself and stays silent for eight seconds. After that a calm note (`.offline-note`) says that this is the last known state. Red is only for something the person tapped that was not sent.
 - When nothing could be loaded at all, `start-state.js` shows one card (`.start-problem`): what happened, that the data is safe, one filled button and, for administrators, the way to the logs. "Unknown error" never appears as a headline. The page tries again every 15 seconds. All styles belong to this state too, so check it in both designs.
+
+## Words instead of boxes
+
+- Numbers are part of a sentence, not a tile: "Open today: 3 tasks · 40 min" (`.look-line`). A page never starts with a row of number tiles.
+- A choice with one current value is that value with a small arrow (`pick()` in `look-calm.js`, `.look-pick`). The options wait in the usual menu with a tick on the current one. Use it for filters and periods.
+- What is needed now and then folds away behind one word (`.look-more`), a small second action is an accent word such as **+ Lunch** or **Recipe**.
+- A row shows one thing to do. Everything else is in its **⋯** menu.
+- Only a real deadline that has passed is red, and only its date.
+- Tap areas stay 44 px high, also where only a word is visible.
 
 ## Everyday views and configuration
 
@@ -58,6 +67,9 @@ No other sizes. No hyphenation in buttons, labels or headings.
 
 - Page: `--bg`. Cards: `--surface`, 20 px radius (16 px on phones), hairline border. Every card that lies directly on the page takes `--page-card-radius`; boxes inside a card use 12 px.
 - Accent only for the primary action, the active state and links.
+- Two page styles exist on every device (`data-surface`, `look-calm.js`): **Panels** (default, lists on `--surface`) and **One Sheet** (no fills, one hairline `--look-line` between parts). Every new page has to work in both. The child view and the wall display keep their own design.
+- Windows (`dialog`) follow the page style: their parts are separated by one hairline, folds are plain rows with the arrow at the end, no box inside a box, and secondary buttons are tinted with a 10 px radius. New windows are added to `WINDOWS` in `look-calm.js`.
+- What belongs together stands on one panel, 8 px apart from the next (`--look-gap`). No panel inside a panel.
 - The year in review (`.year-review`) is the one place with full-colour pages: sage, plum, blue, clay and green gradients with white text of at least 4.5:1, one big number or name per page (76, 56, 44 or 32 px depending on its length). Do not reuse these colours for everyday pages.
 - Success, warning and danger only for status, always with text, never colour alone.
 - No coloured side or top stripes on cards.

@@ -1,5 +1,5 @@
-import {describeModules} from './areas.js?v=0.92.0-beta.9';
-import {wallSetupShow} from './wall-setup.js?v=0.92.0-beta.9';
+import {describeModules} from './areas.js?v=0.92.0-beta.10';
+import {wallSetupShow} from './wall-setup.js?v=0.92.0-beta.10';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.

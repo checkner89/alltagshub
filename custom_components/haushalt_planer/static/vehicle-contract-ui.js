@@ -1,9 +1,9 @@
 // The contract of a car on the vehicles page: leased, financed or paid. The numbers come from
 // vehicle-contract.js, the small page helpers from vehicles-ui.js.
-import {CHECKS,contractView,endAfter,monthsBetween} from './vehicle-contract.js?v=0.92.0-beta.9';
-import {distance,distanceUnit,storedDistance} from './units.js?v=0.92.0-beta.9';
-import {displayDate} from './design-system.js?v=0.92.0-beta.9';
-import {priced} from './money.js?v=0.92.0-beta.9';
+import {CHECKS,contractView,endAfter,monthsBetween} from './vehicle-contract.js?v=0.92.0-beta.10';
+import {distance,distanceUnit,storedDistance} from './units.js?v=0.92.0-beta.10';
+import {displayDate} from './design-system.js?v=0.92.0-beta.10';
+import {priced} from './money.js?v=0.92.0-beta.10';
 
 const MILE=1.609344;
 const TASKS={appointment:['Termin für die Rückgabe vereinbaren','Arrange the return appointment'],damage:['Schäden ansehen und Fotos machen','Check for damage and take photos'],papers:['Serviceheft, Rechnungen und Fahrzeugschein bereitlegen','Have the service record, invoices and registration ready'],keys:['Alle Schlüssel und Ladekabel zusammensuchen','Collect all keys and charging cables'],wheels:['Zweiten Radsatz und Zubehör einpacken','Pack the second set of wheels and accessories'],next:['Klären, welches Auto danach kommt','Decide which car comes next']};
@@ -30,7 +30,7 @@ export function contractHint(t,v,today,live){
 export function contractRow(p,t,h,r,v){
  const row=h.el('div',null,'vehicle-line'),copy=h.el('div',null,'vehicle-line-copy'),paid=v.contract?.kind==='owned',open=v.contract?.open===true;
  if(open){row.dataset.open='';copy.append(h.el('strong',heading(t,v.contract)),h.el('small',v.contract.kind==='lease'?t('Es fehlen noch Ende und Kilometer. Dann rechnet Alltagshub mit.','The end and the distance are still missing. Then Alltagshub keeps count.'):t('Es fehlen noch Laufzeit und Rate. Dann siehst du, wie lange es noch läuft.','Term and rate are still missing. Then you see how long it runs.')))}
- else copy.append(h.el('strong',t('Finanziert oder geleast?','Financed or leased?')),h.el('small',paid?t('Das Auto ist bezahlt.','The car is paid for.'):t('Behalte Laufzeit, Kilometer und Rückgabe im Blick.','Keep term, distance and return in view.')));
+ else copy.append(h.el('strong',t('Finanziert oder geleast?','Financed or leased?')),h.el('small',paid?t('Das Auto ist bezahlt.','The car is paid for.'):t('Vertragsende und Kilometer eintragen','Enter the end of the contract and the distance')));
  const actions=h.el('div',null,'vehicle-actions'),go=h.button(paid?t('Ändern','Change'):t('Eintragen','Enter'),()=>openContract(p,r,v));go.dataset.contractOpen='';go.setAttribute('aria-label',t('Finanzierung oder Leasing eintragen: ','Enter financing or leasing: ')+v.name);
  actions.append(go);row.append(copy,actions);return row;
 }

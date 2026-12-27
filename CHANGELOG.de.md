@@ -2,6 +2,43 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.10
+
+Alle Seiten wirken ruhiger und eigener, und du wählst zwischen zwei Seitenaufbauten. Einrichtung und erste Schritte sind kürzer, und Erinnerungen gelten nur noch als gesendet, wenn wirklich ein Handy da war.
+
+### Neu
+
+- **Seitenaufbau:** In den Geräteeinstellungen wählst du, wie die Seiten aufgebaut sind. „Flächen“ legt Listen auf helle Flächen und ist der Standard, „Ein Blatt“ ist wie Papier, nur mit Linien. Beides gilt auf allen Seiten, in jeder Farbwelt, hell und dunkel.
+- **Kassenbon:** Passen Artikel und Bonbetrag nicht zusammen, siehst du beide Summen und die Differenz. Du korrigierst die Preise, übernimmst nur den Gesamtbetrag oder den Rest als Korrektur.
+
+### Verbessert
+
+- **Alle Seiten:** Zahlen stehen im Satz statt in Kacheln, Filter sind Wörter mit kleinem Pfeil, und jede Seite hat einen gefüllten Knopf. Zeilen zeigen eine Sache zum Tun, alles andere liegt hinter den drei Punkten.
+- **Startseite:** Die Begrüßung ist ein ruhiges Band mit eurem Haus, und der Tag darunter beginnt weiter oben.
+- **Fenster:** Bon und Preise, Rezeptimport, Wochenmenü, Inventur, Gerätekosten und die Tutorials sehen aus wie die Seiten: Linien zwischen den Teilen und dieselben Knöpfe.
+- **Einkaufsliste:** Name der Liste, was offen ist und was im Wagen liegt, stehen oben zusammen. Jeder Artikel hat die gewohnten drei Punkte.
+- **Einrichtung:** Kürzere Fragen mit klaren Antworten. Gibt es einen Namen zweimal, fragt der Assistent, wie ihr die Person nennen wollt. Pause und Verbindungsabbruch behalten deine Antworten, und das Speichern macht dort weiter, wo es aufgehört hat.
+- **Erste Schritte:** Immer ein Schritt, und er führt genau zu dem Knopf oder Feld, um das es geht. Alles andere wartet unter „Weitere Möglichkeiten“.
+- **Hauswartung:** Nach dem Abhaken siehst du, wann es das nächste Mal ansteht.
+- **Rezepte:** Kochbücher verwalten und mehrere Rezepte bearbeiten sind jetzt zwei eigene Bereiche.
+- **Integrationen:** Die Seite beginnt direkt mit euren Verbindungen.
+
+### Behoben
+
+- **Medikamente und Gesundheitswerte:** Eine Erinnerung gilt nur als gesendet, wenn ein Handy verbunden war. Sonst versucht Alltagshub es erneut, und die Seite sagt, dass sie nicht gesendet wurde.
+- **Erinnerungen:** Bei der Zeitumstellung kommen Erinnerungen einmal und zur richtigen Uhrzeit.
+- **Fahrzeuge:** Eine Wartung, die bald ansteht, erscheint nicht mehr als heute fällig. Du siehst den Tag oder die Kilometer, auf die sie wartet, und die Erinnerung kommt, wenn eins davon erreicht ist.
+- **Einrichtung:** Wer nach einem Verbindungsabbruch noch einmal speichert, legt nichts doppelt an.
+- **Einkaufsliste:** Ohne Internet steht jetzt da, dass die Änderung auf diesem Gerät gespeichert ist und noch abgeglichen wird.
+- **Benachrichtigungen:** Rot ist nur noch ein Datum, das vorbei ist.
+- **Reservieren:** Die Namen der Tage passen auf kleine Handys.
+
+### Technisches
+
+- Neue Gestaltungsschicht mit beiden Seitenaufbauten, beschrieben in den Designregeln, und Browsertests für beide auf allen Seiten.
+- Tests für Erinnerungen ohne Handy, Zeitumstellung, wiederholte Einrichtungsaufrufe, Autowartung und die Ziele aller ersten Schritte.
+- Vorleseprogramme lesen das Häkchen in Filtermenüs nicht mehr als Teil des Namens.
+
 ## 0.92.0-beta.9
 
 Fenster und Knöpfe bei den Reisen passen jetzt aufs iPhone, und jeder Abschnitt der Reise hat dieselben Knöpfe für eure Karten-App.

@@ -1,8 +1,8 @@
-import {openSetting} from './settings-guide.js?v=0.92.0-beta.9';
-import {spritmonitorStatus} from './vehicles-ui.js?v=0.92.0-beta.9';
-import {serverStatus} from './home-server-ui.js?v=0.92.0-beta.9';
-import {aiReady} from './ai-ui.js?v=0.92.0-beta.9';
-import {chosenCalendars} from './calendar-ui.js?v=0.92.0-beta.9';
+import {openSetting} from './settings-guide.js?v=0.92.0-beta.10';
+import {spritmonitorStatus} from './vehicles-ui.js?v=0.92.0-beta.10';
+import {serverStatus} from './home-server-ui.js?v=0.92.0-beta.10';
+import {aiReady} from './ai-ui.js?v=0.92.0-beta.10';
+import {chosenCalendars} from './calendar-ui.js?v=0.92.0-beta.10';
 // The page Integrations: one row for every service, with its state at the edge. The groups themselves come from the
 // panels and keep their fields and permissions. Rows of services that are set up elsewhere lead there.
 const ICONS={
@@ -43,7 +43,6 @@ export function arrangeIntegrations(p,t,parent,groups){
  const doc=p.ownerDocument,el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
  const icon=key=>{const n=el('i','integration-icon');n.innerHTML=svg(key);n.setAttribute('aria-hidden','true');return n};
  parent.classList.add('integrations');
- parent.append(el('p','integrations-intro',t('Jede Verbindung hat ihre eigene Zeile. Tippe darauf, um sie einzurichten. Alle sind freiwillig.','Every connection has its own row. Tap it to set it up. All of them are optional.')));
  const block=(title,nodes)=>{const box=el('div','integration-group');box.append(el('h3','settings-category',title),...nodes.map(n=>{if(n.localName!=='button')return n;const row=el('div','integration-row');row.append(n);return row}));parent.append(box)};
  for(const [de,en,keys] of GROUPS){
   const nodes=keys.map(k=>groups.get(k)).filter(Boolean);if(!nodes.length)continue;

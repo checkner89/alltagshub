@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.9-115e55" alt="Version 0.92.0-beta.9">
+<img src="https://img.shields.io/badge/Version-0.92.0--beta.10-115e55" alt="Version 0.92.0-beta.10">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -166,7 +166,7 @@ Budgets je Kategorie, feste Kosten, Verträge und Sparziele, privat für jede Pe
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-de.jpg" width="100%" alt="Startseite in Ozeanblau auf dem Laptop und dunkel auf dem Smartphone"></p>
 
-Du wählst aus acht Farbthemen, hell, dunkel oder passend zum System. Der Look zieht sich durch jede Seite und bleibt auch mit großer Schrift gut lesbar. Alltagshub spricht neun Sprachen und folgt der Sprache deines Home-Assistant-Benutzers.
+Du wählst aus acht Farbthemen, hell, dunkel oder passend zum System, und aus zwei Seitenaufbauten: Listen auf hellen Flächen oder ein Blatt nur mit Linien. Der Look zieht sich durch jede Seite und bleibt auch mit großer Schrift gut lesbar. Alltagshub spricht neun Sprachen und folgt der Sprache deines Home-Assistant-Benutzers.
 
 ### Saisonale Designs
 

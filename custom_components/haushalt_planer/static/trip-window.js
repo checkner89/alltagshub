@@ -1,14 +1,14 @@
 // The small windows of the trips page: one more thing for the list, the hours of the stay, whom to call.
 // They ask what is needed and stay out of the way otherwise. The page below is drawn again when they close.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.9';
-import {displayDate} from './design-system.js?v=0.92.0-beta.9';
-import {fields,fold,hint} from './page-kit.js?v=0.92.0-beta.9';
-import {label,own,personName,plus} from './flat-cards.js?v=0.92.0-beta.9';
-import {face,speech} from './flat-parts.js?v=0.92.0-beta.9';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.9';
-import {contactFields,stayFields} from './trip-stay.js?v=0.92.0-beta.9';
-import {micInField} from './dictation.js?v=0.92.0-beta.9';
-import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.0-beta.9';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.10';
+import {displayDate} from './design-system.js?v=0.92.0-beta.10';
+import {fields,fold,hint} from './page-kit.js?v=0.92.0-beta.10';
+import {label,own,personName,plus} from './flat-cards.js?v=0.92.0-beta.10';
+import {face,speech} from './flat-parts.js?v=0.92.0-beta.10';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.10';
+import {contactFields,stayFields} from './trip-stay.js?v=0.92.0-beta.10';
+import {micInField} from './dictation.js?v=0.92.0-beta.10';
+import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.0-beta.10';
 
 /** build(k,d,w) returns the rows. w.draw() draws them again, w.save(payload,then) sends and closes, unless then says what to do. */
 export function askWindow(p,t,{title,draft,build,save,saveName=t('Speichern','Save'),more=null}){
@@ -49,15 +49,15 @@ export function ideas(say,trip,phase,typed){
 export function kindOf(say,typed){const wish=plain(typed);if(wish.length<3)return '';const all=Object.keys(ITEMS).map(key=>[plain(say(...ITEMS[key])),HOME[key].group]),hit=all.find(x=>x[0]===wish)||all.find(x=>x[0].split(/[\s,]+/).includes(wish))||(wish.length>4?all.find(x=>x[0].includes(wish)):null);return hit?.[1]||''}
 
 /** One more thing for the list, or another look at one that is there. */
-export async function itemWindow(p,t,trip,{item=null,phase='pack',person=''}={}){
+export async function itemWindow(p,t,trip,{item=null,phase='pack',person='',group='other'}={}){
  const say=await speech(p,t),text=item?itemName(say,item):'',names=list=>list.map(x=>[x[0],t(x[1],x[2])]);
- const draft={text,key:'',group:item?.group||'other',phase:item?.phase||phase,people:item?[item.person].filter(Boolean):[person].filter(Boolean),qty:item?.qty||0,private:!!item?.private},r={chosen:!!item};
+ const draft={text,key:'',group:item?.group||group,phase:item?.phase||phase,people:item?[item.person].filter(Boolean):[person].filter(Boolean),qty:item?.qty||0,private:!!item?.private},r={chosen:!!item||group!=='other',kept:!item&&group!=='other'};
  const read=()=>draft.key?[]:item?[draft.text.trim()].filter(Boolean):draft.text.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
  const send=(w,stay)=>{
   const words=read();if(!words.length&&!draft.key)return w.fail(t('Bitte einen Namen eintragen.','Please enter a name.'));const rest={group:draft.group,phase:draft.phase,qty:draft.qty,private:draft.private};
   if(item)return w.send({action:'trip_item_edit',id:trip.id,item:item.id,...rest,person:draft.people[0]||'',...(draft.text.trim()===text?{}:{text:draft.text.trim()})});
   const said=draft.key?draft.text:words.join(', ');
-  return w.send({action:'trip_item_add',id:trip.id,...rest,people:draft.people,...(draft.key?{key:draft.key}:{words})},stay?{stay:()=>{w.r.note=t('Steht auf der Liste:','On the list:');w.r.said=said;Object.assign(draft,{text:'',key:'',qty:0,private:false});if(!r.kept)draft.group='other';r.chosen=!!r.kept}}:{});
+  return w.send({action:'trip_item_add',id:trip.id,...rest,people:draft.people,...(draft.key?{key:draft.key}:{words})},stay?{stay:()=>{w.r.note=t('Steht auf der Liste:','On the list:');w.r.said=said;Object.assign(draft,{text:'',key:'',qty:0,private:false});if(!r.kept)draft.group=group;r.chosen=!!r.kept}}:{});
  };
  return askWindow(p,t,{title:item?t('Eintrag bearbeiten','Edit Entry'):phase==='pack'?t('Was muss noch mit?','What else has to come along?'):t('Woran musst du denken?','What do you have to think of?'),draft,saveName:item?t('Speichern','Save'):t('Hinzufügen','Add'),save:w=>send(w,false),
   more:item?null:w=>{const b=button(p,t('Hinzufügen und weiter','Add and Continue'),()=>send(w,true));b.dataset.tripNext='';return b},

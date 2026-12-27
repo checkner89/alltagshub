@@ -1,10 +1,10 @@
-import {householdType} from './household-words.js?v=0.92.0-beta.9';
-import {basketPlan} from './basket.js?v=0.92.0-beta.9';
-import {monthFirst} from './units.js?v=0.92.0-beta.9';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0-beta.9';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0-beta.9';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.9';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0-beta.9';
+import {householdType} from './household-words.js?v=0.92.0-beta.10';
+import {basketPlan} from './basket.js?v=0.92.0-beta.10';
+import {monthFirst} from './units.js?v=0.92.0-beta.10';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0-beta.10';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0-beta.10';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.10';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0-beta.10';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -302,7 +302,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const ai=prefs.receipt_ai&&prefs.ai_enabled&&provider&&((panel.hass.states?.[provider]?.attributes?.supported_features||0)&3)===3?field(receipt,t('Foto einmalig an KI senden','Send photo once to AI')+' · '+provider,'checkbox'):null;
   // Separate pieces, so that every language can translate each of them.
   const outcome=({count,gap},none)=>[...(count?[count+' '+(count===1?t('Artikel erkannt. Bitte prüfen.','item found. Please check it.'):t('Artikel erkannt. Bitte prüfen.','items found. Please check them.'))]:[none]),
-    ...(count&&gap?[' ',t('Die Preise passen nicht ganz zum Bonbetrag. Abweichung:','The prices do not quite match the receipt total. Difference:'),' '+money(Math.abs(gap))]:[])];
+    ...(count&&gap?[' ',t('Differenz zum Bonbetrag:','Difference to the receipt total:'),' '+money(Math.abs(gap))]:[])];
   const scan=async()=>{
    const f=photo.files[0];if(!f)fail(t('Wähle zuerst ein Foto.','Choose a photo first.'));
    const page=dialog.ownerDocument,consent=!!ai?.checked;if(ai)ai.checked=false;
@@ -387,7 +387,7 @@ function openTools(panel,t,area,title,lang,initial=0){
      const [box,text]=!name.value.trim()?[name,t('Bitte den Namen des Artikels eintragen.','Please enter the name of the item.')]:!(Number(qty.value)>0)?[qty,t('Bitte die Menge prüfen.','Please check the quantity.')]:!(Number(cost.value)>0)?[cost,t('Bitte den Preis prüfen.','Please check the price.')]:code()&&!/^\d{4,14}$/.test(code())?[article,t('Eine Artikelnummer hat 4 bis 14 Ziffern.','An article number has 4 to 14 digits.')]:[];
      if(box){fold.open=true;setTimeout(()=>box.isConnected&&box.focus())}return text;
     };
-    lines.push({row,match,problem,show,whose,read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
+    lines.push({row,match,problem,show,whose,edit:()=>{fold.open=true;cost.focus();cost.select?.()},read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
     button(fold,t('Entfernen','Remove'),()=>{const next=row.nextElementSibling||row.previousElementSibling;row.remove();calculate();(next?.querySelector('summary')||extra).focus()});
     return name;
    }
@@ -396,13 +396,22 @@ function openTools(panel,t,area,title,lang,initial=0){
    const totals=bar(draft),adjust=number(totals,priced(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price(parsed.adjustment||0),-100000,'.01'),
     total=number(totals,priced(t('Bonbetrag (€)','Receipt total (€)')),parsed.total?price(parsed.total):'',.01,'.01');
    // What does not add up is never balanced on its own: either a price is wrong, or somebody takes over the rest on purpose.
-   const open=node(draft,'div',null,'hp-receipt-gap'),openText=node(open,'strong'),take=(node(open,'small',t('Prüfe zuerst die Preise. Übernimm den Rest nur, wenn alle stimmen.','Check the prices first. Only apply the rest if all of them are right.')),button(open,t('Rest als Korrektur übernehmen','Apply the Rest as Adjustment'),()=>{adjust.value=price(cents(adjust.value)+missing());calculate();adjust.focus()}));
+   const open=node(draft,'div',null,'hp-receipt-gap'),openText=node(open,'strong'),choices=node(open,'div',null,'hp-receipt-choices');
+   // The item that most likely has a wrong price: the most expensive one when the items are too much, otherwise the cheapest.
+   const correct=button(choices,t('Preise korrigieren','Correct the Prices'),()=>{
+    const there=lines.filter(l=>l.row.isConnected),cost=l=>Number(l.read().cents)||0,too=missing()<0,row=there.reduce((a,b)=>!a||(too?cost(b)>cost(a):cost(b)<cost(a))?b:a,null);
+    if(row)row.edit();else extra.click();
+   });
+   button(choices,t('Nur Gesamtbetrag','Total Only'),()=>{
+    const amount=total.value,l=(lines.forEach(x=>x.row.remove()),lines.length=0,adjust.value=price(0),add({name:t('Einkauf','Groceries'),quantity:1,unit:'piece',cents:cents(amount)}));pool?.sync();calculate();l.closest('details')?.querySelector('summary')?.focus();
+   });
+   button(open,t('Rest als Korrektur übernehmen','Apply the Rest as Adjustment'),()=>{adjust.value=price(cents(adjust.value)+missing());calculate();adjust.focus()});
    open.setAttribute('role','status');open.hidden=true;
    const missing=()=>{try{return total.value===''?0:cents(total.value)-read().reduce((s,x)=>s+x.cents,cents(adjust.value))}catch{return 0}};
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
    function calculate(){
     try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?' · '+t('Korrektur enthalten','Adjustment included'):'')}catch{summary.textContent=''}
-    const rest=missing();open.hidden=!rest;if(rest){openText.replaceChildren();node(openText,'span',rest>0?t('Es fehlen noch bis zum Bonbetrag:','Still missing up to the receipt total:'):t('Die Artikel ergeben mehr als der Bonbetrag:','The items add up to more than the receipt total:'));openText.append(' ',money(Math.abs(rest)))}
+    const rest=missing();open.hidden=!rest;if(rest){openText.replaceChildren();[[t('Artikel','Items'),cents(total.value)-rest],[t('Bon','Receipt'),cents(total.value)],[t('Differenz','Difference'),Math.abs(rest)]].forEach(([name,sum],i)=>{if(i)openText.append(' · ');const part=node(openText,'span');node(part,'span',name);part.append(' '+money(sum))})}
    }
    draft.oninput=calculate;calculate();
    const stock=prefs.pantry_enabled===false?null:field(draft,t('Auch als Vorräte einbuchen','Also add to pantry'),'checkbox');
@@ -431,7 +440,7 @@ function openTools(panel,t,area,title,lang,initial=0){
     if(!(Number(total.value)>0))at(total,t('Bitte den Bonbetrag eintragen.','Please enter the receipt total.'));
     const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
     if(!rows.length)fail(t('Bitte mindestens einen Artikel eintragen.','Please enter at least one item.'));
-    if(rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)at(take,t('Die Artikel passen noch nicht zum Bonbetrag. Prüfe die Preise oder übernimm den Rest als Korrektur.','The items do not match the receipt total yet. Check the prices or apply the rest as adjustment.'));
+    if(rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)at(correct,t('Die Artikel passen noch nicht zum Bonbetrag. Korrigiere die Preise oder übernimm nur den Gesamtbetrag.','The items do not match the receipt total yet. Correct the prices or take the total only.'));
     const target=account?.value,split=pool?.read();if(split&&!split.people.length&&split.lines.some(x=>!x))fail(t('Bitte wählen, wer sich den Rest teilt.','Please choose who shares the rest.'));
     const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,note:market.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),...(split?{kitty:split}:{}),confirmed:true});
     changed=true;
@@ -665,7 +674,7 @@ function openTools(panel,t,area,title,lang,initial=0){
  function meals(){
   const slots=[['breakfast',t('Frühstück','Breakfast')],['lunch',t('Mittag','Lunch')],['dinner',t('Abend','Dinner')],['snack','Snack']];
   const shift=n=>{const date=new Date(week+'T12:00Z');date.setUTCDate(date.getUTCDate()+n);return date.toISOString().slice(0,10)};
-  const nav=bar(body);
+  const nav=bar(body);nav.classList.add('hp-week');
   act(nav,t('Vorwoche','Previous Week'),()=>{week=shift(-7);return refresh()});
   node(nav,'strong',localDate(week)+' – '+localDate(shift(6)));
   act(nav,t('Folgewoche','Next Week'),()=>{week=shift(7);return refresh()});

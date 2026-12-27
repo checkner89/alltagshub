@@ -1,6 +1,6 @@
 // Long shopping lists stay quick. Ticking an item moves only its own row, the page is drawn again once nobody taps any more.
 // Rows far away from the screen are left out by the browser until they come close, see "Long shopping lists" in design-rules.js.
-import {updateBasket} from './basket.js?v=0.92.0-beta.9';
+import {updateBasket} from './basket.js?v=0.92.0-beta.10';
 const LONG=40,CALM=900;
 const waiting=new WeakMap(),heights=new WeakMap();
 const mainOf=p=>p.shadowRoot?.querySelector('main'),idOf=row=>row.querySelector('[data-shopping-toggle]')?.dataset.shoppingToggle;
@@ -14,7 +14,7 @@ export function tickRow(p,{id,done}){
  const all=p.shoppingItems().filter(x=>(x.list_id||'')===p.kitchenListId()),place=new Map(all.map((x,i)=>[String(x.id),i])),mine=place.get(String(id)),inCart=all.filter(x=>x.done).length,open=all.length-inCart;
  const counts=main.querySelectorAll('.shopping-counts b'),title=cart.querySelector('h2'),number=group.querySelector('.count'),bar=main.querySelector('.shopping-mode-bar');
  if(mine===undefined||counts.length!==3||!title||!/\(\d+\)/.test(title.textContent))return false;
- row.querySelector('.market-grip')?.remove();row.onpointerdown=row.ondragstart=null;row.draggable=false;row.classList.add('done');row.querySelector('[data-shopping-toggle]').checked=true;
+ row.querySelector('.market-grip')?.remove();row.querySelector('[data-look-market]')?.remove();row.onpointerdown=row.ondragstart=null;row.draggable=false;row.classList.add('done');row.querySelector('[data-shopping-toggle]').checked=true;
  const rows=[...cart.querySelectorAll('.shopping-row')],after=rows.find(x=>place.get(idOf(x))>mine);if(after)after.before(row);else rows.at(-1).after(row);
  counts[0].textContent=open;counts[1].textContent=inCart;title.textContent=title.textContent.replace(/\(\d+\)/,'('+inCart+')');
  if(number)number.textContent=group.querySelectorAll('.shopping-row').length;

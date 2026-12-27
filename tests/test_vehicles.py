@@ -1,4 +1,5 @@
 """Fuel log, car maintenance and the Spritmonitor mapping."""
+from copy import deepcopy
 from datetime import date
 from pathlib import Path
 import sys, types, unittest
@@ -46,6 +47,11 @@ class Vehicles(unittest.TestCase):
         self.assertEqual((svc['next_date'],svc['next_odometer']),('2027-01-10',30000))
         self.assertEqual(svc['state'],'soon'); self.assertEqual(svc['km_left'],500)
         self.assertEqual(len(v.due_services(self.data,self.today)),1)
+        # Soon is shown in advance, the reminder on the phone waits for the day or the distance.
+        self.assertEqual(v.services_due(self.data,self.today),[])
+        self.assertEqual(len(v.services_due(self.data,date(2027,1,10))),1)
+        far=deepcopy(self.data); far['fuelings'][-1]['odometer']=30000
+        self.assertTrue(v.services_due(far,self.today)[0].endswith(': Ölwechsel'))
         v.change_vehicles(self.data,{'action':'vehicle_service_done','id':sid,'date':'2026-12-20'},self.today,'Christoph')
         svc=v.vehicles_view(self.data,self.today)[0]['services'][0]
         self.assertEqual((svc['next_date'],svc['next_odometer'],svc['state']),('2027-12-20',44500,'ok'))

@@ -11,6 +11,7 @@ from datetime import date,datetime,timedelta
 import re
 from uuid import uuid4
 from .care import ALARM_DOMAINS,_clock,_entities,_flag,_ids,_text
+from .notice_time import mark,minutes_after,minutes_since
 
 ACTIONS=('list','save','delete','history','add','edit','remove','import','step_done','step_undo','sensor_load')
 CHILD_ACTIONS=('list','add','step_done')
@@ -244,26 +245,32 @@ def alerts(row,reading,now,who):
         if pair in URGENT and (row['devices'] or row['event']): jobs.append({'what':'devices','to':'','devices':row['devices'],'event':row['event'],**base})
     return jobs
 
-def notices(store,now):
-    """Reminders of the day plan and for measuring again. Runs once a minute."""
-    jobs=[]; clock=now.replace(tzinfo=None)
+def notices(store,now,phones=None):
+    """Reminders of the day plan and for measuring again. Runs once a minute. phones: who can be reached, None means everybody."""
+    jobs=[]; reach=lambda who: phones is None or who in phones
     for row in store['profiles']:
         base={'profile':row['id'],'person':row['person']}; known={s['id']:s for s in row['steps']}
         for kind,x in list(row['again'].items()):
-            late=(clock-datetime.fromisoformat(x['at'])).total_seconds()/60
-            if late<0: continue
+            if minutes_after(x['at'],now)<0: continue
             if x['stage']==0:
-                x['stage']=1; jobs.append({'what':'again','to':row['person'],'kind':kind,**base})
+                x.update(stage=1,said=mark(now)); jobs.append({'what':'again','to':row['person'],'kind':kind,**base})
                 if row['tell']=='none' or not row['carers']: del row['again'][kind]
-            elif late>=15: del row['again'][kind]; jobs+=[{'what':'silent','to':c,'kind':kind,**base} for c in row['carers']]
+            elif (minutes_since(x['said'],now) if x.get('said') else minutes_after(x['at'],now))>=15: del row['again'][kind]; jobs+=[{'what':'silent','to':c,'kind':kind,**base} for c in row['carers']]
         for day in (now.date()-timedelta(days=1),now.date()):
             for x in slots(row,day):
                 s=known[x['step']]
-                if x['done'] or not s['remind'] or not 0<=(late:=(clock-datetime.fromisoformat(x['slot'][:16])).total_seconds()/60)<=GRACE+s['missed']: continue
-                sent=row['sent'].setdefault(x['slot'],{'n':0,'missed':False})
-                if late<=GRACE and (sent['n']==0 or sent['n']==1 and s['again'] and late>=s['again']): sent['n']+=1; jobs.append({'what':'step','to':row['person'],'step':x,**base})
-                if s['missed'] and late>=s['missed'] and not sent['missed']: sent['missed']=True; jobs+=[{'what':'missed','to':c,'step':x,**base} for c in row['carers']]
+                if x['done'] or not s['remind'] or not 0<=(late:=minutes_after(x['slot'][:16],now))<=GRACE+s['missed']: continue
+                sent=row['sent'].get(x['slot'],{'n':0,'missed':False}); was=dict(sent)
+                # Nothing counts as sent while there is no phone to send it to.
+                if reach(row['person']) and late<=GRACE and (sent['n']==0 or sent['n']==1 and s['again'] and (minutes_since(sent['at'],now) if sent.get('at') else late)>=s['again']): sent.update(n=sent['n']+1,at=mark(now)); jobs.append({'what':'step','to':row['person'],'step':x,**base})
+                if s['missed'] and late>=s['missed'] and not sent['missed'] and (told:=[c for c in row['carers'] if reach(c)]): sent['missed']=True; jobs+=[{'what':'missed','to':c,'step':x,**base} for c in told]
+                if sent!=was: row['sent'][x['slot']]=sent
     return jobs
+
+def untold(row,x,now):
+    """An open entry of today's plan whose reminder found no phone."""
+    s=next(y for y in row['steps'] if y['id']==x['step'])
+    return not x['done'] and s['remind'] and minutes_after(x['slot'][:16],now)>=1 and not row['sent'].get(x['slot'],{}).get('n')
 
 def shown(reading,kind,unit):
     if kind=='g': return f"{reading['g']/MMOL:.1f} mmol/l" if unit=='mmol' else f"{reading['g']} mg/dl"
@@ -310,7 +317,7 @@ def _now(row):
     return out
 def view(row,now,user_id,person,names):
     lead=leads(row,user_id,person); keep=('id','person','carers','glucose','bp','unit','limits','own_limits','help_low','help_high','help_bp','phone','steps','self_entry','sources')
-    return {**{k:row[k] for k in keep},'lead':lead,**({k:row[k] for k in ('warn','tell','show_values','devices','event')} if lead else {}),'person_name':names.get(row['person'],''),'now':_now(row),'today':slots(row,now.date()),'again':{k:x['at'] for k,x in row['again'].items()},
+    return {**{k:row[k] for k in keep},'lead':lead,**({k:row[k] for k in ('warn','tell','show_values','devices','event')} if lead else {}),'person_name':names.get(row['person'],''),'now':_now(row),'today':[{**x,**({'untold':True} if untold(row,x,now) else {})} for x in slots(row,now.date())],'again':{k:x['at'] for k,x in row['again'].items()},
         'recent':[public(x,row) for x in reversed(row['readings'][-12:])],'count':len(row['readings']),'stats':{str(n):stats(row,now,n) for n in (7,30)}}
 def child_view(row,now): return {**{k:row[k] for k in ('id','person','glucose','bp','unit')},'today':slots(row,now.date()),'now':_now(row),'again':{k:x['at'] for k,x in row['again'].items()}}
 def history(row,now,days):

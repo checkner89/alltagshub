@@ -1,7 +1,9 @@
-import {weightless} from './quick-rules.js?v=0.92.0-beta.9';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.9';
+import {weightless} from './quick-rules.js?v=0.92.0-beta.10';
+import {ON_PAGE} from './look-parts.js?v=0.92.0-beta.10';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.10';
+import {arrangeCalm,CALM_CSS} from './look-calm.js?v=0.92.0-beta.10';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages and the only look people see since 0.92.0-beta.9.
+// It is a layer over the existing pages and the only look people see since 0.92.0-beta.10.
 // EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
 // previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
 export const CLASSIC_FALLBACK=false;
@@ -17,9 +19,6 @@ const strong=css=>css.split(';').filter(Boolean).map(x=>x+'!important').join(';'
 const rule=([selector,css])=>weightless(selector).map(x=>':host([data-look=new]) :where('+x+'):not(#a#b#c#d#e#f)').join(',')+'{'+strong(css)+'}';
 const sheet=(rows,media)=>media?'@media('+media+'){'+rows.map(rule).join('')+'}':rows.map(rule).join('');
 
-// Everything that used to be a card directly on the page.
-const CARDS='section:not(.segmented,.pet-leash,section section,.metrics>*,.reward-summary>*),.year-card,.experience-disclosure:not(.experience-shopping-source),.shared-family-plan,.household-advice,.org-family-timers,.progress-detail,.shopping-budget,.ah-tour-entry,.chat-rooms,.experience-agenda,.experience-today-tasks,.intelligent-today,.workspace-family,.shopping-completed-stack,.dashboard-card';
-const ON_PAGE=CARDS.split(/,(?![^(]*\))/).map(x=>'main '+x).join(',');
 // Boxes inside a card: a line or plain space is enough.
 const INNER='main .insight-card,main .points-help,main .smart-stock-review,main .smart-week-outlook,main .pantry-advanced,main .ai-local-recipes,main .challenge-goal,main .module-empty,main .pd-stat,main .vacation-period,main .settings-part,main .wall-experience-editor,main .notification-person,main .room-linked,main .collection-settings,main .org-documents,main .appearance-panel,main .profile-group,main .experience-family-overview,main .experience-family-calendar';
 
@@ -157,7 +156,7 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  +':host([data-look=new]) main details[open]:not('+MENUS+',nav *)>summary:not(#a#b#c#d#e#f)::after{transform:rotate(135deg)!important}'+['[data-theme=dark]',''].map((d,i)=>{const css=':host([data-look=new]'+(d||':not([data-theme])')+') main :is(.segmented,.my-task-filters,.calendar-planner-tabs,.studio-segments,[role=tablist]) :is(.active,[aria-pressed=true],[aria-selected=true]):not(#a#b#c#d#e#f){background:color-mix(in srgb,var(--ink) 18%,var(--surface))!important}';return i?'@media(prefers-color-scheme:dark){'+css+'}':css}).join('')
  // A finger leaves no hover behind.
  +'@media(hover:none){'+[['main :is(.segmented,.my-task-filters,[role=tablist])>button:not(.active,[aria-pressed=true],[aria-selected=true]):hover','background:none;filter:none'],['.mobile-dock button:not([aria-current=page]):hover','background:none'],[ICON.replace('>summary',':not([open])>summary:hover'),'background-color:transparent']].map(rule).join('')+'}'
- +PAGES_CSS;
+ +PAGES_CSS+CALM_CSS;
 
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 // One sheet stays attached while the page is drawn again. Every rule in it asks for the new look, so it is harmless in the previous one.
@@ -176,7 +175,7 @@ export function installLook(Panel,locale){
   const out=render.apply(this,args);if(this.activeDialog)return out;
   applyLook(this);const root=this.shadowRoot,on=readLook()==='new',name=on?t('Bisheriges Design','Previous Look'):t('Neues Design testen','Try the New Look');
   if(on){
-   attach(this,root);const before=root.activeElement;try{arrangePages(this,t)}catch(err){console.warn('Alltagshub new look',err)}
+   attach(this,root);const before=root.activeElement;try{arrangePages(this,t);arrangeCalm(this,t)}catch(err){console.warn('Alltagshub new look',err)}
    // Moving an element drops its focus. Inside a closed row the row itself takes it.
    if(before?.isConnected&&root.activeElement!==before){const row=before.closest('details:not([open])');(row&&!row.querySelector(':scope>summary')?.contains(before)?row.querySelector(':scope>summary'):before)?.focus({preventScroll:true})}
   }

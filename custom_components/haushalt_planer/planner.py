@@ -604,6 +604,10 @@ def reminder_summary(data, cfg, today, own, lang, clock='23:59', person=''):
         group(tx(lang,'Aufgaben heute','Tasks today'),[r['name'] for r in own if r['date']==stamp])
     if cfg['maintenance'] and p['maintenance_enabled']:
         group(tx(lang,'Fällige Wartungen','Due maintenance'),[r['name'] for r in data.get('maintenance',[]) if not r['archived'] and not r['completed'] and r['due']<=stamp])
+    if cfg['maintenance'] and p.get('vehicles_enabled'):
+        # A car that has to go to the garage: its day has come or the distance is reached.
+        from .vehicles import services_due
+        group(tx(lang,'Fällige Autowartung','Due car maintenance'),services_due(data,today))
     if p['pantry_enabled']:
         if cfg['low_stock']: group(tx(lang,'Niedrige Vorräte','Low stock'),[x['name'] for x in data.get('pantry',[]) if x['quantity']<x['minimum'] and x.get('owner','') in ('',person)])
         if cfg['expiry']:

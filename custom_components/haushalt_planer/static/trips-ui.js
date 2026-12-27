@@ -1,20 +1,21 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device. Only looking up an address asks somebody else.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.9';
-import {displayDate} from './design-system.js?v=0.92.0-beta.9';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.9';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.9';
-import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.9';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.9';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.9';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.9';
-import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.9';
-import {RENT,itemWindow} from './trip-window.js?v=0.92.0-beta.9';
-import {stayFields} from './trip-stay.js?v=0.92.0-beta.9';
-import {purseBox} from './trip-purse.js?v=0.92.0-beta.9';
-import {payBox} from './trip-pay.js?v=0.92.0-beta.9';
-import {courseBox} from './trip-course.js?v=0.92.0-beta.9';
-import {stationsOf} from './trip-map.js?v=0.92.0-beta.9';
+import {pick} from './look-calm.js?v=0.92.0-beta.10';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.10';
+import {displayDate} from './design-system.js?v=0.92.0-beta.10';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.10';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.10';
+import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.10';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.10';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.10';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.10';
+import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.10';
+import {RENT,itemWindow} from './trip-window.js?v=0.92.0-beta.10';
+import {stayFields} from './trip-stay.js?v=0.92.0-beta.10';
+import {purseBox} from './trip-purse.js?v=0.92.0-beta.10';
+import {payBox} from './trip-pay.js?v=0.92.0-beta.10';
+import {courseBox} from './trip-course.js?v=0.92.0-beta.10';
+import {stationsOf} from './trip-map.js?v=0.92.0-beta.10';
 
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);
@@ -179,7 +180,7 @@ function detail(c,x,view){
  head.append(dayTile(p,t,x),copy);about.append(head);const tags=known(p,x).flatMap(f=>f(t)),line_=el(p,'div',null,'trip-people');
  if(x.people.length){const faces=el(p,'span',null,'trip-faces-row');for(const id of x.people)faces.append(face(p,id));label(faces,x.people.map(id=>personName(p,id)).join(', '));faces.setAttribute('role','img');line_.append(faces)}
  if(tags.length){const facts=el(p,'span',null,'trip-tags');tags.forEach((y,i)=>facts.append(i?' ':'',el(p,'span',y+(i<tags.length-1?' ·':''))));line_.append(facts)}if(line_.childElementCount)about.append(line_);if(x.note)about.append(own(el(p,'p',x.note,'flat-text')));
- box.append(about);if(!over){const n=progress(c,x,PHASES);if(n)box.append(n)}const acts=more(p,t,x.title,actions);acts.classList.add('trip-acts');box.append(acts);
+ box.append(about);if(!over){const n=progress(c,x);if(n)box.append(n)}const acts=more(p,t,x.title,actions);acts.classList.add('trip-acts');box.append(acts);
 view.append(box);
  // Left the course and what belongs to it, right the list.
  const board=el(p,'div',null,'trip-board'),pack=el(p,'div',null,'trip-pack'),parts=[['list',pack],['way',courseBox(c,x,over)],['money',payBox(c,x,over)],['money',purseBox(c,x)],['way',weatherBox(c,x)],['way',homeBox(c,x,over)]].filter(y=>y[1]);
@@ -187,20 +188,21 @@ view.append(box);
  const names=[['list',t('Packliste','Packing List')],['way',t('Verlauf','Journey')],['money',t('Kosten','Costs')]].filter(([id])=>parts.some(y=>y[0]===id)),part=names.some(y=>y[0]===r.part)?r.part:!over&&x.start<=p.data.today?'way':'list',tabs=el(p,'div',null,'segmented flat-parts trip-parts');tabs.setAttribute('role','group');label(tabs,t('Ansicht','View'));
  for(const [id,name] of names){const b=button(p,name,()=>{r.part=id;p.render()});b.dataset.tripPart=id;b.setAttribute('aria-pressed',String(part===id));b.classList.toggle('active',part===id);tabs.append(b)}
  for(const [id,node] of parts){node.classList.toggle('is-other',id!==part);board.append(node)}view.append(tabs,board);
- const steps=el(p,'div',null,'segmented flat-parts trip-phases');steps.setAttribute('role','group');label(steps,t('Abschnitt','Section'));const short={before:t('Vorher','Before'),pack:t('Packen','Pack'),leave:t('Abfahrt','Leaving'),back:t('Danach','After')};for(const [id] of PHASES){const open=x.items.filter(i=>i.phase===id&&!i.done).length,b=button(p,'',()=>{r.phase=id;p.render()});b.append(el(p,'span',short[id]));if(open)b.append(el(p,'small',open));label(b,short[id]+(open?', '+open+' '+t('offen','open'):''));b.dataset.tripPhase=id;b.setAttribute('aria-pressed',String(phase===id));b.classList.toggle('active',phase===id);steps.append(b)}pack.append(steps);
+ const choices=[];const short={before:t('Vorher','Before'),pack:t('Packen','Pack'),leave:t('Abfahrt','Leaving'),back:t('Danach','After')};for(const [id] of PHASES){const open=x.items.filter(i=>i.phase===id&&!i.done).length,b=button(p,'',()=>{r.phase=id;p.render()});b.append(el(p,'span',short[id]));if(open)b.append(el(p,'small',open));label(b,short[id]+(open?' · '+open+' '+t('offen','open'):''));b.dataset.tripPhase=id;b.setAttribute('aria-pressed',String(phase===id));choices.push(b)}const phasePick=pick(p,t('Abschnitt','Section'),short[phase],choices,'trip-phases'),tools=el(p,'div',null,'look-choices trip-tools');tools.append(phasePick);
  if(phase==='leave'){const h=houseBox(c);if(h)pack.append(h)}
- const rows=x.items.filter(i=>i.phase===phase),own_=me(p),people=x.people.filter(id=>rows.some(i=>i.person===id)),wish=people.includes(r.who)||r.who==='all'?r.who:people.includes(own_)?own_:'all',who=people.length>1?wish:'all',shown=rows.filter(i=>who==='all'||!i.person||i.person===who).filter(i=>!r.only||!i.done),list=el(p,'section',null,'care-section trip-list'),tools=el(p,'div',null,'trip-tools');
- if(people.length>1||rows.some(i=>i.done)){const chips=el(p,'div',null,'care-chips');chips.setAttribute('role','group');label(chips,t('Für wen?','For whom?'));const chip=(text,on,run,key,mark=null)=>{const b=button(p,'',run);if(mark)b.append(mark);b.append(el(p,'span',text));b.dataset.kitChip=key;b.setAttribute('aria-pressed',String(on));chips.append(b)};if(people.length>1){chip(t('Alle','Everyone'),who==='all',()=>{r.who='all';p.render()},'all');for(const id of people)chip(personName(p,id),who===id,()=>{r.who=id;p.render()},id,face(p,id))}chip(t('Nur offene','Only Open'),r.only,()=>{r.only=!r.only;p.render()},'open');tools.append(chips)}
- const add=button(p,phase==='pack'?t('+ Sache hinzufügen','+ Add an Item'):t('+ Punkt hinzufügen','+ Add a Point'),()=>itemWindow(p,t,x,{phase,person:who==='all'?'':who}),'active');add.dataset.tripOpen='item';tools.append(add);list.append(tools);
- const groups=el(p,'div',null,'trip-groups'+(phase==='pack'?'':' is-plain'));for(const [id,de,en] of GROUPS){const some=shown.filter(y=>y.group===id);if(!some.length)continue;const part=el(p,'div',null,'trip-group');if(phase==='pack')part.append(el(p,'h3',t(de,en)));for(const y of who==='all'?together(some):some.map(z=>[z]))part.append(line(c,x,y,who==='all'));phase==='pack'||!groups.lastElementChild?groups.append(part):groups.lastElementChild.append(...part.childNodes)}if(groups.childElementCount)list.append(groups);
+ const rows=x.items.filter(i=>i.phase===phase),own_=me(p),people=x.people.filter(id=>rows.some(i=>i.person===id)),wish=people.includes(r.who)||r.who==='all'?r.who:people.includes(own_)?own_:'all',who=people.length>1?wish:'all',shown=rows.filter(i=>who==='all'||!i.person||i.person===who).filter(i=>!r.only||!i.done),list=el(p,'section',null,'care-section trip-list');
+ if(people.length>1||rows.some(i=>i.done)){const chips=[],chip=(text,on,run,key,mark=null)=>{const b=button(p,'',run);if(mark)b.append(mark);b.append(key==='all'||key==='open'?el(p,'span',text):own(el(p,'span',text)));b.dataset.kitChip=key;b.setAttribute('aria-pressed',String(on));chips.push(b)};if(people.length>1){chip(t('Alle','Everyone'),who==='all',()=>{r.who='all';p.render()},'all');for(const id of people)chip(personName(p,id),who===id,()=>{r.who=id;p.render()},id,face(p,id))}if(people.length>1){const whom=pick(p,t('Für wen?','For whom?'),who==='all'?t('Alle','Everyone'):personName(p,who),chips.splice(0));if(who!=='all')own(whom.querySelector('summary>span'));tools.append(whom)}chip(t('Nur offene','Only Open'),r.only,()=>{r.only=!r.only;p.render()},'open');chips[0].className='look-toggle';tools.append(chips[0])}
+ const add=button(p,phase==='pack'?t('+ Sache hinzufügen','+ Add an Item'):t('+ Punkt hinzufügen','+ Add a Point'),()=>itemWindow(p,t,x,{phase,person:who==='all'?'':who}),'look-link look-plus');add.dataset.tripOpen='item';list.append(tools);
+ const groups=el(p,'div',null,'trip-groups'+(phase==='pack'?'':' is-plain'));for(const [id,de,en] of GROUPS){const some=shown.filter(y=>y.group===id);if(!some.length)continue;const part=el(p,'div',null,'trip-group');if(phase==='pack'){const h=el(p,'div',null,'trip-group-head'),b=button(p,'+',()=>itemWindow(p,t,x,{phase,group:id,person:who==='all'?'':who}),'look-add');label(b,t('Sache hinzufügen','Add an Item')+' · '+t(de,en));b.dataset.tripOpen='item-'+id;h.append(el(p,'h3',t(de,en)),b);part.append(h)}for(const y of who==='all'?together(some):some.map(z=>[z]))part.append(line(c,x,y,who==='all'));phase==='pack'||!groups.lastElementChild?groups.append(part):groups.lastElementChild.append(...part.childNodes)}if(groups.childElementCount)list.append(groups);
  if(!shown.length)list.append(el(p,'p',rows.length?t('Alles erledigt.','All done.'):t('Hier steht noch nichts.','Nothing here yet.'),'caption'));
- pack.append(list);
+ list.append(add);pack.append(list);
 }
-/** How far everything is, for each part of the list: at home before, the cases, and the last round through the house. */
-function progress(c,x,phases){
- const {p,t}=c,short={before:t('Vorher','Before'),pack:t('Packen','Pack'),leave:t('Abfahrt','Leaving')},box=el(p,'div',null,'trip-progress');
- for(const [id] of phases){const all=x.items.filter(i=>i.phase===id),done=all.filter(i=>i.done).length,open=all.length-done;if(!short[id]||!all.length)continue;const n=el(p,'div',null,'trip-step'+(open?'':' is-done')),line=el(p,'div');line.append(el(p,'span',short[id]),el(p,'strong',open?done+' '+t('von','of')+' '+all.length:t('Fertig','Done')));n.append(line,bar(p,t,done,all.length));box.append(n)}
- return box.childElementCount?box:null;
+/** How far the packing is, in one sentence with one bar. What still has to be done at home comes behind it. */
+function progress(c,x){
+ const {p,t}=c,count=id=>{const all=x.items.filter(i=>i.phase===id);return [all.filter(i=>i.done).length,all.length]},[done,all]=count('pack'),[early,first]=count('before');if(!all&&!first)return null;
+ const box=el(p,'div',null,'trip-progress'),line=el(p,'p'),strong=el(p,'strong',all?done+' '+t('von','of')+' '+all:early+' '+t('von','of')+' '+first);line.append(strong,' ',el(p,'span',all?t('eingepackt','packed'):t('vorher erledigt','done beforehand')));
+ if(all&&early<first)line.append(el(p,'small',t('vorher noch offen','still to do before')+': '+(first-early)));
+ box.append(line,bar(p,t,all?done:early,all||first));return box;
 }
 const templateForm=c=>{const {p,t,r}=c,k=c.kit();return c.editor(t('Als Vorlage speichern','Save as a Template'),[hint(p,t('Die Liste ohne Haken, zum Beispiel „Zeltlager“ oder „Wochenende bei Oma“. Private Einträge kommen nicht mit. Gibt es den Namen schon, wird die Vorlage ersetzt.','The list without ticks, for example "Scout camp" or "Weekend at Grandma’s". Private entries are left out. If the name exists already, the template is replaced.')),k.field(t('Name','Name'),k.input('name','text',{maxLength:60}))],()=>r.form.name.trim()?c.send({action:'trip_template_save',id:r.form.id,name:r.form.name},t('Vorlage gespeichert.','Template saved.')):c.fail(t('Bitte einen Namen eintragen.','Please enter a name.')))};
 

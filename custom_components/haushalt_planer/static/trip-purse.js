@@ -1,10 +1,10 @@
 // The purse of a trip: who paid what on the way, split between everybody, also friends without an account.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.9';
-import {displayDate} from './design-system.js?v=0.92.0-beta.9';
-import {fold,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.9';
-import {flatSend,label,money,own,personName} from './flat-cards.js?v=0.92.0-beta.9';
-import {face,me,menu,moneyLabel,readMoney,removeButton,speech,typedMoney} from './flat-parts.js?v=0.92.0-beta.9';
-import {askWindow} from './trip-window.js?v=0.92.0-beta.9';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.10';
+import {displayDate} from './design-system.js?v=0.92.0-beta.10';
+import {fold,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.10';
+import {flatSend,label,money,own,personName} from './flat-cards.js?v=0.92.0-beta.10';
+import {face,me,menu,moneyLabel,readMoney,removeButton,speech,typedMoney} from './flat-parts.js?v=0.92.0-beta.10';
+import {askWindow} from './trip-window.js?v=0.92.0-beta.10';
 
 const HOME='@home';
 const guest=(x,id)=>(x.purse?.guests||[]).find(y=>y.id===id);

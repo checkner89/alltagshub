@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.0-beta.9 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.10 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -127,12 +127,12 @@ Use **… → Device Settings** for mode, colours, text size, start page and sho
 
 ### First Steps
 
-After the setup assistant, the start page shows the card **Your First Steps**. It matches the areas you chose. If you use shopping and the meal plan, for example, it covers the first item and the first planned meal.
+After the setup assistant, the start page shows the next step, five in a row at most. They match the areas you chose. If you use shopping and the meal plan, for example, they cover the first item and the first planned meal.
 
-- The card shows at most three steps at a time. A tap opens the right page.
+- **Open** takes you to the right page and highlights exactly the button or field it is about.
 - What you already told the setup assistant, such as a car or a pet, is ticked off from the start.
-- Alltagshub ticks off a step by itself once the entry exists or you have opened the setting.
-- **See All Steps** separates **Recommended** from **Optional, if you like**.
+- Alltagshub ticks off a step by itself once the entry exists or you have opened the setting. **Give a child their own view** only counts once an account really has the role Child.
+- **More to Explore** shows what else fits your areas. After the last step the card disappears.
 - **Hide** removes the card. Bring it back through the ellipsis menu → Help & Tutorials → **Show First Steps**.
 
 Progress is saved per account in this browser.
@@ -164,6 +164,10 @@ The tour takes you through the most important pages in a few steps and highlight
 ## Design & Colors
 
 **Layout:** Every page starts with a large title on the canvas. Actions are rounded pills, primary actions use the accent color. Filters (for example in Calendar) sit side by side on phones. The bottom navigation bar floats above the content. Enabled switches in Settings → General show a colored track. Empty areas appear as a dashed tile with an icon. Palettes, light/dark and 44 px targets are unchanged.
+
+**Page style:** Under **Settings → General → Design & Colours on This Device** or in the menu **… → Device Settings** you choose between two page styles. **Panels** puts lists on light panels, this is the default. **One Sheet** is like paper, with lines only. Both work on every page, with every colour theme, in light and dark. The choice only counts for this device. The child view and the wall display keep their own design.
+
+![Shopping list in the page style One Sheet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-page-style-sheet.png)
 
 **Tasks:** Use + Task in Tasks or global quick add. The dedicated form displays only the selected task. Description, room, project and priority are optional; expand automatic scheduling as needed. Save task commits changes, while Cancel discards the draft after confirmation. All tasks opens the searchable library with filters and 25 entries per page. Edit opens exactly the selected task. Existing setup and scheduling settings remain available for administration. Permissions and password protection still apply. Visible ISO dates use DD.MM.YYYY; native date inputs follow the device/browser locale and internal ISO values remain unchanged.
 
@@ -208,7 +212,7 @@ In **Settings → General → Design & Colours on This Device** or **Device Sett
 3. Open **Settings → Devices & services → Add integration**, select Alltagshub and confirm. You can set a settings password later under Password & Security.
 4. Open the sidebar entry. On first open, the **setup assistant** starts. It asks short questions, almost everything takes a single tap, and you only see questions that fit your answers. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
    - **How do you live?** Alone, as a couple, with family or in a shared flat. The suggestions follow from this, see [Alone, couple, family or shared flat](#alone-couple-family-or-shared-flat).
-   - **Who lives with you?** People from Home Assistant are already there. Tap **Child** for children and say whether they already help. If you live alone, only you are selected.
+   - **Who lives with you?** People from Home Assistant are already there. Tap **Child** for children and say whether they already help. If you live alone, only you are selected. If a name appears twice, the assistant asks what to call that person.
    - **What is part of your everyday life?** Car, pet, school or uni, working from home, house and appliances, trips and more. **Health** holds medicines, blood pressure and sugar, and the cycle.
    - **How many cars do you have?** The number, the fuel and whether a car is yours, leased or financed. You add the contract later under **Vehicles → Enter**. For pets, the assistant only asks for the kind and the name.
    - **What should Alltagshub help with?** Shopping, the meal plan, the pantry, finances and whatever fits you. A few suggestions are already selected.
@@ -216,7 +220,7 @@ In **Settings → General → Design & Colours on This Device** or **Device Sett
    - **Calendars & holidays:** the region for school breaks and public holidays and the HA calendars you want to see. **Whose calendar is whose?** gives every person their own.
    - **The overview** shows what will be switched on and which first tasks are already shared out. **Change Areas** and **Adjust the Tasks** open the full lists.
 
-   Nothing is saved before **Done, Start Now**. **Skip the Rest** takes you straight to the overview with the suggestions. **Later** closes the assistant, and your answers stay until you reload the page. **Try the Demo First** opens the sample household. Restart it under **Settings → Setup & Demo → Open start guide**. It then only adds areas and creates nothing twice.
+   Nothing is saved before **Done, Start Now**. **Go to the Summary** takes you straight to the overview with the suggestions. **Pause the Setup** closes the assistant, and your answers stay until you reload the page. If the connection drops while saving, **Save Now** carries on right there, and nothing is added twice. **Try the Demo First** opens the sample household. Restart it under **Settings → Setup & Demo → Open start guide**. It then only adds areas and creates nothing twice.
 
    ![Setup: how many cars do you have?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-cars.png)
    ![Setup: a few quick details](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-details.png)
@@ -491,7 +495,7 @@ Picking up a present or a doctor's appointment: not everyone has to see everythi
 
 Open **Shopping → Receipts, scanner and prices**. Choose a local list. The estimate covers open items with matching names and compatible units. Missing prices are counted separately. The comparison uses the list assigned to each store and the latest confirmed receipts. Stores sharing a list may show the same catalogue prices. Catalogue estimates round up to whole packs. Receipt prices are proportional to purchased quantities.
 
-In **Import Receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Tap it to change its name, amount, price, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total. If the items and the receipt total do not match, Alltagshub shows how much is missing or too much, and only saves once the sum is right. Check the prices first, because usually one of them was misread. Only if all of them are right, tap **Apply the Rest as Adjustment**. Discounts and returned deposits printed on the receipt are already included. If the receipt has no date, a note asks you to check it. **Confirm Purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally Post to Ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
+In **Import Receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Tap it to change its name, amount, price, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total. If the items and the receipt total do not match, Alltagshub shows how much is missing or too much, and only saves once the sum is right. Check the prices first, because usually one of them was misread. **Correct the Prices** takes you to the item that stands out most, **Total Only** records the purchase as one line. Only if all prices are right, tap **Apply the Rest as Adjustment**. Discounts and returned deposits printed on the receipt are already included. If the receipt has no date, a note asks you to check it. **Confirm Purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally Post to Ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
 
 **Scan Multiple Products** accepts known barcodes via a camera with BarcodeDetector, keyboard or external scanner. Move the code out of view briefly before scanning another unit. Check quantities and add up to 80 different products to the list or pantry. Pantry imports require readable pack sizes.
 

@@ -368,6 +368,10 @@ def due_services(data,today):
             if s['state']!='ok': rows.append({'vehicle':v['name'],'vehicle_id':v['id'],**s})
     return rows
 
+def services_due(data,today):
+    """Name and job of what has to be done now: the day has come or the distance is reached."""
+    return [r['vehicle']+': '+r['title'] for r in due_services(data,today) if any(r[k] is not None and r[k]<=0 for k in ('days_left','km_left'))]
+
 
 # Spritmonitor mapping. The API answers DD.MM.YYYY dates and plain numbers.
 def remote_date(value):

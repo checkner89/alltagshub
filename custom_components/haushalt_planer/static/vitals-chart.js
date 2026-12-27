@@ -1,7 +1,7 @@
 // Blood sugar as a line with its target band, blood pressure as bars from the lower to the upper value, pulse as a line.
 // One measure per chart, so there is one scale and one colour. Values can be read with a finger, the mouse or the arrow keys.
-import {chartTicks} from './fuel-chart.js?v=0.92.0-beta.9';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.9';
+import {chartTicks} from './fuel-chart.js?v=0.92.0-beta.10';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.10';
 
 const NS='http://www.w3.org/2000/svg',GAP=3*36e5,DAY=864e5;
 export const ms=at=>Date.parse((at.length===10?at+'T12:00':at)+':00Z');

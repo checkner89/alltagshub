@@ -1,5 +1,5 @@
-import './dashboard-cards.js?v=0.92.0-beta.9';
-import {displayDate} from './design-system.js?v=0.92.0-beta.9';
+import './dashboard-cards.js?v=0.92.0-beta.10';
+import {displayDate} from './design-system.js?v=0.92.0-beta.10';
 // Read-only Lovelace card for existing HA metrics; no privileged data API.
 const defaults={tasks:'sensor.alltagshub_aufgaben_heute',shopping:'sensor.alltagshub_einkaufsartikel',calendar:'sensor.alltagshub_nachste_mahlzeit_datum'};
 const labels={tasks:['Aufgaben heute','Tasks Today'],shopping:['Einkaufsartikel','Shopping Items'],calendar:['Nächster Essensplan-Termin','Next Planned Meal Date']};

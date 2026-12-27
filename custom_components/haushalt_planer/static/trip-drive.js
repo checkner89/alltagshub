@@ -1,5 +1,5 @@
 // When to leave. The server asks the Waze integration of Home Assistant and counts back from the arrival (drive.py).
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.9';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.10';
 
 export const canDrive=p=>!!p.hass?.services?.waze_travel_time?.get_travel_times;
 export const WHY={edge:['Ferien beginnen oder enden','holidays begin or end'],school:['Ferien und Wochenende','holidays and weekend'],public:['Feiertag','public holiday']};

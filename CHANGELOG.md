@@ -2,6 +2,43 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.10
+
+Every page looks calmer and more like Alltagshub, in two page styles to choose from. Setup and first steps are shorter, and reminders only count as sent when a phone was really there.
+
+### New
+
+- **Page Style:** Choose how pages are built under Device Settings. Panels puts lists on light panels and is the default, One Sheet is like paper with lines only. Both work on every page, with every colour theme, in light and dark.
+- **Receipts:** When items and receipt total do not match, you see both sums and the difference. Correct the prices, take the total only, or apply the rest as an adjustment.
+
+### Improved
+
+- **All pages:** Numbers are part of a sentence instead of tiles, filters are words with a small arrow, and every page has one filled button. Rows show one thing to do, everything else is in the three dots.
+- **Start page:** The greeting is a calm band with your home, and the day below it starts higher up.
+- **Windows:** Receipts and prices, recipe import, the weekly menu, stocktaking, device costs and the tutorials look like the pages: lines between the parts and the same buttons.
+- **Shopping List:** The name of the list, what is open and what is in the cart stand together at the top. Every item has the usual three dots.
+- **Setup:** Shorter questions with clear answers. If a name appears twice, the assistant asks what to call that person. A pause and a lost connection keep your answers, and saving carries on where it stopped.
+- **First steps:** One step at a time, and it takes you to exactly the button or field it is about. Everything else waits behind More to Explore.
+- **Maintenance:** After ticking off you see when it is due next.
+- **Recipes:** Managing cookbooks and editing several recipes are two separate areas now.
+- **Integrations:** The page starts with your connections right away.
+
+### Fixed
+
+- **Medicines and Health Values:** A reminder counts as sent only when a phone was connected. Otherwise Alltagshub tries again and the page says that it was not sent.
+- **Reminders:** Reminders come once and at the right hour when the clocks change.
+- **Vehicles:** A service that is due soon no longer appears as due today. You see the day or the distance it waits for, and the reminder comes when one of them is reached.
+- **Setup:** Trying to save again after a lost connection creates nothing twice.
+- **Shopping List:** Without internet, a change now says that it is saved on this device and still waiting to sync.
+- **Notifications:** Only a date that has passed is red.
+- **Booking:** Day names fit on small phones.
+
+### Under the hood
+
+- New design layer with both page styles, documented in the design rules, and browser tests for both on every page.
+- Tests for reminders without a phone, clock changes, repeated setup requests, car services and the targets of all first steps.
+- Screen readers no longer read the tick in filter menus as part of the name.
+
 ## 0.92.0-beta.9
 
 Trip windows and buttons now fit the iPhone, and every leg of the trip has the same buttons for your map app.

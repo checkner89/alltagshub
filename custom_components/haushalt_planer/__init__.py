@@ -247,7 +247,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.0-beta.9')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.0-beta.10')
     hass.http.register_view(FrontendFilesView(files)); hass.data[DOMAIN+'_frontend']=files
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -821,10 +821,18 @@ async def async_setup_entry(hass,entry):
             updated=deepcopy(rt['care']); jobs=care.notices(updated,dt_util.now(),care_services(hass,rt['data']))
             if updated!=rt['care']: await rt['care_store'].async_save(updated); rt['care']=updated
             names=people_names(rt['data']); languages=person_languages(hass,rt['data'])
+        handed,failed=set(),[]
         for job in jobs:
             lang=languages.get(job['to'],'en'); title,text=care.message(job,lang,names,tx)
             extra={'tag':'alltagshub-medicine-'+job['token'],'actions':[{'action':care.MED_ACTION+job['token'],'title':tx(lang,'Genommen','Taken')}]} if job['token'] else {}
-            await care_push(hass,job['service'],title,text,extra)
+            if await care_push(hass,job['service'],title,text,extra): handed.add((job['medicine'],job['slot'],job['type']))
+            else: failed.append(job)
+        # One phone that took it is enough. When none did, the dose must not look as if somebody had been told.
+        failed=[x for x in failed if (x['medicine'],x['slot'],x['type']) not in handed]
+        if failed:
+            async with rt['lock']:
+                if hass.data.get(DOMAIN) is not rt: return
+                updated=deepcopy(rt['care']); care.refused(updated,failed); await rt['care_store'].async_save(updated); rt['care']=updated
     async def dispatch_personal(now):
         """Messages from the cycle diaries and the personal to-do lists."""
         async with rt['lock']:
@@ -1149,8 +1157,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.0-beta.9',require_admin=False)
-    start_url=URL+'/start.js?v=0.92.0-beta.9'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.0-beta.10',require_admin=False)
+    start_url=URL+'/start.js?v=0.92.0-beta.10'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1403,6 +1411,9 @@ async def ws_lock(hass,connection,msg):
         rt['read_cache'].invalidate_user(connection.user.id)
         connection.send_result(msg['id'],{})
 
+# The setup assistant sends these with a number of their own. Sent again after a lost answer, they count once.
+SETUP_ACTIONS=('configure','vehicle_add','pet_add','timetable_add','maintenance_add','booking_place_save')
+
 @websocket_api.websocket_command({'type':'haushalt_planer/change',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_change(hass,connection,msg):
@@ -1440,7 +1451,7 @@ async def ws_change(hass,connection,msg):
         previous=rt['data']
         try: payload=policy.guest_shopping_payload(previous,profile,payload)
         except PermissionError: connection.send_error(msg['id'],'unauthorized','List not shared'); return
-        today=dt_util.now().date(); rid=payload.get('request_id') if action in ('shopping_add','shopping_toggle','toggle') else None
+        today=dt_util.now().date(); rid=payload.get('request_id') if action in ('shopping_add','shopping_toggle','toggle')+SETUP_ACTIONS else None
         try:
             if platform.receipt(previous,connection.user.id,rid,payload):
                 if brief: connection.send_result(msg['id'],{'revision':previous['revision']}); return
@@ -3261,7 +3272,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.92.0-beta.9')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.92.0-beta.10')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3282,7 +3293,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.92.0-beta.9','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.92.0-beta.10','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3328,7 +3339,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.92.0-beta.9 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.92.0-beta.10 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()

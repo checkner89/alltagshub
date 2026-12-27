@@ -63,6 +63,11 @@ class Plan(unittest.TestCase):
         self.assertEqual(run('06:59'),[]); self.assertEqual(run('07:00'),[('step','a')]); self.assertEqual(run('07:01'),[]); self.assertEqual(run('07:15'),[('step','a')]); self.assertEqual(run('07:40'),[]); self.assertEqual(run('08:00'),[('missed','m')]); self.assertEqual(run('08:30'),[]); add(row,now=at('19:00'),s=120,d=75); self.assertEqual(run('19:00'),[]); self.assertEqual(run('15:00'),[])
         # A new time is not owed for the hours before it was planned.
         _,late=diary(steps=self.steps); self.assertEqual([x['time'] for x in v.slots(late,NOW.date())],['12:30','19:00'])
+    def test_nothing_counts_as_sent_without_a_phone(self):
+        store,row=diary(steps=self.steps,now=NOW-timedelta(days=1)); at=lambda clock: datetime.fromisoformat(NOW.strftime('%Y-%m-%dT')+clock); run=lambda clock,phones:[(x['what'],x['to']) for x in v.notices(store,at(clock),phones)]
+        shown=lambda clock:[bool(x.get('untold')) for x in v.view(row,at(clock),'u','a',NAMES)['today']]
+        self.assertEqual(run('07:00',{}),[]); self.assertEqual(row['sent'],{}); self.assertEqual(shown('07:30'),[True,False,False]); self.assertEqual(run('07:40',{'a':'x'}),[('step','a')]); self.assertEqual(run('07:41',{'a':'x'}),[]); self.assertEqual(shown('07:41'),[False]*3)
+        self.assertEqual(run('08:00',{'a':'x'}),[('step','a')]); self.assertEqual(run('08:10',{'a':'x','m':'y'}),[('missed','m')]); self.assertEqual(run('08:11',{'a':'x','m':'y'}),[])
     def test_wrong_plans(self):
         for bad in ({'kind':'x'},{'times':[]},{'times':['25:00']},{'weekdays':[7]},{'until':'x'},{'again':7},{'kind':'insulin','text':''},{'dose':4}):
             with self.subTest(bad): self.assertRaises(ValueError,v.clean_step,{'kind':'bp','times':['07:00'],**bad})

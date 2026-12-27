@@ -8958,3 +8958,65 @@ This person is still part of an expense.	Cette personne fait encore partie d’u
 Collect	Retrait	Ophalen
 Bring back	Retour	Terugbrengen
 Outbound	Aller	Heenweg
+Page Style	Style de page	Paginastijl
+Panels	Panneaux	Vlakken
+Lists lie on light panels	Les listes sont posées sur des panneaux clairs	Lijsten liggen op lichte vlakken
+One Sheet	Une feuille	Eén vel
+Like paper, with lines only	Comme du papier, avec seulement des lignes	Als papier, alleen met lijnen
+Reminder not delivered	Rappel non remis	Herinnering niet afgeleverd
+Reminder not sent · no phone connected	Rappel non envoyé · aucun téléphone connecté	Herinnering niet verstuurd · geen telefoon verbonden
+Enter the end of the contract and the distance	Indiquer la fin du contrat et le kilométrage	Einde van het contract en kilometers invullen
+The reminder to return the car still needs the end of the contract.	Il manque encore la fin du contrat pour te rappeler la restitution.	Voor de herinnering aan het inleveren ontbreekt nog het einde van het contract.
+Set the time and choose a phone for the reminders.	Fixe l’heure et choisis un téléphone pour les rappels.	Stel de tijd in en kies een telefoon voor de herinneringen.
+Continue with step	Continuer avec l’étape	Verder met stap
+More to Explore	À découvrir aussi	Meer mogelijkheden
+Difference to the receipt total:	Écart avec le total du ticket :	Verschil met het bontotaal:
+Correct the Prices	Corriger les prix	Prijzen corrigeren
+Total Only	Total seulement	Alleen het totaal
+Receipt	Ticket	Bon
+Difference	Écart	Verschil
+The items do not match the receipt total yet. Correct the prices or take the total only.	Les articles ne correspondent pas encore au total du ticket. Corrige les prix ou reprends seulement le total.	De artikelen kloppen nog niet met het bontotaal. Corrigeer de prijzen of neem alleen het totaal over.
+Manage Cookbooks	Gérer les livres de cuisine	Kookboeken beheren
+Edit Several Recipes	Modifier plusieurs recettes	Meerdere recepten bewerken
+All done today	Tout est fait aujourd’hui	Vandaag alles gedaan
+Nothing is open today.	Rien à faire aujourd’hui.	Vandaag staat er niets open.
+All Dates	Toutes les dates	Alle datums
+Any Length	Toute durée	Elke duur
+Scan	Scanner	Scannen
+Saved on this device · waiting to sync	Enregistré sur cet appareil · synchronisation en attente	Opgeslagen op dit apparaat · wacht op synchronisatie
+Tasks just for me	Tâches rien que pour moi	Taken alleen voor mij
+A packing list from the destination and what you plan	Une liste de bagages selon la destination et tes activités	Een paklijst op basis van bestemming en plannen
+A shared shopping list	Une liste de courses commune	Een gezamenlijke boodschappenlijst
+Income and expenses	Recettes et dépenses	Inkomsten en uitgaven
+Pause the Setup	Mettre la configuration en pause	Installatie pauzeren
+Go to the Summary	Aller au récapitulatif	Naar het overzicht
+Setup Not Finished Yet	Configuration pas encore terminée	Installatie nog niet klaar
+The connection was lost. Your answers are still on this device.	La connexion a été coupée. Tes réponses sont encore sur cet appareil.	De verbinding viel weg. Je antwoorden staan nog op dit apparaat.
+Set Up Your Own Household	Configurer ton propre foyer	Je eigen huishouden instellen
+It starts with the question "How do you live?".	On commence par la question « Comment vis-tu ? ».	Het begint met de vraag "Hoe woon je?".
+Save Now	Enregistrer maintenant	Nu opslaan
+Choose your name or type it in.	Choisis ton nom ou saisis-le.	Kies je naam of vul hem in.
+Mark the children and say whether they help.	Indique les enfants et s’ils participent.	Kies de kinderen en geef aan of ze meehelpen.
+This name is already there. Try a nickname, for example.	Ce nom existe déjà. Essaie un surnom, par exemple.	Deze naam bestaat al. Probeer bijvoorbeeld een bijnaam.
+Twelve people are possible. Deselect somebody first.	Douze personnes sont possibles. Désélectionne d’abord quelqu’un.	Twaalf personen zijn mogelijk. Haal eerst iemand weg.
+This name is there twice. What should we call this person?	Ce nom existe deux fois. Comment appeler cette personne ?	Deze naam komt twee keer voor. Hoe noemen we deze persoon?
+Helps · up to 60 min a week	Participe · jusqu’à 60 min par semaine	Helpt mee · tot 60 min per week
+Your Name	Ton nom	Je naam
+A name does not create a Home Assistant account.	Un nom ne crée pas de compte Home Assistant.	Een naam maakt geen Home Assistant-account aan.
+Points and Rewards	Points et récompenses	Punten en beloningen
+For finished tasks, a film night for example	Pour les tâches terminées, une soirée film par exemple	Voor afgeronde taken, bijvoorbeeld een filmavond
+Several answers possible	Plusieurs réponses possibles	Meerdere antwoorden mogelijk
+Several answers possible · suggestions are already selected	Plusieurs réponses possibles · des suggestions sont déjà cochées	Meerdere antwoorden mogelijk · suggesties zijn al gekozen
+The reminder to return it still needs the end of the contract. You add it to the car afterwards.	Il manque la fin du contrat pour le rappel de restitution. Tu l’ajoutes ensuite à la voiture.	Voor de herinnering ontbreekt nog het einde van het contract. Dat vul je daarna bij de auto in.
+You add the term and the rate to the car afterwards.	Tu ajoutes ensuite la durée et la mensualité à la voiture.	Looptijd en termijnbedrag vul je daarna bij de auto in.
+Which maintenance would you like to plan?	Quel entretien veux-tu planifier ?	Welk onderhoud wil je plannen?
+No calendar is available in Home Assistant.	Aucun calendrier n’est disponible dans Home Assistant.	Er is geen agenda beschikbaar in Home Assistant.
+Connect a Calendar	Connecter un calendrier	Een agenda verbinden
+In Home Assistant open Settings, Devices & services and add Google Calendar, CalDAV for iCloud or the local calendar, for example. Then choose it in Alltagshub under Calendar.	Dans Home Assistant, ouvre Paramètres, Appareils et services et ajoute par exemple Google Agenda, CalDAV pour iCloud ou le calendrier local. Choisis-le ensuite dans Alltagshub sous Calendrier.	Open in Home Assistant Instellingen, Apparaten & diensten en voeg bijvoorbeeld Google Agenda, CalDAV voor iCloud of de lokale agenda toe. Kies hem daarna in Alltagshub onder Agenda.
+Continue without a Calendar	Continuer sans calendrier	Verder zonder agenda
+You can change the tasks before you save.	Tu peux modifier les tâches avant d’enregistrer.	Je kunt de taken aanpassen voordat je opslaat.
+Not added:	Non ajouté :	Niet toegevoegd:
+Something was changed in the meantime. Please save again.	Quelque chose a changé entre-temps. Enregistre encore une fois.	Er is intussen iets gewijzigd. Sla nog een keer op.
+Almost There	Presque terminé	Bijna klaar
+A part is not confirmed yet. Your answers are still here, and nothing is added twice.	Une partie n’est pas encore confirmée. Tes réponses sont toujours là et rien n’est ajouté deux fois.	Een deel is nog niet bevestigd. Je antwoorden zijn er nog en niets wordt dubbel toegevoegd.
+Work Out the Departure from Traffic	Calculer le départ selon le trafic	Vertrek berekenen op basis van verkeer

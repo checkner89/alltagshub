@@ -1,10 +1,10 @@
-import {formatMoney} from './money.js?v=0.92.0-beta.9';
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.92.0-beta.9';
-import {firstStepsActive,helloKnown,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.92.0-beta.9';
-import {tourText} from './guided-tour-copy.js?v=0.92.0-beta.9';
+import {formatMoney} from './money.js?v=0.92.0-beta.10';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.92.0-beta.10';
+import {firstStepsActive,helloKnown,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.92.0-beta.10';
+import {tourText} from './guided-tour-copy.js?v=0.92.0-beta.10';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
-const TOUR_RELEASE='0.92.0-beta.9';
+const TOUR_RELEASE='0.92.0-beta.10';
 const steps={
  dashboardDay:['dashboard','.workspace-greeting,.dashboard-hero,.experience-today-tasks,.pageintro','Dein Tag','Your Day','Hier siehst du, was heute fällig ist. Spätere Aufgaben findest du unter Aufgaben.','See what is due today. Find later tasks in Tasks.',''],
  dashboardOpen:['dashboard','.experience-today-tasks,.studio-card,.dashboard-card','Direkt öffnen','Open Directly','Über die Karte öffnest du die passende Liste.','Open the relevant list from its card.',''],
@@ -164,7 +164,7 @@ function draw(p,r){
   const topics=names.filter(([key])=>!['core','child','taskContext','calendarContext'].includes(key));
   if(topics.length)groups.append(el(p,'h3',t('Einzelne Themen','Single Topics')));for(const [key,title] of topics)groups.append(entry(t(...title),steps(key),()=>enter(p,r,key)));
   if(!child(p)){groups.append(el(p,'h3',t('Hilfe','Help')));const faq=entry(t('FAQ durchsuchen','Search FAQ'),'',()=>{r.faq=true;r.faqQuery='';r.faqGroup='';draw(p,r)});faq.dataset.ahFaqOpen='';groups.append(faq);
-   if(p.hass?.user?.is_admin&&p.data.preferences?.guide_done){const first=entry(t('Erste Schritte anzeigen','Show First Steps'),'',()=>{startFirstSteps(p);finish(p,r);const nav=[...p.shadowRoot.querySelectorAll('nav.group-nav button[data-action]')].find(b=>b.dataset.action==='dashboard'&&!b.disabled);if(p.tab!=='dashboard')nav?.click();p.shadowRoot.querySelector('.first-steps')?.scrollIntoView({block:'center',behavior:'instant'})});first.dataset.ahFirstSteps='';groups.append(first)}}
+   if(p.hass?.user?.is_admin&&p.data.preferences?.guide_done){const first=entry(t('Erste Schritte anzeigen','Show First Steps'),'',()=>{startFirstSteps(p,{all:true});finish(p,r);const nav=[...p.shadowRoot.querySelectorAll('nav.group-nav button[data-action]')].find(b=>b.dataset.action==='dashboard'&&!b.disabled);if(p.tab!=='dashboard')nav?.click();p.shadowRoot.querySelector('.first-steps')?.scrollIntoView({block:'center',behavior:'instant'})});first.dataset.ahFirstSteps='';groups.append(first)}}
   card.append(groups);
  }else if(p.busy){heading.textContent=t('Bereich wird geladen …','Loading area …');card.append(heading,el(p,'p',t('Der Rundgang geht gleich weiter.','The tour will continue.')));
  }else if(r.done){

@@ -1,7 +1,9 @@
 // Local UI for shared inventory and notification centre, using the existing authorized change endpoint.
-import {renderServerConnections} from './home-server-ui.js?v=0.92.0-beta.9';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.9';
-import {contractView} from './vehicle-contract.js?v=0.92.0-beta.9';
+import {renderServerConnections} from './home-server-ui.js?v=0.92.0-beta.10';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.10';
+import {displayDate} from './design-system.js?v=0.92.0-beta.10';
+import {distance,distanceUnit} from './units.js?v=0.92.0-beta.10';
+import {contractView} from './vehicle-contract.js?v=0.92.0-beta.10';
 const state=new WeakMap();
 const categories={appliance:['Haushaltsgerät','Appliance'],electronics:['Elektronik','Electronics'],furniture:['Möbel','Furniture'],tools:['Werkzeug','Tools'],vehicle:['Fahrzeug','Vehicle'],pet:['Haustier','Pet'],other:['Sonstiges','Other']};
 const templates={filter:['Filter wechseln','Replace filter'],descale:['Entkalken','Descale'],annual:['Jahreswartung','Annual maintenance'],battery:['Batterie prüfen','Check battery']};
@@ -16,6 +18,8 @@ function button(p,txt,fn,cls=''){const b=el(p,'button',txt);b.type='button';b.cl
 function localStamp(now,zone){try{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));return {date:parts.year+'-'+parts.month+'-'+parts.day,time:parts.hour+':'+parts.minute}}catch{return {date:now.toISOString().slice(0,10),time:now.toISOString().slice(11,16)}}}
 function addDays(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 export function lowStockParts(item){return (item.parts||[]).filter(x=>Number.isInteger(x.quantity)&&Number.isInteger(x.minimum)&&x.quantity<x.minimum)}
+/** What a service of the car waits for: its day, the distance, or whichever comes first. */
+export const soonText=(t,soon)=>[t('Bald','Soon'),[soon.date&&displayDate(soon.date),soon.km!=null&&t('in ','in ')+Math.round(distance(soon.km)).toLocaleString(t('de-DE','en-GB'))+' '+distanceUnit()].filter(Boolean).join(t(' oder ',' or '))].filter(Boolean).join(' · ');
 export const effectiveReminderDate=row=>[row.date,row.snooze_date||''].sort().at(-1);
 export function notificationItems(data,now=new Date(),zone='UTC'){
  if(data?.access?.restricted)return [];
@@ -26,10 +30,16 @@ export function notificationItems(data,now=new Date(),zone='UTC'){
  if(prefs.pantry_enabled!==false)for(const x of data.pantry||[])if(x.expiry&&Number(x.quantity)>0)add('pantry',x.id,x.name,x.expiry);
  if(prefs.maintenance_enabled!==false)for(const x of data.inventory||[])if(x.warranty_until)add('warranty',x.id,x.name,x.warranty_until);
  for(const x of data.household_reminders||[])if(!x.done)add('reminder',x.id,x.title,effectiveReminderDate(x),x.time||'',x);
- if(prefs.vehicles_enabled===true)for(const v of data.vehicles||[])for(const x of v.services||[]){const date=x.state!=='ok'&&(!x.next_date||x.next_date>stamp.date)?stamp.date:x.next_date;add('vehicle',x.id,v.name+': '+x.title,date)}
+ if(prefs.vehicles_enabled===true)for(const v of data.vehicles||[])for(const x of v.services||[]){
+  // Soon is not today. It counts as due once its day has come or the distance is reached, and says until then what it waits for.
+  const past=x.next_date&&x.next_date<=stamp.date,reached=x.km_left!=null&&x.km_left<=0;
+  if(x.state==='overdue'||past||reached)add('vehicle',x.id,v.name+': '+x.title,past?x.next_date:stamp.date);
+  else if(x.state==='soon')rows.push({kind:'vehicle',key:x.id,title:v.name+': '+x.title,date:x.next_date||'',time:'',manual:null,due:false,soon:{date:x.next_date||'',km:x.km_left??null}});
+  else add('vehicle',x.id,v.name+': '+x.title,x.next_date);
+ }
  // The end of a lease or loan, from the chosen number of days before until somebody has seen it.
- if(prefs.vehicles_enabled===true)for(const v of data.vehicles||[]){const view=contractView(v,stamp.date);if(view?.remind&&!view.noted&&v.name)rows.push({kind:'contract',key:v.id,title:v.name,date:v.contract.end,time:'',manual:null,due:true})}
- return rows.sort((a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00'))||a.title.localeCompare(b.title));
+ if(prefs.vehicles_enabled===true)for(const v of data.vehicles||[]){const view=contractView(v,stamp.date);if(view?.remind&&!view.noted&&v.name)rows.push({kind:'contract',key:v.id,title:v.name,date:v.contract.end,time:'',manual:null,due:true,lease:view.kind==='lease'})}
+ return rows.sort((a,b)=>((a.date||until)+(a.time||'00:00')).localeCompare((b.date||until)+(b.time||'00:00'))||a.title.localeCompare(b.title));
 }
 export function currentReminder(data,popup,now=new Date(),zone='UTC'){if(!popup)return null;const stamp=localStamp(now,zone),row=(data.household_reminders||[]).find(x=>x.id===popup.key&&x.version===popup.manual?.version&&!x.done);const date=row&&effectiveReminderDate(row);return row&&(date<stamp.date||date===stamp.date&&(!row.time||row.time<=stamp.time))?row:null}
 function notifications(p,r,now=new Date()){const zone=p.hass?.config?.time_zone||'UTC',minute=Math.floor(now.getTime()/60000),cached=r.notificationCache;if(cached&&cached.data===p.data&&cached.minute===minute&&cached.zone===zone)return cached.rows;const rows=notificationItems(p.data,now,zone);r.notificationCache={data:p.data,minute,zone,rows};return rows}
@@ -138,7 +148,6 @@ function renderNotifications(p,r,t,view){
  const items=notifications(p,r),intro=el(p,'div');intro.className='pageintro';const title=el(p,'div'),eyebrow=el(p,'div','ALLTAGSHUB');eyebrow.className='eyebrow';title.append(eyebrow,el(p,'h2',t('Benachrichtigungen','Notifications')),el(p,'p',''));intro.append(title);
  if(canWrite(p,'reminder_add'))intro.append(button(p,t('+ Erinnerung','+ Reminder'),()=>openDraft(p,r,'reminder',blankReminder(p.data.today)),'active'));view.append(intro);
  if(r.draft?.kind==='reminder'){view.append(reminderEditor(p,r,t));return}
- renderSharedTimers(p,r,t,view);
  const settings=el(p,'section'),details=el(p,'details'),toggle=el(p,'input');details.append(el(p,'summary',t('Benachrichtigungseinstellungen','Notification Settings')));toggle.type='checkbox';toggle.checked=r.popups;toggle.dataset.reminderPopups='true';toggle.addEventListener('change',()=>{r.popups=toggle.checked;try{localStorage.setItem('alltagshub:reminder-popups:v1:'+r.user,String(r.popups))}catch{}if(!r.popups){r.popup=null;p.render()}});
  const l=el(p,'label');l.append(toggle,el(p,'span',' '+t('Tablet-Hinweise auf diesem Gerät','Tablet Hints on This Device')));details.append(l,el(p,'small',''));settings.append(details);settings.className='org-notification-settings';
  const labels={task:[t('Aufgabe','Task'),'week'],maintenance:[t('Wartung','Maintenance'),'maintenance'],pantry:[t('Vorrat','Pantry'),'pantry'],warranty:[t('Garantie','Warranty'),'inventory'],reminder:[t('Erinnerung','Reminder'),null],vehicle:[t('Fahrzeug','Vehicle'),'vehicles'],contract:[t('Vertrag endet','Contract ends'),'vehicles']};
@@ -148,11 +157,11 @@ function renderNotifications(p,r,t,view){
  const filtered=filterNotificationItems(items,r.kind);
  for(const [due,heading] of [[true,t('Jetzt fällig','Due Now')],[false,t('Kommende 30 Tage','Upcoming 30 Days')]]){
  const s=el(p,'section');s.append(el(p,'h2',heading));const list=filtered.filter(x=>x.due===due),pageKey=due?'due':'upcoming';if(!list.length)s.append(el(p,'p',t('Keine Einträge.','No items.')));
- for(const x of list.slice(0,r.page[pageKey])){const line=el(p,'div');line.className='org-reminder-row';const body=el(p,'div');body.append(el(p,'strong',x.title),el(p,'small',labels[x.kind][0]+' · '+x.date+(x.time?' · '+x.time:'')));if(x.manual?.note)body.append(el(p,'small',x.manual.note));if(x.due)body.classList.add('org-due');line.append(body);const a=el(p,'div');a.className='org-actions';
+ for(const x of list.slice(0,r.page[pageKey])){const line=el(p,'div');line.className='org-reminder-row';const body=el(p,'div');body.append(el(p,'strong',x.title),el(p,'small',(x.lease?t('Rückgabe vorbereiten','Prepare the Return'):labels[x.kind][0])+' · '+(x.soon?soonText(t,x.soon):displayDate(x.date)+(x.time?' · '+x.time:''))));if(x.manual?.note)body.append(el(p,'small',x.manual.note));if(x.due)body.classList.add('org-due');if(x.due&&x.date&&x.date<p.data.today)body.dataset.late='';line.append(body);const a=el(p,'div');a.className='org-actions';
  if(x.manual){const m=x.manual,recurring=m.repeat&&m.repeat!=='none';if(recurring)body.append(el(p,'small',({daily:t('Täglich','Daily'),weekly:t('Wöchentlich','Weekly'),fortnightly:t('Alle zwei Wochen','Every two weeks')})[m.repeat]||''));if(m.snooze_date)body.append(el(p,'small',t('Verschoben bis ','Postponed until ')+m.snooze_date));if(canWrite(p,'reminder_done')&&(!recurring||x.due))a.append(button(p,recurring?t('Erledigt · weiterplanen','Done · Schedule Next'):t('Erledigt','Done'),()=>submit(p,r,{action:'reminder_done',id:m.id,version:m.version,done:true},t)));if(x.due&&canWrite(p,'reminder_snooze'))a.append(button(p,t('Auf morgen','Tomorrow'),()=>submit(p,r,{action:'reminder_snooze',id:m.id,version:m.version},t)));if(canWrite(p,'reminder_edit'))a.append(button(p,t('Bearbeiten','Edit'),()=>openDraft(p,r,'reminder',m)));if(canWrite(p,'reminder_delete'))a.append(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Erinnerung löschen?','Delete reminder?')))submit(p,r,{action:'reminder_delete',id:m.id,version:m.version,confirmation:'DELETE'},t)},'danger-button'))}
- else if(labels[x.kind][1]){a.append(button(p,t('Öffnen','Open'),()=>nav(p,labels[x.kind][1])));if(canWrite(p,'reminder_add'))a.append(button(p,t('Erinnerung planen','Plan Reminder'),()=>{if(!permitted(p)||p.busy||r.draft)return;openDraft(p,r,'reminder',{...blankReminder(p.data.today),title:String(labels[x.kind][0]+' · '+x.title).slice(0,120),date:x.date<p.data.today?p.data.today:x.date})}))}line.append(a);s.append(line)}
+ else if(labels[x.kind][1]){a.append(button(p,t('Öffnen','Open'),()=>nav(p,labels[x.kind][1])));if(canWrite(p,'reminder_add'))a.append(button(p,t('Erinnerung planen','Plan Reminder'),()=>{if(!permitted(p)||p.busy||r.draft)return;openDraft(p,r,'reminder',{...blankReminder(p.data.today),title:String(labels[x.kind][0]+' · '+x.title).slice(0,120),date:!x.date||x.date<p.data.today?p.data.today:x.date})}))}line.append(a);s.append(line)}
  if(list.length>r.page[pageKey])s.append(button(p,t('Weitere anzeigen','Show More')+' ('+r.page[pageKey]+'/'+list.length+')',()=>{r.page[pageKey]+=30;p.render()}));view.append(s)}
- view.append(settings);const complete=(p.data.household_reminders||[]).filter(x=>x.done);if(complete.length){const s=el(p,'section'),details=el(p,'details');details.append(el(p,'summary',t('Erledigte Erinnerungen','Completed Reminders')+' ('+complete.length+')'));for(const x of complete){const line=el(p,'div');line.className='org-reminder-row';line.append(el(p,'span',x.title+' · '+x.date));if(canWrite(p,'reminder_done'))line.append(button(p,t('Wieder öffnen','Reopen'),()=>submit(p,r,{action:'reminder_done',id:x.id,version:x.version,done:false},t)));if(canWrite(p,'reminder_delete'))line.append(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Erinnerung löschen?','Delete reminder?')))submit(p,r,{action:'reminder_delete',id:x.id,version:x.version,confirmation:'DELETE'},t)}));details.append(line)}s.append(details);view.append(s)}
+ renderSharedTimers(p,r,t,view);view.append(settings);const complete=(p.data.household_reminders||[]).filter(x=>x.done);if(complete.length){const s=el(p,'section'),details=el(p,'details');details.append(el(p,'summary',t('Erledigte Erinnerungen','Completed Reminders')+' ('+complete.length+')'));for(const x of complete){const line=el(p,'div');line.className='org-reminder-row';line.append(el(p,'span',x.title+' · '+x.date));if(canWrite(p,'reminder_done'))line.append(button(p,t('Wieder öffnen','Reopen'),()=>submit(p,r,{action:'reminder_done',id:x.id,version:x.version,done:false},t)));if(canWrite(p,'reminder_delete'))line.append(button(p,t('Löschen','Delete'),async()=>{if(await p.confirmDialog(t('Erinnerung löschen?','Delete reminder?')))submit(p,r,{action:'reminder_delete',id:x.id,version:x.version,confirmation:'DELETE'},t)}));details.append(line)}s.append(details);view.append(s)}
 }
 function checkPopup(p,r,t){
  if(!r.popups||!permitted(p)||p.ownerDocument.hidden||p.activeDialog||p.busy||p.hasActiveEditor()||p.tab==='settings'||!p.isConnected)return;

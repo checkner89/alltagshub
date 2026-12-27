@@ -13,3 +13,13 @@ test('notification filtering excludes disabled modules and restricted snapshots'
 
 import {lowStockParts} from '../custom_components/haushalt_planer/static/organization-ui.js';
 test('low stock uses strict minimum and ignores legacy items without parts',()=>{assert.deepEqual(lowStockParts({}),[]);assert.deepEqual(lowStockParts({parts:[{name:'a',quantity:0,minimum:1},{name:'b',quantity:2,minimum:2},{name:'c',quantity:4,minimum:3}]}).map(x=>x.name),['a'])});
+
+import {soonText} from '../custom_components/haushalt_planer/static/organization-ui.js';
+test('a car service counts as due only once its day has come or the distance is reached (beta.9 audit)',()=>{
+ const now=new Date('2027-01-02T10:00:00Z'),list=x=>notificationItems({preferences:{vehicles_enabled:true},vehicles:[{id:'v',name:'Car',services:[{id:'s',title:'Oil',...x}]}]},now,'Europe/Berlin').find(r=>r.kind==='vehicle');
+ const soon=list({state:'soon',next_date:'2027-01-14',km_left:7850});assert.equal(soon.due,false);
+ assert.match(soonText((de,en)=>en,soon.soon),/^Soon · .*14.* or in 7,850 km$/);
+ assert.equal(list({state:'soon',next_date:'2027-01-02',km_left:7850}).due,true);
+ assert.equal(list({state:'soon',next_date:'2027-03-01',km_left:0}).due,true);
+ assert.equal(list({state:'overdue',next_date:'2026-12-01',km_left:null}).due,true);
+});

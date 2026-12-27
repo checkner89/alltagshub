@@ -1,9 +1,9 @@
 // Trips and packing lists on the start page, the wall display and the child view. The page itself is in trips-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.9';
-import {displayDate} from './design-system.js?v=0.92.0-beta.9';
-import {flatOn,flatSend,label,money,own,personName} from './flat-cards.js?v=0.92.0-beta.9';
-import {nextLeg,routeLink} from './trip-map.js?v=0.92.0-beta.9';
-import {itemName} from './trips-words.js?v=0.92.0-beta.9';
+import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.10';
+import {displayDate} from './design-system.js?v=0.92.0-beta.10';
+import {flatOn,flatSend,label,money,own,personName} from './flat-cards.js?v=0.92.0-beta.10';
+import {nextLeg,routeLink} from './trip-map.js?v=0.92.0-beta.10';
+import {itemName} from './trips-words.js?v=0.92.0-beta.10';
 
 const DAY=864e5,day=x=>Date.parse(x+'T12:00:00Z');
 export const tripsOn=p=>flatOn(p,'trips');

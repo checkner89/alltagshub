@@ -1,12 +1,12 @@
 // Blood sugar, blood pressure and pulse: the data of the page, the hints and what the start page and children see.
 // The diaries have an endpoint of their own and never enter the household snapshot. The page itself is in vitals-ui.js.
 // Alltagshub is a diary. It compares a value with limits and says what is generally advised. It never works out a dose.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.9';
-import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.9';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.9';
-import {offlineNote,readDone,readDue,readLost,scopeOf} from './own-page.js?v=0.92.0-beta.9';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.9';
-import {label,now,own} from './flat-cards.js?v=0.92.0-beta.9';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.10';
+import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.10';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.10';
+import {offlineNote,readDone,readDue,readLost,scopeOf} from './own-page.js?v=0.92.0-beta.10';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.10';
+import {label,now,own} from './flat-cards.js?v=0.92.0-beta.10';
 
 const stores=new WeakMap(),TTL=45000,MMOL=18.016;
 const child=p=>p.data?.access?.role==='child';
@@ -83,7 +83,7 @@ export function hintBox(p,t,d,{kind,x,level},measure=null){
 // ---- the plan of today -------------------------------------------------------------------------------------------------------
 export function planRow(p,t,d,x,{who=false}={}){
  const n=el(p,'div',null,'care-row vital-step'+(x.done?' is-done':'')),time=el(p,'time',x.time,'care-time'),copy=el(p,'div',null,'care-copy'),name=stepName(t,x),late=!x.done&&x.slot.slice(0,16)<=now(p),measured=['glucose','bp'].includes(x.kind);time.dateTime=x.slot.slice(0,16);
- const title=el(p,'strong',name);if(!measured&&x.text)own(title);copy.append(title);if(measured&&x.text)copy.append(own(el(p,'small',x.text)));if(who)copy.append(own(el(p,'small',d.person_name)));if(x.done)copy.append(el(p,'small',t('Erledigt ','Done ')+x.done.slice(11)+(x.by?' · '+x.by:'')));else if(late)copy.append(el(p,'small',t('Noch offen','Still open'),'care-late'));n.append(time,copy);
+ const title=el(p,'strong',name);if(!measured&&x.text)own(title);copy.append(title);if(measured&&x.text)copy.append(own(el(p,'small',x.text)));if(who)copy.append(own(el(p,'small',d.person_name)));if(x.done)copy.append(el(p,'small',t('Erledigt ','Done ')+x.done.slice(11)+(x.by?' · '+x.by:'')));else if(late)copy.append(el(p,'small',t('Noch offen','Still open'),'care-late'));if(x.untold&&!x.done&&!child(p))copy.append(el(p,'small',t('Erinnerung nicht gesendet · Kein Handy verbunden','Reminder not sent · no phone connected'),'care-late'));n.append(time,copy);
  const b=x.done?measured?null:button(p,t('Rückgängig','Undo'),()=>sendVitals(p,{action:'step_undo',id:d.id,slot:x.slot})):button(p,t('Erledigt','Done'),()=>sendVitals(p,{action:'step_done',id:d.id,slot:x.slot},t('Eingetragen.','Recorded.')));if(b&&!(child(p)&&x.done)){label(b,(x.done?t('Rückgängig','Undo'):t('Erledigt','Done'))+': '+name+', '+x.time);b.dataset.vitalStep=x.slot;n.append(b)}return n;
 }
 

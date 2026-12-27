@@ -258,6 +258,13 @@ export const RULES_CSS = String.raw`
 :host main .ai-controls{display:flex;flex-wrap:wrap;gap:8px}
 :host main .ai-controls>button{flex:1 1 auto;min-width:0;white-space:nowrap}
 :host main .catalog-row .actual-button{white-space:nowrap;flex:none}
+:host :is(main,dialog) .appearance-surfaces:not(#x){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:8px 0 14px}
+:host :is(main,dialog) .appearance-surfaces>button:not(#x){display:flex;align-items:center;gap:12px;min-width:0;min-height:76px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:none;box-shadow:none;color:var(--ink);text-align:start}
+:host :is(main,dialog) .appearance-surfaces>button[aria-pressed="true"]:not(#x){border-color:var(--accent);background:var(--accent-soft)}
+:host :is(main,dialog) .appearance-surfaces svg{flex:none;width:64px;height:52px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+:host :is(main,dialog) .appearance-surfaces span{display:grid;gap:2px;min-width:0}
+:host :is(main,dialog) .appearance-surfaces strong{font-size:15px;font-weight:650}
+:host :is(main,dialog) .appearance-surfaces small{font-size:13px;line-height:1.35;color:var(--muted);white-space:normal}
 :host main .appearance-decor:not(#x){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 :host main .appearance-decor>button:not(#x){min-width:0;width:100%;white-space:nowrap;padding-inline:4px;font-size:var(--fs-label,13px);overflow:hidden;text-overflow:ellipsis}
 /* Support Alltagshub: star invitation first, further options below. */
@@ -1453,7 +1460,9 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-receipt-gap:not([hidden]){display:grid;gap:8px;margin:0 0 12px;padding:14px;border:1px solid var(--danger);border-radius:16px}
 .hp-dialog .hp-receipt-gap>*{margin:0}
 .hp-dialog .hp-receipt-gap>strong{font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
-.hp-dialog .hp-receipt-gap>button{justify-self:start}
+.hp-dialog .hp-receipt-gap>button{justify-self:start;border-color:transparent;background:none;color:var(--muted)}
+.hp-dialog .hp-receipt-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+.hp-dialog .hp-receipt-choices>button{margin:0;width:100%}
 .hp-dialog .hp-receipt-items{border:1px solid var(--line);border-radius:16px}
 .hp-dialog .hp-receipt-items:empty{display:none}
 .hp-dialog .hp-receipt-items>article{display:block;border:0;border-radius:0;padding:0}
@@ -1517,7 +1526,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0-beta.9 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0-beta.10 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1717,7 +1726,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0-beta.9: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0-beta.10: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2491,7 +2500,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0-beta.9: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0-beta.10: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2737,7 +2746,7 @@ export const FLAT_CSS=String.raw`
 :host main .flat-days>button[aria-pressed=true]:not(#x#y){background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 :host main .flat-days small{font-size:12px;font-weight:500;color:var(--muted)}
 :host main .flat-days [aria-pressed=true] small{color:inherit}
-@media(max-width:360px){:host main .flat-days{grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px;gap:2px}:host main .flat-days small{font-size:11px;letter-spacing:-.02em;max-width:100%;overflow:hidden}}
+@media(max-width:360px){:host main .flat-days{grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px;gap:0}:host main .flat-days small{font-size:11px;letter-spacing:-.02em;max-width:100%;overflow:hidden}}
 :host main .flat-days strong{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 :host main .flat-days .has-dot::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 :host main .flat-place{display:flex;align-items:center;gap:12px;min-width:0}
@@ -3119,7 +3128,7 @@ export const FLAT_CSS=String.raw`
 :host .wall .wall-note>p:not(#x#y){margin:4px 0 0;font-size:calc(17px*var(--wall-text-scale,1));line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
 :host .wall[data-wall-eink=true] .poll-bar{background:#ddd}
 :host .wall[data-wall-eink=true] .flat-state{border:1px solid #000;background:#fff;color:#000}
-@media(max-width:620px){:host main .flat-quickly>span{flex:1 0 100%}:host main .flat-quickly>button:not(#x#y){padding-inline:12px}:host main .flat-grid{gap:8px}:host main .flat-owe>.care-actions{flex:1 0 100%;justify-content:space-between}:host main .flat-days{gap:2px;grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px}:host main .flat-days small{font-size:11px}}
+@media(max-width:620px){:host main .flat-quickly>span{flex:1 0 100%}:host main .flat-quickly>button:not(#x#y){padding-inline:12px}:host main .flat-grid{gap:8px}:host main .flat-owe>.care-actions{flex:1 0 100%;justify-content:space-between}:host main .flat-days{gap:2px;grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px}:host main .flat-days small{font-size:11px}}@media(max-width:360px){:host main .flat-days:not(#x){gap:0;grid-template-columns:28px repeat(7,minmax(0,1fr)) 28px}:host main .flat-days>.flat-day:not(#a#b#c#d#e#f#g)>:first-child:not(#h){font-size:11px;letter-spacing:-.05em;max-width:none}}
 `;
 // These two parts are also used in the child view, which does not load the rest.
 export const CARE_CSS=String.raw`
@@ -3443,7 +3452,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0-beta.9 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0-beta.10 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

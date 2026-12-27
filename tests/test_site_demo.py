@@ -12,7 +12,7 @@ from datetime import date,timedelta
 sys.path[:0]=[sys.argv[1],sys.argv[2]]
 import demo
 async def main():
-    visit=demo.Demo(); states=json.loads(await visit.open(open(sys.argv[3],encoding='utf-8').read(),'de',date.today().isoformat(),60))
+    visit=demo.Demo(); states=json.loads(await visit.open(open(sys.argv[3],encoding='utf-8').read(),'de',date.today().isoformat(),0))
     async def ask(kind,payload=None,user='alex'): return json.loads(await visit.ask(json.dumps({'user':user,'message':{'type':'haushalt_planer/'+kind,**({'payload':payload} if payload else {})}})))
     first=(await ask('get'))['result']; row=next(x for x in first['rows'] if not x['done'] and x['date']==date.today().isoformat())
     done=(await ask('change',{'action':'toggle','id':row['id'],'done':True})); again=(await ask('get'))['result']
