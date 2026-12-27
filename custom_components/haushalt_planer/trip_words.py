@@ -3,7 +3,7 @@ The other languages are in trip_texts.py, written by tools/build-i18n.py."""
 from .trip_texts import TEXTS
 WORDS={
     'id_card':('Personalausweis','ID card'),'health_card':('Krankenkassenkarte','Health insurance card'),'passport':('Reisepass','Passport'),'tickets':('Tickets','Tickets'),
-    'booking':('Buchungsbestätigung','Booking confirmation'),'cash':('Bargeld und Karten','Cash and cards'),'car_papers':('Führerschein und Fahrzeugschein','Driving licence and car papers'),'pet_passport':('Heimtierausweis','Pet passport'),'child_papers':('Ausweise der Kinder','ID for the children'),
+    'booking':('Buchungsbestätigung','Booking confirmation'),'cash':('Bargeld und Karten','Cash and cards'),'car_papers':('Führerschein und Fahrzeugschein','Driving licence and car papers'),'driving_licence':('Führerschein','Driving licence'),'credit_card':('Kreditkarte für die Kaution','Credit card for the deposit'),'pet_passport':('Heimtierausweis','Pet passport'),'child_papers':('Ausweise der Kinder','ID for the children'),
     'underwear':('Unterwäsche','Underwear'),'socks':('Socken','Socks'),'tops':('T-Shirts und Oberteile','T-shirts and tops'),'trousers':('Hosen','Trousers'),'sweater':('Pullover','Sweater'),
     'pyjamas':('Schlafanzug','Pyjamas'),'shoes':('Zweites Paar Schuhe','Second pair of shoes'),'shorts':('Kurze Hosen','Shorts'),'sun_hat':('Sonnenhut oder Kappe','Sun hat or cap'),'sunglasses':('Sonnenbrille','Sunglasses'),
     'swimwear':('Badesachen','Swimwear'),'rain_jacket':('Regenjacke','Rain jacket'),'warm_jacket':('Warme Jacke','Warm jacket'),'hat_gloves':('Mütze, Schal und Handschuhe','Hat, scarf and gloves'),'thermals':('Skiunterwäsche','Thermal underwear'),

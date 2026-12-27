@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0-beta.7 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0-beta.8 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -1098,11 +1098,19 @@ Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer
 
 ![Reise anlegen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-form.png)
 
+**So ist die Reiseseite aufgebaut:** Oben siehst du, wie weit ihr mit **Vorher**, **Packen** und **Abfahrt** seid. Darunter steht links der **Reiseverlauf** wie ein Fahrplan: zu Hause losfahren, jeder Halt mit Uhrzeit, der Weg dazwischen, wieder zu Hause. Rechts steht die Packliste, unter dem Verlauf folgen Zahlungen und Reisekasse. Auf dem Handy wechselst du mit **Packliste**, **Verlauf** und **Kosten**.
+
+![Reiseverlauf einer Rundreise neben der Packliste](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-course.png)
+
+**Zwischenstopps und Rundreisen:** Ihr fahrt einen Tag früher los und übernachtet unterwegs? Tippe auf **+ Zwischenstopp** und wähle **Auf dem Hinweg**, **Unterwegs** oder **Auf dem Rückweg**. Die Tage sind dann schon eingetragen, und die Reise wird von selbst länger. Jeder Halt hat eine eigene Adresse, Karte, Uhrzeiten, Kontakt und Route. Ein Halt ohne Übernachtung geht auch, Ankunft und Weiterfahrt sind dann am selben Tag. Verschiebst du die Reise, wandern die Zwischenstopps mit. Unter den drei Punkten des Verlaufs öffnest du die **Ganze Strecke in Google Maps**.
+
+**Mietwagen, Räder und mehr:** Trag ein, was ihr mietet, bei wem, wo und wann ihr es abholt und zurückgebt. Es steht dann an der passenden Stelle im Verlauf und im Kalender eurer Reisen. Am Abend davor erinnert euch Alltagshub. Führerschein, Kreditkarte für die Kaution oder Helm kommen auf die Packliste.
+
 **Adresse und Karte:** Unter **Wo schlaft ihr?** trägst du Unterkunft und genaue Adresse ein. **Auf der Karte finden** sucht die Stelle. Gibt es mehrere Treffer, wählst du den richtigen aus. Auf der Reiseseite siehst du dann die Karte mit der Stelle. Schon angelegte Reisen ergänzt du mit **Adresse eintragen**.
 
 **Check-in und Check-out:** Trag ein, ab wann ihr hineinkönnt und bis wann ihr hinausmüsst. Beides steht groß auf der Reiseseite, ein Tipp darauf ändert es. Unter **Kontakt und Buchung** ist Platz für den Namen des Anbieters, Telefon, E-Mail, seine Adresse (zum Beispiel für die Schlüsselübergabe), Buchungsnummer und Link. Telefonnummer und E-Mail öffnest du mit einem Tipp.
 
-**Wann losfahren?** Mit **Abfahrt berechnen** rechnet Alltagshub von eurer Ankunft zurück: Fahrzeit mit dem Verkehr zu dieser Stunde, Pausen und Puffer. Beginnen oder enden an dem Tag Ferien, ist Feiertag oder Ferienwochenende, kommt mehr Puffer dazu, und der Grund steht dabei. Für die Rückfahrt rechnet er vom Check-out aus und sagt, wann ihr ungefähr zu Hause seid. **Als Abfahrt übernehmen** trägt die Zeit bei der Reise ein.
+**Wann losfahren?** Mit **Abfahrt berechnen** rechnet Alltagshub von eurer Ankunft zurück: Fahrzeit mit dem Verkehr zu dieser Stunde, Pausen und Puffer. Beginnen oder enden an dem Tag Ferien, ist Feiertag oder Ferienwochenende, kommt mehr Puffer dazu, und der Grund steht dabei. Bei mehreren Halten rechnet Alltagshub jeden Abschnitt einzeln. Für die Rückfahrt rechnet er vom Check-out aus und sagt, wann ihr ungefähr zu Hause seid. **Als Abfahrt übernehmen** trägt die Zeit bei der Reise ein.
 
 - Liegt die Reise mehr als eine Woche in der Zukunft, zählt der übliche Verkehr an diesem Wochentag. In der Woche davor wird es genauer, und am Reisetag siehst du auch, wann ihr ankommt, wenn ihr jetzt losfahrt.
 - Dafür brauchst du die kostenlose Integration **Waze Travel Time** in Home Assistant, ein Konto ist nicht nötig. Admins richten sie mit **Waze einrichten** direkt von der Reiseseite aus ein. Welche Strecke du dabei angibst, spielt keine Rolle, Alltagshub fragt für jede Reise selbst.
@@ -1110,9 +1118,19 @@ Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer
 
 ![Check-in, Kontakt und Abfahrtszeit einer Reise](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-drive.png)
 
-**Route starten:** **Google Maps**, **Apple Karten** und **Waze** öffnen die Route zu eurer Unterkunft direkt in der App. Waze gibt es bei Reisen mit dem Auto. Ohne Adresse führt die Route zum Ort. **Route nach Hause** findest du unter den drei Punkten der Reise. Am Tag der Abfahrt stehen die Knöpfe auch im Widget auf der Startseite. Mit **Abfahrt um** hältst du fest, wann es losgeht.
+**Route starten:** **Google Maps**, **Apple Karten** und **Waze** öffnen die Route zu eurer Unterkunft direkt in der App. Waze gibt es bei Reisen mit dem Auto. Ohne Adresse führt die Route zum Ort. Die Route steht immer beim passenden Abschnitt im Verlauf, auch die nach Hause. An Reisetagen stehen die Knöpfe für den nächsten Abschnitt auch im Widget auf der Startseite. Mit **Abfahrt um** hältst du fest, wann es losgeht.
 
-> **Was dabei das Haus verlässt:** Erst wenn du auf **Auf der Karte finden** oder **Auf der Karte zeigen** tippst, schickt dein Home Assistant diese eine Adresse an OpenStreetMap. Die Kartenbilder lädt ebenfalls dein Home Assistant, nicht dein Handy. Dabei erfährt OpenStreetMap den gezeigten Ausschnitt. Google, Apple oder Waze bekommen das Ziel erst, wenn du dort die Route öffnest. Schaltest du **Abfahrt berechnen** ein, fragt dein Home Assistant bei Waze nach der Fahrzeit. Waze bekommt dafür nur euer Zuhause, das Ziel und die Uhrzeit, keine Namen und keine Buchung. Ohne Suche und ohne Berechnung bleibt die Adresse bei dir. Kinder und Wanddisplay sehen weder Adresse noch Buchung. Im Kalender `calendar.alltagshub_reisen` steht die Adresse als Ort.
+> **Was dabei das Haus verlässt:** Erst wenn du auf **Auf der Karte finden** oder **Auf der Karte zeigen** tippst, schickt dein Home Assistant diese eine Adresse an OpenStreetMap. Die Kartenbilder lädt ebenfalls dein Home Assistant, nicht dein Handy. Dabei erfährt OpenStreetMap den gezeigten Ausschnitt. Google, Apple oder Waze bekommen das Ziel erst, wenn du dort die Route öffnest. Schaltest du **Abfahrt berechnen** ein, fragt dein Home Assistant bei Waze nach der Fahrzeit. Waze bekommt dafür nur euer Zuhause, eure Stationen und die Uhrzeit, keine Namen und keine Buchung. Ohne Suche und ohne Berechnung bleibt die Adresse bei dir. Kinder und Wanddisplay sehen weder Adresse noch Buchung. Im Kalender `calendar.alltagshub_reisen` steht die Adresse als Ort.
+
+**Zahlungen:** Anzahlung, Restzahlung, Kaution oder etwas, das ihr vor Ort bezahlt: Mit **+ Zahlung** trägst du Betrag und Termin ein. Oben steht, wie viel noch offen ist. Drei Tage und am Abend vor dem Termin bekommen die Erwachsenen, die mitfahren, eine Mitteilung, und noch einmal, wenn etwas überfällig ist. **Bezahlt** hakt die Zahlung ab. Ist die Reisekasse oder die gemeinsame Kasse an, fragt Alltagshub, wer bezahlt hat, und teilt den Betrag auf.
+
+**Reisekasse:** Mit **Reisekasse einschalten** teilt ihr die Ausgaben unterwegs durch alle, die mitfahren. Freunde und Verwandte ohne Konto trägst du unter **Wer fährt noch mit?** einfach mit Namen ein. Bei jeder **+ Ausgabe** wählst du, wer bezahlt hat und für wen es war. Alltagshub rechnet aus, wer wem noch etwas gibt, mit möglichst wenigen Zahlungen. **Erledigt** trägt eine Rückzahlung ein. **Abrechnung teilen** unter den drei Punkten schickt den Stand als Text an eure Freunde.
+
+- **Unser Haushalt rechnet zusammen ab** zeigt für euch einen gemeinsamen Betrag. Schalte es aus, wenn ihr auch untereinander abrechnen wollt.
+- Die Reisekasse gehört nur zu dieser Reise und ist getrennt von der **Gemeinsamen Kasse** eures Haushalts. Kinder und Wanddisplay sehen keine Beträge.
+- Schaltest du sie aus, bleiben die Ausgaben gespeichert, bis du sie wieder einschaltest oder die Reise löschst.
+
+![Zahlungen und Reisekasse auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-phone-money.png)
 
 Kartenbilder gibt es ab Home Assistant 2026.12. Mit einer älteren Version siehst du statt der Karte einen Hinweis, Adresse und Route funktionieren trotzdem.
 
@@ -1136,7 +1154,7 @@ Kartenbilder gibt es ab Home Assistant 2026.12. Mit einer älteren Version siehs
 
 **Aus Urlaub wird eine Reise:** Steht schon jemand als verreist im Kalender, schlägt Alltagshub unter **Urlaub ohne Packliste** eine Reise mit diesen Tagen und Personen vor. Mit **Nicht nötig** ist der Vorschlag weg.
 
-**Beim nächsten Mal:** **Als Vorlage speichern** merkt sich die Liste ohne Häkchen und ohne private Einträge. Frühere Reisen kannst du ebenfalls wieder verwenden. Mit **Liste drucken** hängt sie am Koffer.
+**Beim nächsten Mal:** **Als Vorlage speichern** merkt sich die Liste ohne Häkchen und ohne private Einträge. Frühere Reisen kannst du ebenfalls wieder verwenden, auf Wunsch mit Zwischenstopps, Verleih und Mitreisenden. Mit **Liste drucken** hängt sie am Koffer.
 
 Kinder sehen ihren eigenen Koffer in der Kinderansicht und haken selbst ab. Für die Startseite gibt es ein Widget, für das Wanddisplay eine Karte. Eine alte Packliste aus dem Familienplan übernimmst du dort mit **Zu „Reisen & Packlisten“ übernehmen**.
 

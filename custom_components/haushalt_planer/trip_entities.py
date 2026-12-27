@@ -27,7 +27,7 @@ class TripEntity(BridgeEntity):
 class TripCalendar(TripEntity,CalendarEntity):
     key='reisen'; domain='calendar'; _attr_icon='mdi:bag-suitcase'
 
-    def _events(self,start,end): return [CalendarEvent(start=x['start'],end=x['end'],summary=x['summary'],description=x['description'],location=x['location'],uid=x['uid']) for x in trips.trip_events(self.data,start,end)]
+    def _events(self,start,end): return [CalendarEvent(start=x['start'],end=x['end'],summary=x['summary'],description=x['description'],location=x['location'],uid=x['uid']) for x in trips.trip_events(self.data,start,end,self.language,dt_util.get_default_time_zone())]
     @property
     def event(self):
         today=dt_util.now().date(); rows=self._events(today,today+timedelta(days=400)) if self.available else []

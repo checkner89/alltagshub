@@ -66,14 +66,23 @@ class Asking(unittest.TestCase):
             if v is None: sys.modules.pop(k,None)
             else: sys.modules[k]=v
     def test_only_two_places_and_an_hour_are_sent(self):
-        hass=self.Hass(); rt={}; x=run(drive.for_trip(hass,rt,trip(title='Secret',people=['p1']),'there',NOW,{})); self.assertEqual((x['minutes'],x['km'],x['at']),(180,311,'08:00'))
+        hass=self.Hass(); rt={}; x=run(drive.for_trip(hass,rt,trip(title='Secret',people=['p1']),'main',NOW,{})); self.assertEqual((x['minutes'],x['km'],x['at']),(180,311,'08:00'))
         self.assertEqual(set(hass.calls[0]),{'origin','destination','region','units','realtime','time_delta'}); self.assertEqual((hass.calls[0]['origin'],hass.calls[0]['destination'],hass.calls[0]['region']),('53.10000,10.20000','54.00000,11.20000','eu')); self.assertTrue(all(c['time_delta']['minutes']<60 for c in hass.calls))
         # Opened again: the same answer, no new question. Another check-in: asked again.
-        n=len(hass.calls); run(drive.for_trip(hass,rt,trip(),'there',NOW,{})); self.assertEqual(len(hass.calls),n); run(drive.for_trip(hass,rt,trip(checkin='18:00'),'there',NOW,{})); self.assertGreater(len(hass.calls),n)
+        n=len(hass.calls); run(drive.for_trip(hass,rt,trip(),'main',NOW,{})); self.assertEqual(len(hass.calls),n); run(drive.for_trip(hass,rt,trip(checkin='18:00'),'main',NOW,{})); self.assertGreater(len(hass.calls),n)
         back=self.Hass(); run(drive.for_trip(back,{},trip(geo=None,address='Beach road 1'),'back',NOW,{})); self.assertEqual((back.calls[0]['origin'],back.calls[0]['destination']),('Beach road 1','53.10000,10.20000'))
+    def test_with_stopovers_every_way_has_its_own_two_ends(self):
+        stop=lambda n,a,b,**x:{'id':n,'place':n,'start':(NOW.date()+timedelta(days=a)).isoformat(),'end':(NOW.date()+timedelta(days=b)).isoformat(),'pause':-1,**x}
+        tour=trip(2,8,place='Sea',stops=[stop('Inn',2,3,checkin='18:00',checkout='09:00',pause=0),stop('Lodge',9,10,checkout='11:00')]); ask=lambda way:(lambda hass:(run(drive.for_trip(hass,{},tour,way,NOW,{})),hass.calls[0]))(self.Hass())
+        x,call=ask('Inn'); self.assertEqual((call['origin'],call['destination'],x['arrive'],x['pause'],x['leave_day']),('53.10000,10.20000','Inn','18:00',0,tour['start']))
+        x,call=ask('main'); self.assertEqual((call['origin'],call['destination'],x['arrive'],x['leave_day']),('Inn','54.00000,11.20000','16:00',stop('',3,3)['start']))
+        # The lodge has no check-in: counted on from the check-out before it.
+        x,call=ask('Lodge'); self.assertEqual((call['origin'],call['destination'],x['leave']),('54.00000,11.20000','Lodge','10:00'))
+        x,call=ask('back'); self.assertEqual((call['origin'],call['destination'],x['leave'],x['leave_day']),('Lodge','53.10000,10.20000','11:00',tour['end']))
+        with self.assertRaises(ValueError): ask('Nowhere')
     def test_trouble_is_one_plain_sentence(self):
         for hass in (self.Hass(on=False),self.Hass({'routes':[]}),self.Hass({'routes':[{'name':'x'}]})):
-            with self.assertRaisesRegex(ValueError,'Fahrzeit'): run(drive.for_trip(hass,{},trip(),'there',NOW,{}))
-        with self.assertRaisesRegex(ValueError,'Adresse'): run(drive.for_trip(self.Hass(),{},trip(geo=None,place=''),'there',NOW,{}))
+            with self.assertRaisesRegex(ValueError,'Fahrzeit'): run(drive.for_trip(hass,{},trip(),'main',NOW,{}))
+        with self.assertRaisesRegex(ValueError,'Adresse'): run(drive.for_trip(self.Hass(),{},trip(geo=None,place=''),'main',NOW,{}))
 
 if __name__=='__main__': unittest.main()

@@ -12,6 +12,8 @@ export const ITEMS={
  booking:['Buchungsbestätigung','Booking confirmation'],
  cash:['Bargeld und Karten','Cash and cards'],
  car_papers:['Führerschein und Fahrzeugschein','Driving licence and car papers'],
+ driving_licence:['Führerschein','Driving licence'],
+ credit_card:['Kreditkarte für die Kaution','Credit card for the deposit'],
  pet_passport:['Heimtierausweis','Pet passport'],
  child_papers:['Ausweise der Kinder','ID for the children'],
  underwear:['Unterwäsche','Underwear'],
@@ -118,7 +120,7 @@ export const ITEMS={
 export const HOME={};
 for(const [group,phase,each,keys] of [
  ['docs','pack',true,'id_card health_card passport'],
- ['docs','pack',false,'tickets booking cash car_papers pet_passport child_papers'],
+ ['docs','pack',false,'tickets booking cash car_papers driving_licence credit_card pet_passport child_papers'],
  ['clothes','pack',true,'underwear socks tops trousers sweater pyjamas shoes shorts sun_hat sunglasses swimwear rain_jacket warm_jacket hat_gloves thermals hiking_shoes business_outfit'],
  ['wash','pack',true,'toothbrush wash_bag towel'],
  ['wash','pack',false,'sunscreen insect_spray travel_detergent liquids_bag'],

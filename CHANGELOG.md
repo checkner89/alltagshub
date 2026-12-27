@@ -2,6 +2,28 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.8
+
+The trip page is put in order: your journey now reads like a timetable, with stopovers, rental cars, payments and a kitty you can share with friends.
+
+### New
+
+- **Trips & Packing Lists:** Stopovers and round trips. Spend a night on the way there, along the way or on the way back. Every stop has its own address, map, hours, contact and route, and Alltagshub works out every leg on its own.
+- **Trips & Packing Lists:** Rental car, bikes and more, with company, contact, booking and where and when you collect it and bring it back. A reminder comes the evening before.
+- **Trips & Packing Lists:** Payments such as down payment, remaining payment and security deposit. You see what is still open, and the adults who come along are reminded three days and the evening before.
+- **Trips & Packing Lists:** A trip kitty, if you want one. Split the costs on the way between everybody, also with friends who have no account in Home Assistant. In the end you see who owes whom and can share it as text.
+
+### Improved
+
+- **Trips & Packing Lists:** Leaving home, stops, accommodation and the way back stand below each other in the order of the trip, each with its hour, route and button. On wide screens the packing list stands beside it, on a phone you switch between Packing List, Journey and Costs.
+- **Trips & Packing Lists:** Progress is split into Before, Pack and Leaving, so you see at once where something is still open.
+- **Trips & Packing Lists:** Using an earlier trip again can take over its stopovers, rentals and fellow travellers.
+- **Start page:** The trip widget shows the next payment that is due and, on every travel day, the route of that day.
+
+### Under the hood
+
+- New tests for stopovers, rentals, payments and the trip kitty, on the server and in the browser.
+
 ## 0.92.0-beta.7
 
 Trips now know when you should leave, and they think along with your time off, your meal plan and your pantry. The English app got consistent capital letters.

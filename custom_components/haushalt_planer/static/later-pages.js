@@ -1,25 +1,25 @@
 // Pages that the first screen does not need. Name, menu entry and switch are there from the start; the page itself
 // is fetched in a quiet moment after the start, or at once when somebody opens it. Areas nobody uses are never fetched.
-import {installOwnPage} from './own-page.js?v=0.92.0-beta.7';
-import {timetableChild,timetableOn} from './timetable-card.js?v=0.92.0-beta.7';
-import {swapChild} from './task-swap.js?v=0.92.0-beta.7';
-import {flatChild} from './flat-cards.js?v=0.92.0-beta.7';
-import {tripChild,tripsOn} from './trips-card.js?v=0.92.0-beta.7';
-import {vitalsChild,vitalsOn} from './vitals-card.js?v=0.92.0-beta.7';
-import {leashNote,petChild,petsOn} from './pets-card.js?v=0.92.0-beta.7';
-import {loadGroceries} from './experience-ui.js?v=0.92.0-beta.7';
+import {installOwnPage} from './own-page.js?v=0.92.0-beta.8';
+import {timetableChild,timetableOn} from './timetable-card.js?v=0.92.0-beta.8';
+import {swapChild} from './task-swap.js?v=0.92.0-beta.8';
+import {flatChild} from './flat-cards.js?v=0.92.0-beta.8';
+import {tripChild,tripsOn} from './trips-card.js?v=0.92.0-beta.8';
+import {vitalsChild,vitalsOn} from './vitals-card.js?v=0.92.0-beta.8';
+import {leashNote,petChild,petsOn} from './pets-card.js?v=0.92.0-beta.8';
+import {loadGroceries} from './experience-ui.js?v=0.92.0-beta.8';
 // Many browsers remember that an address failed and never ask for it again, so every new try has an address of its own.
 const LOAD={
- timetable:again=>import('./timetable-ui.js?v=0.92.0-beta.7'+again),
- pets:again=>import('./pets-ui.js?v=0.92.0-beta.7'+again),
- homeoffice:again=>import('./homeoffice-ui.js?v=0.92.0-beta.7'+again),
- kitty:again=>import('./kitty-ui.js?v=0.92.0-beta.7'+again),
- booking:again=>import('./booking-ui.js?v=0.92.0-beta.7'+again),
- polls:again=>import('./polls-ui.js?v=0.92.0-beta.7'+again),
- board:again=>import('./board-ui.js?v=0.92.0-beta.7'+again),
- trips:again=>import('./trips-ui.js?v=0.92.0-beta.7'+again),
- vitals:again=>import('./vitals-ui.js?v=0.92.0-beta.7'+again),
- moves:again=>import('./moves-ui.js?v=0.92.0-beta.7'+again)
+ timetable:again=>import('./timetable-ui.js?v=0.92.0-beta.8'+again),
+ pets:again=>import('./pets-ui.js?v=0.92.0-beta.8'+again),
+ homeoffice:again=>import('./homeoffice-ui.js?v=0.92.0-beta.8'+again),
+ kitty:again=>import('./kitty-ui.js?v=0.92.0-beta.8'+again),
+ booking:again=>import('./booking-ui.js?v=0.92.0-beta.8'+again),
+ polls:again=>import('./polls-ui.js?v=0.92.0-beta.8'+again),
+ board:again=>import('./board-ui.js?v=0.92.0-beta.8'+again),
+ trips:again=>import('./trips-ui.js?v=0.92.0-beta.8'+again),
+ vitals:again=>import('./vitals-ui.js?v=0.92.0-beta.8'+again),
+ moves:again=>import('./moves-ui.js?v=0.92.0-beta.8'+again)
 };
 const QUIET=1800,installed=new WeakSet(),quiet=new WeakSet(),ready={},coming={},failed={};
 export function loadPage(id){return coming[id]??=LOAD[id](failed[id]?'&again='+failed[id]:'').then(m=>ready[id]=m.page).catch(e=>{delete coming[id];failed[id]=(failed[id]||0)+1;throw e})}

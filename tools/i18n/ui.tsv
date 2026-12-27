@@ -8844,3 +8844,118 @@ Save Schema.org JSON-LD	Enregistrer en JSON-LD Schema.org	Schema.org JSON-LD ops
 When do we have to leave?	Quand devons-nous partir ?	Wanneer moeten we vertrekken?
 Enter the address and the check-in for the trip and tap Work Out When to Leave. Alltagshub counts back from your arrival, with traffic, breaks and extra time during holidays. This needs the free integration Waze Travel Time in Home Assistant.	Indique l’adresse et l’heure d’arrivée du voyage, puis touche Calculer l’heure de départ. Alltagshub calcule à rebours depuis votre arrivée, avec la circulation, les pauses et plus de marge pendant les vacances. Il faut l’intégration gratuite Waze Travel Time dans Home Assistant.	Vul bij de reis het adres en de inchecktijd in en tik op Vertrektijd berekenen. Alltagshub rekent terug vanaf jullie aankomst, met verkeer, pauzes en meer speling in de vakantie. Daarvoor is de gratis integratie Waze Travel Time in Home Assistant nodig.
 As Usual	Comme d’habitude	Zoals altijd
+Without a night	Sans nuit	Zonder overnachting
+Write an Email	Écrire un e-mail	Een e-mail schrijven
+Open the Booking	Ouvrir la réservation	Boeking openen
+Remove this rental?	Supprimer cette location ?	Deze huur verwijderen?
+Removed.	Supprimé.	Verwijderd.
+Stopover	Étape	Tussenstop
+Edit Accommodation	Modifier l’hébergement	Verblijf bewerken
+Remove Stopover	Supprimer l’étape	Tussenstop verwijderen
+Remove this stopover?	Supprimer cette étape ?	Deze tussenstop verwijderen?
+Enter the Check-Out	Saisir l’heure de départ	Uitchecken invullen
+Rental Car, Bikes and More	Voiture, vélos et autres locations	Huurauto, fietsen en meer
+Whole Route in Google Maps	Tout l’itinéraire dans Google Maps	Hele route in Google Maps
+Your Journey	Votre trajet	Jullie reis
+Leave Home	Départ de la maison	Thuis vertrekken
+With the traffic better at 	Avec le trafic, plutôt à 	Met het verkeer liever om 
+With the traffic better at	Avec le trafic, plutôt à	Met het verkeer liever om
+Suggested from the traffic	Proposé selon le trafic	Voorstel op basis van het verkeer
+Back Home	De retour à la maison	Weer thuis
++ Stopover	+ Étape	+ Tussenstop
++ Rental Car, Bikes and More	+ Voiture, vélos et autres locations	+ Huurauto, fietsen en meer
+Down Payment	Acompte	Aanbetaling
+Remaining Payment	Solde	Restbetaling
+Security Deposit	Caution	Borg
+On Site	Sur place	Ter plaatse
+Something Else	Autre chose	Iets anders
+Due tomorrow	À payer demain	Morgen te betalen
+Edit Payment	Modifier le paiement	Betaling bewerken
+What Is Still to Be Paid?	Que reste-t-il à payer ?	Wat moet er nog betaald worden?
+For example: ferry	Par exemple : ferry	Bijvoorbeeld: veerboot
+Whole trip	Tout le voyage	Hele reis
+Entered as paid.	Noté comme payé.	Als betaald ingevuld.
+Enter as Paid	Noter comme payé	Als betaald invullen
+Put it into the trip kitty	Mettre dans la caisse du voyage	In de reispot zetten
+Put it into the shared kitty	Mettre dans la caisse commune	In de gezamenlijke pot zetten
+The amount is split between everybody who comes along.	Le montant est réparti entre tous ceux qui partent.	Het bedrag wordt verdeeld over iedereen die meegaat.
+Turn On the Trip Kitty	Activer la caisse du voyage	Reispot inschakelen
+Split the costs on the way between everybody, also with friends without an account.	Partager les frais du voyage entre tous, aussi avec des amis sans compte.	Kosten onderweg met iedereen delen, ook met vrienden zonder account.
+Down payment, remaining payment or security deposit: Alltagshub reminds you before they are due.	Acompte, solde ou caution : Alltagshub vous le rappelle avant l’échéance.	Aanbetaling, restbetaling of borg: Alltagshub herinnert jullie eraan voordat je moet betalen.
+Still to Be Paid	Reste à payer	Nog te betalen
+Everything Is Paid	Tout est payé	Alles is betaald
+Not Paid After All	Finalement pas payé	Toch niet betaald
+Open again. The entry in the kitty stays until you delete it there.	De nouveau à payer. L’entrée dans la caisse reste jusqu’à ce que vous l’y supprimiez.	Weer open. De uitgave in de pot blijft staan tot jullie die daar verwijderen.
+Delete this payment?	Supprimer ce paiement ?	Deze betaling verwijderen?
+Fellow Travellers and Settling Up	Compagnons de voyage et comptes	Medereizigers en afrekening
+Trip Kitty	Caisse du voyage	Reispot
+Turn On	Activer	Inschakelen
+For example: Tom, Eva	Par exemple : Tom, Eva	Bijvoorbeeld: Tom, Eva
+Who else comes along?	Qui d’autre part avec vous ?	Wie gaat er nog mee?
+Only their names. They need no account in Home Assistant.	Seulement leurs prénoms. Un compte dans Home Assistant n’est pas nécessaire.	Alleen de namen. Een account in Home Assistant hebben ze niet nodig.
+Enter on the way who paid what. Alltagshub splits it between everybody and says in the end who owes whom.	Notez en route qui a payé quoi. Alltagshub répartit entre tous et dit à la fin qui doit combien à qui.	Vul onderweg in wie wat heeft betaald. Alltagshub verdeelt het over iedereen en zegt aan het eind wie wie nog iets schuldig is.
+Our household settles as one	Notre foyer règle en une seule fois	Ons huishouden rekent samen af
+Then there is one amount for all of you in the end, not one for each person.	À la fin, il y a un seul montant pour vous tous, pas un par personne.	Dan staat er aan het eind één bedrag voor jullie allemaal, niet een per persoon.
+Please enter what it was for.	Merci d’indiquer pour quoi c’était.	Vul in waarvoor het was.
+New Expense	Nouvelle dépense	Nieuwe uitgave
+Everything is settled.	Tout est réglé.	Alles is verrekend.
+Settlement copied.	Comptes copiés.	Afrekening gekopieerd.
+Share the Settlement	Partager les comptes	Afrekening delen
+Turn Off the Trip Kitty	Désactiver la caisse du voyage	Reispot uitschakelen
+Turn off the trip kitty? The expenses stay stored until you turn it on again or delete the trip.	Désactiver la caisse du voyage ? Les dépenses restent enregistrées jusqu’à ce que vous la réactiviez ou supprimiez le voyage.	Reispot uitschakelen? De uitgaven blijven bewaard tot jullie hem weer inschakelen of de reis verwijderen.
+No expense yet. Taking part: 	Pas encore de dépense. Participants : 	Nog geen uitgave. Doen mee: 
+No expense yet. Taking part:	Pas encore de dépense. Participants :	Nog geen uitgave. Doen mee:
+Spent Together	Dépensé ensemble	Samen uitgegeven
+Your Household’s Share	Part de votre foyer	Aandeel van jullie
+Settled	Réglé	Verrekend
+Enter this payment as settled?	Noter ce paiement comme réglé ?	Deze betaling als verrekend invullen?
+Entered.	Noté.	Ingevuld.
+More Expenses	Autres dépenses	Meer uitgaven
+Already Paid Back	Déjà remboursé	Al terugbetaald
+Where Do You Stay?	Où dormez-vous ?	Waar verblijven jullie?
+Edit Stopover	Modifier l’étape	Tussenstop bewerken
+Please enter a place or where you stay.	Merci d’indiquer un lieu ou un hébergement.	Vul een plaats of verblijf in.
+Please enter the day you arrive.	Merci d’indiquer le jour d’arrivée.	Vul de dag van aankomst in.
+You leave before you arrive.	Vous repartez avant d’arriver.	Jullie vertrekken voordat jullie aankomen.
+Your trip then runs	Votre voyage dure alors du	Jullie reis loopt dan van
+On the Way There	À l’aller	Op de heenweg
+Along the Way	En route	Onderweg
+On the Way Back	Au retour	Op de terugweg
+Arriving on	Arrivée le	Aankomst op
+Leaving on	Départ le	Vertrek op
+Your Home Assistant asks Waze for the driving time. Waze only gets your home, your stops and the hour.	Votre Home Assistant demande le temps de trajet à Waze. Waze ne reçoit que votre domicile, vos étapes et l’heure.	Jullie Home Assistant vraagt Waze naar de reistijd. Waze krijgt alleen jullie huis, jullie stops en het tijdstip.
+Rental Car	Voiture de location	Huurauto
+Rental Bikes	Vélos de location	Huurfietsen
+Boat	Bateau	Boot
+Ski Rental	Location de skis	Skiverhuur
+Edit Rental	Modifier la location	Huur bewerken
+Please enter the day you collect it.	Merci d’indiquer le jour où vous venez le chercher.	Vul de dag van ophalen in.
+You bring it back before you collect it.	Le retour est avant le retrait.	Het terugbrengen is vóór het ophalen.
+Link to the booking	Lien vers la réservation	Link naar de boeking
+Bring it back somewhere else	Retour à un autre endroit	Ergens anders terugbrengen
+For example: bring it back with a full tank	Par exemple : rendre avec le plein	Bijvoorbeeld: met volle tank terugbrengen
+What do you rent?	Que louez-vous ?	Wat huren jullie?
+Collect on	Retrait le	Ophalen op
+Bring back on	Retour le	Terugbrengen op
+Rental company	Loueur	Verhuurder
+Alltagshub reminds you the evening before to collect it and to bring it back. Driving licence, credit card or helmet go on the packing list.	La veille au soir, Alltagshub vous rappelle le retrait et le retour. Permis de conduire, carte bancaire ou casque vont sur la liste de bagages.	De avond ervoor herinnert Alltagshub jullie aan het ophalen en terugbrengen. Rijbewijs, creditcard of helm komen op de paklijst.
+Payment overdue since 	Paiement en retard depuis le 	Betaling te laat sinds 
+Payment overdue since	Paiement en retard depuis le	Betaling te laat sinds
+Payment due on 	Paiement à faire le 	Betaling vóór 
+Payment due on	Paiement à faire le	Betaling vóór
+Your stopovers move along when you change the days.	Vos étapes se décalent quand vous changez les dates.	Jullie tussenstops schuiven mee als jullie de dagen wijzigen.
+You add stopovers, rental cars and payments on the trip afterwards.	Les étapes, locations et paiements s’ajoutent ensuite dans le voyage.	Tussenstops, huurauto en betalingen vullen jullie daarna bij de reis in.
+Take over stopovers, rentals and fellow travellers	Reprendre les étapes, locations et compagnons de voyage	Tussenstops, huur en medereizigers overnemen
+Journey	Trajet	Route
+Driving licence	Permis de conduire	Rijbewijs
+Credit card for the deposit	Carte bancaire pour la caution	Creditcard voor de borg
+Stopover not found.	Étape introuvable.	Tussenstop niet gevonden.
+Please enter a place.	Merci d’indiquer un lieu.	Vul een plaats in.
+On one of these nights you are already somewhere else. Please check the days of the stopovers.	Une de ces nuits, vous êtes déjà ailleurs. Vérifiez les jours des étapes.	In een van deze nachten zijn jullie al ergens anders. Controleer de dagen van de tussenstops.
+The stopovers no longer fit these days. Please change their days first.	Les étapes ne correspondent plus à ces dates. Changez d’abord leurs jours.	De tussenstops passen niet meer bij deze dagen. Wijzig daar eerst de dagen.
+Without a night, a stopover only works on a day you travel on.	Sans nuit, une étape n’est possible qu’un jour où vous reprenez la route.	Zonder overnachting kan een tussenstop alleen op een dag waarop jullie verder reizen.
+No night would be left for the place you stay. Please check the days.	Il ne resterait aucune nuit pour votre hébergement. Vérifiez les dates.	Er blijft geen nacht over voor jullie verblijf. Controleer de dagen.
+The trip kitty is turned off.	La caisse du voyage est désactivée.	De reispot is uitgeschakeld.
+This person is still part of an expense.	Cette personne fait encore partie d’une dépense.	Deze persoon staat nog bij een uitgave.
+Collect	Retrait	Ophalen
+Bring back	Retour	Terugbrengen

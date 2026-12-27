@@ -1,17 +1,20 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device. Only looking up an address asks somebody else.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
-import {displayDate} from './design-system.js?v=0.92.0-beta.7';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.7';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.7';
-import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.7';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.7';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.7';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.7';
-import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.7';
-import {driveBox} from './trip-drive.js?v=0.92.0-beta.7';
-import {contactFields,contactWindow,hoursWindow,itemWindow} from './trip-window.js?v=0.92.0-beta.7';
-import {awayText,coordinates,findPlace,mapView,openLink,routeLink,routes} from './trip-map.js?v=0.92.0-beta.7';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.8';
+import {displayDate} from './design-system.js?v=0.92.0-beta.8';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.8';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.8';
+import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.8';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.8';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.8';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.8';
+import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.8';
+import {RENT,itemWindow} from './trip-window.js?v=0.92.0-beta.8';
+import {stayFields} from './trip-stay.js?v=0.92.0-beta.8';
+import {purseBox} from './trip-purse.js?v=0.92.0-beta.8';
+import {payBox} from './trip-pay.js?v=0.92.0-beta.8';
+import {courseBox} from './trip-course.js?v=0.92.0-beta.8';
+import {stationsOf} from './trip-map.js?v=0.92.0-beta.8';
 
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);
@@ -24,65 +27,26 @@ const service=(p,domain,name,entity_id,data={},answer=false)=>p.hass.callWS({typ
 // ---- one trip: where, when, who ----------------------------------------------------------------------------------------------
 const STAY={stay:'',address:'',geo:null,phone:'',link:'',booking:'',leave_at:'',checkin:'',checkout:'',host:'',email:'',host_address:'',arrive_at:'',pause:-1,drive:false};
 const HELP=t=>t('Aufgaben gehen an andere, und beim Essen und im Homeoffice zählt ihr nicht mit. Ändert ihr die Reise, ändert sich das mit.','Tasks go to others, and you are left out of meals and work from home. When you change the trip, this changes with it.');
-const blank=(p,x={})=>({id:'',title:'',place:'',start:'',end:'',kinds:[],transport:'',weather:[],people:allPeople(p).map(y=>y.id),pets:[],laundry:false,abroad:false,note:'',remind:2,forecast:'',away:true,from:'',words:[],suggest:true,...STAY,...x});
-// Where they stay. The address is looked up only when somebody taps the button, and the pin is kept with the trip.
-async function lookUp(c,at,words,found){
- const {p,r,t}=c;if(!words.trim()||at.finding)return;at.finding=true;at.trouble='';r.error='';at.hits=null;p.render();const asked=at.address;
- // Somebody who typed on meanwhile gets no pin for the address from before.
- try{const list=await findPlace(p,words);if(at.address!==asked);else if(list.length===1)found(list[0]);else at.hits=list}catch(e){at.trouble=serverMessage(p,e)||t('Die Adresssuche ist gerade nicht erreichbar.','The address search cannot be reached right now.')}
- at.finding=false;p.render();
-}
-function hitList(c,at,found){
- const {p,t}=c,box=el(p,'div',null,'trip-hits');box.setAttribute('role','group');label(box,t('Gefundene Orte','Places Found'));
- for(const x of at.hits){const b=button(p,'',()=>{at.hits=null;found(x);p.render()});b.append(own(el(p,'span',x.name||x.address)));if(x.name)b.append(own(el(p,'small',x.address)));b.dataset.placeHit='';box.append(b)}
- return at.hits.length?box:Object.assign(el(p,'p',t('Dazu wurde nichts gefunden. Oft hilft es, nur Straße und Ort einzutragen.','Nothing found for this. It often helps to enter only the street and the town.'),'care-hint'),{role:'status'});
-}
-// The own words stay when they say more, for example when the map does not know the house number or names another part of the town.
-const parts=s=>s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
-function stayPart(c,k){
- const {p,t,r}=c,d=r.form,use=x=>{d.geo=x.geo;d.trouble='';if(!coordinates(d.address)&&!parts(d.address).some(w=>!parts(x.name+' '+x.address).includes(w)))d.address=x.address;if(x.name&&!d.stay)d.stay=x.name;r.dirty=true};
- const address=k.input('address','text',{maxLength:200,autocomplete:'off',placeholder:t('Straße und Hausnummer, Ort','Street and number, town')}),look=el(p,'div',null,'trip-lookup'),draw=()=>{
-  const b=button(p,d.finding?t('Wird gesucht …','Looking …'):t('Auf der Karte finden','Find on the Map'),()=>lookUp(c,d,d.address||[d.stay,d.place].filter(Boolean).join(', '),use));b.dataset.placeFind='';b.disabled=!!d.finding;
-  look.replaceChildren(...(d.geo?[Object.assign(el(p,'p',t('Auf der Karte gefunden. Passt die Stelle?','Found on the map. Is it the right spot?'),'trip-found'),{role:'status'}),placeMap(c,d)]:[b,hint(p,t('Dafür geht nur diese Adresse an OpenStreetMap. Ohne Karte kannst du sie einfach so speichern.','Only this address is sent to OpenStreetMap for that. You can also simply save it without a map.'))]),...(d.trouble?[Object.assign(el(p,'p',d.trouble,'error'),{role:'alert'})]:[]),...(d.hits&&!d.geo?[hitList(c,d,use)]:[]));
- };
- // Another address is another place, so the old pin goes at once.
- address.addEventListener('input',()=>{if(d.geo||d.hits||d.trouble){d.geo=null;d.hits=null;d.trouble='';draw()}});draw();
- const extra=fold(p,t('Kontakt und Buchung','Contact and Booking'),r.open.has('stay')||!!(d.phone||d.link||d.booking||d.host||d.email||d.host_address),contactFields(t,k));
- extra.addEventListener('toggle',()=>{extra.open?r.open.add('stay'):r.open.delete('stay')});
- return k.part(t('Wo schlaft ihr?','Where do you stay?'),k.field(t('Unterkunft (freiwillig)','Accommodation (optional)'),k.input('stay','text',{maxLength:80,placeholder:t('Zum Beispiel: Ferienhaus Seeblick','For example: Lakeview cottage')})),k.field(t('Genaue Adresse (freiwillig)','Exact address (optional)'),address),look,k.grid(k.field(t('Check-in ab (freiwillig)','Check-in from (optional)'),k.input('checkin','time')),k.field(t('Check-out bis (freiwillig)','Check-out until (optional)'),k.input('checkout','time'))),extra);
-}
-/** Map, address and the way there. Without an address only the way to the town and the hint that more is possible. */
-function placeBox(c,x,over){
- const {p,t,r}=c,box=el(p,'div',null,'trip-place'),ways=over?[]:routes(p,t,x),at=r.place.id===x.id?r.place:r.place={id:x.id,hits:null,finding:false,trouble:''},edit=()=>c.show('trip',{...blank(p,x),from:'',words:[],suggest:true});
- const facts=[],fact=(name,...value)=>facts.push(el(p,'dt',name),((n)=>{n.append(...value);return n})(own(el(p,'dd'))));
- if(x.host)fact(t('Anbieter','Host'),x.host);if(x.phone)fact(t('Telefon','Phone'),link(p,x.phone,'tel:'+x.phone.replace(/[^\d+]/g,'')));if(x.email)fact(t('E-Mail','Email'),link(p,x.email,'mailto:'+encodeURIComponent(x.email).replace('%40','@')));if(x.host_address)fact(t('Adresse des Anbieters','Address of the host'),x.host_address);if(x.booking)fact(t('Buchung','Booking'),x.booking);if(/^https?:/i.test(x.link||''))fact(t('Link','Link'),link(p,x.link.replace(/^https?:\/\/(www\.)?/i,'').split(/[/?#]/)[0],x.link));
- if(x.address||x.stay){const n=el(p,'div',null,'trip-address');if(x.stay)n.append(own(el(p,'strong',x.stay)));if(x.address)n.append(own(el(p,x.stay?'span':'strong',x.address)));const far=awayText(p,t,x.geo);if(far&&!over)n.append(el(p,'small',far));box.append(n)}
- if(x.checkin||x.checkout||!over&&x.nights){const n=el(p,'div',null,'trip-hours');for(const [name,value,day] of [[t('Check-in ab','Check-In From'),x.checkin,x.start],[t('Check-out bis','Check-Out Until'),x.checkout,x.end]]){const b=over?el(p,'div',null,'trip-hour'):button(p,'',()=>hoursWindow(p,t,x),'trip-hour');b.append(el(p,'span',name),el(p,'strong',value||t('Eintragen','Enter'),value?'':'is-open'),el(p,'small',displayDate(day)));if(!over)b.dataset.tripOpen='hours'+day;n.append(b)}box.append(n)}
- if(facts.length||!over){const n=el(p,'div',null,'trip-contact');if(facts.length){const list=el(p,'dl',null,'trip-facts');list.append(...facts);n.append(list)}if(!over){const b=button(p,facts.length?t('Kontakt ändern','Edit Contact'):t('Kontakt und Buchung eintragen','Add Contact and Booking'),()=>contactWindow(p,t,x),'trip-quiet');b.dataset.tripOpen='contact';n.append(b)}box.append(n)}
- if(!over&&x.address&&!x.geo){const n=el(p,'div',null,'trip-lookup'),b=button(p,at.finding?t('Wird gesucht …','Looking …'):t('Auf der Karte zeigen','Show on the Map'),()=>lookUp(c,at,x.address,y=>c.send({action:'trip_save',id:x.id,geo:y.geo})));b.disabled=at.finding;b.dataset.placeFind='';n.append(b,hint(p,t('Dafür geht nur diese Adresse an OpenStreetMap.','Only this address is sent to OpenStreetMap for that.')));if(at.trouble)n.append(Object.assign(el(p,'p',at.trouble,'error'),{role:'alert'}));if(at.hits)n.append(hitList(c,at,y=>c.send({action:'trip_save',id:x.id,geo:y.geo})));box.append(n)}
- if(!over&&!x.address){const b=button(p,t('Adresse eintragen','Enter the Address'),edit);b.dataset.placeAdd='';if(ways.length)b.className='trip-route';if(!x.geo&&!x.stay&&!facts.length)box.classList.add('is-short');if(!ways.length)box.append(foot(p,b));else ways.add=b}
- if(ways.length){const n=el(p,'div',null,'trip-routes');n.setAttribute('role','group');label(n,t('Route starten','Start the Route'));for(const [i,w] of ways.entries())n.append(routeLink(p,w,t,i?'':'is-main'));if(ways.add)n.append(ways.add);box.append(n)}
- return box.childElementCount?box:null;
-}
-const placeMap=(c,x)=>mapView(c.p,c.t,x.geo,x.stay||x.address||x.place||x.title,c.r.map);
+const blank=(p,x={})=>({id:'',title:'',place:'',start:'',end:'',kinds:[],transport:'',weather:[],people:allPeople(p).map(y=>y.id),pets:[],laundry:false,abroad:false,note:'',remind:2,forecast:'',away:true,from:'',words:[],suggest:true,copy_stops:true,...STAY,...x});
 function tripForm(c){
  const {p,t,r}=c,d=r.form,k=c.kit(),v=p.data.trips,start=k.input('start','date',{required:true}),end=k.input('end','date',{min:d.start});
  start.addEventListener('change',()=>{end.min=d.start;if(!d.end||d.end<d.start){d.end=d.start;end.value=d.start}});
  const sources=[['',t('Vorschläge von Alltagshub','Suggestions from Alltagshub')],...v.templates.map(x=>['template:'+x.id,x.name]),...v.rows.map(x=>['copy:'+x.id,x.title+' · '+displayDate(x.start)])],weather=ids(p,'weather');
  const from=d.id||sources.length<2?null:k.field(t('Womit fängt die Liste an?','What does the list start with?'),k.select('from',sources,true));
+ const like=!d.id&&d.from.startsWith('copy:')?v.rows.find(y=>'copy:'+y.id===d.from):null,extra=!!like&&((like.stations||[]).length>1||(like.rentals||[]).length>0||(like.purse?.guests||[]).length>0),known=d.id?v.rows.find(y=>y.id===d.id):null;
  return c.editor(d.id?t('Reise bearbeiten','Edit Trip'):t('Reise planen','Plan a Trip'),[
   d.id?null:foot(p,button(p,t('Aus einem Kalender','From a Calendar'),()=>calendar(c)),button(p,t('Aus einer To-do-Liste','From a To-Do List'),()=>{c.show('todo',{to:'',keep:d,list:null,entity:''});r.dirty=true})),
   d.words.length?hint(p,d.words.length+' '+t('Einträge aus deiner To-do-Liste kommen mit auf die Packliste.','entries of your to-do list go on the packing list, too.')):null,
-  k.part('',k.grid(k.field(t('Wie heißt die Reise?','What is the trip called?'),k.input('title','text',{maxLength:80,placeholder:t('Zum Beispiel: Ostsee','For example: Seaside')})),k.field(t('Ort (freiwillig)','Place (optional)'),k.input('place','text',{maxLength:80}))),k.grid(k.field(t('Hinfahrt','Leaving'),start),k.field(t('Rückfahrt','Coming home'),end))),
-  stayPart(c,k),
+  k.part('',k.grid(k.field(t('Wie heißt die Reise?','What is the trip called?'),k.input('title','text',{maxLength:80,placeholder:t('Zum Beispiel: Ostsee','For example: Seaside')})),k.field(t('Ort (freiwillig)','Place (optional)'),k.input('place','text',{maxLength:80}))),k.grid(k.field(t('Hinfahrt','Leaving'),start),k.field(t('Rückfahrt','Coming home'),end)),hint(p,(known?.stations||[]).length>1?t('Eure Zwischenstopps wandern mit, wenn ihr die Tage ändert.','Your stopovers move along when you change the days.'):t('Zwischenstopps, Mietwagen und Zahlungen tragt ihr danach auf der Reise ein.','You add stopovers, rental cars and payments on the trip afterwards.'))),
+  k.part(t('Wo schlaft ihr?','Where do you stay?'),...stayFields(c,k)),
   k.part(t('Was habt ihr vor?','What are you up to?'),k.chips(t('Was habt ihr vor?','What are you up to?'),names(t,KINDS),x=>d.kinds.includes(x),x=>{d.kinds=flip(d.kinds,x)})),
   allPeople(p).length?k.part(t('Wer fährt mit?','Who comes along?'),ownChoices(k.chips(t('Wer fährt mit?','Who comes along?'),allPeople(p).map(x=>[x.id,x.name]),x=>d.people.includes(x),x=>{d.people=flip(d.people,x)},x=>face(p,x))),pets(p).length?ownChoices(k.chips(t('Haustiere','Pets'),pets(p).map(x=>[x.id,x.name]),x=>d.pets.includes(x),x=>{d.pets=flip(d.pets,x)})):null,...k.toggle('away',t('Für diese Zeit als verreist eintragen','Enter as away for this time'),HELP(t)+(admin(p)||allPeople(p).length<2?'':' '+t('Das gilt zuerst nur für dich. Die anderen tippen dafür auf der Reise auf „Eintragen“.','At first this is only for you. The others tap “Enter” on the trip.')))):null,
   k.part(t('Wie wird das Wetter?','What will the weather be like?'),k.chips(t('Wie wird das Wetter?','What will the weather be like?'),names(t,WEATHER),x=>d.weather.includes(x),x=>{d.weather=flip(d.weather,x)}),weather.length?k.field(t('Wetter am Reiseziel aus Home Assistant','Weather at the destination from Home Assistant'),ownChoices(k.select('forecast',[['',t('Keins','None')],...weather.map(x=>[x,entityName(p,x)])])),t('Die meisten Wetterquellen zeigen das Wetter zu Hause. Für das Reiseziel legst du in Home Assistant eine eigene mit dem Ort an.','Most weather sources show the weather at home. For the destination, add one of its own with that place in Home Assistant.')):null),
-  k.part('',k.grid(k.field(t('Womit reist ihr?','How do you travel?'),k.select('transport',names(t,TRANSPORT))),k.field(t('Abfahrt um (freiwillig)','Leaving at (optional)'),k.input('leave_at','time')),k.field(t('An offene Dinge erinnern','Remind about open things'),k.select('remind',[[0,t('Nicht erinnern','Do not remind')],[1,t('Am Abend davor','The evening before')],[2,t('2 Tage vorher','2 days before')],[3,t('3 Tage vorher','3 days before')],[5,t('5 Tage vorher','5 days before')],[7,t('1 Woche vorher','1 week before')]]))),...k.toggle('abroad',t('Es geht ins Ausland','We go abroad')),...k.toggle('laundry',t('Dort können wir waschen','We can do laundry there'),t('Dann reicht Kleidung für fünf Tage.','Then clothes for five days are enough.')),...(from?[from]:[]),...k.toggle('suggest',t('Passende Dinge vorschlagen','Suggest things that fit')),k.field(t('Notiz (freiwillig)','Note (optional)'),k.area('note',{maxLength:1000,rows:2})))],
+  k.part('',k.grid(k.field(t('Womit reist ihr?','How do you travel?'),k.select('transport',names(t,TRANSPORT))),k.field(t('Abfahrt um (freiwillig)','Leaving at (optional)'),k.input('leave_at','time')),k.field(t('An offene Dinge erinnern','Remind about open things'),k.select('remind',[[0,t('Nicht erinnern','Do not remind')],[1,t('Am Abend davor','The evening before')],[2,t('2 Tage vorher','2 days before')],[3,t('3 Tage vorher','3 days before')],[5,t('5 Tage vorher','5 days before')],[7,t('1 Woche vorher','1 week before')]]))),...k.toggle('abroad',t('Es geht ins Ausland','We go abroad')),...k.toggle('laundry',t('Dort können wir waschen','We can do laundry there'),t('Dann reicht Kleidung für fünf Tage.','Then clothes for five days are enough.')),...(from?[from]:[]),...(extra?k.toggle('copy_stops',t('Zwischenstopps, Verleih und Mitreisende übernehmen','Take over stopovers, rentals and fellow travellers')):[]),...k.toggle('suggest',t('Passende Dinge vorschlagen','Suggest things that fit')),k.field(t('Notiz (freiwillig)','Note (optional)'),k.area('note',{maxLength:1000,rows:2})))],
   ()=>{
    if(!d.title.trim()&&!d.place.trim())return c.fail(t('Bitte einen Namen eintragen.','Please enter a name.'));if(!d.start)return c.fail(t('Bitte das Datum der Hinfahrt eintragen.','Please enter the date you leave.'));if(d.end&&d.end<d.start)return c.fail(t('Die Rückfahrt liegt vor der Hinfahrt.','You come home before you leave.'));
    const [way,id]=d.from.split(':'),known=new Set(v.rows.map(x=>x.id)),pick=['place','start','kinds','transport','weather','people','pets','laundry','abroad','note','forecast','away',...Object.keys(STAY)];
-   c.send({action:'trip_save',...Object.fromEntries(pick.map(x=>[x,d[x]])),title:d.title.trim()||d.place.trim(),end:d.end||d.start,remind:Number(d.remind),suggest:d.suggest,...(d.away&&!v.rows.find(x=>x.id===d.id)?.away?{mark:true}:{}),...(d.id?{id:d.id}:{words:d.words,...(way?{[way]:id}:{})})},t('Gespeichert.','Saved.'),()=>{const made=p.data.trips.rows.find(x=>!known.has(x.id));r.trip=d.id||made?.id||'';r.phase=''});
+   c.send({action:'trip_save',...Object.fromEntries(pick.map(x=>[x,d[x]])),title:d.title.trim()||d.place.trim(),end:d.end||d.start,remind:Number(d.remind),suggest:d.suggest,...(d.away&&!v.rows.find(x=>x.id===d.id)?.away?{mark:true}:{}),...(d.id?{id:d.id}:{words:d.words,...(way?{[way]:id}:{}),...(extra&&d.copy_stops?{copy_stops:true}:{})})},t('Gespeichert.','Saved.'),()=>{const made=p.data.trips.rows.find(x=>!known.has(x.id));r.trip=d.id||made?.id||'';r.phase=''});
   });
 }
 
@@ -192,7 +156,9 @@ function offerBox(c){
 function printList(c,x){
  const {p,t}=c,w=p.ownerDocument.defaultView.open('','_blank');if(!w){p.error=t('Drucken geht hier nicht. Bitte erlaube Fenster für diese Seite.','Printing does not work here. Please allow windows for this page.');p.render();return}w.opener=null;
  speech(p,t).then(say=>{
-  const doc=w.document,put=(tag,text)=>{const n=doc.createElement(tag);n.textContent=text;doc.body.append(n)};doc.title=x.title;doc.body.style.cssText='font:15px/1.6 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem';put('h1',x.title);put('p',displayDate(x.start)+(x.end===x.start?'':' '+say('bis','to')+' '+displayDate(x.end))+(x.place?' · '+x.place:''));for(const y of [[x.stay,x.address].filter(Boolean).join(', '),x.checkin?say('Check-in ab','Check-In From')+': '+x.checkin:'',x.checkout?say('Check-out bis','Check-Out Until')+': '+x.checkout:'',[x.host,x.phone,x.email].filter(Boolean).join(', '),x.host_address,x.booking?say('Buchung','Booking')+': '+x.booking:''].filter(Boolean))put('p',y);
+  const doc=w.document,put=(tag,text)=>{const n=doc.createElement(tag);n.textContent=text;doc.body.append(n)};doc.title=x.title;doc.body.style.cssText='font:15px/1.6 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem';put('h1',x.title);put('p',displayDate(x.start)+(x.end===x.start?'':' '+say('bis','to')+' '+displayDate(x.end))+(x.place?' · '+x.place:''));const places=stationsOf(x);
+  for(const z of places){if(places.length>1)put('h3',displayDate(z.start)+(z.end===z.start?'':' '+say('bis','to')+' '+displayDate(z.end))+': '+(z.stay||z.place||z.address||x.title));for(const y of [[z.stay,z.address].filter(Boolean).join(', '),z.checkin?say('Check-in ab','Check-In From')+': '+z.checkin:'',z.checkout?say('Check-out bis','Check-Out Until')+': '+z.checkout:'',[z.host,z.phone,z.email].filter(Boolean).join(', '),z.host_address,z.booking?say('Buchung','Booking')+': '+z.booking:''].filter(Boolean))put('p',y)}
+  for(const y of x.rentals||[]){const k=RENT.find(z=>z[0]===y.kind);put('p',(y.name||say(k[1],k[2]))+': '+displayDate(y.start)+' '+y.start_at+' '+say('bis','to')+' '+displayDate(y.end)+' '+y.end_at+[y.host,y.address,y.phone,y.booking].filter(Boolean).map(v=>', '+v).join(''))}
   for(const [id,de,en] of PHASES){const all=x.items.filter(i=>i.phase===id&&!i.private);if(!all.length)continue;put('h2',say(de,en));for(const who of ['',...x.people]){const rows=all.filter(i=>i.person===who);if(!rows.length)continue;put('h3',who?personName(p,who):say('Für alle','For everyone'));for(const i of rows)put('div',(i.done?'☑ ':'☐ ')+itemText(say,i))}}w.focus();w.print();
  });
 }
@@ -203,28 +169,38 @@ function dayTile(p,t,x){
  if(n>1)put(t('in','in'),n,t('Tagen','days'));else if(n===1)put('',t('Morgen','Tomorrow'),'',true);else if(n===0)put('',t('Heute','Today'),'',true);else if(under(p,x))put(t('Tag','Day'),1-n,t('von','of')+' '+((x.nights||0)+1));else put('',t('Vorbei','Over'),'',true);return box;
 }
 function detail(c,x,view){
- const {p,t,r}=c,over=x.end<p.data.today,first=over?'back':x.start<=p.data.today&&beforeLeaving(x).every(i=>i.done||i.phase==='pack')?'back':x.start===p.data.today?'leave':'pack',phase=r.phase||first,all=beforeLeaving(x),done=all.filter(i=>i.done).length;
+ const {p,t,r}=c,over=x.end<p.data.today,first=over?'back':x.start<=p.data.today&&beforeLeaving(x).every(i=>i.done||i.phase==='pack')?'back':x.start===p.data.today?'leave':'pack',phase=r.phase||first;
  const box=el(p,'section',null,'care-section trip-hero'),about=el(p,'div',null,'trip-about'),head=el(p,'div',null,'trip-head'),copy=el(p,'div',null,'trip-title');box.dataset.trip=x.id;
  copy.append(own(el(p,'h2',x.title)),el(p,'small',tripDates(t,x)));const long=el(p,'small');if(x.place&&x.place!==x.title)long.append(own(el(p,'span',x.place)),' · ');long.append(x.nights?x.nights+' '+(x.nights===1?t('Nacht','night'):t('Nächte','nights')):t('Tagesausflug','Day trip'));copy.append(long);if(x.leave_at&&!over)copy.append(el(p,'small',t('Abfahrt um ','Leaving at ')+x.leave_at));
  const actions=[menu(p,t('Bearbeiten','Edit'),'edit',()=>c.show('trip',{...blank(p,x),from:'',words:[],suggest:true})),menu(p,t('Aus einer To-do-Liste','From a To-Do List'),'list',()=>c.show('todo',{to:x.id,list:null,entity:''}))];
  if(p.data.preferences?.medicine_enabled===true&&me(p)&&x.people.includes(me(p))&&!over)actions.push(menu(p,t('Meine Medikamente dazu','Add My Medicines'),'list',()=>medicines(c,x)));
- if(!over){const home=routes(p,t,x,{home:true})[0];if(home)actions.push(menu(p,t('Route nach Hause','Route Home'),'move',()=>openLink(p,home[2])))}
+ 
  actions.push(menu(p,t('Als Vorlage speichern','Save as a Template'),'list',()=>c.show('template',{id:x.id,name:x.title})),menu(p,t('Liste drucken','Print the List'),'list',()=>printList(c,x)),removeButton(p,t('Reise löschen','Delete Trip'),async()=>{if(await p.confirmDialog(t('Diese Reise mit der Packliste löschen?','Delete this trip with its packing list?')+'\n'+x.title)){r.trip='';c.send({action:'trip_delete',id:x.id},t('Gelöscht.','Deleted.'))}}));
- head.append(dayTile(p,t,x),copy,more(p,t,x.title,actions));about.append(head);const tags=known(p,x).flatMap(f=>f(t)),line_=el(p,'div',null,'trip-people');
+ head.append(dayTile(p,t,x),copy);about.append(head);const tags=known(p,x).flatMap(f=>f(t)),line_=el(p,'div',null,'trip-people');
  if(x.people.length){const faces=el(p,'span',null,'trip-faces-row');for(const id of x.people)faces.append(face(p,id));label(faces,x.people.map(id=>personName(p,id)).join(', '));faces.setAttribute('role','img');line_.append(faces)}
  for(const y of tags)line_.append(el(p,'span',y,'trip-tag'));if(line_.childElementCount)about.append(line_);if(x.note)about.append(own(el(p,'p',x.note,'flat-text')));
- if(all.length){const n=el(p,'div',null,'trip-progress');n.append(bar(p,t,done,all.length),el(p,'small',done+' '+t('von','of')+' '+all.length+' '+t('erledigt','done')));about.append(n)}
- box.append(about);const where=placeBox(c,x,over);if(x.geo&&!over)box.append(placeMap(c,x));if(where)box.append(where);view.append(box);
- const go=driveBox(c,x,over);if(go)view.append(go);const w=weatherBox(c,x);if(w)view.append(w);
- const home=homeBox(c,x,over);if(home)view.append(home);
- const steps=el(p,'div',null,'segmented flat-parts trip-phases');steps.setAttribute('role','group');label(steps,t('Abschnitt','Section'));const short={before:t('Vorher','Before'),pack:t('Packen','Pack'),leave:t('Abfahrt','Leaving'),back:t('Danach','After')};for(const [id] of PHASES){const open=x.items.filter(i=>i.phase===id&&!i.done).length,b=button(p,'',()=>{r.phase=id;p.render()});b.append(el(p,'span',short[id]));if(open)b.append(el(p,'small',open));label(b,short[id]+(open?', '+open+' '+t('offen','open'):''));b.dataset.tripPhase=id;b.setAttribute('aria-pressed',String(phase===id));b.classList.toggle('active',phase===id);steps.append(b)}view.append(steps);
- if(phase==='leave'){const h=houseBox(c);if(h)view.append(h)}
+ box.append(about);if(!over){const n=progress(c,x,PHASES);if(n)box.append(n)}const acts=more(p,t,x.title,actions);acts.classList.add('trip-acts');box.append(acts);
+view.append(box);
+ // Left the course and what belongs to it, right the list.
+ const board=el(p,'div',null,'trip-board'),pack=el(p,'div',null,'trip-pack'),parts=[['list',pack],['way',courseBox(c,x,over)],['money',payBox(c,x,over)],['money',purseBox(c,x)],['way',weatherBox(c,x)],['way',homeBox(c,x,over)]].filter(y=>y[1]);
+ // A phone shows one part at a time: the list until they leave, from then on the course.
+ const names=[['list',t('Packliste','Packing List')],['way',t('Verlauf','Journey')],['money',t('Kosten','Costs')]].filter(([id])=>parts.some(y=>y[0]===id)),part=names.some(y=>y[0]===r.part)?r.part:!over&&x.start<=p.data.today?'way':'list',tabs=el(p,'div',null,'segmented flat-parts trip-parts');tabs.setAttribute('role','group');label(tabs,t('Ansicht','View'));
+ for(const [id,name] of names){const b=button(p,name,()=>{r.part=id;p.render()});b.dataset.tripPart=id;b.setAttribute('aria-pressed',String(part===id));b.classList.toggle('active',part===id);tabs.append(b)}
+ for(const [id,node] of parts){node.classList.toggle('is-other',id!==part);board.append(node)}view.append(tabs,board);
+ const steps=el(p,'div',null,'segmented flat-parts trip-phases');steps.setAttribute('role','group');label(steps,t('Abschnitt','Section'));const short={before:t('Vorher','Before'),pack:t('Packen','Pack'),leave:t('Abfahrt','Leaving'),back:t('Danach','After')};for(const [id] of PHASES){const open=x.items.filter(i=>i.phase===id&&!i.done).length,b=button(p,'',()=>{r.phase=id;p.render()});b.append(el(p,'span',short[id]));if(open)b.append(el(p,'small',open));label(b,short[id]+(open?', '+open+' '+t('offen','open'):''));b.dataset.tripPhase=id;b.setAttribute('aria-pressed',String(phase===id));b.classList.toggle('active',phase===id);steps.append(b)}pack.append(steps);
+ if(phase==='leave'){const h=houseBox(c);if(h)pack.append(h)}
  const rows=x.items.filter(i=>i.phase===phase),own_=me(p),people=x.people.filter(id=>rows.some(i=>i.person===id)),wish=people.includes(r.who)||r.who==='all'?r.who:people.includes(own_)?own_:'all',who=people.length>1?wish:'all',shown=rows.filter(i=>who==='all'||!i.person||i.person===who).filter(i=>!r.only||!i.done),list=el(p,'section',null,'care-section trip-list'),tools=el(p,'div',null,'trip-tools');
  if(people.length>1||rows.some(i=>i.done)){const chips=el(p,'div',null,'care-chips');chips.setAttribute('role','group');label(chips,t('Für wen?','For whom?'));const chip=(text,on,run,key,mark=null)=>{const b=button(p,'',run);if(mark)b.append(mark);b.append(el(p,'span',text));b.dataset.kitChip=key;b.setAttribute('aria-pressed',String(on));chips.append(b)};if(people.length>1){chip(t('Alle','Everyone'),who==='all',()=>{r.who='all';p.render()},'all');for(const id of people)chip(personName(p,id),who===id,()=>{r.who=id;p.render()},id,face(p,id))}chip(t('Nur offene','Only Open'),r.only,()=>{r.only=!r.only;p.render()},'open');tools.append(chips)}
  const add=button(p,phase==='pack'?t('+ Sache hinzufügen','+ Add an Item'):t('+ Punkt hinzufügen','+ Add a Point'),()=>itemWindow(p,t,x,{phase,person:who==='all'?'':who}),'active');add.dataset.tripOpen='item';tools.append(add);list.append(tools);
  const groups=el(p,'div',null,'trip-groups'+(phase==='pack'?'':' is-plain'));for(const [id,de,en] of GROUPS){const some=shown.filter(y=>y.group===id);if(!some.length)continue;const part=el(p,'div',null,'trip-group');if(phase==='pack')part.append(el(p,'h3',t(de,en)));for(const y of who==='all'?together(some):some.map(z=>[z]))part.append(line(c,x,y,who==='all'));phase==='pack'||!groups.lastElementChild?groups.append(part):groups.lastElementChild.append(...part.childNodes)}if(groups.childElementCount)list.append(groups);
  if(!shown.length)list.append(el(p,'p',rows.length?t('Alles erledigt.','All done.'):t('Hier steht noch nichts.','Nothing here yet.'),'caption'));
- view.append(list);
+ pack.append(list);
+}
+/** How far everything is, for each part of the list: at home before, the cases, and the last round through the house. */
+function progress(c,x,phases){
+ const {p,t}=c,short={before:t('Vorher','Before'),pack:t('Packen','Pack'),leave:t('Abfahrt','Leaving')},box=el(p,'div',null,'trip-progress');
+ for(const [id] of phases){const all=x.items.filter(i=>i.phase===id),done=all.filter(i=>i.done).length,open=all.length-done;if(!short[id]||!all.length)continue;const n=el(p,'div',null,'trip-step'+(open?'':' is-done')),line=el(p,'div');line.append(el(p,'span',short[id]),el(p,'strong',open?done+' '+t('von','of')+' '+all.length:t('Fertig','Done')));n.append(line,bar(p,t,done,all.length));box.append(n)}
+ return box.childElementCount?box:null;
 }
 const templateForm=c=>{const {p,t,r}=c,k=c.kit();return c.editor(t('Als Vorlage speichern','Save as a Template'),[hint(p,t('Die Liste ohne Haken, zum Beispiel „Zeltlager“ oder „Wochenende bei Oma“. Private Einträge kommen nicht mit. Gibt es den Namen schon, wird die Vorlage ersetzt.','The list without ticks, for example "Scout camp" or "Weekend at Grandma’s". Private entries are left out. If the name exists already, the template is replaced.')),k.field(t('Name','Name'),k.input('name','text',{maxLength:60}))],()=>r.form.name.trim()?c.send({action:'trip_template_save',id:r.form.id,name:r.form.name},t('Vorlage gespeichert.','Template saved.')):c.fail(t('Bitte einen Namen eintragen.','Please enter a name.')))};
 
@@ -238,6 +214,6 @@ function trips(c,view){
  view.querySelector('details.care-more')?.addEventListener('toggle',e=>{e.target.open?r.open.add('past'):r.open.delete('past')});
 }
 const withOffers=(c,box)=>{const soon=offerBox(c);if(!soon)return box;const n=el(c.p,'div',null,'care-view');n.append(soon,box);return n};
-export const page=flatPage({id:'trips',title:['Reisen & Packlisten','Trips & Packing Lists'],parts:[['trips',['Reisen','Trips']]],fresh:()=>({trip:'',phase:'',who:'',only:false,weather:{},map:{},place:{},drive:{}}),
+export const page=flatPage({id:'trips',title:['Reisen & Packlisten','Trips & Packing Lists'],parts:[['trips',['Reisen','Trips']]],fresh:()=>({trip:'',phase:'',who:'',only:false,weather:{},map:{},place:{},drive:{},places:{}}),
  head:c=>{const {p,t}=c;return p.data.trips.rows.length?{add:[t('+ Reise','+ Trip'),()=>c.show('trip',blank(p))]}:{empty:withOffers(c,emptyBox(p,t('Wohin geht es als Nächstes?','Where do you go next?'),t('Sag kurz, wann ihr fahrt und was ihr vorhabt. Alltagshub schlägt für jede Person vor, was mit muss, und erinnert euch an alles, was vorher zu tun ist.','Say when you leave and what you are up to. Alltagshub suggests what every person has to take and reminds you of everything to do beforehand.'),button(p,t('Reise planen','Plan a Trip'),()=>c.show('trip',blank(p)),'active')))}},
  views:{trips},forms:{trip:tripForm,calendar:calendarForm,todo:todoForm,template:templateForm,start_add:c=>['trip',blank(c.p)],start_away:c=>{const x=c.p.tripSpan;delete c.p.tripSpan;return x?['trip',blank(c.p,x)]:null}}});

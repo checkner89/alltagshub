@@ -1,9 +1,9 @@
 // Where the trip goes: a small map, the way there in the map app of your choice, and looking up an address.
 // The pictures come through Home Assistant itself (its own map service since 2026.12), so no device asks a map service.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
-import {label,own} from './flat-cards.js?v=0.92.0-beta.7';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.7';
-import {distance,distanceUnit} from './units.js?v=0.92.0-beta.7';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.8';
+import {label,own} from './flat-cards.js?v=0.92.0-beta.8';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.8';
+import {distance,distanceUnit} from './units.js?v=0.92.0-beta.8';
 
 const SIZE=256,MIN=3,MAX=18,START=15;
 const PIN='<svg viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1Z"/><circle cx="16" cy="15.5" r="5.6"/></svg>';
@@ -28,8 +28,21 @@ export function routes(p,t,x,{home=false}={}){
  if(/iPhone|iPad|Macintosh/.test(p.ownerDocument.defaultView.navigator.userAgent))all.reverse();
  if(!['train','plane'].includes(x.transport))all.push(['waze','Waze','https://waze.com/ul?'+(home||x.geo&&spot===x.geo.join(',')?'ll=':'q=')+q+'&navigate=yes']);return all;
 }
+/** Home, every place in order, and home again. */
+export function wholeRoute(p,places,transport){
+ const home=homeSpot(p)?.join(','),all=places.map(goal);if(!home||all.some(x=>!x)||all.length>9)return '';const mode={car:'driving',train:'',bike:'bicycling'}[transport];
+ return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(home)+'&destination='+encodeURIComponent(home)+'&waypoints='+encodeURIComponent(all.join('|'))+(mode?'&travelmode='+mode:'');
+}
 export function openLink(p,url){const a=el(p,'a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.shadowRoot.append(a);a.click();a.remove()}
 export function routeLink(p,[id,name,url],t,cls=''){const a=el(p,'a',null,'trip-route '+cls);a.innerHTML=ARROW;a.append(el(p,'span',name));a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.dataset.route=id;label(a,t('Route: ','Route: ')+name);return a}
+
+// ---- the places of a trip --------------------------------------------------------------------------------------------------------------
+const STAY=['stay','place','address','geo','phone','link','booking','host','email','host_address','arrive_at','pause','checkin','checkout'];
+/** Every place in the order in which they get there. What the main stay is called stands on the trip itself. */
+export const stationsOf=x=>(x.stations||[{id:'main',stop:false,start:x.start,end:x.end,nights:x.nights}]).map(y=>y.stop?y:{...y,...Object.fromEntries(STAY.map(k=>[k,x[k]]))});
+export const legsOf=x=>x.legs||[{id:'main',day:x.start,from:null,to:'main'},{id:'back',day:x.end,from:'main',to:null}];
+/** The way they take next, with the map apps for it. */
+export function nextLeg(p,t,x){const leg=legsOf(x).find(y=>y.day>=p.data.today),to=leg&&stationsOf(x).find(y=>y.id===leg.to);return leg?{leg,ways:to?routes(p,t,{...to,transport:x.transport}):routes(p,t,x,{home:true})}:null}
 
 // ---- looking up an address ------------------------------------------------------------------------------------------------------
 export async function findPlace(p,words){const spot=coordinates(words);if(spot)return [{name:'',address:words.trim(),geo:spot}];return (await p.request('home',{action:'place_find',words,lang:String(uiLanguage(p.hass)||'en').slice(0,2)}))?.places||[]}

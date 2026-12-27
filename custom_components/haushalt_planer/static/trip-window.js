@@ -1,23 +1,25 @@
 // The small windows of the trips page: one more thing for the list, the hours of the stay, whom to call.
 // They ask what is needed and stay out of the way otherwise. The page below is drawn again when they close.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.7';
-import {fields,hint} from './page-kit.js?v=0.92.0-beta.7';
-import {label,own,personName} from './flat-cards.js?v=0.92.0-beta.7';
-import {face,speech} from './flat-parts.js?v=0.92.0-beta.7';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.7';
-import {micInField} from './dictation.js?v=0.92.0-beta.7';
-import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.0-beta.7';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.8';
+import {displayDate} from './design-system.js?v=0.92.0-beta.8';
+import {fields,fold,hint} from './page-kit.js?v=0.92.0-beta.8';
+import {label,own,personName,plus} from './flat-cards.js?v=0.92.0-beta.8';
+import {face,speech} from './flat-parts.js?v=0.92.0-beta.8';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.8';
+import {contactFields,stayFields} from './trip-stay.js?v=0.92.0-beta.8';
+import {micInField} from './dictation.js?v=0.92.0-beta.8';
+import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.0-beta.8';
 
 /** build(k,d,w) returns the rows. w.draw() draws them again, w.save(payload,then) sends and closes, unless then says what to do. */
 export function askWindow(p,t,{title,draft,build,save,saveName=t('Speichern','Save'),more=null}){
  if(p.activeDialog||p.busy||!p.isConnected)return;
- const dialog=el(p,'dialog',null,'app-dialog trip-window'),form=el(p,'form'),before=p.shadowRoot.activeElement,mark=before?.dataset?.tripOpen,r={dirty:false,error:'',note:''};form.noValidate=true;
+ const dialog=el(p,'dialog',null,'app-dialog trip-window'),form=el(p,'form'),before=p.shadowRoot.activeElement,mark=before?.dataset?.tripOpen,r={dirty:false,error:'',note:'',open:new Set(),map:{}};form.noValidate=true;
  let done=false,busy=false;
  const finish=()=>{if(done)return;done=true;p.activeDialog=null;try{dialog.close()}catch{}dialog.remove();if(p.dialogRenderPending){p.dialogRenderPending=false;if(p.isConnected)p.render()}
   (before?.isConnected?before:mark?p.shadowRoot.querySelector('[data-trip-open="'+mark+'"]'):null)?.focus({preventScroll:true})};
  // The fields write into the draft of this window, and only this window is drawn again.
- const inside={ownerDocument:p.ownerDocument,shadowRoot:dialog,render:()=>draw()},k=fields(inside,r,draft,'trip-window');
- const w={r,draft,draw:()=>draw(),finish,fail:text=>{r.error=text;r.note='';draw();dialog.querySelector('.error')?.scrollIntoView?.({block:'nearest'})},
+ const inside={ownerDocument:p.ownerDocument,shadowRoot:dialog,render:()=>draw(),get hass(){return p.hass},get data(){return p.data},request:(...x)=>p.request(...x),isConnected:true},k=fields(inside,r,draft,'trip-window');
+ const w={r,draft,c:{p:inside,t,r:Object.assign(r,{form:draft})},draw:()=>draw(),finish,fail:text=>{r.error=text;r.note='';draw();dialog.querySelector('.error')?.scrollIntoView?.({block:'nearest'})},
   async send(payload,{stay=null}={}){
    if(busy||p.busy)return;busy=true;p.busy=true;r.error='';r.note='';draw();
    try{p.data=await p.request('change',payload);p.error='';p.notice='';p.dialogRenderPending=true;busy=p.busy=false;if(stay){r.dirty=false;stay();draw()}else finish()}
@@ -73,16 +75,57 @@ export async function itemWindow(p,t,trip,{item=null,phase='pack',person=''}={})
   }});
 }
 
+// ---- a place of the trip: the main stay or a stopover -----------------------------------------------------------------------------
+/** Where a change of this place goes to. */
+export const placeCall=(x,y)=>y.stop?{action:'trip_stop_save',id:x.id,stop:y.id}:{action:'trip_save',id:x.id};
 /** From when, until when. */
-export const hoursWindow=(p,t,x)=>askWindow(p,t,{title:t('Check-in und Check-out','Check-In and Check-Out'),draft:{checkin:x.checkin||'',checkout:x.checkout||''},save:w=>w.send({action:'trip_save',id:x.id,...w.draft}),
+export const hoursWindow=(p,t,x,y)=>askWindow(p,t,{title:t('Check-in und Check-out','Check-In and Check-Out'),draft:{checkin:y.checkin||'',checkout:y.checkout||''},save:w=>w.send({...placeCall(x,y),checkin:w.draft.checkin,checkout:w.draft.checkout}),
  build:k=>[k.grid(k.field(t('Check-in ab','Check-In From'),k.input('checkin','time')),k.field(t('Check-out bis','Check-Out Until'),k.input('checkout','time')))]});
 
-/** Whom to call when the key box does not open. */
-export const contactFields=(t,k)=>k.grid(k.field(t('Name','Name'),k.input('host','text',{maxLength:80,autocomplete:'off',placeholder:t('Zum Beispiel: Familie Muster','For example: the Miller family')})),k.field(t('Telefon','Phone'),k.input('phone','tel',{maxLength:40})),k.field(t('E-Mail','Email'),k.input('email','email',{maxLength:120,autocomplete:'off'})),k.field(t('Adresse des Anbieters','Address of the host'),k.input('host_address','text',{maxLength:200,autocomplete:'off',placeholder:t('Falls ihr den Schlüssel woanders abholt','If You Collect the Key Somewhere Else')})),k.field(t('Buchungsnummer','Booking number'),k.input('booking','text',{maxLength:60,autocomplete:'off'})),k.field(t('Link zur Unterkunft oder Buchung','Link to the place or the booking'),k.input('link','url',{maxLength:500,placeholder:'https://'})));
-export const contactWindow=(p,t,x)=>askWindow(p,t,{title:t('Kontakt und Buchung','Contact and Booking'),draft:Object.fromEntries(['host','phone','email','host_address','booking','link'].map(key=>[key,x[key]||''])),save:w=>w.send({action:'trip_save',id:x.id,...w.draft}),build:k=>[contactFields(t,k)]});
+const CONTACT=['host','phone','email','host_address','booking','link'],PLACE=['stay','place','address','geo','checkin','checkout',...CONTACT];
+const pick=(d,keys)=>Object.fromEntries(keys.map(key=>[key,d[key]??(key==='geo'?null:'')]));
+export const contactWindow=(p,t,x,y)=>askWindow(p,t,{title:t('Kontakt und Buchung','Contact and Booking'),draft:pick(y,CONTACT),save:w=>w.send({...placeCall(x,y),...pick(w.draft,CONTACT)}),build:k=>[contactFields(t,k)]});
+export const stayWindow=(p,t,x,y)=>askWindow(p,t,{title:t('Wo schlaft ihr?','Where Do You Stay?'),draft:pick(y,PLACE),save:w=>w.send({...placeCall(x,y),...pick(w.draft,PLACE)}),build:(k,d,w)=>stayFields(w.c,k,{town:true})});
+
+const nights=(a,b)=>Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5);
+/** Two small fields next to each other, also on a phone. */
+const short=n=>{n.classList.add('trip-short');return n};
+/** One night on the way there or back, or the next place of a round trip. */
+export function stopWindow(p,t,x,y=null){
+ const today=p.data.today,way=when=>when==='there'?[plus(x.start,-1),x.start]:when==='back'?[x.end,plus(x.end,1)]:[x.start,plus(x.start,1)],first=x.start>today?'there':'back';
+ const draft=y?{...pick(y,PLACE),start:y.start,end:y.end}:{...pick({},PLACE),when:first,start:way(first)[0],end:way(first)[1]};
+ return askWindow(p,t,{title:y?t('Zwischenstopp bearbeiten','Edit Stopover'):t('Zwischenstopp','Stopover'),draft,
+  save:w=>{const d=w.draft;if(![d.stay,d.place,d.address].some(v=>v.trim()))return w.fail(t('Bitte einen Ort oder eine Unterkunft eintragen.','Please enter a place or where you stay.'));if(!d.start)return w.fail(t('Bitte den Tag der Ankunft eintragen.','Please enter the day you arrive.'));if(d.end&&d.end<d.start)return w.fail(t('Ihr fahrt weiter, bevor ihr ankommt.','You leave before you arrive.'));return w.send({action:'trip_stop_save',id:x.id,...(y?{stop:y.id}:{}),...pick(d,PLACE),start:d.start,end:d.end||d.start})},
+  build:(k,d,w)=>{
+   const said=el(p,'p',null,'care-hint'),tell=()=>{said.replaceChildren();if(!d.start)return;const end=d.end||d.start,n=nights(d.start,end);if(n<0)return;const a=d.start<x.start?d.start:x.start,b=end>x.end?end:x.end;said.append(el(p,'span',n?n+' '+(n===1?t('Nacht','night'):t('Nächte','nights')):t('Ohne Übernachtung','Without a night')),...(!y&&(a!==x.start||b!==x.end)?[' · ',el(p,'span',t('Eure Reise geht dann','Your trip then runs')+' '+displayDate(a)+' '+t('bis','to')+' '+displayDate(b))]:[]))};
+   const start=k.input('start','date',{required:true}),end=k.input('end','date',{min:d.start});start.addEventListener('change',()=>{end.min=d.start;if(!d.end||d.end<d.start){d.end=plus(d.start,1);end.value=d.end}tell()});end.addEventListener('change',tell);said.setAttribute('role','status');tell();
+   return [y?null:k.chips(t('Wann?','When?'),[['there',t('Auf dem Hinweg','On the Way There')],['mid',t('Unterwegs','Along the Way')],['back',t('Auf dem Rückweg','On the Way Back')]],v=>d.when===v,v=>{d.when=v;[d.start,d.end]=way(v)}),short(k.grid(k.field(t('Ankunft am','Arriving on'),start),k.field(t('Weiterfahrt am','Leaving on'),end))),said,...stayFields(w.c,k,{town:true})];
+  }});
+}
 
 /** When they want to be there. Turning it on is the consent to ask Waze. */
-export const driveWindow=(p,t,x)=>askWindow(p,t,{title:t('Abfahrt berechnen','Work Out When to Leave'),draft:{arrive:x.arrive_at||x.checkin||'',pause:x.pause??-1},saveName:x.drive?t('Speichern','Save'):t('Berechnen','Work It Out'),
- save:w=>w.draft.arrive?w.send({action:'trip_save',id:x.id,arrive_at:w.draft.arrive===x.checkin?'':w.draft.arrive,pause:Number(w.draft.pause),drive:true}):w.fail(t('Bitte eintragen, wann ihr da sein wollt.','Please enter when you want to be there.')),
- build:k=>[k.grid(k.field(t('Wann wollt ihr da sein?','When do you want to be there?'),k.input('arrive','time'),x.checkin?t('Check-in ab: ','Check-in from: ')+x.checkin:''),k.field(t('Pausen','Rest stops'),k.select('pause',[[-1,t('15 Minuten je 2 Stunden','15 minutes every 2 hours')],[0,t('Keine','None')],...[15,30,45,60,90,120].map(n=>[n,n+' '+t('Minuten','minutes')])]))),
-  x.drive?null:hint(p,t('Dafür fragt dein Home Assistant bei Waze nach der Fahrzeit. Waze bekommt nur euer Zuhause, das Ziel und die Uhrzeit.','Your Home Assistant asks Waze for the driving time. Waze only gets your home, the destination and the hour.'))]});
+export function driveWindow(p,t,x,y){
+ const long=(x.stations||[]).length>1;
+ return askWindow(p,t,{title:t('Abfahrt berechnen','Work Out When to Leave'),draft:{arrive:y.arrive_at||y.checkin||'',pause:y.pause??-1},saveName:x.drive?t('Speichern','Save'):t('Berechnen','Work It Out'),
+ save:w=>w.draft.arrive?w.send({...placeCall(x,y),arrive_at:w.draft.arrive===y.checkin?'':w.draft.arrive,pause:Number(w.draft.pause),drive:true}):w.fail(t('Bitte eintragen, wann ihr da sein wollt.','Please enter when you want to be there.')),
+ build:k=>[y.stop||long?el(p,'p',null,'trip-ask-name').appendChild(own(el(p,'span',y.stay||y.place||y.address||x.title))).parentNode:null,k.grid(k.field(t('Wann wollt ihr da sein?','When do you want to be there?'),k.input('arrive','time'),y.checkin?t('Check-in ab: ','Check-in from: ')+y.checkin:''),k.field(t('Pausen','Rest stops'),k.select('pause',[[-1,t('15 Minuten je 2 Stunden','15 minutes every 2 hours')],[0,t('Keine','None')],...[15,30,45,60,90,120].map(n=>[n,n+' '+t('Minuten','minutes')])]))),
+  x.drive?null:hint(p,t('Dafür fragt dein Home Assistant bei Waze nach der Fahrzeit. Waze bekommt nur euer Zuhause, eure Stationen und die Uhrzeit.','Your Home Assistant asks Waze for the driving time. Waze only gets your home, your stops and the hour.'))]});
+}
+
+// ---- rentals ------------------------------------------------------------------------------------------------------------------------
+export const RENT=[['car','Mietwagen','Rental Car'],['bike','Leihräder','Rental Bikes'],['boat','Boot','Boat'],['ski','Skiverleih','Ski Rental'],['other','Anderes','Something Else']];
+const RENTAL=['name','address','back_address','start_at','end_at','note',...CONTACT.filter(key=>key!=='host_address')];
+export function rentalWindow(p,t,x,y=null){
+ const main=(x.stations||[]).find(z=>!z.stop)||{start:x.start,end:x.end},draft={...pick(y||{},RENTAL),kind:y?.kind||'car',start:y?.start||(main.start<p.data.today?p.data.today:main.start),end:y?.end||main.end};
+ return askWindow(p,t,{title:y?t('Verleih bearbeiten','Edit Rental'):t('Mietwagen, Räder und mehr','Rental Car, Bikes and More'),draft,
+  save:w=>{const d=w.draft;if(d.kind==='other'&&!d.name.trim())return w.fail(t('Bitte einen Namen eintragen.','Please enter a name.'));if(!d.start)return w.fail(t('Bitte den Tag der Abholung eintragen.','Please enter the day you collect it.'));if(d.end&&d.end+d.end_at<d.start+(d.end_at?d.start_at:''))return w.fail(t('Die Rückgabe liegt vor der Abholung.','You bring it back before you collect it.'));return w.send({action:'trip_rental_save',id:x.id,...(y?{rental:y.id}:{}),...pick(d,RENTAL),kind:d.kind,start:d.start,end:d.end||d.start})},
+  build:(k,d,w)=>{
+   const start=k.input('start','date',{required:true}),end=k.input('end','date',{min:d.start});start.addEventListener('change',()=>{end.min=d.start;if(!d.end||d.end<d.start){d.end=d.start;end.value=d.start}});
+   const more=fold(p,t('Kontakt und Buchung','Contact and Booking'),w.r.open.has('more')||!!(d.phone||d.email||d.booking||d.link||d.back_address||d.note),k.grid(k.field(t('Telefon','Phone'),k.input('phone','tel',{maxLength:40})),k.field(t('E-Mail','Email'),k.input('email','email',{maxLength:120,autocomplete:'off'})),k.field(t('Buchungsnummer','Booking number'),k.input('booking','text',{maxLength:60,autocomplete:'off'})),k.field(t('Link zur Buchung','Link to the booking'),k.input('link','url',{maxLength:500,placeholder:'https://'})),k.field(t('Rückgabe an einem anderen Ort','Bring it back somewhere else'),k.input('back_address','text',{maxLength:200,autocomplete:'off'})),k.field(t('Notiz','Note'),k.input('note','text',{maxLength:300,placeholder:t('Zum Beispiel: vollgetankt zurückgeben','For example: bring it back with a full tank')}))));
+   more.addEventListener('toggle',()=>{more.open?w.r.open.add('more'):w.r.open.delete('more')});
+   return [k.chips(t('Was mietet ihr?','What do you rent?'),RENT.map(z=>[z[0],t(z[1],z[2])]),v=>d.kind===v,v=>{d.kind=v}),d.kind==='other'||d.name?k.field(t('Was genau?','What exactly?'),k.input('name','text',{maxLength:60})):null,
+    short(k.grid(k.field(t('Abholen am','Collect on'),start),k.field(t('Uhrzeit','Time'),k.input('start_at','time')),k.field(t('Zurückgeben am','Bring back on'),end),k.field(t('Uhrzeit','Time'),k.input('end_at','time')))),
+    k.field(t('Anbieter','Rental company'),k.input('host','text',{maxLength:80,autocomplete:'off'})),k.field(t('Adresse','Address'),k.input('address','text',{maxLength:200,autocomplete:'off',placeholder:t('Straße und Hausnummer, Ort','Street and number, town')})),more,y?null:hint(p,t('Am Abend davor erinnert euch Alltagshub ans Abholen und Zurückgeben. Führerschein, Kreditkarte oder Helm kommen auf die Packliste.','Alltagshub reminds you the evening before to collect it and to bring it back. Driving licence, credit card or helmet go on the packing list.'))];
+  }});
+}
+

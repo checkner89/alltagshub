@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.0-beta.7 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.8 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -1098,11 +1098,19 @@ For holidays, a weekend or a school trip: who comes along, what goes into the ca
 
 ![Plan a trip](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-form.png)
 
+**How the trip page is laid out:** At the top you see how far you are with **Before**, **Pack** and **Leaving**. Below on the left stands **Your Journey** like a timetable: leaving home, every stop with its hour, the way in between, back home. On the right is the packing list, payments and the trip kitty follow below the journey. On a phone you switch between **Packing List**, **Journey** and **Costs**.
+
+![The journey of a round trip beside the packing list](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-course.png)
+
+**Stopovers and round trips:** Do you leave a day early and sleep on the way? Tap **+ Stopover** and choose **On the Way There**, **Along the Way** or **On the Way Back**. The days are filled in for you, and the trip gets longer by itself. Every stop has its own address, map, hours, contact and route. A stop without a night works too, arrival and departure are on the same day then. If you move the trip, the stopovers move along. The three dots of the journey open the **Whole Route in Google Maps**.
+
+**Rental car, bikes and more:** Enter what you rent, from whom, and where and when you collect it and bring it back. It then stands at the right place in the journey and in the calendar of your trips. Alltagshub reminds you the evening before. Driving licence, credit card for the deposit or helmet go on the packing list.
+
 **Address and map:** Under **Where do you stay?** you enter the accommodation and the exact address. **Find on the Map** looks for the spot. If there are several results, you pick the right one. The trip page then shows the map with the spot. Trips you already have get theirs with **Enter the Address**.
 
 **Check-In and Check-Out:** Enter from when you can get in and by when you have to be out. Both stand in large figures on the trip page, a tap changes them. **Contact and Booking** has room for the name of the host, phone, email, their address (for example to collect the key), the booking number and a link. Phone number and email open with a tap.
 
-**When to leave?** **Work Out When to Leave** counts back from your arrival: the driving time with the traffic at that hour, breaks and extra time. If school holidays begin or end that day, or it is a public holiday or a holiday weekend, more extra time is added and the reason is shown. For the way back it starts from the check-out and says when you will be home, roughly. **Use as Departure Time** enters the time in the trip.
+**When to leave?** **Work Out When to Leave** counts back from your arrival: the driving time with the traffic at that hour, breaks and extra time. If school holidays begin or end that day, or it is a public holiday or a holiday weekend, more extra time is added and the reason is shown. With several stops, Alltagshub works out every leg on its own. For the way back it starts from the check-out and says when you will be home, roughly. **Use as Departure Time** enters the time in the trip.
 
 - If the trip is more than a week away, the usual traffic on that day of the week counts. In the week before it becomes more precise, and on the day itself you also see when you arrive if you leave now.
 - You need the free integration **Waze Travel Time** in Home Assistant, no account is necessary. Administrators set it up with **Set Up Waze** right from the trip page. It does not matter which route you enter there, Alltagshub asks for every trip itself.
@@ -1110,9 +1118,19 @@ For holidays, a weekend or a school trip: who comes along, what goes into the ca
 
 ![Check-in, contact and departure time of a trip](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-drive.png)
 
-**Start the Route:** **Google Maps**, **Apple Maps** and **Waze** open the route to your accommodation right in the app. Waze is there for trips by car. Without an address the route leads to the town. **Route Home** is under the three dots of the trip. On the day you leave, the buttons are in the widget on the start page, too. **Leaving at** notes when you set off.
+**Start the Route:** **Google Maps**, **Apple Maps** and **Waze** open the route to your accommodation right in the app. Waze is there for trips by car. Without an address the route leads to the town. The route always stands with its leg in the journey, the way home included. On travel days the buttons for the next leg are in the widget on the start page, too. **Leaving at** notes when you set off.
 
-> **What leaves your home:** Only when you tap **Find on the Map** or **Show on the Map** does your Home Assistant send this one address to OpenStreetMap. The map pictures are also loaded by your Home Assistant, not by your phone. OpenStreetMap learns which part of the map is shown. Google, Apple or Waze get the destination only when you open the route there. If you switch on **Work Out When to Leave**, your Home Assistant asks Waze for the driving time. Waze only gets your home, the destination and the hour, no names and no booking. Without a search and without this calculation the address stays with you. Children and the wall display see neither the address nor the booking. The calendar `calendar.alltagshub_reisen` holds the address as the location.
+> **What leaves your home:** Only when you tap **Find on the Map** or **Show on the Map** does your Home Assistant send this one address to OpenStreetMap. The map pictures are also loaded by your Home Assistant, not by your phone. OpenStreetMap learns which part of the map is shown. Google, Apple or Waze get the destination only when you open the route there. If you switch on **Work Out When to Leave**, your Home Assistant asks Waze for the driving time. Waze only gets your home, your stops and the hour, no names and no booking. Without a search and without this calculation the address stays with you. Children and the wall display see neither the address nor the booking. The calendar `calendar.alltagshub_reisen` holds the address as the location.
+
+**Payments:** Down payment, remaining payment, security deposit or something you pay on site: **+ Payment** takes the amount and the date. At the top you see how much is still open. Three days and the evening before the date, the adults who come along get a notification, and once more if something is overdue. **Paid** ticks the payment off. If the trip kitty or the shared kitty is on, Alltagshub asks who paid and splits the amount.
+
+**Trip kitty:** **Turn On the Trip Kitty** splits the costs on the way between everybody who comes along. Friends and relatives without an account are added by name under **Who else comes along?** For every **+ Expense** you choose who paid and who it was for. Alltagshub works out who owes whom, with as few payments as possible. **Settled** enters a payment back. **Share the Settlement** under the three dots sends the state as text to your friends.
+
+- **Our household settles as one** shows one amount for all of you. Turn it off if you want to settle between yourselves, too.
+- The trip kitty belongs to this trip only and is separate from the **Shared Kitty** of your household. Children and the wall display see no amounts.
+- If you turn it off, the expenses stay stored until you turn it on again or delete the trip.
+
+![Payments and the trip kitty on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-phone-money.png)
 
 Map pictures need Home Assistant 2026.12 or later. With an older version you see a short note in place of the map, the address and the route work anyway.
 
@@ -1136,7 +1154,7 @@ Map pictures need Home Assistant 2026.12 or later. With an older version you see
 
 **Time off becomes a trip:** If somebody is already entered as away, Alltagshub suggests a trip with these days and people under **Time Away Without a Packing List**. **No Need** removes the suggestion.
 
-**Next time:** **Save as a Template** remembers the list without ticks and without private entries. You can use earlier trips again, too. **Print the List** puts it on the suitcase.
+**Next time:** **Save as a Template** remembers the list without ticks and without private entries. You can use earlier trips again, too, with their stopovers, rentals and fellow travellers if you like. **Print the List** puts it on the suitcase.
 
 Children see their own case in the child view and tick things off themselves. There is a widget for the start page and a card for the wall display. An old packing list of the family plan is taken over there with **Bring to "Trips & Packing Lists"**.
 

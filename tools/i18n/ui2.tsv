@@ -8844,3 +8844,118 @@ Save Schema.org JSON-LD	Zapisz JSON-LD Schema.org	Gem Schema.org JSON-LD	Guardar
 When do we have to leave?	Kiedy musimy wyjechać?	Hvornår skal vi køre?	¿Cuándo tenemos que salir?	Quando dobbiamo partire?	När måste vi åka?
 Enter the address and the check-in for the trip and tap Work Out When to Leave. Alltagshub counts back from your arrival, with traffic, breaks and extra time during holidays. This needs the free integration Waze Travel Time in Home Assistant.	Wpisz w podróży adres i godzinę zameldowania, a potem kliknij Oblicz godzinę wyjazdu. Alltagshub liczy wstecz od Waszego przyjazdu, z ruchem, przerwami i większym zapasem w czasie ferii. Potrzebna jest bezpłatna integracja Waze Travel Time w Home Assistant.	Angiv adresse og indtjekning på rejsen, og tryk på Beregn afrejsetid. Alltagshub regner tilbage fra jeres ankomst, med trafik, pauser og mere luft i ferierne. Det kræver den gratis integration Waze Travel Time i Home Assistant.	Indica en el viaje la dirección y la hora de entrada y pulsa Calcular la salida. Alltagshub cuenta hacia atrás desde vuestra llegada, con tráfico, pausas y más margen en vacaciones. Hace falta la integración gratuita Waze Travel Time en Home Assistant.	Inserisci nel viaggio l’indirizzo e l’ora del check-in e tocca Calcola l’ora di partenza. Alltagshub calcola a ritroso dal vostro arrivo, con traffico, pause e più margine durante le vacanze. Serve l’integrazione gratuita Waze Travel Time in Home Assistant.	Ange adress och incheckning för resan och tryck på Räkna ut avresetid. Alltagshub räknar bakåt från er ankomst, med trafik, pauser och mer marginal under loven. Det kräver den kostnadsfria integrationen Waze Travel Time i Home Assistant.
 As Usual	Jak zwykle	Som sædvanligt	Como siempre	Come al solito	Som vanligt
+Without a night	Bez noclegu	Uden overnatning	Sin noche	Senza pernottamento	Utan övernattning
+Write an Email	Napisz e-mail	Skriv en e-mail	Escribir un correo	Scrivi un’e-mail	Skriv ett mejl
+Open the Booking	Otwórz rezerwację	Åbn bookingen	Abrir la reserva	Apri la prenotazione	Öppna bokningen
+Remove this rental?	Usunąć ten wynajem?	Fjern denne leje?	¿Quitar este alquiler?	Rimuovere questo noleggio?	Ta bort den här hyran?
+Removed.	Usunięto.	Fjernet.	Quitado.	Rimosso.	Borttaget.
+Stopover	Postój po drodze	Mellemstop	Parada	Tappa	Mellanstopp
+Edit Accommodation	Edytuj nocleg	Rediger overnatning	Editar alojamiento	Modifica alloggio	Redigera boende
+Remove Stopover	Usuń postój	Fjern mellemstop	Quitar parada	Rimuovi tappa	Ta bort mellanstopp
+Remove this stopover?	Usunąć ten postój?	Fjern dette mellemstop?	¿Quitar esta parada?	Rimuovere questa tappa?	Ta bort det här mellanstoppet?
+Enter the Check-Out	Wpisz wymeldowanie	Angiv udtjekning	Añadir la hora de salida	Inserisci il check-out	Ange utcheckning
+Rental Car, Bikes and More	Auto, rowery i inne wynajmy	Lejebil, cykler og mere	Coche, bicis y más de alquiler	Auto, bici e altro a noleggio	Hyrbil, cyklar och mer
+Whole Route in Google Maps	Cała trasa w Google Maps	Hele ruten i Google Maps	Toda la ruta en Google Maps	Tutto il percorso in Google Maps	Hela rutten i Google Maps
+Your Journey	Wasza trasa	Jeres rejse	Vuestro recorrido	Il vostro viaggio	Er resa
+Leave Home	Wyjazd z domu	Afgang hjemmefra	Salir de casa	Partenza da casa	Åka hemifrån
+With the traffic better at 	Ze względu na ruch lepiej o 	Med trafikken hellere kl. 	Por el tráfico, mejor a las 	Con il traffico meglio alle 	Med trafiken hellre kl. 
+With the traffic better at	Ze względu na ruch lepiej o	Med trafikken hellere kl.	Por el tráfico, mejor a las	Con il traffico meglio alle	Med trafiken hellre kl.
+Suggested from the traffic	Propozycja według ruchu	Forslag ud fra trafikken	Propuesta según el tráfico	Proposta in base al traffico	Förslag utifrån trafiken
+Back Home	Z powrotem w domu	Hjemme igen	De vuelta en casa	Di nuovo a casa	Hemma igen
++ Stopover	+ Postój po drodze	+ Mellemstop	+ Parada	+ Tappa	+ Mellanstopp
++ Rental Car, Bikes and More	+ Auto, rowery i inne wynajmy	+ Lejebil, cykler og mere	+ Coche, bicis y más de alquiler	+ Auto, bici e altro a noleggio	+ Hyrbil, cyklar och mer
+Down Payment	Zaliczka	Forudbetaling	Anticipo	Acconto	Handpenning
+Remaining Payment	Reszta płatności	Restbetaling	Pago restante	Saldo	Slutbetalning
+Security Deposit	Kaucja	Depositum	Fianza	Cauzione	Deposition
+On Site	Na miejscu	På stedet	En el lugar	Sul posto	På plats
+Something Else	Coś innego	Noget andet	Otra cosa	Altro	Något annat
+Due tomorrow	Termin jutro	Forfalder i morgen	Vence mañana	Scade domani	Förfaller i morgon
+Edit Payment	Edytuj płatność	Rediger betaling	Editar pago	Modifica pagamento	Redigera betalning
+What Is Still to Be Paid?	Co trzeba jeszcze zapłacić?	Hvad mangler at blive betalt?	¿Qué falta por pagar?	Che cosa resta da pagare?	Vad ska fortfarande betalas?
+For example: ferry	Na przykład: prom	For eksempel: færge	Por ejemplo: ferri	Per esempio: traghetto	Till exempel: färja
+Whole trip	Cała podróż	Hele rejsen	Todo el viaje	Tutto il viaggio	Hela resan
+Entered as paid.	Zapisano jako zapłacone.	Noteret som betalt.	Anotado como pagado.	Segnato come pagato.	Noterat som betalt.
+Enter as Paid	Zapisz jako zapłacone	Notér som betalt	Anotar como pagado	Segna come pagato	Notera som betalt
+Put it into the trip kitty	Dodaj do kasy podróży	Læg det i rejsekassen	Pasarlo al bote del viaje	Metti nella cassa del viaggio	Lägg i resekassan
+Put it into the shared kitty	Dodaj do wspólnej kasy	Læg det i fælleskassen	Pasarlo al bote común	Metti nella cassa comune	Lägg i den gemensamma kassan
+The amount is split between everybody who comes along.	Kwota dzieli się na wszystkich, którzy jadą.	Beløbet deles mellem alle, der tager med.	El importe se reparte entre todos los que viajan.	L’importo si divide tra tutti quelli che partono.	Beloppet delas mellan alla som följer med.
+Turn On the Trip Kitty	Włącz kasę podróży	Slå rejsekassen til	Activar el bote del viaje	Attiva la cassa del viaggio	Slå på resekassan
+Split the costs on the way between everybody, also with friends without an account.	Dzielcie koszty w podróży na wszystkich, także ze znajomymi bez konta.	Del udgifterne undervejs mellem alle, også med venner uden konto.	Repartid los gastos del viaje entre todos, también con amigos sin cuenta.	Dividete le spese in viaggio tra tutti, anche con amici senza account.	Dela kostnaderna på resan mellan alla, även med vänner utan konto.
+Down payment, remaining payment or security deposit: Alltagshub reminds you before they are due.	Zaliczka, reszta płatności lub kaucja: Alltagshub przypomni wam przed terminem.	Forudbetaling, restbetaling eller depositum: Alltagshub minder jer om det før fristen.	Anticipo, pago restante o fianza: Alltagshub os lo recuerda antes de que venza.	Acconto, saldo o cauzione: Alltagshub ve lo ricorda prima della scadenza.	Handpenning, slutbetalning eller deposition: Alltagshub påminner er innan det är dags.
+Still to Be Paid	Do zapłaty	Mangler at blive betalt	Falta por pagar	Ancora da pagare	Kvar att betala
+Everything Is Paid	Wszystko zapłacone	Alt er betalt	Todo está pagado	Tutto pagato	Allt är betalt
+Not Paid After All	Jednak niezapłacone	Alligevel ikke betalt	Al final no está pagado	In realtà non pagato	Inte betalt ändå
+Open again. The entry in the kitty stays until you delete it there.	Znowu do zapłaty. Wpis w kasie zostaje, dopóki go tam nie usuniecie.	Åben igen. Posten i kassen bliver, til I sletter den der.	Vuelve a estar pendiente. La entrada del bote se queda hasta que la borréis allí.	Di nuovo da pagare. La voce nella cassa resta finché non la eliminate lì.	Öppen igen. Posten i kassan ligger kvar tills ni raderar den där.
+Delete this payment?	Usunąć tę płatność?	Slet denne betaling?	¿Borrar este pago?	Eliminare questo pagamento?	Radera den här betalningen?
+Fellow Travellers and Settling Up	Współpodróżni i rozliczenie	Medrejsende og afregning	Compañeros de viaje y cuentas	Compagni di viaggio e conti	Medresenärer och avräkning
+Trip Kitty	Kasa podróży	Rejsekasse	Bote del viaje	Cassa del viaggio	Resekassa
+Turn On	Włącz	Slå til	Activar	Attiva	Slå på
+For example: Tom, Eva	Na przykład: Tom, Eva	For eksempel: Tom, Eva	Por ejemplo: Tom, Eva	Per esempio: Tom, Eva	Till exempel: Tom, Eva
+Who else comes along?	Kto jeszcze jedzie?	Hvem tager ellers med?	¿Quién más viaja?	Chi altro viene?	Vilka fler följer med?
+Only their names. They need no account in Home Assistant.	Tylko imiona. Konto w Home Assistant nie jest im potrzebne.	Kun navnene. De behøver ingen konto i Home Assistant.	Solo los nombres. No necesitan cuenta en Home Assistant.	Solo i nomi. Non serve loro un account in Home Assistant.	Bara namnen. De behöver inget konto i Home Assistant.
+Enter on the way who paid what. Alltagshub splits it between everybody and says in the end who owes whom.	Wpisujcie po drodze, kto co zapłacił. Alltagshub dzieli to na wszystkich i na końcu mówi, kto komu ile oddaje.	Notér undervejs, hvem der har betalt hvad. Alltagshub deler det mellem alle og siger til sidst, hvem der skylder hvem.	Anotad por el camino quién pagó qué. Alltagshub lo reparte entre todos y al final dice quién debe a quién.	Segnate in viaggio chi ha pagato che cosa. Alltagshub divide tra tutti e alla fine dice chi deve quanto a chi.	Skriv upp på vägen vem som betalat vad. Alltagshub delar det mellan alla och säger till slut vem som är skyldig vem.
+Our household settles as one	Nasz dom rozlicza się razem	Vores husstand afregner samlet	Nuestro hogar paga en conjunto	La nostra famiglia fa conto unico	Vårt hushåll gör upp tillsammans
+Then there is one amount for all of you in the end, not one for each person.	Na końcu jest wtedy jedna kwota dla was wszystkich, a nie osobna dla każdego.	Så står der til sidst ét beløb for jer alle, ikke ét pr. person.	Así al final hay un solo importe para todos vosotros, no uno por persona.	Così alla fine c’è un solo importo per tutti voi, non uno a persona.	Då blir det ett belopp för er alla till slut, inte ett per person.
+Please enter what it was for.	Wpisz, za co to było.	Skriv, hvad det var til.	Escribe para qué era.	Scrivi per che cosa era.	Skriv vad det var för.
+New Expense	Nowy wydatek	Ny udgift	Nuevo gasto	Nuova spesa	Ny utgift
+Everything is settled.	Wszystko rozliczone.	Alt er udlignet.	Todo está saldado.	Tutto in pari.	Allt är uppgjort.
+Settlement copied.	Skopiowano rozliczenie.	Afregning kopieret.	Cuentas copiadas.	Conti copiati.	Avräkningen kopierad.
+Share the Settlement	Udostępnij rozliczenie	Del afregningen	Compartir las cuentas	Condividi i conti	Dela avräkningen
+Turn Off the Trip Kitty	Wyłącz kasę podróży	Slå rejsekassen fra	Desactivar el bote del viaje	Disattiva la cassa del viaggio	Stäng av resekassan
+Turn off the trip kitty? The expenses stay stored until you turn it on again or delete the trip.	Wyłączyć kasę podróży? Wydatki zostają zapisane, dopóki jej znowu nie włączycie albo nie usuniecie podróży.	Slå rejsekassen fra? Udgifterne bliver gemt, til I slår den til igen eller sletter rejsen.	¿Desactivar el bote del viaje? Los gastos se guardan hasta que lo volváis a activar o borréis el viaje.	Disattivare la cassa del viaggio? Le spese restano salvate finché non la riattivate o eliminate il viaggio.	Stänga av resekassan? Utgifterna finns kvar tills ni slår på den igen eller raderar resan.
+No expense yet. Taking part: 	Jeszcze brak wydatków. Biorą udział: 	Ingen udgift endnu. Med er: 	Aún no hay gastos. Participan: 	Ancora nessuna spesa. Partecipano: 	Ingen utgift än. Med är: 
+No expense yet. Taking part:	Jeszcze brak wydatków. Biorą udział:	Ingen udgift endnu. Med er:	Aún no hay gastos. Participan:	Ancora nessuna spesa. Partecipano:	Ingen utgift än. Med är:
+Spent Together	Wydane razem	Brugt i alt	Gastado entre todos	Speso insieme	Använt tillsammans
+Your Household’s Share	Wasz udział	Jeres andel	Vuestra parte	La vostra parte	Er andel
+Settled	Rozliczone	Klaret	Saldado	Saldato	Klart
+Enter this payment as settled?	Zapisać tę płatność jako rozliczoną?	Notér denne betaling som klaret?	¿Anotar este pago como saldado?	Segnare questo pagamento come saldato?	Notera den här betalningen som klar?
+Entered.	Zapisano.	Noteret.	Anotado.	Inserito.	Inskrivet.
+More Expenses	Więcej wydatków	Flere udgifter	Más gastos	Altre spese	Fler utgifter
+Already Paid Back	Już zwrócone	Allerede betalt tilbage	Ya devuelto	Già restituito	Redan återbetalt
+Where Do You Stay?	Gdzie śpicie?	Hvor sover I?	¿Dónde dormís?	Dove dormite?	Var sover ni?
+Edit Stopover	Edytuj postój	Rediger mellemstop	Editar parada	Modifica tappa	Redigera mellanstopp
+Please enter a place or where you stay.	Wpisz miejscowość albo nocleg.	Skriv et sted eller en overnatning.	Escribe un lugar o un alojamiento.	Inserisci un luogo o un alloggio.	Skriv en ort eller ett boende.
+Please enter the day you arrive.	Wpisz dzień przyjazdu.	Angiv ankomstdagen.	Escribe el día de llegada.	Inserisci il giorno di arrivo.	Ange ankomstdagen.
+You leave before you arrive.	Wyjeżdżacie, zanim przyjedziecie.	I kører, før I ankommer.	Os vais antes de llegar.	Ripartite prima di arrivare.	Ni åker innan ni kommer fram.
+Your trip then runs	Wasza podróż trwa wtedy od	Jeres rejse går så fra	Vuestro viaje va entonces del	Il vostro viaggio va allora dal	Er resa går då från
+On the Way There	W drodze tam	På vej derhen	En la ida	All’andata	På vägen dit
+Along the Way	Po drodze	Undervejs	Por el camino	Lungo il percorso	Längs vägen
+On the Way Back	W drodze powrotnej	På vej hjem	En la vuelta	Al ritorno	På vägen hem
+Arriving on	Przyjazd	Ankomst den	Llegada el	Arrivo il	Ankomst den
+Leaving on	Wyjazd	Afrejse den	Salida el	Partenza il	Avresa den
+Your Home Assistant asks Waze for the driving time. Waze only gets your home, your stops and the hour.	Wasz Home Assistant pyta Waze o czas jazdy. Waze dostaje tylko wasz dom, wasze przystanki i godzinę.	Jeres Home Assistant spørger Waze om køretiden. Waze får kun jeres hjem, jeres stop og klokkeslættet.	Vuestro Home Assistant pregunta a Waze el tiempo de viaje. Waze solo recibe vuestra casa, vuestras paradas y la hora.	Il vostro Home Assistant chiede a Waze il tempo di guida. Waze riceve solo la vostra casa, le vostre tappe e l’ora.	Er Home Assistant frågar Waze om körtiden. Waze får bara ert hem, era stopp och klockslaget.
+Rental Car	Wynajęte auto	Lejebil	Coche de alquiler	Auto a noleggio	Hyrbil
+Rental Bikes	Wynajęte rowery	Lejecykler	Bicis de alquiler	Bici a noleggio	Hyrcyklar
+Boat	Łódź	Båd	Barco	Barca	Båt
+Ski Rental	Wypożyczenie nart	Skileje	Alquiler de esquís	Noleggio sci	Skiduthyrning
+Edit Rental	Edytuj wynajem	Rediger leje	Editar alquiler	Modifica noleggio	Redigera hyra
+Please enter the day you collect it.	Wpisz dzień odbioru.	Angiv dagen, hvor I henter det.	Escribe el día de recogida.	Inserisci il giorno del ritiro.	Ange dagen ni hämtar det.
+You bring it back before you collect it.	Zwrot jest przed odbiorem.	Afleveringen ligger før afhentningen.	La devolución es antes de la recogida.	La restituzione è prima del ritiro.	Återlämningen ligger före hämtningen.
+Link to the booking	Link do rezerwacji	Link til bookingen	Enlace a la reserva	Link alla prenotazione	Länk till bokningen
+Bring it back somewhere else	Zwrot w innym miejscu	Afleveres et andet sted	Devolver en otro lugar	Restituzione in un altro posto	Lämnas på en annan plats
+For example: bring it back with a full tank	Na przykład: zwrócić z pełnym bakiem	For eksempel: aflevér med fuld tank	Por ejemplo: devolver con el depósito lleno	Per esempio: restituire con il pieno	Till exempel: lämna tillbaka fulltankad
+What do you rent?	Co wynajmujecie?	Hvad lejer I?	¿Qué alquiláis?	Che cosa noleggiate?	Vad hyr ni?
+Collect on	Odbiór	Hentes den	Recoger el	Ritiro il	Hämtas den
+Bring back on	Zwrot	Afleveres den	Devolver el	Restituzione il	Lämnas den
+Rental company	Wypożyczalnia	Udlejer	Empresa de alquiler	Noleggiatore	Uthyrare
+Alltagshub reminds you the evening before to collect it and to bring it back. Driving licence, credit card or helmet go on the packing list.	Wieczorem dzień wcześniej Alltagshub przypomina o odbiorze i zwrocie. Prawo jazdy, karta kredytowa albo kask trafiają na listę rzeczy do spakowania.	Aftenen før minder Alltagshub jer om at hente og aflevere. Kørekort, kreditkort eller hjelm kommer på pakkelisten.	La noche anterior Alltagshub os recuerda recoger y devolver. El carné de conducir, la tarjeta de crédito o el casco van a la lista de equipaje.	La sera prima Alltagshub vi ricorda il ritiro e la restituzione. Patente, carta di credito o casco vanno sulla lista dei bagagli.	Kvällen innan påminner Alltagshub er om att hämta och lämna. Körkort, kreditkort eller hjälm hamnar på packlistan.
+Payment overdue since 	Płatność zaległa od 	Betaling forfalden siden 	Pago vencido desde el 	Pagamento scaduto dal 	Betalning försenad sedan 
+Payment overdue since	Płatność zaległa od	Betaling forfalden siden	Pago vencido desde el	Pagamento scaduto dal	Betalning försenad sedan
+Payment due on 	Termin płatności: 	Betaling forfalder den 	Pago que vence el 	Pagamento in scadenza il 	Betalning förfaller den 
+Payment due on	Termin płatności:	Betaling forfalder den	Pago que vence el	Pagamento in scadenza il	Betalning förfaller den
+Your stopovers move along when you change the days.	Postoje przesuwają się razem, gdy zmieniacie dni.	Jeres mellemstop flytter med, når I ændrer dagene.	Vuestras paradas se mueven al cambiar los días.	Le tappe si spostano quando cambiate i giorni.	Era mellanstopp flyttas med när ni ändrar dagarna.
+You add stopovers, rental cars and payments on the trip afterwards.	Postoje, wynajęte auto i płatności dodacie potem w podróży.	Mellemstop, lejebil og betalinger tilføjer I bagefter på rejsen.	Las paradas, el coche de alquiler y los pagos se añaden después en el viaje.	Tappe, auto a noleggio e pagamenti si aggiungono poi nel viaggio.	Mellanstopp, hyrbil och betalningar lägger ni till på resan efteråt.
+Take over stopovers, rentals and fellow travellers	Przejmij postoje, wynajem i współpodróżnych	Overtag mellemstop, leje og medrejsende	Copiar paradas, alquileres y compañeros de viaje	Riprendi tappe, noleggi e compagni di viaggio	Ta med mellanstopp, hyra och medresenärer
+Journey	Trasa	Rejsen	Recorrido	Percorso	Resväg
+Driving licence	Prawo jazdy	Kørekort	Carné de conducir	Patente	Körkort
+Credit card for the deposit	Karta kredytowa na kaucję	Kreditkort til depositummet	Tarjeta de crédito para la fianza	Carta di credito per la cauzione	Kreditkort för depositionen
+Stopover not found.	Nie znaleziono postoju.	Mellemstoppet blev ikke fundet.	Parada no encontrada.	Tappa non trovata.	Mellanstoppet hittades inte.
+Please enter a place.	Wpisz miejscowość.	Skriv et sted.	Escribe un lugar.	Inserisci un luogo.	Skriv en ort.
+On one of these nights you are already somewhere else. Please check the days of the stopovers.	W jedną z tych nocy jesteście już gdzie indziej. Sprawdźcie dni postojów.	En af disse nætter er I allerede et andet sted. Tjek dagene for mellemstoppene.	Una de esas noches ya estáis en otro sitio. Revisad los días de las paradas.	In una di queste notti siete già altrove. Controllate i giorni delle tappe.	En av de här nätterna är ni redan någon annanstans. Kontrollera mellanstoppens dagar.
+The stopovers no longer fit these days. Please change their days first.	Postoje nie pasują już do tych dni. Najpierw zmieńcie ich dni.	Mellemstoppene passer ikke længere til disse dage. Ret først dagene der.	Las paradas ya no encajan con estos días. Cambiad primero sus días.	Le tappe non corrispondono più a questi giorni. Cambiate prima i loro giorni.	Mellanstoppen passar inte längre de här dagarna. Ändra först dagarna där.
+Without a night, a stopover only works on a day you travel on.	Bez noclegu postój jest możliwy tylko w dniu, w którym jedziecie dalej.	Uden overnatning kan et mellemstop kun ligge på en dag, hvor I kører videre.	Sin noche, una parada solo es posible un día en que seguís viaje.	Senza pernottamento una tappa è possibile solo in un giorno in cui ripartite.	Utan övernattning går ett mellanstopp bara på en dag då ni reser vidare.
+No night would be left for the place you stay. Please check the days.	Na wasz nocleg nie zostałaby żadna noc. Sprawdźcie dni.	Der ville ikke være nogen nat tilbage til jeres overnatningssted. Tjek dagene.	No quedaría ninguna noche para vuestro alojamiento. Revisad los días.	Non resterebbe nessuna notte per il vostro alloggio. Controllate i giorni.	Det skulle inte bli någon natt kvar för ert boende. Kontrollera dagarna.
+The trip kitty is turned off.	Kasa podróży jest wyłączona.	Rejsekassen er slået fra.	El bote del viaje está desactivado.	La cassa del viaggio è disattivata.	Resekassan är avstängd.
+This person is still part of an expense.	Ta osoba jest jeszcze w wydatku.	Denne person indgår stadig i en udgift.	Esta persona aún figura en un gasto.	Questa persona è ancora in una spesa.	Den här personen finns kvar i en utgift.
+Collect	Odbiór	Hentes	Recoger	Ritiro	Hämtas
+Bring back	Zwrot	Afleveres	Devolver	Restituzione	Lämnas

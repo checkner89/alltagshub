@@ -2,6 +2,28 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.8
+
+Die Reiseseite ist neu geordnet: Euer Weg liest sich jetzt wie ein Fahrplan, mit Zwischenstopps, Mietwagen, Zahlungen und einer Reisekasse, die ihr mit Freunden teilen könnt.
+
+### Neu
+
+- **Reisen & Packlisten:** Zwischenstopps und Rundreisen. Übernachtet auf dem Hinweg, unterwegs oder auf dem Rückweg. Jeder Halt hat eine eigene Adresse, Karte, Uhrzeiten, Kontakt und Route, und Alltagshub rechnet jeden Abschnitt einzeln.
+- **Reisen & Packlisten:** Mietwagen, Räder und mehr, mit Anbieter, Kontakt, Buchung und wo und wann ihr abholt und zurückgebt. Am Abend davor kommt eine Erinnerung.
+- **Reisen & Packlisten:** Zahlungen wie Anzahlung, Restzahlung und Kaution. Du siehst, was noch offen ist, und die Erwachsenen, die mitfahren, werden drei Tage und am Abend vorher erinnert.
+- **Reisen & Packlisten:** Eine Reisekasse zum Einschalten. Teilt die Ausgaben unterwegs durch alle, auch mit Freunden ohne Konto in Home Assistant. Am Ende seht ihr, wer wem noch etwas gibt, und könnt es als Text teilen.
+
+### Verbessert
+
+- **Reisen & Packlisten:** Abfahrt, Zwischenstopps, Unterkunft und Rückfahrt stehen untereinander in der Reihenfolge der Reise, jeweils mit Uhrzeit, Route und Knopf. Auf breiten Bildschirmen steht die Packliste daneben, auf dem Handy wechselst du zwischen Packliste, Verlauf und Kosten.
+- **Reisen & Packlisten:** Der Fortschritt ist getrennt nach Vorher, Packen und Abfahrt, so siehst du sofort, wo noch etwas offen ist.
+- **Reisen & Packlisten:** Wer eine frühere Reise wieder verwendet, kann Zwischenstopps, Verleih und Mitreisende übernehmen.
+- **Startseite:** Das Reise-Widget zeigt die nächste fällige Zahlung und an jedem Reisetag die Route des Tages.
+
+### Technisches
+
+- Neue Tests für Zwischenstopps, Verleih, Zahlungen und Reisekasse, auf dem Server und im Browser.
+
 ## 0.92.0-beta.7
 
 Reisen wissen jetzt, wann ihr losfahren solltet, und denken bei Urlaub, Essensplan und Vorräten mit. Die englische App hat eine einheitliche Großschreibung bekommen.

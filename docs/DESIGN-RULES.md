@@ -431,14 +431,18 @@ A page has one filled button. Adding becomes the filled one only once something 
 
 ## Trips
 
-- The head answers in this order: how many days to go, where and when, how much is done, then the place. The day count is one quiet tile, never a banner.
-- On wide screens the map stands beside the text over the full height. On phones it follows the progress line, above the address.
+- The head answers in this order: how many days to go, where and when, who, how much is done. The day count is one quiet tile, never a banner. Progress stands in three tiles, before, packing and leaving, each with "n of m" and its own bar.
+- Everything that happens in order stands in one timeline: hour and day on the left, a dot, then the place or the way. A ring is home, a full dot a place, a dotted line a drive. Hours, address, route and the button for them stand with the place or drive they belong to, never in a card of their own.
+- Only the next drive has large route buttons. The others have quiet links. With several places only the one that matters now is open.
+- From 1180 px the timeline, payments and kitty stand on the left, the list on the right. Below that one part shows at a time, chosen with a segmented control. Nothing scrolls by itself.
+- Where there is room the map stands beside the address of its place, otherwise below.
 - A map has one pin, zoom buttons and the credit for OpenStreetMap. Pictures come through Home Assistant only. Without pictures a sentence takes their place and nothing else changes.
 - Route buttons stand side by side, the app that fits the device comes first. Everything rarer waits behind the three dots.
 - Nothing is looked up while somebody types. A search starts with a tap and says beside the button what is sent and to whom.
 - Check-in and check-out are two equal tiles: name, hour, day. A tap edits them. Contact facts stand below as name and value, a phone number and an email address are links.
-- When to leave is one large hour per way, the facts of the calculation beside it in the same order for both ways. It says how sure it is and when it was worked out. Extra time that is more than usual gets its reason.
+- When to leave is an hour in the timeline, followed by driving time and distance, then breaks and extra time in small print. One line below the timeline says how sure it is and when it was worked out. Extra time that is more than usual gets its reason.
 - What the trip changes at home stands in one section: who counts as away, planned meals, food that goes off. Each line has at most one button, and lines without a finding are not shown.
+- Money: the open amount first, then the bar, then the rows by date, paid ones last. Late ones are named in words, not only in colour. Who owes whom is one row with faces, arrow, amount and one button.
 - New things for the list are asked for in a window: what, for whom, when, how many. "Add and Continue" keeps it open for the next one, focus returns to the name.
 
 ## Setting up wall displays

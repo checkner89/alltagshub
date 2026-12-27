@@ -1,9 +1,9 @@
 // Trips and packing lists on the start page, the wall display and the child view. The page itself is in trips-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.7';
-import {displayDate} from './design-system.js?v=0.92.0-beta.7';
-import {flatOn,flatSend,label,own,personName} from './flat-cards.js?v=0.92.0-beta.7';
-import {routeLink,routes} from './trip-map.js?v=0.92.0-beta.7';
-import {itemName} from './trips-words.js?v=0.92.0-beta.7';
+import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.8';
+import {displayDate} from './design-system.js?v=0.92.0-beta.8';
+import {flatOn,flatSend,label,money,own,personName} from './flat-cards.js?v=0.92.0-beta.8';
+import {nextLeg,routeLink} from './trip-map.js?v=0.92.0-beta.8';
+import {itemName} from './trips-words.js?v=0.92.0-beta.8';
 
 const DAY=864e5,day=x=>Date.parse(x+'T12:00:00Z');
 export const tripsOn=p=>flatOn(p,'trips');
@@ -35,8 +35,9 @@ export function tripWidget(p,t,size,s,{metric,empty,button:btn}){
  const list=mine(p,x),done=list.filter(i=>i.done).length,open=list.filter(i=>!i.done),box=el(p,'div',null,'care-card flat-card trip-card'),limit=size==='m'?3:s.limit||8;
  box.append(own(el(p,'p',x.title,'flat-sum')),el(p,'small',tripWhen(p,t,x)+' · '+done+' '+t('von','of')+' '+list.length+' '+t('erledigt','done')),bar(p,t,done,list.length));
  for(const i of open.slice(0,limit))box.append(checkRow(p,t,x,i,{who:!p.data.self_person}));if(open.length>limit)box.append(el(p,'small','+ '+(open.length-limit)+' '+t('weitere','more')));
- // On the day they leave, the way there is one tap away.
- if(daysTo(p,x)===0){const n=el(p,'div',null,'trip-routes');for(const [i,w] of routes(p,t,x).entries())n.append(routeLink(p,w,t,i?'':'is-main'));if(n.childElementCount)box.append(n)}
+ // What has to be paid within a week, and on the days they travel the way there.
+ const due=(x.pays||[]).find(y=>!y.paid&&y.due&&day(y.due)-day(p.data.today)<=7*DAY);if(due)box.append(el(p,'small',(due.due<p.data.today?t('Zahlung überfällig seit ','Payment overdue since '):t('Zahlung fällig am ','Payment due on '))+displayDate(due.due)+': '+money(p,due.cents),'trip-due'));
+ const go_=nextLeg(p,t,x);if(go_?.leg.day===p.data.today){const n=el(p,'div',null,'trip-routes');for(const [i,w] of go_.ways.entries())n.append(routeLink(p,w,t,i?'':'is-main'));if(n.childElementCount)box.append(n)}
  if(!open.length&&list.length)box.append(el(p,'p',t('Alles gepackt. Gute Reise!','All packed. Have a good trip!'),'caption'));return [box];
 }
 export function tripWall(p,t,{allowed=()=>false,extra=()=>({})}={}){

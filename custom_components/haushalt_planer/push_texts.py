@@ -8,6 +8,23 @@ PUSH_LANGUAGES=('de','en','fr','nl','pl','da','es','it','sv')
 
 #        English key: (fr, nl, pl, da, es, it, sv)
 _TEXTS={
+ 'Down payment':('Acompte', 'Aanbetaling', 'Zaliczka', 'Forudbetaling', 'Anticipo', 'Acconto', 'Handpenning'),
+ 'Remaining payment':('Solde', 'Restbetaling', 'Reszta płatności', 'Restbetaling', 'Pago restante', 'Saldo', 'Slutbetalning'),
+ 'Security deposit':('Caution', 'Borg', 'Kaucja', 'Depositum', 'Fianza', 'Cauzione', 'Deposition'),
+ 'Payment on site':('Paiement sur place', 'Betaling ter plaatse', 'Płatność na miejscu', 'Betaling på stedet', 'Pago en el lugar', 'Pagamento sul posto', 'Betalning på plats'),
+ 'Overdue. Paid already? Then tick it off on the trip.':('En retard. Déjà payé ? Alors coche-le dans le voyage.', 'Te laat. Al betaald? Vink het dan af bij de reis.', 'Po terminie. Już zapłacone? Odhacz to w podróży.', 'Forfaldent. Allerede betalt? Så sæt flueben på rejsen.', 'Vencido. ¿Ya está pagado? Márcalo en el viaje.', 'Scaduto. Già pagato? Allora spuntalo nel viaggio.', 'Försenad. Redan betald? Bocka av den på resan.'),
+ 'Due today.':('À payer aujourd’hui.', 'Vandaag te betalen.', 'Termin dzisiaj.', 'Forfalder i dag.', 'Vence hoy.', 'Scade oggi.', 'Förfaller i dag.'),
+ 'Due tomorrow.':('À payer demain.', 'Morgen te betalen.', 'Termin jutro.', 'Forfalder i morgen.', 'Vence mañana.', 'Scade domani.', 'Förfaller i morgon.'),
+ 'Due in {n} days.':('À payer dans {n} jours.', 'Te betalen over {n} dagen.', 'Termin za {n} dni.', 'Forfalder om {n} dage.', 'Vence en {n} días.', 'Scade tra {n} giorni.', 'Förfaller om {n} dagar.'),
+ 'Collect':('Retrait', 'Ophalen', 'Odbiór', 'Afhentning', 'Recoger', 'Ritiro', 'Hämta'),
+ 'Bring back':('Retour', 'Terugbrengen', 'Zwrot', 'Aflevering', 'Devolver', 'Restituzione', 'Lämna tillbaka'),
+ 'Collect tomorrow: {what}':('À retirer demain : {what}', 'Morgen ophalen: {what}', 'Jutro do odbioru: {what}', 'Skal hentes i morgen: {what}', 'Recoger mañana: {what}', 'Da ritirare domani: {what}', 'Hämta i morgon: {what}'),
+ 'Bring back tomorrow: {what}':('À rendre demain : {what}', 'Morgen terugbrengen: {what}', 'Jutro do zwrotu: {what}', 'Skal afleveres i morgen: {what}', 'Devolver mañana: {what}', 'Da restituire domani: {what}', 'Lämna tillbaka i morgon: {what}'),
+ 'Rental car':('Voiture de location', 'Huurauto', 'Wynajęte auto', 'Lejebil', 'Coche de alquiler', 'Auto a noleggio', 'Hyrbil'),
+ 'Rental bikes':('Vélos de location', 'Huurfietsen', 'Wynajęte rowery', 'Lejecykler', 'Bicis de alquiler', 'Bici a noleggio', 'Hyrcyklar'),
+ 'Boat':('Bateau', 'Boot', 'Łódź', 'Båd', 'Barco', 'Barca', 'Båt'),
+ 'Ski rental':('Location de skis', 'Skiverhuur', 'Wypożyczenie nart', 'Skileje', 'Alquiler de esquís', 'Noleggio sci', 'Skiduthyrning'),
+ 'Rental':('Location', 'Huur', 'Wynajem', 'Leje', 'Alquiler', 'Noleggio', 'Hyra'),
  'Feeding':('Repas', 'Voeren', 'Karmienie', 'Fodring', 'Comida', 'Pappa', 'Matning'),
  'Walk':('Promenade', 'Uitlaten', 'Spacer', 'Gåtur', 'Paseo', 'Passeggiata', 'Promenad'),
  'Pill':('Comprimé', 'Tablet', 'Tabletka', 'Tablet', 'Pastilla', 'Compressa', 'Tablett'),

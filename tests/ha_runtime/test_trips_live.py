@@ -59,7 +59,7 @@ async def test_when_to_leave_and_who_is_away(hass,freezer,hass_ws_client):
     await rt['apply'](seed,'test'); await hass.async_block_till_done()
     async def send(kind,**payload): await ws.send_json({'id':next(n),'type':'haushalt_planer/'+kind,'payload':payload}); return await ws.receive_json()
     change=lambda **x:send('change',**x)
-    async def ride(**x): return await send('home',action='trip_drive',id=trip,**{'way':'there',**x})
+    async def ride(**x): return await send('home',action='trip_drive',id=trip,**{'way':'main',**x})
     away=lambda:[[y['start'] for y in p['absences']] for p in rt['data']['people']]
     answer=await change(action='trip_save',title='Sea',place='Beach',address='Strandweg 12',start=day(4),end=day(8),people=['p1','p2'],transport='car',checkin='16:00',checkout='10:00',away=True); assert answer['success'],answer
     trip=answer['result']['trips']['rows'][0]['id']; assert away()==[[day(4)],[day(4)]] and answer['result']['trips']['rows'][0]['missing']==[]
@@ -80,3 +80,39 @@ async def test_when_to_leave_and_who_is_away(hass,freezer,hass_ws_client):
     await rt['apply'](lambda d,t:d['settings'].update(trips_enabled=False),'test'); assert not (await ride())['success']; await rt['apply'](lambda d,t:d['settings'].update(trips_enabled=True),'test')
     await change(action='trip_delete',id=trip); assert away()==[[],[]]
     answer=await change(action='time_off_set',people=['p1'],new={'kind':'away','start':day(20),'end':day(25)}); assert answer['result']['trips']['offers']==[{'start':day(20),'end':day(25),'people':['p1']}]
+
+
+async def test_a_round_trip_with_rentals_payments_and_a_kitty(hass,freezer,hass_ws_client,hass_admin_user):
+    """One night on the way, a car to collect, a deposit to pay and friends without an account."""
+    from homeassistant.core import SupportsResponse
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_mock_service
+    await hass.config.async_set_time_zone('UTC'); assert await async_setup_component(hass,'todo',{}); hass.config.country='DE'; hass.config.latitude,hass.config.longitude=53.5,10.0; pushes=async_mock_service(hass,'notify','mobile_app_alex')
+    hass.states.async_set('person.alex','home',{'user_id':hass_admin_user.id}); rt,entry=await start(hass); ws=await hass_ws_client(hass); freezer.move_to(DAY+' 08:00:00+00:00'); n=iter(range(1,99)); asked=[]
+    def seed(d,t):
+        from custom_components.haushalt_planer.planner import configure
+        base={'days':[0,1,2,3,4,5,6],'budget':0,'absences':[]}
+        configure(d,[{**base,'id':'p1','name':'Alex','entity':'person.alex','reminder':{'service':'mobile_app_alex','language':'en'}},{**base,'id':'p2','name':'Kim'}],[],t); d['settings']['trips_enabled']=True
+    await rt['apply'](seed,'test'); await hass.async_block_till_done()
+    async def send(command,/,**payload): await ws.send_json({'id':next(n),'type':'haushalt_planer/'+command,'payload':payload}); return await ws.receive_json()
+    async def change(**x):
+        answer=await send('change',**x); assert answer['success'],answer; return answer['result']['trips']['rows'][0]
+    row=await change(action='trip_save',title='Fjord',place='Fjordby',address='Hamnveien 8',start=day(4),end=day(8),people=['p1','p2'],transport='car',checkin='15:00',checkout='10:00',drive=True,suggest=False,remind=0); trip=row['id']
+    row=await change(action='trip_stop_save',id=trip,stay='Linden Inn',address='Lindenallee 4',start=day(3),end=day(4),checkin='18:00',checkout='09:00'); assert (row['start'],row['end'],[y['to'] is None for y in row['legs']])==(day(3),day(8),[False,False,True]); stop=next(y['id'] for y in row['stations'] if y['stop'])
+    async def waze(call): asked.append(dict(call.data)); return {'routes':[{'duration':120.0,'distance':150.0,'name':'A1','street_names':['A1']}]}
+    hass.services.async_register('waze_travel_time','get_travel_times',waze,supports_response=SupportsResponse.ONLY)
+    for way,origin,goal in ((stop,None,'Lindenallee 4'),('main','Lindenallee 4','Hamnveien 8'),('back','Hamnveien 8',None)):
+        answer=await send('home',action='trip_drive',id=trip,way=way); assert answer['success'],answer; assert answer['result']['drive']['minutes']==120; sent=asked[-1]
+        if origin: assert origin in sent['origin']
+        if goal: assert goal in sent['destination']
+    # What has to be paid and collected is announced the evening before, once.
+    await change(action='trip_pay_save',id=trip,kind='deposit',cents=20000,due=day(1),place='main'); row=await change(action='trip_rental_save',id=trip,kind='bike',host='Bike shop',start=day(4),start_at='10:00',end=day(6),end_at='17:00')
+    assert any(x['key']=='helmet' for x in row['items'])
+    freezer.move_to(DAY+' 19:00:20+00:00'); await rt['personal_tick'](dt_util.now()); await rt['personal_tick'](dt_util.now()); await hass.async_block_till_done(); assert len(pushes)==1 and pushes[0].data['title']=='Fjord' and 'Down payment' in pushes[0].data['message'] and '200' in pushes[0].data['message'] and 'Due tomorrow.' in pushes[0].data['message'],[x.data for x in pushes]
+    freezer.move_to(day(3)+' 19:00:20+00:00'); await rt['personal_tick'](dt_util.now()); await hass.async_block_till_done(); assert 'Collect tomorrow: Rental bikes' in pushes[-1].data['message'],[x.data for x in pushes]
+    events=(await hass.services.async_call('calendar','get_events',{'start_date_time':day(0)+' 00:00:00','end_date_time':day(9)+' 00:00:00'},target={'entity_id':'calendar.alltagshub_reisen'},blocking=True,return_response=True))['calendar.alltagshub_reisen']['events']; words=' | '.join(x['summary'] for x in events); assert 'Collect: Rental bikes' in words and 'Bring back: Rental bikes' in words,words; assert '200' not in str(events)
+    # The deposit was paid by a friend: it lands in the kitty of the trip, and the kitty of the household stays empty.
+    row=await change(action='trip_purse_set',id=trip,on=True,guests=[{'name':'Tom'}]); tom=row['purse']['guests'][0]['id']; row=await change(action='trip_pay_done',id=trip,pay=row['pays'][0]['id'],done=True,kitty=True,payer=tom,title='Deposit'); purse=row['purse']; owed=purse['transfers']; assert purse['total']==20000 and purse['one'] and len(owed)==1 and (owed[0]['from'],owed[0]['to'])==('@home',tom) and abs(owed[0]['cents']-13333)<=1,purse; assert not (rt['data'].get('kitty') or {}).get('entries')
+    row=await change(action='trip_settle',id=trip,**{'from':'@home','to':tom,'cents':purse['transfers'][0]['cents']}); assert row['purse']['transfers']==[]
+    # Everything is still there after a restart.
+    assert await hass.config_entries.async_reload(entry.entry_id); await hass.async_block_till_done(); saved=hass.data['haushalt_planer']['data']['trips']['rows'][0]; assert [x['stay'] for x in saved['stops']]==['Linden Inn'] and len(saved['rentals'])==1 and saved['pays'][0]['paid'] and saved['purse']['guests'][0]['name']=='Tom'
