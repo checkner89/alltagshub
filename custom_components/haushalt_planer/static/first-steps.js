@@ -1,38 +1,47 @@
 // First steps after the setup assistant and the short explanation of a page.
 // Both follow the enabled modules. Progress lives in this browser; nothing here writes household data.
+import {navIconSvg} from './design-system.js?v=0.92.0-beta.5';
 const on=(p,...keys)=>keys.some(k=>p.data?.preferences?.[k]===true||p.data?.preferences?.[k]!==false&&['shopping_enabled','meals_enabled','recipes_enabled','pantry_enabled','maintenance_enabled','projects_enabled'].includes(k));
 const some=key=>d=>(d?.[key]||[]).length>0;
 // id, route, enabled, recommended, title de/en, reason de/en, done from data (null = done once opened), what to focus
 export const FIRST_STEPS=[
- ['availability','people-view',()=>true,true,'Zeitbudget je Person festlegen','Set a time budget per person','So verteilt Alltagshub die Aufgaben fair.','This is how Alltagshub shares tasks fairly.',d=>(d.people||[]).some(x=>x.budget>0),'[data-action="edit-people"],.page-actions button'],
- ['tasks','catalog',()=>true,true,'Aufgaben und Rhythmus prüfen','Check tasks and their rhythm','Passe Tage, Dauer und Zuständigkeit an euren Alltag an.','Adjust days, duration and who is responsible.',null,'.catalog-row button,.page-actions .active'],
- ['homepage','dashboard',()=>true,false,'Startseite anpassen','Customize the home page','Zeig nur die Karten, die du täglich brauchst.','Show only the cards you need every day.',null,'[data-action="studio-edit"],[data-action="dashboard-edit"],[data-action="page-customize"]'],
- ['reminders','notifications',()=>true,false,'Erinnerungen einrichten','Set up reminders','Zum Beispiel für die Mülltonne am Vorabend.','For example for the bin the evening before.',null,'.page-actions .active'],
- ['shop-item','shopping',p=>on(p,'shopping_enabled'),true,'Erste Artikel auf die Liste setzen','Put the first items on the list','Alle sehen die Liste sofort auf ihrem Handy.','Everyone sees the list on their phone right away.',some('shopping'),'.shopping-quick input'],
- ['shop-store','shopping',p=>on(p,'shopping_enabled'),false,'Artikel einem Supermarkt zuordnen','Assign items to a supermarket','Im Laden siehst du dann nur, was du dort brauchst.','In the store you then see only what you need there.',d=>(d.shopping||[]).some(x=>x.store),'.shopping-extra>summary'],
+ ['shop-item','shopping',p=>on(p,'shopping_enabled'),true,'Erste Artikel auf die Liste setzen','Put the first items on the list','Beim Einkaufen hast du sie auf dem Handy dabei.','You have it on your phone when you go shopping.',some('shopping'),'.shopping-quick input'],
  ['meal','meals',p=>on(p,'meals_enabled'),true,'Erstes Essen für die Woche planen','Plan the first meal of the week','Fehlende Zutaten landen auf Wunsch auf der Einkaufsliste.','Missing ingredients can go straight to the shopping list.',some('meals'),'.meal-week button'],
+ ['others','people-view',p=>(p.data?.people||[]).length>1,true,'Die anderen dazuholen','Bring in the others','Jede Person meldet sich mit ihrem eigenen Zugang an.','Everyone signs in with their own account.',null,'','others'],
+ ['pets','pets',p=>on(p,'pets_enabled'),true,'Erstes Haustier anlegen','Add the first pet','Danach hakt ihr Futter und Gassi gemeinsam ab.','Then you tick off food and walks together.',d=>(d.pets||[]).length>0,'[data-pet-add]'],
+ ['vehicle','vehicles',p=>on(p,'vehicles_enabled'),true,'Fahrzeug anlegen','Add a vehicle','Danach kannst du Tankungen und Wartung eintragen.','After that you can record fuel ups and maintenance.',some('vehicles'),'.vehicles-empty button,.page-actions button'],
+ ['contract','vehicles',p=>on(p,'vehicles_enabled')&&(p.data?.vehicles||[]).some(x=>x.contract&&x.contract.kind!=='owned'),true,'Leasing oder Finanzierung eintragen','Enter the leasing or financing','Dann siehst du, wie viele Kilometer und Monate noch bleiben.','Then you see how many kilometres and months are left.',d=>!(d.vehicles||[]).some(x=>x.contract?.open),'[data-contract-open]'],
+ ['kitty','kitty',p=>on(p,'kitty_enabled'),true,'Erste Ausgabe in die Kasse eintragen','Enter the first expense in the kitty','Dann seht ihr, wer wem wie viel schuldet.','Then you see who owes whom how much.',d=>(d.kitty?.count||0)>0,'.flat-quick input,[data-flat-add]'],
+ ['medicine','medicine',p=>on(p,'medicine_enabled'),true,'Erstes Medikament anlegen','Add the first medicine','Alltagshub erinnert dann zur richtigen Zeit und zählt den Vorrat mit.','Alltagshub then reminds you at the right time and keeps count of the stock.',null,'[data-care-add]'],
+ ['timetable','timetable',p=>on(p,'timetable_enabled'),true,'Ersten Stundenplan anlegen','Add the first timetable','Dann sehen alle, wann Schule ist und was mitkommt.','Then everybody sees when school is on and what to pack.',d=>(d.timetables||[]).length>0,'[data-timetable-add]'],
+ ['lessons','timetable',p=>on(p,'timetable_enabled')&&(p.data?.timetables||[]).some(x=>!x.cells?.length),true,'Stunden in den Stundenplan eintragen','Fill in the lessons of the timetable','Fach wählen, Stunden antippen, fertig.','Choose a subject, tap the lessons, done.',null,'[data-timetable-add]'],
+ ['tasks','catalog',()=>true,true,'Aufgaben und Rhythmus prüfen','Check tasks and their rhythm','Passe Tage, Dauer und Zuständigkeit an deinen Alltag an.','Adjust days, duration and who is responsible.',null,'.catalog-row button,.page-actions .active'],
+ ['child','settings',p=>on(p,'family_enabled','challenges_enabled')&&p.hass?.user?.is_admin,'kids','Kinderansicht freigeben','Give a child their own view','Kinder sehen nur ihre Aufgaben, mit eigenem Design.','Children only see their tasks, in their own design.',null,''],
  ['recipe','recipes',p=>on(p,'recipes_enabled'),true,'Lieblingsrezept anlegen oder importieren','Add or import a favourite recipe','Mit eigenen Rezepten schlägt Alltagshub eine ganze Woche vor.','With your own recipes Alltagshub can suggest a whole week.',d=>(d.recipes||[]).length>0||null,'[data-action="recipe-new"]'],
  ['pantry','pantry',p=>on(p,'pantry_enabled'),true,'Vorräte mit Einkaufsgrenze anlegen','Add stock with a reorder threshold','Wird es knapp, erinnert dich Alltagshub ans Nachkaufen.','Alltagshub reminds you to restock when it runs low.',some('pantry'),'[data-action="pantry-new"]'],
- ['maintenance','maintenance',p=>on(p,'maintenance_enabled'),true,'Erste Wartung eintragen','Add the first maintenance entry','Zum Beispiel Rauchmelder, Heizung oder Filter.','For example smoke alarms, heating or filters.',some('maintenance'),'[data-action="maintenance-new"]'],
- ['inventory','inventory',p=>on(p,'maintenance_enabled'),false,'Geräte mit Garantie erfassen','Record devices and warranties','Belege und Fristen sind dann schnell zur Hand.','Receipts and deadlines are then close at hand.',null,'.page-actions .active,.org-inventory-empty button'],
- ['family','family',p=>on(p,'family_enabled'),true,'Profil für ein Familienmitglied anlegen','Create a profile for a family member','Termine, Notizen und Ziele liegen dann an einem Ort.','Appointments, goals and notes are then in one place.',null,'.org-actions button,.private-focus button,.pageintro~section .active'],
- ['child','settings',p=>on(p,'family_enabled','challenges_enabled')&&p.hass?.user?.is_admin,false,'Kinderansicht freigeben','Give a child their own view','Kinder sehen nur ihre Aufgaben, mit eigenem Design.','Children only see their tasks, in their own design.',null,''],
- ['mission','challenges',p=>on(p,'challenges_enabled'),true,'Erste Mission starten','Start the first mission','Ein gemeinsames Ziel für diese Woche reicht.','One shared goal for this week is enough.',null,'main button.active'],
  ['reward','rewards',p=>on(p,'rewards_enabled'),true,'Belohnung festlegen','Set a reward','Zum Beispiel ein Filmabend oder das Lieblingsessen.','For example a movie night or a favourite meal.',some('rewards'),'[data-action="reward-new"]'],
+ ['mission','challenges',p=>on(p,'challenges_enabled'),true,'Erste Mission starten','Start the first mission','Ein gemeinsames Ziel für diese Woche reicht.','One shared goal for this week is enough.',null,'main button.active'],
+ ['finance','finance',p=>on(p,'finance_enabled'),true,'Erste Buchung im Finanzbuch eintragen','Add the first entry to the finance book','Danach siehst du Einnahmen, Ausgaben und Saldo.','You then see income, expenses and balance.',null,'[data-action="private-new-entry"],[data-action="private-new-record"]'],
+ ['maintenance','maintenance',p=>on(p,'maintenance_enabled'),true,'Erste Wartung eintragen','Add the first maintenance entry','Zum Beispiel Rauchmelder, Heizung oder Filter.','For example smoke alarms, heating or filters.',some('maintenance'),'[data-action="maintenance-new"]'],
+ ['family','family',p=>on(p,'family_enabled'),true,'Profil für ein Familienmitglied anlegen','Create a profile for a family member','Termine, Notizen und Ziele liegen dann an einem Ort.','Appointments, goals and notes are then in one place.',null,'.org-actions button,.private-focus button,.pageintro~section .active'],
+ ['homepage','dashboard',()=>true,false,'Startseite anpassen','Customize the home page','Zeig nur die Karten, die du täglich brauchst.','Show only the cards you need every day.',null,'[data-action="studio-edit"],[data-action="dashboard-edit"],[data-action="page-customize"]'],
+ ['reminders','notifications',()=>true,false,'Erinnerungen einrichten','Set up reminders','Zum Beispiel für die Mülltonne am Vorabend.','For example for the bin the evening before.',null,'.page-actions .active'],
+ ['availability','people-view',()=>true,false,'Zeitbudget je Person festlegen','Set a time budget per person','So verteilt Alltagshub die Aufgaben fair.','This is how Alltagshub shares tasks fairly.',d=>(d.people||[]).some(x=>x.budget>0),'[data-action="edit-people"],.page-actions button'],
+ ['shop-store','shopping',p=>on(p,'shopping_enabled'),false,'Artikel einem Supermarkt zuordnen','Assign items to a supermarket','Im Laden siehst du dann nur, was du dort brauchst.','In the store you then see only what you need there.',d=>(d.shopping||[]).some(x=>x.store),'.shopping-extra>summary'],
+ ['inventory','inventory',p=>on(p,'maintenance_enabled'),false,'Geräte mit Garantie erfassen','Record devices and warranties','Belege und Fristen sind dann schnell zur Hand.','Receipts and deadlines are then close at hand.',null,'.page-actions .active,.org-inventory-empty button'],
  ['project','projects',p=>on(p,'projects_enabled'),false,'Größeres Vorhaben als Projekt anlegen','Set up a bigger plan as a project','Zerlege es in kleine Aufgaben und sieh den Fortschritt.','Split it into small tasks and see the progress.',some('projects'),'[data-action="project-create"]'],
- ['finance','finance',p=>on(p,'finance_enabled'),true,'Erste Buchung im Finanzbuch eintragen','Add the first entry to the finance book','Danach siehst du Einnahmen, Ausgaben und Saldo.','You then see income, expenses and balance.',null,'[data-action="private-new-entry"]'],
  ['budget','finance',p=>on(p,'finance_enabled'),false,'Monatsbudget und Fixkosten hinterlegen','Add a monthly budget and fixed costs','So merkst du früh, wenn es eng wird.','So you notice early when money gets tight.',null,''],
- ['vehicle','vehicles',p=>on(p,'vehicles_enabled'),true,'Fahrzeug anlegen','Add a vehicle','Danach kannst du Tankungen und Wartung eintragen.','After that you can record fuel ups and maintenance.',some('vehicles'),'.vehicles-empty button,.page-actions button'],
- ['pets','pets',p=>on(p,'pets_enabled'),true,'Erstes Haustier anlegen','Add the first pet','Danach hakt ihr Futter und Gassi gemeinsam ab.','Then you tick off food and walks together.',d=>(d.pets||[]).length>0,'[data-pet-add]'],
- ['timetable','timetable',p=>on(p,'timetable_enabled'),true,'Ersten Stundenplan anlegen','Add the first timetable','Dann sehen alle, wann Schule ist und was mitkommt.','Then everybody sees when school is on and what to pack.',d=>(d.timetables||[]).length>0,'[data-timetable-add]'],
- ['kitty','kitty',p=>on(p,'kitty_enabled'),true,'Erste Ausgabe in die Kasse eintragen','Enter the first expense in the kitty','Dann seht ihr, wer wem wie viel schuldet.','Then you see who owes whom how much.',d=>(d.kitty?.count||0)>0,'.flat-quick input,[data-flat-add]'],
  ['booking','booking',p=>on(p,'booking_enabled'),false,'Anlegen, was ihr euch teilt','Add what you share','Zum Beispiel die Waschmaschine oder den Parkplatz.','For example the washing machine or the parking space.',d=>(d.bookings?.places||[]).length>0,'.booking-view .care-empty button'],
  ['board','board',p=>on(p,'board_enabled'),false,'WLAN und Hausregeln an die Pinnwand hängen','Put Wi-Fi and house rules on the board','Danach fragt niemand mehr nach dem Passwort.','Then nobody has to ask for the password again.',d=>(d.board?.notes||[]).length>0,'.board-view .care-empty button'],
  ['trips','trips',p=>on(p,'trips_enabled'),false,'Die nächste Reise planen','Plan the next trip','Die Packliste für alle steht dann in einer Minute.','The packing list for everyone is ready in a minute.',d=>(d.trips?.rows||[]).length>0,'.trips-view .care-empty button,[data-flat-add]'],
- ['medicine','medicine',p=>on(p,'medicine_enabled'),true,'Erstes Medikament anlegen','Add the first medicine','Alltagshub erinnert dann zur richtigen Zeit und zählt den Vorrat mit.','Alltagshub then reminds you at the right time and keeps count of the stock.',null,'[data-care-add]'],
  ['todos','todos',p=>on(p,'todos_enabled'),false,'Eigene Liste für Arbeit oder Privates anlegen','Create your own list for work or private things','Nur du siehst sie, bis du sie teilst.','Only you see it until you share it.',null,'.todos-view .care-empty button,[data-todo-quick]'],
+ ['vitals','vitals',p=>on(p,'vitals_enabled'),false,'Ersten Messwert notieren','Note the first reading','Deine Werte siehst nur du, bis du sie teilst.','Only you see your readings until you share them.',null,'.vitals-view .care-empty button'],
+ ['cycle','cycle',p=>on(p,'cycle_enabled'),false,'Zyklustagebuch starten','Start the cycle diary','Trag die letzte Periode ein, dann rechnet Alltagshub mit.','Enter the last period, then Alltagshub keeps count.',null,'.cycle-view .cyc-grid .cyc-day'],
+ ['messages','messages',p=>on(p,'messages_enabled')&&(p.data?.people||[]).length>1,false,'Die erste Nachricht schreiben','Write the first message','Sie bleibt zu Hause und geht an keinen fremden Dienst.','It stays at home and goes to no outside service.',null,'.messages-view .chat-entry,.messages-view textarea'],
+ ['polls','polls',p=>on(p,'polls_enabled'),false,'Die erste Frage zur Abstimmung stellen','Ask the first question for a vote','Zum Beispiel, was es am Wochenende gibt.','For example what to eat at the weekend.',d=>(d.polls||[]).length>0,'.polls-view .care-empty button,[data-flat-add]'],
+ ['moves','moves',p=>on(p,'moves_enabled'),false,'Kaution und Einzug festhalten','Note the deposit and who moved in','Dann ist beim Auszug alles geklärt.','Then everything is settled when somebody moves out.',null,'[data-move=in]'],
  ['connected','connected',p=>on(p,'connected_enabled'),false,'Zweiten Haushalt verbinden','Connect a second household','Zum Beispiel die Großeltern oder den anderen Elternteil.','For example the grandparents or the other parent.',null,'.connected-view .care-empty button']
-].map(([id,route,enabled,must,de,en,dde,den,done,focus])=>({id,route,enabled,must,de,en,dde,den,done,focus}));
+].map(([id,route,enabled,must,de,en,dde,den,done,focus,info])=>({id,route,enabled,must,de,en,dde,den,done,focus,info}));
 
 // What is this page for, and the three things worth knowing.
 export const PAGE_HELP={
@@ -77,10 +86,12 @@ export const PAGE_HELP={
 const key=p=>'alltagshub:first-steps:v1:'+(p.hass?.user?.id||'');
 function read(p){try{const v=JSON.parse(p.ownerDocument.defaultView.localStorage.getItem(key(p))||'null');return v&&typeof v==='object'?v:{}}catch{return {}}}
 function write(p,change){const next={...read(p),...change};try{p.ownerDocument.defaultView.localStorage.setItem(key(p),JSON.stringify(next))}catch{}return next}
-export function startFirstSteps(p){write(p,{on:true,open:true})}
+export function startFirstSteps(p,{kids}={}){write(p,{on:true,open:true,...(kids===undefined?{}:{kids})})}
+// Only the first few count. A long list of duties right after the setup puts people off, the rest is there when they want it.
+const MUST=5;
 export function firstSteps(p){
- const seen=read(p).seen||{};
- return FIRST_STEPS.filter(x=>x.enabled(p)).map(x=>({...x,ready:!!seen[x.id]||(typeof x.done==='function'&&!!x.done(p.data||{}))}));
+ const state=read(p),seen=state.seen||{};let left=MUST;
+ return FIRST_STEPS.filter(x=>x.enabled(p)).map(x=>{const must=(x.must==='kids'?state.kids===true:x.must)&&left>0;if(must)left--;return {...x,must,ready:!!seen[x.id]||(typeof x.done==='function'&&!!x.done(p.data||{}))}});
 }
 export const firstStepsActive=p=>read(p).on===true;
 
@@ -90,6 +101,7 @@ function openStep(p,step){
  if(p.busy||p.activeDialog)return;
  // Steps the data can prove stay open until the entry really exists.
  if(typeof step.done!=='function'||step.done(p.data||{})===null)write(p,{seen:{...(read(p).seen||{}),[step.id]:true}});
+ if(step.info==='others'){p.render();openOthers(p);return}
  const nav=[...p.shadowRoot.querySelectorAll('nav [data-action],.header-more-menu [data-action]')].find(b=>b.dataset.action===step.route&&!b.disabled);
  if(step.route!==p.tab){if(nav)nav.click();else return}else p.render();
  let tries=0;const find=()=>{
@@ -98,6 +110,16 @@ function openStep(p,step){
   if(!target||p.busy){if(tries++<20)p.ownerDocument.defaultView.setTimeout(find,100);return}
   target.scrollIntoView({block:'center',behavior:'instant'});target.focus({preventScroll:true});target.classList.add('first-step-target');
  };find();
+}
+// How the other people get in. Alltagshub has no accounts of its own, so this is said once, plainly.
+const OTHERS=[['Lege in Home Assistant unter „Einstellungen → Personen“ für jede Person einen Zugang an.','In Home Assistant, create an account for every person under "Settings → People".'],['Die Person öffnet die Home Assistant App auf dem Handy, meldet sich an und tippt im Menü auf „Alltagshub“.','They open the Home Assistant app on their phone, sign in and tap "Alltagshub" in the menu.'],['Alltagshub erkennt, wer sich anmeldet, und zeigt sofort die eigenen Aufgaben.','Alltagshub recognises who signs in and shows them their own tasks right away.'],['Was jemand sehen und ändern darf, legst du unter „Einstellungen → Zugriff“ fest.','What someone may see and change is up to you under "Settings → Access".']];
+function openOthers(p){
+ const t=p.firstStepsText,d=el(p,'dialog',null,'page-help');p.shadowRoot.querySelector('.page-help')?.remove();
+ d.setAttribute('aria-labelledby','page-help-title');const h=el(p,'h2',t('So kommen die anderen dazu','How the others join'));h.id='page-help-title';h.tabIndex=-1;
+ const list=el(p,'ul');for(const x of OTHERS)list.append(el(p,'li',t(...x)));
+ const close=()=>{if(d.open)d.close();d.remove();p.shadowRoot.querySelector('[data-first-step=others]')?.focus({preventScroll:true})},foot=el(p,'div',null,'page-help-foot');foot.append(button(p,t('Verstanden','Got it'),close,'active'));
+ d.append(el(p,'style',CSS),h,list,foot);d.addEventListener('cancel',e=>{e.preventDefault();close()});d.addEventListener('keydown',e=>e.stopPropagation());d.addEventListener('click',e=>{if(e.target===d)close();e.stopPropagation()});
+ p.shadowRoot.append(d);d.showModal();h.focus({preventScroll:true});
 }
 function stepRow(p,t,step){
  const b=button(p,'',()=>openStep(p,step),'first-step');b.dataset.firstStep=step.id;b.dataset.ready=String(step.ready);
@@ -115,7 +137,7 @@ function firstStepsCard(p,t){
  const head=el(p,'div',null,'first-steps-head');
  head.append(el(p,'h2',next.length?t('Deine ersten Schritte','Your first steps'):t('Alles Wichtige ist eingerichtet','Everything important is set up')),el(p,'small',done+' / '+must.length));
  const bar=el(p,'progress');bar.max=Math.max(1,must.length);bar.value=done;bar.setAttribute('aria-label',t('Fortschritt der Einrichtung','Setup progress'));
- card.append(head,bar,el(p,'p',next.length?t('Passend zu den Bereichen, die ihr nutzt. Fang mit dem ersten an, der Rest hat Zeit.','Matched to the areas you use. Start with the first one, the rest can wait.'):t('Ab jetzt läuft euer Haushalt mit Alltagshub. Diese Dinge kannst du noch einstellen, wenn du magst.','Your household now runs with Alltagshub. You can still set these up if you like.')));
+ card.append(head,bar,el(p,'p',next.length?t('Such dir eins aus. Jedes dauert nur einen Moment, und alles andere hat Zeit.','Pick one. Each takes just a moment, and everything else can wait.'):t('Ab jetzt läuft euer Haushalt mit Alltagshub. Diese Dinge kannst du noch einstellen, wenn du magst.','Your household now runs with Alltagshub. You can still set these up if you like.')));
  const list=el(p,'div',null,'first-steps-list');for(const step of next.length?next.slice(0,3):optional.filter(x=>!x.ready).slice(0,3))list.append(stepRow(p,t,step));card.append(list);
  const all=el(p,'details');all.className='first-steps-all';all.open=state.all===true;all.append(el(p,'summary',t('Alle Schritte ansehen','See all steps')));
  all.addEventListener('toggle',()=>{if(all.isConnected&&read(p).all!==all.open)write(p,{all:all.open})});
@@ -126,6 +148,22 @@ function firstStepsCard(p,t){
  const hide=button(p,next.length?t('Ausblenden','Hide'):t('Fertig','Done'),()=>{write(p,{on:false});p.render();p.shadowRoot.querySelector('.header-more>summary')?.focus({preventScroll:true})},next.length?'first-steps-quiet':'active');hide.dataset.firstStepsHide='';foot.append(hide);
  card.append(foot);
  const anchor=main.querySelector('.workspace-greeting,.pageintro');if(anchor)(anchor.parentElement===main?anchor:anchor.closest('main>*')||anchor).after(card);else main.prepend(card);
+}
+
+// The first visit of everybody who did not do the setup: what is here for them, in three taps.
+const helloKey=p=>'alltagshub:hello:v1:'+(p.hass?.user?.id||'');
+function helloDone(p){try{return p.ownerDocument.defaultView.localStorage.getItem(helloKey(p))==='1'}catch{return true}}
+/** The hello offers the tour itself, so the start page does not invite to it a second time. */
+export const helloKnown=p=>p.data?.preferences?.welcome===true&&!p.data.access?.restricted;
+function helloCard(p,t){
+ const main=p.shadowRoot.querySelector('main');if(!main||main.querySelector('.first-steps'))return;
+ const card=el(p,'section',null,'first-steps hello-card'),head=el(p,'div',null,'first-steps-head'),d=p.data,mine=(d.rows||[]).filter(r=>r.person===d.self_person&&!r.done&&r.date===d.today).length;
+ head.append(el(p,'h2',t('Schön, dass du da bist','Good to have you here')));card.append(head,el(p,'p',t('Alltagshub hält zusammen, was bei euch ansteht. Das ist für dich da:','Alltagshub keeps together what is going on at home. This is here for you:')));
+ const list=el(p,'div',null,'first-steps-list'),rows=[...(d.self_person?[['my-tasks',t('Deine Aufgaben','Your tasks'),mine?t('Heute offen: ','Open today: ')+mine:t('Heute ist nichts mehr offen.','Nothing is open for today.')]]:[]),...(on(p,'shopping_enabled')?[['shopping',t('Einkaufsliste','Shopping list'),t('Was du einträgst, sehen alle sofort.','Everyone sees at once what you add.')]]:[]),['week',t('Kalender','Calendar'),t('Aufgaben, Termine und Essen der Woche.','Tasks, events and meals of the week.')]];
+ for(const [route,title,text] of rows){const b=button(p,'',()=>openStep(p,{route,done:()=>false,focus:''}),'first-step');b.dataset.hello=route;const mark=el(p,'span',null,'first-step-mark hello-mark'),copy=el(p,'span',null,'first-step-copy');mark.setAttribute('aria-hidden','true');mark.append(navIconSvg(p.ownerDocument,route));copy.append(el(p,'strong',title),el(p,'small',text));b.append(mark,copy);list.append(b)}
+ const foot=el(p,'div',null,'first-steps-foot'),ok=button(p,t('Verstanden','Got it'),()=>{try{p.ownerDocument.defaultView.localStorage.setItem(helloKey(p),'1')}catch{}p.render()},'active');ok.dataset.helloDone='';foot.append(ok);
+ if(p.openAlltagshubTour)foot.append(button(p,t('Kurzer Rundgang','Short tour'),()=>p.openAlltagshubTour()));
+ card.append(list,foot);const anchor=main.querySelector('.workspace-greeting,.pageintro');if(anchor)(anchor.parentElement===main?anchor:anchor.closest('main>*')||anchor).after(card);else main.prepend(card);
 }
 
 export function pageHelpFor(tab){return PAGE_HELP[tab]||null}
@@ -157,6 +195,8 @@ const CSS=`
 :host main .first-step:hover:not(#x#y#z){background:var(--tonal)!important}
 :host main .first-step-mark:not(#x#y){display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--btn-line);border-radius:50%;font-size:14px;font-weight:700}
 :host main .first-step[data-ready="true"] .first-step-mark:not(#x#y){border-color:var(--accent);background:var(--accent);color:var(--onaccent,#fff)}
+:host main .hello-mark:not(#x#y){border:0;color:var(--accent)}
+:host main .hello-mark svg{width:24px;height:24px}
 :host main .first-step-copy:not(#x#y){display:grid;gap:2px;min-width:0}
 :host main .first-step-copy strong:not(#x#y){font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 :host main .first-step-copy small:not(#x#y){font-size:13px;line-height:1.4;color:var(--muted)}
@@ -183,12 +223,14 @@ const CSS=`
 @media(max-width:600px){.page-help{margin:auto auto 0;width:100%;border-radius:22px 22px 0 0;border-width:1px 0 0;padding-bottom:calc(22px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}}
 `;
 export function installFirstSteps(Panel,lang){
- const t=(de,en)=>lang==='de'?de:en,render=Panel.prototype.render;
+ const t=(de,en)=>lang==='de'?de:en,render=Panel.prototype.render;Panel.prototype.firstStepsText=t;
  Panel.prototype.render=function(...args){
   this.shadowRoot?.querySelector('.page-help')?.remove();
   const out=render.apply(this,args);
-  if(this.tab!=='dashboard'||!this.data||this.demoActive||this.wallMode||this.activeDialog||this.accessGate||this.data.access?.restricted||!this.hass?.user?.is_admin||!firstStepsActive(this))return out;
-  firstStepsCard(this,t);
+  if(this.tab!=='dashboard'||!this.data||this.demoActive||this.wallMode||this.activeDialog||this.accessGate||this.data.access?.restricted)return out;
+  // An administrator who did the setup on another device gets the short hello here, not nothing.
+  const steps=!!this.hass?.user?.is_admin&&'on' in read(this);if(steps?!firstStepsActive(this):this.data.preferences?.welcome!==true||helloDone(this))return out;
+  (steps?firstStepsCard:helloCard)(this,t);
   if(this.shadowRoot.querySelector('.first-steps')&&!this.shadowRoot.querySelector('style[data-first-steps]')){const s=el(this,'style',CSS);s.dataset.firstSteps='';this.shadowRoot.append(s)}
   return out;
  };

@@ -166,6 +166,8 @@ def clean_contract(p,current=None):
     kind=p.get('kind')
     if kind not in KINDS: raise ValueError('Bitte wählen: bezahlt, finanziert oder geleast.')
     if kind=='owned': return {'kind':kind}
+    # Said during the setup: how the car is held is known, the dates follow later.
+    if flag(p.get('open',False)): return {'kind':kind,'open':True}
     start,end=day(p.get('start'),True),day(p.get('end'),True)
     if not start<end: raise ValueError('Das Vertragsende muss nach dem Beginn liegen.')
     if (date.fromisoformat(end)-date.fromisoformat(start)).days>366*15: raise ValueError('Ein Vertrag kann höchstens 15 Jahre laufen.')
@@ -237,6 +239,7 @@ def change_vehicles(data,p,today,actor=''):
     if action=='vehicle_add':
         if len(vehicles(data))>=MAX_VEHICLES: raise ValueError('Höchstens zehn Fahrzeuge.')
         item={'id':uuid4().hex,'version':1,**clean_vehicle(data,p)}
+        if p.get('held'): item['contract']=clean_contract({'kind':p['held'],'open':True})
         vehicles(data).append(item); return item['id']
     if action=='vehicle_edit':
         item=find(vehicles(data),p.get('id'),'Fahrzeug')

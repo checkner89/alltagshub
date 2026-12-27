@@ -307,6 +307,12 @@ Use the same period card for household and individual absences. Keep the name an
 
 The side bar scrolls without a visible scrollbar and fades where more follows. Settings, collapse and the account stay fixed at the bottom. Collapsed, a thin line separates the groups and the name appears beside the symbol on hover and keyboard focus. The menu above the page never needs more than one line of groups: later groups move into **More**.
 
+### Setup as short questions (from 0.92.0)
+
+One question per page, answered with a tap wherever possible. Ask about everyday life, never about modules: the answers switch the areas on. A follow-up page only appears when an answer calls for it, and details that need paperwork (a leasing contract, lessons of a timetable) wait for the first steps. The progress bar shows the way, **Skip the rest** always leads to the overview, and nothing is saved before the last page.
+
+A new module needs one of three: a tile on "everyday life" or "help", a rule per household type in `chooseHousehold`, or both. A browser test fails when a module cannot be reached. Tiles use the symbol tile, a title and one short line. The overview lists the areas in even columns (two on the phone, three from 601 px) in the order of the menu, not as a cloud of pills.
+
 ## Wall profiles and page controls
 
 Show one wall profile at a time. Group its content, layout, screensaver and privacy controls at one level. Show the wall itself as the preview, never a schematic drawing. Arrange it in the live editor, where every pointer action also has a keyboard and a button equivalent. Editor changes go to the settings draft only. Keep the active person and exit button in one row with a 12 px gap. Page editor icons and widget order arrows use fixed 44 px square hit areas and circular borders. Let lists span the full row below shopping tools and omit the unused inventory column when there is no stock.

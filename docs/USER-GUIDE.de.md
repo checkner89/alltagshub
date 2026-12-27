@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0-beta.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0-beta.5 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -129,7 +129,8 @@ Unter **Allgemein → Termine & Erinnerungen → Urlaub & Abwesenheit** gilt **+
 
 Nach dem Einrichtungsassistenten zeigt die Startseite die Karte **Deine ersten Schritte**. Sie passt zu den Bereichen, die ihr gewählt habt. Nutzt ihr zum Beispiel Einkauf und Essensplan, geht es um den ersten Artikel und die erste geplante Mahlzeit.
 
-- Die Karte zeigt die nächsten drei Schritte. Ein Tipp öffnet die passende Seite.
+- Die Karte zeigt höchstens drei Schritte auf einmal. Ein Tipp öffnet die passende Seite.
+- Was du schon bei der Einrichtung angegeben hast, etwa Auto oder Haustier, ist bereits abgehakt.
 - Erledigte Schritte hakt Alltagshub selbst ab, sobald der Eintrag da ist oder du die Einstellung geöffnet hast.
 - **Alle Schritte ansehen** trennt **Empfohlen** von **Optional, wenn du möchtest**.
 - **Ausblenden** entfernt die Karte. Du holst sie über das Drei-Punkte-Menü → Hilfe & Tutorials → **Erste Schritte anzeigen** zurück.
@@ -137,6 +138,10 @@ Nach dem Einrichtungsassistenten zeigt die Startseite die Karte **Deine ersten S
 Der Stand wird pro Konto in diesem Browser gespeichert.
 
 ![Erste Schritte auf der Startseite](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-first-steps.png)
+
+**Alle anderen im Haushalt** sehen beim ersten Öffnen auf ihrem Gerät eine kurze Begrüßung mit drei Zielen: ihre Aufgaben, die Einkaufsliste und der Kalender. **Verstanden** blendet sie aus.
+
+![Begrüßung für alle anderen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-hello.png)
 
 ### Diese Seite erklären
 
@@ -201,13 +206,22 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 1. Home Assistant ab 2026.11 öffnen. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `https://github.com/checkner89/alltagshub` als Integration hinzufügen.
 2. Alltagshub installieren und Home Assistant neu starten.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen und bestätigen. Ein Passwort für die Einstellungen kannst du später unter Passwort & Sicherheit festlegen.
-4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit fünf kurzen Schritten. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
-   - **Wie wohnt ihr?** Familie, Paar oder WG. Danach sind die passenden Bereiche schon ausgewählt, siehe [Zusammen wohnen](#zusammen-wohnen-wg-und-paar).
-   - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
-   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen, Zyklustagebuch, Nachrichten, Verbundene Haushalte, Gemeinsame Kasse, Reservieren, Abstimmungen, Pinnwand, Einzug & Auszug, Reisen & Packlisten sowie Gesundheitswerte per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
-   - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
-   - **Kalender & Ferien:** Region für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen. Unter **Wem gehört welcher Kalender?** ordnest du jeder Person ihren eigenen Kalender zu.
-   Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
+4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent**. Er stellt kurze Fragen, fast alles geht mit einem Fingertipp, und du siehst nur Fragen, die zu deinen Antworten passen. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
+   - **Wie wohnst du?** Allein, zu zweit, mit Familie oder in einer WG. Daraus ergeben sich die Vorschläge, siehe [Allein, Paar, Familie oder WG](#allein-paar-familie-oder-wg).
+   - **Wer wohnt bei euch?** Personen aus Home Assistant sind schon da. Bei Kindern tippst du auf **Kind** und sagst, ob es schon mithilft. Wohnst du allein, bist nur du ausgewählt.
+   - **Was gehört zu eurem Alltag?** Auto, Haustier, Schule oder Uni, Homeoffice, Haus und Technik, Reisen und mehr. Unter **Gesundheit** stehen Medikamente, Blutdruck und Blutzucker sowie Zyklus.
+   - **Wie viele Autos habt ihr?** Anzahl, Antrieb und ob ein Auto euch gehört, geleast oder finanziert ist. Den Vertrag trägst du später unter **Fahrzeuge → Eintragen** nach. Bei Haustieren fragt der Assistent nur nach Art und Namen.
+   - **Wobei soll Alltagshub helfen?** Einkauf, Essensplan, Vorräte, Finanzen und alles, was zu euch passt. Ein paar Vorschläge sind schon ausgewählt.
+   - **Kurz nachgefragt** kommt nur, wenn es passt: wer zur Schule geht oder studiert, wer wann zu Hause arbeitet, woran Alltagshub bei Haus und Technik erinnern soll und was ihr euch teilt. Tippe an, was du schon weißt.
+   - **Kalender & Ferien:** Region für Schulferien und Feiertage und die HA-Kalender, die du sehen möchtest. **Wem gehört welcher Kalender?** ordnet jeder Person ihren eigenen zu.
+   - **Das ist euer Alltagshub** zeigt, was eingeschaltet wird und welche ersten Aufgaben schon verteilt sind. **Bereiche ändern** und **Aufgaben anpassen** öffnen die ganze Liste.
+
+   Erst **Fertig, loslegen** speichert. **Rest überspringen** bringt dich mit den Vorschlägen direkt zur Übersicht. **Später** schließt den Assistenten, deine Antworten bleiben stehen, bis du die Seite neu lädst. **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**. Dann schaltet der Assistent nur Bereiche dazu und legt nichts doppelt an.
+
+   ![Einrichtung: Wie viele Autos habt ihr?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-cars.png)
+   ![Einrichtung: Kurz nachgefragt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-details.png)
+   ![Einrichtung: Übersicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-overview.png)
+
 5. Alles Weitere, etwa Räume, Zeiterfassung oder einzelne Aufgaben, änderst du später in den Einstellungen.
 
 Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im Alltagshub-Panel. **Konfigurieren** bei der Integration in den HA-Einstellungen führt direkt dorthin. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen. Sie zeigt einen Beispielhaushalt mit drei Personen (Alex, Sam und Kind Mia), 18 Aufgaben über die Woche, acht Einkaufsartikeln, neun Vorräten, fünf Rezepten, sechs geplanten Mahlzeiten, vier Wartungen und vier Belohnungen. Unter dem Demo-Banner steht auf jeder Seite ein kurzer Hinweis, was du dort ausprobieren kannst. Mit ↻ setzt du die Demo zurück.
@@ -1236,15 +1250,16 @@ Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise ode
 
 Kasse, Reservieren, Abstimmen, Pinnwand sowie Einzug & Auszug sind eigene Bereiche. Jeder lässt sich einzeln unter **Einstellungen → Module** ein- und ausschalten, auch in einer Familie. Alles bleibt in deinem Home Assistant, es gibt keinen weiteren Dienst.
 
-### Familie, Paar oder WG
+### Allein, Paar, Familie oder WG
 
-Der Einrichtungsassistent fragt zuerst **Wie wohnt ihr?**. Danach sind im nächsten Schritt die passenden Bereiche schon ausgewählt, ändern kannst du jeden davon:
+Der Einrichtungsassistent fragt zuerst **Wie wohnst du?**. Danach sind die passenden Bereiche vorgeschlagen, ändern kannst du jeden davon:
 
-- **Familie:** wie bisher.
+- **Allein:** nur, was du für dich brauchst. Kasse, Abstimmungen, Nachrichten und Belohnungen bleiben aus.
 - **Paar:** zusätzlich die gemeinsame Kasse.
+- **Familie:** dazu Familie, Schule und, sobald ein Kind dabei ist, Missionen & Belohnungen.
 - **WG:** Kasse, Reservieren, Abstimmen, Pinnwand sowie Einzug & Auszug. Die Bereiche für Kinder bleiben aus.
 
-![Einrichtung: Wie wohnt ihr?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-household.png)
+![Einrichtung: Wie wohnst du?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-household.png)
 
 **Alltagshub läuft schon?** Unter **Einstellungen → Module** steht oben **So wohnt ihr**. Die Auswahl schaltet die passenden Bereiche dazu und nichts aus. Außerdem ändert sie die Wörter: In einer WG heißt die Gruppe im Menü „WG“, bei einem Paar „Wir zwei“.
 
@@ -1859,7 +1874,7 @@ Einstellungen → Allgemein → Daten & Sicherheit → Datensicherung: passenden
 Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner89/alltagshub/issues) mit Version, Gerät, Browser und anonymisierten Screenshots melden. Keine Passwörter, Tokens, private Daten oder vollständigen Backups veröffentlichen.
 
 ### Einrichtungsschwerpunkte
-Der Einrichtungsassistent schaltet nur die Module ein, die du im Schritt „Was wollt ihr nutzen?“ wählst. KI, private Finanzen und Benachrichtigungen werden nie automatisch freigeschaltet.
+Der Einrichtungsassistent schaltet nur die Module ein, die sich aus deinen Antworten ergeben. Vor dem Speichern siehst du sie alle in der Übersicht. KI, private Finanzen und Benachrichtigungen werden nie automatisch freigeschaltet.
 
 **KI-Bedienung:** Im Assistenten wird die ausgewählte AI-Task-Entität als KI-Anbieter bezeichnet. Kontextbezogene Eingabehinweise sind nur Beispiele, werden nicht in die Eingabe übernommen und nie automatisch an einen Anbieter übermittelt.
 

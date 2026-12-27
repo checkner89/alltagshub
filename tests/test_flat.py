@@ -209,6 +209,8 @@ class Household(unittest.TestCase):
         back=preferences({'settings':prefs}); self.assertEqual(back['wall_layout']['order'],['meals','booking','timetable','polls']); self.assertEqual(set(back['wall_options']['home_cards']),{'board','meals'}); self.assertEqual(back['household_type'],'flat')
         self.assertEqual(clean_preferences(back)['wall_new'],prefs['wall_new'])
         with self.assertRaises(ValueError): clean_preferences({'household_type':'x'})
+        alone=preferences({'settings':clean_preferences({'household_type':'single','welcome':True})}); self.assertEqual((alone['household_type'],alone['welcome']),('single',True)); self.assertFalse(preferences({'settings':{}})['welcome'])
+        with self.assertRaises(ValueError): clean_preferences({'welcome':'yes'})
 
 class SharedStock(unittest.TestCase):
     def test_own_food_stays_out_of_shared_numbers(self):

@@ -1,14 +1,14 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device, nothing leaves the house.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.4';
-import {displayDate} from './design-system.js?v=0.92.0-beta.4';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.4';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.4';
-import {admin,emptyBox,face,flatPage,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.4';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.4';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.4';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.4';
-import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.4';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.5';
+import {displayDate} from './design-system.js?v=0.92.0-beta.5';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.5';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.5';
+import {admin,emptyBox,face,flatPage,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.5';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.5';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.5';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.5';
+import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.5';
 
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);

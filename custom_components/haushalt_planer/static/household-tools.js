@@ -1,10 +1,10 @@
-import {householdType} from './household-words.js?v=0.92.0-beta.4';
-import {basketPlan} from './basket.js?v=0.92.0-beta.4';
-import {monthFirst} from './units.js?v=0.92.0-beta.4';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0-beta.4';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0-beta.4';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.4';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0-beta.4';
+import {householdType} from './household-words.js?v=0.92.0-beta.5';
+import {basketPlan} from './basket.js?v=0.92.0-beta.5';
+import {monthFirst} from './units.js?v=0.92.0-beta.5';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0-beta.5';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0-beta.5';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.5';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0-beta.5';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');

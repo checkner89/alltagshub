@@ -2439,7 +2439,7 @@ for(const lang of ['de','en'])await test(lang+' kitchen lists, custom categories
   }finally{await page.close()}
  });
 
- for(const lang of ['de','en'])await test(lang+' setup assistant turns an empty household into a plan in five steps',async()=>{
+ for(const lang of ['de','en'])await test(lang+' setup assistant turns an empty household into a plan with a few taps',async()=>{
 const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto(url);
@@ -2450,38 +2450,60 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   h.hass={user:{id:'setup-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'person.alex':{entity_id:'person.alex',state:'home',attributes:{friendly_name:'Alex'}},'person.sam':{entity_id:'person.sam',state:'home',attributes:{friendly_name:'Sam'}},'calendar.familie':{entity_id:'calendar.familie',state:'off',attributes:{friendly_name:'Familie'}},'calendar.arbeit':{entity_id:'calendar.arbeit',state:'off',attributes:{friendly_name:'Arbeit'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);
    if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return v.payload?.action==='save'?v.payload.layout:{start:'dashboard',order:[],visible:[],person:''};
    if(v.type.endsWith('/change')&&v.payload.action==='configure'){Object.assign(data,{people:v.payload.people,tasks:v.payload.tasks,preferences:v.payload.preferences,revision:(data.revision||0)+1});return structuredClone(data)}
+   if(v.type.endsWith('/change')&&v.payload.action==='vehicle_add'){if(window.failOnce){window.failOnce=false;throw {message:'Offline'}}(data.vehicles||=[]).push({id:'v'+data.vehicles.length,version:1,name:v.payload.name,fuel:v.payload.fuel,contract:v.payload.held==='owned'?{kind:'owned'}:{kind:v.payload.held,open:true}});return structuredClone(data)}
+   if(v.type.endsWith('/change')&&v.payload.action==='pet_add'){(data.pets||=[]).push({id:'t'+data.pets.length,name:v.payload.name,species:v.payload.species,routines:[],log:[],today:[],plan:[],care:[],weights:[],foods:[],costs:[]});return structuredClone(data)}
+   if(v.type.endsWith('/change')&&v.payload.action==='timetable_add'){(data.timetables||=[]).push({id:'p'+data.timetables.length,cells:[],subjects:[],work:[],changes:[],...v.payload});return structuredClone(data)}
+   if(v.type.endsWith('/change')&&v.payload.action==='maintenance_add'){if(window.failLate){window.failLate=false;throw {message:'Offline'}}(data.maintenance||=[]).push({id:'m'+data.maintenance.length,version:1,history:[],...v.payload});return structuredClone(data)}
    if(v.type.endsWith('/calendar_read'))return {events:[],failed:[]};
    return {items:[],total:0}}};
+  data.vehicles=[];data.pets=[];data.timetables=[];data.maintenance=[];
   document.getElementById('mount').append(h);window.host=h;
  },{fixture,lang});
  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});
  await page.waitForTimeout(600);
  const shot=async n=>{await noOverflow(page);assert.equal(await page.evaluate(()=>window.host.innerPanel.tab),n==='5-done'?'dashboard':'setup',n)};
  await shot('0-welcome');await page.locator('.setup-later').click();await page.locator('.setup-resume').waitFor();assert.equal(await page.evaluate(()=>window.host.innerPanel.tab),'dashboard');await page.locator('.setup-resume button').click();await page.locator('.setup-assistant').waitFor();
- await page.locator('.setup-next').click();await shot('1-household');assert.equal(await page.locator('.setup-home').count(),3);await page.locator('.setup-home[data-household=family]').click();await shot('1-people');
- await page.locator('.setup-add input').fill('Mia');await page.locator('.setup-add button').click();await shot('1b-people');
- await page.locator('.setup-next').click();await shot('2-modules');
- if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height:1000});await page.screenshot({path:new URL(lang+'-setup-mobile.png',folder).pathname,scale:'css',animations:'disabled'});await page.setViewportSize({width:390,height:844})}
- await page.locator('.setup-next').click();await shot('3-tasks');
- await page.locator('.setup-chip').nth(7).click();await shot('3b-tasks');
- await page.locator('.setup-next').click();await page.locator('.setup-field select').first().selectOption('DE-NW');
+const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=()=>page.locator('.setup-foot .setup-next').click(),capture=async(name,height=1000)=>{if(process.env.ALLTAGSHUB_CAPTURE!=='1')return;const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:430,height});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:fileURLToPath(new URL(lang+'-'+name+'.png',folder)),scale:'css',animations:'disabled'});await page.setViewportSize({width:390,height:844})};
+ await page.locator('.setup-next').click();await shot('1-household');assert.equal(await page.locator('.setup-home').count(),4);
+ // The setup has the screen to itself: no bar at the bottom covers its button.
+ assert.equal(await page.locator('.mobile-dock').isVisible(),false);await page.locator('.setup-home[data-household=family]').click();await at('people');
+ await page.locator('.setup-add input').fill('Mia');await page.locator('.setup-add button').click();await page.locator('.setup-add input').fill('Ben');await page.locator('.setup-add button').click();
+ const person=name=>page.locator('.setup-person').filter({hasText:name});for(const name of ['Mia','Ben'])await person(name).locator('.setup-kid').click();await person('Ben').locator('[data-value=no]').click();
+ const lit=await person('Ben').locator('[data-value]').evaluateAll(l=>l.map(x=>[x.getAttribute('aria-pressed'),getComputedStyle(x).backgroundColor]));assert.notEqual(lit.find(x=>x[0]==='true')[1],lit.find(x=>x[0]==='false')[1],'the answer is easy to see');await shot('1b-people');
+ await next();await at('life');for(const id of ['vehicles','pets','timetable','homeoffice','maintenance'])await page.locator('.setup-tile[data-area='+id+']').click();for(const id of ['medicine','vitals','cycle'])assert.equal(await page.locator('.setup-part .setup-tile[data-area='+id+']').count(),1,id);await shot('2-life');await capture('setup-mobile');
+ await next();await at('cars');await page.locator('.setup-count [data-value="2"]').click();const cars=page.locator('.setup-card');await cars.nth(0).locator('input').fill('Kombi');await cars.nth(1).locator('[data-value=electric]').click();await cars.nth(1).locator('[data-value=lease]').click();await shot('3-cars');await capture('setup-cars');
+ await next();await at('pets');await page.locator('[data-species=dog]').click();await page.locator('.setup-pet input').fill('Bello');await shot('4-pets');
+ await next();await at('help');await shot('5-help');
+ // One short page for everything a tap can fill in. A child who helps is already marked as a pupil, a small one is not asked for.
+ await next();await at('details');const detail=k=>page.locator('.setup-detail[data-detail='+k+']'),answer=(k,name)=>detail(k).locator('.setup-answer').filter({hasText:name});assert.equal(await detail('booking').count(),0);assert.equal(await answer('timetable','Ben').count(),0);assert.equal(await answer('homeoffice','Mia').count(),0);
+ assert.equal(await answer('timetable','Mia').locator('[data-value=school]').getAttribute('aria-pressed'),'true');await answer('timetable','Sam').locator('[data-value=study]').click();
+ for(const day of ['0','3'])await answer('homeoffice','Alex').locator('[data-value="'+day+'"]').click();await answer('homeoffice','Sam').locator('[data-value="1"]').click();await answer('homeoffice','Sam').locator('[data-value=week]').click();assert.equal(await answer('homeoffice','Sam').locator('[data-value="1"]').getAttribute('aria-pressed'),'false');
+ for(const id of ['smoke','hood'])await detail('maintenance').locator('[data-value='+id+']').click();for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}await shot('5b-details');await capture('setup-details');
+ await next();await at('calendar');await page.locator('.setup-field select[data-region]').selectOption('DE-NW');
  // Who owns which calendar is asked right here, so the plan and the room display know it from the start.
- const owners=page.locator('.setup-owners select');assert.equal(await owners.count(),3);await owners.nth(1).selectOption('calendar.arbeit');await shot('4b-owners');
- if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.setViewportSize({width:430,height:1000});await page.evaluate(()=>scrollTo(0,0))}
- if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-setup-calendars.png',import.meta.url)),scale:'css',animations:'disabled'});
- for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
- await shot('4-calendar');
- await page.locator('.setup-next').click();await page.waitForTimeout(800);await shot('5-done');
+ await page.locator('.setup-more>summary').click();const owners=page.locator('.setup-owners select');assert.equal(await owners.count(),4);await page.locator('[data-calendar="calendar.familie"]').click();await owners.nth(1).selectOption('calendar.arbeit');await shot('6-calendar');
+ await capture('setup-calendars');for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}
+ // Going back keeps every answer.
+ for(const id of ['details','help','pets','cars']){await page.locator('.setup-back').click();await at(id)}assert.equal(await cars.nth(0).locator('input').inputValue(),'Kombi');for(const id of ['pets','help','details','calendar','overview']){await next();await at(id)}
+ await shot('7-overview');await capture('setup-overview');assert.match(await page.locator('.setup-result').innerText(),/Kombi/);
+ // The connection breaks after the plan was saved. The second try adds nothing twice.
+ await page.evaluate(()=>{window.failOnce=true});await next();await page.locator('.setup-error').waitFor();assert.match(await page.locator('.setup-error').innerText(),/Offline/);await noOverflow(page);
+ await page.evaluate(()=>{window.failLate=true});await next();await page.waitForFunction(()=>!window.failLate&&!window.host.innerPanel.setupState.busy);await page.locator('.setup-error').waitFor();
+ await next();await page.waitForFunction(()=>window.host.innerPanel.tab==='dashboard');await page.waitForTimeout(500);await shot('5-done');
+ assert.deepEqual(await page.evaluate(()=>window.host.innerPanel.data.vehicles.map(v=>[v.name,v.fuel,v.contract.kind,!!v.contract.open])),[['Kombi','petrol','owned',false],[lang==='de'?'Auto 2':'Car 2','electric','lease',true]]);
+ assert.deepEqual(await page.evaluate(()=>window.host.innerPanel.data.pets.map(v=>[v.name,v.species])),[['Bello','dog']]);
+ assert.deepEqual(await page.evaluate(()=>{const d=window.host.innerPanel.data,n=id=>d.people.find(x=>x.id===id).name;return {plans:d.timetables.map(x=>[n(x.person),x.type,x.grid.filter(y=>y.kind==='lesson').length]),office:d.people.map(x=>[x.name,x.homeoffice||[],x.homeoffice_mode||'']),care:d.maintenance.map(x=>[x.unit,x.interval])}}),{plans:[['Sam','study',6],['Mia','school',6]],office:[['Alex',[0,3],'fixed'],['Sam',[],'weekly'],['Mia',[],''],['Ben',[],'']],care:[['years',1],['months',3]]});
+ assert.deepEqual(await page.evaluate(()=>window.calls.find(c=>c.payload?.action==='configure').payload.people.map(x=>[x.name,x.days.length,x.budget])),[['Alex',7,0],['Sam',7,0],['Mia',7,60],['Ben',0,0]]);
  const cfg=await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='configure').map(c=>({people:c.payload.people.map(p=>p.name+'|'+p.entity),tasks:c.payload.tasks.map(t=>t.name+'|'+t.count+'/'+t.every),prefs:Object.fromEntries(Object.entries(c.payload.preferences).filter(([k])=>/enabled|holiday|guide/.test(k)))})));
- assert.equal(cfg.length,1);assert.deepEqual(cfg[0].people,['Alex|person.alex','Sam|person.sam','Mia|']);assert.equal(cfg[0].tasks.length,7);assert.ok(cfg[0].tasks.includes((lang==='de'?'Küche aufräumen':'Tidy the kitchen')+'|7/1'));assert.equal(cfg[0].prefs.guide_done,true);assert.equal(cfg[0].prefs.holiday_region,'DE-NW');assert.equal(cfg[0].prefs.pantry_enabled,false);
+ assert.equal(cfg.length,1);assert.deepEqual(cfg[0].people,['Alex|person.alex','Sam|person.sam','Mia|','Ben|']);assert.equal(cfg[0].tasks.length,6);assert.ok(cfg[0].tasks.includes((lang==='de'?'Küche aufräumen':'Tidy the kitchen')+'|7/1'));assert.equal(cfg[0].prefs.guide_done,true);assert.equal(cfg[0].prefs.holiday_region,'DE-NW');assert.equal(cfg[0].prefs.pantry_enabled,false);
  assert.deepEqual(await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='save').map(c=>c.payload.layout.calendars?.ids).pop()),['calendar.arbeit']);
  // The first steps follow the chosen modules: shopping and meals are on, pantry and finance are off.
  const first=page.locator('.first-steps');await first.waitFor();
- assert.equal(await first.locator('.first-steps-list .first-step').count(),3,'only the next three steps are shown');
+ assert.equal(await first.locator('.first-steps-list .first-step').count(),2,'car, pet and timetable are done already, so only two steps are left');assert.match(await first.locator('.first-steps-list,header,small').allInnerTexts().then(x=>x.join(' ')),/3 \/ 5/);
  await first.locator('.first-steps-all>summary').click();
  const ids=await first.locator('.first-steps-all .first-step').evaluateAll(x=>x.map(n=>n.dataset.firstStep));
- for(const id of ['availability','tasks','shop-item','meal','recipe'])assert.ok(ids.includes(id),id);
- for(const id of ['pantry','finance','vehicle','family','mission'])assert.equal(ids.includes(id),false,id);
+ for(const id of ['availability','tasks','shop-item','meal','recipe','others','contract'])assert.ok(ids.includes(id),id);
+ for(const id of ['pantry','finance','kitty'])assert.equal(ids.includes(id),false,id);
  await noOverflow(page);
  if(process.env.ALLTAGSHUB_CAPTURE==='1'){await first.locator('.first-steps-all>summary').click();await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-first-steps.png',import.meta.url))});await first.locator('.first-steps-all>summary').click()}
  await first.locator('.first-steps-all [data-first-step="shop-item"]').click();
@@ -3542,7 +3564,9 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
    assert.ok(Math.abs(place.left)<=2&&place.above<=1&&place.above>=-8&&place.line==='0px'&&place.height>=44,JSON.stringify(place));
    // The others and what is done stay closed until somebody opens them, and the choice stays.
    assert.equal(await fold('others').getAttribute('open'),null);assert.equal(await fold('done').getAttribute('open'),null);assert.match(await fold('done').locator(':scope>summary').innerText(),/13/);await shot('tasks-tomorrow');
-   await fold('others').locator(':scope>summary').click();assert.match(await fold('others').innerText(),/Sam/);await fold('done').locator(':scope>summary').click();await page.evaluate(()=>window.panel.render());
+   await fold('others').locator(':scope>summary').click();assert.match(await fold('others').innerText(),/Sam/);await fold('done').locator(':scope>summary').click();
+   // The browser reports an opened fold a moment after the click.
+   await page.evaluate(()=>new Promise(done=>setTimeout(()=>{window.panel.render();done()},50)));
    assert.equal(await fold('done').getAttribute('open'),'');assert.equal(await fold('done').locator('.task').count(),10);assert.match(await fold('done').locator('.task strong').first().innerText(),/ 6$/);
    await fold('done').locator('[data-action=my-more]').click();assert.equal(await fold('done').locator('.task').count(),13);assert.equal(await fold('done').locator('[data-action=my-more]').count(),0);
    await fold('done').scrollIntoViewIfNeeded();await shot('tasks-done',fold('done'));
@@ -5757,7 +5781,7 @@ for(const lang of ['de','en'])await test(lang+' 0.89 moving from the setup assis
   await movingHousehold(page,lang,{data:{people:[],tasks:[]}});await page.evaluate(()=>{window.panel.setupState=null;window.panel.tab='setup';window.panel.render()});
   const start=page.locator('.setup-moving');await start.waitFor();assert.match(await start.innerText(),/KidsChores/);await noOverflow(page);await start.click();
   const box=page.locator('[data-moving]');await box.getByRole('button',{name:tr('Vorschau: KidsChores','Preview: KidsChores')}).click();await box.locator('[data-moving-apply]').click();await box.locator('.moving-done').waitFor();
-  await page.locator('.setup-foot button').click();assert.equal(await page.evaluate(()=>window.panel.setupState.step),1);
+  await page.locator('.setup-foot button').first().click();assert.equal(await page.evaluate(()=>window.panel.setupState.at),'home');
   await movingHousehold(page,lang,{sources:[]});await page.evaluate(()=>window.panel.openSettings('edit-general'));await openAreas(page);await page.locator('[data-settings-group="import"]>summary').click();
   await page.locator('[data-moving]').getByText(tr('Nichts gefunden.','Nothing found.')).waitFor();
   assert.deepEqual(errors,[]);
@@ -7385,8 +7409,47 @@ for(const lang of ['de','en'])await test(lang+' 0.92 the setup asks how you live
  try{
   await flatHousehold(page,lang,{data:{people:[],tasks:[],rows:[],calendar_rows:[]},prefs:{household_type:'',kitty_enabled:false,booking_enabled:false,polls_enabled:false,board_enabled:false,moves_enabled:false}});await page.evaluate(()=>{window.panel.tab='setup';window.panel.render()});
   await page.locator('.setup-next').click();await page.locator('.setup-home').first().waitFor();await noOverflow(page);await flatPicture(page,lang,'setup-household',430,900);
-  await page.locator('.setup-home[data-household=flat]').click();await page.locator('.setup-assistant').waitFor();assert.equal(await page.evaluate(()=>window.panel.setupState.household),'flat');
-  const on=await page.evaluate(()=>Object.entries(window.panel.setupState.modules).filter(x=>x[1]).map(x=>x[0]));for(const id of ['kitty','booking','polls','board'])assert.ok(on.includes(id),id+' of '+on);for(const id of ['family','timetable','fun'])assert.equal(on.includes(id),false,id);assert.deepEqual(errors,[]);
+  assert.equal(await page.locator('.setup-home').count(),4);await page.locator('.setup-home[data-household=flat]').click();await page.locator('.setup-assistant').waitFor();assert.equal(await page.evaluate(()=>window.panel.setupState.household),'flat');
+  const on=await page.evaluate(()=>Object.entries(window.panel.setupState.modules).filter(x=>x[1]).map(x=>x[0]));for(const id of ['kitty','booking','polls','board'])assert.ok(on.includes(id),id+' of '+on);for(const id of ['family','timetable','fun'])assert.equal(on.includes(id),false,id);
+  // Every other way to live switches on something else, and living alone needs none of the shared things.
+  const suggested=await page.evaluate(async()=>{const {chooseHousehold,setupSteps}=await import('/setup-ui.js'),s=window.panel.setupState,out={};for(const id of ['single','couple','family']){chooseHousehold(s,id);out[id]={on:Object.keys(s.modules).filter(k=>s.modules[k]),steps:setupSteps(s),kitchen:s.tasks.kitchen}}return out});
+  for(const id of ['kitty','booking','polls','board','moves','messages','family','fun'])assert.equal(suggested.single.on.includes(id),false,'alone: '+id);assert.ok(suggested.single.on.includes('shopping'));assert.equal(suggested.single.kitchen,false);assert.equal(suggested.couple.kitchen,true);
+  assert.ok(suggested.couple.on.includes('kitty'));assert.ok(suggested.family.on.includes('family'));for(const id of ['booking','polls','moves'])assert.equal(suggested.family.on.includes(id)||suggested.couple.on.includes(id),false,id);
+  // Every area of the app can be reached from a question, except the few that follow from how you live.
+  const open=await page.evaluate(async()=>{const {MODULES,chooseHousehold}=await import('/setup-ui.js'),s=window.panel.setupState,p=window.panel,seen=new Set();for(const id of ['single','couple','family','flat']){chooseHousehold(s,id);for(const at of ['life','help']){s.at=at;p.render();for(const x of p.shadowRoot.querySelectorAll('.setup-tile'))seen.add(x.dataset.area)}}return MODULES.map(x=>x[0]).filter(x=>!seen.has(x))});assert.deepEqual(open,['family','moves']);
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en','pl'])await test(lang+' 0.92 someone who lives alone is through the setup in a few taps',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await flatHousehold(page,lang==='pl'?'en':lang,{data:{people:[],tasks:[],rows:[],calendar_rows:[]},prefs:{household_type:'',kitty_enabled:false,booking_enabled:false,polls_enabled:false,board_enabled:false,moves_enabled:false}});
+  await page.evaluate(l=>{const p=window.panel;p.hass={...p.hass,locale:{...p.hass.locale,language:l},states:{'person.alex':{entity_id:'person.alex',state:'home',attributes:{friendly_name:'Alex',user_id:p.hass.user.id}},'person.sam':{entity_id:'person.sam',state:'home',attributes:{friendly_name:'Sam'}}}};p.setupState=null;p.tab='setup';p.render()},lang);
+  await page.locator('.setup-next').click();await page.locator('.setup-home[data-household=single]').click();
+  // Home Assistant already says who is here, so nobody is asked for a name.
+  await page.locator('.setup-assistant[data-step=life]').waitFor();await noOverflow(page);assert.deepEqual(await page.evaluate(()=>window.panel.setupState.people.filter(x=>x.on).map(x=>x.name)),['Alex']);
+  assert.equal(await page.locator('.setup-tile[data-area=connected]').count(),0);await page.locator('.setup-foot .setup-next').click();await page.locator('.setup-assistant[data-step=help]').waitFor();for(const id of ['kitty','booking','polls','board','messages'])assert.equal(await page.locator('.setup-tile[data-area='+id+']').count(),0,id);
+  await page.locator('.setup-skip').click();await page.locator('.setup-assistant[data-step=overview]').waitFor();
+  // Ready made names are shown in the language they are saved in, next to names typed by hand.
+  await page.evaluate(()=>{const s=window.panel.setupState;s.modules.vehicles=s.modules.maintenance=true;s.cars=[{fuel:'petrol',held:'owned',name:'Kombi'},{fuel:'petrol',held:'owned'}];s.care=['smoke'];window.panel.render()});const line=async(name,text)=>page.waitForFunction(([name,text])=>[...window.panel.shadowRoot.querySelectorAll('.setup-result-row')].some(x=>x.querySelector('strong').textContent===name&&x.querySelector('small').textContent===text),[name,text]);
+  await line({de:'Fahrzeuge',en:'Vehicles',pl:'Vehicles'}[lang],{de:'Kombi, Auto 2',en:'Kombi, Car 2',pl:'Kombi, Samochód 2'}[lang]);if(lang==='pl')assert.ok(!(await page.locator('.setup-result').innerText()).includes('smoke'));
+  await page.evaluate(()=>{const s=window.panel.setupState;s.modules.vehicles=s.modules.maintenance=false;s.cars=[];s.care=[];window.panel.render()});await flatSizes(page,async()=>assert.ok(await page.locator('.setup-foot .setup-next').isVisible()));
+  await page.locator('.setup-foot .setup-next').click();await page.waitForFunction(()=>window.careCalls.some(x=>x.action==='configure'));const sent=await page.evaluate(()=>window.careCalls.find(x=>x.action==='configure'));
+  assert.equal(sent.preferences.household_type,'single');assert.equal(sent.preferences.welcome,true);assert.deepEqual(sent.people.map(x=>x.name),['Alex']);assert.equal(sent.preferences.kitty_enabled,false);
+  // The first day stays small, and the texts are in the language of the person who does the setup.
+  const days=sent.tasks.map(x=>x.start_date);assert.equal(days.filter(x=>x==='2027-01-12').length,2);assert.equal(new Set(days).size,days.length-1);assert.ok(sent.tasks.some(x=>x.name===({de:'Müll rausbringen',en:'Take out the trash',pl:'Wynieś śmieci'})[lang]),JSON.stringify(sent.tasks.map(x=>x.name)));assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])await test(lang+' 0.92 the others get a short hello, and the first steps say how they join',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await flatHousehold(page,lang,{who:'member',prefs:{household_type:'flat',welcome:true}});await route(page,'dashboard');const card=page.locator('.hello-card');await card.waitFor();await flatSizes(page,async()=>assert.ok(await card.isVisible()));await flatPicture(page,lang,'hello',430,900);
+  assert.equal(await page.locator('[data-ah-tour-entry]').count(),0,'one invitation is enough');await card.locator('[data-hello-done]').click();assert.equal(await card.count(),0);await page.evaluate(()=>window.panel.render());assert.equal(await card.count(),0);
+  assert.equal(await page.evaluate(()=>window.careCalls.filter(x=>x.action==='configure').length),0,'the hello never writes');
+  await flatHousehold(page,lang,{prefs:{household_type:'flat',welcome:true}});await page.evaluate(async()=>{const {startFirstSteps}=await import('/first-steps.js');startFirstSteps(window.panel,{kids:false});window.panel.tab='dashboard';window.panel.render()});
+  await page.locator('[data-first-step=others]').first().click();const box=page.locator('.page-help');await box.waitFor();assert.match(await box.innerText(),/Home Assistant/);await noOverflow(page);await box.locator('button').first().click();assert.equal(await box.count(),0);
+  // Without the setup nobody is greeted out of the blue.
+  await flatHousehold(page,lang,{who:'member',prefs:{household_type:'flat',welcome:false}});await route(page,'dashboard');assert.equal(await page.locator('.hello-card').count(),0);assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
 // Trips and health readings (0.92): both pages draw what the real rules answer (tests/trips_example.py, tests/vitals_example.py).
@@ -7465,7 +7528,7 @@ for(const lang of ['de','en'])await test(lang+' areas: side bar, menus, settings
   await menu.locator('[data-nav-focus=more]').click();assert.deepEqual(await menu.locator('[open] .nav-dropdown-label').allTextContents(),[tr('Arbeit, Schule & Reisen','Work, school & travel'),tr('Zusammen wohnen','Living together'),tr('Gesundheit','Health')]);
   await menu.locator('[open] [data-action=booking]').click();await page.locator('main h2').first().waitFor();assert.equal(await page.evaluate(()=>window.panel.tab),'booking');await noOverflow(page);
   // The setup shows the same groups and stands in the middle, without an empty column beside it.
-  await page.setViewportSize({width:1400,height:900});await page.evaluate(()=>{const p=window.panel;p.setupState=null;p.tab='setup';p.render();p.setupState.step=3;p.render()});const setup=page.locator('.setup-assistant');await setup.locator('.setup-group').first().waitFor();
+  await page.setViewportSize({width:1400,height:900});await page.evaluate(()=>{const p=window.panel;p.setupState=null;p.tab='setup';p.render();p.setupState.household='flat';p.setupState.at='overview';p.setupState.moreOpen=true;p.render()});const setup=page.locator('.setup-assistant');await setup.locator('.setup-group').first().waitFor();
   assert.equal((await setup.locator('.setup-group').allTextContents()).length,ids.clusters.length);const card=await setup.boundingBox(),host=await page.evaluate(()=>{const b=window.panel.getBoundingClientRect();return b.left+b.width/2});assert.ok(card.width<=700&&Math.abs(card.x+card.width/2-host)<12,JSON.stringify([card,host]));assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });

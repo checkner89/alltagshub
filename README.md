@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.4-115e55" alt="Version 0.92.0-beta.4">
+<img src="https://img.shields.io/badge/Version-0.92.0--beta.5-115e55" alt="Version 0.92.0-beta.5">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -38,9 +38,9 @@ The start page sums up your day in one line: open tasks, appointments and what i
 
 ### Easy to start
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-en.jpg" width="100%" alt="Three phones with the setup assistant, the first steps and the short page help"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-en.jpg" width="100%" alt="Three phones with the setup: how you live, what is part of your everyday life and the overview"></p>
 
-A short assistant asks which areas you want to use. After that, a card on the start page leads you through what matters for exactly those areas and ticks off finished steps by itself. On every page, "Explain this page" tells you in a few sentences what you can do there.
+A few short questions, almost all answered with a tap: do you live alone, as a couple, with family or in a shared flat, do you have a car, a pet or children? Alltagshub switches on what fits and leaves the rest off. After that, a card on the start page leads you through what matters for exactly those areas and ticks off finished steps by itself. On every page, "Explain this page" tells you in a few sentences what you can do there.
 
 ### Moving from another app
 
@@ -233,7 +233,7 @@ What that means on a normal Tuesday:
 - **Move in easily:** bring people, tasks, points and rewards over from KidsChores, ChoreOps or Family Hub, with a preview first. Take over lists from Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do or any other HA to-do list, or paste a list copied out of Cozi.
 - **In your language:** German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, following your Home Assistant language. Assist answers and push reminders too.
 - **In your currency:** 68 currencies, taken from Home Assistant or chosen by you. Vehicles also count in miles, gallons and mpg.
-- **Easy to set up:** a short assistant picks up your HA persons, features, starter chores and calendars. First steps on the start page then guide you through the areas you chose.
+- **Easy to set up:** you answer short questions about your everyday life, and the areas, starter chores, vehicles, pets and calendars that fit are ready. First steps on the start page then guide you through the areas you chose.
 - **Works when the Wi-Fi doesn't:** add and check off items on the local list. Pending changes survive closing the tab and sync when you reopen Alltagshub in the same browser. A monthly shopping budget from amounts you type in, no bank link.
 - **Optional:** pantry, home maintenance (also by operating hours), family area with child views and picture routines, medicine reminders, personal to-do lists, timetable, working from home, cycle diary, messages, connected households, shared kitty, booking, polls, board, moving in and out, displays by the bed, pets with heat cycle and food stock, appointments pasted from an email, progress hub and reward world, finances with bank statement import and optional bank sync, vehicles with fuel log, car maintenance and optional Spritmonitor sync.
 

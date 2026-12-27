@@ -2,6 +2,36 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.5
+
+The first start is now a few short questions. Alltagshub switches on what fits your answers, and your home is ready to use right away.
+
+### New
+
+- **Setup:** You say how you live: alone, as a couple, with family or in a shared flat. The suggestions follow from that. Living alone, you get no kitty and no polls.
+- **Setup:** Tap what belongs to your everyday life, such as a car, a pet, school, working from home, medicines or trips. Only then do the questions that go with it appear.
+- **Setup:** Vehicles, pets, timetables, days at home, home maintenance and things you share are created along the way. Lease or loan details can wait.
+- **Setup:** An overview shows what will be switched on before anything is saved. **Skip the rest** takes you there at any time.
+- **Start page:** Everyone else in the home gets a short hello on their own device, with the three places that matter first.
+
+### Improved
+
+- **Setup:** The first day starts with two small tasks instead of a full list. Children who already help only get tasks that suit them.
+- **First steps:** At most five steps count, and what you told the setup is already ticked off. Every module now has a first step.
+- **Vehicles:** A leased or financed car can exist without its contract. **Enter** adds the details later.
+- **Settings:** **How you live** now also offers living alone.
+
+### Fixed
+
+- **Setup:** After a lost connection, a second try no longer starts over. Your answers stay and nothing is created twice.
+- **Setup:** Starter tasks are now saved in your language, not only in German or English.
+
+### Under the hood
+
+- **Tests:** The setup is checked for all four kinds of homes. A test also makes sure that every module can be reached.
+- **Going back:** Version 0.91.0 still starts with the data of this version.
+- **Languages:** All new texts are available in all nine languages.
+
 ## 0.92.0-beta.4
 
 Your task list is tidier, and what is due tomorrow can be done today. This version also takes care of the findings of an external review.

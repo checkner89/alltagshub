@@ -156,6 +156,15 @@ class Contracts(unittest.TestCase):
         with self.assertRaises(ValueError): self.do('vehicle_contract',version=1,contract=LEASE)
         self.contract(kind='finance',km=None,start_odometer=None,final_cents=800000); self.assertIsNone(self.data['vehicles'][0]['contract']['start_odometer'])
         self.contract(kind='owned'); self.assertEqual(self.data['vehicles'][0]['contract'],{'kind':'owned'})
+    def test_the_setup_notes_how_a_car_is_held_and_the_dates_follow_later(self):
+        for held,stored in (('owned',{'kind':'owned'}),('lease',{'kind':'lease','open':True}),('finance',{'kind':'finance','open':True})):
+            car=v.change_vehicles(self.data,{'action':'vehicle_add','name':held,'fuel':'petrol','held':held},self.today); self.assertEqual(next(x for x in self.data['vehicles'] if x['id']==car)['contract'],stored)
+        with self.assertRaises(ValueError): v.change_vehicles(self.data,{'action':'vehicle_add','name':'X','fuel':'petrol','held':'rented'},self.today)
+        self.assertNotIn('contract',self.data['vehicles'][0],'nothing is noted without an answer')
+        back=backup.validated(backup.export_data(self.data,'all'),'all',self.data,self.today)['vehicles']; self.assertEqual([x.get('contract') for x in back],[None,{'kind':'owned'},{'kind':'lease','open':True},{'kind':'finance','open':True}])
+        # An open contract counts as nothing yet: readings are accepted, and the real dates replace it.
+        self.car=self.data['vehicles'][2]['id']; self.do('vehicle_odometer',date='2026-12-01',odometer=100); self.assertTrue(v.without_costs(v.vehicles_view(self.data,self.today))[2]['contract']['open'])
+        self.do('vehicle_contract',version=self.data['vehicles'][2]['version'],contract=LEASE); self.assertNotIn('open',self.data['vehicles'][2]['contract']); self.assertEqual(self.data['vehicles'][2]['contract']['end'],'2028-02-29')
     def test_ticks_belong_to_one_return(self):
         with self.assertRaises(ValueError): self.do('vehicle_contract_check',key='keys',done=True)
         self.contract(); self.do('vehicle_contract_check',key='keys',done=True); self.do('vehicle_contract_check',key='noted',done=True)

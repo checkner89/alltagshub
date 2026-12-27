@@ -2,6 +2,36 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.5
+
+Der erste Start besteht jetzt aus ein paar kurzen Fragen. Alltagshub schaltet ein, was zu deinen Antworten passt, und du kannst gleich loslegen.
+
+### Neu
+
+- **Einrichtung:** Du sagst, wie du wohnst: allein, zu zweit, mit Familie oder in einer WG. Daraus ergeben sich die Vorschläge. Wohnst du allein, bekommst du keine Kasse und keine Abstimmungen.
+- **Einrichtung:** Tippe an, was zu deinem Alltag gehört, etwa Auto, Haustier, Schule, Homeoffice, Medikamente oder Reisen. Erst dann kommen die Fragen, die dazugehören.
+- **Einrichtung:** Fahrzeuge, Haustiere, Stundenpläne, Homeoffice-Tage, Hauswartung und was ihr euch teilt, werden dabei gleich angelegt. Details zu Leasing oder Finanzierung haben Zeit.
+- **Einrichtung:** Eine Übersicht zeigt vor dem Speichern, was eingeschaltet wird. **Rest überspringen** bringt dich jederzeit dorthin.
+- **Startseite:** Alle anderen im Haushalt bekommen auf ihrem Gerät eine kurze Begrüßung mit den drei Zielen, die zuerst wichtig sind.
+
+### Verbessert
+
+- **Einrichtung:** Der erste Tag beginnt mit zwei kleinen Aufgaben statt einer vollen Liste. Kinder, die schon mithelfen, bekommen nur Aufgaben, die zu ihnen passen.
+- **Erste Schritte:** Es zählen höchstens fünf Schritte, und was du schon angegeben hast, ist abgehakt. Jedes Modul hat jetzt einen ersten Schritt.
+- **Fahrzeuge:** Ein geleastes oder finanziertes Auto geht auch ohne Vertragsdaten. Über **Eintragen** holst du sie nach.
+- **Einstellungen:** **So wohnt ihr** kennt jetzt auch „Allein“.
+
+### Behoben
+
+- **Einrichtung:** Nach einer unterbrochenen Verbindung fängt der zweite Versuch nicht von vorn an. Deine Antworten bleiben, und nichts wird doppelt angelegt.
+- **Einrichtung:** Die ersten Aufgaben werden jetzt in deiner Sprache gespeichert, nicht nur auf Deutsch oder Englisch.
+
+### Technisches
+
+- **Tests:** Die Einrichtung wird für alle vier Wohnformen geprüft. Ein Test stellt außerdem sicher, dass jedes Modul erreichbar ist.
+- **Rückweg:** Version 0.91.0 startet weiterhin mit den Daten dieser Version.
+- **Sprachen:** Alle neuen Texte gibt es in allen neun Sprachen.
+
 ## 0.92.0-beta.4
 
 Deine Aufgabenliste ist aufgeräumter, und was morgen dran ist, geht auch schon heute. Außerdem sind die Punkte aus einer externen Prüfung erledigt.

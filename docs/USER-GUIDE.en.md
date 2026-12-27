@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.92.0-beta.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -129,7 +129,8 @@ Use **… → Device settings** for mode, colours, text size, start page and sho
 
 After the setup assistant, the start page shows the card **Your first steps**. It matches the areas you chose. If you use shopping and the meal plan, for example, it covers the first item and the first planned meal.
 
-- The card shows the next three steps. A tap opens the right page.
+- The card shows at most three steps at a time. A tap opens the right page.
+- What you already told the setup assistant, such as a car or a pet, is ticked off from the start.
 - Alltagshub ticks off a step by itself once the entry exists or you have opened the setting.
 - **See all steps** separates **Recommended** from **Optional, if you like**.
 - **Hide** removes the card. Bring it back through the ellipsis menu → Help & tutorials → **Show first steps**.
@@ -137,6 +138,10 @@ After the setup assistant, the start page shows the card **Your first steps**. I
 Progress is saved per account in this browser.
 
 ![First steps on the start page](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-first-steps.png)
+
+**Everyone else in the home** sees a short hello the first time they open Alltagshub on their device, with three places to go: their tasks, the shopping list and the calendar. **Got it** hides it.
+
+![Hello for everyone else](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-hello.png)
 
 ### Explain this page
 
@@ -201,13 +206,22 @@ In **Settings → General → Design & colours on this device** or **Device sett
 1. Open Home Assistant 2026.11 or newer. Under **Settings → Marketplace → Add from link**, add `https://github.com/checkner89/alltagshub` as an integration.
 2. Install Alltagshub and restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration**, select Alltagshub and confirm. You can set a settings password later under Password & security.
-4. Open the sidebar entry. On first open, the **setup assistant** takes five short steps. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
-   - **How do you live?** Family, couple or shared flat. The areas that fit are then already chosen, see [Living together](#living-together-shared-flat-and-couples).
-   - **Who lives with you?** People from Home Assistant are preselected and linked; add further names directly.
-   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects, finance, medicines, personal to-do lists, the cycle diary, messages, connected households, the shared kitty, booking, polls, the board, moving in & out, trips & packing lists and health readings. Tasks and calendar are always included. Everything beyond the basics starts switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
-   - **What do you start with?** Tap from twelve common chores with a sensible rhythm and duration, e.g. tidy the kitchen daily or change bed sheets every two weeks. Alltagshub schedules them automatically and shares them between everyone.
-   - **Calendars & holidays:** choose a region for school breaks and public holidays and up to 20 HA calendars for the calendar and Today. Under **Whose calendar is whose?** you can give every person their own calendar.
-   Only **Done** saves, all at once. **Later** closes the assistant without changes, **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**.
+4. Open the sidebar entry. On first open, the **setup assistant** starts. It asks short questions, almost everything takes a single tap, and you only see questions that fit your answers. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
+   - **How do you live?** Alone, as a couple, with family or in a shared flat. The suggestions follow from this, see [Alone, couple, family or shared flat](#alone-couple-family-or-shared-flat).
+   - **Who lives with you?** People from Home Assistant are already there. Tap **Child** for children and say whether they already help. If you live alone, only you are selected.
+   - **What is part of your everyday life?** Car, pet, school or uni, working from home, house and appliances, trips and more. **Health** holds medicines, blood pressure and sugar, and the cycle.
+   - **How many cars do you have?** The number, the fuel and whether a car is yours, leased or financed. You add the contract later under **Vehicles → Enter**. For pets, the assistant only asks for the kind and the name.
+   - **What should Alltagshub help with?** Shopping, the meal plan, the pantry, finances and whatever fits you. A few suggestions are already selected.
+   - **A few quick details** only appears when it fits: who goes to school or studies, who works from home and when, what Alltagshub should remind you of around the house, and what you share. Tap what you already know.
+   - **Calendars & holidays:** the region for school breaks and public holidays and the HA calendars you want to see. **Whose calendar is whose?** gives every person their own.
+   - **The overview** shows what will be switched on and which first tasks are already shared out. **Change areas** and **Adjust the tasks** open the full lists.
+
+   Nothing is saved before **Done, start now**. **Skip the rest** takes you straight to the overview with the suggestions. **Later** closes the assistant, and your answers stay until you reload the page. **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**. It then only adds areas and creates nothing twice.
+
+   ![Setup: how many cars do you have?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-cars.png)
+   ![Setup: a few quick details](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-details.png)
+   ![Setup: overview](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-overview.png)
+
 5. Change everything else, such as rooms, time tracking or single tasks, later in Settings.
 
 Setup requires HA administrator rights. All settings live in the Alltagshub panel; **Configure** on the integration in HA settings links straight there. Before updates, back up data; install via Marketplace, restart HA and reload the view. Reopen the demo later under **Setup & demo**. It shows a sample household with three people (Alex, Sam and child Mia), 18 tasks across the week, eight shopping items, nine pantry items, five recipes, six planned meals, four maintenance items and four rewards. Below the demo banner each page shows a short hint on what to try. ↻ resets the demo.
@@ -1236,12 +1250,13 @@ Screenshot: [Category rules](https://raw.githubusercontent.com/checkner89/alltag
 
 Kitty, booking, polls, board and moving in & out are separate areas. Each can be switched on and off under **Settings → Modules**, in a family too. Everything stays in your Home Assistant, there is no other service involved.
 
-### Family, couple or shared flat
+### Alone, couple, family or shared flat
 
-The setup assistant first asks **How do you live?**. The areas that fit are then already chosen in the next step, and you can change every one of them:
+The setup assistant first asks **How do you live?**. The areas that fit are then suggested, and you can change every one of them:
 
-- **Family:** as before.
-- **Couple:** the shared kitty in addition.
+- **Alone:** only what you need for yourself. The kitty, polls, messages and rewards stay off.
+- **Couple:** the shared kitty as well.
+- **Family:** plus family, school and, as soon as there is a child, challenges & rewards.
 - **Shared flat:** kitty, booking, polls, board and moving in & out. The areas for children stay off.
 
 ![Setup: how do you live?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-household.png)
@@ -1859,7 +1874,7 @@ Settings → General → Data & security → Backup & restore: choose scope and 
 Report bugs and suggestions in [GitHub Issues](https://github.com/checkner89/alltagshub/issues) with version, device, browser and anonymized screenshots. Do not publish passwords, tokens, private data or complete backups.
 
 ### Setup presets
-The setup assistant only enables the modules you pick in “What do you want to use?”. AI, private finances and notifications are never activated automatically.
+The setup assistant only enables the modules that follow from your answers. You see all of them in the overview before anything is saved. AI, private finances and notifications are never activated automatically.
 
 **AI interface:** The assistant refers to the selected AI Task entity as the AI provider. Contextual input hints are examples only, are not inserted into the input, and are never sent to a provider automatically.
 

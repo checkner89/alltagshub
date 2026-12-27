@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.4-115e55" alt="Version 0.92.0-beta.4">
+<img src="https://img.shields.io/badge/Version-0.92.0--beta.5-115e55" alt="Version 0.92.0-beta.5">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -38,9 +38,9 @@ Die Startseite fasst den Tag in einer Zeile zusammen: offene Aufgaben, Termine u
 
 ### Leicht anfangen
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-de.jpg" width="100%" alt="Drei Smartphones mit Einrichtungsassistent, ersten Schritten und kurzer Seitenhilfe"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-de.jpg" width="100%" alt="Drei Smartphones mit der Einrichtung: wie du wohnst, was zu eurem Alltag gehört und die Übersicht"></p>
 
-Ein kurzer Assistent fragt, welche Bereiche ihr nutzen wollt. Danach führt dich eine Karte auf der Startseite durch das, was für genau diese Bereiche wichtig ist, und hakt Erledigtes von selbst ab. „Diese Seite erklären“ sagt dir auf jeder Seite in wenigen Sätzen, was du dort machen kannst.
+Ein paar kurze Fragen, fast alle mit einem Fingertipp beantwortet: Wohnst du allein, zu zweit, mit Familie oder in einer WG, gibt es ein Auto, ein Haustier oder Kinder? Alltagshub schaltet ein, was dazu passt, und lässt den Rest aus. Danach führt dich eine Karte auf der Startseite durch das, was für genau diese Bereiche wichtig ist, und hakt Erledigtes von selbst ab. „Diese Seite erklären“ sagt dir auf jeder Seite in wenigen Sätzen, was du dort machen kannst.
 
 ### Umzug aus einer anderen App
 
@@ -232,7 +232,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - **Einfach umziehen:** Personen, Aufgaben, Punkte und Belohnungen aus KidsChores, ChoreOps oder Family Hub mitnehmen, mit Vorschau. Listen aus Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do oder jeder anderen HA-To-do-Liste übernehmen, oder eine aus Cozi kopierte Liste einfügen.
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In deiner Währung:** 68 Währungen, aus Home Assistant übernommen oder selbst gewählt. Fahrzeuge rechnen auch in Meilen, Gallonen und mpg.
-- **Leicht eingerichtet:** Ein kurzer Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender. Danach führen dich die ersten Schritte auf der Startseite durch die gewählten Bereiche.
+- **Leicht eingerichtet:** Du beantwortest kurze Fragen zu deinem Alltag, und passende Bereiche, erste Aufgaben, Fahrzeuge, Haustiere und Kalender stehen bereit. Danach führen dich die ersten Schritte auf der Startseite durch die gewählten Bereiche.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
 - **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Stundenplan, Homeoffice und Urlaub, Zyklustagebuch, Nachrichten, verbundene Haushalte, gemeinsame Kasse, Reservieren, Abstimmungen, Pinnwand, Einzug und Auszug, Anzeigen am Bett, Haustiere mit Läufigkeit und Futtervorrat, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
 

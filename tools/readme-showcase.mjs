@@ -13,8 +13,8 @@ const img=async name=>'data:image/png;base64,'+(await readFile(new URL(name,shot
 const COPY={
  today:{de:['Der ganze Haushalt auf einen Blick','Aufgaben, Termine, Essen und Einkauf auf einer Seite. Abhaken direkt auf der Startseite.',['Heute','Fair verteilt']],
         en:['Your whole household at a glance','Tasks, appointments, meals and shopping on one page. Tick things off right on the start page.',['Today','Shared fairly']]},
- start:{de:['Leicht anfangen, gut weiterkommen','Die ersten Schritte richten sich nach euren Bereichen. Und jede Seite erklärt sich auf Wunsch selbst.',['Erste Schritte','Seitenhilfe','Eigenes Tempo']],
-        en:['Easy to start, easy to continue','First steps follow the areas you chose. And every page explains itself when you ask.',['First steps','Page help','Your own pace']]},
+ start:{de:['Ein paar Fragen, und es passt','Allein, zu zweit, mit Familie oder in der WG: Alltagshub schaltet ein, was zu euch passt, und lässt den Rest aus.',['Kurze Fragen','Erste Schritte','Eigenes Tempo']],
+        en:['A few questions, and it fits','Alone, as a couple, with family or in a shared flat: Alltagshub switches on what fits and leaves the rest off.',['Short questions','First steps','Your own pace']]},
  kids:{de:['Kinder suchen sich ihr Design aus','Sieben Welten für Jüngere, vier ruhigere für Teens. Ein Bild wächst mit jeder erledigten Aufgabe.',['11 Designs','Wächst mit','Ohne Druck']],
        en:['Kids pick their own design','Seven worlds for younger children, four calmer ones for teens. A picture grows with every finished task.',['11 designs','Grows along','No pressure']]},
  wall:{de:['Das Familien-Display, das du schon hast','Ein altes Tablet an der Wand: Aufgaben pro Person oder nur der Kalender, auch mit eigenem Hintergrundbild. Ohne Abo.',['Live gestalten','Nur Kalender','Kindersperre']],
@@ -49,7 +49,7 @@ const COPY={
          en:['School and university on one page','Timetable, homework, tests with a study plan and grades. In the evening Alltagshub reminds you what goes into the bag.',['Timetable','Study plan','Grades']]},
  medicine:{de:['Medikamente gemeinsam im Blick','Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es noch zu früh, fragt es nach.',['Erinnerung','Vorrat','Verlauf']],
            en:['Keep track of medicines together','Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early, it asks first.',['Reminders','Stock','History']]},
- flat:{de:['Zusammen wohnen, ohne Zettelkrieg','Wer schuldet wem wie viel, ist die Waschmaschine frei, und welches Sofa kaufen wir? Alles an einem Ort, für WGs und Paare.',['Kasse','Belegen','Abstimmen']],
+ flat:{de:['Zusammen wohnen, ohne Zettelkrieg','Wer schuldet wem wie viel, ist die Waschmaschine frei, und welches Sofa kaufen wir? Alles an einem Ort, für WGs und Paare.',['Kasse','Reservieren','Abstimmen']],
          en:['Living together, neatly sorted','Who owes whom, is the washing machine free, and which sofa do we buy? All in one place, for flatmates and couples.',['Kitty','Booking','Polls']]},
  connected:{de:['Zwei Zuhause, ein Überblick','Seht, ob Oma ihre Medikamente genommen hat, und schreibt euch direkt. Jeder bestimmt selbst, was das andere Zuhause sieht.',['Verschlüsselt','Nachrichten','Betreuungsplan']],
           en:['Two homes, one overview','See whether Grandma has taken her medicine, and write to each other right there. Everyone decides what the other home sees.',['Encrypted','Messages','Care plan']]},
@@ -121,7 +121,7 @@ async function stage(key,lang){
  if(key==='home')return laptop(await img(L+'-tour-projects-desktop.png'),0,130,600,440)+phone(await img(L+'-tour-maintenance-mobile.png'),450,110,0,0,0.96);
  if(key==='finance'){const de=lang==='de';const rows=de?[['Kontoauszug','CSV · CAMT'],['Doppelte','werden erkannt'],['Bankabruf','optional, nur lesend']]:[['Statement','CSV · CAMT'],['Duplicates','are skipped'],['Bank sync','optional, read only']];
   return laptop(await img(L+'-tour-finance-desktop.png'),0,110,640,470)+`<div class="card entities" style="left:430px;top:430px;width:290px">${rows.map(([a,b])=>`<span><b>${a}</b> · ${b}</span>`).join('')}</div>`;}
- if(key==='start')return phone(await img(L+'-setup-mobile.png'),10,120,-5)+phone(await img(L+'-page-help.png'),450,120,5)+phone(await img(L+'-first-steps.png'),230,90,0);
+ if(key==='start')return phone(await img(L+'-setup-household.png'),10,120,-5)+phone(await img(L+'-setup-overview.png'),450,120,5)+phone(await img(L+'-setup-mobile.png'),230,90,0);
  if(key==='kids'){const order=[['space',0,-5,5,150],['ocean',136,-2.5,4,124],['jungle',272,0,3,104],['forest',408,2.5,2,124],['retro',544,5,1,150]];let html='';
   for(const [design,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-child-design-'+design+'.png')}"></div></div>`;
   return html;}
