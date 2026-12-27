@@ -4,6 +4,7 @@
   "after_dependencies": [
     "cloud",
     "conversation",
+    "recorder",
     "todo"
   ],
   "categories": [
