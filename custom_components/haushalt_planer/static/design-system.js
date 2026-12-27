@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.0-beta.8';
-import {PREMIUM_CSS} from './premium-design.js?v=0.92.0-beta.8';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.0-beta.9';
+import {PREMIUM_CSS} from './premium-design.js?v=0.92.0-beta.9';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -672,8 +672,8 @@ input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:2p
 
 /* 0.21 shared interaction and layout primitives */
 main :is(section,article,.head,.fields,.private-actions,.private-row-actions){min-width:0}
-main input[type=date],main input[type=datetime-local],main input[type=time]{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;-webkit-appearance:none;appearance:none;text-align:start}
-main input[type=date]::-webkit-date-and-time-value,main input[type=datetime-local]::-webkit-date-and-time-value,main input[type=time]::-webkit-date-and-time-value{min-width:0;text-align:start}
+:is(main,dialog) input[type=date],:is(main,dialog) input[type=datetime-local],:is(main,dialog) input[type=time],:is(main,dialog) input[type=month],:is(main,dialog) input[type=week]{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;-webkit-appearance:none;appearance:none;text-align:start}
+:is(main,dialog) input::-webkit-date-and-time-value{min-width:0;margin:0;text-align:start}
 main label> input:not([type=checkbox]):not([type=radio]),main label> select:not(._._),main label> textarea:not(._._){box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
 main .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:end}
 main .fields label{min-width:0;overflow-wrap:anywhere}

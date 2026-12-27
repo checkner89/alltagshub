@@ -8784,7 +8784,7 @@ For example: hand over the keys	Par exemple : rendre les clés	Bijvoorbeeld: sle
 For example: the Miller family	Par exemple : famille Martin	Bijvoorbeeld: familie Jansen
 Home at about	À la maison vers	Thuis rond
 How many?	Combien ?	Hoeveel?
-If You Collect the Key Somewhere Else	Si vous récupérez la clé ailleurs	Als jullie de sleutel ergens anders ophalen
+If you collect the key somewhere else	Si vous récupérez la clé ailleurs	Als jullie de sleutel ergens anders ophalen
 If you leave now, you arrive at	Si vous partez maintenant, vous arrivez à	Als jullie nu vertrekken, zijn jullie er om
 It is getting tight for this arrival. It is best to leave right away.	C’est déjà juste pour cette heure d’arrivée. Le mieux est de partir tout de suite.	Voor deze aankomst wordt het krap. Vertrek het liefst meteen.
 Leave at	Partir à	Vertrekken om
@@ -8918,9 +8918,7 @@ Please enter a place or where you stay.	Merci d’indiquer un lieu ou un héberg
 Please enter the day you arrive.	Merci d’indiquer le jour d’arrivée.	Vul de dag van aankomst in.
 You leave before you arrive.	Vous repartez avant d’arriver.	Jullie vertrekken voordat jullie aankomen.
 Your trip then runs	Votre voyage dure alors du	Jullie reis loopt dan van
-On the Way There	À l’aller	Op de heenweg
 Along the Way	En route	Onderweg
-On the Way Back	Au retour	Op de terugweg
 Arriving on	Arrivée le	Aankomst op
 Leaving on	Départ le	Vertrek op
 Your Home Assistant asks Waze for the driving time. Waze only gets your home, your stops and the hour.	Votre Home Assistant demande le temps de trajet à Waze. Waze ne reçoit que votre domicile, vos étapes et l’heure.	Jullie Home Assistant vraagt Waze naar de reistijd. Waze krijgt alleen jullie huis, jullie stops en het tijdstip.
@@ -8959,3 +8957,4 @@ The trip kitty is turned off.	La caisse du voyage est désactivée.	De reispot i
 This person is still part of an expense.	Cette personne fait encore partie d’une dépense.	Deze persoon staat nog bij een uitgave.
 Collect	Retrait	Ophalen
 Bring back	Retour	Terugbrengen
+Outbound	Aller	Heenweg

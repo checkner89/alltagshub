@@ -194,6 +194,7 @@ export const RULES_CSS = String.raw`
 :host :is(main,dialog) input:focus,:host :is(main,dialog) select:focus,:host :is(main,dialog) textarea:focus{border-color:var(--accent)}
 :host :is(main,dialog) ::placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent)}
 :host :is(main,dialog) label>input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),:host :is(main,dialog) label>select:not(._._._._),:host :is(main,dialog) label>textarea:not(._._._._){display:block;width:100%;margin-top:6px;margin-bottom:0}
+@supports (-webkit-touch-callout:none){:host :is(main,dialog) label>input[type=date]:not([hidden]):not(._._._._._._),:host :is(main,dialog) label>input[type=time]:not([hidden]):not(._._._._._._),:host :is(main,dialog) label>input[type=datetime-local]:not([hidden]):not(._._._._._._){display:flex;align-items:center}}
 
 /* Surfaces */
 :host :is(main,dialog) section:not(._),:host :is(main,dialog) .card:not(_),:host :is(main,dialog) details.experience-disclosure{border-radius:var(--card-radius)}
@@ -1516,7 +1517,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0-beta.8 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0-beta.9 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1716,7 +1717,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0-beta.8: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0-beta.9: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2490,7 +2491,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0-beta.8: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0-beta.9: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2829,9 +2830,6 @@ export const FLAT_CSS=String.raw`
 :host main .trip-ask-drive{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--tonal,var(--soft))}
 :host main .trip-ask-drive>*{margin:0}
 :host main .trip-leg .trip-routes{max-width:560px}
-:host main .trip-routes.is-quiet>.trip-route:not(#x#y){flex:none;padding:0 12px 0 0;background:none;color:var(--accent)}
-:host main .trip-routes.is-quiet>.trip-route:not(#x#y):hover{text-decoration:underline;text-underline-offset:3px}
-:host main .trip-routes.is-quiet .trip-route>svg{display:none}
 :host main .trip-place-head{display:flex;align-items:flex-start;gap:8px;min-width:0}
 :host main .trip-place-title{flex:1;display:grid;gap:1px;min-width:0}
 :host main .trip-place-title>strong{font-size:17px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
@@ -2866,14 +2864,16 @@ export const FLAT_CSS=String.raw`
 :host main .trip-party{display:inline-flex;align-items:center;gap:6px;min-width:0}
 :host main .trip-party>.person-face:first-child{margin-inline-start:0}
 :host .person-face.is-guest{background:var(--line);color:var(--ink)}
+:host .trip-window .care-chips>button:not(#x#y#z){white-space:nowrap}
 :host .trip-window .trip-guest-add{display:flex;gap:8px}
 :host .trip-window .trip-guest-add>input:not(#x#y){flex:1}
 :host .trip-window .trip-guest-add>button:not(#x#y){flex:none;margin:0}
 :host .trip-window .trip-lookup,:host .trip-window .trip-hits{margin-top:-6px!important}
 :host .trip-due{color:var(--warning-ink,var(--danger));font-weight:600}
-:host main .trip-people{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-:host main .trip-people>.trip-faces-row{display:inline-flex;gap:6px;margin-inline-end:4px}
-:host main .trip-tag{padding:5px 11px;border-radius:999px;background:var(--tonal,var(--soft));color:var(--ink);font-size:13px;line-height:1.35}
+:host main .trip-people{display:flex;align-items:center;gap:12px;min-width:0}
+:host main .trip-people>.trip-faces-row{display:flex;flex-wrap:wrap;gap:6px;flex:0 1 auto;max-width:50%}
+:host main .trip-people>.trip-tags{flex:1 1 0;min-width:0;color:var(--muted);font-size:14px;line-height:1.4;text-wrap:balance}
+:host main .trip-tags>span{white-space:nowrap}
 :host main .trip-about>.flat-text:not(#x#y){margin:0}
 /* Where it goes: the map, the address and the way there belong together. */
 :host :is(main,dialog) .trip-tiles{position:absolute;inset:0;overflow:hidden;cursor:grab;filter:saturate(.82) sepia(.07)}
@@ -2917,6 +2917,7 @@ export const FLAT_CSS=String.raw`
 :host .trip-window-head>button:not(#x#y#z){display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin:-8px -10px -8px 0;padding:0;border:0!important;border-radius:999px!important;background:none!important;color:var(--muted);font-size:24px;font-weight:400;line-height:1;box-shadow:none}
 :host .trip-window .care-chips{display:flex;flex-wrap:wrap;gap:8px}
 :host .trip-window .care-chips>button:not(#x#y#z){display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;margin:0;padding:6px 14px;border:1px solid transparent!important;border-radius:999px!important;background:var(--tonal,var(--soft))!important;color:var(--ink);font-size:14px;font-weight:500;box-shadow:none}
+@media(max-width:380px){:host .trip-window .care-chips{gap:6px}:host .trip-window .care-chips>button:not(#x#y#z){padding-inline:10px}}
 :host .trip-window .care-chips>button:has(.person-face):not(#x#y#z){padding-inline-start:8px}
 :host .trip-window .care-chips>button[aria-pressed=true]:not(#x#y#z){border-color:var(--accent)!important;background:var(--accent-soft)!important;font-weight:600}
 @media(max-width:560px){:host .trip-window .trip-ideas:not(#x#y){flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px!important;padding:2px 16px;scrollbar-width:none}}
@@ -2928,6 +2929,7 @@ export const FLAT_CSS=String.raw`
 :host .trip-amount>button:not(#x#y#z){width:48px;min-width:48px;height:46px;min-height:46px;margin:0;padding:0;border:0!important;border-radius:0!important;background:var(--tonal,var(--soft))!important;color:var(--ink);font-size:20px;font-weight:500;line-height:1;box-shadow:none}
 :host .trip-amount>button:disabled{color:var(--muted)}
 :host .trip-amount>output{font-size:17px;font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
+:host .trip-window .trip-lookup>.care-hint{margin:0!important}
 :host .trip-window .care-hint{margin-top:-10px!important;color:var(--muted);font-size:13px;line-height:1.4}
 :host .trip-window .trip-window-note{color:var(--accent);font-size:14px;font-weight:600}
 :host .trip-window .trip-window-note:empty{display:none}
@@ -2947,6 +2949,7 @@ export const FLAT_CSS=String.raw`
 @media(max-width:480px){:host .trip-route>svg{display:none}}
 :host .trip-route:not(#x#y):hover{background:var(--accent-soft)}
 :host .trip-route.is-main:not(#x#y){background:var(--accent);color:var(--onaccent,#fff)}
+@media(max-width:480px){:host main .trip-leg .trip-routes{flex-wrap:nowrap;gap:6px}:host main .trip-leg .trip-route:not(#x#y){min-width:0;padding:4px 8px;font-size:13px;white-space:normal}}
 :host .trip-route:not(#x#y):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 :host main .trip-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px;line-height:1.45}
 :host main .trip-facts dt{color:var(--muted)}
@@ -3162,8 +3165,8 @@ export const CARE_CSS=String.raw`
 :host main .care-clock{display:flex;align-items:center;gap:4px}
 :host main .care-clock input{width:auto;min-width:112px}
 :host main .care-remove:not(#x#y){border-radius:999px;width:44px;min-width:44px;padding:0;font-size:20px}
-:host main .care-more>summary:not(#x#y){min-height:44px;display:flex;align-items:center;gap:8px;font-size:var(--fs-body,15px);font-weight:600;cursor:pointer}
-:host main .care-more[open]>summary:not(#x#y){margin-bottom:8px}
+:host :is(main,dialog) .care-more>summary:not(#x#y){min-height:44px;display:flex;align-items:center;gap:8px;font-size:var(--fs-body,15px);font-weight:600;cursor:pointer}
+:host :is(main,dialog) .care-more[open]>summary:not(#x#y){margin-bottom:8px}
 :host main .care-footer{display:flex;flex-wrap:wrap;gap:8px}
 :host main .care-footer>.danger:last-child{margin-inline-start:auto}
 /* On a phone the buttons of one row share the whole width. What does not fit gets a full line. */
@@ -3440,7 +3443,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0-beta.8 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0-beta.9 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

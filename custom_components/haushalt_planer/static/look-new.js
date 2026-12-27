@@ -1,7 +1,7 @@
-import {weightless} from './quick-rules.js?v=0.92.0-beta.8';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.8';
+import {weightless} from './quick-rules.js?v=0.92.0-beta.9';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.9';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages and the only look people see since 0.92.0-beta.8.
+// It is a layer over the existing pages and the only look people see since 0.92.0-beta.9.
 // EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
 // previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
 export const CLASSIC_FALLBACK=false;
@@ -156,7 +156,7 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  +':host([data-look=new]) main details:not('+MENUS+',nav *)>summary:not(#a#b#c#d#e#f)::after{content:""!important;display:block!important;flex:none!important;position:static!important;inset:auto!important;width:8px!important;height:8px!important;margin:0 3px 0 auto!important;padding:0!important;background:none!important;-webkit-mask:none!important;mask:none!important;border:solid var(--muted)!important;border-width:2px 2px 0 0!important;border-radius:0!important;transform:rotate(45deg)!important;transition:transform .15s}'
  +':host([data-look=new]) main details[open]:not('+MENUS+',nav *)>summary:not(#a#b#c#d#e#f)::after{transform:rotate(135deg)!important}'+['[data-theme=dark]',''].map((d,i)=>{const css=':host([data-look=new]'+(d||':not([data-theme])')+') main :is(.segmented,.my-task-filters,.calendar-planner-tabs,.studio-segments,[role=tablist]) :is(.active,[aria-pressed=true],[aria-selected=true]):not(#a#b#c#d#e#f){background:color-mix(in srgb,var(--ink) 18%,var(--surface))!important}';return i?'@media(prefers-color-scheme:dark){'+css+'}':css}).join('')
  // A finger leaves no hover behind.
- +'@media(hover:none){'+[['.mobile-dock button:not([aria-current=page]):hover','background:none'],[ICON.replace('>summary',':not([open])>summary:hover'),'background-color:transparent']].map(rule).join('')+'}'
+ +'@media(hover:none){'+[['main :is(.segmented,.my-task-filters,[role=tablist])>button:not(.active,[aria-pressed=true],[aria-selected=true]):hover','background:none;filter:none'],['.mobile-dock button:not([aria-current=page]):hover','background:none'],[ICON.replace('>summary',':not([open])>summary:hover'),'background-color:transparent']].map(rule).join('')+'}'
  +PAGES_CSS;
 
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};

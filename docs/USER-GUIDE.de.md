@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0-beta.8 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0-beta.9 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -1102,7 +1102,7 @@ Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer
 
 ![Reiseverlauf einer Rundreise neben der Packliste](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-course.png)
 
-**Zwischenstopps und Rundreisen:** Ihr fahrt einen Tag früher los und übernachtet unterwegs? Tippe auf **+ Zwischenstopp** und wähle **Auf dem Hinweg**, **Unterwegs** oder **Auf dem Rückweg**. Die Tage sind dann schon eingetragen, und die Reise wird von selbst länger. Jeder Halt hat eine eigene Adresse, Karte, Uhrzeiten, Kontakt und Route. Ein Halt ohne Übernachtung geht auch, Ankunft und Weiterfahrt sind dann am selben Tag. Verschiebst du die Reise, wandern die Zwischenstopps mit. Unter den drei Punkten des Verlaufs öffnest du die **Ganze Strecke in Google Maps**.
+**Zwischenstopps und Rundreisen:** Ihr fahrt einen Tag früher los und übernachtet unterwegs? Tippe auf **+ Zwischenstopp** und wähle **Hinweg**, **Unterwegs** oder **Rückweg**. Die Tage sind dann schon eingetragen, und die Reise wird von selbst länger. Jeder Halt hat eine eigene Adresse, Karte, Uhrzeiten, Kontakt und Route. Ein Halt ohne Übernachtung geht auch, Ankunft und Weiterfahrt sind dann am selben Tag. Verschiebst du die Reise, wandern die Zwischenstopps mit. Unter den drei Punkten des Verlaufs öffnest du die **Ganze Strecke in Google Maps**.
 
 **Mietwagen, Räder und mehr:** Trag ein, was ihr mietet, bei wem, wo und wann ihr es abholt und zurückgebt. Es steht dann an der passenden Stelle im Verlauf und im Kalender eurer Reisen. Am Abend davor erinnert euch Alltagshub. Führerschein, Kreditkarte für die Kaution oder Helm kommen auf die Packliste.
 

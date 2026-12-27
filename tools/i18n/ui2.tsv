@@ -8784,7 +8784,7 @@ For example: hand over the keys	Na przykład: oddać klucze	For eksempel: afleve
 For example: the Miller family	Na przykład: rodzina Nowak	For eksempel: familien Jensen	Por ejemplo: familia García	Per esempio: famiglia Rossi	Till exempel: familjen Andersson
 Home at about	W domu około	Hjemme omkring	En casa sobre las	A casa verso le	Hemma omkring
 How many?	Ile?	Hvor mange?	¿Cuántos?	Quanti?	Hur många?
-If You Collect the Key Somewhere Else	Jeśli odbieracie klucz gdzie indziej	Hvis I henter nøglen et andet sted	Si recogéis la llave en otro sitio	Se ritirate la chiave altrove	Om ni hämtar nyckeln någon annanstans
+If you collect the key somewhere else	Jeśli odbieracie klucz gdzie indziej	Hvis I henter nøglen et andet sted	Si recogéis la llave en otro sitio	Se ritirate la chiave altrove	Om ni hämtar nyckeln någon annanstans
 If you leave now, you arrive at	Jeśli wyjedziecie teraz, dotrzecie o	Hvis I kører nu, er I fremme kl.	Si salís ahora, llegáis a las	Se partite ora, arrivate alle	Om ni åker nu är ni framme kl.
 It is getting tight for this arrival. It is best to leave right away.	Na ten przyjazd robi się już późno. Najlepiej wyjedźcie od razu.	Det bliver stramt med denne ankomst. Kør helst med det samme.	Vais justos para esta llegada. Lo mejor es salir ya.	Per questo arrivo i tempi sono stretti. Meglio partire subito.	Det börjar bli ont om tid för den här ankomsten. Åk helst direkt.
 Leave at	Wyjazd o	Kør kl.	Salir a las	Partire alle	Åk kl.
@@ -8918,9 +8918,7 @@ Please enter a place or where you stay.	Wpisz miejscowość albo nocleg.	Skriv e
 Please enter the day you arrive.	Wpisz dzień przyjazdu.	Angiv ankomstdagen.	Escribe el día de llegada.	Inserisci il giorno di arrivo.	Ange ankomstdagen.
 You leave before you arrive.	Wyjeżdżacie, zanim przyjedziecie.	I kører, før I ankommer.	Os vais antes de llegar.	Ripartite prima di arrivare.	Ni åker innan ni kommer fram.
 Your trip then runs	Wasza podróż trwa wtedy od	Jeres rejse går så fra	Vuestro viaje va entonces del	Il vostro viaggio va allora dal	Er resa går då från
-On the Way There	W drodze tam	På vej derhen	En la ida	All’andata	På vägen dit
 Along the Way	Po drodze	Undervejs	Por el camino	Lungo il percorso	Längs vägen
-On the Way Back	W drodze powrotnej	På vej hjem	En la vuelta	Al ritorno	På vägen hem
 Arriving on	Przyjazd	Ankomst den	Llegada el	Arrivo il	Ankomst den
 Leaving on	Wyjazd	Afrejse den	Salida el	Partenza il	Avresa den
 Your Home Assistant asks Waze for the driving time. Waze only gets your home, your stops and the hour.	Wasz Home Assistant pyta Waze o czas jazdy. Waze dostaje tylko wasz dom, wasze przystanki i godzinę.	Jeres Home Assistant spørger Waze om køretiden. Waze får kun jeres hjem, jeres stop og klokkeslættet.	Vuestro Home Assistant pregunta a Waze el tiempo de viaje. Waze solo recibe vuestra casa, vuestras paradas y la hora.	Il vostro Home Assistant chiede a Waze il tempo di guida. Waze riceve solo la vostra casa, le vostre tappe e l’ora.	Er Home Assistant frågar Waze om körtiden. Waze får bara ert hem, era stopp och klockslaget.
@@ -8959,3 +8957,4 @@ The trip kitty is turned off.	Kasa podróży jest wyłączona.	Rejsekassen er sl
 This person is still part of an expense.	Ta osoba jest jeszcze w wydatku.	Denne person indgår stadig i en udgift.	Esta persona aún figura en un gasto.	Questa persona è ancora in una spesa.	Den här personen finns kvar i en utgift.
 Collect	Odbiór	Hentes	Recoger	Ritiro	Hämtas
 Bring back	Zwrot	Afleveres	Devolver	Restituzione	Lämnas
+Outbound	W tamtą stronę	Udrejse	Ida	Andata	Utresa

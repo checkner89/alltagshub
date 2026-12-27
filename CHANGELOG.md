@@ -2,6 +2,27 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.9
+
+Trip windows and buttons now fit the iPhone, and every leg of the trip has the same buttons for your map app.
+
+### Improved
+
+- **Trips & Packing Lists:** Apple Maps, Google Maps and Waze are real buttons on every leg of the trip, side by side in one row.
+- **Trips & Packing Lists:** Who comes along stands on the left, and what the trip is about stands beside it as one short text.
+- **Trips & Packing Lists:** Outbound, Along the Way and Return fit into one row in the stopover window.
+
+### Fixed
+
+- **All windows:** On the iPhone, date and time fields no longer run over the edge or over each other, and the date sits in the middle of its field.
+- **All windows:** Areas that fold open, such as Contact and Booking, keep their distance from the first field.
+- **Trips & Packing Lists:** The note below Find on the Map no longer sticks to the button.
+- **Tabs:** After a tap, no second tab stays highlighted on the phone.
+
+### Under the hood
+
+- New browser tests for the trip windows and route buttons on phones of 360 and 390 px, in German and English.
+
 ## 0.92.0-beta.8
 
 The trip page is put in order: your journey now reads like a timetable, with stopovers, rental cars, payments and a kitty you can share with friends.

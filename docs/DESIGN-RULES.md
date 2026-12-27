@@ -52,7 +52,7 @@ No other sizes. No hyphenation in buttons, labels or headings.
 
 ## Fields
 
-44 px minimum height, 12 px radius, 1 px border (ink at 20 %), surface background, custom chevron for selects. Focus: accent border plus a 3 px accent ring. Textareas start at 96 px. A continuous date range uses one calendar with explicit start and end selection and Apply / Cancel. Keep days touchable, show the range with text as well as color, and preserve the draft on cancel.
+44 px minimum height, 12 px radius, 1 px border (ink at 20 %), surface background, custom chevron for selects. Focus: accent border plus a 3 px accent ring. Textareas start at 96 px. A continuous date range uses one calendar with explicit start and end selection and Apply / Cancel. Native date and time fields drop the look of the system (`appearance:none`) on pages and in windows alike, otherwise iOS draws them wider than their column. Keep days touchable, show the range with text as well as color, and preserve the draft on cancel.
 
 ## Surfaces and colours
 
@@ -433,7 +433,7 @@ A page has one filled button. Adding becomes the filled one only once something 
 
 - The head answers in this order: how many days to go, where and when, who, how much is done. The day count is one quiet tile, never a banner. Progress stands in three tiles, before, packing and leaving, each with "n of m" and its own bar.
 - Everything that happens in order stands in one timeline: hour and day on the left, a dot, then the place or the way. A ring is home, a full dot a place, a dotted line a drive. Hours, address, route and the button for them stand with the place or drive they belong to, never in a card of their own.
-- Only the next drive has large route buttons. The others have quiet links. With several places only the one that matters now is open.
+- Every drive has the same route buttons in one row. Only on the next drive the first one is filled. With several places only the one that matters now is open.
 - From 1180 px the timeline, payments and kitty stand on the left, the list on the right. Below that one part shows at a time, chosen with a segmented control. Nothing scrolls by itself.
 - Where there is room the map stands beside the address of its place, otherwise below.
 - A map has one pin, zoom buttons and the credit for OpenStreetMap. Pictures come through Home Assistant only. Without pictures a sentence takes their place and nothing else changes.

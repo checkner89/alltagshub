@@ -1,20 +1,20 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device. Only looking up an address asks somebody else.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.8';
-import {displayDate} from './design-system.js?v=0.92.0-beta.8';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.8';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.8';
-import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.8';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.8';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.8';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.8';
-import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.8';
-import {RENT,itemWindow} from './trip-window.js?v=0.92.0-beta.8';
-import {stayFields} from './trip-stay.js?v=0.92.0-beta.8';
-import {purseBox} from './trip-purse.js?v=0.92.0-beta.8';
-import {payBox} from './trip-pay.js?v=0.92.0-beta.8';
-import {courseBox} from './trip-course.js?v=0.92.0-beta.8';
-import {stationsOf} from './trip-map.js?v=0.92.0-beta.8';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.9';
+import {displayDate} from './design-system.js?v=0.92.0-beta.9';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.9';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.9';
+import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.9';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.9';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.9';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.9';
+import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.9';
+import {RENT,itemWindow} from './trip-window.js?v=0.92.0-beta.9';
+import {stayFields} from './trip-stay.js?v=0.92.0-beta.9';
+import {purseBox} from './trip-purse.js?v=0.92.0-beta.9';
+import {payBox} from './trip-pay.js?v=0.92.0-beta.9';
+import {courseBox} from './trip-course.js?v=0.92.0-beta.9';
+import {stationsOf} from './trip-map.js?v=0.92.0-beta.9';
 
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);
@@ -178,7 +178,7 @@ function detail(c,x,view){
  actions.push(menu(p,t('Als Vorlage speichern','Save as a Template'),'list',()=>c.show('template',{id:x.id,name:x.title})),menu(p,t('Liste drucken','Print the List'),'list',()=>printList(c,x)),removeButton(p,t('Reise löschen','Delete Trip'),async()=>{if(await p.confirmDialog(t('Diese Reise mit der Packliste löschen?','Delete this trip with its packing list?')+'\n'+x.title)){r.trip='';c.send({action:'trip_delete',id:x.id},t('Gelöscht.','Deleted.'))}}));
  head.append(dayTile(p,t,x),copy);about.append(head);const tags=known(p,x).flatMap(f=>f(t)),line_=el(p,'div',null,'trip-people');
  if(x.people.length){const faces=el(p,'span',null,'trip-faces-row');for(const id of x.people)faces.append(face(p,id));label(faces,x.people.map(id=>personName(p,id)).join(', '));faces.setAttribute('role','img');line_.append(faces)}
- for(const y of tags)line_.append(el(p,'span',y,'trip-tag'));if(line_.childElementCount)about.append(line_);if(x.note)about.append(own(el(p,'p',x.note,'flat-text')));
+ if(tags.length){const facts=el(p,'span',null,'trip-tags');tags.forEach((y,i)=>facts.append(i?' ':'',el(p,'span',y+(i<tags.length-1?' ·':''))));line_.append(facts)}if(line_.childElementCount)about.append(line_);if(x.note)about.append(own(el(p,'p',x.note,'flat-text')));
  box.append(about);if(!over){const n=progress(c,x,PHASES);if(n)box.append(n)}const acts=more(p,t,x.title,actions);acts.classList.add('trip-acts');box.append(acts);
 view.append(box);
  // Left the course and what belongs to it, right the list.

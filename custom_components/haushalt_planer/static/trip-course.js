@@ -1,16 +1,16 @@
 // The course of a trip, like a timetable: leaving home, every place with its address and hours, the way in between, coming home.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.8';
-import {displayDate,formatDuration} from './design-system.js?v=0.92.0-beta.8';
-import {foot,hint,more,section} from './page-kit.js?v=0.92.0-beta.8';
-import {dayName,flatSend,label,own} from './flat-cards.js?v=0.92.0-beta.8';
-import {admin,link,menu,removeButton} from './flat-parts.js?v=0.92.0-beta.8';
-import {addIntegration} from './calendar-connect.js?v=0.92.0-beta.8';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.8';
-import {distance,distanceUnit} from './units.js?v=0.92.0-beta.8';
-import {WHY,canDrive,load} from './trip-drive.js?v=0.92.0-beta.8';
-import {RENT,contactWindow,driveWindow,hoursWindow,placeCall,rentalWindow,stayWindow,stopWindow} from './trip-window.js?v=0.92.0-beta.8';
-import {hitList,lookUp,placeMap} from './trip-stay.js?v=0.92.0-beta.8';
-import {awayText,legsOf,openLink,routeLink,routes,stationsOf,wholeRoute} from './trip-map.js?v=0.92.0-beta.8';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.9';
+import {displayDate,formatDuration} from './design-system.js?v=0.92.0-beta.9';
+import {foot,hint,more,section} from './page-kit.js?v=0.92.0-beta.9';
+import {dayName,flatSend,label,own} from './flat-cards.js?v=0.92.0-beta.9';
+import {admin,link,menu,removeButton} from './flat-parts.js?v=0.92.0-beta.9';
+import {addIntegration} from './calendar-connect.js?v=0.92.0-beta.9';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.9';
+import {distance,distanceUnit} from './units.js?v=0.92.0-beta.9';
+import {WHY,canDrive,load} from './trip-drive.js?v=0.92.0-beta.9';
+import {RENT,contactWindow,driveWindow,hoursWindow,placeCall,rentalWindow,stayWindow,stopWindow} from './trip-window.js?v=0.92.0-beta.9';
+import {hitList,lookUp,placeMap} from './trip-stay.js?v=0.92.0-beta.9';
+import {awayText,legsOf,openLink,routeLink,routes,stationsOf,wholeRoute} from './trip-map.js?v=0.92.0-beta.9';
 
 const nameOf=(x,y)=>y.stay||y.place||y.address||x.title;
 const km=n=>distance(n)?Math.round(distance(n))+' '+distanceUnit():'';
@@ -70,7 +70,7 @@ function way(c,x,leg,{from,to,next,over}){
   if(canDrive(p)&&to){const b=button(p,t('Abfahrt berechnen','Work Out When to Leave'),()=>driveWindow(p,t,x,to),'active');b.dataset.tripOpen='drive'+leg.id;const s=el(p,'div',null,'trip-ask-drive');s.append(el(p,'p',t('Alltagshub rechnet von eurer Ankunft zurück: mit dem Verkehr an diesem Tag, Pausen und mehr Luft in den Ferien.','Alltagshub counts back from your arrival: with the traffic on that day, breaks and extra time during holidays.'),'caption'),foot(p,b));body.append(s)}
   else if(!canDrive(p)&&admin(p)&&!p.demoActive){const s=el(p,'div',null,'trip-ask-drive');s.append(el(p,'p',t('Mit der kostenlosen Integration „Waze Travel Time“ in Home Assistant rechnet Alltagshub eure Abfahrt nach Verkehr aus. Ein Konto brauchst du dafür nicht.','With the free integration “Waze Travel Time” in Home Assistant, Alltagshub works out when to leave from the traffic. You need no account for it.'),'caption'),foot(p,button(p,t('Waze einrichten','Set Up Waze'),()=>addIntegration(p,'waze_travel_time'))));body.append(s)}
  }
- if(!over&&leg.day>=p.data.today){const ways=to?routes(p,t,{...to,transport:x.transport}):routes(p,t,x,{home:true});if(ways.length){const g=el(p,'div',null,'trip-routes'+(next?'':' is-quiet'));g.setAttribute('role','group');label(g,t('Route starten','Start the Route'));for(const [i,w] of ways.entries())g.append(routeLink(p,w,t,next&&!i?'is-main':''));body.append(g)}}
+ if(!over&&leg.day>=p.data.today){const ways=to?routes(p,t,{...to,transport:x.transport}):routes(p,t,x,{home:true});if(ways.length){const g=el(p,'div',null,'trip-routes');g.setAttribute('role','group');label(g,t('Route starten','Start the Route'));for(const [i,w] of ways.entries())g.append(routeLink(p,w,t,next&&!i?'is-main':''));body.append(g)}}
  return {n,found:f,empty:!body.childElementCount};
 }
 export function courseBox(c,x,over){

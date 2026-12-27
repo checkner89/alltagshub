@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.0-beta.8 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.9 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -1102,7 +1102,7 @@ For holidays, a weekend or a school trip: who comes along, what goes into the ca
 
 ![The journey of a round trip beside the packing list](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-course.png)
 
-**Stopovers and round trips:** Do you leave a day early and sleep on the way? Tap **+ Stopover** and choose **On the Way There**, **Along the Way** or **On the Way Back**. The days are filled in for you, and the trip gets longer by itself. Every stop has its own address, map, hours, contact and route. A stop without a night works too, arrival and departure are on the same day then. If you move the trip, the stopovers move along. The three dots of the journey open the **Whole Route in Google Maps**.
+**Stopovers and round trips:** Do you leave a day early and sleep on the way? Tap **+ Stopover** and choose **Outbound**, **Along the Way** or **Return**. The days are filled in for you, and the trip gets longer by itself. Every stop has its own address, map, hours, contact and route. A stop without a night works too, arrival and departure are on the same day then. If you move the trip, the stopovers move along. The three dots of the journey open the **Whole Route in Google Maps**.
 
 **Rental car, bikes and more:** Enter what you rent, from whom, and where and when you collect it and bring it back. It then stands at the right place in the journey and in the calendar of your trips. Alltagshub reminds you the evening before. Driving licence, credit card for the deposit or helmet go on the packing list.
 

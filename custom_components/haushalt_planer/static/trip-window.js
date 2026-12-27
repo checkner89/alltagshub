@@ -1,14 +1,14 @@
 // The small windows of the trips page: one more thing for the list, the hours of the stay, whom to call.
 // They ask what is needed and stay out of the way otherwise. The page below is drawn again when they close.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.8';
-import {displayDate} from './design-system.js?v=0.92.0-beta.8';
-import {fields,fold,hint} from './page-kit.js?v=0.92.0-beta.8';
-import {label,own,personName,plus} from './flat-cards.js?v=0.92.0-beta.8';
-import {face,speech} from './flat-parts.js?v=0.92.0-beta.8';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.8';
-import {contactFields,stayFields} from './trip-stay.js?v=0.92.0-beta.8';
-import {micInField} from './dictation.js?v=0.92.0-beta.8';
-import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.0-beta.8';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.9';
+import {displayDate} from './design-system.js?v=0.92.0-beta.9';
+import {fields,fold,hint} from './page-kit.js?v=0.92.0-beta.9';
+import {label,own,personName,plus} from './flat-cards.js?v=0.92.0-beta.9';
+import {face,speech} from './flat-parts.js?v=0.92.0-beta.9';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.9';
+import {contactFields,stayFields} from './trip-stay.js?v=0.92.0-beta.9';
+import {micInField} from './dictation.js?v=0.92.0-beta.9';
+import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.0-beta.9';
 
 /** build(k,d,w) returns the rows. w.draw() draws them again, w.save(payload,then) sends and closes, unless then says what to do. */
 export function askWindow(p,t,{title,draft,build,save,saveName=t('Speichern','Save'),more=null}){
@@ -99,7 +99,7 @@ export function stopWindow(p,t,x,y=null){
   build:(k,d,w)=>{
    const said=el(p,'p',null,'care-hint'),tell=()=>{said.replaceChildren();if(!d.start)return;const end=d.end||d.start,n=nights(d.start,end);if(n<0)return;const a=d.start<x.start?d.start:x.start,b=end>x.end?end:x.end;said.append(el(p,'span',n?n+' '+(n===1?t('Nacht','night'):t('Nächte','nights')):t('Ohne Übernachtung','Without a night')),...(!y&&(a!==x.start||b!==x.end)?[' · ',el(p,'span',t('Eure Reise geht dann','Your trip then runs')+' '+displayDate(a)+' '+t('bis','to')+' '+displayDate(b))]:[]))};
    const start=k.input('start','date',{required:true}),end=k.input('end','date',{min:d.start});start.addEventListener('change',()=>{end.min=d.start;if(!d.end||d.end<d.start){d.end=plus(d.start,1);end.value=d.end}tell()});end.addEventListener('change',tell);said.setAttribute('role','status');tell();
-   return [y?null:k.chips(t('Wann?','When?'),[['there',t('Auf dem Hinweg','On the Way There')],['mid',t('Unterwegs','Along the Way')],['back',t('Auf dem Rückweg','On the Way Back')]],v=>d.when===v,v=>{d.when=v;[d.start,d.end]=way(v)}),short(k.grid(k.field(t('Ankunft am','Arriving on'),start),k.field(t('Weiterfahrt am','Leaving on'),end))),said,...stayFields(w.c,k,{town:true})];
+   return [y?null:k.chips(t('Wann?','When?'),[['there',t('Hinweg','Outbound')],['mid',t('Unterwegs','Along the Way')],['back',t('Rückweg','Return')]],v=>d.when===v,v=>{d.when=v;[d.start,d.end]=way(v)}),short(k.grid(k.field(t('Ankunft am','Arriving on'),start),k.field(t('Weiterfahrt am','Leaving on'),end))),said,...stayFields(w.c,k,{town:true})];
   }});
 }
 

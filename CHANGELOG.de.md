@@ -2,6 +2,27 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.9
+
+Fenster und Knöpfe bei den Reisen passen jetzt aufs iPhone, und jeder Abschnitt der Reise hat dieselben Knöpfe für eure Karten-App.
+
+### Verbessert
+
+- **Reisen & Packlisten:** Apple Karten, Google Maps und Waze sind auf jedem Abschnitt der Reise richtige Knöpfe, nebeneinander in einer Reihe.
+- **Reisen & Packlisten:** Wer mitfährt, steht links, und worum es bei der Reise geht, steht als kurzer Text daneben.
+- **Reisen & Packlisten:** Hinweg, Unterwegs und Rückweg passen im Fenster für den Zwischenstopp in eine Reihe.
+
+### Behoben
+
+- **Alle Fenster:** Auf dem iPhone laufen Felder für Datum und Uhrzeit nicht mehr über den Rand oder übereinander, und das Datum sitzt mittig im Feld.
+- **Alle Fenster:** Aufklappbare Bereiche wie „Kontakt und Buchung“ halten Abstand zum ersten Feld.
+- **Reisen & Packlisten:** Der Hinweis unter „Auf der Karte finden“ klebt nicht mehr am Knopf.
+- **Reiter:** Nach dem Antippen bleibt auf dem Handy kein zweiter Reiter hinterlegt.
+
+### Technisches
+
+- Neue Browsertests für die Reisefenster und die Routenknöpfe auf Handys mit 360 und 390 px, auf Deutsch und Englisch.
+
 ## 0.92.0-beta.8
 
 Die Reiseseite ist neu geordnet: Euer Weg liest sich jetzt wie ein Fahrplan, mit Zwischenstopps, Mietwagen, Zahlungen und einer Reisekasse, die ihr mit Freunden teilen könnt.
