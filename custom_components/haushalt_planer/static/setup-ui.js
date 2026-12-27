@@ -1,7 +1,8 @@
-import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.2';
-import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.2';
-import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.2';
-import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.2';
+import {CLUSTERS,clusterOf} from './areas.js?v=0.92.0-beta.3';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.3';
+import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.3';
+import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.3';
+import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.3';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".
@@ -21,7 +22,7 @@ const STARTERS=[
  ['fridge','Kühlschrank reinigen','Clean the fridge','Abgelaufenes entsorgen, Fächer auswischen.','Throw out expired food, wipe the shelves.',4,1,20,false],
  ['windows','Fenster putzen','Clean windows','Fenster, Rahmen und Fensterbänke reinigen.','Clean windows, frames and sills.',8,1,60,false],
 ];
-const MODULES=[
+export const MODULES=[
  ['shopping',['shopping_enabled'],'Einkaufsliste','Shopping list','Gemeinsam einkaufen, mit Katalog und Mengen','Shared list with catalog and quantities',true],
  ['kitchen',['meals_enabled','recipes_enabled'],'Essensplan & Rezepte','Meal plan & recipes','Woche planen, Zutaten direkt auf die Liste','Plan the week, ingredients straight to the list',true],
  ['pantry',['pantry_enabled'],'Vorräte','Pantry','Bestände und Mindesthaltbarkeit','Stock levels and best-before dates',false],
@@ -31,7 +32,7 @@ const MODULES=[
  ['homeoffice',['homeoffice_enabled'],'Homeoffice & Urlaub','Home office & time off','Wer arbeitet wann zu Hause, wer hat frei und welche Aufgaben passen dann','Who works from home and when, who has time off and which tasks fit then',false],
  ['fun',['challenges_enabled','rewards_enabled'],'Missionen & Belohnungen','Missions & rewards','Punkte für erledigte Aufgaben','Points for completed tasks',false],
  ['kitty',['kitty_enabled'],'Gemeinsame Kasse','Shared kitty','Wer hat bezahlt, wer schuldet wem wie viel, auch direkt vom Kassenbon','Who paid, who owes whom how much, straight from the receipt too',false],
- ['booking',['booking_enabled'],'Belegen','Booking','Waschmaschine, Bad, Parkplatz oder Wohnzimmer für eine Zeit reservieren','Reserve the washing machine, bathroom, parking space or living room for a while',false],
+ ['booking',['booking_enabled'],'Reservieren','Booking','Waschmaschine, Bad, Parkplatz oder Wohnzimmer für eine Zeit reservieren','Reserve the washing machine, bathroom, parking space or living room for a while',false],
  ['polls',['polls_enabled'],'Abstimmungen','Polls','Gemeinsam entscheiden, am Handy und am Wanddisplay','Decide together, on the phone and on the wall display',false],
  ['board',['board_enabled'],'Pinnwand','Board','Hausregeln, WLAN, Kontakte und Zählerstände','House rules, Wi-Fi, contacts and meter readings',false],
  ['trips',['trips_enabled'],'Reisen & Packlisten','Trips & packing lists','Packliste für jede Person, Wetter am Ziel und alles, was vor der Abfahrt zu tun ist','A packing list for everyone, the weather there and everything to do before leaving',false],
@@ -53,7 +54,7 @@ const STEPS=6;
 export const HOUSEHOLDS=[
  ['family','Familie','Family','Mit Kindern, Kalender und Aufgaben für alle','With children, a calendar and tasks for everyone','M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 20v-3a5 5 0 0 1 10 0v3M13.500 13.200A5 5 0 0 1 21 17v3'],
  ['couple','Paar','Couple','Zu zweit, mit gemeinsamer Kasse','The two of you, with a shared kitty','M12 20 4.500 12.500a4.500 4.500 0 0 1 6.400-6.400L12 7.200l1.100-1.100a4.500 4.500 0 0 1 6.400 6.400z'],
- ['flat','WG','Shared flat','Kasse, Belegen, Abstimmen und Pinnwand, ohne Kinderbereiche','Kitty, booking, polls and board, without areas for children','M4 21V9l8-6 8 6v12M4 21h16M9 21v-6h6v6M9 11h.1M15 11h.1']
+ ['flat','WG','Shared flat','Kasse, Reservieren, Abstimmen und Pinnwand, ohne Kinderbereiche','Kitty, booking, polls and board, without areas for children','M4 21V9l8-6 8 6v12M4 21h16M9 21v-6h6v6M9 11h.1M15 11h.1']
 ];
 const FOR_CHILDREN=['family','timetable','fun'];
 
@@ -151,9 +152,12 @@ function stepPeople(p,t,s,box){
 function stepModules(p,t,s,box){
  box.append(header(p,t,s,t('Was wollt ihr nutzen?','What do you want to use?')));
  box.append(el(p,'p',t('Aufgaben und Kalender sind immer dabei. Wähle nur, was ihr wirklich braucht. Danach zeigen wir dir zu jedem Bereich die wichtigsten Schritte.','Tasks and calendar are always included. Choose only what you really need. Afterwards we show you the most important steps for each area.'),'setup-lead'));
- const list=el(p,'div',null,'setup-list');
- for(const [key,,de,en,sde,sen] of MODULES)list.append(toggleRow(p,{title:t(de,en),subtitle:t(sde,sen),checked:s.modules[key],onChange:v=>{s.modules[key]=v}}));
- box.append(list,footer(p,t,s,{next:()=>{s.step=4;p.render()}}));
+ for(const [id,name,english] of CLUSTERS){
+  const rows=MODULES.filter(x=>clusterOf(x[1][0].slice(0,-8))[0]===id);if(!rows.length)continue;const list=el(p,'div',null,'setup-list');
+  for(const [key,,de,en,sde,sen] of rows)list.append(toggleRow(p,{title:t(de,en),subtitle:t(sde,sen),checked:s.modules[key],onChange:v=>{s.modules[key]=v}}));
+  box.append(el(p,'h3',t(name,english),'setup-group'),list);
+ }
+ box.append(footer(p,t,s,{next:()=>{s.step=4;p.render()}}));
 }
 function frequency(t,every,count){
  if(every===1&&count===7)return t('täglich','daily');
@@ -254,7 +258,8 @@ function renderSetup(p,t){
  const box=el(p,'section',null,'setup-assistant');box.setAttribute('aria-live','polite');
  if(s.moving)stepMoving(p,t,s,box);
  else [stepWelcome,stepHousehold,stepPeople,stepModules,stepTasks,stepCalendar][Math.max(0,Math.min(STEPS-1,s.step))](p,t,s,box);
- main.replaceChildren(box);
+ // The setup has no side bar, so it does not keep the empty column next to it either.
+ main.classList.remove('workspace-main');delete main.dataset.sidebarCompact;main.replaceChildren(box);
  const style=el(p,'style');style.textContent=SETUP_CSS;main.append(style);
 }
 

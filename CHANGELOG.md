@@ -2,6 +2,27 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.3
+
+Menus and settings are easier to find your way around in, above all on a computer. Every module now says in one sentence what it is for.
+
+### Improved
+
+- **Settings:** The modules are sorted into groups such as Kitchen & shopping, Living together and Health. Each one has a symbol, a clear name and one sentence that explains it.
+- **Menus:** Side bar, phone menu and setup follow the same groups. Trips, home office and school have their own group, and so do health and living together.
+- **Side bar:** Collapsed, it shows only symbols in groups, without a scrollbar next to them. The name appears as soon as you point at a symbol. Settings and your name always stay visible at the bottom.
+- **Side bar:** It keeps its place when you change the page and always shows the area you are in.
+
+### Fixed
+
+- **Start page:** On a computer the gap between the hints and Progress & goals was missing.
+- **Setup:** On a computer the setup no longer leaves an empty column on the left and is easier to read.
+
+### Under the hood
+
+- **German name:** Booking is now called "Reservieren" in German, because "Belegen" was hard to understand.
+- **Languages:** All new texts are available in all nine languages.
+
 ## 0.92.0-beta.2
 
 A packing list that knows where you are going, and a private diary for blood sugar, blood pressure and pulse. Both are optional and start switched off.

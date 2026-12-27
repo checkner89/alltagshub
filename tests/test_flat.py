@@ -120,7 +120,7 @@ class Bookings(unittest.TestCase):
         self.go({'action':'booking_end','id':rid},now=NOW.replace(hour=18,minute=20)); self.assertEqual(self.data['bookings']['rows'][0]['end'],'2026-03-10T18:20')
     def test_reminder_once(self):
         self.book('10T13:00','10T14:00',remind=60); prefs=preferences(self.data); jobs=living.notices(self.data,NOW,{'a':'x'},prefs); self.assertEqual([x['type'] for x in jobs],['booking']); self.assertEqual(living.notices(self.data,NOW,{'a':'x'},prefs),[])
-        self.assertEqual(living.message(jobs[0],'de',lambda l,de,en:de,str),('Waschmaschine','Du hast belegt: 13:00 bis 14:00'))
+        self.assertEqual(living.message(jobs[0],'de',lambda l,de,en:de,str),('Waschmaschine','Du hast reserviert: 13:00 bis 14:00'))
 
 class Polls(unittest.TestCase):
     def setUp(self): self.data=home()

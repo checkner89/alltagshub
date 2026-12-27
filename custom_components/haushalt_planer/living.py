@@ -274,7 +274,7 @@ def notices(data,now,services,prefs):
 def message(job,lang,tx,fmt):
     if job['type']=='booking':
         same=job['start'][:10]==job['end'][:10]
-        return job['name'],tx(lang,'Du hast belegt: {a} bis {b}','You booked: {a} to {b}').format(a=job['start'][11:],b=job['end'][11:] if same else fmt(job['end'][:10])+' '+job['end'][11:])
+        return job['name'],tx(lang,'Du hast reserviert: {a} bis {b}','You booked: {a} to {b}').format(a=job['start'][11:],b=job['end'][11:] if same else fmt(job['end'][:10])+' '+job['end'][11:])
     if job['type']=='poll': return tx(lang,'Neue Abstimmung','New poll'),(job['author']+': ' if job['author'] else '')+job['name']
     if job['type']=='poll_last': return tx(lang,'Abstimmung endet bald','Poll ends soon'),job['name']+' ('+tx(lang,'bis {t}','until {t}').format(t=job['until'][11:])+')'
     return tx(lang,'Ergebnis der Abstimmung','Result of the poll'),job['name']+' '+' / '.join(job['best'])

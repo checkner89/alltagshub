@@ -1500,7 +1500,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0-beta.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0-beta.3 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1700,7 +1700,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0-beta.2: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0-beta.3: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2471,7 +2471,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0-beta.2: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0-beta.3: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -3223,7 +3223,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0-beta.2 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0-beta.3 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -4142,4 +4142,42 @@ export const WALL_SETUP_CSS=String.raw`
 :host main .task-lost>button:not(#x#y#z){min-height:44px;margin:0}
 :host main .task-help-wanted .task>.task-options:not(#x#y#z),:host main .task-help-wanted .task>.draghandle:not(#x#y#z){display:none!important}
 :host main .task-help-wanted .task>.claim-button:not(#x#y#z){flex:none;align-self:center;margin:0}
+/* 0.92: the side bar keeps settings and account at the bottom, the areas scroll above without a bar next to the symbols */
+.workspace-sidebar .workspace-sidebar-scroll,.workspace-sidebar .workspace-sidebar-foot{display:grid;gap:2px;align-content:start;min-width:0}
+@container ah-workspace (min-width:1100px){
+:host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-inner:not(#x){display:flex;flex-direction:column;height:calc(100dvh - 92px);max-height:none;overflow:visible}
+:host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-block:2px}
+:host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-scroll::-webkit-scrollbar{display:none}
+:host(:not([data-mobile-layout])) .workspace-sidebar .workspace-sidebar-foot{flex:none;padding-top:8px;border-top:1px solid var(--line)}
+}
+.workspace-sidebar-scroll[data-below=true]{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.workspace-sidebar-scroll[data-above=true]{-webkit-mask-image:linear-gradient(transparent,#000 36px);mask-image:linear-gradient(transparent,#000 36px)}
+.workspace-sidebar-scroll[data-above=true][data-below=true]{-webkit-mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+:host main .workspace-sidebar .workspace-sidebar-scroll>.workspace-sidebar-label:first-child{margin-top:2px}
+:host main .workspace-sidebar .workspace-sidebar-foot>.sidebar-compact-toggle:not(#x#y){border-top:0!important;margin:0;padding-top:8px}
+:host main .workspace-sidebar .workspace-sidebar-user{margin-top:0}
+:host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar .workspace-sidebar-label:not(#x){display:block;height:1px;margin:7px 10px;padding:0;font-size:0!important;line-height:0;background:var(--line);overflow:hidden}
+:host(:not([data-mobile-layout])) main[data-sidebar-compact=true] .workspace-sidebar .workspace-sidebar-label:first-child:not(#x){display:none}
+.workspace-sidebar .sidebar-tip{position:absolute;inset-inline-start:calc(100% + 8px);transform:translateY(-50%);z-index:40;padding:7px 12px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px var(--shadow)}
+.workspace-sidebar .sidebar-tip[hidden]{display:none}
+@media print,(forced-colors:active){.workspace-sidebar .workspace-sidebar-scroll{-webkit-mask-image:none!important;mask-image:none!important}}
+/* 0.92: modules in groups, each with a symbol and one sentence */
+:host main .module-cluster{margin-top:24px;min-width:0}
+:host main .module-settings>h3+.module-cluster{margin-top:12px}
+:host main .module-cluster-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;padding-bottom:6px}
+:host main .module-cluster-head>h4:not(#x){margin:0;font-size:16px;font-weight:700;line-height:1.3;color:var(--ink)}
+:host main .module-cluster-head>small{color:var(--muted);font-size:13px}
+:host main .module-cluster .module-settings-grid:not(#x#y){grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))!important;column-gap:32px!important;margin:0;border-bottom:1px solid var(--tile-hairline)}
+:host main .module-cluster .module-settings-item .reminders{margin:0;padding:0;border:0}
+:host main .module-cluster label.setting-switch:not(#x#y#z){min-height:64px;padding-block:10px}
+:host main .module-cluster label.setting-switch>.module-text:not(#x#y#z){display:flex;align-items:flex-start;gap:12px}
+:host main .module-text>svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--accent)}
+:host main .module-words{display:grid;gap:2px;min-width:0}
+:host main .module-words>strong{font-size:15px;font-weight:600;line-height:1.35;color:var(--ink)}
+:host main .module-words>small{font-size:13px;font-weight:400;line-height:1.4;color:var(--muted)}
+:host main .setup-assistant .setup-group:not(#x#y){margin:10px 0 -8px;padding:0;font-size:15px;font-weight:700;line-height:1.3;color:var(--ink)}
+@media (min-width:700px){:host main>.setup-assistant:not(#x#y#z){width:min(100%,680px)!important;max-width:680px!important;margin:16px auto 80px!important;padding:28px!important;border-radius:20px!important}}
+:host .nav-dropdown-label{display:block;padding:10px 14px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+:host .nav-dropdown-label:not(:first-child){margin-top:4px;border-top:1px solid var(--line)}
+:host .nav-dropdown:has(>.nav-dropdown-label){max-height:min(70dvh,620px);overflow-y:auto}
 `;

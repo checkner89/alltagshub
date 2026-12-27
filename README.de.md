@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.2-115e55" alt="Version 0.92.0-beta.2">
+<img src="https://img.shields.io/badge/Version-0.92.0--beta.3-115e55" alt="Version 0.92.0-beta.3">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -134,7 +134,7 @@ Verbinde dein Alltagshub mit dem deiner Eltern oder des anderen Elternteils. Du 
 
 ### WG und Paar
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-flat-de.jpg" width="100%" alt="Drei Smartphones mit der gemeinsamen Kasse, dem Belegen der Waschmaschine und einer Abstimmung"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-flat-de.jpg" width="100%" alt="Drei Smartphones mit der gemeinsamen Kasse, dem Reservieren der Waschmaschine und einer Abstimmung"></p>
 
 Wer schuldet wem wie viel, ist die Waschmaschine frei, und welches Sofa kaufen wir? Der Kassenbon geht mit einem Schalter in die Kasse, eigene Lebensmittel sind als eigene markiert, und an der Pinnwand hängen Hausregeln, WLAN und Zählerstände. Zieht jemand aus, geht ihr Aufgaben, Kasse und Kaution in einem Schritt durch. Bei der Einrichtung wählt ihr Familie, Paar oder WG, und Kinderbereiche bleiben aus, wenn ihr sie nicht braucht.
 
@@ -221,7 +221,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - **Wanddisplay:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste, auf Wunsch auch mit Stundenplan, Müllabfuhr, Geräten, Vorräten und mehr. Sechs Vorlagen für den Anfang, und du ordnest alles live per Ziehen an. Oder du zeigst nur den Kalender, nach Personen oder gemeinsam. Sechs gezeichnete Landschaften oder eigene Hintergrundbilder, Fotorahmen, nachts dunkler, Kindersperre mit PIN.
 - **Stundenplan:** Schule und Studium mit wechselnden Wochen, Ausfall, Klassenarbeiten und Klausuren, Lernplan und Noten. Elternabende, Ausflüge und Schließtage für mehrere Kinder stehen auch im Familienkalender. Abends erinnert er daran, was morgen in die Tasche muss.
 - **Homeoffice & Urlaub:** Feste Tage oder jede Woche neu. Wäsche und Pakete bekommt dann, wer zu Hause arbeitet, und die übrigen Aufgaben gleichen es aus. Im Urlaub sagt ihr, ob ihr frei und zu Hause seid oder verreist. Und wer krank ist, meldet sich mit zwei Tippern ab, die anderen sehen, wo Hilfe fehlt.
-- **Für WGs und Paare:** gemeinsame Kasse mit wenigen Tippern oder direkt vom Kassenbon, Belegen von Waschmaschine, Bad und Parkplatz, Abstimmungen, Pinnwand sowie Einzug und Auszug mit Kaution.
+- **Für WGs und Paare:** gemeinsame Kasse mit wenigen Tippern oder direkt vom Kassenbon, Reservieren von Waschmaschine, Bad und Parkplatz, Abstimmungen, Pinnwand sowie Einzug und Auszug mit Kaution.
 - **Ab in den Urlaub:** eine Packliste für alle, passend zu Reise, Wetter und Zahl der Nächte, dazu die Prüfung, ob zu Hause alles zu und aus ist.
 - **Gesundheitswerte:** ein privates Tagebuch für Blutzucker, Blutdruck und Puls mit Plan, Erinnerung und Bericht für die Praxis. Werte können aus Sensoren in Home Assistant kommen. Es ist ein Tagebuch, kein Medizinprodukt.
 - **Diktieren:** „Milch und Brot“ oder „Zahnarzt morgen um 15 Uhr“ einfach sprechen, am Handy und am Wanddisplay. Dafür nutzt Alltagshub die Spracherkennung, die du in Home Assistant eingerichtet hast.
@@ -234,7 +234,7 @@ Was das an einem ganz normalen Dienstag heißt:
 - **In deiner Währung:** 68 Währungen, aus Home Assistant übernommen oder selbst gewählt. Fahrzeuge rechnen auch in Meilen, Gallonen und mpg.
 - **Leicht eingerichtet:** Ein kurzer Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender. Danach führen dich die ersten Schritte auf der Startseite durch die gewählten Bereiche.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Stundenplan, Homeoffice und Urlaub, Zyklustagebuch, Nachrichten, verbundene Haushalte, gemeinsame Kasse, Belegen, Abstimmungen, Pinnwand, Einzug und Auszug, Anzeigen am Bett, Haustiere mit Läufigkeit und Futtervorrat, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Stundenplan, Homeoffice und Urlaub, Zyklustagebuch, Nachrichten, verbundene Haushalte, gemeinsame Kasse, Reservieren, Abstimmungen, Pinnwand, Einzug und Auszug, Anzeigen am Bett, Haustiere mit Läufigkeit und Futtervorrat, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
 
 ## Gemacht für Home Assistant
 
@@ -298,7 +298,7 @@ Ja. Jedes Tablet mit Browser geht. Wähle eine Vorlage, scanne den QR-Code auf d
 
 ### Eignet sich Alltagshub für eine WG?
 
-Ja. Wähle bei der Einrichtung „WG“. Dann sind Kasse, Belegen, Abstimmungen, Pinnwand sowie Einzug und Auszug an, und die Bereiche für Kinder bleiben aus. Wichtig für WGs: Wer in Home Assistant Admin ist, sieht und ändert mehr als die anderen. Was genau, steht in der [Anleitung](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md#zusammen-wohnen-wg-und-paar).
+Ja. Wähle bei der Einrichtung „WG“. Dann sind Kasse, Reservieren, Abstimmungen, Pinnwand sowie Einzug und Auszug an, und die Bereiche für Kinder bleiben aus. Wichtig für WGs: Wer in Home Assistant Admin ist, sieht und ändert mehr als die anderen. Was genau, steht in der [Anleitung](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md#zusammen-wohnen-wg-und-paar).
 
 ### Verlassen unsere Haushaltsdaten das Haus?
 

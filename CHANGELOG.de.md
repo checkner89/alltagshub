@@ -2,6 +2,27 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.3
+
+In Menüs und Einstellungen findest du dich leichter zurecht, vor allem am PC. Jedes Modul sagt jetzt in einem Satz, wofür es gut ist.
+
+### Verbessert
+
+- **Einstellungen:** Die Module stehen in Gruppen wie Küche & Einkauf, Zusammen wohnen und Gesundheit. Jedes hat ein Symbol, einen klaren Namen und einen Satz, der es erklärt.
+- **Menüs:** Seitenleiste, Menü am Handy und Einrichtung folgen denselben Gruppen. Reisen, Homeoffice und Schule haben eine eigene Gruppe, ebenso Gesundheit und Zusammen wohnen.
+- **Seitenleiste:** Eingeklappt zeigt sie nur Symbole in Gruppen, ohne Scrollbalken daneben. Der Name erscheint, sobald du auf ein Symbol zeigst. Einstellungen und dein Name bleiben unten immer sichtbar.
+- **Seitenleiste:** Sie bleibt beim Seitenwechsel an ihrer Stelle und zeigt immer den Bereich, in dem du bist.
+- **Reservieren:** So heißt jetzt der Bereich, der vorher Belegen hieß. Damit reservierst du Waschmaschine, Bad oder Parkplatz.
+
+### Behoben
+
+- **Startseite:** Am PC fehlte der Abstand zwischen den Hinweisen und Fortschritt & Ziele.
+- **Einrichtung:** Am PC bleibt links keine leere Spalte mehr, und die Schritte sind besser zu lesen.
+
+### Technisches
+
+- **Sprachen:** Alle neuen Texte gibt es in allen neun Sprachen.
+
 ## 0.92.0-beta.2
 
 Eine Packliste, die weiß, wohin es geht, und ein privates Tagebuch für Blutzucker, Blutdruck und Puls. Beides ist freiwillig und startet ausgeschaltet.

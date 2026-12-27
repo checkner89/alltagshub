@@ -1,10 +1,10 @@
 // The shared kitty: "I paid 24 € for everyone" in a few taps, who owes whom, all entries by month and what comes
 // back every month. All sums come from the server. It only sends them to adults of the household.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.2';
-import {displayDate,displayMonth} from './design-system.js?v=0.92.0-beta.2';
-import {fields,fold,foot,hint,more,problem,row,section} from './page-kit.js?v=0.92.0-beta.2';
-import {balanceText,flatSend,label,money,own,personName,plus} from './flat-cards.js?v=0.92.0-beta.2';
-import {admin,ask,copyButton,face,flatPage,me,menu,moneyLabel,personOptions,readMoney,removeButton,typedMoney} from './flat-parts.js?v=0.92.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.3';
+import {displayDate,displayMonth} from './design-system.js?v=0.92.0-beta.3';
+import {fields,fold,foot,hint,more,problem,row,section} from './page-kit.js?v=0.92.0-beta.3';
+import {balanceText,flatSend,label,money,own,personName,plus} from './flat-cards.js?v=0.92.0-beta.3';
+import {admin,ask,copyButton,face,flatPage,me,menu,moneyLabel,personOptions,readMoney,removeButton,typedMoney} from './flat-parts.js?v=0.92.0-beta.3';
 
 export const KITTY_KINDS=[['food','Lebensmittel','Groceries'],['household','Haushalt','Household'],['rent','Miete','Rent'],['energy','Strom und Heizung','Energy'],['internet','Internet und Telefon','Internet and phone'],['fun','Freizeit','Leisure'],['travel','Unterwegs','Travel'],['other','Sonstiges','Other']];
 const EVERY=[['week','Jede Woche','Every week'],['month','Jeden Monat','Every month'],['quarter','Alle drei Monate','Every three months'],['half','Alle sechs Monate','Every six months'],['year','Jedes Jahr','Every year']];

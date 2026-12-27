@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0-beta.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0-beta.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -195,7 +195,7 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit fünf kurzen Schritten. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
    - **Wie wohnt ihr?** Familie, Paar oder WG. Danach sind die passenden Bereiche schon ausgewählt, siehe [Zusammen wohnen](#zusammen-wohnen-wg-und-paar).
    - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
-   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen, Zyklustagebuch, Nachrichten, Verbundene Haushalte, Gemeinsame Kasse, Belegen, Abstimmungen, Pinnwand, Einzug & Auszug, Reisen & Packlisten sowie Gesundheitswerte per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
+   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen, Zyklustagebuch, Nachrichten, Verbundene Haushalte, Gemeinsame Kasse, Reservieren, Abstimmungen, Pinnwand, Einzug & Auszug, Reisen & Packlisten sowie Gesundheitswerte per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
    - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
    - **Kalender & Ferien:** Region für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen. Unter **Wem gehört welcher Kalender?** ordnest du jeder Person ihren eigenen Kalender zu.
    Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
@@ -272,15 +272,21 @@ Screenshots: [Startseite (Desktop)](https://raw.githubusercontent.com/checkner89
 
 **Aktionen auf jeder Seite:** Der Titel steht links, die wichtigste Aktion rechts, am Smartphone direkt darunter. Seltene Aktionen liegen überall hinter den drei Punkten **⋯**. In den Listen von Vorräten, Wartung und Projekten steht die häufigste Aktion als Knopf daneben, zum Beispiel **Verbrauchen** oder **Erledigt**.
 
-**Navigation:** Seitenleiste (Desktop) und **Mehr** (Smartphone) nutzen dieselben Gruppen und Namen:
+**Navigation:** Seitenleiste (Desktop) und **Mehr** (Smartphone) nutzen dieselben Gruppen und Namen. Auch die Liste der Module in den Einstellungen und der Einrichtungsassistent sind so geordnet:
 
 | Gruppe | Bereiche |
 |---|---|
-| Alltag | Heute, Aufgaben, Kalender, Suche, Benachrichtigungen |
+| Alltag | Heute, Aufgaben, To-dos, Kalender, Nachrichten, Suche, Benachrichtigungen |
 | Küche & Einkauf | Einkaufsliste, Essensplan, Rezepte, Vorräte |
-| Zuhause | Hauswartung, Projekte, Inventar, Finanzen (falls aktiv) |
-| Familie | Familie (falls aktiv), Haushaltsmitglieder, Erfolgswelt und Belohnungswelt (falls aktiv), Statistiken |
-| Verwaltung | Integrationen, Einstellungen |
+| Zuhause | Hauswartung, Projekte, Inventar, Fahrzeuge, Finanzen |
+| Familie (oder WG, Wir zwei) | Familie, Haushaltsmitglieder, Haustiere, Erfolgswelt, Belohnungswelt, Statistiken, Verbundene Haushalte |
+| Arbeit, Schule & Reisen | Homeoffice & Urlaub, Schule & Uni, Reisen & Packlisten |
+| Zusammen wohnen | Kasse, Reservieren, Abstimmen, Pinnwand, Einzug & Auszug |
+| Gesundheit | Medikamente, Gesundheitswerte, Zyklus |
+| Meine Seiten | deine eigenen Seiten |
+| Verwaltung | Integrationen, neue Seite, Einstellungen |
+
+Bereiche, die ausgeschaltet sind, fehlen im Menü. **Seitenleiste einklappen** ganz unten zeigt am PC nur noch die Symbole. Der Name erscheint daneben, sobald du mit der Maus darauf zeigst. Einstellungen und dein Name bleiben unten immer sichtbar, die Bereiche darüber lassen sich scrollen. In schmaleren Fenstern stehen die Gruppen über der Seite, und **Mehr** fasst Arbeit, Zusammen wohnen und Gesundheit zusammen.
 
 Die Seite **Aufgaben** hat oben einen Umschalter: **Meine Aufgaben** zeigt die Aufgaben der mit deinem HA-Konto verknüpften Person, **Alle Aufgaben** die gesamte Aufgabenbibliothek mit Filtern.
 
@@ -304,7 +310,7 @@ Auf Smartphones öffnet **Mehr** eine gruppierte, scrollbare Liste mit feststehe
 
 ![Neue Smartphone-Navigation](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-navigation-mobile.png)
 
-Auf Smartphones mit aktivierter unterer Leiste ist diese die primäre Navigation; alle übrigen freigegebenen Bereiche stehen unter **Mehr**. Wird die Leiste deaktiviert oder auf größeren Bildschirmen gearbeitet, bleibt die gruppierte Navigation sichtbar. Die gruppierte Navigation trennt **Haushalt**, **Einkauf**, **Küche** und **Verwaltung**. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen, auch im Inventar (Name, Hersteller, Modell, Seriennummer), und hebt den geöffneten Treffer kurz hervor; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
+Auf Smartphones mit aktivierter unterer Leiste ist diese die primäre Navigation; alle übrigen freigegebenen Bereiche stehen unter **Mehr**. Wird die Leiste deaktiviert oder auf größeren Bildschirmen gearbeitet, bleibt die gruppierte Navigation sichtbar. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen, auch im Inventar (Name, Hersteller, Modell, Seriennummer), und hebt den geöffneten Treffer kurz hervor; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
 
 Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person oder, falls keine Person verknüpft ist, des freigegebenen Haushalts. Direkte Schnellaktionen öffnen die bestehenden Editoren ohne automatisches Speichern. Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisation. Passe die persönliche Dashboard-Konfiguration an und öffne die Detailbereiche aus der jeweiligen Kachel.
 
@@ -788,7 +794,7 @@ Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken s
 
 ### Persönliche und gemeinsame Ziele
 
-Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Fortschritt und Missionen**. Ausgeschaltet bleibt der bisherige Stand erhalten. **Minimal** zeigt dein Wochenziel, **Motivation** ergänzt Stufen, Erfolge und Missionen. **Familienspiel** zeigt zusätzlich die gemeinsame Stufe. Den Belohnungswelt kannst du separat schalten. Erfolge, Missionen, saisonale Vorschläge, Wochenserien und freiwillige Vergleiche lassen sich separat im Haushalt ausschalten, ohne den bisherigen Stand zu löschen. Speichere die Einstellungen oder verwirf den Entwurf.
+Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Erfolgswelt**. Ausgeschaltet bleibt der bisherige Stand erhalten. **Minimal** zeigt dein Wochenziel, **Motivation** ergänzt Stufen, Erfolge und Missionen. **Familienspiel** zeigt zusätzlich die gemeinsame Stufe. Die **Belohnungswelt** kannst du separat schalten. Erfolge, Missionen, saisonale Vorschläge, Wochenserien und freiwillige Vergleiche lassen sich separat im Haushalt ausschalten, ohne den bisherigen Stand zu löschen. Speichere die Einstellungen oder verwirf den Entwurf.
 
 **Einstellungen für Fortschritt:** Modus, Stufen, Wertung, Boni und Serien stehen in einem eigenen Bereich **Einstellungen → Allgemein → Haushalt → Fortschritt & Hubits** und nicht mehr unter Module. Der Bereich lässt sich wie die anderen auf- und zuklappen.
 
@@ -1057,7 +1063,7 @@ Wenn du magst, zeigt es auch fruchtbare Tage. Das sind grobe Schätzungen. Sie e
 
 ### Reisen & Packlisten
 
-Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer, was ist vorher zu tun. Schalte unter **Einstellungen → Module** **Reisen & Packlisten** ein und öffne die Seite im Menü unter Familie.
+Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer, was ist vorher zu tun. Schalte unter **Einstellungen → Module** **Reisen & Packlisten** ein und öffne die Seite im Menü unter **Arbeit, Schule & Reisen**.
 
 **Reise anlegen:** Tippe auf **+ Reise**. Trag Hinfahrt und Rückfahrt ein, wer mitkommt, was ihr vorhabt, wie ihr reist und mit welchem Wetter ihr rechnet. Daraus macht Alltagshub einen Vorschlag für jede Person: Menge an Kleidung nach der Zahl der Nächte, Badesachen am Meer, Reisebett fürs Baby, Futter für den Hund. Ohne **Passende Dinge vorschlagen** beginnst du mit einer leeren Liste.
 
@@ -1085,7 +1091,7 @@ Kinder sehen ihren eigenen Koffer in der Kinderansicht und haken selbst ab. Für
 
 ### Gesundheitswerte: Blutzucker, Blutdruck und Puls
 
-Ein Tagebuch für Messwerte, mit Plan, Hinweisen und Verlauf. Schalte unter **Einstellungen → Module** **Gesundheitswerte** ein, öffne die Seite im Menü unter Familie und tippe auf **Tagebuch anlegen**.
+Ein Tagebuch für Messwerte, mit Plan, Hinweisen und Verlauf. Schalte unter **Einstellungen → Module** **Gesundheitswerte** ein, öffne die Seite im Menü unter **Gesundheit** und tippe auf **Tagebuch anlegen**.
 
 > Alltagshub ist ein Tagebuch, kein Medizinprodukt und keine Überwachung. Es ersetzt keinen ärztlichen Rat und berechnet keine Dosis. Mitteilungen können zu spät kommen oder ausbleiben. Lass die Alarme deines Messgeräts eingeschaltet.
 
@@ -1125,7 +1131,7 @@ Das sind übliche Werte für Erwachsene. Für Kinder, in der Schwangerschaft und
 
 ### Nachrichten
 
-Ein kleiner Chat nur für euch. Er läuft auf eurem Home Assistant, ohne Konto bei einem anderen Dienst. Schalte unter **Einstellungen → Module** **Nachrichten im Haushalt** ein und öffne im Menü **Nachrichten**.
+Ein kleiner Chat nur für euch. Er läuft auf eurem Home Assistant, ohne Konto bei einem anderen Dienst. Schalte unter **Einstellungen → Module** **Nachrichten** ein und öffne im Menü **Nachrichten**.
 
 - **Wer schreibt:** Jede Person braucht ihr eigenes Home-Assistant-Konto, das unter **Mitglieder** zugeordnet ist. **Alle zu Hause** ist von Anfang an da. Mit **+ Gespräch** schreibst du einer Person oder legst eine Gruppe an.
 - **Fotos:** Tippe auf die Kamera, sieh dir das Bild an und sende es. Alltagshub verkleinert es vorher und entfernt Ort und Kameradaten. Ein Tipp auf das Foto zeigt es groß, dort kannst du es auch speichern.
@@ -1217,7 +1223,7 @@ Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise ode
 
 ## Zusammen wohnen: WG und Paar
 
-Kasse, Belegen, Abstimmen, Pinnwand sowie Einzug & Auszug sind eigene Bereiche. Jeder lässt sich einzeln unter **Einstellungen → Module** ein- und ausschalten, auch in einer Familie. Alles bleibt in deinem Home Assistant, es gibt keinen weiteren Dienst.
+Kasse, Reservieren, Abstimmen, Pinnwand sowie Einzug & Auszug sind eigene Bereiche. Jeder lässt sich einzeln unter **Einstellungen → Module** ein- und ausschalten, auch in einer Familie. Alles bleibt in deinem Home Assistant, es gibt keinen weiteren Dienst.
 
 ### Familie, Paar oder WG
 
@@ -1225,7 +1231,7 @@ Der Einrichtungsassistent fragt zuerst **Wie wohnt ihr?**. Danach sind im nächs
 
 - **Familie:** wie bisher.
 - **Paar:** zusätzlich die gemeinsame Kasse.
-- **WG:** Kasse, Belegen, Abstimmen, Pinnwand sowie Einzug & Auszug. Die Bereiche für Kinder bleiben aus.
+- **WG:** Kasse, Reservieren, Abstimmen, Pinnwand sowie Einzug & Auszug. Die Bereiche für Kinder bleiben aus.
 
 ![Einrichtung: Wie wohnt ihr?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-household.png)
 
@@ -1262,15 +1268,15 @@ Eigene Vorräte sehen alle, damit niemand versehentlich zugreift. Beim Kochen z�
 
 Auf der Einkaufsliste wählst du unter **Für wen?**, ob ein Artikel nur für eine Person ist. Beim Kassenbon ist diese Person dann schon eingetragen und zahlt den Artikel allein.
 
-### Belegen: Waschmaschine, Bad, Parkplatz
+### Reservieren: Waschmaschine, Bad, Parkplatz
 
 Lege zuerst an, was ihr euch teilt. Für **Waschmaschine, Bad, Parkplatz und Wohnzimmer** gibt es fertige Knöpfe, alles andere benennst du selbst. Unter **Höchstens am Stück** begrenzt du bei Bedarf die Dauer.
 
-![Belegen mit Tagesbalken](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-booking.png)
+![Reservieren mit Tagesbalken](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-booking.png)
 
 - Jeder Eintrag zeigt sofort, ob er gerade frei ist und bis wann. Der Balken ist der ganze Tag, die Linie ist jetzt.
-- **30 Min.**, **1 Std.** oder **2 Std.** unter „Jetzt für“ belegt sofort. **Zeit wählen** ist für später, auch über mehrere Tage oder jede Woche.
-- Zwei Belegungen können sich nicht überschneiden. Alltagshub nennt dir dann, wer schon eingetragen ist.
+- **30 Min.**, **1 Std.** oder **2 Std.** unter „Jetzt für“ reserviert sofort. **Zeit wählen** ist für später, auch über mehrere Tage oder jede Woche.
+- Zwei Reservierungen können sich nicht überschneiden. Alltagshub nennt dir dann, wer schon eingetragen ist.
 - Bist du früher fertig, tippe auf **Fertig**. Absagen geht über **⋯**, bei einer Serie einzeln oder für alle folgenden Wochen.
 - Auf Wunsch erinnert dich Alltagshub vor deiner Zeit.
 
@@ -1322,7 +1328,7 @@ Kautionen sind nur eine Notiz für euch. Sehen können sie Admins und die Person
 
 ### Wer darf was in einer WG?
 
-Wer in Home Assistant Admin ist, kann mehr als die anderen: Mitglieder verwalten, alle Kautionen sehen, jeden Eintrag der Kasse und jede Belegung ändern sowie Sicherungen anlegen, in denen alles steht. Das lässt sich technisch nicht verhindern, denn das System gehört dieser Person. Sagt euch das am besten offen und legt gemeinsam fest, wer Admin ist. Eigene To-do-Listen und das Zyklustagebuch zeigt Alltagshub auch Admins nicht an.
+Wer in Home Assistant Admin ist, kann mehr als die anderen: Mitglieder verwalten, alle Kautionen sehen, jeden Eintrag der Kasse und jede Reservierung ändern sowie Sicherungen anlegen, in denen alles steht. Das lässt sich technisch nicht verhindern, denn das System gehört dieser Person. Sagt euch das am besten offen und legt gemeinsam fest, wer Admin ist. Eigene To-do-Listen und das Zyklustagebuch zeigt Alltagshub auch Admins nicht an.
 
 ## 11. Design, Smartphone und Wandtablet
 
@@ -1862,7 +1868,7 @@ Der Einrichtungsassistent schaltet nur die Module ein, die du im Schritt „Was 
 
 Selten Gebrauchtes ist eingeklappt: Unter **Fortschritt & Hubits** stehen zuerst der Modus und die Schalter, darunter Stufen, Zählweise und Bonus. Barcodes, Kassenbons, Rückrufe und Wetter findest du gemeinsam unter **Produktdaten & Warnungen**.
 
-Unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung sind die Module als gleich große Schalter-Kacheln angeordnet. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
+Unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung stehen die Module in Gruppen, zum Beispiel **Küche & Einkauf** oder **Gesundheit**. Jede Zeile hat ein Symbol, einen Namen und einen Satz dazu, wofür der Bereich gut ist. Neben jeder Überschrift siehst du, wie viele Bereiche der Gruppe eingeschaltet sind. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
 
 ![Aktive Module](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-modules.png)
 

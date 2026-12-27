@@ -1,4 +1,5 @@
-import {wallSetupShow} from './wall-setup.js?v=0.92.0-beta.2';
+import {describeModules} from './areas.js?v=0.92.0-beta.3';
+import {wallSetupShow} from './wall-setup.js?v=0.92.0-beta.3';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -79,7 +80,7 @@ const ENTRIES=[
  ['@timetable','','Schule & Uni','School & uni','stundenplan timetable elternabend schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],
  ['modules','[data-pref="household_type"]','Familie, Paar oder WG','Family, couple or shared flat','haushalt art wohngemeinschaft mitbewohner household type flatmates roommates'],
  ['@kitty','','Gemeinsame Kasse','Shared kitty','geld schulden aufteilen miete ausgaben wg mitbewohner split bills debts money rent expenses flatmates','kitty_enabled'],
- ['@booking','','Waschmaschine, Bad oder Parkplatz belegen','Book the washing machine, bathroom or parking space','reservieren buchen belegung raum reserve book room','booking_enabled'],
+ ['@booking','','Waschmaschine, Bad oder Parkplatz reservieren','Book the washing machine, bathroom or parking space','belegen buchen belegung raum reserve book room','booking_enabled'],
  ['@polls','','Abstimmungen','Polls','umfrage frage wählen stimme vote survey question','polls_enabled'],
  ['@board','','Pinnwand und Zählerstände','Board and meter readings','hausregeln wlan kontakte hausverwaltung strom gas wasser zähler house rules wifi contacts meter power gas water','board_enabled'],
  ['@trips','','Reisen und Packlisten','Trips and packing lists','urlaub koffer packen reise ferien ausflug holiday vacation suitcase pack travel','trips_enabled'],
@@ -97,7 +98,7 @@ const ENTRIES=[
  ['@planning','','Wiederholung und Zuständigkeit','Repeats and assignment','plan rhythmus wöchentlich schedule weekly']
 ];
 const PAGES={general:['Allgemein','General'],ai:['Integrationen','Integrations'],people:['Mitglieder','Members'],tasks:['Aufgaben','Tasks'],planning:['Planung','Scheduling']};
-const OTHER={meals:['Essensplan','Meal plan'],vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],timetable:['Schule & Uni','School & uni'],homeoffice:['Homeoffice','Working from home'],kitty:['Kasse','Kitty'],booking:['Belegen','Booking'],polls:['Abstimmen','Polls'],board:['Pinnwand','Board'],trips:['Reisen & Packlisten','Trips & packing lists'],vitals:['Gesundheitswerte','Health readings'],moves:['Einzug & Auszug','Moving in & out'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
+const OTHER={meals:['Essensplan','Meal plan'],vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],timetable:['Schule & Uni','School & uni'],homeoffice:['Homeoffice','Working from home'],kitty:['Kasse','Kitty'],booking:['Reservieren','Booking'],polls:['Abstimmen','Polls'],board:['Pinnwand','Board'],trips:['Reisen & Packlisten','Trips & packing lists'],vitals:['Gesundheitswerte','Health readings'],moves:['Einzug & Auszug','Moving in & out'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
 const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 
 export {open as openSetting};
@@ -160,6 +161,7 @@ function arrange(p,t){
  for(const [key,,,,de,en] of GROUPS){const title=root.querySelector('[data-settings-group="'+key+'"]>summary>span');if(title&&!title.querySelector('small')){const hint=doc.createElement('small');hint.textContent=t(de,en);title.append(hint)}}
  const look=root.querySelector('.local-appearance>summary');
  if(look&&!look.querySelector('small')){const title=doc.createElement('span'),hint=doc.createElement('small');title.textContent=look.textContent;hint.textContent=t('Hell oder dunkel, Farben und Schriftgröße','Light or dark, colours and text size');title.append(hint);look.replaceChildren(title)}
+ describeModules(p,t);
  // The switch belongs to vacations, not to the list of modules.
  const pause=root.querySelector('[data-settings-group="modules"] [data-pref="vacation_mode"]')?.closest('label'),vacations=root.querySelector('[data-settings-group="vacations"] .settings-content');
  if(pause&&vacations)vacations.append(pause);

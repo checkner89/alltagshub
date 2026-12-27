@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.92.0-beta.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -272,15 +272,21 @@ Screenshots: [Start page (desktop)](https://raw.githubusercontent.com/checkner89
 
 **Actions on every page:** The title is on the left and the main action on the right, on phones directly below. Rarely used actions are behind the three dots **⋯** everywhere. In the pantry, maintenance and project lists the most common action stays as a button beside them, for example **Consume** or **Complete**.
 
-**Navigation:** The sidebar (desktop) and **More** (phone) use the same groups and names:
+**Navigation:** The sidebar (desktop) and **More** (phone) use the same groups and names. The list of modules in the settings and the setup assistant follow the same order:
 
 | Group | Areas |
 |---|---|
-| Everyday | Today, Tasks, Calendar, Search, Notifications |
+| Everyday | Today, Tasks, To-dos, Calendar, Messages, Search, Notifications |
 | Kitchen & shopping | Shopping list, Meal plan, Recipes, Pantry |
-| Home | Maintenance, Projects, Inventory, Finances (if enabled) |
-| Family | Family (if enabled), Household members, Challenges and Rewards (if enabled), Statistics |
-| Manage | Integrations, Settings |
+| Around the home | Maintenance, Projects, Inventory, Vehicles, Finance |
+| Family (or Our flat, The two of us) | Family, Household members, Pets, Progress hub, Reward world, Statistics, Connected households |
+| Work, school & travel | Home office & time off, School & uni, Trips & packing lists |
+| Living together | Kitty, Booking, Polls, Board, Moving in & out |
+| Health | Medicines, Health readings, Cycle |
+| My pages | your own pages |
+| Manage | Integrations, new page, Settings |
+
+Areas that are switched off are not in the menu. On a computer, **Collapse sidebar** at the very bottom leaves only the symbols. The name appears next to a symbol as soon as you point at it. Settings and your name always stay visible at the bottom, the areas above them scroll. In narrower windows the groups sit above the page, and **More** gathers work, living together and health.
 
 The page **Tasks** has a switch at the top: **My tasks** shows the tasks of the person linked to your HA account, **All tasks** the full task library with filters.
 
@@ -304,7 +310,7 @@ On phones, **More** opens a grouped, scrolling list with a fixed heading. Close 
 
 ![New phone navigation](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-navigation-mobile.png)
 
-On phones with bottom navigation enabled, the dock is the primary navigation; all other authorized areas are available under **More**. With the dock disabled or on larger screens, the grouped navigation remains available. The grouped navigation separates **Home**, **Shopping**, **Kitchen** and **Manage**. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules, also inventory (name, brand, model, serial number), and briefly highlights the opened result; private data is not projected into shared results.
+On phones with bottom navigation enabled, the dock is the primary navigation; all other authorized areas are available under **More**. With the dock disabled or on larger screens, the grouped navigation remains available. Open a group and choose an area. Disabled or unauthorized modules are hidden. The quick-create (+) action creates an entry directly. Global search finds entries in supported shared modules, also inventory (name, brand, model, serial number), and briefly highlights the opened result; private data is not projected into shared results.
 
 The dashboard shows selected tiles for the day and household organization. Adjust your personal dashboard configuration and open detailed views from the relevant tiles.
 
@@ -719,7 +725,7 @@ If a recipe thumbnail is missing, its card remains usable. A selected rare categ
 
 ### Vehicles & fuel log
 
-Turn on **Vehicles & fuel log** under **Settings → General → Household → Modules & time tracking**. **Vehicles** then appears under Home.
+Turn on **Vehicles & fuel log** under **Settings → General → Household → Modules & time tracking**. **Vehicles** then appears under **Around the home**.
 
 Use the **Customize page** gear to reorder the vehicle overview, maintenance and fuel log. Hide sections with the eye button or add widgets. **Done** saves the layout for your account and screen size. The vehicle selector remains available.
 
@@ -788,7 +794,7 @@ Projects group related tasks. Statistics show distribution, time and progress ba
 
 ### Personal and shared goals
 
-In **Settings**, open **Modules** and turn on **Progress and missions**. Switching it off preserves existing progress. **Minimal** shows your weekly goal. **Motivation** adds levels, achievements and missions. **Family Game** also shows your household level. You can switch the reward world, missions, achievements, seasonal suggestions and voluntary adult comparisons on or off separately. Switching a feature off preserves its existing data and individual preferences. Save your settings or discard the draft.
+In **Settings**, open **Modules** and turn on **Progress hub**. Switching it off preserves existing progress. **Minimal** shows your weekly goal. **Motivation** adds levels, achievements and missions. **Family Game** also shows your household level. You can switch the reward world, missions, achievements, seasonal suggestions and voluntary adult comparisons on or off separately. Switching a feature off preserves its existing data and individual preferences. Save your settings or discard the draft.
 
 **Progress settings:** Mode, levels, scoring, bonuses and streaks have their own section **Settings → General → Household → Progress & Hubits** instead of sitting under Modules. It opens and closes like the other sections.
 
@@ -1057,7 +1063,7 @@ If you like, it also shows fertile days. These are rough estimates. They are not
 
 ### Trips & packing lists
 
-For holidays, a weekend or a school trip: who comes along, what goes into the case and what has to be done before. Turn on **Trips & packing lists** under **Settings → Modules** and open the page in the menu under Family.
+For holidays, a weekend or a school trip: who comes along, what goes into the case and what has to be done before. Turn on **Trips & packing lists** under **Settings → Modules** and open the page in the menu under **Work, school & travel**.
 
 **Plan a trip:** Tap **+ Trip**. Enter when you leave and come home, who comes along, what you are up to, how you travel and what weather you expect. Alltagshub turns that into a suggestion for every person: clothes to match the number of nights, swimwear by the sea, a travel cot for the baby, food for the dog. Without **Suggest things that fit** you start with an empty list.
 
@@ -1085,7 +1091,7 @@ Children see their own case in the child view and tick things off themselves. Th
 
 ### Health readings: blood sugar, blood pressure and pulse
 
-A diary for readings, with a plan, hints and history. Turn on **Health readings** under **Settings → Modules**, open the page in the menu under Family and tap **Start a diary**.
+A diary for readings, with a plan, hints and history. Turn on **Health readings** under **Settings → Modules**, open the page in the menu under **Health** and tap **Start a diary**.
 
 > Alltagshub is a diary, not a medical device and not monitoring. It does not replace medical advice and does not work out a dose. Notifications may be late or missing. Keep the alarms of your own device on.
 
@@ -1125,7 +1131,7 @@ These are usual values for adults. Other limits apply to children, in pregnancy 
 
 ### Messages
 
-A small chat just for you. It runs on your Home Assistant, without an account at another service. Switch on **Messages in the household** under **Settings → Modules** and open **Messages** in the menu.
+A small chat just for you. It runs on your Home Assistant, without an account at another service. Switch on **Messages** under **Settings → Modules** and open **Messages** in the menu.
 
 - **Who writes:** Each person needs their own Home Assistant account that is linked under **Members**. **Everyone at home** is there from the start. With **+ Conversation** you write to one person or create a group.
 - **Photos:** Tap the camera, look at the picture and send it. Alltagshub makes it smaller first and removes place and camera data. A tap on the photo shows it large, and you can save it there.
@@ -1862,7 +1868,7 @@ The setup assistant only enables the modules you pick in “What do you want to 
 
 Rarely used options are folded: **Progress & Hubits** starts with the mode and the switches, followed by levels, counting and bonus. Barcodes, receipts, recalls and weather are together under **Product data & warnings**.
 
-In Settings → General, modules appear as equal-sized switch tiles. Select the external meal calendar in the separate row below. Rooms and notifications are displayed side by side and stacked on narrow devices. Edit room names, HA links and notification settings directly; changes are saved with settings. Backup uses a styled native file picker. Password status shows On (green) or Off (red); password changes are still saved separately and require matching entries. Find system diagnostics in the reorganized integration section.
+In Settings → General → Household → Modules & time tracking, the modules are sorted into groups, for example **Kitchen & shopping** or **Health**. Every row has a symbol, a name and one sentence on what the area is for. Next to each heading you see how many areas of the group are switched on. Select the external meal calendar in the separate row below. Rooms and notifications are displayed side by side and stacked on narrow devices. Edit room names, HA links and notification settings directly; changes are saved with settings. Backup uses a styled native file picker. Password status shows On (green) or Off (red); password changes are still saved separately and require matching entries. Find system diagnostics in the reorganized integration section.
 
 ![Active modules](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-settings-modules.png)
 

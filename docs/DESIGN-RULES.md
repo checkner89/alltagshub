@@ -301,6 +301,12 @@ Keep household changes inside the draft form. Label browser preferences explicit
 
 Use the same period card for household and individual absences. Keep the name and remove action in the heading, dates together and actions in equal columns. Put simulation results below their action and let the calendar span both columns. Stack fields below 760 px. Use 12 px gaps and 16 px card padding.
 
+### Areas and groups (from 0.92.0)
+
+`static/areas.js` holds the one order of all areas: group, name and one plain sentence per module. The side bar, the phone menu, the menu above the page, the module settings and the setup use it. A new module gets an entry there, never its own place in a single menu. A name says what you do or get in everyday words; the sentence answers "what is this for".
+
+The side bar scrolls without a visible scrollbar and fades where more follows. Settings, collapse and the account stay fixed at the bottom. Collapsed, a thin line separates the groups and the name appears beside the symbol on hover and keyboard focus. The menu above the page never needs more than one line of groups: later groups move into **More**.
+
 ## Wall profiles and page controls
 
 Show one wall profile at a time. Group its content, layout, screensaver and privacy controls at one level. Show the wall itself as the preview, never a schematic drawing. Arrange it in the live editor, where every pointer action also has a keyboard and a button equivalent. Editor changes go to the settings draft only. Keep the active person and exit button in one row with a 12 px gap. Page editor icons and widget order arrows use fixed 44 px square hit areas and circular borders. Let lists span the full row below shopping tools and omit the unused inventory column when there is no stock.

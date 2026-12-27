@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.0-beta.2';
-import {PREMIUM_CSS} from './premium-design.js?v=0.92.0-beta.2';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.0-beta.3';
+import {PREMIUM_CSS} from './premium-design.js?v=0.92.0-beta.3';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -162,7 +162,7 @@ export const NAV_ICON_PATHS=Object.freeze({
 });
 // Own pages (0.77) carry the icon chosen by the person.
 export const customNavIcons=new Map();
-const NAV_ICON_ALIASES=Object.freeze({'mypage-new':'plus',calendar:'week',tasks:'catalog',task:'my-tasks',people:'people-view',settings:'edit-general',admin:'edit-general',home:'dashboard',household:'catalog',kitchen:'meals',bell:'notifications'});
+const NAV_ICON_ALIASES=Object.freeze({'mypage-new':'plus',away:'trips',living:'connected',health:'vitals',calendar:'week',tasks:'catalog',task:'my-tasks',people:'people-view',settings:'edit-general',admin:'edit-general',home:'dashboard',household:'catalog',kitchen:'meals',bell:'notifications'});
 export function navIconPath(key){if(typeof key==='string'&&key.startsWith('mypage:'))key=customNavIcons.get(key)||'star';const name=Object.hasOwn(NAV_ICON_ALIASES,key)?NAV_ICON_ALIASES[key]:key;return Object.hasOwn(NAV_ICON_PATHS,name)?NAV_ICON_PATHS[name]:NAV_ICON_PATHS.fallback}
 export function navIconMarkup(key){return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+navIconPath(key)+'"/></svg>'}
 export function navIconSvg(doc,key){const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');for(const [a,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(a,v);path.setAttribute('d',navIconPath(key));svg.append(path);return svg}

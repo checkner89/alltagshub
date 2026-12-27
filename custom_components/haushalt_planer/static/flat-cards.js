@@ -1,10 +1,10 @@
 // Living together: what the start page, the wall display and the child view need of the shared kitty, bookings,
 // polls and the board. The pages themselves are in kitty-ui.js, booking-ui.js, polls-ui.js and board-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.2';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.2';
-import {displayDate} from './design-system.js?v=0.92.0-beta.2';
-import {formatMoney} from './money.js?v=0.92.0-beta.2';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.2';
+import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.3';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.3';
+import {displayDate} from './design-system.js?v=0.92.0-beta.3';
+import {formatMoney} from './money.js?v=0.92.0-beta.3';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.3';
 
 export const flatOn=(p,id)=>p.data?.preferences?.[id+'_enabled']===true&&!p.demoActive;
 export const own=n=>{n.dataset.noI18n='';return n};
@@ -95,9 +95,9 @@ export function flatWidget(p,t,id,size,s,{metric,empty,button:btn}){
   if(!k.transfers.length&&!me)box.append(el(p,'p',t('Alles ausgeglichen','All settled'),'caption'));return [box,btn(t('Ausgabe eintragen','Add an expense'),()=>openPage(p,'kitty','add'))];
  }
  if(id==='booking'){
-  const all=d.bookings?.places||[];if(!all.length)return [empty(t('Noch nichts zum Belegen','Nothing to book yet')),btn(t('Einrichten','Set up'),()=>openPage(p,'booking','place'))];
+  const all=d.bookings?.places||[];if(!all.length)return [empty(t('Noch nichts zum Reservieren','Nothing to book yet')),btn(t('Einrichten','Set up'),()=>openPage(p,'booking','place'))];
   if(size==='s'){const free=all.filter(x=>!placeNow(p,x).busy).length;return [metric(free+' / '+all.length,t('gerade frei','free right now'))]}
-  cut(all.map(x=>line(p,x.name,placeText(p,t,x))));return [box,btn(t('Belegen','Book'),()=>openPage(p,'booking','add'))];
+  cut(all.map(x=>line(p,x.name,placeText(p,t,x))));return [box,btn(t('Reservieren','Book'),()=>openPage(p,'booking','add'))];
  }
  if(id==='polls'){
   const all=openPolls(p),wait=all.filter(x=>x.can_vote&&!x.mine.length);if(size==='s')return [metric(wait.length,t('warten auf deine Stimme','waiting for your vote'))];
@@ -114,7 +114,7 @@ export function flatWall(p,t,id,{allowed=()=>false,extra=()=>({}),redraw=()=>p.r
  const d=p.data||{};
  if(id==='booking'){
   const rows=(d.bookings?.places||[]).map(x=>{const s=placeNow(p,x),mark=el(p,'span',s.busy?t('belegt','taken'):t('frei','free'),'wall-end flat-state'+(s.busy?' is-busy':''));return [x.name,null,mark,placeText(p,t,x,s)]});
-  const card=sideCard(p,t('Belegt oder frei','Taken or free'),rows,t('Noch nichts zum Belegen','Nothing to book yet'),12);
+  const card=sideCard(p,t('Belegt oder frei','Taken or free'),rows,t('Noch nichts zum Reservieren','Nothing to book yet'),12);
   card.querySelectorAll('.wall-row').forEach((n,i)=>{const copy=n.firstElementChild;own(copy);copy.append(el(p,'small',rows[i][3]))});return card;
  }
  if(id==='polls'){

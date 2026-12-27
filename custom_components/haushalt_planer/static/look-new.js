@@ -1,7 +1,7 @@
-import {weightless} from './quick-rules.js?v=0.92.0-beta.2';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.2';
+import {weightless} from './quick-rules.js?v=0.92.0-beta.3';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.3';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages and the only look people see since 0.92.0-beta.2.
+// It is a layer over the existing pages and the only look people see since 0.92.0-beta.3.
 // EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
 // previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
 export const CLASSIC_FALLBACK=false;
@@ -66,6 +66,8 @@ export const LOOK_CSS=':host([data-look=new]){--look-g:16px;--look-gap:8px;--loo
  [ON_PAGE,'background:var(--surface);border:0;border-radius:16px;box-shadow:none;padding:var(--look-p);margin-block:0 var(--look-gap)'],
  [INNER,'background:none;border:0;border-top:1px solid var(--look-line);border-radius:0;box-shadow:none;padding:14px 0 0;margin-block:14px 0'],
  ['main :is(.experience-today,.look-overview)','background:none;padding:0;margin-block:0'],
+ // What follows the overview of the day keeps the same gap as everything else
+ ['main .experience-today:has(+:not(style,script,[hidden]))','margin-block-end:var(--look-gap)'],
  ['main .pet-leash','border:0;border-radius:16px;box-shadow:none;padding:12px var(--look-p);margin-block:0 var(--look-gap)'],
  // Page head
  ['main .pageintro','background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0 0 14px'],
