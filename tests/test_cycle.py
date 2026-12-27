@@ -40,7 +40,7 @@ class Cycles(Base):
         use=c.usual(self.diary,TODAY); self.assertEqual((use['cycle'],use['period'],use['known'],use['low'],use['high'],use['varies']),(28,5,3,1,2,False))
         first=c.forecast(self.diary,TODAY)[0]
         self.assertEqual(first['start'],(TODAY+timedelta(days=14)).isoformat()); self.assertNotIn('fertile',first)
-        self.assertEqual(c.state(self.diary,TODAY),{'day':15,'phase':'middle','late':0,'start':back(14)})
+        self.assertEqual(c.state(self.diary,TODAY),{'day':15,'phase':'middle','late':0,'start':back(14),'last':back(10)})
 
     def test_fertile_days_only_when_wanted_and_only_when_tracking(self):
         self.bleed(14); self.set(fertile=True); row=c.forecast(self.diary,TODAY)[0]
@@ -117,6 +117,23 @@ class Entries(Base):
         self.assertEqual([self.diary['days'][back(i)]['flow'] for i in (31,30,29,28)],[3,4,3,3])
         for bad in ({'start':back(1),'end':back(2)},{'start':back(60),'end':back(30)}): self.assertRaises(ValueError,c.change,self.diary,'period',bad,PEOPLE,'lena',TODAY)
         c.change(self.diary,'period_remove',{'start':back(31)},PEOPLE,'lena',TODAY); self.assertEqual(self.diary['days'],{back(30):{'note':'x'}})
+
+    def test_the_end_of_a_period_can_be_set_to_any_day(self):
+        end=lambda start,last: c.change(self.diary,'period_end',{'start':back(start),'end':back(last)},PEOPLE,'lena',TODAY)
+        flows=lambda: {k:v['flow'] for k,v in self.diary['days'].items() if 'flow' in v}
+        c.change(self.diary,'period',{'start':back(4),'end':back(0)},PEOPLE,'lena',TODAY); self.diary['days'][back(1)]['note']='x'
+        # Too many days were filled in: the period was over two days ago.
+        end(4,2); self.assertEqual(flows(),{back(4):3,back(3):3,back(2):3,back(1):0,back(0):0}); self.assertEqual(self.diary['days'][back(1)]['note'],'x')
+        self.assertEqual([c.periods(self.diary['days'])[-1][1].isoformat(),c.state(self.diary,TODAY)['phase']!='period'],[back(2),True])
+        # Changed again, later than before: the days in between are filled in.
+        end(4,0); self.assertEqual(set(flows().values()),{3}); state=c.state(self.diary,TODAY); self.assertEqual((state['phase'],state['last'],state['ended']),('period',back(0),True))
+        # Tomorrow nobody asks whether it is still going on.
+        self.assertNotEqual(c.state(self.diary,TODAY+timedelta(days=1))['phase'],'period')
+        # An earlier period ends before the next one starts, and never before its own start.
+        c.change(self.diary,'period',{'start':back(33),'end':back(30)},PEOPLE,'lena',TODAY); end(33,28); self.assertEqual(c.periods(self.diary['days'])[0][1].isoformat(),back(28)); self.assertEqual(self.diary['ended'],back(0))
+        for bad in ((33,34),(33,4),(33,5),(20,18)):
+            with self.subTest(bad): self.assertRaises(ValueError,end,*bad)
+        self.assertRaises(ValueError,c.change,self.diary,'period_end',{'start':back(4),'end':(TODAY+timedelta(days=1)).isoformat()},PEOPLE,'lena',TODAY)
 
     def test_import_fills_gaps_only(self):
         self.diary['days'][back(3)]={'flow':2,'note':'mine'}; days={back(3):{'flow':4,'feel':2},back(2):{'flow':3},(TODAY+timedelta(days=3)).isoformat():{'flow':3},back(1):{}}

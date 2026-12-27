@@ -2,6 +2,33 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.2
+
+Eine Packliste, die weiß, wohin es geht, und ein privates Tagebuch für Blutzucker, Blutdruck und Puls. Beides ist freiwillig und startet ausgeschaltet.
+
+### Neu
+
+- **Reisen & Packlisten:** Sag, wann es losgeht, wer mitkommt und was ihr vorhabt. Alltagshub schlägt vor, was jede Person mitnehmen muss, in der passenden Menge für die Nächte und mit Blick aufs Wetter.
+- **Reisen & Packlisten:** Als Anfang geht auch eine Reise aus dem Kalender, eine To-do-Liste aus Home Assistant, eine frühere Reise oder eine eigene Vorlage.
+- **Reisen & Packlisten:** Alles, was vor der Abfahrt und nach der Rückkehr zu tun ist, mit der Prüfung, welche Fenster, Türen, Schlösser und Lichter zu Hause noch offen oder an sind.
+- **Reisen & Packlisten:** Ein Geschenk versteckst du so, dass nur du es siehst. Kinder haken ihren eigenen Koffer in der Kinderansicht ab.
+- **Gesundheitswerte:** Ein Tagebuch für Blutzucker, Blutdruck und Puls. Der Plan sagt, wann du misst, isst oder Insulin nimmst, erinnert dich und hakt sich beim Messen selbst ab.
+- **Gesundheitswerte:** Ist ein Wert zu niedrig oder zu hoch, siehst du sofort, was zu tun ist, wann du noch einmal misst und wann du ärztliche Hilfe oder den Notruf brauchst. Euer eigener Notfallplan steht ganz oben.
+- **Gesundheitswerte:** Werte kommen auf Wunsch aus Sensoren in Home Assistant, aus dessen Verlauf oder aus einer CSV-Datei. Verlauf, Diagramme und ein Bericht für die Praxis sind dabei.
+- **Gesundheitswerte:** Das Tagebuch sehen nur die Person selbst und wen sie auswählt. Es ist ein Tagebuch, kein Medizinprodukt und keine Überwachung. Lass die Alarme deines Messgeräts eingeschaltet.
+- **Startseite und Wanddisplay:** Widgets für beides und eine Karte für die nächste Reise auf dem Wanddisplay.
+- **Home Assistant:** Reisekalender und Packliste der nächsten Reise als Entitäten, dazu die Aktionen `add_packing_item` und `log_reading`.
+
+### Behoben
+
+- **Zyklus:** Du kannst den letzten Tag deiner Periode eintragen, für heute, gestern oder einen anderen Tag, und ihn später ändern.
+
+### Technisches
+
+- **Sprachen:** Alle neuen Texte gibt es in allen neun Sprachen.
+- **Tests:** Neue Tests für Reisen, Gesundheitswerte und das Lesen von CSV-Dateien sowie für die neuen Seiten in allen neun Sprachen.
+- **Rückweg:** Version 0.91.0 startet mit den Daten dieser Version weiterhin. Die neuen Bereiche fehlen dort einfach.
+
 ## 0.92.0-beta.1
 
 Alltagshub passt jetzt auch zu WGs und Paaren, nicht nur zu Familien. Teilt eure Ausgaben, belegt die Waschmaschine, stimmt ab und haltet Hausregeln an einem Ort fest. Alles ist freiwillig.

@@ -2,6 +2,33 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.2
+
+A packing list that knows where you are going, and a private diary for blood sugar, blood pressure and pulse. Both are optional and start switched off.
+
+### New
+
+- **Trips & packing lists:** Say when you leave, who comes along and what you are up to. Alltagshub suggests what every person has to take, in amounts that match the nights and with the weather in mind.
+- **Trips & packing lists:** Start from a trip in the calendar, a to-do list of Home Assistant, an earlier trip or your own template.
+- **Trips & packing lists:** Everything to do before leaving and after coming home, with a check which windows, doors, locks and lights at home are still open or on.
+- **Trips & packing lists:** Hide a present so that only you see it. Children tick off their own suitcase in the child view.
+- **Health readings:** A diary for blood sugar, blood pressure and pulse. A plan says when to measure, eat or take insulin, reminds you and ticks itself off when you measure.
+- **Health readings:** When a value is too low or too high, you see at once what to do, when to measure again and when to see a doctor or call for help. Your own emergency plan stands at the top.
+- **Health readings:** Values can come from sensors in Home Assistant, from its history or from a CSV file. History, charts and a report for the practice are included.
+- **Health readings:** Only the person and those they choose see the diary. It is a diary, not a medical device and not monitoring. Keep the alarms of your own device on.
+- **Start page and wall display:** Widgets for both, and a card for the next trip on the wall display.
+- **Home Assistant:** Calendar and packing list of the next trip as entities, and the actions `add_packing_item` and `log_reading`.
+
+### Fixed
+
+- **Cycle:** You can record the last day of your period, for today, yesterday or any other day, and change it later.
+
+### Under the hood
+
+- **Languages:** All new texts are available in all nine languages.
+- **Tests:** New tests for trips, health readings and reading CSV files, and for the new pages in all nine languages.
+- **Going back:** Version 0.91.0 still starts with the data of this version. The new areas are simply missing there.
+
 ## 0.92.0-beta.1
 
 Alltagshub now fits shared flats and couples, not just families. Split what you spend, book the washing machine, vote on things and keep house rules in one place. All of it is optional.

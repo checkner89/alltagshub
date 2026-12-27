@@ -1,0 +1,22 @@
+"""Two fictional trips of a family, answered by the real rules. The browser tests draw the same file."""
+from datetime import datetime
+from types import SimpleNamespace
+from unittest.mock import patch
+
+NOW=datetime(2027,6,24,17,30)  # a Thursday
+PEOPLE={'p':'Alex','m':'Kim','k':'Mia'}
+
+def build(de,trips,planner):
+    count=iter(range(1,100000)); fresh=lambda:SimpleNamespace(hex=format(next(count),'x').rjust(12,'0')+'0'*20); tr=(lambda a,b:a) if de else (lambda a,b:b)
+    with patch.object(trips,'uuid4',fresh):
+        data=planner.initial(); planner.configure(data,[{'id':k,'name':v,'days':[0,1,2,3,4,5,6],'absences':[]} for k,v in PEOPLE.items()],[],NOW.date()); data['pets']=[{'id':'luna','name':'Luna','archived':False}]
+        do=lambda action,who='p',**extra: trips.change_trips(data,{'action':action,**extra},NOW,'u-'+who,PEOPLE[who],who,PEOPLE)
+        sea=do('trip_save',title=tr('Ostsee','Baltic Sea'),place='Boltenhagen',start='2027-06-26',end='2027-07-03',kinds=['beach','kids'],transport='car',weather=['warm','rain'],people=['p','m','k'],pets=['luna'],laundry=True,note=tr('Schlüssel liegt im Kasten am Haus, Einzug ab 16 Uhr.','The key is in the box at the house, check-in from 4 pm.'),remind=3)
+        do('trip_item_add',id=sea['id'],words=[tr('Drachen','Kite'),tr('Muschelglas','Jar for shells')],person='k',group='fun'); do('trip_item_add','m',id=sea['id'],words=[tr('Geburtstagsgeschenk für Alex','Birthday present for Alex')],private=True)
+        pick=lambda keys,who=None:[x['id'] for x in sea['items'] if x['key'] in keys and (who is None or x['person']==who)]
+        do('trip_item_toggle',id=sea['id'],items=pick(('booking','car_check','vignette','sunscreen','cash','first_aid','underwear','tops','child_papers')),done=True)
+        do('trip_item_toggle','m',id=sea['id'],items=pick(('swimwear','sun_hat','id_card','health_card','socks'),'m'),done=True)
+        do('trip_template_save',id=sea['id'],name=tr('Strandurlaub','Beach holiday'))
+        do('trip_save',title=tr('Wochenende in Hamburg','Weekend in Hamburg'),place='Hamburg',start='2027-08-13',end='2027-08-15',kinds=['city'],transport='train',people=['p','m'])
+    today=NOW.date()
+    return {'trips':trips.trips_view(data,today,'u-p'),'kim':trips.trips_view(data,today,'u-m'),'child':trips.small_view(data,today,'k',True),'wall':trips.small_view(data,today)}

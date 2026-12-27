@@ -1,13 +1,15 @@
 // Living together: what the start page, the wall display and the child view need of the shared kitty, bookings,
 // polls and the board. The pages themselves are in kitty-ui.js, booking-ui.js, polls-ui.js and board-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.1';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.1';
-import {displayDate} from './design-system.js?v=0.92.0-beta.1';
-import {formatMoney} from './money.js?v=0.92.0-beta.1';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.1';
+import {el,button,sideCard} from './wall-widgets.js?v=0.92.0-beta.2';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.2';
+import {displayDate} from './design-system.js?v=0.92.0-beta.2';
+import {formatMoney} from './money.js?v=0.92.0-beta.2';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.2';
 
 export const flatOn=(p,id)=>p.data?.preferences?.[id+'_enabled']===true&&!p.demoActive;
 export const own=n=>{n.dataset.noI18n='';return n};
+/** Names and entities to choose from stay as they are, our own words around them are translated. */
+export const ownChoices=n=>{for(const x of n.querySelectorAll('option,button'))if(x.localName==='button'||x.value)own(x);return n};
 export const label=(node,text)=>{node.setAttribute('aria-label',text);return node};
 export const money=(p,cents)=>formatMoney(cents/100,uiLanguage(p.hass));
 /** Children and displays get the names as {id:name} and no list of people. */

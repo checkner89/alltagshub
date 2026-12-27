@@ -1500,7 +1500,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0-beta.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0-beta.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1700,7 +1700,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0-beta.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0-beta.2: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2471,7 +2471,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0-beta.1: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0-beta.2: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2736,6 +2736,106 @@ export const FLAT_CSS=String.raw`
 :host main .flat-strip>i.is-mine{background:var(--accent)}
 :host main .flat-strip>b{position:absolute;inset-block:0;width:2px;background:var(--danger)}
 :host main .flat-scale{display:flex;justify-content:space-between;margin-top:4px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+/* Trips: a countdown, the list with big boxes to tick, a face for everybody the thing is for. */
+:host .trip-bar{height:8px;margin:8px 0 6px;border-radius:999px;background:var(--tonal,var(--soft));overflow:hidden}
+:host .trip-bar>i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+:host .trip-check:not(#x#y){flex:1 1 180px;display:flex;align-items:center;gap:12px;min-width:0;min-height:44px;margin:0;padding:0;cursor:pointer;font-size:15px;font-weight:400;text-align:start}
+:host .trip-check>input[type=checkbox]:not(#x#y){flex:none;width:22px;height:22px;min-width:22px;min-height:22px;margin:0;accent-color:var(--accent)}
+:host .trip-name{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+:host .trip-name>small{display:block;color:var(--muted);font-size:13px}
+:host .trip-check.is-done .trip-name{color:var(--muted);text-decoration:line-through}
+:host .trip-check.is-done .trip-name>small{display:inline-block;margin-inline-start:6px;text-decoration:none}
+:host main .trip-hero>.flat-sum:not(#x#y){margin:8px 0 0}
+:host main .trip-people{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+:host main .trip-hero>.trip-tags{display:block;margin-top:8px;color:var(--muted);font-size:14px}
+:host main .trip-hero>small{color:var(--muted)}
+:host main .trip-weather{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+:host main .trip-weather>div{flex:1 0 52px;display:grid;justify-items:center;gap:2px;padding:6px 2px}
+:host main .trip-weather small{color:var(--muted);font-size:13px}
+:host main .trip-weather strong{font-size:18px;font-variant-numeric:tabular-nums}
+:host main .trip-weather span{font-size:18px;line-height:1.2}
+:host main .trip-fine:not(#x#y){margin:0;font-weight:600;color:var(--accent)}
+:host main .trip-phases:not(#x#y){max-width:640px}
+:host main .trip-phases>button:not(#x#y){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+:host main .trip-phases small{min-width:20px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:inherit;font-size:12px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums;box-sizing:border-box}
+:host main .trip-list{grid-template-columns:minmax(0,1fr)}
+:host main .trip-group{break-inside:avoid;min-width:0}
+@media(min-width:1000px){:host main .trip-groups{columns:2;column-gap:40px}}
+@media(max-width:600px){:host main .trip-phases>button:not(#x#y){flex-direction:column;gap:2px;padding:6px 2px;min-height:56px}}
+:host main .trip-group>h3:not(#x#y){margin:0 0 4px;padding-top:20px;font-size:14px;font-weight:600;color:var(--muted)}
+:host main .trip-row{display:flex;align-items:center;gap:4px 8px;min-width:0;min-height:48px;flex-wrap:wrap}
+:host main .trip-row+.trip-row{border-top:1px solid var(--line)}
+:host main .trip-row>:is(details,.row-menu,button):last-child{margin-inline-start:auto}
+:host main .trip-faces{display:flex;flex-wrap:wrap;margin-inline-start:auto}
+:host main .trip-faces>.trip-face:not(#x#y){display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0!important;border:0!important;border-radius:999px;background:none!important;box-shadow:none}
+:host main .trip-face>.person-face{opacity:.55}
+:host main .trip-face[aria-pressed=true]>.person-face{opacity:1;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+:host main .trip-add:not(#x#y){display:flex;align-items:center;gap:8px;margin:12px 0 4px;padding:0;border:0;background:none;box-shadow:none}
+:host main .trip-add>:is(input,.dictate-field):not(#x#y){flex:1 1 0;width:auto;min-width:0;margin:0}
+:host main .trip-add>button:not(#x#y){flex:none;margin:0}
+:host main .trip-choice>button:not(#x#y){display:grid!important;gap:0!important;justify-items:start;border-radius:16px;padding-block:8px}
+:host main .trip-choice small{color:var(--muted);font-size:13px;font-weight:400}
+:host .wall-trip{display:grid;gap:2px;margin-bottom:6px}
+:host .wall-trip>strong{font-size:1.25em;overflow-wrap:anywhere}
+:host .wall-trip>small,:host .trip-more{color:var(--muted)}
+:host main .child-trip,:host main .child-vitals{grid-template-columns:minmax(0,1fr)}
+:host main .child-trip .trip-title{display:block;font-size:18px}
+:host main .child-trip .trip-count:not(#x#y){margin:4px 0 8px;font-size:20px;font-weight:700}
+:host main .child-trip .trip-check{font-size:17px}
+:host main .trip-fold>summary:not(#x#y){min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+:host main .flat-view .care-editor label>small{font-weight:400}
+/* Health readings: the level always has a sign and a word, the colour only helps. */
+:host .vital-level{display:inline-flex;align-items:center;gap:6px;width:fit-content;color:var(--ink);font-size:13px;font-weight:600;line-height:1.3}
+:host .vital-level>i{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:999px;background:var(--accent);color:var(--surface);font-size:11px;font-style:normal;font-weight:800;line-height:1}
+:host .vital-level.is-near>i{background:color-mix(in srgb,var(--ink) 55%,var(--surface))}
+:host .vital-level.is-warn>i{background:color-mix(in srgb,var(--gold,#9a5b00) 62%,var(--ink))}
+:host .vital-level.is-bad>i{background:var(--danger)}
+:host .vital-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px 20px}
+:host .vital-tile{display:grid;align-content:start;gap:2px;min-width:0}
+:host .vital-tile>small{color:var(--muted);font-size:13px}
+:host .vital-tile>strong{font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+:host .vital-tile>.vital-level{margin-top:4px}
+:host main .vital-card{display:grid;gap:12px}
+:host main .vital-card .care-row{padding:4px 0}
+:host main .vital-quick:not(#x#y){display:grid;gap:12px;margin:0;padding:0;border:0;background:none;box-shadow:none}
+:host main .vital-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:12px;align-items:end;width:100%;max-width:640px}
+:host main .vital-fields>label:not(#x#y){display:grid;gap:6px;margin:0;min-width:0}
+:host main .vital-input{position:relative;display:block}
+:host main .vital-input>input:not(#x#y){width:100%;box-sizing:border-box;margin:0;padding-inline-end:64px;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+:host main .vital-input>input::placeholder{font-weight:400;opacity:.6}
+:host main .vital-input>small{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-weight:400;pointer-events:none}
+:host main .vital-hint.is-bad:not(#x#y#z#q#w#e){background:var(--danger-soft)!important;border-color:var(--danger)}
+:host main .vital-hint>h2:not(#x#y){font-size:20px;line-height:1.25}
+:host main .vital-hint>.vital-was:not(#x#y){margin:4px 0 0;color:var(--ink);font-variant-numeric:tabular-nums}
+:host main .vital-hint ol{margin:12px 0 0;padding-inline-start:22px;display:grid;gap:8px;font-size:16px;line-height:1.45}
+:host main .vital-own{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+:host main .vital-own>p:not(#x#y#z){color:var(--ink);margin:4px 0 0;white-space:pre-line;font-size:16px}
+:host main .vital-urgent:not(#x#y#z){color:var(--ink);margin:12px 0 0;font-weight:600;line-height:1.45}
+:host main .vital-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+:host main .vital-actions>button:not(#x#y){margin:0}
+:host main .care-section>.vital-quick:not(#x#y){margin-top:12px}
+:host main .vital-quick,:host main .vitals-view .care-editor{grid-template-columns:minmax(0,1fr)}
+:host main .vital-call:not(#x#y){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:var(--radius-control,12px);background:var(--surface);color:var(--ink);font-weight:600;text-decoration:none;box-sizing:border-box}
+:host main .vital-call.is-sos:not(#x#y){border-color:var(--danger);background:var(--danger);color:var(--surface)}
+:host main .vital-advice:not(#x#y){margin:12px 0 0;font-weight:600}
+:host main .vital-alert:not(#x#y){display:grid;gap:2px;width:100%;margin:0;padding:12px 14px;border:1px solid var(--danger)!important;border-radius:14px;background:var(--danger-soft)!important;color:var(--ink)!important;text-align:start;white-space:normal}
+:host main .vital-band{fill:var(--accent);opacity:.12}
+:host main .vital-limit{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4}
+:host main .vital-range{fill:var(--accent)}
+:host main .vital-range.is-off{opacity:.35}
+:host main .vital-mean{fill:var(--surface)}
+:host main .vital-days:not(#x#y){max-width:460px}
+:host main .vital-history>.caption:not(#x#y){margin:8px 0 0}
+:host main .vital-steps{display:grid;gap:12px}
+:host main .vital-plan-step:not(#x#y){margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:16px}
+:host main .vital-plan-step .care-more{display:grid;gap:12px}
+:host main .vital-times{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+:host main .vital-times>span{display:inline-flex;align-items:center;gap:2px}
+:host main .vital-times input:not(#x#y){width:136px;margin:0}
+:host main .vital-tell{margin:8px 0 12px;padding:14px;border:2px solid var(--danger);border-radius:16px;background:var(--danger-soft)}
+:host main .vital-tell>strong{font-size:20px;line-height:1.25}
+:host main .vital-tell>p:not(#x#y){margin:6px 0 0;font-size:17px}
+:host main .child-vitals .vital-tiles{margin:8px 0 12px}
 /* Polls: every option is one button with its share of the votes behind it. */
 :host .poll-card{min-width:0}
 :host main .child-flat{--accent-soft:color-mix(in srgb,var(--accent) 12%,transparent)}
@@ -3123,7 +3223,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0-beta.1 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0-beta.2 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

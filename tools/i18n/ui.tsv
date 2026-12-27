@@ -8091,3 +8091,475 @@ An administrator opens Moving in & out and taps Record a move out. There you han
 Who is voting?	Qui vote ?	Wie stemt er?
 Secret: please vote on your own device.	Vote secret : vote sur ton propre appareil.	Geheim: stem op je eigen apparaat.
 Secret polls only work on your own device.	Les votes secrets se font uniquement sur ton propre appareil.	Geheime stemmingen gaan alleen op je eigen apparaat.
+Suggestions from Alltagshub	Suggestions d’Alltagshub	Suggesties van Alltagshub
+What does the list start with?	Avec quoi la liste commence-t-elle ?	Waarmee begint de lijst?
+Edit trip	Modifier le voyage	Reis bewerken
+Plan a trip	Planifier un voyage	Reis plannen
+From a calendar	Depuis un calendrier	Uit een agenda
+From a to-do list	Depuis une liste de tâches	Uit een takenlijst
+entries of your to-do list go on the packing list, too.	éléments de ta liste de tâches vont aussi sur la liste de bagages.	punten van je takenlijst komen ook op de paklijst.
+What is the trip called?	Comment s’appelle le voyage ?	Hoe heet de reis?
+For example: Seaside	Par exemple : bord de mer	Bijvoorbeeld: zee
+Leaving	Départ	Vertrek
+Coming home	Retour	Terugreis
+What are you up to?	Quel est le programme ?	Wat gaan jullie doen?
+Who comes along?	Qui vient ?	Wie gaat er mee?
+What will the weather be like?	Quel temps fera-t-il ?	Wat voor weer wordt het?
+Weather at the destination from Home Assistant	Météo à destination depuis Home Assistant	Weer op de bestemming uit Home Assistant
+Most weather sources show the weather at home. For the destination, add one of its own with that place in Home Assistant.	La plupart des sources météo affichent le temps à la maison. Pour la destination, ajoute dans Home Assistant une source avec ce lieu.	De meeste weerbronnen tonen het weer thuis. Voeg voor de bestemming in Home Assistant een eigen bron met die plaats toe.
+How do you travel?	Comment voyagez-vous ?	Hoe reizen jullie?
+Remind about open things	Rappeler ce qui reste à faire	Herinneren aan open punten
+The evening before	La veille au soir	De avond ervoor
+We go abroad	Nous allons à l’étranger	We gaan naar het buitenland
+We can do laundry there	On peut laver le linge sur place	We kunnen daar wassen
+Then clothes for five days are enough.	Des vêtements pour cinq jours suffisent alors.	Dan is kleding voor vijf dagen genoeg.
+Suggest things that fit	Proposer ce qui convient	Passende dingen voorstellen
+Please enter the date you leave.	Indique la date de départ.	Vul de vertrekdatum in.
+You come home before you leave.	Le retour est avant le départ.	De terugreis ligt vóór het vertrek.
+These are events of the next seven months that last longer than a day.	Ce sont les événements des sept prochains mois qui durent plus d’un jour.	Dit zijn afspraken van de komende zeven maanden die langer dan een dag duren.
+Reading the calendars …	Lecture des calendriers …	Agenda’s worden gelezen …
+No event of several days found.	Aucun événement de plusieurs jours trouvé.	Geen meerdaagse afspraak gevonden.
+Use	Utiliser	Gebruiken
+The list could not be read.	La liste n’a pas pu être lue.	De lijst kon niet worden gelezen.
+There is no to-do list in Home Assistant	Il n’y a pas de liste de tâches dans Home Assistant	Er is geen takenlijst in Home Assistant
+List in Home Assistant	Liste dans Home Assistant	Lijst in Home Assistant
+Nothing is open on this list.	Rien à faire sur cette liste.	Er staat niets open op deze lijst.
+Added.	Ajouté.	Toegevoegd.
+Weather at the destination	Météo à destination	Weer op de bestemming
+The forecast does not reach your trip yet.	Les prévisions ne vont pas encore jusqu’à votre voyage.	De verwachting reikt nog niet tot jullie reis.
+According to the forecast: 	D’après les prévisions : 	Volgens de verwachting: 
+Adjust the list	Adapter la liste	Lijst aanpassen
+Packing list adjusted.	Liste de bagages adaptée.	Paklijst aangepast.
+Is everything at home closed and off?	Tout est fermé et éteint à la maison ?	Is thuis alles dicht en uit?
+Windows, doors or gates open	Fenêtres, portes ou portails ouverts	Ramen, deuren of poorten open
+Locks not locked	Serrures non verrouillées	Sloten niet op slot
+Lights on	Lumières allumées	Lampen aan
+Turn all off	Tout éteindre	Alles uitschakelen
+Turn off all lights that are on?	Éteindre toutes les lumières allumées ?	Alle lampen die aan zijn uitschakelen?
+Lights are off.	Les lumières sont éteintes.	De lampen zijn uit.
+Devices still playing	Appareils encore en lecture	Apparaten die nog spelen
+Everything is closed and off. You can go.	Tout est fermé et éteint. Vous pouvez partir.	Alles is dicht en uit. Jullie kunnen gaan.
+This counts what Home Assistant knows. Please check the cooker and the taps yourself.	Seul ce que Home Assistant connaît est compté. Vérifie toi-même la cuisinière et les robinets.	Geteld wordt wat Home Assistant kent. Controleer het fornuis en de kranen zelf.
+Add an entry	Ajouter un élément	Punt toevoegen
+Several things: one per line.	Plusieurs choses : une par ligne.	Meerdere dingen: één per regel.
+Where does it belong?	Où le ranger ?	Waar hoort het bij?
+Only visible to me	Visible seulement par moi	Alleen voor mij zichtbaar
+For example a present. Administrators do not see it here either.	Un cadeau, par exemple. Les administrateurs ne le voient pas ici non plus.	Bijvoorbeeld een cadeau. Ook beheerders zien het hier niet.
+To the shopping list	Vers la liste de courses	Naar de boodschappenlijst
+Remove for everyone	Retirer pour tous	Voor iedereen verwijderen
+There is nothing in your medicine plan that is still missing.	Il ne manque rien de ton plan de médicaments.	Er ontbreekt niets uit je medicijnplan.
+Put these medicines on your packing list? Only you see them there.	Mettre ces médicaments sur ta liste ? Toi seul les y verras.	Deze medicijnen op je paklijst zetten? Alleen jij ziet ze daar.
+Length of the trip in days: 	Durée du voyage en jours : 	Duur van de reis in dagen: 
+Take enough and a little extra.	Prends-en assez, avec un peu de réserve.	Neem genoeg mee en iets extra.
+Mark as away for this time? Tasks are then shared out differently and meals are planned without you.	Marquer comme absents pour cette période ? Les tâches sont alors réparties autrement et les repas prévus sans vous.	Voor deze tijd als afwezig markeren? Taken worden dan anders verdeeld en maaltijden zonder jullie gepland.
+Entered. Have a good trip!	Enregistré. Bon voyage !	Ingevoerd. Goede reis!
+nights	nuits	nachten
+Add my medicines	Ajouter mes médicaments	Mijn medicijnen toevoegen
+Mark as away	Marquer comme absent	Als afwezig markeren
+Save as a template	Enregistrer comme modèle	Opslaan als sjabloon
+Print the list	Imprimer la liste	Lijst afdrukken
+Delete trip	Supprimer le voyage	Reis verwijderen
+Delete this trip with its packing list?	Supprimer ce voyage et sa liste de bagages ?	Deze reis met de paklijst verwijderen?
+Only open	Seulement à faire	Alleen open
+What else has to come along?	Que faut-il encore emporter ?	Wat moet er nog mee?
+What do you have to think of?	À quoi faut-il penser ?	Waar moet je aan denken?
+Nothing here yet.	Rien ici pour l’instant.	Hier staat nog niets.
+Add with details	Ajouter avec détails	Toevoegen met details
+The list without ticks, for example "Scout camp" or "Weekend at Grandma’s". Private entries are left out. If the name exists already, the template is replaced.	La liste sans coches, par exemple « Camp scout » ou « Week-end chez mamie ». Les éléments privés ne sont pas repris. Si le nom existe déjà, le modèle est remplacé.	De lijst zonder vinkjes, bijvoorbeeld „Kamp” of „Weekend bij oma”. Privépunten gaan niet mee. Bestaat de naam al, dan wordt het sjabloon vervangen.
+Template saved.	Modèle enregistré.	Sjabloon opgeslagen.
+Which trip?	Quel voyage ?	Welke reis?
+Earlier trips and templates	Anciens voyages et modèles	Eerdere reizen en sjablonen
+Use again	Réutiliser	Opnieuw gebruiken
+Delete template	Supprimer le modèle	Sjabloon verwijderen
+Delete this template?	Supprimer ce modèle ?	Dit sjabloon verwijderen?
+Trips & packing lists	Voyages et bagages	Reizen & paklijsten
+Trips	Voyages	Reizen
+Trips and packing lists	Voyages et listes de bagages	Reizen en paklijsten
++ Trip	+ Voyage	+ Reis
+Where do you go next?	Où allez-vous ensuite ?	Waar gaan jullie nu heen?
+Say when you leave and what you are up to. Alltagshub suggests what every person has to take and reminds you of everything to do beforehand.	Indique quand vous partez et ce que vous prévoyez. Alltagshub propose ce que chacun doit emporter et vous rappelle tout ce qu’il faut faire avant.	Zeg wanneer jullie gaan en wat jullie gaan doen. Alltagshub stelt voor wat iedereen mee moet nemen en herinnert jullie aan alles wat vooraf moet gebeuren.
+You leave tomorrow	Vous partez demain	Jullie vertrekken morgen
+You leave today	Vous partez aujourd’hui	Jullie vertrekken vandaag
+Over	Terminé	Voorbij
+No trip planned	Aucun voyage prévu	Geen reis gepland
+day on the way	jour de voyage	dag onderweg
+days until the trip	jours avant le voyage	dagen tot de reis
+All packed. Have a good trip!	Tout est prêt. Bon voyage !	Alles ingepakt. Goede reis!
+Next trip	Prochain voyage	Volgende reis
+Your suitcase	Ta valise	Jouw koffer
+more sleeps	dodos	nachtjes slapen
+One more sleep, then off you go!	Encore un dodo et c’est parti !	Nog één nachtje slapen en dan gaan jullie!
+More from your suitcase	Le reste de ta valise	Meer uit jouw koffer
+For everybody together	Pour tout le monde	Voor iedereen samen
+Everything is in. Well done!	Tout y est. Bravo !	Alles zit erin. Goed gedaan!
+Beach & sea	Plage et mer	Strand & zee
+Hiking & nature	Randonnée et nature	Wandelen & natuur
+Skiing & snow	Ski et neige	Skiën & sneeuw
+Camping	Camping	Kamperen
+Visiting friends or family	Visite chez des amis ou la famille	Bij vrienden of familie
+With children	Avec enfants	Met kinderen
+With a baby	Avec bébé	Met baby
+Not decided	Pas encore décidé	Nog niet beslist
+Train	Train	Trein
+Plane	Avion	Vliegtuig
+Bicycle	Vélo	Fiets
+Warm	Chaud	Warm
+Cold	Froid	Koud
+Rain possible	Pluie possible	Regen mogelijk
+Papers & money	Papiers et argent	Papieren & geld
+Tech	Technique	Techniek
+Gear	Équipement	Uitrusting
+On the way	En route	Onderweg
+Do beforehand	À faire avant	Vooraf regelen
+Just before leaving	Juste avant de partir	Vlak voor vertrek
+After coming home	Après le retour	Na thuiskomst
+ID card	Carte d’identité	Identiteitskaart
+Health insurance card	Carte d’assurance maladie	Zorgpas
+Passport	Passeport	Paspoort
+Tickets	Billets	Tickets
+Booking confirmation	Confirmation de réservation	Boekingsbevestiging
+Cash and cards	Espèces et cartes	Contant geld en pasjes
+Driving licence and car papers	Permis et papiers du véhicule	Rijbewijs en autopapieren
+Pet passport	Passeport de l’animal	Dierenpaspoort
+ID for the children	Papiers d’identité des enfants	Identiteitsbewijs voor de kinderen
+Underwear	Sous-vêtements	Ondergoed
+Socks	Chaussettes	Sokken
+T-shirts and tops	T-shirts et hauts	T-shirts en truien
+Trousers	Pantalons	Broeken
+Sweater	Pull	Trui
+Pyjamas	Pyjama	Pyjama
+Second pair of shoes	Deuxième paire de chaussures	Tweede paar schoenen
+Shorts	Shorts	Korte broeken
+Sun hat or cap	Chapeau de soleil ou casquette	Zonnehoed of pet
+Sunglasses	Lunettes de soleil	Zonnebril
+Swimwear	Maillots de bain	Zwemkleding
+Rain jacket	Veste de pluie	Regenjas
+Warm jacket	Veste chaude	Warme jas
+Hat, scarf and gloves	Bonnet, écharpe et gants	Muts, sjaal en handschoenen
+Thermal underwear	Sous-vêtements thermiques	Thermo-ondergoed
+Hiking shoes	Chaussures de randonnée	Wandelschoenen
+Clothes for meetings	Tenue pour les rendez-vous	Kleding voor afspraken
+Toothbrush and toothpaste	Brosse à dents et dentifrice	Tandenborstel en tandpasta
+Wash bag	Trousse de toilette	Toilettas
+Towel	Serviette	Handdoek
+Sunscreen	Crème solaire	Zonnebrandcrème
+Insect repellent	Anti-moustiques	Muggenspray
+Travel detergent	Lessive de voyage	Reiswasmiddel
+Bag for liquids in hand luggage	Sachet pour les liquides en cabine	Zakje voor vloeistoffen in de handbagage
+Own medicines	Médicaments personnels	Eigen medicijnen
+Small first aid kit	Petite trousse de secours	Kleine reisapotheek
+Glasses or contact lenses	Lunettes ou lentilles	Bril of lenzen
+Phone and charger	Téléphone et chargeur	Telefoon en oplader
+Power bank	Batterie externe	Powerbank
+Headphones	Casque ou écouteurs	Koptelefoon
+Socket adapter	Adaptateur de prise	Reisstekker
+Laptop and charger	Ordinateur portable et chargeur	Laptop en oplader
+Car charger	Chargeur de voiture	Autolader
+Cuddly toy	Doudou	Knuffel
+Games for the journey	Jeux pour le trajet	Spelletjes voor onderweg
+Spare clothes within reach	Vêtements de rechange à portée de main	Reservekleding binnen handbereik
+Child seat	Siège enfant	Kinderzitje
+Nappies	Couches	Luiers
+Wet wipes	Lingettes	Vochtige doekjes
+Baby food and bottles	Repas et biberons	Babyvoeding en flesjes
+Pushchair or carrier	Poussette ou porte-bébé	Kinderwagen of draagzak
+Travel cot	Lit de voyage	Reisbedje
+Baby monitor	Babyphone	Babyfoon
+Sand toys	Jouets de plage	Zandspeelgoed
+Bowl	Gamelle	Voerbak
+Lead and harness	Laisse et harnais	Riem en tuig
+Blanket or pet bed	Couverture ou panier	Deken of mand
+Waste bags	Sacs à déjections	Poepzakjes
+Card game	Jeu de cartes	Kaartspel
+Beach umbrella	Parasol	Parasol
+Beach bag	Sac de plage	Strandtas
+Day pack	Petit sac à dos	Dagrugzak
+Hiking map	Carte de randonnée	Wandelkaart
+Bike lock	Antivol	Fietsslot
+Repair kit and pump	Kit de réparation et pompe	Reparatieset en pomp
+Helmet	Casque	Helm
+Ski or snowboard gear	Équipement de ski ou de snowboard	Ski- of snowboardspullen
+Ski goggles	Masque de ski	Skibril
+Ski pass	Forfait de ski	Skipas
+Tent and pegs	Tente et piquets	Tent en haringen
+Sleeping bag	Sac de couchage	Slaapzak
+Sleeping mat	Matelas de camping	Slaapmat
+Camping stove and gas	Réchaud et gaz	Kampeerkooktoestel en gas
+Camping dishes	Vaisselle de camping	Kampeerservies
+Head torch	Lampe frontale	Hoofdlamp
+Bags for laundry	Sacs pour le linge sale	Zakken voor vuile was
+Gift for the hosts	Cadeau pour les hôtes	Cadeautje voor de gastheren
+Water bottle	Gourde	Drinkfles
+Food for the journey	Provisions pour la route	Eten voor onderweg
+Check that IDs are still valid	Vérifier la validité des papiers	Controleren of papieren nog geldig zijn
+Check tolls and vignette	Vérifier péages et vignette	Tol en vignet regelen
+Check tyre pressure, oil and screen wash	Vérifier pneus, huile et lave-glace	Bandenspanning, olie en ruitensproeier controleren
+Check in online	S’enregistrer en ligne	Online inchecken
+Check phone tariff abroad	Vérifier le forfait à l’étranger	Belkosten in het buitenland nakijken
+Save maps offline	Enregistrer les cartes hors ligne	Kaarten offline opslaan
+Arrange watering the plants	Organiser l’arrosage des plantes	Water geven aan planten regelen
+Arrange post and newspaper	Organiser courrier et journal	Post en krant regelen
+Tell the neighbours	Prévenir les voisins	De buren inlichten
+Empty the fridge	Vider le frigo	Koelkast leegmaken
+Charge devices	Charger les appareils	Apparaten opladen
+Arrange pet care	Organiser la garde de l’animal	Oppas voor het huisdier regelen
+Close windows and doors	Fermer fenêtres et portes	Ramen en deuren sluiten
+Lights off	Éteindre les lumières	Lampen uit
+Stove and iron off	Éteindre cuisinière et fer	Fornuis en strijkijzer uit
+Turn off the water	Couper l’eau	Water afsluiten
+Unplug devices	Débrancher les appareils	Stekkers eruit
+Turn down the heating	Baisser le chauffage	Verwarming lager zetten
+Take out the rubbish	Sortir les poubelles	Afval buitenzetten
+Lock the front door	Verrouiller la porte d’entrée	Voordeur op slot doen
+Take the keys	Prendre les clés	Sleutels meenemen
+Unpack	Défaire les valises	Uitpakken
+Do the laundry	Laver le linge	Was doen
+Refill the fridge	Remplir le frigo	Koelkast vullen
+Collect the post	Récupérer le courrier	Post ophalen
+Water the plants	Arroser les plantes	Planten water geven
+Turn the heating up again	Remonter le chauffage	Verwarming weer hoger zetten
+Bring to "Trips & packing lists"	Reprendre dans « Voyages et bagages »	Overnemen naar „Reizen & paklijsten”
+Brought over. The list here stays until you remove it.	Repris. La liste reste ici jusqu’à ce que tu la supprimes.	Overgenomen. De lijst hier blijft staan tot je haar verwijdert.
+Alltagshub is a diary, not a medical device and not monitoring. It does not replace medical advice and does not work out a dose. Notifications may be late or missing, so keep the alarms of your own device on.	Alltagshub est un journal, pas un dispositif médical ni une surveillance. Il ne remplace pas un avis médical et ne calcule aucune dose. Les notifications peuvent arriver en retard ou manquer : laisse actives les alarmes de ton appareil.	Alltagshub is een dagboek, geen medisch hulpmiddel en geen bewaking. Het vervangt geen medisch advies en berekent geen dosis. Meldingen kunnen te laat komen of uitblijven, dus laat de alarmen van je eigen apparaat aan.
+Edit value	Modifier la valeur	Waarde bewerken
+Enter a value	Saisir une valeur	Waarde invoeren
++ Value	+ Valeur	+ Waarde
+When was that?	C’était quand ?	Wanneer was dat?
+With time and note	Avec heure et note	Met tijd en notitie
+For example: headache	Par exemple : mal de tête	Bijvoorbeeld: hoofdpijn
+Latest values	Dernières valeurs	Laatste waarden
+Nothing is planned for today.	Rien de prévu aujourd’hui.	Vandaag staat er niets in het plan.
+When do you have to measure, eat or take insulin? Enter it once and Alltagshub reminds you.	Quand dois-tu mesurer, manger ou prendre de l’insuline ? Indique-le une fois et Alltagshub te le rappelle.	Wanneer moet je meten, eten of insuline nemen? Vul het één keer in, dan herinnert Alltagshub je eraan.
+Set up a plan	Créer un plan	Plan maken
+Latest entries	Dernières saisies	Laatste invoer
+Whole history	Tout l’historique	Hele verloop
+The last 7 days	Les 7 derniers jours	De laatste 7 dagen
+Average blood sugar	Glycémie moyenne	Gemiddelde bloedsuiker
+In range	Dans la cible	Binnen bereik
+of the values	des valeurs	van de waarden
+too low	trop bas	te laag
+too high	trop hautes	te hoog
+Average blood pressure	Tension moyenne	Gemiddelde bloeddruk
+measurements	mesures	metingen
+Average pulse	Pouls moyen	Gemiddelde hartslag
+The average is above the limit for measurements at home. Please talk to your doctor about it. You find the report for that under "History".	La moyenne dépasse la limite pour les mesures à la maison. Parles-en à ton médecin. Tu trouves le rapport sous « Historique ».	Het gemiddelde ligt boven de grens voor metingen thuis. Bespreek dit met je arts. Het rapport daarvoor vind je onder „Verloop”.
+Delete this value?	Supprimer cette valeur ?	Deze waarde verwijderen?
+After two values you see the history here.	Dès deux valeurs, l’historique s’affiche ici.	Vanaf twee waarden zie je hier het verloop.
+Each bar is one day from the lowest to the highest value, the dot is the average.	Chaque barre est un jour, de la valeur la plus basse à la plus haute, le point est la moyenne.	Elke balk is één dag van de laagste tot de hoogste waarde, de stip is het gemiddelde.
+The shaded area is the target range.	La zone colorée est la cible.	Het gekleurde vlak is het streefbereik.
+mornings	matin	’s ochtends
+evenings	soir	’s avonds
+Each bar is the average of one day.	Chaque barre est la moyenne d’un jour.	Elke balk is het gemiddelde van één dag.
+Each bar reaches from the lower to the upper value.	Chaque barre va de la valeur basse à la valeur haute.	Elke balk loopt van de onderste tot de bovenste waarde.
+Limits (dashed lines): 	Limites (lignes pointillées) : 	Grenzen (stippellijnen): 
+Nobody entered anything in this period.	Personne n’a rien saisi sur cette période.	In deze periode heeft niemand iets ingevoerd.
+Hide sensor values	Masquer les valeurs du capteur	Sensorwaarden verbergen
+sensor values, show them	valeurs du capteur, les afficher	sensorwaarden tonen
+For the practice	Pour le cabinet médical	Voor de praktijk
+The report contains the average, the distribution and the values of the chosen period. It only leaves Alltagshub when you print it or pass it on.	Le rapport contient la moyenne, la répartition et les valeurs de la période choisie. Il ne quitte Alltagshub que si tu l’imprimes ou le transmets.	Het rapport bevat het gemiddelde, de verdeling en de waarden van de gekozen periode. Het verlaat Alltagshub pas als je het afdrukt of doorgeeft.
+Print report	Imprimer le rapport	Rapport afdrukken
+readings	valeurs	waarden
+Health readings	Valeurs de santé	Gezondheidswaarden
+Blood sugar	Glycémie	Bloedsuiker
+Lowest and highest value: 	Valeur la plus basse et la plus haute : 	Laagste en hoogste waarde: 
+Target range	Cible	Streefbereik
+Pulse	Pouls	Hartslag
+Blood pressure	Tension	Bloeddruk
+Mornings (before noon)	Matin (avant midi)	’s Ochtends (voor 12 uur)
+Evenings (from 5 pm)	Soir (à partir de 17 h)	’s Avonds (vanaf 17 uur)
+Values	Valeurs	Waarden
+values from sensors are part of the average and not listed one by one.	valeurs de capteurs font partie de la moyenne et ne sont pas listées une à une.	waarden van sensoren zitten in het gemiddelde en staan hier niet apart.
+Measured at home and noted with Alltagshub.	Mesuré à la maison et noté avec Alltagshub.	Thuis gemeten en genoteerd met Alltagshub.
+What exactly?	Quoi exactement ?	Wat precies?
+As in the plan of the practice	Comme dans le plan du cabinet	Zoals in het plan van de praktijk
+Sitting, after five minutes of rest	Assis, après cinq minutes de repos	Zittend, na vijf minuten rust
+Days and reminder	Jours et rappel	Dagen en herinnering
+Until (optional)	Jusqu’au (facultatif)	Tot (optioneel)
+Remind once more	Rappeler encore une fois	Nog een keer herinneren
+Tell the others if it stays open	Prévenir les autres si ce n’est pas fait	Anderen inlichten als het open blijft
++ 7-day measuring week	+ Semaine de mesure de 7 jours	+ Meetweek van 7 dagen
++ Blood sugar before meals	+ Glycémie avant les repas	+ Bloedsuiker voor de maaltijd
++ Insulin	+ Insuline	+ Insuline
+Insulin	Insuline	Insuline
++ Own entry	+ Élément perso	+ Eigen punt
+What has to be done when? A measurement ticks off the matching entry by itself. Write down amounts and doses exactly as in the plan of your practice.	Que faut-il faire et quand ? Une mesure coche d’elle-même l’élément correspondant. Note les quantités et les doses exactement comme dans le plan de ton cabinet.	Wat moet wanneer gebeuren? Een meting vinkt het passende punt vanzelf af. Schrijf hoeveelheden en doses precies op zoals in het plan van je praktijk.
+Does your device have an integration in Home Assistant, for example LibreLinkUp, Dexcom, Nightscout or Withings? Then new values go into the diary by themselves.	Ton appareil a-t-il une intégration dans Home Assistant, par exemple LibreLinkUp, Dexcom, Nightscout ou Withings ? Les nouvelles valeurs arrivent alors toutes seules dans le journal.	Heeft je apparaat een integratie in Home Assistant, bijvoorbeeld LibreLinkUp, Dexcom, Nightscout of Withings? Dan komen nieuwe waarden vanzelf in het dagboek.
+Blood pressure, upper	Tension, haute	Bloeddruk, boven
+Blood pressure, lower	Tension, basse	Bloeddruk, onder
+Blood sugar too low below	Glycémie trop basse sous	Bloedsuiker te laag onder
+Blood sugar too high above	Glycémie trop haute au-dessus de	Bloedsuiker te hoog boven
+Upper blood pressure, high from	Tension haute, élevée à partir de	Bovendruk, hoog vanaf
+Lower blood pressure, high from	Tension basse, élevée à partir de	Onderdruk, hoog vanaf
+Upper blood pressure, low below	Tension haute, trop basse sous	Bovendruk, laag onder
+Lower blood pressure, low below	Tension basse, trop basse sous	Onderdruk, laag onder
+Pulse low below	Pouls lent sous	Hartslag laag onder
+Pulse high above	Pouls rapide au-dessus de	Hartslag hoog boven
+Not at all	Pas du tout	Helemaal niet
+Only for dangerous values	Seulement pour les valeurs dangereuses	Alleen bij gevaarlijke waarden
+For every value out of range	Pour chaque valeur hors cible	Bij elke waarde buiten bereik
+Delete this diary with all values? This cannot be undone.	Supprimer ce journal avec toutes ses valeurs ? C’est définitif.	Dit dagboek met alle waarden verwijderen? Dit kan niet ongedaan worden gemaakt.
+Set up the diary	Configurer le journal	Dagboek instellen
+Start a diary	Commencer un journal	Dagboek beginnen
+What do you want to record?	Que veux-tu noter ?	Wat wil je bijhouden?
+Blood pressure and pulse	Tension et pouls	Bloeddruk en hartslag
+Who may read along?	Qui peut lire aussi ?	Wie mag meelezen?
+Only these people see the diary, nobody else. Not even administrators.	Seules ces personnes voient le journal, personne d’autre. Pas même les administrateurs.	Alleen deze mensen zien het dagboek, verder niemand. Ook beheerders niet.
+Plan for today and reminders	Plan du jour et rappels	Dagplan en herinneringen
+When a value is off	Quand une valeur sort de la cible	Als een waarde afwijkt
+Notify me	Me prévenir	Mij melden
+Notify the person	Prévenir la personne	De persoon melden
+Notify those who read along	Prévenir ceux qui lisent aussi	De meelezers melden
+No phone is set for this person yet. You can do that under Settings, Members, Reminders.	Aucun téléphone n’est encore défini pour cette personne. Tu peux le faire sous Réglages, Membres, Rappels.	Voor deze persoon is nog geen telefoon ingesteld. Dat kan bij Instellingen, Leden, Herinneringen.
+Show the value in the notification	Afficher la valeur dans la notification	De waarde in de melding tonen
+Without this it only says that something has to be done. The lock screen then gives nothing away.	Sans cela, il est juste indiqué qu’il y a quelque chose à faire. L’écran verrouillé ne révèle alors rien.	Zonder dit staat er alleen dat er iets moet gebeuren. Het vergrendelscherm verraadt dan niets.
+Turn on a light or switch for dangerous values	Allumer une lumière ou un interrupteur en cas de valeur dangereuse	Lamp of schakelaar aanzetten bij gevaarlijke waarden
+Send an event for own automations	Envoyer un événement pour tes automatisations	Gebeurtenis sturen voor eigen automatiseringen
+Home Assistant then gets the name, the kind and the level, but never the value. The event may appear in its history and administrators can see it.	Home Assistant reçoit alors le nom, le type et le niveau, mais jamais la valeur. L’événement peut apparaître dans son historique et les administrateurs peuvent le voir.	Home Assistant krijgt dan de naam, het soort en het niveau, maar nooit de waarde. De gebeurtenis kan in de geschiedenis staan en beheerders kunnen haar zien.
+Your emergency plan	Votre plan d’urgence	Jullie noodplan
+Write down what you agreed with your practice. When a value is off, it stands at the very top.	Note ici ce qui est convenu avec ton cabinet. Quand une valeur est anormale, c’est affiché tout en haut.	Schrijf op wat je met de praktijk hebt afgesproken. Bij een afwijkende waarde staat het helemaal bovenaan.
+When sugar is low	En cas d’hypoglycémie	Bij een te lage suiker
+When sugar is high	En cas d’hyperglycémie	Bij een te hoge suiker
+When blood pressure is high	En cas de tension élevée	Bij hoge bloeddruk
+Phone number for questions	Téléphone pour les questions	Telefoonnummer voor vragen
+Values from Home Assistant	Valeurs de Home Assistant	Waarden uit Home Assistant
+Limits	Limites	Grenzen
+Usual for adults are 70 to 180 mg/dl and below 135/85 mmHg at home. Other limits apply to children, in pregnancy and with some illnesses: please ask your practice and enter them here.	Chez l’adulte, on vise en général 70 à 180 mg/dl et moins de 135/85 mmHg à la maison. D’autres limites valent pour les enfants, pendant la grossesse et avec certaines maladies : demande à ton cabinet et indique-les ici.	Gebruikelijk voor volwassenen is 70 tot 180 mg/dl en thuis onder 135/85 mmHg. Voor kinderen, tijdens een zwangerschap en bij sommige ziekten gelden andere grenzen: vraag ze na bij je praktijk en vul ze hier in.
+Own limits	Limites personnelles	Eigen grenzen
+Very low and very high values always speak up, they cannot be moved.	Les valeurs très basses et très hautes préviennent toujours, elles ne peuvent pas être déplacées.	Zeer lage en zeer hoge waarden melden zich altijd, die grenzen kun je niet verschuiven.
+May enter values in the child view	Peut saisir des valeurs dans la vue enfant	Mag zelf invoeren in de kinderweergave
+The child sees the plan and the latest values there.	L’enfant y voit son plan et ses dernières valeurs.	Het kind ziet daar het plan en de laatste waarden.
+Please choose a person.	Choisis une personne.	Kies een persoon.
+Please choose what you want to record.	Choisis ce que tu veux noter.	Kies wat je wilt bijhouden.
+Please enter a time for every entry of the plan.	Indique une heure pour chaque élément du plan.	Vul bij elk punt van het plan een tijd in.
+Please write in the plan what exactly has to be done.	Écris dans le plan ce qu’il faut faire exactement.	Schrijf in het plan wat er precies moet gebeuren.
+Bring in values	Reprendre des valeurs	Waarden overnemen
+From a file	Depuis un fichier	Uit een bestand
+This file has no values that Alltagshub can read.	Ce fichier ne contient aucune valeur lisible par Alltagshub.	Dit bestand bevat geen waarden die Alltagshub kan lezen.
+The file could not be read.	Le fichier n’a pas pu être lu.	Het bestand kon niet worden gelezen.
+LibreView, Dexcom Clarity, Omron and Withings, for example, export CSV files. A table of your own with date, time and values works, too. The file stays on this device, only times and numbers are taken over.	LibreView, Dexcom Clarity, Omron et Withings, par exemple, exportent des fichiers CSV. Un tableau à toi avec date, heure et valeurs convient aussi. Le fichier reste sur cet appareil, seuls les heures et les nombres sont repris.	LibreView, Dexcom Clarity, Omron en Withings exporteren bijvoorbeeld CSV-bestanden. Een eigen tabel met datum, tijd en waarden werkt ook. Het bestand blijft op dit apparaat, alleen tijden en getallen worden overgenomen.
+Unit in the file	Unité dans le fichier	Eenheid in het bestand
+These values do not belong in this diary. Switch them on under "Set up" first.	Ces valeurs ne vont pas dans ce journal. Active-les d’abord sous « Configurer ».	Deze waarden horen niet in dit dagboek. Zet ze eerst aan onder „Instellen”.
+values brought in.	valeurs reprises.	waarden overgenomen.
+All values were there already.	Toutes les valeurs étaient déjà là.	Alle waarden waren er al.
+From the history of Home Assistant	Depuis l’historique de Home Assistant	Uit de geschiedenis van Home Assistant
+Home Assistant usually remembers sensor values for ten days.	Home Assistant garde en général les valeurs des capteurs pendant dix jours.	Home Assistant onthoudt sensorwaarden normaal gesproken tien dagen.
+Get the history	Récupérer l’historique	Geschiedenis ophalen
+Keep an eye on blood sugar, blood pressure and pulse	Glycémie, tension et pouls à l’œil	Bloedsuiker, bloeddruk en hartslag in beeld
+Enter values or let them come from Home Assistant. Alltagshub reminds you to measure, shows the history and tells you what to do when a value is too low or too high.	Saisis des valeurs ou laisse-les venir de Home Assistant. Alltagshub te rappelle de mesurer, montre l’historique et te dit quoi faire quand une valeur est trop basse ou trop haute.	Voer waarden in of laat ze uit Home Assistant komen. Alltagshub herinnert je aan het meten, toont het verloop en zegt wat je moet doen als een waarde te laag of te hoog is.
+Another diary	Autre journal	Nog een dagboek
+Whose values?	Les valeurs de qui ?	Wiens waarden?
+Below the limit	Sous la limite	Onder de grens
+Before breakfast	À jeun	Nuchter
+Before a meal	Avant le repas	Voor het eten
+After a meal	Après le repas	Na het eten
+After sport	Après le sport	Na het sporten
+At rest	Au repos	In rust
+Measure blood sugar	Mesurer la glycémie	Bloedsuiker meten
+Measure blood pressure	Mesurer la tension	Bloeddruk meten
+Food or drink	Manger ou boire	Eten of drinken
+Blood sugar very low: act right now	Glycémie très basse : agis tout de suite	Bloedsuiker heel laag: doe nu iets
+Blood sugar too low	Glycémie trop basse	Bloedsuiker te laag
+15 g of fast sugar at once: a small glass of juice or regular cola (not diet), or three to four glucose tablets.	Tout de suite 15 g de sucre rapide : un petit verre de jus ou de cola normal (pas light), ou trois à quatre comprimés de glucose.	Meteen 15 g snelle suiker: een klein glas sap of gewone cola (geen light), of drie tot vier druivensuikertabletten.
+Measure again after 15 minutes. If it is still too low, do the same again.	Mesure à nouveau après 15 minutes. Si c’est encore trop bas, recommence.	Meet na 15 minuten opnieuw. Is het nog te laag, doe dan hetzelfde nog een keer.
+Then eat some bread or fruit. Do not drive and do not stay alone until it is fine again.	Mange ensuite du pain ou un fruit. Ne conduis pas et ne reste pas seul tant que ce n’est pas rétabli.	Eet daarna wat brood of fruit. Rijd niet en blijf niet alleen tot het weer goed is.
+Unconscious, having a seizure or unable to swallow: give nothing to eat or drink and call emergency services at once.	Inconscient, en convulsion ou incapable d’avaler : ne rien donner à manger ni à boire et appeler tout de suite les secours.	Bewusteloos, een aanval of kan niet slikken: niets te eten of drinken geven en meteen het alarmnummer bellen.
+Blood sugar very high	Glycémie très élevée	Bloedsuiker heel hoog
+Drink water or unsweetened tea, do no sport.	Bois de l’eau ou du thé sans sucre, ne fais pas de sport.	Drink water of thee zonder suiker, niet sporten.
+If you use insulin: check ketones and follow the plan of your practice. Alltagshub does not work out a dose.	Si tu utilises de l’insuline : contrôle les cétones et suis le plan de ton cabinet. Alltagshub ne calcule aucune dose.	Gebruik je insuline: controleer ketonen en volg het plan van je praktijk. Alltagshub berekent geen dosis.
+If it stays this high for several hours or there are ketones: get medical advice today.	Si cela reste aussi élevé plusieurs heures ou s’il y a des cétones : demande un avis médical aujourd’hui.	Blijft het uren zo hoog of zijn er ketonen: vraag vandaag nog medisch advies.
+Vomiting, stomach pain, deep fast breathing, breath that smells of fruit or great drowsiness: call emergency services at once.	Vomissements, maux de ventre, respiration profonde et rapide, haleine fruitée ou forte somnolence : appeler tout de suite les secours.	Braken, buikpijn, diep en snel ademen, adem die naar fruit ruikt of grote slaperigheid: bel meteen het alarmnummer.
+Blood sugar high	Glycémie élevée	Bloedsuiker hoog
+Drink something, move a little if you feel well, and measure again in one or two hours.	Bois quelque chose, bouge un peu si tu te sens bien et mesure à nouveau dans une ou deux heures.	Drink iets, beweeg wat als je je goed voelt en meet over een of twee uur opnieuw.
+If this happens often, talk to your practice about it.	Si cela arrive souvent, parles-en à ton cabinet.	Gebeurt dit vaak, bespreek het dan met je praktijk.
+Blood pressure very high	Tension très élevée	Bloeddruk heel hoog
+Sit down calmly and do not talk. Measure again after 30 minutes.	Assieds-toi au calme et ne parle pas. Mesure à nouveau après 30 minutes.	Ga rustig zitten en praat niet. Meet na 30 minuten opnieuw.
+If it stays this high, call your doctor today or the out-of-hours service (116117 in Germany).	Si elle reste aussi élevée, appelle ton médecin aujourd’hui ou la permanence médicale (116117 en Allemagne).	Blijft hij zo hoog, bel dan vandaag nog je arts of de huisartsenpost (116117 in Duitsland).
+Do not take extra tablets without medical advice.	Ne prends pas de comprimés en plus sans avis médical.	Neem geen extra tabletten zonder medisch advies.
+Chest pain, breathlessness, paralysis or numbness, trouble speaking or seeing, severe headache, confusion or a seizure: call emergency services at once. In pregnancy always get medical help immediately.	Douleur dans la poitrine, essoufflement, paralysie ou engourdissement, troubles de la parole ou de la vue, fort mal de tête, confusion ou convulsion : appeler tout de suite les secours. Pendant une grossesse, demander toujours une aide médicale immédiate.	Pijn op de borst, benauwdheid, verlamming of gevoelloosheid, moeite met praten of zien, hevige hoofdpijn, verwardheid of een aanval: bel meteen het alarmnummer. Zoek tijdens een zwangerschap altijd direct medische hulp.
+Blood pressure high	Tension élevée	Bloeddruk hoog
+One value says little. Measure in the morning and evening for a week, always at rest and sitting.	Une seule valeur ne dit pas grand-chose. Mesure matin et soir pendant une semaine, toujours au repos et assis.	Eén waarde zegt weinig. Meet een week lang ’s ochtends en ’s avonds, altijd in rust en zittend.
+If the average is 135/85 or above, make an appointment with your doctor.	Si la moyenne est de 135/85 ou plus, prends rendez-vous chez ton médecin.	Ligt het gemiddelde op 135/85 of hoger, maak dan een afspraak met je arts.
+Blood pressure low	Tension basse	Bloeddruk laag
+Sit or lie down, put your legs up, drink something and get up slowly.	Assieds-toi ou allonge-toi, jambes surélevées, bois quelque chose et lève-toi lentement.	Ga zitten of liggen, benen omhoog, drink iets en sta langzaam op.
+If you often feel dizzy, talk to your doctor.	Si tu as souvent des vertiges, parles-en à ton médecin.	Ben je vaak duizelig, bespreek dat dan met je arts.
+Fainting, chest pain, breathlessness, heavy bleeding or confusion: call emergency services at once.	Évanouissement, douleur dans la poitrine, essoufflement, fort saignement ou confusion : appeler tout de suite les secours.	Flauwvallen, pijn op de borst, benauwdheid, hevig bloeden of verwardheid: bel meteen het alarmnummer.
+Pulse low	Pouls lent	Hartslag laag
+Pulse high	Pouls rapide	Hartslag hoog
+During sleep and in well trained people a slow pulse is often normal.	Pendant le sommeil et chez les personnes très entraînées, un pouls lent est souvent normal.	Tijdens de slaap en bij goed getrainde mensen is een trage hartslag vaak normaal.
+After exercise, coffee or excitement, or with a fever, that is normal. Sit quietly for five minutes and measure again.	Après un effort, un café, une émotion ou avec de la fièvre, c’est normal. Reste assis au calme cinq minutes et mesure à nouveau.	Na beweging, koffie, opwinding of bij koorts is dat normaal. Zit vijf minuten rustig en meet opnieuw.
+If it stays below 40 at rest, have it checked by a doctor soon.	S’il reste sous 40 au repos, fais-le vérifier rapidement par un médecin.	Blijft hij in rust onder de 40, laat het dan snel door een arts controleren.
+If it stays like this at rest or is irregular, have it checked by a doctor.	S’il reste ainsi au repos ou est irrégulier, fais-le vérifier par un médecin.	Blijft hij in rust zo of is hij onregelmatig, laat het dan door een arts controleren.
+Fainting, chest pain or breathlessness: call emergency services at once.	Évanouissement, douleur dans la poitrine ou essoufflement : appeler tout de suite les secours.	Flauwvallen, pijn op de borst of benauwdheid: bel meteen het alarmnummer.
+Your own plan	Votre propre plan	Jullie eigen plan
+Call: 	Appeler : 	Bellen: 
+Emergency	Urgences	Alarmnummer
+Measure again	Mesurer à nouveau	Opnieuw meten
+Reminder for the next measurement: 	Rappel pour la prochaine mesure : 	Herinnering voor de volgende meting: 
+Please enter a blood sugar between 20 and 800 mg/dl.	Indique une glycémie entre 20 et 800 mg/dl.	Vul een bloedsuiker tussen 20 en 800 mg/dl in.
+Please enter a blood sugar between 1.1 and 44.4 mmol/l.	Indique une glycémie entre 1,1 et 44,4 mmol/l.	Vul een bloedsuiker tussen 1,1 en 44,4 mmol/l in.
+Please enter both blood pressure values, for example 128 and 82.	Indique les deux valeurs de tension, par exemple 128 et 82.	Vul beide bloeddrukwaarden in, bijvoorbeeld 128 en 82.
+The upper value has to be higher than the lower one.	La valeur haute doit être supérieure à la basse.	De bovenste waarde moet hoger zijn dan de onderste.
+Please enter a pulse between 20 and 250.	Indique un pouls entre 20 et 250.	Vul een hartslag tussen 20 en 250 in.
+Please enter a value.	Indique une valeur.	Vul een waarde in.
+Upper (systolic)	Haute (systolique)	Boven (systolisch)
+Lower (diastolic)	Basse (diastolique)	Onder (diastolisch)
+No diary set up yet	Aucun journal configuré	Nog geen dagboek ingesteld
+No value recorded yet.	Aucune valeur enregistrée.	Nog geen waarde ingevoerd.
+My values	Mes valeurs	Mijn waarden
+Tell a grown-up now!	Préviens un adulte tout de suite !	Zeg het nu tegen een volwassene!
+Your sugar is too low. Eat glucose tablets or drink juice at once, the way you practised.	Ton sucre est trop bas. Mange tout de suite du glucose ou bois du jus, comme vous l’avez appris.	Je suiker is te laag. Eet meteen druivensuiker of drink sap, zoals jullie hebben geoefend.
+Your sugar is too high. Drink water and get help.	Ton sucre est trop haut. Bois de l’eau et va chercher de l’aide.	Je suiker is te hoog. Drink water en haal hulp.
+Sit down quietly and get help.	Assieds-toi au calme et demande de l’aide.	Ga rustig zitten en haal hulp.
+This was the last day of the period	C’était le dernier jour des règles	Dit was de laatste dag van de menstruatie
+Recorded. The last day was 	Enregistré. Le dernier jour était le 	Ingevoerd. De laatste dag was 
+That is before the start of the period.	C’est avant le début des règles.	Dat is vóór het begin van de menstruatie.
+When was the last day of bleeding?	Quel a été le dernier jour de saignement ?	Wanneer was de laatste dag met bloedverlies?
+Tap the last day of bleeding.	Touche le dernier jour de saignement.	Tik op de laatste dag met bloedverlies.
+It is not over yet	Ce n’est pas encore fini	Het is nog niet voorbij
+Today is recorded as the last day.	Aujourd’hui est noté comme dernier jour.	Vandaag is ingevoerd als laatste dag.
+Bleeding is recorded for today.	Un saignement est noté pour aujourd’hui.	Voor vandaag is bloedverlies ingevoerd.
+Change the end	Modifier la fin	Einde wijzigen
+Record the end of the period	Noter la fin des règles	Einde van de menstruatie invoeren
+Change the end of the period	Modifier la fin des règles	Einde van de menstruatie wijzigen
+Last period: 	Dernières règles : 	Laatste menstruatie: 
+The next trip and what still has to be packed	Le prochain voyage et ce qu’il reste à emporter	De volgende reis en wat er nog ingepakt moet worden
+Latest values, plan for today and hints	Dernières valeurs, plan du jour et conseils	Laatste waarden, dagplan en tips
+A packing list for everyone, the weather there and everything to do before leaving	Une liste pour chacun, la météo sur place et tout ce qu’il faut faire avant de partir	Een paklijst voor iedereen, het weer daar en alles wat voor vertrek moet gebeuren
+Blood sugar, blood pressure and pulse with a plan, hints and history, private for each person	Glycémie, tension et pouls avec plan, conseils et historique, privé pour chacun	Bloedsuiker, bloeddruk en hartslag met plan, tips en verloop, privé per persoon
+Blood sugar, blood pressure and pulse	Glycémie, tension et pouls	Bloedsuiker, bloeddruk en hartslag
+Plan the next trip	Planifier le prochain voyage	De volgende reis plannen
+The packing list for everyone is ready in a minute.	La liste pour tout le monde est prête en une minute.	De paklijst voor iedereen staat in een minuut klaar.
+Where to, who comes along and what has to be packed?	Où, avec qui et quoi emporter ?	Waarheen, wie gaat mee en wat moet er in de koffer?
+Say what you are up to. The packing list then builds itself for every person.	Indique ce que vous prévoyez. La liste se crée alors toute seule pour chacun.	Zeg wat jullie gaan doen. De paklijst ontstaat dan vanzelf voor iedereen.
+"Before" and "Leaving" show what has to be done at home.	« Avant » et « Départ » montrent ce qu’il faut faire à la maison.	Onder „Vooraf” en „Vertrek” staat wat er thuis moet gebeuren.
+You can use the finished list again for the next trip.	Tu peux réutiliser la liste pour le prochain voyage.	De lijst kun je voor de volgende reis opnieuw gebruiken.
+Blood sugar, blood pressure and pulse, private for each person.	Glycémie, tension et pouls, en privé pour chacun.	Bloedsuiker, bloeddruk en hartslag, privé per persoon.
+Enter a value. If it is too low or too high, you see at once what to do.	Saisis une valeur. Si elle est trop basse ou trop haute, tu vois tout de suite quoi faire.	Voer een waarde in. Is die te laag of te hoog, dan zie je meteen wat je moet doen.
+The plan shows when to measure, eat or take insulin.	Le plan indique quand mesurer, manger ou prendre de l’insuline.	Het plan toont wanneer je meet, eet of insuline neemt.
+"History" has charts and a report for the practice.	« Historique » contient des graphiques et un rapport pour le cabinet.	Onder „Verloop” vind je grafieken en een rapport voor de praktijk.
+Recorded. The last day was	Enregistré. Le dernier jour était le	Ingevoerd. De laatste dag was
+Glucose mg/dL	Glucose mg/dL	Glucose mg/dL
+Systolic mmHg	Systolique mmHg	Systolisch mmHg
+Diastolic mmHg	Diastolique mmHg	Diastolisch mmHg
+Pulse /min	Pouls /min	Hartslag /min
+Situation	Situation	Situatie
+Please check the blood pressure.	Vérifie la tension.	Controleer de bloeddruk.
+The time is too long ago.	L’heure est trop ancienne.	Het tijdstip is te lang geleden.
+Please check the limits. Very low and very high values cannot be moved.	Vérifie les limites. Les valeurs très basses et très hautes ne peuvent pas être déplacées.	Controleer de grenzen. Zeer lage en zeer hoge waarden kun je niet verschuiven.
+Please choose both sensors for blood pressure, upper and lower.	Choisis les deux capteurs pour la tension, haute et basse.	Kies voor de bloeddruk beide sensoren, boven en onder.
+Diary not found.	Journal introuvable.	Dagboek niet gevonden.
+There is already a diary for this person.	Cette personne a déjà un journal.	Voor deze persoon is er al een dagboek.
+This value does not belong to this diary.	Cette valeur n’appartient pas à ce journal.	Deze waarde hoort niet bij dit dagboek.
+The diary is full. Please export and delete old values.	Le journal est plein. Exporte et supprime d’anciennes valeurs.	Het dagboek is vol. Exporteer en verwijder oude waarden.
+The file has no matching values.	Le fichier ne contient aucune valeur correspondante.	Het bestand bevat geen passende waarden.
+This entity is not available.	Cette entité n’est pas disponible.	Deze entiteit is niet beschikbaar.
+Home Assistant has no history for this.	Home Assistant n’a pas d’historique pour cela.	Home Assistant heeft hiervoor geen geschiedenis.
+Health readings are switched off.	Les valeurs de santé sont désactivées.	Gezondheidswaarden zijn uitgeschakeld.
+Trip not found.	Voyage introuvable.	Reis niet gevonden.
+This trip is already over.	Ce voyage est déjà terminé.	Deze reis is al voorbij.
+How do I make a packing list?	Comment faire une liste de bagages ?	Hoe maak ik een paklijst?
+Open Trips & packing lists and tap + Trip. Enter the dates, who comes along and what you are up to. Alltagshub suggests what every person needs. A trip from the calendar, a to-do list of Home Assistant or an earlier trip works as a start, too.	Ouvre Voyages et bagages et touche + Voyage. Indique les dates, qui vient et ce que vous prévoyez. Alltagshub propose ce qu’il faut à chacun. Un voyage du calendrier, une liste de tâches de Home Assistant ou un ancien voyage peut aussi servir de départ.	Open Reizen & paklijsten en tik op + Reis. Vul de data in, wie er meegaat en wat jullie gaan doen. Alltagshub stelt voor wat iedereen nodig heeft. Een reis uit de agenda, een takenlijst van Home Assistant of een eerdere reis kan ook als begin dienen.
+How do I record blood sugar or blood pressure?	Comment noter la glycémie ou la tension ?	Hoe noteer ik bloedsuiker of bloeddruk?
+Start a diary under Health readings, choose who it is for and what you want to record. Then tap + Value. When a value is too low or too high, Alltagshub shows what to do. It does not replace medical advice.	Commence un journal sous Valeurs de santé, choisis pour qui et ce que tu veux noter. Touche ensuite + Valeur. Quand une valeur est trop basse ou trop haute, Alltagshub montre quoi faire. Cela ne remplace pas un avis médical.	Begin een dagboek onder Gezondheidswaarden, kies voor wie het is en wat je wilt bijhouden. Tik daarna op + Waarde. Is een waarde te laag of te hoog, dan laat Alltagshub zien wat je moet doen. Het vervangt geen medisch advies.
+How do my values get into Alltagshub by themselves?	Comment mes valeurs arrivent-elles toutes seules dans Alltagshub ?	Hoe komen mijn waarden vanzelf in Alltagshub?
+If your device has an integration in Home Assistant, choose its sensor under Set up, Values from Home Assistant. Older values come from a CSV file or from the history of Home Assistant, under Bring in values.	Si ton appareil a une intégration dans Home Assistant, choisis son capteur sous Configurer, Valeurs de Home Assistant. Les anciennes valeurs viennent d’un fichier CSV ou de l’historique de Home Assistant, sous Reprendre des valeurs.	Heeft je apparaat een integratie in Home Assistant, kies dan de sensor onder Instellen, Waarden uit Home Assistant. Oudere waarden komen uit een CSV-bestand of uit de geschiedenis van Home Assistant, onder Waarden overnemen.

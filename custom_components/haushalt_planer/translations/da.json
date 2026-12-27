@@ -75,6 +75,12 @@
       },
       "pet_last_walk": {
         "name": "{pet} sidst luftet"
+      },
+      "tage_bis_reise": {
+        "name": "Alltagshub Dage til næste rejse"
+      },
+      "packliste_offen": {
+        "name": "Alltagshub Mangler at blive pakket"
       }
     },
     "binary_sensor": {
@@ -118,6 +124,9 @@
       },
       "aufgaben": {
         "name": "Alltagshub Husholdningsopgaver"
+      },
+      "packliste": {
+        "name": "Alltagshub Pakkeliste"
       }
     },
     "calendar": {
@@ -132,6 +141,9 @@
       },
       "belegung": {
         "name": "{plan}: reservationer"
+      },
+      "reisen": {
+        "name": "Alltagshub Rejser"
       }
     },
     "button": {
@@ -309,6 +321,62 @@
         "note": {
           "name": "Note",
           "description": "Valgfri kort note."
+        }
+      }
+    },
+    "add_packing_item": {
+      "name": "Føj til pakkelisten",
+      "description": "Sætter noget på pakkelisten til næste rejse.",
+      "fields": {
+        "name": {
+          "name": "Ting",
+          "description": "For eksempel solcreme."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Valgfrit. Hvis bagage det hører til, med navn."
+        },
+        "trip": {
+          "name": "Rejse",
+          "description": "Valgfrit. Rejsens titel eller sted. Tom betyder den næste."
+        }
+      }
+    },
+    "log_reading": {
+      "name": "Notér en helbredsmåling",
+      "description": "Skriver blodsukker, blodtryk eller puls i en helbredsdagbog i Alltagshub.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Hvis dagbog, med navn."
+        },
+        "glucose": {
+          "name": "Blodsukker",
+          "description": "I enheden nedenfor."
+        },
+        "unit": {
+          "name": "Enhed",
+          "description": "mg/dL eller mmol/L. Tom betyder dagbogens enhed."
+        },
+        "systolic": {
+          "name": "Øvre værdi",
+          "description": "Systolisk blodtryk."
+        },
+        "diastolic": {
+          "name": "Nedre værdi",
+          "description": "Diastolisk blodtryk."
+        },
+        "pulse": {
+          "name": "Puls",
+          "description": "Slag i minuttet."
+        },
+        "time": {
+          "name": "Tidspunkt",
+          "description": "Tom betyder nu."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Valgfrit."
         }
       }
     }

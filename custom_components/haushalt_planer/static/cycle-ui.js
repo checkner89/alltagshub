@@ -1,14 +1,14 @@
 // Cycle diary: calendar, daily entry, evaluation, sharing in parts and settings.
 // The data has its own endpoint and stays in memory only: never in localStorage, never in the
 // household snapshot. Every date in the future is an estimate and is shown as one.
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.1';
-import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.1';
-import {fuelChart,fuelTable} from './fuel-chart.js?v=0.92.0-beta.1';
-import {loadDictionary,uiLanguage} from './i18n.js?v=0.92.0-beta.1';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.1';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.92.0-beta.1';
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.1';
-import {Found,readFile,readText} from './cycle-import.js?v=0.92.0-beta.1';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.2';
+import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.2';
+import {fuelChart,fuelTable} from './fuel-chart.js?v=0.92.0-beta.2';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.92.0-beta.2';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.2';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.92.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.2';
+import {Found,readFile,readText} from './cycle-import.js?v=0.92.0-beta.2';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=120000;
 const on=p=>p.data?.preferences?.cycle_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -153,6 +153,9 @@ function dayForm(p,t,r,d){
  part('feel',t('Wie geht es dir?','How are you?'),steps(p,t('Wie geht es dir?','How are you?'),texts(FEEL),e.feel,id=>one('feel',id),face));
  const short={0:t('Keine','None'),1:t('Schmier-blutung','Spotting'),2:t('Leicht','Light flow'),3:t('Mittel','Medium'),4:t('Stark','Heavy')},help=el(p,'p',t(...FLOW_HELP[e.flow??'none']),'cyc-said');help.setAttribute('role','status');
  part('flow',t('Blutest du?','Are you bleeding?'),steps(p,t('Blutung','Bleeding'),FLOW.map(x=>[x[0],short[x[0]].replace('-','\u00ad')]),e.flow,id=>one('flow',id),drop),help);
+ // The end can also be set right on its day, no matter how long ago that was.
+ const run=[...d.periods].reverse().find(x=>x[0]<=r.day&&between(x[0],r.day)<=20&&!d.periods.some(y=>y[0]>x[0]&&y[0]<=r.day));
+ if(run&&between(run[1],r.day)<=5&&(run[1]!==r.day||r.day===now&&!d.state.ended)){const last=button(p,t('Das war der letzte Tag der Periode','This was the last day of the period'),async()=>{const day=r.day;if(await saveDay(p,t,r,true)&&await send(p,{action:'period_end',start:run[0],end:day},t('Eingetragen. Der letzte Tag war der ','Recorded. The last day was ')+displayDate(day)+'.')){r.draft=null;p.render()}},'cyc-quiet');last.dataset.cycleLast='';box.querySelector('[data-cycle-part=flow]').append(last)}
  const list=el(p,'div',null,'cyc-folds'),add=(key,title,value,...nodes)=>list.append(fold(p,r,key,ICON[key],title,value||none,...nodes));
  if(track.includes('moods'))add('moods',t('Stimmung','Mood'),names(MOODS,e.moods),el(p,'p',t('Mehreres ist möglich.','You can choose several.'),'care-hint'),picks(p,t('Stimmung','Mood'),texts(MOODS),id=>e.moods?.includes(id),id=>many('moods',id)));
  if(track.includes('body')){
@@ -182,20 +185,34 @@ function dayForm(p,t,r,d){
 
 // ---- views ---------------------------------------------------------------------------------------------------
 function note(p,t){return el(p,'p',t('Alle Angaben zur Zukunft sind Schätzungen aus deinen Einträgen. Sie eignen sich nicht zur Verhütung und ersetzen keinen ärztlichen Rat.','Everything about the future is an estimate from your entries. It is not suitable as contraception and does not replace medical advice.'),'care-note')}
+// The last day of a period: of the current one on the start tab, of an earlier one in the list of cycles.
+function endAsk(p,t,r,d,start,{running=false}={}){
+ const now=r.view.today,own=d.periods.find(x=>x[0]===start)||[start,start],from=[plus(start,20),now].sort()[0],box=el(p,'div',null,'cyc-ask'),row=el(p,'div',null,'cyc-answers');box.dataset.cycleEnd=start;
+ const over=async day=>{if(day<start){r.endError=t('Das liegt vor dem Beginn der Periode.','That is before the start of the period.');p.render();return}
+  if(!await saveDay(p,t,r,true))return;if(await send(p,{action:'period_end',start,end:day},t('Eingetragen. Der letzte Tag war der ','Recorded. The last day was ')+displayDate(day)+'.')){r.ask='';r.end='';r.endError='';r.draft=null;p.render()}};
+ const other=button(p,t('Anderer Tag','Another day'),()=>{r.endOpen=!r.endOpen;r.askMonth=own[1].slice(0,7);p.render()});other.setAttribute('aria-expanded',String(!!r.endOpen));
+ if(running)row.append(button(p,t('Heute','Today'),()=>over(now),'active'),...(start<now?[button(p,t('Gestern','Yesterday'),()=>over(plus(now,-1))),other]:[]));
+ box.append(el(p,'h3',t('Wann war der letzte Tag mit Blutung?','When was the last day of bleeding?')),el(p,'p',t('Beginn: ','Start: ')+displayDate(start),'care-hint'));if(running)box.append(row);
+ if(r.endError){const err=el(p,'p',r.endError,'error');err.setAttribute('role','alert');box.append(err)}
+ if(!running||r.endOpen)box.append(el(p,'p',t('Tippe auf den letzten Tag mit Blutung.','Tap the last day of bleeding.'),'cyc-said'),month(p,t,{at:r.askMonth||own[1].slice(0,7),today:from,periods:d.periods,days:d.days,marks:false,pick:over,move:m=>{r.askMonth=m;p.render()}}));
+ box.append(button(p,running?t('Sie ist noch nicht vorbei','It is not over yet'):t('Abbrechen','Cancel'),()=>{r.ask='';r.end='';r.endError='';p.render()},'cyc-quiet'));return box;
+}
 // The question that fits today. It only stands open when an answer is due; otherwise one small button is enough.
 function periodAsk(p,t,r,d){
  const s=d.state,now=r.view.today,entry=d.days[now],box=el(p,'div',null,'cyc-ask'),row=el(p,'div',null,'cyc-answers');if(d.settings.mode==='pregnant')return null;
+ const end=(text,cls='')=>{const b=button(p,text,()=>{r.ask='end';r.endOpen=false;r.endError='';p.render()},cls);b.dataset.cycleAsk='end';return b};
+ if(r.ask==='end'&&s.start)return endAsk(p,t,r,d,s.start,{running:true});
  const note=(flow,text)=>async()=>{if(!await saveDay(p,t,r,true))return;await send(p,{action:'day',date:now,entry:{...copy(d.days[now]),flow}},text)};
  if(s.phase==='period'){
-  if(entry?.flow>=2){box.append(el(p,'p',t('Für heute ist die Blutung eingetragen. Endet deine Periode, trage an dem Tag „Keine“ ein.','Bleeding is recorded for today. When your period ends, note "None" on that day.'),'care-hint'));return box}
-  row.append(button(p,t('Ja, ich blute noch','Yes, still bleeding'),note(3,t('Eingetragen. Die Stärke kannst du unten ändern.','Recorded. You can change the strength below.')),'active'),button(p,t('Nein, sie ist vorbei','No, it is over'),note(0,t('Eingetragen. Deine Periode ist beendet.','Recorded. Your period has ended.'))));
+  if(entry?.flow>=2){box.append(el(p,'p',s.ended?t('Heute ist als letzter Tag eingetragen.','Today is recorded as the last day.'):t('Für heute ist die Blutung eingetragen.','Bleeding is recorded for today.'),'care-hint'),end(s.ended?t('Ende ändern','Change the end'):t('Ende der Periode eintragen','Record the end of the period')));return box}
+  row.append(button(p,t('Ja, ich blute noch','Yes, still bleeding'),note(3,t('Eingetragen. Die Stärke kannst du unten ändern.','Recorded. You can change the strength below.')),'active'),button(p,t('Nein, sie ist vorbei','No, it is over'),()=>{r.ask='end';r.endOpen=false;r.endError='';p.render()}));
   box.append(el(p,'h3',t('Blutest du heute noch?','Are you still bleeding today?')),row);return box;
  }
  const next=d.forecast[0],due=!s.day||s.phase==='late'||next&&(now>=next.from||between(now,next.start)<=3);
- if(!due&&!r.ask){const b=button(p,t('Beginn der Periode eintragen','Record the start of a period'),()=>{r.ask='ask';p.render()});b.dataset.cycleAsk='open';box.append(b);return box}
+ if(!due&&!r.ask){const b=button(p,t('Beginn der Periode eintragen','Record the start of a period'),()=>{r.ask='ask';p.render()});b.dataset.cycleAsk='open';box.append(b);if(s.last&&between(s.last,now)<=14)box.append(el(p,'p',t('Letzte Periode: ','Last period: ')+displayDate(s.start)+' '+t('bis','to')+' '+displayDate(s.last),'care-hint'),end(t('Ende ändern','Change the end'),'cyc-quiet'));return box}
  const begun=async day=>{
   if(!await saveDay(p,t,r,true))return;const end=[plus(day,d.usual.period-1),now].sort()[0];
-  if(await send(p,{action:'period',start:day,end},end===day?t('Eingetragen. Die Stärke kannst du unten ändern.','Recorded. You can change the strength below.'):t('Eingetragen, auch die Tage danach. Stimmt einer nicht, tippe ihn im Kalender an.','Recorded, with the days after it. If one is wrong, tap it in the calendar.'))){r.ask='';r.month=day.slice(0,7);r.draft=null;p.render()}
+  if(await send(p,{action:'period',start:day,end},end===day?t('Eingetragen. Die Stärke kannst du unten ändern.','Recorded. You can change the strength below.'):t('Eingetragen, auch die Tage danach. Stimmt einer nicht, tippe ihn im Kalender an.','Recorded, with the days after it. If one is wrong, tap it in the calendar.'))){r.ask=day<now?'end':'';r.endOpen=false;r.endError='';r.month=day.slice(0,7);r.draft=null;p.render()}
  };
  const other=button(p,t('Anderer Tag','Another day'),()=>{r.ask=r.ask==='day'?'ask':'day';r.askMonth=now.slice(0,7);p.render()});other.setAttribute('aria-expanded',String(r.ask==='day'));
  row.append(button(p,t('Heute','Today'),()=>begun(now),'active'),button(p,t('Gestern','Yesterday'),()=>begun(plus(now,-1))),other);
@@ -254,9 +271,9 @@ function evaluation(p,t,r,d,view){
   const row=el(p,'div',null,'care-row cyc-cycle'+(x.skipped||x.odd||x.gap?' is-off':'')),c=el(p,'div',null,'care-copy'),bar=el(p,'span',null,'cyc-bar');bar.setAttribute('aria-hidden','true');bar.style.setProperty('--length',Math.min(100,x.length/top*100)+'%');bar.style.setProperty('--period',Math.min(100,x.period/x.length*100)+'%');bar.append(el(p,'i'));
   c.append(el(p,'strong',displayDate(x.start)+' · '+unit(x.length)),bar,el(p,'small',t('Blutung: ','Bleeding: ')+x.period+' '+(x.period===1?t('Tag','day'):t('Tage','days'))+(x.odd?' · '+t('zählt nicht mit, vermutlich fehlt ein Eintrag','not counted, an entry is probably missing'):x.gap&&!x.skipped?' · '+t('zählt nicht mit, vermutlich fehlt dazwischen eine Periode','not counted, a period in between is probably missing'):x.skipped?' · '+t('zählt nicht mit','not counted'):'')));
   const items=[];if(!x.odd){const b=button(p,x.gap?t('Doch mitzählen','Count it anyway'):x.skipped?t('Wieder mitzählen','Count again'):t('Nicht mitzählen','Do not count'),()=>send(p,{action:'skip',start:x.start,on:!(x.skipped||x.gap)}));b.dataset.menuIcon=x.skipped||x.gap?'restore':'skip';items.push(b)}
-  const show=button(p,t('Im Kalender zeigen','Show in calendar'),()=>openDay(p,t,x.start));show.dataset.menuIcon='move';items.push(show);
+  const show=button(p,t('Im Kalender zeigen','Show in calendar'),()=>openDay(p,t,x.start));show.dataset.menuIcon='move';const ends=button(p,t('Ende der Periode ändern','Change the end of the period'),()=>{r.end=x.start;r.askMonth='';r.endError='';p.render()});ends.dataset.menuIcon='edit';items.push(ends,show);
   const del=button(p,t('Periode löschen','Delete period'),async()=>{if(await p.confirmDialog(t('Die Blutung dieser Periode löschen? Andere Einträge bleiben.','Delete the bleeding of this period? Other entries stay.')+'\n'+displayDate(x.start)))await send(p,{action:'period_remove',start:x.start},t('Gelöscht.','Deleted.'))},'danger');del.dataset.menuIcon='delete';items.push(del);
-  row.append(c,rowMenu(p,t('Weitere Aktionen: ','More actions: ')+displayDate(x.start),items));box.append(row);
+  row.append(c,rowMenu(p,t('Weitere Aktionen: ','More actions: ')+displayDate(x.start),items));box.append(row);if(r.end===x.start)box.append(endAsk(p,t,r,d,x.start));
  }
  // First tap: first day. Second tap: last day. Tapping again starts over.
  const add=el(p,'section',null,'care-section cyc-past');add.append(el(p,'h2',t('Frühere Periode nachtragen','Add an earlier period')));

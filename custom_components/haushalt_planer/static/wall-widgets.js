@@ -3,7 +3,7 @@
 export function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
 export function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
 
-import {personStack} from './person-photo.js?v=0.92.0-beta.1';
+import {personStack} from './person-photo.js?v=0.92.0-beta.2';
 
 // id, German, English, shown by default, module that must be switched on
 const WIDGETS=[
@@ -27,9 +27,10 @@ const WIDGETS=[
  ['devices','Geräte','Devices',false,''],
  ['booking','Belegt oder frei','Taken or free',false,'booking_enabled'],
  ['polls','Abstimmungen','Polls',false,'polls_enabled'],
- ['board','Pinnwand','Board',false,'board_enabled']
+ ['board','Pinnwand','Board',false,'board_enabled'],
+ ['trips','Nächste Reise','Next trip',false,'trips_enabled']
 ];
-const OPT_IN=new Set(['challenges_enabled','pets_enabled','timetable_enabled','booking_enabled','polls_enabled','board_enabled']);
+const OPT_IN=new Set(['challenges_enabled','pets_enabled','timetable_enabled','booking_enabled','polls_enabled','board_enabled','trips_enabled']);
 export const WALL_WIDGETS=WIDGETS.map(w=>w[0]);
 export const WALL_WIDGET_LABELS=Object.fromEntries(WIDGETS.map(([id,de,en])=>[id,[de,en]]));
 // [preference, German, English, default]: header, task area, then every widget.

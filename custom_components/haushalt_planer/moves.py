@@ -68,6 +68,8 @@ def move_out(data,payload,now,configure):
     # Open polls count the people who live here.
     for x in data.get('polls',[]):
         if not x['closed'] and not (x['until'] and x['until']<=stamp(now)): x['votes'].pop(pid,None)
+    for x in (data.get('trips') or {}).get('rows',[]):
+        if pid in x['people'] and x['end']>=today.isoformat(): x['people'].remove(pid); x['items']=[i for i in x['items'] if i['person']!=pid]
     if data.get('kitty'): kitty.leave(data['kitty'],pid,person['name'])
     moves=data.setdefault('moves',empty()); moves['log'].append({'id':uuid4().hex,'kind':'out','person':pid,'name':person['name'],'date':day(payload.get('date',today.isoformat()),today,366)}); del moves['log'][:-MAX_LOG]
     if payload.get('deposit') and pid in moves['deposits']: give_back(data,{**payload['deposit'],'person':pid},today)

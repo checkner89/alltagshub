@@ -2,11 +2,11 @@
 // Module pages: native sections can be reordered or hidden and widgets added in between.
 // Own pages: a title, an icon and a widget layout per device. Layouts are stored per
 // Home Assistant account in the existing dashboard store and never hold household data.
-import {renderStudioScope} from './dashboard-studio.js?v=0.92.0-beta.1';
-import {studioHelpers} from './experience-ui.js?v=0.92.0-beta.1';
-import {customNavIcons,resetScroll} from './design-system.js?v=0.92.0-beta.1';
+import {renderStudioScope} from './dashboard-studio.js?v=0.92.0-beta.2';
+import {studioHelpers} from './experience-ui.js?v=0.92.0-beta.2';
+import {customNavIcons,resetScroll} from './design-system.js?v=0.92.0-beta.2';
 
-export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles','medicine','cycle','pets','timetable','kitty','booking','polls','board','moves','homeoffice','todos','messages','connected']);
+export const PAGE_TABS=Object.freeze(['my-tasks','catalog','week','search','notifications','shopping','meals','recipes','pantry','maintenance','projects','finance','inventory','family','people-view','stats','challenges','rewards','vehicles','medicine','cycle','pets','timetable','kitty','booking','polls','board','trips','vitals','moves','homeoffice','todos','messages','connected']);
 export const CUSTOM_PAGE_ICONS=Object.freeze(['star','home','heart','note','sun','family','shopping','meals','finance','maintenance','projects','week','my-tasks','pantry','recipes','challenges']);
 export const CUSTOM_PAGES_MAX=12;
 const FIXED=':is(.workspace-sidebar,nav,.pageintro,.vehicle-switch,.notice,.error,.error-actionable,.experience-offline,style,script,template,dialog,.device-tools,.device-settings,.studio-toolbar,.studio-grid,.org-popup)';
@@ -183,7 +183,7 @@ export function installPageLayoutUI(Panel,locale){
   const tab=this.tab;
   let actions=intro.querySelector(':scope>.page-studio-actions');
   const scope={
-   key:'tab:'+tab,hero:intro,presets:false,heroSelector:tab==='vehicles'?'.vehicles-view>.pageintro':['medicine','cycle','pets','timetable','kitty','booking','polls','board','moves','todos','messages','connected'].includes(tab)?'.care-view>.pageintro':'main>.pageintro',sections,
+   key:'tab:'+tab,hero:intro,presets:false,heroSelector:tab==='vehicles'?'.vehicles-view>.pageintro':['medicine','cycle','pets','timetable','kitty','booking','polls','board','trips','vitals','moves','todos','messages','connected'].includes(tab)?'.care-view>.pageintro':'main>.pageintro',sections,
    active:()=>this.tab===tab&&!focusedEditor(this),
    stored:()=>this.dashboardLayout?.pages?.[tab]||{},
    persist:(base,device,items)=>({...base,pages:{...(base.pages||{}),[tab]:{...(base.pages?.[tab]||{}),[device]:items}}}),

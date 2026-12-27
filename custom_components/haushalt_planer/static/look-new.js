@@ -1,7 +1,7 @@
-import {weightless} from './quick-rules.js?v=0.92.0-beta.1';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.1';
+import {weightless} from './quick-rules.js?v=0.92.0-beta.2';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.2';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages and the only look people see since 0.92.0-beta.1.
+// It is a layer over the existing pages and the only look people see since 0.92.0-beta.2.
 // EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
 // previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
 export const CLASSIC_FALLBACK=false;

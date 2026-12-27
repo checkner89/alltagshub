@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0-beta.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0-beta.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -195,7 +195,7 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit fünf kurzen Schritten. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
    - **Wie wohnt ihr?** Familie, Paar oder WG. Danach sind die passenden Bereiche schon ausgewählt, siehe [Zusammen wohnen](#zusammen-wohnen-wg-und-paar).
    - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
-   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen, Zyklustagebuch, Nachrichten, Verbundene Haushalte, Gemeinsame Kasse, Belegen, Abstimmungen, Pinnwand sowie Einzug & Auszug per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
+   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen, Zyklustagebuch, Nachrichten, Verbundene Haushalte, Gemeinsame Kasse, Belegen, Abstimmungen, Pinnwand, Einzug & Auszug, Reisen & Packlisten sowie Gesundheitswerte per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
    - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
    - **Kalender & Ferien:** Region für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen. Unter **Wem gehört welcher Kalender?** ordnest du jeder Person ihren eigenen Kalender zu.
    Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
@@ -1023,7 +1023,11 @@ Das Zyklustagebuch gehört einer Person ganz allein. Schalte unter **Einstellung
 
 **Beginnen:** Tippe im Kalender auf den ersten Tag deiner letzten Periode. Er darf auch Wochen zurückliegen, mit ‹ gehst du in frühere Monate. Weißt du die übliche Länge nicht genau, lass die Werte stehen. Kommt deine Periode sehr verschieden, schalte **Mein Zyklus ist unregelmäßig** ein.
 
-**Periode eintragen:** Oben siehst du, an welchem Zyklustag du bist. Wird deine Periode erwartet, fragt Alltagshub dort, wann sie begonnen hat: **Heute**, **Gestern** oder **Anderer Tag**. Bis heute füllt es die üblichen Tage aus. Während der Periode genügt ein Tipp auf **Ja, ich blute noch** oder **Nein, sie ist vorbei**. In der übrigen Zeit steht dort nur **Beginn der Periode eintragen**. Stimmt ein Tag nicht, tippe ihn im Kalender an und ändere ihn.
+**Periode eintragen:** Oben siehst du, an welchem Zyklustag du bist. Wird deine Periode erwartet, fragt Alltagshub dort, wann sie begonnen hat: **Heute**, **Gestern** oder **Anderer Tag**. Bis heute füllt es die üblichen Tage aus. Während der Periode genügt ein Tipp auf **Ja, ich blute noch** oder **Nein, sie ist vorbei**.
+
+**Ende der Periode eintragen:** Tippe auf **Ende der Periode eintragen** und dann auf **Heute**, **Gestern** oder **Anderer Tag**. Fehlende Tage davor werden ergänzt, zu viel eingetragene Tage danach wieder entfernt. Du kannst auch im Kalender den Tag antippen und dort **Das war der letzte Tag der Periode** wählen. Bis zwei Wochen danach steht oben **Ende ändern**, für ältere Perioden findest du es in der **Auswertung** unter **Deine Zyklen** hinter den drei Punkten.
+
+In der übrigen Zeit steht oben nur **Beginn der Periode eintragen**. Stimmt ein Tag nicht, tippe ihn im Kalender an und ändere ihn.
 
 **Wie es dir geht:** Tippe im Kalender auf einen Tag oder blättere mit den Pfeilen. Befinden und Blutung stehen immer offen, mit einem Satz dazu, was die gewählte Stärke bedeutet. Ab **Leicht** zählt der Tag zur Periode, Schmierblutungen zählen nicht. Stimmung, Beschwerden, Energie, Schlaf und Notiz klappst du bei Bedarf auf. Bei Beschwerden wählst du erst, was du spürst, und darunter, wie stark. Nichts davon ist Pflicht. In den Einstellungen der Seite wählst du, ob auch Intimes, Aufwachtemperatur, Zervixschleim und Tests erscheinen. Frühere Perioden trägst du unter **Auswertung** nach: erster Tag, letzter Tag, fertig.
 
@@ -1050,6 +1054,74 @@ Wenn du magst, zeigt es auch fruchtbare Tage. Das sind grobe Schätzungen. Sie e
 **Daten löschen:** Im Drei-Punkte-Menü unter **Daten löschen** wählst du, was weg soll, zum Beispiel nur Beschwerden oder Notizen, und aus welcher Zeit. Einen einzelnen Tag löschst du unter seinem Eintrag, eine einzelne Periode über die drei Punkte in der Auswertung. **Tagebuch löschen** entfernt alles samt Freigaben und PIN.
 
 **Schutz:** Ohne Freigabe sieht in Alltagshub niemand etwas, auch nicht, wer den Haushalt verwaltet. Mit einer PIN bleibt das Tagebuch zu, wenn jemand anderes dein Handy in der Hand hat. Hast du sie vergessen, wird sie nach 24 Stunden entfernt, und du siehst einen Hinweis darauf. Das Tagebuch liegt nur auf eurem Home Assistant, ist nicht in der Haushalts-Sicherung von Alltagshub und geht an keine KI. Eine Grenze bleibt: Wer Zugriff auf den Home-Assistant-Server oder dessen vollständige Sicherungen hat, könnte die Daten dort lesen.
+
+### Reisen & Packlisten
+
+Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer, was ist vorher zu tun. Schalte unter **Einstellungen → Module** **Reisen & Packlisten** ein und öffne die Seite im Menü unter Familie.
+
+**Reise anlegen:** Tippe auf **+ Reise**. Trag Hinfahrt und Rückfahrt ein, wer mitkommt, was ihr vorhabt, wie ihr reist und mit welchem Wetter ihr rechnet. Daraus macht Alltagshub einen Vorschlag für jede Person: Menge an Kleidung nach der Zahl der Nächte, Badesachen am Meer, Reisebett fürs Baby, Futter für den Hund. Ohne **Passende Dinge vorschlagen** beginnst du mit einer leeren Liste.
+
+![Reise mit Packliste für jede Person](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trips.png)
+
+**Nicht bei null anfangen:** Oben im Formular übernimmst du eine mehrtägige Reise **aus einem Kalender**, offene Punkte **aus einer To-do-Liste** in Home Assistant, eine frühere Reise oder eine eigene Vorlage.
+
+![Reise anlegen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-form.png)
+
+**Die vier Schritte:** **Vorher** (Ausweise prüfen, Nachbarn Bescheid geben), **Packen**, **Abfahrt** (Fenster zu, Schlüssel mit) und **Danach** (auspacken, Kühlschrank füllen). Beim Packen filterst du nach Person oder siehst mit **Nur offene**, was noch fehlt. Was ihr noch kaufen müsst, setzt du über die drei Punkte **auf die Einkaufsliste**.
+
+**Nur für mich:** Einen Eintrag wie ein Geschenk kannst du verstecken. Den sieht dann niemand sonst, auch kein Admin. Er steht auch nicht in der Liste für Home Assistant. **Meine Medikamente dazu** übernimmt auf Wunsch deine Medikamente aus dem Plan, ebenfalls nur für dich sichtbar.
+
+**Wetter am Ziel:** Wähle beim Anlegen eine Wetterquelle aus Home Assistant, die zum Ziel gehört. Reicht die Vorhersage bis zur Reise, siehst du sie auf der Seite. Mit **Packliste anpassen** kommen passende Dinge dazu.
+
+**Ist zu Hause alles zu und aus?** Unter **Abfahrt** zeigt Alltagshub, welche Fenster, Türen und Tore noch offen sind, welche Schlösser nicht zu sind, welche Lichter und Geräte noch laufen. **Alle ausschalten** macht die Lichter aus. Gezählt wird, was Home Assistant kennt. Herd und Wasserhahn prüfst du bitte selbst.
+
+**Erinnerung:** Einige Tage vorher und am Abend vor der Abfahrt bekommt jede Person mit offenen Punkten eine Mitteilung. Dafür muss ihr Handy unter **Einstellungen → Mitglieder → Erinnerungen** eingetragen sein.
+
+**Als verreist eintragen:** Damit trägst du die Abwesenheit aller Mitreisenden ein. Aufgaben werden für die Zeit anders verteilt, das Essen wird ohne euch geplant.
+
+**Beim nächsten Mal:** **Als Vorlage speichern** merkt sich die Liste ohne Häkchen und ohne private Einträge. Frühere Reisen kannst du ebenfalls wieder verwenden. Mit **Liste drucken** hängt sie am Koffer.
+
+Kinder sehen ihren eigenen Koffer in der Kinderansicht und haken selbst ab. Für die Startseite gibt es ein Widget, für das Wanddisplay eine Karte. Eine alte Packliste aus dem Familienplan übernimmst du dort mit **Zu „Reisen & Packlisten“ übernehmen**.
+
+### Gesundheitswerte: Blutzucker, Blutdruck und Puls
+
+Ein Tagebuch für Messwerte, mit Plan, Hinweisen und Verlauf. Schalte unter **Einstellungen → Module** **Gesundheitswerte** ein, öffne die Seite im Menü unter Familie und tippe auf **Tagebuch anlegen**.
+
+> Alltagshub ist ein Tagebuch, kein Medizinprodukt und keine Überwachung. Es ersetzt keinen ärztlichen Rat und berechnet keine Dosis. Mitteilungen können zu spät kommen oder ausbleiben. Lass die Alarme deines Messgeräts eingeschaltet.
+
+**Einrichten:** Wähle, für wen das Tagebuch ist, ob du Blutzucker (mg/dl oder mmol/l) oder Blutdruck und Puls festhalten möchtest und wer mitlesen darf. Du kannst auch ein Tagebuch für dein Kind führen.
+
+**Wert eintragen:** Zahl eingeben, **Eintragen**, fertig. Mit **Mit Uhrzeit und Notiz** ergänzt du, ob es vor oder nach dem Essen war. Nach zwei Werten siehst du den Verlauf.
+
+![Gesundheitswerte mit Plan für heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vitals.png)
+
+**Tagesplan: was wann zu tun ist.** Im Plan steht, wann du misst, isst oder Insulin nimmst, mit Uhrzeit, Wochentagen und auf Wunsch einem Enddatum. Alltagshub erinnert dich, auf Wunsch ein zweites Mal, und gibt den Mitlesenden Bescheid, wenn etwas offen bleibt. Eine Messung hakt den passenden Punkt von selbst ab. Mengen und Dosen schreibst du so auf, wie sie im Plan deiner Praxis stehen. Fertige Bausteine gibt es für die **7-Tage-Messwoche** beim Blutdruck und für Blutzucker vor dem Essen.
+
+**Wenn ein Wert nicht passt:** Dann steht oben, was jetzt zu tun ist, wann du noch einmal messen sollst und wann du ärztliche Hilfe oder den Notruf brauchst. Was ihr mit eurer Praxis vereinbart habt, trägst du unter **Euer Notfallplan** ein. Es steht dann ganz oben.
+
+![Hinweis bei einem auffälligen Wert](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vitals-hint.png)
+
+| | niedrig | hoch | sehr niedrig oder sehr hoch |
+|---|---|---|---|
+| Blutzucker | unter 70 mg/dl (3,9 mmol/l) | über 180 mg/dl (10 mmol/l) | unter 54 oder über 250 mg/dl |
+| Blutdruck zu Hause | unter 90/60 | ab 135/85 | ab 180/110 |
+| Puls in Ruhe | unter 50 | über 100 | unter 40 |
+
+Das sind übliche Werte für Erwachsene. Für Kinder, in der Schwangerschaft und bei manchen Krankheiten gelten andere. Trag sie nach Rücksprache unter **Eigene Grenzwerte** ein. Die Grenzen für sehr niedrig und sehr hoch lassen sich nicht verschieben.
+
+**Mitteilungen:** Du entscheidest getrennt für dich und für die Mitlesenden: gar nicht, nur bei gefährlichen Werten oder bei jedem Wert außerhalb. Der Wert selbst steht nur dann in der Mitteilung, wenn du **Den Wert in der Mitteilung zeigen** einschaltest. Auf Wunsch geht bei gefährlichen Werten ein Licht an.
+
+**Werte aus Home Assistant:** Hat dein Gerät eine Integration, etwa LibreLinkUp, Dexcom, Nightscout oder Withings, wählst du unter **Einrichten → Werte aus Home Assistant** den Sensor. Neue Werte kommen dann von selbst. **Werte übernehmen** holt außerdem den Verlauf aus Home Assistant oder liest eine CSV-Datei, zum Beispiel aus LibreView, Dexcom Clarity, Omron oder Withings. Die Datei bleibt auf deinem Gerät, übernommen werden nur Zeiten und Zahlen. Getestet ist das mit nachgebauten Dateien, noch nicht mit echten Exporten aller Hersteller.
+
+**Verlauf und Bericht:** Durchschnitt, Anteil im Zielbereich und Diagramme für 7, 30 oder 90 Tage. Beim Blutdruck getrennt nach morgens und abends. **Für die Praxis** druckst du einen Bericht oder speicherst eine Tabelle (CSV).
+
+![Verlauf der Messwerte](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vitals-history.png)
+
+**Kinder:** Mit **Darf im Kinderzugang selbst eintragen** sieht dein Kind dort Plan und letzte Werte. Bei einem gefährlichen Wert steht groß da, was zu tun ist und dass es einem Erwachsenen Bescheid geben soll.
+
+![Gesundheitswerte in der Kinderansicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vitals-child.png)
+
+**Schutz:** Das Tagebuch sehen nur die Person selbst und die Mitlesenden, in der App auch kein Admin. Es erscheint nicht auf dem Wanddisplay, geht an keine KI und ist nicht Teil der Haushaltssicherung von Alltagshub. Wer Zugriff auf den Server von Home Assistant oder dessen vollständige Sicherungen hat, könnte die Daten dort lesen. Sensoren, die du anbindest, sind in Home Assistant weiterhin für alle sichtbar, die dort Zugriff haben. Sensorwerte bleiben 30 Tage einzeln erhalten, danach als Tageswerte. Selbst eingetragene Werte bleiben, bis du sie löschst.
 
 ### Nachrichten
 
@@ -1548,6 +1620,9 @@ Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter 
 | `todo.alltagshub_aufgaben` | Alle Aufgaben dieser Woche mit Fälligkeit und Person. Du kannst neue anlegen, sie abhaken und auf einen anderen Tag dieser Woche legen. |
 | `calendar.alltagshub_haushaltsplan` | Die geplanten Aufgaben als ganztägige Termine („Staubsaugen · Alex“). |
 | `calendar.alltagshub_essensplan` | Die geplanten Mahlzeiten („Abendessen: Suppe“). |
+| `calendar.alltagshub_reisen` | Eure Reisen mit Ziel. Erscheint mit der ersten Reise. |
+| `todo.alltagshub_packliste` | Die Packliste der nächsten Reise, ohne private Einträge. Hinzufügen und abhaken geht auch hier. |
+| `sensor.alltagshub_tage_bis_reise`, `sensor.alltagshub_packliste_offen` | Tage bis zur nächsten Reise und Zahl der offenen Dinge. |
 
 **Dashboard:** Für Wandtablet und Dashboards nimmst du die eingebauten Karten von Home Assistant, etwa die To-do-Listen-Karte mit `todo.alltagshub_einkaufsliste` oder die Kalenderkarte mit beiden Kalendern. Sie sind schneller und schöner als jede eigene Karte.
 
@@ -1596,6 +1671,19 @@ data:
 ```
 
 Jedes Haustier hat außerdem eigene Entitäten, zum Beispiel `button.alltagshub_luna_fed`, `button.alltagshub_luna_walked`, `sensor.alltagshub_luna_last_fed`, `sensor.alltagshub_luna_last_walk` und `binary_sensor.alltagshub_luna_on_lead`. Damit baust du etwa eine Ansage „Luna war seit acht Stunden nicht draußen“.
+
+`add_packing_item` setzt mit `name` etwas auf die Packliste der nächsten Reise, auf Wunsch mit `person` und `trip`. `log_reading` trägt einen Messwert in ein Tagebuch ein, statt Blutdruck auch `glucose` mit `unit`:
+
+```yaml
+action: haushalt_planer.log_reading
+data:
+  person: Alex
+  systolic: 128
+  diastolic: 82
+  pulse: 66        # freiwillig
+```
+
+Angemeldete Personen können damit nur in Tagebücher schreiben, die sie sehen dürfen. Wenn du unter **Einrichten → Wenn ein Wert nicht passt** das Ereignis einschaltest, sendet Alltagshub `alltagshub_reading_warning` mit `person`, `kind` (glucose, blood_pressure, pulse) und `level`, nie mit dem Wert.
 
 **Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten. `haushalt_planer_pet_logged` (`pet`, `kind`, `person`, `time`, `source`) kommt bei jedem Eintrag für ein Haustier. `alltagshub_help_requested` (`person`, bei einem Ruf aus einem verbundenen Haushalt auch `household` und `connected`) kommt, wenn jemand um Hilfe ruft. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) sagt deinen Automationen, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann. Einschalten kannst du es unter **Einstellungen → Allgemein → Haushalt → Geräte, Licht & Ansagen → Für eigene Automationen**.
 
@@ -1925,7 +2013,7 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 
 - **Familie / Startseite → Gemeinsame Ziele & Aktivitäten → Familienplan laden:** Gemeinsame Familienwoche mit ausdrücklich geteilten Anlässen, Aktivitäten und Reisen. Die nächsten sieben Tage werden angezeigt (maximal 50 gemeinsame Einträge). Bei laufenden Reisen erscheint der Eintrag am aktuellen Tag.
 - **Geburtstage & Jahrestage:** Eintrag mit Titel, Datum und Anlassart hinzufügen. Jährliche Wiederholung; ein 29. Februar wird in Nichtschaltjahren am 28. Februar angezeigt. Private Geburtsdaten werden nicht automatisch übernommen.
-- **Urlaub & Packlisten:** Reise mit Anfangs- und einschließlich Enddatum anlegen. Leere Liste oder Tagesausflug-, Wochenend- bzw. Urlaubsvorlage wählen, eigene Einträge ergänzen, abhaken und mit Bestätigung entfernen. Bearbeiten von Reisedaten erhält die Packliste. Der gemeinsame Familienplan ist für Haushaltsmitglieder sichtbar; Änderungen benötigen weiterhin einen entsperrten Administrator. Kinder mit ausdrücklich aktivierter Familienplan-Ansicht sehen gemeinsame Anlässe und Reisedaten, aber keine Packlistendetails, ursprünglichen Geburtsjahre oder Komoot-Links. Keine Buchungs- oder Standortfreigabe.
+- **Urlaub & Packlisten:** Mehr kann die eigene Seite [Reisen & Packlisten](#reisen--packlisten), die einfache Liste hier bleibt erhalten. Reise mit Anfangs- und einschließlich Enddatum anlegen. Leere Liste oder Tagesausflug-, Wochenend- bzw. Urlaubsvorlage wählen, eigene Einträge ergänzen, abhaken und mit Bestätigung entfernen. Bearbeiten von Reisedaten erhält die Packliste. Der gemeinsame Familienplan ist für Haushaltsmitglieder sichtbar; Änderungen benötigen weiterhin einen entsperrten Administrator. Kinder mit ausdrücklich aktivierter Familienplan-Ansicht sehen gemeinsame Anlässe und Reisedaten, aber keine Packlistendetails, ursprünglichen Geburtsjahre oder Komoot-Links. Keine Buchungs- oder Standortfreigabe.
 - **Geplante Familienaktivitäten:** bestehende Ausflüge, Spaziergänge und andere Aktivitäten können vor dem Termin bearbeitet werden. Komoot-Links bleiben auf öffentliche Touren-URLs begrenzt; keine automatische Tourensuche.
 - **Familie → berechtigtes Profil → Stundenplan / Regelmäßige Aktivität / Ferienbetreuung:** Titel, Beginn, optionales Ende, ggf. Schulfach und einmalige, tägliche, wöchentliche oder zweiwöchentliche Wiederholung erfassen. Wiederholungen gelten in HA-Ortszeit und bis zur manuellen Änderung; Optionale Ferienkennzeichnung siehe unten; einzelne Ausnahmetage werden nicht automatisch ausgesetzt. Für längere Ferienbetreuung einen Zeitraum eintragen. Private Notizen bleiben im Profil.
 - **Familienwoche:** eigener sieben Tage umfassender Profilkalender mit bis zu 100 Vorkommen; bestehende Vorschau der nächsten Termine bleibt auf zwölf begrenzt. Die profilübergreifende Übersicht zeigt auf Abruf maximal 40 berechtigte Termine aus bis zu acht nichtpersönlichen Profilen, ohne Notizen oder Gesundheitsdaten. Private Profil-Backups enthalten die neuen Termintypen über den vorhandenen validierten Export/Import; gemeinsame Plan-Daten liegen weiterhin im Zugriffsspeicher, nicht im normalen Haushaltsbackup.

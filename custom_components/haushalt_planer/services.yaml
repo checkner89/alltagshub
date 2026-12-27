@@ -265,3 +265,64 @@ call_help:
       example: person.grandma
       selector:
         text:
+add_packing_item:
+  fields:
+    name:
+      required: true
+      example: Sunscreen
+      selector:
+        text:
+    person:
+      example: Mia
+      selector:
+        text:
+    trip:
+      example: Baltic Sea
+      selector:
+        text:
+log_reading:
+  fields:
+    person:
+      required: true
+      example: Alex
+      selector:
+        text:
+    glucose:
+      selector:
+        number:
+          min: 1
+          max: 800
+          step: 0.1
+          mode: box
+    unit:
+      selector:
+        select:
+          options:
+            - mg/dL
+            - mmol/L
+    systolic:
+      selector:
+        number:
+          min: 50
+          max: 300
+          mode: box
+          unit_of_measurement: mmHg
+    diastolic:
+      selector:
+        number:
+          min: 30
+          max: 200
+          mode: box
+          unit_of_measurement: mmHg
+    pulse:
+      selector:
+        number:
+          min: 20
+          max: 250
+          mode: box
+    time:
+      selector:
+        datetime:
+    note:
+      selector:
+        text:

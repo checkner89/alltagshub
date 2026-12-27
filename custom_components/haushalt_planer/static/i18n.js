@@ -4,7 +4,7 @@
 // including texts that are added later by modules. Dictionaries live in i18n-<lang>.js.
 // User content stays untouched unless it is exactly a known interface phrase.
 
-import {priced,unpriced} from './money.js?v=0.92.0-beta.1';
+import {priced,unpriced} from './money.js?v=0.92.0-beta.2';
 export const EXTRA_LANGUAGES=['fr','nl','pl','da','es','it','sv'];
 
 export function uiLanguage(hass){
@@ -46,7 +46,7 @@ export function compile(raw){
   const turn=core.match(/^(Week|Only in week) ([A-D])$/);if(turn){const head=start(turn[1])??(words[turn[1]]?words[turn[1]]+' ':null);if(head!==null)return head+turn[2]}
   // "Done by Alex": the name stays as it is. "Move to Tue 5 Jan": only in front of a date, never in front of other words.
   const who=core.match(/^(Done by|Linked to vehicle|Done today\?) (.+)$/);if(who&&start(who[1])!==null)return start(who[1])+who[2];
-  const when=core.match(/^(until|from|Through|Cancel by|Suggested|Move to|Expenses compared with|Due on|Overdue since|Unchanged since|Next heat around|Last) ((?:\p{L}{2,12}\.?,? )?\d.{0,24})$/u)||core.match(/^(Expenses compared with) (\p{L}{3,12}\.? \d{4})$/u);if(when&&start(when[1])!==null)return start(when[1])+(piece(when[2],true)??when[2]);
+  const when=core.match(/^(until|from|Through|Cancel by|Suggested|Move to|Expenses compared with|Due on|Overdue since|Unchanged since|Next heat around|Last|Recorded\. The last day was) ((?:\p{L}{2,12}\.?,? )?\d.{0,24})$/u)||core.match(/^(Expenses compared with) (\p{L}{3,12}\.? \d{4})$/u);if(when&&start(when[1])!==null)return start(when[1])+(piece(when[2],true)??when[2]);
   const next=core.match(/^(.+\.) Next due on (.+)\.$/);if(next&&start('Next due on')!==null)return (exact(next[1])??next[1])+' '+start('Next due on')+(piece(next[2],true)??next[2])+(next[2].endsWith('.')?'':'.');
   // "Thu 24 Dec to Fri 25 Dec" and "17:00 to 18:30": days and times need different words in some languages.
   const days=core.match(/^((?:\p{L}{2,12}\.?,? )?\d{1,2} \p{L}{3,12}\.?(?: \d{4})?) to ((?:\p{L}{2,12}\.?,? )?\d{1,2} \p{L}{3,12}\.?(?: \d{4})?)$/u);if(days&&strings.has('to a day'))return (piece(days[1],true)??days[1])+' '+strings.get('to a day')+' '+(piece(days[2],true)??days[2]);

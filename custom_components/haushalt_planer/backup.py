@@ -23,7 +23,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('progress_preferences','year_tally','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables','kitty','bookings','polls','board','moves'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','year_tally','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables','kitty','bookings','polls','board','moves','trips'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -324,10 +324,10 @@ def validated(data,scope,current,today):
     if 'timetables' in data:
         from .timetable import restore as restore_timetables
         out['timetables']=restore_timetables(data['timetables'])
-    if any(k in data for k in ('kitty','bookings','polls','board','moves')):
-        from . import kitty,living,moves
+    if any(k in data for k in ('kitty','bookings','polls','board','moves','trips')):
+        from . import kitty,living,moves,trips
         known={x['id'] for x in out.get('people',[])}
-        for key,build in (('kitty',lambda x:kitty.restore(x,known)),('bookings',living.restore_bookings),('polls',living.restore_polls),('board',living.restore_board),('moves',moves.restore)):
+        for key,build in (('kitty',lambda x:kitty.restore(x,known)),('bookings',living.restore_bookings),('polls',living.restore_polls),('board',living.restore_board),('moves',moves.restore),('trips',trips.restore)):
             if key in data: check(isinstance(data[key],list if key=='polls' else dict)); out[key]=build(data[key])
     if scope=='all':
         # Restoring a backup must not opt another installation into HA history.

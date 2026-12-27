@@ -75,6 +75,12 @@
       },
       "pet_last_walk": {
         "name": "{pet} zuletzt draußen"
+      },
+      "tage_bis_reise": {
+        "name": "Alltagshub Tage bis zur nächsten Reise"
+      },
+      "packliste_offen": {
+        "name": "Alltagshub Noch einzupacken"
       }
     },
     "binary_sensor": {
@@ -118,6 +124,9 @@
       },
       "aufgaben": {
         "name": "Alltagshub Haushaltsaufgaben"
+      },
+      "packliste": {
+        "name": "Alltagshub Packliste"
       }
     },
     "calendar": {
@@ -132,6 +141,9 @@
       },
       "belegung": {
         "name": "{plan}: Belegung"
+      },
+      "reisen": {
+        "name": "Alltagshub Reisen"
       }
     },
     "button": {
@@ -309,6 +321,62 @@
         "note": {
           "name": "Notiz",
           "description": "Optionale kurze Notiz."
+        }
+      }
+    },
+    "add_packing_item": {
+      "name": "Auf die Packliste setzen",
+      "description": "Setzt etwas auf die Packliste der nächsten Reise.",
+      "fields": {
+        "name": {
+          "name": "Artikel",
+          "description": "Zum Beispiel Sonnencreme."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Optional. In wessen Gepäck es gehört, mit Namen."
+        },
+        "trip": {
+          "name": "Reise",
+          "description": "Optional. Titel oder Ort der Reise. Leer heißt: die nächste."
+        }
+      }
+    },
+    "log_reading": {
+      "name": "Messwert eintragen",
+      "description": "Schreibt Blutzucker, Blutdruck oder Puls in ein Gesundheitstagebuch in Alltagshub.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Wessen Tagebuch, mit Namen."
+        },
+        "glucose": {
+          "name": "Blutzucker",
+          "description": "In der Einheit darunter."
+        },
+        "unit": {
+          "name": "Einheit",
+          "description": "mg/dL oder mmol/L. Leer heißt: die Einheit des Tagebuchs."
+        },
+        "systolic": {
+          "name": "Oberer Wert",
+          "description": "Systolischer Blutdruck."
+        },
+        "diastolic": {
+          "name": "Unterer Wert",
+          "description": "Diastolischer Blutdruck."
+        },
+        "pulse": {
+          "name": "Puls",
+          "description": "Schläge pro Minute."
+        },
+        "time": {
+          "name": "Zeitpunkt",
+          "description": "Leer heißt: jetzt."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Optional."
         }
       }
     }

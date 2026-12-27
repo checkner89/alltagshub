@@ -3,11 +3,13 @@ from homeassistant.components.sensor import SensorEntity,SensorDeviceClass,Senso
 from .entity import HouseholdMetric
 from .metrics import SENSOR_DEFS
 from .pet_entities import PetTime,follow,walks
+from .trip_entities import PackingOpen,TripDays,used
 
 async def async_setup_entry(hass,entry,async_add_entities):
     rt=hass.data['haushalt_planer']
     async_add_entities([HouseholdSensor(rt,entry,*definition) for definition in SENSOR_DEFS])
     follow(hass,entry,rt,'sensor',async_add_entities,lambda pet:[LastFed,*([LastWalk] if walks(pet) else [])])
+    follow(hass,entry,rt,'sensor',async_add_entities,lambda row:[TripDays,PackingOpen],used)
 
 class LastFed(PetTime,SensorEntity):
     key='pet_last_fed'

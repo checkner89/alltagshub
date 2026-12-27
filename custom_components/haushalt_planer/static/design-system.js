@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.0-beta.1';
-import {PREMIUM_CSS} from './premium-design.js?v=0.92.0-beta.1';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.92.0-beta.2';
+import {PREMIUM_CSS} from './premium-design.js?v=0.92.0-beta.2';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -134,6 +134,8 @@ export const NAV_ICON_PATHS=Object.freeze({
   "polls": "M4 20h16M6 20v-7h3v7M10.500 20V5h3v15M15 20v-10h3v10",
   "board": "M4 4h16v12l-4 4H4zM16 20v-4h4M12 7v5M10 7h4",
   "moves": "M4 11 11 5l7 6M6 10v10h6M10 20v-5h2M14 17h7M18 14l3 3-3 3",
+  "trips": "M4 8h16v12H4zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M8 8v12M16 8v12",
+  "vitals": "M12 20 4.500 12.500a4.500 4.500 0 0 1 6.400-6.400L12 7.200l1.100-1.100a4.500 4.500 0 0 1 6.400 6.400zM4 13h4l1.500-3 2.500 5 1.500-2H20",
   "timetable": "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM4 9h16M9.300 9v11M14.700 9v11M4 14.500h16",
   "pets": "M12 12.500c-2.600 0-5 2.500-5 4.900 0 1.700 1.300 2.600 2.700 2.400.9-.1 1.500-.4 2.300-.4s1.400.3 2.300.4c1.400.2 2.700-.7 2.700-2.400 0-2.400-2.400-4.900-5-4.900ZM4.7 9a1.500 2 0 1 0 0 4 1.500 2 0 1 0 0-4ZM9.2 4.2a1.500 2 0 1 0 0 4 1.500 2 0 1 0 0-4ZM14.8 4.2a1.500 2 0 1 0 0 4 1.500 2 0 1 0 0-4ZM19.3 9a1.500 2 0 1 0 0 4 1.500 2 0 1 0 0-4Z",
   "messages": "M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5",

@@ -6,6 +6,7 @@ from .bridge_entity import BridgeEntity
 from .ha_bridge import meal_events, plan_events
 from .pet_entities import follow
 from .planner import preferences
+from .trip_entities import TripCalendar,used
 from . import living,timetable
 
 
@@ -14,6 +15,7 @@ async def async_setup_entry(hass,entry,async_add_entities):
     async_add_entities([PlanCalendar(rt,entry),MealCalendar(rt,entry)])
     follow(hass,entry,rt,'calendar',async_add_entities,lambda plan:[SchoolCalendar] if plan['calendar'] else [],'timetables')
     follow(hass,entry,rt,'calendar',async_add_entities,lambda place:[PlaceCalendar],lambda data:(data.get('bookings') or {}).get('places',[]))
+    follow(hass,entry,rt,'calendar',async_add_entities,lambda row:[TripCalendar],used)
 
 
 class _Calendar(BridgeEntity,CalendarEntity):

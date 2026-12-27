@@ -128,6 +128,21 @@ _TEXTS={
  'Open shopping items':('Articles de courses ouverts','Open boodschappen','Otwarte pozycje zakupów','Åbne indkøbsvarer','Artículos de compra pendientes','Articoli della spesa aperti','Öppna inköpsvaror'),
  'Own open tasks':('Mes tâches ouvertes','Eigen open taken','Własne otwarte zadania','Egne åbne opgaver','Tareas propias pendientes','Attività personali aperte','Egna öppna uppgifter'),
  'Please check your private reminders.':('Vérifie tes rappels privés.','Bekijk je privéherinneringen.','Sprawdź swoje prywatne przypomnienia.','Tjek dine private påmindelser.','Revisa tus recordatorios privados.','Controlla i tuoi promemoria privati.','Kontrollera dina privata påminnelser.'),
+ 'You leave tomorrow.':('Le départ est demain.','Morgen vertrek je.','Jutro wyjazd.','I morgen går turen af sted.','Mañana es la salida.','Si parte domani.','I morgon bär det av.'),
+ 'You leave in {n} days.':('Départ dans {n} jours.','Over {n} dagen vertrek je.','Wyjazd za {n} dni.','Turen går om {n} dage.','La salida es en {n} días.','Si parte tra {n} giorni.','Resan börjar om {n} dagar.'),
+ 'Still open on your packing list: {n}':('Encore à faire sur ta liste de bagages : {n}','Nog open op je paklijst: {n}','Zostało na liście do spakowania: {n}','Mangler på din pakkeliste: {n}','Pendiente en tu lista de equipaje: {n}','Ancora aperti sulla tua lista dei bagagli: {n}','Kvar på din packlista: {n}'),
+ 'Health readings':('Mesures de santé','Gezondheidswaarden','Pomiary zdrowotne','Helbredsmålinger','Valores de salud','Valori di salute','Hälsovärden'),
+ 'Please measure again now.':('Refais une mesure maintenant.','Meet nu nog een keer.','Zmierz teraz jeszcze raz.','Mål igen nu.','Vuelve a medir ahora.','Misura di nuovo adesso.','Mät igen nu.'),
+ 'The repeat measurement is still missing. Please check.':('La mesure de contrôle manque encore. Va voir, s’il te plaît.','De controlemeting ontbreekt nog. Kijk even.','Brakuje pomiaru kontrolnego. Sprawdź, proszę.','Kontrolmålingen mangler stadig. Se venligst efter.','Falta la medición de control. Compruébalo, por favor.','Manca ancora la misurazione di controllo. Controlla, per favore.','Kontrollmätningen saknas fortfarande. Titta till, tack.'),
+ 'Time to measure':('C’est l’heure de mesurer','Tijd om te meten','Czas na pomiar','Tid til at måle','Hora de medir','È ora di misurare','Dags att mäta'),
+ 'Something in your day plan is due':('Un point de ton programme du jour est à faire','Er staat iets uit je dagplan klaar','Czas na punkt z twojego planu dnia','Noget i din dagsplan er på tide','Toca algo de tu plan del día','È ora di un punto del tuo piano del giorno','Något i din dagsplan är på tur'),
+ 'Something in the day plan':('Un point du programme du jour','Iets uit het dagplan','Punkt z planu dnia','Noget i dagsplanen','Algo del plan del día','Un punto del piano del giorno','Något i dagsplanen'),
+ 'A value is very low.':('Une valeur est très basse.','Een waarde is heel laag.','Wartość jest bardzo niska.','En værdi er meget lav.','Un valor es muy bajo.','Un valore è molto basso.','Ett värde är mycket lågt.'),
+ 'A value is low.':('Une valeur est basse.','Een waarde is laag.','Wartość jest niska.','En værdi er lav.','Un valor es bajo.','Un valore è basso.','Ett värde är lågt.'),
+ 'A value is high.':('Une valeur est élevée.','Een waarde is hoog.','Wartość jest wysoka.','En værdi er høj.','Un valor es alto.','Un valore è alto.','Ett värde är högt.'),
+ 'A value is very high.':('Une valeur est très élevée.','Een waarde is heel hoog.','Wartość jest bardzo wysoka.','En værdi er meget høj.','Un valor es muy alto.','Un valore è molto alto.','Ett värde är mycket högt.'),
+ 'Alltagshub shows what to do now.':('Alltagshub t’indique quoi faire maintenant.','Alltagshub laat zien wat je nu kunt doen.','Alltagshub pokaże, co teraz zrobić.','Alltagshub viser, hvad du skal gøre nu.','Alltagshub muestra qué hacer ahora.','Alltagshub mostra cosa fare adesso.','Alltagshub visar vad du ska göra nu.'),
+ 'still open':('encore ouvert','nog open','jeszcze otwarte','mangler stadig','pendiente','ancora aperto','fortfarande öppet'),
 }
 _ORDER=('fr','nl','pl','da','es','it','sv')
 

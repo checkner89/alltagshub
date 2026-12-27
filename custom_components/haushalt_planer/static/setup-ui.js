@@ -1,7 +1,7 @@
-import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.1';
-import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.1';
-import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.1';
-import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.1';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.2';
+import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.2';
+import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.2';
+import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.2';
 // Setup assistant: five short steps from an empty household to a usable plan.
 // Runs on its own tab ('setup'), builds one configure payload at the end and never
 // writes anything before the person taps "Fertig".
@@ -34,6 +34,8 @@ const MODULES=[
  ['booking',['booking_enabled'],'Belegen','Booking','Waschmaschine, Bad, Parkplatz oder Wohnzimmer für eine Zeit reservieren','Reserve the washing machine, bathroom, parking space or living room for a while',false],
  ['polls',['polls_enabled'],'Abstimmungen','Polls','Gemeinsam entscheiden, am Handy und am Wanddisplay','Decide together, on the phone and on the wall display',false],
  ['board',['board_enabled'],'Pinnwand','Board','Hausregeln, WLAN, Kontakte und Zählerstände','House rules, Wi-Fi, contacts and meter readings',false],
+ ['trips',['trips_enabled'],'Reisen & Packlisten','Trips & packing lists','Packliste für jede Person, Wetter am Ziel und alles, was vor der Abfahrt zu tun ist','A packing list for everyone, the weather there and everything to do before leaving',false],
+ ['vitals',['vitals_enabled'],'Gesundheitswerte','Health readings','Blutzucker, Blutdruck und Puls mit Tagesplan, Hinweisen und Verlauf, privat für jede Person','Blood sugar, blood pressure and pulse with a plan, hints and history, private for each person',false],
  ['moves',['moves_enabled'],'Einzug & Auszug','Moving in & out','Aufgaben übergeben, Kasse klären und Kaution notieren','Hand over tasks, settle the kitty and note the deposit',false],
  ['medicine',['medicine_enabled'],'Medikamente','Medicines','Erinnerung, Vorrat und wer was wann gegeben hat','Reminders, stock and who gave what and when',false],
  ['pets',['pets_enabled'],'Haustiere','Pets','Füttern, Gassi, Läufigkeit, Gesundheit, Futtervorrat und Kosten','Feeding, walks, heat, health, food stock and costs',false],

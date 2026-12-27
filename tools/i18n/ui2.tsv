@@ -8091,3 +8091,475 @@ An administrator opens Moving in & out and taps Record a move out. There you han
 Who is voting?	Kto głosuje?	Hvem stemmer?	¿Quién vota?	Chi vota?	Vem röstar?
 Secret: please vote on your own device.	Tajne: głosuj na swoim urządzeniu.	Hemmelig: stem på din egen enhed.	Secreta: vota en tu propio dispositivo.	Segreto: vota sul tuo dispositivo.	Hemlig: rösta på din egen enhet.
 Secret polls only work on your own device.	W tajnych głosowaniach głosuje się tylko na własnym urządzeniu.	Hemmelige afstemninger kan kun ske på din egen enhed.	Las votaciones secretas solo funcionan en tu propio dispositivo.	Le votazioni segrete funzionano solo sul tuo dispositivo.	Hemliga omröstningar går bara på din egen enhet.
+Suggestions from Alltagshub	Propozycje Alltagshub	Forslag fra Alltagshub	Sugerencias de Alltagshub	Suggerimenti di Alltagshub	Förslag från Alltagshub
+What does the list start with?	Od czego zaczyna się lista?	Hvad starter listen med?	¿Con qué empieza la lista?	Con che cosa inizia la lista?	Vad börjar listan med?
+Edit trip	Edytuj podróż	Rediger rejse	Editar viaje	Modifica viaggio	Redigera resa
+Plan a trip	Zaplanuj podróż	Planlæg en rejse	Planear un viaje	Pianifica un viaggio	Planera en resa
+From a calendar	Z kalendarza	Fra en kalender	Desde un calendario	Da un calendario	Från en kalender
+From a to-do list	Z listy zadań	Fra en huskeliste	Desde una lista de tareas	Da una lista di cose da fare	Från en att göra-lista
+entries of your to-do list go on the packing list, too.	pozycji z Twojej listy zadań trafi też na listę rzeczy do spakowania.	punkter fra din huskeliste kommer også på pakkelisten.	entradas de tu lista de tareas pasan también a la lista de equipaje.	voci della tua lista di cose da fare finiscono anche nella lista dei bagagli.	punkter från din att göra-lista hamnar också på packlistan.
+What is the trip called?	Jak nazywa się podróż?	Hvad hedder rejsen?	¿Cómo se llama el viaje?	Come si chiama il viaggio?	Vad heter resan?
+For example: Seaside	Na przykład: morze	For eksempel: havet	Por ejemplo: la playa	Per esempio: mare	Till exempel: havet
+Leaving	Wyjazd	Afrejse	Salida	Partenza	Avresa
+Coming home	Powrót	Hjemrejse	Regreso	Ritorno	Hemresa
+What are you up to?	Co planujecie?	Hvad skal I lave?	¿Qué vais a hacer?	Che cosa farete?	Vad ska ni göra?
+Who comes along?	Kto jedzie?	Hvem tager med?	¿Quién va?	Chi viene?	Vilka följer med?
+What will the weather be like?	Jaka będzie pogoda?	Hvordan bliver vejret?	¿Qué tiempo hará?	Che tempo farà?	Hur blir vädret?
+Weather at the destination from Home Assistant	Pogoda u celu z Home Assistant	Vejret på destinationen fra Home Assistant	El tiempo en el destino desde Home Assistant	Meteo a destinazione da Home Assistant	Vädret på resmålet från Home Assistant
+Most weather sources show the weather at home. For the destination, add one of its own with that place in Home Assistant.	Większość źródeł pokazuje pogodę w domu. Dla celu podróży dodaj w Home Assistant osobne źródło z tym miejscem.	De fleste vejrkilder viser vejret hjemme. Tilføj en egen kilde med stedet i Home Assistant for destinationen.	La mayoría de las fuentes muestran el tiempo en casa. Para el destino, añade en Home Assistant una fuente propia con ese lugar.	La maggior parte delle fonti mostra il meteo di casa. Per la destinazione aggiungi in Home Assistant una fonte con quel luogo.	De flesta väderkällor visar vädret hemma. Lägg till en egen källa med platsen i Home Assistant för resmålet.
+How do you travel?	Czym jedziecie?	Hvordan rejser I?	¿Cómo viajáis?	Come viaggiate?	Hur reser ni?
+Remind about open things	Przypomnij o tym, co zostało	Mind om det, der mangler	Recordar lo pendiente	Ricorda ciò che manca	Påminn om det som är kvar
+The evening before	Wieczorem dzień wcześniej	Aftenen før	La noche anterior	La sera prima	Kvällen före
+We go abroad	Jedziemy za granicę	Vi skal til udlandet	Vamos al extranjero	Andiamo all’estero	Vi åker utomlands
+We can do laundry there	Na miejscu można zrobić pranie	Vi kan vaske tøj der	Allí podemos lavar la ropa	Lì possiamo fare il bucato	Vi kan tvätta där
+Then clothes for five days are enough.	Wtedy wystarczą ubrania na pięć dni.	Så er tøj til fem dage nok.	Entonces basta con ropa para cinco días.	Allora bastano vestiti per cinque giorni.	Då räcker kläder för fem dagar.
+Suggest things that fit	Proponuj pasujące rzeczy	Foreslå det, der passer	Sugerir cosas adecuadas	Suggerisci le cose adatte	Föreslå det som passar
+Please enter the date you leave.	Podaj datę wyjazdu.	Angiv afrejsedatoen.	Indica la fecha de salida.	Inserisci la data di partenza.	Ange avresedatum.
+You come home before you leave.	Powrót jest przed wyjazdem.	Hjemrejsen ligger før afrejsen.	El regreso es anterior a la salida.	Il ritorno è prima della partenza.	Hemresan ligger före avresan.
+These are events of the next seven months that last longer than a day.	To wydarzenia z najbliższych siedmiu miesięcy, które trwają dłużej niż jeden dzień.	Det er aftaler i de næste syv måneder, der varer mere end en dag.	Son eventos de los próximos siete meses que duran más de un día.	Sono gli eventi dei prossimi sette mesi che durano più di un giorno.	Det här är händelser de kommande sju månaderna som är längre än en dag.
+Reading the calendars …	Odczytywanie kalendarzy …	Læser kalendere …	Leyendo los calendarios …	Lettura dei calendari …	Läser kalendrar …
+No event of several days found.	Nie znaleziono wydarzeń wielodniowych.	Ingen aftaler over flere dage fundet.	No se encontraron eventos de varios días.	Nessun evento di più giorni trovato.	Ingen händelse på flera dagar hittades.
+Use	Użyj	Brug	Usar	Usa	Använd
+The list could not be read.	Nie udało się odczytać listy.	Listen kunne ikke læses.	No se pudo leer la lista.	Non è stato possibile leggere la lista.	Listan kunde inte läsas.
+There is no to-do list in Home Assistant	W Home Assistant nie ma listy zadań	Der er ingen huskeliste i Home Assistant	No hay ninguna lista de tareas en Home Assistant	Non c’è nessuna lista di cose da fare in Home Assistant	Det finns ingen att göra-lista i Home Assistant
+List in Home Assistant	Lista w Home Assistant	Liste i Home Assistant	Lista en Home Assistant	Lista in Home Assistant	Lista i Home Assistant
+Nothing is open on this list.	Na tej liście nie ma nic otwartego.	Der er intet åbent på denne liste.	No hay nada pendiente en esta lista.	In questa lista non c’è nulla di aperto.	Inget är öppet på den här listan.
+Added.	Dodano.	Tilføjet.	Añadido.	Aggiunto.	Tillagt.
+Weather at the destination	Pogoda u celu	Vejret på destinationen	El tiempo en el destino	Meteo a destinazione	Vädret på resmålet
+The forecast does not reach your trip yet.	Prognoza nie sięga jeszcze Waszej podróży.	Prognosen når endnu ikke frem til jeres rejse.	El pronóstico aún no llega hasta vuestro viaje.	Le previsioni non arrivano ancora al vostro viaggio.	Prognosen når inte fram till er resa än.
+According to the forecast: 	Według prognozy: 	Ifølge prognosen: 	Según el pronóstico: 	Secondo le previsioni: 	Enligt prognosen: 
+Adjust the list	Dopasuj listę	Tilpas listen	Ajustar la lista	Adatta la lista	Anpassa listan
+Packing list adjusted.	Lista dopasowana.	Pakkelisten er tilpasset.	Lista de equipaje ajustada.	Lista dei bagagli adattata.	Packlistan är anpassad.
+Is everything at home closed and off?	Czy w domu wszystko jest zamknięte i wyłączone?	Er alt derhjemme lukket og slukket?	¿Está todo cerrado y apagado en casa?	A casa è tutto chiuso e spento?	Är allt stängt och avstängt hemma?
+Windows, doors or gates open	Otwarte okna, drzwi lub bramy	Åbne vinduer, døre eller porte	Ventanas, puertas o portones abiertos	Finestre, porte o cancelli aperti	Öppna fönster, dörrar eller portar
+Locks not locked	Niezamknięte zamki	Låse, der ikke er låst	Cerraduras sin cerrar	Serrature non chiuse	Lås som inte är låsta
+Lights on	Włączone światła	Tændte lys	Luces encendidas	Luci accese	Tända lampor
+Turn all off	Wyłącz wszystkie	Sluk alle	Apagar todas	Spegni tutte	Släck alla
+Turn off all lights that are on?	Wyłączyć wszystkie włączone światła?	Slukke alle tændte lys?	¿Apagar todas las luces encendidas?	Spegnere tutte le luci accese?	Släcka alla tända lampor?
+Lights are off.	Światła są wyłączone.	Lyset er slukket.	Las luces están apagadas.	Le luci sono spente.	Lamporna är släckta.
+Devices still playing	Urządzenia, które jeszcze grają	Enheder, der stadig spiller	Aparatos que siguen reproduciendo	Dispositivi ancora in riproduzione	Enheter som fortfarande spelar
+Everything is closed and off. You can go.	Wszystko zamknięte i wyłączone. Możecie ruszać.	Alt er lukket og slukket. I kan tage af sted.	Todo está cerrado y apagado. Podéis iros.	È tutto chiuso e spento. Potete partire.	Allt är stängt och avstängt. Ni kan åka.
+This counts what Home Assistant knows. Please check the cooker and the taps yourself.	Liczy się to, co zna Home Assistant. Kuchenkę i krany sprawdź samodzielnie.	Kun det, Home Assistant kender, tælles med. Tjek selv komfur og vandhaner.	Cuenta lo que conoce Home Assistant. Revisa tú la cocina y los grifos.	Conta ciò che Home Assistant conosce. Controlla tu i fornelli e i rubinetti.	Här räknas det som Home Assistant känner till. Kontrollera spis och kranar själv.
+Add an entry	Dodaj pozycję	Tilføj et punkt	Añadir una entrada	Aggiungi una voce	Lägg till en punkt
+Several things: one per line.	Kilka rzeczy: po jednej w wierszu.	Flere ting: én pr. linje.	Varias cosas: una por línea.	Più cose: una per riga.	Flera saker: en per rad.
+Where does it belong?	Gdzie to należy?	Hvor hører det til?	¿Dónde va?	Dove va?	Var hör det hemma?
+Only visible to me	Widoczne tylko dla mnie	Kun synligt for mig	Visible solo para mí	Visibile solo a me	Syns bara för mig
+For example a present. Administrators do not see it here either.	Na przykład prezent. Administratorzy też go tu nie widzą.	For eksempel en gave. Administratorer ser det heller ikke her.	Por ejemplo, un regalo. Los administradores tampoco lo ven aquí.	Per esempio un regalo. Qui non lo vedono nemmeno gli amministratori.	Till exempel en present. Administratörer ser det inte heller här.
+To the shopping list	Na listę zakupów	Til indkøbslisten	A la lista de la compra	Alla lista della spesa	Till inköpslistan
+Remove for everyone	Usuń u wszystkich	Fjern for alle	Quitar para todos	Rimuovi per tutti	Ta bort för alla
+There is nothing in your medicine plan that is still missing.	Z Twojego planu leków niczego nie brakuje.	Der mangler intet fra din medicinplan.	No falta nada de tu plan de medicación.	Dal tuo piano dei farmaci non manca nulla.	Inget från din medicinplan saknas.
+Put these medicines on your packing list? Only you see them there.	Dodać te leki do Twojej listy? Tylko Ty je tam widzisz.	Sæt denne medicin på din pakkeliste? Kun du ser den der.	¿Poner estos medicamentos en tu lista? Solo tú los verás allí.	Mettere questi farmaci nella tua lista? Li vedi solo tu.	Lägga de här medicinerna på din packlista? Bara du ser dem där.
+Length of the trip in days: 	Długość podróży w dniach: 	Rejsens længde i dage: 	Duración del viaje en días: 	Durata del viaggio in giorni: 	Resans längd i dagar: 
+Take enough and a little extra.	Weź wystarczająco dużo i mały zapas.	Tag nok med og lidt ekstra.	Lleva suficiente y un poco de reserva.	Prendine abbastanza e un po’ di scorta.	Ta med så det räcker och lite extra.
+Mark as away for this time? Tasks are then shared out differently and meals are planned without you.	Zaznaczyć nieobecność na ten czas? Zadania zostaną podzielone inaczej, a posiłki zaplanowane bez Was.	Marker som bortrejst i denne tid? Så fordeles opgaver anderledes, og måltider planlægges uden jer.	¿Marcar como ausentes durante este tiempo? Las tareas se reparten de otra forma y las comidas se planean sin vosotros.	Segnare come assenti per questo periodo? Le attività vengono divise diversamente e i pasti pianificati senza di voi.	Markera som bortresta under den här tiden? Då fördelas uppgifter annorlunda och måltider planeras utan er.
+Entered. Have a good trip!	Zapisano. Udanej podróży!	Noteret. God rejse!	Anotado. ¡Buen viaje!	Inserito. Buon viaggio!	Inlagt. Trevlig resa!
+nights	nocy	nætter	noches	notti	nätter
+Add my medicines	Dodaj moje leki	Tilføj min medicin	Añadir mis medicamentos	Aggiungi i miei farmaci	Lägg till mina mediciner
+Mark as away	Zaznacz nieobecność	Marker som bortrejst	Marcar como ausente	Segna come assente	Markera som bortrest
+Save as a template	Zapisz jako szablon	Gem som skabelon	Guardar como plantilla	Salva come modello	Spara som mall
+Print the list	Drukuj listę	Udskriv listen	Imprimir la lista	Stampa la lista	Skriv ut listan
+Delete trip	Usuń podróż	Slet rejse	Eliminar viaje	Elimina viaggio	Ta bort resa
+Delete this trip with its packing list?	Usunąć tę podróż razem z listą?	Slet denne rejse med pakkelisten?	¿Eliminar este viaje con su lista de equipaje?	Eliminare questo viaggio con la lista dei bagagli?	Ta bort resan med packlistan?
+Only open	Tylko otwarte	Kun åbne	Solo pendientes	Solo aperte	Bara öppna
+What else has to come along?	Co jeszcze trzeba zabrać?	Hvad skal ellers med?	¿Qué más hay que llevar?	Che altro bisogna portare?	Vad mer ska med?
+What do you have to think of?	O czym trzeba pamiętać?	Hvad skal du huske?	¿En qué hay que pensar?	A che cosa bisogna pensare?	Vad behöver du tänka på?
+Nothing here yet.	Tu jeszcze nic nie ma.	Her er der ikke noget endnu.	Aquí aún no hay nada.	Qui non c’è ancora nulla.	Här finns inget än.
+Add with details	Dodaj ze szczegółami	Tilføj med detaljer	Añadir con detalles	Aggiungi con dettagli	Lägg till med detaljer
+The list without ticks, for example "Scout camp" or "Weekend at Grandma’s". Private entries are left out. If the name exists already, the template is replaced.	Lista bez zaznaczeń, na przykład „Obóz” albo „Weekend u babci”. Prywatne pozycje są pomijane. Jeśli nazwa już istnieje, szablon zostanie zastąpiony.	Listen uden flueben, for eksempel "Spejderlejr" eller "Weekend hos bedste". Private punkter kommer ikke med. Findes navnet allerede, erstattes skabelonen.	La lista sin marcas, por ejemplo «Campamento» o «Fin de semana con la abuela». Las entradas privadas no se incluyen. Si el nombre ya existe, la plantilla se sustituye.	La lista senza spunte, per esempio «Campeggio scout» o «Weekend dalla nonna». Le voci private non vengono incluse. Se il nome esiste già, il modello viene sostituito.	Listan utan bockar, till exempel ”Scoutläger” eller ”Helg hos mormor”. Privata punkter följer inte med. Finns namnet redan ersätts mallen.
+Template saved.	Szablon zapisany.	Skabelonen er gemt.	Plantilla guardada.	Modello salvato.	Mallen är sparad.
+Which trip?	Która podróż?	Hvilken rejse?	¿Qué viaje?	Quale viaggio?	Vilken resa?
+Earlier trips and templates	Wcześniejsze podróże i szablony	Tidligere rejser og skabeloner	Viajes anteriores y plantillas	Viaggi passati e modelli	Tidigare resor och mallar
+Use again	Użyj ponownie	Brug igen	Usar de nuevo	Usa di nuovo	Använd igen
+Delete template	Usuń szablon	Slet skabelon	Eliminar plantilla	Elimina modello	Ta bort mall
+Delete this template?	Usunąć ten szablon?	Slet denne skabelon?	¿Eliminar esta plantilla?	Eliminare questo modello?	Ta bort mallen?
+Trips & packing lists	Podróże i pakowanie	Rejser og pakkelister	Viajes y equipaje	Viaggi e bagagli	Resor och packlistor
+Trips	Podróże	Rejser	Viajes	Viaggi	Resor
+Trips and packing lists	Podróże i listy rzeczy do spakowania	Rejser og pakkelister	Viajes y listas de equipaje	Viaggi e liste dei bagagli	Resor och packlistor
++ Trip	+ Podróż	+ Rejse	+ Viaje	+ Viaggio	+ Resa
+Where do you go next?	Dokąd teraz jedziecie?	Hvor skal I hen næste gang?	¿Adónde vais ahora?	Dove andate la prossima volta?	Vart åker ni härnäst?
+Say when you leave and what you are up to. Alltagshub suggests what every person has to take and reminds you of everything to do beforehand.	Powiedz, kiedy wyjeżdżacie i co planujecie. Alltagshub podpowie, co każdy powinien zabrać, i przypomni o wszystkim, co trzeba zrobić wcześniej.	Fortæl, hvornår I rejser, og hvad I skal lave. Alltagshub foreslår, hvad hver person skal have med, og minder jer om alt, der skal gøres inden.	Di cuándo salís y qué vais a hacer. Alltagshub sugiere qué debe llevar cada persona y os recuerda todo lo que hay que hacer antes.	Indica quando partite e che cosa farete. Alltagshub suggerisce che cosa deve portare ognuno e vi ricorda tutto ciò che c’è da fare prima.	Berätta när ni åker och vad ni ska göra. Alltagshub föreslår vad varje person behöver ta med och påminner om allt som ska göras innan.
+You leave tomorrow	Wyjeżdżacie jutro	I rejser i morgen	Salís mañana	Partite domani	Ni åker i morgon
+You leave today	Wyjeżdżacie dziś	I rejser i dag	Salís hoy	Partite oggi	Ni åker i dag
+Over	Zakończona	Slut	Terminado	Finito	Slut
+No trip planned	Brak zaplanowanej podróży	Ingen rejse planlagt	Ningún viaje planeado	Nessun viaggio in programma	Ingen resa planerad
+day on the way	dzień podróży	dag på rejsen	día de viaje	giorno di viaggio	dag på resan
+days until the trip	dni do podróży	dage til rejsen	días hasta el viaje	giorni al viaggio	dagar till resan
+All packed. Have a good trip!	Wszystko spakowane. Udanej podróży!	Alt er pakket. God rejse!	Todo listo. ¡Buen viaje!	Tutto pronto. Buon viaggio!	Allt är packat. Trevlig resa!
+Next trip	Następna podróż	Næste rejse	Próximo viaje	Prossimo viaggio	Nästa resa
+Your suitcase	Twoja walizka	Din kuffert	Tu maleta	La tua valigia	Din resväska
+more sleeps	nocy do wyjazdu	gange sove	noches por dormir	notti da dormire	nätter kvar
+One more sleep, then off you go!	Jeszcze jedna noc i ruszacie!	Sov én gang til, så går det løs!	¡Una noche más y os vais!	Ancora una notte e si parte!	En natt till, sedan bär det av!
+More from your suitcase	Więcej z Twojej walizki	Mere fra din kuffert	Más de tu maleta	Altro dalla tua valigia	Mer från din resväska
+For everybody together	Dla wszystkich razem	For alle sammen	Para todos juntos	Per tutti insieme	För alla tillsammans
+Everything is in. Well done!	Wszystko jest. Świetna robota!	Alt er med. Godt klaret!	Ya está todo. ¡Muy bien!	C’è tutto. Bravissimo!	Allt är med. Bra jobbat!
+Beach & sea	Plaża i morze	Strand og hav	Playa y mar	Spiaggia e mare	Strand och hav
+Hiking & nature	Wędrówki i natura	Vandring og natur	Senderismo y naturaleza	Escursioni e natura	Vandring och natur
+Skiing & snow	Narty i śnieg	Ski og sne	Esquí y nieve	Sci e neve	Skidor och snö
+Camping	Kemping	Camping	Camping	Campeggio	Camping
+Visiting friends or family	Wizyta u przyjaciół lub rodziny	Besøg hos venner eller familie	Visita a amigos o familia	Visita ad amici o parenti	Besök hos vänner eller familj
+With children	Z dziećmi	Med børn	Con niños	Con bambini	Med barn
+With a baby	Z niemowlęciem	Med baby	Con bebé	Con un neonato	Med bebis
+Not decided	Jeszcze nie wiadomo	Ikke besluttet	Sin decidir	Da decidere	Inte bestämt
+Train	Pociąg	Tog	Tren	Treno	Tåg
+Plane	Samolot	Fly	Avión	Aereo	Flyg
+Bicycle	Rower	Cykel	Bicicleta	Bicicletta	Cykel
+Warm	Ciepło	Varmt	Cálido	Caldo	Varmt
+Cold	Zimno	Koldt	Frío	Freddo	Kallt
+Rain possible	Możliwy deszcz	Mulighed for regn	Posible lluvia	Possibile pioggia	Risk för regn
+Papers & money	Dokumenty i pieniądze	Papirer og penge	Papeles y dinero	Documenti e soldi	Papper och pengar
+Tech	Elektronika	Elektronik	Tecnología	Tecnologia	Teknik
+Gear	Sprzęt	Udstyr	Equipo	Attrezzatura	Utrustning
+On the way	W drodze	Undervejs	Por el camino	In viaggio	På vägen
+Do beforehand	Do zrobienia wcześniej	Gør inden	Hacer antes	Da fare prima	Gör innan
+Just before leaving	Tuż przed wyjazdem	Lige før afrejsen	Justo antes de salir	Poco prima di partire	Precis före avresan
+After coming home	Po powrocie	Efter hjemkomsten	Después de volver	Dopo il ritorno	Efter hemkomsten
+ID card	Dowód osobisty	ID-kort	DNI	Carta d’identità	Id-kort
+Health insurance card	Karta ubezpieczenia zdrowotnego	Sundhedskort	Tarjeta sanitaria	Tessera sanitaria	Sjukförsäkringskort
+Passport	Paszport	Pas	Pasaporte	Passaporto	Pass
+Tickets	Bilety	Billetter	Billetes	Biglietti	Biljetter
+Booking confirmation	Potwierdzenie rezerwacji	Bookingbekræftelse	Confirmación de reserva	Conferma della prenotazione	Bokningsbekräftelse
+Cash and cards	Gotówka i karty	Kontanter og kort	Efectivo y tarjetas	Contanti e carte	Kontanter och kort
+Driving licence and car papers	Prawo jazdy i dokumenty auta	Kørekort og bilpapirer	Carné de conducir y papeles del coche	Patente e documenti dell’auto	Körkort och bilpapper
+Pet passport	Paszport zwierzęcia	Kæledyrspas	Pasaporte de la mascota	Passaporto dell’animale	Husdjurspass
+ID for the children	Dokumenty dzieci	ID til børnene	Documentos de los niños	Documenti dei bambini	Id för barnen
+Underwear	Bielizna	Undertøj	Ropa interior	Biancheria intima	Underkläder
+Socks	Skarpetki	Strømper	Calcetines	Calze	Strumpor
+T-shirts and tops	Koszulki i bluzki	T-shirts og bluser	Camisetas y tops	Magliette e maglie	T-shirts och tröjor
+Trousers	Spodnie	Bukser	Pantalones	Pantaloni	Byxor
+Sweater	Sweter	Trøje	Jersey	Maglione	Tjocktröja
+Pyjamas	Piżama	Nattøj	Pijama	Pigiama	Pyjamas
+Second pair of shoes	Druga para butów	Et par sko mere	Segundo par de zapatos	Secondo paio di scarpe	Ett par skor till
+Shorts	Krótkie spodenki	Shorts	Pantalones cortos	Pantaloncini	Shorts
+Sun hat or cap	Kapelusz lub czapka z daszkiem	Solhat eller kasket	Sombrero o gorra	Cappello o berretto da sole	Solhatt eller keps
+Sunglasses	Okulary przeciwsłoneczne	Solbriller	Gafas de sol	Occhiali da sole	Solglasögon
+Swimwear	Strój kąpielowy	Badetøj	Bañador	Costume da bagno	Badkläder
+Rain jacket	Kurtka przeciwdeszczowa	Regnjakke	Chubasquero	Giacca antipioggia	Regnjacka
+Warm jacket	Ciepła kurtka	Varm jakke	Chaqueta de abrigo	Giacca calda	Varm jacka
+Hat, scarf and gloves	Czapka, szalik i rękawiczki	Hue, halstørklæde og handsker	Gorro, bufanda y guantes	Berretto, sciarpa e guanti	Mössa, halsduk och handskar
+Thermal underwear	Bielizna termiczna	Termoundertøj	Ropa interior térmica	Intimo termico	Underställ
+Hiking shoes	Buty trekkingowe	Vandresko	Botas de senderismo	Scarpe da trekking	Vandringsskor
+Clothes for meetings	Strój na spotkania	Tøj til møder	Ropa para reuniones	Abiti per gli appuntamenti	Kläder till möten
+Toothbrush and toothpaste	Szczoteczka i pasta do zębów	Tandbørste og tandpasta	Cepillo y pasta de dientes	Spazzolino e dentifricio	Tandborste och tandkräm
+Wash bag	Kosmetyczka	Toilettaske	Neceser	Beauty case	Necessär
+Towel	Ręcznik	Håndklæde	Toalla	Asciugamano	Handduk
+Sunscreen	Krem z filtrem	Solcreme	Crema solar	Crema solare	Solkräm
+Insect repellent	Środek na komary	Myggespray	Repelente de mosquitos	Antizanzare	Myggmedel
+Travel detergent	Podróżny środek do prania	Rejsevaskemiddel	Detergente de viaje	Detersivo da viaggio	Resetvättmedel
+Bag for liquids in hand luggage	Woreczek na płyny do bagażu podręcznego	Pose til væsker i håndbagagen	Bolsa para líquidos en el equipaje de mano	Sacchetto per i liquidi nel bagaglio a mano	Påse för vätskor i handbagaget
+Own medicines	Własne leki	Egen medicin	Medicamentos propios	Farmaci personali	Egna mediciner
+Small first aid kit	Mała apteczka	Lille rejseapotek	Botiquín pequeño	Piccolo kit di pronto soccorso	Litet reseapotek
+Glasses or contact lenses	Okulary lub soczewki	Briller eller kontaktlinser	Gafas o lentillas	Occhiali o lenti a contatto	Glasögon eller linser
+Phone and charger	Telefon i ładowarka	Mobil og oplader	Móvil y cargador	Telefono e caricatore	Mobil och laddare
+Power bank	Powerbank	Powerbank	Batería externa	Power bank	Powerbank
+Headphones	Słuchawki	Høretelefoner	Auriculares	Cuffie	Hörlurar
+Socket adapter	Adapter do gniazdka	Rejseadapter	Adaptador de enchufe	Adattatore per prese	Reseadapter
+Laptop and charger	Laptop i ładowarka	Bærbar og oplader	Portátil y cargador	Portatile e caricatore	Laptop och laddare
+Car charger	Ładowarka samochodowa	Biloplader	Cargador para el coche	Caricatore da auto	Billaddare
+Cuddly toy	Przytulanka	Sovedyr	Peluche	Peluche	Gosedjur
+Games for the journey	Gry na drogę	Spil til turen	Juegos para el viaje	Giochi per il viaggio	Spel för resan
+Spare clothes within reach	Ubranie na zmianę pod ręką	Skiftetøj inden for rækkevidde	Ropa de recambio a mano	Vestiti di ricambio a portata di mano	Ombyteskläder nära till hands
+Child seat	Fotelik dziecięcy	Barnestol	Silla infantil	Seggiolino	Bilbarnstol
+Nappies	Pieluchy	Bleer	Pañales	Pannolini	Blöjor
+Wet wipes	Chusteczki nawilżane	Vådservietter	Toallitas húmedas	Salviette umidificate	Våtservetter
+Baby food and bottles	Jedzenie i butelki dla niemowlęcia	Babymad og flasker	Comida y biberones	Pappe e biberon	Barnmat och flaskor
+Pushchair or carrier	Wózek lub nosidełko	Barnevogn eller bæresele	Carrito o portabebés	Passeggino o marsupio	Barnvagn eller bärsele
+Travel cot	Łóżeczko turystyczne	Rejseseng	Cuna de viaje	Lettino da viaggio	Resesäng
+Baby monitor	Elektroniczna niania	Babyalarm	Vigilabebés	Baby monitor	Babyvakt
+Sand toys	Zabawki do piasku	Sandlegetøj	Juguetes de playa	Giochi da spiaggia	Sandleksaker
+Bowl	Miska	Skål	Cuenco	Ciotola	Skål
+Lead and harness	Smycz i szelki	Snor og sele	Correa y arnés	Guinzaglio e pettorina	Koppel och sele
+Blanket or pet bed	Koc lub posłanie	Tæppe eller kurv	Manta o cama	Coperta o cuccia	Filt eller korg
+Waste bags	Woreczki na odchody	Hundeposer	Bolsas para excrementos	Sacchetti igienici	Bajspåsar
+Card game	Gra w karty	Kortspil	Juego de cartas	Gioco di carte	Kortspel
+Beach umbrella	Parasol plażowy	Parasol	Sombrilla	Ombrellone	Parasoll
+Beach bag	Torba plażowa	Strandtaske	Bolsa de playa	Borsa da spiaggia	Strandväska
+Day pack	Mały plecak	Dagsrygsæk	Mochila pequeña	Zainetto	Dagryggsäck
+Hiking map	Mapa szlaków	Vandrekort	Mapa de senderismo	Mappa dei sentieri	Vandringskarta
+Bike lock	Zapięcie do roweru	Cykellås	Candado de bici	Lucchetto per bici	Cykellås
+Repair kit and pump	Zestaw naprawczy i pompka	Lappegrej og pumpe	Kit de reparación y bomba	Kit di riparazione e pompa	Reparationssats och pump
+Helmet	Kask	Hjelm	Casco	Casco	Hjälm
+Ski or snowboard gear	Sprzęt narciarski lub snowboardowy	Ski- eller snowboardudstyr	Equipo de esquí o snowboard	Attrezzatura da sci o snowboard	Skid- eller snowboardutrustning
+Ski goggles	Gogle	Skibriller	Gafas de esquí	Maschera da sci	Skidglasögon
+Ski pass	Karnet	Skipas	Forfait	Skipass	Liftkort
+Tent and pegs	Namiot i śledzie	Telt og pløkke	Tienda y piquetas	Tenda e picchetti	Tält och pinnar
+Sleeping bag	Śpiwór	Sovepose	Saco de dormir	Sacco a pelo	Sovsäck
+Sleeping mat	Karimata	Liggeunderlag	Esterilla	Materassino	Liggunderlag
+Camping stove and gas	Kuchenka turystyczna i gaz	Gasblus og gas	Hornillo y gas	Fornello e gas	Campingkök och gas
+Camping dishes	Naczynia turystyczne	Campingservice	Vajilla de camping	Stoviglie da campeggio	Campingservis
+Head torch	Latarka czołowa	Pandelampe	Linterna frontal	Torcia frontale	Pannlampa
+Bags for laundry	Worki na brudne rzeczy	Poser til vasketøj	Bolsas para la ropa sucia	Sacchetti per la biancheria sporca	Påsar för smutstvätt
+Gift for the hosts	Prezent dla gospodarzy	Gave til værterne	Regalo para los anfitriones	Regalo per chi ospita	Present till värdparet
+Water bottle	Butelka na wodę	Drikkedunk	Botella de agua	Borraccia	Vattenflaska
+Food for the journey	Prowiant na drogę	Mad til turen	Comida para el camino	Cibo per il viaggio	Matsäck
+Check that IDs are still valid	Sprawdź ważność dokumentów	Tjek, at ID stadig er gyldigt	Comprobar que los documentos no han caducado	Controllare la validità dei documenti	Kontrollera att id-handlingar gäller
+Check tolls and vignette	Sprawdź opłaty drogowe i winietę	Tjek vejafgift og vignet	Mirar peajes y viñeta	Controllare pedaggi e vignetta	Kolla vägtullar och vinjett
+Check tyre pressure, oil and screen wash	Sprawdź ciśnienie, olej i płyn do spryskiwaczy	Tjek dæktryk, olie og sprinklervæske	Revisar neumáticos, aceite y limpiaparabrisas	Controllare gomme, olio e lavavetri	Kontrollera däcktryck, olja och spolarvätska
+Check in online	Odprawa online	Check ind online	Facturar en línea	Fare il check-in online	Checka in online
+Check phone tariff abroad	Sprawdź taryfę za granicą	Tjek mobilabonnement i udlandet	Mirar la tarifa del móvil en el extranjero	Controllare la tariffa all’estero	Kolla mobilpris utomlands
+Save maps offline	Zapisz mapy offline	Gem kort offline	Guardar mapas sin conexión	Salvare le mappe offline	Spara kartor offline
+Arrange watering the plants	Załatw podlewanie kwiatów	Aftal vanding af planter	Organizar el riego de las plantas	Organizzare l’annaffiatura	Ordna växtvattning
+Arrange post and newspaper	Załatw odbiór poczty i gazet	Aftal post og avis	Organizar correo y periódico	Organizzare posta e giornale	Ordna post och tidning
+Tell the neighbours	Powiadom sąsiadów	Giv naboerne besked	Avisar a los vecinos	Avvisare i vicini	Säg till grannarna
+Empty the fridge	Opróżnij lodówkę	Tøm køleskabet	Vaciar la nevera	Svuotare il frigo	Töm kylskåpet
+Charge devices	Naładuj urządzenia	Oplad enheder	Cargar los aparatos	Caricare i dispositivi	Ladda enheterna
+Arrange pet care	Załatw opiekę nad zwierzęciem	Aftal pasning af kæledyr	Organizar el cuidado de la mascota	Organizzare la cura dell’animale	Ordna djurpassning
+Close windows and doors	Zamknij okna i drzwi	Luk vinduer og døre	Cerrar ventanas y puertas	Chiudere finestre e porte	Stäng fönster och dörrar
+Lights off	Zgaś światła	Sluk lyset	Apagar las luces	Spegnere le luci	Släck lamporna
+Stove and iron off	Wyłącz kuchenkę i żelazko	Sluk komfur og strygejern	Apagar cocina y plancha	Spegnere fornelli e ferro da stiro	Stäng av spis och strykjärn
+Turn off the water	Zakręć wodę	Luk for vandet	Cerrar el agua	Chiudere l’acqua	Stäng av vattnet
+Unplug devices	Odłącz urządzenia	Træk stikkene ud	Desenchufar los aparatos	Staccare le spine	Dra ur kontakterna
+Turn down the heating	Przykręć ogrzewanie	Skru ned for varmen	Bajar la calefacción	Abbassare il riscaldamento	Sänk värmen
+Take out the rubbish	Wynieś śmieci	Gå ud med skraldet	Sacar la basura	Portare fuori la spazzatura	Gå ut med soporna
+Lock the front door	Zamknij drzwi wejściowe	Lås hoveddøren	Cerrar con llave la puerta	Chiudere a chiave la porta	Lås ytterdörren
+Take the keys	Weź klucze	Tag nøglerne med	Coger las llaves	Prendere le chiavi	Ta med nycklarna
+Unpack	Rozpakuj	Pak ud	Deshacer las maletas	Disfare le valigie	Packa upp
+Do the laundry	Zrób pranie	Vask tøj	Lavar la ropa	Fare il bucato	Tvätta
+Refill the fridge	Uzupełnij lodówkę	Fyld køleskabet	Llenar la nevera	Riempire il frigo	Fyll på kylskåpet
+Collect the post	Odbierz pocztę	Hent posten	Recoger el correo	Ritirare la posta	Hämta posten
+Water the plants	Podlej kwiaty	Vand planterne	Regar las plantas	Annaffiare le piante	Vattna växterna
+Turn the heating up again	Włącz znów ogrzewanie	Skru op for varmen igen	Subir otra vez la calefacción	Rialzare il riscaldamento	Höj värmen igen
+Bring to "Trips & packing lists"	Przenieś do „Podróże i pakowanie”	Overfør til "Rejser og pakkelister"	Pasar a «Viajes y equipaje»	Porta in «Viaggi e bagagli»	För över till ”Resor och packlistor”
+Brought over. The list here stays until you remove it.	Przeniesiono. Lista zostaje tutaj, dopóki jej nie usuniesz.	Overført. Listen her bliver, indtil du fjerner den.	Pasado. La lista sigue aquí hasta que la elimines.	Importato. La lista resta qui finché non la elimini.	Överfört. Listan finns kvar här tills du tar bort den.
+Alltagshub is a diary, not a medical device and not monitoring. It does not replace medical advice and does not work out a dose. Notifications may be late or missing, so keep the alarms of your own device on.	Alltagshub to dziennik, a nie wyrób medyczny ani monitoring. Nie zastępuje porady lekarskiej i nie oblicza dawek. Powiadomienia mogą się spóźnić lub nie dotrzeć, więc zostaw włączone alarmy swojego urządzenia.	Alltagshub er en dagbog, ikke medicinsk udstyr og ikke overvågning. Den erstatter ikke lægelig rådgivning og beregner ingen dosis. Beskeder kan komme for sent eller udeblive, så lad alarmerne på dit eget apparat være slået til.	Alltagshub es un diario, no un producto sanitario ni un sistema de vigilancia. No sustituye el consejo médico y no calcula ninguna dosis. Los avisos pueden llegar tarde o faltar, así que deja activas las alarmas de tu aparato.	Alltagshub è un diario, non un dispositivo medico né un monitoraggio. Non sostituisce il parere medico e non calcola dosi. Le notifiche possono arrivare tardi o mancare, quindi lascia attivi gli allarmi del tuo dispositivo.	Alltagshub är en dagbok, ingen medicinteknisk produkt och ingen övervakning. Den ersätter inte medicinsk rådgivning och räknar inte ut någon dos. Notiser kan komma sent eller utebli, så låt larmen på din egen apparat vara på.
+Edit value	Edytuj wartość	Rediger værdi	Editar valor	Modifica valore	Redigera värde
+Enter a value	Wpisz wartość	Indtast en værdi	Introducir un valor	Inserisci un valore	Ange ett värde
++ Value	+ Wartość	+ Værdi	+ Valor	+ Valore	+ Värde
+When was that?	Kiedy to było?	Hvornår var det?	¿Cuándo fue?	Quando è stato?	När var det?
+With time and note	Z godziną i notatką	Med tid og note	Con hora y nota	Con ora e nota	Med tid och anteckning
+For example: headache	Na przykład: ból głowy	For eksempel: hovedpine	Por ejemplo: dolor de cabeza	Per esempio: mal di testa	Till exempel: huvudvärk
+Latest values	Ostatnie wartości	Seneste værdier	Últimos valores	Ultimi valori	Senaste värden
+Nothing is planned for today.	Na dziś nic nie zaplanowano.	Der er intet i planen i dag.	Hoy no hay nada en el plan.	Oggi non c’è nulla in programma.	Inget står i planen i dag.
+When do you have to measure, eat or take insulin? Enter it once and Alltagshub reminds you.	Kiedy masz mierzyć, jeść lub przyjąć insulinę? Wpisz to raz, a Alltagshub Ci przypomni.	Hvornår skal du måle, spise eller tage insulin? Indtast det én gang, så minder Alltagshub dig om det.	¿Cuándo tienes que medir, comer o ponerte insulina? Anótalo una vez y Alltagshub te lo recuerda.	Quando devi misurare, mangiare o fare l’insulina? Inseriscilo una volta e Alltagshub te lo ricorda.	När ska du mäta, äta eller ta insulin? Skriv in det en gång så påminner Alltagshub dig.
+Set up a plan	Utwórz plan	Opret en plan	Crear un plan	Crea un piano	Skapa en plan
+Latest entries	Ostatnie wpisy	Seneste indtastninger	Últimas entradas	Ultime voci	Senaste poster
+Whole history	Cała historia	Hele forløbet	Todo el historial	Tutto lo storico	Hela historiken
+The last 7 days	Ostatnie 7 dni	De seneste 7 dage	Los últimos 7 días	Gli ultimi 7 giorni	De senaste 7 dagarna
+Average blood sugar	Średni cukier	Blodsukker i gennemsnit	Glucosa media	Glicemia media	Blodsocker i snitt
+In range	W zakresie	I målområdet	En rango	Nell’intervallo	Inom målområdet
+of the values	wartości	af værdierne	de los valores	dei valori	av värdena
+too low	za nisko	for lave	demasiado bajos	troppo bassi	för låga
+too high	za wysoko	for høje	demasiado altos	troppo alti	för höga
+Average blood pressure	Średnie ciśnienie	Blodtryk i gennemsnit	Tensión media	Pressione media	Blodtryck i snitt
+measurements	pomiarów	målinger	mediciones	misurazioni	mätningar
+Average pulse	Średni puls	Puls i gennemsnit	Pulso medio	Battito medio	Puls i snitt
+The average is above the limit for measurements at home. Please talk to your doctor about it. You find the report for that under "History".	Średnia jest powyżej granicy dla pomiarów domowych. Porozmawiaj o tym z lekarzem. Raport znajdziesz w „Historii”.	Gennemsnittet ligger over grænsen for målinger hjemme. Tal med din læge om det. Rapporten finder du under "Historik".	La media supera el límite para mediciones en casa. Coméntalo con tu médico. El informe está en «Historial».	La media supera il limite per le misurazioni a casa. Parlane con il medico. Trovi il rapporto in «Cronologia».	Snittet ligger över gränsen för mätningar hemma. Prata med din läkare om det. Rapporten finns under ”Historik”.
+Delete this value?	Usunąć tę wartość?	Slet denne værdi?	¿Eliminar este valor?	Eliminare questo valore?	Ta bort värdet?
+After two values you see the history here.	Po dwóch wartościach zobaczysz tu historię.	Efter to værdier ser du forløbet her.	Con dos valores verás aquí el historial.	Dopo due valori qui vedi l’andamento.	Efter två värden ser du historiken här.
+Each bar is one day from the lowest to the highest value, the dot is the average.	Każdy słupek to jeden dzień od najniższej do najwyższej wartości, kropka to średnia.	Hver søjle er en dag fra laveste til højeste værdi, prikken er gennemsnittet.	Cada barra es un día, del valor más bajo al más alto; el punto es la media.	Ogni barra è un giorno dal valore più basso al più alto, il punto è la media.	Varje stapel är en dag från lägsta till högsta värde, punkten är snittet.
+The shaded area is the target range.	Zaznaczony obszar to zakres docelowy.	Det farvede område er målområdet.	La zona sombreada es el rango objetivo.	L’area colorata è l’intervallo desiderato.	Det färgade området är målområdet.
+mornings	rano	morgen	mañana	mattina	morgon
+evenings	wieczorem	aften	noche	sera	kväll
+Each bar is the average of one day.	Każdy słupek to średnia z jednego dnia.	Hver søjle er gennemsnittet af en dag.	Cada barra es la media de un día.	Ogni barra è la media di un giorno.	Varje stapel är snittet för en dag.
+Each bar reaches from the lower to the upper value.	Każdy słupek sięga od dolnej do górnej wartości.	Hver søjle går fra den nederste til den øverste værdi.	Cada barra va del valor inferior al superior.	Ogni barra va dal valore inferiore a quello superiore.	Varje stapel går från det undre till det övre värdet.
+Limits (dashed lines): 	Granice (linie przerywane): 	Grænser (stiplede linjer): 	Límites (líneas discontinuas): 	Limiti (linee tratteggiate): 	Gränser (streckade linjer): 
+Nobody entered anything in this period.	W tym okresie nikt nic nie wpisał.	Ingen har indtastet noget i denne periode.	Nadie ha anotado nada en este periodo.	Nessuno ha inserito nulla in questo periodo.	Ingen har skrivit in något under perioden.
+Hide sensor values	Ukryj wartości z czujnika	Skjul sensorværdier	Ocultar valores del sensor	Nascondi i valori del sensore	Dölj sensorvärden
+sensor values, show them	wartości z czujnika, pokaż	sensorværdier, vis dem	valores del sensor, mostrarlos	valori del sensore, mostrali	sensorvärden, visa dem
+For the practice	Dla przychodni	Til klinikken	Para la consulta	Per lo studio medico	Till mottagningen
+The report contains the average, the distribution and the values of the chosen period. It only leaves Alltagshub when you print it or pass it on.	Raport zawiera średnią, rozkład i wartości z wybranego okresu. Opuszcza Alltagshub dopiero, gdy go wydrukujesz lub przekażesz.	Rapporten indeholder gennemsnit, fordeling og værdier for den valgte periode. Den forlader først Alltagshub, når du udskriver eller giver den videre.	El informe contiene la media, la distribución y los valores del periodo elegido. Solo sale de Alltagshub si lo imprimes o lo compartes.	Il rapporto contiene la media, la distribuzione e i valori del periodo scelto. Esce da Alltagshub solo se lo stampi o lo passi a qualcuno.	Rapporten innehåller snitt, fördelning och värden för vald period. Den lämnar Alltagshub först när du skriver ut den eller ger den vidare.
+Print report	Drukuj raport	Udskriv rapport	Imprimir informe	Stampa il rapporto	Skriv ut rapport
+readings	wartości	værdier	valores	valori	värden
+Health readings	Pomiary zdrowia	Helbredsværdier	Valores de salud	Valori di salute	Hälsovärden
+Blood sugar	Cukier we krwi	Blodsukker	Glucosa	Glicemia	Blodsocker
+Lowest and highest value: 	Najniższa i najwyższa wartość: 	Laveste og højeste værdi: 	Valor más bajo y más alto: 	Valore più basso e più alto: 	Lägsta och högsta värde: 
+Target range	Zakres docelowy	Målområde	Rango objetivo	Intervallo desiderato	Målområde
+Pulse	Puls	Puls	Pulso	Battito	Puls
+Blood pressure	Ciśnienie	Blodtryk	Tensión	Pressione	Blodtryck
+Mornings (before noon)	Rano (przed 12)	Morgen (før kl. 12)	Mañana (antes de las 12)	Mattina (prima delle 12)	Morgon (före kl. 12)
+Evenings (from 5 pm)	Wieczorem (od 17)	Aften (fra kl. 17)	Tarde y noche (desde las 17)	Sera (dalle 17)	Kväll (från kl. 17)
+Values	Wartości	Værdier	Valores	Valori	Värden
+values from sensors are part of the average and not listed one by one.	wartości z czujników wchodzi do średniej i nie jest tu wypisanych osobno.	værdier fra sensorer indgår i gennemsnittet og er ikke listet enkeltvis.	valores de sensores forman parte de la media y no se listan uno a uno.	valori dei sensori fanno parte della media e non sono elencati uno per uno.	värden från sensorer ingår i snittet och listas inte var för sig.
+Measured at home and noted with Alltagshub.	Zmierzone w domu i zapisane w Alltagshub.	Målt hjemme og noteret med Alltagshub.	Medido en casa y anotado con Alltagshub.	Misurato a casa e annotato con Alltagshub.	Uppmätt hemma och antecknat med Alltagshub.
+What exactly?	Co dokładnie?	Hvad præcis?	¿Qué exactamente?	Che cosa esattamente?	Vad exakt?
+As in the plan of the practice	Tak jak w planie od lekarza	Som i klinikkens plan	Como en el plan de la consulta	Come nel piano dello studio medico	Som i mottagningens plan
+Sitting, after five minutes of rest	Na siedząco, po pięciu minutach odpoczynku	Siddende, efter fem minutters ro	Sentado, tras cinco minutos de reposo	Da seduti, dopo cinque minuti di riposo	Sittande, efter fem minuters vila
+Days and reminder	Dni i przypomnienie	Dage og påmindelse	Días y recordatorio	Giorni e promemoria	Dagar och påminnelse
+Until (optional)	Do (opcjonalnie)	Indtil (valgfrit)	Hasta (opcional)	Fino al (facoltativo)	Till (valfritt)
+Remind once more	Przypomnij jeszcze raz	Mind mig om det igen	Recordar otra vez	Ricorda ancora una volta	Påminn en gång till
+Tell the others if it stays open	Powiadom innych, jeśli nie zrobione	Giv de andre besked, hvis det mangler	Avisar a los demás si sigue pendiente	Avvisa gli altri se resta aperto	Säg till de andra om det inte görs
++ 7-day measuring week	+ 7-dniowy tydzień pomiarów	+ Måleuge på 7 dage	+ Semana de medición de 7 días	+ Settimana di misura di 7 giorni	+ Mätvecka på 7 dagar
++ Blood sugar before meals	+ Cukier przed posiłkami	+ Blodsukker før måltider	+ Glucosa antes de comer	+ Glicemia prima dei pasti	+ Blodsocker före måltider
++ Insulin	+ Insulina	+ Insulin	+ Insulina	+ Insulina	+ Insulin
+Insulin	Insulina	Insulin	Insulina	Insulina	Insulin
++ Own entry	+ Własny punkt	+ Eget punkt	+ Entrada propia	+ Voce propria	+ Egen punkt
+What has to be done when? A measurement ticks off the matching entry by itself. Write down amounts and doses exactly as in the plan of your practice.	Co i kiedy trzeba zrobić? Pomiar sam odhacza odpowiedni punkt. Ilości i dawki zapisz dokładnie tak, jak w planie od lekarza.	Hvad skal gøres hvornår? En måling krydser selv det rigtige punkt af. Skriv mængder og doser præcis som i klinikkens plan.	¿Qué hay que hacer y cuándo? Una medición marca sola la entrada correspondiente. Anota cantidades y dosis exactamente como en el plan de tu consulta.	Che cosa va fatto e quando? Una misurazione spunta da sola la voce giusta. Scrivi quantità e dosi esattamente come nel piano del tuo medico.	Vad ska göras när? En mätning bockar själv av rätt punkt. Skriv mängder och doser exakt som i mottagningens plan.
+Does your device have an integration in Home Assistant, for example LibreLinkUp, Dexcom, Nightscout or Withings? Then new values go into the diary by themselves.	Czy Twoje urządzenie ma integrację w Home Assistant, na przykład LibreLinkUp, Dexcom, Nightscout lub Withings? Wtedy nowe wartości same trafiają do dziennika.	Har dit apparat en integration i Home Assistant, for eksempel LibreLinkUp, Dexcom, Nightscout eller Withings? Så kommer nye værdier af sig selv i dagbogen.	¿Tu aparato tiene una integración en Home Assistant, por ejemplo LibreLinkUp, Dexcom, Nightscout o Withings? Entonces los valores nuevos entran solos en el diario.	Il tuo dispositivo ha un’integrazione in Home Assistant, per esempio LibreLinkUp, Dexcom, Nightscout o Withings? Allora i nuovi valori arrivano da soli nel diario.	Har din apparat en integration i Home Assistant, till exempel LibreLinkUp, Dexcom, Nightscout eller Withings? Då hamnar nya värden i dagboken av sig själva.
+Blood pressure, upper	Ciśnienie, górne	Blodtryk, øverste	Tensión, superior	Pressione, superiore	Blodtryck, övre
+Blood pressure, lower	Ciśnienie, dolne	Blodtryk, nederste	Tensión, inferior	Pressione, inferiore	Blodtryck, undre
+Blood sugar too low below	Cukier za niski poniżej	Blodsukker for lavt under	Glucosa demasiado baja por debajo de	Glicemia troppo bassa sotto	Blodsocker för lågt under
+Blood sugar too high above	Cukier za wysoki powyżej	Blodsukker for højt over	Glucosa demasiado alta por encima de	Glicemia troppo alta sopra	Blodsocker för högt över
+Upper blood pressure, high from	Ciśnienie górne, wysokie od	Øverste blodtryk, højt fra	Tensión superior, alta desde	Pressione superiore, alta da	Övre blodtryck, högt från
+Lower blood pressure, high from	Ciśnienie dolne, wysokie od	Nederste blodtryk, højt fra	Tensión inferior, alta desde	Pressione inferiore, alta da	Undre blodtryck, högt från
+Upper blood pressure, low below	Ciśnienie górne, niskie poniżej	Øverste blodtryk, lavt under	Tensión superior, baja por debajo de	Pressione superiore, bassa sotto	Övre blodtryck, lågt under
+Lower blood pressure, low below	Ciśnienie dolne, niskie poniżej	Nederste blodtryk, lavt under	Tensión inferior, baja por debajo de	Pressione inferiore, bassa sotto	Undre blodtryck, lågt under
+Pulse low below	Puls niski poniżej	Puls lav under	Pulso bajo por debajo de	Battito basso sotto	Puls låg under
+Pulse high above	Puls wysoki powyżej	Puls høj over	Pulso alto por encima de	Battito alto sopra	Puls hög över
+Not at all	Wcale	Slet ikke	Nunca	Mai	Inte alls
+Only for dangerous values	Tylko przy niebezpiecznych wartościach	Kun ved farlige værdier	Solo con valores peligrosos	Solo per valori pericolosi	Bara vid farliga värden
+For every value out of range	Przy każdej wartości poza zakresem	Ved hver værdi uden for området	Con cada valor fuera de rango	Per ogni valore fuori intervallo	Vid varje värde utanför området
+Delete this diary with all values? This cannot be undone.	Usunąć ten dziennik ze wszystkimi wartościami? Tego nie można cofnąć.	Slet denne dagbog med alle værdier? Det kan ikke fortrydes.	¿Eliminar este diario con todos los valores? No se puede deshacer.	Eliminare questo diario con tutti i valori? Non si può annullare.	Ta bort dagboken med alla värden? Det går inte att ångra.
+Set up the diary	Ustaw dziennik	Indstil dagbogen	Configurar el diario	Configura il diario	Ställ in dagboken
+Start a diary	Załóż dziennik	Start en dagbog	Empezar un diario	Inizia un diario	Börja en dagbok
+What do you want to record?	Co chcesz zapisywać?	Hvad vil du notere?	¿Qué quieres anotar?	Che cosa vuoi annotare?	Vad vill du anteckna?
+Blood pressure and pulse	Ciśnienie i puls	Blodtryk og puls	Tensión y pulso	Pressione e battito	Blodtryck och puls
+Who may read along?	Kto może to widzieć?	Hvem må læse med?	¿Quién puede verlo?	Chi può leggere?	Vilka får läsa med?
+Only these people see the diary, nobody else. Not even administrators.	Dziennik widzą tylko te osoby, nikt inny. Nawet administratorzy.	Kun disse personer ser dagbogen, ingen andre. Heller ikke administratorer.	Solo estas personas ven el diario, nadie más. Ni siquiera los administradores.	Solo queste persone vedono il diario, nessun altro. Nemmeno gli amministratori.	Bara de här personerna ser dagboken, ingen annan. Inte ens administratörer.
+Plan for today and reminders	Plan dnia i przypomnienia	Dagsplan og påmindelser	Plan del día y recordatorios	Piano del giorno e promemoria	Dagsplan och påminnelser
+When a value is off	Gdy wartość odbiega od normy	Når en værdi er forkert	Cuando un valor no está bien	Quando un valore non va	När ett värde avviker
+Notify me	Powiadom mnie	Giv mig besked	Avisarme	Avvisami	Meddela mig
+Notify the person	Powiadom tę osobę	Giv personen besked	Avisar a la persona	Avvisa la persona	Meddela personen
+Notify those who read along	Powiadom osoby z wglądem	Giv dem, der læser med, besked	Avisar a quienes lo ven	Avvisa chi può leggere	Meddela dem som läser med
+No phone is set for this person yet. You can do that under Settings, Members, Reminders.	Dla tej osoby nie ustawiono jeszcze telefonu. Zrobisz to w Ustawieniach, Domownicy, Przypomnienia.	Der er endnu ingen telefon for denne person. Det gør du under Indstillinger, Medlemmer, Påmindelser.	Aún no hay móvil para esta persona. Puedes ponerlo en Ajustes, Miembros, Recordatorios.	Per questa persona non è ancora impostato un telefono. Puoi farlo in Impostazioni, Membri, Promemoria.	Ingen telefon är inställd för personen än. Det gör du under Inställningar, Medlemmar, Påminnelser.
+Show the value in the notification	Pokazuj wartość w powiadomieniu	Vis værdien i beskeden	Mostrar el valor en el aviso	Mostra il valore nella notifica	Visa värdet i notisen
+Without this it only says that something has to be done. The lock screen then gives nothing away.	Bez tego pojawi się tylko informacja, że trzeba coś zrobić. Ekran blokady nic wtedy nie zdradza.	Uden dette står der kun, at noget skal gøres. Så afslører låseskærmen intet.	Sin esto solo dice que hay algo que hacer. Así la pantalla de bloqueo no revela nada.	Senza questo c’è scritto solo che c’è qualcosa da fare. Così la schermata di blocco non rivela nulla.	Utan detta står det bara att något behöver göras. Då avslöjar låsskärmen ingenting.
+Turn on a light or switch for dangerous values	Włącz światło lub przełącznik przy niebezpiecznych wartościach	Tænd lys eller kontakt ved farlige værdier	Encender una luz o interruptor con valores peligrosos	Accendi una luce o un interruttore per valori pericolosi	Tänd en lampa eller brytare vid farliga värden
+Send an event for own automations	Wysyłaj zdarzenie dla własnych automatyzacji	Send en hændelse til egne automatiseringer	Enviar un evento para automatizaciones propias	Invia un evento per le tue automazioni	Skicka en händelse för egna automationer
+Home Assistant then gets the name, the kind and the level, but never the value. The event may appear in its history and administrators can see it.	Home Assistant otrzymuje wtedy imię, rodzaj i poziom, ale nigdy wartość. Zdarzenie może pojawić się w historii i widzą je administratorzy.	Home Assistant får så navn, type og niveau, men aldrig værdien. Hændelsen kan stå i historikken, og administratorer kan se den.	Home Assistant recibe entonces el nombre, el tipo y el nivel, pero nunca el valor. El evento puede aparecer en su historial y los administradores pueden verlo.	Home Assistant riceve allora nome, tipo e livello, ma mai il valore. L’evento può comparire nella cronologia e gli amministratori possono vederlo.	Home Assistant får då namn, typ och nivå men aldrig värdet. Händelsen kan synas i historiken och administratörer kan se den.
+Your emergency plan	Wasz plan awaryjny	Jeres nødplan	Vuestro plan de emergencia	Il vostro piano di emergenza	Er nödplan
+Write down what you agreed with your practice. When a value is off, it stands at the very top.	Zapisz, co ustalono z lekarzem. Gdy wartość odbiega od normy, będzie to na samej górze.	Skriv, hvad du har aftalt med klinikken. Når en værdi er forkert, står det øverst.	Anota lo acordado con tu consulta. Cuando un valor no está bien, aparece arriba del todo.	Scrivi che cosa hai concordato con il medico. Quando un valore non va, compare in cima.	Skriv vad du kommit överens om med mottagningen. När ett värde avviker står det allra överst.
+When sugar is low	Przy niskim cukrze	Ved lavt blodsukker	Con glucosa baja	Con glicemia bassa	Vid lågt blodsocker
+When sugar is high	Przy wysokim cukrze	Ved højt blodsukker	Con glucosa alta	Con glicemia alta	Vid högt blodsocker
+When blood pressure is high	Przy wysokim ciśnieniu	Ved højt blodtryk	Con tensión alta	Con pressione alta	Vid högt blodtryck
+Phone number for questions	Telefon do pytań	Telefonnummer til spørgsmål	Teléfono para dudas	Telefono per domande	Telefonnummer för frågor
+Values from Home Assistant	Wartości z Home Assistant	Værdier fra Home Assistant	Valores de Home Assistant	Valori da Home Assistant	Värden från Home Assistant
+Limits	Granice	Grænser	Límites	Limiti	Gränser
+Usual for adults are 70 to 180 mg/dl and below 135/85 mmHg at home. Other limits apply to children, in pregnancy and with some illnesses: please ask your practice and enter them here.	U dorosłych zwykle przyjmuje się 70 do 180 mg/dl i poniżej 135/85 mmHg w domu. U dzieci, w ciąży i przy niektórych chorobach obowiązują inne granice: zapytaj lekarza i wpisz je tutaj.	For voksne er 70 til 180 mg/dl og under 135/85 mmHg hjemme almindeligt. Andre grænser gælder for børn, under graviditet og ved visse sygdomme: spørg klinikken og indtast dem her.	En adultos lo habitual es de 70 a 180 mg/dl y menos de 135/85 mmHg en casa. En niños, en el embarazo y con algunas enfermedades hay otros límites: pregunta en tu consulta y anótalos aquí.	Per gli adulti sono abituali da 70 a 180 mg/dl e sotto 135/85 mmHg a casa. Per i bambini, in gravidanza e con alcune malattie valgono altri limiti: chiedi al medico e inseriscili qui.	För vuxna är 70 till 180 mg/dl och under 135/85 mmHg hemma vanligt. Andra gränser gäller för barn, vid graviditet och vissa sjukdomar: fråga mottagningen och skriv in dem här.
+Own limits	Własne granice	Egne grænser	Límites propios	Limiti propri	Egna gränser
+Very low and very high values always speak up, they cannot be moved.	Bardzo niskie i bardzo wysokie wartości zawsze się zgłaszają, tych granic nie można przesunąć.	Meget lave og meget høje værdier giver altid besked, de grænser kan ikke flyttes.	Los valores muy bajos y muy altos siempre avisan, esos límites no se pueden mover.	I valori molto bassi e molto alti avvisano sempre, quei limiti non si possono spostare.	Mycket låga och mycket höga värden meddelas alltid, de gränserna går inte att flytta.
+May enter values in the child view	Może wpisywać wartości w widoku dziecka	Må selv indtaste i børnevisningen	Puede anotar valores en la vista infantil	Può inserire valori nella vista bambini	Får skriva in värden i barnvyn
+The child sees the plan and the latest values there.	Dziecko widzi tam plan i ostatnie wartości.	Barnet ser planen og de seneste værdier der.	El niño ve ahí el plan y los últimos valores.	Lì il bambino vede il piano e gli ultimi valori.	Barnet ser planen och de senaste värdena där.
+Please choose a person.	Wybierz osobę.	Vælg en person.	Elige una persona.	Scegli una persona.	Välj en person.
+Please choose what you want to record.	Wybierz, co chcesz zapisywać.	Vælg, hvad du vil notere.	Elige qué quieres anotar.	Scegli che cosa vuoi annotare.	Välj vad du vill anteckna.
+Please enter a time for every entry of the plan.	Podaj godzinę przy każdym punkcie planu.	Angiv en tid for hvert punkt i planen.	Pon una hora en cada entrada del plan.	Inserisci un’ora per ogni voce del piano.	Ange en tid för varje punkt i planen.
+Please write in the plan what exactly has to be done.	Napisz w planie, co dokładnie trzeba zrobić.	Skriv i planen, hvad der præcis skal gøres.	Escribe en el plan qué hay que hacer exactamente.	Scrivi nel piano che cosa va fatto esattamente.	Skriv i planen exakt vad som ska göras.
+Bring in values	Wczytaj wartości	Hent værdier ind	Traer valores	Importa valori	Hämta in värden
+From a file	Z pliku	Fra en fil	Desde un archivo	Da un file	Från en fil
+This file has no values that Alltagshub can read.	W tym pliku nie ma wartości, które Alltagshub potrafi odczytać.	Filen har ingen værdier, som Alltagshub kan læse.	Este archivo no tiene valores que Alltagshub pueda leer.	Questo file non contiene valori leggibili da Alltagshub.	Filen har inga värden som Alltagshub kan läsa.
+The file could not be read.	Nie udało się odczytać pliku.	Filen kunne ikke læses.	No se pudo leer el archivo.	Non è stato possibile leggere il file.	Filen kunde inte läsas.
+LibreView, Dexcom Clarity, Omron and Withings, for example, export CSV files. A table of your own with date, time and values works, too. The file stays on this device, only times and numbers are taken over.	Pliki CSV eksportują na przykład LibreView, Dexcom Clarity, Omron i Withings. Może to być też własna tabela z datą, godziną i wartościami. Plik zostaje na tym urządzeniu, przejmowane są tylko czasy i liczby.	LibreView, Dexcom Clarity, Omron og Withings eksporterer for eksempel CSV-filer. En egen tabel med dato, tid og værdier virker også. Filen bliver på denne enhed, kun tider og tal overføres.	LibreView, Dexcom Clarity, Omron y Withings, por ejemplo, exportan archivos CSV. También sirve una tabla propia con fecha, hora y valores. El archivo se queda en este aparato, solo se toman horas y números.	LibreView, Dexcom Clarity, Omron e Withings, per esempio, esportano file CSV. Va bene anche una tua tabella con data, ora e valori. Il file resta su questo dispositivo, vengono presi solo orari e numeri.	LibreView, Dexcom Clarity, Omron och Withings exporterar till exempel CSV-filer. En egen tabell med datum, tid och värden fungerar också. Filen stannar på enheten, bara tider och tal förs över.
+Unit in the file	Jednostka w pliku	Enhed i filen	Unidad en el archivo	Unità nel file	Enhet i filen
+These values do not belong in this diary. Switch them on under "Set up" first.	Te wartości nie pasują do tego dziennika. Najpierw włącz je w „Ustaw”.	Disse værdier hører ikke til i denne dagbog. Slå dem først til under "Indstil".	Estos valores no van en este diario. Actívalos primero en «Configurar».	Questi valori non vanno in questo diario. Attivali prima in «Configura».	De här värdena hör inte till dagboken. Slå på dem under ”Ställ in” först.
+values brought in.	wartości wczytano.	værdier hentet ind.	valores traídos.	valori importati.	värden hämtades in.
+All values were there already.	Wszystkie wartości już były.	Alle værdier var der allerede.	Todos los valores ya estaban.	Tutti i valori c’erano già.	Alla värden fanns redan.
+From the history of Home Assistant	Z historii Home Assistant	Fra Home Assistants historik	Desde el historial de Home Assistant	Dalla cronologia di Home Assistant	Från historiken i Home Assistant
+Home Assistant usually remembers sensor values for ten days.	Home Assistant zwykle pamięta wartości czujników przez dziesięć dni.	Home Assistant husker normalt sensorværdier i ti dage.	Home Assistant suele recordar los valores de sensores diez días.	Home Assistant di solito ricorda i valori dei sensori per dieci giorni.	Home Assistant minns oftast sensorvärden i tio dagar.
+Get the history	Pobierz historię	Hent historikken	Obtener el historial	Recupera la cronologia	Hämta historiken
+Keep an eye on blood sugar, blood pressure and pulse	Cukier, ciśnienie i puls pod kontrolą	Hold øje med blodsukker, blodtryk og puls	Glucosa, tensión y pulso a la vista	Glicemia, pressione e battito sott’occhio	Håll koll på blodsocker, blodtryck och puls
+Enter values or let them come from Home Assistant. Alltagshub reminds you to measure, shows the history and tells you what to do when a value is too low or too high.	Wpisuj wartości lub pobieraj je z Home Assistant. Alltagshub przypomina o pomiarach, pokazuje historię i mówi, co zrobić, gdy wartość jest za niska lub za wysoka.	Indtast værdier, eller lad dem komme fra Home Assistant. Alltagshub minder dig om at måle, viser forløbet og fortæller, hvad du skal gøre, når en værdi er for lav eller for høj.	Anota valores o deja que lleguen de Home Assistant. Alltagshub te recuerda medir, muestra el historial y te dice qué hacer cuando un valor es demasiado bajo o alto.	Inserisci i valori o falli arrivare da Home Assistant. Alltagshub ti ricorda di misurare, mostra l’andamento e ti dice che cosa fare quando un valore è troppo basso o troppo alto.	Skriv in värden eller låt dem komma från Home Assistant. Alltagshub påminner dig om att mäta, visar historiken och säger vad du ska göra när ett värde är för lågt eller för högt.
+Another diary	Kolejny dziennik	Endnu en dagbog	Otro diario	Altro diario	En dagbok till
+Whose values?	Czyje wartości?	Hvis værdier?	¿Los valores de quién?	I valori di chi?	Vems värden?
+Below the limit	Poniżej granicy	Under grænsen	Por debajo del límite	Sotto il limite	Under gränsen
+Before breakfast	Na czczo	Fastende	En ayunas	A digiuno	Fastande
+Before a meal	Przed posiłkiem	Før maden	Antes de comer	Prima di mangiare	Före maten
+After a meal	Po posiłku	Efter maden	Después de comer	Dopo mangiato	Efter maten
+After sport	Po sporcie	Efter sport	Después del deporte	Dopo lo sport	Efter sport
+At rest	W spoczynku	I hvile	En reposo	A riposo	I vila
+Measure blood sugar	Zmierz cukier	Mål blodsukker	Medir la glucosa	Misura la glicemia	Mät blodsocker
+Measure blood pressure	Zmierz ciśnienie	Mål blodtryk	Medir la tensión	Misura la pressione	Mät blodtryck
+Food or drink	Jedzenie lub picie	Mad eller drikke	Comida o bebida	Mangiare o bere	Mat eller dryck
+Blood sugar very low: act right now	Bardzo niski cukier: działaj od razu	Meget lavt blodsukker: gør noget nu	Glucosa muy baja: actúa ya	Glicemia molto bassa: agisci subito	Mycket lågt blodsocker: agera nu
+Blood sugar too low	Cukier za niski	Blodsukker for lavt	Glucosa demasiado baja	Glicemia troppo bassa	Blodsocker för lågt
+15 g of fast sugar at once: a small glass of juice or regular cola (not diet), or three to four glucose tablets.	Od razu 15 g szybkiego cukru: mała szklanka soku lub zwykłej coli (nie light) albo trzy do czterech tabletek glukozy.	15 g hurtigt sukker med det samme: et lille glas juice eller almindelig cola (ikke light) eller tre til fire druesukkertabletter.	15 g de azúcar rápido enseguida: un vaso pequeño de zumo o cola normal (no light), o tres o cuatro pastillas de glucosa.	Subito 15 g di zucchero rapido: un bicchierino di succo o di cola normale (non light), oppure tre o quattro compresse di glucosio.	15 g snabbt socker genast: ett litet glas juice eller vanlig cola (inte light) eller tre till fyra druvsockertabletter.
+Measure again after 15 minutes. If it is still too low, do the same again.	Zmierz ponownie po 15 minutach. Jeśli nadal jest za nisko, powtórz to samo.	Mål igen efter 15 minutter. Er det stadig for lavt, så gør det samme igen.	Mide otra vez a los 15 minutos. Si sigue demasiado baja, repite lo mismo.	Misura di nuovo dopo 15 minuti. Se è ancora troppo bassa, ripeti.	Mät igen efter 15 minuter. Är det fortfarande för lågt, gör samma sak igen.
+Then eat some bread or fruit. Do not drive and do not stay alone until it is fine again.	Potem zjedz trochę chleba lub owoc. Nie prowadź i nie zostawaj w samotności, dopóki nie będzie dobrze.	Spis derefter lidt brød eller frugt. Kør ikke bil, og vær ikke alene, før det er fint igen.	Después come algo de pan o fruta. No conduzcas ni te quedes solo hasta que esté bien.	Poi mangia un po’ di pane o frutta. Non guidare e non restare da solo finché non è tutto a posto.	Ät sedan lite bröd eller frukt. Kör inte och var inte ensam förrän det är bra igen.
+Unconscious, having a seizure or unable to swallow: give nothing to eat or drink and call emergency services at once.	Utrata przytomności, drgawki lub niemożność połykania: nie podawaj jedzenia ani picia i natychmiast wezwij pogotowie.	Bevidstløs, krampeanfald eller kan ikke synke: giv intet at spise eller drikke, og ring straks til alarmcentralen.	Inconsciente, con convulsiones o sin poder tragar: no des nada de comer ni beber y llama enseguida a emergencias.	Privo di sensi, in preda a convulsioni o incapace di deglutire: non dare nulla da mangiare o bere e chiama subito i soccorsi.	Medvetslös, krampanfall eller kan inte svälja: ge inget att äta eller dricka och ring genast larmnumret.
+Blood sugar very high	Bardzo wysoki cukier	Meget højt blodsukker	Glucosa muy alta	Glicemia molto alta	Mycket högt blodsocker
+Drink water or unsweetened tea, do no sport.	Pij wodę lub niesłodzoną herbatę, nie uprawiaj sportu.	Drik vand eller usødet te, dyrk ikke sport.	Bebe agua o té sin azúcar, no hagas deporte.	Bevi acqua o tè senza zucchero, non fare sport.	Drick vatten eller osötat te, träna inte.
+If you use insulin: check ketones and follow the plan of your practice. Alltagshub does not work out a dose.	Jeśli stosujesz insulinę: sprawdź ketony i postępuj według planu od lekarza. Alltagshub nie oblicza dawki.	Bruger du insulin: tjek ketoner, og følg klinikkens plan. Alltagshub beregner ingen dosis.	Si usas insulina: mira las cetonas y sigue el plan de tu consulta. Alltagshub no calcula ninguna dosis.	Se usi insulina: controlla i chetoni e segui il piano del medico. Alltagshub non calcola dosi.	Om du använder insulin: kontrollera ketoner och följ mottagningens plan. Alltagshub räknar inte ut någon dos.
+If it stays this high for several hours or there are ketones: get medical advice today.	Jeśli tak wysoki poziom utrzymuje się kilka godzin lub są ketony: jeszcze dziś skontaktuj się z lekarzem.	Er det så højt i flere timer, eller er der ketoner: få lægelig rådgivning i dag.	Si sigue así de alta varias horas o hay cetonas: pide consejo médico hoy mismo.	Se resta così alta per ore o ci sono chetoni: chiedi un parere medico oggi stesso.	Är det så högt i flera timmar eller finns ketoner: sök medicinsk rådgivning i dag.
+Vomiting, stomach pain, deep fast breathing, breath that smells of fruit or great drowsiness: call emergency services at once.	Wymioty, ból brzucha, głęboki szybki oddech, owocowy zapach z ust lub duża senność: natychmiast wezwij pogotowie.	Opkastning, mavesmerter, dyb og hurtig vejrtrækning, ånde der lugter af frugt, eller stor sløvhed: ring straks til alarmcentralen.	Vómitos, dolor de barriga, respiración profunda y rápida, aliento con olor a fruta o mucha somnolencia: llama enseguida a emergencias.	Vomito, mal di pancia, respiro profondo e veloce, alito che sa di frutta o forte sonnolenza: chiama subito i soccorsi.	Kräkningar, magont, djup snabb andning, andedräkt som luktar frukt eller stark dåsighet: ring genast larmnumret.
+Blood sugar high	Wysoki cukier	Højt blodsukker	Glucosa alta	Glicemia alta	Högt blodsocker
+Drink something, move a little if you feel well, and measure again in one or two hours.	Wypij coś, trochę się porusz, jeśli czujesz się dobrze, i zmierz ponownie za godzinę lub dwie.	Drik noget, bevæg dig lidt, hvis du har det godt, og mål igen om en til to timer.	Bebe algo, muévete un poco si te encuentras bien y mide otra vez en una o dos horas.	Bevi qualcosa, muoviti un po’ se stai bene e misura di nuovo tra una o due ore.	Drick något, rör dig lite om du mår bra och mät igen om en eller två timmar.
+If this happens often, talk to your practice about it.	Jeśli zdarza się to często, porozmawiaj o tym z lekarzem.	Sker det ofte, så tal med klinikken om det.	Si pasa a menudo, coméntalo en tu consulta.	Se succede spesso, parlane con il medico.	Händer det ofta, prata med mottagningen om det.
+Blood pressure very high	Bardzo wysokie ciśnienie	Meget højt blodtryk	Tensión muy alta	Pressione molto alta	Mycket högt blodtryck
+Sit down calmly and do not talk. Measure again after 30 minutes.	Usiądź spokojnie i nie rozmawiaj. Zmierz ponownie po 30 minutach.	Sæt dig roligt ned, og tal ikke. Mål igen efter 30 minutter.	Siéntate con calma y no hables. Mide otra vez a los 30 minutos.	Siediti con calma e non parlare. Misura di nuovo dopo 30 minuti.	Sätt dig lugnt och prata inte. Mät igen efter 30 minuter.
+If it stays this high, call your doctor today or the out-of-hours service (116117 in Germany).	Jeśli nadal jest tak wysokie, zadzwoń dziś do lekarza lub na nocną pomoc lekarską (w Niemczech 116117).	Er det stadig så højt, så ring i dag til lægen eller lægevagten (116117 i Tyskland).	Si sigue así de alta, llama hoy a tu médico o al servicio de guardia (116117 en Alemania).	Se resta così alta, chiama oggi il medico o la guardia medica (116117 in Germania).	Är det fortfarande så högt, ring din läkare i dag eller jourmottagningen (116117 i Tyskland).
+Do not take extra tablets without medical advice.	Nie bierz dodatkowych tabletek bez porady lekarza.	Tag ikke ekstra tabletter uden lægelig rådgivning.	No tomes pastillas extra sin consejo médico.	Non prendere altre compresse senza parere medico.	Ta inga extra tabletter utan medicinsk rådgivning.
+Chest pain, breathlessness, paralysis or numbness, trouble speaking or seeing, severe headache, confusion or a seizure: call emergency services at once. In pregnancy always get medical help immediately.	Ból w klatce piersiowej, duszność, paraliż lub drętwienie, trudności z mową lub widzeniem, silny ból głowy, splątanie lub drgawki: natychmiast wezwij pogotowie. W ciąży zawsze od razu szukaj pomocy lekarskiej.	Brystsmerter, åndenød, lammelse eller følelsesløshed, problemer med at tale eller se, kraftig hovedpine, forvirring eller krampeanfald: ring straks til alarmcentralen. Søg altid straks lægehjælp under graviditet.	Dolor en el pecho, falta de aire, parálisis o entumecimiento, problemas para hablar o ver, dolor de cabeza fuerte, confusión o convulsiones: llama enseguida a emergencias. En el embarazo busca siempre ayuda médica inmediata.	Dolore al petto, mancanza di respiro, paralisi o intorpidimento, difficoltà a parlare o vedere, forte mal di testa, confusione o convulsioni: chiama subito i soccorsi. In gravidanza cerca sempre subito assistenza medica.	Bröstsmärta, andnöd, förlamning eller domningar, svårt att tala eller se, svår huvudvärk, förvirring eller krampanfall: ring genast larmnumret. Vid graviditet, sök alltid vård omedelbart.
+Blood pressure high	Wysokie ciśnienie	Højt blodtryk	Tensión alta	Pressione alta	Högt blodtryck
+One value says little. Measure in the morning and evening for a week, always at rest and sitting.	Jedna wartość niewiele mówi. Mierz przez tydzień rano i wieczorem, zawsze w spoczynku i na siedząco.	En enkelt værdi siger ikke meget. Mål morgen og aften i en uge, altid i ro og siddende.	Un solo valor dice poco. Mide una semana por la mañana y por la noche, siempre en reposo y sentado.	Un solo valore dice poco. Misura per una settimana mattina e sera, sempre a riposo e da seduti.	Ett enda värde säger lite. Mät morgon och kväll i en vecka, alltid i vila och sittande.
+If the average is 135/85 or above, make an appointment with your doctor.	Jeśli średnia wynosi 135/85 lub więcej, umów się do lekarza.	Er gennemsnittet 135/85 eller højere, så bestil tid hos lægen.	Si la media es de 135/85 o más, pide cita con tu médico.	Se la media è 135/85 o più, prendi appuntamento dal medico.	Är snittet 135/85 eller högre, boka tid hos läkaren.
+Blood pressure low	Niskie ciśnienie	Lavt blodtryk	Tensión baja	Pressione bassa	Lågt blodtryck
+Sit or lie down, put your legs up, drink something and get up slowly.	Usiądź lub połóż się, unieś nogi, wypij coś i wstawaj powoli.	Sæt eller læg dig, benene op, drik noget, og rejs dig langsomt.	Siéntate o túmbate, piernas en alto, bebe algo y levántate despacio.	Siediti o sdraiati, gambe in alto, bevi qualcosa e alzati lentamente.	Sätt eller lägg dig, benen högt, drick något och res dig långsamt.
+If you often feel dizzy, talk to your doctor.	Jeśli często kręci Ci się w głowie, porozmawiaj z lekarzem.	Er du ofte svimmel, så tal med din læge.	Si te mareas a menudo, habla con tu médico.	Se hai spesso capogiri, parlane con il medico.	Om du ofta är yr, prata med din läkare.
+Fainting, chest pain, breathlessness, heavy bleeding or confusion: call emergency services at once.	Omdlenie, ból w klatce piersiowej, duszność, silne krwawienie lub splątanie: natychmiast wezwij pogotowie.	Besvimelse, brystsmerter, åndenød, kraftig blødning eller forvirring: ring straks til alarmcentralen.	Desmayo, dolor en el pecho, falta de aire, hemorragia fuerte o confusión: llama enseguida a emergencias.	Svenimento, dolore al petto, mancanza di respiro, forte emorragia o confusione: chiama subito i soccorsi.	Svimning, bröstsmärta, andnöd, kraftig blödning eller förvirring: ring genast larmnumret.
+Pulse low	Niski puls	Lav puls	Pulso bajo	Battito basso	Låg puls
+Pulse high	Wysoki puls	Høj puls	Pulso alto	Battito alto	Hög puls
+During sleep and in well trained people a slow pulse is often normal.	We śnie i u dobrze wytrenowanych osób wolny puls jest często normalny.	Under søvn og hos veltrænede er en langsom puls ofte normal.	Durante el sueño y en personas muy entrenadas, un pulso lento suele ser normal.	Durante il sonno e in persone allenate un battito lento è spesso normale.	Under sömn och hos vältränade är låg puls ofta normalt.
+After exercise, coffee or excitement, or with a fever, that is normal. Sit quietly for five minutes and measure again.	Po wysiłku, kawie, emocjach lub przy gorączce to normalne. Posiedź spokojnie pięć minut i zmierz ponownie.	Efter motion, kaffe, ophidselse eller ved feber er det normalt. Sid roligt i fem minutter, og mål igen.	Después de ejercicio, café, nervios o con fiebre es normal. Quédate sentado tranquilo cinco minutos y mide otra vez.	Dopo movimento, caffè, agitazione o con la febbre è normale. Resta seduto tranquillo cinque minuti e misura di nuovo.	Efter rörelse, kaffe, upphetsning eller vid feber är det normalt. Sitt lugnt i fem minuter och mät igen.
+If it stays below 40 at rest, have it checked by a doctor soon.	Jeśli w spoczynku pozostaje poniżej 40, wkrótce skonsultuj to z lekarzem.	Er den stadig under 40 i hvile, så få det snart tjekket af en læge.	Si en reposo sigue por debajo de 40, haz que lo revise pronto un médico.	Se a riposo resta sotto 40, fallo controllare presto da un medico.	Är den fortfarande under 40 i vila, låt en läkare kontrollera det snart.
+If it stays like this at rest or is irregular, have it checked by a doctor.	Jeśli w spoczynku tak pozostaje lub jest nieregularny, skonsultuj to z lekarzem.	Er den stadig sådan i hvile eller uregelmæssig, så få det tjekket af en læge.	Si en reposo sigue así o es irregular, haz que lo revise un médico.	Se a riposo resta così o è irregolare, fallo controllare da un medico.	Är den fortfarande så i vila eller oregelbunden, låt en läkare kontrollera det.
+Fainting, chest pain or breathlessness: call emergency services at once.	Omdlenie, ból w klatce piersiowej lub duszność: natychmiast wezwij pogotowie.	Besvimelse, brystsmerter eller åndenød: ring straks til alarmcentralen.	Desmayo, dolor en el pecho o falta de aire: llama enseguida a emergencias.	Svenimento, dolore al petto o mancanza di respiro: chiama subito i soccorsi.	Svimning, bröstsmärta eller andnöd: ring genast larmnumret.
+Your own plan	Wasz własny plan	Jeres egen plan	Vuestro propio plan	Il vostro piano	Er egen plan
+Call: 	Zadzwoń: 	Ring: 	Llamar: 	Chiama: 	Ring: 
+Emergency	Pogotowie	Alarmcentral	Emergencias	Emergenza	Larmnummer
+Measure again	Zmierz ponownie	Mål igen	Medir otra vez	Misura di nuovo	Mät igen
+Reminder for the next measurement: 	Przypomnienie o następnym pomiarze: 	Påmindelse om næste måling: 	Recordatorio de la próxima medición: 	Promemoria per la prossima misurazione: 	Påminnelse om nästa mätning: 
+Please enter a blood sugar between 20 and 800 mg/dl.	Podaj cukier od 20 do 800 mg/dl.	Angiv et blodsukker mellem 20 og 800 mg/dl.	Indica una glucosa entre 20 y 800 mg/dl.	Inserisci una glicemia tra 20 e 800 mg/dl.	Ange ett blodsocker mellan 20 och 800 mg/dl.
+Please enter a blood sugar between 1.1 and 44.4 mmol/l.	Podaj cukier od 1,1 do 44,4 mmol/l.	Angiv et blodsukker mellem 1,1 og 44,4 mmol/l.	Indica una glucosa entre 1,1 y 44,4 mmol/l.	Inserisci una glicemia tra 1,1 e 44,4 mmol/l.	Ange ett blodsocker mellan 1,1 och 44,4 mmol/l.
+Please enter both blood pressure values, for example 128 and 82.	Podaj obie wartości ciśnienia, na przykład 128 i 82.	Angiv begge blodtryksværdier, for eksempel 128 og 82.	Indica los dos valores de tensión, por ejemplo 128 y 82.	Inserisci entrambi i valori di pressione, per esempio 128 e 82.	Ange båda blodtrycksvärdena, till exempel 128 och 82.
+The upper value has to be higher than the lower one.	Górna wartość musi być wyższa od dolnej.	Den øverste værdi skal være højere end den nederste.	El valor superior tiene que ser mayor que el inferior.	Il valore superiore deve essere più alto di quello inferiore.	Det övre värdet måste vara högre än det undre.
+Please enter a pulse between 20 and 250.	Podaj puls od 20 do 250.	Angiv en puls mellem 20 og 250.	Indica un pulso entre 20 y 250.	Inserisci un battito tra 20 e 250.	Ange en puls mellan 20 och 250.
+Please enter a value.	Podaj wartość.	Angiv en værdi.	Indica un valor.	Inserisci un valore.	Ange ett värde.
+Upper (systolic)	Górne (skurczowe)	Øverste (systolisk)	Superior (sistólica)	Superiore (sistolica)	Övre (systoliskt)
+Lower (diastolic)	Dolne (rozkurczowe)	Nederste (diastolisk)	Inferior (diastólica)	Inferiore (diastolica)	Undre (diastoliskt)
+No diary set up yet	Nie ma jeszcze dziennika	Ingen dagbog endnu	Aún no hay ningún diario	Nessun diario ancora	Ingen dagbok än
+No value recorded yet.	Nie ma jeszcze wartości.	Ingen værdi endnu.	Aún no hay ningún valor.	Nessun valore ancora.	Inget värde än.
+My values	Moje wartości	Mine værdier	Mis valores	I miei valori	Mina värden
+Tell a grown-up now!	Powiedz teraz dorosłemu!	Sig det til en voksen nu!	¡Avisa ya a un adulto!	Dillo subito a un adulto!	Säg till en vuxen nu!
+Your sugar is too low. Eat glucose tablets or drink juice at once, the way you practised.	Masz za niski cukier. Zjedz od razu glukozę albo wypij sok, tak jak ćwiczyliście.	Dit sukker er for lavt. Spis druesukker, eller drik juice med det samme, som I har øvet.	Tu azúcar está demasiado bajo. Come glucosa o bebe zumo enseguida, como habéis practicado.	Il tuo zucchero è troppo basso. Mangia subito il glucosio o bevi del succo, come avete provato.	Ditt socker är för lågt. Ät druvsocker eller drick juice genast, som ni har övat.
+Your sugar is too high. Drink water and get help.	Masz za wysoki cukier. Wypij wodę i poproś o pomoc.	Dit sukker er for højt. Drik vand, og hent hjælp.	Tu azúcar está demasiado alto. Bebe agua y pide ayuda.	Il tuo zucchero è troppo alto. Bevi acqua e chiedi aiuto.	Ditt socker är för högt. Drick vatten och hämta hjälp.
+Sit down quietly and get help.	Usiądź spokojnie i poproś o pomoc.	Sæt dig roligt, og få hjælp.	Siéntate tranquilo y pide ayuda.	Siediti tranquillo e chiedi aiuto.	Sätt dig lugnt och be om hjälp.
+This was the last day of the period	To był ostatni dzień miesiączki	Det var sidste dag af menstruationen	Fue el último día de la regla	Era l’ultimo giorno del ciclo	Det var mensens sista dag
+Recorded. The last day was 	Zapisano. Ostatni dzień to 	Noteret. Sidste dag var 	Anotado. El último día fue el 	Registrato. L’ultimo giorno era 	Sparat. Sista dagen var 
+That is before the start of the period.	To przed początkiem miesiączki.	Det er før menstruationens start.	Es anterior al inicio de la regla.	È prima dell’inizio del ciclo.	Det är före mensens början.
+When was the last day of bleeding?	Kiedy był ostatni dzień krwawienia?	Hvornår var sidste dag med blødning?	¿Cuál fue el último día de sangrado?	Qual è stato l’ultimo giorno di flusso?	Vilken var sista dagen med blödning?
+Tap the last day of bleeding.	Dotknij ostatniego dnia krwawienia.	Tryk på sidste dag med blødning.	Toca el último día de sangrado.	Tocca l’ultimo giorno di flusso.	Tryck på sista dagen med blödning.
+It is not over yet	Jeszcze się nie skończyła	Den er ikke slut endnu	Aún no ha terminado	Non è ancora finito	Den är inte slut än
+Today is recorded as the last day.	Dziś zapisano jako ostatni dzień.	I dag er noteret som sidste dag.	Hoy está anotado como último día.	Oggi è registrato come ultimo giorno.	I dag är sparad som sista dag.
+Bleeding is recorded for today.	Na dziś zapisano krwawienie.	Der er noteret blødning i dag.	Hoy hay sangrado anotado.	Per oggi è registrato il flusso.	Blödning är sparad för i dag.
+Change the end	Zmień koniec	Ændr slutningen	Cambiar el final	Modifica la fine	Ändra slutet
+Record the end of the period	Zapisz koniec miesiączki	Notér menstruationens slutning	Anotar el final de la regla	Registra la fine del ciclo	Ange mensens slut
+Change the end of the period	Zmień koniec miesiączki	Ændr menstruationens slutning	Cambiar el final de la regla	Modifica la fine del ciclo	Ändra mensens slut
+Last period: 	Ostatnia miesiączka: 	Seneste menstruation: 	Última regla: 	Ultimo ciclo: 	Senaste mens: 
+The next trip and what still has to be packed	Następna podróż i to, co jeszcze trzeba spakować	Næste rejse, og hvad der stadig skal pakkes	El próximo viaje y lo que falta por meter en la maleta	Il prossimo viaggio e che cosa manca in valigia	Nästa resa och vad som återstår att packa
+Latest values, plan for today and hints	Ostatnie wartości, plan dnia i wskazówki	Seneste værdier, dagsplan og råd	Últimos valores, plan del día y consejos	Ultimi valori, piano del giorno e consigli	Senaste värden, dagsplan och råd
+A packing list for everyone, the weather there and everything to do before leaving	Lista dla każdego, pogoda na miejscu i wszystko, co trzeba zrobić przed wyjazdem	En pakkeliste til alle, vejret dernede og alt, der skal gøres før afrejsen	Una lista para cada persona, el tiempo allí y todo lo que hay que hacer antes de salir	Una lista per ognuno, il meteo sul posto e tutto ciò che c’è da fare prima di partire	En packlista för alla, vädret på plats och allt som ska göras före avresan
+Blood sugar, blood pressure and pulse with a plan, hints and history, private for each person	Cukier, ciśnienie i puls z planem, wskazówkami i historią, prywatnie dla każdej osoby	Blodsukker, blodtryk og puls med plan, råd og historik, privat for hver person	Glucosa, tensión y pulso con plan, consejos e historial, privado para cada persona	Glicemia, pressione e battito con piano, consigli e storico, privati per ogni persona	Blodsocker, blodtryck och puls med plan, råd och historik, privat för varje person
+Blood sugar, blood pressure and pulse	Cukier, ciśnienie i puls	Blodsukker, blodtryk og puls	Glucosa, tensión y pulso	Glicemia, pressione e battito	Blodsocker, blodtryck och puls
+Plan the next trip	Zaplanuj następną podróż	Planlæg næste rejse	Planear el próximo viaje	Pianifica il prossimo viaggio	Planera nästa resa
+The packing list for everyone is ready in a minute.	Lista dla wszystkich będzie gotowa w minutę.	Pakkelisten til alle er klar på et minut.	La lista para todos está lista en un minuto.	La lista per tutti è pronta in un minuto.	Packlistan för alla är klar på en minut.
+Where to, who comes along and what has to be packed?	Dokąd, kto jedzie i co trzeba spakować?	Hvorhen, hvem tager med, og hvad skal pakkes?	¿Adónde, quién va y qué hay que llevar?	Dove, chi viene e che cosa mettere in valigia?	Vart, vilka följer med och vad ska packas?
+Say what you are up to. The packing list then builds itself for every person.	Powiedz, co planujecie. Lista dla każdej osoby powstanie sama.	Fortæl, hvad I skal. Så laver pakkelisten sig selv til hver person.	Di qué vais a hacer. La lista se crea sola para cada persona.	Indica che cosa farete. La lista si crea da sola per ogni persona.	Berätta vad ni ska göra. Då skapas packlistan av sig själv för varje person.
+"Before" and "Leaving" show what has to be done at home.	W „Wcześniej” i „Wyjazd” jest to, co trzeba zrobić w domu.	"Inden" og "Afrejse" viser, hvad der skal gøres hjemme.	«Antes» y «Salida» muestran lo que hay que hacer en casa.	«Prima» e «Partenza» mostrano che cosa fare a casa.	”Innan” och ”Avresa” visar vad som ska göras hemma.
+You can use the finished list again for the next trip.	Gotowej listy możesz użyć przy następnej podróży.	Du kan bruge listen igen til næste rejse.	Puedes volver a usar la lista en el próximo viaje.	Puoi riusare la lista per il prossimo viaggio.	Du kan använda listan igen till nästa resa.
+Blood sugar, blood pressure and pulse, private for each person.	Cukier, ciśnienie i puls, prywatnie dla każdej osoby.	Blodsukker, blodtryk og puls, privat for hver person.	Glucosa, tensión y pulso, en privado para cada persona.	Glicemia, pressione e battito, privati per ogni persona.	Blodsocker, blodtryck och puls, privat för varje person.
+Enter a value. If it is too low or too high, you see at once what to do.	Wpisz wartość. Jeśli jest za niska lub za wysoka, od razu zobaczysz, co zrobić.	Indtast en værdi. Er den for lav eller for høj, ser du straks, hvad du skal gøre.	Anota un valor. Si es demasiado bajo o alto, ves enseguida qué hacer.	Inserisci un valore. Se è troppo basso o troppo alto, vedi subito che cosa fare.	Skriv in ett värde. Är det för lågt eller för högt ser du genast vad du ska göra.
+The plan shows when to measure, eat or take insulin.	Plan pokazuje, kiedy mierzyć, jeść lub przyjąć insulinę.	Planen viser, hvornår du skal måle, spise eller tage insulin.	El plan muestra cuándo medir, comer o ponerse insulina.	Il piano mostra quando misurare, mangiare o fare l’insulina.	Planen visar när du ska mäta, äta eller ta insulin.
+"History" has charts and a report for the practice.	W „Historii” są wykresy i raport dla lekarza.	"Historik" har diagrammer og en rapport til klinikken.	«Historial» tiene gráficos y un informe para la consulta.	«Cronologia» contiene grafici e un rapporto per il medico.	”Historik” har diagram och en rapport till mottagningen.
+Recorded. The last day was	Zapisano. Ostatni dzień to	Noteret. Sidste dag var	Anotado. El último día fue el	Registrato. L’ultimo giorno era	Sparat. Sista dagen var
+Glucose mg/dL	Glukoza mg/dL	Glukose mg/dL	Glucosa mg/dL	Glucosio mg/dL	Glukos mg/dL
+Systolic mmHg	Skurczowe mmHg	Systolisk mmHg	Sistólica mmHg	Sistolica mmHg	Systoliskt mmHg
+Diastolic mmHg	Rozkurczowe mmHg	Diastolisk mmHg	Diastólica mmHg	Diastolica mmHg	Diastoliskt mmHg
+Pulse /min	Puls /min	Puls /min	Pulso /min	Battito /min	Puls /min
+Situation	Sytuacja	Situation	Situación	Situazione	Situation
+Please check the blood pressure.	Sprawdź ciśnienie.	Tjek blodtrykket.	Revisa la tensión.	Controlla la pressione.	Kontrollera blodtrycket.
+The time is too long ago.	Czas jest zbyt odległy.	Tidspunktet er for længe siden.	La hora es demasiado antigua.	L’orario è troppo indietro.	Tidpunkten är för långt tillbaka.
+Please check the limits. Very low and very high values cannot be moved.	Sprawdź granice. Bardzo niskich i bardzo wysokich wartości nie można przesunąć.	Tjek grænserne. Meget lave og meget høje værdier kan ikke flyttes.	Revisa los límites. Los valores muy bajos y muy altos no se pueden mover.	Controlla i limiti. I valori molto bassi e molto alti non si possono spostare.	Kontrollera gränserna. Mycket låga och mycket höga värden går inte att flytta.
+Please choose both sensors for blood pressure, upper and lower.	Dla ciśnienia wybierz oba czujniki, górny i dolny.	Vælg begge sensorer til blodtryk, øverste og nederste.	Elige los dos sensores de tensión, superior e inferior.	Scegli entrambi i sensori per la pressione, superiore e inferiore.	Välj båda sensorerna för blodtryck, övre och undre.
+Diary not found.	Nie znaleziono dziennika.	Dagbogen blev ikke fundet.	Diario no encontrado.	Diario non trovato.	Dagboken hittades inte.
+There is already a diary for this person.	Ta osoba ma już dziennik.	Personen har allerede en dagbog.	Ya hay un diario para esta persona.	Per questa persona c’è già un diario.	Det finns redan en dagbok för personen.
+This value does not belong to this diary.	Ta wartość nie należy do tego dziennika.	Værdien hører ikke til denne dagbog.	Este valor no es de este diario.	Questo valore non appartiene a questo diario.	Värdet hör inte till den här dagboken.
+The diary is full. Please export and delete old values.	Dziennik jest pełny. Wyeksportuj i usuń stare wartości.	Dagbogen er fuld. Eksportér og slet gamle værdier.	El diario está lleno. Exporta y elimina valores antiguos.	Il diario è pieno. Esporta ed elimina i vecchi valori.	Dagboken är full. Exportera och ta bort gamla värden.
+The file has no matching values.	Plik nie zawiera pasujących wartości.	Filen har ingen passende værdier.	El archivo no tiene valores adecuados.	Il file non contiene valori adatti.	Filen har inga passande värden.
+This entity is not available.	Ta encja jest niedostępna.	Denne enhed er ikke tilgængelig.	Esta entidad no está disponible.	Questa entità non è disponibile.	Entiteten är inte tillgänglig.
+Home Assistant has no history for this.	Home Assistant nie ma dla tego historii.	Home Assistant har ingen historik for dette.	Home Assistant no tiene historial de esto.	Home Assistant non ha una cronologia per questo.	Home Assistant har ingen historik för detta.
+Health readings are switched off.	Pomiary zdrowia są wyłączone.	Helbredsværdier er slået fra.	Los valores de salud están desactivados.	I valori di salute sono disattivati.	Hälsovärden är avstängda.
+Trip not found.	Nie znaleziono podróży.	Rejsen blev ikke fundet.	Viaje no encontrado.	Viaggio non trovato.	Resan hittades inte.
+This trip is already over.	Ta podróż już się skończyła.	Rejsen er allerede slut.	Este viaje ya ha terminado.	Questo viaggio è già finito.	Resan är redan slut.
+How do I make a packing list?	Jak zrobić listę rzeczy do spakowania?	Hvordan laver jeg en pakkeliste?	¿Cómo hago una lista de equipaje?	Come faccio una lista dei bagagli?	Hur gör jag en packlista?
+Open Trips & packing lists and tap + Trip. Enter the dates, who comes along and what you are up to. Alltagshub suggests what every person needs. A trip from the calendar, a to-do list of Home Assistant or an earlier trip works as a start, too.	Otwórz Podróże i pakowanie i dotknij + Podróż. Podaj daty, kto jedzie i co planujecie. Alltagshub podpowie, czego każdy potrzebuje. Możesz też zacząć od wydarzenia z kalendarza, listy zadań z Home Assistant lub wcześniejszej podróży.	Åbn Rejser og pakkelister, og tryk på + Rejse. Angiv datoer, hvem der tager med, og hvad I skal. Alltagshub foreslår, hvad hver person har brug for. En rejse fra kalenderen, en huskeliste i Home Assistant eller en tidligere rejse kan også være starten.	Abre Viajes y equipaje y toca + Viaje. Pon las fechas, quién va y qué vais a hacer. Alltagshub sugiere lo que necesita cada persona. También puedes partir de un viaje del calendario, de una lista de tareas de Home Assistant o de un viaje anterior.	Apri Viaggi e bagagli e tocca + Viaggio. Inserisci le date, chi viene e che cosa farete. Alltagshub suggerisce che cosa serve a ognuno. Puoi partire anche da un viaggio del calendario, da una lista di Home Assistant o da un viaggio precedente.	Öppna Resor och packlistor och tryck på + Resa. Ange datum, vilka som följer med och vad ni ska göra. Alltagshub föreslår vad varje person behöver. Du kan också utgå från en resa i kalendern, en att göra-lista i Home Assistant eller en tidigare resa.
+How do I record blood sugar or blood pressure?	Jak zapisać cukier lub ciśnienie?	Hvordan noterer jeg blodsukker eller blodtryk?	¿Cómo anoto la glucosa o la tensión?	Come annoto la glicemia o la pressione?	Hur antecknar jag blodsocker eller blodtryck?
+Start a diary under Health readings, choose who it is for and what you want to record. Then tap + Value. When a value is too low or too high, Alltagshub shows what to do. It does not replace medical advice.	Załóż dziennik w Pomiarach zdrowia, wybierz dla kogo i co chcesz zapisywać. Potem dotknij + Wartość. Gdy wartość jest za niska lub za wysoka, Alltagshub pokaże, co zrobić. Nie zastępuje to porady lekarskiej.	Start en dagbog under Helbredsværdier, vælg hvem den er til, og hvad du vil notere. Tryk så på + Værdi. Er en værdi for lav eller for høj, viser Alltagshub, hvad du skal gøre. Det erstatter ikke lægelig rådgivning.	Empieza un diario en Valores de salud, elige para quién es y qué quieres anotar. Luego toca + Valor. Cuando un valor es demasiado bajo o alto, Alltagshub muestra qué hacer. No sustituye el consejo médico.	Inizia un diario in Valori di salute, scegli per chi è e che cosa vuoi annotare. Poi tocca + Valore. Quando un valore è troppo basso o troppo alto, Alltagshub mostra che cosa fare. Non sostituisce il parere medico.	Börja en dagbok under Hälsovärden, välj vem den är för och vad du vill anteckna. Tryck sedan på + Värde. När ett värde är för lågt eller för högt visar Alltagshub vad du ska göra. Det ersätter inte medicinsk rådgivning.
+How do my values get into Alltagshub by themselves?	Jak moje wartości same trafią do Alltagshub?	Hvordan kommer mine værdier af sig selv i Alltagshub?	¿Cómo entran mis valores solos en Alltagshub?	Come arrivano da soli i miei valori in Alltagshub?	Hur hamnar mina värden i Alltagshub av sig själva?
+If your device has an integration in Home Assistant, choose its sensor under Set up, Values from Home Assistant. Older values come from a CSV file or from the history of Home Assistant, under Bring in values.	Jeśli Twoje urządzenie ma integrację w Home Assistant, wybierz jego czujnik w Ustaw, Wartości z Home Assistant. Starsze wartości wczytasz z pliku CSV lub z historii Home Assistant, w Wczytaj wartości.	Har dit apparat en integration i Home Assistant, så vælg sensoren under Indstil, Værdier fra Home Assistant. Ældre værdier kommer fra en CSV-fil eller fra Home Assistants historik under Hent værdier ind.	Si tu aparato tiene una integración en Home Assistant, elige su sensor en Configurar, Valores de Home Assistant. Los valores antiguos vienen de un archivo CSV o del historial de Home Assistant, en Traer valores.	Se il tuo dispositivo ha un’integrazione in Home Assistant, scegli il suo sensore in Configura, Valori da Home Assistant. I valori più vecchi arrivano da un file CSV o dalla cronologia di Home Assistant, in Importa valori.	Har din apparat en integration i Home Assistant, välj sensorn under Ställ in, Värden från Home Assistant. Äldre värden kommer från en CSV-fil eller från historiken i Home Assistant, under Hämta in värden.

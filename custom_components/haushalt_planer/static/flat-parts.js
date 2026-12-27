@@ -1,13 +1,13 @@
 // The frame every page of living together uses: head with one plus button, chips for its parts, forms with one draft,
 // and the pieces several of them need (faces, amounts, copy buttons, who is it for).
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.1';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.1';
-import {paintAvatar,TONES} from './person-photo.js?v=0.92.0-beta.1';
-import {currencySign,withoutSign} from './money.js?v=0.92.0-beta.1';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.1';
-import {scopeOf} from './own-page.js?v=0.92.0-beta.1';
-import {fields,foot,icon,problem,section} from './page-kit.js?v=0.92.0-beta.1';
-import {flatSend,label,own,people} from './flat-cards.js?v=0.92.0-beta.1';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.2';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.2';
+import {paintAvatar,TONES} from './person-photo.js?v=0.92.0-beta.2';
+import {currencySign,withoutSign} from './money.js?v=0.92.0-beta.2';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.92.0-beta.2';
+import {scopeOf} from './own-page.js?v=0.92.0-beta.2';
+import {fields,foot,icon,problem,section} from './page-kit.js?v=0.92.0-beta.2';
+import {flatSend,label,own,people} from './flat-cards.js?v=0.92.0-beta.2';
 
 export const admin=p=>!!p.hass?.user?.is_admin||p.data?.access?.role==='admin';
 export const me=p=>p.data?.self_person||'';
@@ -67,4 +67,6 @@ export function flatPage({id,title,parts=[],head,views,forms,fresh=()=>({})}){
 export function emptyBox(p,title,text,...buttons){const n=el(p,'section',null,'care-empty');n.append(el(p,'h2',title),el(p,'p',text),foot(p,...buttons));return n}
 /** Reads something that is not part of the household snapshot, for example an older month. */
 export async function ask(p,t,payload){try{return await p.request('home',payload)}catch(e){p.error=serverMessage(p,e);p.render();return null}}
+/** The words in the language of the page, for a window of its own that the translator does not reach. */
+export async function speech(p,t){const words=await loadDictionary(uiLanguage(p.hass)).catch(()=>null);return (de,en)=>{const v=t(de,en);return words?.translate(v)??v}}
 export {section};

@@ -75,6 +75,12 @@
       },
       "pet_last_walk": {
         "name": "{pet} last walk"
+      },
+      "tage_bis_reise": {
+        "name": "Alltagshub Days until the next trip"
+      },
+      "packliste_offen": {
+        "name": "Alltagshub Still to pack"
       }
     },
     "binary_sensor": {
@@ -118,6 +124,9 @@
       },
       "aufgaben": {
         "name": "Alltagshub Household tasks"
+      },
+      "packliste": {
+        "name": "Alltagshub Packing list"
       }
     },
     "calendar": {
@@ -132,6 +141,9 @@
       },
       "belegung": {
         "name": "{plan}: bookings"
+      },
+      "reisen": {
+        "name": "Alltagshub Trips"
       }
     },
     "button": {
@@ -309,6 +321,62 @@
         "note": {
           "name": "Note",
           "description": "Optional short note."
+        }
+      }
+    },
+    "add_packing_item": {
+      "name": "Add to packing list",
+      "description": "Adds something to the packing list of the next trip.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "For example sunscreen."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Optional. Whose case it goes into, by name."
+        },
+        "trip": {
+          "name": "Trip",
+          "description": "Optional. Title or place of the trip. Empty means the next one."
+        }
+      }
+    },
+    "log_reading": {
+      "name": "Log a health reading",
+      "description": "Writes blood sugar, blood pressure or pulse into a health diary in Alltagshub.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Whose diary, by name."
+        },
+        "glucose": {
+          "name": "Blood sugar",
+          "description": "In the unit below."
+        },
+        "unit": {
+          "name": "Unit",
+          "description": "mg/dL or mmol/L. Empty means the unit of the diary."
+        },
+        "systolic": {
+          "name": "Upper value",
+          "description": "Systolic blood pressure."
+        },
+        "diastolic": {
+          "name": "Lower value",
+          "description": "Diastolic blood pressure."
+        },
+        "pulse": {
+          "name": "Pulse",
+          "description": "Beats per minute."
+        },
+        "time": {
+          "name": "Time",
+          "description": "Empty means now."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional."
         }
       }
     }

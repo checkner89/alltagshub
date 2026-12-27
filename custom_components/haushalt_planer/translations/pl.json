@@ -75,6 +75,12 @@
       },
       "pet_last_walk": {
         "name": "{pet} ostatni spacer"
+      },
+      "tage_bis_reise": {
+        "name": "Alltagshub Dni do następnej podróży"
+      },
+      "packliste_offen": {
+        "name": "Alltagshub Jeszcze do spakowania"
       }
     },
     "binary_sensor": {
@@ -118,6 +124,9 @@
       },
       "aufgaben": {
         "name": "Alltagshub Zadania domowe"
+      },
+      "packliste": {
+        "name": "Alltagshub Lista do spakowania"
       }
     },
     "calendar": {
@@ -132,6 +141,9 @@
       },
       "belegung": {
         "name": "{plan}: rezerwacje"
+      },
+      "reisen": {
+        "name": "Alltagshub Podróże"
       }
     },
     "button": {
@@ -309,6 +321,62 @@
         "note": {
           "name": "Notatka",
           "description": "Opcjonalna krótka notatka."
+        }
+      }
+    },
+    "add_packing_item": {
+      "name": "Dodaj do listy do spakowania",
+      "description": "Dodaje rzecz do listy na następną podróż.",
+      "fields": {
+        "name": {
+          "name": "Rzecz",
+          "description": "Na przykład krem z filtrem."
+        },
+        "person": {
+          "name": "Osoba",
+          "description": "Opcjonalnie. Do czyjego bagażu, według imienia."
+        },
+        "trip": {
+          "name": "Podróż",
+          "description": "Opcjonalnie. Nazwa lub miejsce podróży. Puste oznacza następną."
+        }
+      }
+    },
+    "log_reading": {
+      "name": "Zapisz pomiar zdrowotny",
+      "description": "Zapisuje cukier, ciśnienie lub puls w dzienniku zdrowia w Alltagshub.",
+      "fields": {
+        "person": {
+          "name": "Osoba",
+          "description": "Czyj dziennik, według imienia."
+        },
+        "glucose": {
+          "name": "Cukier we krwi",
+          "description": "W jednostce poniżej."
+        },
+        "unit": {
+          "name": "Jednostka",
+          "description": "mg/dL lub mmol/L. Puste oznacza jednostkę dziennika."
+        },
+        "systolic": {
+          "name": "Górna wartość",
+          "description": "Ciśnienie skurczowe."
+        },
+        "diastolic": {
+          "name": "Dolna wartość",
+          "description": "Ciśnienie rozkurczowe."
+        },
+        "pulse": {
+          "name": "Puls",
+          "description": "Uderzenia na minutę."
+        },
+        "time": {
+          "name": "Czas",
+          "description": "Puste oznacza teraz."
+        },
+        "note": {
+          "name": "Notatka",
+          "description": "Opcjonalnie."
         }
       }
     }

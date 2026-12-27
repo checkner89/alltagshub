@@ -1,6 +1,6 @@
 # Alltagshub – User guide
 
-Version 0.92.0-beta.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -195,7 +195,7 @@ In **Settings → General → Design & colours on this device** or **Device sett
 4. Open the sidebar entry. On first open, the **setup assistant** takes five short steps. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
    - **How do you live?** Family, couple or shared flat. The areas that fit are then already chosen, see [Living together](#living-together-shared-flat-and-couples).
    - **Who lives with you?** People from Home Assistant are preselected and linked; add further names directly.
-   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects, finance, medicines, personal to-do lists, the cycle diary, messages, connected households, the shared kitty, booking, polls, the board and moving in & out. Tasks and calendar are always included. Everything beyond the basics starts switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
+   - **What do you want to use?** Switches for shopping list, meal plan & recipes, pantry, home maintenance, family, challenges & rewards, projects, finance, medicines, personal to-do lists, the cycle diary, messages, connected households, the shared kitty, booking, polls, the board, moving in & out, trips & packing lists and health readings. Tasks and calendar are always included. Everything beyond the basics starts switched off so the start stays simple; turn them on anytime under **Settings → Modules**.
    - **What do you start with?** Tap from twelve common chores with a sensible rhythm and duration, e.g. tidy the kitchen daily or change bed sheets every two weeks. Alltagshub schedules them automatically and shares them between everyone.
    - **Calendars & holidays:** choose a region for school breaks and public holidays and up to 20 HA calendars for the calendar and Today. Under **Whose calendar is whose?** you can give every person their own calendar.
    Only **Done** saves, all at once. **Later** closes the assistant without changes, **Try the demo first** opens the sample household. Restart it under **Settings → Setup & demo → Open start guide**.
@@ -1023,7 +1023,11 @@ The cycle diary belongs to one person alone. Turn on **Cycle diary** under **Set
 
 **Start:** Tap the first day of your last period in the calendar. It may be weeks ago, ‹ takes you to earlier months. Not sure about the usual length? Leave the values as they are. If your period comes very differently each time, switch on **My cycle is irregular**.
 
-**Record a period:** At the top you see which day of the cycle you are on. When your period is expected, Alltagshub asks there when it started: **Today**, **Yesterday** or **Another day**. It fills in the usual days up to today. During the period, one tap on **Yes, still bleeding** or **No, it is over** is enough. The rest of the time there is only **Record the start of a period**. If a day is wrong, tap it in the calendar and change it.
+**Record a period:** At the top you see which day of the cycle you are on. When your period is expected, Alltagshub asks there when it started: **Today**, **Yesterday** or **Another day**. It fills in the usual days up to today. During the period, one tap on **Yes, still bleeding** or **No, it is over** is enough.
+
+**Record the end of a period:** Tap **Record the end of the period** and then **Today**, **Yesterday** or **Another day**. Missing days before it are filled in, days entered after it are taken back. You can also tap the day in the calendar and choose **This was the last day of the period** there. For two weeks afterwards the top shows **Change the end**. For older periods you find it under **Evaluation**, **Your cycles**, behind the three dots.
+
+The rest of the time the top only shows **Record the start of a period**. If a day is wrong, tap it in the calendar and change it.
 
 **How you are:** Tap a day in the calendar or move with the arrows. Feeling and bleeding are always open, with a sentence on what the chosen strength means. From **Light flow** on, the day belongs to the period, spotting does not count. Open mood, symptoms, energy, sleep and note when you need them. For symptoms you first choose what you feel, and below that how strong it is. Nothing is required. In the settings of the page you choose whether intimacy, waking temperature, cervical fluid and tests appear too. Add earlier periods under **Evaluation**: first day, last day, done.
 
@@ -1050,6 +1054,74 @@ If you like, it also shows fertile days. These are rough estimates. They are not
 **Delete data:** In the three-dot menu under **Delete data** you choose what should go, for example only symptoms or notes, and from which time. You delete a single day below its entry and a single period with the three dots in the evaluation. **Delete diary** removes everything including shares and the PIN.
 
 **Protection:** Without a share nobody sees anything in Alltagshub, not even whoever manages the household. A PIN keeps the diary closed when someone else holds your phone. If you forget it, it is removed after 24 hours, and you see a notice about that. The diary is stored only on your Home Assistant, is not part of the Alltagshub household backup and goes to no AI. One limit remains: whoever has access to the Home Assistant server or its full backups could read the data there.
+
+### Trips & packing lists
+
+For holidays, a weekend or a school trip: who comes along, what goes into the case and what has to be done before. Turn on **Trips & packing lists** under **Settings → Modules** and open the page in the menu under Family.
+
+**Plan a trip:** Tap **+ Trip**. Enter when you leave and come home, who comes along, what you are up to, how you travel and what weather you expect. Alltagshub turns that into a suggestion for every person: clothes to match the number of nights, swimwear by the sea, a travel cot for the baby, food for the dog. Without **Suggest things that fit** you start with an empty list.
+
+![Trip with a packing list for every person](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trips.png)
+
+**No need to start from zero:** At the top of the form you take over a trip of several days **from a calendar**, open entries **from a to-do list** in Home Assistant, an earlier trip or a template of your own.
+
+![Plan a trip](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-form.png)
+
+**The four steps:** **Before** (check IDs, tell the neighbours), **Pack**, **Leaving** (close windows, take the keys) and **After** (unpack, fill the fridge). While packing you filter by person or see with **Only open** what is still missing. Things you still have to buy go **to the shopping list** with the three dots.
+
+**Only for me:** You can hide an entry such as a present. Then nobody else sees it, not even an administrator, and it is left out of the list for Home Assistant. **Add my medicines** takes over your medicines from the plan if you like, also visible only to you.
+
+**Weather at the destination:** When planning, choose a weather source from Home Assistant that belongs to the destination. Once the forecast reaches your trip, you see it on the page. **Adjust the list** adds what fits.
+
+**Is everything at home closed and off?** Under **Leaving** Alltagshub shows which windows, doors and gates are still open, which locks are not locked and which lights and devices are still on. **Turn all off** switches off the lights. It counts what Home Assistant knows. Please check the cooker and the taps yourself.
+
+**Reminder:** A few days before and on the evening before you leave, everybody with open entries gets a notification. Their phone has to be set under **Settings → Members → Reminders**.
+
+**Mark as away:** This enters the absence of everybody who comes along. Tasks are shared out differently for that time and meals are planned without you.
+
+**Next time:** **Save as a template** remembers the list without ticks and without private entries. You can use earlier trips again, too. **Print the list** puts it on the suitcase.
+
+Children see their own case in the child view and tick things off themselves. There is a widget for the start page and a card for the wall display. An old packing list of the family plan is taken over there with **Bring to "Trips & packing lists"**.
+
+### Health readings: blood sugar, blood pressure and pulse
+
+A diary for readings, with a plan, hints and history. Turn on **Health readings** under **Settings → Modules**, open the page in the menu under Family and tap **Start a diary**.
+
+> Alltagshub is a diary, not a medical device and not monitoring. It does not replace medical advice and does not work out a dose. Notifications may be late or missing. Keep the alarms of your own device on.
+
+**Set up:** Choose who the diary is for, whether you want to record blood sugar (mg/dl or mmol/l) or blood pressure and pulse, and who may read along. You can also keep a diary for your child.
+
+**Enter a value:** Type the number, tap **Record**, done. **With time and note** lets you add whether it was before or after a meal. After two values you see the history.
+
+![Health readings with the plan for today](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-vitals.png)
+
+**Plan for today: what to do when.** The plan says when you measure, eat or take insulin, with times, weekdays and an end date if you like. Alltagshub reminds you, a second time if you want, and tells those who read along when something stays open. A measurement ticks off the matching entry by itself. Write down amounts and doses the way they are in the plan of your practice. There are ready-made entries for the **7-day measuring week** for blood pressure and for blood sugar before meals.
+
+**When a value is off:** The top then says what to do now, when to measure again and when you need a doctor or emergency services. What you agreed with your practice goes into **Your emergency plan**. It then stands at the very top.
+
+![Hint for a value that is off](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-vitals-hint.png)
+
+| | low | high | very low or very high |
+|---|---|---|---|
+| Blood sugar | below 70 mg/dl (3.9 mmol/l) | above 180 mg/dl (10 mmol/l) | below 54 or above 250 mg/dl |
+| Blood pressure at home | below 90/60 | from 135/85 | from 180/110 |
+| Pulse at rest | below 50 | above 100 | below 40 |
+
+These are usual values for adults. Other limits apply to children, in pregnancy and with some illnesses. Ask your practice and enter them under **Own limits**. The limits for very low and very high cannot be moved.
+
+**Notifications:** You decide separately for yourself and for those who read along: not at all, only for dangerous values or for every value out of range. The value itself is only part of the notification when you switch on **Show the value in the notification**. If you like, a light turns on for dangerous values.
+
+**Values from Home Assistant:** If your device has an integration, for example LibreLinkUp, Dexcom, Nightscout or Withings, choose its sensor under **Set up → Values from Home Assistant**. New values then arrive by themselves. **Bring in values** also gets the history from Home Assistant or reads a CSV file, for example from LibreView, Dexcom Clarity, Omron or Withings. The file stays on your device, only times and numbers are taken over. This was tested with rebuilt files, not yet with real exports of every maker.
+
+**History and report:** Average, share in range and charts for 7, 30 or 90 days. For blood pressure, mornings and evenings are shown apart. Under **For the practice** you print a report or save a table (CSV).
+
+![History of the readings](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-vitals-history.png)
+
+**Children:** With **May enter values in the child view** your child sees the plan and the latest values there. For a dangerous value it says in large letters what to do and to tell a grown-up.
+
+![Health readings in the child view](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-vitals-child.png)
+
+**Protection:** Only the person and those who read along see the diary, in the app not even administrators do. It does not appear on the wall display, goes to no AI and is not part of the Alltagshub household backup. Whoever has access to the Home Assistant server or its full backups could read the data there. Sensors you connect stay visible in Home Assistant to everybody with access there. Sensor values are kept one by one for 30 days and as daily values after that. Values you entered yourself stay until you delete them.
 
 ### Messages
 
@@ -1548,6 +1620,9 @@ Alltagshub provides four native entities. Switch them off under **Settings → I
 | `todo.alltagshub_aufgaben` | All tasks of this week with due date and person. You can add new ones, tick them off and move them to another day of this week. |
 | `calendar.alltagshub_haushaltsplan` | Scheduled tasks as all-day events (“Vacuuming · Alex”). |
 | `calendar.alltagshub_essensplan` | Planned meals (“Dinner: Soup”). |
+| `calendar.alltagshub_reisen` | Your trips with their destination. Appears with the first trip. |
+| `todo.alltagshub_packliste` | The packing list of the next trip, without private entries. You can add and tick off here, too. |
+| `sensor.alltagshub_tage_bis_reise`, `sensor.alltagshub_packliste_offen` | Days until the next trip and number of open things. |
 
 **Dashboards:** For wall tablets and dashboards use Home Assistant's built-in cards, such as the to-do list card with `todo.alltagshub_einkaufsliste` or the calendar card with both calendars.
 
@@ -1596,6 +1671,19 @@ data:
 ```
 
 Every pet also has entities of its own, for example `button.alltagshub_luna_fed`, `button.alltagshub_luna_walked`, `sensor.alltagshub_luna_last_fed`, `sensor.alltagshub_luna_last_walk` and `binary_sensor.alltagshub_luna_on_lead`. Use them, for example, for an announcement “Luna has not been out for eight hours”.
+
+`add_packing_item` puts something on the packing list of the next trip with `name`, optionally with `person` and `trip`. `log_reading` writes a reading into a diary, also `glucose` with `unit` instead of blood pressure:
+
+```yaml
+action: haushalt_planer.log_reading
+data:
+  person: Alex
+  systolic: 128
+  diastolic: 82
+  pulse: 66        # optional
+```
+
+People who are signed in can only write into diaries they may see. If you switch on the event under **Set up → When a value is off**, Alltagshub sends `alltagshub_reading_warning` with `person`, `kind` (glucose, blood_pressure, pulse) and `level`, never with the value.
 
 **Events as triggers:** `haushalt_planer_task_completed` (data: `task`, `person`, `date`, `source`: app, todo, action or device) and `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notes and private areas are never included. `haushalt_planer_pet_logged` (`pet`, `kind`, `person`, `time`, `source`) fires with every entry for a pet. `alltagshub_help_requested` (`person`, and for a call from a connected household also `household` and `connected`) fires when somebody calls for help. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) tells your automations who redeemed what. It is off at first, because every automation can read these names. Switch it on under **Settings → General → Household → Devices, lights & voice → For your own automations**.
 
@@ -1926,7 +2014,7 @@ Today’s tasks, events and shopping come first on the home screen. Expand “My
 
 - **Family / Dashboard → Shared goals & activities → Load family plan:** shared family week with deliberately shared occasions, outings and trips. Shows the next seven days (up to 50 shared items); ongoing trips appear on the current day.
 - **Birthdays & anniversaries:** add an occasion with title, date and type. Recurs annually; 29 February is displayed on 28 February in non-leap years. Private birth dates are never imported automatically.
-- **Holidays & packing lists:** enter trip start and inclusive end dates. Choose an empty list or a day trip, weekend or holiday template, add custom items, check them off and confirm deletions. Editing trip dates keeps the packing list. Household members can see the shared plan; changes still require an unlocked administrator. Children with opt-in family plan access see shared occasions and trip dates, not packing details, original birth years or Komoot links. No booking or location sharing.
+- **Holidays & packing lists:** the page [Trips & packing lists](#trips--packing-lists) does more, the simple list here stays. Enter trip start and inclusive end dates. Choose an empty list or a day trip, weekend or holiday template, add custom items, check them off and confirm deletions. Editing trip dates keeps the packing list. Household members can see the shared plan; changes still require an unlocked administrator. Children with opt-in family plan access see shared occasions and trip dates, not packing details, original birth years or Komoot links. No booking or location sharing.
 - **Planned family activities:** edit future outings, walks and other activities. Komoot links remain limited to public tour URLs; no automatic route search.
 - **Family → authorized profile → Lesson / timetable, Regular activity or Holiday childcare:** enter title, start, optional end, school subject if applicable and once/daily/weekly/fortnightly recurrence. Recurrences use HA local time until changed manually; optional school break classification is available below; individual exceptions are not skipped automatically. Enter a date range for extended childcare. Private notes stay in the profile.
 - **Family week:** dedicated seven-day profile calendar with up to 100 occurrences; the upcoming preview remains capped at twelve. The on-demand cross-profile agenda shows up to 40 authorized events from eight non-personal profiles without notes or health data. Private profile backups include the new event types using validated export/import; shared plan data remains in the access store, not the regular household backup.
