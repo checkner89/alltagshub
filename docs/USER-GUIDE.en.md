@@ -925,7 +925,13 @@ Both modules are disabled initially. Enable them under Settings → General → 
 
 ### Family & Organization
 
-Open Home → Family & organization and choose **Add Profile**. Set a name and a suitable profile type. Birth date is optional. Use **Switch profile** to choose a space; Family week shows loaded appointments over the next seven days. Note, packing list and handover open drafts. On a standard device, **Show Authorized Profiles** loads a bounded preview from up to eight accessible non-personal profiles (40 appointments maximum). Personal spaces, notes and health logs are not aggregated; only appointment title, profile and time are displayed, with no AI transfer. The preview is discarded when leaving or hiding the app. Existing baby profiles remain available and can later change to another non-personal profile type.
+All household members are at the top of the page. Tap a person to see their day: whether they are away, sick, off or working from home today, their school hours from the timetable, and their tasks. It only shows what your account may see in the household anyway.
+
+![Household members on the family page](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-family-members.png)
+
+The private profiles follow after the members, for example for a pet or a baby. A profile with the same name as a household member belongs to that person: it gets no circle of its own, and its appointments and notes are below the day. It stays private and is visible only to you and the people you share it with. If there is none yet, choose **Create Private Profile**, the name is already filled in.
+
+For a profile without a matching member, open Home → Family & organization and choose **Another Profile**. Set a name and a suitable profile type. Birth date is optional. Use the circles to choose a space; **Private Appointments** shows loaded appointments over the next seven days. Note, packing list and handover open drafts. On a standard device, **Show Authorized Profiles** loads a bounded preview from up to eight accessible non-personal profiles (40 appointments maximum). Personal spaces, notes and health logs are not aggregated; only appointment title, profile and time are displayed, with no AI transfer. The preview is discarded when leaving or hiding the app. Existing baby profiles remain available and can later change to another non-personal profile type.
 
 | Profile type | Purpose |
 | --- | --- |

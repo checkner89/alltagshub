@@ -1133,7 +1133,6 @@ Validated Backup	Sauvegarde vérifiée	Gecontroleerde back-up
 Weekly Templates	Modèles hebdomadaires	Weeksjablonen
 with actual time	avec temps réel	met werkelijke tijd
 Younger children	Jeunes enfants	Jonge kinderen
-About the Preview	À propos de l'aperçu	Over het voorbeeld
 AI & integrations	IA et intégrations	AI en integraties
 Already processed	Déjà traité	Al verwerkt
 Awaiting approval	En attente d'approbation	Wacht op goedkeuring
@@ -1756,7 +1755,6 @@ Save or discard drafts first.	Enregistre ou abandonne d'abord les brouillons.	Sl
 Set / Reset Personal Password	Définir / réinitialiser le mot de passe personnel	Persoonlijk wachtwoord instellen / resetten
 Small adventures await today.	De petites aventures t'attendent aujourd'hui.	Vandaag wachten kleine avonturen.
 Unavailable for this HA list.	Indisponible pour cette liste HA.	Niet beschikbaar voor deze HA-lijst.
-Which appointments are shown?	Quels rendez-vous sont affichés ?	Welke afspraken worden getoond?
 Which days should be planned?	Quels jours planifier ?	Welke dagen moeten worden gepland?
 Add template to selected week?	Ajouter le modèle à la semaine choisie ?	Sjabloon aan gekozen week toevoegen?
 All accessible household tasks	Toutes les tâches du foyer accessibles	Alle toegankelijke huishoudtaken
@@ -2055,7 +2053,6 @@ Change role and end this account’s personal sessions?	Changer le rôle et ferm
 Decryption requires a secure browser context (HTTPS).	Le déchiffrement nécessite un contexte sécurisé (HTTPS).	Ontsleutelen vereist een beveiligde browsercontext (HTTPS).
 Frequency must not exceed the number of allowed days.	La fréquence ne peut pas dépasser le nombre de jours autorisés.	Frequentie mag het aantal toegestane dagen niet overschrijden.
 No matching recipes. Generate a new suggestion below.	Aucune recette correspondante. Génère une nouvelle suggestion ci-dessous.	Geen passende recepten. Genereer hieronder een nieuwe suggestie.
-No saved profile appointments in the next seven days.	Aucun rendez-vous de profil dans les sept prochains jours.	Geen opgeslagen profielafspraken in de komende zeven dagen.
 Remove room? Linked tasks will remain without a room.	Retirer la pièce ? Les tâches liées resteront sans pièce.	Ruimte verwijderen? Gekoppelde taken blijven zonder ruimte.
 Choose the sections you want to see on your dashboard.	Choisis les sections à afficher sur ton tableau de bord.	Kies de onderdelen die je op je dashboard wilt zien.
 Could not safely load the overview. Refresh and retry.	Impossible de charger l'aperçu en toute sécurité. Actualise et réessaie.	Overzicht kon niet veilig worden geladen. Vernieuw en probeer opnieuw.
@@ -9180,3 +9177,16 @@ Choose a Year	Choisir une année	Jaar kiezen
 Hidden. You can still find it under “Statistics”.	Masqué. Tu le retrouves toujours sous « Statistiques ».	Verborgen. Je vindt het nog steeds onder ‘Statistieken’.
 Decorate the header to match the seasonal theme	Décorer l’en-tête selon le thème de saison	De kop versieren in de stijl van het seizoensthema
 House or Flat	Maison ou appartement	Huis of appartement
+Another Profile	Autre profil	Nog een profiel
+Create Private Profile	Créer un profil privé	Privéprofiel aanmaken
+Manage Household Members	Gérer les membres du foyer	Huisgenoten beheren
+Not at home today.	Pas à la maison aujourd'hui.	Vandaag niet thuis.
+Off sick today.	Malade aujourd'hui.	Vandaag ziek.
+Day off today.	En congé aujourd'hui.	Vandaag vrij.
+Working from home today.	En télétravail aujourd'hui.	Werkt vandaag thuis.
+More tasks	Autres tâches	Meer taken
+No tasks are planned for today.	Aucune tâche prévue aujourd'hui.	Voor vandaag zijn geen taken gepland.
+Done this week	Fait cette semaine	Deze week gedaan
+Private Appointments	Rendez-vous privés	Privéafspraken
+Open (button)	Ouvrir	Openen
+Nothing is coming up in the next seven days.	Rien de prévu dans les sept prochains jours.	De komende zeven dagen staat er niets gepland.

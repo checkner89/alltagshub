@@ -1133,7 +1133,6 @@ Validated Backup	Sprawdzona kopia	Valideret backup	Copia verificada	Backup verif
 Weekly Templates	Szablony tygodniowe	Ugeskabeloner	Plantillas semanales	Modelli settimanali	Veckomallar
 with actual time	z rzeczywistym czasem	med faktisk tid	con tiempo real	con tempo effettivo	med faktisk tid
 Younger children	Młodsze dzieci	Mindre børn	Niños pequeños	Bambini piccoli	Yngre barn
-About the Preview	O podglądzie	Om forhåndsvisningen	Acerca de la vista previa	Informazioni sull'anteprima	Om förhandsvisningen
 AI & integrations	AI i integracje	AI og integrationer	IA e integraciones	IA e integrazioni	AI och integrationer
 Already processed	Już przetworzone	Allerede behandlet	Ya procesado	Già elaborato	Redan behandlad
 Awaiting approval	Czeka na zatwierdzenie	Afventer godkendelse	Esperando aprobación	In attesa di approvazione	Väntar på godkännande
@@ -1756,7 +1755,6 @@ Save or discard drafts first.	Najpierw zapisz lub odrzuć szkice.	Gem eller kass
 Set / Reset Personal Password	Ustaw / zresetuj hasło osobiste	Angiv / nulstil personlig adgangskode	Establecer / restablecer contraseña personal	Imposta / reimposta password personale	Ange / återställ personligt lösenord
 Small adventures await today.	Dziś czekają małe przygody.	I dag venter små eventyr.	Hoy te esperan pequeñas aventuras.	Oggi ti aspettano piccole avventure.	I dag väntar små äventyr.
 Unavailable for this HA list.	Niedostępne dla tej listy HA.	Ikke tilgængelig for denne HA-liste.	No disponible para esta lista de HA.	Non disponibile per questa lista HA.	Inte tillgänglig för denna HA-lista.
-Which appointments are shown?	Które terminy są pokazywane?	Hvilke aftaler vises?	¿Qué citas se muestran?	Quali appuntamenti vengono mostrati?	Vilka möten visas?
 Which days should be planned?	Które dni zaplanować?	Hvilke dage skal planlægges?	¿Qué días se deben planificar?	Quali giorni pianificare?	Vilka dagar ska planeras?
 Add template to selected week?	Dodać szablon do wybranego tygodnia?	Tilføj skabelon til valgt uge?	¿Añadir plantilla a la semana elegida?	Aggiungere il modello alla settimana scelta?	Lägg till mall i vald vecka?
 All accessible household tasks	Wszystkie dostępne zadania domowe	Alle tilgængelige husstandsopgaver	Todas las tareas del hogar accesibles	Tutte le attività di casa accessibili	Alla tillgängliga hushållsuppgifter
@@ -2055,7 +2053,6 @@ Change role and end this account’s personal sessions?	Zmienić rolę i zakońc
 Decryption requires a secure browser context (HTTPS).	Odszyfrowanie wymaga bezpiecznego kontekstu (HTTPS).	Dekryptering kræver en sikker browserkontekst (HTTPS).	El descifrado requiere un contexto seguro (HTTPS).	La decifratura richiede un contesto sicuro (HTTPS).	Dekryptering kräver säker webbläsarkontext (HTTPS).
 Frequency must not exceed the number of allowed days.	Częstotliwość nie może przekraczać liczby dozwolonych dni.	Hyppigheden må ikke overstige antallet af tilladte dage.	La frecuencia no puede superar el número de días permitidos.	La frequenza non può superare il numero di giorni consentiti.	Frekvensen får inte överstiga antalet tillåtna dagar.
 No matching recipes. Generate a new suggestion below.	Brak pasujących przepisów. Wygeneruj nową propozycję poniżej.	Ingen matchende opskrifter. Generér et nyt forslag nedenfor.	Sin recetas coincidentes. Genera una sugerencia abajo.	Nessuna ricetta corrispondente. Genera un nuovo suggerimento qui sotto.	Inga matchande recept. Generera ett nytt förslag nedan.
-No saved profile appointments in the next seven days.	Brak zapisanych terminów profilu w ciągu siedmiu dni.	Ingen gemte profilaftaler de næste syv dage.	Sin citas de perfil guardadas en los próximos siete días.	Nessun appuntamento del profilo nei prossimi sette giorni.	Inga sparade profilmöten de närmaste sju dagarna.
 Remove room? Linked tasks will remain without a room.	Usunąć pomieszczenie? Połączone zadania pozostaną bez pomieszczenia.	Fjern rum? Tilknyttede opgaver bliver uden rum.	¿Quitar habitación? Las tareas vinculadas quedarán sin habitación.	Rimuovere la stanza? Le attività collegate resteranno senza stanza.	Ta bort rummet? Länkade uppgifter blir utan rum.
 Choose the sections you want to see on your dashboard.	Wybierz sekcje widoczne na twoim pulpicie.	Vælg de afsnit, du vil se på din oversigt.	Elige las secciones que quieres ver en tu panel.	Scegli le sezioni da vedere nella tua dashboard.	Välj de avsnitt du vill se på din översikt.
 Could not safely load the overview. Refresh and retry.	Nie udało się bezpiecznie wczytać przeglądu. Odśwież i spróbuj ponownie.	Kunne ikke indlæse oversigten sikkert. Opdater og prøv igen.	No se pudo cargar el resumen de forma segura. Actualiza y reintenta.	Impossibile caricare la panoramica in sicurezza. Aggiorna e riprova.	Kunde inte ladda översikten säkert. Uppdatera och försök igen.
@@ -9180,3 +9177,16 @@ Choose a Year	Wybierz rok	Vælg år	Elegir año	Scegli un anno	Välj år
 Hidden. You can still find it under “Statistics”.	Ukryto. Nadal znajdziesz to w sekcji „Statystyki”.	Skjult. Du finder det stadig under "Statistik".	Oculto. Lo sigues encontrando en «Estadísticas».	Nascosto. Lo trovi ancora in "Statistiche".	Dold. Du hittar den fortfarande under ”Statistik”.
 Decorate the header to match the seasonal theme	Ozdób nagłówek zgodnie z motywem sezonowym	Pynt toppen, så den passer til sæsontemaet	Decorar la cabecera a juego con el tema de temporada	Decora l’intestazione in tema con la stagione	Pynta sidhuvudet efter säsongstemat
 House or Flat	Dom czy mieszkanie	Hus eller lejlighed	Casa o piso	Casa o appartamento	Hus eller lägenhet
+Another Profile	Kolejny profil	Endnu en profil	Otro perfil	Altro profilo	Ytterligare en profil
+Create Private Profile	Utwórz profil prywatny	Opret privat profil	Crear perfil privado	Crea profilo privato	Skapa privat profil
+Manage Household Members	Zarządzaj domownikami	Administrer husstandsmedlemmer	Gestionar miembros del hogar	Gestisci i membri della casa	Hantera hushållsmedlemmar
+Not at home today.	Dzisiaj poza domem.	Ikke hjemme i dag.	Hoy no está en casa.	Oggi non è a casa.	Inte hemma i dag.
+Off sick today.	Dzisiaj na zwolnieniu.	Syg i dag.	Hoy está de baja por enfermedad.	Oggi in malattia.	Sjuk i dag.
+Day off today.	Dzisiaj wolne.	Fri i dag.	Hoy tiene el día libre.	Oggi libero.	Ledig i dag.
+Working from home today.	Dzisiaj praca z domu.	Arbejder hjemme i dag.	Hoy teletrabaja.	Oggi lavora da casa.	Arbetar hemma i dag.
+More tasks	Więcej zadań	Flere opgaver	Más tareas	Altre attività	Fler uppgifter
+No tasks are planned for today.	Na dziś nie zaplanowano zadań.	Der er ingen opgaver planlagt i dag.	No hay tareas previstas para hoy.	Nessuna attività prevista per oggi.	Inga uppgifter är planerade för i dag.
+Done this week	Zrobione w tym tygodniu	Klaret denne uge	Hecho esta semana	Fatto questa settimana	Klart den här veckan
+Private Appointments	Prywatne terminy	Private aftaler	Citas privadas	Appuntamenti privati	Privata tider
+Open (button)	Otwórz	Åbn	Abrir	Apri	Öppna
+Nothing is coming up in the next seven days.	W najbliższych siedmiu dniach nic nie zaplanowano.	Der er ikke planlagt noget de næste syv dage.	No hay nada previsto en los próximos siete días.	Nei prossimi sette giorni non c'è nulla in programma.	Inget är planerat de närmaste sju dagarna.

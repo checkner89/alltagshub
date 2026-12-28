@@ -15,6 +15,7 @@ Euer Zuhause auf der Startseite erlebt jetzt das Jahr mit euch, und der Jahresr�
 
 ### Verbessert
 
+- **Familie:** Alle Haushaltsmitglieder stehen jetzt oben auf der Seite. Ein Tipp auf eine Person zeigt ihren Tag mit Abwesenheit, Schule und Aufgaben. Private Profile mit demselben Namen gehören gleich dazu und bleiben privat.
 - **Seitenaufbau:** Der gewählte Seitenaufbau ist mit Rahmen und Haken klar zu erkennen.
 - **Einkaufsmodus:** Es bleiben nur die offenen Artikel und euer Einkaufswagen. Etwas ergänzen geht mit einem Tipp, Budget, Listen und Bons warten, bis du fertig bist.
 - **Zyklustagebuch:** Die letzte Periode steht in einer Zeile mit Beginn und Ende, und das Ende änderst du genau dort.
@@ -28,6 +29,7 @@ Euer Zuhause auf der Startseite erlebt jetzt das Jahr mit euch, und der Jahresr�
 
 ### Behoben
 
+- **Sprachen:** Der Knopf „Öffnen“ heißt jetzt in allen Sprachen richtig und nicht mehr wie eine offene Aufgabe.
 - **Erinnerungen:** Startet Home Assistant neu, während eine Erinnerung verschickt wird, geht sie noch einmal raus und erscheint auf dem Handy nur einmal.
 - **Aufgaben:** Eine Aufgabe bleibt nicht mehr gesperrt, nur weil die Aufgabe davor in dieser Woche nicht geplant oder ausgelassen war.
 - **Diagramme:** Beim Drehen des Handys bleiben der gewählte Wert und der Tastaturfokus im Diagramm.

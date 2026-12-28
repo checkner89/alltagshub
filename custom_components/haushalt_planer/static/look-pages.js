@@ -4,6 +4,7 @@ import {homeType} from './household-words.js?v=0.92.0-beta.11';
 import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.92.0-beta.11';
 import {devicePresentation} from './device-ui.js?v=0.92.0-beta.11';
 import {rowMenu} from './menu-ui.js?v=0.92.0-beta.11';
+import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.92.0-beta.11';
 import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.0-beta.11';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -67,18 +68,19 @@ function today(p,t,main){
 
 function family(p,t,main){
  const list=main.querySelector('.experience-profile-list'),spaces=main.querySelector(':scope>[data-page-section="private-spaces"]'),head=main.querySelector(':scope>.pageintro');
- if(!list||!spaces||!head)return;
+ if(!spaces||!head||!list&&p.privateItems?.length)return;
  p.setAttribute('data-look-page','family');
  const people=el(p,'div','look-people');people.setAttribute('role','group');people.setAttribute('aria-label',t('Person wählen','Choose a Person'));
- for(const b of [...list.querySelectorAll('[data-experience-profile]')]){const on=b.dataset.experienceProfile===p.privateId;b.setAttribute('aria-pressed',String(on));people.append(b)}
- list.closest('details')?.remove();
+ people.append(...list?.querySelectorAll('[data-experience-profile]')||[]);list?.closest('details')?.remove();
+ const who=familyCircles(p,t,people);
  const add=spaces.querySelector(':scope>.head [data-action="private-new-record"]');
- if(add){const label=add.textContent;add.replaceChildren(el(p,'span','experience-avatar','+'),el(p,'span','',label));add.classList.remove('active');people.append(add)}
+ if(add){add.replaceChildren(el(p,'span','experience-avatar','+'),el(p,'span','',t('Weiteres Profil','Another Profile')));add.classList.remove('active');add.addEventListener('click',()=>{p.familyPick=null},true);people.append(add)}
  const bar=main.querySelector(':scope>.studio-toolbar');(bar||head).after(people);
  const agenda=main.querySelector(':scope>.experience-family-agenda'),profile=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector(':scope>.private-actions>[data-action="private-new-event"]'));
+ const day=who&&familyDay(p,t,who);if(day){people.after(day);if(p.privateRecord&&profileOf(p.privateItems,who)?.id!==p.privateId)p.setAttribute('data-family-only','')}
  if(agenda){
-  people.after(agenda);agenda.classList.add('look-first');
-  const title=agenda.querySelector('.head h2'),row=agenda.querySelector('.head');if(title)title.textContent=t('Diese Woche','This Week');agenda.querySelector('.head small')?.remove();
+  (day||people).after(agenda);agenda.classList.add('look-first');
+  const title=agenda.querySelector('.head h2'),row=agenda.querySelector('.head');if(title)title.textContent=who?t('Private Termine','Private Appointments'):t('Diese Woche','This Week');agenda.querySelector('.head small')?.remove();
   const kinds=[...(profile?.querySelectorAll(':scope>.private-actions>button')||[]),...agenda.querySelectorAll('.family-quick-actions>button')];
   if(row&&kinds.length){
    const menu=el(p,'details','row-more look-enter'),items=el(p,'div','row-more-list');menu.append(el(p,'summary','',t('Eintragen','Add')),items);
@@ -173,13 +175,15 @@ function actionRows(p,t,main){
  for(const row of main.querySelectorAll('.org-reminder-row')){const acts=row.querySelector(':scope>.org-actions'),all=[...acts?.querySelectorAll(':scope>button')||[]];if(all.length>1)acts.append(rowMenu(p,t('Weitere Aktionen','More Actions')+' · '+(row.querySelector('strong')?.textContent||''),all.slice(1)))}
 }
 export function arrangePages(p,t){
- p.removeAttribute('data-look-page');if(p.tab!=='dashboard')p.lookLeft=true;
+ p.removeAttribute('data-look-page');p.removeAttribute('data-family-only');if(p.tab!=='dashboard')p.lookLeft=true;
  const main=p.shadowRoot.querySelector('main');if(!main)return;
  if(main.classList.contains('child-dashboard')){p.setAttribute('data-look-page','kids');arrangeKids(p,t,main);return}
  // While someone arranges a page, it stays exactly in the order being edited.
  if(main.querySelector('.studio-toolbar[data-studio-editing="true"]'))return;
  if(p.tab==='dashboard')today(p,t,main);
  else if(p.tab==='family'&&!p.privateDraft)family(p,t,main);
+ // While something is being entered, choosing or adding a profile would only lead to an error.
+ else if(p.tab==='family')main.querySelector(':scope>[data-page-section="private-spaces"]')?.classList.add('look-empty');
  else if(p.tab==='finance'&&!p.privateDraft&&p.privateRecord)finance(p,t,main);
  if(p.tab==='settings')settings(main);
  if(!p.demoActive)heads(p,t,main);
@@ -220,6 +224,19 @@ ${H}.look-people>button${W}{display:grid!important;justify-items:center;align-co
 ${H}.look-people .experience-avatar${W}{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--look-tint);color:var(--ink);font-size:20px;font-weight:700;margin:0}
 ${H}.look-people>button>span:last-child:not(.experience-avatar)${W}{white-space:normal;overflow-wrap:anywhere}
 ${H}.look-people>[data-experience-profile]>span:nth-child(3),${H}.look-people small{display:none!important}
+${H}.look-people [hidden]${W}{display:none!important}
+${H}.look-people .experience-avatar${W}{position:relative;overflow:hidden}
+${H}.look-people .wall-avatar-photo${W}{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+${H}.look-people [aria-pressed=true] .experience-avatar.member-avatar-photo${W}{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent);overflow:visible}
+:host([data-look=new][data-family-only]) main>section${W}:not(.family-day,.family-plan-shortcut){display:none!important}
+${H}.family-line${W}{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--look-line)}
+${H}.family-line>span${W}{min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+${H}.family-line>small${W}{flex:0 0 auto;max-width:46%;text-align:right;font-size:14px;color:var(--muted)}
+${H}.family-line.late>small${W}{color:var(--ink);font-weight:600}
+${H}.family-line.done>span${W}{color:var(--muted)}
+${H}.family-day>p${W}{margin:0 0 10px;font-size:15px;color:var(--muted)}
+${H}.family-day>.family-state${W}{color:var(--ink);font-weight:600}
+${H}.family-day>.family-list+.family-more${W}{margin-top:10px}
 ${H}.look-people strong${W}{font-size:14px!important;font-weight:500!important}
 ${H}.look-people [aria-pressed=true] .experience-avatar${W}{background:var(--accent);color:var(--onaccent)}
 ${H}.look-people [aria-pressed=true] strong${W}{font-weight:700!important}

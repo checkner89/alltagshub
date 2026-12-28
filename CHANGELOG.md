@@ -15,6 +15,7 @@ Your home on the start page now lives through the year with you, and the year in
 
 ### Improved
 
+- **Family:** All household members now stand at the top of the page. A tap on a person shows their day with time off, school and tasks. Private profiles with the same name belong right there and stay private.
 - **Page Style:** The chosen page style is clearly marked with a frame and a tick.
 - **Shopping Mode:** Only the open items and your cart remain. Adding something is one tap away, and budget, lists and receipts wait until you are done.
 - **Cycle Diary:** The last period stands in one line with start and end, and you change the end right there.
@@ -28,6 +29,7 @@ Your home on the start page now lives through the year with you, and the year in
 
 ### Fixed
 
+- **Languages:** The button that opens something now says so in all languages, instead of the word for an open task.
 - **Reminders:** If Home Assistant restarts while a reminder is being sent, it is sent again and appears only once on the phone.
 - **Tasks:** A task no longer stays locked because the one before it was not planned that week or was skipped.
 - **Charts:** Turning the phone keeps the chosen value and the keyboard focus in the chart.

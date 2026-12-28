@@ -109,12 +109,14 @@ function skipped(node){
 export function attachTranslator(root,dict){
  if(!root||!dict)return ()=>{};
  const set=new WeakMap();
+ // "Open" is a state in a list and an action on a button. Other languages have two words for it.
+ const act=(el,v)=>{if(!/^\s*Open(?=\s*$|: (?!\d)| · )/.test(v)||!/^(BUTTON|A)$/.test(el?.tagName||'')||el.hasAttribute('aria-pressed')||el.hasAttribute('aria-selected'))return null;const word=dict.translate('Open (button)'),rest=v.replace(/^\s*Open/,'');return word&&v.match(/^\s*/)[0]+word+(rest.trim()?dict.translate(rest)??rest:rest)};
  const text=node=>{
   const v=node.nodeValue;if(!v||set.get(node)===v||skipped(node))return;
-  const t=dict.translate(v);if(t!==null&&t!==v){set.set(node,t);node.nodeValue=t}
+  const t=act(node.parentElement,v)??dict.translate(v);if(t!==null&&t!==v){set.set(node,t);node.nodeValue=t}
  };
  const attrs=el=>{
-  for(const a of ATTRS){const v=el.getAttribute?.(a);if(!v)continue;if(el.__i18n?.[a]===v)continue;const t=dict.translate(v);if(t!==null&&t!==v){(el.__i18n||(el.__i18n={}))[a]=t;el.setAttribute(a,t)}}
+  for(const a of ATTRS){const v=el.getAttribute?.(a);if(!v)continue;if(el.__i18n?.[a]===v)continue;const t=act(el,v)??dict.translate(v);if(t!==null&&t!==v){(el.__i18n||(el.__i18n={}))[a]=t;el.setAttribute(a,t)}}
  };
  const walk=start=>{
   if(start.nodeType===3){text(start);return}

@@ -925,7 +925,13 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 ### Familie & Organisation
 
-Öffne Haushalt → Familie & Organisation und wähle **Profil anlegen**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Über **Profil wechseln** wählst du den Bereich aus; die Familienwoche zeigt die geladenen Termine der nächsten sieben Tage. Notiz, Packliste und Übergabe öffnen jeweils einen Entwurf. Auf einem Standardgerät lädt **Freigegebene Profile anzeigen** auf Wunsch eine begrenzte Übersicht über bis zu acht zugängliche nichtpersönliche Profile (maximal 40 Termine). Persönliche Bereiche, Notizen und Gesundheitsprotokolle werden nicht zusammengeführt; nur Termintitel, Profilname und Zeitpunkt erscheinen, keine KI-Übertragung. Die Vorschau wird beim Verlassen bzw. Ausblenden der App verworfen. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
+Oben auf der Seite stehen alle Haushaltsmitglieder. Tippe auf eine Person, dann siehst du ihren Tag: ob sie heute weg, krank, frei oder im Homeoffice ist, die Schulzeit aus dem Stundenplan und ihre Aufgaben. Dort steht nur, was dein Konto im Haushalt ohnehin sehen darf.
+
+![Haushaltsmitglieder auf der Seite Familie](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-family-members.png)
+
+Hinter den Mitgliedern folgen die privaten Profile, zum Beispiel für ein Haustier oder ein Baby. Heißt ein Profil genauso wie ein Haushaltsmitglied, gehört es zu dieser Person: Es bekommt keinen eigenen Kreis, seine Termine und Notizen stehen unter dem Tag. Es bleibt privat und ist nur für dich und freigegebene Personen sichtbar. Fehlt es noch, legst du es über **Privates Profil anlegen** an, der Name ist dann schon eingetragen.
+
+Für ein Profil ohne passendes Mitglied öffne Haushalt → Familie & Organisation und wähle **Weiteres Profil**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Über die Kreise wählst du den Bereich aus; **Private Termine** zeigt die geladenen Termine der nächsten sieben Tage. Notiz, Packliste und Übergabe öffnen jeweils einen Entwurf. Auf einem Standardgerät lädt **Freigegebene Profile anzeigen** auf Wunsch eine begrenzte Übersicht über bis zu acht zugängliche nichtpersönliche Profile (maximal 40 Termine). Persönliche Bereiche, Notizen und Gesundheitsprotokolle werden nicht zusammengeführt; nur Termintitel, Profilname und Zeitpunkt erscheinen, keine KI-Übertragung. Die Vorschau wird beim Verlassen bzw. Ausblenden der App verworfen. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
 
 | Profiltyp | Verwendung |
 | --- | --- |

@@ -135,10 +135,11 @@ export function weekStrip(p,t,plan,count=5){
 }
 
 // ---- tomorrow at a glance --------------------------------------------------------------------------------------------
-export function schoolTomorrow(p,t,{people=null}={}){
- const day=plus(p.data.today,1),out=[];
+export const schoolTomorrow=(p,t,options)=>schoolDay(p,t,plus(p.data.today,1),options);
+export function schoolDay(p,t,day,{people=null}={}){
+ const out=[];
  for(const plan of current(plansOf(p),day)){if(people&&plan.person&&!people.includes(plan.person))continue;const view=dayView(plan,day,p.data.free_days),due=(plan.work||[]).filter(x=>!x.done&&x.date<=day&&day<=lastDay(x)).map(x=>[kindName(t,plan,x.kind),workName(plan,x)].filter(Boolean).join(': ')+(DATE_KINDS.includes(x.kind)&&x.start?', '+span(x):''));if(['none','outside'].includes(view.state)&&!due.length)continue;
-  out.push({name:planName(p,t,plan),due,text:view.state==='event'?[view.title,span(view)].filter(Boolean).join(', '):view.state==='outside'?'':restText(t,view,plan)||span(view),bring:view.bring,changed:view.items.filter(x=>x.state).map(x=>x.name+': '+stateText(t,x))})}
+  out.push({name:planName(p,t,plan),title:isStudy(plan)?t('Uni','University'):t('Schule','School'),due,text:view.state==='event'?[view.title,span(view)].filter(Boolean).join(', '):view.state==='outside'?'':restText(t,view,plan)||span(view),bring:view.bring,changed:view.items.filter(x=>x.state).map(x=>x.name+': '+stateText(t,x))})}
  return out;
 }
 
