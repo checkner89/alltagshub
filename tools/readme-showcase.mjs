@@ -12,58 +12,64 @@ const img=async name=>'data:image/png;base64,'+(await readFile(new URL(name,shot
 
 const COPY={
  today:{de:['Der ganze Haushalt auf einen Blick','Aufgaben, Termine, Essen und Einkauf auf einer Seite. Abhaken direkt auf der Startseite.',['Heute','Fair verteilt']],
-        en:['Your whole household at a glance','Tasks, appointments, meals and shopping on one page. Tick things off right on the start page.',['Today','Shared fairly']]},
- start:{de:['Leicht anfangen, gut weiterkommen','Die ersten Schritte richten sich nach euren Bereichen. Und jede Seite erklärt sich auf Wunsch selbst.',['Erste Schritte','Seitenhilfe','Eigenes Tempo']],
-        en:['Easy to start, easy to continue','First steps follow the areas you chose. And every page explains itself when you ask.',['First steps','Page help','Your own pace']]},
+        en:['Your Whole Household at a Glance','Tasks, appointments, meals and shopping on one page. Tick things off right on the start page.',['Today','Shared Fairly']]},
+ start:{de:['Ein paar Fragen, und es passt','Allein, zu zweit, mit Familie oder in der WG: Alltagshub schaltet ein, was zu euch passt, und lässt den Rest aus.',['Kurze Fragen','Erste Schritte','Eigenes Tempo']],
+        en:['A Few Questions, and It Fits','Alone, as a couple, with family or in a shared flat: Alltagshub switches on what fits and leaves the rest off.',['Short Questions','First Steps','Your Own Pace']]},
  kids:{de:['Kinder suchen sich ihr Design aus','Sieben Welten für Jüngere, vier ruhigere für Teens. Ein Bild wächst mit jeder erledigten Aufgabe.',['11 Designs','Wächst mit','Ohne Druck']],
-       en:['Kids pick their own design','Seven worlds for younger children, four calmer ones for teens. A picture grows with every finished task.',['11 designs','Grows along','No pressure']]},
+       en:['Kids Pick Their Own Design','Seven worlds for younger children, four calmer ones for teens. A picture grows with every finished task.',['11 Designs','Grows Along','No Pressure']]},
  wall:{de:['Das Familien-Display, das du schon hast','Ein altes Tablet an der Wand: Aufgaben pro Person oder nur der Kalender, auch mit eigenem Hintergrundbild. Ohne Abo.',['Live gestalten','Nur Kalender','Kindersperre']],
-       en:['The family display you already own','An old tablet on the wall: chores per person or just the calendar, with your own background picture. No subscription.',['Arrange live','Calendar only','Child lock']]},
+       en:['The Family Display You Already Own','An old tablet on the wall: chores per person or just the calendar, with your own background picture. No subscription.',['Arrange Live','Calendar Only','Child Lock']]},
  kitchen:{de:['Vom Rezept auf die Einkaufsliste','Woche planen, Portionen umrechnen und fehlende Zutaten mit einem Tipp auf die gemeinsame Liste.',['Essensplan','Rezepte','Einkauf']],
-          en:['From recipe to shopping list','Plan the week, scale servings and send missing ingredients to the shared list with one tap.',['Meal plan','Recipes','Shopping']]},
+          en:['From Recipe to Shopping List','Plan the week, scale servings and send missing ingredients to the shared list with one tap.',['Meal Plan','Recipes','Shopping']]},
  calendar:{de:['Ein Kalender für die ganze Familie','Eure HA-Kalender, Essensplan und Aufgaben, dazu Schulferien und Feiertage für alle 16 Bundesländer.',['Termine','Ferien','Feiertage']],
-           en:['One calendar for the whole family','Your HA calendars, meal plan and tasks in one week view, plus school holidays and public holidays.',['Appointments','Holidays','Meals']]},
+           en:['One Calendar for the Whole Family','Your HA calendars, meal plan and tasks in one week view, plus school holidays and public holidays.',['Appointments','Holidays','Meals']]},
  family:{de:['Kinder machen mit','Eigene Ansichten für Kinder und Teens, mit kleinen Schritten, Punkten und Zielen.',['Bildroutinen','Für Teens','Belohnungen']],
-         en:['Kids join in','Views for children and teens, with small steps, points and goals.',['Picture routines','For teens','Rewards']]},
+         en:['Kids Join In','Views for children and teens, with small steps, points and goals.',['Picture Routines','For Teens','Rewards']]},
  studio:{de:['Deine Startseite, dein Aufbau','Widgets in vier Größen, je Gerät ein eigenes Layout. Bearbeiten nur, wenn du willst.',['Widgets','Vorlagen','Je Gerät']],
-         en:['Your start page, your layout','Widgets in four sizes, a layout per device. Editing only when you want it.',['Widgets','Templates','Per device']]},
+         en:['Your Start Page, Your Layout','Widgets in four sizes, a layout per device. Editing only when you want it.',['Widgets','Templates','Per Device']]},
  shopping:{de:['Einkaufen ohne Zettel','Eine gemeinsame Liste nach Gängen sortiert, mit Einkaufsmodus für den Laden, offline nutzbar und mit Vorräten im Blick.',['Einkaufsliste','Vorräte','Offline']],
-           en:['Shopping without paper notes','One shared list sorted by aisle, with a shopping mode for the store, works offline and keeps the pantry in view.',['Shopping list','Pantry','Offline']]},
+           en:['Shopping Without Paper Notes','One shared list sorted by aisle, with a shopping mode for the store, works offline and keeps the pantry in view.',['Shopping List','Pantry','Offline']]},
  progress:{de:['Jede kleine Aufgabe zählt','Hubits für erledigte Aufgaben und Missionen, ein Alltagslevel und gemeinsame Wochenziele. Belohnungspunkte löst ihr getrennt ein. Alles optional.',['Hubits','Missionen','Belohnungen']],
-           en:['Every little task counts','Hubits for finished tasks and missions, an everyday level and shared weekly goals. Reward points are spent separately. All optional.',['Hubits','Missions','Rewards']]},
+           en:['Every Little Task Counts','Hubits for finished tasks and missions, an everyday level and shared weekly goals. Reward points are spent separately. All optional.',['Hubits','Missions','Rewards']]},
  home:{de:['Haus und Wartung im Griff','Filter, Heizung und Rauchmelder rechtzeitig dran, Projekte mit Schritten und ein Inventar mit Garantien.',['Wartung','Projekte','Inventar']],
-       en:['House and upkeep under control','Filters, heating and smoke alarms on time, projects with steps and an inventory with warranties.',['Maintenance','Projects','Inventory']]},
+       en:['House and Upkeep Under Control','Filters, heating and smoke alarms on time, projects with steps and an inventory with warranties.',['Maintenance','Projects','Inventory']]},
  finance:{de:['Haushaltsgeld im Blick','Budgets, feste Kosten und Kontoauszüge als CSV oder CAMT. Privat für jede Person, ohne Bankdaten in der App.',['Budget','Kontoauszug','Privat']],
-          en:['Household money in view','Budgets, fixed costs and bank statements as CSV or CAMT. Private per person, no bank logins in the app.',['Budget','Statements','Private']]},
+          en:['Household Money in View','Budgets, fixed costs and bank statements as CSV or CAMT. Private per person, no bank logins in the app.',['Budget','Statements','Private']]},
  design:{de:['Sieht aus, wie ihr wollt','Farben, Schrift und Hell oder Dunkel einstellen. Neun Sprachen, passend zu deinem Home Assistant.',['Design','Dunkelmodus','9 Sprachen']],
-         en:['Looks the way you like','Pick colours, type and light or dark. Nine languages, following your Home Assistant.',['Design','Dark mode','9 languages']]},
+         en:['Looks the Way You Like','Pick colours, type and light or dark. Nine languages, following your Home Assistant.',['Design','Dark Mode','9 Languages']]},
  seasons:{de:['Feiert mit eurem Zuhause','Weihnachten, Silvester, Winter, Ostern, Sommer, Herbst und Halloween. Dezent, festlich oder verspielt, mit kleinen Animationen, die bei reduzierter Bewegung ruhig bleiben.',['7 Saisondesigns','Hell & Dunkel','Animation optional']],
-          en:['Celebrate with your home','Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween. Subtle, festive or playful, with small animations that stay still with reduced motion.',['7 seasonal themes','Light & dark','Optional motion']]},
+          en:['Celebrate with Your Home','Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween. Subtle, festive or playful, with small animations that stay still with reduced motion.',['7 Seasonal Themes','Light & Dark','Optional Motion']]},
  tour:{de:['Einfach loslegen, Schritt für Schritt','Ein Rundgang zeigt dir die echte Oberfläche. Du übst mit einer Testaufgabe, eure Daten bleiben unverändert.',['Guided Tour','Üben ohne Risiko','Kindermission']],
-       en:['Get started, one step at a time','A guided tour shows you the real interface. Practice with a test task while your household data stays untouched.',['Guided tour','Safe practice','Kids mission']]},
+       en:['Get Started, One Step at a Time','A guided tour shows you the real interface. Practice with a test task while your household data stays untouched.',['Guided Tour','Safe Practice','Kids Mission']]},
  ha:{de:['Gemacht für Home Assistant','Native To-do-Listen und Kalender, Aktionen, Ereignisse und Sprachbefehle über Assist.',['Assist','NFC','Automationen']],
      en:['Made for Home Assistant','Native to-do lists and calendars, actions, events and voice questions through Assist.',['Assist','NFC','Automations']]},
  room:{de:['Ein ruhiges Display am Bett','Kinder sehen, wann sie aufstehen dürfen. Großeltern sehen Uhr, Termine und Medikamente in großer Schrift und rufen die Familie mit einem Tipp.',['Aufsteh-Uhr','Große Schrift','Nachts dunkel']],
-       en:['A calm display by the bed','Children see when they may get up. Grandparents see clock, appointments and medicines in large type and call the family with one tap.',['Wake-up clock','Large type','Dark at night']]},
+       en:['A Calm Display by the Bed','Children see when they may get up. Grandparents see clock, appointments and medicines in large type and call the family with one tap.',['Wake-Up Clock','Large Type','Dark at Night']]},
  school:{de:['Schule und Uni auf einer Seite','Stundenplan, Hausaufgaben, Klassenarbeiten mit Lernplan und Noten. Abends erinnert dich Alltagshub, was in die Tasche muss.',['Stundenplan','Lernplan','Noten']],
-         en:['School and university on one page','Timetable, homework, tests with a study plan and grades. In the evening Alltagshub reminds you what goes into the bag.',['Timetable','Study plan','Grades']]},
+         en:['School and University on One Page','Timetable, homework, tests with a study plan and grades. In the evening Alltagshub reminds you what goes into the bag.',['Timetable','Study Plan','Grades']]},
  medicine:{de:['Medikamente gemeinsam im Blick','Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist es noch zu früh, fragt es nach.',['Erinnerung','Vorrat','Verlauf']],
-           en:['Keep track of medicines together','Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early, it asks first.',['Reminders','Stock','History']]},
+           en:['Keep Track of Medicines Together','Alltagshub reminds you, counts the stock and shows who gave what and when. If it is still too early, it asks first.',['Reminders','Stock','History']]},
+ flat:{de:['Zusammen wohnen, ohne Zettelkrieg','Wer schuldet wem wie viel, ist die Waschmaschine frei, und welches Sofa kaufen wir? Alles an einem Ort, für WGs und Paare.',['Kasse','Reservieren','Abstimmen']],
+         en:['Living Together, Neatly Sorted','Who owes whom, is the washing machine free, and which sofa do we buy? All in one place, for flatmates and couples.',['Kitty','Booking','Polls']]},
  connected:{de:['Zwei Zuhause, ein Überblick','Seht, ob Oma ihre Medikamente genommen hat, und schreibt euch direkt. Jeder bestimmt selbst, was das andere Zuhause sieht.',['Verschlüsselt','Nachrichten','Betreuungsplan']],
-          en:['Two homes, one overview','See whether Grandma has taken her medicine, and write to each other right there. Everyone decides what the other home sees.',['Encrypted','Messages','Care plan']]},
- personal:{de:['Manches ist nur für dich','Eigene To-do-Listen und ein privates Zyklustagebuch. Du entscheidest für jede Person, was sie sehen darf.',['To-dos','Zyklus','Privat']],
-           en:['Some things are just for you','Your own to-do lists and a private cycle diary. You decide for each person what they may see.',['To-dos','Cycle','Private']]},
+          en:['Two Homes, One Overview','See whether Grandma has taken her medicine, and write to each other right there. Everyone decides what the other home sees.',['Encrypted','Messages','Care Plan']]},
+ personal:{de:['Manches ist nur für dich','Eigene To-do-Listen und ein privates Zyklustagebuch. Du entscheidest für jede Person, was sie sehen darf.',['To-Dos','Zyklus','Privat']],
+           en:['Some Things Are Just for You','Your own to-do lists and a private cycle diary. You decide for each person what they may see.',['To-Dos','Cycle','Private']]},
  pets:{de:['Wer hat Luna gefüttert?','Ein Tipp, und alle wissen Bescheid. Dazu Impfungen, Futtervorrat, Läufigkeit und eine Karte für die Betreuung.',['Futter & Gassi','Läufigkeit','Gesundheit']],
-       en:['Who has fed Luna?','One tap and everybody knows. Plus vaccinations, food stock, heat cycle and a card for the sitter.',['Food & walks','Heat cycle','Health']]},
+       en:['Who has fed Luna?','One tap and everybody knows. Plus vaccinations, food stock, heat cycle and a card for the sitter.',['Food & Walks','Heat Cycle','Health']]},
  prices:{de:['Sehen, was teurer wird','Bon fotografieren, kurz prüfen, fertig. Die Statistik zeigt, was ihr wo kauft und wie sich Preise ändern.',['Bon-Scan','Preisverlauf','Ausgaben']],
-         en:['See what gets more expensive','Take a photo of the receipt, check it, done. The statistics show what you buy where and how prices change.',['Receipt scan','Price history','Spending']]},
+         en:['See What Gets More Expensive','Take a photo of the receipt, check it, done. The statistics show what you buy where and how prices change.',['Receipt Scan','Price History','Spending']]},
  units:{de:['Deine Währung, deine Einheiten','68 Währungen, dazu Kilometer und Liter oder Meilen und Gallonen. Alltagshub übernimmt, was in Home Assistant eingestellt ist.',['Franken bis Kronen','l/100 km','mpg']],
-        en:['Your currency, your units','68 currencies, plus kilometres and litres or miles and gallons. Alltagshub follows what is set in Home Assistant.',['Dollars to kronor','mpg','l/100 km']]},
+        en:['Your Currency, Your Units','68 currencies, plus kilometres and litres or miles and gallons. Alltagshub follows what is set in Home Assistant.',['Dollars to Kronor','Mpg','l/100 km']]},
  moving:{de:['Umziehen, ohne neu anzufangen','Personen, Aufgaben, Punkte und Belohnungen kommen aus deiner bisherigen Familien-App mit. Vorher siehst du alles in der Vorschau.',['Vorschau','Aufgaben','Punkte']],
-         en:['Move in without starting over','People, tasks, points and rewards come along from your current family app. A preview shows everything first.',['Preview','Tasks','Points']]},
+         en:['Move In Without Starting Over','People, tasks, points and rewards come along from your current family app. A preview shows everything first.',['Preview','Tasks','Points']]},
+ trips:{de:['Verreisen, ohne etwas zu vergessen','Die Packliste passt zu Reise, Wetter und Nächten. Dazu Route, Zwischenstopps, Zahlungen und eine Kasse zum Teilen.',['Packliste','Reiseverlauf','Kasse']],
+        en:['Go Away Without Forgetting a Thing','The packing list fits the trip, the weather and the nights. Plus route, stopovers, payments and a kitty to share.',['Packing List','Journey','Kitty']]},
+ year:{de:['Euer Jahr, erzählt von zu Hause','Zum Durchblättern und Mitraten: zwölf Monate, euer Lieblingsgericht und eine Karte zum Drucken. Nur aus euren eigenen Daten.',['Ab 30. Dezember','Jedes Jahr neu']],
+       en:['Your Year, Told at Home','A story to browse and guess along: twelve months, your favourite dish and a card to print. Only from your own data.',['From 30 December','Every Year Again']]},
  // For posts about the recent versions, not used in the README because it ages.
  new:{de:['Neu für euren Alltag','Medikamente, Zyklustagebuch, eigene To‑dos, Preise im Verlauf und das Auto in eurer Währung. Alles optional, direkt in Home Assistant.',['Privat & lokal','9 Sprachen','Kostenlos']],
-      en:['New for your everyday life','Medicines, cycle diary, personal to‑dos, price history and your car in your own currency. All optional, right in Home Assistant.',['Private & local','9 languages','Free']]},
+      en:['New for Your Everyday Life','Medicines, cycle diary, personal to‑dos, price history and your car in your own currency. All optional, right in Home Assistant.',['Private & Local','9 Languages','Free']]},
 };
 
 const CSS=`
@@ -119,7 +125,7 @@ async function stage(key,lang){
  if(key==='home')return laptop(await img(L+'-tour-projects-desktop.png'),0,130,600,440)+phone(await img(L+'-tour-maintenance-mobile.png'),450,110,0,0,0.96);
  if(key==='finance'){const de=lang==='de';const rows=de?[['Kontoauszug','CSV · CAMT'],['Doppelte','werden erkannt'],['Bankabruf','optional, nur lesend']]:[['Statement','CSV · CAMT'],['Duplicates','are skipped'],['Bank sync','optional, read only']];
   return laptop(await img(L+'-tour-finance-desktop.png'),0,110,640,470)+`<div class="card entities" style="left:430px;top:430px;width:290px">${rows.map(([a,b])=>`<span><b>${a}</b> · ${b}</span>`).join('')}</div>`;}
- if(key==='start')return phone(await img(L+'-setup-mobile.png'),10,120,-5)+phone(await img(L+'-page-help.png'),450,120,5)+phone(await img(L+'-first-steps.png'),230,90,0);
+ if(key==='start')return phone(await img(L+'-setup-household.png'),10,120,-5)+phone(await img(L+'-setup-overview.png'),450,120,5)+phone(await img(L+'-setup-mobile.png'),230,90,0);
  if(key==='kids'){const order=[['space',0,-5,5,150],['ocean',136,-2.5,4,124],['jungle',272,0,3,104],['forest',408,2.5,2,124],['retro',544,5,1,150]];let html='';
   for(const [design,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-child-design-'+design+'.png')}"></div></div>`;
   return html;}
@@ -133,10 +139,13 @@ async function stage(key,lang){
  if(key==='school')return phone(await img(L+'-timetable-study.png'),10,120,-5)+phone(await img(L+'-timetable-tests.png'),450,120,5)+phone(await img(L+'-timetable-phone.png'),230,90,0);
  if(key==='medicine')return phone(await img(L+'-medicine-editor.png'),390,110,4,235)+phone(await img(L+'-medicine.png'),90,90,-2);
  if(key==='pets')return phone(await img(L+'-pets-health.png'),10,120,-5)+phone(await img(L+'-pets-heat.png'),450,120,5)+phone(await img(L+'-pets.png'),230,90,0);
+ if(key==='flat')return phone(await img(L+'-flat-kitty.png'),10,120,-5)+phone(await img(L+'-flat-polls.png'),450,120,5)+phone(await img(L+'-flat-booking.png'),230,90,0);
  if(key==='connected')return phone(await img(L+'-messages-chat.png'),390,120,4)+phone(await img(L+'-connected.png'),90,90,-2);
  if(key==='personal')return phone(await img(L+'-todos.png'),10,120,-5)+phone(await img(L+'-cycle-day.png'),450,120,5)+phone(await img(L+'-cycle.png'),230,90,0);
  if(key==='prices')return phone(await img(L+'-receipt-review-mobile.png'),10,120,-5)+phone(await img(L+'-prices-overview.png'),450,120,5)+phone(await img(L+'-prices-article.png'),230,90,0);
  if(key==='units'){const own=L==='de'?'chf':'usd',other=L==='de'?'usd':'chf';return phone(await img(L+'-vehicles-'+other+'.png'),390,120,4)+phone(await img(L+'-vehicles-'+own+'.png'),90,90,-2);}
+ if(key==='trips')return phone(await img(L+'-trips.png'),10,120,-5)+phone(await img(L+'-trip-phone-money.png'),450,120,5)+phone(await img(L+'-trip-phone-way.png'),230,90,0);
+ if(key==='year')return laptopFull(await img(L+'-year-review-card.png'),0,60,600,404)+laptopFull(await img(L+'-year-review-months.png'),110,290,600,404);
  if(key==='moving')return phone(await img(L+'-moving.png'),90,90,-2)+phone(await img(L+'-first-steps.png'),390,120,4);
  if(key==='new'){const order=[['medicine',0,-5,1,150],['cycle',136,-2.5,2,124],['todos',272,0,3,104],['prices-article',408,2.5,4,124],['vehicles-'+(L==='de'?'chf':'usd'),544,5,5,150]];let html='';
   for(const [shot,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-'+shot+'.png')}"></div></div>`;

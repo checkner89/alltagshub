@@ -33,7 +33,7 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - Help (`.setting-info`): a 20 px muted outline icon in a 44 px hit area, without fill or border. Help never competes with the action beside it.
 - A **⋯** menu shows three centred dots of equal size, drawn as shapes and not as text.
 - Text stays on one line where possible. Long labels wrap balanced, never with hyphens. Action rows wrap so each button keeps its full label.
-- **Segmented switch** (`.segmented`): tonal track, the selected option is a white pill with ink text. Use it to switch between sources of the same thing, for example **My recipes / With AI** in Suggest week (`suggestModeSwitch` in design-rules.js). An option that is not available yet stays visible but disabled, with one short hint below.
+- **Segmented switch** (`.segmented`): words in one row, the chosen one in ink with a 2 px accent line below, 16 px above the content. Inside forms and editors it keeps the tonal track with a white pill. Use it to switch between sources of the same thing, for example **My recipes / With AI** in Suggest week (`suggestModeSwitch` in design-rules.js). An option that is not available yet stays visible but disabled, with one short hint below.
 - Icon-only buttons always carry an `aria-label` that names the object, for example “Remove room: Kitchen”.
 - Row menus (`details.task-options`) open as a popover anchored to their trigger (`.task-menu`). The row never reflows, the trigger stays in place, a click outside closes it, and only one row menu is open at a time.
 - Action buttons in one row share the same height (44 px), including text pills like **Catch up**, icon buttons and the drag handle.
@@ -42,6 +42,15 @@ No other sizes. No hyphenation in buttons, labels or headings.
 - An action that ends something the card is about, such as **Withdraw** for an invitation, sits in the title line (`.link-top`) and not next to Copy, Share or Save. In a footer, a danger button is the last one and stands apart on the right.
 - A missing connection is not an error of the person. A refresh that nobody asked for repeats itself and stays silent for eight seconds. After that a calm note (`.offline-note`) says that this is the last known state. Red is only for something the person tapped that was not sent.
 - When nothing could be loaded at all, `start-state.js` shows one card (`.start-problem`): what happened, that the data is safe, one filled button and, for administrators, the way to the logs. "Unknown error" never appears as a headline. The page tries again every 15 seconds. All styles belong to this state too, so check it in both designs.
+
+## Words instead of boxes
+
+- Numbers are part of a sentence, not a tile: "Open today: 3 tasks · 40 min" (`.look-line`). A page never starts with a row of number tiles.
+- A choice with one current value is that value with a small arrow (`pick()` in `look-calm.js`, `.look-pick`). The options wait in the usual menu with a tick on the current one. Use it for filters and periods.
+- What is needed now and then folds away behind one word (`.look-more`), a small second action is an accent word such as **+ Lunch** or **Recipe**.
+- A row shows one thing to do. Everything else is in its **⋯** menu.
+- Only a real deadline that has passed is red, and only its date.
+- Tap areas stay 44 px high, also where only a word is visible.
 
 ## Everyday views and configuration
 
@@ -52,12 +61,15 @@ No other sizes. No hyphenation in buttons, labels or headings.
 
 ## Fields
 
-44 px minimum height, 12 px radius, 1 px border (ink at 20 %), surface background, custom chevron for selects. Focus: accent border plus a 3 px accent ring. Textareas start at 96 px. A continuous date range uses one calendar with explicit start and end selection and Apply / Cancel. Keep days touchable, show the range with text as well as color, and preserve the draft on cancel.
+44 px minimum height, 12 px radius, 1 px border (ink at 20 %), surface background, custom chevron for selects. Focus: accent border plus a 3 px accent ring. Textareas start at 96 px. A continuous date range uses one calendar with explicit start and end selection and Apply / Cancel. Native date and time fields drop the look of the system (`appearance:none`) on pages and in windows alike, otherwise iOS draws them wider than their column. Keep days touchable, show the range with text as well as color, and preserve the draft on cancel.
 
 ## Surfaces and colours
 
 - Page: `--bg`. Cards: `--surface`, 20 px radius (16 px on phones), hairline border. Every card that lies directly on the page takes `--page-card-radius`; boxes inside a card use 12 px.
 - Accent only for the primary action, the active state and links.
+- Two page styles exist on every device (`data-surface`, `look-calm.js`): **Panels** (default, lists on `--surface`) and **One Sheet** (no fills, one hairline `--look-line` between parts). Every new page has to work in both. The child view and the wall display keep their own design.
+- Windows (`dialog`) follow the page style: their parts are separated by one hairline, folds are plain rows with the arrow at the end, no box inside a box, and secondary buttons are tinted with a 10 px radius. New windows are added to `WINDOWS` in `look-calm.js`.
+- What belongs together stands on one panel, 8 px apart from the next (`--look-gap`). No panel inside a panel.
 - The year in review (`.year-review`) is the one place with full-colour pages: sage, plum, blue, clay and green gradients with white text of at least 4.5:1, one big number or name per page (76, 56, 44 or 32 px depending on its length). Do not reuse these colours for everyday pages.
 - Success, warning and danger only for status, always with text, never colour alone.
 - No coloured side or top stripes on cards.
@@ -65,6 +77,14 @@ No other sizes. No hyphenation in buttons, labels or headings.
 ## Dates and durations
 
 One format, made by `displayDate`, `displayMonth`, `displayDateTime` and `formatDuration` in design-system.js. This year "Fr., 18. Dez." / "Fri 18 Dec", other years "18. Dez. 2027", months "Dez. 2026", date with time "Fr., 18. Dez., 19:00", durations "25 Min." / "1 Std. 30 Min.". Never put a weekday in front of a date; the date already has it. No ISO dates or months in visible text.
+
+## Capital letters
+
+- English: Title Case for everything that names a thing or a command: page titles, headings, areas, tabs, buttons, menu entries and window titles ("Shopping List", "Add to Shopping List"). Articles, conjunctions and short prepositions stay small unless they come first or last or belong to the verb ("Bring In from Another App", "Turn On a Light").
+- English: everything that says or asks something is a normal sentence: explanations, questions, answers, messages, states and empty pages ("No pet yet"), labels of fields and switches, options, and the household's own words, sample tasks included.
+- The rule is code: `tools/title-case.mjs`. It also applies to the headings of the English README and guide. Names of areas are written there exactly as in the app.
+- German, French, Dutch, Polish, Danish, Spanish, Italian and Swedish have no Title Case. A text starts with a capital letter, after that only names and what the language itself writes with a capital.
+- Names for Home Assistant (entities, actions, setup dialogue) follow Home Assistant and stay in sentence case.
 
 ## Lists and separators
 
@@ -213,6 +233,8 @@ Christmas, New Year's Eve and Winter are optional device-local palettes, selecta
 
 Replaces the "no animation" rule of 0.76.0 for seasonal themes only. Christmas, New Year's Eve, Winter, Easter and Summer may decorate the start page greeting and add a thin accent line below the header. Scenes are original inline illustrations, never external images. Three device-local levels: Subtle (colours and one small motif), Festive (motif, framed greeting, few particles), Playful (more motifs and particles plus a thin header line). The artwork owns a reserved column on the right of the greeting; text and actions sit in their own row and never run under it. Below 560 px greeting width (measured on the greeting, not the window) a smaller motif moves to the top right. Decoration is `aria-hidden`, has `pointer-events:none`, sits behind text and actions and never covers amounts or calendar numbers. Motion is a separate device switch, stays off with `prefers-reduced-motion:reduce`, uses no flashes and slow cycles (at least 2 s). Infinite motion continues across re-renders through a shared negative `animation-delay` clock; one-shot effects such as fireworks play once per theme and session. Theme previews show each theme's own motif and mark the active choice with text, not colour alone. Styles live in `seasonal-scenes.js`; `SEASONAL_CSS` stays animation free.
 
+From 0.92.0 this describes the previous look only. In the new look the picture of the home takes its place, see "The home on the start page". The levels are gone from the settings. One switch hangs the thin garland below the header, never on the start page.
+
 ### Page studio and field errors
 
 Every module page offers "Customize page" in its heading, with the same edit bar, sizes and widgets as the start page. Native sections are listed as dashed cards with move and show/hide controls; the page keeps its natural order while a form is open, and blocks holding focus are never moved. Field validation errors sit directly below the field (`.field-error`, `aria-invalid`, `aria-describedby`), focus moves to the first invalid field and the message disappears once the value is valid. Styling for both lives in `RELEASE077_CSS` in design-rules.js.
@@ -301,6 +323,18 @@ Keep household changes inside the draft form. Label browser preferences explicit
 
 Use the same period card for household and individual absences. Keep the name and remove action in the heading, dates together and actions in equal columns. Put simulation results below their action and let the calendar span both columns. Stack fields below 760 px. Use 12 px gaps and 16 px card padding.
 
+### Areas and groups (from 0.92.0)
+
+`static/areas.js` holds the one order of all areas: group, name and one plain sentence per module. The side bar, the phone menu, the menu above the page, the module settings and the setup use it. A new module gets an entry there, never its own place in a single menu. A name says what you do or get in everyday words; the sentence answers "what is this for".
+
+The side bar scrolls without a visible scrollbar and fades where more follows. Settings, collapse and the account stay fixed at the bottom. Collapsed, a thin line separates the groups and the name appears beside the symbol on hover and keyboard focus. The menu above the page never needs more than one line of groups: later groups move into **More**.
+
+### Setup as short questions (from 0.92.0)
+
+One question per page, answered with a tap wherever possible. Ask about everyday life, never about modules: the answers switch the areas on. A follow-up page only appears when an answer calls for it, and details that need paperwork (a leasing contract, lessons of a timetable) wait for the first steps. The progress bar shows the way, **Skip the rest** always leads to the overview, and nothing is saved before the last page.
+
+A new module needs one of three: a tile on "everyday life" or "help", a rule per household type in `chooseHousehold`, or both. A browser test fails when a module cannot be reached. Tiles use the symbol tile, a title and one short line. The overview lists the areas in even columns (two on the phone, three from 601 px) in the order of the menu, not as a cloud of pills.
+
 ## Wall profiles and page controls
 
 Show one wall profile at a time. Group its content, layout, screensaver and privacy controls at one level. Show the wall itself as the preview, never a schematic drawing. Arrange it in the live editor, where every pointer action also has a keyboard and a button equivalent. Editor changes go to the settings draft only. Keep the active person and exit button in one row with a 12 px gap. Page editor icons and widget order arrows use fixed 44 px square hit areas and circular borders. Let lists span the full row below shopping tools and omit the unused inventory column when there is no stock.
@@ -313,11 +347,13 @@ Hidden events are filtered on the server. If the reading fails or an account has
 
 ### Task scheduling
 
-Leave 12 px after a checklist before the next task. Keep recurrence feedback on its own line below the fields. In bulk planning, pair each input with its action, align their bottom edges and stack the pair on phones.
+A checklist belongs to its task: no frame and no fill of its own, indented to the text of the task, directly below it. The task list starts with what is due today for this person. Tomorrow, the tasks of others and finished ones follow, the last two folded. Long finished lists show 10 entries and a button for more. Leave 12 px after a checklist before the next task. Keep recurrence feedback on its own line below the fields. In bulk planning, pair each input with its action, align their bottom edges and stack the pair on phones.
 
 ### Supermarket badges
 
 Stores are shown as coloured short names from `store-badges.js`, not as copied brand logos. Text and background need at least 4.5:1. Unknown stores get a neutral badge with their initials. The badge is decorative, the store name always stands beside it.
+
+A household can add a picture of its own per store (`store-pictures.js`, `store_pictures.py`). It replaces the badge at the same size, is always shown whole on its own ground and gets the same thin edge in light and dark. The name badge stays until the picture has loaded, so nothing moves. Never add a real logo to the code, the tests, the guides or the screenshots. Use invented signs drawn by the test.
 
 ### Progress badges
 
@@ -409,6 +445,22 @@ A page has one filled button. Adding becomes the filled one only once something 
 - Time off is entered in this one place. The form asks who, from when to when and where: at home or away, each with one sentence about what follows from it. Other pages only link here.
 - First and last day stand side by side and share one height and one baseline. Both days are included.
 
+## Trips
+
+- The head answers in this order: how many days to go, where and when, who, how much is done. The day count is one quiet tile, never a banner. Progress stands in three tiles, before, packing and leaving, each with "n of m" and its own bar.
+- Everything that happens in order stands in one timeline: hour and day on the left, a dot, then the place or the way. A ring is home, a full dot a place, a dotted line a drive. Hours, address, route and the button for them stand with the place or drive they belong to, never in a card of their own.
+- Every drive has the same route buttons in one row. Only on the next drive the first one is filled. With several places only the one that matters now is open.
+- From 1180 px the timeline, payments and kitty stand on the left, the list on the right. Below that one part shows at a time, chosen with a segmented control. Nothing scrolls by itself.
+- Where there is room the map stands beside the address of its place, otherwise below.
+- A map has one pin, zoom buttons and the credit for OpenStreetMap. Pictures come through Home Assistant only. Without pictures a sentence takes their place and nothing else changes.
+- Route buttons stand side by side, the app that fits the device comes first. Everything rarer waits behind the three dots.
+- Nothing is looked up while somebody types. A search starts with a tap and says beside the button what is sent and to whom.
+- Check-in and check-out are two equal tiles: name, hour, day. A tap edits them. Contact facts stand below as name and value, a phone number and an email address are links.
+- When to leave is an hour in the timeline, followed by driving time and distance, then breaks and extra time in small print. One line below the timeline says how sure it is and when it was worked out. Extra time that is more than usual gets its reason.
+- What the trip changes at home stands in one section: who counts as away, planned meals, food that goes off. Each line has at most one button, and lines without a finding are not shown.
+- Money: the open amount first, then the bar, then the rows by date, paid ones last. Late ones are named in words, not only in colour. Who owes whom is one row with faces, arrow, amount and one button.
+- New things for the list are asked for in a window: what, for whom, when, how many. "Add and Continue" keeps it open for the next one, focus returns to the name.
+
 ## Setting up wall displays
 
 - The list shows every display with a small live picture. A new display starts from a purpose (family, kitchen, calendar, picture frame, children, by the bed), never from an empty form.
@@ -445,6 +497,7 @@ The look everybody sees since 0.91.0. There is no switch in the app. The previou
 - In a list the first action stays visible, the others move behind the three dots of the entry. The dots sit at the height of the entry's title.
 - Empty states are left aligned: one heading, one sentence, one button.
 - A list of things (pantry, inventory) has the search field and one row of choices with their numbers above it (`.pantry-tools`, `.pantry-filters`). A row (`.pantry-row`, `.thing-row`, `.maintenance-row`) holds the name, one muted line of facts, the amount on the right, at most two visible actions and the three dots. A warning is a word in the line of facts, not a box. The form to add something opens only after the + button in the head.
+- The family page starts with the household members as circles, then private profiles without a matching member, then the plus. The chosen circle is filled, a photo gets a ring. The row keeps its scroll position when the page is drawn again. Household facts (`.family-day`) and private entries never share a panel.
 - A module has one page and one switch. Other pages show at most one row that leads there and never have forms of their own for the same thing. A choice that belongs to a page, such as breakfast in the meal plan, stands behind the three dots of that page and not among the modules.
 - While the app loads, `start-frame.js` shows the logo on the paper colour of the last visit. After 6 s a sentence says that it is still loading. A failure says why and has one button, "Try again".
 - Explanations in the settings stand as one sentence below the heading. No info button.
@@ -462,3 +515,30 @@ The look everybody sees since 0.91.0. There is no switch in the app. The previou
 - Lights: at most eight windows. With more tasks the windows share them. Overdue tasks count as open.
 - The wall display uses the same calm panels: no frame, no shadow, one radius, more space inside than between lines. On a phone held sideways (up to 520 px high) the head of the wall display is one line in both looks.
 - Browser tests check the edges, the gaps, the page heads, the rows for further actions, the header below the status bar, the greeting with every seasonal theme and the head of the wall display.
+
+### Choices, modes and links (from 0.92.0)
+
+- **A chosen tile** has a 2 px frame in the accent colour and a tick in the corner. The others have neither. A tint alone is never enough, because some palettes make it hard to see. A browser test checks every tile in light and dark.
+- **A mode for one job** shows only that job. The shopping mode has the open items, the cart folded away, one row to add something and, at the end, one button to finish. Everything else waits outside the mode, reachable with one tap.
+- **A correction stands beside what it corrects.** The end of the last period is changed in the line that shows it (`.cyc-last`), not with a button on its own above the page.
+- **Linked tasks** (`task-links.js`): one row per link with the name, one choice in plain words and a button that removes it. The usual order is offered once at a time and never set by itself. A circle is refused with one sentence.
+- **House or flat** (`household-words.js`): a text that names the home has a version for both and a neutral one while nothing is chosen. Suggestions that need a garden or a roof do not appear in a flat. Existing entries never change.
+- **Calendar marks:** once a day is opened, one line below the week explains the marks. Days on which a task does not run stay readable (4.5:1) and are told apart by weight and underline as well as colour.
+- **A chart keeps its element** when its width changes, so focus and the chosen value stay.
+
+### The home on the start page (from 0.92.0)
+
+`house-scene.js` draws the home, the garden and the sky from theme colours, without image files. `look-pages.js` places it in the greeting.
+
+- The date chooses the season, on the southern half of the earth turned around. Holiday scenes follow the switch for seasonal greetings. A seasonal theme overrules the date.
+- Eight windows at most, one for every part of the day. The last window only lights up with the last task. Only a tick made on this device glows, and the small celebration comes once a day.
+- It moves for 8 seconds after opening and then rests. Drawing the page again never starts it again and never changes the height of the greeting. With reduced motion or the switch turned off nothing moves.
+- It is decoration: hidden from screen readers, no pointer events, never below words. The light line beside it says the same in words. Up to 640 px a smaller home without the wide garden stands on the right.
+- Garden, home only or off, and light by the sun, are choices of the device. The child view and the wall display have scenes of their own.
+
+### Year in review (from 0.92.0)
+
+- One thought per page, one main button at the same place. A quiz page never gives the answer away before the guess, and the same button skips it.
+- Numbers stand in sentences. Amounts wait behind a tap, names and amounts never appear on the printed card, and nobody is compared with anyone.
+- Every page fits 320 x 568 px with the longest names. The part above the buttons scrolls, the buttons never move.
+- Swipe, arrow keys and buttons do the same. The focus goes to the heading of the new page.

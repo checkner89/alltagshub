@@ -19,21 +19,27 @@ PET_ACTIONS=("pet_add","pet_edit","pet_delete","pet_plan","pet_log","pet_log_del
     "pet_food_save","pet_food_refill","pet_food_shop","pet_food_delete","pet_cost_save","pet_cost_delete","pet_remind","pet_import","pet_vet")
 TIMETABLE_ACTIONS=("timetable_add","timetable_edit","timetable_delete","timetable_copy","timetable_grid","timetable_subject_save","timetable_subject_delete",
     "timetable_cells","timetable_fill","timetable_import","timetable_change","timetable_change_delete","timetable_work","timetable_work_delete","timetable_work_done","timetable_steps","timetable_family")
-SHARED_ACTIONS=frozenset((*PET_ACTIONS,*TIMETABLE_ACTIONS,"fuel_add","vehicle_service_done","vehicle_contract_check","vehicle_odometer","toggle","task_add","undo","absence_add","homeoffice_set","time_off_set","swap_ask","swap_answer","swap_cancel","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
+FLAT_ACTIONS=("kitty_add","kitty_edit","kitty_delete","kitty_restore","kitty_settle","kitty_settle_delete","kitty_repeat_save","kitty_repeat_delete","kitty_pay","kitty_remind",
+    "booking_place_save","booking_place_delete","booking_add","booking_edit","booking_delete","booking_end",
+    "poll_add","poll_edit","poll_vote","poll_option","poll_close","poll_reopen","poll_delete",
+    "board_save","board_delete","board_pin","meter_save","meter_delete","meter_read","meter_read_delete",
+    "trip_save","trip_delete","trip_item_add","trip_item_edit","trip_item_delete","trip_item_toggle","trip_shop","trip_template_save","trip_template_delete","trip_skip","trip_stop_save","trip_stop_delete","trip_pay_save","trip_pay_delete","trip_pay_done","trip_rental_save","trip_rental_delete","trip_purse_set","trip_spend_save","trip_spend_delete","trip_settle","trip_settle_delete")
+MOVE_ACTIONS=("move_in","move_out","deposit_save","deposit_return","deposit_delete")
+SHARED_ACTIONS=frozenset((*PET_ACTIONS,*FLAT_ACTIONS,*TIMETABLE_ACTIONS,"fuel_add","vehicle_service_done","vehicle_contract_check","vehicle_odometer","toggle","task_add","undo","absence_add","homeoffice_set","time_off_set","swap_ask","swap_answer","swap_cancel","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",
     "pantry_add","pantry_edit","pantry_delete","pantry_restock","pantry_consume","pantry_discard","pantry_thaw_reminder","pantry_inventory",
     "recipe_add","recipe_edit","recipe_delete","recipe_favorite","recipe_rate","recipe_import","recipe_yield","recipe_cooked","recipe_cook_consume","recipe_bulk_edit","recipe_cookbook_add","recipe_cookbook_delete","recipe_food_add","recipe_food_edit","recipe_food_merge",
     "meal_prep_reminder","meal_confirm_leftovers","meal_add","meal_edit","meal_delete","meal_shop","meal_recipe_add","meal_batch_add",
-    "list_add","list_edit","list_delete","store_add","store_edit","store_delete","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
+    "list_add","list_edit","list_delete","store_add","store_edit","store_delete","store_picture","product_add","product_edit","product_delete","product_shop","template_save","template_apply","template_delete","template_copy_previous",
     "maintenance_add","maintenance_edit","maintenance_complete","maintenance_archive","maintenance_delete",
     "inventory_add","inventory_edit","inventory_delete","inventory_maintenance","reminder_add","reminder_edit","reminder_delete","reminder_done","reminder_snooze","timer_start","timer_plan","timer_cancel","timer_ack"))
-ADMIN_ACTIONS=frozenset(("meal_breakfast","pet_triggers","homeoffice_tasks","task_duration","configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog","family_absence_add","overdue_recover","vehicle_add","vehicle_edit","vehicle_delete","fuel_edit","fuel_delete","vehicle_service_add","vehicle_service_edit","vehicle_service_delete","vehicle_contract","vehicle_odometer_delete"))
-SHARED_ENDPOINTS=frozenset(("get","home","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","calendar_plan","ai_draft","wall","import","bank","care","cycle","todos","connected","messages"))
+ADMIN_ACTIONS=frozenset((*MOVE_ACTIONS,"meal_breakfast","pet_triggers","homeoffice_tasks","task_duration","configure","password","reset","reassign","move","swap","skip","collection_config","archive_backlog","family_absence_add","overdue_recover","vehicle_add","vehicle_edit","vehicle_delete","fuel_edit","fuel_delete","vehicle_service_add","vehicle_service_edit","vehicle_service_delete","vehicle_contract","vehicle_odometer_delete"))
+SHARED_ENDPOINTS=frozenset(("get","home","change","recipe_read","recipe_upload","recipe_source","recipe_document","meal_read","maintenance_history","search","dashboard","room_catalog","reward","private","platform","product_lookup","calendar_read","calendar_plan","ai_draft","wall","import","bank","care","vitals","cycle","todos","connected","messages"))
 ADMIN_ENDPOINTS=frozenset(("unlock","lock","backup","spritmonitor"))
 LIMITED_ACTIONS={
-    "child":frozenset(("toggle","checklist_toggle","self_assign","swap_answer","shopping_add","shopping_toggle","pet_log","pet_log_delete","timetable_change","timetable_change_delete","timetable_work","timetable_work_delete","timetable_work_done","timetable_steps")),
+    "child":frozenset(("toggle","checklist_toggle","self_assign","swap_answer","shopping_add","shopping_toggle","pet_log","pet_log_delete","timetable_change","timetable_change_delete","timetable_work","timetable_work_delete","timetable_work_done","timetable_steps","booking_add","booking_delete","booking_end","poll_vote","trip_item_add","trip_item_toggle")),
     "guest":frozenset(("shopping_add","shopping_toggle")),
-    "kiosk":frozenset(("shopping_add","shopping_toggle","pet_log")),
+    "kiosk":frozenset(("shopping_add","shopping_toggle","pet_log","poll_vote","trip_item_toggle")),
     "display":frozenset(),
     "blocked":frozenset(),
 }
@@ -86,6 +92,7 @@ def can_endpoint(profile,endpoint,payload=None):
         return p.get("op") in ("list","open", "check" if role=="child" else "ack")
     # A child sees and ticks off only their own doses and their own display. care.py checks the person.
     if role=="child" and endpoint=="care": return p.get("action") in ("list","take","undo","room_read","help","help_done","room_reply","room_seen","room_media")
+    if role=="child" and endpoint=="vitals": return p.get("action") in ("list","add","step_done")
     # Around New Year a child may look back on their own tasks. The view holds nothing of others.
     if role=="child" and endpoint=="home": return p.get("action")=="year_review"
     # Only when an adult of the household switched messages on for this child.
@@ -161,6 +168,13 @@ def set_profile(policy,user,payload):
     profiles[user.id]=row; policy["revision"]+=1
     return True
 
+def shut_out(policy,user_id):
+    """Somebody has moved out: no access to Alltagshub any more, on no device."""
+    policy["profiles"][user_id]={**policy["profiles"].get(user_id,{}),"role":"blocked","managed":False,"others":False}
+    for row in policy["devices"].values():
+        if row["user_id"]==user_id: row.update(status="revoked",credential_hash="")
+    policy["revision"]+=1
+
 def set_personal_hash(policy,user,encoded):
     if not valid_user(user) or user.is_admin: raise PermissionError("Not authorized")
     row=policy["profiles"].setdefault(user.id,{})
@@ -221,7 +235,7 @@ def guest_shopping_payload(data,profile,payload):
         if not row or row.get("list_id","")!=rid: raise PermissionError("List not shared")
     return payload
 
-def restricted_snapshot(data,today,profile,person):
+def restricted_snapshot(data,today,profile,person,now=None,user_id=""):
     """Minimal allowlisted projection for shared devices. Never copy raw rows."""
     role=profile["role"]; stamp=today.isoformat()
     tasks=[]
@@ -254,6 +268,17 @@ def restricted_snapshot(data,today,profile,person):
     if role=="child" and person and data.get("swaps"):
         from .task_swaps import swaps_view
         progress["swaps"]=[x for x in swaps_view(data,person,today) if not x["mine"]]
+    # Children may vote and book for themselves. A wall tablet shows what is booked and the notes meant for everybody, and asks who is voting.
+    flat={}
+    if role in ("child","kiosk","display"):
+        from . import living
+        if settings.get("booking_enabled") is True: flat["booking_enabled"]=True; progress["bookings"]=living.bookings_view(data,now or datetime.combine(today,datetime.min.time()),user_id,person,small=True)
+        if settings.get("polls_enabled") is True: flat["polls_enabled"]=True; progress["polls"]=living.polls_view(data,now or datetime.combine(today,datetime.min.time()),"",person if role=="child" else "",child=True)
+        if settings.get("board_enabled") is True: flat["board_enabled"]=True; progress["board"]=living.board_view(data,today,shared=True)
+        if settings.get("trips_enabled") is True:
+            from .trips import small_view
+            flat["trips_enabled"]=True; progress["trips"]=small_view(data,today,person or "",role=="child")
+        if flat: progress["people_names"]={x["id"]:x["name"] for x in data.get("people",[])}
     timetable_on=role in ("child","kiosk","display") and settings.get("timetable_enabled") is True and (role!="child" or bool(person))
     if timetable_on:
         from .timetable import child_view as child_plans,free_view
@@ -271,7 +296,7 @@ def restricted_snapshot(data,today,profile,person):
             progress['child_progress']['missions']=[{key:item[key] for key in ('id','title','current','target','status','end','shared')}
                 for item in summary['missions'] if item['status'] in ('proposed','active','waiting','completed','paused')]
     return {**progress,**({"circles_enabled":True} if role in ("guest","child") and data.get("settings",{}).get("family_enabled") else {}),**({"personal_week":personal_week(data,today,person,False)} if role=="child" else {}),"version":"0.81.7","today":stamp,"revision":data["revision"],"access":access_view(profile,person),
-            "tasks":tasks,"shopping":shopping,"preferences":{**({"pets_enabled":True} if pets_on else {}),**({"timetable_enabled":True} if timetable_on else {}),"currency":data.get("settings",{}).get("currency",""),"seasonal_greetings":data.get("settings",{}).get("seasonal_greetings",True),"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
+            "tasks":tasks,"shopping":shopping,"preferences":{**flat,**({"pets_enabled":True} if pets_on else {}),**({"timetable_enabled":True} if timetable_on else {}),"currency":data.get("settings",{}).get("currency",""),"seasonal_greetings":data.get("settings",{}).get("seasonal_greetings",True),"shopping_enabled":data.get("settings",{}).get("shopping_enabled",True),
                            **({"medicine_enabled":data.get("settings",{}).get("medicine_enabled") is True,**({"messages_enabled":data.get("settings",{}).get("messages_enabled") is True} if profile.get("child_messages") else {}),"child_rewards_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("challenges_enabled") is True and data.get("settings",{}).get("rewards_enabled") is True and data.get('progress_preferences',{}).get(person,{}).get('participating',True)),
                                "child_family_plan_enabled":bool(person and profile.get("child_dashboard") in ("adventure","explorer","teen") and data.get("settings",{}).get("family_enabled") is True)} if role=="child" else {})},
             "protected":False,"settings_unlocked":False}

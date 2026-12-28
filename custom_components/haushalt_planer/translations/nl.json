@@ -75,6 +75,12 @@
       },
       "pet_last_walk": {
         "name": "{pet} laatst uitgelaten"
+      },
+      "tage_bis_reise": {
+        "name": "Alltagshub Dagen tot de volgende reis"
+      },
+      "packliste_offen": {
+        "name": "Alltagshub Nog in te pakken"
       }
     },
     "binary_sensor": {
@@ -118,6 +124,9 @@
       },
       "aufgaben": {
         "name": "Alltagshub Huishoudtaken"
+      },
+      "packliste": {
+        "name": "Alltagshub Paklijst"
       }
     },
     "calendar": {
@@ -129,6 +138,12 @@
       },
       "stundenplan": {
         "name": "{plan}: lesrooster"
+      },
+      "belegung": {
+        "name": "{plan}: reserveringen"
+      },
+      "reisen": {
+        "name": "Alltagshub Reizen"
       }
     },
     "button": {
@@ -306,6 +321,62 @@
         "note": {
           "name": "Notitie",
           "description": "Optionele korte notitie."
+        }
+      }
+    },
+    "add_packing_item": {
+      "name": "Aan de paklijst toevoegen",
+      "description": "Zet iets op de paklijst van de volgende reis.",
+      "fields": {
+        "name": {
+          "name": "Item",
+          "description": "Bijvoorbeeld zonnebrandcrème."
+        },
+        "person": {
+          "name": "Persoon",
+          "description": "Optioneel. In wiens bagage het hoort, op naam."
+        },
+        "trip": {
+          "name": "Reis",
+          "description": "Optioneel. Titel of plaats van de reis. Leeg betekent de volgende."
+        }
+      }
+    },
+    "log_reading": {
+      "name": "Gezondheidswaarde noteren",
+      "description": "Schrijft bloedsuiker, bloeddruk of hartslag in een gezondheidsdagboek in Alltagshub.",
+      "fields": {
+        "person": {
+          "name": "Persoon",
+          "description": "Wiens dagboek, op naam."
+        },
+        "glucose": {
+          "name": "Bloedsuiker",
+          "description": "In de eenheid hieronder."
+        },
+        "unit": {
+          "name": "Eenheid",
+          "description": "mg/dL of mmol/L. Leeg betekent de eenheid van het dagboek."
+        },
+        "systolic": {
+          "name": "Bovendruk",
+          "description": "Systolische bloeddruk."
+        },
+        "diastolic": {
+          "name": "Onderdruk",
+          "description": "Diastolische bloeddruk."
+        },
+        "pulse": {
+          "name": "Hartslag",
+          "description": "Slagen per minuut."
+        },
+        "time": {
+          "name": "Tijdstip",
+          "description": "Leeg betekent nu."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Optioneel."
         }
       }
     }

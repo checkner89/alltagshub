@@ -1,8 +1,8 @@
 // Moving house from another household app: look at what it left in Home Assistant, choose what
 // comes over, then take it over in one step. The other app and its data stay as they are.
-import {serverMessage} from './server-messages.js?v=0.91.0';
-import {scopeOf} from './own-page.js?v=0.91.0';
-import {el,button} from './wall-widgets.js?v=0.91.0';
+import {serverMessage} from './server-messages.js?v=0.92.0';
+import {scopeOf} from './own-page.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.0';
 
 const records=new WeakMap();
 const own=n=>{n.dataset.noI18n='';return n};
@@ -56,7 +56,7 @@ export function movingBlock(p,t,{done,heading=true}={}){
   if(row.points>0)text.append(el(p,'small',row.points+' '+t('Punkte','points')));
   const select=el(p,'select');select.dataset.movingPerson=row.id;select.setAttribute('aria-label',t('Wird zu','Becomes')+': '+row.name);
   const option=(value,label,name)=>{const o=el(p,'option',label);o.value=value;if(name)own(o);select.append(o)};
-  option('new',t('Neu anlegen','Add as new'));for(const x of p.data?.people||[])option(x.id,x.name,true);option('skip',t('Weglassen','Leave out'));
+  option('new',t('Neu anlegen','Add as New'));for(const x of p.data?.people||[])option(x.id,x.name,true);option('skip',t('Weglassen','Leave Out'));
   select.value=r.people[row.id];select.disabled=!!r.busy;select.addEventListener('change',e=>{e.stopPropagation();r.people[row.id]=select.value;draw();box.querySelector('[data-moving-person="'+CSS.escape(row.id)+'"]')?.focus()});
   line.append(text,select);return line;
  }
@@ -79,7 +79,7 @@ export function movingBlock(p,t,{done,heading=true}={}){
  }
  function counts(){
   const n=picked(r).length,all=coming(r.view).length,summary=box.querySelector('.moving-tasks>summary span'),go=box.querySelector('[data-moving-apply]'),count=parts(r);
-  if(summary)summary.textContent=t('Aufgaben einzeln wählen','Choose tasks one by one')+' · '+n+' / '+all;
+  if(summary)summary.textContent=t('Aufgaben einzeln wählen','Choose Tasks One by One')+' · '+n+' / '+all;
   if(go)go.disabled=!!r.busy||!(n||Object.values(r.people).includes('new')||['rewards','points','recipes'].some(k=>count[k]&&r.parts[k]!==false));
  }
  function preview(){
@@ -89,7 +89,7 @@ export function movingBlock(p,t,{done,heading=true}={}){
   box.append(el(p,'h4',t('Was soll mitkommen?','What should come along?')));
   const rows=[part('tasks',t('Aufgaben','Tasks'),count.tasks?t('Mit Rhythmus, Zuständigen und Punkten','With rhythm, people and points'):t('Nichts Neues','Nothing new'),count.tasks)];
   if(v.rewards.length)rows.push(part('rewards',t('Belohnungen','Rewards'),count.rewards?t('Anzahl','Number')+': '+count.rewards:t('Nichts Neues','Nothing new'),count.rewards));
-  if(v.people.some(x=>x.points>0))rows.push(part('points',t('Punktestände','Points balances'),count.points?t('Als Gutschrift für jede Person','As a credit for each person'):t('Nichts Neues','Nothing new'),count.points));
+  if(v.people.some(x=>x.points>0))rows.push(part('points',t('Punktestände','Points Balances'),count.points?t('Als Gutschrift für jede Person','As a credit for each person'):t('Nichts Neues','Nothing new'),count.points));
   if(v.recipes)rows.push(part('recipes',t('Rezepte','Recipes'),count.recipes?t('Name, Beschreibung und Link, ohne Fotos','Name, description and link, without photos'):t('Nichts Neues','Nothing new'),count.recipes));
   box.append(list('moving-list',rows));
   if(count.tasks&&r.parts.tasks!==false){
@@ -102,16 +102,16 @@ export function movingBlock(p,t,{done,heading=true}={}){
   if(v.switch_on.some(x=>x!=='recipes_enabled')&&['rewards','points'].some(k=>count[k]&&r.parts[k]!==false))notes.push(t('Missionen und Belohnungen werden eingeschaltet.','Missions and rewards will be switched on.'));
   if(v.switch_on.includes('recipes_enabled')&&count.recipes&&r.parts.recipes!==false)notes.push(t('Rezepte werden eingeschaltet.','Recipes will be switched on.'));
   if(notes.length){const ul=el(p,'ul',null,'moving-notes');for(const x of notes)ul.append(el(p,'li',x));box.append(ul)}
-  const foot=el(p,'div',null,'moving-foot'),go=button(p,r.busy==='move'?t('Übernehme …','Importing …'):t('Jetzt übernehmen','Bring over now'),bring,'active');go.dataset.movingApply='';
+  const foot=el(p,'div',null,'moving-foot'),go=button(p,r.busy==='move'?t('Übernehme …','Importing …'):t('Jetzt übernehmen','Bring Over Now'),bring,'active');go.dataset.movingApply='';
   const back=button(p,t('Abbrechen','Cancel'),()=>{r.view=null;r.error='';draw()});back.disabled=!!r.busy;foot.append(back,go);
   if(r.error){const e=el(p,'p',r.error,'moving-error');e.setAttribute('role','alert');box.append(e)}
   box.append(foot);counts();
  }
  function draw(){
-  box.replaceChildren();if(heading)box.append(el(p,'h3',t('Umzug aus einer anderen App','Moving from another app')));
+  box.replaceChildren();if(heading)box.append(el(p,'h3',t('Umzug aus einer anderen App','Moving from Another App')));
   if(r.report){
    const x=r.report,line=el(p,'p',null,'moving-done');line.setAttribute('role','status');
-   const items=[[x.people,t('Personen','People')],[x.tasks,t('Aufgaben','Tasks')],[x.rewards,t('Belohnungen','Rewards')],[x.points,t('Punktestände','Points balances')],[x.recipes,t('Rezepte','Recipes')]].filter(i=>i[0]);
+   const items=[[x.people,t('Personen','People')],[x.tasks,t('Aufgaben','Tasks')],[x.rewards,t('Belohnungen','Rewards')],[x.points,t('Punktestände','Points Balances')],[x.recipes,t('Rezepte','Recipes')]].filter(i=>i[0]);
    line.append(el(p,'strong',items.length?t('Übernommen','Brought over'):t('Es war schon alles da.','Everything was already here.')));items.forEach(([n,name])=>line.append(' · ',el(p,'span',name+': '+n)));box.append(line);
    if(x.tasks)box.append(el(p,'small',t('Schalte die Aufgaben in der anderen App aus, damit niemand doppelt erinnert wird.','Switch the tasks off in the other app so nobody is reminded twice.')));
   }

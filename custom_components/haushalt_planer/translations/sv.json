@@ -75,6 +75,12 @@
       },
       "pet_last_walk": {
         "name": "{pet} senast ute"
+      },
+      "tage_bis_reise": {
+        "name": "Alltagshub Dagar till nästa resa"
+      },
+      "packliste_offen": {
+        "name": "Alltagshub Kvar att packa"
       }
     },
     "binary_sensor": {
@@ -118,6 +124,9 @@
       },
       "aufgaben": {
         "name": "Alltagshub Hushållsuppgifter"
+      },
+      "packliste": {
+        "name": "Alltagshub Packlista"
       }
     },
     "calendar": {
@@ -129,6 +138,12 @@
       },
       "stundenplan": {
         "name": "{plan}: schema"
+      },
+      "belegung": {
+        "name": "{plan}: bokningar"
+      },
+      "reisen": {
+        "name": "Alltagshub Resor"
       }
     },
     "button": {
@@ -306,6 +321,62 @@
         "note": {
           "name": "Anteckning",
           "description": "Valfri kort anteckning."
+        }
+      }
+    },
+    "add_packing_item": {
+      "name": "Lägg till på packlistan",
+      "description": "Lägger till något på packlistan för nästa resa.",
+      "fields": {
+        "name": {
+          "name": "Sak",
+          "description": "Till exempel solkräm."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Valfritt. Vems packning det hör till, med namn."
+        },
+        "trip": {
+          "name": "Resa",
+          "description": "Valfritt. Resans titel eller plats. Tomt betyder nästa."
+        }
+      }
+    },
+    "log_reading": {
+      "name": "Anteckna ett hälsovärde",
+      "description": "Skriver blodsocker, blodtryck eller puls i en hälsodagbok i Alltagshub.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Vems dagbok, med namn."
+        },
+        "glucose": {
+          "name": "Blodsocker",
+          "description": "I enheten nedan."
+        },
+        "unit": {
+          "name": "Enhet",
+          "description": "mg/dL eller mmol/L. Tomt betyder dagbokens enhet."
+        },
+        "systolic": {
+          "name": "Övre värde",
+          "description": "Systoliskt blodtryck."
+        },
+        "diastolic": {
+          "name": "Nedre värde",
+          "description": "Diastoliskt blodtryck."
+        },
+        "pulse": {
+          "name": "Puls",
+          "description": "Slag per minut."
+        },
+        "time": {
+          "name": "Tidpunkt",
+          "description": "Tomt betyder nu."
+        },
+        "note": {
+          "name": "Anteckning",
+          "description": "Valfritt."
         }
       }
     }

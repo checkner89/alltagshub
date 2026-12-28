@@ -1,5 +1,6 @@
-import {sharedTaskPage} from './task-workspace.js?v=0.91.0';
-import {navIconSvg} from './design-system.js?v=0.91.0';
+import {keepFieldSeen} from './form-place.js?v=0.92.0';
+import {sharedTaskPage} from './task-workspace.js?v=0.92.0';
+import {navIconSvg} from './design-system.js?v=0.92.0';
 // Optional compact mobile navigation and screen wake lock; never changes authorization.
 export const MOBILE_DEFAULTS=['dashboard','my-tasks','shopping','week'];
 export const MOBILE_KEYS=['dashboard','my-tasks','shopping','week','pantry','meals','recipes','maintenance','inventory','finance','notifications','search'];
@@ -68,7 +69,8 @@ function startViewport(p){
  // Safari keeps the row heights of a narrow moment while the phone turns. One invisible change of the
  // text, taken back at once, makes it measure every row again. Nothing scrolls and no field loses focus.
  const measureAgain=()=>{fresh=null;if(!p.isConnected)return;p.style.setProperty('letter-spacing','.01px');void p.offsetHeight;p.style.removeProperty('letter-spacing')};
- const update=()=>{frame=0;if(!p.isConnected)return;syncViewport(p);const width=p.clientWidth;if(width===laidOut)return;if(laidOut){if(fresh)w.clearTimeout(fresh);fresh=w.setTimeout(measureAgain,180)}laidOut=width};
+ let tall=0,watch=0;
+ const update=()=>{frame=0;if(!p.isConnected)return;syncViewport(p);const high=viewportGeometry(p).height;if(tall&&high<tall-40)watch=Date.now()+900;tall=high;if(Date.now()<watch)keepFieldSeen(p);const width=p.clientWidth;if(width===laidOut)return;if(laidOut){if(fresh)w.clearTimeout(fresh);fresh=w.setTimeout(measureAgain,180)}laidOut=width};
  const request=()=>{if(!frame)frame=w.requestAnimationFrame(update)};
  const settle=()=>{if(p.isConnected)syncViewport(p);request();for(const t of timers)w.clearTimeout(t);timers=[100,300,700].map(ms=>w.setTimeout(request,ms))};
  const ro=w.ResizeObserver?new w.ResizeObserver(request):null;
@@ -137,7 +139,7 @@ function dismissSheetDOM(p){const root=p.shadowRoot;for(const e of root.querySel
 async function action(p,r,key){if(!visible(p)||p.busy||!available(p).has(key)||p.activeDialog)return;r.more=false;dismissSheetDOM(p);if(p.demoActive){p.demoClick('demo-page',key==='week'?'calendar':key);return}if(p.tab===key&&!p.taskFocusId){p.closeDeviceSettings?.();p.render();return}const target=()=>p.shadowRoot.querySelector('nav [data-action="'+key+'"]');if(!target()||target().disabled){p.render();return}if(p.tab==='settings'&&!key.startsWith('edit-')){const scope=p.platformClient.requestScope();if(p.settingsDirty()&&!await p.confirmDialog(p.hass?.locale?.language?.startsWith('de')?'Ungespeicherte Änderungen verwerfen?':'Discard unsaved changes?')){p.render();return}if(!visible(p)||scope!==p.platformClient.requestScope()||p.tab!=='settings'||p.busy||!available(p).has(key)||!target()||target().disabled)return;p.draft=null}target()?.click()}
 function addIcon(p,b,key){b.prepend(navIconSvg(p.ownerDocument,key))}
 function mobileSettings(p,r,t,section){
- const box=node(p,'div');box.className='mobile-options';box.append(node(p,'h3',t('Smartphone-Navigation','Phone navigation')));
+ const box=node(p,'div');box.className='mobile-options';box.append(node(p,'h3',t('Smartphone-Navigation','Phone Navigation')));
  const checkbox=(txt,checked,change)=>{const l=node(p,'label'),i=node(p,'input');l.className='checkline mobile-toggle setting-switch';i.type='checkbox';i.setAttribute('role','switch');i.checked=checked;i.addEventListener('change',()=>change(i.checked));l.append(i,node(p,'span',txt));return l};
  const save=()=>{store(r);p.render()};
  box.append(checkbox(t('Untere Navigation auf Smartphones anzeigen','Show bottom navigation on phones'),r.pref.mobile,v=>{r.pref.mobile=v;save()}),node(p,'small',''));
@@ -155,7 +157,7 @@ function mobileSettings(p,r,t,section){
  line.append(select);box.append(line);
  }
  box.append(node(p,'small',''));
- box.append(node(p,'h3',t('Wandtablet','Wall tablet')),checkbox(t('Bildschirm im Tablet-/Kiosk-Modus wach halten','Keep screen awake in tablet/kiosk mode'),r.pref.awake,async v=>{r.pref.awake=v;store(r);await syncWake(p,r,true);p.render()}));
+ box.append(node(p,'h3',t('Wandtablet','Wall Tablet')),checkbox(t('Bildschirm im Tablet-/Kiosk-Modus wach halten','Keep screen awake in tablet/kiosk mode'),r.pref.awake,async v=>{r.pref.awake=v;store(r);await syncWake(p,r,true);p.render()}));
  const status={active:t('Bildschirm bleibt aktiv.','Screen wake lock active.'),unsupported:t('Dieser Browser unterstützt die Funktion nicht.','This browser does not support screen wake lock.'),denied:t('Browser hat die Funktion abgelehnt.','Browser denied screen wake lock.'),released:t('Bildschirmfreigabe beendet.','Screen wake lock released.')};
  const text=node(p,'small',status[r.status]||t('Nur bei sichtbarer Ansicht und unterstütztem Browser.','Only while visible and supported by the browser.'));text.className='mobile-wake-status';text.setAttribute('role','status');box.append(text);section.append(box);
 }
@@ -179,14 +181,14 @@ export function installMobileUI(Panel,locale){
  syncWake(this,r,true);const main=root.querySelector('main');if(!main)return;
  root.append(node(this,'style',css+sheetCSS+landscapeCSS));const settings=root.querySelector('.device-settings');if(settings)mobileSettings(this,r,t,settings);
  if(!r.pref.mobile)return;this.setAttribute('data-mobile-dock','on');keepAboveBar(this);
- const avail=available(this),keys=mobileTabs(r.pref,new Set(avail.keys())),dock=node(this,'div');dock.className='mobile-dock';dock.setAttribute('role','navigation');dock.setAttribute('aria-label',t('Smartphone-Schnellnavigation','Phone shortcuts'));dock.style.setProperty('--mobile-columns',String(keys.length+1));
+ const avail=available(this),keys=mobileTabs(r.pref,new Set(avail.keys())),dock=node(this,'div');dock.className='mobile-dock';dock.setAttribute('role','navigation');dock.setAttribute('aria-label',t('Smartphone-Schnellnavigation','Phone Shortcuts'));dock.style.setProperty('--mobile-columns',String(keys.length+1));
  const currentTab=this.demoActive?(this.demoPage==='calendar'?'week':this.demoPage):this.tab==='catalog'&&(keys.includes('my-tasks')||sharedTaskPage(this))?'my-tasks':this.tab;
  for(const key of keys){const b=btn(this,'',()=>action(this,r,key));b.dataset.mobileNav=key;b.append(node(this,'span',t(...labels[key])));addIcon(this,b,key);b.disabled=this.busy;if(currentTab===key)b.setAttribute('aria-current','page');dock.append(b)}
  const more=btn(this,'',()=>{r.more=!r.more;this.render();this.shadowRoot.querySelector(r.more?'[data-mobile-close]':'[data-mobile-more]')?.focus({preventScroll:true})});more.dataset.mobileMore='true';more.setAttribute('aria-expanded',String(r.more));more.setAttribute('aria-controls','mobile-more-panel');more.append(node(this,'span',t(...labels.more)));addIcon(this,more,'more');if(!keys.includes(currentTab))more.setAttribute('aria-current','page');dock.append(more);root.append(dock);
  if(!r.more&&phoneViewport(this)&&(shortcut||moreFocus||area)&&!root.activeElement){const wanted=[...dock.querySelectorAll('[data-mobile-nav]')].find(x=>x.dataset.mobileNav===(shortcut||area)&&!x.disabled);(wanted||more).focus({preventScroll:true})}
  if(r.more){
   const close=()=>{r.more=false;dismissSheetDOM(this);this.render();this.shadowRoot.querySelector('[data-mobile-more]')?.focus({preventScroll:true})};
-  const shade=btn(this,'',close);shade.className='mobile-more-backdrop';shade.setAttribute('aria-label',t('Menü schließen','Close menu'));shade.tabIndex=-1;
+  const shade=btn(this,'',close);shade.className='mobile-more-backdrop';shade.setAttribute('aria-label',t('Menü schließen','Close Menu'));shade.tabIndex=-1;
   const box=node(this,'section');box.id='mobile-more-panel';box.className='mobile-more-panel';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','mobile-more-title');
   const head=node(this,'div');head.className='mobile-more-head';const title=node(this,'h2',t('Bereiche','Areas'));title.id='mobile-more-title';const cross=btn(this,'×',close);cross.dataset.mobileClose='true';cross.setAttribute('aria-label',t('Schließen','Close'));head.append(title,cross);
   const scroll=node(this,'div');scroll.className='mobile-more-scroll';

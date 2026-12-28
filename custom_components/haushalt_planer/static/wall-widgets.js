@@ -3,37 +3,41 @@
 export function el(p,tag,text,cls){const d=p.ownerDocument||document;const n=d.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n}
 export function button(p,text,handler,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();handler(e)});return b}
 
-import {personStack} from './person-photo.js?v=0.91.0';
+import {personStack} from './person-photo.js?v=0.92.0';
 
 // id, German, English, shown by default, module that must be switched on
 const WIDGETS=[
  ['calendar','Termine','Appointments',true,''],
- ['meals','Essensplan','Meal plan',true,'meals_enabled'],
- ['shopping','Einkaufsliste','Shopping list',true,'shopping_enabled'],
+ ['meals','Essensplan','Meal Plan',true,'meals_enabled'],
+ ['shopping','Einkaufsliste','Shopping List',true,'shopping_enabled'],
  ['weather','Wetter','Weather',false,''],
- ['tomorrow','Morgen im Blick','Tomorrow at a glance',false,''],
+ ['tomorrow','Morgen im Blick','Tomorrow at a Glance',false,''],
  ['progress','Hubits','Hubits',false,'challenges_enabled'],
  ['missions','Missionen','Missions',false,'challenges_enabled'],
- ['overdue','Überfällige Aufgaben','Overdue tasks',false,''],
- ['unassigned','Freie Aufgaben','Unassigned tasks',false,''],
- ['pantry','Niedrige Vorräte','Low stock',false,'pantry_enabled'],
+ ['overdue','Überfällige Aufgaben','Overdue Tasks',false,''],
+ ['unassigned','Freie Aufgaben','Unassigned Tasks',false,''],
+ ['pantry','Niedrige Vorräte','Low Stock',false,'pantry_enabled'],
  ['maintenance','Hauswartung','Maintenance',false,'maintenance_enabled'],
  ['projects','Projekte','Projects',false,'projects_enabled'],
  ['pets','Haustiere','Pets',true,'pets_enabled'],
  ['timetable','Stundenplan','Timetable',false,'timetable_enabled'],
- ['waste','Müllabfuhr','Waste collection',false,''],
+ ['waste','Müllabfuhr','Waste Collection',false,''],
  ['countdown','Countdown','Countdown',false,''],
  ['note','Notiz','Note',false,''],
- ['devices','Geräte','Devices',false,'']
+ ['devices','Geräte','Devices',false,''],
+ ['booking','Belegt oder frei','Taken or Free',false,'booking_enabled'],
+ ['polls','Abstimmungen','Polls',false,'polls_enabled'],
+ ['board','Pinnwand','Board',false,'board_enabled'],
+ ['trips','Nächste Reise','Next Trip',false,'trips_enabled']
 ];
-const OPT_IN=new Set(['challenges_enabled','pets_enabled','timetable_enabled']);
+const OPT_IN=new Set(['challenges_enabled','pets_enabled','timetable_enabled','booking_enabled','polls_enabled','board_enabled','trips_enabled']);
 export const WALL_WIDGETS=WIDGETS.map(w=>w[0]);
 export const WALL_WIDGET_LABELS=Object.fromEntries(WIDGETS.map(([id,de,en])=>[id,[de,en]]));
 // [preference, German, English, default]: header, task area, then every widget.
 export const WALL_SWITCHES=[
- ['wall_clock','Uhrzeit','Clock',true],['wall_date','Datum','Date',true],['wall_season','Jahreszeiten','Seasonal effects',false],
+ ['wall_clock','Uhrzeit','Clock',true],['wall_date','Datum','Date',true],['wall_season','Jahreszeiten','Seasonal Effects',false],
  ['wall_tasks','Aufgaben','Tasks',true],['wall_empty_people','Personen ohne Aufgaben','People without tasks',false],
- ...WIDGETS.flatMap(([id,de,en,def])=>[['wall_'+id,de,en,def],...(id==='weather'?[['wall_forecast','Wettervorhersage','Weather forecast',true]]:[])])
+ ...WIDGETS.flatMap(([id,de,en,def])=>[['wall_'+id,de,en,def],...(id==='weather'?[['wall_forecast','Wettervorhersage','Weather Forecast',true]]:[])])
 ];
 const SWITCH_DEFAULT=Object.fromEntries(WALL_SWITCHES.map(([key,,,def])=>[key,def]));
 export function wallSwitch(settings,key){return settings?.[key]??SWITCH_DEFAULT[key]}
@@ -62,12 +66,12 @@ function goalRow(p,name,current,target,unit=''){
  head.append(el(p,'span',name),el(p,'strong',unit?current+' '+unit:current+' / '+target));row.append(head,meter(p,name,current,target));return row;
 }
 function progressCard(p,t,people){
- const c=p.data?.challenges,unit=c?.mode==='minimal'?t('Zielpunkte','goal points'):'Hubits',card=sideCard(p,c?.mode==='minimal'?t('Wochenziel','Weekly goal'):t('Hubits diese Woche','Hubits this week'),[],'');
+ const c=p.data?.challenges,unit=c?.mode==='minimal'?t('Zielpunkte','goal points'):'Hubits',card=sideCard(p,c?.mode==='minimal'?t('Wochenziel','Weekly Goal'):t('Hubits diese Woche','Hubits This Week'),[],'');
  card.lastElementChild.remove();
  if(!c?.household?.target){card.append(el(p,'div',t('Noch kein Wochenziel','No weekly goal yet'),'wall-empty'));return card}
  const total=el(p,'div',null,'wall-goal-total');total.append(el(p,'strong',c.household.points),el(p,'span','/ '+c.household.target+' '+unit));
  card.append(total,meter(p,t('Wochenziel des Haushalts','Household weekly goal'),c.household.points,c.household.target));
- if(c.household.goal_met)card.append(el(p,'div',t('Wochenziel erreicht','Weekly goal reached'),'wall-goal-done'));
+ if(c.household.goal_met)card.append(el(p,'div',t('Wochenziel erreicht','Weekly Goal Reached'),'wall-goal-done'));
  // The server only sends people who agreed to be compared, and only as a share of their own goal.
  const names=people&&new Set((p.data.people||[]).filter(x=>people.includes(x.id)).map(x=>x.name)),team=(c.team||[]).filter(x=>Number.isFinite(x.percent)&&(!names||names.has(x.name)));
  if(team.length){const list=el(p,'div',null,'wall-goals');for(const x of team)list.append(goalRow(p,x.name,x.percent,100,'%'));card.append(list)}
@@ -76,7 +80,7 @@ function progressCard(p,t,people){
 function missionCard(p,t){
  const c=p.data?.challenges,names={xp:t('Gemeinsam Hubits sammeln','Earn Hubits together'),tasks:t('Aufgaben gemeinsam meistern','Complete tasks together'),team:t('Alle geplanten Mitglieder machen mit','Every scheduled member contributes')};
  const rows=[...(c?.missions||[]).filter(m=>m.shared&&m.status==='active'&&!m.hidden).map(m=>[m.title,m.current,m.target]),...(c?.goals||[]).filter(g=>names[g.id]&&g.target>0).map(g=>[names[g.id],g.current,g.target])];
- const card=sideCard(p,t('Gemeinsame Missionen','Shared missions'),[],t('Noch keine Missionen','No missions yet'));
+ const card=sideCard(p,t('Gemeinsame Missionen','Shared Missions'),[],t('Noch keine Missionen','No missions yet'));
  if(rows.length){card.lastElementChild.remove();const list=el(p,'div',null,'wall-goals');for(const [name,current,target] of rows.slice(0,6))list.append(goalRow(p,name,Math.min(current,target),target));card.append(list)}
  return card;
 }
@@ -93,7 +97,7 @@ export function dataWidget(p,t,id,people){
    return [slots[m.slot]||'',m.title,personStack(p,(m.diners||[]).filter(x=>!people||people.includes(x)),t('Isst mit','Eating'))];
   }),t('Noch nichts geplant','Nothing planned yet'),20);
  }else if(id==='shopping'){
-  const items=(d.shopping||[]).filter(x=>!x.done);card=sideCard(p,count(t('Einkaufsliste','Shopping list'),items.length),items.map(x=>[x.name,null,x.quantity?el(p,'span',x.quantity,'wall-end'):null]),t('Alles da','All stocked'),30);
+  const items=(d.shopping||[]).filter(x=>!x.done);card=sideCard(p,count(t('Einkaufsliste','Shopping List'),items.length),items.map(x=>[x.name,null,x.quantity?el(p,'span',x.quantity,'wall-end'):null]),t('Alles da','All stocked'),30);
  }else if(id==='progress')card=progressCard(p,t,people);
  else if(id==='missions')card=missionCard(p,t);
  else if(id==='overdue'){
@@ -101,7 +105,7 @@ export function dataWidget(p,t,id,people){
   card=sideCard(p,count(t('Überfällig','Overdue'),rows.length),rows.map(r=>[shortDay(p,r.date),r.name]),t('Nichts überfällig','Nothing overdue'));
  }else if(id==='unassigned'){
   const rows=[...(d.overdue||[]),...(d.rows||[])].filter((r,i,all)=>!r.done&&!r.skipped&&!r.person&&all.findIndex(x=>x.id===r.id)===i).sort(byDate);
-  card=sideCard(p,count(t('Freie Aufgaben','Unassigned tasks'),rows.length),rows.map(r=>[shortDay(p,r.date),r.name]),t('Alles verteilt','Everything is assigned'));
+  card=sideCard(p,count(t('Freie Aufgaben','Unassigned Tasks'),rows.length),rows.map(r=>[shortDay(p,r.date),r.name]),t('Alles verteilt','Everything is assigned'));
  }else if(id==='pantry'){
   const rows=(d.pantry||[]).filter(x=>x.quantity<x.minimum).sort((a,b)=>a.name.localeCompare(b.name)),units=typeof p.pantryUnits==='function'?p.pantryUnits():[];
   card=sideCard(p,count(t('Geht zur Neige','Running low'),rows.length),rows.map(x=>[x.name,null,el(p,'span',x.quantity+' '+(units.find(u=>u[0]===x.unit)?.[1]||x.unit||''),'wall-end')]),t('Alles da','All stocked'),30);

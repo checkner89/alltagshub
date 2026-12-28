@@ -1,9 +1,10 @@
-import {basketPlan} from './basket.js?v=0.91.0';
-import {monthFirst} from './units.js?v=0.91.0';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.91.0';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.91.0';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.91.0';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.91.0';
+import {householdType} from './household-words.js?v=0.92.0';
+import {basketPlan} from './basket.js?v=0.92.0';
+import {monthFirst} from './units.js?v=0.92.0';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -120,6 +121,19 @@ export function receiptQuality(text){
  if(!lines.length)return total==null?0:.1;
  return total==null?.4:lines.reduce((sum,x)=>sum+x.cents,adjustment)===total?1:.6;
 }
+/** Which prices were probably misread, when the items do not add up to the printed total. Each entry says the price that would fit, or 0. */
+export function receiptSuspects(lines,adjustment,total){
+ if(total==null||!lines.length)return [];
+ const rest=total-adjustment-lines.reduce((sum,x)=>sum+x.cents,0);if(!rest)return [];
+ // One digit read wrong, lost or read twice. Only a price that then makes the sum right is named.
+ const slip=(a,b)=>{const x=String(a),y=String(b);if(x.length===y.length)return [...x].filter((d,i)=>d!==y[i]).length===1;const [short,long]=x.length<y.length?[x,y]:[y,x];return long.length-short.length===1&&[...long].some((_,i)=>long.slice(0,i)+long.slice(i+1)===short)};
+ const exact=lines.map((x,i)=>({i,fits:x.cents+rest})).filter(x=>x.fits>0&&slip(lines[x.i].cents,x.fits));
+ if(exact.length===1)return exact; // Several could be the one: then nothing is claimed.
+ // Nothing on a receipt costs more than everything together, unless something was taken off.
+ return lines.map((x,i)=>({i,fits:0,over:x.cents>total-Math.min(0,adjustment)})).filter(x=>x.over).map(({i,fits})=>({i,fits}));
+}
+/** So far off that single corrections are not worth it: more than a fifth of the total, and at least two units. */
+export const receiptFarOff=(rest,total)=>Math.abs(rest)>Math.max(200,total*.2);
 export function schemaRecipe(r){
  const parts=s=>(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const result={'@context':'https://schema.org','@type':'Recipe',name:r.title,description:r.text,
@@ -259,7 +273,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const row=bar(parent),storage=select(row,t('Lagerung','Storage'),storages),location=field(row,t('Lagerort','Location'));
   return ()=>({storage:storage.value,location:location.value});
  }
- const listChoice=(parent,rows)=>picker(parent,t('Einkaufsliste','Shopping list'),rows,t('Standardliste','Default list'));
+ const listChoice=(parent,rows)=>picker(parent,t('Einkaufsliste','Shopping List'),rows,t('Standardliste','Default List'));
  async function refresh(){
   stopCamera();
   if(area==='finance'){
@@ -286,13 +300,13 @@ function openTools(panel,t,area,title,lang,initial=0){
   node(body,'h3',t('Geschätzte Summe','Estimated total')+' · '+money(first.total));
   node(body,'small',t('Offene Positionen ohne Preis','Unpriced open items')+' · '+first.unknown+' / '+first.items.length);
   basketPlan(panel,t,d.basket,body);
-  const comparison=group(t('Preise vergleichen','Compare prices'),0);
+  const comparison=group(t('Preise vergleichen','Compare Prices'),0);
   node(comparison,'small',t('Katalog je Profilliste und zuletzt bestätigte Bonpreise. Nur gleiche Artikel und kompatible Einheiten.','Catalogue by store list and latest confirmed receipt prices. Only matching items and compatible units.'));
   for(const entry of d.prices){
-   const x=section(comparison,(entry.store||t('Alle Profile','All stores'))+' · '+money(entry.total)+' · '+(entry.items.length-entry.unknown)+'/'+entry.items.length);
+   const x=section(comparison,(entry.store||t('Alle Profile','All Stores'))+' · '+money(entry.total)+' · '+(entry.items.length-entry.unknown)+'/'+entry.items.length);
    for(const item of entry.items)node(x,'p',[item.name,item.quantity,item.cents==null?'?':money(item.cents)].filter(Boolean).join(' · '));
   }
-  const receipt=group(t('Kassenbon übernehmen','Import receipt'),1);
+  const receipt=group(t('Kassenbon übernehmen','Import Receipt'),1);
   node(receipt,'small',t('Fotografiere den ganzen Bon von oben, am besten auf dunklem Untergrund. Er wird auf deinem Gerät gelesen, das Foto wird nicht gespeichert. Bestätigte Artikel sieht der ganze Haushalt.','Take a photo of the whole receipt from above, best on a dark surface. It is read on your device and the photo is not stored. The whole household sees confirmed items.'));
   const photo=field(receipt,t('Bon fotografieren oder auswählen','Take or choose receipt photo'),'file');photo.accept='image/jpeg,image/png';
   const raw=field(receipt,t('Bontext oder manuelle Eingabe','Receipt text or manual entry'),'textarea');
@@ -301,7 +315,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const ai=prefs.receipt_ai&&prefs.ai_enabled&&provider&&((panel.hass.states?.[provider]?.attributes?.supported_features||0)&3)===3?field(receipt,t('Foto einmalig an KI senden','Send photo once to AI')+' · '+provider,'checkbox'):null;
   // Separate pieces, so that every language can translate each of them.
   const outcome=({count,gap},none)=>[...(count?[count+' '+(count===1?t('Artikel erkannt. Bitte prüfen.','item found. Please check it.'):t('Artikel erkannt. Bitte prüfen.','items found. Please check them.'))]:[none]),
-    ...(count&&gap?[' ',t('Die Preise passen nicht ganz zum Bonbetrag. Abweichung:','The prices do not quite match the receipt total. Difference:'),' '+money(Math.abs(gap))]:[])];
+    ...(count&&gap?[' ',t('Differenz zum Bonbetrag:','Difference to the receipt total:'),' '+money(Math.abs(gap))]:[])];
   const scan=async()=>{
    const f=photo.files[0];if(!f)fail(t('Wähle zuerst ein Foto.','Choose a photo first.'));
    const page=dialog.ownerDocument,consent=!!ai?.checked;if(ai)ai.checked=false;
@@ -325,18 +339,22 @@ function openTools(panel,t,area,title,lang,initial=0){
     ...outcome(result,t('Keine Artikel erkannt. Fotografiere den Bon noch einmal, glatt, hell und möglichst groß im Bild.','No items found. Take the photo again with the receipt flat, well lit and filling the picture.'))];
   };
   const make=bar(receipt);
-  act(make,ai?t('Foto auswerten','Read photo'):t('Foto lesen','Read photo'),scan);
+  act(make,ai?t('Foto auswerten','Read Photo'):t('Foto lesen','Read Photo'),scan);
   // Without a choice to make, picking the photo is enough.
   if(!ai)photo.addEventListener('change',()=>{if(photo.files.length)void run(scan)});
-  act(make,t('Entwurf aus Text erstellen','Make draft from text'),()=>outcome(review(),t('Keine Artikel gefunden.','No items found.')));
+  act(make,t('Entwurf aus Text erstellen','Make Draft from Text'),()=>outcome(review(),t('Keine Artikel gefunden.','No items found.')));
   receipt.append(draft);
   function review(aiDraft){
    draft.replaceChildren();
+   // The shared kitty: who paid, for whom, and single items that only one person pays for.
+   const people=(panel.data.people||[]).map(x=>({id:x.id,name:x.name})),kitty=prefs.kitty_enabled===true&&people.length>1,wanted=new Map((panel.data.shopping||[]).filter(x=>x.for_person).map(x=>[normalized(x.name),x.for_person]));let pool=null;
    const parsed=aiDraft||parseReceipt(raw.value),choice=bar(draft),store=picker(choice,t('Supermarkt','Store'),d.stores,t('Ohne Profil','No profile'));
    const date=field(choice,t('Kaufdatum','Purchase date'),'date',d.today);
    const stamp=raw.value.match(/\b(\d{1,2})[./ ] ?(\d{1,2})[./] ?(20\d{2}|\d{2})\b/);
    if(parsed.date)date.value=parsed.date;
    else if(stamp){const [day,month]=monthFirst()&&stamp[0].includes('/')?[stamp[2],stamp[1]]:[stamp[1],stamp[2]];date.value=stamp[3].padStart(4,'20')+'-'+month.padStart(2,'0')+'-'+day.padStart(2,'0')}
+   // Without a date the purchase cannot be saved, so say it here and not only at the end.
+   const undated=node(date.closest('label'),'small',null,'caption'),dated=read=>{undated.textContent=date.value?t('Auf dem Bon nicht gefunden. Bitte prüfen, ob es heute war.','Not found on the receipt. Please check whether it was today.'):t('Bitte das Kaufdatum eintragen.','Please enter the purchase date.');undated.hidden=!!date.value&&read!==false};date.addEventListener('input',dated);date.addEventListener('change',dated);dated(!!(parsed.date||stamp)||!raw.value.trim());
    const market=field(choice,t('Marktname','Store name'),'text',parsed.store||raw.value.match(/\b(?:ALDI(?:\s*(?:S[ÜU]D|NORD))?|REWE|EDEKA|LIDL|PENNY|NETTO|KAUFLAND|ROSSMANN|DM)\b/i)?.[0]||'');
    store.value=d.stores.find(s=>normalized(parsed.store||raw.value.slice(0,200)).includes(normalized(s.name)))?.id||'';
    const items=node(draft,'div'),lines=[];items.className='hp-receipt-items';
@@ -351,6 +369,7 @@ function openTools(panel,t,area,title,lang,initial=0){
     line.className='hp-receipt-numbers';unit.value=item.unit||'piece';
     const article=field(fold,t('Artikelnummer (optional)','Article number (optional)'),'text',item.code||''),code=()=>article.value.replace(/\s/g,'');article.inputMode='numeric';article.maxLength=20;article.autocomplete='off';
     const product=picker(fold,t('Produkt','Product'),d.products||[],t('Keine Zuordnung','No match'));
+    const whose=kitty?picker(fold,t('Für wen?','For whom?'),people,t('Für alle','For everyone')):null;if(whose){whose.dataset.receiptOwner='';whose.closest('label').dataset.noI18n='';whose.value=item.owner||wanted.get(normalized(item.name))||''}
     const suggest=button(fold,'',()=>{chosen=true;product.value=suggest.dataset.product;suggest.hidden=true;show();product.focus()});
     // What someone chose stays, also when a field changes later.
     let chosen=false;product.addEventListener('change',()=>{chosen=true;suggest.hidden=true});
@@ -372,6 +391,7 @@ function openTools(panel,t,area,title,lang,initial=0){
      part((Number(qty.value)||0).toLocaleString(lang==='de'?'de-DE':'en-GB',{maximumFractionDigits:3})+' '+unitName(unit.value,t));
      if(code()){part(t('Nr.','No.'));more.append(' ');node(more,'span',code()).dataset.noI18n=''}
      if(linked&&normalized(linked)!==normalized(title))part(linked,true);
+     if(whose&&pool?.on()&&whose.value){part(t('nur für','just for'));more.append(' ');node(more,'span',whose.selectedOptions[0].textContent).dataset.noI18n=''}
      const amount=Number(cost.value);sum.textContent=amount?money(Math.round(amount*100)):t('Preis fehlt','Price missing');row.classList.toggle('hp-incomplete',!title||!amount);
     }
     name.onchange=article.onchange=match;row.addEventListener('input',show);row.addEventListener('change',show);match();fold.open=open;
@@ -380,39 +400,72 @@ function openTools(panel,t,area,title,lang,initial=0){
      const [box,text]=!name.value.trim()?[name,t('Bitte den Namen des Artikels eintragen.','Please enter the name of the item.')]:!(Number(qty.value)>0)?[qty,t('Bitte die Menge prüfen.','Please check the quantity.')]:!(Number(cost.value)>0)?[cost,t('Bitte den Preis prüfen.','Please check the price.')]:code()&&!/^\d{4,14}$/.test(code())?[article,t('Eine Artikelnummer hat 4 bis 14 Ziffern.','An article number has 4 to 14 digits.')]:[];
      if(box){fold.open=true;setTimeout(()=>box.isConnected&&box.focus())}return text;
     };
-    lines.push({row,match,problem,read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
+    const mark=node(label,'em',null,'hp-receipt-doubt');mark.hidden=true;
+    const doubt=x=>{label.append(mark);mark.hidden=!x;row.classList.toggle('hp-doubtful',!!x);if(x){mark.replaceChildren(node(mark,'span',x.fits?t('Bitte prüfen, vielleicht','Please check, maybe'):t('Preis bitte prüfen','Please check the price')));if(x.fits)mark.append(' '+money(x.fits))}};
+    lines.push({row,match,problem,show,whose,doubt,edit:()=>{fold.open=true;cost.focus();cost.select?.()},read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
     button(fold,t('Entfernen','Remove'),()=>{const next=row.nextElementSibling||row.previousElementSibling;row.remove();calculate();(next?.querySelector('summary')||extra).focus()});
     return name;
    }
    for(const x of parsed.lines.length?parsed.lines:[{}])add(x);
-   const extra=button(draft,t('Artikel ergänzen','Add item'),()=>add().focus());
-   const totals=bar(draft),adjust=number(totals,priced(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price(parsed.total==null?parsed.adjustment:parsed.total-parsed.lines.reduce((sum,x)=>sum+x.cents,0)),-100000,'.01'),
+   const extra=button(draft,t('Artikel ergänzen','Add Item'),()=>{const n=add();pool?.sync();n.focus()});
+   const totals=bar(draft),adjust=number(totals,priced(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price(parsed.adjustment||0),-100000,'.01'),
     total=number(totals,priced(t('Bonbetrag (€)','Receipt total (€)')),parsed.total?price(parsed.total):'',.01,'.01');
+   // What does not add up is never balanced on its own: either a price is wrong, or somebody takes over the rest on purpose.
+   const open=node(draft,'div',null,'hp-receipt-gap'),openText=node(open,'strong'),farText=node(open,'p',t('Viele Preise wurden wohl falsch gelesen. „Nur Gesamtbetrag“ stimmt auf jeden Fall.','Many prices were probably misread. "Total Only" is right in any case.')),choices=node(open,'div',null,'hp-receipt-choices');farText.hidden=true;
+   // The item that most likely has a wrong price: the most expensive one when the items are too much, otherwise the cheapest.
+   const correct=button(choices,t('Preise korrigieren','Correct the Prices'),()=>{
+    const there=lines.filter(l=>l.row.isConnected),cost=l=>Number(l.read().cents)||0,too=missing()<0,row=there.reduce((a,b)=>!a||(too?cost(b)>cost(a):cost(b)<cost(a))?b:a,null);
+    if(row)row.edit();else extra.click();
+   });
+   const only=button(choices,t('Nur Gesamtbetrag','Total Only'),()=>{
+    const amount=total.value,l=(lines.forEach(x=>x.row.remove()),lines.length=0,adjust.value=price(0),add({name:t('Einkauf','Groceries'),quantity:1,unit:'piece',cents:cents(amount)}));alone();pool?.sync();calculate();l.closest('details')?.querySelector('summary')?.focus();
+   });
+   button(open,t('Rest als Korrektur übernehmen','Apply the Rest as Adjustment'),()=>{adjust.value=price(cents(adjust.value)+missing());calculate();adjust.focus()});
+   open.setAttribute('role','status');open.hidden=true;
+   const missing=()=>{try{return total.value===''?0:cents(total.value)-read().reduce((s,x)=>s+x.cents,cents(adjust.value))}catch{return 0}};
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
    function calculate(){
-    try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?' · '+t('Differenz übernommen','Difference applied'):'')}catch{summary.textContent=''}
+    try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?' · '+t('Korrektur enthalten','Adjustment included'):'')}catch{summary.textContent=''}
+    const rest=missing(),there=lines.filter(l=>l.row.isConnected),far=rest&&receiptFarOff(rest,cents(total.value));open.hidden=!rest;
+    let doubts=[];try{doubts=rest?receiptSuspects(read(),cents(adjust.value),cents(total.value)):[]}catch{}there.forEach((l,i)=>l.doubt(doubts.find(x=>x.i===i)));
+    // When much was misread, the total alone is the safe way and stands first.
+    only.classList.toggle('active',!!far);if(far)choices.prepend(only);else choices.append(only);farText.hidden=!far;
+    if(rest){openText.replaceChildren();[[t('Artikel','Items'),cents(total.value)-rest],[t('Bon','Receipt'),cents(total.value)],[t('Differenz','Difference'),Math.abs(rest)]].forEach(([name,sum],i)=>{if(i)openText.append(' · ');const part=node(openText,'span');node(part,'span',name);part.append(' '+money(sum))})}
    }
    draft.oninput=calculate;calculate();
    const stock=prefs.pantry_enabled===false?null:field(draft,t('Auch als Vorräte einbuchen','Also add to pantry'),'checkbox');
    const stockDetails=node(draft,'div');stockDetails.hidden=true;
    if(stock)stock.onchange=()=>{stockDetails.hidden=!stock.checked};
    const location=stock?destination(stockDetails):()=>({});
+   // One line called groceries is no item for the pantry.
+   function alone(){if(stock){stock.checked=false;stockDetails.hidden=true;stock.closest('label').hidden=true}}
+   if(kitty){
+    const on=field(draft,t('In die gemeinsame Kasse','Into the shared kitty'),'checkbox'),box=node(draft,'div',null,'hp-kitty'),payer=picker(box,t('Wer hat bezahlt?','Who paid?'),people),group=node(box,'fieldset'),info=node(box,'small',t('Tippe oben auf einen Artikel, wenn er nur für eine Person ist.','Tap an item above when it is only for one person.'));
+    on.checked=householdType(panel)==='flat';on.dataset.receiptKitty='';info.className='caption';payer.value=people.some(x=>x.id===panel.data.self_person)?panel.data.self_person:people[0].id;node(group,'legend',t('Den Rest teilen sich','The rest is shared by'));
+    const who=people.map(x=>{const c=field(group,x.name,'checkbox');c.checked=true;c.closest('label').dataset.noI18n='';return [x.id,c]});payer.closest('label').querySelectorAll('option').forEach(o=>o.dataset.noI18n='');
+    const sync=()=>{box.hidden=!on.checked;for(const l of lines){if(l.whose)l.whose.closest('label').hidden=!on.checked;l.show()}};on.addEventListener('change',sync);
+    pool={on:()=>on.checked,sync,read:()=>on.checked?{payer:payer.value,people:who.filter(x=>x[1].checked).map(x=>x[0]),lines:lines.filter(l=>l.row.isConnected).map(l=>l.whose?.value||''),title:t('Einkauf','Groceries')}:null};sync();
+   }
    let account;const booking=node(draft,'div');
-   if(prefs.finance_enabled)act(draft,t('Optional ins Haushaltsbuch übertragen','Optionally post to ledger'),async()=>{
+   if(prefs.finance_enabled)act(draft,t('Optional ins Haushaltsbuch übertragen','Optionally Post to Ledger'),async()=>{
     if(account){account.focus();return}
     const choices=await catalog();check();
     if(!choices.length)fail(t('Lege zuerst ein Haushaltsbuch an.','Create a finance book first.'));
-    account=picker(booking,t('Haushaltsbuch','Finance book'),choices,t('Keine Übertragung','No transfer'));
+    account=picker(booking,t('Haushaltsbuch','Finance Book'),choices,t('Keine Übertragung','No transfer'));
     account.focus();
    });
-   act(draft,t('Einkauf bestätigen','Confirm purchase'),async()=>{
+   act(draft,t('Einkauf bestätigen','Confirm Purchase'),async()=>{
     for(const line of lines)if(line.row.isConnected){const wrong=line.problem();if(wrong)fail(wrong)}
+    const at=(box,text)=>{setTimeout(()=>box.isConnected&&box.focus());fail(text)};
+    if(!date.value)at(date,t('Bitte das Kaufdatum eintragen.','Please enter the purchase date.'));
+    if(!(Number(total.value)>0))at(total,t('Bitte den Bonbetrag eintragen.','Please enter the receipt total.'));
     const rows=read(),adjustment=cents(adjust.value),amount=cents(total.value);
-    if(!rows.length||rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)fail(t('Bonbetrag und Positionen stimmen nicht überein.','Receipt and line totals differ.'));
-    const target=account?.value;
-    const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,note:market.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),confirmed:true});
+    if(!rows.length)fail(t('Bitte mindestens einen Artikel eintragen.','Please enter at least one item.'));
+    if(rows.reduce((s,x)=>s+x.cents,adjustment)!==amount)at(correct,t('Die Artikel passen noch nicht zum Bonbetrag. Korrigiere die Preise oder übernimm nur den Gesamtbetrag.','The items do not match the receipt total yet. Correct the prices or take the total only.'));
+    const target=account?.value,split=pool?.read();if(split&&!split.people.length&&split.lines.some(x=>!x))fail(t('Bitte wählen, wer sich den Rest teilt.','Please choose who shares the rest.'));
+    const result=await shared('checkout',{lines:rows,date:date.value,store:store.value,note:market.value,adjustment,cents:amount,stock:!!stock?.checked,...location(),...(split?{kitty:split}:{}),confirmed:true});
     changed=true;
-    let message=t('Einkauf gespeichert.','Purchase saved.');
+    let message=split?t('Einkauf gespeichert und in die Kasse eingetragen.','Purchase saved and added to the kitty.'):t('Einkauf gespeichert.','Purchase saved.');
     if(target){
      try{
       const latest=(await catalog()).find(x=>x.id===target);
@@ -423,11 +476,11 @@ function openTools(panel,t,area,title,lang,initial=0){
     await refresh();return message;
    },true);
    // A misread price must not disappear silently in the adjustment.
-   const gap=parsed.total==null||parsed.adjustment==null?0:parsed.total-parsed.adjustment-parsed.lines.reduce((sum,x)=>sum+x.cents,0);
+   const gap=parsed.total==null?0:parsed.total-(parsed.adjustment||0)-parsed.lines.reduce((sum,x)=>sum+x.cents,0);
    return {count:parsed.lines.length,gap};
   }
-  scanner(group(t('Mehrere Produkte scannen','Scan multiple products'),2));
-  const history=group(t('Letzte Einkäufe','Recent purchases'),3);
+  scanner(group(t('Mehrere Produkte scannen','Scan Multiple Products'),2));
+  const history=group(t('Letzte Einkäufe','Recent Purchases'),3);
   for(const x of [...d.spend].reverse()){
    const row=section(history,[localDate(x.date),x.note,money(x.cents)].filter(Boolean).join(' · '));
    for(const l of x.lines||[])node(row,'p',[l.name,l.quantity+' '+unitName(l.unit,t),money(l.cents)].join(' · '));
@@ -438,7 +491,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const code=field(box,t('Barcode aus dem Produktkatalog','Barcode from product catalogue'));
   code.inputMode='numeric';const actions=bar(box),video=node(box,'video');video.muted=true;video.playsInline=true;video.hidden=true;
   const message=node(box,'p'),cart=node(box,'div'),basket=new Map();
-  const create=button(box,t('Produkt mit diesem Barcode anlegen','Create product with this barcode'),async()=>{
+  const create=button(box,t('Produkt mit diesem Barcode anlegen','Create Product with This Barcode'),async()=>{
    if(!active()||!/^\d{8,14}$/.test(code.value.trim()))return;
    const barcode=code.value.trim();
    if(panel.kitchenProductDraft||panel.shoppingDraft?.name||panel.shoppingDraft?.id||basket.size){
@@ -468,7 +521,7 @@ function openTools(panel,t,area,title,lang,initial=0){
    }
   }
   code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add(code.value)}});
-  button(actions,t('Erfassen','Add scan'),()=>add(code.value));
+  button(actions,t('Erfassen','Add Scan'),()=>add(code.value));
   const photo=field(box,t('Barcode fotografieren','Photograph barcode'),'file');
   photo.accept='image/*';photo.setAttribute('capture','environment');
   photo.addEventListener('change',()=>run(async()=>{
@@ -484,7 +537,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   if(navigator.mediaDevices?.getUserMedia){
    let stream,timer,epoch=0;
    stopCamera=()=>{epoch++;clearTimeout(timer);stream?.getTracks().forEach(x=>x.stop());video.srcObject=null;video.hidden=true};
-   act(actions,t('Kamera starten','Start camera'),async()=>{
+   act(actions,t('Kamera starten','Start Camera'),async()=>{
     stopCamera();const id=epoch,detector=globalThis.BarcodeDetector?new BarcodeDetector():null;
     const current=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
     if(!active()||epoch!==id){current.getTracks().forEach(x=>x.stop());return}
@@ -502,14 +555,14 @@ function openTools(panel,t,area,title,lang,initial=0){
     }
     void tick();
    });
-   button(actions,t('Kamera aus','Stop camera'),()=>stopCamera());
+   button(actions,t('Kamera aus','Stop Camera'),()=>stopCamera());
    box.addEventListener('toggle',()=>{if(!box.open)stopCamera()});
   }else node(box,'small',t('Barcode per Tastatur oder USB-Scanner eingeben.','Enter barcode by keyboard or USB scanner.'));
   const items=()=>[...basket.values()].map(({id,count})=>({id,count}));
-  act(box,t('Auf die Einkaufsliste','Add to shopping list'),()=>save('scan',{items:items()}),true);
+  act(box,t('Auf die Einkaufsliste','Add to Shopping List'),()=>save('scan',{items:items()}),true);
   if(prefs.pantry_enabled!==false){
    const location=destination(box);
-   act(box,t('Als Vorrat einbuchen','Add to pantry'),()=>save('scan',{items:items(),stock:true,...location()}));
+   act(box,t('Als Vorrat einbuchen','Add to Pantry'),()=>save('scan',{items:items(),stock:true,...location()}));
   }
  }
  function pantry(){
@@ -519,7 +572,7 @@ function openTools(panel,t,area,title,lang,initial=0){
    if(!groups.has(id))groups.set(id,{id,name:[storageName(x.storage),x.location].filter(Boolean).join(' · '),rows:[]});
    groups.get(id).rows.push(x);
   }
-  const count=group(t('Inventur pro Lagerort','Count by location'),0);
+  const count=group(t('Inventur pro Lagerort','Count by Location'),0);
   if(!groups.size)node(count,'p',t('Noch keine Vorräte.','No stock yet.'));
   else{
    const location=picker(count,t('Lagerort','Location'),[...groups.values()]),form=node(count,'div');
@@ -531,14 +584,14 @@ function openTools(panel,t,area,title,lang,initial=0){
     for(const x of entries){
      fields[x.id]=number(form,[x.name,x.quantity+' '+unitName(x.unit,t),localDate(x.expiry)].filter(Boolean).join(' · '),'',0,'.001');
     }
-    act(form,t('Inventur abschließen','Complete count'),()=>{
+    act(form,t('Inventur abschließen','Complete Count'),()=>{
      const [storage,location]=JSON.parse(selectedId);
      return save('count',{storage,location,counts:Object.fromEntries(Object.entries(fields).map(([id,f])=>[id,f.value]))});
     },true);
    }
    location.onchange=draw;draw();
   }
-  const move=group(t('Bestand umbuchen','Transfer stock'),1),lots=d.rows.filter(x=>x.quantity>0);
+  const move=group(t('Bestand umbuchen','Transfer Stock'),1),lots=d.rows.filter(x=>x.quantity>0);
   if(lots.length){
    const source=picker(move,t('Charge','Lot'),lots.map(x=>({id:x.id,name:[x.name,x.location||storageName(x.storage),x.quantity+' '+unitName(x.unit,t),localDate(x.expiry)].filter(Boolean).join(' · ')})));
    const qty=number(move,t('Menge in der Einheit der Charge','Amount in lot units'),lots[0].quantity,.001,'.001');
@@ -560,11 +613,11 @@ function openTools(panel,t,area,title,lang,initial=0){
     }
     n+=30;next.hidden=n>=rows.length;
    }
-   const next=button(history,t('Mehr anzeigen','Show more'),more);next.className='hp-more';more();
+   const next=button(history,t('Mehr anzeigen','Show More'),more);next.className='hp-more';more();
   }
   waste.onchange=()=>{history.querySelector('.hp-more')?.remove();render()};render();
   for(const [month,units] of Object.entries(d.monthly||{}))for(const [unit,x] of Object.entries(units))if(x.discard)node(history,'small',month+' · '+kind.discard+' · '+x.discard+' '+unit);
-  const expired=group(t('MHD prüfen','Review best-before dates'),3);
+  const expired=group(t('MHD prüfen','Review Best-Before Dates'),3);
   node(expired,'p',t('Das MHD ist kein Sicherheitsurteil. Prüfe den Bestand selbst. Bei aktiviertem Nachkauf wird die Fehlmenge ohne diese Chargen ermittelt.','Best-before dates do not determine safety. Check stock yourself. Automatic restocking excludes these lots.'));
   for(const x of d.rows.filter(x=>x.expiry&&x.expiry<d.today&&x.quantity))node(expired,'p',[x.name,localDate(x.expiry),x.quantity+' '+unitName(x.unit,t),x.location].filter(Boolean).join(' · '));
  }
@@ -574,16 +627,16 @@ function openTools(panel,t,area,title,lang,initial=0){
   if(d.devices.some(x=>x.id===selectedId))choice.value=selectedId;
   choice.onchange=()=>{selectedId=choice.value;body.replaceChildren();maintenance()};
   const x=d.devices.find(x=>x.id===choice.value),id=x.id;selectedId=id;
-  node(body,'h3',t('Kauf und Wartung','Purchase and service')+' · '+money(x.total));
-  const costs=group(t('Kosten und Verlauf','Costs and history'),0);
+  node(body,'h3',t('Kauf und Wartung','Purchase and Service')+' · '+money(x.total));
+  const costs=group(t('Kosten und Verlauf','Costs and History'),0);
   const purchase=number(costs,priced(t('Kaufpreis (€)','Purchase price (€)')),price(x.purchase),0,'.01');
-  act(costs,t('Kaufpreis speichern','Save purchase price'),()=>save('purchase',{id,cents:cents(purchase.value)}));
+  act(costs,t('Kaufpreis speichern','Save Purchase Price'),()=>save('purchase',{id,cents:cents(purchase.value)}));
   for(const e of [...x.events].reverse()){
    const row=node(costs,'article');
    node(row,'strong',e.task);
    node(row,'p',[localDate(e.date),e.provider,e.part,e.shopping_id?t('Auf Einkaufsliste gesetzt','Added to shopping list'):money(e.cents)].filter(Boolean).join(' · '));
   }
-  const files=group(t('Garantie, Belege und Anleitungen','Warranty, receipts and manuals'),1);
+  const files=group(t('Garantie, Belege und Anleitungen','Warranty, Receipts and Manuals'),1);
   node(files,'small',t('Für Haushaltsmitglieder sichtbar. PDF, JPG oder PNG, bis 512 KiB.','Shared with household members. PDF, JPG or PNG up to 512 KiB.'));
   const file=field(files,t('Dokument','Document'),'file');
   act(files,t('Hochladen','Upload'),async()=>save('upload',{id,file:await binaryFile(file.files[0])}),true);
@@ -592,34 +645,34 @@ function openTools(panel,t,area,title,lang,initial=0){
    act(row,f.name,async()=>{const r=await shared('file',{id,file_id:f.id});check();download(dialog.ownerDocument,r.file)});
    act(row,t('Löschen','Delete'),()=>{if(confirm(t('Dokument löschen?','Delete document?')))return save('remove_file',{id,file_id:f.id})});
   }
-  const service=group(t('Wartung und Ersatzteile','Service and parts'),2);
+  const service=group(t('Wartung und Ersatzteile','Service and Parts'),2);
   if(!d.tasks.length){node(service,'p',t('Lege zuerst eine offene Wartung an.','Create an open maintenance task first.'));return}
   const task=picker(service,t('Offene Wartung','Open maintenance'),d.tasks,t('Bitte auswählen','Select a task')),
    part=picker(service,t('Ersatzteil','Spare part'),x.parts.map(v=>({id:v.name,name:v.name+' · '+v.quantity})),t('Kein Ersatzteil','No part'));
   if(x.parts.length&&prefs.shopping_enabled!==false){
    const line=bar(service),qty=number(line,t('Bestellmenge','Order quantity'),1,1),dest=listChoice(line,d.lists);
-   act(service,t('Ersatzteil auf Einkaufsliste','Shop for part'),()=>save('part',{id,maintenance:task.value,part:part.value,quantity:Number(qty.value),list_id:dest.value}));
+   act(service,t('Ersatzteil auf Einkaufsliste','Shop for Part'),()=>save('part',{id,maintenance:task.value,part:part.value,quantity:Number(qty.value),list_id:dest.value}));
   }
   const row=bar(service),date=field(row,t('Ausgeführt am','Service date'),'date',d.today),
    cost=number(row,priced(t('Kosten inkl. Teile (€)','Cost incl. parts (€)')),0,0,'.01'),provider=field(service,t('Dienstleister','Service provider'));
-  act(service,t('Wartung abschließen','Complete service'),()=>save('service',{id,maintenance:task.value,part:part.value,date:date.value,provider:provider.value,cents:cents(cost.value)}),true);
+  act(service,t('Wartung abschließen','Complete Service'),()=>save('service',{id,maintenance:task.value,part:part.value,date:date.value,provider:provider.value,cents:cents(cost.value)}),true);
  }
  function recipes(){
-  const output=group(t('Rezept drucken oder exportieren','Print or export recipe'),0);
+  const output=group(t('Rezept drucken oder exportieren','Print or Export Recipe'),0);
   if(d.recipes.length){
    const recipe=picker(output,t('Rezept','Recipe'),d.recipes);
    if(d.recipes.some(x=>x.id===panel.recipeSelected))recipe.value=panel.recipeSelected;
    const load=()=>shared('recipe',{id:recipe.value}).then(x=>x.recipe);
-   act(output,t('Druckansicht','Print view'),async()=>{
+   act(output,t('Druckansicht','Print View'),async()=>{
     const r=await load();check();
     printPage(r.title,[r.text,r.yield,r.totalTime,t('Zutaten','Ingredients'),r.ingredients,t('Zubereitung','Instructions'),r.instructions,r.notes,r.link]);
    });
    act(output,t('Schema.org als JSON-LD speichern','Save Schema.org JSON-LD'),async()=>{const r=await load();check();jsonFile(dialog.ownerDocument,r)});
   }else node(output,'p',t('Noch keine Rezepte.','No recipes yet.'));
-  const bulk=group(t('Mehrere Rezeptlinks einlesen','Import multiple recipe links'),1);
+  const bulk=group(t('Mehrere Rezeptlinks einlesen','Import Multiple Recipe Links'),1);
   node(bulk,'small',t('Bis zu zehn öffentliche HTTPS-Seiten. Beim Einlesen ruft Home Assistant jede Seite einzeln auf. Zwischen den Abrufen liegen zehn Sekunden.','Up to ten public HTTPS pages. Home Assistant contacts each site separately with ten seconds between requests.'));
   const urls=field(bulk,t('Eine Adresse pro Zeile','One URL per line'),'textarea'),list=node(bulk,'div');
-  act(bulk,t('Seiten abrufen und prüfen','Fetch and review pages'),async()=>{
+  act(bulk,t('Seiten abrufen und prüfen','Fetch and Review Pages'),async()=>{
    const links=[...new Set(urls.value.trim().split(/\s+/))];
    if(links.length>10||links.some(u=>!/^https:\/\//i.test(u)))throw Error('url');
    list.replaceChildren();const drafts=[];
@@ -635,43 +688,43 @@ function openTools(panel,t,area,title,lang,initial=0){
      drafts.push(()=>keep.checked?{...r,title:title.value,link:url,ingredients:ingredients.value,instructions:steps.value,images:[]}:null);
     }catch(e){if(['unauthorized','session_required'].includes(e?.code))throw e;node(list,'p',t('Nicht lesbar · ','Could not read · ')+url)}
    }
-   if(drafts.length)act(list,t('Auswahl speichern','Save selection'),()=>save('import',{drafts:drafts.map(fn=>fn()).filter(Boolean)}),true);
+   if(drafts.length)act(list,t('Auswahl speichern','Save Selection'),()=>save('import',{drafts:drafts.map(fn=>fn()).filter(Boolean)}),true);
   },true);
   bulk.append(list);
  }
  function meals(){
   const slots=[['breakfast',t('Frühstück','Breakfast')],['lunch',t('Mittag','Lunch')],['dinner',t('Abend','Dinner')],['snack','Snack']];
   const shift=n=>{const date=new Date(week+'T12:00Z');date.setUTCDate(date.getUTCDate()+n);return date.toISOString().slice(0,10)};
-  const nav=bar(body);
-  act(nav,t('Vorwoche','Previous week'),()=>{week=shift(-7);return refresh()});
+  const nav=bar(body);nav.classList.add('hp-week');
+  act(nav,t('Vorwoche','Previous Week'),()=>{week=shift(-7);return refresh()});
   node(nav,'strong',localDate(week)+' – '+localDate(shift(6)));
-  act(nav,t('Folgewoche','Next week'),()=>{week=shift(7);return refresh()});
-  const names=Object.fromEntries(slots),title=t('Wochenmenü','Weekly menu');
+  act(nav,t('Folgewoche','Next Week'),()=>{week=shift(7);return refresh()});
+  const names=Object.fromEntries(slots),title=t('Wochenmenü','Weekly Menu');
   const printable=d.rows.map(r=>[localDate(r.date),names[r.slot],r.title,r.servings+' '+t('Portionen','servings'),r.note].filter(Boolean).join(' · '));
-  button(body,t('Wochenplan drucken','Print weekly menu'),()=>printPage(title+' · '+localDate(week),printable));
-  const plan=group(t('Wochenvorlagen','Weekly templates'),0);
+  button(body,t('Wochenplan drucken','Print Weekly Menu'),()=>printPage(title+' · '+localDate(week),printable));
+  const plan=group(t('Wochenvorlagen','Weekly Templates'),0);
   for(const s of printable)node(plan,'p',s);
   if(d.rows.length){
    const title=field(plan,t('Vorlagenname','Template name'));
-   act(plan,t('Woche speichern','Save week'),()=>save('template_save',{name:title.value}));
+   act(plan,t('Woche speichern','Save Week'),()=>save('template_save',{name:title.value}));
   }
   if(d.templates.length){
    const choice=picker(plan,t('Vorlage','Template'),d.templates);
-   act(plan,t('In diese Woche übernehmen','Apply to this week'),()=>save('template_apply',{id:choice.value}));
+   act(plan,t('In diese Woche übernehmen','Apply to This Week'),()=>save('template_apply',{id:choice.value}));
   }else node(plan,'small',t('Eine geplante Woche als Vorlage speichern.','Save a planned week as a template.'));
-  const vote=group(t('Familienabstimmung','Family vote'),1);
+  const vote=group(t('Familienabstimmung','Family Vote'),1);
   node(vote,'small',t('Eine Stimme pro Konto und Woche. Die Wochenplanung berücksichtigt eure Favoriten.','One vote per account per week. Suggestions consider your favourites.'));
   const ordered=[...d.recipes].sort((a,b)=>b.votes-a.votes||a.title.localeCompare(b.title));
   if(ordered.length){
    const choices=picker(vote,t('Gericht und Stimmen','Dish and votes'),ordered.map(r=>({id:r.id,name:r.title+' · '+r.votes+(r.mine?' ✓':'')})));
-   act(vote,t('Stimme abgeben oder zurückziehen','Vote or withdraw'),()=>save('vote',{id:choices.value}),true);
+   act(vote,t('Stimme abgeben oder zurückziehen','Vote or Withdraw'),()=>save('vote',{id:choices.value}),true);
    schedule(vote,()=>({id:choices.value}));
   }
   function schedule(parent,args,remaining){
    const row=bar(parent),date=field(row,t('Tag','Day'),'date',week>d.today?week:d.today),slot=select(row,t('Mahlzeit','Meal'),slots);
    date.min=week;date.max=shift(6);slot.value='dinner';
    const qty=number(row,t('Portionen','Servings'),remaining||2,.5,'.5');
-   act(parent,t('In freien Platz einplanen','Schedule in an empty slot'),()=>save(remaining?'leftover':'schedule',{...args(),date:date.value,slot:slot.value,servings:Number(qty.value)}));
+   act(parent,t('In freien Platz einplanen','Schedule in an Empty Slot'),()=>save(remaining?'leftover':'schedule',{...args(),date:date.value,slot:slot.value,servings:Number(qty.value)}));
   }
   if(prefs.shopping_enabled!==false&&prefs.pantry_enabled!==false&&prefs.recipes_enabled!==false){
    const suggest=group(t('Was passt heute?','What fits today?'),3);
@@ -682,7 +735,7 @@ function openTools(panel,t,area,title,lang,initial=0){
      budget=number(limits,priced(t('Zukauf bis (€)','Spend up to (€)')),10,0,'.01');
    const options=node(suggest,'div');
    suggest.oninput=()=>options.replaceChildren();
-   act(suggest,t('Gerichte finden','Find dishes'),async()=>{
+   act(suggest,t('Gerichte finden','Find Dishes'),async()=>{
     const args={date:date.value,slot:slot.value,servings:Number(servings.value),minutes:Number(minutes.value),budget:cents(budget.value)};
     const reply=await shared('shortlist',args);check();options.replaceChildren();
     if(reply.revision!==d.revision)throw Error('refresh');
@@ -695,7 +748,7 @@ function openTools(panel,t,area,title,lang,initial=0){
    },true);
    suggest.append(options);
   }
-  const reuse=group(t('Packungen und Reste','Packs and leftovers'),2);
+  const reuse=group(t('Packungen und Reste','Packs and Leftovers'),2);
   node(reuse,'small',t('Aufteilung nach Portionsgrößen und aktuellem Vorrat. MHD am Kochtag selbst prüfen. Freie Restportionen vor dem Einkauf verplanen.','Split by portions and current stock. Check dates on cooking day. Schedule leftover portions before shopping.'));
   for(const r of d.leftovers){
    const box=node(reuse,'article');node(box,'strong',r.title+' · '+localDate(r.date)+' · '+r.remaining+' '+t('übrig','left'));
@@ -710,40 +763,40 @@ function openTools(panel,t,area,title,lang,initial=0){
  }
  function finance(){
   if(!books.length){node(body,'p',t('Lege zuerst ein Haushaltsbuch an.','Create a finance book first.'));return}
-  const top=bar(body),account=picker(top,t('Haushaltsbuch','Finance book'),books);
+  const top=bar(body),account=picker(top,t('Haushaltsbuch','Finance Book'),books);
   account.value=book;account.onchange=()=>run(()=>{book=account.value;return refresh()});
   const period=number(top,t('Jahr','Year'),year,1901);
   act(top,t('Anzeigen','Show'),()=>{year=Number(period.value);return refresh()});
-  const yearBox=group(t('Jahresvergleich','Year comparison'),0),balance=x=>x.booked_income-x.booked_expense;
+  const yearBox=group(t('Jahresvergleich','Year Comparison'),0),balance=x=>x.booked_income-x.booked_expense;
   for(const x of [d.annual,d.prior]){
    const row=node(yearBox,'article');
    node(row,'strong',x.year+' · '+t('Saldo','Balance')+' '+money(balance(x)));
    node(row,'p',t('Einnahmen','Income')+' '+money(x.booked_income)+' · '+t('Ausgaben','Expenses')+' '+money(x.booked_expense));
    node(row,'small',t('Geplanter Saldo zusätzlich','Additional planned balance')+' '+money(x.planned_income-x.planned_expense));
   }
-  node(yearBox,'h3',t('Monatssaldo und Vorjahr','Monthly balance and prior year'));
+  node(yearBox,'h3',t('Monatssaldo und Vorjahr','Monthly Balance and Prior Year'));
   for(const m of d.annual.months)node(yearBox,'p',[m.month.slice(-2)+'/'+year,money(balance(m)),money(m.prior_balance)].join(' · '));
-  node(yearBox,'h3',t('Ausgaben nach Kategorie und Vorjahr','Expenses by category and prior year'));
+  node(yearBox,'h3',t('Ausgaben nach Kategorie und Vorjahr','Expenses by Category and Prior Year'));
   for(const [key,[a,b]] of Object.entries(d.groups).sort((a,b)=>b[1][0]-a[1][0]))node(yearBox,'p',[key,money(a),money(b)].join(' · '));
-  const plan=group(t('Projektbudgets','Project budgets'),1);
+  const plan=group(t('Projektbudgets','Project Budgets'),1);
   node(plan,'small',t('Für alle Mitglieder dieses Buchs, über alle Jahre. Für die Zuordnung wähle das Buchungsjahr.','Shared with book members across all years. Choose the transaction year to assign expenses.'));
   function edit(parent,x={}){
    const row=bar(parent),name=field(row,t('Projekt','Project'),'text',x.name||''),budget=number(row,priced(t('Budget (€)','Budget (€)')),x.budget?price(x.budget):'',.01,'.01');
-   act(parent,t('Budget speichern','Save budget'),()=>save('project',{id:x.id||'',name:name.value,budget:cents(budget.value)}));
+   act(parent,t('Budget speichern','Save Budget'),()=>save('project',{id:x.id||'',name:name.value,budget:cents(budget.value)}));
   }
   for(const x of d.projects){
    const box=node(plan,'article');node(box,'strong',x.name+' · '+t('Frei','Remaining')+' '+money(x.budget-x.booked-x.planned));
    node(box,'p',t('Budget','Budget')+' '+money(x.budget)+' · '+t('Gebucht','Booked')+' '+money(x.booked)+' · '+t('Geplant','Planned')+' '+money(x.planned));
    edit(section(box,t('Bearbeiten','Edit')),x);
   }
-  edit(section(plan,t('Neues Projekt','New project'),!d.projects.length));
+  edit(section(plan,t('Neues Projekt','New Project'),!d.projects.length));
   if(d.expenses.length&&d.projects.length){
    const project=picker(plan,t('Zuordnung','Assignment'),d.projects,t('Kein Projekt','No project'));
    const which=picker(plan,t('Ausgabe','Expense'),d.expenses.map(x=>({id:x.id,name:[localDate(x.date),x.note||x.category,money(x.amount),d.projects.find(y=>y.id===x.project)?.name].filter(Boolean).join(' · ')})));
    which.onchange=()=>project.value=d.expenses.find(x=>x.id===which.value)?.project||'';which.onchange();
-   act(plan,t('Zuordnung speichern','Save assignment'),()=>save('assign',{entry:which.value,project:project.value}));
+   act(plan,t('Zuordnung speichern','Save Assignment'),()=>save('assign',{entry:which.value,project:project.value}));
   }
-  const receipts=group(t('Einkäufe abgleichen','Match purchases'),2);
+  const receipts=group(t('Einkäufe abgleichen','Match Purchases'),2);
   node(receipts,'small',t('Gleicher Betrag und höchstens drei Tage Abstand. Prüfe den Buchungstext vor der Bestätigung.','Same amount within three days. Check the transaction description before confirming.'));
   for(const x of d.receipts){
    const row=node(receipts,'article');
@@ -751,9 +804,9 @@ function openTools(panel,t,area,title,lang,initial=0){
    if(x.matches.length){
     const target=picker(row,t('Banktreffer','Bank matches'),x.matches.map(m=>({id:m.id,name:localDate(m.date)+' · '+m.note})),x.matches.length>1?t('Treffer auswählen','Choose match'):null);
     if(x.created)node(row,'small',t('Die zusätzliche Einkaufsbuchung wird bei Bestätigung durch die Bankbuchung ersetzt.','Confirming replaces the separate shopping entry with the bank transaction.'));
-    act(row,t('Zuordnung bestätigen','Confirm match'),()=>save('match',{entry:target.value,spend_id:x.id,confirmed:true}),true);
-   }else if(!x.linked)act(row,t('Als Ausgabe buchen','Post as expense'),()=>save('post',{spend_id:x.id,confirmed:true,category:t('Einkauf','Shopping')}));
-   if(x.linked)act(row,t('Verknüpfung lösen, Buchung behalten','Unlink and keep entry'),()=>save('unlink',{spend_id:x.id}));
+    act(row,t('Zuordnung bestätigen','Confirm Match'),()=>save('match',{entry:target.value,spend_id:x.id,confirmed:true}),true);
+   }else if(!x.linked)act(row,t('Als Ausgabe buchen','Post as Expense'),()=>save('post',{spend_id:x.id,confirmed:true,category:t('Einkauf','Shopping')}));
+   if(x.linked)act(row,t('Verknüpfung lösen, Buchung behalten','Unlink and Keep Entry'),()=>save('unlink',{spend_id:x.id}));
   }
  }
  void run(refresh);
@@ -766,9 +819,9 @@ const installed=new WeakSet();
 export function installHouseholdTools(Panel,lang){
  if(installed.has(Panel))return;installed.add(Panel);
  const render=Panel.prototype.render,t=(de,en)=>lang==='de'?de:en;
- const names={shopping:t('Bon, Scanner und Preise','Receipts, scanner and prices'),pantry:t('Inventur und Bewegungen','Counts and movements'),
-  meals:t('Wochenmenü und Abstimmung','Weekly menu and vote'),recipes:t('Mehrfachimport und Ausgabe','Batch import and export'),
-  maintenance:t('Gerätekosten und Dokumente','Appliance costs and files'),finance:t('Jahresvergleich, Projekte und Belege','Year comparison, projects and receipts')};
+ const names={shopping:t('Bon, Scanner und Preise','Receipts, Scanner and Prices'),pantry:t('Inventur und Bewegungen','Counts and Movements'),
+  meals:t('Wochenmenü und Abstimmung','Weekly Menu and Vote'),recipes:t('Mehrfachimport und Ausgabe','Batch Import and Export'),
+  maintenance:t('Gerätekosten und Dokumente','Appliance Costs and Files'),finance:t('Jahresvergleich, Projekte und Belege','Year Comparison, Projects and Receipts')};
  Panel.prototype.render=function(...args){
   const result=render.apply(this,args),area=this.tab==='inventory'?'maintenance':this.tab;
   if(!Object.hasOwn(names,area)||this.activeDialog||!this.data?.access||this.data.access.restricted||this.accessGate||this.accessAdmin||this.accessPersonal||this.demoActive||this.platformPanel||this.wizard||this.privateDraft||this.recipeEditing||this.recipeCooking||area==='recipes'&&this.recipeCurrent?.()||this.mealDraft||this.maintenanceDraft||this.inventoryDraft||this.data.preferences?.[area+'_enabled']===false||this.getAttribute('data-device-mode')==='kiosk')return result;
@@ -780,8 +833,8 @@ export function installHouseholdTools(Panel,lang){
   if(area==='shopping'){
    // Three equal tiles: the two scanners first, everything else behind the last one.
    entry.classList.add('shopping-tools');b.textContent='';b.setAttribute('aria-label',names.shopping);
-   tile(b,t('Preise & mehr','Prices & more'),'<path d="M4 12.5V5a1 1 0 0 1 1-1h7.5L20 11.500a1.500 1.500 0 0 1 0 2L13.500 20a1.500 1.500 0 0 1-2 0z"/><circle cx="8.500" cy="8.500" r="1.300"/>');
-   for(const [index,label,path] of [[1,t('Bon scannen','Scan receipt'),'<path d="M6 3.500v17l2-1.300 2 1.300 2-1.300 2 1.300 2-1.300 2 1.300v-17l-2 1.300-2-1.300-2 1.300-2-1.300-2 1.300z"/><path d="M9 9h6M9 13h6"/>'],[2,t('Barcode scannen','Scan barcode'),'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M16.500 8v8"/>']]){
+   tile(b,t('Preise & mehr','Prices & More'),'<path d="M4 12.5V5a1 1 0 0 1 1-1h7.5L20 11.500a1.500 1.500 0 0 1 0 2L13.500 20a1.500 1.500 0 0 1-2 0z"/><circle cx="8.500" cy="8.500" r="1.300"/>');
+   for(const [index,label,path] of [[1,t('Bon scannen','Scan Receipt'),'<path d="M6 3.500v17l2-1.300 2 1.300 2-1.300 2 1.300 2-1.300 2 1.300v-17l-2 1.300-2-1.300-2 1.300-2-1.300-2 1.300z"/><path d="M9 9h6M9 13h6"/>'],[2,t('Barcode scannen','Scan Barcode'),'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M16.500 8v8"/>']]){
     const shortcut=button(entry,'',e=>{e.stopPropagation();openTools(this,t,area,names[area],lang,index)});
     tile(shortcut,label,path);shortcut.dataset.scanSection=String(index);b.before(shortcut);
    }

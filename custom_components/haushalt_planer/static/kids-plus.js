@@ -2,8 +2,8 @@
 // guided routine mode that shows one step at a time. Both only reuse the
 // existing child actions (checklist_toggle, toggle); nothing new is stored on
 // the server. The picture setting is kept per device and account.
-import {childTaskIcon} from './experience-ui.js?v=0.91.0';
-import {readKids,writeKids} from './kids-themes.js?v=0.91.0';
+import {childTaskIcon} from './experience-ui.js?v=0.92.0';
+import {readKids,writeKids} from './kids-themes.js?v=0.92.0';
 const installed=new WeakSet();
 const routines=new WeakMap();
 
@@ -31,7 +31,7 @@ function routineOverlay(p,t,main,young){
  const steps=Array.isArray(task.checklist)?task.checklist:[],checked=task.checklist_done||[],next=steps.find(x=>!checked.includes(x));
  const shade=el(p,'div',null,'kid-routine');shade.setAttribute('role','dialog');shade.setAttribute('aria-modal','true');shade.setAttribute('aria-label',t('Routine: ','Routine: ')+task.name);
  const card=el(p,'div',null,'kid-routine-card');shade.append(card);
- const close=el(p,'button','✕','kid-routine-close');close.type='button';close.setAttribute('aria-label',t('Routine schließen','Close routine'));
+ const close=el(p,'button','✕','kid-routine-close');close.type='button';close.setAttribute('aria-label',t('Routine schließen','Close Routine'));
  close.addEventListener('click',e=>{e.stopPropagation();routines.delete(p);shade.remove();p.render()});
  card.append(close,el(p,'small',task.name,'kid-routine-name'));
  const dots=el(p,'div',null,'kid-routine-dots');dots.setAttribute('aria-hidden','true');
@@ -43,12 +43,12 @@ function routineOverlay(p,t,main,young){
   const picture=el(p,'button',childTaskIcon(next),'kid-routine-picture');picture.type='button';picture.setAttribute('aria-label',t('Vorlesen: ','Read aloud: ')+next);
   picture.addEventListener('click',e=>{e.stopPropagation();speak(p,next)});
   card.append(el(p,'small',t('Schritt ','Step ')+(checked.length+1)+' / '+steps.length,'kid-routine-count'),picture,el(p,'h2',next,'kid-routine-step'),dots);
-  const step=el(p,'button',young?t('Geschafft!','Done!'):t('Schritt erledigt','Step complete'),'active kid-routine-main');step.type='button';step.dataset.action='access-routine-next';step.dataset.id=task.id;
+  const step=el(p,'button',young?t('Geschafft!','Done!'):t('Schritt erledigt','Step Complete'),'active kid-routine-main');step.type='button';step.dataset.action='access-routine-next';step.dataset.id=task.id;
   card.append(step);
   if(checked.length){const undo=el(p,'button',t('Zurück','Back'),'kid-routine-undo');undo.type='button';undo.dataset.action='access-routine-undo';undo.dataset.id=task.id;card.append(undo)}
  }else{
   card.append(el(p,'div','⭐','kid-routine-picture'),el(p,'h2',t('Alle Schritte geschafft!','All steps done!'),'kid-routine-step'),dots);
-  const finish=el(p,'button',young?t('Fertig melden','Report done'):t('Aufgabe erledigen','Complete task'),'active kid-routine-main');finish.type='button';finish.dataset.action='access-task-toggle';finish.dataset.id=task.id;card.append(finish);
+  const finish=el(p,'button',young?t('Fertig melden','Report Done'):t('Aufgabe erledigen','Complete Task'),'active kid-routine-main');finish.type='button';finish.dataset.action='access-task-toggle';finish.dataset.id=task.id;card.append(finish);
  }
  (main.isConnected?main:p.shadowRoot).append(shade);
  if(state.focus!==next){state.focus=next;shade.querySelector('.kid-routine-main')?.focus({preventScroll:true})}

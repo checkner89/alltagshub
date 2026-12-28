@@ -7,7 +7,7 @@ const link=(answer=async m=>({from:m.type}))=>{const sent=[];return {sent,connec
 const never=()=>assert.fail('the early answer should be used');
 
 test('the first answers are asked for once and used once',async()=>{
- const conn=link();askEarly(conn);askEarly(conn);
+ const conn=link();askEarly(conn,true);askEarly(conn,true);
  assert.deepEqual(conn.sent,[GET,LAYOUT]);assert.ok(earlyAsked(conn));
  await earlyAnswers(conn,1000);
  assert.deepEqual(await sendFirst(conn,{...GET},never),{from:GET.type});
@@ -24,6 +24,13 @@ test('another connection, a break, an unlocked session or a failure use the norm
  conn=link(async()=>{throw Error('no')});askEarly(conn);await earlyAnswers(conn,1000);assert.equal((await sendFirst(conn,{...GET},normal))[0],'normal');
  const real=Date.now;try{conn=link();askEarly(conn);Date.now=()=>real()+20001;assert.equal((await sendFirst(conn,{...GET},normal))[0],'normal')}finally{Date.now=real}
  askEarly(null);askEarly({});
+});
+
+test('who is no administrator is not asked for an own start page before the first answer says who they are',async()=>{
+ const memory=new Map(),old=Object.getOwnPropertyDescriptor(globalThis,'localStorage');Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}});
+ try{let conn=link();askEarly(conn);assert.deepEqual(conn.sent,[GET],'a child must not run into a refusal');await earlyAnswers(conn,1000);
+  memory.set('alltagshub:own-layout:v1','1');conn=link();askEarly(conn);assert.deepEqual(conn.sent,[GET,LAYOUT],'this device knows an own start page');
+  memory.set('alltagshub:no-layout:v1','1');conn=link();askEarly(conn,true);assert.deepEqual(conn.sent,[GET])}finally{old?Object.defineProperty(globalThis,'localStorage',old):delete globalThis.localStorage}
 });
 
 test('a slow answer does not hold up the page',async()=>{

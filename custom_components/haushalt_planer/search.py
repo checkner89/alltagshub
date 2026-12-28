@@ -5,7 +5,7 @@ from functools import lru_cache
 from .planner import preferences,monday
 from .rooms import task_room_ids
 
-KINDS=('tasks','projects','shopping','pantry','recipes','meals','maintenance','inventory')
+KINDS=('tasks','projects','shopping','pantry','recipes','meals','maintenance','inventory','board')
 LIMIT=12
 
 def norm(value):
@@ -63,4 +63,6 @@ def search_household(data,query,today,kind='all'):
     group('meals',(m for m in data.get('meals',[]) if low<=m['date']<=high),lambda t:(t['id'],t['title'],t['date'],t.get('note',''),t['date']))
     group('maintenance',data.get('maintenance',[]),lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),''),t.get('note',''),t.get('due','')))
     group('inventory',data.get('inventory',[]),lambda t:(t['id'],t['name'],rooms.get(t.get('room_id'),''),' '.join(str(t.get(k) or '') for k in ('brand','model','serial','note')),''))
+    # Never the password of a network, not even as a hit.
+    group('board',(data.get('board') or {}).get('notes',[]),lambda t:(t['id'],t['title'],t['text'][:180],' '.join((t['phone'],t['mail'],t['ssid'])),''))
     return {'groups':groups}

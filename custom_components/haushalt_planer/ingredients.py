@@ -98,6 +98,7 @@ def ingredient_report(data,start,day=None):
                 if source not in row['recipe_sources']: row['recipe_sources'].append(source)
     stock_units={}
     for stock in data.get('pantry',[]):
+        if stock.get('owner'): continue
         unit=stock['unit']
         stock_units.setdefault(ingredient_key(resolve(stock['name'])),set()).add(UNITS.get(unit,(unit,1))[0])
         if unit not in UNITS: continue
@@ -105,7 +106,7 @@ def ingredient_report(data,start,day=None):
         if key in totals:
             row=totals[key]; row['stock']+=Decimal(str(stock['quantity']))*factor; row['category']=stock['category']
     unresolved_count=len(manual)
-    shopping=data.get('shopping',[])
+    shopping=[x for x in data.get('shopping',[]) if not x.get('for_person')]
     open_names={ingredient_key(resolve(x['name'])) for x in shopping if not x['done']}
     def number(v): return float(v.quantize(Decimal('.001'),rounding=ROUND_CEILING))
     result=[]

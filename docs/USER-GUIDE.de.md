@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.91.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -42,6 +42,21 @@ Ziehe einen offenen Artikel am Griff **⠿** in einen anderen sichtbaren Markt. 
 
 ![Supermärkte](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-markets.png)
 
+### Eigene Bilder für eure Supermärkte
+
+Alltagshub zeigt für jeden Laden ein Schild mit dem Namen. Lieber ein eigenes Bild? Ein Admin öffnet auf der Einkaufsliste die drei Punkte neben dem Laden und tippt auf **Eigenes Bild**. Alle Läden zusammen stehen unter **Einstellungen → Allgemein → Haushalt → Einkauf → Eigene Bilder**. Das klappt für bekannte Märkte genauso wie für euren Bäcker oder Hofladen. Eigene Läden legst du vorher mit **+ Supermarkt** an.
+
+- Wähle ein Bild vom Gerät, etwa ein PNG oder JPEG. Leere Ränder schneidet Alltagshub weg.
+- Das Bild ist sofort gespeichert und erscheint überall, wo der Laden als Schild steht. Alle im Haushalt sehen es.
+- Benennst du einen eigenen Supermarkt um, zieht sein Bild mit. Mit **Bild entfernen** steht wieder der Name da.
+- Bis zu 60 Läden können ein Bild haben. Die Datensicherung enthält die Bilder.
+
+Das Bild bleibt in eurem Home Assistant. Alltagshub bringt keine Markenlogos mit und lädt auch keine aus dem Internet. Sie gehören den Unternehmen. Was du zu Hause einsetzt, entscheidest du selbst.
+
+![Eigenes Bild wählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-store-picture-dialog-mobile.png)
+
+![Einkaufsliste mit eigenen Bildern](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-store-pictures-mobile.png)
+
 - **Bon scannen** öffnet die lokale Texterkennung für Fotos. Prüfe Positionen und Summe vor dem Übernehmen.
 - **Barcode scannen** erkennt gespeicherte Produkte per Kamera, Foto oder Handscanner. Halte den EAN-Code waagerecht. Unbekannte Codes kannst du beim Anlegen eines Produkts übernehmen. Die Abfrage bei Open Food Facts ist freiwillig.
 
@@ -67,12 +82,21 @@ Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wäh
 
 - **Rückgängig** öffnet die gerade abgehakte Aufgabe wieder. Bei Wiederholung ab Erledigung kann der nächste Termin sofort erscheinen.
 - **Rückgängig für mehr:** Auch wenn du einen Artikel, einen Vorrat oder ein Essen löschst, änderst oder verbrauchst, eine Aufgabe auslässt, verschiebst oder umverteilst, steht unten für einige Sekunden **Rückgängig**. Deshalb fragt Alltagshub bei der Einkaufsliste, bei Vorräten und beim Essen nicht mehr vorher nach. Hat inzwischen jemand anderes denselben Eintrag geändert, bleibt dessen Änderung bestehen und du bekommst einen Hinweis.
+- **Morgen, geht auch heute:** Unter **Aufgaben** steht, was morgen bei dir dran ist. Hast du heute schon Zeit, hakst du es einfach ab. Dann ist es für morgen erledigt. Nimmst du den Haken zurück, steht die Aufgabe wieder bei morgen. Hast du heute nur noch wenig vor, bietet dir auch die Startseite bis zu zwei davon an.
+- **Heute bei den anderen:** Was heute bei anderen Personen liegt, steht eingeklappt darunter. Legst du eine Aufgabe an, sagt dir die Meldung danach, wer sie hat und an welchem Tag sie dran ist.
+- **Erledigt:** Erledigte Aufgaben sind in der Ansicht **Alle** eingeklappt. Ein Tipp zeigt die letzten 10, das Neueste oben. **Weitere anzeigen** holt jeweils 10 dazu.
+- **Checkliste:** Die Schritte einer Aufgabe stehen eingerückt direkt darunter. Ist alles abgehakt, gilt die Aufgabe als erledigt.
+- **Einmal pro Woche mit freiem Tag:** Das erste Mal ist an dem Tag, den du beim Anlegen wählst. Danach liegen mindestens fünf Tage dazwischen, damit dieselbe Aufgabe nicht am Sonntag und gleich am Dienstag wieder ansteht.
 - **Kurz Zeit?** Tippe unter **Aufgaben** auf 15, 30 oder 60 Minuten. Alltagshub zeigt, was da hineinpasst: zuerst Überfälliges und Wichtiges von dir, dann freie Aufgaben. Noch ein Tipp zeigt wieder alles.
 - **Warum ich?** Im Drei-Punkte-Menü einer Aufgabe steht, warum sie bei dieser Person gelandet ist, zum Beispiel feste Zuständigkeit, Abwechseln, Homeoffice oder die wenigste Zeit in dieser Woche, mit den Minuten dahinter.
 - **Dauert meistens anders:** Tragt ihr bei einer Aufgabe öfter die echte Zeit ein und weicht sie deutlich ab, schlägt Alltagshub Administratoren unter **Alle Aufgaben** die übliche Dauer vor. **Übernehmen** ändert sie, **So lassen** blendet den Vorschlag aus. Von selbst ändert sich nichts.
 - **Abhaken ohne Verbindung:** Ein Haken an einer Aufgabe ist sofort da, auch im Keller oder unterwegs. Alltagshub schickt ihn nach, sobald Home Assistant wieder erreichbar ist, mit der Zeit, zu der du getippt hast. Hat inzwischen jemand anderes die Aufgabe geändert, bleibt dessen Stand und du bekommst einen Hinweis. Aufgaben mit Freigabe oder Beweisfoto brauchen weiter eine Verbindung.
 - **Tauschen fragen:** Im Drei-Punkte-Menü einer Aufgabe fragst du eine andere Person, ob sie tauscht oder einfach übernimmt. Sie bekommt eine Nachricht und antwortet unter **Aufgaben**. Erst mit einer Zusage ändert sich der Plan. Fragen kannst du alle, die ein eigenes Konto haben.
 - **Volle Woche:** Wird diese oder die nächste Woche zu voll, steht das unter **Aufgaben**, mit dem vollsten Tag. Gemessen wird an deinem Wochenbudget. Ohne Budget vergleicht Alltagshub mit euren letzten Wochen, sobald drei davon bekannt sind. Sonntags steht der Hinweis für die nächste Woche auch in deiner Tagesnachricht. **Verstanden** blendet ihn aus.
+
+![Aufgaben für heute, darunter die Aufgabe von morgen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-tomorrow-mobile.png)
+
+![Die zuletzt erledigten Aufgaben](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-done-mobile.png)
 
 ![Eine Anfrage zum Tauschen mit den Antworten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-swap.png)
 
@@ -118,16 +142,21 @@ Unter **Allgemein → Termine & Erinnerungen → Urlaub & Abwesenheit** gilt **+
 
 ### Erste Schritte
 
-Nach dem Einrichtungsassistenten zeigt die Startseite die Karte **Deine ersten Schritte**. Sie passt zu den Bereichen, die ihr gewählt habt. Nutzt ihr zum Beispiel Einkauf und Essensplan, geht es um den ersten Artikel und die erste geplante Mahlzeit.
+Nach dem Einrichtungsassistenten zeigt die Startseite den nächsten Schritt, höchstens fünf nacheinander. Sie passen zu den Bereichen, die ihr gewählt habt. Nutzt ihr zum Beispiel Einkauf und Essensplan, geht es um den ersten Artikel und die erste geplante Mahlzeit.
 
-- Die Karte zeigt die nächsten drei Schritte. Ein Tipp öffnet die passende Seite.
-- Erledigte Schritte hakt Alltagshub selbst ab, sobald der Eintrag da ist oder du die Einstellung geöffnet hast.
-- **Alle Schritte ansehen** trennt **Empfohlen** von **Optional, wenn du möchtest**.
+- **Öffnen** bringt dich auf die passende Seite und hebt dort genau den Knopf oder das Feld hervor, um das es geht.
+- Was du schon bei der Einrichtung angegeben hast, etwa Auto oder Haustier, ist bereits abgehakt.
+- Erledigte Schritte hakt Alltagshub selbst ab, sobald der Eintrag da ist oder du die Einstellung geöffnet hast. **Kinderansicht freigeben** gilt erst, wenn ein Konto wirklich die Rolle Kind hat.
+- **Weitere Möglichkeiten** zeigt alles, was sonst noch zu euren Bereichen passt, nach Themen sortiert. Oben steht, was noch offen ist, Erledigtes sammelt sich unten. Nach dem letzten Schritt verschwindet die Karte.
 - **Ausblenden** entfernt die Karte. Du holst sie über das Drei-Punkte-Menü → Hilfe & Tutorials → **Erste Schritte anzeigen** zurück.
 
 Der Stand wird pro Konto in diesem Browser gespeichert.
 
 ![Erste Schritte auf der Startseite](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-first-steps.png)
+
+**Alle anderen im Haushalt** sehen beim ersten Öffnen auf ihrem Gerät eine kurze Begrüßung mit drei Zielen: ihre Aufgaben, die Einkaufsliste und der Kalender. **Verstanden** blendet sie aus.
+
+![Begrüßung für alle anderen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-hello.png)
 
 ### Diese Seite erklären
 
@@ -150,6 +179,10 @@ Unter **Einzelne Themen** gibt es weitere Rundgänge, etwa für Küche, Aufgaben
 ## Design & Farben
 
 **Gestaltung:** Jede Seite beginnt mit einem großen Titel direkt auf dem Hintergrund. Aktionen sind abgerundete Pillen, primäre Aktionen in der Akzentfarbe. Filter (z. B. im Kalender) stehen auf dem Handy nebeneinander. Die untere Navigationsleiste schwebt über dem Inhalt. Eingeschaltete Schalter unter Einstellungen → Allgemein sind an der farbigen Schiene erkennbar. Leere Bereiche erscheinen als gestrichelte Kachel mit Symbol. Farbwelten, Hell/Dunkel und 44-px-Bedienflächen bleiben unverändert.
+
+**Seitenaufbau:** Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder im Menü **… → Geräteeinstellungen** wählst du zwischen zwei Seitenaufbauten. **Flächen** legt Listen auf helle Flächen, das ist der Standard. **Ein Blatt** ist wie Papier, nur mit Linien. Beide gelten auf allen Seiten, in jeder Farbwelt und in Hell und Dunkel. Das gewählte Bild trägt einen Rahmen und einen Haken. Die Auswahl gilt nur für dieses Gerät, Kinderansicht und Wanddisplay behalten ihr eigenes Design.
+
+![Einkaufsliste im Seitenaufbau Ein Blatt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-page-style-sheet.png)
 
 **Aufgaben:** In „Aufgaben“ oben „+ Aufgabe“ wählen oder das globale Plus verwenden. Die neue Einzelmaske zeigt ausschließlich die ausgewählte Aufgabe. Beschreibung, Raum, Projekt und Priorität sind optional; die automatische Planung lässt sich bei Bedarf aufklappen. „Aufgabe speichern“ übernimmt die Änderung, „Abbrechen“ verwirft den Entwurf nach Bestätigung. Über „Alle Aufgaben“ erreichst du die Aufgabenbibliothek mit Suche, Filtern und 25 Einträgen je Seite. „Bearbeiten“ öffnet genau die gewählte Aufgabe. Die bestehenden Einrichtungs- und Planungseinstellungen bleiben für die Administration erhalten. Freigaben und Passwortschutz gelten weiterhin. Datumsangaben im sichtbaren Text werden als TT.MM.JJJJ angezeigt; native Datumseingaben folgen der Geräte-/Browsersprache, interne ISO-Werte bleiben unverändert.
 
@@ -181,6 +214,7 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 - [8. Erinnerungen und Benachrichtigungen](#8-erinnerungen-und-benachrichtigungen)
 - [9. Projekte, Motivation und Statistiken](#9-projekte-motivation-und-statistiken)
 - [10. Familie und Finanzen](#10-familie-und-finanzen)
+- [Zusammen wohnen: WG und Paar](#zusammen-wohnen-wg-und-paar)
 - [11. Design, Smartphone und Wandtablet](#11-design-smartphone-und-wandtablet)
 - [12. Benutzer und Sicherheit](#12-benutzer-und-sicherheit)
 - [13. Home Assistant, Lovelace und Automatisierungen](#13-home-assistant-lovelace-und-automatisierungen)
@@ -191,12 +225,22 @@ Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** oder
 1. Home Assistant ab 2026.11 öffnen. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `https://github.com/checkner89/alltagshub` als Integration hinzufügen.
 2. Alltagshub installieren und Home Assistant neu starten.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach Alltagshub suchen und bestätigen. Ein Passwort für die Einstellungen kannst du später unter Passwort & Sicherheit festlegen.
-4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent** mit vier kurzen Schritten. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
-   - **Wer wohnt bei euch?** Personen aus Home Assistant sind vorausgewählt und werden verknüpft; weitere Namen fügst du direkt hinzu.
-   - **Was wollt ihr nutzen?** Einkaufsliste, Essensplan & Rezepte, Vorräte, Hauswartung, Familie, Missionen & Belohnungen, Projekte, Finanzen, Medikamente, eigene To-do-Listen, Zyklustagebuch, Nachrichten und Verbundene Haushalte per Schalter. Aufgaben und Kalender sind immer dabei. Was über das Nötigste hinausgeht, startet ausgeschaltet, damit der Anfang übersichtlich bleibt; einschalten kannst du es jederzeit unter **Einstellungen → Module**.
-   - **Womit fangt ihr an?** Zwölf übliche Aufgaben mit sinnvollem Rhythmus und Dauer antippen, z. B. Küche aufräumen täglich oder Betten beziehen alle zwei Wochen. Alltagshub plant sie automatisch und verteilt sie auf alle Personen.
-   - **Kalender & Ferien:** Region für Schulferien und Feiertage wählen und bis zu 20 HA-Kalender für Kalender und Startseite auswählen. Unter **Wem gehört welcher Kalender?** ordnest du jeder Person ihren eigenen Kalender zu.
-   Erst **Fertig** speichert alles auf einmal. **Später** schließt den Assistenten ohne Änderungen, **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**.
+4. Den Seitenleisteneintrag öffnen. Beim ersten Öffnen startet der **Einrichtungsassistent**. Er stellt kurze Fragen, fast alles geht mit einem Fingertipp, und du siehst nur Fragen, die zu deinen Antworten passen. Findet er Daten aus einer anderen Haushalts-App, kannst du sie dort gleich mitnehmen, siehe [Daten übernehmen](#daten-übernehmen).
+   - **Wie wohnst du?** In einer Wohnung oder in einem Haus, und dann allein, zu zweit, mit Familie oder in einer WG. Daraus ergeben sich die Vorschläge, siehe [Allein, Paar, Familie oder WG](#allein-paar-familie-oder-wg).
+   - **Wer wohnt bei euch?** Personen aus Home Assistant sind schon da. Bei Kindern tippst du auf **Kind** und sagst, ob es schon mithilft. Wohnst du allein, bist nur du ausgewählt. Gibt es einen Namen zweimal, fragt der Assistent, wie ihr die Person nennen wollt.
+   - **Was gehört zu eurem Alltag?** Auto, Haustier, Schule oder Uni, Homeoffice, Haus und Technik, Reisen und mehr. Unter **Gesundheit** stehen Medikamente, Blutdruck und Blutzucker sowie Zyklus.
+   - **Wie viele Autos habt ihr?** Anzahl, Antrieb und ob ein Auto euch gehört, geleast oder finanziert ist. Den Vertrag trägst du später unter **Fahrzeuge → Eintragen** nach. Bei Haustieren fragt der Assistent nur nach Art und Namen.
+   - **Wobei soll Alltagshub helfen?** Einkauf, Essensplan, Vorräte, Finanzen und alles, was zu euch passt. Ein paar Vorschläge sind schon ausgewählt.
+   - **Kurz nachgefragt** kommt nur, wenn es passt: wer zur Schule geht oder studiert, wer wann zu Hause arbeitet, woran Alltagshub bei Haus und Technik erinnern soll und was ihr euch teilt. Tippe an, was du schon weißt.
+   - **Kalender & Ferien:** Region für Schulferien und Feiertage und die HA-Kalender, die du sehen möchtest. **Wem gehört welcher Kalender?** ordnet jeder Person ihren eigenen zu.
+   - **Das ist euer Alltagshub** zeigt, was eingeschaltet wird, wer welche ersten Aufgaben an welchem Tag bekommt und wann die gewählten Wartungen zum ersten Mal fällig sind. Jedes dieser Daten änderst du gleich dort. **Bereiche ändern** und **Aufgaben anpassen** öffnen die ganze Liste.
+
+   Erst **Fertig, loslegen** speichert. **Zur Zusammenfassung** bringt dich mit den Vorschlägen direkt zur Übersicht. **Einrichtung pausieren** schließt den Assistenten. Deine Antworten bleiben 60 Tage auf diesem Gerät gespeichert, nur für dein Konto. Auf der Startseite steht dann **Einrichtung pausiert**: **Weiter einrichten** bringt dich an dieselbe Stelle zurück, **Verwerfen** beginnt von vorn. Bricht beim Speichern die Verbindung ab, macht **Jetzt speichern** genau dort weiter, und nichts wird doppelt angelegt. **Erst die Demo ansehen** öffnet den Beispielhaushalt. Erneut starten: **Einstellungen → Einrichtung & Demo → Start-Guide öffnen**. Dann schaltet der Assistent nur Bereiche dazu und legt nichts doppelt an.
+
+   ![Einrichtung: Wie viele Autos habt ihr?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-cars.png)
+   ![Einrichtung: Kurz nachgefragt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-details.png)
+   ![Einrichtung: Übersicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-overview.png)
+
 5. Alles Weitere, etwa Räume, Zeiterfassung oder einzelne Aufgaben, änderst du später in den Einstellungen.
 
 Die Einrichtung erfordert HA-Administratorrechte. Alle Einstellungen liegen im Alltagshub-Panel. **Konfigurieren** bei der Integration in den HA-Einstellungen führt direkt dorthin. Bei einem Update vorab sichern, im Marketplace installieren, HA neu starten und die Ansicht neu laden. Die Demo lässt sich später unter **Einrichtung & Demo** erneut aufrufen. Sie zeigt einen Beispielhaushalt mit drei Personen (Alex, Sam und Kind Mia), 18 Aufgaben über die Woche, acht Einkaufsartikeln, neun Vorräten, fünf Rezepten, sechs geplanten Mahlzeiten, vier Wartungen und vier Belohnungen. Unter dem Demo-Banner steht auf jeder Seite ein kurzer Hinweis, was du dort ausprobieren kannst. Mit ↻ setzt du die Demo zurück.
@@ -270,15 +314,21 @@ Screenshots: [Startseite (Desktop)](https://raw.githubusercontent.com/checkner89
 
 **Aktionen auf jeder Seite:** Der Titel steht links, die wichtigste Aktion rechts, am Smartphone direkt darunter. Seltene Aktionen liegen überall hinter den drei Punkten **⋯**. In den Listen von Vorräten, Wartung und Projekten steht die häufigste Aktion als Knopf daneben, zum Beispiel **Verbrauchen** oder **Erledigt**.
 
-**Navigation:** Seitenleiste (Desktop) und **Mehr** (Smartphone) nutzen dieselben Gruppen und Namen:
+**Navigation:** Seitenleiste (Desktop) und **Mehr** (Smartphone) nutzen dieselben Gruppen und Namen. Auch die Liste der Module in den Einstellungen und der Einrichtungsassistent sind so geordnet:
 
 | Gruppe | Bereiche |
 |---|---|
-| Alltag | Heute, Aufgaben, Kalender, Suche, Benachrichtigungen |
+| Alltag | Heute, Aufgaben, To-dos, Kalender, Nachrichten, Suche, Benachrichtigungen |
 | Küche & Einkauf | Einkaufsliste, Essensplan, Rezepte, Vorräte |
-| Zuhause | Hauswartung, Projekte, Inventar, Finanzen (falls aktiv) |
-| Familie | Familie (falls aktiv), Haushaltsmitglieder, Erfolgswelt und Belohnungswelt (falls aktiv), Statistiken |
-| Verwaltung | Integrationen, Einstellungen |
+| Zuhause | Hauswartung, Projekte, Inventar, Fahrzeuge, Finanzen |
+| Familie (oder WG, Wir zwei) | Familie, Haushaltsmitglieder, Haustiere, Erfolgswelt, Belohnungswelt, Statistiken, Verbundene Haushalte |
+| Arbeit, Schule & Reisen | Homeoffice & Urlaub, Schule & Uni, Reisen & Packlisten |
+| Zusammen wohnen | Kasse, Reservieren, Abstimmen, Pinnwand, Einzug & Auszug |
+| Gesundheit | Medikamente, Gesundheitswerte, Zyklus |
+| Meine Seiten | deine eigenen Seiten |
+| Verwaltung | Integrationen, neue Seite, Einstellungen |
+
+Bereiche, die ausgeschaltet sind, fehlen im Menü. **Seitenleiste einklappen** ganz unten zeigt am PC nur noch die Symbole. Der Name erscheint daneben, sobald du mit der Maus darauf zeigst. Einstellungen und dein Name bleiben unten immer sichtbar, die Bereiche darüber lassen sich scrollen. In schmaleren Fenstern stehen die Gruppen über der Seite, und **Mehr** fasst Arbeit, Zusammen wohnen und Gesundheit zusammen.
 
 Die Seite **Aufgaben** hat oben einen Umschalter: **Meine Aufgaben** zeigt die Aufgaben der mit deinem HA-Konto verknüpften Person, **Alle Aufgaben** die gesamte Aufgabenbibliothek mit Filtern.
 
@@ -302,7 +352,7 @@ Auf Smartphones öffnet **Mehr** eine gruppierte, scrollbare Liste mit feststehe
 
 ![Neue Smartphone-Navigation](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-navigation-mobile.png)
 
-Auf Smartphones mit aktivierter unterer Leiste ist diese die primäre Navigation; alle übrigen freigegebenen Bereiche stehen unter **Mehr**. Wird die Leiste deaktiviert oder auf größeren Bildschirmen gearbeitet, bleibt die gruppierte Navigation sichtbar. Die gruppierte Navigation trennt **Haushalt**, **Einkauf**, **Küche** und **Verwaltung**. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen, auch im Inventar (Name, Hersteller, Modell, Seriennummer), und hebt den geöffneten Treffer kurz hervor; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
+Auf Smartphones mit aktivierter unterer Leiste ist diese die primäre Navigation; alle übrigen freigegebenen Bereiche stehen unter **Mehr**. Wird die Leiste deaktiviert oder auf größeren Bildschirmen gearbeitet, bleibt die gruppierte Navigation sichtbar. Öffne eine Gruppe und wähle den gewünschten Bereich. Nicht aktivierte oder nicht freigegebene Module werden ausgeblendet. Über die Schnellaktion (+) kannst du direkt einen Eintrag anlegen. Die globale Suche findet Einträge in unterstützten gemeinsamen Modulen, auch im Inventar (Name, Hersteller, Modell, Seriennummer), und hebt den geöffneten Treffer kurz hervor; private Bereiche werden nicht in gemeinsame Suchergebnisse projiziert.
 
 Die Heute-Übersicht zeigt die Aufgaben der eindeutig verknüpften HA-Person oder, falls keine Person verknüpft ist, des freigegebenen Haushalts. Direkte Schnellaktionen öffnen die bestehenden Editoren ohne automatisches Speichern. Die Startseite zeigt ausgewählte Kacheln für heute und die Haushaltsorganisation. Passe die persönliche Dashboard-Konfiguration an und öffne die Detailbereiche aus der jeweiligen Kachel.
 
@@ -318,7 +368,14 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 - **Freigabe** lässt sich in der Aufgabenbearbeitung unter **Intelligente Aufgabenverteilung** einschalten. Wähle eine verknüpfte Person oder die Administration. Auch ein anderes Administrationskonto darf entscheiden. Wer die Aufgabe eingereicht hat, darf sie nicht selbst freigeben. Erst nach der Bestätigung unter **Freigaben** zählt die Aufgabe als erledigt. Nach einer Rückgabe kann sie erneut eingereicht werden.
 - **Foto als Nachweis:** Ist eine Freigabe gewählt, kannst du zusätzlich **Foto als Nachweis verlangen** einschalten. Wer die Aufgabe erledigt, macht dann ein Foto, zum Beispiel vom aufgeräumten Zimmer. Das Foto wird im Browser verkleinert, ohne Kameradaten gespeichert und nur der freigebenden Person in **Aufgaben planen → Freigaben** angezeigt. Nach Freigeben oder Zurückgeben wird es gelöscht. Es landet nicht in Sicherungen. Höchstens 20 Fotos können gleichzeitig auf eine Freigabe warten.
-- **Zeitfenster** definierst du über frühesten Beginn und spätestes Ende am selben Tag. Der Aufwand muss hineinpassen. Für geplante Aufgaben berücksichtigt die automatische Verteilung die belegten Zeiträume des zugeordneten Personenkalenders und andere Aufgaben mit Uhrzeit. Bei fehlenden Kalenderdaten bleibt die automatische Zuteilung für dieses Fenster offen. Unter **Zuteilung und Anhänge** siehst du die Auswahlmöglichkeiten und bereits verplante Minuten. **Abhängigkeiten** zeigt Vorwoche, laufende Woche und Vorschau. Die Freigabeprüfung für Vorgänger bezieht sich weiterhin auf die jeweilige Woche.
+- **Gehört zusammen mit** verbindet zwei Aufgaben. Öffne eine Aufgabe und wähle unter **Aufgabe verknüpfen** die andere. Dann sagst du, wie sie zusammenhängen:
+  - **ist vorher dran:** erst Staub wischen, dann saugen. An einem gemeinsamen Tag steht die erste Aufgabe oben, und die zweite lässt sich abhaken, sobald die erste erledigt ist. Gab es die erste Aufgabe zuletzt gar nicht oder wurde sie ausgelassen, muss niemand warten.
+  - **am selben Tag:** Es wird jeden zweiten Tag gesaugt, aber nur einmal pro Woche gewischt? Dann kommt das Wischen auf einen Tag, an dem auch gesaugt wird. Die häufigere Aufgabe gibt die Tage vor. Verschiebst du das Saugen, zieht das offene Wischen mit.
+  - Beides zusammen geht auch. Bei Staub wischen, Saugen und Wischen schlägt Alltagshub die übliche Reihenfolge vor, übernommen wird sie erst mit einem Tipp. Zwei Aufgaben, die aufeinander warten würden, lässt die App nicht zu.
+  - Passt der gemeinsame Tag nicht, etwa wegen Urlaub oder weil die Aufgabe an diesem Wochentag nicht erlaubt ist, bleibt jede Aufgabe an ihrem eigenen Tag. Es fällt keine weg.
+
+  ![Aufgaben, die zusammengehören](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-task-links.png)
+- **Zeitfenster** definierst du über frühesten Beginn und spätestes Ende am selben Tag. Der Aufwand muss hineinpassen. Für geplante Aufgaben berücksichtigt die automatische Verteilung die belegten Zeiträume des zugeordneten Personenkalenders und andere Aufgaben mit Uhrzeit. Bei fehlenden Kalenderdaten bleibt die automatische Zuteilung für dieses Fenster offen. Unter **Zuteilung und Anhänge** siehst du die Auswahlmöglichkeiten und bereits verplante Minuten. **Abhängigkeiten** zeigt Vorwoche, laufende Woche und Vorschau.
 - **Pakete** entstehen aus markierten Aufgaben. Name, Beschreibung, Zeitfenster, Aufwand, Freigaberegel und Checkliste bleiben erhalten. Jede Verwendung legt neue einmalige Aufgaben für einen Tag dieser Woche im Eingang ab.
 - **Anhänge** sind für alle mit gemeinsamem Aufgabenzugriff sichtbar. Wähle JPG, PNG oder PDF bis 512 KiB. Je Aufgabe sind vier Dateien möglich, insgesamt 40. Anhänge und Pakete gehören zur vollständigen Haushaltssicherung. Nach einer Wiederherstellung müssen offene Freigaben erneut eingereicht werden.
 - **Listenabgleich** lädt eine externe HA-Aufgabenliste mit stabilen Eintrags-IDs. Importiere einen offenen Titel in den gemeinsamen Eingang oder verknüpfe eine Aufgabe und wähle den ersten Übertragungsweg. Bei **Abgleichen** wird der geänderte Erledigungsstatus übernommen. Für die Rückrichtung sind Schreibrecht und Aktualisierungsfunktion nötig. Bei reinen Lesequellen kannst du den externen Stand übernehmen. Titeländerungen, Fristen und Löschungen werden nicht übertragen. Der Abgleich erfolgt auf Anforderung. Die Verknüpfung gilt für dein Konto und gehört nicht zur Sicherung.
@@ -384,7 +441,7 @@ Nach einer Änderung verteilt Alltagshub die offenen Aufgaben der betroffenen Wo
 **Urlaub:** Mit **Urlaub eintragen** wählst du, wer frei hat, den ersten und den letzten Tag. Beide zählen mit. Danach sagst du, wo ihr seid:
 
 - **Frei, zu Hause:** kein Homeoffice an diesen Tagen. Aufgaben und Essen laufen weiter wie sonst.
-- **Verreist:** kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter.
+- **Verreist:** kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter. Mit **Reise planen** neben dem Eintrag legst du gleich die Reise mit Packliste an.
 
 **Krank melden:** Unter **Aufgaben** steht **Krank melden** im Drei-Punkte-Menü der Seite, unter **Homeoffice & Urlaub** direkt in der Karte. Sag nur, wie lange es ungefähr dauert. Bis dahin bekommst du keine Aufgaben. Was sich verteilen lässt, übernehmen die anderen. Aufgaben, die fest zu dir gehören, stehen bei ihnen unter **Hilfe gesucht**, und wer mag, tippt auf **Übernehmen**. Essen bleibt eingeplant, Medikamente erinnern weiter und Serien laufen danach weiter. Mit **Wieder gesund** ist es vorbei. Der ganze Haushalt sieht, dass jemand krank ist. Was die Person hat, fragt Alltagshub nicht.
 
@@ -460,11 +517,13 @@ Ein Geschenk abholen oder ein Arzttermin: Nicht jeder muss alles sehen.
 
 Öffne **Einkauf → Bon, Scanner und Preise**. Wähle die lokale Liste. Die Summe gilt für offene Positionen mit passendem Namen und vergleichbarer Einheit. Fehlende Preise zeigt Alltagshub separat. Der Vergleich nutzt die mit dem Markt verknüpfte Liste und zuletzt bestätigte Bonpreise. Bei gemeinsamen Listen können Märkte denselben Katalogpreis zeigen. Katalogpreise gelten je ganzer Packung, Bonpreise anteilig nach gekaufter Menge.
 
-Unter **Kassenbon übernehmen** wählst du ein Foto aus oder gibst den Text ein. Fotografiere den ganzen Bon von oben, am besten auf dunklem Untergrund. Alltagshub sucht den Bon im Bild, zieht ihn gerade und gleicht Schatten aus. Er darf also schief liegen oder etwas weiter weg sein. Dein Gerät liest ihn sofort, das Bild wird nicht übertragen oder gespeichert. Auch Mengenzeilen wie „2 Stk x 1,19“ und Pfand werden erkannt. Stornierte Artikel fallen zusammen mit ihrem Storno weg, und mehrfach gescannte Artikel werden zu einer Zeile. Druckt ein Markt Artikelnummern, merkt sich Alltagshub diese: Du korrigierst einen Namen einmal, beim nächsten Mal steht er schon da. Jeder Artikel ist eine kurze Zeile mit Menge und Preis. Tippe darauf, um Name, Menge, Preis, Artikelnummer und Produkt zu ändern. Prüfe jede Zeile, besonders gewogene Ware, Pfand und Rabatte. Ergänze fehlende Artikel. Gib den gesamten Positionspreis ein und gleiche die Summe mit dem Bonbetrag ab. Erst **Einkauf bestätigen** bucht den Einkauf in das gemeinsame Einkaufsbudget. Haushaltsteilnehmer sehen die Positionen. Mit **Auch als Vorräte einbuchen** legst du Chargen an. Wähle für eine zusätzliche Buchung vor der Bestätigung **Optional ins Haushaltsbuch übertragen** und ein zugängliches Buch. Bei einem Banktreffer oder einer fehlgeschlagenen Übertragung bleibt der Einkauf gespeichert. Prüfe die Zuordnung unter Finanzen.
+Unter **Kassenbon übernehmen** wählst du ein Foto aus oder gibst den Text ein. Fotografiere den ganzen Bon von oben, am besten auf dunklem Untergrund. Alltagshub sucht den Bon im Bild, zieht ihn gerade und gleicht Schatten aus. Er darf also schief liegen oder etwas weiter weg sein. Dein Gerät liest ihn sofort, das Bild wird nicht übertragen oder gespeichert. Auch Mengenzeilen wie „2 Stk x 1,19“ und Pfand werden erkannt. Stornierte Artikel fallen zusammen mit ihrem Storno weg, und mehrfach gescannte Artikel werden zu einer Zeile. Druckt ein Markt Artikelnummern, merkt sich Alltagshub diese: Du korrigierst einen Namen einmal, beim nächsten Mal steht er schon da. Jeder Artikel ist eine kurze Zeile mit Menge und Preis. Tippe darauf, um Name, Menge, Preis, Artikelnummer und Produkt zu ändern. Prüfe jede Zeile, besonders gewogene Ware, Pfand und Rabatte. Ergänze fehlende Artikel. Gib den gesamten Positionspreis ein. Passen Artikel und Bonbetrag nicht zusammen, zeigt Alltagshub, wie viel noch fehlt oder zu viel ist, und speichert erst, wenn die Summe stimmt. Prüfe zuerst die Preise, denn meist ist einer falsch gelesen. Passt die Summe mit einer einzigen anderen Ziffer, steht an diesem Artikel **Bitte prüfen, vielleicht 2,49 €**. Geändert wird dabei nichts von selbst. **Preise korrigieren** springt zum auffälligsten Artikel, **Nur Gesamtbetrag** übernimmt den Einkauf als eine Zeile. Weicht sehr viel ab, steht **Nur Gesamtbetrag** vorn. Diese eine Zeile kommt nicht in die Vorräte. Nur wenn alle Preise stimmen, tippst du auf **Rest als Korrektur übernehmen**. Rabatte und Pfandrückgabe, die auf dem Bon stehen, sind schon eingerechnet. Fehlt das Datum auf dem Bon, bittet dich ein Hinweis, es zu prüfen. Erst **Einkauf bestätigen** bucht den Einkauf in das gemeinsame Einkaufsbudget. Haushaltsteilnehmer sehen die Positionen. Mit **Auch als Vorräte einbuchen** legst du Chargen an. Wähle für eine zusätzliche Buchung vor der Bestätigung **Optional ins Haushaltsbuch übertragen** und ein zugängliches Buch. Bei einem Banktreffer oder einer fehlgeschlagenen Übertragung bleibt der Einkauf gespeichert. Prüfe die Zuordnung unter Finanzen.
 
 **Mehrere Produkte scannen** erkennt gespeicherte Barcodes per Kamera mit BarcodeDetector, Tastatur oder externem Scanner. Führe für ein weiteres Stück den Barcode kurz aus dem Bild. Prüfe die Anzahl und übernimm bis zu 80 unterschiedliche Produkte in die Liste oder als Vorrat. Dafür müssen die Packungsgrößen lesbar sein.
 
 ![Bonpositionen vor der Bestätigung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-receipt-review-mobile.png)
+
+![Hinweis auf eine Differenz zum Bonbetrag](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-receipt-difference-mobile.png)
 
 ### Zählen und Umbuchen
 
@@ -496,15 +555,15 @@ Unter **Finanzen → Jahresvergleich, Projekte und Belege** wählst du Buch und 
 
 ## 5. Einkauf und Vorräte
 
-Im Einkaufsmodus ist die Schnelleingabe auf kleinen Bildschirmen unten angeordnet. **…** am Artikel blendet Bearbeiten/Löschen ein; beim Beenden des Modus erscheint die normale Ansicht wieder. Unfertige Eingaben bleiben erhalten; keine Daten werden durch den Moduswechsel gespeichert.
-
 In der Vorratsansicht führt **Zur Einkaufsliste** direkt zur lokalen Liste. Der Wechsel ist nur ohne offenen Editor verfügbar; der Bestand wird nicht automatisch angepasst.
 
-**Einkaufsmodus:** In der lokalen Einkaufsliste auf **Einkaufsmodus** tippen oder auf der Startseite im Widget der Einkaufsliste auf **Einkauf starten**. Artikel und Schnelleingabe bleiben sichtbar; größere Zeilen erleichtern das Abhaken. Kennzahlen, Listenverwaltung und Vorratsübergang werden nur vorübergehend ausgeblendet. Mit **Einkaufsmodus beenden** erscheint die vollständige Ansicht wieder. Ein farbiges Band oben zeigt, dass der Modus läuft, und wie viele Artikel schon im Wagen sind. Beim Wechsel der Liste, des Kontos oder des Bereichs endet der Modus. Er ändert keine Haushaltsdaten und speichert keine Eingabe automatisch.
+**Einkaufsmodus:** In der lokalen Einkaufsliste auf **Einkaufsmodus** tippen oder auf der Startseite im Widget der Einkaufsliste auf **Einkauf starten**. Dann siehst du nur noch, was zum Einkaufen gehört: die offenen Artikel in großen Zeilen und oben, wie viele schon im Wagen sind. Abgehakte Artikel wandern nach **Im Einkaufswagen** und lassen sich dort zurückholen. Fällt dir noch etwas ein, öffnet **Artikel ergänzen** das Eingabefeld. Budget, Listen, Bon und Vorräte warten, bis du fertig bist. Ist alles abgehakt, steht dort **Alles im Wagen**, und **Einkauf beenden** bringt dich zur vollständigen Ansicht zurück. Beim Wechsel der Liste, des Kontos oder des Bereichs endet der Modus. Er ändert keine Haushaltsdaten und speichert keine Eingabe automatisch.
 
 ![Einkaufsmodus auf dem Smartphone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-focus-mobile.png)
 
 ### Einkaufsliste
+
+**Nur für eine Person:** In einer WG, als Paar oder mit eingeschalteter Kasse wählst du beim Artikel unter **Für wen?**, ob er nur für jemanden ist. Mehr dazu unter [Zusammen wohnen](#zusammen-wohnen-wg-und-paar).
 
 **Suche löschen:** Löschst du den Artikelnamen nach einer Produktsuche, verschwinden auch Kategorie und Menge, die die Suche eingetragen hat. Du kannst die Liste dann sofort verlassen. Hast du die Menge selbst geändert, bleibt der Entwurf geschützt.
 
@@ -593,6 +652,8 @@ Gut zu wissen:
 Mela-Dateien importierst du unter **Rezepte**.
 
 ### Vorratsverwaltung
+
+**Wem gehört es?** Ein Vorrat kann allen oder einer Person gehören. Eigene Vorräte zählen beim Kochen und bei den Warnungen nicht mit, siehe [Zusammen wohnen](#zusammen-wohnen-wg-und-paar).
 
 **Auf einen Blick:** Unter **Vorräte** steht oben **+ Vorrat**. Darunter suchst du oder tippst auf **Alle**, **Knapp**, **Geht bald aus**, **Läuft ab** oder **Gefroren**. Die Zahl daneben sagt, wie viele Einträge es sind. Jede Zeile zeigt Name, Ort, Haltbarkeit und Menge. Ist etwas knapp, steht **Auf Einkaufsliste** direkt darunter. Verbrauchen, Entsorgen, Bearbeiten und Löschen stecken hinter **⋯**. Unten zeigt **Nachkaufbedarf prüfen**, wie viel fehlt. Abgelaufenes zählt dabei nicht als Vorrat.
 
@@ -753,7 +814,9 @@ Der Token wird nur in Home Assistant gespeichert, nicht in Sicherungen. **Jetzt 
 
 ## 8. Erinnerungen und Benachrichtigungen
 
-Haushalt → Benachrichtigungen zeigt fällige Einträge und kommende Einträge bis zu 30 Tage, soweit die zugrunde liegenden Planungsdaten vorliegen. Lege mit **+ Erinnerung** eine Erinnerung mit Titel, Datum und optionaler Uhrzeit an. Erledigte Erinnerungen lassen sich wieder öffnen. Optional Tablet-Hinweise einschalten; die genaue Uhrzeit orientiert sich an der HA-Zeitzone. Die Hinweise erscheinen nur bei geöffnetem Alltagshub, kein eigener Push-Dienst. Für HA-Erinnerungen an Aufgaben die gesonderte Benachrichtigungskonfiguration verwenden.
+Haushalt → Benachrichtigungen zeigt fällige Einträge und kommende Einträge bis zu 30 Tage, soweit die zugrunde liegenden Planungsdaten vorliegen. Lege mit **+ Erinnerung** eine Erinnerung mit Titel, Datum und optionaler Uhrzeit an. Erledigte Erinnerungen lassen sich wieder öffnen. Optional Tablet-Hinweise einschalten; die genaue Uhrzeit orientiert sich an der HA-Zeitzone. Diese Hinweise erscheinen nur bei geöffnetem Alltagshub.
+
+**Wo erinnert dich Alltagshub?** Diese aufklappbare Liste auf der Seite **Benachrichtigungen** zeigt für jeden eurer Bereiche, ob ein Hinweis aufs Handy kommt oder nur in der App steht. Aufs Handy kommt etwas nur, wenn bei der Person ein Gerät für Hinweise ausgewählt ist.
 
 ![Benachrichtigungscenter mit Beispieldaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-notifications.png)
 
@@ -782,7 +845,7 @@ Projekte dienen der Bündelung zusammengehöriger Aufgaben. In den Statistiken s
 
 ### Persönliche und gemeinsame Ziele
 
-Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Fortschritt und Missionen**. Ausgeschaltet bleibt der bisherige Stand erhalten. **Minimal** zeigt dein Wochenziel, **Motivation** ergänzt Stufen, Erfolge und Missionen. **Familienspiel** zeigt zusätzlich die gemeinsame Stufe. Den Belohnungswelt kannst du separat schalten. Erfolge, Missionen, saisonale Vorschläge, Wochenserien und freiwillige Vergleiche lassen sich separat im Haushalt ausschalten, ohne den bisherigen Stand zu löschen. Speichere die Einstellungen oder verwirf den Entwurf.
+Aktiviere unter **Einstellungen** im Bereich **Module** den Schalter **Erfolgswelt**. Ausgeschaltet bleibt der bisherige Stand erhalten. **Minimal** zeigt dein Wochenziel, **Motivation** ergänzt Stufen, Erfolge und Missionen. **Familienspiel** zeigt zusätzlich die gemeinsame Stufe. Die **Belohnungswelt** kannst du separat schalten. Erfolge, Missionen, saisonale Vorschläge, Wochenserien und freiwillige Vergleiche lassen sich separat im Haushalt ausschalten, ohne den bisherigen Stand zu löschen. Speichere die Einstellungen oder verwirf den Entwurf.
 
 **Einstellungen für Fortschritt:** Modus, Stufen, Wertung, Boni und Serien stehen in einem eigenen Bereich **Einstellungen → Allgemein → Haushalt → Fortschritt & Hubits** und nicht mehr unter Module. Der Bereich lässt sich wie die anderen auf- und zuklappen.
 
@@ -877,7 +940,13 @@ Beide Module sind standardmäßig deaktiviert. Aktivierung unter Einstellungen �
 
 ### Familie & Organisation
 
-Öffne Haushalt → Familie & Organisation und wähle **Profil anlegen**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Über **Profil wechseln** wählst du den Bereich aus; die Familienwoche zeigt die geladenen Termine der nächsten sieben Tage. Notiz, Packliste und Übergabe öffnen jeweils einen Entwurf. Auf einem Standardgerät lädt **Freigegebene Profile anzeigen** auf Wunsch eine begrenzte Übersicht über bis zu acht zugängliche nichtpersönliche Profile (maximal 40 Termine). Persönliche Bereiche, Notizen und Gesundheitsprotokolle werden nicht zusammengeführt; nur Termintitel, Profilname und Zeitpunkt erscheinen, keine KI-Übertragung. Die Vorschau wird beim Verlassen bzw. Ausblenden der App verworfen. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
+Oben auf der Seite stehen alle Haushaltsmitglieder. Tippe auf eine Person, dann siehst du ihren Tag: ob sie heute weg, krank, frei oder im Homeoffice ist, die Schulzeit aus dem Stundenplan und ihre Aufgaben. Dort steht nur, was dein Konto im Haushalt ohnehin sehen darf.
+
+![Haushaltsmitglieder auf der Seite Familie](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-family-members.png)
+
+Hinter den Mitgliedern folgen die privaten Profile, zum Beispiel für ein Haustier oder ein Baby. Heißt ein Profil genauso wie ein Haushaltsmitglied, gehört es zu dieser Person: Es bekommt keinen eigenen Kreis, seine Termine und Notizen stehen unter dem Tag. Es bleibt privat und ist nur für dich und freigegebene Personen sichtbar. Fehlt es noch, legst du es über **Privates Profil anlegen** an, der Name ist dann schon eingetragen.
+
+Für ein Profil ohne passendes Mitglied öffne Haushalt → Familie & Organisation und wähle **Weiteres Profil**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Über die Kreise wählst du den Bereich aus; **Private Termine** zeigt die geladenen Termine der nächsten sieben Tage. Notiz, Packliste und Übergabe öffnen jeweils einen Entwurf. Auf einem Standardgerät lädt **Freigegebene Profile anzeigen** auf Wunsch eine begrenzte Übersicht über bis zu acht zugängliche nichtpersönliche Profile (maximal 40 Termine). Persönliche Bereiche, Notizen und Gesundheitsprotokolle werden nicht zusammengeführt; nur Termintitel, Profilname und Zeitpunkt erscheinen, keine KI-Übertragung. Die Vorschau wird beim Verlassen bzw. Ausblenden der App verworfen. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
 
 | Profiltyp | Verwendung |
 | --- | --- |
@@ -1017,7 +1086,11 @@ Das Zyklustagebuch gehört einer Person ganz allein. Schalte unter **Einstellung
 
 **Beginnen:** Tippe im Kalender auf den ersten Tag deiner letzten Periode. Er darf auch Wochen zurückliegen, mit ‹ gehst du in frühere Monate. Weißt du die übliche Länge nicht genau, lass die Werte stehen. Kommt deine Periode sehr verschieden, schalte **Mein Zyklus ist unregelmäßig** ein.
 
-**Periode eintragen:** Oben siehst du, an welchem Zyklustag du bist. Wird deine Periode erwartet, fragt Alltagshub dort, wann sie begonnen hat: **Heute**, **Gestern** oder **Anderer Tag**. Bis heute füllt es die üblichen Tage aus. Während der Periode genügt ein Tipp auf **Ja, ich blute noch** oder **Nein, sie ist vorbei**. In der übrigen Zeit steht dort nur **Beginn der Periode eintragen**. Stimmt ein Tag nicht, tippe ihn im Kalender an und ändere ihn.
+**Periode eintragen:** Oben siehst du, an welchem Zyklustag du bist. Wird deine Periode erwartet, fragt Alltagshub dort, wann sie begonnen hat: **Heute**, **Gestern** oder **Anderer Tag**. Bis heute füllt es die üblichen Tage aus. Während der Periode genügt ein Tipp auf **Ja, ich blute noch** oder **Nein, sie ist vorbei**.
+
+**Ende der Periode eintragen:** Tippe auf **Ende der Periode eintragen** und dann auf **Heute**, **Gestern** oder **Anderer Tag**. Fehlende Tage davor werden ergänzt, zu viel eingetragene Tage danach wieder entfernt. Du kannst auch im Kalender den Tag antippen und dort **Das war der letzte Tag der Periode** wählen. Bis zwei Wochen danach steht dort die Zeile **Letzte Periode** mit Beginn und Ende, daneben **Ändern**. Für ältere Perioden findest du **Ende ändern** in der **Auswertung** unter **Deine Zyklen** hinter den drei Punkten.
+
+In der übrigen Zeit steht oben **Beginn der Periode eintragen**. Stimmt ein Tag nicht, tippe ihn im Kalender an und ändere ihn.
 
 **Wie es dir geht:** Tippe im Kalender auf einen Tag oder blättere mit den Pfeilen. Befinden und Blutung stehen immer offen, mit einem Satz dazu, was die gewählte Stärke bedeutet. Ab **Leicht** zählt der Tag zur Periode, Schmierblutungen zählen nicht. Stimmung, Beschwerden, Energie, Schlaf und Notiz klappst du bei Bedarf auf. Bei Beschwerden wählst du erst, was du spürst, und darunter, wie stark. Nichts davon ist Pflicht. In den Einstellungen der Seite wählst du, ob auch Intimes, Aufwachtemperatur, Zervixschleim und Tests erscheinen. Frühere Perioden trägst du unter **Auswertung** nach: erster Tag, letzter Tag, fertig.
 
@@ -1045,9 +1118,121 @@ Wenn du magst, zeigt es auch fruchtbare Tage. Das sind grobe Schätzungen. Sie e
 
 **Schutz:** Ohne Freigabe sieht in Alltagshub niemand etwas, auch nicht, wer den Haushalt verwaltet. Mit einer PIN bleibt das Tagebuch zu, wenn jemand anderes dein Handy in der Hand hat. Hast du sie vergessen, wird sie nach 24 Stunden entfernt, und du siehst einen Hinweis darauf. Das Tagebuch liegt nur auf eurem Home Assistant, ist nicht in der Haushalts-Sicherung von Alltagshub und geht an keine KI. Eine Grenze bleibt: Wer Zugriff auf den Home-Assistant-Server oder dessen vollständige Sicherungen hat, könnte die Daten dort lesen.
 
+### Reisen & Packlisten
+
+Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer, was ist vorher zu tun. Schalte unter **Einstellungen → Module** **Reisen & Packlisten** ein und öffne die Seite im Menü unter **Arbeit, Schule & Reisen**.
+
+**Reise anlegen:** Tippe auf **+ Reise**. Trag Hinfahrt und Rückfahrt ein, wer mitkommt, was ihr vorhabt, wie ihr reist und mit welchem Wetter ihr rechnet. Daraus macht Alltagshub einen Vorschlag für jede Person: Menge an Kleidung nach der Zahl der Nächte, Badesachen am Meer, Reisebett fürs Baby, Futter für den Hund. Ohne **Passende Dinge vorschlagen** beginnst du mit einer leeren Liste.
+
+![Reise mit Packliste für jede Person](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trips.png)
+
+**Nicht bei null anfangen:** Oben im Formular übernimmst du eine mehrtägige Reise **aus einem Kalender**, offene Punkte **aus einer To-do-Liste** in Home Assistant, eine frühere Reise oder eine eigene Vorlage.
+
+![Reise anlegen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-form.png)
+
+**So ist die Reiseseite aufgebaut:** Oben siehst du, wie weit ihr mit **Vorher**, **Packen** und **Abfahrt** seid. Darunter steht links der **Reiseverlauf** wie ein Fahrplan: zu Hause losfahren, jeder Halt mit Uhrzeit, der Weg dazwischen, wieder zu Hause. Rechts steht die Packliste, unter dem Verlauf folgen Zahlungen und Reisekasse. Auf dem Handy wechselst du mit **Packliste**, **Verlauf** und **Kosten**.
+
+![Reiseverlauf einer Rundreise neben der Packliste](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-course.png)
+
+**Zwischenstopps und Rundreisen:** Ihr fahrt einen Tag früher los und übernachtet unterwegs? Tippe auf **+ Zwischenstopp** und wähle **Hinweg**, **Unterwegs** oder **Rückweg**. Die Tage sind dann schon eingetragen, und die Reise wird von selbst länger. Jeder Halt hat eine eigene Adresse, Karte, Uhrzeiten, Kontakt und Route. Ein Halt ohne Übernachtung geht auch, Ankunft und Weiterfahrt sind dann am selben Tag. Verschiebst du die Reise, wandern die Zwischenstopps mit. Unter den drei Punkten des Verlaufs öffnest du die **Ganze Strecke in Google Maps**.
+
+**Mietwagen, Räder und mehr:** Trag ein, was ihr mietet, bei wem, wo und wann ihr es abholt und zurückgebt. Es steht dann an der passenden Stelle im Verlauf und im Kalender eurer Reisen. Am Abend davor erinnert euch Alltagshub. Führerschein, Kreditkarte für die Kaution oder Helm kommen auf die Packliste.
+
+**Adresse und Karte:** Unter **Wo schlaft ihr?** trägst du Unterkunft und genaue Adresse ein. **Auf der Karte finden** sucht die Stelle. Gibt es mehrere Treffer, wählst du den richtigen aus. Auf der Reiseseite siehst du dann die Karte mit der Stelle. Schon angelegte Reisen ergänzt du mit **Adresse eintragen**.
+
+**Check-in und Check-out:** Trag ein, ab wann ihr hineinkönnt und bis wann ihr hinausmüsst. Beides steht groß auf der Reiseseite, ein Tipp darauf ändert es. Unter **Kontakt und Buchung** ist Platz für den Namen des Anbieters, Telefon, E-Mail, seine Adresse (zum Beispiel für die Schlüsselübergabe), Buchungsnummer und Link. Telefonnummer und E-Mail öffnest du mit einem Tipp.
+
+**Wann losfahren?** Mit **Abfahrt berechnen** rechnet Alltagshub von eurer Ankunft zurück: Fahrzeit mit dem Verkehr zu dieser Stunde, Pausen und Puffer. Beginnen oder enden an dem Tag Ferien, ist Feiertag oder Ferienwochenende, kommt mehr Puffer dazu, und der Grund steht dabei. Bei mehreren Halten rechnet Alltagshub jeden Abschnitt einzeln. Für die Rückfahrt rechnet er vom Check-out aus und sagt, wann ihr ungefähr zu Hause seid. **Als Abfahrt übernehmen** trägt die Zeit bei der Reise ein.
+
+- Liegt die Reise mehr als eine Woche in der Zukunft, zählt der übliche Verkehr an diesem Wochentag. In der Woche davor wird es genauer, und am Reisetag siehst du auch, wann ihr ankommt, wenn ihr jetzt losfahrt.
+- Dafür brauchst du die kostenlose Integration **Waze Travel Time** in Home Assistant, ein Konto ist nicht nötig. Admins richten sie mit **Waze einrichten** direkt von der Reiseseite aus ein. Welche Strecke du dabei angibst, spielt keine Rolle, Alltagshub fragt für jede Reise selbst.
+- Es bleibt eine Schätzung. Schau vor der Abfahrt noch einmal nach.
+
+![Check-in, Kontakt und Abfahrtszeit einer Reise](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-drive.png)
+
+**Route starten:** **Google Maps**, **Apple Karten** und **Waze** öffnen die Route zu eurer Unterkunft direkt in der App. Waze gibt es bei Reisen mit dem Auto. Ohne Adresse führt die Route zum Ort. Die Route steht immer beim passenden Abschnitt im Verlauf, auch die nach Hause. An Reisetagen stehen die Knöpfe für den nächsten Abschnitt auch im Widget auf der Startseite. Mit **Abfahrt um** hältst du fest, wann es losgeht.
+
+> **Was dabei das Haus verlässt:** Erst wenn du auf **Auf der Karte finden** oder **Auf der Karte zeigen** tippst, schickt dein Home Assistant diese eine Adresse an OpenStreetMap. Die Kartenbilder lädt ebenfalls dein Home Assistant, nicht dein Handy. Dabei erfährt OpenStreetMap den gezeigten Ausschnitt. Google, Apple oder Waze bekommen das Ziel erst, wenn du dort die Route öffnest. Schaltest du **Abfahrt berechnen** ein, fragt dein Home Assistant bei Waze nach der Fahrzeit. Waze bekommt dafür nur euer Zuhause, eure Stationen und die Uhrzeit, keine Namen und keine Buchung. Ohne Suche und ohne Berechnung bleibt die Adresse bei dir. Kinder und Wanddisplay sehen weder Adresse noch Buchung. Im Kalender `calendar.alltagshub_reisen` steht die Adresse als Ort.
+
+**Zahlungen:** Anzahlung, Restzahlung, Kaution oder etwas, das ihr vor Ort bezahlt: Mit **+ Zahlung** trägst du Betrag und Termin ein. Oben steht, wie viel noch offen ist. Drei Tage und am Abend vor dem Termin bekommen die Erwachsenen, die mitfahren, eine Mitteilung, und noch einmal, wenn etwas überfällig ist. **Bezahlt** hakt die Zahlung ab. Ist die Reisekasse oder die gemeinsame Kasse an, fragt Alltagshub, wer bezahlt hat, und teilt den Betrag auf.
+
+**Reisekasse:** Mit **Reisekasse einschalten** teilt ihr die Ausgaben unterwegs durch alle, die mitfahren. Freunde und Verwandte ohne Konto trägst du unter **Wer fährt noch mit?** einfach mit Namen ein. Bei jeder **+ Ausgabe** wählst du, wer bezahlt hat und für wen es war. Alltagshub rechnet aus, wer wem noch etwas gibt, mit möglichst wenigen Zahlungen. **Erledigt** trägt eine Rückzahlung ein. **Abrechnung teilen** unter den drei Punkten schickt den Stand als Text an eure Freunde.
+
+- **Unser Haushalt rechnet zusammen ab** zeigt für euch einen gemeinsamen Betrag. Schalte es aus, wenn ihr auch untereinander abrechnen wollt.
+- Die Reisekasse gehört nur zu dieser Reise und ist getrennt von der **Gemeinsamen Kasse** eures Haushalts. Kinder und Wanddisplay sehen keine Beträge.
+- Schaltest du sie aus, bleiben die Ausgaben gespeichert, bis du sie wieder einschaltest oder die Reise löschst.
+
+![Zahlungen und Reisekasse auf dem Handy](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-phone-money.png)
+
+Kartenbilder gibt es ab Home Assistant 2026.12. Mit einer älteren Version siehst du statt der Karte einen Hinweis, Adresse und Route funktionieren trotzdem.
+
+**Die vier Schritte:** **Vorher** (Ausweise prüfen, Nachbarn Bescheid geben), **Packen**, **Abfahrt** (Fenster zu, Schlüssel mit) und **Danach** (auspacken, Kühlschrank füllen). Beim Packen filterst du nach Person oder siehst mit **Nur offene**, was noch fehlt. Was ihr noch kaufen müsst, setzt du über die drei Punkte **auf die Einkaufsliste**.
+
+**Fehlt noch etwas?** **+ Sache hinzufügen** öffnet ein Fenster und fragt der Reihe nach: Was, für wen und wie viele? Mehrere Dinge trennst du mit einem Komma. Mit **Hinzufügen und weiter** bleibt das Fenster für das Nächste offen.
+
+![Fenster zum Hinzufügen einer Sache](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-item.png)
+
+**Nur für mich:** Einen Eintrag wie ein Geschenk kannst du verstecken. Den sieht dann niemand sonst, auch kein Admin. Er steht auch nicht in der Liste für Home Assistant. **Meine Medikamente dazu** übernimmt auf Wunsch deine Medikamente aus dem Plan, ebenfalls nur für dich sichtbar.
+
+**Wetter am Ziel:** Wähle beim Anlegen eine Wetterquelle aus Home Assistant, die zum Ziel gehört. Reicht die Vorhersage bis zur Reise, siehst du sie auf der Seite. Mit **Packliste anpassen** kommen passende Dinge dazu.
+
+**Ist zu Hause alles zu und aus?** Unter **Abfahrt** zeigt Alltagshub, welche Fenster, Türen und Tore noch offen sind, welche Schlösser nicht zu sind, welche Lichter und Geräte noch laufen. **Alle ausschalten** macht die Lichter aus. Gezählt wird, was Home Assistant kennt. Herd und Wasserhahn prüfst du bitte selbst.
+
+**Erinnerung:** Einige Tage vorher und am Abend vor der Abfahrt bekommt jede Person mit offenen Punkten eine Mitteilung. Dafür muss ihr Handy unter **Einstellungen → Mitglieder → Erinnerungen** eingetragen sein.
+
+**Urlaub und Reise gehören zusammen:** Lass beim Anlegen **Für diese Zeit als verreist eintragen** an, dann seid ihr für diese Tage auch unter **Homeoffice & Urlaub** weg. Aufgaben gehen an andere, beim Essen und im Homeoffice seid ihr nicht eingeplant. Verschiebst du die Reise oder fährt jemand doch nicht mit, ändert sich das mit. Eigene Einträge bleiben, wie sie sind. Ohne Adminrechte trägst du nur dich ein, die anderen tippen bei der Reise auf **Eintragen**.
+
+**Zu Hause, während ihr weg seid:** Die Reiseseite zeigt dir außerdem, was daheim noch offen ist. Ist Essen geplant, obwohl niemand da ist, nimmst du es mit **Streichen** aus dem Essensplan. Läuft in den Vorräten etwas ab, bevor ihr zurück seid, setzt **Vorher aufbrauchen** es auf die Liste unter **Vorher**.
+
+**Aus Urlaub wird eine Reise:** Steht schon jemand als verreist im Kalender, schlägt Alltagshub unter **Urlaub ohne Packliste** eine Reise mit diesen Tagen und Personen vor. Mit **Nicht nötig** ist der Vorschlag weg.
+
+**Beim nächsten Mal:** **Als Vorlage speichern** merkt sich die Liste ohne Häkchen und ohne private Einträge. Frühere Reisen kannst du ebenfalls wieder verwenden, auf Wunsch mit Zwischenstopps, Verleih und Mitreisenden. Mit **Liste drucken** hängt sie am Koffer.
+
+Kinder sehen ihren eigenen Koffer in der Kinderansicht und haken selbst ab. Für die Startseite gibt es ein Widget, für das Wanddisplay eine Karte. Eine alte Packliste aus dem Familienplan übernimmst du dort mit **Zu „Reisen & Packlisten“ übernehmen**.
+
+### Gesundheitswerte: Blutzucker, Blutdruck und Puls
+
+Ein Tagebuch für Messwerte, mit Plan, Hinweisen und Verlauf. Schalte unter **Einstellungen → Module** **Gesundheitswerte** ein, öffne die Seite im Menü unter **Gesundheit** und tippe auf **Tagebuch anlegen**.
+
+> Alltagshub ist ein Tagebuch, kein Medizinprodukt und keine Überwachung. Es ersetzt keinen ärztlichen Rat und berechnet keine Dosis. Mitteilungen können zu spät kommen oder ausbleiben. Lass die Alarme deines Messgeräts eingeschaltet.
+
+**Einrichten:** Wähle, für wen das Tagebuch ist, ob du Blutzucker (mg/dl oder mmol/l) oder Blutdruck und Puls festhalten möchtest und wer mitlesen darf. Du kannst auch ein Tagebuch für dein Kind führen.
+
+**Wert eintragen:** Zahl eingeben, **Eintragen**, fertig. Mit **Mit Uhrzeit und Notiz** ergänzt du, ob es vor oder nach dem Essen war. Nach zwei Werten siehst du den Verlauf.
+
+![Gesundheitswerte mit Plan für heute](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vitals.png)
+
+**Tagesplan: was wann zu tun ist.** Im Plan steht, wann du misst, isst oder Insulin nimmst, mit Uhrzeit, Wochentagen und auf Wunsch einem Enddatum. Alltagshub erinnert dich, auf Wunsch ein zweites Mal, und gibt den Mitlesenden Bescheid, wenn etwas offen bleibt. Eine Messung hakt den passenden Punkt von selbst ab. Mengen und Dosen schreibst du so auf, wie sie im Plan deiner Praxis stehen. Fertige Bausteine gibt es für die **7-Tage-Messwoche** beim Blutdruck und für Blutzucker vor dem Essen.
+
+**Wenn ein Wert nicht passt:** Dann steht oben, was jetzt zu tun ist, wann du noch einmal messen sollst und wann du ärztliche Hilfe oder den Notruf brauchst. Was ihr mit eurer Praxis vereinbart habt, trägst du unter **Euer Notfallplan** ein. Es steht dann ganz oben.
+
+![Hinweis bei einem auffälligen Wert](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vitals-hint.png)
+
+| | niedrig | hoch | sehr niedrig oder sehr hoch |
+|---|---|---|---|
+| Blutzucker | unter 70 mg/dl (3,9 mmol/l) | über 180 mg/dl (10 mmol/l) | unter 54 oder über 250 mg/dl |
+| Blutdruck zu Hause | unter 90/60 | ab 135/85 | ab 180/110 |
+| Puls in Ruhe | unter 50 | über 100 | unter 40 |
+
+Das sind übliche Werte für Erwachsene. Für Kinder, in der Schwangerschaft und bei manchen Krankheiten gelten andere. Trag sie nach Rücksprache unter **Eigene Grenzwerte** ein. Die Grenzen für sehr niedrig und sehr hoch lassen sich nicht verschieben.
+
+**Mitteilungen:** Du entscheidest getrennt für dich und für die Mitlesenden: gar nicht, nur bei gefährlichen Werten oder bei jedem Wert außerhalb. Der Wert selbst steht nur dann in der Mitteilung, wenn du **Den Wert in der Mitteilung zeigen** einschaltest. Auf Wunsch geht bei gefährlichen Werten ein Licht an.
+
+**Werte aus Home Assistant:** Hat dein Gerät eine Integration, etwa LibreLinkUp, Dexcom, Nightscout oder Withings, wählst du unter **Einrichten → Werte aus Home Assistant** den Sensor. Neue Werte kommen dann von selbst. **Werte übernehmen** holt außerdem den Verlauf aus Home Assistant oder liest eine CSV-Datei, zum Beispiel aus LibreView, Dexcom Clarity, Omron oder Withings. Die Datei bleibt auf deinem Gerät, übernommen werden nur Zeiten und Zahlen. Getestet ist das mit nachgebauten Dateien, noch nicht mit echten Exporten aller Hersteller.
+
+**Verlauf und Bericht:** Durchschnitt, Anteil im Zielbereich und Diagramme für 7, 30 oder 90 Tage. Beim Blutdruck getrennt nach morgens und abends. **Für die Praxis** druckst du einen Bericht oder speicherst eine Tabelle (CSV).
+
+![Verlauf der Messwerte](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vitals-history.png)
+
+**Kinder:** Mit **Darf im Kinderzugang selbst eintragen** sieht dein Kind dort Plan und letzte Werte. Bei einem gefährlichen Wert steht groß da, was zu tun ist und dass es einem Erwachsenen Bescheid geben soll.
+
+![Gesundheitswerte in der Kinderansicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vitals-child.png)
+
+**Schutz:** Das Tagebuch sehen nur die Person selbst und die Mitlesenden, in der App auch kein Admin. Es erscheint nicht auf dem Wanddisplay, geht an keine KI und ist nicht Teil der Haushaltssicherung von Alltagshub. Wer Zugriff auf den Server von Home Assistant oder dessen vollständige Sicherungen hat, könnte die Daten dort lesen. Sensoren, die du anbindest, sind in Home Assistant weiterhin für alle sichtbar, die dort Zugriff haben. Sensorwerte bleiben 30 Tage einzeln erhalten, danach als Tageswerte. Selbst eingetragene Werte bleiben, bis du sie löschst.
+
 ### Nachrichten
 
-Ein kleiner Chat nur für euch. Er läuft auf eurem Home Assistant, ohne Konto bei einem anderen Dienst. Schalte unter **Einstellungen → Module** **Nachrichten im Haushalt** ein und öffne im Menü **Nachrichten**.
+Ein kleiner Chat nur für euch. Er läuft auf eurem Home Assistant, ohne Konto bei einem anderen Dienst. Schalte unter **Einstellungen → Module** **Nachrichten** ein und öffne im Menü **Nachrichten**.
 
 - **Wer schreibt:** Jede Person braucht ihr eigenes Home-Assistant-Konto, das unter **Mitglieder** zugeordnet ist. **Alle zu Hause** ist von Anfang an da. Mit **+ Gespräch** schreibst du einer Person oder legst eine Gruppe an.
 - **Fotos:** Tippe auf die Kamera, sieh dir das Bild an und sende es. Alltagshub verkleinert es vorher und entfernt Ort und Kameradaten. Ein Tipp auf das Foto zeigt es groß, dort kannst du es auch speichern.
@@ -1137,6 +1322,118 @@ Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise ode
 
 ![Finanzen – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-finance.png)
 
+## Zusammen wohnen: WG und Paar
+
+Kasse, Reservieren, Abstimmen, Pinnwand sowie Einzug & Auszug sind eigene Bereiche. Jeder lässt sich einzeln unter **Einstellungen → Module** ein- und ausschalten, auch in einer Familie. Alles bleibt in deinem Home Assistant, es gibt keinen weiteren Dienst.
+
+### Allein, Paar, Familie oder WG
+
+Der Einrichtungsassistent fragt zuerst **Wie wohnst du?**. Danach sind die passenden Bereiche vorgeschlagen, ändern kannst du jeden davon:
+
+- **Allein:** nur, was du für dich brauchst. Kasse, Abstimmungen, Nachrichten und Belohnungen bleiben aus.
+- **Paar:** zusätzlich die gemeinsame Kasse.
+- **Familie:** dazu Familie, Schule und, sobald ein Kind dabei ist, Missionen & Belohnungen.
+- **WG:** Kasse, Reservieren, Abstimmen, Pinnwand sowie Einzug & Auszug. Die Bereiche für Kinder bleiben aus.
+
+![Einrichtung: Wie wohnst du?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-household.png)
+
+**Alltagshub läuft schon?** Unter **Einstellungen → Module** steht oben **So wohnt ihr**. Die Auswahl schaltet die passenden Bereiche dazu und nichts aus. Außerdem ändert sie die Wörter: In einer WG heißt die Gruppe im Menü „WG“, bei einem Paar „Wir zwei“.
+
+**Haus oder Wohnung?** Direkt daneben steht **Ihr wohnt in**. Danach richten sich Texte und Vorschläge. In einer Wohnung schlägt Alltagshub zum Beispiel keine Dachrinne und keinen Rasen vor, und das Bild auf der Startseite zeigt eure Wohnung. Was ihr schon angelegt habt, bleibt unverändert.
+
+### Kasse: wer schuldet wem wie viel
+
+Öffne **Kasse**. Ganz oben steht ein Satz, zum Beispiel „Du bekommst 4,47 €“. Darunter stehen die Zahlungen, die noch fehlen. Alltagshub rechnet dafür alles gegeneinander auf, damit ihr so wenig wie möglich hin und her überweisen müsst. Ist Geld geflossen, tippe auf **Bezahlt** oder **Erhalten**. Alltagshub überweist nichts, es merkt sich nur, dass bezahlt wurde.
+
+![Gemeinsame Kasse mit offenen Beträgen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-kitty.png)
+
+**Etwas eintragen**
+
+- **Schnell:** Unter **Ich habe für alle bezahlt** den Betrag eintragen, bei Bedarf „Wofür?“, dann **Eintragen**.
+- **Anders aufteilen:** Wähle, für wen es war, und wie geteilt wird: **Zu gleichen Teilen**, **Einzelnes extra** (eine Person zahlt etwas allein, der Rest wird geteilt), **Nach Anteilen** (2 Anteile zahlen doppelt so viel wie 1) oder **Beträge eintragen**.
+- **Vom Kassenbon:** Schalte beim Speichern eines Bons **In die gemeinsame Kasse** ein. Tippe auf einen Artikel, der nur für eine Person ist, und wähle sie unter „Für wen?“. Den Rest teilen sich die Personen, die du ankreuzt. In einer WG ist der Schalter schon an.
+- **Vom Einkaufsbudget:** Bei **Einkauf eintragen** gibt es den Schalter **Für alle bezahlt: auch in die Kasse**.
+- **Feste Kosten:** Miete, Strom oder Internet legst du einmal an. Der Betrag trägt sich dann am passenden Tag von allein ein.
+- **Geld zurück:** Pfand oder eine Rückzahlung trägst du im Formular unter **Datum, Notiz, Geld zurück** ein.
+
+**Einträge** zeigt einen Monat mit Summe, eurem Anteil und den Kategorien. Über **⋯ → Als Tabelle speichern** bekommst du den Monat als CSV-Datei. Gelöschte Einträge bleiben 30 Tage sichtbar und lassen sich mit **Wiederherstellen** zurückholen. Bei einer Änderung steht dabei, wer sie gemacht hat.
+
+Unter **⋯ → Zahlungsdaten und Erinnerung** hinterlegst du, wie du dein Geld bekommen möchtest, zum Beispiel eine IBAN. Sie steht bei allen, die dir etwas schulden, mit einem Knopf zum Kopieren. Auf Wunsch erinnert Alltagshub einmal im Monat um 18 Uhr alle, die noch etwas offen haben.
+
+Die Kasse sehen nur Erwachsene des Haushalts. Kinder, Gäste und das Wanddisplay sehen sie nicht. Einen Eintrag ändern darf, wer ihn eingetragen hat, und jeder Admin. Sie ist getrennt von **Finanzen**: Dort führst du dein eigenes Haushaltsbuch, hier klärt ihr nur, wer was ausgelegt hat.
+
+### Eigene Vorräte und „nur für mich“
+
+Beim Anlegen eines Vorrats wählst du unter **Wem gehört es?** eine Person oder **Allen**. Oben auf der Seite filterst du nach **Alle**, **Gemeinsam** und **Meins**.
+
+![Vorräte mit Besitzerin oder Besitzer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-pantry.png)
+
+Eigene Vorräte sehen alle, damit niemand versehentlich zugreift. Beim Kochen zählen sie nicht mit: Rezeptvorschläge, „Fehlt noch“ und die Warnungen für den Haushalt rechnen nur mit dem, was allen gehört.
+
+Auf der Einkaufsliste wählst du unter **Für wen?**, ob ein Artikel nur für eine Person ist. Beim Kassenbon ist diese Person dann schon eingetragen und zahlt den Artikel allein.
+
+### Reservieren: Waschmaschine, Bad, Parkplatz
+
+Lege zuerst an, was ihr euch teilt. Für **Waschmaschine, Bad, Parkplatz und Wohnzimmer** gibt es fertige Knöpfe, alles andere benennst du selbst. Unter **Höchstens am Stück** begrenzt du bei Bedarf die Dauer.
+
+![Reservieren mit Tagesbalken](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-booking.png)
+
+- Jeder Eintrag zeigt sofort, ob er gerade frei ist und bis wann. Der Balken ist der ganze Tag, die Linie ist jetzt.
+- **30 Min.**, **1 Std.** oder **2 Std.** unter „Jetzt für“ reserviert sofort. **Zeit wählen** ist für später, auch über mehrere Tage oder jede Woche.
+- Zwei Reservierungen können sich nicht überschneiden. Alltagshub nennt dir dann, wer schon eingetragen ist.
+- Bist du früher fertig, tippe auf **Fertig**. Absagen geht über **⋯**, bei einer Serie einzeln oder für alle folgenden Wochen.
+- Auf Wunsch erinnert dich Alltagshub vor deiner Zeit.
+
+Für jeden dieser Einträge gibt es in Home Assistant einen Kalender, zum Beispiel für die Waschmaschine. Er ist an, solange belegt ist. Damit kannst du eigene Automationen bauen.
+
+### Abstimmen
+
+Tippe auf **+ Abstimmung**, stelle eine Frage und trage die Möglichkeiten ein. **Ja oder nein** füllt sie mit einem Tipp aus. Wer mitmachen darf, tippt auf eine Antwort, ein zweiter Tipp nimmt sie zurück.
+
+![Abstimmungen im Haushalt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-polls.png)
+
+Du kannst ein Ende festlegen und einstellen, ob **mehrere Antworten** erlaubt sind, ob die Abstimmung **geheim** ist, ob **alle Möglichkeiten ergänzen** dürfen und ob sie **auch für Kinder** ist. Bei einer geheimen Abstimmung zeigt Alltagshub niemandem, wer was gewählt hat, auch Admins nicht. Sind Mitteilungen eingerichtet, gibt es eine bei einer neuen Abstimmung, kurz vor dem Ende für alle, die noch fehlen, und mit dem Ergebnis.
+
+Am Wanddisplay tippt ihr eine Antwort an und dann auf den Namen der Person, die abstimmt. Geheim abstimmen geht nur am eigenen Gerät.
+
+### Pinnwand und Zählerstände
+
+Unter **Zettel** stehen Hausregeln, Kontakte, das WLAN und alles, was sonst immer wieder gefragt wird. Telefonnummer, E-Mail und Link lassen sich direkt antippen.
+
+![Pinnwand mit Zetteln](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-board.png)
+
+- **WLAN:** Das Passwort sehen nur Erwachsene des Haushalts, und erst nach einem Tipp auf **Zugang zeigen**. Dann erscheint auch ein QR-Code zum Scannen. Kinder, Gäste und das Wanddisplay bekommen das Passwort nicht.
+- **Anheften:** Angeheftete Zettel stehen oben und am Wanddisplay.
+- **Auch für Kinder, Gäste und Anzeigen:** Ohne diesen Schalter bleibt ein Zettel unter Erwachsenen.
+
+Unter **Zählerstände** legst du Strom, Gas oder Wasser an und trägst den Stand ein. Ab dem zweiten Stand siehst du, wie viel ihr am Tag verbraucht. Auf Wunsch erinnert dich die Seite ans Ablesen. Wurde der Zähler getauscht, schalte beim Eintragen **Neuer Zähler: beginnt wieder von vorn** ein.
+
+![Zählerstände mit Verbrauch pro Tag](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-meters.png)
+
+### Einzug und Auszug
+
+Ein- und Auszüge trägt ein Admin des Haushalts ein.
+
+![Einzug, Auszug und Kautionen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-flat-moves.png)
+
+**Einzug eintragen:** Name, auf Wunsch die Person in Home Assistant, die festen Kosten, an denen sie sich beteiligt, und eine Kaution. Offene Aufgaben dieser Woche werden gleich neu verteilt.
+
+**Auszug eintragen** geht der Reihe nach durch, was sonst leicht vergessen wird:
+
+1. **Feste Aufgaben übergeben:** Aufgaben, die nur diese Person macht, bekommen jemand anderes oder gehen reihum.
+2. **Kasse:** Ist noch etwas offen, siehst du den Betrag. Klärt ihn vorher, oder lass ihn bewusst stehen. Er bleibt dann mit Namen in der Kasse.
+3. **Eigene Vorräte:** Sie bleiben für alle oder ziehen mit um.
+4. **Kaution:** Rückzahlung eintragen, bei einem Abzug mit Grund.
+5. **Zugang:** Auf Wunsch endet der Zugang zu Alltagshub. Das Konto in Home Assistant löschst du dort selbst. Denk auch an das WLAN-Passwort und die Schlüssel.
+
+Frühere Aufgaben und Einträge bleiben mit Namen erhalten.
+
+Kautionen sind nur eine Notiz für euch. Sehen können sie Admins und die Person selbst.
+
+### Wer darf was in einer WG?
+
+Wer in Home Assistant Admin ist, kann mehr als die anderen: Mitglieder verwalten, alle Kautionen sehen, jeden Eintrag der Kasse und jede Reservierung ändern sowie Sicherungen anlegen, in denen alles steht. Das lässt sich technisch nicht verhindern, denn das System gehört dieser Person. Sagt euch das am besten offen und legt gemeinsam fest, wer Admin ist. Eigene To-do-Listen und das Zyklustagebuch zeigt Alltagshub auch Admins nicht an.
+
 ## 11. Design, Smartphone und Wandtablet
 
 Die Design-Evolution vereinheitlicht Karten, Eingabefelder, Dialoge und Fokusmarkierungen. Die bestehenden Farbpaletten und der Hell-/Dunkel-/Systemmodus bleiben verfügbar. Die Darstellung verändert keine Freigaben, Aufgaben oder gespeicherten Daten.
@@ -1223,7 +1520,7 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 ![Ein Display mit seinen fünf Bereichen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-setup.png)
 
-- **Inhalt:** welche Karten erscheinen, für welche Personen und welche Kalender. Neu sind **Stundenplan**, **Müllabfuhr**, **Notiz**, **Countdown** und **Geräte**. Bei den Geräten zeigst du zum Beispiel Licht und Temperatur und schaltest sie auf Wunsch mit einem Tipp. Es gelten die Rechte des Kontos auf dem Tablet. Unter **Morgens und abends** wechseln die Karten mit der Tageszeit, etwa Stundenplan und Aufgaben vor der Schule.
+- **Inhalt:** welche Karten erscheinen, für welche Personen und welche Kalender. Neu sind **Stundenplan**, **Müllabfuhr**, **Notiz**, **Countdown**, **Geräte**, **Belegt oder frei**, **Abstimmungen** und **Pinnwand**. Bei den Geräten zeigst du zum Beispiel Licht und Temperatur und schaltest sie auf Wunsch mit einem Tipp. Es gelten die Rechte des Kontos auf dem Tablet. Unter **Morgens und abends** wechseln die Karten mit der Tageszeit, etwa Stundenplan und Aufgaben vor der Schule.
 - **Aussehen:** Hintergrund, Größe der Uhr, Textgröße, Schrift, Aufteilung und Abstände. Dazu alles, was das Sehen und Tippen leichter macht.
 - **Ruhe und Nacht:** wann der Bildschirmschoner kommt, was er zeigt und wann es dunkler wird.
 - **Sperre:** wer Termine sieht und ob sich Personen mit ihrer PIN anmelden.
@@ -1254,7 +1551,7 @@ Tippe beim Display auf **Gestalten** oder auf das kleine Bild. Der Editor zeigt 
 
 - **Verschieben:** Ziehe eine Karte mit Finger oder Maus an ihren Platz. Das geht innerhalb der Seitenspalte und zwischen Seitenspalte und Hauptbereich. Ziehst du die Aufgaben auf die andere Seite, tauschen beide Bereiche.
 - **Größe und Breite:** Tippe eine Karte an und wähle **Klein**, **Normal** oder **Groß**. Die Breite der Seitenspalte stellst du an der Trennlinie ein.
-- **Inhalte:** Unter **Inhalte** schaltest du Karten ein und aus. Neben Terminen, Essen, Einkauf und Wetter gibt es Stundenplan, Müllabfuhr, Notiz, Countdown, Geräte, Hubits und Wochenziel, Missionen, überfällige Aufgaben, Aufgaben ohne Zuständigkeit, Vorräte, Hauswartung und Projekte. Karten ausgeschalteter Module stehen darunter als Hinweis.
+- **Inhalte:** Unter **Inhalte** schaltest du Karten ein und aus. Neben Terminen, Essen, Einkauf und Wetter gibt es Stundenplan, Müllabfuhr, Notiz, Countdown, Geräte, Hubits und Wochenziel, Missionen, überfällige Aufgaben, Aufgaben ohne Zuständigkeit, Vorräte, Hauswartung, Projekte, belegte Plätze und Geräte wie die Waschmaschine, Abstimmungen und die Pinnwand. Karten ausgeschalteter Module stehen darunter als Hinweis.
 - **Ansicht:** Prüfe Quer- und Hochformat. Passt nicht alles auf einen Blick, sagt der Editor das.
 - **Tastatur:** Wähle eine Karte mit Tab. Pfeiltasten verschieben, Plus und Minus ändern die Größe, Entf blendet aus.
 - **Zurück:** **Rückgängig** nimmt den letzten Schritt zurück, **Anordnung zurücksetzen** stellt die Standardanordnung her und behält Inhalte und Personen.
@@ -1433,6 +1730,9 @@ Alltagshub stellt vier native Entitäten bereit. Abschalten kannst du sie unter 
 | `todo.alltagshub_aufgaben` | Alle Aufgaben dieser Woche mit Fälligkeit und Person. Du kannst neue anlegen, sie abhaken und auf einen anderen Tag dieser Woche legen. |
 | `calendar.alltagshub_haushaltsplan` | Die geplanten Aufgaben als ganztägige Termine („Staubsaugen · Alex“). |
 | `calendar.alltagshub_essensplan` | Die geplanten Mahlzeiten („Abendessen: Suppe“). |
+| `calendar.alltagshub_reisen` | Eure Reisen mit Ziel. Erscheint mit der ersten Reise. |
+| `todo.alltagshub_packliste` | Die Packliste der nächsten Reise, ohne private Einträge. Hinzufügen und abhaken geht auch hier. |
+| `sensor.alltagshub_tage_bis_reise`, `sensor.alltagshub_packliste_offen` | Tage bis zur nächsten Reise und Zahl der offenen Dinge. |
 
 **Dashboard:** Für Wandtablet und Dashboards nimmst du die eingebauten Karten von Home Assistant, etwa die To-do-Listen-Karte mit `todo.alltagshub_einkaufsliste` oder die Kalenderkarte mit beiden Kalendern. Sie sind schneller und schöner als jede eigene Karte.
 
@@ -1481,6 +1781,19 @@ data:
 ```
 
 Jedes Haustier hat außerdem eigene Entitäten, zum Beispiel `button.alltagshub_luna_fed`, `button.alltagshub_luna_walked`, `sensor.alltagshub_luna_last_fed`, `sensor.alltagshub_luna_last_walk` und `binary_sensor.alltagshub_luna_on_lead`. Damit baust du etwa eine Ansage „Luna war seit acht Stunden nicht draußen“.
+
+`add_packing_item` setzt mit `name` etwas auf die Packliste der nächsten Reise, auf Wunsch mit `person` und `trip`. `log_reading` trägt einen Messwert in ein Tagebuch ein, statt Blutdruck auch `glucose` mit `unit`:
+
+```yaml
+action: haushalt_planer.log_reading
+data:
+  person: Alex
+  systolic: 128
+  diastolic: 82
+  pulse: 66        # freiwillig
+```
+
+Angemeldete Personen können damit nur in Tagebücher schreiben, die sie sehen dürfen. Wenn du unter **Einrichten → Wenn ein Wert nicht passt** das Ereignis einschaltest, sendet Alltagshub `alltagshub_reading_warning` mit `person`, `kind` (glucose, blood_pressure, pulse) und `level`, nie mit dem Wert.
 
 **Ereignisse als Auslöser:** `haushalt_planer_task_completed` (Daten: `task`, `person`, `date`, `source`: app, todo, action oder device) und `haushalt_planer_shopping_item_added` (`name`, `quantity`, `source`). Notizen und private Bereiche sind nie enthalten. `haushalt_planer_pet_logged` (`pet`, `kind`, `person`, `time`, `source`) kommt bei jedem Eintrag für ein Haustier. `alltagshub_help_requested` (`person`, bei einem Ruf aus einem verbundenen Haushalt auch `household` und `connected`) kommt, wenn jemand um Hilfe ruft. `alltagshub_reward_granted` (`person`, `reward`, `points`, `entity_id`, `minutes`, `until`) sagt deinen Automationen, wer was eingelöst hat. Es ist zunächst aus, weil jede Automation diese Namen lesen kann. Einschalten kannst du es unter **Einstellungen → Allgemein → Haushalt → Geräte, Licht & Ansagen → Für eigene Automationen**.
 
@@ -1639,7 +1952,7 @@ Einstellungen → Allgemein → Daten & Sicherheit → Datensicherung: passenden
 Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner89/alltagshub/issues) mit Version, Gerät, Browser und anonymisierten Screenshots melden. Keine Passwörter, Tokens, private Daten oder vollständigen Backups veröffentlichen.
 
 ### Einrichtungsschwerpunkte
-Der Einrichtungsassistent schaltet nur die Module ein, die du im Schritt „Was wollt ihr nutzen?“ wählst. KI, private Finanzen und Benachrichtigungen werden nie automatisch freigeschaltet.
+Der Einrichtungsassistent schaltet nur die Module ein, die sich aus deinen Antworten ergeben. Vor dem Speichern siehst du sie alle in der Übersicht. KI, private Finanzen und Benachrichtigungen werden nie automatisch freigeschaltet.
 
 **KI-Bedienung:** Im Assistenten wird die ausgewählte AI-Task-Entität als KI-Anbieter bezeichnet. Kontextbezogene Eingabehinweise sind nur Beispiele, werden nicht in die Eingabe übernommen und nie automatisch an einen Anbieter übermittelt.
 
@@ -1659,7 +1972,7 @@ Der Einrichtungsassistent schaltet nur die Module ein, die du im Schritt „Was 
 
 Selten Gebrauchtes ist eingeklappt: Unter **Fortschritt & Hubits** stehen zuerst der Modus und die Schalter, darunter Stufen, Zählweise und Bonus. Barcodes, Kassenbons, Rückrufe und Wetter findest du gemeinsam unter **Produktdaten & Warnungen**.
 
-Unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung sind die Module als gleich große Schalter-Kacheln angeordnet. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
+Unter Einstellungen → Allgemein → Haushalt → Module & Zeiterfassung stehen die Module in Gruppen, zum Beispiel **Küche & Einkauf** oder **Gesundheit**. Jede Zeile hat ein Symbol, einen Namen und einen Satz dazu, wofür der Bereich gut ist. Neben jeder Überschrift siehst du, wie viele Bereiche der Gruppe eingeschaltet sind. Den externen Essenskalender wählst du in der separaten Zeile darunter. Räume und Benachrichtigungen werden nebeneinander angeordnet, auf schmalen Geräten untereinander. Raumname, HA-Verknüpfung und Benachrichtigungseinstellungen bearbeitest du weiterhin direkt; Änderungen werden erst mit den Einstellungen gespeichert. Bei der Datensicherung nutzt die modern gestaltete Dateiauswahl den nativen Dateidialog. Der Passwortstatus zeigt An (grün) bzw. Aus (rot); Passwortänderungen bleiben separat und erfordern weiterhin zwei übereinstimmende Eingaben. Die Systemdiagnose findest du im entzerrten Integrationsbereich.
 
 ![Aktive Module](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-settings-modules.png)
 
@@ -1810,7 +2123,7 @@ Auf der Startseite stehen die heutigen Aufgaben, Termine und der Einkauf zuerst.
 
 - **Familie / Startseite → Gemeinsame Ziele & Aktivitäten → Familienplan laden:** Gemeinsame Familienwoche mit ausdrücklich geteilten Anlässen, Aktivitäten und Reisen. Die nächsten sieben Tage werden angezeigt (maximal 50 gemeinsame Einträge). Bei laufenden Reisen erscheint der Eintrag am aktuellen Tag.
 - **Geburtstage & Jahrestage:** Eintrag mit Titel, Datum und Anlassart hinzufügen. Jährliche Wiederholung; ein 29. Februar wird in Nichtschaltjahren am 28. Februar angezeigt. Private Geburtsdaten werden nicht automatisch übernommen.
-- **Urlaub & Packlisten:** Reise mit Anfangs- und einschließlich Enddatum anlegen. Leere Liste oder Tagesausflug-, Wochenend- bzw. Urlaubsvorlage wählen, eigene Einträge ergänzen, abhaken und mit Bestätigung entfernen. Bearbeiten von Reisedaten erhält die Packliste. Der gemeinsame Familienplan ist für Haushaltsmitglieder sichtbar; Änderungen benötigen weiterhin einen entsperrten Administrator. Kinder mit ausdrücklich aktivierter Familienplan-Ansicht sehen gemeinsame Anlässe und Reisedaten, aber keine Packlistendetails, ursprünglichen Geburtsjahre oder Komoot-Links. Keine Buchungs- oder Standortfreigabe.
+- **Urlaub & Packlisten:** Mehr kann die eigene Seite [Reisen & Packlisten](#reisen--packlisten), die einfache Liste hier bleibt erhalten. Reise mit Anfangs- und einschließlich Enddatum anlegen. Leere Liste oder Tagesausflug-, Wochenend- bzw. Urlaubsvorlage wählen, eigene Einträge ergänzen, abhaken und mit Bestätigung entfernen. Bearbeiten von Reisedaten erhält die Packliste. Der gemeinsame Familienplan ist für Haushaltsmitglieder sichtbar; Änderungen benötigen weiterhin einen entsperrten Administrator. Kinder mit ausdrücklich aktivierter Familienplan-Ansicht sehen gemeinsame Anlässe und Reisedaten, aber keine Packlistendetails, ursprünglichen Geburtsjahre oder Komoot-Links. Keine Buchungs- oder Standortfreigabe.
 - **Geplante Familienaktivitäten:** bestehende Ausflüge, Spaziergänge und andere Aktivitäten können vor dem Termin bearbeitet werden. Komoot-Links bleiben auf öffentliche Touren-URLs begrenzt; keine automatische Tourensuche.
 - **Familie → berechtigtes Profil → Stundenplan / Regelmäßige Aktivität / Ferienbetreuung:** Titel, Beginn, optionales Ende, ggf. Schulfach und einmalige, tägliche, wöchentliche oder zweiwöchentliche Wiederholung erfassen. Wiederholungen gelten in HA-Ortszeit und bis zur manuellen Änderung; Optionale Ferienkennzeichnung siehe unten; einzelne Ausnahmetage werden nicht automatisch ausgesetzt. Für längere Ferienbetreuung einen Zeitraum eintragen. Private Notizen bleiben im Profil.
 - **Familienwoche:** eigener sieben Tage umfassender Profilkalender mit bis zu 100 Vorkommen; bestehende Vorschau der nächsten Termine bleibt auf zwölf begrenzt. Die profilübergreifende Übersicht zeigt auf Abruf maximal 40 berechtigte Termine aus bis zu acht nichtpersönlichen Profilen, ohne Notizen oder Gesundheitsdaten. Private Profil-Backups enthalten die neuen Termintypen über den vorhandenen validierten Export/Import; gemeinsame Plan-Daten liegen weiterhin im Zugriffsspeicher, nicht im normalen Haushaltsbackup.
@@ -1870,31 +2183,40 @@ Für den ganzen Haushalt ausschalten: **Einstellungen → Allgemein → Haushalt
 
 ### Jahresrückblick
 
-An Silvester wartet auf der Startseite die Karte **Euer Jahr**. Tippe auf **Ansehen** und blättere mit einem Tipp, einem Wisch, den Pfeiltasten oder mit **Weiter** durch euer Jahr. Der Rückblick kommt jedes Jahr von selbst wieder.
+Ab dem 30. Dezember wartet auf der Startseite die Karte **Euer Jahr**. Tippe auf **Ansehen** und blättere mit **Weiter**, einem Wisch oder den Pfeiltasten durch euer Jahr. Mit jedem Kapitel geht in eurem Zuhause ein Licht mehr an. Der Rückblick kommt jedes Jahr von selbst wieder.
 
 ![Karte zum Jahresrückblick auf der Startseite](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-year-review-card.png)
 
 ![Eine Seite aus dem Jahresrückblick](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-year-review-months.png)
 
-- **Was ihr seht:** erledigte Aufgaben, den fleißigsten Monat, was am häufigsten dran war, euer Lieblingsessen, Einkäufe und gefahrene Strecke. Bereiche, die ihr nicht nutzt, fehlen einfach.
-- **Wann:** auf der Startseite vom 31. Dezember bis zum 6. Januar. Unter **Statistiken** gibt es ihn vom 1. Dezember als Zwischenstand bis Ende Januar.
+- **Was ihr seht:** erledigte Aufgaben, alle zwölf Monate zum Antippen, was am häufigsten dran war, euer Lieblingsessen, Einkäufe, Fahrzeuge und was ihr gepflegt und repariert habt. Bereiche, die ihr nicht nutzt, fehlen einfach.
+- **Mitraten:** Bei einigen Kapiteln schätzt ihr zuerst. Mit **Auflösen** überspringst du eine Frage, und beim nächsten Tipp geht es weiter.
+- **Beträge** stehen erst da, wenn du **Betrag anzeigen** antippst.
+- **Als Erinnerung:** Auf der letzten Seite wählst du bis zu drei Zahlen aus und druckst sie als Karte. Namen und Beträge kommen darauf nicht vor.
+- **Wann:** auf der Startseite vom 30. Dezember bis zum 6. Januar. Unter **Statistiken** steht er das ganze Jahr, dort wählst du auch ältere Jahre. Im Dezember ist es noch ein Zwischenstand.
 - **Ausblenden:** über die drei Punkte an der Karte. Das gilt für dieses Jahr, dieses Konto und diesen Browser. In den Kinderansichten bleibt die Karte bis zum 6. Januar stehen.
 - **Wer sieht was:** Niemand wird mit anderen verglichen. Du siehst den Haushalt zusammen und deinen eigenen Anteil. Kinder und Personen, die nur ihre eigenen Aufgaben sehen dürfen, bekommen nur ihre eigenen Aufgabenzahlen. Kinder sehen außerdem weder Einkäufe noch Kosten. Bei Gästen und auf dem Wanddisplay erscheint der Rückblick nicht.
 - **Was nie vorkommt:** private Aufgaben, Medikamente, Zyklus, Nachrichten und Finanzen.
-- **Ab wann es sich lohnt:** Der Rückblick erscheint, sobald mindestens zehn Aufgaben im Jahr erledigt sind.
-- **Gezählt seit:** Die Namen erledigter Aufgaben hat Alltagshub früher nur rund zwölf Wochen behalten. Darum steht 2026 bei **Am häufigsten** eventuell ein späteres Datum. Seit 0.90.1 bleibt eine kleine Zählung für drei Jahre, lokal in Home Assistant und in eurer Sicherung.
+- **Ab wann es sich lohnt:** Sobald ein Bereich genug zu erzählen hat, zum Beispiel zehn erledigte Aufgaben, fünf Tage mit Essensplan oder drei Einkäufe. Vorher zeigt die Karte unter Statistiken einen ersten Blick.
+- **Gezählt seit:** Namen erledigter Aufgaben zählt Alltagshub seit 0.90.1, abgehakte Artikel, nachgekaufte Vorräte und Reservierungen seit 0.92.0. Kommt die Zählung erst im Lauf des Jahres dazu, steht das Datum dabei. Alles bleibt drei Jahre lokal in Home Assistant und in eurer Sicherung.
+
+### Ein Jahr vor der Haustür
+
+![Bild auf der Startseite auswählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-start-picture.png)
+
+Oben auf der Startseite steht euer Zuhause, als Haus oder als Wohnung. Der Garten und der Himmel gehen mit dem Jahr:
+
+- **Jahreszeiten:** Winter, Frühling, Sommer und Herbst, dazu eigene Szenen für Ostern, Halloween, Advent, Weihnachten und Silvester. Im Advent brennt an jedem Sonntag eine Kerze mehr. Südlich des Äquators sind die Jahreszeiten vertauscht. Die Szenen zu den Feiertagen folgen dem Schalter **Saisonale Begrüßungen**.
+- **Licht:** Für jeden Teil eures Tages, den ihr geschafft habt, geht ein Fenster an. Nach der letzten Aufgabe leuchtet alles, und es gibt eine kleine Überraschung.
+- **Tag und Nacht:** Das Bild folgt Hell und Dunkel. Mit **Tag und Nacht im Bild nach dem Sonnenstand** richtet es sich nach der Sonne in Home Assistant, mit warmem Licht am Morgen und am Abend.
+- **Ruhe:** Das Bild bewegt sich beim Öffnen ein paar Sekunden und bleibt dann still. Den Schalter **Das Bild bewegt sich beim Öffnen kurz** kannst du ausschalten. Ist im System „Bewegung reduzieren“ aktiv, bleibt es immer still.
+- **Auswahl:** Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät → Bild auf der Startseite** wählst du **Mit Garten**, **Nur Zuhause** oder **Aus**. Das gilt nur für dieses Gerät.
 
 ### Saisonale Designs
 
-Unter Einstellungen → Allgemein → Design & Farben findest du **Saisonale Designs**: Weihnachten, Silvester, Winter, Ostern und Sommer. Jede Vorschau zeigt das eigene Motiv in den echten Farben, das gewählte Design ist zusätzlich mit „✓ Aktiv“ markiert. Alle Designs sind mit Hell, Dunkel oder System kombinierbar.
+Unter **Einstellungen → Allgemein → Design & Farben auf diesem Gerät** findest du **Saisonale Designs**: Weihnachten, Silvester, Winter, Ostern, Sommer, Herbst und Halloween. Sie färben die ganze App, und das Bild auf der Startseite zeigt dann diese Jahreszeit, egal welches Datum gerade ist. Jede Vorschau zeigt die echten Farben, das gewählte Design trägt „✓ Aktiv“. Alle lassen sich mit Hell, Dunkel oder System kombinieren.
 
-- **Weihnachten:** ein kleiner Weihnachtsmann winkt, eine Lichterkette rahmt die Begrüßung ein, dazu Schneeflocken.
-- **Silvester:** Feuerwerk und goldene Funken. Das Feuerwerk startet einmal beim Öffnen und nicht bei jeder Aktualisierung neu.
-- **Winter:** verschneite Tannen, eine Schneekante und ruhige Flocken, ganz ohne Weihnachtsfiguren.
-- **Ostern (neu):** ein Hase, bemalte Eier, Tulpen und eine Wiese.
-- **Sommer (neu):** Sonne, Meer, Segelboot und Möwen.
-
-Unter **Saisonale Dekoration** wählst du **Dezent** (Farben und ein kleines Motiv), **Festlich** (Motiv und Begrüßungsrahmen) oder **Verspielt** (mehr Motive, Bewegung und eine Akzentleiste unter der Kopfzeile). Das Motiv hat rechts einen eigenen Platz, Begrüßung und Schaltflächen laufen nie darunter. Ist die Begrüßung schmal, etwa auf dem Handy oder neben der Seitenleiste, rückt ein kleineres Motiv nach rechts oben. **Animationen der saisonalen Designs** schaltest du getrennt ab. Ist im System „Bewegung reduzieren“ aktiv, bleiben alle Motive ruhig. Die Dekoration liegt hinter Text und Schaltflächen und fängt keine Klicks ab. Die Auswahl wird lokal je Gerät gespeichert.
+**Kopfzeile passend zum saisonalen Design schmücken** hängt eine kleine Girlande unter die Kopfzeile. Auf der Startseite bleibt sie weg, dort gibt es schon das Bild. Beides gilt nur für dieses Gerät.
 
 ![Weihnachten, verspielt](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-season-christmas-playful.png)
 
@@ -1953,7 +2275,7 @@ Das KI-Tagesbriefing ist standardmäßig ausgeblendet. Bei aktivierter KI kann e
 
 Im vollständigen Aufgabeneditor unter **Intelligente Aufgabenverteilung** zwischen fairer automatischer Verteilung, Rotation und freiwilligem Aufgabenpool wählen. Rotation berücksichtigt bis zu zwölf vorherige Wochen; Pool-Aufgaben bleiben frei, bis ein verfügbares, eindeutig verknüpftes Haushaltsmitglied sie übernimmt. Benötigte Fähigkeiten können als kommagetrennte Begriffe angegeben werden. Bei fest zugeteilten Aufgaben lassen sich Vertretungen hinterlegen. Unter **Einstellungen → Mitglieder → Aufgabenverteilung & Erinnerungen** Fähigkeiten, bevorzugte Fähigkeiten und die optionale Berücksichtigung der aktuellen HA-Anwesenheit festlegen. Diese Anwesenheit wird nur beim Abruf und Übernehmen heutiger Vorschläge geprüft, nicht dauerhaft gespeichert. In der Wochenansicht unter **Aufgabenverteilung optimieren** die Auslastung und Vorschläge prüfen; eine Übernahme benötigt Bestätigung. Erfasste Ist-Zeit wird von geplanter Arbeit getrennt angezeigt. Optional nur hochpriorisierte Aufgabenerinnerungen oder neutrale Push-Texte aktivieren. Ruhezeiten und die bestehende tägliche Deduplizierung bleiben erhalten.
 
-**Abhängigkeiten und Geräteauslöser:** Im vollständigen Aufgabeneditor unter Intelligente Aufgabenverteilung Vorgängeraufgaben auswählen. Die letzte bis zum Fälligkeitsdatum eingeplante Ausführung in derselben Woche muss erledigt sein; fehlt eine passende Ausführung, bleibt die Aufgabe gesperrt. Zyklen werden abgelehnt. Optional „Nur durch Geräteereignis erstellen“ aktivieren, Entität und vorherigen/neuen Zustand festlegen. Pro Vorlage gibt es maximal eine offene Aufgabe und eine Erstellung täglich; dies steuert keine Geräte. Im Urlaub erfolgt keine Erstellung. Nach Backup-Wiederherstellung Geräteauslöser erneut prüfen und aktivieren. Unter Mitglieder → Aufgabenverteilung & Erinnerungen zusätzliche Überfälligkeits-Erinnerung nach 1–30 Tagen samt Uhrzeit setzen (0 = aus). Sie enthält nur eine Anzahl, geht an das bestehende Benachrichtigungsgerät und respektiert Ruhezeiten.
+**Abhängigkeiten und Geräteauslöser:** Welche Aufgabe vor einer anderen kommt, stellst du im Aufgabeneditor unter **Gehört zusammen mit** ein, siehe [Aufgaben planen](#aufgaben-planen). Es zählt die letzte Ausführung bis zu diesem Tag aus dieser oder der vorigen Woche. Gibt es keine oder wurde sie ausgelassen, ist die Aufgabe frei. Optional „Nur durch Geräteereignis erstellen“ aktivieren, Entität und vorherigen/neuen Zustand festlegen. Pro Vorlage gibt es maximal eine offene Aufgabe und eine Erstellung täglich; dies steuert keine Geräte. Im Urlaub erfolgt keine Erstellung. Nach Backup-Wiederherstellung Geräteauslöser erneut prüfen und aktivieren. Unter Mitglieder → Aufgabenverteilung & Erinnerungen zusätzliche Überfälligkeits-Erinnerung nach 1–30 Tagen samt Uhrzeit setzen (0 = aus). Sie enthält nur eine Anzahl, geht an das bestehende Benachrichtigungsgerät und respektiert Ruhezeiten.
 
 ### Kitchen Pro: Allergene, Nährwertquellen und Kochschritte
 

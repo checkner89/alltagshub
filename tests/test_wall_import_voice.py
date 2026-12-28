@@ -68,7 +68,7 @@ class WallPinTests(unittest.TestCase):
         self.assertEqual(result['wall_weather_entity'],'weather.home')
         self.assertFalse(result['wall_tasks'])
         self.assertTrue(result['wall_weather'])
-        self.assertEqual({**planner.preferences({'settings':result}),'wall_next':{}},result)
+        self.assertEqual({**planner.preferences({'settings':result}),'wall_next':{},'wall_new':{}},result)
         for bad in ({'wall_weather':'true'},{'wall_tasks':1},
                     {'wall_weather_entity':'sensor.temperature'},
                     {'wall_weather_entity':'https://example.com'},{'wall_weather_entity':None}):

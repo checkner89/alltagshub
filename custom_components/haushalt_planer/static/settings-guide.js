@@ -1,95 +1,108 @@
-import {wallSetupShow} from './wall-setup.js?v=0.91.0';
+import {describeModules} from './areas.js?v=0.92.0';
+import {wallSetupShow} from './wall-setup.js?v=0.92.0';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
 const GROUPS=[
  // key, page, German, English, what is inside
- ['modules','general','Module & Zeiterfassung','Modules & time tracking','Bereiche ein- und ausschalten, Zeiten eintragen','Turn areas on and off, enter times'],
- ['rooms','general','Räume & HA-Bereiche','Rooms & HA areas','Räume anlegen und mit Home Assistant verbinden','Add rooms and connect them to Home Assistant'],
- ['shopping','general','Einkauf','Shopping','Supermärkte und die Reihenfolge der Regale','Supermarkets and the order of the shelves'],
+ ['modules','general','Module & Zeiterfassung','Modules & Time Tracking','Bereiche ein- und ausschalten, Zeiten eintragen','Turn areas on and off, enter times'],
+ ['rooms','general','Räume & HA-Bereiche','Rooms & HA Areas','Räume anlegen und mit Home Assistant verbinden','Add rooms and connect them to Home Assistant'],
+ ['shopping','general','Einkauf','Shopping','Supermärkte, ihre Bilder und die Reihenfolge der Regale','Supermarkets, their pictures and the order of the shelves'],
  ['progress','general','Fortschritt & Hubits','Progress & Hubits','Stufen, Punkte, Missionen und Erfolgsserien','Levels, points, missions and streaks'],
- ['sources','general','Produktdaten & Warnungen','Product data & warnings','Barcodes, Kassenbons, Rückrufe, Wetter und Unwetter','Barcodes, receipts, recalls, weather and severe weather'],
- ['vacations','general','Urlaub & Abwesenheit','Vacation & absence','Freie Zeiten eintragen und Erinnerungen pausieren','Enter time off and pause reminders'],
+ ['sources','general','Produktdaten & Warnungen','Product Data & Warnings','Barcodes, Kassenbons, Rückrufe, Wetter und Unwetter','Barcodes, receipts, recalls, weather and severe weather'],
+ ['vacations','general','Urlaub & Abwesenheit','Vacation & Absence','Freie Zeiten eintragen und Erinnerungen pausieren','Enter time off and pause reminders'],
  ['calendar','general','Kalender','Calendar','Ferien, Feiertage, Essenskalender und Müllabfuhr','School breaks, holidays, meal calendar and waste collection'],
  ['notifications','general','Benachrichtigungen','Notifications','Wer wann eine Nachricht aufs Handy bekommt','Who gets a message on their phone and when'],
- ['home','general','Geräte, Licht & Ansagen','Devices, lights & voice','Waschmaschine legt Aufgabe an, Lampen feiern Erfolge','Washing machine creates a task, lamps celebrate achievements'],
- ['access','general','Benutzer & Geräte','Users & devices','Rollen, Kinderkonten und wer was sehen darf','Roles, child accounts and who can see what'],
- ['wall','general','Wanddisplay','Wall display','Anzeige für das Tablet im Flur oder in der Küche','Display for the tablet in the hallway or kitchen'],
- ['backup','general','Datensicherung','Backup & restore','Daten herunterladen und wiederherstellen','Download and restore your data'],
- ['import','general','Daten übernehmen','Import data','Umzug, Einkaufslisten und Rezepte aus anderen Apps','Moving, shopping lists and recipes from other apps'],
- ['security','general','Passwort & Sicherheit','Password & security','Einstellungen mit einem Passwort schützen','Protect the settings with a password'],
- ['help','general','Einrichtung & Demo','Setup & demo','Assistent noch einmal starten oder mit Beispielen üben','Run the assistant again or practise with examples'],
+ ['home','general','Geräte, Licht & Ansagen','Devices, Lights & Voice','Waschmaschine legt Aufgabe an, Lampen feiern Erfolge','Washing machine creates a task, lamps celebrate achievements'],
+ ['access','general','Benutzer & Geräte','Users & Devices','Rollen, Kinderkonten und wer was sehen darf','Roles, child accounts and who can see what'],
+ ['wall','general','Wanddisplay','Wall Display','Anzeige für das Tablet im Flur oder in der Küche','Display for the tablet in the hallway or kitchen'],
+ ['backup','general','Datensicherung','Backup & Restore','Daten herunterladen und wiederherstellen','Download and restore your data'],
+ ['import','general','Daten übernehmen','Import Data','Umzug, Einkaufslisten und Rezepte aus anderen Apps','Moving, shopping lists and recipes from other apps'],
+ ['security','general','Passwort & Sicherheit','Password & Security','Einstellungen mit einem Passwort schützen','Protect the settings with a password'],
+ ['help','general','Einrichtung & Demo','Setup & Demo','Assistent noch einmal starten oder mit Beispielen üben','Run the assistant again or practise with examples'],
  ['support','general','Alltagshub unterstützen','Support Alltagshub','Freiwillig, alle Funktionen bleiben kostenlos','Voluntary, all features stay free'],
- ['danger','general','Daten löschen','Delete data','Alles entfernen und neu beginnen','Remove everything and start again'],
+ ['danger','general','Daten löschen','Delete Data','Alles entfernen und neu beginnen','Remove everything and start again'],
  ['integration','ai','Alltagshub in Home Assistant','Alltagshub in Home Assistant','Einkaufsliste, Aufgaben und Pläne in Home Assistant nutzen','Use shopping list, tasks and plans in Home Assistant'],
- ['calendar-link','ai','Kalender aus Home Assistant','Home Assistant calendars','Welche Termine ihr im Alltagshub seht','See your events in Alltagshub'],
- ['automations','ai','Automations-Vorlagen','Automation recipes','Fertige Vorlagen für Home Assistant','Ready-made templates for Home Assistant'],
- ['ai','ai','KI-Assistent','AI assistant','Vorschläge für Rezepte, Einkauf und Essen','Suggestions for recipes, shopping and meals'],
+ ['calendar-link','ai','Kalender aus Home Assistant','Home Assistant Calendars','Welche Termine ihr im Alltagshub seht','See your events in Alltagshub'],
+ ['automations','ai','Automations-Vorlagen','Automation Recipes','Fertige Vorlagen für Home Assistant','Ready-made templates for Home Assistant'],
+ ['ai','ai','KI-Assistent','AI Assistant','Vorschläge für Rezepte, Einkauf und Essen','Suggestions for recipes, shopping and meals'],
  ['tandoor','ai','Tandoor','Tandoor','Rezepte aus Tandoor holen und aktuell halten','Bring recipes over from Tandoor and keep them up to date'],
  ['grocy','ai','Grocy','Grocy','Bestand mit Grocy abgleichen','Keep your stock in step with Grocy'],
  ['spritmonitor','ai','Spritmonitor','Spritmonitor','Tankungen mit deinem Konto abgleichen','Sync fuel-ups with your account']
 ];
 // Single settings people look for. [group, field, German, English, other words, module that has to be on]
 const ENTRIES=[
- ['modules','[data-pref="planned_time"]','Geplante Zeit eingeben','Enter planned time','dauer minuten schätzung duration'],
- ['modules','[data-pref="actual_time"]','Tatsächliche Zeit erfassen','Track actual time','dauer stoppuhr duration'],
- ['modules','[data-pref="seasonal_greetings"]','Saisonale Begrüßungen','Seasonal greetings','weihnachten neujahr ostern advent feiertag christmas new year easter'],
- ['@meals','','Frühstück fest einplanen','Always plan breakfast','essensplan mahlzeit morgens meal plan morning','meals_enabled'],
+ ['modules','[data-pref="planned_time"]','Geplante Zeit eingeben','Enter Planned Time','dauer minuten schätzung duration'],
+ ['modules','[data-pref="actual_time"]','Tatsächliche Zeit erfassen','Track Actual Time','dauer stoppuhr duration'],
+ ['modules','[data-pref="seasonal_greetings"]','Saisonale Begrüßungen','Seasonal Greetings','weihnachten neujahr ostern advent feiertag bild startseite christmas new year easter'],
+ ['@meals','','Frühstück fest einplanen','Always Plan Breakfast','essensplan mahlzeit morgens meal plan morning','meals_enabled'],
  ['modules','[data-pref="currency"]','Währung','Currency','euro dollar pfund franken geld betrag pound money'],
- ['modules','[data-pref="units"]','Einheiten für Fahrzeuge','Vehicle units','meilen gallonen kilometer liter mpg miles gallons litres','vehicles_enabled'],
- ['shopping','','Supermarkt hinzufügen','Add a supermarket','laden markt geschäft rewe edeka aldi lidl dm store shop',"shopping_enabled"],
- ['progress','[data-progress-mode]','Modus der Erfolgswelt','Progress mode','spiel gamification motivation family game','challenges_enabled'],
- ['progress','[data-pref="level_step"]','Hubits für die nächste Stufe','Hubits for the next level','level punkte points','challenges_enabled'],
- ['progress','[data-pref="xp_weighted"]','Wie Hubits gezählt werden','How Hubits are counted','punkte xp regeln points rules','challenges_enabled'],
+ ['modules','[data-pref="units"]','Einheiten für Fahrzeuge','Vehicle Units','meilen gallonen kilometer liter mpg miles gallons litres','vehicles_enabled'],
+ ['shopping','','Supermarkt hinzufügen','Add a Supermarket','laden markt geschäft rewe edeka aldi lidl dm store shop',"shopping_enabled"],
+ ['shopping','.store-pictures','Bilder für eure Supermärkte','Pictures for Your Supermarkets','logo laden markt geschäft bild foto eigenes schild store shop image',"shopping_enabled"],
+ ['progress','[data-progress-mode]','Modus der Erfolgswelt','Progress Mode','spiel gamification motivation family game','challenges_enabled'],
+ ['progress','[data-pref="level_step"]','Hubits für die nächste Stufe','Hubits for the Next Level','level punkte points','challenges_enabled'],
+ ['progress','[data-pref="xp_weighted"]','Wie Hubits gezählt werden','How Hubits Are Counted','punkte xp regeln points rules','challenges_enabled'],
  ['progress','[data-pref="streak_enabled"]','Erfolgsserien','Streaks','serie streak','challenges_enabled'],
- ['progress','[data-reward-adjust],[data-action="reward-reload"]','Guthaben korrigieren','Correct the balance','punkte ändern abziehen zurücksetzen konto points','challenges_enabled'],
- ['progress','[data-points-reset]','Punkte auf null setzen','Set points back to zero','hubits zurücksetzen löschen neu beginnen reset delete start over','challenges_enabled'],
- ['sources','[data-pref="facts_enabled"]','Produktdaten beim Scannen','Product data when scanning','barcode open food facts ean'],
- ['sources','[data-pref="receipt_ai"]','Kassenbon mit KI lesen','Read receipts with AI','bon beleg foto receipt'],
- ['sources','[data-pref="recalls_enabled"]','Rückrufe und Lebensmittelwarnungen','Recalls and food warnings','lebensmittelwarnung recall'],
- ['sources','[data-pref="forecast_entity"]','Wetter für Aufgaben','Weather for tasks','regen vorhersage forecast'],
- ['sources','[data-warnings]','Unwetterwarnungen','Severe weather warnings','nina dwd warnung sturm'],
- ['vacations','[data-pref="vacation_mode"]','Erinnerungen im Urlaub pausieren','Pause reminders on vacation','urlaubsmodus push vacation mode'],
- ['calendar','[data-pref="holiday_region"]','Schulferien und Feiertage','School breaks and public holidays','bundesland region ferien'],
- ['calendar','.collection-settings,[data-collection-settings]','Müllabfuhr','Waste collection','müll tonne abholung abfall trash bin'],
- ['notifications','','Push-Nachrichten','Push notifications','handy erinnerung briefing phone reminder'],
- ['home','[data-home-devices="tasks"]','Gerät legt Aufgabe an','Device creates a task','waschmaschine trockner spülmaschine geschirrspüler fertig sensor automation washing machine dryer dishwasher done'],
- ['home','[data-home-devices="celebrations"]','Feiern mit Licht und Ansage','Celebrate with lights and a voice','lampe lautsprecher alexa sonos sprache tts erfolg lamp speaker speech'],
- ['home','[data-home-devices="events"]','Belohnung an Home Assistant melden','Report rewards to Home Assistant','ereignis event automation belohnung reward','rewards_enabled'],
- ['access','','Kinderkonto und Kinderansicht','Child account and child view','kind rolle rechte gast design kids role guest'],
+ ['progress','[data-reward-adjust],[data-action="reward-reload"]','Guthaben korrigieren','Correct the Balance','punkte ändern abziehen zurücksetzen konto points','challenges_enabled'],
+ ['progress','[data-points-reset]','Punkte auf null setzen','Set Points Back to Zero','hubits zurücksetzen löschen neu beginnen reset delete start over','challenges_enabled'],
+ ['sources','[data-pref="facts_enabled"]','Produktdaten beim Scannen','Product Data When Scanning','barcode open food facts ean'],
+ ['sources','[data-pref="receipt_ai"]','Kassenbon mit KI lesen','Read Receipts with AI','bon beleg foto receipt'],
+ ['sources','[data-pref="recalls_enabled"]','Rückrufe und Lebensmittelwarnungen','Recalls and Food Warnings','lebensmittelwarnung recall'],
+ ['sources','[data-pref="forecast_entity"]','Wetter für Aufgaben','Weather for Tasks','regen vorhersage forecast'],
+ ['sources','[data-warnings]','Unwetterwarnungen','Severe Weather Warnings','nina dwd warnung sturm'],
+ ['vacations','[data-pref="vacation_mode"]','Erinnerungen im Urlaub pausieren','Pause Reminders on Vacation','urlaubsmodus push vacation mode'],
+ ['calendar','[data-pref="holiday_region"]','Schulferien und Feiertage','School Breaks and Public Holidays','bundesland region ferien'],
+ ['calendar','.collection-settings,[data-collection-settings]','Müllabfuhr','Waste Collection','müll tonne abholung abfall trash bin'],
+ ['notifications','','Push-Nachrichten','Push Notifications','handy erinnerung briefing phone reminder'],
+ ['home','[data-home-devices="tasks"]','Gerät legt Aufgabe an','Device Creates a Task','waschmaschine trockner spülmaschine geschirrspüler fertig sensor automation washing machine dryer dishwasher done'],
+ ['home','[data-home-devices="celebrations"]','Feiern mit Licht und Ansage','Celebrate with Lights and a Voice','lampe lautsprecher alexa sonos sprache tts erfolg lamp speaker speech'],
+ ['home','[data-home-devices="events"]','Belohnung an Home Assistant melden','Report Rewards to Home Assistant','ereignis event automation belohnung reward','rewards_enabled'],
+ ['access','','Kinderkonto und Kinderansicht','Child Account and Child View','kind rolle rechte gast design kids role guest'],
  ['progress','[data-part="bonus"]','Bonus-Hubits','Bonus Hubits','wochenziel serie weekly goal','challenges_enabled'],
- ['wall','@look','Hintergrundbild für das Wanddisplay','Wall display background picture','foto bild hintergrund wandtablet photo wallpaper'],
- ['wall','@display','Wanddisplay live anpassen','Arrange the wall display live','widgets karten verschieben wandtablet wandmodus tablet'],
- ['wall','@content','Wanddisplay nur als Kalender','Wall display as calendar only','familienkalender tag woche monat personen day week month people'],
+ ['wall','@look','Hintergrundbild für das Wanddisplay','Wall Display Background Picture','foto bild hintergrund wandtablet photo wallpaper'],
+ ['wall','@display','Wanddisplay live anpassen','Arrange the Wall Display Live','widgets karten verschieben wandtablet wandmodus tablet'],
+ ['wall','@content','Wanddisplay nur als Kalender','Wall Display as Calendar Only','familienkalender tag woche monat personen day week month people'],
  ['wall','@rest','Bildschirmschoner','Screensaver','fotorahmen bilderrahmen fotos video kamera photo picture frame camera'],
- ['wall','@rest','Wanddisplay nachts dunkler','Dim the wall display at night','nacht helligkeit dunkel dimmen night brightness'],
- ['wall','@content','Karten auf dem Wanddisplay','Cards on the wall display','stundenplan müllabfuhr notiz countdown geräte licht temperatur morgens abends timetable waste note devices light temperature morning evening'],
- ['wall','@tablet','Wanddisplay auf dem Tablet öffnen','Open the wall display on the tablet','qr code adresse kiosk fully browser link address'],
- ['wall','@all','Kindersperre (PIN)','Child lock (PIN)','sperre kiosk lock'],
- ['backup','','Sicherung herunterladen','Download a backup','export wiederherstellen restore'],
- ['import','','Umzug aus einer anderen App','Moving from another app','umzug wechsel umstieg migration import move switch kidschores choreops family hub punkte aufgaben'],
+ ['wall','@rest','Wanddisplay nachts dunkler','Dim the Wall Display at Night','nacht helligkeit dunkel dimmen night brightness'],
+ ['wall','@content','Karten auf dem Wanddisplay','Cards on the Wall Display','stundenplan müllabfuhr notiz countdown geräte licht temperatur morgens abends timetable waste note devices light temperature morning evening'],
+ ['wall','@tablet','Wanddisplay auf dem Tablet öffnen','Open the Wall Display on the Tablet','qr code adresse kiosk fully browser link address'],
+ ['wall','@all','Kindersperre (PIN)','Child Lock (PIN)','sperre kiosk lock'],
+ ['backup','','Sicherung herunterladen','Download a Backup','export wiederherstellen restore'],
+ ['import','','Umzug aus einer anderen App','Moving from Another App','umzug wechsel umstieg migration import move switch kidschores choreops family hub punkte aufgaben'],
  ['import','','Rezepte aus Mealie','Recipes from Mealie','import bring einkaufsliste todo'],
- ['calendar-link','','Eigene Kalender anzeigen','Show your own calendars','google apple outlook termine appointments'],
- ['calendar-link','[data-calendar-privacy]','Termine ausblenden','Hide events','privat datenschutz geheim verbergen kinder überraschung private secret surprise children'],
- ['integration','[data-pref="ha_lists"]','Einkaufsliste in Home Assistant','Shopping list in Home Assistant','todo entität entity sensor'],
- ['ai','','KI-Anbieter wählen','Choose an AI service','chatgpt openai gemini claude künstliche intelligenz artificial'],
- ['','.local-appearance','Design und Farben','Design and colours','dunkelmodus dark mode theme schrift farbe color hell'],
+ ['calendar-link','','Eigene Kalender anzeigen','Show Your Own Calendars','google apple outlook termine appointments'],
+ ['calendar-link','[data-calendar-privacy]','Termine ausblenden','Hide Events','privat datenschutz geheim verbergen kinder überraschung private secret surprise children'],
+ ['integration','[data-pref="ha_lists"]','Einkaufsliste in Home Assistant','Shopping List in Home Assistant','todo entität entity sensor'],
+ ['ai','','KI-Anbieter wählen','Choose an AI Service','chatgpt openai gemini claude künstliche intelligenz artificial'],
+ ['','.local-appearance','Design und Farben','Design and Colours','dunkelmodus dark mode theme schrift farbe color hell'],
  ['spritmonitor','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel'],
- ['@medicine','','Medikamente und Erinnerungen','Medicines and reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
- ['@timetable','','Schule & Uni','School & uni','stundenplan timetable elternabend schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],
- ['@homeoffice','','Homeoffice','Working from home','homeoffice remote büro arbeit zu hause tage woche wfh office days week tasks aufgaben verteilen','homeoffice_enabled'],
- ['@pets','','Haustiere und Läufigkeit','Pets and heat','hund hündin katze tier füttern gassi läufig impfung wurmkur futter tierarzt dog cat feed walk heat season vaccination vet','pets_enabled'],
- ['@cycle','','Zyklustagebuch','Cycle diary','periode menstruation zyklus regel eisprung fruchtbar stimmung period ovulation fertile mood tracker','cycle_enabled'],
- ['@todos','','Eigene To-do-Listen','Personal to-do lists','todo arbeit beruf privat checkliste liste work job private checklist','todos_enabled'],
- ['@messages','','Nachrichten im Haushalt','Messages in the household','chat schreiben gruppe unterhaltung chat write group','messages_enabled'],
- ['@connected','','Verbundene Haushalte','Connected households','oma opa vater mutter eltern getrennt anderes zuhause teilen einladung grandparents parents separated other home share invite link','connected_enabled'],
- ['wall','@room','Anzeige im Zimmer','Display in a room','nachttisch schlafen aufstehen uhr kinderzimmer grosseltern oma opa hilfe knopf bedside clock sleep grandparents help'],
- ['@people','','Haushaltsmitglieder','Household members','person familie hinzufügen avatar profilbild add'],
- ['@tasks','','Aufgaben bearbeiten','Edit tasks','bibliothek vorlage library'],
- ['@planning','','Wiederholung und Zuständigkeit','Repeats and assignment','plan rhythmus wöchentlich schedule weekly']
+ ['@medicine','','Medikamente und Erinnerungen','Medicines and Reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
+ ['@timetable','','Schule & Uni','School & Uni','stundenplan timetable elternabend schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],
+ ['modules','[data-pref="household_type"]','Familie, Paar oder WG','Family, Couple or Shared Flat','haushalt art wohngemeinschaft mitbewohner household type flatmates roommates'],
+ ['modules','[data-pref="home_type"]','Haus oder Wohnung','House or Flat','ihr wohnt in garten your home garden apartment'],
+ ['','.local-appearance','Bild auf der Startseite','Picture on the Start Page','jahreszeiten haus garten fenster szene animation tag nacht seasons house garden window scene day night'],
+ ['','.local-appearance','Seitenaufbau','Page Style','flächen ein blatt papier linien panels one sheet paper lines'],
+ ['@kitty','','Gemeinsame Kasse','Shared Kitty','geld schulden aufteilen miete ausgaben wg mitbewohner split bills debts money rent expenses flatmates','kitty_enabled'],
+ ['@booking','','Waschmaschine, Bad oder Parkplatz reservieren','Book the Washing Machine, Bathroom or Parking Space','belegen buchen belegung raum reserve book room','booking_enabled'],
+ ['@polls','','Abstimmungen','Polls','umfrage frage wählen stimme vote survey question','polls_enabled'],
+ ['@board','','Pinnwand und Zählerstände','Board and Meter Readings','hausregeln wlan kontakte hausverwaltung strom gas wasser zähler house rules wifi contacts meter power gas water','board_enabled'],
+ ['@trips','','Reisen und Packlisten','Trips and Packing Lists','urlaub koffer packen reise ferien ausflug holiday vacation suitcase pack travel','trips_enabled'],
+ ['@vitals','','Blutzucker, Blutdruck und Puls','Blood Sugar, Blood Pressure and Pulse','diabetes insulin messen gesundheit werte herz sensor libre dexcom health readings heart measure','vitals_enabled'],
+ ['@moves','','Einzug, Auszug und Kaution','Moving In, Moving Out and Deposit','umzug mitbewohner auszug kaution move flatmate deposit','moves_enabled'],
+ ['@homeoffice','','Homeoffice','Working from Home','homeoffice remote büro arbeit zu hause tage woche wfh office days week tasks aufgaben verteilen','homeoffice_enabled'],
+ ['@pets','','Haustiere und Läufigkeit','Pets and Heat','hund hündin katze tier füttern gassi läufig impfung wurmkur futter tierarzt dog cat feed walk heat season vaccination vet','pets_enabled'],
+ ['@cycle','','Zyklustagebuch','Cycle Diary','periode menstruation zyklus regel eisprung fruchtbar stimmung period ovulation fertile mood tracker','cycle_enabled'],
+ ['@todos','','Eigene To-do-Listen','Personal To-Do Lists','todo arbeit beruf privat checkliste liste work job private checklist','todos_enabled'],
+ ['@messages','','Nachrichten im Haushalt','Messages in the Household','chat schreiben gruppe unterhaltung chat write group','messages_enabled'],
+ ['@connected','','Verbundene Haushalte','Connected Households','oma opa vater mutter eltern getrennt anderes zuhause teilen einladung grandparents parents separated other home share invite link','connected_enabled'],
+ ['wall','@room','Anzeige im Zimmer','Display in a Room','nachttisch schlafen aufstehen uhr kinderzimmer grosseltern oma opa hilfe knopf bedside clock sleep grandparents help'],
+ ['@people','','Haushaltsmitglieder','Household Members','person familie hinzufügen avatar profilbild add'],
+ ['@tasks','','Aufgaben bearbeiten','Edit Tasks','bibliothek vorlage library'],
+ ['@planning','','Wiederholung und Zuständigkeit','Repeats and Assignment','plan rhythmus wöchentlich schedule weekly']
 ];
 const PAGES={general:['Allgemein','General'],ai:['Integrationen','Integrations'],people:['Mitglieder','Members'],tasks:['Aufgaben','Tasks'],planning:['Planung','Scheduling']};
-const OTHER={meals:['Essensplan','Meal plan'],vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],timetable:['Schule & Uni','School & uni'],homeoffice:['Homeoffice','Working from home'],todos:['To-dos','To-dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected households']};
+const OTHER={meals:['Essensplan','Meal Plan'],vehicles:['Fahrzeuge','Vehicles'],medicine:['Medikamente','Medicines'],cycle:['Zyklus','Cycle'],pets:['Haustiere','Pets'],timetable:['Schule & Uni','School & Uni'],homeoffice:['Homeoffice','Working from Home'],kitty:['Kasse','Kitty'],booking:['Reservieren','Booking'],polls:['Abstimmen','Polls'],board:['Pinnwand','Board'],trips:['Reisen & Packlisten','Trips & Packing Lists'],vitals:['Gesundheitswerte','Health Readings'],moves:['Einzug & Auszug','Moving In & Out'],todos:['To-Dos','To-Dos'],messages:['Nachrichten','Messages'],connected:['Verbundene Haushalte','Connected Households']};
 const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 
 export {open as openSetting};
@@ -116,7 +129,7 @@ function open(p,page,group,field){
 }
 function search(p,t,anchor){
  const doc=p.ownerDocument,el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
- const box=el('div','settings-search'),label=el('label','',t('Einstellung suchen','Find a setting')),input=el('input'),list=el('div','settings-results'),empty=el('p','',t('Nichts gefunden. Versuche ein anderes Wort.','Nothing found. Try another word.'));
+ const box=el('div','settings-search'),label=el('label','',t('Einstellung suchen','Find a Setting')),input=el('input'),list=el('div','settings-results'),empty=el('p','',t('Nichts gefunden. Versuche ein anderes Wort.','Nothing found. Try another word.'));
  input.type='search';input.autocomplete='off';input.placeholder=t('Zum Beispiel Ferien oder PIN','For example holidays or PIN');input.value=p.settingsQuery||'';input.dataset.settingsSearch='';label.append(input);
  list.setAttribute('role','group');list.setAttribute('aria-label',t('Gefundene Einstellungen','Settings found'));empty.setAttribute('role','status');
  const prefs=p.data?.preferences||{},off=key=>key==='shopping'&&prefs.shopping_enabled===false||key==='progress'&&prefs.challenges_enabled!==true;
@@ -152,6 +165,7 @@ function arrange(p,t){
  for(const [key,,,,de,en] of GROUPS){const title=root.querySelector('[data-settings-group="'+key+'"]>summary>span');if(title&&!title.querySelector('small')){const hint=doc.createElement('small');hint.textContent=t(de,en);title.append(hint)}}
  const look=root.querySelector('.local-appearance>summary');
  if(look&&!look.querySelector('small')){const title=doc.createElement('span'),hint=doc.createElement('small');title.textContent=look.textContent;hint.textContent=t('Hell oder dunkel, Farben und Schriftgröße','Light or dark, colours and text size');title.append(hint);look.replaceChildren(title)}
+ describeModules(p,t);
  // The switch belongs to vacations, not to the list of modules.
  const pause=root.querySelector('[data-settings-group="modules"] [data-pref="vacation_mode"]')?.closest('label'),vacations=root.querySelector('[data-settings-group="vacations"] .settings-content');
  if(pause&&vacations)vacations.append(pause);
@@ -159,11 +173,11 @@ function arrange(p,t){
  if(modules&&content&&!content.querySelector('.settings-times')){
   // What people change most often comes first.
   const times=[...content.children].filter(n=>n.querySelector?.('[data-pref="planned_time"],[data-pref="actual_time"]')||n.matches?.('[data-pref]'));
-  if(times.length){const part=doc.createElement('div'),head=doc.createElement('h3');part.className='settings-times';head.textContent=t('Zeiterfassung','Time tracking');part.append(head,...times);content.append(part)}
+  if(times.length){const part=doc.createElement('div'),head=doc.createElement('h3');part.className='settings-times';head.textContent=t('Zeiterfassung','Time Tracking');part.append(head,...times);content.append(part)}
  }
  const calendar=root.querySelector('[data-settings-group="calendar"] .settings-content');
  if(calendar&&!calendar.querySelector('[data-settings-jump]')){
-  const jump=doc.createElement('button');jump.type='button';jump.className='secondary';jump.dataset.settingsJump='calendar-link';jump.textContent=t('Eigene Kalender aus Home Assistant wählen','Choose your Home Assistant calendars');
+  const jump=doc.createElement('button');jump.type='button';jump.className='secondary';jump.dataset.settingsJump='calendar-link';jump.textContent=t('Eigene Kalender aus Home Assistant wählen','Choose Your Home Assistant Calendars');
   jump.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!p.busy)open(p,'ai','calendar-link','')});calendar.prepend(jump);
  }
  // The line below a task follows its rules as soon as they are folded again.

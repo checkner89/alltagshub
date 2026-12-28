@@ -6,13 +6,16 @@ from .bridge_entity import BridgeEntity
 from .ha_bridge import meal_events, plan_events
 from .pet_entities import follow
 from .planner import preferences
-from . import timetable
+from .trip_entities import TripCalendar,used
+from . import living,timetable
 
 
 async def async_setup_entry(hass,entry,async_add_entities):
     rt=hass.data['haushalt_planer']
     async_add_entities([PlanCalendar(rt,entry),MealCalendar(rt,entry)])
     follow(hass,entry,rt,'calendar',async_add_entities,lambda plan:[SchoolCalendar] if plan['calendar'] else [],'timetables')
+    follow(hass,entry,rt,'calendar',async_add_entities,lambda place:[PlaceCalendar],lambda data:(data.get('bookings') or {}).get('places',[]))
+    follow(hass,entry,rt,'calendar',async_add_entities,lambda row:[TripCalendar],used)
 
 
 class _Calendar(BridgeEntity,CalendarEntity):
@@ -96,3 +99,21 @@ class SchoolCalendar(BridgeEntity,CalendarEntity):
         start,end=dt_util.as_local(start_date).date(),dt_util.as_local(end_date).date()+timedelta(days=1)
         if (end-start).days>400: end=start+timedelta(days=400)
         return [e for e in self._events(start,end) if e.start_datetime_local<end_date and e.end_datetime_local>start_date]
+
+
+class PlaceCalendar(SchoolCalendar):
+    """One calendar per shared thing, for example the washing machine. Automations see when it is taken."""
+    _attr_icon='mdi:calendar-lock'
+    key='belegung'
+
+    def title(self,plan): return plan['name']
+
+    @property
+    def plan(self): return next((x for x in (self.data.get('bookings') or {}).get('places',[]) if x['id']==self._plan),None)
+
+    @property
+    def available(self): return BridgeEntity.available.fget(self) and preferences(self.data)['booking_enabled'] and self.plan is not None
+
+    def _events(self,start,end):
+        zone=dt_util.get_default_time_zone()
+        return [CalendarEvent(start=x['start'].replace(tzinfo=zone),end=x['end'].replace(tzinfo=zone),summary=x['summary'],description=x['description'],uid=x['uid']) for x in living.booking_events(self.data,start,end) if x['place']==self._plan]

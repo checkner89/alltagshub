@@ -39,7 +39,7 @@ KINDS=('flow','feel','moods','body','energy','sleep','intimate','mucus','temp','
 AHEAD=6
 SHARED_DAYS=14
 PIN_RESET=timedelta(hours=24)
-ACTIONS=('read','start','settings','day','period','period_remove','skip','shares','pin','unlock','lock','pin_forgot','pin_keep','import','erase','delete')
+ACTIONS=('read','start','settings','day','period','period_end','period_remove','skip','shares','pin','unlock','lock','pin_forgot','pin_keep','import','erase','delete')
 OPEN_ACTIONS=('read','unlock','lock','pin_forgot')
 
 
@@ -228,13 +228,15 @@ def state(diary,today,fertile=None):
     start,end=rows[-1]; number=(today-start).days+1; following=start+timedelta(days=use['cycle']); late=max(0,(today-following).days-use['high'])
     ahead=forecast(diary,today,fertile); entry=diary['days'].get(today.isoformat(),{})
     window=ahead[0].get('fertile') if ahead else None
-    bleeding=entry.get('flow',0)>=LIGHT or not entry.get('flow') and (today-end).days<=2 and number<=use['period'] and not entry
+    # Whoever entered today as the last day is not asked again tomorrow.
+    ended=diary.get('ended')==end.isoformat()
+    bleeding=entry.get('flow',0)>=LIGHT or not ended and not entry.get('flow') and (today-end).days<=2 and number<=use['period'] and not entry
     if bleeding: phase='period'
     elif late: phase='late'
     elif window and window[0]<=today.isoformat()<=window[1]: phase='fertile'
     elif (following-today).days<=max(7,use['low']): phase='before'
     else: phase='middle'
-    return {'day':number,'phase':phase,'late':late,'start':start.isoformat()}
+    return {'day':number,'phase':phase,'late':late,'start':start.isoformat(),'last':end.isoformat(),**({'ended':True} if ended else {})}
 
 
 def _phase_of(day,start,period,length):
@@ -364,6 +366,22 @@ def erase(diary,payload,today):
         if not set(entry)-{'keep'}: del diary['days'][stamp]
 
 
+def _finish(diary,payload,today):
+    """The last day of bleeding. Missing days before it are filled in, bleeding entered after it is taken back."""
+    rows=periods(diary['days']); at=next((n for n,x in enumerate(rows) if x[0].isoformat()==payload.get('start')),None)
+    if at is None: raise ValueError('Eintrag nicht gefunden.')
+    start,old=rows[at]; end=_day(payload.get('end'),today)
+    if end<start: raise ValueError('Das Ende liegt vor dem Beginn.')
+    if (end-start).days>20 or at+1<len(rows) and end>=rows[at+1][0]: raise ValueError('Bitte den Zeitraum prüfen.')
+    _fill(diary,start,end)
+    for n in range(1,(old-end).days+1):
+        entry=diary['days'].get((end+timedelta(days=n)).isoformat())
+        if entry and entry.get('flow',0)>=LIGHT: entry['flow']=0
+    after=(end+timedelta(days=1)).isoformat()
+    if end<today: diary['days'].setdefault(after,{}).setdefault('flow',0)
+    if at+1==len(rows): diary['ended']=end.isoformat()
+
+
 def change(diary,action,payload,people,own,today):
     """Every change to an open diary. People: only those who can receive a share."""
     if action=='settings': diary['settings']=clean_settings(payload.get('settings'))
@@ -372,6 +390,7 @@ def change(diary,action,payload,people,own,today):
         if entry: diary['days'][day]=entry
         else: diary['days'].pop(day,None)
     elif action=='period': _fill(diary,*_span(payload.get('start'),payload.get('end'),today))
+    elif action=='period_end': _finish(diary,payload,today)
     elif action=='period_remove':
         row=next((x for x in periods(diary['days']) if x[0].isoformat()==payload.get('start')),None)
         if row is None: raise ValueError('Eintrag nicht gefunden.')

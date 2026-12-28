@@ -2,13 +2,14 @@
 
 All names, places and amounts are made up. Dates move along with the day of the visit.
 """
+import math
 import random
 from datetime import datetime,time,timedelta
 from uuid import UUID
 import home
 
 USERS={'alex':('Alex',True),'sam':('Sam',True),'mia':('Mia',False)}
-ON=('challenges','vehicles','rewards','family','finance','shopping','recipes','meals','pantry','inventory','maintenance','pets','timetable','medicine','todos','cycle')
+ON=('challenges','vehicles','rewards','family','finance','shopping','recipes','meals','pantry','inventory','maintenance','pets','timetable','medicine','todos','cycle','kitty','booking','polls','board','trips','vitals')
 
 def states(hass,de):
     tr=lambda a,b:a if de else b; put=hass.states.put
@@ -116,6 +117,21 @@ async def fill(hass,de,users,problems,moment):
         await do('pet_care_save',id=pid,care={'kind':'vaccination','title':tr('Tollwut','Rabies'),'every':3,'unit':'years','next':d(12),'time':'','ahead':7,'note':''})
         for day,grams in ((-90,26500),(-40,27100),(-2,27500)): await do('pet_weight_add',id=pid,grams=grams,date=d(day))
         await do('pet_food_save',id=pid,food={'name':tr('Trockenfutter','Dry food'),'per_day':360,'pack':12000,'warn':7,'auto':False},stock=3200)
+    # ---- living together ----
+    for title,cents,day,payer in ((tr('Wocheneinkauf','Weekly shop'),8640,0,'alex'),(tr('Geschenk für Oma','Present for Grandma'),3500,-4,'sam'),(tr('Eintritt ins Museum','Museum tickets'),2400,-9,'sam')):
+        await do('kitty_add',title=title,cents=cents,payer=payer,people={'alex':1,'sam':1},extra={},category='other' if day else 'food',note='',date=d(day))
+    places={}
+    for name,icon in ((tr('Waschmaschine','Washing machine'),'laundry'),(tr('Bad','Bathroom'),'bath'),(tr('Auto','Car'),'car')):
+        for x in ((await do('booking_place_save',name=name,icon=icon,max_hours=0,note='')).get('bookings') or {}).get('places',[]): places[x['icon']]=x['id']
+    for icon,who,day,start,end in (('laundry','sam',1,'17:00','19:00'),('car','alex',2,'08:00','16:30'),('bath','sam',1,'06:30','07:00')):
+        if icon in places: await do('booking_add',who,place=places[icon],person=who,start=d(day)+'T'+start,end=d(day)+'T'+end,note='',remind=0)
+    await do('poll_add',question=tr('Was machen wir am Samstag?','What shall we do on Saturday?'),note='',options=[tr('Zoo','Zoo'),tr('Schwimmbad','Swimming pool'),tr('Spiele zu Hause','Games at home')],multi=False,secret=False,open=True,kids=True,until='')
+    vote=(await ask('get')).get('polls') or []
+    if vote:
+        for who,n in (('sam',0),('mia',1)): await do('poll_vote',who,id=vote[0]['id'],options=[vote[0]['options'][n]['id']])
+    note=lambda **k: {'kind':'info','title':'','text':'','phone':'','mail':'','link':'','ssid':'','password':'','pinned':False,'everyone':True,**k}
+    await do('board_save',**note(kind='rules',title=tr('Schuhe ins Regal','Shoes go on the shelf'),text=tr('Direkt nach dem Reinkommen.','Right after coming in.'),pinned=True))
+    await do('board_save',**note(kind='contact',title=tr('Hausverwaltung','Property management'),text=tr('Montag bis Freitag, 9 bis 12 Uhr','Monday to Friday, 9 am to noon'),phone='+49 000 1234567'))
     # ---- school ----
     slots=[('08:00','08:45'),('08:50','09:35'),('09:55','10:40'),('10:45','11:30'),('11:50','12:35')]; grid=[dict(id=f's{i}',kind='lesson',title='',start=a,end=b) for i,(a,b) in enumerate(slots)]
     names=[(tr('Mathe','Maths'),'ocean','Ma',''),(tr('Deutsch','German') if de else 'English','red','De' if de else 'En',''),(tr('Englisch','French'),'amber','En' if de else 'Fr',''),(tr('Sport','PE'),'orange','Sp',tr('Sportbeutel','PE bag')),(tr('Kunst','Art'),'rose','Ku' if de else 'Ar',tr('Malkasten','Paint box')),(tr('Musik','Music'),'violet','Mu','')]
@@ -135,9 +151,20 @@ async def fill(hass,de,users,problems,moment):
     async def plan(action,**p): await ask('platform',{'action':action,'revision':(await ask('platform',{'action':'family_plan_read'})).get('revision'),**p})
     await plan('family_goal_add',title=tr('Gemeinsam 20 Bücher lesen','Read 20 books together'),target=20,unit='count',reward=tr('Ausflug in den Zoo','Trip to the zoo'))
     await plan('family_activity_add',title=tr('Spieleabend','Games night'),date=d(6),kind='home')
-    await plan('family_trip_add',title=tr('Wochenende an der See','Weekend by the sea'),start=d(4),end=d(6),template='weekend')
     await plan('family_notice_add',title=tr('Oma kommt am Abend','Grandma is coming tonight'),message=tr('Wir essen um halb sieben.','Dinner is at half past six.'),expires=d(1),pinned=True,child_visible=True)
+    # ---- the next trip ----
+    trip=((await do('trip_save',title=tr('Woche an der See','A week by the sea'),place=tr('Boltenhagen','Boltenhagen'),start=d(4),end=d(10),kinds=['beach','kids'],transport='car',weather=['warm','rain'],people=['alex','sam','mia','leo'],pets=[],note=tr('Schlüssel liegt im Kasten am Haus.','The key is in the box at the house.'),remind=3)).get('trips') or {}).get('rows') or []
+    if trip:
+        done=[x['id'] for x in trip[0]['items'] if x['key'] in ('booking','car_check','sunscreen','cash','first_aid','underwear','socks')]
+        await do('trip_item_add',id=trip[0]['id'],words=[tr('Drachen','Kite')],person='mia',group='fun')
+        if done: await do('trip_item_toggle',id=trip[0]['id'],items=done,done=True)
     # ---- personal ----
+    diary=(await ask('vitals',{'action':'save','profile':{'person':'alex','carers':[],'bp':True,'steps':[{'kind':'bp','times':['07:30','19:00'],'weekdays':[],'text':tr('Im Sitzen, nach fünf Minuten Ruhe','Sitting, after five minutes of rest')}]}})).get('id')
+    if diary:
+        for back in range(24,0,-1):
+            swing=round(4*math.sin(back*1.7))
+            for clock,up,down,beat in (('07:%02d'%(25+back%9),130+swing+back//6,81+swing//2+back//8,64+back%7),('19:%02d'%(back%12),125-swing+back//6,77-swing//2+back//8,69+back%5)):
+                await ask('vitals',{'action':'add','id':diary,'at':d(-back)+'T'+clock,'s':up,'d':down,'p':beat})
     await ask('care',{'action':'save','medicine':dict(name=tr('Vitamin D','Vitamin D'),person='alex',kind='daily',dose=tr('1 Tablette','1 tablet'),times=['08:00'],stock=40)})
     work=(await ask('todos',{'action':'list_save','list':{'name':tr('Arbeit','Work'),'colour':'sage'}})).get('id')
     for text,due in ((tr('Angebot durchlesen','Read the offer'),0),(tr('Urlaub eintragen','Enter holidays'),3),(tr('Rückmeldung an Kim','Reply to Kim'),1)): await ask('todos',{'action':'item_save','list':work,'item':{'text':text,'due':d(due)}})

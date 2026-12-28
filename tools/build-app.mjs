@@ -3,7 +3,7 @@
 // The result belongs into the release package only (static/app). The repository keeps the readable files, and
 // Alltagshub uses those whenever static/app is missing or belongs to another version.
 import {readFileSync,writeFileSync,rmSync,mkdirSync,readdirSync} from 'node:fs';
-import {join,resolve} from 'node:path';
+import {basename,join,resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {gzipSync,brotliCompressSync,constants} from 'node:zlib';
 const folder=resolve(process.argv[2]||'custom_components/haushalt_planer'),{build}=createRequire(join(resolve(process.argv[3]||process.env.ALLTAGSHUB_ESBUILD||'.'),'x.js'))('esbuild');
@@ -31,13 +31,13 @@ const fromSource={name:'alltagshub',setup(b){
 }};
 rmSync(out,{recursive:true,force:true});mkdirSync(out);
 const result=await build({entryPoints:{panel:join(source,'panel.js')},outdir:out,bundle:true,splitting:true,format:'esm',minify:true,charset:'utf8',target:['es2022'],metafile:true,write:false,chunkNames:'part-[hash]',plugins:[fromSource],logLevel:'warning'});
-const parts={};for(const [path,info] of Object.entries(result.metafile.outputs))parts[path.split('/').at(-1)]=info;
-const needs=names=>{const found=[];for(const queue=[...names];queue.length;){const name=queue.shift();if(found.includes(name)||!parts[name])continue;found.push(name);queue.push(...parts[name].imports.filter(x=>x.kind==='import-statement').map(x=>x.path.split('/').at(-1)))}return found};
+const parts={};for(const [path,info] of Object.entries(result.metafile.outputs))parts[basename(path)]=info;
+const needs=names=>{const found=[];for(const queue=[...names];queue.length;){const name=queue.shift();if(found.includes(name)||!parts[name])continue;found.push(name);queue.push(...parts[name].imports.filter(x=>x.kind==='import-statement').map(x=>basename(x.path)))}return found};
 const part=file=>Object.keys(parts).find(name=>parts[name].entryPoint?.endsWith('/'+file))||(()=>{throw Error(file+' is missing')})();
 const files=lang=>[...needs(['panel.js',part('panel-parts.js'),part(`panel_${lang}.js`)]).map(x=>'app/'+x+(x==='panel.js'?query:'')),'early-data.js'+query];
 let small=0;
 for(const {path,contents} of result.outputFiles){
- const name=path.split('/').at(-1),gz=gzipSync(contents,{level:9});
+ const name=basename(path),gz=gzipSync(contents,{level:9});
  writeFileSync(join(out,name+'.gz'),gz);writeFileSync(join(out,name+'.br'),brotliCompressSync(contents,{params:{[constants.BROTLI_PARAM_QUALITY]:11,[constants.BROTLI_PARAM_SIZE_HINT]:contents.length}}));
  if(files('de').some(x=>x.startsWith('app/'+name)))small+=gz.length;
 }

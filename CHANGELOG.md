@@ -2,6 +2,391 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0
+
+Alltagshub now fits people who live alone, couples and shared flats too. New are trips with packing lists, a diary for health readings, a home that lives through the year with you, and a setup of a few short questions. Everything new is optional.
+
+### New
+
+- **Setup:** Say how you live: alone, as a couple, with family or in a shared flat, in a house or a flat. Tap what belongs to your everyday life, and Alltagshub switches on what fits. Vehicles, pets and timetables are created along the way, and an overview shows everything before it is saved.
+- **Kitty:** See in one line who owes whom. Add expenses with a few taps or straight from the receipt, let rent and power enter themselves, and settle everything with as few payments as possible.
+- **Booking, Polls and Board:** Reserve the washing machine or the parking space, vote on things together, and keep house rules, Wi-Fi and meter readings in one place. All three are on the wall display too.
+- **Moving In & Out:** One flow for tasks, kitty, own supplies, deposit and access.
+- **Trips & Packing Lists:** A packing list for every person that fits the trip, the nights and the weather, and a check of what is still open or on at home before you leave.
+- **Trips & Packing Lists:** The whole journey in order, with address, map, stopovers, rental cars and the route for Google Maps, Apple Maps and Waze. Alltagshub suggests when to leave with the traffic of that hour. This needs the free integration Waze Travel Time.
+- **Trips & Packing Lists:** Down payment and remaining payment with reminders, and a kitty for the trip that friends without an account can be part of.
+- **Health Readings:** A private diary for blood sugar, blood pressure and pulse, with a plan, reminders, charts and a report for the practice. It is a diary, not a medical device and not monitoring. Keep the alarms of your own device on.
+- **A Year at Your Front Door:** The home on the start page has nine scenes of its own, from spring flowers to Advent candles. Every part of your day that is done lights a window. You can switch the picture off.
+- **Year in Review:** A story to browse and guess along, with all twelve months and a card to print. It is on the start page from 30 December to 6 January and under Statistics all year.
+- **Tasks:** Two tasks can belong together: one comes first, both fall on the same day, or both.
+- **Tasks:** You see what is due tomorrow and can tick it off today.
+- **Shopping List:** Give any store your own picture instead of the badge with its name. It stays in your Home Assistant. Alltagshub brings no brand logos along, because they belong to the companies.
+- **Pantry and Shopping List:** Say who something belongs to. Own food does not count for recipes and warnings.
+- **Page Style:** Choose under Device Settings between lists on light panels and one sheet with lines only.
+
+### Improved
+
+- **All pages:** Fewer tiles and boxes. Numbers are part of a sentence, every page has one filled button, and rare actions wait behind the three dots.
+- **Modules and menus:** Sorted into groups, with a symbol and one sentence that says what each module is for. The collapsed side bar shows only symbols.
+- **First Steps:** One step at a time, and it takes you to exactly the button it is about. Everyone else at home gets a short hello on their own device.
+- **Tasks:** Finished tasks are folded away, the checklist clearly belongs to its task, and after creating a task you see at once who has it and when.
+- **Shopping Mode:** Only the open items and your cart remain.
+- **Receipts:** When items and total do not match, you see the difference and decide yourself. If one misread digit explains it, that item is pointed out.
+- **Family:** All household members stand at the top. A tap on a person shows their day.
+- **Cycle Diary:** Start and end of the last period stand in one line, and you change them right there.
+- **Notifications:** A list shows for each area whether a reminder goes to your phone or only stands in the app.
+- **Vehicles:** A leased or financed car can exist without its contract. You add the details later.
+- **English:** Headings, buttons and menus are in Title Case everywhere.
+
+### Fixed
+
+- **Reminders:** They come once and at the right hour when the clocks change, and they are no longer lost when Home Assistant restarts at that moment.
+- **Medicines:** A reminder counts as sent only when a phone was connected. Otherwise Alltagshub tries again, and the page says so.
+- **Vehicles:** A service that is due soon no longer appears as due today.
+- **Tasks:** A weekly task without a fixed day no longer comes up on Sunday and again on Tuesday.
+- **Cycle Diary:** You can record the last day of your period and change it later.
+- **Backup:** After importing a backup, old reminders are no longer sent again, and checklists that complete their task keep doing so.
+- **Phone:** Date fields stay inside their window on the iPhone, and the field you type in stays visible above the keyboard.
+- **Demo:** Badges, page heads and buttons look the same as in the app again.
+- **Side bar:** The header no longer covers the top corner of the open side bar.
+- **Languages:** The button that opens something now says so in all languages, instead of the word for an open task.
+
+### Under the hood
+
+- **Way back:** 0.91.0 can still read your data. The new areas are simply missing there.
+- **Privacy:** An address is sent to OpenStreetMap only when you tap search. Map pictures need Home Assistant 2026.12 or later.
+- **Home Assistant:** Trips and bookable places have calendars, the next trip has a packing list, and there are the new actions `add_packing_item` and `log_reading`.
+- All new texts are available in nine languages. New tests cover setup, kitty, bookings, trips, health readings, reminders, linked tasks and both page styles.
+- The pictures in the README and in the guides show the current look.
+- The steps from 0.92.0-beta.1 to beta.12 are listed below.
+
+## 0.92.0-beta.12
+
+Your supermarkets can now wear a picture of your own.
+
+### New
+
+- **Shopping List:** Give any store your own picture instead of the badge with its name. Open the three dots next to the store, or go to Settings and Shopping. It works for well-known chains as well as for your bakery or farm shop. Alltagshub trims empty edges, and the picture stays in your Home Assistant. Alltagshub itself brings no brand logos along, because they belong to the companies.
+
+### Improved
+
+- **Shopping List:** The three dots next to a store also lead straight to the order of its categories.
+
+### Under the hood
+
+- **Speed:** The pictures are read once and on their own, so the start of the app stays as fast as before.
+- **Backup:** Store pictures are part of the full backup and of the shopping backup.
+
+## 0.92.0-beta.11
+
+Your home on the start page now lives through the year with you, and the year in review becomes a story to browse and guess along. Tasks can belong together, and shopping mode is only for shopping.
+
+### New
+
+- **A year at your front door:** The home on the start page has nine scenes of its own, from spring flowers to Advent candles. Light and sky follow the time of day if you like, every part of your day lights a window, and the last task brings a small surprise. The picture moves briefly and then rests. Under Device Settings you choose with garden, home only or off.
+- **Year in Review:** A story in your own home, with all twelve months to tap on, a few guesses, vehicles, repairs and a card to print. It is on the start page from 30 December to 6 January and under Statistics all year, also for older years.
+- **Tasks:** Two tasks can belong together. Choose that one comes first, that both fall on the same day, or both. The task that comes up more often sets the days.
+- **House or Flat:** Say where you live, during setup or under Modules. Texts and suggestions then fit, and a flat no longer gets gutters and lawns.
+
+### Improved
+
+- **Family:** All household members now stand at the top of the page. A tap on a person shows their day with time off, school and tasks. Private profiles with the same name belong right there and stay private.
+- **Page Style:** The chosen page style is clearly marked with a frame and a tick.
+- **Shopping Mode:** Only the open items and your cart remain. Adding something is one tap away, and budget, lists and receipts wait until you are done.
+- **Cycle Diary:** The last period stands in one line with start and end, and you change the end right there.
+- **Setup:** A paused setup stays saved on your device for 60 days. Before you finish, you see who gets which first task and when each maintenance job is due, and can change those dates.
+- **First Steps:** What is still open stands on top, sorted by topic.
+- **Receipts:** If one misread digit explains the difference, that item is pointed out together with the price that fits. If much was misread, Total Only comes first and no longer lands in the pantry.
+- **Notifications:** A new list shows for each area whether a reminder goes to your phone or only stands in the app.
+- **Start page:** Show All leads to every open task. Admins see tasks nobody has and can share them out from there.
+- **Trips:** Packing progress shows everybody together and your own share.
+- **Calendar:** The marks below a day are explained, and weekdays without the task are easier to read.
+
+### Fixed
+
+- **Languages:** The button that opens something now says so in all languages, instead of the word for an open task.
+- **Reminders:** If Home Assistant restarts while a reminder is being sent, it is sent again and appears only once on the phone.
+- **Tasks:** A task no longer stays locked because the one before it was not planned that week or was skipped.
+- **Charts:** Turning the phone keeps the chosen value and the keyboard focus in the chart.
+- **Year in Review:** Only kilometres driven within the year count, for each vehicle on its own, and a year with little in one area no longer hides the whole review.
+
+### Under the hood
+
+- New counts for the year in review stay for three years, only in your Home Assistant.
+- All new texts are available in nine languages. New tests cover paused setup, linked tasks, charts, receipts, the scenes and the year in review with long names on small phones.
+
+## 0.92.0-beta.10
+
+Every page looks calmer and more like Alltagshub, in two page styles to choose from. Setup and first steps are shorter, and reminders only count as sent when a phone was really there.
+
+### New
+
+- **Page Style:** Choose how pages are built under Device Settings. Panels puts lists on light panels and is the default, One Sheet is like paper with lines only. Both work on every page, with every colour theme, in light and dark.
+- **Receipts:** When items and receipt total do not match, you see both sums and the difference. Correct the prices, take the total only, or apply the rest as an adjustment.
+
+### Improved
+
+- **All pages:** Numbers are part of a sentence instead of tiles, filters are words with a small arrow, and every page has one filled button. Rows show one thing to do, everything else is in the three dots.
+- **Start page:** The greeting is a calm band with your home, and the day below it starts higher up.
+- **Windows:** Receipts and prices, recipe import, the weekly menu, stocktaking, device costs and the tutorials look like the pages: lines between the parts and the same buttons.
+- **Shopping List:** The name of the list, what is open and what is in the cart stand together at the top. Every item has the usual three dots.
+- **Setup:** Shorter questions with clear answers. If a name appears twice, the assistant asks what to call that person. A pause and a lost connection keep your answers, and saving carries on where it stopped.
+- **First steps:** One step at a time, and it takes you to exactly the button or field it is about. Everything else waits behind More to Explore.
+- **Maintenance:** After ticking off you see when it is due next.
+- **Recipes:** Managing cookbooks and editing several recipes are two separate areas now.
+- **Integrations:** The page starts with your connections right away.
+
+### Fixed
+
+- **Medicines and Health Values:** A reminder counts as sent only when a phone was connected. Otherwise Alltagshub tries again and the page says that it was not sent.
+- **Reminders:** Reminders come once and at the right hour when the clocks change.
+- **Vehicles:** A service that is due soon no longer appears as due today. You see the day or the distance it waits for, and the reminder comes when one of them is reached.
+- **Setup:** Trying to save again after a lost connection creates nothing twice.
+- **Shopping List:** Without internet, a change now says that it is saved on this device and still waiting to sync.
+- **Notifications:** Only a date that has passed is red.
+- **Booking:** Day names fit on small phones.
+
+### Under the hood
+
+- New design layer with both page styles, documented in the design rules, and browser tests for both on every page.
+- Tests for reminders without a phone, clock changes, repeated setup requests, car services and the targets of all first steps.
+- Screen readers no longer read the tick in filter menus as part of the name.
+
+## 0.92.0-beta.9
+
+Trip windows and buttons now fit the iPhone, and every leg of the trip has the same buttons for your map app.
+
+### Improved
+
+- **Trips & Packing Lists:** Apple Maps, Google Maps and Waze are real buttons on every leg of the trip, side by side in one row.
+- **Trips & Packing Lists:** Who comes along stands on the left, and what the trip is about stands beside it as one short text.
+- **Trips & Packing Lists:** Outbound, Along the Way and Return fit into one row in the stopover window.
+
+### Fixed
+
+- **All windows:** On the iPhone, date and time fields no longer run over the edge or over each other, and the date sits in the middle of its field.
+- **All windows:** Areas that fold open, such as Contact and Booking, keep their distance from the first field.
+- **Trips & Packing Lists:** The note below Find on the Map no longer sticks to the button.
+- **Tabs:** After a tap, no second tab stays highlighted on the phone.
+
+### Under the hood
+
+- New browser tests for the trip windows and route buttons on phones of 360 and 390 px, in German and English.
+
+## 0.92.0-beta.8
+
+The trip page is put in order: your journey now reads like a timetable, with stopovers, rental cars, payments and a kitty you can share with friends.
+
+### New
+
+- **Trips & Packing Lists:** Stopovers and round trips. Spend a night on the way there, along the way or on the way back. Every stop has its own address, map, hours, contact and route, and Alltagshub works out every leg on its own.
+- **Trips & Packing Lists:** Rental car, bikes and more, with company, contact, booking and where and when you collect it and bring it back. A reminder comes the evening before.
+- **Trips & Packing Lists:** Payments such as down payment, remaining payment and security deposit. You see what is still open, and the adults who come along are reminded three days and the evening before.
+- **Trips & Packing Lists:** A trip kitty, if you want one. Split the costs on the way between everybody, also with friends who have no account in Home Assistant. In the end you see who owes whom and can share it as text.
+
+### Improved
+
+- **Trips & Packing Lists:** Leaving home, stops, accommodation and the way back stand below each other in the order of the trip, each with its hour, route and button. On wide screens the packing list stands beside it, on a phone you switch between Packing List, Journey and Costs.
+- **Trips & Packing Lists:** Progress is split into Before, Pack and Leaving, so you see at once where something is still open.
+- **Trips & Packing Lists:** Using an earlier trip again can take over its stopovers, rentals and fellow travellers.
+- **Start page:** The trip widget shows the next payment that is due and, on every travel day, the route of that day.
+
+### Under the hood
+
+- New tests for stopovers, rentals, payments and the trip kitty, on the server and in the browser.
+
+## 0.92.0-beta.7
+
+Trips now know when you should leave, and they think along with your time off, your meal plan and your pantry. The English app got consistent capital letters.
+
+### New
+
+- **Trips & Packing Lists:** Check-in, check-out and the contact of your host (name, phone, email, address, booking) are right on the trip page.
+- **Trips & Packing Lists:** Alltagshub works out when to leave. It counts back from your arrival with the traffic at that hour, breaks, and extra time around school holidays and public holidays. For the way back it tells you when you will be home. This needs the free integration Waze Travel Time in Home Assistant. An administrator sets it up from the trip page.
+- **Trips & Packing Lists:** Whoever is on a trip counts as away for that time: no tasks, no meals, no work from home. If the trip changes, this changes with it.
+- **Trips & Packing Lists:** The trip page shows meals planned for days when nobody is home and food that goes off before you are back. One tap takes the meals off the plan or puts the food on your list.
+- **Trips & Packing Lists:** Is somebody entered as away without a trip? Alltagshub suggests one with these days and people. **Plan a Trip** is also right beside the entry in Home Office & Time Off.
+
+### Improved
+
+- **Trips & Packing Lists:** Adding something to the list now opens a window that asks what, for whom and how many. You can add several things in a row.
+- **Trips & Packing Lists:** Waze stands beside Google Maps and Apple Maps.
+- **English:** Headings, buttons and menus are in Title Case everywhere, explanations and questions are normal sentences. The README and the guide follow the same rule.
+
+### Fixed
+
+- **Trips & Packing Lists:** The hint for missing map pictures no longer gets lost when the page updates at that moment.
+- **School & Uni:** "Breaks" between lessons is no longer translated as holidays.
+
+### Under the hood
+
+- A new rule for capital letters in the design rules, with a test for code, README and guide.
+- New tests for the departure time, the days away and the suggestions, also inside Home Assistant.
+
+## 0.92.0-beta.6
+
+Trips now show where exactly you are going: with the address, a map and the route in your map app.
+
+### New
+
+- **Trips & packing lists:** Enter the accommodation and the exact address and see it on the map. The address is sent to OpenStreetMap only when you tap search. Map pictures need Home Assistant 2026.12 or later.
+- **Trips & packing lists:** Google Maps and Apple Maps open the route with one tap. Waze and the route home are under the three dots.
+- **Trips & packing lists:** Room for the time you leave, check-in and check-out, phone, booking number and a link. The address, phone and booking number are on the printed list, too.
+- **Start page:** On the day you leave, the trip widget holds the buttons for the route.
+
+### Improved
+
+- **Trips & packing lists:** The page has a new order, with days to go, progress and map at a glance. On a computer the entries now stand in two even columns.
+- **Calendar:** Trips show the accommodation and the address as the location.
+- **Wall display:** A weather warning says what the number means, for example "Warning level 2: Storm" instead of "2 · Storm".
+
+### Fixed
+
+- **Side bar:** On wide screens the header no longer covers the top corner of the open side bar.
+
+### Under the hood
+
+- New tests for the address search, the map, the routes and the view without map pictures.
+
+## 0.92.0-beta.5
+
+The first start is now a few short questions. Alltagshub switches on what fits your answers, and your home is ready to use right away.
+
+### New
+
+- **Setup:** You say how you live: alone, as a couple, with family or in a shared flat. The suggestions follow from that. Living alone, you get no kitty and no polls.
+- **Setup:** Tap what belongs to your everyday life, such as a car, a pet, school, working from home, medicines or trips. Only then do the questions that go with it appear.
+- **Setup:** Vehicles, pets, timetables, days at home, home maintenance and things you share are created along the way. Lease or loan details can wait.
+- **Setup:** An overview shows what will be switched on before anything is saved. **Skip the rest** takes you there at any time.
+- **Start page:** Everyone else in the home gets a short hello on their own device, with the three places that matter first.
+
+### Improved
+
+- **Setup:** The first day starts with two small tasks instead of a full list. Children who already help only get tasks that suit them.
+- **First steps:** At most five steps count, and what you told the setup is already ticked off. Every module now has a first step.
+- **Vehicles:** A leased or financed car can exist without its contract. **Enter** adds the details later.
+- **Settings:** **How you live** now also offers living alone.
+
+### Fixed
+
+- **Setup:** After a lost connection, a second try no longer starts over. Your answers stay and nothing is created twice.
+- **Setup:** Starter tasks are now saved in your language, not only in German or English.
+
+### Under the hood
+
+- **Tests:** The setup is checked for all four kinds of homes. A test also makes sure that every module can be reached.
+- **Going back:** Version 0.91.0 still starts with the data of this version.
+- **Languages:** All new texts are available in all nine languages.
+
+## 0.92.0-beta.4
+
+Your task list is tidier, and what is due tomorrow can be done today. This version also takes care of the findings of an external review.
+
+### New
+
+- **Tasks:** You see what is due tomorrow and can tick it off today. With little left to do, the start page offers it too.
+- **Tasks:** What the others have to do today is folded away below your own list.
+
+### Improved
+
+- **Tasks:** Finished tasks are folded away. A tap shows the last 10, and more if you want them.
+- **Tasks:** The checklist now clearly belongs to its task instead of sitting in a box of its own.
+- **Tasks:** After creating a task, you see at once who has it and when.
+- **Receipts:** If items and total do not match, you see the difference and decide yourself. Before, Alltagshub filled it in as an adjustment, which could hide a misread price.
+- **Receipts:** A missing date, total or item is named right away.
+- **Shopping list:** Without a connection, 100 changes can wait. When that is reached, one clear message says so, and what you typed stays.
+- **Side bar:** The page you are on stays in view when the window gets lower, and long account names fit.
+
+### Fixed
+
+- **Tasks:** A weekly task without a fixed day could be up on Sunday and again on Tuesday. Now it starts on the day you choose, with at least five days in between.
+- **Backup:** After importing a backup, old reminders are no longer sent again.
+- **Backup:** Checklists that complete their task keep doing so after an import.
+- **Phone:** The field you type in stays visible when the keyboard opens on small screens and in landscape.
+- **Phone:** Day names under Booking and the week in the meal plan have enough room on very narrow screens.
+
+### Under the hood
+
+- **Children:** The child view no longer asks for a start page layout it is not allowed to have.
+- **Build:** The release package can also be built on Windows. Reading photos and PDFs on a system without memory limits now says clearly that it is not possible there.
+- **Going back:** Version 0.91.0 still starts with the data of this version. A task you did a day early can show up there once more on its original day.
+- **Languages:** All new texts are available in all nine languages.
+
+## 0.92.0-beta.3
+
+Menus and settings are easier to find your way around in, above all on a computer. Every module now says in one sentence what it is for.
+
+### Improved
+
+- **Settings:** The modules are sorted into groups such as Kitchen & shopping, Living together and Health. Each one has a symbol, a clear name and one sentence that explains it.
+- **Menus:** Side bar, phone menu and setup follow the same groups. Trips, home office and school have their own group, and so do health and living together.
+- **Side bar:** Collapsed, it shows only symbols in groups, without a scrollbar next to them. The name appears as soon as you point at a symbol. Settings and your name always stay visible at the bottom.
+- **Side bar:** It keeps its place when you change the page and always shows the area you are in.
+
+### Fixed
+
+- **Start page:** On a computer the gap between the hints and Progress & goals was missing.
+- **Setup:** On a computer the setup no longer leaves an empty column on the left and is easier to read.
+
+### Under the hood
+
+- **German name:** Booking is now called "Reservieren" in German, because "Belegen" was hard to understand.
+- **Languages:** All new texts are available in all nine languages.
+
+## 0.92.0-beta.2
+
+A packing list that knows where you are going, and a private diary for blood sugar, blood pressure and pulse. Both are optional and start switched off.
+
+### New
+
+- **Trips & packing lists:** Say when you leave, who comes along and what you are up to. Alltagshub suggests what every person has to take, in amounts that match the nights and with the weather in mind.
+- **Trips & packing lists:** Start from a trip in the calendar, a to-do list of Home Assistant, an earlier trip or your own template.
+- **Trips & packing lists:** Everything to do before leaving and after coming home, with a check which windows, doors, locks and lights at home are still open or on.
+- **Trips & packing lists:** Hide a present so that only you see it. Children tick off their own suitcase in the child view.
+- **Health readings:** A diary for blood sugar, blood pressure and pulse. A plan says when to measure, eat or take insulin, reminds you and ticks itself off when you measure.
+- **Health readings:** When a value is too low or too high, you see at once what to do, when to measure again and when to see a doctor or call for help. Your own emergency plan stands at the top.
+- **Health readings:** Values can come from sensors in Home Assistant, from its history or from a CSV file. History, charts and a report for the practice are included.
+- **Health readings:** Only the person and those they choose see the diary. It is a diary, not a medical device and not monitoring. Keep the alarms of your own device on.
+- **Start page and wall display:** Widgets for both, and a card for the next trip on the wall display.
+- **Home Assistant:** Calendar and packing list of the next trip as entities, and the actions `add_packing_item` and `log_reading`.
+
+### Fixed
+
+- **Cycle:** You can record the last day of your period, for today, yesterday or any other day, and change it later.
+
+### Under the hood
+
+- **Languages:** All new texts are available in all nine languages.
+- **Tests:** New tests for trips, health readings and reading CSV files, and for the new pages in all nine languages.
+- **Going back:** Version 0.91.0 still starts with the data of this version. The new areas are simply missing there.
+
+## 0.92.0-beta.1
+
+Alltagshub now fits shared flats and couples, not just families. Split what you spend, book the washing machine, vote on things and keep house rules in one place. All of it is optional.
+
+### New
+
+- **Setup:** Choose how you live: family, couple or shared flat. The areas that fit are suggested, and a shared flat reads without family words. You can change it later under Settings, Modules.
+- **Kitty:** See in one line who owes whom. Add an expense with a few taps, split it your way, and let rent or power enter themselves. As few payments as possible settle everything.
+- **Receipts:** One switch puts the purchase into the kitty. Mark single items that are only for one person.
+- **Pantry and shopping list:** Say who something belongs to. Own food does not count for recipes and warnings, and "just for me" items stay out of the shared bill.
+- **Booking:** Washing machine, bathroom, parking space or living room. See what is free, book now with one tap or choose a time, every week if you like. Every place has its own calendar in Home Assistant.
+- **Polls:** Ask a question and everybody votes, on the phone or on the wall display. With an end, several answers or in secret if you want.
+- **Board:** House rules, contacts, Wi-Fi with a QR code, and meter readings with your use per day.
+- **Moving in & out:** One flow for tasks, kitty, own supplies, deposit and access.
+- **Wall display:** New cards for booking, polls and the board.
+- **Start page:** Widgets for kitty, booking, polls and the board.
+
+### Improved
+
+- **Who may do what:** The app and the guide say openly what administrators of Home Assistant see and change.
+
+### Under the hood
+
+- **Languages:** All new texts are available in all nine languages.
+- **Tests:** New tests for the rules of the kitty, bookings, polls, board and moves, and for all new pages in German and English.
+- **Going back:** Version 0.91.0 still starts with the data of this version. The new areas are simply missing there.
+
 ## 0.91.0
 
 Alltagshub gets a new, calmer look, a page for school and university, days at home that count when tasks are shared out, and a wall display you set up in a few steps. It opens faster and keeps your calendar, Tandoor and Grocy up to date.

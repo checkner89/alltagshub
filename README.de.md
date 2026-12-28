@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.91.0-115e55" alt="Version 0.91.0">
+<img src="https://img.shields.io/badge/Version-0.92.0-115e55" alt="Version 0.92.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -38,9 +38,9 @@ Die Startseite fasst den Tag in einer Zeile zusammen: offene Aufgaben, Termine u
 
 ### Leicht anfangen
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-de.jpg" width="100%" alt="Drei Smartphones mit Einrichtungsassistent, ersten Schritten und kurzer Seitenhilfe"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-start-de.jpg" width="100%" alt="Drei Smartphones mit der Einrichtung: wie du wohnst, was zu eurem Alltag gehört und die Übersicht"></p>
 
-Ein kurzer Assistent fragt, welche Bereiche ihr nutzen wollt. Danach führt dich eine Karte auf der Startseite durch das, was für genau diese Bereiche wichtig ist, und hakt Erledigtes von selbst ab. „Diese Seite erklären“ sagt dir auf jeder Seite in wenigen Sätzen, was du dort machen kannst.
+Ein paar kurze Fragen, fast alle mit einem Fingertipp beantwortet: Wohnst du allein, zu zweit, mit Familie oder in einer WG, gibt es ein Auto, ein Haustier oder Kinder? Alltagshub schaltet ein, was dazu passt, und lässt den Rest aus. Danach führt dich eine Karte auf der Startseite durch das, was für genau diese Bereiche wichtig ist, und hakt Erledigtes von selbst ab. „Diese Seite erklären“ sagt dir auf jeder Seite in wenigen Sätzen, was du dort machen kannst.
 
 ### Umzug aus einer anderen App
 
@@ -90,6 +90,12 @@ Bon fotografieren, kurz prüfen, fertig. Er darf schief oder weiter weg liegen. 
 
 Deine Home-Assistant-Kalender, Haushaltsaufgaben und der Essensplan an einem Ort, als Woche, Monat, Liste oder nach Personen. Schulferien und Feiertage für alle 16 Bundesländer und 16 weitere Länder sind eingebaut. Du findest eine Zeit, die allen passt, und bearbeitest Termine in beschreibbaren Kalendern. Planst du eine Überraschung? Verbirg den Termin vor anderen im Haushalt, dann fehlt er auch am Wanddisplay.
 
+### Reisen und Packlisten
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-de.jpg" width="100%" alt="Drei Handys mit Packliste, Reiseverlauf und Kosten einer Reise"></p>
+
+Sag, wohin es geht, wer mitkommt und was ihr vorhabt, und alle bekommen eine Packliste, die zu Nächten und Wetter passt. Darunter steht der Weg in der richtigen Reihenfolge: wann ihr losfahrt, Zwischenstopps, die Unterkunft auf der Karte und die Route für eure Karten-App. Offene Zahlungen und eine Kasse zum Teilen mit Freunden gehören dazu, und vor der Abfahrt siehst du, welche Fenster noch offen sind. Solange ihr weg seid, werden für euch keine Aufgaben geplant.
+
 ### Kinder suchen sich ihr Design aus
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kids-de.jpg" width="100%" alt="Fünf Smartphones mit den Kinder-Designs Weltall, Unterwasser, Dinos und Dschungel, Zauberwald und Retro"></p>
@@ -132,11 +138,23 @@ Alle sehen, ob Futter und Gassi erledigt sind und wer es war. Impfung und Wurmku
 
 Verbinde dein Alltagshub mit dem deiner Eltern oder des anderen Elternteils. Du siehst, ob die Medikamente genommen sind, ihr plant, wann das Kind wo ist, führt gemeinsame Listen und schreibt euch, auch mit Fotos und Sprachnachrichten. Drückt jemand dort den Hilfe-Knopf, klingelt es bei dir. Jeder bestimmt selbst, was der andere sieht, und kein fremder Server steht dazwischen.
 
+### WG und Paar
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-flat-de.jpg" width="100%" alt="Drei Smartphones mit der gemeinsamen Kasse, dem Reservieren der Waschmaschine und einer Abstimmung"></p>
+
+Wer schuldet wem wie viel, ist die Waschmaschine frei, und welches Sofa kaufen wir? Der Kassenbon geht mit einem Schalter in die Kasse, eigene Lebensmittel sind als eigene markiert, und an der Pinnwand hängen Hausregeln, WLAN und Zählerstände. Zieht jemand aus, geht ihr Aufgaben, Kasse und Kaution in einem Schritt durch. Bei der Einrichtung wählt ihr Familie, Paar oder WG, und Kinderbereiche bleiben aus, wenn ihr sie nicht braucht.
+
 ### Punkte, Abzeichen und Belohnungen
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
 
 Jeder Handgriff zählt. Sammle Hubits für erledigte Aufgaben und Missionen, entwickle dein Alltagslevel und erreicht persönliche oder gemeinsame Wochenziele. Belohnungspunkte bleiben getrennt, beim Einlösen verlierst du also keine Stufe. 35 Abzeichen mit eigenen Bildern halten fest, was ihr geschafft habt, vom ersten Einkauf bis zu 1000 Aufgaben. Du wählst Minimal, Motivation oder Familienspiel oder schaltest den Fortschritt ganz aus.
+
+### Euer Jahresrückblick
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-year-de.jpg" width="100%" alt="Startseite mit dem Jahresrückblick und eine Seite mit allen zwölf Monaten"></p>
+
+Ab dem 30. Dezember erzählt euer Zuhause von eurem Jahr: erledigte Aufgaben, euer Lieblingsgericht, alle zwölf Monate und ein paar Schätzfragen zwischendurch. Eine Karte zum Drucken gehört auch dazu. Er kommt jedes Jahr wieder und nutzt nur Daten aus eurem eigenen Home Assistant.
 
 ### Hauswartung, Projekte und Inventar
 
@@ -160,13 +178,13 @@ Budgets je Kategorie, feste Kosten, Verträge und Sparziele, privat für jede Pe
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-design-de.jpg" width="100%" alt="Startseite in Ozeanblau auf dem Laptop und dunkel auf dem Smartphone"></p>
 
-Du wählst aus acht Farbthemen, hell, dunkel oder passend zum System. Der Look zieht sich durch jede Seite und bleibt auch mit großer Schrift gut lesbar. Alltagshub spricht neun Sprachen und folgt der Sprache deines Home-Assistant-Benutzers.
+Du wählst aus acht Farbthemen, hell, dunkel oder passend zum System, und aus zwei Seitenaufbauten: Listen auf hellen Flächen oder ein Blatt nur mit Linien. Der Look zieht sich durch jede Seite und bleibt auch mit großer Schrift gut lesbar. Alltagshub spricht neun Sprachen und folgt der Sprache deines Home-Assistant-Benutzers.
 
 ### Saisonale Designs
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-seasons-de.jpg" width="100%" alt="Fünf Smartphones mit den saisonalen Designs Weihnachten, Silvester, Winter, Ostern und Sommer"></p>
 
-Weihnachten mit winkendem Weihnachtsmann, Silvester mit Feuerwerk, Winter mit verschneiten Tannen, Ostern mit bemalten Eiern, Sommer mit Sonne und Meer, dazu Herbst und Halloween. Du wählst dezent, festlich oder verspielt und schaltest die kleinen Animationen bei Bedarf ab. Bei reduzierter Bewegung bleibt alles ruhig.
+Oben auf der Startseite steht euer Zuhause, als Haus oder als Wohnung, und der Garten geht mit dem Jahr: Schnee, Frühlingsblumen, Sommer, Laub und eigene Szenen für Ostern, Halloween, Advent, Weihnachten und Silvester. Für jeden Teil eures Tages, den ihr geschafft habt, geht ein Fenster an. Sieben saisonale Designs färben auf Wunsch die ganze App. Das Bild bewegt sich kurz und ruht dann, und du kannst es ausschalten.
 
 ### Assist, Automationen und native Listen
 
@@ -208,13 +226,16 @@ Was das an einem ganz normalen Dienstag heißt:
 
 - **Heute auf einen Blick:** deine Aufgaben, heutige Termine, was es zu essen gibt und was fehlt. Abhaken direkt dort.
 - **Morgen im Blick:** auf Wunsch abends Termine, Abendessen, fehlende Zutaten und Aufgaben für morgen, mit einem Vorschlag aus deinen eigenen Rezepten. Ein Tipp plant alles. Ohne KI, auf der Startseite, dem Wanddisplay und als Erinnerung.
-- **Euer Jahresrückblick:** rund um Silvester eine Geschichte über euer Jahr mit erledigten Aufgaben, eurem Lieblingsessen und mehr. Jedes Jahr wieder und nur aus Daten in eurem eigenen Home Assistant.
+- **Euer Jahresrückblick:** ab dem 30. Dezember eine Geschichte über euer Jahr mit erledigten Aufgaben, eurem Lieblingsessen, allen zwölf Monaten und ein paar Schätzfragen. Jedes Jahr wieder und nur aus Daten in eurem eigenen Home Assistant.
 - **Geräte, die mitmachen:** Die Waschmaschine ist fertig, und jemand zu Hause bekommt die Aufgabe, ganz ohne YAML. Eine Belohnung wie 30 Minuten Fernsehen schaltet das Gerät ein und wieder aus, auf Wunsch auch euer Gäste-WLAN samt QR-Code. Geschaffte Tage feiert ihr auf Wunsch mit Licht und Ansage.
 - **Jede Seite nach deinem Geschmack:** Startseite und jede andere Seite mit „Seite anpassen“ umordnen, Bereiche ausblenden und Widgets ergänzen. Eigene Unterseiten mit Namen, Symbol und Widgets anlegen.
-- **Saisonale Designs:** Weihnachten, Silvester, Winter, Ostern, Sommer, Herbst und Halloween, wahlweise dezent, festlich oder verspielt mit kleinen Animationen.
+- **Saisonale Designs:** Weihnachten, Silvester, Winter, Ostern, Sommer, Herbst und Halloween, dazu das passende Bild eures Zuhauses auf der Startseite.
 - **Wanddisplay:** Vollbild für ein Wandtablet mit Aufgaben pro Person, Terminen, Essen und Einkaufsliste, auf Wunsch auch mit Stundenplan, Müllabfuhr, Geräten, Vorräten und mehr. Sechs Vorlagen für den Anfang, und du ordnest alles live per Ziehen an. Oder du zeigst nur den Kalender, nach Personen oder gemeinsam. Sechs gezeichnete Landschaften oder eigene Hintergrundbilder, Fotorahmen, nachts dunkler, Kindersperre mit PIN.
 - **Stundenplan:** Schule und Studium mit wechselnden Wochen, Ausfall, Klassenarbeiten und Klausuren, Lernplan und Noten. Elternabende, Ausflüge und Schließtage für mehrere Kinder stehen auch im Familienkalender. Abends erinnert er daran, was morgen in die Tasche muss.
 - **Homeoffice & Urlaub:** Feste Tage oder jede Woche neu. Wäsche und Pakete bekommt dann, wer zu Hause arbeitet, und die übrigen Aufgaben gleichen es aus. Im Urlaub sagt ihr, ob ihr frei und zu Hause seid oder verreist. Und wer krank ist, meldet sich mit zwei Tippern ab, die anderen sehen, wo Hilfe fehlt.
+- **Für WGs und Paare:** gemeinsame Kasse mit wenigen Tippern oder direkt vom Kassenbon, Reservieren von Waschmaschine, Bad und Parkplatz, Abstimmungen, Pinnwand sowie Einzug und Auszug mit Kaution.
+- **Ab in den Urlaub:** eine Packliste für alle, passend zu Reise, Wetter und Zahl der Nächte, dazu die Adresse eurer Unterkunft auf der Karte, die Route für Google Maps, Apple Karten und Waze, Zwischenstopps, Mietwagen, offene Zahlungen und eine Reisekasse mit Freunden, ein Vorschlag für die Abfahrt nach dem Verkehr des Tages und die Prüfung, ob zu Hause alles zu und aus ist.
+- **Gesundheitswerte:** ein privates Tagebuch für Blutzucker, Blutdruck und Puls mit Plan, Erinnerung und Bericht für die Praxis. Werte können aus Sensoren in Home Assistant kommen. Es ist ein Tagebuch, kein Medizinprodukt.
 - **Diktieren:** „Milch und Brot“ oder „Zahnarzt morgen um 15 Uhr“ einfach sprechen, am Handy und am Wanddisplay. Dafür nutzt Alltagshub die Spracherkennung, die du in Home Assistant eingerichtet hast.
 - **Faire Aufgabenverteilung:** Plane Aufgaben zum Beispiel jeden zweiten Tag oder jede zweite Woche. Die Vorschau zeigt die nächsten Termine oder Zeiträume. Wiederkehrende Aufgaben werden nach Verfügbarkeit, Abwesenheiten und Zeitbudget verteilt. Plane Abwesenheiten für einzelne Personen oder den gesamten Haushalt, prüfe die Neuplanung in einer Vorschau und lege fest, was mit überfälligen wiederkehrenden Aufgaben geschieht. Aufgaben wie Filter wechseln können sich eine feste Zeit nach der letzten Erledigung wiederholen.
 - **Vom Rezept zur Einkaufsliste:** Woche planen oder aus deinen Rezepten vorschlagen lassen, auch ohne KI, Portionen umrechnen, fehlende Zutaten auf die gemeinsame Liste. Rezepte aus Mela oder Mealie übernehmen, optional mit Mealie-Rezeptbildern.
@@ -223,9 +244,9 @@ Was das an einem ganz normalen Dienstag heißt:
 - **Einfach umziehen:** Personen, Aufgaben, Punkte und Belohnungen aus KidsChores, ChoreOps oder Family Hub mitnehmen, mit Vorschau. Listen aus Bring!, Mealie, Grocy, Google Tasks, Microsoft To Do oder jeder anderen HA-To-do-Liste übernehmen, oder eine aus Cozi kopierte Liste einfügen.
 - **In deiner Sprache:** Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, Italienisch und Schwedisch, passend zur Sprache in Home Assistant. Auch Assist-Antworten und Push-Erinnerungen.
 - **In deiner Währung:** 68 Währungen, aus Home Assistant übernommen oder selbst gewählt. Fahrzeuge rechnen auch in Meilen, Gallonen und mpg.
-- **Leicht eingerichtet:** Ein kurzer Assistent übernimmt HA-Personen, Funktionen, erste Aufgaben und Kalender. Danach führen dich die ersten Schritte auf der Startseite durch die gewählten Bereiche.
+- **Leicht eingerichtet:** Du beantwortest kurze Fragen zu deinem Alltag, und passende Bereiche, erste Aufgaben, Fahrzeuge, Haustiere und Kalender stehen bereit. Danach führen dich die ersten Schritte auf der Startseite durch die gewählten Bereiche.
 - **Auch ohne WLAN:** In der lokalen Liste kannst du Artikel offline hinzufügen und abhaken. Öffne Alltagshub später im selben Browser, um ausstehende Änderungen auch nach dem Schließen zu senden. Ein Monatsbudget für den Einkauf aus selbst eingetragenen Beträgen, ohne Bankanbindung.
-- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Stundenplan, Homeoffice und Urlaub, Zyklustagebuch, Nachrichten, verbundene Haushalte, Anzeigen am Bett, Haustiere mit Läufigkeit und Futtervorrat, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
+- **Optional:** Vorräte, Hauswartung (auch nach Betriebsstunden), Familienbereich mit Kinderansicht und Bilder-Routinen, Medikamenten-Erinnerung, eigene To-do-Listen, Stundenplan, Homeoffice und Urlaub, Zyklustagebuch, Nachrichten, verbundene Haushalte, gemeinsame Kasse, Reservieren, Abstimmungen, Pinnwand, Einzug und Auszug, Anzeigen am Bett, Haustiere mit Läufigkeit und Futtervorrat, Termine aus einer E-Mail übernehmen, Erfolgswelt und Belohnungswelt, Finanzen mit Kontoauszug-Import und optionalem Bankabruf, Fahrzeuge mit Tankbuch, Autowartung und optionalem Spritmonitor-Abgleich.
 
 ## Gemacht für Home Assistant
 
@@ -287,6 +308,10 @@ Ja, mit Alltagshub. Du bekommst einen Familienkalender, einen Putzplan mit faire
 
 Ja. Jedes Tablet mit Browser geht. Wähle eine Vorlage, scanne den QR-Code auf dem Tablet, und es zeigt allen Kalender, Aufgaben, Essen und Einkauf.
 
+### Eignet sich Alltagshub für eine WG?
+
+Ja. Wähle bei der Einrichtung „WG“. Dann sind Kasse, Reservieren, Abstimmungen, Pinnwand sowie Einzug und Auszug an, und die Bereiche für Kinder bleiben aus. Wichtig für WGs: Wer in Home Assistant Admin ist, sieht und ändert mehr als die anderen. Was genau, steht in der [Anleitung](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md#zusammen-wohnen-wg-und-paar).
+
 ### Verlassen unsere Haushaltsdaten das Haus?
 
 Nur, wenn du es willst. Alles wird lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest, kontaktieren diese Dienste. Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt.
@@ -310,6 +335,10 @@ Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Dänisch, Spanisch, 
 ## Hilfe und Unterstützung
 
 [Anleitung mit Screenshots](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.de.md) · [Fehler melden oder Idee vorschlagen](https://github.com/checkner89/alltagshub/issues/new/choose) · [Forum-Thema](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
+
+## Was als Nächstes kommt
+
+Was für welche Version geplant ist, steht offen in den [Meilensteinen auf GitHub](https://github.com/checkner89/alltagshub/milestones). Pläne können sich ändern. Fehlt dir etwas, [schlag es vor](https://github.com/checkner89/alltagshub/issues/new/choose).
 
 ## Alltagshub unterstützen
 

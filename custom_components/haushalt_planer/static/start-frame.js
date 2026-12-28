@@ -31,7 +31,7 @@ export function startFrame(host,locale){
   failed(){
    if(root.querySelector('button'))return;win.clearTimeout(slow);text.textContent=tr('Alltagshub konnte nicht geladen werden. Prüfe die Verbindung zu Home Assistant.','Alltagshub could not be loaded. Check the connection to Home Assistant.');
    // Browsers remember a failed file for as long as the page is open, so only a fresh page helps.
-   const button=doc.createElement('button');button.type='button';button.textContent=tr('Erneut versuchen','Try again');button.addEventListener('click',()=>win.location.reload());text.after(button);
+   const button=doc.createElement('button');button.type='button';button.textContent=tr('Erneut versuchen','Try Again');button.addEventListener('click',()=>win.location.reload());text.after(button);
   }
  };
 }

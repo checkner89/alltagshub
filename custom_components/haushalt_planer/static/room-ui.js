@@ -2,11 +2,11 @@
 // is time to get up, for older people a large clock with appointments, medicines and a button that
 // calls the family. It runs inside the wall mode, which brings the wake lock, the full screen and
 // the PIN for leaving.
-import {serverMessage} from './server-messages.js?v=0.91.0';
-import {el,button} from './wall-widgets.js?v=0.91.0';
-import {eventsOn,nextDay} from './tomorrow-ui.js?v=0.91.0';
-import {speak} from './kids-plus.js?v=0.91.0';
-import {forgetMedia,mediaNode} from './message-media.js?v=0.91.0';
+import {serverMessage} from './server-messages.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.0';
+import {eventsOn,nextDay} from './tomorrow-ui.js?v=0.92.0';
+import {speak} from './kids-plus.js?v=0.92.0';
+import {forgetMedia,mediaNode} from './message-media.js?v=0.92.0';
 
 const TTL=60000,CALL_TTL=5000,COUNTDOWN=5,SOON=15,FRESH=60;
 const SVG={
@@ -77,10 +77,10 @@ function helpBox(p,t,r){
  const box=el(p,'div',null,'room-help'),call=r.view.call,young=r.view.style==='child';box.setAttribute('role','status');box.setAttribute('aria-live','assertive');
  const focus=(b,id)=>{b.dataset.wallFocus=id;return b};
  if(r.ask>0){
-  box.classList.add('is-asking');box.append(el(p,'strong',t('Wir sagen gleich Bescheid …','We are about to tell the others …')),el(p,'span',r.ask,'room-help-count'),focus(button(p,t('Doch nicht','Never mind'),()=>{clearInterval(r.timer);r.timer=null;r.ask=0;p.render()},'room-button'),'room-cancel'));return box;
+  box.classList.add('is-asking');box.append(el(p,'strong',t('Wir sagen gleich Bescheid …','We are about to tell the others …')),el(p,'span',r.ask,'room-help-count'),focus(button(p,t('Doch nicht','Never Mind'),()=>{clearInterval(r.timer);r.timer=null;r.ask=0;p.render()},'room-button'),'room-cancel'));return box;
  }
  if(r.sending){box.classList.add('is-asking');box.append(el(p,'strong',t('Wird gesendet …','Sending …')));return box}
- const again=()=>focus(button(p,t('Noch einmal versuchen','Try again'),()=>startCall(p,r),'room-button is-help'),'room-help');
+ const again=()=>focus(button(p,t('Noch einmal versuchen','Try Again'),()=>startCall(p,r),'room-button is-help'),'room-help');
  if(r.failed||unheard(call)){
   box.classList.add('is-failed');box.append(el(p,'strong',t('Niemand wurde erreicht.','Nobody could be reached.')),el(p,'span',young?t('Bitte ruf laut oder geh zu jemandem.','Please call out loud or go to someone.'):t('Bitte ruf selbst an oder hol jemanden. Im Notfall 112.','Please phone someone yourself or get somebody. In an emergency call 112.')),again());return box;
  }
@@ -119,8 +119,8 @@ function letters(p,t,r){
  if(x.media){const key=x.id+x.media.have;r.letter=r.letter?.key===key?r.letter:{key,node:mediaNode(p,t,x.media,x.name,()=>p.request('care',{action:'room_media',person:r.id,room:x.room,id:x.id}))};box.append(r.letter.node)}
  const row=el(p,'div',null,'room-letter-actions'),reply=text=>act(p,r,{action:'room_reply',person:r.id,room:x.room,text});
  for(const text of (r.view.quick||[]).slice(0,young?4:8))row.append(focus(button(p,text,()=>reply(text),'room-button is-take'),'letter-'+text));
- if(!r.view.quick?.length)for(const text of [t('Ja, gerne','Yes, please'),t('Bin gleich da','On my way'),t('Ruf mich bitte an','Please call me')])row.append(focus(button(p,text,()=>reply(text),'room-button is-take'),'letter-'+text));
- if(x.text)row.append(focus(button(p,t('Vorlesen','Read aloud'),()=>{if(!speak(p,x.name+': '+x.text)){r.error=t('Keine lokale Stimme verfügbar.','No local voice available.');p.render()}},'room-button'),'letter-aloud'));
+ if(!r.view.quick?.length)for(const text of [t('Ja, gerne','Yes, Please'),t('Bin gleich da','On My Way'),t('Ruf mich bitte an','Please call me')])row.append(focus(button(p,text,()=>reply(text),'room-button is-take'),'letter-'+text));
+ if(x.text)row.append(focus(button(p,t('Vorlesen','Read Aloud'),()=>{if(!speak(p,x.name+': '+x.text)){r.error=t('Keine lokale Stimme verfügbar.','No local voice available.');p.render()}},'room-button'),'letter-aloud'));
  row.append(focus(button(p,t('Gesehen','Seen'),()=>act(p,r,{action:'room_seen',person:r.id,room:x.room,id:x.id}),'room-button'),'letter-seen'));box.append(row);
  if(rows.length>1)box.append(el(p,'small',t('Weitere Nachrichten: ','More messages: ')+(rows.length-1)));return box;
 }
@@ -210,8 +210,8 @@ export function bindRooms(p,t,host,start,only){
   f.append(toggle('eink',t('Für E-Ink-Displays: schwarz auf weiß, ohne Bewegung','For e-ink displays: black on white, without motion')));
   if(s.error)f.append(Object.assign(el(p,'p',s.error,'error'),{role:'alert'}));
   const actions=el(p,'div',null,'care-footer'),saved=!!s.rooms?.[person.id];
-  actions.append(button(p,t('Anzeige speichern','Save display'),async()=>{if(d.help&&!d.contacts.length&&!s.far.includes(person.id)){s.error=t('Bitte mindestens eine Person wählen, die benachrichtigt wird.','Please choose at least one person to notify.');draw();return}if(await send({action:'room_save',person:person.id,room:d})){s.draft=null;s.id='';s.note=t('Gespeichert. Öffne die Anzeige jetzt auf dem Gerät im Zimmer.','Saved. Now open the display on the device in the room.');draw()}},'active'),button(p,t('Abbrechen','Cancel'),()=>{s.draft=null;s.id='';s.error='';only.done()}));
-  if(saved)actions.append(button(p,t('Anzeige entfernen','Remove display'),async()=>{if(await p.confirmDialog(t('Anzeige im Zimmer entfernen?','Remove the display in the room?')+'\n'+person.name)&&await send({action:'room_delete',person:person.id})){s.draft=null;s.id='';only.done()}},'danger'));
+  actions.append(button(p,t('Anzeige speichern','Save Display'),async()=>{if(d.help&&!d.contacts.length&&!s.far.includes(person.id)){s.error=t('Bitte mindestens eine Person wählen, die benachrichtigt wird.','Please choose at least one person to notify.');draw();return}if(await send({action:'room_save',person:person.id,room:d})){s.draft=null;s.id='';s.note=t('Gespeichert. Öffne die Anzeige jetzt auf dem Gerät im Zimmer.','Saved. Now open the display on the device in the room.');draw()}},'active'),button(p,t('Abbrechen','Cancel'),()=>{s.draft=null;s.id='';s.error='';only.done()}));
+  if(saved)actions.append(button(p,t('Anzeige entfernen','Remove Display'),async()=>{if(await p.confirmDialog(t('Anzeige im Zimmer entfernen?','Remove the display in the room?')+'\n'+person.name)&&await send({action:'room_delete',person:person.id})){s.draft=null;s.id='';only.done()}},'danger'));
   f.append(actions);return f;
  }
  const entities=domains=>Object.entries(p.hass?.states||{}).filter(([id])=>domains.includes(id.split('.')[0])).map(([id,x])=>[id,x.attributes?.friendly_name||id]).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -226,16 +226,16 @@ export function bindRooms(p,t,host,start,only){
  const RUN=['script','scene','switch','light','siren','button','input_button','input_boolean'],PRESS=['button','input_button','event','binary_sensor','input_boolean','switch'];
  function alarm(){
   const a=s.alarm,saveAlarm=next=>send({action:'alarm_save',alarm:next}),sec=el(p,'div',null,'room-form room-alarm');sec.dataset.roomAlarm='';
-  sec.append(el(p,'h3',t('Hilferuf: Klingel und Knöpfe','Call for help: bell and buttons')),el(p,'small',t('Ruft jemand um Hilfe, auch aus einem verbundenen Haushalt, kann hier zusätzlich zur Mitteilung etwas klingeln oder leuchten.','When someone calls for help, from a connected household too, something can ring or light up here in addition to the notification.')));
+  sec.append(el(p,'h3',t('Hilferuf: Klingel und Knöpfe','Call for Help: Bell and Buttons')),el(p,'small',t('Ruft jemand um Hilfe, auch aus einem verbundenen Haushalt, kann hier zusätzlich zur Mitteilung etwas klingeln oder leuchten.','When someone calls for help, from a connected household too, something can ring or light up here in addition to the notification.')));
   sec.append(devices(t('Was soll hier passieren?','What should happen here?'),'alarm-run',a.run,RUN,id=>saveAlarm({...a,run:[...a.run,id]}),id=>saveAlarm({...a,run:a.run.filter(x=>x!==id)})));
-  sec.append(el(p,'strong',t('Echter Hilfeknopf','Real help button')),el(p,'small',t('Jeder Knopf, den Home Assistant kennt: ein Funktaster am Bett, ein Notfallband, eine Taste an der Wand. Drücken ruft sofort, ohne Rückfrage.','Any button that Home Assistant knows: a wireless button by the bed, a wrist button, a key on the wall. Pressing it calls right away, without asking.')));
+  sec.append(el(p,'strong',t('Echter Hilfeknopf','Real Help Button')),el(p,'small',t('Jeder Knopf, den Home Assistant kennt: ein Funktaster am Bett, ein Notfallband, eine Taste an der Wand. Drücken ruft sofort, ohne Rückfrage.','Any button that Home Assistant knows: a wireless button by the bed, a wrist button, a key on the wall. Pressing it calls right away, without asking.')));
   for(const person of people()){
    const have=a.buttons[person.id],d=s.press?.id===person.id?s.press:null,line=el(p,'div',null,'care-row'),copy=el(p,'div',null,'care-copy');line.dataset.roomButton=person.id;copy.append(Object.assign(el(p,'strong',person.name)),el(p,'small',have?have.entities.map(named).join(', '):t('Kein Knopf','No button')));line.append(copy);
-   if(!d){const b=button(p,have?t('Bearbeiten','Edit'):t('Einrichten','Set up'),()=>{s.press={id:person.id,entities:[...(have?.entities||[])],contacts:[...(have?.contacts||s.rooms?.[person.id]?.contacts||[])]};s.error='';draw();box.querySelector('[data-room="press-entities"]')?.focus({preventScroll:true})});b.setAttribute('aria-label',(have?t('Hilfeknopf bearbeiten: ','Edit help button: '):t('Hilfeknopf einrichten: ','Set up help button: '))+person.name);line.append(b);sec.append(line);continue}
+   if(!d){const b=button(p,have?t('Bearbeiten','Edit'):t('Einrichten','Set Up'),()=>{s.press={id:person.id,entities:[...(have?.entities||[])],contacts:[...(have?.contacts||s.rooms?.[person.id]?.contacts||[])]};s.error='';draw();box.querySelector('[data-room="press-entities"]')?.focus({preventScroll:true})});b.setAttribute('aria-label',(have?t('Hilfeknopf bearbeiten: ','Edit help button: '):t('Hilfeknopf einrichten: ','Set up help button: '))+person.name);line.append(b);sec.append(line);continue}
    sec.append(line);const chips=el(p,'div',null,'care-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label',t('Wer bekommt die Nachricht?','Who gets the message?'));
    for(const x of people().filter(x=>x.id!==person.id)){const b=button(p,x.name,()=>{d.contacts=d.contacts.includes(x.id)?d.contacts.filter(y=>y!==x.id):[...d.contacts,x.id];s.error='';draw();box.querySelector('[data-room="press-'+x.id+'"]')?.focus({preventScroll:true})});b.dataset.room='press-'+x.id;b.setAttribute('aria-pressed',String(d.contacts.includes(x.id)));chips.append(b)}
    const foot=el(p,'div',null,'care-footer'),store=async entities=>{const buttons={...a.buttons};if(entities.length)buttons[person.id]={entities,contacts:d.contacts};else delete buttons[person.id];if(await saveAlarm({...a,buttons})){s.press=null;draw()}};
-   foot.append(button(p,t('Abbrechen','Cancel'),()=>{s.press=null;s.error='';draw()}),...(have?[button(p,t('Knopf entfernen','Remove button'),()=>store([]),'danger')]:[]),button(p,t('Speichern','Save'),()=>{if(!d.entities.length){s.error=t('Bitte einen Knopf auswählen.','Please choose a button.');draw();return}store(d.entities)},'active'));
+   foot.append(button(p,t('Abbrechen','Cancel'),()=>{s.press=null;s.error='';draw()}),...(have?[button(p,t('Knopf entfernen','Remove Button'),()=>store([]),'danger')]:[]),button(p,t('Speichern','Save'),()=>{if(!d.entities.length){s.error=t('Bitte einen Knopf auswählen.','Please choose a button.');draw();return}store(d.entities)},'active'));
    sec.append(devices(t('Welcher Knopf?','Which button?'),'press-entities',d.entities,PRESS,id=>{d.entities.push(id);draw()},id=>{d.entities=d.entities.filter(x=>x!==id);draw()}),el(p,'span',t('Wer bekommt die Nachricht?','Who gets the message?'),'care-label'),chips,...(s.far.includes(person.id)?[el(p,'p',t('Der Hilferuf geht auch an einen verbundenen Haushalt.','The call for help also goes to a connected household.'),'care-note')]:[]),foot);
   }
   sec.append(el(p,'small',t('Kein Ersatz für den Notruf oder ein Hausnotrufgerät.','Not a replacement for emergency services or a personal alarm.'),'care-hint'));if(s.error&&!s.draft)sec.append(Object.assign(el(p,'p',s.error,'error'),{role:'alert'}));return sec;

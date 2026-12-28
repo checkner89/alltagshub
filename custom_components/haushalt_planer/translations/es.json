@@ -75,6 +75,12 @@
       },
       "pet_last_walk": {
         "name": "{pet} último paseo"
+      },
+      "tage_bis_reise": {
+        "name": "Alltagshub Días hasta el próximo viaje"
+      },
+      "packliste_offen": {
+        "name": "Alltagshub Falta por guardar"
       }
     },
     "binary_sensor": {
@@ -118,6 +124,9 @@
       },
       "aufgaben": {
         "name": "Alltagshub Tareas del hogar"
+      },
+      "packliste": {
+        "name": "Alltagshub Lista de equipaje"
       }
     },
     "calendar": {
@@ -129,6 +138,12 @@
       },
       "stundenplan": {
         "name": "{plan}: horario"
+      },
+      "belegung": {
+        "name": "{plan}: reservas"
+      },
+      "reisen": {
+        "name": "Alltagshub Viajes"
       }
     },
     "button": {
@@ -306,6 +321,62 @@
         "note": {
           "name": "Nota",
           "description": "Nota breve opcional."
+        }
+      }
+    },
+    "add_packing_item": {
+      "name": "Añadir a la lista de equipaje",
+      "description": "Añade algo a la lista de equipaje del próximo viaje.",
+      "fields": {
+        "name": {
+          "name": "Artículo",
+          "description": "Por ejemplo, crema solar."
+        },
+        "person": {
+          "name": "Persona",
+          "description": "Opcional. En qué equipaje va, por nombre."
+        },
+        "trip": {
+          "name": "Viaje",
+          "description": "Opcional. Título o lugar del viaje. Vacío significa el próximo."
+        }
+      }
+    },
+    "log_reading": {
+      "name": "Anotar un valor de salud",
+      "description": "Anota glucosa, tensión o pulso en un diario de salud de Alltagshub.",
+      "fields": {
+        "person": {
+          "name": "Persona",
+          "description": "De quién es el diario, por nombre."
+        },
+        "glucose": {
+          "name": "Glucosa",
+          "description": "En la unidad de abajo."
+        },
+        "unit": {
+          "name": "Unidad",
+          "description": "mg/dL o mmol/L. Vacío significa la unidad del diario."
+        },
+        "systolic": {
+          "name": "Valor alto",
+          "description": "Tensión sistólica."
+        },
+        "diastolic": {
+          "name": "Valor bajo",
+          "description": "Tensión diastólica."
+        },
+        "pulse": {
+          "name": "Pulso",
+          "description": "Latidos por minuto."
+        },
+        "time": {
+          "name": "Momento",
+          "description": "Vacío significa ahora."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Opcional."
         }
       }
     }

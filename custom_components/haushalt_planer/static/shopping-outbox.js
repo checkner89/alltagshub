@@ -101,6 +101,8 @@ export class ShoppingOutbox {
         }
         return {...data,shopping};
     }
+    /** Nothing more can wait here before the first changes have reached Home Assistant. */
+    get full(){return this.rows.length+this.rejected.length>=LIMIT;}
     enqueue(input){
         const {data}=this.panel,access=data.access;
         const request_id=newRequestId();
@@ -128,7 +130,7 @@ export class ShoppingOutbox {
                 offline_base:{done:prior?prior.payload.done:item.done===true,name:item.name,quantity:item.quantity||'',
                     ...(access.restricted||access.role==='guest'?{}:{list_id:item.list_id||''})}};
         }
-        if(this.rows.length+this.rejected.length>=LIMIT)return null;
+        if(this.full)return null;
         try{payload=clean(payload,access);}catch{return null;}
         return this.write({payload,at:Math.max(Date.now(),(this.rows.at(-1)?.at||0)+1)})?this.project(data):null;
     }

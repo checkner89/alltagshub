@@ -10,6 +10,7 @@ from .rooms import clean_rooms, assign_rooms, task_room_fields
 from .shopping import clean_item,clean_completed_lists
 from .pantry import clean_stock, amount, UNITS
 from .household_sources import FACTS
+from . import store_pictures
 from .kitchen_catalog import clean_list, clean_store, barcode, clean_price_history
 from .recipes import clean_recipe
 from .recipe_library import clean_cookbook,clean_ratings
@@ -23,7 +24,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('progress_preferences','year_tally','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','year_tally','year_counts','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','store_pictures','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables','kitty','bookings','polls','board','moves','trips'),'shopping':('shopping_lists','shopping_stores','store_pictures','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -87,6 +88,36 @@ def create_archive(data,scope,media,file):
             z.write(p,'media/'+ref[6:]+'.jpg',compress_type=zipfile.ZIP_STORED)
     check(file.tell()<=LIMIT)
     return file.tell()
+def carry_marks(out,data,current):
+    """What was already sent stays sent, what is still to come stays due.
+
+    Known are the backup and, when it returns to the same household, what went out since then."""
+    def rows(source,key,inner=''):
+        found=(source.get(key) or ({} if inner else []))
+        found=found.get(inner,[]) if inner and isinstance(found,dict) else found
+        return {x['id']:x for x in found if isinstance(x,dict) and isinstance(x.get('id'),str)} if isinstance(found,list) else {}
+    known=[data,current]
+    for key,inner,allowed in (('trips','rows',('early','start')),('polls','',('new','last','result'))):
+        for old in (rows(x,key,inner) for x in known if key in data):
+            for rid,row in rows(out,key,inner).items():
+                before=old.get(rid,{}); told=before.get('told',[]) if all(before.get(k)==row.get(k) for k in ('start','until')) else []; check(isinstance(told,list))
+                row['told']=[x for x in allowed if x in row['told'] or x in told]
+                for part,same,marks in (('pays',('due',),('early','due','late')),('rentals',('start','end','start_at','end_at'),('start','end'))) if key=='trips' else ():
+                    was={x['id']:x for x in before.get(part,[])} if isinstance(before.get(part,[]),list) else {}
+                    for x in row.get(part,[]):
+                        y=was.get(x['id'],{}); x['told']=[m for m in marks if m in x['told'] or m in y.get('told',[]) and all(y.get(k)==x.get(k) for k in same)]
+    if 'bookings' in data:
+        for old in (rows(x,'bookings','rows') for x in known):
+            for rid,row in rows(out,'bookings','rows').items():
+                # Moved to another time since the backup: that one was not announced yet.
+                if old.get(rid,{}).get('sent') is True and old[rid].get('start')==row['start']: row['sent']=True
+    for key in ('pets','timetables'):
+        if key not in data: continue
+        for old in (rows(x,key) for x in known):
+            for rid,row in rows(out,key).items():
+                sent=old.get(rid,{}).get('sent',{}); check(isinstance(sent,dict) and len(sent)<=5000)
+                row['sent']={**row['sent'],**{txt(k,300,True):day(v).isoformat() for k,v in sent.items()}}
+
 def validated(data,scope,current,today):
     check(isinstance(data,dict))
     expected=set(SCOPES[scope])
@@ -150,8 +181,15 @@ def validated(data,scope,current,today):
                 if x.get('checklist_days'):
                     check(isinstance(x['checklist_days'],dict) and set(x['checklist_days'])<=set(row['checklist_done']))
                     row['checklist_days']={k:day(v).isoformat() for k,v in x['checklist_days'].items()}
-                for k in ('manual','manual_date','skipped','one_time','event_created'):
+                if x.get('checklist_auto') and row['done']:
+                    # Points closed together with the task. Reopening it opens exactly these again, archives from before 0.92 have none.
+                    auto=clean_checklist(x['checklist_auto']); check(set(auto)<=set(row['checklist_done']))
+                    row['checklist_auto']=auto
+                for k in ('manual','manual_date','skipped','one_time','event_created','after_next'):
                     if k in x: row[k]=flag(x[k])
+                if x.get('gap_skip') and row.get('skipped'): row['gap_skip']=txt(x['gap_skip'],240)
+                if x.get('early_for'):
+                    check(day(x['early_for'])==start+timedelta(days=7)); row['early_for']=day(x['early_for']).isoformat()
                 if 'postponed_from' in x:
                     original=day(x['postponed_from']); check(original<day(row['date']))
                     row['postponed_from']=original.isoformat()
@@ -197,6 +235,7 @@ def validated(data,scope,current,today):
         validate_batches(out['meals'])
     if 'shopping_lists' in data: out['shopping_lists']=[{'id':rid,**clean_list(x)} for rid,x in identified(data['shopping_lists'],30)]
     if 'shopping_stores' in data: out['shopping_stores']=[{'id':rid,**clean_store({**x,'enabled':False})} for rid,x in identified(data['shopping_stores'],30)]
+    if 'store_pictures' in data: out['store_pictures']=store_pictures.restore(data['store_pictures'])
     if 'shopping_products' in data:
         out['shopping_products']=[{'id':rid,**clean_item(x),'barcode':barcode(x.get('barcode','')),'favorite':flag(x.get('favorite',True)),'price_cents':integer(x.get('price_cents',0),0,100000000),'source':x['source'] if x.get('source') in FACTS.values() else '',**({'price_history':clean_price_history(x['price_history'])} if 'price_history' in x else {})} for rid,x in identified(data['shopping_products'],500)]
         codes=[x['barcode'] for x in out['shopping_products'] if x['barcode']]; check(len(codes)==len(set(codes)))
@@ -205,7 +244,7 @@ def validated(data,scope,current,today):
         for rid,x in identified(data['pantry_history'],1000):
             check(x['unit'] in UNITS); day(x['date'])
             out['pantry_history'].append({'id':rid,'stock_id':txt(x['stock_id'],100,True),'date':x['date'],'before':amount(x['before']),'after':amount(x['after']),'unit':x['unit'],**({'kind':x['kind']} if x.get('kind') in ('consume','discard','add','edit','delete','move','count') else {}),
-                **{k:txt(x[k],120) for k in ('name','location','origin','destination') if k in x}})
+                **{k:txt(x[k],120) for k in ('name','location','origin','destination','owner') if k in x}})
     if 'shopping_budget' in data:
         b=data['shopping_budget']; check(isinstance(b,dict)); out['shopping_budget']={'monthly_cents':integer(b.get('monthly_cents',0),0,100000000)}
     if 'shopping_spend' in data:
@@ -324,6 +363,12 @@ def validated(data,scope,current,today):
     if 'timetables' in data:
         from .timetable import restore as restore_timetables
         out['timetables']=restore_timetables(data['timetables'])
+    if any(k in data for k in ('kitty','bookings','polls','board','moves','trips')):
+        from . import kitty,living,moves,trips
+        known={x['id'] for x in out.get('people',[])}
+        for key,build in (('kitty',lambda x:kitty.restore(x,known)),('bookings',living.restore_bookings),('polls',living.restore_polls),('board',living.restore_board),('moves',moves.restore),('trips',trips.restore)):
+            if key in data: check(isinstance(data[key],list if key=='polls' else dict)); out[key]=build(data[key])
+    carry_marks(out,data,current)
     if scope=='all':
         # Restoring a backup must not opt another installation into HA history.
         out['settings']['progress_ha']=False
@@ -350,6 +395,9 @@ def validated(data,scope,current,today):
     if 'year_tally' in data:
         from .year_review import clean_year_tally
         out['year_tally']=clean_year_tally(data['year_tally'])
+    if 'year_counts' in data:
+        from .year_review import clean_year_counts
+        out['year_counts']=clean_year_counts(data['year_counts'])
     if 'missions' in data:
         from .challenges import clean_missions
         out['missions']=clean_missions(data['missions'])

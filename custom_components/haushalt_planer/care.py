@@ -12,6 +12,7 @@ from datetime import date,datetime,timedelta
 import re
 import secrets
 from uuid import uuid4
+from .notice_time import mark,minutes_after,minutes_since
 
 STYLES=('child','care')
 KINDS=('daily','weekdays','interval','needed')
@@ -23,6 +24,7 @@ AGAIN=(0,10,15,30)
 MISSED=(0,30,60,120,240)
 WINDDOWN=(0,15,30,45,60)
 DUE_WINDOW=240
+TRIES=3              # how often a message is offered to Home Assistant again when the phone's service refuses it
 HELP_MINUTES=30
 MED_ACTION='ALLTAGSHUB_MED_'
 HELP_ACTION='ALLTAGSHUB_HELP_'
@@ -157,8 +159,8 @@ def needed_state(row,now):
 
 def view(row,now,user_id,names):
     left=days_left(row)
-    return {**{k:deepcopy(v) for k,v in row.items() if k not in ('owner','log','sent','since','refill_sent')},'mine':row['owner']==user_id,'person_name':names.get(row['person'],''),
-            'today':slots(row,now.date()),**({'needed':needed_state(row,now)} if row['kind']=='needed' else {}),'days_left':left,'low':left is not None and bool(row['refill_days']) and left<=row['refill_days']}
+    return {**{k:deepcopy(v) for k,v in row.items() if k not in ('owner','log','sent','since','refill_sent','refill_tries')},'mine':row['owner']==user_id,'person_name':names.get(row['person'],''),
+            'today':[{**x,**({'untold':True} if untold(row,x,now) else {})} for x in slots(row,now.date())],**({'needed':needed_state(row,now)} if row['kind']=='needed' else {}),'days_left':left,'low':left is not None and bool(row['refill_days']) and left<=row['refill_days']}
 
 
 def child_view(row,now):
@@ -181,7 +183,7 @@ def save(store,payload,user_id,person,people,now):
         row=find(store,rid,user_id,person)
         plan=('kind','weekdays','every','start','times','paused')
         if any(row[k]!=fields[k] for k in plan): row['since']=stamp
-        if fields['stock']!=row['stock']: row['refill_sent']=False
+        if fields['stock']!=row['stock']: row['refill_sent']=False; row.pop('refill_tries',None)
         row.update(fields); return row
     if len(store['medicines'])>=MAX_MEDICINES: raise ValueError('Zu viele Medikamente.')
     row={'id':uuid4().hex,'owner':user_id,**fields,'log':[],'sent':{},'since':stamp,'refill_sent':False}
@@ -227,15 +229,25 @@ def undo(store,rid,entry_id,user_id,person,now,child=False):
 
 def restock(store,rid,amount,user_id,person):
     row=find(store,rid,user_id,person)
-    row['stock']=_amount(min(10000,(row['stock'] or 0)+_amount(amount))); row['refill_sent']=False
+    row['stock']=_amount(min(10000,(row['stock'] or 0)+_amount(amount))); row['refill_sent']=False; row.pop('refill_tries',None)
     return row
+
+
+def _handed(sent): return sent is not None and (bool(sent.get('at')) or not sent.get('tries'))
+
+
+def untold(row,dose,now):
+    """An open dose whose reminder has not left Home Assistant, because no phone is connected or the phone's service refused it."""
+    if dose['status']!='open' or not row['remind'] or row['paused'] or row['kind']=='needed': return False
+    return minutes_after(dose['slot'],now)>=1 and not _handed(row['sent'].get(dose['slot']))
 
 
 def notices(store,now,services):
     """Messages that are due this minute. Changes the store passed in, returns the jobs.
 
     A dose rings once, once more if wanted, and tells the carers if it stays open. After a
-    restart of Home Assistant a dose that is only a little late still rings.
+    restart of Home Assistant a dose that is only a little late still rings. Nothing counts as
+    sent while there is no phone to send it to: it rings once when a phone is back in time.
     """
     def to(people):
         # Two people can share one phone. It rings once.
@@ -243,32 +255,54 @@ def notices(store,now,services):
         for person in people:
             if services.get(person): out.setdefault(services[person],person)
         return [{'service':k,'to':v} for k,v in out.items()]
-    jobs=[]; stamp=now.strftime('%Y-%m-%dT%H:%M'); clock=now.replace(tzinfo=None)
+    jobs=[]
     for row in store['medicines']:
         if row['paused']: continue
         first=to([row['person']]) or to(row['carers']); own=services.get(row['person'])
         if row['remind'] and row['kind']!='needed':
             for day in (now.date()-timedelta(days=1),now.date()):
                 for dose in slots(row,day):
-                    if dose['status']!='open' or dose['slot']>stamp: continue
-                    age=(clock-datetime.fromisoformat(dose['slot'])).total_seconds()/60
+                    if dose['status']!='open' or (age:=minutes_after(dose['slot'],now))<0: continue
                     sent=row['sent'].get(dose['slot'])
                     base={'medicine':row['id'],'person':row['person'],'slot':dose['slot'],'time':dose['time'],'name':row['name'] if row['show_name'] else '','dose':row['dose'] if row['show_name'] else ''}
-                    if sent is None:
-                        if age>DUE_WINDOW: continue
-                        sent=row['sent'][dose['slot']]={'token':secrets.token_hex(12),'again':False,'missed':False}
+                    if not _handed(sent) and (sent or {}).get('tries',{}).get('due',0)<TRIES:
+                        if age>DUE_WINDOW or not first: continue
+                        sent=row['sent'].setdefault(dose['slot'],{'token':secrets.token_hex(12),'again':False,'missed':False}); sent['at']=mark(now)
                         jobs+=[{**base,'type':'due','token':sent['token'],**x} for x in first]
-                    elif row['again'] and not sent['again'] and row['again']<=age<=DUE_WINDOW:
+                    elif first and row['again'] and not sent['again'] and age<=DUE_WINDOW and row['again']<=(minutes_since(sent['at'],now) if sent.get('at') else age):
                         sent['again']=True
                         jobs+=[{**base,'type':'again','token':sent['token'],**x} for x in first]
-                    if row['missed'] and not sent['missed'] and age>=row['missed']:
+                    if row['missed'] and not sent['missed'] and row['missed']<=age<=row['missed']+DUE_WINDOW and (carers:=to(row['carers'])):
                         sent['missed']=True
-                        jobs+=[{**base,'type':'missed','token':sent['token'],**x} for x in to(row['carers']) if x['service']!=own]
+                        jobs+=[{**base,'type':'missed','token':sent['token'],**x} for x in carers if x['service']!=own]
         left=days_left(row)
-        if left is not None and row['refill_days'] and left<=row['refill_days'] and not row['refill_sent'] and 9<=now.hour<20:
+        if left is not None and row['refill_days'] and left<=row['refill_days'] and not row['refill_sent'] and 9<=now.hour<20 and (told:=to([row['person'],*row['carers']])):
             row['refill_sent']=True
-            jobs+=[{'medicine':row['id'],'person':row['person'],'slot':'','time':'','name':row['name'] if row['show_name'] else '','dose':'','type':'refill','token':'','days':left,**x} for x in to([row['person'],*row['carers']])]
+            jobs+=[{'medicine':row['id'],'person':row['person'],'slot':'','time':'','name':row['name'] if row['show_name'] else '','dose':'','type':'refill','token':'','days':left,**x} for x in told]
     return jobs
+
+
+def wanted(store,job,now):
+    """Whether a message without an answer still has to go out: the dose is open and nothing newer was said about it."""
+    row=next((x for x in store['medicines'] if x['id']==job['medicine']),None)
+    if row is None or row['paused']: return False
+    if job['type']=='refill': return row['refill_sent']
+    sent=row['sent'].get(job['slot'])
+    if sent is None or any(x['slot']==job['slot'] for x in row['log']): return False
+    return job['type']!='due' or not sent['again']
+
+
+def refused(store,jobs):
+    """Messages that no phone's service accepted. They are offered again, a few times at most."""
+    for rid,slot,kind in {(x['medicine'],x['slot'],x['type']) for x in jobs}:
+        row=next((x for x in store['medicines'] if x['id']==rid),None)
+        if row is None: continue
+        sent=row if kind=='refill' else row['sent'].get(slot)
+        if sent is None: continue
+        key='refill_tries' if kind=='refill' else 'tries'; count=(sent.get(key,0) if kind=='refill' else sent.get(key,{}).get(kind,0))+1
+        sent[key]=count if kind=='refill' else {**sent.get(key,{}),kind:count}
+        if kind=='due': sent.pop('at',None)
+        elif count<TRIES: sent['refill_sent' if kind=='refill' else kind]=False
 
 
 def message(job,lang,names,tx):

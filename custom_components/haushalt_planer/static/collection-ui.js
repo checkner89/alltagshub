@@ -1,4 +1,4 @@
-import {displayDate,displayDateTime} from './design-system.js?v=0.91.0';
+import {displayDate,displayDateTime} from './design-system.js?v=0.92.0';
 // Explicit administrator opt-in for converting collection-calendar titles into household tasks.
 const drafts=new WeakMap();
 function el(p,tag,txt){const n=p.ownerDocument.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
@@ -18,7 +18,7 @@ function render(p,t){
  const cfg=state.config;
  const current=()=>visible(p)&&p.data.settings_unlocked&&p.hass.user.id===user&&p.accessEpoch===epoch&&(p.token||'')===token&&drafts.get(p)===state;
  const outer=el(p,'section');outer.className='collection-settings';
- const details=el(p,'details');details.className='collection-disclosure';const title=el(p,'summary',t('Müllabfuhr & Abholtermine','Waste collection & pickup dates'));const badge=el(p,'small',p.data.collection.enabled?t('Aktiv','Active'):t('Aus','Off'));badge.className='collection-state';title.append(badge);details.append(title);outer.append(details);
+ const details=el(p,'details');details.className='collection-disclosure';const title=el(p,'summary',t('Müllabfuhr & Abholtermine','Waste Collection & Pickup Dates'));const badge=el(p,'small',p.data.collection.enabled?t('Aktiv','Active'):t('Aus','Off'));badge.className='collection-state';title.append(badge);details.append(title);outer.append(details);
  const box=el(p,'div');box.className='collection-body';details.append(box);details.open=state.open===true;
  const query=async(action)=>{
   if(!current()||state.working||state.dirty)return;
@@ -44,12 +44,12 @@ function render(p,t){
  const add=(name,key,options)=>{const label=el(p,'label',name),select=el(p,'select');for(const [v,caption] of options){const option=el(p,'option',caption);option.value=String(v);select.append(option)}select.value=String(cfg[key]);select.disabled=state.working;select.addEventListener('change',()=>{cfg[key]=['lead_days','minutes'].includes(key)?Number(select.value):select.value;changed()});label.append(select);fields.append(label)};
  const ids=Object.keys(p.hass.states||{}).filter(x=>/^calendar\.[a-z0-9_]+$/.test(x)).sort();
  if(cfg.calendar&&!ids.includes(cfg.calendar))ids.push(cfg.calendar);
- add(t('Abholkalender','Collection calendar'),'calendar',[['',t('Bitte auswählen','Please select')],...ids.map(id=>[id,p.hass.states[id]?.attributes?.friendly_name||id])]);
+ add(t('Abholkalender','Collection Calendar'),'calendar',[['',t('Bitte auswählen','Please select')],...ids.map(id=>[id,p.hass.states[id]?.attributes?.friendly_name||id])]);
  add(t('Aufgabe vorher anlegen (Tage)','Days before pickup'),'lead_days',[0,1,2].map(n=>[n,String(n)]));
  add(t('Geplante Dauer (Minuten)','Planned duration (minutes)'),'minutes',[...new Set([5,10,15,20,30,45,60,cfg.minutes])].sort((a,b)=>a-b).map(n=>[n,String(n)]));
  add(t('Sprache der Aufgaben','Task language'),'language',[['de','Deutsch'],['en','English']]);
  const actions=el(p,'div');actions.className='collection-actions';
- const save=el(p,'button',t('Speichern','Save')),check=el(p,'button',t('Jetzt prüfen','Check now'));save.type=check.type='button';save.className='active';save.disabled=state.working||!state.dirty;check.disabled=state.working||state.dirty||!cfg.enabled;actions.append(save,check);box.append(actions);
+ const save=el(p,'button',t('Speichern','Save')),check=el(p,'button',t('Jetzt prüfen','Check Now'));save.type=check.type='button';save.className='active';save.disabled=state.working||!state.dirty;check.disabled=state.working||state.dirty||!cfg.enabled;actions.append(save,check);box.append(actions);
  const hint=el(p,'small',state.dirty?t('Änderungen zuerst speichern.','Save changes first.'):'');box.append(hint);
  function changed(){state.dirty=!same(cfg,p.data.collection);state.report=null;state.message='';state.fetched=false;save.disabled=state.working||!state.dirty;check.disabled=state.working||state.dirty||!cfg.enabled;hint.textContent=state.dirty?t('Änderungen zuerst speichern.','Save changes first.'):''}
  enable.addEventListener('change',()=>{cfg.enabled=enable.checked;changed()});
@@ -76,11 +76,11 @@ function render(p,t){
  else if(state.message)report.append(el(p,'p',state.message));
  if(result?.checked_at)report.append(el(p,'small',t('Letzte Prüfung: ','Last check: ')+displayDateTime(result.checked_at)));
  if(result?.status==='ok'){
-  report.append(el(p,'strong',result.found?t('Kalender geprüft','Calendar checked'):t('Keine Abholtermine in den nächsten 14 Tagen','No pickup dates in the next 14 days')));
+  report.append(el(p,'strong',result.found?t('Kalender geprüft','Calendar Checked'):t('Keine Abholtermine in den nächsten 14 Tagen','No pickup dates in the next 14 days')));
   report.append(el(p,'p',t('Gefunden: ','Found: ')+result.found+' · '+t('Neu angelegt: ','Created: ')+result.created+' · '+t('Bereits verarbeitet: ','Already processed: ')+result.existing));
   if(result.limited)report.append(el(p,'p',t('Aufgabenlimit erreicht. Nicht angelegt: ','Task limit reached. Not created: ')+result.limited));
-  if(result.preview?.length){const preview=el(p,'details');preview.className='collection-preview';preview.append(el(p,'summary',t('Abholtermine anzeigen','Show pickup dates')));for(const row of result.preview){const item=el(p,'div');item.className='collection-pickup';const status={created:t('Aufgabe angelegt','Task created'),existing:t('Bereits verarbeitet','Already processed'),limit:t('Limit erreicht','Limit reached')};item.append(el(p,'strong',row.title),el(p,'small',displayDate(row.date)+' · '+t('Bereitstellen: ','Prepare: ')+displayDate(row.due)+' · '+(status[row.status]||'')));preview.append(item)}report.append(preview)}
- }else if(result?.status&&info[result.status]){const why={timeout:t('Der Kalender hat nicht rechtzeitig geantwortet.','The calendar did not answer in time.'),unavailable:t('Der Kalender ist gerade nicht erreichbar.','The calendar is currently unavailable.'),invalid:t('Die Antwort des Kalenders war nicht lesbar.','The calendar answer could not be read.')};if(result.status==='calendar_error'&&why[result.reason])report.append(el(p,'p',why[result.reason]),el(p,'p',t('Neuer Versuch automatisch in 30 Minuten oder mit „Jetzt prüfen“. Doppelte Aufgaben entstehen dabei nicht.','Next try in 30 minutes or with “Check now”. No duplicate tasks are created.')));else report.append(el(p,'p',info[result.status]))}
+  if(result.preview?.length){const preview=el(p,'details');preview.className='collection-preview';preview.append(el(p,'summary',t('Abholtermine anzeigen','Show Pickup Dates')));for(const row of result.preview){const item=el(p,'div');item.className='collection-pickup';const status={created:t('Aufgabe angelegt','Task created'),existing:t('Bereits verarbeitet','Already processed'),limit:t('Limit erreicht','Limit reached')};item.append(el(p,'strong',row.title),el(p,'small',displayDate(row.date)+' · '+t('Bereitstellen: ','Prepare: ')+displayDate(row.due)+' · '+(status[row.status]||'')));preview.append(item)}report.append(preview)}
+ }else if(result?.status&&info[result.status]){const why={timeout:t('Der Kalender hat nicht rechtzeitig geantwortet.','The calendar did not answer in time.'),unavailable:t('Der Kalender ist gerade nicht erreichbar.','The calendar is currently unavailable.'),invalid:t('Die Antwort des Kalenders war nicht lesbar.','The calendar answer could not be read.')};if(result.status==='calendar_error'&&why[result.reason])report.append(el(p,'p',why[result.reason]),el(p,'p',t('Neuer Versuch automatisch in 30 Minuten oder mit „Jetzt prüfen“. Doppelte Aufgaben entstehen dabei nicht.','Next try in 30 minutes or with “Check Now”. No duplicate tasks are created.')));else report.append(el(p,'p',info[result.status]))}
  if(result?.status&&result.status!=='ok'&&result.last_success)report.append(el(p,'small',t('Letzter erfolgreicher Abruf: ','Last successful sync: ')+displayDateTime(result.last_success)));
  if(report.childNodes.length)box.append(report);
  main.append(outer);

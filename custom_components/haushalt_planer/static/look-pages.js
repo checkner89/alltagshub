@@ -1,22 +1,43 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {rowMenu} from './menu-ui.js?v=0.91.0';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.91.0';
+import {homeType} from './household-words.js?v=0.92.0';
+import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.92.0';
+import {devicePresentation} from './device-ui.js?v=0.92.0';
+import {rowMenu} from './menu-ui.js?v=0.92.0';
+import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.92.0';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.92.0';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
-// One window per task of the day. More than eight tasks share the eight windows.
+// One window per task in the child view. More than eight tasks share the eight windows.
 export function litWindows(done,total){const all=Math.min(8,Math.max(0,total)),share=total?Math.min(1,Math.max(0,done)/total):0;return {all,lit:done>=total?all:Math.min(all-1,Math.max(done>0?1:0,Math.floor(share*all)))}}
-export function houseSVG(done,total){
- // Upper floor first, then left and right of the door.
- const {all,lit}=litWindows(done,total),count=all||4,top=count<3?count:Math.ceil(count/2),low=[22,132,46,108];let windows='';
- for(let i=0;i<count;i++){const up=i<top,x=up?12+148*(i+.5)/top-9:low[i-top];windows+='<rect class="'+(i<lit?'lit':'dark')+'" x="'+x.toFixed(1)+'" y="'+(up?80:114)+'" width="18" height="20" rx="2"/>'}
- return '<svg viewBox="0 0 172 156" aria-hidden="true" focusable="false"><rect class="house" x="122" y="18" width="14" height="42"/><path class="house" d="M0 72 86 4l86 68z"/><rect class="house" x="12" y="70" width="148" height="86"/><rect class="dark" x="77" y="114" width="18" height="42" rx="2"/>'+windows+'</svg>';
-}
 // Today's tasks of the person the start page shows, plus everything overdue.
 export function dayCounts(p){
  const d=p.data||{},chosen=p.dashboardLayout?.person||'',person=(d.people||[]).some(x=>x.id===chosen)?chosen:'',mine=r=>!r.skipped&&(!person||r.person===person),rows=(d.rows||[]).filter(r=>r.date===d.today&&mine(r));
  return {open:rows.filter(r=>!r.done).length,done:rows.filter(r=>r.done).length,late:[...(d.rows||[]).filter(r=>r.date<d.today),...(d.overdue||[])].filter(r=>!r.done&&mine(r)).length};
+}
+// A chosen seasonal theme sets the scene, otherwise the date does.
+const THEME_BASE={christmas:'winter',newyear:'winter',winter:'winter',easter:'spring',summer:'summer',autumn:'autumn',halloween:'autumn'};
+const plays=new WeakMap();
+function scene(p,hero,done,total){
+ for(const old of hero.querySelectorAll(':scope>:is(.season-scene,.season-art)'))old.remove();
+ hero.removeAttribute('data-season-stage');hero.removeAttribute('data-season-burst');
+ const pref=devicePresentation(p)||{},mode=pref.scene||'garden';if(mode==='off'){hero.dataset.scene='off';return}
+ const now=Date.now(),view=p.ownerDocument.defaultView,dark=p.getAttribute('data-theme')==='dark'||!p.hasAttribute('data-theme')&&!!view?.matchMedia?.('(prefers-color-scheme: dark)').matches,sun=lightOf(p.hass);
+ const south=Number(p.hass?.config?.latitude)<0,dated=seasonOf(p.data?.today,p.data?.preferences?.seasonal_greetings!==false,south),season=THEME_BASE[pref.accent]?{base:THEME_BASE[pref.accent],season:pref.accent,candles:0}:dated;
+ const light=mode==='house'?(dark?'night':'day'):pref.light==='sun'?sun:dark?'night':sun==='day'?'day':'gold';
+ // The picture moves for a few seconds after the page opened and rests then. Drawing the page again goes on where it was.
+ const day=(p.data?.today||'')+'|'+(p.dashboardLayout?.person||''),old=plays.get(p),play=old?.day===day?old:{day,start:now,left:null,lit:null,party:0};if(play!==old&&old){clearTimeout(old.timer);clearTimeout(old.end)}plays.set(p,play);
+ if(p.lookLeft){play.start=now;p.lookLeft=false}
+ const left=total-done,lit=lights(done,total),mine=now-(p.lastTick||0)<4000;
+ // Only something ticked off here switches a light on with a glow, and the last one is celebrated once a day.
+ if(mine&&play.left!==null&&left<play.left){play.start=now;if(left===0&&!play.party)play.party=now}
+ const before=mine&&play.lit!==null&&play.lit<lit?play.lit:lit;play.left=left;play.lit=lit;
+ const art=el(p,'div','hs look-scene');art.setAttribute('aria-hidden','true');Object.assign(art.dataset,{base:season.base,season:season.season,light,mode});hero.dataset.scene=mode;hero.dataset.light=light;
+ art.innerHTML=homeScene({season,light,lit:before,home:homeType(p),mode,finale:play.party>0&&now-play.party<2600});hero.prepend(art);
+ if(before<lit)view?.requestAnimationFrame(()=>{for(const place of art.querySelectorAll('.hs-place'))[...place.querySelectorAll('.hs-light')].forEach((n,i)=>n.classList.toggle('lit',i<lit))});
+ const ran=now-play.start;art.style.setProperty('--ran',(ran/1000).toFixed(2)+'s');if(play.party)art.style.setProperty('--party',((now-play.party)/1000).toFixed(2)+'s');
+ clearTimeout(play.end);if(pref.motion!==false&&ran<RUN_MS){art.classList.add('run');play.end=setTimeout(()=>art.classList.remove('run'),RUN_MS-ran);play.end?.unref?.()}
 }
 function today(p,t,main){
  const hero=main.querySelector(':scope>.dashboard-hero');if(!hero)return;
@@ -25,20 +46,20 @@ function today(p,t,main){
  if(line&&!p.demoActive){
   // The house tells what is open today, so the line keeps the date and what is overdue.
   const parts=line.textContent.split(' · ');if(parts.length>1)line.textContent=[parts[0],...parts.slice(1).filter(x=>/überfällig|overdue/i.test(x))].join(' · ');
-  if(total)line.after(el(p,'p','look-light',left===0?t('Alles geschafft. Im ganzen Haus brennt Licht.','All done. Every window is lit.'):left===1?t('Noch eine Aufgabe, dann brennt überall Licht.','One more task and every window is lit.'):t(`Noch ${left} Aufgaben, dann brennt überall Licht.`,`${left} more tasks and every window is lit.`)));
+  if(total)line.after(el(p,'p','look-light',left===0?homeType(p)==='apartment'?t('Alles geschafft. In der ganzen Wohnung brennt Licht.','All done. Every window is lit.'):t('Alles geschafft. Im ganzen Haus brennt Licht.','All done. Every window is lit.'):t('Heute offen','Open today')+': '+left+' '+(left===1?t('Aufgabe','task'):t('Aufgaben','tasks'))));
  }
  const words=hero.querySelector('h2')?.parentElement;if(words&&words!==hero)words.classList.add('look-words');
- const art=el(p,'div','look-house');art.innerHTML=houseSVG(done,total);hero.append(art);
+ scene(p,hero,done,total);
  // The wall display keeps its own labelled link in the greeting. Arranging the page waits behind the three dots, as on every other page.
  const gear=hero.querySelector('.studio-customize'),wall=hero.querySelector('.wall-launch');
  if((gear||wall)&&!hero.querySelector('.page-more')){
   const items=[];
-  if(wall){const again=p.ownerDocument.createElement('button');again.type='button';again.textContent=t('Wandmodus','Wall display');again.dataset.wallLaunch='';again.dataset.menuIcon='device';again.onclick=()=>wall.click();items.push(again)}
-  if(gear){const box=gear.parentElement;gear.replaceChildren(t('Startseite anpassen','Customize start page'));gear.className='';gear.dataset.menuIcon='list';items.push(gear);if(box!==hero&&!box.children.length)box.remove()}
-  const menu=rowMenu(p,t('Weitere Aktionen','More actions'),items);menu.classList.add('page-more');hero.append(menu);
+  if(wall){const again=p.ownerDocument.createElement('button');again.type='button';again.textContent=t('Wandmodus','Wall Display');again.dataset.wallLaunch='';again.dataset.menuIcon='device';again.onclick=()=>wall.click();items.push(again)}
+  if(gear){const box=gear.parentElement;gear.replaceChildren(t('Startseite anpassen','Customize Start Page'));gear.className='';gear.dataset.menuIcon='list';items.push(gear);if(box!==hero&&!box.children.length)box.remove()}
+  const menu=rowMenu(p,t('Weitere Aktionen','More Actions'),items);menu.classList.add('page-more');hero.append(menu);
   // On a phone the header and the greeting stand right below each other. There these entries open the header menu, so there is one row of dots.
   const top=p.shadowRoot.querySelector('.header-more-menu');
-  if(top&&!top.querySelector('[data-look-start]'))top.prepend(...items.map(item=>{const b=p.ownerDocument.createElement('button');b.type='button';b.textContent=item.textContent;b.dataset.menuIcon=item.dataset.menuIcon;b.dataset.lookStart='';b.onclick=()=>{const box=b.closest('details');if(box)box.open=false;item.click()};return b}));
+  if(top&&!top.querySelector('[data-look-start]'))top.prepend(...items.map(item=>{const b=p.ownerDocument.createElement('button');b.type='button';b.textContent=item.textContent;b.dataset.menuIcon=item.dataset.menuIcon;b.dataset.lookStart='studioEdit' in item.dataset?'edit':'';b.onclick=()=>{const box=b.closest('details');if(box)box.open=false;item.click()};return b}));
  }
  // Tasks and appointments come first, hints after them.
  const leash=main.querySelector(':scope>.pet-leash');if(leash)hero.after(leash);
@@ -47,18 +68,19 @@ function today(p,t,main){
 
 function family(p,t,main){
  const list=main.querySelector('.experience-profile-list'),spaces=main.querySelector(':scope>[data-page-section="private-spaces"]'),head=main.querySelector(':scope>.pageintro');
- if(!list||!spaces||!head)return;
+ if(!spaces||!head||!list&&p.privateItems?.length)return;
  p.setAttribute('data-look-page','family');
- const people=el(p,'div','look-people');people.setAttribute('role','group');people.setAttribute('aria-label',t('Person wählen','Choose a person'));
- for(const b of [...list.querySelectorAll('[data-experience-profile]')]){const on=b.dataset.experienceProfile===p.privateId;b.setAttribute('aria-pressed',String(on));people.append(b)}
- list.closest('details')?.remove();
+ const people=el(p,'div','look-people');people.setAttribute('role','group');people.setAttribute('aria-label',t('Person wählen','Choose a Person'));
+ people.append(...list?.querySelectorAll('[data-experience-profile]')||[]);list?.closest('details')?.remove();
+ const who=familyCircles(p,t,people);
  const add=spaces.querySelector(':scope>.head [data-action="private-new-record"]');
- if(add){const label=add.textContent;add.replaceChildren(el(p,'span','experience-avatar','+'),el(p,'span','',label));add.classList.remove('active');people.append(add)}
+ if(add){add.replaceChildren(el(p,'span','experience-avatar','+'),el(p,'span','',t('Weiteres Profil','Another Profile')));add.classList.remove('active');add.addEventListener('click',()=>{p.familyPick=null},true);people.append(add)}
  const bar=main.querySelector(':scope>.studio-toolbar');(bar||head).after(people);
  const agenda=main.querySelector(':scope>.experience-family-agenda'),profile=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector(':scope>.private-actions>[data-action="private-new-event"]'));
+ const day=who&&familyDay(p,t,who);if(day){people.after(day);if(p.privateRecord&&profileOf(p.privateItems,who)?.id!==p.privateId)p.setAttribute('data-family-only','')}
  if(agenda){
-  people.after(agenda);agenda.classList.add('look-first');
-  const title=agenda.querySelector('.head h2'),row=agenda.querySelector('.head');if(title)title.textContent=t('Diese Woche','This week');agenda.querySelector('.head small')?.remove();
+  (day||people).after(agenda);agenda.classList.add('look-first');
+  const title=agenda.querySelector('.head h2'),row=agenda.querySelector('.head');if(title)title.textContent=who?t('Private Termine','Private Appointments'):t('Diese Woche','This Week');agenda.querySelector('.head small')?.remove();
   const kinds=[...(profile?.querySelectorAll(':scope>.private-actions>button')||[]),...agenda.querySelectorAll('.family-quick-actions>button')];
   if(row&&kinds.length){
    const menu=el(p,'details','row-more look-enter'),items=el(p,'div','row-more-list');menu.append(el(p,'summary','',t('Eintragen','Add')),items);
@@ -87,7 +109,7 @@ function finance(p,t,main){
  if(book)row.append(book);
  if(month){
   const box=el(p,'div','look-month'),step=(by,label,sign)=>{const b=el(p,'button','look-step',sign);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('click',()=>{const [y,m]=(month.value||p.privateRecord?.month||'').split('-').map(Number);if(!y)return;const d=new Date(Date.UTC(y,m-1+by,1));month.value=d.toISOString().slice(0,7);month.dispatchEvent(new Event('change',{bubbles:true}))});return b};
-  month.setAttribute('aria-label',t('Monat','Month'));const old=month.closest('label');box.append(step(-1,t('Voriger Monat','Previous month'),'‹'),month,step(1,t('Nächster Monat','Next month'),'›'));old?.remove();row.append(box);
+  month.setAttribute('aria-label',t('Monat','Month'));const old=month.closest('label');box.append(step(-1,t('Voriger Monat','Previous Month'),'‹'),month,step(1,t('Nächster Monat','Next Month'),'›'));old?.remove();row.append(box);
  }
  const planned=overview.querySelector('.finance-planned-balance'),amount=planned?.querySelector('strong'),current=String(p.privateRecord?.month||'')===String(p.data?.today||'').slice(0,7);
  const main2=el(p,'div','look-band-main'),sum=el(p,'div','look-sum');
@@ -98,7 +120,7 @@ function finance(p,t,main){
  // Where the money goes, then the latest bookings, then everything else as one row each.
  const charts=[...main.querySelectorAll(':scope>.private-chart')],category=charts[0],r=p.privateRecord||{},budgets=part('finance-budgets');
  // Each entry keeps its amount in sight. Edit and delete wait behind the three dots.
- for(const row of main.querySelectorAll('.private-row')){const acts=row.querySelector(':scope>.private-row-actions'),buttons=[...acts?.querySelectorAll(':scope>button')||[]];if(buttons.length>1){acts.append(rowMenu(p,t('Weitere Aktionen','More actions')+' · '+(row.querySelector('strong')?.textContent||''),buttons));row.classList.add('look-row')}}
+ for(const row of main.querySelectorAll('.private-row')){const acts=row.querySelector(':scope>.private-row-actions'),buttons=[...acts?.querySelectorAll(':scope>button')||[]];if(buttons.length>1){acts.append(rowMenu(p,t('Weitere Aktionen','More Actions')+' · '+(row.querySelector('strong')?.textContent||''),buttons));row.classList.add('look-row')}}
  let last=overview;for(const x of [r.budgets?.length?budgets:null,r.categories?.length?category:null,part('finance-ledger')])if(x){last.after(x);last=x}
  for(const [key,count] of [['finance-budgets',r.budgets?.length],['finance-contracts',r.contracts?.length],['finance-goals',r.goals?.length],['finance-recurring',r.templates?.length],['finance-bank',0],['finance-annual',0],['finance-splits',0],['finance-pro',0],['finance-archive',0],['finance-milestones',0]]){const s=part(key);if(s&&!(key==='finance-budgets'&&count))fold(p,s,key,count?String(count):'')}
  charts.forEach((x,i)=>{if(x!==category||!r.categories?.length)fold(p,x,'chart'+i)});
@@ -109,8 +131,8 @@ function finance(p,t,main){
 function heads(p,t,main){
  const intro=main.querySelector('.pageintro:not(.look-home)'),gear=intro?.querySelector('.page-studio-customize');let list=intro?.querySelector('.row-more-list,.calendar-more-list');
  if(gear){
-  const name=gear.getAttribute('aria-label')||gear.title||t('Seite anpassen','Customize page'),holder=gear.parentElement;gear.replaceChildren(name);gear.className='';gear.dataset.menuIcon='list';
-  if(!list){const menu=rowMenu(p,t('Weitere Aktionen','More actions'),[]);menu.classList.add('page-more');holder.after(menu);list=menu.querySelector('.row-more-list')}
+  const name=gear.getAttribute('aria-label')||gear.title||t('Seite anpassen','Customize Page'),holder=gear.parentElement;gear.replaceChildren(name);gear.className='';gear.dataset.menuIcon='list';
+  if(!list){const menu=rowMenu(p,t('Weitere Aktionen','More Actions'),[]);menu.classList.add('page-more');holder.after(menu);list=menu.querySelector('.row-more-list')}
   list.append(gear);if(!holder.children.length)holder.remove();
  }
  // Adding something is the main action of a page and looks like it everywhere.
@@ -118,7 +140,7 @@ function heads(p,t,main){
  if(intro&&intro.children.length<5&&intro.querySelectorAll(':scope>.page-actions button').length<2)intro.classList.add('look-head');
 }
 // The numbers of a page stand side by side in one calm card below its title, the word below its number.
-const PLAIN={Offen:'offen',Erledigt:'erledigt','Offener Aufwand':'Aufwand','Im Einkaufswagen':'im Einkaufswagen',Gesamt:'gesamt','Unter Mindestbestand':'unter Mindestbestand'};
+const PLAIN={Offen:'offen',Erledigt:'erledigt','Offener Aufwand':'Aufwand','Im Einkaufswagen':'im Wagen',Gesamt:'gesamt','Unter Mindestbestand':'unter Mindestbestand'};
 function tallies(p,t,main){
  const intro=main.querySelector('.pageintro.look-head');
  for(const box of main.querySelectorAll('.metrics')){
@@ -150,16 +172,18 @@ function actionRows(p,t,main){
   b.classList.add('look-link');if(/^\+/.test(b.textContent.trim()))b.classList.add('look-plus');
  }
  // A list entry keeps its first action in sight, the others wait behind the dots.
- for(const row of main.querySelectorAll('.org-reminder-row')){const acts=row.querySelector(':scope>.org-actions'),all=[...acts?.querySelectorAll(':scope>button')||[]];if(all.length>1)acts.append(rowMenu(p,t('Weitere Aktionen','More actions')+' · '+(row.querySelector('strong')?.textContent||''),all.slice(1)))}
+ for(const row of main.querySelectorAll('.org-reminder-row')){const acts=row.querySelector(':scope>.org-actions'),all=[...acts?.querySelectorAll(':scope>button')||[]];if(all.length>1)acts.append(rowMenu(p,t('Weitere Aktionen','More Actions')+' · '+(row.querySelector('strong')?.textContent||''),all.slice(1)))}
 }
 export function arrangePages(p,t){
- p.removeAttribute('data-look-page');
+ p.removeAttribute('data-look-page');p.removeAttribute('data-family-only');if(p.tab!=='dashboard')p.lookLeft=true;
  const main=p.shadowRoot.querySelector('main');if(!main)return;
  if(main.classList.contains('child-dashboard')){p.setAttribute('data-look-page','kids');arrangeKids(p,t,main);return}
  // While someone arranges a page, it stays exactly in the order being edited.
  if(main.querySelector('.studio-toolbar[data-studio-editing="true"]'))return;
  if(p.tab==='dashboard')today(p,t,main);
  else if(p.tab==='family'&&!p.privateDraft)family(p,t,main);
+ // While something is being entered, choosing or adding a profile would only lead to an error.
+ else if(p.tab==='family')main.querySelector(':scope>[data-page-section="private-spaces"]')?.classList.add('look-empty');
  else if(p.tab==='finance'&&!p.privateDraft&&p.privateRecord)finance(p,t,main);
  if(p.tab==='settings')settings(main);
  if(!p.demoActive)heads(p,t,main);
@@ -168,7 +192,7 @@ export function arrangePages(p,t){
  for(const box of main.querySelectorAll('section,.shopping-completed-stack'))if(!box.textContent.trim()&&!box.querySelector('input,button,select,svg,img,canvas,progress,textarea'))box.classList.add('look-empty');
 }
 const W=':not(#a#b#c#d#e#f)',H=':host([data-look=new]) ';
-export const PAGES_CSS=`
+export const PAGES_CSS=HOUSE_SCENE_CSS+`
 ${H}.look-home${W}{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-auto-rows:auto;align-items:start!important;align-content:start;gap:0 12px!important;width:auto!important;max-width:none!important;min-height:0!important;margin:0 0 12px!important;padding:20px var(--look-p) 0!important;background:var(--hero)!important;border:0!important;border-radius:16px!important;box-shadow:none!important;overflow:hidden}
 ${H}.look-home>.look-words${W}{display:contents!important}
 ${H}.look-home .eyebrow${W}{display:none!important}
@@ -179,25 +203,40 @@ ${H}.look-home .look-light${W}{font-weight:600}
 ${H}.look-home>:is(.page-actions,button)${W}{grid-column:1!important;position:relative!important;z-index:2;display:flex!important;flex-wrap:wrap;justify-self:start;justify-content:flex-start!important;gap:8px!important;width:auto!important;margin:8px 0 20px!important;padding:0!important}
 ${H}.look-home>.page-actions:not(:has(>:not([hidden])))${W}{display:none!important}
 ${H}.look-home .wall-launch${W}{padding:0!important;color:var(--accent)!important;background:none!important;border:0!important;min-height:44px;gap:8px!important;justify-content:flex-start!important;text-align:start!important}
-${H}.look-house${W}{grid-column:2!important;grid-row:2/span 8!important;align-self:end!important;position:relative;width:132px;line-height:0;z-index:1;padding:8px 0 6px}
-${H}.look-house>svg${W}{display:block;width:100%;height:auto}
 :host([data-look=new]) .look-home::after{content:"";position:absolute;inset:auto 0 0;height:8px;background:color-mix(in srgb,var(--accent) 30%,var(--hero))}.look-house .house{fill:var(--accent)}.look-house .dark{fill:rgba(255,255,255,.26)}.look-house .lit{fill:#ffd874}
 :host([data-look=new][data-theme=dark]) .look-house .house{fill:var(--control)}:host([data-look=new][data-theme=dark]) .look-house .dark{fill:var(--bg)}
 @media(prefers-color-scheme:dark){:host([data-look=new]:not([data-theme])) .look-house .house{fill:var(--control)}:host([data-look=new]:not([data-theme])) .look-house .dark{fill:var(--bg)}}
-/* Seasonal figures stand in front of the house, seasonal skies above it. */
-${H}.look-home>.season-scene${W}{opacity:.55;z-index:0}
-${H}.look-home>.season-art${W}{position:absolute!important;inset:auto!important;inset-inline-end:calc(var(--look-p) + 96px)!important;bottom:6px!important;top:auto!important;width:auto!important;max-width:none!important;height:62px!important;z-index:2}
-${H}.look-home>.season-art svg${W}{width:auto!important;height:100%!important}
-${H}.look-home[data-season-stage=newyear]>.season-art${W}{top:-4px!important;bottom:auto!important;inset-inline-end:12px!important;height:52px!important;z-index:0;opacity:.8}
-${H}.look-home[data-season-stage=winter]>.season-art${W}{bottom:-16px!important}
-${H}.look-home[data-season-stage=summer]>.season-art${W}{inset-inline-end:calc(var(--look-p) + 100px)!important}
-${H}.look-home[data-season-stage]${W}{padding-top:30px!important}
+/* The home in its garden is the ground of the greeting. The words keep to the left of the roof, further down also of the tree. */
+${H}.look-home[data-scene]:not([data-scene=off])${W}{background:none!important;min-height:218px!important;padding-bottom:40px!important;padding-top:16px!important;grid-template-columns:minmax(0,1fr)!important;overflow:hidden}
+${H}.look-home[data-scene]:not([data-scene=off])${W}::after{display:none!important}
+${H}.look-home[data-scene=garden][data-light=night]${W}{--ink:#fff8e6;--muted:#e6e0cf}
+${H}.look-home[data-scene=garden][data-light]:not([data-light=night])${W}{--ink:#1f3430;--muted:#3b504a}
+${H}.look-home[data-scene=garden] .wall-launch${W}{color:var(--ink)!important}
+${H}.look-home[data-scene=off]${W}{padding-top:16px!important}
+${H}.look-home[data-scene]:not([data-scene=off]) h2${W}{padding-inline-end:150px!important;text-wrap:balance;overflow-wrap:break-word}
+${H}.look-home[data-scene]:not([data-scene=off]) .look-words>:not(h2)${W}{padding-inline-end:192px!important}
+${H}.look-home[data-scene]:not([data-scene=off])>.page-more${W}{position:absolute!important;inset-inline-end:10px!important;top:14px!important}
+@media(max-width:350px){${H}.look-home[data-scene]:not([data-scene=off]) :is(h2,.look-words>:not(h2))${W}{padding-inline-end:126px!important}}
+@media(min-width:740px){${H}.look-home[data-scene]:not([data-scene=off])${W}{min-height:216px!important;padding-bottom:36px!important}${H}.look-home[data-scene]:not([data-scene=off]) h2${W}{padding-inline-end:290px!important}${H}.look-home[data-scene]:not([data-scene=off]) .look-words>:not(h2)${W}{padding-inline-end:390px!important}}
 ${H}:is(.experience-today-counts,.premium-today-progress)${W}{display:none!important}
 ${H}.look-people${W}{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-bottom:8px;scrollbar-width:none}
 ${H}.look-people>button${W}{display:grid!important;justify-items:center;align-content:start;gap:6px;flex:0 0 76px;width:76px;min-height:92px;padding:4px 0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;font-size:14px!important;font-weight:500!important;line-height:1.25;text-align:center}
 ${H}.look-people .experience-avatar${W}{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--look-tint);color:var(--ink);font-size:20px;font-weight:700;margin:0}
 ${H}.look-people>button>span:last-child:not(.experience-avatar)${W}{white-space:normal;overflow-wrap:anywhere}
 ${H}.look-people>[data-experience-profile]>span:nth-child(3),${H}.look-people small{display:none!important}
+${H}.look-people [hidden]${W}{display:none!important}
+${H}.look-people .experience-avatar${W}{position:relative;overflow:hidden}
+${H}.look-people .wall-avatar-photo${W}{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+${H}.look-people [aria-pressed=true] .experience-avatar.member-avatar-photo${W}{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent);overflow:visible}
+:host([data-look=new][data-family-only]) main>section${W}:not(.family-day,.family-plan-shortcut){display:none!important}
+${H}.family-line${W}{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--look-line)}
+${H}.family-line>span${W}{min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+${H}.family-line>small${W}{flex:0 0 auto;max-width:46%;text-align:right;font-size:14px;color:var(--muted)}
+${H}.family-line.late>small${W}{color:var(--ink);font-weight:600}
+${H}.family-line.done>span${W}{color:var(--muted)}
+${H}.family-day>p${W}{margin:0 0 10px;font-size:15px;color:var(--muted)}
+${H}.family-day>.family-state${W}{color:var(--ink);font-weight:600}
+${H}.family-day>.family-list+.family-more${W}{margin-top:10px}
 ${H}.look-people strong${W}{font-size:14px!important;font-weight:500!important}
 ${H}.look-people [aria-pressed=true] .experience-avatar${W}{background:var(--accent);color:var(--onaccent)}
 ${H}.look-people [aria-pressed=true] strong${W}{font-weight:700!important}
@@ -335,6 +374,7 @@ ${H}.studio-tool[data-studio-panel=more] svg${W}{stroke-width:3.2!important}
 ${H}main:has(>.studio-toolbar[data-studio-editing=true]) :is(.dashboard-hero>.page-actions,.ah-tour-entry)${W}{display:none!important}
 ${H}.ho-person .tt-days>button[data-off]${W}{background:transparent!important;border:1px dashed var(--muted)!important;color:var(--muted)!important;opacity:1!important}
 ${H}.ho-person .tt-days>button[data-off=away]${W}{background:repeating-linear-gradient(135deg,var(--accent-soft) 0 5px,transparent 5px 10px)!important}
+${H}main .task+.task-checklist${W},${H}main .task+.task-why+.task-checklist${W}{margin:-6px 0 4px 28px!important}
 ${H}.task-help-wanted .claim-button${W}{padding-inline:16px!important;background:var(--accent-soft)!important;color:var(--accent)!important}
 ${H}.shopping-list-content>h2${W}{margin:12px 0 0!important}
 ${H}.shopping-completed-stack>section${W}{margin:0!important;padding:0!important;background:none!important}
@@ -342,12 +382,7 @@ ${H}.hp-entry.shopping-tools>button${W}{align-content:center!important;justify-c
 ${H}.look-folded${W}{padding:0 var(--look-p)!important;margin-block:0!important}
 ${H}.look-folded+.look-folded${W}{border-top:1px solid var(--look-line)!important}
 ${H}.look-folded+:not(.look-folded)${W}{margin-top:8px!important}
-@media(max-width:430px){${H}.look-home:is([data-season-stage=easter],[data-season-stage=summer])>.season-art${W}{height:52px!important}}
 @media(max-width:350px){
-${H}.look-house${W}{width:112px}
-${H}.look-home>.season-art${W}{height:32px!important;inset-inline-end:calc(var(--look-p) + 62px)!important}
-${H}.look-home[data-season-stage=summer]>.season-art${W}{inset-inline-end:calc(var(--look-p) + 62px)!important}
-${H}.look-home:is([data-season-stage=easter],[data-season-stage=summer])>.season-art${W}{height:32px!important}
 }
 @media(max-width:600px){
 ${H}.shopping-list-content>.look-tally${W}{flex-wrap:nowrap!important;gap:12px!important;margin:0!important}
@@ -385,17 +420,11 @@ ${H}.meal-view-tools${W}{display:grid!important;grid-template-columns:1fr 1fr;ga
 ${H}.meal-view-tools>button${W}{width:100%!important;justify-content:center!important;text-align:center!important}
 :host([data-look-page=today][data-look=new]) header${W},:host([data-look-page=finance][data-look=new]) header${W}{background:var(--hero)!important}
 ${H}.look-home${W}{margin:-14px calc(var(--look-g)*-1) 8px!important;border-radius:0!important;padding-top:6px!important}
-${H}.look-home[data-season-stage]${W}{padding-top:42px!important}
 ${H}.look-overview${W}{margin:0 calc(var(--look-g)*-1) 8px!important}
 :host([data-look=new][data-look-page=finance]) main>.pageintro${W}{background:var(--hero)!important;margin:-14px calc(var(--look-g)*-1) 0!important;width:calc(100% + var(--look-g)*2)!important;max-width:none!important;padding:14px var(--look-g) 6px!important}
 }
 @media(min-width:740px){
 ${H}.look-home${W}{padding-inline:28px!important}
-${H}.look-house${W}{width:200px}
-${H}.look-home>.season-art${W}{height:92px!important;inset-inline-end:200px!important}
-${H}.look-home[data-season-stage=newyear]>.season-art${W}{height:120px!important;top:10px!important;inset-inline-end:200px!important}
-${H}.look-home[data-season-stage=winter]>.season-art${W}{bottom:-22px!important}
-${H}.look-home[data-season-stage=summer]>.season-art${W}{inset-inline-end:210px!important}
 ${H}.look-overview${W}{margin:0 0 12px!important}
 ${H}.look-band${W}{border-radius:16px!important;padding:16px 28px 22px!important}
 ${H}.look-band-row${W}{justify-content:flex-start;gap:24px}

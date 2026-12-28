@@ -5,6 +5,7 @@ const MENUS='.header-more,.calendar-more-menu,.task-options,.recipe-tools,.focus
 const LISTS='.header-more-menu,.calendar-more-list,.task-menu,.recipe-tools-menu,.focused-row-menu,.row-more-list,.r5-settings-choices';
 const PATHS={
  edit:'M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4',
+ image:'M4 5h16v14H4zM4 16l4.5-4.5 4 4L15 13l5 4M15.5 9h.1',
  copy:'M9 9h11v11H9zM5 15H4V4h11v1',
  delete:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
  add:'M12 5v14M5 12h14',

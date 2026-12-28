@@ -72,14 +72,14 @@ from . import settings_recovery
 from .dashboard import clean_layout,user_layout
 from .metrics import metrics,household_milestone,progress_events
 from .search import search_household
-from .snapshot import snapshot
+from .snapshot import extra,snapshot
 from .frontend_files import FrontendFiles
 from . import connected_household
 from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points,distribute_reward
 from .child_wallet import wallet_view,change_wallet
-from . import task_swaps,reward_devices,celebrations,household_actions,care,cycle,pets,timetable,todos,moving,links,messages
+from . import task_swaps,reward_devices,celebrations,household_actions,care,cycle,pets,timetable,todos,moving,links,messages,kitty,living,moves,trips,places,drive,vitals_service,outbox,store_pictures
 from .tomorrow import tomorrow_view,apply_tomorrow
 from .year_review import year_review
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
@@ -100,7 +100,7 @@ from .push_texts import push_language, push_date, tx
 from functools import partial
 from .entity import SIGNAL
 from .availability import blocked_days,busy_intervals
-from .planner import create_occurrence,assign_arrival,set_done_by,reschedule_slot,ensure_after,set_homeoffice,set_time_off,set_homeoffice_tasks,set_task_duration,task_conflict,ticked_at,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
+from .planner import early_row,take_early,give_back,create_occurrence,assign_arrival,set_done_by,reschedule_slot,ensure_after,set_homeoffice,set_time_off,set_homeoffice_tasks,set_task_duration,task_conflict,ticked_at,presence_status,clean_reminder,quiet_at,preferences,clean_preferences,effective_people,device_complete,device_create,complete_checked,reset_household,initial,clean,ensure,generate,monday,closed,edit_occurrence,available_on,configure,add_task,add_absence,add_family_absence,preview_absence,recover_overdue,reminder_jobs,set_actual,toggle_done,toggle_checklist,claim_person,self_assign,archive_backlog
 _LOGGER=logging.getLogger(__name__)
 DOMAIN='haushalt_planer'; URL='/haushalt_planer_static'
 PLATFORMS=[Platform.SENSOR,Platform.BINARY_SENSOR,Platform.TODO,Platform.CALENDAR,Platform.BUTTON]
@@ -247,7 +247,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.91.0')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.0')
     hass.http.register_view(FrontendFilesView(files)); hass.data[DOMAIN+'_frontend']=files
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -259,6 +259,7 @@ async def async_setup(hass,config):
         # Direct user calls must obey the same restrictions as connected actions.
         if call.context.user_id is not None:
             await connected_identity(call,rt)
+    vitals_service.register(hass,authorize_action)
     async def complete_task(call):
         rt=hass.data.get(DOMAIN)
         if not rt: raise HomeAssistantError('Alltagshub is not set up.')
@@ -288,6 +289,14 @@ async def async_setup(hass,config):
             name,quantity=split_summary(call.data['name'])
             change_shopping(data,{'action':'shopping_add','name':name,'quantity':call.data.get('quantity') or quantity})
         try: await rt['apply'](mutate,'action',guard=lambda:authorize_action(call,rt))
+        except ValueError as err: raise HomeAssistantError(str(err)) from err
+    async def add_packing_item(call):
+        rt=hass.data.get(DOMAIN)
+        if not rt: raise HomeAssistantError('Alltagshub is not set up.')
+        def mutate(data,today):
+            if not preferences(data)['trips_enabled']: raise ValueError('Trips are switched off in Alltagshub.')
+            return trips.add_action(data,call.data,dt_util.now(),people_names(data),household_actions.find_person(data,call.data.get('person','')))
+        try: return await rt['apply'](mutate,'action',guard=lambda:authorize_action(call,rt))
         except ValueError as err: raise HomeAssistantError(str(err)) from err
     async def add_task_action(call):
         rt=hass.data.get(DOMAIN)
@@ -487,6 +496,7 @@ async def async_setup(hass,config):
         vol.Optional('checklist'):vol.All(cv.ensure_list,[text(120,0)],vol.Length(max=50)),vol.Optional('repeat_days'):number(1,365),vol.Optional('skip_if_open',default=True):cv.boolean}),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,'add_recipe',add_recipe_action,schema=vol.Schema({vol.Optional('url'):text(2000),vol.Optional('title'):text(160),vol.Optional('ingredients'):text(16000,0),vol.Optional('instructions'):text(32000,0),vol.Optional('servings'):number(1,100),vol.Optional('minutes'):number(1,1440)}),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,'plan_meal',plan_meal_action,schema=vol.Schema({vol.Required('title'):text(160),vol.Optional('date'):cv.date,vol.Optional('slot'):vol.In(('breakfast','lunch','dinner','snack')),vol.Optional('servings'):number(1,100)}),supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN,'add_packing_item',add_packing_item,schema=vol.Schema({vol.Required('name'):text(120),vol.Optional('person'):text(150,0),vol.Optional('trip'):text(80,0)}),supports_response=SupportsResponse.OPTIONAL)
     async def log_pet_action(call):
         rt=hass.data.get(DOMAIN)
         if not rt: raise HomeAssistantError('Alltagshub is not set up.')
@@ -556,7 +566,7 @@ async def async_setup_entry(hass,entry):
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
     rt={'calendar_privacy_store':calendar_privacy_store,'calendar_privacy':calendar_rules if isinstance(calendar_rules,dict) and isinstance(calendar_rules.get('rules'),list) else privacy.initial(),'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'spritmonitor_store':spritmonitor_store,'spritmonitor':spritmonitor_config if isinstance(spritmonitor_config,dict) else {},'spritmonitor_lock':asyncio.Lock(),'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
-    rt['wall_background_lock']=asyncio.Lock(); rt['care']=care_data; rt['care_store']=care_store
+    rt['wall_background_lock']=asyncio.Lock(); rt['care']=care_data; rt['care_store']=care_store; await vitals_service.async_open(hass,rt)
     rt['cycle']=cycle_data; rt['cycle_store']=cycle_store; rt['cycle_lock']=cycle.Lock(); rt['todos']=todo_data; rt['todos_store']=todo_store
     rt['links']=links_data; rt['links_store']=links_store; rt['messages']=messages_data; rt['messages_store']=messages_store
     rt['wall_backgrounds']=WallBackgrounds(hass.config.path('alltagshub_media','wall'))
@@ -807,14 +817,28 @@ async def async_setup_entry(hass,entry):
     async def dispatch_care(now):
         """Medicine reminders. A fixed dose rings in quiet hours and on holiday too, because someone set that time."""
         async with rt['lock']:
-            if hass.data.get(DOMAIN) is not rt or not rt['care']['medicines'] or not preferences(rt['data'])['medicine_enabled']: return
-            updated=deepcopy(rt['care']); jobs=care.notices(updated,dt_util.now(),care_services(hass,rt['data']))
+            if hass.data.get(DOMAIN) is not rt or not rt['care']['medicines'] and not rt['care'].get('outbox') or not preferences(rt['data'])['medicine_enabled']: return
+            clock=dt_util.now(); updated=deepcopy(rt['care']); services=care_services(hass,rt['data']); sending=rt.setdefault('care_sending',set())
+            new=care.notices(updated,clock,services)
+            rows=outbox.left(updated,clock,sending,lambda job:care.wanted(updated,job,clock),lambda job:job['service'] in services.values())+outbox.put(updated,new,clock)
             if updated!=rt['care']: await rt['care_store'].async_save(updated); rt['care']=updated
-            names=people_names(rt['data']); languages=person_languages(hass,rt['data'])
-        for job in jobs:
-            lang=languages.get(job['to'],'en'); title,text=care.message(job,lang,names,tx)
-            extra={'tag':'alltagshub-medicine-'+job['token'],'actions':[{'action':care.MED_ACTION+job['token'],'title':tx(lang,'Genommen','Taken')}]} if job['token'] else {}
-            await care_push(hass,job['service'],title,text,extra)
+            names=people_names(rt['data']); languages=person_languages(hass,rt['data']); ids={x['id'] for x in rows}
+            if not ids: return
+            sending|=ids
+        try:
+            handed,failed=set(),[]
+            for job in (x['job'] for x in rows):
+                lang=languages.get(job['to'],'en'); title,text=care.message(job,lang,names,tx)
+                extra={'tag':'alltagshub-medicine-'+job['token'],'actions':[{'action':care.MED_ACTION+job['token'],'title':tx(lang,'Genommen','Taken')}]} if job['token'] else {'tag':'alltagshub-refill-'+job['medicine'][:24]}
+                if await care_push(hass,job['service'],title,text,extra): handed.add((job['medicine'],job['slot'],job['type']))
+                else: failed.append(job)
+            # One phone that took it is enough. When none did, the dose must not look as if somebody had been told.
+            failed=[x for x in failed if (x['medicine'],x['slot'],x['type']) not in handed]
+            async with rt['lock']:
+                if hass.data.get(DOMAIN) is not rt: return
+                updated=deepcopy(rt['care']); outbox.done(updated,ids); care.refused(updated,failed)
+                await rt['care_store'].async_save(updated); rt['care']=updated
+        finally: sending-=ids
     async def dispatch_personal(now):
         """Messages from the cycle diaries and the personal to-do lists."""
         async with rt['lock']:
@@ -849,7 +873,21 @@ async def async_setup_entry(hass,entry):
                     for x in jobs:
                         lang=languages.get(x['to'],'en'); out.append((x['service'],*timetable.message(x,lang,tx,partial(push_date,lang))))
             # Each kind on its own: when one of them fails, the others still arrive.
-            for part in (cycle_notes,todos_notes,pets_notes,timetable_notes):
+            async def flat_notes():
+                keys=[k for k,switch in (('kitty','kitty_enabled'),('bookings','booking_enabled'),('polls','polls_enabled'),('trips','trips_enabled')) if prefs[switch] and rt['data'].get(k)]
+                if not keys: return
+                data=rt['data']; updated={**data,**{k:deepcopy(data[k]) for k in keys}}; adults=await share_people(hass,rt)
+                paid=kitty.notices(updated,clock,{k:v for k,v in services.items() if k in adults}) if 'kitty' in keys else []; jobs=living.notices(updated,clock,services,prefs); away=trips.notices(updated,clock,services) if 'trips' in keys else []
+                due,rented=[part.notices(updated['trips']['rows'],clock,{k:v for k,v in services.items() if k in adults}) if 'trips' in keys else [] for part in (trips.trip_pays,trips.trip_rentals)]
+                if any(updated[k]!=data[k] for k in keys): await store.async_save(updated); rt['data']=updated
+                code=household_currency(prefs['currency'],hass.config.currency)
+                amount=lambda lang,c:f'{c/100:.2f} {code}'.replace('.',',' if lang!='en' else '.')
+                for x in paid: lang=languages.get(x['to'],'en'); out.append((x['service'],*kitty.message(x,lang,tx,partial(amount,lang),{**rt['data']['kitty'].get('names',{}),**names})))
+                for x in jobs: lang=languages.get(x['to'],'en'); out.append((x['service'],*living.message(x,lang,tx,partial(push_date,lang))))
+                for x in away: lang=languages.get(x['to'],'en'); out.append((x['service'],*trips.message(x,lang,tx)))
+                for x in due: lang=languages.get(x['to'],'en'); out.append((x['service'],*trips.trip_pays.message(x,lang,tx,partial(amount,lang))))
+                for x in rented: lang=languages.get(x['to'],'en'); out.append((x['service'],*trips.trip_rentals.message(x,lang,tx)))
+            for part in (cycle_notes,todos_notes,pets_notes,timetable_notes,flat_notes):
                 try: await part()
                 except Exception as err:
                     if part.__name__ in rt.setdefault('notes_failed',set()): continue
@@ -861,6 +899,7 @@ async def async_setup_entry(hass,entry):
         uid=event.data.get('user_id')
         async with rt['lock']:
             if hass.data.get(DOMAIN) is not rt or not uid: return
+            await rt['vitals'].forget(uid,claim_person(rt['data']['people'],uid,lambda entity:(state.attributes.get('user_id') if (state:=hass.states.get(entity)) else None)) or '')
             if uid in rt['cycle']['diaries']:
                 updated=deepcopy(rt['cycle']); del updated['diaries'][uid]; await rt['cycle_store'].async_save(updated); rt['cycle']=updated
             if any(x['owner']==uid for x in rt['todos']['lists']):
@@ -1124,8 +1163,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.91.0',require_admin=False)
-    start_url=URL+'/start.js?v=0.91.0'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.0',require_admin=False)
+    start_url=URL+'/start.js?v=0.92.0'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1176,7 +1215,7 @@ async def async_setup_entry(hass,entry):
     entry.async_on_unload(async_track_time_change(hass,private_reminders,second=30))
     rt['care_tick']=dispatch_care; rt['personal_tick']=dispatch_personal
     entry.async_on_unload(async_track_time_change(hass,dispatch_personal,second=20))
-    entry.async_on_unload(hass.bus.async_listen('user_removed',forget_account))
+    entry.async_on_unload(hass.bus.async_listen('user_removed',forget_account)); vitals_service.start(hass,entry,rt)
     entry.async_on_unload(async_track_time_change(hass,dispatch_care,second=10))
     entry.async_on_unload(hass.bus.async_listen('mobile_app_notification_action',care_answer))
     entry.async_on_unload(async_track_time_change(hass,recurring_finance,hour=0,minute=15,second=0))
@@ -1294,11 +1333,20 @@ async def authorize(hass,rt,connection,msg,endpoint):
         connection.send_error(msg['id'],'session_required','Personal session required'); return None
     return profile
 
+def flat_views(data,now,uid,person,admin):
+    """Kitty, bookings, polls, board, moves and trips. They depend on the clock and on who asks, so they are never cached."""
+    prefs=preferences(data); today=now.date()
+    parts=(('kitty','kitty_enabled',lambda:kitty.kitty_view(data,today,uid,person,admin)),('bookings','booking_enabled',lambda:living.bookings_view(data,now,uid,person,admin)),
+        ('polls','polls_enabled',lambda:living.polls_view(data,now,uid,person,admin)),('board','board_enabled',lambda:living.board_view(data,today)),('moves','moves_enabled',lambda:moves.moves_view(data,person,admin)),('trips','trips_enabled',lambda:trips.trips_view(data,today,uid,person)))
+    return {key:extra(key,make,fallback=None) for key,switch,make in parts if prefs[switch]}
+
 def projected(rt,data,today,profile,person,requested=None,unlocked=False,cache=None,user=None):
-    if profile['role'] in policy.RESTRICTED: return policy.restricted_snapshot(data,today,profile,person)
+    clock=dt_util.now()
+    if profile['role'] in policy.RESTRICTED: return policy.restricted_snapshot(data,today,profile,person,clock,user.id if user else '')
     base=cache.view(data,today,requested,user.id,user.is_admin,unlocked,person) if cache else snapshot(data,today,requested,unlocked,person)
     # The view is shared by the cache, so amounts are taken out of a copy.
     if base.get('vehicles') and profile['role']!='admin': base={**base,'vehicles':without_costs(base['vehicles'])}
+    base={**base,**flat_views(data,clock,user.id if user else '',person or '',bool(user and user.is_admin))}
     return {**base,'insights':project_insights(base.get('insights',{}),profile),'access':policy.access_view(profile,person)}
 
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('session'):str,vol.Optional('week'):str,vol.Optional('token'):str})
@@ -1369,6 +1417,9 @@ async def ws_lock(hass,connection,msg):
         rt['read_cache'].invalidate_user(connection.user.id)
         connection.send_result(msg['id'],{})
 
+# The setup assistant sends these with a number of their own. Sent again after a lost answer, they count once.
+SETUP_ACTIONS=('configure','vehicle_add','pet_add','timetable_add','maintenance_add','booking_place_save')
+
 @websocket_api.websocket_command({'type':'haushalt_planer/change',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_change(hass,connection,msg):
@@ -1379,14 +1430,14 @@ async def ws_change(hass,connection,msg):
     pantry_actions=('pantry_add','pantry_edit','pantry_delete','pantry_restock','pantry_consume','pantry_discard','pantry_thaw_reminder','pantry_inventory')
     recipe_actions=('recipe_add','recipe_edit','recipe_rate','recipe_delete','recipe_favorite','recipe_import','recipe_yield','recipe_cooked','recipe_cook_consume','recipe_bulk_edit','recipe_cookbook_add','recipe_cookbook_delete','recipe_food_add','recipe_food_edit','recipe_food_merge')
     meal_actions=('meal_prep_reminder','meal_confirm_leftovers','meal_add','meal_edit','meal_delete','meal_shop','meal_recipe_add','meal_batch_add','meal_breakfast')
-    catalog_actions=('store_add','store_edit','store_delete','list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
+    catalog_actions=('store_add','store_edit','store_delete','store_picture','list_add','list_edit','list_delete','product_add','product_edit','product_delete','product_shop','template_save','template_apply','template_delete','template_copy_previous')
     maintenance_actions=('maintenance_add','maintenance_edit','maintenance_complete','maintenance_archive','maintenance_delete')
     budget_actions=('shopping_budget_set','shopping_spend_add','shopping_spend_delete')
     if not isinstance(action,str): connection.send_error(msg['id'],'invalid_input','Invalid action'); return
     # Phones with little reception tick off without receiving the whole household each time.
     brief=action in ('shopping_add','shopping_toggle','toggle') and payload.get('brief') is True
     payload={k:v for k,v in payload.items() if k!='brief'}
-    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add','homeoffice_set','time_off_set','undo',*task_swaps.ACTIONS,*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions,*vehicle_member_actions,*(x for x in pets.ACTIONS if x!='pet_triggers'),*timetable.ACTIONS) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
+    if action not in ('toggle','actual','checklist_toggle','self_assign','task_add','absence_add','homeoffice_set','time_off_set','undo',*task_swaps.ACTIONS,*budget_actions,*shopping_actions,*pantry_actions,*recipe_actions,*meal_actions,*maintenance_actions,*catalog_actions,*organization_actions,*vehicle_member_actions,*(x for x in pets.ACTIONS if x!='pet_triggers'),*timetable.ACTIONS,*kitty.ACTIONS,*living.ACTIONS,*trips.ACTIONS) and not connection.user.is_admin: connection.send_error(msg['id'],'unauthorized','Nur Administratoren dürfen Einstellungen ändern.'); return
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'change')
         if profile is None: return
@@ -1401,17 +1452,18 @@ async def ws_change(hass,connection,msg):
             connection.send_result(msg['id'],result); return
         person=linked_person(hass,rt['data'],connection.user)
         row=next((r for rows in rt['data']['weeks'].values() for r in rows if r['id']==payload.get('id')),None) if action in ('toggle','actual','checklist_toggle') else None
+        if row is None and action in ('toggle','checklist_toggle'): row=await hass.async_add_executor_job(early_row,rt['data'],dt_util.now().date(),payload.get('id'))
         if not policy.can_change(profile,action,person,row): connection.send_error(msg['id'],'unauthorized','Not authorized'); return
         previous=rt['data']
         try: payload=policy.guest_shopping_payload(previous,profile,payload)
         except PermissionError: connection.send_error(msg['id'],'unauthorized','List not shared'); return
-        today=dt_util.now().date(); rid=payload.get('request_id') if action in ('shopping_add','shopping_toggle','toggle') else None
+        today=dt_util.now().date(); rid=payload.get('request_id') if action in ('shopping_add','shopping_toggle','toggle')+SETUP_ACTIONS else None
         try:
             if platform.receipt(previous,connection.user.id,rid,payload):
                 if brief: connection.send_result(msg['id'],{'revision':previous['revision']}); return
                 unlocked=rt['access'].allowed(connection.user,payload.get('token'),bool(previous.get('settings',{}).get('password_hash')))
-                connection.send_result(msg['id'],projected(rt,previous,today,profile,person,unlocked=unlocked)); return
-            if (task_conflict if action=='toggle' else offline_conflict)(previous,payload):
+                connection.send_result(msg['id'],projected(rt,previous,today,profile,person,unlocked=unlocked,user=connection.user)); return
+            if task_conflict(previous,payload,today) if action=='toggle' else offline_conflict(previous,payload):
                 connection.send_error(msg['id'],'conflict','Entry changed; refresh before retrying'); return
             if 'expected_revision' in payload and (type(payload['expected_revision']) is not int or payload['expected_revision']!=previous['revision']):
                 connection.send_error(msg['id'],'conflict','Data changed; refresh before retrying'); return
@@ -1433,7 +1485,8 @@ async def ws_change(hass,connection,msg):
                         user=await hass.auth.async_get_user(connection.user.id)
                         zone=payload.get('zone'); person=next((x for x in data.get('people',[]) if x['id']==payload.get('person')),None)
                         if not user or not isinstance(zone,str) or not person or hass.states.get(zone) is None or not user.permissions.check_entity(zone,POLICY_READ) or not user.permissions.check_entity(person.get('entity',''),POLICY_READ): raise ValueError('Zone or recipient unavailable')
-                change_catalog(data,payload,today)
+                if action=='store_picture': await hass.async_add_executor_job(change_catalog,data,payload,today)
+                else: change_catalog(data,payload,today)
                 if action in ('template_apply','template_copy_previous'):
                     from .progress_evidence import record_meal_plans
                     existing={m['id'] for m in previous.get('meals',[])}
@@ -1473,6 +1526,32 @@ async def ws_change(hass,connection,msg):
                     if not record or record.get('owner')!=connection.user.id or payload.get('confirmation')!='SHARE_WITH_HOUSEHOLD': raise ValueError('Eintrag nicht gefunden.')
                     await hass.async_add_executor_job(partial(timetable.from_family,data,record,now,zone=now.tzinfo,**options))
                 else: await hass.async_add_executor_job(partial(timetable.change_timetables,data,payload,now,child=profile['role'] in policy.RESTRICTED,**options))
+            elif action in kitty.ACTIONS:
+                if not preferences(data)['kitty_enabled']: raise ValueError('Die gemeinsame Kasse ist ausgeschaltet.')
+                names=people_names(data); await hass.async_add_executor_job(partial(kitty.change_kitty,data,payload,dt_util.now(),connection.user.id,names.get(person) or connection.user.name or '',person or '',names,connection.user.is_admin))
+            elif action in living.ACTIONS:
+                area,run=('booking',living.change_bookings) if action in living.BOOKING_ACTIONS else ('polls',living.change_polls) if action in living.POLL_ACTIONS else ('board',living.change_board)
+                if not preferences(data)[area+'_enabled']: raise ValueError('Dieser Bereich ist ausgeschaltet.')
+                # A child votes as itself, never for somebody else.
+                if 'voter' in payload and profile['role']=='child': raise PermissionError()
+                names=people_names(data); await hass.async_add_executor_job(partial(run,data,payload,dt_util.now(),connection.user.id,names.get(person) or connection.user.name or '',person or '',names,admin=connection.user.is_admin,child=profile['role'] in policy.RESTRICTED))
+            elif action in trips.ACTIONS:
+                if not preferences(data)['trips_enabled']: raise ValueError('Dieser Bereich ist ausgeschaltet.')
+                names=people_names(data); buy=(lambda name:change_shopping(data,{'action':'shopping_add','name':name,'quantity':''})) if preferences(data)['shopping_enabled'] else None
+                pool=partial(trips.book,data,payload,dt_util.now(),connection.user.id,names.get(person) or connection.user.name or '',person or '',names) if preferences(data)['kitty_enabled'] else None
+                await hass.async_add_executor_job(partial(trips.change_trips,data,payload,dt_util.now(),connection.user.id,names.get(person) or connection.user.name or '',person or '',names,admin=connection.user.is_admin,child=profile['role']=='child',shopping=buy,pool=pool))
+            elif action in moves.ACTIONS:
+                if not preferences(data)['moves_enabled']: raise ValueError('Dieser Bereich ist ausgeschaltet.')
+                if action=='move_in' and payload.get('entity') and hass.states.get(str(payload['entity'])) is None: raise ValueError('Ungültige HA-Person.')
+                if action=='move_out' and payload.get('person')==person: raise ValueError('Dein eigenes Konto kannst du hier nicht abmelden.')
+                leaving=[u for u in await hass.auth.async_get_users() if payload.get('person') and linked_person(hass,data,u)==payload['person']] if action=='move_out' and payload.get('block') is True else []
+                await hass.async_add_executor_job(moves.change_moves,data,payload,dt_util.now(),configure)
+                forget_ratings(data)
+                for gone in leaving:
+                    # Home Assistant itself keeps the account. Only an administrator there can delete it.
+                    if gone.is_admin or not policy.valid_user(gone): continue
+                    candidate=deepcopy(rt['policy']); policy.shut_out(candidate,gone.id)
+                    await rt['policy_store'].async_save(candidate); rt['policy']=candidate; rt['sessions'].revoke_user(gone.id); rt['read_cache'].invalidate_user(gone.id)
             elif action in maintenance_actions:
                 if not preferences(data)['maintenance_enabled']: raise ValueError('Hauswartung ist deaktiviert.')
                 change_maintenance(data,payload,today,connection.user.name or '')
@@ -1554,6 +1633,7 @@ async def ws_change(hass,connection,msg):
                 change_shopping(data,payload,today)
             elif action=='toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
+                if row is None and payload.get('done') is True: row=await hass.async_add_executor_job(take_early,data,today,payload.get('id'))
                 if row is None or row.get('skipped') or row.get('backlog_archived') or type(payload.get('done')) is not bool: raise ValueError('Aufgabe nicht gefunden.')
                 actor=None
                 if payload.get('wall_view') is True or 'wall_kiosk_token' in payload:
@@ -1566,7 +1646,7 @@ async def ws_change(hass,connection,msg):
                 if actor and payload['done'] and not row.get('done') and not row.get('review_pending'):
                     member=next((x for x in data['people'] if x['id']==actor),None)
                     set_done_by(row,actor,member['name'] if member else '')
-                await hass.async_add_executor_job(complete_checked,data,row,payload['done'],ticked_at(payload.get('offline_at'),dt_util.now()),connection.user.id,payload.get('proof')); await hass.async_add_executor_job(ensure_after,data,today)
+                await hass.async_add_executor_job(complete_checked,data,row,payload['done'],ticked_at(payload.get('offline_at'),dt_util.now()),connection.user.id,payload.get('proof')); give_back(data,row,today); await hass.async_add_executor_job(ensure_after,data,today)
                 if actor and changed: append_wall_audit(data,actor,connection.user.id,row['id'],payload['done'],dt_util.now())
             elif action=='self_assign':
                 self_assign(data,payload.get('id'),linked_person(hass,data,connection.user),payload.get('release'),today)
@@ -1575,6 +1655,7 @@ async def ws_change(hass,connection,msg):
                     told.append((to,kind,swap))
             elif action=='checklist_toggle':
                 row=next((r for rows in data['weeks'].values() for r in rows if r['id']==payload.get('id')),None)
+                if row is None and payload.get('done') is True: row=await hass.async_add_executor_job(take_early,data,today,payload.get('id'))
                 if row is None: raise ValueError('Aufgabe nicht gefunden.')
                 toggle_checklist(row,payload.get('item'),payload.get('done'),today)
             elif action=='actual':
@@ -1604,6 +1685,11 @@ async def ws_change(hass,connection,msg):
             elif action in budget_actions:
                 if not preferences(data)['shopping_enabled']: raise ValueError('Module disabled')
                 change_budget(data,payload,today,connection.user.name or '')
+                if action=='shopping_spend_add' and payload.get('kitty') is not None:
+                    # One entry, two uses: the budget knows what was spent, the kitty who gets something back.
+                    if not preferences(data)['kitty_enabled'] or not isinstance(payload['kitty'],dict): raise ValueError('Die gemeinsame Kasse ist ausgeschaltet.')
+                    spent=data['shopping_spend'][-1]; names=people_names(data)
+                    kitty.add(data,{**payload['kitty'],'cents':spent['cents'],'date':spent['date'],'category':'food','spend':spent['id']},dt_util.now(),connection.user.id,names.get(person) or connection.user.name or '',names)
             elif action=='overdue_recover':
                 if type(payload.get('expected_revision')) is not int or payload['expected_revision']!=previous['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 await hass.async_add_executor_job(recover_overdue,data,today,{'id':payload.get('id'),'action':payload.get('recovery')})
@@ -1664,6 +1750,10 @@ async def ws_change(hass,connection,msg):
             else: raise ValueError('Unbekannte Aktion.')
         except (ValueError,TypeError,AttributeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
         except (LookupError,ArithmeticError): connection.send_error(msg['id'],'invalid_input','Ungültige Eingabe.'); return
+        if action=='configure' and payload.get('preview') is True:
+            # The setup shows who gets the first tasks before anything is saved.
+            ahead=sorted((r for rows in data['weeks'].values() for r in rows if not closed(r) and r['date']>=today.isoformat()),key=lambda r:(r['date'],r['name']))
+            connection.send_result(msg['id'],{'rows':[{k:r[k] for k in ('name','person_name','date')} for r in ahead[:2]]}); return
         from .challenges import reconcile_missions
         await hass.async_add_executor_job(reconcile_missions,data,today)
         data['revision']+=1
@@ -1680,7 +1770,7 @@ async def ws_change(hass,connection,msg):
             await hass.async_add_executor_job(rt['wall_backgrounds'].clear)
             rt['calendar_privacy']=privacy.tighten(rt['calendar_privacy']); await rt['calendar_privacy_store'].async_save(rt['calendar_privacy'])
         if action in recipe_actions or action=='reset': await hass.async_add_executor_job(rt['media'].collect,data.get('recipes',[]))
-        connection.send_result(msg['id'],{'revision':data['revision']} if brief else {**projected(rt,data,today,profile,linked_person(hass,data,connection.user),unlocked=unlocked),**({'undo':back['token']} if back else {})})
+        connection.send_result(msg['id'],{'revision':data['revision']} if brief else {**projected(rt,data,today,profile,linked_person(hass,data,connection.user),unlocked=unlocked,user=connection.user),**({'undo':back['token']} if back else {})})
     if action=='configure': hass.async_create_task(rt['calendar_sync'](dt_util.now()))
     if told: hass.async_create_task(tell_swaps(hass,data,told))
     if action=='collection_config': hass.async_create_task(rt['collection_sync'](dt_util.now()))
@@ -2426,6 +2516,8 @@ async def ws_dashboard(hass,connection,msg):
                 original=rt['data']
                 read=p.get('op') in ('view','file','recipe','shortlist','stats')
                 data=original if read else deepcopy(original)
+                # Who entered it is known here, the browser does not get to say.
+                if isinstance(p.get('kitty'),dict): p={**p,'kitty':{**p['kitty'],'actor':linked_person(hass,data,connection.user) or ''}}
                 result=await hass.async_add_executor_job(household_tools.shared,data,p,dt_util.now().date(),user,
                     connection.user.name or '',{**preferences(data),'currency':household_currency(preferences(data)['currency'],hass.config.currency)})
                 if not await authorize(hass,rt,connection,msg,'dashboard'): return
@@ -2533,22 +2625,34 @@ async def ws_home(hass,connection,msg):
     """Tomorrow at a glance, the look back on the year and the celebration test."""
     rt=hass.data.get(DOMAIN); p=msg['payload']; action=p.get('action')
     if not rt: connection.send_error(msg['id'],'not_ready','Integration not ready'); return
+    lookup=False; ride=None
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'home')
         if profile is None: return
         data=rt['data']; today=dt_util.now().date()
         try:
-            if action=='tomorrow':
+            if action=='place_find':
+                if not policy.can_change(profile,'trip_save') or not preferences(data)['trips_enabled']: raise PermissionError()
+                lookup=True
+            elif action=='trip_drive':
+                if not policy.can_change(profile,'trip_save') or not preferences(data)['trips_enabled']: raise PermissionError()
+                ride=next((x for x in (data.get('trips') or trips.empty())['rows'] if x['id']==p.get('id')),None)
+                if ride is None or not ride.get('drive') or not isinstance(p.get('way'),str) or p['way'] not in {y['id'] for y in trips.trip_route.legs(ride)} or ride['transport'] not in ('','car') or ride['end']<today.isoformat(): raise ValueError('Reise nicht gefunden.')
+                ride={**ride,'stops':[dict(y) for y in ride.get('stops',[])]}
+            elif action=='tomorrow':
                 reviews=None
                 if all(preferences(data)[k] for k in ('meals_enabled','recipes_enabled','pantry_enabled')): reviews=await hass.async_add_executor_job(filtered_recipes,data,[x['id'] for x in data['people'] if x.get('food')])
                 result=await hass.async_add_executor_job(lambda:tomorrow_view(data,today,quick=p.get('quick',False),skip=p.get('skip'),reviews=reviews))
                 if not profile['others']:
                     mine=linked_person(hass,data,connection.user)
                     result['tasks']=[r for r in result['tasks'] if not r['person'] or r['person']==mine]; result.pop('away_tasks',None)
+            elif action=='store_pictures':
+                if not preferences(data)['shopping_enabled']: raise PermissionError()
+                result={'items':store_pictures.read(data,p.get('names'))}
             elif action=='year_review':
                 child=profile['role'] in policy.RESTRICTED
                 mine=linked_person(hass,data,connection.user)
-                result=await hass.async_add_executor_job(lambda:year_review(data,today,mine or '',household=not child and bool(profile['others']),shared=not child))
+                result=await hass.async_add_executor_job(lambda:year_review(data,today,mine or '',household=not child and bool(profile['others']),shared=not child,year=p.get('year'),now=dt_util.now()))
             elif action=='tomorrow_plan':
                 if type(p.get('revision')) is not int or p['revision']!=data['revision']: raise ValueError('Plan wurde geändert. Bitte neu laden.')
                 if p.get('recipe_id') and not policy.can_change(profile,'meal_add') or p.get('shop') is True and not policy.can_change(profile,'shopping_add'): raise PermissionError()
@@ -2559,6 +2663,13 @@ async def ws_home(hass,connection,msg):
                     record_meal_plans(updated,today,[p['date']])
                 updated['revision']+=1; await rt['store'].async_save(updated); rt['data']=updated; publish_metrics(hass,rt)
                 fire_changes(hass,data,updated,'app')
+            elif action=='kitty_period':
+                if profile['role'] in policy.RESTRICTED or not preferences(data)['kitty_enabled']: raise PermissionError()
+                result=await hass.async_add_executor_job(kitty.period,data,p.get('from'),p.get('to'),connection.user.id,linked_person(hass,data,connection.user) or '',connection.user.is_admin)
+            elif action=='board_secret':
+                if profile['role'] in policy.RESTRICTED or not preferences(data)['board_enabled']: raise PermissionError()
+                result=living.board_secret(data,p.get('id'))
+                if result['ssid']: result.update(await hass.async_add_executor_job(action_response,'wifi_local',result))
             elif action=='celebrate_test':
                 if profile['role']!='admin' or not rt['access'].allowed(connection.user,p.get('token'),bool(data.get('settings',{}).get('password_hash'))): raise PermissionError()
                 result={'started':celebrate(hass,rt,'day',force=True)}
@@ -2575,6 +2686,16 @@ async def ws_home(hass,connection,msg):
             else: raise ValueError('Unknown action')
         except PermissionError: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
         except (ValueError,TypeError,KeyError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+    if lookup:
+        # Asks another service, so nobody else has to wait for the answer.
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+        try: result={'places':await places.find(async_get_clientsession(hass),p.get('words'),p.get('lang'),hass.config.country)}
+        except ValueError as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+    if ride:
+        # The free days are fetched once a day at most, and only for the region chosen in the settings.
+        if rt.get('free_tick'): await rt['free_tick']()
+        try: result={'drive':await drive.for_trip(hass,rt,ride,p['way'],dt_util.now(),timetable.free_of(rt['data']),p.get('again') is True)}
+        except ValueError as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
     connection.send_result(msg['id'],result)
 
 @websocket_api.websocket_command({'type':'haushalt_planer/reward',vol.Optional('session'):str,'payload':dict})
@@ -3165,7 +3286,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.91.0')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.92.0')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3186,7 +3307,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.91.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.92.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3232,7 +3353,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.91.0 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.92.0 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()

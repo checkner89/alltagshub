@@ -24,14 +24,14 @@ test('language detection picks the build and the extra language',()=>{
 
 test('phrases, separators, numbers and dates are translated',()=>{
  const f=compile(fr),n=compile(nl);
- assert.equal(f.translate('My tasks'),'Mes tâches');
+ assert.equal(f.translate('My Tasks'),'Mes tâches');
  assert.equal(f.translate('  Overdue  '),'  En retard  ');
  assert.equal(f.translate('Tasks today · 2'),'Tâches du jour · 2');
  assert.equal(f.translate('Add meal · Friday 11 Dec'),'Ajouter un repas · vendredi 11 déc.');
  assert.equal(f.translate('+ New maintenance'),'+ Nouvel entretien');
  assert.equal(n.translate('2 open'),'2 open');
  assert.equal(n.translate('Name:'),'Naam:');
- assert.equal(n.translate('Shopping list'),'Boodschappenlijst');
+ assert.equal(n.translate('Shopping List'),'Boodschappenlijst');
  assert.equal(f.translate('Milchreis mit Zimt'),null);
  assert.equal(f.translate('42'),null);
 });
@@ -48,10 +48,10 @@ test('both dictionaries cover the same phrases and keep placeholders',()=>{
 });
 
 test('new languages translate phrases, dates and numbers',()=>{
- assert.equal(compile(pl).translate('My tasks'),'Moje zadania');
- assert.equal(compile(da).translate('Tasks today · 2'),compile(da).translate('Tasks today')+' · 2');
- assert.equal(compile(es).translate('Add meal · Friday 11 Dec'),compile(es).translate('Add meal')+' · viernes 11 dic.');
- assert.equal(compile(it).translate('Shopping list'),it.strings['Shopping list']);
+ assert.equal(compile(pl).translate('My Tasks'),'Moje zadania');
+ assert.equal(compile(da).translate('Tasks today · 2'),compile(da).translate('Tasks Today')+' · 2');
+ assert.equal(compile(es).translate('Add meal · Friday 11 Dec'),compile(es).translate('Add Meal')+' · viernes 11 dic.');
+ assert.equal(compile(it).translate('Shopping List'),it.strings['Shopping List']);
  assert.equal(compile(sv).translate('Milchreis mit Zimt'),null);
 });
 
@@ -99,7 +99,7 @@ test('guided tour copy covers nine languages and every extra key',()=>{
  assert.equal(tourText('de-DE','Weiter','Next'),'Weiter');
  assert.equal(tourText('en-GB','Weiter','Next'),'Next');
  for(const lang of ['fr','nl','pl','da','es','it','sv']){
-  assert.notEqual(tourText(lang,'Deine erste Aufgabe','Your first task'),'Your first task');
+  assert.notEqual(tourText(lang,'Deine erste Aufgabe','Your First Task'),'Your First Task');
   for(const key of tourCopyKeys)assert.ok(tourText(lang,'',key).trim(),lang+' '+key);
  }
 });
@@ -107,8 +107,8 @@ test('guided tour copy covers nine languages and every extra key',()=>{
 test('names and dates behind a known start stay, only the start is translated',()=>{
  for(const [lang,dict] of Object.entries({fr,nl,pl,da,es,it,sv})){
   const d=compile(dict);
-  for(const text of ['Done by Alex','Switch profile, active: Alex','Start routine: Zähne putzen','Linked to vehicle 12345','Done today? Ölwechsel','Suggested Tue 5 Jan','Move to Tue 5 Jan','from 5 Jan','until 5 Jan','Task completed. Next due on Tue 5 Jan.','Expenses compared with November 2026: +5 €']){
-   const out=d.translate(text);assert.ok(out&&!/Done|Switch|routine: Z.*Start|Linked|Suggested|Move to|Next due|Expenses|Task completed/.test(out),lang+': '+text+' → '+out);
+  for(const text of ['Done by Alex','Switch profile, active: Alex','Start routine: Zähne putzen','Linked to vehicle 12345','Done today? Ölwechsel','Suggested Tue 5 Jan','Move to Tue 5 Jan','from 5 Jan','until 5 Jan','Task completed. Next due on Tue 5 Jan.','Task created. Today with you.','Task created. Tue 5 Jan with Robin.','Task created. Tomorrow.','Expenses compared with November 2026: +5 €']){
+   const out=d.translate(text);assert.ok(out&&!/Done|Switch|routine: Z.*Start|Linked|Suggested|Move to|Next due|Expenses|Task completed|Task created|Today|Tomorrow| with /.test(out),lang+': '+text+' → '+out);
    for(const keep of ['Alex','Zähne putzen','12345','Ölwechsel'])if(text.includes(keep))assert.ok(out.endsWith(keep),lang+': '+out);
   }
   for(const own of ['Move to storage','In the garden','from Oma','until we meet again','Suggested by Oma'])assert.equal(d.translate(own),null,lang+': '+own);
@@ -127,7 +127,7 @@ test('every German and English pair in the interface is known in the other langu
  const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url),known=compile(fr),draft=/^(Create a|Suggest (a|five|three|shopping)) /,fixed=new Set(['ArrowUp']),missing=[];
  for(const file of readdirSync(root).filter(f=>f.endsWith('.js')&&!/^(i18n|guided-tour|star-hint|server-messages|grocery-catalog|seasonal-greetings)/.test(f))){
   for(const [,de,raw] of readFileSync(new URL(file,root),'utf8').replace(/const (?:FAMILY_REWARD_EXAMPLES|STARTERS|TEMPLATES)=[^;]*?\]\)?;/g,'').matchAll(/'((?:[^'\\\n]|\\.){3,})',(?= ?'((?:[^'\\\n]|\\.){3,})'\s*[\],)])/g)){
-   const en=raw.replace(/\\'/g,"'").trim();if(!/^[A-ZÄÖÜ+]/.test(de)||!/^[A-Z+]/.test(en)||!/[a-z]{3}/.test(en)||/[äöüß<>{}=]|(?<!\p{L})(und|der|die|das|dem|den|oder|mit|für|nach|ist|auf|nur|dich|legt|alle|Welche|Kurze|Nur|Wer)(?!\p{L})/u.test(en)||de===raw||draft.test(en)||fixed.has(en)||/\.b\+$/.test(en))continue;
+   const en=raw.replace(/\\'/g,"'").trim();if(!/^[A-ZÄÖÜ+]/.test(de)||!/^[A-Z+]/.test(en)||!/[a-z]{3}/.test(en)||/[äöüß<>{}=]|(?<!\p{L})(und|der|die|das|dem|den|oder|mit|für|nach|ist|auf|nur|dich|legt|alle|Welche|Kurze|Nur|Wer|Zum|wem)(?!\p{L})/u.test(en)||de===raw||draft.test(en)||fixed.has(en)||/\.b\+$/.test(en))continue;
    if(known.translate(en)===null&&known.translate(en+' 5')===null)missing.push(file+': '+en);
   }
   // Calls inside a longer markup text can escape the search above, so tr('..','..') and t('..','..') are looked up once more.
@@ -139,10 +139,19 @@ test('every German and English pair in the interface is known in the other langu
  }
  assert.deepEqual([...new Set(missing)],[]);
 });
+test('whole sentences with gaps exist in every language and keep their gaps',()=>{
+ // Such a sentence is put together after the translation, so a missing one would show up in English in the middle of a story.
+ const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url),gaps=x=>[...x.matchAll(/\{\w+\}/g)].map(m=>m[0]).sort().join(),missing=[];let seen=0;
+ for(const file of readdirSync(root).filter(f=>f.endsWith('.js')))for(const [,de,raw] of readFileSync(new URL(file,root),'utf8').matchAll(/\bsay\('((?:[^'\\\n]|\\.)+)','((?:[^'\\\n]|\\.)+)'\)/g)){
+  const en=raw.replace(/\\'/g,"'");seen++;assert.equal(gaps(de),gaps(en),file+': '+en);
+  for(const [lang,d] of Object.entries({fr,nl,pl,da,es,it,sv})){const known=compile(d).translate(en);if(known===null||gaps(known)!==gaps(en))missing.push(lang+' '+file+': '+en)}
+ }
+ assert.ok(seen>80,String(seen));assert.deepEqual([...new Set(missing)],[]);
+});
 test('one English word never stands for two German meanings',()=>{
  // The other languages are translated from English, so "Light" for bright and for a light flow would come out the same.
  const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url),read=f=>readFileSync(new URL(f,root),'utf8');
- for(const [file,pair] of [['cycle-ui.js',"'Leicht','Light'"],['vehicles-ui.js',"'Stromart','Current'"],['vehicles-ui.js',"'Reichweite','Range'"],['dashboard-studio.js',"'Klar','Clear'"],['home-devices.js',"'Noch','Left'"],['experience-ui.js',"'Urlaub','Holiday'"]])assert.ok(!read(file).includes(pair),file+': '+pair);
+ for(const [file,pair] of [['cycle-ui.js',"'Leicht','Light'"],['vehicles-ui.js',"'Stromart','Current'"],['vehicles-ui.js',"'Reichweite','Range'"],['dashboard-studio.js',"'Klar','Clear'"],['home-devices.js',"'Noch','Left'"],['timetable-ui.js',"'Pausen','Breaks'"],['trip-drive.js',"'Pausen','Breaks'"],['experience-ui.js',"'Urlaub','Holiday'"]])assert.ok(!read(file).includes(pair),file+': '+pair);
  const french=compile(fr);assert.equal(french.translate('Petrol'),'Essence');assert.equal(french.translate('Light flow'),'Léger');assert.equal(french.translate('Light'),'Clair');
  assert.equal(french.translate('Leo · Parents / relatives'),'Leo · Parents / proches');
 });

@@ -60,7 +60,7 @@ class Lists(unittest.TestCase):
 
     def test_reminder_rings_once_per_phone(self):
         self.do('list_save',id=self.row['id'],list={'name':'Work','shared':['kim']}); item=self.add(due='2026-12-21',time='08:00',remind=True)
-        self.assertEqual(t.notices(self.store,NOW-timedelta(minutes=1),{'alex':'a','kim':'k'}),[])
+        self.assertEqual(t.notices(self.store,NOW-timedelta(minutes=1),{'alex':'a','kim':'k'}),[]); self.assertEqual(t.notices(self.store,NOW,{}),[])
         self.assertEqual([(x['service'],x['title'],x['text']) for x in t.notices(self.store,NOW,{'alex':'a','kim':'a'})],[('a','Work','Offer')]); self.assertEqual(t.notices(self.store,NOW,{'alex':'a'}),[])
         self.do('item_save',list=self.row['id'],id=item['id'],item={'text':'Offer','due':'2026-12-21','time':'09:00','remind':True}); self.assertEqual(len(t.notices(self.store,NOW+timedelta(hours=1),{'alex':'a'})),1)
 

@@ -31,9 +31,9 @@ class YearReview(unittest.TestCase):
         self.assertEqual(after,before); house=after['household']
         self.assertEqual((house['total'],house['tasks'],house['since'],house['first']),(81,[{'name':'Dishes','count':60},{'name':'Bins','count':20}],'','2026-02-02'))
         self.assertEqual(sum(house['months']),81); self.assertEqual(house['best']['count'],2)
-        self.assertEqual((after['personal']['total'],after['personal']['tasks']),(60,[{'name':'Dishes','count':60}])); self.assertTrue(after['ready'] and after['final'])
+        self.assertEqual((after['personal']['total'],after['personal']['tasks']),(60,[{'name':'Dishes','count':60}])); self.assertTrue(after['ready']); self.assertFalse(after['final'],'the last day still belongs to the year')
         # The next year starts at zero, and the old one can still be told apart in January.
-        self.assertEqual(yr.year_review(data,date(2027,1,3),'A',household=True)['household'],house)
+        later=yr.year_review(data,date(2027,1,3),'A',household=True); self.assertEqual(later['household'],house); self.assertTrue(later['final']); self.assertEqual(later['years'],[2026])
         self.assertFalse(yr.year_review(data,date(2027,12,31),'A',household=True)['ready'])
     def test_weeks_cleared_before_the_tally_count_without_names(self):
         data=household([row(d) for d in days('2026-11-02',12)])
@@ -62,11 +62,61 @@ class YearReview(unittest.TestCase):
         for cents,day in ((1000,'2026-02-01'),(3000,'2026-03-01'),(-500,'2026-03-02'),(999,'2025-12-30')): change_budget(data,{'action':'shopping_spend_add','cents':cents,'date':day,'note':'Market'},NYE)
         data['vehicle_fuelings']=[]
         view=yr.year_review(data,NYE,'A',household=True)
-        self.assertEqual(view['kitchen'],{'planned_days':2,'cooked':2,'recipes':1,'top':{'name':'Pancakes','count':2}})
+        self.assertEqual(view['kitchen'],{'planned_days':2,'cooked':2,'recipes':1,'top':{'name':'Pancakes','count':2},'others':[]})
         self.assertEqual((view['shopping']['count'],view['shopping']['cents'],view['shopping']['store']),(2,3500,{'name':'Market','count':2}))
         self.assertIsNone(view['vehicles'])
         for part in ('kitchen','shopping','vehicles'): self.assertIsNone(yr.year_review(data,NYE,'A',shared=False)[part])
         data['settings'].update(shopping_enabled=False,recipes_enabled=False,meals_enabled=False); view=yr.year_review(data,NYE,'A',household=True); self.assertIsNone(view['kitchen']); self.assertIsNone(view['shopping'])
+    def test_months_tell_their_best_days(self):
+        data=household([row(d) for d in ('2026-06-01','2026-06-02','2026-06-03','2026-07-01')]+[row(d,'Bins','B') for d in ('2026-06-01','2026-06-03')]); house=yr.year_review(data,NYE,'A',household=True)['household']
+        self.assertEqual(house['detail'][5],{'peak':2,'days':[1,3],'several':2}); self.assertEqual(house['detail'][6],{'peak':1,'days':[],'several':0}); self.assertEqual(house['detail'][0]['peak'],0)
+    def test_an_average_needs_enough_time_and_every_name(self):
+        data=household([row(d) for d in days('2026-01-01',300)]+[row(d,'Bins','B') for d in days('2026-01-01',30)]+[row(d,'Bath') for d in days('2026-01-01',20)]); house=yr.year_review(data,NYE,'A',household=True)['household']
+        self.assertEqual((house['weekly'],house['share']),(7,100)); self.assertEqual(yr.year_review(household([row(d) for d in days('2026-12-01',20)]),NYE,'A',household=True)['household']['weekly'],0)
+    def test_every_area_opens_the_look_back_by_itself(self):
+        data=household([]); data.setdefault('settings',{}).update(meals_enabled=True); self.assertEqual([yr.year_review(data,NYE,'A',household=True)[k] for k in ('ready','preview')],[False,False])
+        data['meals']=[{'id':'m'+str(i),'date':d,'slot':'dinner','title':'Soup'} for i,d in enumerate(days('2026-03-01',250))]; view=yr.year_review(data,NYE,'A',household=True)
+        self.assertTrue(view['ready']); self.assertEqual((view['household']['total'],view['kitchen']['planned_days']),(0,250))
+        data['meals']=data['meals'][:2]; view=yr.year_review(data,NYE,'A',household=True); self.assertEqual((view['ready'],view['preview']),(False,True))
+    def test_the_distance_stays_within_the_year_and_each_car_counts_for_itself(self):
+        data=household([]); data.setdefault('settings',{}).update(vehicles_enabled=True); data['vehicles']=[{'id':'a','name':'Van'},{'id':'b','name':'City'}]
+        stop=lambda v,d,o:{'vehicle':v,'date':d,'odometer':o,'price_cents':5000}
+        data['fuelings']=[stop('a','2026-03-01',1000),stop('a','2027-01-02',12000)]; view=yr.year_review(data,date(2027,12,31),'A',household=True)['vehicles']
+        self.assertEqual((view['km'],view['stops']),(0,1))
+        data['fuelings']+=[stop('a','2027-06-01',15000),stop('b','2027-02-01',500),stop('b','2027-02-20',900)]; view=yr.year_review(data,date(2027,12,31),'A',household=True)['vehicles']
+        self.assertEqual((view['km'],view['stops'],view['cars'][0]),(3400,4,{'name':'Van','stops':2,'cents':10000,'km':3000,'from':'2027-01-02','to':'2027-06-01'}))
+        data['vehicles'][1]['readings']=[{'id':'r','date':'2027-03-01','odometer':1000}]; self.assertEqual(yr.year_review(data,date(2027,12,31),'A',household=True)['vehicles']['cars'][1]['km'],500)
+    def test_older_years_stay_readable(self):
+        data=household([row(d) for y in (2024,2025,2026) for d in days(str(y)+'-05-01',12)]); ask=lambda today,**kw:yr.year_review(data,today,'A',household=True,**kw)
+        self.assertEqual(ask(date(2026,8,1))['years'],[2025,2024]); self.assertEqual(ask(NYE)['years'],[2026,2025,2024]); self.assertEqual(ask(date(2026,8,1),year=2025)['household']['total'],12)
+        for bad in (2023,2027,'2025',True):
+            with self.assertRaises(ValueError): ask(NYE,year=bad)
+    def test_ticked_items_count_once_and_can_be_taken_back(self):
+        from household_test.shopping import change_shopping as change
+        data=household([]); change(data,{'action':'shopping_add','name':'Milk'},NYE); item=data['shopping'][0]['id']; tick=lambda v,day=NYE:change(data,{'action':'shopping_toggle','id':item,'done':v},day); count=lambda y='2026':data['year_counts']['years'].get(y,{}).get('ticked',0)
+        tick(True); tick(True); self.assertEqual(count(),1); tick(False); self.assertEqual(count(),0); tick(True); tick(False,date(2027,1,1)); self.assertEqual((count(),count('2027')),(0,0)); tick(True,date(2027,1,1)); self.assertEqual((count(),count('2027')),(0,1))
+        change(data,{'action':'shopping_clear','confirmation':'CLEAR_COMPLETED'},NYE); self.assertEqual(count('2027'),1,'clearing the list does not undo the shopping'); view=yr.year_review(data,date(2027,1,1),'A',household=True,year=2026); self.assertIsNone(view['shopping'])
+    def test_restocks_upkeep_and_bookings(self):
+        from datetime import datetime
+        from household_test.maintenance import change_maintenance
+        from household_test import living
+        data=household([]); data.setdefault('settings',{}).update(pantry_enabled=True,maintenance_enabled=True,booking_enabled=True)
+        yr.note_restock(data,{'name':'Oats'},date(2026,12,1))
+        yr.note_restock(data,{'name':'Oats'},date(2026,12,1)); yr.note_restock(data,{'name':'oats '},date(2026,12,9)); yr.note_restock(data,{'name':'Secret','owner':'A'},NYE); self.assertNotIn('Secret',json.dumps(data['year_counts']))
+        shop=yr.year_review(data,NYE,'A',household=True)['shopping']; self.assertEqual((shop['restocks'],shop['restock'],shop['since']),(3,{'name':'oats ','count':2},'2026-12-01'))
+        change_maintenance(data,{'action':'maintenance_add','name':'Filter','category':'filter','unit':'months','interval':3,'due':'2026-03-01','room_id':'','entity':'','note':''},date(2026,3,1)); item=data['maintenance'][0]
+        for day in ('2026-03-01','2026-06-01','2026-09-01'): change_maintenance(data,{'action':'maintenance_complete','id':item['id'],'version':item['version'],'completed_on':day},NYE)
+        self.assertEqual(yr.year_review(data,NYE,'A',household=True)['care']['items'],[{'name':'Filter','count':3}])
+        change_maintenance(data,{'action':'maintenance_delete','id':item['id'],'version':item['version'],'confirmation':'DELETE'},NYE); self.assertEqual(yr.year_review(data,NYE,'A',household=True)['care']['done'],3)
+        data['bookings']={'places':[{'id':'p','name':'Washer','icon':'laundry','max_hours':0,'note':''}],'rows':[{'id':str(i),'place':'p','person':'A','start':s,'end':e,'note':'','remind':0,'by':'u','sent':False} for i,(s,e) in enumerate((('2026-02-01T10:00','2026-02-01T11:00'),('2026-12-31T08:00','2026-12-31T09:00'),('2026-12-31T20:00','2026-12-31T21:00')))]}
+        view=lambda:yr.year_review(data,NYE,'A',household=True,now=datetime(2026,12,31,12))['care']['bookings']; self.assertEqual(view(),2,'one is still to come')
+        living.change_bookings(data,{'action':'booking_place_save','name':'Bath','icon':'bath','max_hours':0,'note':''},datetime(2026,12,31,12),'u','A','A',{},True); self.assertEqual(len(data['bookings']['rows']),2); self.assertEqual(view(),2)
+        kept=backup.validated(json.loads(json.dumps(backup.export_data(data,'all'))),'all',planner.initial(),NYE); self.assertEqual(kept['year_counts'],data['year_counts'])
+        for path,value in ((('start',),'x'),(('open',),[]),(('years','2026','ticked'),-1),(('years','2026','care'),{'x':['x']})):
+            bad=deepcopy(data['year_counts']); node=bad
+            for k in path[:-1]: node=node[k]
+            node[path[-1]]=value
+            with self.assertRaises(ValueError): yr.clean_year_counts(bad)
     def test_a_child_may_ask_for_the_look_back_only(self):
         child={'role':'child'}
         self.assertTrue(policy.can_endpoint(child,'home',{'action':'year_review'}))

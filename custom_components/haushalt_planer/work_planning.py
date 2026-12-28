@@ -74,8 +74,9 @@ def overview(data, now, uid, person, admin, profile=None):
                 for dep in tasks.get(r["task"],{}).get("depends_on",[]):
                     prior = max((x for x in source if x["task"]==dep and x["date"]<=r["date"] and not x.get("backlog_archived")),
                                 key=lambda x:x["date"],default=None)
+                    if not prior: continue
                     edges.append({"date":r["date"],"name":r["name"],"before":tasks.get(dep,{}).get("name",dep),
-                        "due":prior["date"] if prior else "", "ready":bool(prior and prior["done"] and not prior.get("skipped")),
+                        "due":prior["date"], "ready":bool(prior["done"] or prior.get("skipped")),
                         "preview":offset==1})
     return {"revision":data["revision"],"today":today.isoformat(),"rows":sorted(rows,key=lambda x:(x["date"],x["name"])),
             "edges":sorted(edges,key=lambda x:x["date"]), "bundles":data.get("work_bundles",[]),

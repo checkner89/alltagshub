@@ -57,6 +57,8 @@ def clean_stock(payload):
     row={'name':name,'ingredient_key':ingredient_key(name),'quantity':amount(payload.get('quantity',0)),
             'minimum':amount(payload.get('minimum',0)),'unit':unit,'category':category,
             'location':text(payload.get('location',''),100),'expiry':expiry,'note':text(payload.get('note',''),500)}
+    # Belongs to one person: not for the shared meals, and never bought for everybody.
+    if payload.get('owner'): row['owner']=text(payload['owner'],64)
     if 'storage' in payload or 'frozen_on' in payload:
         storage=payload.get('storage','')
         if storage not in ('','ambient','fridge','freezer'): raise ValueError('Invalid storage type')
@@ -70,7 +72,8 @@ def clean_stock(payload):
     return row
 
 def stock_group(row):
-    return ingredient_key(row['name']), ARCHIVE_UNITS[row['unit']][0]
+    """What counts together. Something that belongs to one person never fills up the shared stock."""
+    return ingredient_key(row['name'])+('\n'+row['owner'] if row.get('owner') else ''), ARCHIVE_UNITS[row['unit']][0]
 
 def grouped_stock(data,today):
     """Sum date-eligible lots in canonical units, without merging records."""
@@ -90,7 +93,7 @@ def daily_use(data,today):
     """Consumption per day in base units, from booked consumption only. Three days of use over two weeks are the least to go by."""
     since=(today-timedelta(days=FORECAST_DAYS)).isoformat(); used={}
     # Bookings of earlier versions may lack the name. Then the item they belong to knows it.
-    names={row.get('id'):row.get('name') for row in data.get('pantry',[])}
+    names={row.get('id'):row.get('name') for row in data.get('pantry',[])}; owners={row.get('id'):row.get('owner') for row in data.get('pantry',[])}
     for row in data.get('pantry_history',[]):
         unit=ARCHIVE_UNITS.get(row.get('unit'))
         name=row.get('name') or names.get(row.get('stock_id'))
@@ -98,7 +101,7 @@ def daily_use(data,today):
         try: delta=Decimal(str(row['before']))-Decimal(str(row['after']))
         except (KeyError,ArithmeticError): continue
         if delta<=0: continue
-        days=used.setdefault((ingredient_key(name),unit[0]),{}); days[row['date']]=days.get(row['date'],Decimal(0))+delta*unit[1]
+        days=used.setdefault(stock_group({'name':name,'unit':row['unit'],'owner':row.get('owner',owners.get(row.get('stock_id')))}),{}); days[row['date']]=days.get(row['date'],Decimal(0))+delta*unit[1]
     result={}
     for key,days in used.items():
         first=min(days); span=(today-date.fromisoformat(first)).days
@@ -131,7 +134,7 @@ def movement(data, row, before, today, kind, **extra):
     data.setdefault('pantry_history', []).append({
         'id': uuid4().hex, 'stock_id': row['id'], 'date': today.isoformat(),
         'kind': kind, 'before': before, 'after': row['quantity'], 'unit': row['unit'],
-        'name': row['name'], 'location': row.get('location', ''), **extra})
+        'name': row['name'], 'location': row.get('location', ''), **({'owner': row['owner']} if row.get('owner') else {}), **extra})
     trim_history(data)
     if kind == 'consume':
         from .progress_evidence import record_activity
@@ -150,6 +153,7 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
         value=clean_stock(p)
         if value.get('frozen_on','')>today.isoformat(): raise ValueError('Freezing date cannot be in the future')
         if value.get('list_id') and not any(x['id']==value['list_id'] for x in data.get('shopping_lists',[])): raise ValueError('Unknown shopping list')
+        if value.get('owner') and not any(x['id']==value['owner'] for x in data.get('people',[])): raise ValueError('Person nicht gefunden.')
         return value
     if action=='pantry_add':
         value=checked(payload)
@@ -175,7 +179,8 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
         change_organization(data,{'action':'reminder_add','title':title,'date':due.isoformat(),'time':clock,'note':details},today)
         return
     if action=='pantry_edit':
-        old=item['quantity']; old_unit=item['unit']; item.update(checked({**item,**payload}))
+        old=item['quantity']; old_unit=item['unit']; value=checked({**item,**payload}); item.update(value)
+        if 'owner' not in value: item.pop('owner',None)
         if old_unit==item['unit'] and old!=item['quantity']:
             movement(data,item,old,today,'edit')
         if shopping_enabled: auto_restock_group(data,item,today)
@@ -194,11 +199,11 @@ def change_pantry(data,payload,shopping_enabled=True,today=None):
         rate=daily_use(data,today).get(stock_group(item))
         deficit=refill(total,item,rate/ARCHIVE_UNITS[item['unit']][1] if rate else None)
         if deficit is None or deficit<=0: raise ValueError('Mindestbestand ist erreicht.')
-        if any(not x['done'] and ingredient_key(x['name'])==item['ingredient_key'] for x in data.get('shopping',[])):
+        if any(not x['done'] and ingredient_key(x['name'])==item['ingredient_key'] and x.get('for_person','')==item.get('owner','') for x in data.get('shopping',[])):
             raise ValueError('Artikel ist bereits auf der offenen Einkaufsliste.')
         # Stable unit codes for later ingredient matching; free-text quantity in existing shopping schema.
         qty=format(deficit.normalize(),'f')+' '+item['unit']
-        change_shopping(data,{'action':'shopping_add','name':item['name'],'quantity':qty,'category':item['category'],'list_id':item.get('list_id','')})
+        change_shopping(data,{'action':'shopping_add','name':item['name'],'quantity':qty,'category':item['category'],'list_id':item.get('list_id',''),**({'for_person':item['owner']} if item.get('owner') else {})})
     else: raise ValueError('Unbekannte Aktion.')
 
 
@@ -217,8 +222,10 @@ def auto_restock_group(data,item,today):
     # Conflicting preferred destinations require manual resolution, not arbitrary routing.
     if len({r.get('list_id','') for _,_,_,r in candidates})>1: return False
     _,_,deficit,row=max(candidates,key=lambda x:(x[0],x[1]))
-    if any(not x['done'] and ingredient_key(x['name'])==key[0] for x in data.get('shopping',[])): return False
-    change_shopping(data,{'action':'shopping_add','name':row['name'],'quantity':format(deficit.normalize(),'f')+' '+row['unit'],'category':row['category'],'list_id':row.get('list_id','')})
+    if any(not x['done'] and ingredient_key(x['name'])==ingredient_key(row['name']) and x.get('for_person','')==row.get('owner','') for x in data.get('shopping',[])): return False
+    change_shopping(data,{'action':'shopping_add','name':row['name'],'quantity':format(deficit.normalize(),'f')+' '+row['unit'],'category':row['category'],'list_id':row.get('list_id',''),**({'for_person':row['owner']} if row.get('owner') else {})})
+    from .year_review import note_restock
+    note_restock(data,row,today)
     return True
 
 

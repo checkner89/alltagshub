@@ -9,11 +9,14 @@ from .ha_bridge import shopping_todo_items, move_todo_item, split_summary, task_
 from .household_actions import create_task
 from .shopping import change_shopping
 from .planner import toggle_done,complete_checked
+from .pet_entities import follow
+from .trip_entities import PackTodo,used
 
 
 async def async_setup_entry(hass,entry,async_add_entities):
     rt=hass.data['haushalt_planer']
     async_add_entities([ShoppingTodo(rt,entry),TaskTodo(rt,entry)])
+    follow(hass,entry,rt,'todo',async_add_entities,lambda row:[PackTodo],used)
 
 
 def _item(row):

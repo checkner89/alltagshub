@@ -172,6 +172,8 @@ def notices(store,now,services):
             if item['done'] or item['sent'] or not item['remind'] or item['due']!=today: continue
             hour,part=map(int,item['time'].split(':'))
             if not 0<=minute-(hour*60+part)<120: continue
+            # Without a phone nothing counts as sent. It still rings when one comes back in time.
+            if not any(services.get(x) for x in (row['person'],*row['shared'])): continue
             item['sent']=True; done=set()
             for person in (row['person'],*row['shared']):
                 service=services.get(person)

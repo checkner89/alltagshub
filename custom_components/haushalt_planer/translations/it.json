@@ -75,6 +75,12 @@
       },
       "pet_last_walk": {
         "name": "{pet} ultima passeggiata"
+      },
+      "tage_bis_reise": {
+        "name": "Alltagshub Giorni al prossimo viaggio"
+      },
+      "packliste_offen": {
+        "name": "Alltagshub Ancora da mettere in valigia"
       }
     },
     "binary_sensor": {
@@ -118,6 +124,9 @@
       },
       "aufgaben": {
         "name": "Alltagshub Attività domestiche"
+      },
+      "packliste": {
+        "name": "Alltagshub Lista dei bagagli"
       }
     },
     "calendar": {
@@ -129,6 +138,12 @@
       },
       "stundenplan": {
         "name": "{plan}: orario"
+      },
+      "belegung": {
+        "name": "{plan}: prenotazioni"
+      },
+      "reisen": {
+        "name": "Alltagshub Viaggi"
       }
     },
     "button": {
@@ -306,6 +321,62 @@
         "note": {
           "name": "Nota",
           "description": "Breve nota facoltativa."
+        }
+      }
+    },
+    "add_packing_item": {
+      "name": "Aggiungi alla lista dei bagagli",
+      "description": "Aggiunge qualcosa alla lista dei bagagli del prossimo viaggio.",
+      "fields": {
+        "name": {
+          "name": "Articolo",
+          "description": "Per esempio crema solare."
+        },
+        "person": {
+          "name": "Persona",
+          "description": "Facoltativo. In quale bagaglio va, per nome."
+        },
+        "trip": {
+          "name": "Viaggio",
+          "description": "Facoltativo. Titolo o luogo del viaggio. Vuoto significa il prossimo."
+        }
+      }
+    },
+    "log_reading": {
+      "name": "Annota un valore di salute",
+      "description": "Annota glicemia, pressione o battito in un diario della salute di Alltagshub.",
+      "fields": {
+        "person": {
+          "name": "Persona",
+          "description": "Di chi è il diario, per nome."
+        },
+        "glucose": {
+          "name": "Glicemia",
+          "description": "Nell’unità qui sotto."
+        },
+        "unit": {
+          "name": "Unità",
+          "description": "mg/dL o mmol/L. Vuoto significa l’unità del diario."
+        },
+        "systolic": {
+          "name": "Valore massimo",
+          "description": "Pressione sistolica."
+        },
+        "diastolic": {
+          "name": "Valore minimo",
+          "description": "Pressione diastolica."
+        },
+        "pulse": {
+          "name": "Battito",
+          "description": "Battiti al minuto."
+        },
+        "time": {
+          "name": "Momento",
+          "description": "Vuoto significa adesso."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Facoltativo."
         }
       }
     }

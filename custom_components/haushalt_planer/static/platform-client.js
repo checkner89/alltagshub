@@ -1,6 +1,6 @@
-import {sendFirst} from './early-data.js?v=0.91.0';
-import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.91.0';
-import {TaskOutbox,taskScope,instantTick} from './task-outbox.js?v=0.91.0';
+import {sendFirst} from './early-data.js?v=0.92.0';
+import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.92.0';
+import {TaskOutbox,taskScope,instantTick} from './task-outbox.js?v=0.92.0';
 // What this device may keep and send later. Each kind has its own queue, so one never holds up the other.
 const BOXES={shopping:[ShoppingOutbox,shoppingScope,['shopping_add','shopping_toggle']],tasks:[TaskOutbox,taskScope,['toggle']]},KINDS=Object.keys(BOXES);
 // An injected adapter is a transport seam, not an authorization boundary.
@@ -192,6 +192,7 @@ export class PlatformClient {
         const box=this.restore(kind);
         if(!box)return null;
         const data=box.enqueue(payload);
+        if(!data&&box.full)throw Error(this.queueMessage('Das ist noch nicht gespeichert. Ohne Verbindung können höchstens 100 Änderungen warten. Sie werden übertragen, sobald du wieder verbunden bist. Danach geht es weiter.','This is not saved yet. Without a connection, at most 100 changes can wait. They are sent as soon as you are connected again. After that you can go on.'));
         if(!data)throw Error(this.queueMessage('Offline nicht gespeichert. Speicherplatz, Artikel und Warteschlange prüfen.','Not saved offline. Check storage space, item and pending changes.'));
         return data;
     }
@@ -218,6 +219,8 @@ export class PlatformClient {
     }
     redraw(){const p=this.panel;if(p.isConnected!==false&&!p.hasActiveEditor?.()&&!p.activeDialog)p.render?.();}
     sum(kind,part){return (kind?[kind]:KINDS).reduce((n,x)=>n+(this.currentOutbox(x)?.[part].length||0),0);}
+    /** The list cannot take another change without a connection. */
+    queueFull(kind='shopping'){return !this.isOnline()&&!!this.currentOutbox(kind)?.full;}
     pendingCount(kind){return this.sum(kind,'rows');}
     rejectedCount(kind){return this.sum(kind,'rejected');}
     dismissRejected(kind='shopping'){

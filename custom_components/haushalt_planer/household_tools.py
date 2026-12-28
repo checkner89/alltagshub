@@ -1,11 +1,12 @@
 """Authenticated household tools. Mutations run on a disposable revision-checked copy."""
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from math import ceil
 import re
 from uuid import uuid4
 
+from . import kitty
 from .shopping_stats import shopping_stats
 from .kitchen_catalog import PRICE_HISTORY_LIMIT, change_catalog, validate_list
 from .maintenance import change_maintenance
@@ -114,7 +115,7 @@ def article_codes(data):
     return [[*key,*value] for key,value in list(known.items())[-2000:]]
 
 
-def checkout(data, p, today, actor, prefs):
+def checkout(data, p, today, actor, prefs, user=''):
     lines = receipt_lines(p['lines'])
     for line in lines:
         line.pop('receipt_name',None)
@@ -134,11 +135,21 @@ def checkout(data, p, today, actor, prefs):
         history.append(dict(date=p['date'],price_cents=row['cents'],quantity=str(row['quantity'])+' '+row['unit'],list_name=store.get('name') or text(p.get('note',''),80)))
         product['price_history']=sorted(history,key=lambda h:h['date'])[-PRICE_HISTORY_LIMIT:]
     spend.update(lines=lines, store=store.get('id',''), adjustment=p.get('adjustment',0))
+    owners=['']*len(lines); shared=p.get('kitty'); known={x['id']:x['name'] for x in data.get('people',[])}
+    if shared is not None:
+        if not prefs.get('kitty_enabled') or not isinstance(shared,dict):
+            raise PermissionError()
+        owners=shared.get('lines',owners)
+        if not isinstance(owners,list) or len(owners)!=len(lines) or any(x and x not in known for x in owners):
+            raise ValueError('Person nicht gefunden.')
+        kitty.add(data,dict(title=spend['note'] or shared.get('title') or '?',category='food',date=p['date'],spend=spend['id'],
+            **kitty.from_receipt(lines,owners,total,shared.get('payer'),shared.get('people'))),
+            datetime.combine(today,datetime.min.time()),user,known.get(shared.get('actor')) or actor,known)
     if p.get('stock') is True:
         if not prefs['pantry_enabled']:
             raise PermissionError()
-        for row in lines:
-            change_pantry(data,dict(action='pantry_add',name=row['name'],quantity=row['quantity'],
+        for row,owner in zip(lines,owners):
+            change_pantry(data,dict(action='pantry_add',name=row['name'],quantity=row['quantity'],owner=owner,
                 unit=row['unit'],storage=p['storage'],location=p['location'],
                 frozen_on=today.isoformat() if p['storage']=='freezer' else ''),False,today)
     return spend['id']
@@ -294,7 +305,7 @@ def shared(data,p,today,user,actor,prefs):
         elif op=='stats':
             result.update(shopping_stats(data,today,p.get('months',3)))
         elif op=='checkout':
-            result['spend_id']=checkout(data,p,today,actor,prefs)
+            result['spend_id']=checkout(data,p,today,actor,prefs,user.id if hasattr(user,'id') else str(user or ''))
         elif op=='scan':
             validate_list(data,p['list_id'])
             for item in bounded(p['items'],80):
@@ -416,7 +427,7 @@ def shortlist(data,p,today,user):
                                 cost=0,votes=votes[row['recipe_id']]))
     stock=defaultdict(Decimal)
     for row in data.get('pantry',[]):
-        if row.get('expiry') and row['expiry']<p['date']:
+        if row.get('owner') or row.get('expiry') and row['expiry']<p['date']:
             continue
         unit,factor=ARCHIVE_UNITS[row['unit']]
         stock[ingredient_key(resolve(row['name'])),unit]+=Decimal(str(row['quantity']))*factor

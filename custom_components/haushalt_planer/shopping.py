@@ -26,6 +26,7 @@ def clean_item(payload):
     row={'name':name,'quantity':quantity,'note':note,'category':category}
     if 'supermarket' in payload: row['supermarket']=clean_text(payload['supermarket'],80)
     if 'list_id' in payload: row['list_id']=clean_text(payload['list_id'],100)
+    if payload.get('for_person'): row['for_person']=clean_text(payload['for_person'],64)
     if 'custom_category' in payload: row['custom_category']=clean_text(payload['custom_category'],80)
     if 'recipe_sources' in payload:
         row['recipe_sources']=clean_recipe_sources(payload['recipe_sources'])
@@ -95,6 +96,7 @@ def change_shopping(data,payload,today=None):
         value=clean_item(p)
         if 'supermarket' in value:value['supermarket']=market(value['supermarket'],previous)
         if value.get('list_id') and not any(x['id']==value['list_id'] for x in data.get('shopping_lists',[])): raise ValueError('Unknown shopping list')
+        if value.get('for_person') and not any(x['id']==value['for_person'] for x in data.get('people',[])): raise ValueError('Person nicht gefunden.')
         return value
     if action=='shopping_add':
         value=checked(payload)
@@ -104,7 +106,7 @@ def change_shopping(data,payload,today=None):
         rows=payload.get('items')
         if not isinstance(rows,list) or not 1<=len(rows)<=200 or any(not isinstance(x,dict) for x in rows): raise ValueError('Ungültige Zutatenliste.')
         values=[checked(x) for x in rows]
-        def key(x): return (' '.join(x['name'].casefold().split()),' '.join(x['quantity'].casefold().split()),x.get('list_id',''),x.get('supermarket','').casefold())
+        def key(x): return (' '.join(x['name'].casefold().split()),' '.join(x['quantity'].casefold().split()),x.get('list_id',''),x.get('supermarket','').casefold(),x.get('for_person',''))
         existing={key(x) for x in items if not x['done']}
         additions=[]
         for value in values:
@@ -126,7 +128,9 @@ def change_shopping(data,payload,today=None):
                 if item['done'] or 'supermarket' not in payload:raise ValueError('Invalid move')
                 item['supermarket']=market(payload['supermarket'],item.get('supermarket',''))
                 return
-            item.update(checked(payload,item.get('supermarket','')))
+            # Older clients do not know the field, so what they leave out stays.
+            item.update(checked({**({'for_person':item['for_person']} if item.get('for_person') else {}),**payload},item.get('supermarket','')))
+            if not payload.get('for_person',item.get('for_person')): item.pop('for_person',None)
             # A user edit takes ownership; later recipe reconciliation must not overwrite it.
             item.pop('ingredient_week',None)
             item.pop('ingredient_unit',None)
@@ -136,6 +140,9 @@ def change_shopping(data,payload,today=None):
             was_done=item.get('done')
             item['done']=payload['done']
             if item['done'] and not was_done:record_completed_list(data,item,today)
+            if item['done']!=bool(was_done):
+                from .year_review import note_ticked
+                note_ticked(data,item,item['done'],today or date.today())
         elif action=='shopping_delete':
             items.remove(item)
         else: raise ValueError('Unbekannte Aktion.')

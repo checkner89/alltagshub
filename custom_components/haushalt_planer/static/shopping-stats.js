@@ -1,8 +1,8 @@
 // What was bought where, how often and for how much. Reads the confirmed purchases and receipts of the household.
-import {formatMoney} from './money.js?v=0.91.0';
-import {displayDate} from './design-system.js?v=0.91.0';
-import {unitName} from './household-tools.js?v=0.91.0';
-import {fuelChart,fuelTable} from './fuel-chart.js?v=0.91.0';
+import {formatMoney} from './money.js?v=0.92.0';
+import {displayDate} from './design-system.js?v=0.92.0';
+import {unitName} from './household-tools.js?v=0.92.0';
+import {fuelChart,fuelTable} from './fuel-chart.js?v=0.92.0';
 
 const states=new WeakMap();
 const PAGE=10;
@@ -31,21 +31,21 @@ export function renderShoppingStats(p,t){
  const who=p.hass?.user?.id+'|'+p.accessEpoch;let s=states.get(p);if(!s||s.who!==who)states.set(p,s={who,open:false,months:3,sort:'cents',all:false,data:null,key:'',error:false,opened:new Set()});
  const locale=t('de-DE','en-GB'),money=c=>formatMoney((c||0)/100,locale),times=(n,one,many)=>n+' '+(n===1?one:many);
  const box=el(p,'details',null,'shopping-budget shopping-stats'),body=el(p,'div',null,'shopping-stats-body');box.open=s.open;
- box.append(el(p,'summary',t('Einkaufsstatistik','Shopping statistics')),body);main.append(box);
+ box.append(el(p,'summary',t('Einkaufsstatistik','Shopping Statistics')),body);main.append(box);
  const choice=(label,entries,current,run)=>{const row=el(p,'div',null,'segmented');row.setAttribute('role','group');row.setAttribute('aria-label',label);for(const [value,text] of entries){const b=button(p,text,()=>run(value));b.setAttribute('aria-pressed',String(value===current));row.append(b)}return row};
  const line=(title,note,value)=>{const row=el(p,'div',null,'shopping-stats-row'),text=el(p,'div');text.append(el(p,'strong',title),el(p,'small',note));row.append(text,el(p,'b',value));return row};
  const draw=()=>{
   body.replaceChildren(choice(t('Zeitraum','Period'),[[1,t('Dieser Monat','This month')],[3,t('3 Monate','3 months')],[12,t('12 Monate','12 months')]],s.months,v=>{s.months=v;s.all=false;void load()}));
   const d=s.data;
-  if(s.error){const note=el(p,'p',t('Die Statistik konnte nicht geladen werden.','The statistics could not be loaded.'),'caption');note.setAttribute('role','status');body.append(note,button(p,t('Erneut versuchen','Try again'),()=>void load()));return}
+  if(s.error){const note=el(p,'p',t('Die Statistik konnte nicht geladen werden.','The statistics could not be loaded.'),'caption');note.setAttribute('role','status');body.append(note,button(p,t('Erneut versuchen','Try Again'),()=>void load()));return}
   if(!d){const note=el(p,'p',t('Wird geladen …','Loading …'),'caption');note.setAttribute('role','status');body.append(note);return}
-  if(!d.purchases.length){body.append(el(p,'p',t('Noch keine Einkäufe in diesem Zeitraum. Übernimm einen Bon unter Bon, Scanner und Preise oder trage einen Betrag beim Einkaufsbudget ein.','No purchases in this period yet. Import a receipt under Receipts, scanner and prices or log an amount in the shopping budget.'),'caption'));return}
+  if(!d.purchases.length){body.append(el(p,'p',t('Noch keine Einkäufe in diesem Zeitraum. Übernimm einen Bon unter Bon, Scanner und Preise oder trage einen Betrag beim Einkaufsbudget ein.','No purchases in this period yet. Import a receipt under Receipts, Scanner and Prices or log an amount in the shopping budget.'),'caption'));return}
   const facts=el(p,'dl',null,'shopping-stats-facts');for(const [k,v] of [[t('Ausgaben','Spending'),money(d.spent_cents)],[t('Einkäufe','Purchases'),String(d.count)],[t('Ø je Einkauf','Avg. per purchase'),money(d.average_cents)]]){const f=el(p,'div');f.append(el(p,'dt',k),el(p,'dd',v));facts.append(f)}body.append(facts);
   if(d.refund_cents)body.append(el(p,'small',t('Rückerstattungen abgezogen: ','Refunds deducted: ')+money(d.refund_cents)));
-  if(d.months>1){const options={rows:d.monthly.map(x=>({at:x.month,value:x.cents/100})),label:t('Ausgaben pro Monat','Spending per month'),height:170};body.append(el(p,'h3',options.label),fuelChart(p,t,null,'cost',options),fuelTable(p,t,null,'cost',options))}
+  if(d.months>1){const options={rows:d.monthly.map(x=>({at:x.month,value:x.cents/100})),label:t('Ausgaben pro Monat','Spending per Month'),height:170};body.append(el(p,'h3',options.label),fuelChart(p,t,null,'cost',options),fuelTable(p,t,null,'cost',options))}
   body.append(el(p,'h3',t('Märkte','Stores')));for(const x of d.stores)body.append(line(x.name||t('Ohne Markt','No store'),times(x.count,t('Einkauf','purchase'),t('Einkäufe','purchases'))+' · Ø '+money(x.average_cents),money(x.cents)));
   const per=x=>' / '+({g:'kg',ml:'l',piece:t('Stück','piece'),pack:t('Packung','pack')}[x.price_unit]||''),signed=n=>(n>0?'+':'')+new Intl.NumberFormat(locale).format(n)+' %',changes=priceChanges(d.items);
-  if(changes.length){body.append(el(p,'h3',t('Größte Preisänderungen in 12 Monaten','Biggest price changes in 12 months')));for(const x of changes)body.append(line(x.item.name,[x.store,money(x.from)+' → '+money(x.to)+per(x.item)].filter(Boolean).join(' · '),signed(x.percent)))}
+  if(changes.length){body.append(el(p,'h3',t('Größte Preisänderungen in 12 Monaten','Biggest Price Changes in 12 Months')));for(const x of changes)body.append(line(x.item.name,[x.store,money(x.from)+' → '+money(x.to)+per(x.item)].filter(Boolean).join(' · '),signed(x.percent)))}
   // An article that was bought on different days opens its price over time.
   const article=x=>{
    const row=line(x.name,[x.count+'×',unitPrice(x,money,t),x.stores.join(', ')].filter(Boolean).join(' · '),money(x.cents)),shop=(x.prices||[]).find(y=>y.points.length>1);
@@ -53,7 +53,7 @@ export function renderShoppingStats(p,t){
    const key='price|'+x.name,box=el(p,'details',null,'shopping-stats-purchase shopping-stats-price'),head=el(p,'summary');head.append(row);box.append(head);box.open=s.opened.has(key);
    const fill=()=>{
     if(box.dataset.filled)return;box.dataset.filled='1';
-    if(shop){const label=[t('Preisverlauf','Price over time'),shop.store].filter(Boolean).join(' · '),options={rows:shop.points.map(y=>({at:y.date,value:y.cents/100})),label,height:170,format:{value:v=>money(v*100)+per(x),tick:v=>money(v*100),date:(at,short)=>short?new Intl.DateTimeFormat(p.hass?.locale?.language||locale,{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(at+'T12:00:00Z')):displayDate(at)}};
+    if(shop){const label=[t('Preisverlauf','Price Over Time'),shop.store].filter(Boolean).join(' · '),options={rows:shop.points.map(y=>({at:y.date,value:y.cents/100})),label,height:170,format:{value:v=>money(v*100)+per(x),tick:v=>money(v*100),date:(at,short)=>short?new Intl.DateTimeFormat(p.hass?.locale?.language||locale,{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(at+'T12:00:00Z')):displayDate(at)}};
      const part=el(p,'div',null,'shopping-stats-course');part.append(el(p,'strong',label),fuelChart(p,t,null,'price',options),fuelTable(p,t,null,'price',options));box.append(part)}
     for(const y of x.prices){const last=y.points.at(-1);box.append(line(y.store||t('Ohne Markt','No store'),t('Zuletzt gezahlt: ','Last paid: ')+displayDate(last.date),money(last.cents)+per(x)))}
    };
@@ -66,7 +66,7 @@ export function renderShoppingStats(p,t){
    if(d.receipts<d.count)body.append(el(p,'small',t('Aus Einkäufen mit Bon: ','From purchases with a receipt: ')+d.receipts+' / '+d.count));
    const items=sortedItems(d.items,s.sort).slice(0,50);
    for(const x of s.all?items:items.slice(0,PAGE))body.append(article(x));
-   if(items.length>PAGE&&!s.all)body.append(button(p,t('Mehr anzeigen','Show more'),()=>{s.all=true;draw()}));
+   if(items.length>PAGE&&!s.all)body.append(button(p,t('Mehr anzeigen','Show More'),()=>{s.all=true;draw()}));
   }
   body.append(el(p,'h3',t('Einkäufe','Purchases')));
   for(const x of d.purchases){

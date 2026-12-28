@@ -5,11 +5,11 @@ const light={paper:'#ffffff',card:'#ffffff'};
 export const KIDS_THEMES={
  classic:{de:'Bunt',en:'Colourful',for:'young',...light,a:'#c04a08',b:'#c92a6b',c:'#ffd23f',ink:'#2b2340',muted:'#5f5776',bg:['#e8f6ff','#fff6e9'],buddy:'star',item:'balloon'},
  space:{de:'Weltall',en:'Space',for:'young',a:'#3730a3',b:'#6d28d9',c:'#ffd166',ink:'#f4f2ff',muted:'#c6c2ea',card:'#232046',paper:'#2f2b5c',strong:'#ffd166',bg:['#12102b','#1d1a40'],buddy:'alien',item:'planet',dark:true},
- ocean:{de:'Unterwasser',en:'Under the sea',for:'young',...light,a:'#0369a1',b:'#0f766e',c:'#ffb86b',ink:'#0b2f45',muted:'#47606e',bg:['#dff4fb','#e9fbf5'],buddy:'octopus',item:'fish'},
- jungle:{de:'Dinos & Dschungel',en:'Dinos & jungle',for:'young',...light,a:'#3f6b1f',b:'#166534',c:'#ffc145',ink:'#24331a',muted:'#55624a',bg:['#eef6dd','#fdf4dc'],buddy:'dino',item:'egg'},
- forest:{de:'Zauberwald',en:'Magic forest',for:'young',...light,a:'#6b3fa0',b:'#1f6f5c',c:'#ffcf70',ink:'#2d2440',muted:'#5e5570',bg:['#efeaf8','#e8f4ee'],buddy:'fox',item:'mushroom'},
- rainbow:{de:'Wolken & Regenbogen',en:'Clouds & rainbow',for:'young',...light,a:'#b83280',b:'#5a52d5',c:'#ffe08a',ink:'#3a2450',muted:'#665474',bg:['#fdeef7','#e9f1ff'],buddy:'unicorn',item:'heart'},
- sport:{de:'Sportplatz',en:'Sports field',for:'young',...light,a:'#166534',b:'#1d4ed8',c:'#fde047',ink:'#14281c',muted:'#4c5f53',bg:['#e6f5e9','#e8effc'],buddy:'bear',item:'ball'},
+ ocean:{de:'Unterwasser',en:'Under the Sea',for:'young',...light,a:'#0369a1',b:'#0f766e',c:'#ffb86b',ink:'#0b2f45',muted:'#47606e',bg:['#dff4fb','#e9fbf5'],buddy:'octopus',item:'fish'},
+ jungle:{de:'Dinos & Dschungel',en:'Dinos & Jungle',for:'young',...light,a:'#3f6b1f',b:'#166534',c:'#ffc145',ink:'#24331a',muted:'#55624a',bg:['#eef6dd','#fdf4dc'],buddy:'dino',item:'egg'},
+ forest:{de:'Zauberwald',en:'Magic Forest',for:'young',...light,a:'#6b3fa0',b:'#1f6f5c',c:'#ffcf70',ink:'#2d2440',muted:'#5e5570',bg:['#efeaf8','#e8f4ee'],buddy:'fox',item:'mushroom'},
+ rainbow:{de:'Wolken & Regenbogen',en:'Clouds & Rainbow',for:'young',...light,a:'#b83280',b:'#5a52d5',c:'#ffe08a',ink:'#3a2450',muted:'#665474',bg:['#fdeef7','#e9f1ff'],buddy:'unicorn',item:'heart'},
+ sport:{de:'Sportplatz',en:'Sports Field',for:'young',...light,a:'#166534',b:'#1d4ed8',c:'#fde047',ink:'#14281c',muted:'#4c5f53',bg:['#e6f5e9','#e8effc'],buddy:'bear',item:'ball'},
  calm:{de:'Klassisch',en:'Classic',for:'teen',...light,a:'#5546e0',b:'#9326cc',c:'#ffd166',ink:'#1f1d2b',muted:'#5d5a6b',bg:['#f3f2fb','#f7f7fa']},
  retro:{de:'Retro',en:'Retro',for:'teen',paper:'#fffaf0',card:'#fffaf0',a:'#a83a1d',b:'#8a4b08',c:'#f4c95d',ink:'#33261a',muted:'#6a5744',bg:['#faf0dc','#f6e3c8']},
  night:{de:'Nacht',en:'Night',for:'teen',a:'#4338ca',b:'#0e7490',c:'#7dd3fc',ink:'#eef2ff',muted:'#b4bdd3',card:'#1d2333',paper:'#293147',strong:'#7dd3fc',bg:['#0f1420','#161c2c'],dark:true},
@@ -86,7 +86,7 @@ export function applyKidsTheme(p,t,main,model){
  toggle.addEventListener('click',e=>{e.stopPropagation();open.set(p,!open.get(p));p.render();p.shadowRoot.querySelector('[data-kid-design]')?.focus({preventScroll:true})});
  row.append(toggle);hero.append(row);
  if(!open.get(p))return;
- const box=el(p,'section',null,'kid-designs');box.setAttribute('role','group');box.setAttribute('aria-label',t('Design wählen','Choose a design'));
+ const box=el(p,'section',null,'kid-designs');box.setAttribute('role','group');box.setAttribute('aria-label',t('Design wählen','Choose a Design'));
  for(const key of kidsThemes(mode)){
   const item=KIDS_THEMES[key],b=el(p,'button',null,'kid-design');b.type='button';b.dataset.kidDesignId=key;b.setAttribute('aria-pressed',String(key===id));
   const pic=el(p,'span',null,'kid-design-picture');pic.setAttribute('aria-hidden','true');pic.style.background='linear-gradient(135deg,'+item.a+','+item.b+')';

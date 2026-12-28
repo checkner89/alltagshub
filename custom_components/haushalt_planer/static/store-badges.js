@@ -1,5 +1,6 @@
 // Original text badges for supermarkets. They use a store's name and a matching colour,
 // not the trademarked logo artwork, so nothing external is loaded or redistributed.
+// A household can put a picture of its own in the badge, see store-pictures.js.
 const PALETTE={
  'aldi nord':['ALDI','#00205b','#ffffff','Nord'],'aldi süd':['ALDI','#00205b','#ffffff','Süd'],'alnatura':['Alnatura','#f7ecd9','#7a3e0c'],
  'bio company':['Bio Co.','#3f6b1a','#ffffff'],'budni':['budni','#0a4da2','#ffffff'],'denns biomarkt':['denns','#2f6f1d','#ffffff'],
@@ -12,6 +13,7 @@ const PALETTE={
 };
 const OWN=['#35605a','#5b4a8a','#7a4a2b','#2f5d86','#7a3558','#4c6126'];
 const key=name=>String(name||'').trim().toLowerCase();
+export const storeKey=key;
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const STORE_BADGES=PALETTE;
 export const OWN_STORE_COLOURS=OWN;
@@ -25,10 +27,22 @@ export function storeBadge(name){
  return {label:initials.toUpperCase(),background:OWN[hash%OWN.length],color:'#ffffff',detail:''};
 }
 // Decorative: the full store name always stands next to the badge as text.
-export function storeBadgeHTML(name){
- const badge=storeBadge(name);
+const shelves=new WeakMap();
+// The pictures belong to one account in one household. Another one starts with an empty shelf.
+export function pictureShelf(p){
+ const scope=p?.platformClient?.requestScope?.()??'';let shelf=shelves.get(p);
+ if(!shelf||shelf.scope!==scope){shelf={scope,items:new Map(),waiting:'',retry:0};shelves.set(p,shelf)}
+ return shelf;
+}
+export function storePicture(p,name){
+ const id=key(name),tag=p?.data?.store_pictures?.[id];if(!tag)return '';
+ const item=pictureShelf(p).items.get(id);return item?.tag===tag?item.image:'';
+}
+export function storeBadgeHTML(name,p=null){
+ const badge=storeBadge(name),image=p?storePicture(p,name):'';
+ if(image)return '<span class="store-badge store-badge-picture" aria-hidden="true" translate="no" data-store="'+escape(name)+'"><img alt="" src="data:image/png;base64,'+image+'"></span>';
  if(!badge)return '<span class="store-badge store-badge-none" aria-hidden="true" translate="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg></span>';
- return '<span class="store-badge" aria-hidden="true" translate="no" data-long="'+(badge.label.length>5)+'" style="background:'+badge.background+';color:'+badge.color+'"><b>'+escape(badge.label)+'</b>'+(badge.detail?'<i>'+escape(badge.detail)+'</i>':'')+'</span>';
+ return '<span class="store-badge" aria-hidden="true" translate="no" data-store="'+escape(name)+'" data-long="'+(badge.label.length>5)+'" style="background:'+badge.background+';color:'+badge.color+'"><b>'+escape(badge.label)+'</b>'+(badge.detail?'<i>'+escape(badge.detail)+'</i>':'')+'</span>';
 }
 // Bottom sheet that replaces the tiny select: one tap on a store moves the item.
 export function chooseStore(p,{title,current,used,all,none,labels}){
@@ -48,13 +62,13 @@ export function chooseStore(p,{title,current,used,all,none,labels}){
    const grid=doc.createElement('div');grid.className='store-sheet-grid';
    for(const name of names){
     const b=doc.createElement('button');b.type='button';b.className='store-choice';b.dataset.marketChoice=name;
-    b.innerHTML=storeBadgeHTML(name)+'<span>'+escape(name||none)+'</span>';
+    b.innerHTML=storeBadgeHTML(name,p)+'<span>'+escape(name||none)+'</span>';
     const same=key(name)===key(current);b.setAttribute('aria-pressed',String(same));
     b.onclick=ev=>{ev.stopPropagation();answer=name;dialog.close()};grid.append(b);
    }
    dialog.append(h,grid);
   };
-  group(labels.used,[...used,'']);group(labels.more,all.filter(n=>!used.some(u=>key(u)===key(n))));
+  if(none)group(labels.used,[...used,'']);group(labels.more,all.filter(n=>!used.some(u=>key(u)===key(n))));
   close.onclick=ev=>{ev.stopPropagation();dialog.close()};
   dialog.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target===dialog)dialog.close()});
   dialog.addEventListener('close',()=>{dialog.remove();resolve(answer)});

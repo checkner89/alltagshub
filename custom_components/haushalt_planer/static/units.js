@@ -49,7 +49,7 @@ export const interval=km=>distanceUnit()==='km'?km:Math.round(km/1500)*1000;
 
 export function unitsField(own,config,tr){
  const names={metric:tr('Kilometer, Liter und l/100 km','Kilometres, litres and l/100 km'),us:tr('Meilen, US-Gallonen und mpg','Miles, US gallons and mpg'),uk:tr('Meilen, Liter und britische mpg','Miles, litres and UK mpg')};
- return '<div class="setting-choice"><label>'+tr('Einheiten für Fahrzeuge','Vehicle units')+'<select data-pref="units"><option value="">Home Assistant ('+(unitsFor('',config)==='metric'?'km':'mi')+')</option>'
+ return '<div class="setting-choice"><label>'+tr('Einheiten für Fahrzeuge','Vehicle Units')+'<select data-pref="units"><option value="">Home Assistant ('+(unitsFor('',config)==='metric'?'km':'mi')+')</option>'
   +UNIT_CHOICES.map(x=>'<option value="'+x+'"'+(x===own?' selected':'')+'>'+names[x]+'</option>').join('')+'</select></label><small>'
   +tr('Du kannst jederzeit wechseln, vorhandene Einträge werden passend angezeigt.','You can switch at any time, existing entries are shown to match.')+'</small></div>';
 }

@@ -75,6 +75,12 @@
       },
       "pet_last_walk": {
         "name": "{pet} dernière sortie"
+      },
+      "tage_bis_reise": {
+        "name": "Alltagshub Jours avant le prochain voyage"
+      },
+      "packliste_offen": {
+        "name": "Alltagshub Reste à emporter"
       }
     },
     "binary_sensor": {
@@ -118,6 +124,9 @@
       },
       "aufgaben": {
         "name": "Alltagshub Tâches ménagères"
+      },
+      "packliste": {
+        "name": "Alltagshub Liste de bagages"
       }
     },
     "calendar": {
@@ -129,6 +138,12 @@
       },
       "stundenplan": {
         "name": "{plan} : emploi du temps"
+      },
+      "belegung": {
+        "name": "{plan} : réservations"
+      },
+      "reisen": {
+        "name": "Alltagshub Voyages"
       }
     },
     "button": {
@@ -306,6 +321,62 @@
         "note": {
           "name": "Note",
           "description": "Courte note facultative."
+        }
+      }
+    },
+    "add_packing_item": {
+      "name": "Ajouter à la liste de bagages",
+      "description": "Ajoute un élément à la liste de bagages du prochain voyage.",
+      "fields": {
+        "name": {
+          "name": "Élément",
+          "description": "Par exemple crème solaire."
+        },
+        "person": {
+          "name": "Personne",
+          "description": "Facultatif. Dans quels bagages, par nom."
+        },
+        "trip": {
+          "name": "Voyage",
+          "description": "Facultatif. Titre ou lieu du voyage. Vide signifie le prochain."
+        }
+      }
+    },
+    "log_reading": {
+      "name": "Noter une mesure de santé",
+      "description": "Note la glycémie, la tension ou le pouls dans un journal de santé d’Alltagshub.",
+      "fields": {
+        "person": {
+          "name": "Personne",
+          "description": "Journal de qui, par nom."
+        },
+        "glucose": {
+          "name": "Glycémie",
+          "description": "Dans l’unité ci-dessous."
+        },
+        "unit": {
+          "name": "Unité",
+          "description": "mg/dL ou mmol/L. Vide signifie l’unité du journal."
+        },
+        "systolic": {
+          "name": "Valeur haute",
+          "description": "Tension systolique."
+        },
+        "diastolic": {
+          "name": "Valeur basse",
+          "description": "Tension diastolique."
+        },
+        "pulse": {
+          "name": "Pouls",
+          "description": "Battements par minute."
+        },
+        "time": {
+          "name": "Moment",
+          "description": "Vide signifie maintenant."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Facultatif."
         }
       }
     }
