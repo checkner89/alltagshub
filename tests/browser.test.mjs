@@ -3640,14 +3640,14 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
    };
    let sheet=await give(own,t('Hof','Farm'),'#ffffff','#4c7a34');
    const box=await sheet.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width+1);
-   if(device==='mobile')await capture(page,'store-picture-dialog-mobile',lang);
+   if(device==='mobile'){const size=page.viewportSize(),y=await page.evaluate(()=>scrollY);await page.setViewportSize({width:430,height:1000});await page.evaluate(()=>scrollTo(0,0));await capture(page,'store-picture-dialog-mobile',lang);await page.setViewportSize(size);await page.evaluate(top=>scrollTo(0,top),y)}
    await sheet.getByRole('button',{name:t('Schließen','Close')}).click();await sheet.waitFor({state:'detached'});
    sheet=await give(bakery,t('Brot','Loaf'),'#f6e2b8','#7a4a1c');await page.keyboard.press('Escape');await sheet.waitFor({state:'detached'});
    assert.equal(await head(own).locator('.store-badge-picture img').count(),1);assert.equal(await head('REWE').locator('.store-badge-picture').count(),0);
    assert.equal(await head(own).locator('.store-badge').getAttribute('aria-hidden'),'true','the name next to it stays the text');
    const sent=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='store_picture').map(v=>v.payload.image));assert.equal(sent.length,2);assert.ok(sent.every(x=>x.startsWith('/9j/')&&x.length<200000),'only a small copy leaves the device');
    const reads=await page.evaluate(()=>{const n=window.pictureReads.length;window.panel.render();window.panel.render();return new Promise(r=>setTimeout(()=>r([n,window.pictureReads.length]),80))});assert.equal(reads[0],reads[1],'every picture is read only once');
-   await page.evaluate(()=>window.panel.shadowRoot.querySelector('main').scrollTo?.(0,0));if(device==='mobile')await capture(page,'store-pictures-mobile',lang);
+   await page.evaluate(()=>window.panel.shadowRoot.querySelector('main').scrollTo?.(0,0));if(device==='mobile'){const size=page.viewportSize(),y=await page.evaluate(()=>scrollY);await page.setViewportSize({width:430,height:1000});await page.evaluate(()=>scrollTo(0,0));await capture(page,'store-pictures-mobile',lang);await page.setViewportSize(size);await page.evaluate(top=>scrollTo(0,top),y)}
    assert.ok(await page.evaluate(()=>{const m=window.panel.shadowRoot.querySelector('main');return m.scrollWidth<=m.clientWidth+1}));
    const dots=await page.evaluate(()=>['.market-more>summary','.shopping-row .focused-row-actions>summary'].map(x=>Math.round(window.panel.shadowRoot.querySelector('main '+x).getBoundingClientRect().right)));assert.ok(Math.abs(dots[0]-dots[1])<=1,'the dots of a store stand above those of its items: '+dots);
    // A new start of the app fetches the pictures by itself and swaps them in without drawing the page again.
