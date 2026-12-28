@@ -4,26 +4,26 @@
 // optional child lock (PIN, checked on the server) for leaving the wall view.
 // The same module adds the "Import" settings group (HA to-do lists, pasted lines, Mealie).
 
-import {wallDictation} from './dictation.js?v=0.92.1-beta.3';
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.1-beta.3';
-import {canMove,movingBlock} from './moving-ui.js?v=0.92.1-beta.3';
-import {tomorrowCard} from './tomorrow-ui.js?v=0.92.1-beta.3';
-import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.92.1-beta.3';
-import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_HOUSEHOLD_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.92.1-beta.3';
-import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.92.1-beta.3';
-import {decorateBackground,effectiveBackground,backgroundPicker,isDark} from './wall-background.js?v=0.92.1-beta.3';
-import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.92.1-beta.3';
-import {openWallEditor} from './wall-editor.js?v=0.92.1-beta.3';
-import {bindPointsReset} from './points-reset.js?v=0.92.1-beta.3';
-import {flatWall} from './flat-cards.js?v=0.92.1-beta.3';
-import {tripWall} from './trips-card.js?v=0.92.1-beta.3';
-import {leashLines,petWall} from './pets-card.js?v=0.92.1-beta.3';
-import {cardFits,drift,homePeople,moving,presenceKey,saverPlace,sensing} from './wall-presence.js?v=0.92.1-beta.3';
-import {seasonScene,wallSeason} from './wall-season.js?v=0.92.1-beta.3';
-import {composeHousehold,headWeather,householdFits,markLeash} from './wall-household.js?v=0.92.1-beta.3';
-import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.92.1-beta.3';
-import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.92.1-beta.3';
-import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.92.1-beta.3';
+import {wallDictation} from './dictation.js?v=0.92.1-beta.4';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.1-beta.4';
+import {canMove,movingBlock} from './moving-ui.js?v=0.92.1-beta.4';
+import {tomorrowCard} from './tomorrow-ui.js?v=0.92.1-beta.4';
+import {calendarOnly,calendarOwners,calendarView,calendarWindow,wallCalendar,eventClock} from './wall-calendar.js?v=0.92.1-beta.4';
+import {ROOM_CSS,WALL_ACCESS_CSS,WALL_CARDS_CSS,WALL_HOUSEHOLD_CSS,WALL_SETUP_CSS} from './design-rules.js?v=0.92.1-beta.4';
+import {el,button,sideCard,dataWidget,WALL_WIDGETS,WALL_WIDGET_LABELS,WALL_SWITCHES,wallSwitch,widgetAvailable,widgetVisible,widgetOrder,widgetZone} from './wall-widgets.js?v=0.92.1-beta.4';
+import {decorateBackground,effectiveBackground,backgroundPicker,isDark} from './wall-background.js?v=0.92.1-beta.4';
+import {TONES,paintAvatar,uploadedAvatar} from './person-photo.js?v=0.92.1-beta.4';
+import {openWallEditor} from './wall-editor.js?v=0.92.1-beta.4';
+import {bindPointsReset} from './points-reset.js?v=0.92.1-beta.4';
+import {flatWall} from './flat-cards.js?v=0.92.1-beta.4';
+import {tripWall} from './trips-card.js?v=0.92.1-beta.4';
+import {leashLines,petWall} from './pets-card.js?v=0.92.1-beta.4';
+import {cardFits,drift,homePeople,moving,presenceKey,saverPlace,sensing} from './wall-presence.js?v=0.92.1-beta.4';
+import {seasonScene,wallSeason} from './wall-season.js?v=0.92.1-beta.4';
+import {composeHousehold,headWeather,householdFits,markLeash} from './wall-household.js?v=0.92.1-beta.4';
+import {newCard,fitWall,refreshDevices,wallOptions,dayPart,partCards,within,wasteCalendar} from './wall-cards.js?v=0.92.1-beta.4';
+import {bindWallSetup,forgetWallSetup,ACCESS_DEFAULTS} from './wall-setup.js?v=0.92.1-beta.4';
+import {bindRooms,loadRooms,roomBody,roomRecord,roomTick,stopRoom} from './room-ui.js?v=0.92.1-beta.4';
 
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';

@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.1--beta.3-115e55" alt="Version 0.92.1-beta.3">
+<img src="https://img.shields.io/badge/Version-0.92.1--beta.4-115e55" alt="Version 0.92.1-beta.4">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -92,7 +92,7 @@ Deine Home-Assistant-Kalender, Haushaltsaufgaben und der Essensplan an einem Ort
 
 ### Reisen und Packlisten
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-de.jpg" width="100%" alt="Drei Handys mit Packliste, Reiseverlauf und Kosten einer Reise"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-de.jpg" width="100%" alt="Drei Handys mit gemeinsamer Packliste, den nächsten Schritten und der Unterkunft auf der Karte"></p>
 
 Sag, wohin es geht, wer mitkommt und was ihr vorhabt, und alle bekommen eine Packliste, die zu Nächten und Wetter passt. Darunter steht der Weg in der richtigen Reihenfolge: wann ihr losfahrt, Zwischenstopps, die Unterkunft auf der Karte und die Route für eure Karten-App. Lade Rechnungen als PDF oder Foto hoch: Alltagshub liest Betrag und Termin und erinnert euch, ob ihr überweisen müsst oder abgebucht wird. Eine Kasse zum Teilen mit Freunden gehört dazu, und vor der Abfahrt siehst du, welche Fenster noch offen sind. Solange ihr weg seid, werden für euch keine Aufgaben geplant.
 

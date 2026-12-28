@@ -447,18 +447,21 @@ A page has one filled button. Adding becomes the filled one only once something 
 
 ## Trips
 
-- The head answers in this order: how many days to go, where and when, who, how much is done. The day count is one quiet tile, never a banner. Progress stands in three tiles, before, packing and leaving, each with "n of m" and its own bar.
+- The head answers in this order: how many days to go, where and when, who, how much is done. The day count is one quiet tile, never a banner. Progress counts preparation, packing and leaving apart, never as one number. The name of the trip is the switch to all other trips, there is no strip of trips on the page.
+- What comes next stands first: at most three rows, each with one sentence and one button, only the first button filled. While they are away, the place comes before everything else. A row only appears when the data is there and the person may see it. The page never switches its part by itself.
+- A form asks for what is needed first. Everything else waits in folds that say what is inside or what is already filled in. What saving changes elsewhere stands in a quiet box right above the button.
+- A secret such as an access code is covered by dots of a fixed number. It is fetched after a tap, covered again after 15 seconds, when the window loses focus and when the page is left. It is never part of the data of the page.
 - Everything that happens in order stands in one timeline: hour and day on the left, a dot, then the place or the way. A ring is home, a full dot a place, a dotted line a drive. Hours, address, route and the button for them stand with the place or drive they belong to, never in a card of their own.
-- Every drive has the same route buttons in one row. Only on the next drive the first one is filled. With several places only the one that matters now is open.
+- Only the next drive has a route button, one, for the map app used last. The others wait under "Another Map App". The way to every other place is in its menu. With several places only the one that matters now is open.
 - From 1180 px the timeline, payments and kitty stand on the left, the list on the right. Below that one part shows at a time, chosen with a segmented control. Nothing scrolls by itself.
 - Where there is room the map stands beside the address of its place, otherwise below.
 - A map has one pin, zoom buttons and the credit for OpenStreetMap. Pictures come through Home Assistant only. Without pictures a sentence takes their place and nothing else changes.
-- Route buttons stand side by side, the app that fits the device comes first. Everything rarer waits behind the three dots.
+- Shared things show who takes care with a small face. Taking care and packing are two separate controls.
 - Nothing is looked up while somebody types. A search starts with a tap and says beside the button what is sent and to whom.
 - Check-in and check-out are two equal tiles: name, hour, day. A tap edits them. Contact facts stand below as name and value, a phone number and an email address are links.
 - When to leave is an hour in the timeline, followed by driving time and distance, then breaks and extra time in small print. One line below the timeline says how sure it is and when it was worked out. Extra time that is more than usual gets its reason.
 - What the trip changes at home stands in one section: who counts as away, planned meals, food that goes off. Each line has at most one button, and lines without a finding are not shown.
-- Money: the open amount first, then the bar, then the rows by date, paid ones last. Late ones are named in words, not only in colour. Who owes whom is one row with faces, arrow, amount and one button.
+- Money: three sums side by side, still open, paid and total, then the rows by date, paid ones last with a green tick, the day and the name. The main action is filled, marking as paid is outlined, the invoice is a quiet button with the receipt symbol. A deposit that was paid is not an expense, only a part that was kept is. Late ones are named in words, not only in colour. Who owes whom is one row with faces, arrow, amount and one button.
 - New things for the list are asked for in a window: what, for whom, when, how many. "Add and Continue" keeps it open for the next one, focus returns to the name.
 
 ### The household on one page (from 0.92.1)

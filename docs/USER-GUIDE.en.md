@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.1-beta.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.1-beta.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -1144,15 +1144,23 @@ If you like, it also shows fertile days. These are rough estimates. They are not
 
 For holidays, a weekend or a school trip: who comes along, what goes into the case and what has to be done before. Turn on **Trips & Packing Lists** under **Settings → Modules** and open the page in the menu under **Work, School & Travel**.
 
-**Plan a Trip:** Tap **+ Trip**. Enter when you leave and come home, who comes along, what you are up to, how you travel and what weather you expect. Alltagshub turns that into a suggestion for every person: clothes to match the number of nights, swimwear by the sea, a travel cot for the baby, food for the dog. Without **Suggest things that fit** you start with an empty list.
+**Plan a Trip:** Tap **+ Trip**. A name or place, the days and who comes along are enough. Everything else can wait: accommodation, kind of trip and weather, packing list and reminder only open if you want to fill them in now. **What Happens at Home** shows before you save what changes: whoever is away gets no tasks, is not counted for meals, and days working from home are left out.
+
+Alltagshub turns your entries into a suggestion for every person: clothes to match the number of nights, swimwear by the sea, a travel cot for the baby, food for the dog, insect repellent only in the warm season. If you change the kind of trip or the weather later, **Adjust the List** brings the list up to date. Without **Suggest things that fit** you start with an empty list.
 
 ![Trip with a packing list for every person](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trips.png)
 
 **No need to start from zero:** At the top of the form you take over a trip of several days **from a calendar**, open entries **from a to-do list** in Home Assistant, an earlier trip or a template of your own.
 
+**Several trips:** Tap the name of the trip at the top. **Your Trips** lets you switch to another one, planned or already over. Time off that still has no packing list stands there, too.
+
+**Next Up:** At the very top are at most three things that matter now: a payment before the trip, then preparation and packing, on the way the next stop with route and key, and afterwards the deposit, the trip kitty and the packing list for next time. You only see what you are allowed to see.
+
+![What comes next](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-next.png)
+
 ![Plan a trip](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-form.png)
 
-**How the trip page is laid out:** At the top you see how far you are with **Before**, **Pack** and **Leaving**. Below on the left stands **Your Journey** like a timetable: leaving home, every stop with its hour, the way in between, back home. On the right is the packing list, payments and the trip kitty follow below the journey. On a phone you switch between **Packing List**, **Journey** and **Costs**.
+**How the trip page is laid out:** At the top you see how far you are with **Preparation**, **Packing** and **Leaving**. Below on the left stands **Your Journey** like a timetable: leaving home, every stop with its hour, the way in between, back home. On the right is the packing list, payments and the trip kitty follow below the journey. On a phone you switch between **Packing List**, **Journey** and **Costs**.
 
 ![The journey of a round trip beside the packing list](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-course.png)
 
@@ -1172,11 +1180,21 @@ For holidays, a weekend or a school trip: who comes along, what goes into the ca
 
 ![Check-in, contact and departure time of a trip](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-drive.png)
 
-**Start the Route:** **Google Maps**, **Apple Maps** and **Waze** open the route to your accommodation right in the app. Waze is there for trips by car. Without an address the route leads to the town. The route always stands with its leg in the journey, the way home included. On travel days the buttons for the next leg are in the widget on the start page, too. **Leaving at** notes when you set off.
+**Start the Route:** At the next stop one button opens the route in your map app. The others are under **Another Map App**: **Google Maps**, **Apple Maps** and, for trips by car, **Waze**. Alltagshub remembers on this device which one you used last. The route to any other stop and the way home open with its three dots. Without an address the route leads to the town. On travel days the button for the next leg is in the widget on the start page, too. **Leaving at** notes when you set off.
+
+**Key and Access:** For every accommodation you enter where the key is and, if you like, the code of the key box. The code stays covered until you tap **Show Code**. After 15 seconds, or when you leave the page, it is covered again. Only adults who come along and administrators see it. It is never in the calendar, in notifications, on paper, in templates, on the wall display, in the child view or in the backup of Alltagshub. One week after the trip it is deleted.
+
+> Like all data, the code is stored on your Home Assistant. Whoever has access to the server or its full backups could read it there.
+
+![Key and access with the code covered](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-access.png)
 
 > **What leaves your home:** Only when you tap **Find on the Map** or **Show on the Map** does your Home Assistant send this one address to OpenStreetMap. The map pictures are also loaded by your Home Assistant, not by your phone. OpenStreetMap learns which part of the map is shown. Google, Apple or Waze get the destination only when you open the route there. If you switch on **Work Out When to Leave**, your Home Assistant asks Waze for the driving time. Waze only gets your home, your stops and the hour, no names and no booking. Without a search and without this calculation the address stays with you. Children and the wall display see neither the address nor the booking. The calendar `calendar.alltagshub_reisen` holds the address as the location.
 
-**Payments:** Down payment, remaining payment, security deposit or something you pay on site: **+ Payment** takes the amount and the date. At the top you see how much is still open. Three days and the evening before the date, the adults who come along get a notification, and once more if something is overdue. **Paid** ticks the payment off. If the trip kitty or the shared kitty is on, Alltagshub asks who paid and splits the amount.
+**Payments:** Down payment, remaining payment, security deposit or something you pay on site: **+ Payment** takes the amount and the date. At the top you see **Still Open**, **Paid** and **Total**. Three days and the evening before the date, the adults who come along get a notification, and once more if something is overdue. **Mark as Paid** asks who paid and on which day. For a debit the button is called **Confirm Debit**. If the trip kitty or the shared kitty is on, Alltagshub splits the amount if you like. If that was a mistake, **Mark as Open Again** in the menu brings the payment back.
+
+**Deposit back:** When the trip is over, Alltagshub asks about the deposit. Enter how much came back. If some of it is still missing, the rest stays open. If something was kept, tick the box and note what for if you like. Only that part counts as an expense.
+
+![Deposit back with a part that was kept](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-deposit.png)
 
 **How is it paid?** Choose **By Invoice**, **Automatic Debit**, **Card**, **PayPal** or **Cash**. The notifications follow: for a debit Alltagshub tells you the evening before that the money will be taken, and asks afterwards whether it worked. For cash it reminds you to bring some.
 
@@ -1184,7 +1202,7 @@ For holidays, a weekend or a school trip: who comes along, what goes into the ca
 
 ![An invoice is read](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-invoice.png)
 
-**Transfer:** If there is an IBAN, **Bank Transfer** opens all details to copy and a QR code that many banking apps can read. Alltagshub never transfers anything itself. The QR code is only available for amounts in euros.
+**Transfer:** If there is an IBAN, **Bank Transfer** opens all details to copy and a QR code that many banking apps can read. Alltagshub never transfers anything itself. The QR code is only available for amounts in euros. The amount stays open until you confirm the payment. Opening the QR code does not count as paid.
 
 ![Details and QR code for the transfer](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-transfer.png)
 
@@ -1200,7 +1218,11 @@ Your device reads photos, your Home Assistant reads PDF files. Nothing of it goe
 
 Map pictures need Home Assistant 2026.12 or later. With an older version you see a short note in place of the map, the address and the route work anyway.
 
-**The four steps:** **Before** (check IDs, tell the neighbours), **Pack**, **Leaving** (close windows, take the keys) and **After** (unpack, fill the fridge). While packing you filter by person or see with **Only Open** what is still missing. Things you still have to buy go **to the shopping list** with the three dots.
+**The four steps:** **Preparation** (check IDs, tell the neighbours), **Packing**, **Leaving** (close windows, take the keys) and **After** (unpack, fill the fridge). **Only Open** shows what is still missing. Things you still have to buy go **to the shopping list** with the three dots.
+
+**Only Me, Shared, All:** While packing you first see your own things. **Shared** holds what everybody needs, and under **All** you filter by person. For shared things you tap **I Take Care**, then your name stands beside them. They only count as packed with the tick. The entry stays on the shared list, and anybody else can still tick it off.
+
+![Shared things and who takes care of them](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-shared.png)
 
 **Something missing?** **+ Add an Item** opens a window and asks one thing after the other: what, for whom and how many? Separate several things with a comma. **Add and Continue** keeps the window open for the next one.
 
@@ -1216,9 +1238,9 @@ Map pictures need Home Assistant 2026.12 or later. With an older version you see
 
 **Time off and trips belong together:** Leave **Enter as away for this time** on when you plan a trip, and you are away under **Home Office & Time Off** on these days, too. Tasks go to others, and you are left out of meals and work from home. If you move the trip or somebody stays at home after all, this changes with it. Your own entries stay as they are. Without administrator rights you enter only yourself, the others tap **Enter** on the trip.
 
-**At Home While You Are Away:** The trip page also shows what is still open at home. If a meal is planned although nobody is there, **Take Off** removes it from the meal plan. If something in the pantry goes off before you are back, **Use Up Before** puts it on the list under **Before**. If nobody is at home, it also says which bins are collected in that time. Maybe a neighbour can put them out.
+**At Home While You Are Away:** The trip page also shows what is still open at home. If a meal is planned although nobody is there, **Take Off** removes it from the meal plan. If something in the pantry goes off during the trip or in the three days before it, **Use Up Before** puts it on the list under **Preparation**. What went off long before or only goes off after you are back is not listed here. If nobody is at home, it also says which bins are collected in that time. Maybe a neighbour can put them out.
 
-**Time off becomes a trip:** If somebody is already entered as away, Alltagshub suggests a trip with these days and people under **Time Away Without a Packing List**. **No Need** removes the suggestion.
+**Time off becomes a trip:** If somebody is already entered as away, you find these days and people under **Your Trips → Time Away Without a Packing List** and turn them into a trip with one tap. **No Need** removes the suggestion.
 
 **Next time:** **Save as a Template** remembers the list without ticks and without private entries. You can use earlier trips again, too, with their stopovers, rentals and fellow travellers if you like. **Print the List** puts it on the suitcase.
 

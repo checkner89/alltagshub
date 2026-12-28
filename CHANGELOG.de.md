@@ -2,6 +2,33 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.1-beta.4
+
+Reisen legst du jetzt in einer Minute an, und die Seite zeigt immer zuerst, was als Nächstes dran ist.
+
+### Neu
+
+- **Reisen & Packlisten:** Als Nächstes zeigt ganz oben höchstens drei Dinge, vom ersten Bezahlen über das Packen und den nächsten Halt bis zur Kaution nach der Reise.
+- **Reisen & Packlisten:** Zu jeder Unterkunft passt jetzt, wo der Schlüssel ist und welchen Code die Schlüsselbox hat. Der Code ist verdeckt und zeigt sich erst nach einem Tipp für 15 Sekunden. Ihn sehen nur Erwachsene, die mitfahren, und Admins.
+- **Packliste:** Du wechselst zwischen Nur ich, Gemeinsam und Alle. Bei gemeinsamen Sachen steht mit Ich übernehme dabei, wer sich kümmert. Eingepackt ist etwas erst mit dem Haken.
+- **Zahlungen:** Nach der Reise trägst du ein, wie viel von der Kaution zurückkam. Fehlt noch etwas, bleibt der Rest offen. Nur was wirklich einbehalten wurde, zählt als Ausgabe.
+
+### Verbessert
+
+- **Reise anlegen:** Name oder Ort, Zeitraum und Mitreisende genügen. Unterkunft, Reiseart, Wetter und Packliste ergänzt du, wann du willst. Vor dem Speichern siehst du, was sich zu Hause ändert.
+- **Reisen & Packlisten:** Ein Tipp auf den Namen der Reise öffnet alle Reisen. Urlaub ohne Packliste steht jetzt dort und nicht mehr auf der Seite.
+- **Packliste:** Vorbereitung und Abfahrt werden getrennt vom Packen gezählt.
+- **Reiseverlauf:** Beim nächsten Halt steht ein Knopf für deine Karten-App, die anderen findest du unter Andere Karten-App. Alltagshub merkt sich deine Wahl auf diesem Gerät.
+- **Zahlungen:** Noch offen, Bezahlt und Gesamt stehen oben nebeneinander. Als bezahlt markieren fragt nach Person und Tag, bei einer Abbuchung heißt der Knopf Abbuchung bestätigen. Rechnungen haben überall dasselbe Symbol.
+- **Vorräte und Reisen:** Vorher aufbrauchen nennt nur noch, was während der Reise oder in den drei Tagen davor abläuft.
+- **Packliste:** Mückenschutz schlägt Alltagshub nur noch in der warmen Zeit am Reiseziel vor.
+
+### Technisches
+
+- **Tests:** Neue Prüfungen für den Zugangscode, die Kaution, das Übernehmen gemeinsamer Sachen und jeden Abschnitt einer Reise, auch in allen neun Sprachen.
+- **README:** Das Bild zu den Reisen zeigt die neue Ansicht.
+- **Anleitung:** Neue Bilder für Als Nächstes, Schlüssel und Zugang, gemeinsame Sachen und die Kaution.
+
 ## 0.92.1-beta.3
 
 Die neue Wandansicht stellst du jetzt mit einem Tipp ein, und Seiten mit wenig Inhalt zeigen sofort, was als Nächstes kommt.

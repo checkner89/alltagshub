@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.1--beta.3-115e55" alt="Version 0.92.1-beta.3">
+<img src="https://img.shields.io/badge/Version-0.92.1--beta.4-115e55" alt="Version 0.92.1-beta.4">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -92,7 +92,7 @@ Your Home Assistant calendars, household tasks and the meal plan in one place, a
 
 ### Trips and Packing Lists
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-en.jpg" width="100%" alt="Three phones with the packing list, the journey in order and the costs of a trip"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-en.jpg" width="100%" alt="Three phones with the shared packing list, the next steps and the accommodation on the map"></p>
 
 Say where you are going, who comes along and what you are up to, and everyone gets a packing list that fits the nights and the weather. The journey stands below in order: when to leave, stopovers, the accommodation on a map and the route for your map app. Upload invoices as a PDF or photo: Alltagshub reads the amount and the date and reminds you whether to transfer it or that it will be debited. A kitty to share with friends is part of it, and before you leave you see which windows are still open. While you are away, no tasks are planned for you.
 

@@ -2,6 +2,33 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.1-beta.4
+
+Planning a trip now takes a minute, and the page always shows first what comes next.
+
+### New
+
+- **Trips & Packing Lists:** Next Up shows at most three things at the very top, from the first payment to packing, the next stop and the deposit after the trip.
+- **Trips & Packing Lists:** Every accommodation has room for where the key is and the code of the key box. The code is covered and only shows after a tap, for 15 seconds. Only adults who come along and administrators see it.
+- **Packing List:** You switch between Only Me, Shared and All. For shared things, I Take Care shows who looks after them. Something only counts as packed with the tick.
+- **Payments:** After the trip you enter how much of the deposit came back. If some of it is still missing, the rest stays open. Only what was really kept counts as an expense.
+
+### Improved
+
+- **Plan a Trip:** A name or place, the days and who comes along are enough. You add accommodation, kind of trip, weather and packing list whenever you like. Before you save, you see what changes at home.
+- **Trips & Packing Lists:** Tapping the name of the trip opens all trips. Time off without a packing list now stands there and no longer on the page.
+- **Packing List:** Preparation and leaving are counted apart from packing.
+- **Your Journey:** The next stop has one button for your map app, the others are under Another Map App. Alltagshub remembers your choice on this device.
+- **Payments:** Still Open, Paid and Total stand side by side at the top. Mark as Paid asks who paid and when, for a debit the button is called Confirm Debit. Invoices have the same symbol everywhere.
+- **Pantry and Trips:** Use Up Before only names what goes off during the trip or in the three days before it.
+- **Packing List:** Alltagshub only suggests insect repellent in the warm season of the destination.
+
+### Under the hood
+
+- **Tests:** New checks for the access code, the deposit, taking care of shared things and every stage of a trip, in all nine languages, too.
+- **README:** The picture of the trips shows the new view.
+- **Guide:** New pictures for Next Up, key and access, shared things and the deposit.
+
 ## 0.92.1-beta.3
 
 One tap now sets up the new wall view, and pages with little on them show right away what comes next.

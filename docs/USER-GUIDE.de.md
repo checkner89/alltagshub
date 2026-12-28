@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.1-beta.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.1-beta.4 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -1144,15 +1144,23 @@ Wenn du magst, zeigt es auch fruchtbare Tage. Das sind grobe Schätzungen. Sie e
 
 Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer, was ist vorher zu tun. Schalte unter **Einstellungen → Module** **Reisen & Packlisten** ein und öffne die Seite im Menü unter **Arbeit, Schule & Reisen**.
 
-**Reise anlegen:** Tippe auf **+ Reise**. Trag Hinfahrt und Rückfahrt ein, wer mitkommt, was ihr vorhabt, wie ihr reist und mit welchem Wetter ihr rechnet. Daraus macht Alltagshub einen Vorschlag für jede Person: Menge an Kleidung nach der Zahl der Nächte, Badesachen am Meer, Reisebett fürs Baby, Futter für den Hund. Ohne **Passende Dinge vorschlagen** beginnst du mit einer leeren Liste.
+**Reise anlegen:** Tippe auf **+ Reise**. Name oder Ort, Zeitraum und wer mitkommt genügen. Alles andere kann warten: Unterkunft, Reiseart und Wetter, Packliste und Erinnerung klappst du nur auf, wenn du sie gleich eintragen willst. Unter **Was zu Hause passiert** siehst du vor dem Speichern, was sich ändert: Wer verreist ist, bekommt keine Aufgaben, wird beim Essen nicht mitgezählt, und Homeoffice-Tage entfallen.
+
+Aus deinen Angaben macht Alltagshub einen Vorschlag für jede Person: Menge an Kleidung nach der Zahl der Nächte, Badesachen am Meer, Reisebett fürs Baby, Futter für den Hund, Mückenschutz nur in der warmen Zeit. Änderst du Reiseart oder Wetter später, passt du die Liste mit **Packliste anpassen** an. Ohne **Passende Dinge vorschlagen** beginnst du mit einer leeren Liste.
 
 ![Reise mit Packliste für jede Person](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trips.png)
 
 **Nicht bei null anfangen:** Oben im Formular übernimmst du eine mehrtägige Reise **aus einem Kalender**, offene Punkte **aus einer To-do-Liste** in Home Assistant, eine frühere Reise oder eine eigene Vorlage.
 
+**Mehrere Reisen:** Tippe oben auf den Namen der Reise. In **Eure Reisen** wechselst du zu einer anderen, geplant oder schon vorbei. Urlaub, für den noch eine Packliste fehlt, steht ebenfalls dort.
+
+**Als Nächstes:** Ganz oben stehen höchstens drei Dinge, die jetzt dran sind: eine Zahlung vor der Reise, dann Vorbereitung und Packen, unterwegs der nächste Halt mit Route und Schlüssel, danach Kaution, Reisekasse und die Packliste für das nächste Mal. Du siehst nur, was du auch sehen darfst.
+
+![Was als Nächstes ansteht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-next.png)
+
 ![Reise anlegen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-form.png)
 
-**So ist die Reiseseite aufgebaut:** Oben siehst du, wie weit ihr mit **Vorher**, **Packen** und **Abfahrt** seid. Darunter steht links der **Reiseverlauf** wie ein Fahrplan: zu Hause losfahren, jeder Halt mit Uhrzeit, der Weg dazwischen, wieder zu Hause. Rechts steht die Packliste, unter dem Verlauf folgen Zahlungen und Reisekasse. Auf dem Handy wechselst du mit **Packliste**, **Verlauf** und **Kosten**.
+**So ist die Reiseseite aufgebaut:** Oben siehst du, wie weit ihr mit **Vorbereitung**, **Packen** und **Abfahrt** seid. Darunter steht links der **Reiseverlauf** wie ein Fahrplan: zu Hause losfahren, jeder Halt mit Uhrzeit, der Weg dazwischen, wieder zu Hause. Rechts steht die Packliste, unter dem Verlauf folgen Zahlungen und Reisekasse. Auf dem Handy wechselst du mit **Packliste**, **Verlauf** und **Kosten**.
 
 ![Reiseverlauf einer Rundreise neben der Packliste](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-course.png)
 
@@ -1172,11 +1180,21 @@ Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer
 
 ![Check-in, Kontakt und Abfahrtszeit einer Reise](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-drive.png)
 
-**Route starten:** **Google Maps**, **Apple Karten** und **Waze** öffnen die Route zu eurer Unterkunft direkt in der App. Waze gibt es bei Reisen mit dem Auto. Ohne Adresse führt die Route zum Ort. Die Route steht immer beim passenden Abschnitt im Verlauf, auch die nach Hause. An Reisetagen stehen die Knöpfe für den nächsten Abschnitt auch im Widget auf der Startseite. Mit **Abfahrt um** hältst du fest, wann es losgeht.
+**Route starten:** Beim nächsten Halt öffnet ein Knopf die Route in deiner Karten-App. Unter **Andere Karten-App** stehen die übrigen: **Google Maps**, **Apple Karten** und bei Reisen mit dem Auto **Waze**. Alltagshub merkt sich auf diesem Gerät, welche du zuletzt genommen hast. Die Route zu jedem anderen Halt und nach Hause öffnest du über seine drei Punkte. Ohne Adresse führt sie zum Ort. An Reisetagen steht der Knopf für den nächsten Abschnitt auch im Widget auf der Startseite. Mit **Abfahrt um** hältst du fest, wann es losgeht.
+
+**Schlüssel und Zugang:** Für jede Unterkunft trägst du ein, wo der Schlüssel ist, und auf Wunsch den Code der Schlüsselbox. Der Code bleibt verdeckt, bis du auf **Code zeigen** tippst. Nach 15 Sekunden oder wenn du die Seite verlässt, ist er wieder verdeckt. Ihn sehen nur Erwachsene, die mitfahren, und Admins. Im Kalender, in Mitteilungen, im Ausdruck, in Vorlagen, auf dem Wanddisplay, in der Kinderansicht und in der Sicherung von Alltagshub steht er nie. Eine Woche nach der Reise wird er gelöscht.
+
+> Der Code liegt wie alle Daten auf deinem Home Assistant. Wer Zugriff auf den Server oder seine vollständigen Sicherungen hat, könnte ihn dort lesen.
+
+![Schlüssel und Zugang mit verdecktem Code](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-access.png)
 
 > **Was dabei das Haus verlässt:** Erst wenn du auf **Auf der Karte finden** oder **Auf der Karte zeigen** tippst, schickt dein Home Assistant diese eine Adresse an OpenStreetMap. Die Kartenbilder lädt ebenfalls dein Home Assistant, nicht dein Handy. Dabei erfährt OpenStreetMap den gezeigten Ausschnitt. Google, Apple oder Waze bekommen das Ziel erst, wenn du dort die Route öffnest. Schaltest du **Abfahrt berechnen** ein, fragt dein Home Assistant bei Waze nach der Fahrzeit. Waze bekommt dafür nur euer Zuhause, eure Stationen und die Uhrzeit, keine Namen und keine Buchung. Ohne Suche und ohne Berechnung bleibt die Adresse bei dir. Kinder und Wanddisplay sehen weder Adresse noch Buchung. Im Kalender `calendar.alltagshub_reisen` steht die Adresse als Ort.
 
-**Zahlungen:** Anzahlung, Restzahlung, Kaution oder etwas, das ihr vor Ort bezahlt: Mit **+ Zahlung** trägst du Betrag und Termin ein. Oben steht, wie viel noch offen ist. Drei Tage und am Abend vor dem Termin bekommen die Erwachsenen, die mitfahren, eine Mitteilung, und noch einmal, wenn etwas überfällig ist. **Bezahlt** hakt die Zahlung ab. Ist die Reisekasse oder die gemeinsame Kasse an, fragt Alltagshub, wer bezahlt hat, und teilt den Betrag auf.
+**Zahlungen:** Anzahlung, Restzahlung, Kaution oder etwas, das ihr vor Ort bezahlt: Mit **+ Zahlung** trägst du Betrag und Termin ein. Oben stehen **Noch offen**, **Bezahlt** und **Gesamt**. Drei Tage und am Abend vor dem Termin bekommen die Erwachsenen, die mitfahren, eine Mitteilung, und noch einmal, wenn etwas überfällig ist. **Als bezahlt markieren** fragt, wer an welchem Tag bezahlt hat. Bei einer Abbuchung heißt der Knopf **Abbuchung bestätigen**. Ist die Reisekasse oder die gemeinsame Kasse an, teilt Alltagshub den Betrag auf Wunsch auf. Hast du dich vertan, holt **Wieder als offen markieren** im Menü die Zahlung zurück.
+
+**Kaution zurück:** Ist die Reise vorbei, fragt Alltagshub nach der Kaution. Trag ein, wie viel zurückkam. Fehlt noch etwas, bleibt der Rest offen. Wurde etwas einbehalten, setzt du den Haken und schreibst auf Wunsch dazu, wofür. Nur dieser Teil zählt als Ausgabe.
+
+![Kaution zurück mit einbehaltenem Teil](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-deposit.png)
 
 **Wie wird bezahlt?** Wähle **Auf Rechnung**, **Automatische Abbuchung**, **Karte**, **PayPal** oder **Bar**. Danach richten sich die Mitteilungen: Bei einer Abbuchung sagt dir Alltagshub am Abend vorher, dass das Geld abgebucht wird, und fragt danach, ob es geklappt hat. Bei Barzahlung denkt es ans Bargeld.
 
@@ -1184,7 +1202,7 @@ Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer
 
 ![Eine Rechnung wird ausgelesen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-invoice.png)
 
-**Überweisen:** Steht eine IBAN dabei, öffnet **Überweisen** alle Angaben zum Kopieren und einen QR-Code, den viele Banking-Apps lesen. Alltagshub überweist nie selbst. Den QR-Code gibt es nur für Beträge in Euro.
+**Überweisen:** Steht eine IBAN dabei, öffnet **Überweisen** alle Angaben zum Kopieren und einen QR-Code, den viele Banking-Apps lesen. Alltagshub überweist nie selbst. Den QR-Code gibt es nur für Beträge in Euro. Der Betrag bleibt offen, bis du die Zahlung bestätigst. Den QR-Code zu öffnen zählt nicht als bezahlt.
 
 ![Angaben und QR-Code für die Überweisung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-transfer.png)
 
@@ -1200,7 +1218,11 @@ Fotos liest dein Gerät, PDF-Dateien liest dein Home Assistant. Nichts davon geh
 
 Kartenbilder gibt es ab Home Assistant 2026.12. Mit einer älteren Version siehst du statt der Karte einen Hinweis, Adresse und Route funktionieren trotzdem.
 
-**Die vier Schritte:** **Vorher** (Ausweise prüfen, Nachbarn Bescheid geben), **Packen**, **Abfahrt** (Fenster zu, Schlüssel mit) und **Danach** (auspacken, Kühlschrank füllen). Beim Packen filterst du nach Person oder siehst mit **Nur offene**, was noch fehlt. Was ihr noch kaufen müsst, setzt du über die drei Punkte **auf die Einkaufsliste**.
+**Die vier Schritte:** **Vorbereitung** (Ausweise prüfen, Nachbarn Bescheid geben), **Packen**, **Abfahrt** (Fenster zu, Schlüssel mit) und **Danach** (auspacken, Kühlschrank füllen). Mit **Nur offene** siehst du, was noch fehlt. Was ihr noch kaufen müsst, setzt du über die drei Punkte **auf die Einkaufsliste**.
+
+**Nur ich, Gemeinsam, Alle:** Beim Packen siehst du zuerst deine eigenen Sachen. Unter **Gemeinsam** steht, was alle brauchen, unter **Alle** filterst du nach Person. Bei Gemeinsamem tippst du auf **Ich übernehme**, dann steht dein Name dabei. Eingepackt ist es erst mit dem Haken. Der Eintrag bleibt dabei auf der gemeinsamen Liste, und jede andere Person kann ihn trotzdem abhaken.
+
+![Gemeinsame Sachen und wer sich kümmert](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-shared.png)
 
 **Fehlt noch etwas?** **+ Sache hinzufügen** öffnet ein Fenster und fragt der Reihe nach: Was, für wen und wie viele? Mehrere Dinge trennst du mit einem Komma. Mit **Hinzufügen und weiter** bleibt das Fenster für das Nächste offen.
 
@@ -1216,9 +1238,9 @@ Kartenbilder gibt es ab Home Assistant 2026.12. Mit einer älteren Version siehs
 
 **Urlaub und Reise gehören zusammen:** Lass beim Anlegen **Für diese Zeit als verreist eintragen** an, dann seid ihr für diese Tage auch unter **Homeoffice & Urlaub** weg. Aufgaben gehen an andere, beim Essen und im Homeoffice seid ihr nicht eingeplant. Verschiebst du die Reise oder fährt jemand doch nicht mit, ändert sich das mit. Eigene Einträge bleiben, wie sie sind. Ohne Adminrechte trägst du nur dich ein, die anderen tippen bei der Reise auf **Eintragen**.
 
-**Zu Hause, während ihr weg seid:** Die Reiseseite zeigt dir außerdem, was daheim noch offen ist. Ist Essen geplant, obwohl niemand da ist, nimmst du es mit **Streichen** aus dem Essensplan. Läuft in den Vorräten etwas ab, bevor ihr zurück seid, setzt **Vorher aufbrauchen** es auf die Liste unter **Vorher**. Ist niemand zu Hause, steht dort auch, welche Tonnen in dieser Zeit geleert werden. Vielleicht stellt sie jemand aus der Nachbarschaft raus.
+**Zu Hause, während ihr weg seid:** Die Reiseseite zeigt dir außerdem, was daheim noch offen ist. Ist Essen geplant, obwohl niemand da ist, nimmst du es mit **Streichen** aus dem Essensplan. Läuft in den Vorräten während der Reise oder in den drei Tagen davor etwas ab, setzt **Vorher aufbrauchen** es auf die Liste unter **Vorbereitung**. Was schon viel früher oder erst nach eurer Rückkehr abläuft, steht hier nicht. Ist niemand zu Hause, steht dort auch, welche Tonnen in dieser Zeit geleert werden. Vielleicht stellt sie jemand aus der Nachbarschaft raus.
 
-**Aus Urlaub wird eine Reise:** Steht schon jemand als verreist im Kalender, schlägt Alltagshub unter **Urlaub ohne Packliste** eine Reise mit diesen Tagen und Personen vor. Mit **Nicht nötig** ist der Vorschlag weg.
+**Aus Urlaub wird eine Reise:** Steht schon jemand als verreist im Kalender, findest du diese Tage und Personen unter **Eure Reisen → Urlaub ohne Packliste** und machst mit einem Tipp eine Reise daraus. Mit **Nicht nötig** ist der Vorschlag weg.
 
 **Beim nächsten Mal:** **Als Vorlage speichern** merkt sich die Liste ohne Häkchen und ohne private Einträge. Frühere Reisen kannst du ebenfalls wieder verwenden, auf Wunsch mit Zwischenstopps, Verleih und Mitreisenden. Mit **Liste drucken** hängt sie am Koffer.
 

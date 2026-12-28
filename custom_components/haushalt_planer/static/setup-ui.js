@@ -1,11 +1,11 @@
-import {makeGrid} from './timetable-days.js?v=0.92.1-beta.3';
-import {speech} from './flat-parts.js?v=0.92.1-beta.3';
-import {CLUSTERS,clusterOf} from './areas.js?v=0.92.1-beta.3';
-import {movingBlock,movingSources} from './moving-ui.js?v=0.92.1-beta.3';
-import {HOMES,HOUSEHOLD_AREAS,homeFits} from './household-words.js?v=0.92.1-beta.3';
-import {navIconSvg} from './design-system.js?v=0.92.1-beta.3';
-import {holidayRegions} from './holiday-regions.js?v=0.92.1-beta.3';
-import {startFirstSteps} from './first-steps.js?v=0.92.1-beta.3';
+import {makeGrid} from './timetable-days.js?v=0.92.1-beta.4';
+import {speech} from './flat-parts.js?v=0.92.1-beta.4';
+import {CLUSTERS,clusterOf} from './areas.js?v=0.92.1-beta.4';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.92.1-beta.4';
+import {HOMES,HOUSEHOLD_AREAS,homeFits} from './household-words.js?v=0.92.1-beta.4';
+import {navIconSvg} from './design-system.js?v=0.92.1-beta.4';
+import {holidayRegions} from './holiday-regions.js?v=0.92.1-beta.4';
+import {startFirstSteps} from './first-steps.js?v=0.92.1-beta.4';
 // Setup assistant: a few questions to tap, one per screen. The answers switch the areas on, a follow-up question
 // only appears when it fits, and an overview shows the result. Runs on its own tab ('setup') and never writes
 // anything before the last button.

@@ -8527,7 +8527,7 @@ Plan the next trip	Planifier le prochain voyage	De volgende reis plannen
 The packing list for everyone is ready in a minute.	La liste pour tout le monde est prête en une minute.	De paklijst voor iedereen staat in een minuut klaar.
 Where to, who comes along and what has to be packed?	Où, avec qui et quoi emporter ?	Waarheen, wie gaat mee en wat moet er in de koffer?
 Say what you are up to. The packing list then builds itself for every person.	Indique ce que vous prévoyez. La liste se crée alors toute seule pour chacun.	Zeg wat jullie gaan doen. De paklijst ontstaat dan vanzelf voor iedereen.
-"Before" and "Leaving" show what has to be done at home.	« Avant » et « Départ » montrent ce qu’il faut faire à la maison.	Onder „Vooraf” en „Vertrek” staat wat er thuis moet gebeuren.
+"Preparation" and "Leaving" show what has to be done at home.	« Préparation » et « Départ » montrent ce qu’il faut faire à la maison.	Onder „Voorbereiding” en „Vertrek” staat wat er thuis moet gebeuren.
 You can use the finished list again for the next trip.	Tu peux réutiliser la liste pour le prochain voyage.	De lijst kun je voor de volgende reis opnieuw gebruiken.
 Blood sugar, blood pressure and pulse, private for each person.	Glycémie, tension et pouls, en privé pour chacun.	Bloedsuiker, bloeddruk en hartslag, privé per persoon.
 Enter a value. If it is too low or too high, you see at once what to do.	Saisis une valeur. Si elle est trop basse ou trop haute, tu vois tout de suite quoi faire.	Voer een waarde in. Is die te laag of te hoog, dan zie je meteen wat je moet doen.
@@ -8554,7 +8554,7 @@ Health readings are switched off.	Les valeurs de santé sont désactivées.	Gezo
 Trip not found.	Voyage introuvable.	Reis niet gevonden.
 This trip is already over.	Ce voyage est déjà terminé.	Deze reis is al voorbij.
 How do I make a packing list?	Comment faire une liste de bagages ?	Hoe maak ik een paklijst?
-Open Trips & Packing Lists and tap + Trip. Enter the dates, who comes along and what you are up to. Alltagshub suggests what every person needs. A trip from the calendar, a to-do list of Home Assistant or an earlier trip works as a start, too.	Ouvre Voyages et bagages et touche + Voyage. Indique les dates, qui vient et ce que vous prévoyez. Alltagshub propose ce qu’il faut à chacun. Un voyage du calendrier, une liste de tâches de Home Assistant ou un ancien voyage peut aussi servir de départ.	Open Reizen & paklijsten en tik op + Reis. Vul de data in, wie er meegaat en wat jullie gaan doen. Alltagshub stelt voor wat iedereen nodig heeft. Een reis uit de agenda, een takenlijst van Home Assistant of een eerdere reis kan ook als begin dienen.
+Open Trips & Packing Lists and tap + Trip. A name or place, the days and who comes along are enough. Alltagshub suggests what every person needs. A trip from the calendar, a to-do list of Home Assistant or an earlier trip works as a start, too.	Ouvre Voyages et bagages et touche + Voyage. Un nom ou un lieu, les dates et les participants suffisent. Alltagshub propose ce qu’il faut à chacun. Un voyage du calendrier, une liste de tâches de Home Assistant ou un ancien voyage peut aussi servir de départ.	Open Reizen & paklijsten en tik op + Reis. Een naam of plaats, de dagen en wie er meegaat is genoeg. Alltagshub stelt voor wat iedereen nodig heeft. Een reis uit de agenda, een takenlijst van Home Assistant of een eerdere reis kan ook als begin dienen.
 How do I record blood sugar or blood pressure?	Comment noter la glycémie ou la tension ?	Hoe noteer ik bloedsuiker of bloeddruk?
 Start a diary under Health Readings, choose who it is for and what you want to record. Then tap + Value. When a value is too low or too high, Alltagshub shows what to do. It does not replace medical advice.	Commence un journal sous Valeurs de santé, choisis pour qui et ce que tu veux noter. Touche ensuite + Valeur. Quand une valeur est trop basse ou trop haute, Alltagshub montre quoi faire. Cela ne remplace pas un avis médical.	Begin een dagboek onder Gezondheidswaarden, kies voor wie het is en wat je wilt bijhouden. Tik daarna op + Waarde. Is een waarde te laag of te hoog, dan laat Alltagshub zien wat je moet doen. Het vervangt geen medisch advies.
 How do my values get into Alltagshub by themselves?	Comment mes valeurs arrivent-elles toutes seules dans Alltagshub ?	Hoe komen mijn waarden vanzelf in Alltagshub?
@@ -9318,3 +9318,103 @@ You have finished {n} tasks this year.	Cette année, tu as terminé {n} tâches.
 You have finished {n} tasks together since {month}.	Vous avez terminé {n} tâches ensemble depuis {month}.	Jullie hebben sinds {month} samen {n} taken afgerond.
 You have finished {n} tasks since {month}.	Tu as terminé {n} tâches depuis {month}.	Je hebt sinds {month} {n} taken afgerond.
 Below Minimum	Sous le minimum	Onder minimum
+Access Code	Code d’accès	Toegangscode
+Add Key and Access	Ajouter la clé et l’accès	Sleutel en toegang toevoegen
+Add Kind of Trip and Weather	Ajouter le type de voyage et la météo	Soort reis en weer toevoegen
+All of this can wait. You add stopovers, rental cars and payments on the trip afterwards.	Tout cela peut attendre. Vous ajoutez ensuite les étapes, voitures de location et paiements dans le voyage.	Dit kan allemaal wachten. Tussenstops, huurauto’s en betalingen voegen jullie later bij de reis toe.
+Alltagshub does not transfer anything. Check everything in your banking app before you confirm. The amount stays open until you confirm the payment here.	Alltagshub ne vire rien. Vérifie tout dans ton appli bancaire avant de valider. Le montant reste ouvert jusqu’à ce que tu confirmes le paiement ici.	Alltagshub maakt niets over. Controleer alles in je bankapp voordat je bevestigt. Het bedrag blijft open tot je de betaling hier bevestigt.
+Already Paid?	Déjà payé ?	Al betaald?
+Another Map App	Autre appli de cartes	Andere kaartapp
+As soon as you enter days, this shows what changes at home.	Dès que vous indiquez les jours, vous voyez ici ce qui change à la maison.	Zodra jullie dagen invullen, staat hier wat er thuis verandert.
+Back on	Rendue le	Terug op
+Back: 	Rendu : 	Terug: 
+Can wait	Plus tard	Kan later
+Change Key and Access	Modifier la clé et l’accès	Sleutel en toegang wijzigen
+Check Payment	Vérifier le paiement	Betaling bekijken
+Choose Another Trip	Choisir un autre voyage	Andere reis kiezen
+Code (optional)	Code (facultatif)	Code (optioneel)
+Code covered	Code masqué	Code verborgen
+Confirm Debit	Confirmer le prélèvement	Afschrijving bevestigen
+Confirm Refund	Confirmer le remboursement	Terugbetaling bevestigen
+Days working from home are left out	Les jours de télétravail sont supprimés	Thuiswerkdagen vervallen
+Delete Access	Supprimer l’accès	Toegang verwijderen
+Deposit Back	Caution rendue	Borg terug
+Deposit Not Back Yet	Caution pas encore rendue	Borg nog niet terug
+Deposit kept	Caution retenue	Borg ingehouden
+Deposit paid: 	Caution versée : 	Betaalde borg: 
+Enter Refund	Saisir le remboursement	Terugbetaling invoeren
+Enter only what came back. The rest then counts as kept.	Indique seulement ce qui a été rendu. Le reste compte alors comme retenu.	Vul alleen in wat terugkwam. De rest geldt dan als ingehouden.
+Everything that has to come along	Tout ce qu’il faut emporter	Alles wat mee moet
+For example: final cleaning	Par exemple : ménage de fin de séjour	Bijvoorbeeld: eindschoonmaak
+For example: key box at the entrance	Par exemple : boîte à clés à l’entrée	Bijvoorbeeld: sleutelkluisje bij de ingang
+From whose account?	De quel compte ?	Van wiens rekening?
+I Take Care	Je m’en occupe	Ik regel het
+Kept: 	Retenu : 	Ingehouden: 
+Key and Access	Clé et accès	Sleutel en toegang
+Kind of Trip and Weather	Type de voyage et météo	Soort reis en weer
+Mark as Open Again	Marquer à nouveau comme à payer	Weer als open markeren
+Mark as Paid	Marquer comme payé	Als betaald markeren
+Name or Place	Nom ou lieu	Naam of plaats
+Next Up	À suivre	Wat nu komt
+None of you comes along. Everything at home stays as it is.	Aucun de vous ne part. À la maison, tout reste comme avant.	Niemand van jullie gaat mee. Thuis blijft alles zoals het is.
+Not everything is settled yet	Tout n’est pas encore réglé	Nog niet alles is verrekend
+Nothing shared on the list yet.	Rien de commun sur la liste pour l’instant.	Nog niets gezamenlijks op de lijst.
+On a day trip everything at home stays as it is.	Pour une excursion d’une journée, rien ne change à la maison.	Bij een dagje uit blijft thuis alles zoals het is.
+Only Me	Moi seulement	Alleen ik
+Only adults who come along and administrators see the code, only after a tap and for 15 seconds. It is never in the calendar, in messages, on paper, on the wall display or in the backup of Alltagshub. One week after the trip it is deleted.	Seuls les adultes qui partent et les administrateurs voient le code, après un appui et pendant 15 secondes. Il n’apparaît jamais dans le calendrier, les notifications, à l’impression, sur l’écran mural ni dans la sauvegarde d’Alltagshub. Il est supprimé une semaine après le voyage.	Alleen volwassenen die meegaan en beheerders zien de code, pas na een tik en 15 seconden lang. Hij staat nooit in de agenda, in meldingen, op papier, op het wanddisplay of in de back-up van Alltagshub. Een week na de reis wordt hij verwijderd.
+Only adults who come along can see the access.	Seuls les adultes qui partent voient l’accès.	Alleen volwassenen die meegaan zien de toegang.
+Packing	Bagages	Inpakken
+Packing List for Next Time	Liste de bagages pour la prochaine fois	Paklijst voor de volgende keer
+Packing List, Reminder and Note	Liste de bagages, rappel et note	Paklijst, herinnering en notitie
+Payment Coming Up	Paiement à venir	Betaling op komst
+Payment Overdue	Paiement en retard	Betaling te laat
+Please enter a day up to today.	Indique un jour jusqu’à aujourd’hui.	Vul een dag tot en met vandaag in.
+Please enter an amount.	Indique un montant.	Vul een bedrag in.
+Please enter where the key is, or the code.	Indique où se trouve la clé, ou le code.	Vul in waar de sleutel is, of de code.
+Plus deposit: 	Plus caution : 	Plus borg: 
+Preparation	Préparation	Voorbereiding
+Preparation Open	préparatif à faire	voorbereiding open
+Preparations Open	préparatifs à faire	voorbereidingen open
+Refunded	Remboursé	Teruggekregen
+Remove what you did not need and save the rest as a template	Retirez ce qui n’a pas servi et enregistrez le reste comme modèle	Haal weg wat jullie niet nodig hadden en sla de rest op als sjabloon
+Route: 	Itinéraire : 	Route: 
+Settle the Trip Kitty	Régler la caisse du voyage	Reispot verrekenen
+Shared Things Still Open	Affaires communes à prendre	Gezamenlijke spullen nog open
+Show Code	Afficher le code	Code tonen
+Somebody takes care of everything	Quelqu’un s’occupe de tout	Voor alles is iemand
+Stays as saved	Reste comme enregistré	Blijft zoals opgeslagen
+Still Open	Encore à payer	Nog open
+Still missing: 	Manque encore : 	Ontbreekt nog: 
+Still to Pack	À mettre dans les bagages	Nog in te pakken
+Taken on	Prélevé le	Afgeschreven op
+Tasks go to others or are left out	Les tâches passent à d’autres ou sont supprimées	Taken gaan naar anderen of vervallen
+That is more than the deposit.	C’est plus que la caution.	Dat is meer dan de borg.
+The refund is still open	Le remboursement est encore attendu	De terugbetaling staat nog open
+The rest is kept	Le reste est retenu	De rest wordt ingehouden
+This day is still to come.	Ce jour n’est pas encore arrivé.	Deze dag moet nog komen.
+This decides what Alltagshub suggests for the packing list.	Alltagshub s’en sert pour proposer la liste de bagages.	Daarop baseert Alltagshub de voorstellen voor de paklijst.
+To do at home before you leave	À faire à la maison avant de partir	Thuis te doen voordat jullie vertrekken
+Undo Refund	Annuler le remboursement	Terugbetaling ongedaan maken
+Unpacking, laundry and whatever else is left	Déballer, lessive et tout ce qui reste à faire	Uitpakken, was en wat er verder nog is
+View Invoice	Voir la facture	Factuur bekijken
+Was It Taken from the Account?	Le prélèvement est-il passé ?	Is het afgeschreven?
+What Are You Up To?	Qu’avez-vous prévu ?	Wat gaan jullie doen?
+What Happens at Home	Ce qui se passe à la maison	Wat er thuis gebeurt
+What for? (optional)	Pour quoi ? (facultatif)	Waarvoor? (optioneel)
+When you change the trip, this changes with it.	Si vous modifiez le voyage, cela change aussi.	Wijzigen jullie de reis, dan verandert dit mee.
+Where You Are Now	Vous êtes ici	Hier zijn jullie nu
+Where is the key?	Où est la clé ?	Waar is de sleutel?
+Which things?	Quelles affaires ?	Welke spullen?
+Who had paid the deposit?	Qui avait payé la caution ?	Wie had de borg betaald?
+Windows, cooker and everything that has to wait until the end	Fenêtres, cuisinière et tout ce qui se fait au dernier moment	Ramen, fornuis en alles wat pas op het laatst kan
+Without a tick the rest stays open in case more comes back. Only what is kept counts as an expense.	Sans coche, le reste demeure ouvert au cas où le solde arriverait. Seul ce qui est retenu compte comme dépense.	Zonder vinkje blijft de rest open voor het geval er nog iets komt. Alleen wat wordt ingehouden telt als uitgave.
+You are not counted for meals	Vous n’êtes pas comptés pour les repas	Bij het eten worden jullie niet meegeteld
+You stay in the plan: tasks, meals and work from home go on as usual.	Vous restez dans le planning : tâches, repas et télétravail continuent comme d’habitude.	Jullie blijven ingepland: taken, eten en thuiswerken gaan gewoon door.
+Your Next Stop	Votre prochaine étape	Jullie volgende stop
+Your Trips	Vos voyages	Jullie reizen
+away from	en voyage du	weg van
+time away without a list	absence sans liste	vakantie zonder lijst
+times away without a list	absences sans liste	vakanties zonder lijst
+trips	voyages	reizen
+without anybody taking care	sans personne qui s’en occupe	zonder iemand die ervoor zorgt
+Accommodation	Hébergement	Accommodatie

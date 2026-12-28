@@ -7,12 +7,12 @@ from datetime import date,datetime,timedelta
 from math import ceil
 from uuid import uuid4
 from .kitty import text
-from . import kitty,trip_days,trip_pays,trip_purse,trip_rentals,trip_route
+from . import kitty,trip_days,trip_entry,trip_pays,trip_purse,trip_rentals,trip_route
 from .living import find,flag,listed,moment,stamp,whole
 from .places import point
 from .push_texts import tx
 
-ACTIONS=('trip_save','trip_delete','trip_item_add','trip_item_edit','trip_item_delete','trip_item_toggle','trip_shop','trip_template_save','trip_template_delete','trip_skip','trip_stop_save','trip_stop_delete',*trip_rentals.ACTIONS,*trip_pays.ACTIONS,*trip_purse.ACTIONS)
+ACTIONS=('trip_save','trip_delete','trip_item_add','trip_item_edit','trip_item_delete','trip_item_toggle','trip_item_take','trip_shop','trip_template_save','trip_template_delete','trip_skip','trip_stop_save','trip_stop_delete',*trip_rentals.ACTIONS,*trip_pays.ACTIONS,*trip_purse.ACTIONS,*trip_entry.ACTIONS)
 CHILD_ACTIONS=('trip_item_add','trip_item_toggle')
 KINDS=('beach','city','hike','ski','camping','visit','business','kids','baby')
 TRANSPORT=('','car','train','plane','bike')
@@ -31,7 +31,7 @@ CATALOG=(
     ('pyjamas','clothes','pack',True,0,'overnight'),('shoes','clothes','pack',True,0,'overnight'),('shorts','clothes','pack',True,'some','warm beach'),('sun_hat','clothes','pack',True,0,'warm beach'),('sunglasses','clothes','pack',True,0,'warm beach ski'),
     ('swimwear','clothes','pack',True,0,'beach'),('rain_jacket','clothes','pack',True,0,'rain hike camping'),('warm_jacket','clothes','pack',True,0,'cold ski'),('hat_gloves','clothes','pack',True,0,'cold ski'),('thermals','clothes','pack',True,'some','ski'),
     ('hiking_shoes','clothes','pack',True,0,'hike'),('business_outfit','clothes','pack',True,0,'business'),
-    ('toothbrush','wash','pack',True,0,'overnight'),('wash_bag','wash','pack',True,0,'overnight'),('towel','wash','pack',True,0,'beach camping'),('sunscreen','wash','pack',False,0,'warm beach ski hike'),('insect_spray','wash','pack',False,0,'warm camping hike'),
+    ('toothbrush','wash','pack',True,0,'overnight'),('wash_bag','wash','pack',True,0,'overnight'),('towel','wash','pack',True,0,'beach camping'),('sunscreen','wash','pack',False,0,'warm beach ski hike'),('insect_spray','wash','pack',False,0,'warm bugs+camping bugs+hike'),
     ('travel_detergent','wash','pack',False,0,'laundry'),('liquids_bag','wash','pack',False,0,'plane'),
     ('medicine','health','pack',True,0,''),('first_aid','health','pack',False,0,''),('glasses','health','pack',True,0,'overnight'),
     ('charger','tech','pack',True,0,'overnight'),('powerbank','tech','pack',False,0,''),('headphones','tech','pack',True,0,'plane train'),('adapter','tech','pack',False,0,'abroad'),('laptop','tech','pack',False,0,'business'),('car_charger','tech','pack',False,0,'car'),('camera','tech','pack',False,0,'long'),
@@ -52,9 +52,14 @@ KEYS={x[0]:x for x in CATALOG}
 
 def empty(): return {'rows':[],'templates':[]}
 def nights(trip): return (date.fromisoformat(trip['end'])-date.fromisoformat(trip['start'])).days
+def bugs(trip):
+    """Is it the time of year for mosquitoes? May to September, south of the equator November to March, and not where it is cold."""
+    if 'cold' in trip['weather'] and 'warm' not in trip['weather']: return False
+    months=(11,12,1,2,3) if trip.get('geo') and trip['geo'][0]<0 else (5,6,7,8,9); first,last=date.fromisoformat(trip['start']),date.fromisoformat(trip['end'])
+    return any((first+timedelta(days=n)).month in months for n in range((last-first).days+1))
 def tags(trip,has_pets=False):
     found={*trip['kinds'],*trip['weather'],trip['transport']}; n=nights(trip)
-    found|={k for k,on in (('overnight',n>0),('long',n>=5),('abroad',trip['abroad']),('laundry',trip['laundry']),('pets',bool(trip['pets'])),('nopets',has_pets and not trip['pets'])) if on}; found|={'rent'+x['kind'] for x in trip.get('rentals',[])}
+    found|={k for k,on in (('overnight',n>0),('long',n>=5),('abroad',trip['abroad']),('laundry',trip['laundry']),('pets',bool(trip['pets'])),('nopets',has_pets and not trip['pets']),('bugs',bugs(trip))) if on}; found|={'rent'+x['kind'] for x in trip.get('rentals',[])}
     return found-{''}
 def fits(rule,found): return not rule or any(set(part.split('+'))<=found for part in rule.split())
 def amount(rule,trip):
@@ -82,6 +87,7 @@ def refill(trip,has_pets=False):
     for x in trip['items']:
         if x['key']: have[(x['key'],x['person'])]=x
         if x['person'] and x['person'] not in trip['people']: x['person']=''
+        if x.get('taker') and (x['person'] or x['taker'] not in trip['people']): x['taker']=''
     for (key,who),(group,phase,n) in want.items():
         row=have.get((key,who))
         if row:
@@ -155,7 +161,7 @@ def _tidy(box,today):
 
 def change_trips(data,payload,now,user,actor,person,names,admin=False,child=False,shopping=None,pool=None):
     """shopping(name): puts something on the shopping list. pool(payment, payload): puts what was paid into the shared kitty."""
-    action=payload.get('action'); box=data.setdefault('trips',empty()); rows=box['rows']; today=now.date(); clock=stamp(now)
+    action=payload.get('action'); box=data.setdefault('trips',empty()); rows=box['rows']; today=now.date(); clock=stamp(now); trip_entry.tidy(data,today)
     pets={x['id'] for x in data.get('pets',[]) if not x.get('archived')}
     if action=='trip_save':
         old=find(rows,payload['id'],'Reise nicht gefunden.') if payload.get('id') else None
@@ -200,7 +206,7 @@ def change_trips(data,payload,now,user,actor,person,names,admin=False,child=Fals
     if action in ('trip_stop_save','trip_stop_delete'):
         stops=trip.setdefault('stops',[]); old=find(stops,payload['stop'],'Zwischenstopp nicht gefunden.') if payload.get('stop') or action=='trip_stop_delete' else None
         if action=='trip_stop_delete':
-            value=trip_route.without(trip,old)
+            value=trip_route.without(trip,old); trip_entry.drop(data,trip,old['id'])
             for x in trip.get('pays',[]): x['place']='' if x['place']==old['id'] else x['place']
         else:
             fresh={'id':old['id'] if old else uuid4().hex[:12],**clean_stop({**(old or {}),**{k:v for k,v in payload.items() if k!='id'}})}
@@ -216,13 +222,15 @@ def change_trips(data,payload,now,user,actor,person,names,admin=False,child=Fals
         # With a purse of its own the trip needs no other one.
         own_=trip['purse'] if (trip.get('purse') or {}).get('on') else None
         def purse(pay,call):
-            payer=call.get('payer') or person; trip_purse.spend(trip,{'title':call.get('title') or trip['title'],'cents':pay['cents'],'payer':payer,'people':{x:1 for x in trip_purse.everybody(trip,names)}},now,user,actor,names)
-        trip_pays.change(trip,payload,now,actor,places_of(trip),purse if own_ else pool)
-    elif action=='trip_delete': rows.remove(trip); trip_days.follow(data,trip,today,person,admin,gone=True)
+            payer=call.get('payer') or person; trip_purse.spend(trip,{'title':call.get('title') or trip['title'],'cents':pay['cents'],'date':call.get('when') or None,'payer':payer,'people':{x:1 for x in trip_purse.everybody(trip,names)}},now,user,actor,names)
+        trip_pays.change(trip,payload,now,actor,places_of(trip),purse if own_ else pool,{**names,**trip_purse.everybody(trip,names)})
+    elif action in trip_entry.ACTIONS: trip_entry.change(data,trip,payload,{trip_route.MAIN,*(x['id'] for x in trip.get('stops',[]))},trip_entry.may(trip,person,admin))
+    elif action=='trip_delete': rows.remove(trip); trip_entry.tidy(data,today); trip_days.follow(data,trip,today,person,admin,gone=True)
     elif action=='trip_item_add':
         value=clean_item(payload,trip,user); key=payload.get('key') or ''
         # One thing for several people is one thing for each of them, so that everybody ticks the own one.
         everyone=_choices(payload.get('people') or [],trip['people']) or [value['person']]
+        taker='' if child or value['private'] else _taker(payload,trip)
         if child: value.update(private=False,by='',phase='pack'); everyone=[person]
         if key and key not in KEYS: raise ValueError('Ungültige Eingabe.')
         words=[''] if key else listed_words(payload.get('words'),True)
@@ -230,7 +238,7 @@ def change_trips(data,payload,now,user,actor,person,names,admin=False,child=Fals
         have={(x['key'] or x['text'].casefold(),x['person']) for x in trip['items'] if seen(x,user)}
         for who in everyone:
             if key: trip['gone']=[x for x in trip['gone'] if x!=[key,who]]
-            trip['items'].extend({**fresh_item(user,key,x),**value,'person':who,**({'kept':True} if key else {})} for x in words if (key or x.casefold(),who) not in have)
+            trip['items'].extend({**fresh_item(user,key,x),**value,'person':who,**({'taker':taker} if taker and not who else {}),**({'kept':True} if key else {})} for x in words if (key or x.casefold(),who) not in have)
     elif action=='trip_item_edit':
         row=own(payload.get('item')); value=clean_item({**row,**payload},trip,row['by'] or user); words=text(payload.get('text',row['text']),120)
         if words!=row['text'] or not row['key']:
@@ -240,6 +248,9 @@ def change_trips(data,payload,now,user,actor,person,names,admin=False,child=Fals
         if row['key'] and value['person']!=row['person']: trip['gone'].append([row['key'],row['person']])
         row.update(value,text=words)
         if row['key']: row['kept']=True
+        # Who takes care of it only matters for what belongs to everybody.
+        if row['person'] or row['private']: row['taker']=''
+        elif 'taker' in payload: row['taker']=_taker(payload,trip)
     elif action=='trip_item_delete':
         for rid in _some(payload.get('items')):
             row=own(rid); trip['items'].remove(row)
@@ -248,6 +259,11 @@ def change_trips(data,payload,now,user,actor,person,names,admin=False,child=Fals
     elif action=='trip_item_toggle':
         done=flag(payload.get('done'))
         for rid in _some(payload.get('items')): own(rid).update(done=clock if done else '',done_by=str(actor)[:60] if done else '')
+    elif action=='trip_item_take':
+        for rid in _some(payload.get('items')):
+            row=own(rid)
+            if row['person'] or row['private']: raise ValueError('Ungültige Eingabe.')
+            row['taker']=_taker(payload,trip)
     elif action=='trip_shop':
         if shopping is None: raise ValueError('Einkaufsliste ist deaktiviert.')
         for x in listed_words(payload.get('words'),True): shopping(x)
@@ -261,10 +277,14 @@ def change_trips(data,payload,now,user,actor,person,names,admin=False,child=Fals
     else: raise ValueError('Unbekannte Aktion.')
     return trip
 
+def _taker(payload,trip):
+    who=payload.get('taker') or ''
+    if not isinstance(who,str) or who and who not in trip['people']: raise ValueError('Person nicht gefunden.')
+    return who
 def book(data,payload,now,user,actor,person,names,pay,_=None):
     """What was paid for the trip, split between those who come along."""
     trip=find(data['trips']['rows'],payload.get('id'),'Reise nicht gefunden.'); payer=payload.get('payer') or person
-    kitty.add(data,{'title':text(payload.get('title') or trip['title'],80,True),'category':'travel','cents':pay['cents'],'payer':payer,'people':{x:1 for x in trip['people'] or [payer] if x in names}},now,user,actor,names)
+    kitty.add(data,{'title':text(payload.get('title') or trip['title'],80,True),'category':'travel','cents':pay['cents'],**({'date':payload['when']} if payload.get('when') else {}),'payer':payer,'people':{x:1 for x in trip['people'] or [payer] if x in names}},now,user,actor,names)
 
 def listed_words(value,required=False):
     if not isinstance(value,list) or len(value)>200 or required and not value: raise ValueError('Ungültige Eingabe.')
@@ -273,16 +293,16 @@ def _some(value):
     if not isinstance(value,list) or not 1<=len(value)<=MAX_ITEMS or any(not isinstance(x,str) for x in value): raise ValueError('Ungültige Eingabe.')
     return list(dict.fromkeys(value))
 
-def trips_view(data,today,user='',person=''):
+def trips_view(data,today,user='',person='',admin=False):
     box=data.get('trips') or empty()
-    rows=[{**{k:v for k,v in x.items() if k not in ('by','gone','told','items','booked','stops','rentals','pays','purse')},'purse':trip_purse.view(x,person),'rentals':trip_rentals.view(x),'stations':[y if y['stop'] else {k:v for k,v in y.items() if k not in trip_route.STAY} for y in trip_route.stations(x)],'legs':trip_route.legs(x),'pays':trip_pays.view(x),'nights':nights(x),'missing':trip_days.missing(data,x,today),'meanwhile':trip_days.meanwhile(data,x,today),'items':[{k:v for k,v in i.items() if k!='by'} for i in x['items'] if seen(i,user)]} for x in box['rows']]
+    rows=[{**{k:v for k,v in x.items() if k not in ('by','gone','told','items','booked','stops','rentals','pays','purse')},'entry':trip_entry.view(data,x,trip_entry.may(x,person,admin),today),'purse':trip_purse.view(x,person),'rentals':trip_rentals.view(x),'stations':[y if y['stop'] else {k:v for k,v in y.items() if k not in trip_route.STAY} for y in trip_route.stations(x)],'legs':trip_route.legs(x),'pays':trip_pays.view(x),'nights':nights(x),'missing':trip_days.missing(data,x,today),'meanwhile':trip_days.meanwhile(data,x,today),'items':[{k:v for k,v in i.items() if k!='by'} for i in x['items'] if seen(i,user)]} for x in box['rows']]
     return {'rows':rows,'offers':trip_days.offers(data,today),'templates':[{'id':x['id'],'name':x['name'],'count':len(x['items'])} for x in box['templates']]}
 def small_view(data,today,person='',child=False):
     """For children and displays. A child gets the own case and the things for everybody, a display only what is still open for all."""
     stamp_=today.isoformat(); out=[]
     for x in (data.get('trips') or empty())['rows']:
         if x['end']<stamp_ or child and person not in x['people']: continue
-        items=[{k:i[k] for k in ('id','key','text','group','phase','person','qty','done')} for i in x['items'] if not i['private'] and i['phase'] in (('pack',) if child else ('before','pack','leave')) and (not child or i['person'] in ('',person))]
+        items=[{**{k:i[k] for k in ('id','key','text','group','phase','person','qty','done')},**({'taker':i['taker']} if i.get('taker') else {})} for i in x['items'] if not i['private'] and i['phase'] in (('pack',) if child else ('before','pack','leave')) and (not child or i['person'] in ('',person))]
         out.append({**{k:x[k] for k in ('id','title','place','start','end','people')},'nights':nights(x),'items':items})
     return {'rows':out[:5]}
 
@@ -290,7 +310,7 @@ def where(trip): return ', '.join(x for x in (trip.get('stay',''),trip.get('addr
 def upcoming(data,today): return next((x for x in (data.get('trips') or empty())['rows'] if x['end']>=today.isoformat()),None)
 def open_items(trip,person=None,today=None):
     """Still to do before leaving, without what somebody keeps to themselves."""
-    return [x for x in trip['items'] if not x['done'] and not x['private'] and x['phase']!='back' and (person is None or x['person'] in ('',person))]
+    return [x for x in trip['items'] if not x['done'] and not x['private'] and x['phase']!='back' and (person is None or x['person']==person or not x['person'] and x.get('taker','') in ('',person))]
 def progress(trip): rows=[x for x in trip['items'] if not x['private'] and x['phase']!='back']; return len(rows),sum(bool(x['done']) for x in rows)
 def trip_events(data,start,end,lang='de',zone=None):
     rows=[x for x in (data.get('trips') or empty())['rows'] if x['start']<=end.isoformat() and x['end']>=start.isoformat()]
@@ -347,7 +367,7 @@ def restore(value):
         row['rentals']=[{'id':y['id'],**clean_rental(y),'told':[]} for y in listed(x.get('rentals',[]),trip_rentals.MAX_RENTALS)]
         row['purse']=trip_purse.restore(x.get('purse'))
         row['pays']=trip_pays.restore(x.get('pays',[]),places_of(row))
-        row['items']=[{'id':i['id'],**_item(i),'private':flag(i.get('private',False)),'by':text(i.get('by',''),64),'done':stamp(moment(i['done'])) if i.get('done') else '','done_by':text(i.get('done_by',''),60),**({'kept':True} if i.get('kept') is True else {})} for i in listed(x.get('items',[]),MAX_ITEMS)]
+        row['items']=[{'id':i['id'],**_item(i),'private':flag(i.get('private',False)),'by':text(i.get('by',''),64),'done':stamp(moment(i['done'])) if i.get('done') else '','done_by':text(i.get('done_by',''),60),**({'kept':True} if i.get('kept') is True else {}),**({'taker':i['taker']} if not i.get('person') and i.get('taker') in row['people'] else {})} for i in listed(x.get('items',[]),MAX_ITEMS)]
         out['rows'].append(row)
     out['skipped']=[text(x,20) for x in value.get('skipped',[])][-trip_days.MAX_SKIPPED:]
     out['templates']=[{'id':x['id'],'name':text(x.get('name',''),60,True),'items':[_item(i) for i in x.get('items',[])][:MAX_ITEMS]} for x in listed(value.get('templates',[]),MAX_TEMPLATES)]

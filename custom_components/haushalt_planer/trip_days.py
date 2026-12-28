@@ -9,6 +9,7 @@ from datetime import date,timedelta
 from .planner import configure,missed_pickup,preferences
 
 AHEAD=timedelta(days=200)
+LEAD=timedelta(days=3)
 MAX_SKIPPED=100
 
 def _rows(data): return (data.get('trips') or {}).get('rows',[])
@@ -79,6 +80,8 @@ def meanwhile(data,trip,today):
     rows=[x for x in data.get('tasks',[]) if first<=x.get('due_date','')<=last and missed_pickup(data,x)]
     if rows: out['bins']=[{'name':x['name'],'date':x['due_date']} for x in sorted(rows,key=lambda x:(x['due_date'],x['name']))[:20]]
     if prefs['pantry_enabled'] and everybody and everybody<=away:
-        rows=sorted({(x['expiry'],x['name']) for x in data.get('pantry',[]) if x.get('expiry') and today.isoformat()<=x['expiry']<=last and x.get('quantity',0)>0})
+        # What goes off long before they leave has nothing to do with the trip. Only right before leaving the last days at home count, too.
+        early=today.isoformat() if today>=date.fromisoformat(first)-LEAD else first
+        rows=sorted({(x['expiry'],x['name']) for x in data.get('pantry',[]) if x.get('expiry') and early<=x['expiry']<=last and x.get('quantity',0)>0})
         if rows: out['food']=[{'name':b,'date':a} for a,b in rows[:20]]
     return out

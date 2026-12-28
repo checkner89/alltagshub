@@ -1,10 +1,10 @@
 // Living together: what the start page, the wall display and the child view need of the shared kitty, bookings,
 // polls and the board. The pages themselves are in kitty-ui.js, booking-ui.js, polls-ui.js and board-ui.js.
-import {el,button,sideCard} from './wall-widgets.js?v=0.92.1-beta.3';
-import {serverMessage} from './server-messages.js?v=0.92.1-beta.3';
-import {displayDate} from './design-system.js?v=0.92.1-beta.3';
-import {formatMoney} from './money.js?v=0.92.1-beta.3';
-import {uiLanguage} from './i18n.js?v=0.92.1-beta.3';
+import {el,button,sideCard} from './wall-widgets.js?v=0.92.1-beta.4';
+import {serverMessage} from './server-messages.js?v=0.92.1-beta.4';
+import {displayDate} from './design-system.js?v=0.92.1-beta.4';
+import {formatMoney} from './money.js?v=0.92.1-beta.4';
+import {uiLanguage} from './i18n.js?v=0.92.1-beta.4';
 
 export const flatOn=(p,id)=>p.data?.preferences?.[id+'_enabled']===true&&!p.demoActive;
 export const own=n=>{n.dataset.noI18n='';return n};

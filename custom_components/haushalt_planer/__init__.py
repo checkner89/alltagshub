@@ -247,7 +247,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.1-beta.3')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.1-beta.4')
     hass.http.register_view(FrontendFilesView(files)); hass.data[DOMAIN+'_frontend']=files
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -877,9 +877,10 @@ async def async_setup_entry(hass,entry):
                 keys=[k for k,switch in (('kitty','kitty_enabled'),('bookings','booking_enabled'),('polls','polls_enabled'),('trips','trips_enabled')) if prefs[switch] and rt['data'].get(k)]
                 if not keys: return
                 data=rt['data']; updated={**data,**{k:deepcopy(data[k]) for k in keys}}; adults=await share_people(hass,rt)
+                if 'trips' in keys: trips.trip_entry.tidy(updated,clock.date())
                 paid=kitty.notices(updated,clock,{k:v for k,v in services.items() if k in adults}) if 'kitty' in keys else []; jobs=living.notices(updated,clock,services,prefs); away=trips.notices(updated,clock,services) if 'trips' in keys else []
                 due,rented=[part.notices(updated['trips']['rows'],clock,{k:v for k,v in services.items() if k in adults}) if 'trips' in keys else [] for part in (trips.trip_pays,trips.trip_rentals)]
-                if any(updated[k]!=data[k] for k in keys): await store.async_save(updated); rt['data']=updated
+                if any(updated.get(k)!=data.get(k) for k in (*keys,trips.trip_entry.STORE)): await store.async_save(updated); rt['data']=updated
                 code=household_currency(prefs['currency'],hass.config.currency)
                 amount=lambda lang,c:f'{c/100:.2f} {code}'.replace('.',',' if lang!='en' else '.')
                 for x in paid: lang=languages.get(x['to'],'en'); out.append((x['service'],*kitty.message(x,lang,tx,partial(amount,lang),{**rt['data']['kitty'].get('names',{}),**names})))
@@ -1163,8 +1164,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.1-beta.3',require_admin=False)
-    start_url=URL+'/start.js?v=0.92.1-beta.3'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.1-beta.4',require_admin=False)
+    start_url=URL+'/start.js?v=0.92.1-beta.4'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1339,7 +1340,7 @@ def flat_views(data,now,uid,person,admin):
     """Kitty, bookings, polls, board, moves and trips. They depend on the clock and on who asks, so they are never cached."""
     prefs=preferences(data); today=now.date()
     parts=(('kitty','kitty_enabled',lambda:kitty.kitty_view(data,today,uid,person,admin)),('bookings','booking_enabled',lambda:living.bookings_view(data,now,uid,person,admin)),
-        ('polls','polls_enabled',lambda:living.polls_view(data,now,uid,person,admin)),('board','board_enabled',lambda:living.board_view(data,today)),('moves','moves_enabled',lambda:moves.moves_view(data,person,admin)),('trips','trips_enabled',lambda:trips.trips_view(data,today,uid,person)))
+        ('polls','polls_enabled',lambda:living.polls_view(data,now,uid,person,admin)),('board','board_enabled',lambda:living.board_view(data,today)),('moves','moves_enabled',lambda:moves.moves_view(data,person,admin)),('trips','trips_enabled',lambda:trips.trips_view(data,today,uid,person,admin)))
     return {key:extra(key,make,fallback=None) for key,switch,make in parts if prefs[switch]}
 
 def projected(rt,data,today,profile,person,requested=None,unlocked=False,cache=None,user=None):
@@ -2668,6 +2669,10 @@ async def ws_home(hass,connection,msg):
                 else:
                     meta=trip_invoice.find(data,p.get('id'),p.get('pay'),p.get('file'))
                     result=trip_invoice.answer(meta,await hass.async_add_executor_job((await trip_files(hass,rt)).read,meta['id']))
+            elif action=='trip_entry':
+                # Children and displays never get here. Of the adults only those who come along, and administrators.
+                if profile['role'] in policy.RESTRICTED or not policy.can_change(profile,'trip_entry_save') or not preferences(data)['trips_enabled']: raise PermissionError()
+                result={'code':trips.trip_entry.read(data,p.get('id'),p.get('place'),linked_person(hass,data,connection.user) or '',connection.user.is_admin,today)}
             elif action=='trip_drive':
                 if not policy.can_change(profile,'trip_save') or not preferences(data)['trips_enabled']: raise PermissionError()
                 ride=next((x for x in (data.get('trips') or trips.empty())['rows'] if x['id']==p.get('id')),None)
@@ -3321,7 +3326,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.92.1-beta.3')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.92.1-beta.4')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3342,7 +3347,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.92.1-beta.3','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.92.1-beta.4','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3389,7 +3394,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,language,'Alltagshub/0.92.1-beta.3 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,language,'Alltagshub/0.92.1-beta.4 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()

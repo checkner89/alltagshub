@@ -1,6 +1,6 @@
-import {weightless} from './quick-rules.js?v=0.92.1-beta.3';
-import {ON_PAGE} from './look-parts.js?v=0.92.1-beta.3';
-import {rowMenu} from './menu-ui.js?v=0.92.1-beta.3';
+import {weightless} from './quick-rules.js?v=0.92.1-beta.4';
+import {ON_PAGE} from './look-parts.js?v=0.92.1-beta.4';
+import {rowMenu} from './menu-ui.js?v=0.92.1-beta.4';
 // The calm look (0.92): what you choose is a line of words, numbers are part of a sentence, a row shows one thing to do.
 // Two surfaces to choose from on every device: 'panels' puts lists on light surfaces, 'sheet' is one continuous sheet of
 // paper with lines only. The child view and the wall display have their own designs and stay as they are.
@@ -98,7 +98,7 @@ const strong=css=>css.split(';').filter(Boolean).map(x=>x+'!important').join(';'
 const rule=host=>([selector,css])=>weightless(selector).map(x=>host+' :where('+x+'):not(#a#b#c#d#e#f#g)').join(',')+'{'+strong(css)+'}';
 const sheet=(rows,media,host=HOST)=>media?'@media('+media+'){'+rows.map(rule(host)).join('')+'}':rows.map(rule(host)).join('');
 // Inside a form a choice keeps its fields. Only what switches the view of a page is written as words.
-const TABS='main :is(.segmented,.calendar-planner-tabs,.studio-segments,.care-chips:is(.pantry-filters,.todo-lists,.pet-switch,.trip-choice)):not(form *,fieldset *,.care-editor *,.shopping-editor *,.wall-editor *,[hidden])';
+const TABS='main :is(.segmented,.calendar-planner-tabs,.studio-segments,.care-chips:is(.pantry-filters,.todo-lists,.pet-switch)):not(form *,fieldset *,.care-editor *,.shopping-editor *,.wall-editor *,[hidden])';
 const PARTS=ON_PAGE+',main .shopping-workflow-toolbar',BARE=ON_PAGE.replaceAll('main ',''),FIRST='main :is(.pageintro,.look-tally,.look-line,.look-choices,.segmented,.task-pages)+:is('+BARE+'),main .studio-toolbar+:is('+BARE+'),main .experience-today-grid .experience-today-tasks,main .shopping-quick,main .cyc-column:first-child>:first-child,main .look-first';
 const WINDOWS=['.hp-dialog','.experience-import-dialog','.page-help','.ah-tour-card'],WINDOW_FOLD='.hp-dialog details:not(.hp-receipt-item)';
 const FAQ='.ah-tour-card details',SHOP='main.experience-shopping-focus',MODE=':host([data-look=new][data-shopping-mode])';
@@ -229,6 +229,14 @@ export const CALM_CSS=sheet([
  ['main .calendar-view-toolbar>.calendar-event-views','flex:1 1 200px;width:auto;min-width:0'],
  ['main .calendar-view-toolbar>.calendar-event-filter:not([open])>:not(summary)','display:none'],
  // Trips
+ ['main .trip-chooser','display:inline-flex;align-items:center;gap:10px;width:auto;max-width:100%;min-height:44px;margin:-6px 0;padding:0;background:none;border:0;box-shadow:none;color:var(--ink);font:inherit;letter-spacing:inherit;text-align:start;white-space:normal'],
+ [':is(main,dialog) .trip-picks>.trip-pick','background:none;border-radius:0;padding:8px 0'],
+ [':is(main,dialog) .trip-picks .care-actions','display:flex;flex-wrap:wrap;gap:8px'],
+ [':is(main,dialog) .trip-outline','background:none;border:1px solid var(--line-strong,color-mix(in srgb,var(--ink) 28%,transparent));color:var(--ink);font-size:15px;font-weight:600'],
+ ['main .trip-entry>button.trip-quiet','width:auto;min-height:44px;margin:0;padding:8px 0'],
+ ['main .trip-later>summary>small','flex:1;min-width:0;margin:0;color:var(--muted);font-size:14px;font-weight:400;text-align:end;overflow-wrap:anywhere'],
+ ['main .trip-later>summary','gap:12px'],
+ ['main .trip-later>summary>span','flex:0 1 auto'],
  ['main .trip-progress','display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-width:none'],
  ['main .trip-progress>p','display:flex;flex-wrap:wrap;gap:0 5px;margin:0;font-size:15px;line-height:1.4'],
  ['main .trip-progress>.trip-share','justify-content:space-between;gap:0 16px;font-size:14px;color:var(--muted)'],

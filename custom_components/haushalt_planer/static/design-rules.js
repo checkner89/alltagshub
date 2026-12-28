@@ -1540,7 +1540,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.1-beta.3 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.1-beta.4 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1761,7 +1761,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.1-beta.3: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.1-beta.4: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2563,7 +2563,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.1-beta.3: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.1-beta.4: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2861,12 +2861,6 @@ export const FLAT_CSS=String.raw`
 :host main .trip-days>strong{font-size:26px;font-weight:750;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 :host main .trip-days>strong.is-word{font-size:15px;letter-spacing:0}
 :host main .trip-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;max-width:720px}
-:host main .trip-step{display:grid;gap:8px;min-width:0;padding:10px 12px 12px;border-radius:14px;background:var(--tonal,var(--soft));font-size:13px;line-height:1.35}
-:host main .trip-step>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px}
-:host main .trip-step strong{font-weight:650;font-variant-numeric:tabular-nums}
-:host main .trip-step>.trip-bar{margin:0;background:color-mix(in srgb,var(--ink) 12%,transparent)}
-:host main .trip-step.is-done strong{color:var(--accent)}
-@media(max-width:600px){:host main .trip-step>div:first-child{display:grid}}
 :host main .trip-board{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start;min-width:0}
 :host main .trip-board>*{min-width:0}
 :host main .trip-pack{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-content:start}
@@ -2928,18 +2922,9 @@ export const FLAT_CSS=String.raw`
 :host main .trip-rental small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 :host main .trip-rental a{justify-self:start;color:var(--accent);font-size:14px;font-weight:600;text-underline-offset:3px}
 :host main .trip-adds{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
-:host main .trip-pay-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
 :host main .trip-purse-sum>div{display:grid;align-content:space-between;gap:2px;min-width:0}
-:host main .trip-pay-sum>span,:host main .trip-pay-sum>small,:host main .trip-purse-sum span{color:var(--muted);font-size:14px}
-:host main .trip-pay-sum>strong,:host main .trip-purse-sum strong{font-size:22px;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-:host main .trip-pay>.trip-bar{margin:0}
-:host main .trip-pay>.care-row>.care-copy{flex-basis:120px}
-:host main .trip-pay .is-paid :is(strong,.flat-money){color:var(--muted);font-weight:500}
-:host main .trip-pay>.care-row:has(.trip-pay-more){flex-wrap:wrap}
-:host main .trip-pay-more{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-width:0}
-:host main .trip-files{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
-:host main .trip-file:not(#x#y){display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:999px;background:var(--accent-soft)!important;color:var(--accent);font-size:13px;font-weight:600;box-shadow:none}
-:host main .trip-file>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:host main .trip-purse-sum span{color:var(--muted);font-size:14px}
+:host main .trip-purse-sum strong{font-size:22px;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 :host .trip-window .trip-invoice{display:grid;gap:8px;justify-items:start;min-width:0;padding:14px;border-radius:14px;background:var(--tonal,var(--soft))}
 :host .trip-window .trip-invoice small{color:var(--muted);font-size:13px;line-height:1.4}
 :host .trip-window .trip-invoice small.care-late{color:var(--danger,#a3372b)}
@@ -2957,6 +2942,64 @@ export const FLAT_CSS=String.raw`
 :host .trip-transfer .trip-code img{width:148px;height:148px;border-radius:8px;background:#fff}
 :host .trip-transfer .trip-code small{color:var(--muted);font-size:14px;line-height:1.4}
 :host .trip-transfer .care-hint{margin-top:0!important}
+/* The name of the trip is the choice between all trips. */
+:host main .trip-more{display:block}
+:host main .trip-chooser:not(#x#y)::after{content:"";flex:none;width:8px;height:8px;margin:-5px 4px 0 0;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+:host .trip-window .trip-picks{display:grid;gap:0;min-width:0}
+:host .trip-window .trip-picks>h3:not(#x#y){margin:0 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
+:host .trip-window .trip-picks>*+*:not(h3+*){border-top:1px solid var(--line)}
+:host .trip-window .trip-pick:not(#x#y#z){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin:0;padding:8px 0!important;border:0;border-radius:0!important;background:none!important;color:var(--ink);text-align:start;white-space:normal;box-shadow:none}
+:host .trip-window .trip-pick-copy{display:grid;gap:2px;min-width:0}
+:host .trip-window .trip-pick-copy>strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+:host .trip-window .trip-pick[aria-pressed=true] strong{color:var(--accent);font-weight:700}
+:host .trip-window .trip-pick small,:host .trip-window .trip-pick-when{color:var(--muted);font-size:13px;font-weight:400}
+:host .trip-window .trip-pick-when{flex:none;max-width:40%;text-align:end}
+:host .trip-window .trip-picks>.care-row:not(#x#y){display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;padding:10px 0}
+:host .trip-window .trip-picks>.care-row>.care-copy{flex:1 1 180px;display:grid;gap:2px;min-width:0}
+:host .trip-window .trip-picks>.care-row small{color:var(--muted);font-size:13px}
+/* What it means at home, before anybody saves. */
+:host main .trip-effect{display:grid;gap:6px;padding:14px 16px;border-radius:14px;background:var(--tonal,var(--soft));font-size:14px;line-height:1.45}
+:host main .trip-effect>*:not(#x#y){margin:0}
+:host main .trip-effect>ul{display:grid;gap:4px;padding-inline-start:18px}
+:host main .trip-effect small{color:var(--muted);font-size:13px}
+/* The key: where it is, and the code covered until somebody taps. */
+:host main .trip-next .trip-routes{margin-top:8px}
+:host main .trip-next .trip-entry{margin:8px 0 4px}
+:host main .trip-entry{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-width:0;max-width:420px;box-sizing:border-box;padding:10px 14px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host main .trip-entry-mark{flex:none;display:grid;color:var(--muted)}
+:host main .trip-entry-mark svg{width:20px;height:20px}
+:host main .trip-entry-copy{flex:1 1 130px;display:grid;gap:2px;min-width:0}
+:host main .trip-entry-copy>strong{font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+:host main .trip-entry-code{font-size:17px;font-weight:700;letter-spacing:.12em;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+/* Payments: the sum first, then one payment after the other with what is to do now. */
+:host main .trip-pay-sums{display:flex;gap:12px 20px;min-width:0;padding-bottom:14px;border-bottom:1px solid var(--line)}
+:host main .trip-pay-sums>div{flex:1 1 0;display:grid;align-content:end;gap:2px;min-width:0}
+:host main .trip-pay-sums>div+div{padding-inline-start:20px;border-inline-start:1px solid var(--line)}
+:host main .trip-pay-sums span{color:var(--muted);font-size:14px}
+:host main .trip-pay-sums strong{font-size:18px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:host main .trip-pay-sums>.is-open>strong{color:var(--accent);font-size:26px;line-height:1.15}
+:host main .trip-pay-sums>.is-paid>strong{color:var(--success)}
+@container (max-width:440px){:host main .trip-pay-sums{flex-wrap:wrap}:host main .trip-pay-sums>.is-open{flex-basis:100%}:host main .trip-pay-sums>.is-paid{padding-inline-start:0;border-inline-start:0}}
+:host main .trip-pay{container-type:inline-size}
+:host main .trip-held:not(#x#y){margin:0;color:var(--muted);font-size:14px}
+:host main .trip-pay-row{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;padding-block:4px 8px}
+:host main .trip-pay-row+.trip-pay-row{padding-top:14px;border-top:1px solid var(--line)}
+:host main .trip-pay-top{display:flex;align-items:center;gap:8px 10px;min-width:0;min-height:36px}
+:host main .trip-pay-top>strong{flex:1;min-width:0;font-size:16px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+:host main .trip-pay-top>.flat-money{flex:none;font-size:16px;font-weight:700}
+:host main .trip-pay-check{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--success) 14%,transparent);color:var(--success)}
+:host main .trip-pay-check svg{width:14px;height:14px;stroke-width:2.6}
+:host main .trip-pay-info{color:var(--muted);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+:host main .trip-pay-row.is-paid .trip-pay-info{padding-inline-start:32px}
+:host main .trip-pay-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px}
+:host main .trip-pay-acts>button:not(#x#y){flex:0 1 auto;margin:0}
+:host main .trip-pay-files{display:flex;flex-wrap:wrap;gap:0 16px;min-width:0;margin-inline-start:auto}
+@container (max-width:470px){:host main .trip-pay-acts>button:not(#x#y){flex:1 1 auto}:host main .trip-pay-files{flex:1 1 100%;margin-inline-start:0}}
+:host :is(main,dialog) button:has(>svg.ah-menu-icon+span):not(#x#y){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:host :is(main,dialog) button>svg.ah-menu-icon{flex:none;width:20px;height:20px}
+:host main .trip-counts{display:flex;flex-wrap:wrap;gap:2px 14px}
+:host main .trip-taker{display:inline-flex}
+:host .trip-window .trip-invoice-mark{flex:none;display:grid;color:var(--muted)}
 :host main .trip-purse-offer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;padding-top:10px;border-top:1px solid var(--line)}
 :host main .trip-purse-offer>small{flex:1 1 200px;color:var(--muted);font-size:13px;line-height:1.4}
 :host main .trip-purse-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -3052,7 +3095,8 @@ export const FLAT_CSS=String.raw`
 @media(max-width:480px){:host .trip-route>svg{display:none}}
 :host .trip-route:not(#x#y):hover{background:var(--accent-soft)}
 :host .trip-route.is-main:not(#x#y){background:var(--accent);color:var(--onaccent,#fff)}
-@media(max-width:480px){:host main .trip-leg .trip-routes{flex-wrap:nowrap;gap:6px}:host main .trip-leg .trip-route:not(#x#y){min-width:0;padding:4px 8px;font-size:13px;white-space:normal}}
+:host main .trip-routes{align-items:center;gap:4px 16px}
+:host main .trip-routes>.trip-route.is-main:not(#x#y){flex:0 1 auto;padding-inline:20px}
 :host .trip-route:not(#x#y):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 :host main .trip-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px;line-height:1.45}
 :host main .trip-facts dt{color:var(--muted)}
@@ -3096,8 +3140,6 @@ export const FLAT_CSS=String.raw`
 :host main .trip-add:not(#x#y){max-width:640px;display:flex;align-items:center;gap:8px;margin:12px 0 4px;padding:0;border:0;background:none;box-shadow:none}
 :host main .trip-add>:is(input,.dictate-field):not(#x#y){flex:1 1 0;width:auto;min-width:0;margin:0}
 :host main .trip-add>button:not(#x#y){flex:none;margin:0}
-:host main .trip-choice>button:not(#x#y){display:grid!important;gap:0!important;justify-items:start;border-radius:16px;padding-block:8px}
-:host main .trip-choice small{color:var(--muted);font-size:13px;font-weight:400}
 :host .wall-trip{display:grid;gap:2px;margin-bottom:6px}
 :host .wall-trip>strong{font-size:1.25em;overflow-wrap:anywhere}
 :host .wall-trip>small,:host .trip-more{color:var(--muted)}
@@ -3548,7 +3590,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.1-beta.3 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.1-beta.4 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

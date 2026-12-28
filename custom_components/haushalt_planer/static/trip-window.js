@@ -1,14 +1,14 @@
 // The small windows of the trips page: one more thing for the list, the hours of the stay, whom to call.
 // They ask what is needed and stay out of the way otherwise. The page below is drawn again when they close.
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.3';
-import {displayDate} from './design-system.js?v=0.92.1-beta.3';
-import {fields,fold,hint} from './page-kit.js?v=0.92.1-beta.3';
-import {label,own,personName,plus} from './flat-cards.js?v=0.92.1-beta.3';
-import {face,speech} from './flat-parts.js?v=0.92.1-beta.3';
-import {serverMessage} from './server-messages.js?v=0.92.1-beta.3';
-import {contactFields,stayFields} from './trip-stay.js?v=0.92.1-beta.3';
-import {micInField} from './dictation.js?v=0.92.1-beta.3';
-import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.1-beta.3';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.4';
+import {displayDate} from './design-system.js?v=0.92.1-beta.4';
+import {fields,fold,hint} from './page-kit.js?v=0.92.1-beta.4';
+import {label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.1-beta.4';
+import {face,speech} from './flat-parts.js?v=0.92.1-beta.4';
+import {serverMessage} from './server-messages.js?v=0.92.1-beta.4';
+import {contactFields,stayFields} from './trip-stay.js?v=0.92.1-beta.4';
+import {micInField} from './dictation.js?v=0.92.1-beta.4';
+import {GROUPS,HOME,ITEMS,KINDS,PHASES,TRANSPORT,WEATHER,itemName} from './trips-words.js?v=0.92.1-beta.4';
 
 /** build(k,d,w) returns the rows. w.draw() draws them again, w.save(payload,then) sends and closes, unless then says what to do. */
 export function askWindow(p,t,{title,draft,build,save,saveName=t('Speichern','Save'),more=null}){
@@ -51,13 +51,13 @@ export function kindOf(say,typed){const wish=plain(typed);if(wish.length<3)retur
 /** One more thing for the list, or another look at one that is there. */
 export async function itemWindow(p,t,trip,{item=null,phase='pack',person='',group='other'}={}){
  const say=await speech(p,t),text=item?itemName(say,item):'',names=list=>list.map(x=>[x[0],t(x[1],x[2])]);
- const draft={text,key:'',group:item?.group||group,phase:item?.phase||phase,people:item?[item.person].filter(Boolean):[person].filter(Boolean),qty:item?.qty||0,private:!!item?.private},r={chosen:!!item||group!=='other',kept:!item&&group!=='other'};
+ const draft={text,key:'',group:item?.group||group,phase:item?.phase||phase,people:item?[item.person].filter(Boolean):[person].filter(Boolean),qty:item?.qty||0,private:!!item?.private,taker:item?.taker||''},r={chosen:!!item||group!=='other',kept:!item&&group!=='other'};
  const read=()=>draft.key?[]:item?[draft.text.trim()].filter(Boolean):draft.text.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
  const send=(w,stay)=>{
   const words=read();if(!words.length&&!draft.key)return w.fail(t('Bitte einen Namen eintragen.','Please enter a name.'));const rest={group:draft.group,phase:draft.phase,qty:draft.qty,private:draft.private};
-  if(item)return w.send({action:'trip_item_edit',id:trip.id,item:item.id,...rest,person:draft.people[0]||'',...(draft.text.trim()===text?{}:{text:draft.text.trim()})});
+  if(item)return w.send({action:'trip_item_edit',id:trip.id,item:item.id,...rest,person:draft.people[0]||'',...(draft.people.length||draft.private?{}:{taker:draft.taker}),...(draft.text.trim()===text?{}:{text:draft.text.trim()})});
   const said=draft.key?draft.text:words.join(', ');
-  return w.send({action:'trip_item_add',id:trip.id,...rest,people:draft.people,...(draft.key?{key:draft.key}:{words})},stay?{stay:()=>{w.r.note=t('Steht auf der Liste:','On the list:');w.r.said=said;Object.assign(draft,{text:'',key:'',qty:0,private:false});if(!r.kept)draft.group=group;r.chosen=!!r.kept}}:{});
+  return w.send({action:'trip_item_add',id:trip.id,...rest,people:draft.people,...(draft.people.length||draft.private||!draft.taker?{}:{taker:draft.taker}),...(draft.key?{key:draft.key}:{words})},stay?{stay:()=>{w.r.note=t('Steht auf der Liste:','On the list:');w.r.said=said;Object.assign(draft,{text:'',key:'',qty:0,private:false});if(!r.kept)draft.group=group;draft.taker='';r.chosen=!!r.kept}}:{});
  };
  return askWindow(p,t,{title:item?t('Eintrag bearbeiten','Edit Entry'):phase==='pack'?t('Was muss noch mit?','What else has to come along?'):t('Woran musst du denken?','What do you have to think of?'),draft,saveName:item?t('Speichern','Save'):t('Hinzufügen','Add'),save:w=>send(w,false),
   more:item?null:w=>{const b=button(p,t('Hinzufügen und weiter','Add and Continue'),()=>send(w,true));b.dataset.tripNext='';return b},
@@ -70,6 +70,7 @@ export async function itemWindow(p,t,trip,{item=null,phase='pack',person='',grou
    const short=(...x)=>{const g=k.grid(...x);g.classList.add('trip-short');return g},what=k.field(t('Was?','What?'),input,item?'':t('Mehrere Dinge kannst du mit Komma trennen.','Separate several things with a comma.'));micInField(p,t,input,{over:true});
    return [what,tips,
     fresh.people.length?line(t('Für wen?','For whom?'),k.chips(t('Für wen?','For whom?'),[['',t('Für alle zusammen','For everybody together')],...fresh.people.map(id=>[id,personName(p,id)])],id=>id?d.people.includes(id):!d.people.length,flip,id=>id?face(p,id):null),d.people.length>1?t('Jede Person bekommt ihren eigenen Haken.','Everybody gets a tick of their own.'):''):null,
+    fresh.people.length>1&&!d.people.length&&!d.private?k.field(t('Wer kümmert sich darum?','Who takes care of it?'),ownChoices(k.select('taker',[['',t('Noch offen','Still open')],...fresh.people.map(id=>[id,personName(p,id)])]))):null,
     short(line(t('Wie viele?','How many?'),amount),k.field(t('Wohin damit?','Where does it belong?'),group),k.field(t('Wann?','When?'),k.select('phase',names(PHASES),true))),
     ...k.toggle('private',t('Nur für mich sichtbar','Only visible to me'),t('Zum Beispiel ein Geschenk. Auch Admins sehen es hier nicht.','For example a present. Administrators do not see it here either.'))];
   }});
@@ -84,6 +85,13 @@ export const hoursWindow=(p,t,x,y)=>askWindow(p,t,{title:t('Check-in und Check-o
 
 const CONTACT=['host','phone','email','host_address','booking','link'],PLACE=['stay','place','address','geo','checkin','checkout',...CONTACT];
 const pick=(d,keys)=>Object.fromEntries(keys.map(key=>[key,d[key]??(key==='geo'?null:'')]));
+/** What the suggestions for the list depend on. It can wait until the trip exists. */
+export const kindWindow=(p,t,x)=>askWindow(p,t,{title:t('Was habt ihr vor?','What Are You Up To?'),draft:{kinds:[...x.kinds],transport:x.transport,weather:[...x.weather],abroad:x.abroad,laundry:x.laundry},save:w=>{const d=w.draft;return w.send({action:'trip_save',id:x.id,kinds:d.kinds,transport:d.transport,weather:d.weather,abroad:d.abroad,laundry:d.laundry})},
+ build:(k,d)=>[hint(p,t('Danach richtet sich, was Alltagshub für die Packliste vorschlägt.','This decides what Alltagshub suggests for the packing list.')),...kindFields(p,t,k,d)]});
+const swap=(list,v)=>list.includes(v)?list.filter(x=>x!==v):[...list,v],named=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
+export const kindFields=(p,t,k,d)=>[k.chips(t('Was habt ihr vor?','What are you up to?'),named(t,KINDS),x=>d.kinds.includes(x),x=>{d.kinds=swap(d.kinds,x)}),k.field(t('Womit reist ihr?','How do you travel?'),k.select('transport',named(t,TRANSPORT))),
+ (()=>{const n=el(p,'div',null,'trip-ask'),name=t('Wie wird das Wetter?','What will the weather be like?');n.append(el(p,'span',name,'trip-ask-name'),k.chips(name,named(t,WEATHER),x=>d.weather.includes(x),x=>{d.weather=swap(d.weather,x)}));return n})(),
+ ...k.toggle('abroad',t('Es geht ins Ausland','We go abroad')),...k.toggle('laundry',t('Dort können wir waschen','We can do laundry there'),t('Dann reicht Kleidung für fünf Tage.','Then clothes for five days are enough.'))];
 export const contactWindow=(p,t,x,y)=>askWindow(p,t,{title:t('Kontakt und Buchung','Contact and Booking'),draft:pick(y,CONTACT),save:w=>w.send({...placeCall(x,y),...pick(w.draft,CONTACT)}),build:k=>[contactFields(t,k)]});
 export const stayWindow=(p,t,x,y)=>askWindow(p,t,{title:t('Wo schlaft ihr?','Where Do You Stay?'),draft:pick(y,PLACE),save:w=>w.send({...placeCall(x,y),...pick(w.draft,PLACE)}),build:(k,d,w)=>stayFields(w.c,k,{town:true})});
 
