@@ -2,6 +2,27 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.1-beta.2
+
+The wall display shows your whole household on one calm page, with a picture of its own for every season.
+
+### New
+
+- **Wall Display:** Time, weather, what matters today, everybody's tasks and your week now share one page, from a phone to a very wide screen. What is empty takes just a few words at the bottom. If you arranged your display yourself or chose a background, it stays exactly as it is.
+- **Wall Display:** Nine new pictures follow the year, from spring to New Year's Eve, each with a night version. Switch on Seasonal Effects under Content. They replace the small floating symbols.
+
+### Improved
+
+- **Wall Display:** The page turns dark together with the night dimming, and a list you scrolled stays where it is when something changes.
+
+### Fixed
+
+- **Menu:** Write an Email now has a symbol like every other entry, and the subject names the version you have installed.
+
+### Under the hood
+
+- **Tests:** The new page is checked in six sizes, with none to six people, long names, warnings and behind the lock. All nine pictures are checked by day and by night.
+
 ## 0.92.1-beta.1
 
 Scan your groceries, keep the invoices of a trip in one place, and have an empty calendar while everybody is away.

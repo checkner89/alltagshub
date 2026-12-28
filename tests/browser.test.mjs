@@ -6,7 +6,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-invoice|product-scan|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-invoice|product-scan|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-season|wall-household|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -3484,7 +3484,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   assert.equal(quickLogin.person,'s');assert.equal('pin' in quickLogin,false);
   const switcher=page.locator('.wall-profile-switch');await switcher.waitFor();
   const profileBox=await switcher.boundingBox(),exitBox=await page.locator('.wall-exit').boundingBox();
-  assert.ok(Math.abs(profileBox.x+profileBox.width+8-exitBox.x)<1,'the profile stays next to the exit');
+  assert.ok(Math.abs(profileBox.x+profileBox.width+8-exitBox.x)<1,'the profile stays next to the exit '+JSON.stringify([profileBox,exitBox]));
   assert.ok(Math.abs(profileBox.y+profileBox.height/2-exitBox.y-exitBox.height/2)<1);
   if(process.env.ALLTAGSHUB_CAPTURE==='1')await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-wall-switch.png',import.meta.url)),animations:'disabled'});
   assert.match(await switcher.getAttribute('aria-label'),lang==='de'?/Profil wechseln, aktiv: Sam/:/Switch profile, active: Sam/);
@@ -8191,6 +8191,151 @@ for(const lang of ['de','en'])await test(lang+' 0.92 the family page starts with
   // "Open" is an action on a button and a state in a list, other languages have two words for it.
   if(lang==='en'){await page.evaluate(async()=>{window.panel.data.preferences.timetable_enabled=true;window.panel.data.timetables=[];window.panel.render();const i=await import('/i18n.js');i.attachTranslator(window.panel.shadowRoot,await i.loadDictionary('fr'))});await page.locator('.family-day h2',{hasText:"Aujourd'hui"}).waitFor();assert.equal(await page.locator('.private-school-link button').innerText(),'Ouvrir');assert.equal(await day.locator('.family-line small').first().innerText(),'À faire')}
   assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
+for(const lang of ['de','en'])for(const width of [390,1280])await test(lang+' 0.92.1 every entry of the menu has a symbol, the mail too '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height:844}});
+ try{
+  await openHost077(page,lang,{data:lookData});await page.evaluate(()=>{for(const n of window.panel.shadowRoot.querySelectorAll('.header-more'))n.open=true});
+  const mail=page.locator('.header-more-menu [data-contact-mail]').first();await mail.waitFor({state:'attached'});await page.waitForFunction(()=>window.panel.shadowRoot.querySelector('.header-more-menu [data-contact-mail] svg'));
+  const entries=await page.evaluate(()=>[...window.panel.shadowRoot.querySelectorAll('.header-more-menu>:is(a,button)')].map(n=>[n.textContent.trim(),!!n.querySelector('svg')]));assert.ok(entries.length>4);assert.deepEqual(entries.filter(x=>!x[1]),[]);
+  assert.equal(new URL(await mail.getAttribute('href')).searchParams.get('subject'),'Alltagshub '+JSON.parse(await readFile(new URL('../custom_components/haushalt_planer/manifest.json',import.meta.url),'utf8')).version);assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+// ---- the standard wall display: one page for the household ---------------------------------------------------------
+const householdWall=async(page,lang,{prefs={},data={},rows=null,people=2,names=null,today='2026-12-28',time='20:28:00',events=null,states={}}={})=>{
+ const tr=(a,b)=>lang==='de'?a:b,row=(id,name,person,minutes,done=false)=>({id,name,person,minutes,done,date:today}),ids=['a','b','c','d','e','f'];
+ await page.clock.install({time:new Date(today+'T'+time+'+01:00')});
+ const list=(names||['Alex','Mia','Sam','Noa','Kim','Ben']).slice(0,people).map((name,i)=>({id:ids[i],name,days:[0,1,2,3,4,5,6],budget:120,absences:[],leave:[{id:'l'+i,start:today,end:today}],reminder:{enabled:false}}));
+ const work=rows||[row('w1',tr('Küche aufräumen','Tidy the Kitchen'),'a',10),row('w2',tr('Bad putzen','Clean the Bathroom'),'b',20),row('w3',tr('Wäsche aufhängen','Hang Up the Laundry'),'b',15),...[1,2,3,4].map(i=>row('d'+i,tr('Erledigt ','Finished ')+i,'b',5,true)),...ids.slice(2,people).flatMap(id=>[row('x'+id,tr('Blumen gießen','Water the Plants'),id,5)])];
+ await openHost077(page,lang,{layout:{start:'dashboard',order:[],visible:[],person:'',calendars:{ids:['calendar.home'],kinds:{},dashboard:true}},data:{today,week:today,calendar_week:today,people:list,rows:work.filter(r=>list.some(x=>x.id===r.person)),overdue:[],tasks:[],rooms:[],shopping:[],pantry:[],maintenance:[],meals:[],today_meals:{items:[],total:0},
+  pets:[{id:'pet',name:'Bella',type:'dog',leash:true,today:[],care:[],foods:[]}],challenges:{mode:'standard',household:{points:19,target:33,goal_met:false},team:[],missions:[],goals:[{id:'xp',current:19,target:33},{id:'tasks',current:6,target:11},{id:'team',current:2,target:2}]},...data,
+  preferences:{planned_time:true,guide_done:true,seasonal_greetings:false,homeoffice_enabled:true,shopping_enabled:true,meals_enabled:true,pets_enabled:true,challenges_enabled:true,wall_idle:0,wall_night:false,wall_season:true,wall_weather:true,wall_weather_entity:'weather.home',wall_overdue:true,wall_progress:true,wall_missions:true,...prefs}}});
+ await page.evaluate(({today,lang,events,states})=>{
+  const p=window.panel,ws=p._hass.callWS;Element.prototype.requestFullscreen=async()=>{};window.wallEvents=events||[{calendar:'calendar.home',summary:lang==='de'?'Urlaub':'Vacation',start:today,end:'2027-01-03'}];
+  window.useStates=extra=>{p.hass={...p._hass,states:{'calendar.home':{entity_id:'calendar.home',state:'off',attributes:{friendly_name:'Home'}},'weather.home':{entity_id:'weather.home',state:'cloudy',attributes:{temperature:8.2,temperature_unit:'°C',friendly_name:'Lindenau',supported_features:1}},...extra},
+   callWS:async v=>{const type=v.type.split('/').pop();if(type==='calendar_read'){window.calls.push(v);return {events:structuredClone(window.wallEvents),failed:[]}}if(type==='wall'){window.calls.push(v);return v.payload.action==='status'?{pin:false,wait:0}:{ok:true}}
+    if(v.type==='call_service'){window.calls.push(v);return {response:{'weather.home':{forecast:[1,2,3].map(i=>({datetime:new Date(Date.parse(today+'T12:00:00Z')+i*864e5).toISOString(),temperature:10-i,templow:3-i,condition:'cloudy'}))}}}}
+    if(type==='change'&&v.payload.action==='toggle'){window.calls.push(v);if(window.wallFails)throw {code:'invalid_input',message:'Not possible'};const r=p.data.rows.find(x=>x.id===v.payload.id);window.ticked={...window.ticked,[r.id]:v.payload.done};return {...structuredClone(p.data),rows:p.data.rows.map(x=>x.id===r.id?{...x,done:v.payload.done}:x),revision:(p.data.revision||1)+1}}
+    // What was ticked stays ticked when the app asks again.
+    const got=await ws(v);return got?.rows&&window.ticked?{...got,rows:got.rows.map(x=>x.id in window.ticked?{...x,done:window.ticked[x.id]}:x)}:got}}};
+  window.useStates(states);p.wallMode=true;p.render();
+ },{today,lang,events,states});
+ const wall=page.locator('.wall');await wall.waitFor();if(prefs.wall_weather!==false)await page.waitForFunction(()=>window.panel.wallState?.events&&window.panel.wallState?.forecast);await page.clock.runFor(50);return wall;
+};
+// Nothing is cut off, nothing is too small to hit. Returns the number of visible tasks.
+const checkWall=async(wall,singleScreen=true)=>{
+ await wall.page().evaluate(()=>document.fonts.ready);await wall.page().clock.runFor(400);
+ const seen=await wall.evaluate((r,single)=>{
+  const issues=[],visible=n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden',box=r.getBoundingClientRect();
+  if(box.left< -2||box.right>innerWidth+2||r.scrollWidth>r.clientWidth+2)issues.push('wider than the display');
+  for(const n of [r,...r.querySelectorAll('.wall-top,.wall-head,.wall-notes,.wall-body,.wall-main,.wall-side,.wall-person,.wall-tasks,.wall-foot')].filter(visible)){if(n.scrollWidth>n.clientWidth+2)issues.push(n.className+' too wide');if(single&&n.scrollHeight>n.clientHeight+2)issues.push(n.className+' too high '+n.scrollHeight+'/'+n.clientHeight+' '+n.innerText.slice(0,200))}
+  const tasks=[...r.querySelectorAll('.wall-task')].filter(visible);
+  for(const n of [...tasks,...[...r.querySelectorAll('.wall-exit,.wall-profile-switch,.wall-done')].filter(visible)]){const b=n.getBoundingClientRect();if(b.width<43.95||b.height<43.95)issues.push(n.className+' '+b.width+'x'+b.height);if(single&&(b.top< -2||b.bottom>innerHeight+2))issues.push(n.className+' off the screen')}
+  return {issues,tasks:tasks.length};
+ },singleScreen);
+ assert.deepEqual(seen.issues,[],JSON.stringify(wall.page().viewportSize()));return seen.tasks;
+};
+for(const lang of ['de','en'])await test(lang+' 0.92.1 household wall display: one page in every size',async()=>{
+ const page=await browser.newPage({viewport:{width:1536,height:864}}),tr=(a,b)=>lang==='de'?a:b;
+ try{
+  const wall=await householdWall(page,lang);assert.equal(await wall.getAttribute('data-wall-layout-view'),'household');
+  for(const [width,height,single] of [[3401,1111,true],[1536,864,true],[1440,900,true],[1024,768,true],[390,844,false],[320,640,false]]){await page.setViewportSize({width,height});assert.equal(await checkWall(wall,single),3,width+'x'+height);
+   if(!single){const foot=await page.locator('.wall-exit').boundingBox();assert.ok(foot.y+foot.height<=height,'the buttons stay in reach');assert.ok(await wall.evaluate(r=>r.scrollHeight>r.clientHeight))}
+   const heads=await page.evaluate(()=>['.wall-when','.wall-head-weather','.wall-season'].map(q=>window.panel.shadowRoot.querySelector('.wall '+q).getBoundingClientRect()).map(b=>({x:b.x,y:b.y,right:b.right,bottom:b.bottom})));assert.ok(heads[1].x>=heads[0].right-1,'time and weather side by side at '+width);if(width<950)assert.ok(heads[2].y>=heads[0].bottom-1,'the picture stands below at '+width);
+  }
+  await page.setViewportSize({width:1536,height:864});
+  // Everything once: the week, the weather, the event of the whole day, the dog.
+  const text=await wall.evaluate(r=>r.innerText);for(const word of [tr('19 von 33','19 of 33'),tr('6 von 11','6 of 11'),tr('2 von 2','2 of 2'),'Lindenau',tr('Urlaub','Vacation'),'Bella',tr('2 offen','2 open'),'35 min'])assert.equal(text.toLowerCase().split(word.toLowerCase()).length-1,1,word+' in '+text);
+  assert.deepEqual(await page.locator('.wall-quiet-item').allInnerTexts(),tr(['Essen noch offen','Einkaufsliste leer','Nichts überfällig','Für die Tiere nichts geplant'],['Meals still open','Shopping list is empty','Nothing overdue','Nothing planned for the pets']));
+  assert.equal(await page.locator('.wall-day-event').innerText().then(x=>x.replace(/\s+/g,' ')),tr('Urlaub Ganztägig','Vacation All day'));
+  await shoot(page,lang+'-wall-household');
+  // Contrast, names and roles, by day and in the dark design. The Tab key goes the way the eye goes.
+  await page.addScriptTag({path:fileURLToPath(new URL('../node_modules/axe-core/axe.min.js',import.meta.url))});
+  for(const theme of ['dark','light']){
+   await page.evaluate(theme=>{window.panel.setAttribute('data-theme',theme);window.panel.render()},theme);await page.clock.runFor(5000);
+   assert.deepEqual(await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}})).violations.filter(v=>!['document-title','html-has-lang'].includes(v.id)).map(v=>v.id+': '+v.nodes.slice(0,4).map(n=>JSON.stringify(n.target)).join(' '))),[],theme);
+  }
+  const order=await wall.evaluate(r=>[...r.querySelectorAll('button,select,a[href],[tabindex="0"]')].filter(n=>n.offsetParent&&!n.disabled).map(n=>n.classList.contains('wall-task')?'task':n.closest('.wall-foot')?'foot':n.closest('.wall-top')?'head':'more'));
+  assert.deepEqual([order.indexOf('task')>=0,order.lastIndexOf('task')<order.indexOf('foot'),order.at(-1)],[true,true,'foot'],order.join());
+  // One tap, one change. An error leaves the task open.
+  const toggles=()=>page.evaluate(()=>window.calls.filter(x=>x.payload?.action==='toggle').length);
+  await page.locator('.wall-task').first().click();await page.waitForFunction(()=>window.panel.data.rows.find(x=>x.id==='w1').done&&!window.panel.busy);assert.equal(await toggles(),1);
+  assert.equal(await page.locator('.wall-task').count(),2);await page.evaluate(()=>{window.wallFails=true});await page.locator('.wall-task').first().click();await page.waitForFunction(()=>window.calls.filter(x=>x.payload?.action==='toggle').length===2);await page.waitForFunction(()=>!window.panel.busy&&window.panel.data.rows.filter(x=>x.done).length===5,null,{timeout:3000}).catch(async()=>assert.fail(JSON.stringify(await page.evaluate(()=>({busy:window.panel.busy,rows:window.panel.data.rows.map(x=>x.id+x.done),note:window.panel.shadowRoot.querySelector('.notice')?.textContent})))));
+  // The clock, a new size and a redraw ask nobody again.
+  const before=await page.evaluate(()=>window.calls.length);await page.evaluate(()=>{for(let i=0;i<5;i++)window.panel.render()});await page.clock.runFor(30000);await page.setViewportSize({width:1280,height:800});await page.clock.runFor(1000);assert.deepEqual(await page.evaluate(n=>window.calls.slice(n).filter(x=>!x.type.endsWith('/access')).map(x=>x.type+' '+JSON.stringify(x.payload||'').slice(0,80)),before),[]);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 household wall display: many people, long and equal names, missing times',async()=>{
+ const page=await browser.newPage({viewport:{width:1536,height:864}});
+ try{
+  const names=['Maximiliane-Charlotte Oberhauser','Konstantin','Konstantin','Bo','Ada','Ivo'],row=(id,name,person,minutes)=>({id,name,person,minutes,done:false,date:'2026-12-28'});
+  const rows=[...Array(20)].map((_,i)=>row('r'+i,'Aufgabe mit einem etwas längeren Namen '+i,'a',10)).concat(row('k','Donaudampfschifffahrtsgesellschaftskapitänsmütze aufhängen','b',null),row('k2','Müll','b',5),row('z','Blumen','c',5),row('z4','Blumen','d',5),row('z5','Blumen','e',5),row('z6','Blumen','f',5));
+  const wall=await householdWall(page,'de',{people:6,names,rows});
+  for(const [width,height] of [[1536,864],[1024,768],[390,844],[320,640]]){await page.setViewportSize({width,height});const wide=await wall.evaluate(r=>[r,...r.querySelectorAll('*')].filter(n=>n.getClientRects().length&&n.scrollWidth>n.clientWidth+2&&getComputedStyle(n).display!=='inline'&&!n.closest('svg,select,.wall-hear')).map(n=>n.className+n.textContent.slice(0,60)+n.scrollWidth+'/'+n.clientWidth));assert.deepEqual(wide,[],width+'')}
+  const heads=await page.locator('.wall-person-head').allInnerTexts();assert.equal(heads.length,6);assert.match(heads[0],/20 offen · 200 Min/);assert.doesNotMatch(heads[1],/Min/,'no sum when one time is unknown');assert.equal(heads.filter(x=>/Konstantin \(2\)/.test(x)).length,1);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 household wall display: warnings, events and lists come and go',async()=>{
+ const page=await browser.newPage({viewport:{width:1536,height:864}});
+ try{
+  const wall=await householdWall(page,'de',{prefs:{warning_entities:['sensor.a']},data:{challenges:{mode:'standard',household:{points:19,target:33,goal_met:false},team:[],missions:[{id:'m',title:'Gemeinsam 33 Bücher lesen',scope:'shared',status:'active',current:19,target:33}],goals:[{id:'xp',current:19,target:33},{id:'tasks',current:0,target:0}]}}});
+  const warn={'sensor.a':{state:'3',attributes:{warning_1_level:3,warning_1_headline:'Schwere Sturmböen'}}};
+  await page.evaluate(x=>window.useStates(x),warn);const alert=page.locator('.wall-top [role=alert]:not(.is-calm *)').filter({hasText:'Sturm'});await alert.waitFor();assert.equal(await alert.count(),1);assert.equal(await page.locator('.wall-day-event').count(),1);assert.equal(await page.locator('.wall-notes').getByText('Bella').count(),1);
+  assert.ok((await page.locator('.wall-alerts:not(.is-calm)').boundingBox()).y<(await page.locator('.wall-notes').boundingBox()).y,'the warning stands first');
+  await page.evaluate(()=>window.useStates({}));await alert.waitFor({state:'detached'});assert.equal(await page.locator('.wall-day-event').count(),1);
+  assert.doesNotMatch(await wall.innerText(),/NaN|Infinity/);
+  // A list that fills up is a section again, and leaves the bottom line.
+  await page.evaluate(()=>{window.panel.data.shopping=[{id:'1',name:'Milch',quantity:'2 l',done:false}];window.panel.render()});assert.equal(await page.locator('.wall-body [data-wall-widget=shopping]').count(),1);assert.equal(await page.locator('.wall-quiet [data-wall-widget=shopping]').count(),0);
+  await page.evaluate(()=>{window.panel.data.shopping=[];window.panel.render()});assert.equal(await page.locator('.wall-quiet [data-wall-widget=shopping]').count(),1);
+  // A second event is a list, not a line.
+  await page.evaluate(()=>{const s=window.panel.wallState;s.events=[...s.events,{calendar:'calendar.home',summary:'Training',start:'2026-12-28T21:00:00+01:00',end:'2026-12-28T22:00:00+01:00'}];window.panel.render()});assert.equal(await page.locator('.wall-day-event').count(),0);assert.match(await page.locator('.wall-body [data-wall-widget=calendar]').innerText(),/Urlaub[\s\S]*Training/);
+  // Discreet mode never says what it is about.
+  await page.evaluate(()=>{window.panel.wallState.events.pop();window.panel.data.preferences.wall_accessibility={privacy:'discreet'};window.panel.render()});assert.doesNotMatch(await wall.evaluate(r=>r.outerHTML),/Urlaub/);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 household wall display: own arrangements, backgrounds and plain displays keep their look',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try{
+  const wall=await householdWall(page,'de'),view=()=>wall.getAttribute('data-wall-layout-view'),set=async prefs=>{await page.evaluate(x=>{Object.assign(window.panel.data.preferences,x);window.panel.render()},prefs);await wall.waitFor()};
+  assert.equal(await view(),'household');assert.equal(await page.locator('.wall-season').count(),1);
+  await set({wall_background:{mode:'gradient',gradient:'dawn'}});assert.equal(await view(),null);assert.equal(await page.locator('.wall-season').count(),0);assert.equal(await page.locator('.wall-top .wall-exit').count(),1);
+  await set({wall_background:{mode:'theme'},wall_calendar_view:{mode:'calendar'}});assert.equal(await view(),null);assert.equal(await page.locator('.wall-season').count(),0);
+  await set({wall_calendar_view:{mode:'cards'}});assert.equal(await view(),'household');
+  for(const access of [{eink:true},{contrast:true}]){await set({wall_accessibility:access});assert.equal(await view(),'household');assert.equal(await page.locator('.wall-season').count(),0)}
+  await set({wall_accessibility:{},wall_season:false});assert.equal(await page.locator('.wall-season').count(),0);assert.doesNotMatch(await page.locator('.wall-top').innerText(),/[❄🎄🍂🌸☀️]/u);
+  await set({wall_season:true,wall_clock:false});assert.equal(await page.locator('.wall-clock').count(),0);assert.equal(await page.locator('.wall-date').count(),1);await set({wall_weather:false,wall_date:false,wall_clock:true});assert.equal(await page.locator('.wall-head-weather').count(),0);assert.equal(await page.locator('.wall-clock').count(),1);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 household wall display: behind the lock there is nothing to read',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try{
+  const wall=await householdWall(page,'de');assert.match(await wall.innerText(),/Küche/);
+  await page.evaluate(()=>{window.panel.data.preferences.wall_accessibility={privacy:'locked'};window.panel.render()});await page.locator('.wall-identity-lock').waitFor();
+  assert.doesNotMatch(await wall.evaluate(r=>r.outerHTML),/Küche|Bella|Urlaub|Alex|wall-season|wall-foot|Lindenau/);
+  assert.deepEqual(page.pageErrors077,[]);
+ }finally{await page.close()}
+});
+await test('0.92.1 all nine motifs on the wall display, by day and by night',async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try{
+  const wall=await householdWall(page,'de',{time:'12:00:00'});
+  const shown=()=>page.evaluate(()=>{const n=window.panel.shadowRoot.querySelector('.wall .wall-season');return n&&{key:n.dataset.wallMotif,light:n.dataset.wallLight,play:n.classList.contains('ah-play'),moving:n.getAnimations({subtree:true}).map(x=>x.animationName||x.transitionProperty+x.playState),height:Math.round(n.getBoundingClientRect().height),hidden:n.getAttribute('aria-hidden')}});
+  const first=await shown();assert.equal(first.key,'winter');assert.equal(first.play,true);assert.ok(first.moving.length>0);assert.ok(first.height>80);
+  await page.evaluate(()=>{for(let i=0;i<5;i++)window.panel.render()});await page.clock.runFor(4500);await page.evaluate(()=>window.panel.render());assert.equal((await shown()).play,false);
+  for(const [day,key] of [['2026-04-20','spring'],['2026-04-05','easter'],['2026-07-01','summer'],['2026-10-01','autumn'],['2026-10-31','halloween'],['2026-12-01','advent'],['2026-12-24','christmas'],['2026-12-31','newyear'],['2027-01-20','winter']])for(const night of [false,true]){
+   await page.evaluate(({day,night})=>{const p=window.panel;p.data.today=day;p.data.preferences.wall_night=night;p.data.preferences.wall_options={night_from:'00:00',night_to:'23:59'};p.render()},{day,night});const now=await shown();assert.equal(now?.key,key,day);assert.equal(now.light,night?'night':'day');assert.equal(now.hidden,'true');if(night)assert.deepEqual(now.moving,[],day);
+  }
+  // The dark design shows the home at night, whatever the clock says.
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_night=false;p.setAttribute('data-theme','dark');p.render()});assert.equal((await shown()).light,'night');await page.evaluate(()=>{window.panel.setAttribute('data-theme','light')});
+  // Photo frame and reduced motion stop it at once.
+  await page.evaluate(()=>{const p=window.panel;p.data.preferences.wall_night=false;p.data.today='2026-07-01';p.render()});assert.equal((await shown()).play,true);await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!window.panel.shadowRoot.querySelector('.wall .wall-season').getAnimations({subtree:true}).length,null,{timeout:500});
+  assert.equal(await wall.evaluate(r=>new Set([...r.querySelectorAll('[id]')].map(n=>n.id)).size===r.querySelectorAll('[id]').length),true);
+  assert.deepEqual(page.pageErrors077,[]);
  }finally{await page.close()}
 });
 await browser.close();await new Promise(r=>server.close(r))}

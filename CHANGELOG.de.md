@@ -2,6 +2,27 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.1-beta.2
+
+Das Wanddisplay zeigt euren ganzen Haushalt auf einer ruhigen Seite, mit einem eigenen Bild zu jeder Jahreszeit.
+
+### Neu
+
+- **Wanddisplay:** Uhrzeit, Wetter, was heute wichtig ist, die Aufgaben aller Personen und eure Woche stehen jetzt auf einer Seite, vom Handy bis zum sehr breiten Bildschirm. Was leer ist, braucht unten nur ein paar Worte. Hast du dein Display selbst angeordnet oder einen Hintergrund gewählt, bleibt es genau so.
+- **Wanddisplay:** Neun neue Bilder begleiten das Jahr, vom Frühling bis Silvester, jedes auch als Nachtfassung. Schalte dafür unter Inhalt die Jahreszeiten ein. Sie ersetzen die kleinen schwebenden Symbole.
+
+### Verbessert
+
+- **Wanddisplay:** Die Seite wird zusammen mit der Nachtdimmung dunkel, und eine Liste, in der du geblättert hast, bleibt an ihrer Stelle, wenn sich etwas ändert.
+
+### Behoben
+
+- **Menü:** E-Mail schreiben hat jetzt ein Symbol wie alle anderen Einträge, und im Betreff steht die Version, die du installiert hast.
+
+### Technisches
+
+- **Tests:** Die neue Seite wird in sechs Größen geprüft, mit null bis sechs Personen, langen Namen, Warnungen und hinter der Sperre. Alle neun Bilder werden bei Tag und bei Nacht geprüft.
+
 ## 0.92.1-beta.1
 
 Scanne deine Einkäufe, sammle die Rechnungen einer Reise an einem Ort, und der Kalender bleibt leer, solange alle weg sind.

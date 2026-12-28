@@ -461,6 +461,21 @@ A page has one filled button. Adding becomes the filled one only once something 
 - Money: the open amount first, then the bar, then the rows by date, paid ones last. Late ones are named in words, not only in colour. Who owes whom is one row with faces, arrow, amount and one button.
 - New things for the list are asked for in a window: what, for whom, when, how many. "Add and Continue" keeps it open for the next one, focus returns to the name.
 
+### The household on one page (from 0.92.1)
+
+An unchanged wall display shows the household as one page (`wall-household.js`, `WALL_HOUSEHOLD_CSS`). It carries `data-wall-layout-view="household"`, and every rule of this layout starts there. Rooms, the calendar view, the lock, the screensaver and arranged displays never match it.
+
+- **When:** only without an own arrangement, sizes, order, times of day or background, and only where the browser knows container queries. Everything else keeps the cards.
+- **Order:** head, warnings, strip of the day, people, week, foot. Reading order and focus order are the same as what is seen.
+- **Surface:** one page without cards. Hairlines and space separate the parts, the strip is the only tinted area. A warning has a tinted row, a triangle and words, never a coloured edge.
+- **Sizes** depend on the width of the wall itself (`cqw`), so the editor and the preview show the same picture as the tablet. Breakpoints are written as ratios, not as devices. Up to 950 px the page scrolls and the foot stays.
+- **Palette:** linen by day, deep green at night, marks and bars from the accent of the theme. Contrast and e-ink use black and white without the picture.
+- **Quiet lines:** a widget that knows it is empty (`data-wall-quiet`) becomes a few words in the foot. Unknown or failed data is never called empty.
+- **Numbers:** a sum of minutes only if every open task has one. A share only with a total above zero. A mission is left out only if it is the same goal as the bar above.
+- **Nodes are moved, not copied**, so listeners, focus and data attributes stay and nothing is loaded twice.
+- Targets are at least 44 px. With four people or more the minutes stand below the task.
+
+**Season picture** (`wall-season.js`): nine own drawings with a night version each for the dark theme and the night dimming, no image files. It follows the switch `wall_season`, moves once for up to 4 seconds and never again because of a redraw. A lock, the screensaver, a hidden tab or reduced motion stop it at once. It is hidden from screen readers, takes no taps and its ids are unique on the page.
 ## Setting up wall displays
 
 - The list shows every display with a small live picture. A new display starts from a purpose (family, kitchen, calendar, picture frame, children, by the bed), never from an empty form.

@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.1-beta.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.1-beta.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -103,7 +103,7 @@ Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wäh
 ![Hinweis auf eine volle nächste Woche](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-heavy.png)
 
 ![Jemand ist krank, darunter Kurz Zeit? und Hilfe gesucht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-tasks-help.png)
-- Schalte beim Wanddisplay unter **Inhalt → Oben am Rand** Uhrzeit, Datum und Jahreszeiten einzeln ein. Die animierten Symbole erscheinen nur bei ausreichend Platz und ohne Nachtmodus, E-Ink, hohen Kontrast oder reduzierte Bewegung.
+- Schalte beim Wanddisplay unter **Inhalt → Oben am Rand** Uhrzeit, Datum und Jahreszeiten einzeln ein. Das Bild zur Jahreszeit braucht genug Platz und bleibt bei E-Ink, hohem Kontrast, eigenem Hintergrund und in der Kalenderansicht weg. Es bewegt sich höchstens ein paar Sekunden, nachts und bei reduzierter Bewegung gar nicht.
 - Wähle unter **Einstellungen → Allgemein → Termine & Erinnerungen → Kalender** ein deutsches Bundesland oder ein weiteres Land. OpenHolidays liefert je nach Land unterschiedliche Daten. Landesweite Abfragen können mehrere Regionen enthalten. Prüfe Termine vor der Übernahme in die Schulplanung.
 
 ## Haushalt und Gerät einrichten
@@ -1537,6 +1537,14 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 **Starten:** Auf einem Tablet auf der Startseite **Wandmodus** antippen oder in den Einstellungen beim Display auf **Hier starten**. Der Browser wechselt in den Vollbildmodus und hält den Bildschirm an, wo er das unterstützt. Für ein festes Wandtablet zeigt **Auf dem Tablet öffnen** einen QR-Code. Mit dieser Adresse startet das Display nach jedem Neuladen von selbst.
 
+**Der ganze Haushalt auf einer Seite:** Ein unverändertes Display zeigt alles auf einer ruhigen Seite. Oben stehen Uhrzeit, Datum und Wetter, darunter eine Zeile mit dem, was heute wichtig ist, etwa ein ganztägiger Termin oder ein Hund, der an der Leine bleiben soll. Dann kommen die Personen mit ihren offenen Aufgaben und Minuten und daneben die Woche. Was heute leer ist, zum Beispiel die Einkaufsliste, braucht unten nur ein paar Worte. Sobald etwas darin steht, ist die Karte wieder da. Die Minuten einer Person erscheinen nur, wenn jede offene Aufgabe eine Dauer hat. Die Seite passt sich der Größe an, vom Handy bis zum sehr breiten Bildschirm, und wird dunkel, wenn das Display nachts gedimmt wird.
+
+![Der Haushalt auf einer Seite, mit Beispieldaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-household.png)
+
+Hast du Karten verschoben, ihre Größe oder die Aufteilung geändert, Karten für bestimmte Tageszeiten eingestellt oder einen Hintergrund gewählt, behält dein Display seine eigene Anordnung. **Anordnung zurücksetzen** unter **Gestalten** holt die eine Seite zurück, solange kein Hintergrund gewählt ist.
+
+**Ein Bild zu jeder Jahreszeit:** Schalte unter **Inhalt → Oben am Rand** die **Jahreszeiten** ein. Dann steht oben ein Zuhause, und das Datum wählt eines von neun Bildern: Winter, Frühling, Ostern, Sommer, Herbst, Halloween, Advent, Weihnachten und Silvester. Im dunklen Design und nachts hat jedes davon eine eigene Fassung. Der Schalter ist am Anfang aus.
+
 **Erledigtes macht Platz:** Abgehakte Aufgaben rücken bei jeder Person in eine Zeile, zum Beispiel **3 erledigt**. Ein Tipp darauf zeigt sie wieder. Passt eine Karte nicht ganz auf den Bildschirm, steht am Ende, wie viel noch kommt, und ein Tipp öffnet den Rest.
 
 **Displays einrichten**
@@ -1579,7 +1587,7 @@ Kindersperre, persönliche PINs und die Klingel für den Hilferuf gelten überal
 
 **Display live gestalten**
 
-Tippe beim Display auf **Gestalten** oder auf das kleine Bild. Der Editor zeigt das echte Wanddisplay, so wie es am Tablet aussieht. Aufgaben werden dabei nicht abgehakt und nichts startet versehentlich.
+Tippe beim Display auf **Gestalten** oder auf das kleine Bild. Der Editor zeigt deine echten Inhalte als Karten, die du anfassen kannst. Änderst du nichts an Plätzen und Größen, bleibt es am Tablet bei der einen Seite. Aufgaben werden dabei nicht abgehakt und nichts startet versehentlich.
 
 - **Verschieben:** Ziehe eine Karte mit Finger oder Maus an ihren Platz. Das geht innerhalb der Seitenspalte und zwischen Seitenspalte und Hauptbereich. Ziehst du die Aufgaben auf die andere Seite, tauschen beide Bereiche.
 - **Größe und Breite:** Tippe eine Karte an und wähle **Klein**, **Normal** oder **Groß**. Die Breite der Seitenspalte stellst du an der Trennlinie ein.

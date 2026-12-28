@@ -559,34 +559,29 @@ export const STUDIO_CSS = String.raw`
 
 // Fullscreen wall display: maintain keyboard visibility and usable PIN controls on small screens.
 export const WALL_ACCESS_CSS=String.raw`
-:host .wall-season{align-self:center;display:flex;justify-content:space-evenly;flex:1;overflow:hidden;pointer-events:none;font-size:var(--fs-title,24px);padding-block:8px}
-:host .wall-season span{animation:wall-drift 6s ease-in-out infinite alternate}
-:host .wall-season span:nth-child(even){animation-delay:-4s}
-@keyframes wall-drift{from{transform:translateY(-5px) rotate(-8deg)}to{transform:translateY(5px) rotate(8deg)}}
-@media(prefers-reduced-motion:reduce){:host .wall-season span{animation:none}}
-@media(max-width:600px){:host .wall-season{display:none}}
+@media(max-width:600px){:host .wall:not([data-wall-layout-view]) .wall-season{display:none}}
 /* A phone held sideways is only as high as one hand: time, date, display and person share one line. */
 @media(orientation:landscape) and (max-height:520px){
- :host .wall:not(.is-room){gap:10px;padding:10px max(16px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 0 max(16px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
- :host .wall:not(.is-room)>.wall-top{flex-wrap:nowrap;align-items:center;gap:12px}
- :host .wall:not(.is-room)>.wall-top>.wall-when{display:grid;gap:0;flex:none;padding:0;background:none}
- :host .wall:not(.is-room)>.wall-top .wall-clock:not(#x#y#z){font-size:28px;line-height:1.1}
- :host .wall:not(.is-room)>.wall-top .wall-date{font-size:13px;line-height:1.2;white-space:nowrap}
- :host .wall:not(.is-room)>.wall-top>.wall-season{display:none}
- :host .wall:not(.is-room)>.wall-top>.wall-alerts{flex:1 1 0;min-width:0;max-height:60px;margin:0;font-size:14px;line-height:1.25}
- :host .wall:not(.is-room)>.wall-top>.wall-alerts>*{padding:6px 12px;border-radius:14px}
- :host .wall:not(.is-room)>.wall-top .wall-profile-hint{display:none}
- :host .wall:not(.is-room)>.wall-top .wall-profile-name{max-width:150px;overflow:hidden;text-overflow:ellipsis}
- :host .wall:not(.is-room)>.wall-top .wall-display-choice:not(#x#y#z){min-height:44px;max-inline-size:200px;gap:8px;padding:0 12px}
- :host .wall:not(.is-room)>.wall-top .wall-display-caption{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
- :host .wall:not(.is-room)>.wall-top .wall-exit:not(#x#y),:host .wall:not(.is-room)>.wall-top .wall-profile-switch:not(#x#y){height:44px;min-height:44px}
- :host .wall:not(.is-room)>.wall-top .wall-exit:not(#x#y){width:44px;flex:none}
- :host .wall:not(.is-room)>.wall-top .wall-profile-switch .wall-avatar{width:34px;height:34px}
- :host .wall:not(.is-room) .wall-main,:host .wall:not(.is-room) .wall-side{padding-bottom:max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
- :host .wall:not(.is-room) .wall-person,:host .wall:not(.is-room) .wall-card{border-radius:18px;padding:12px 14px}
- :host .wall:not(.is-room) .wall-person-head .wall-avatar{width:38px;height:38px}
- :host .wall:not(.is-room) .wall-task{min-height:52px;padding:6px 12px;border-radius:14px}
- :host .wall:not(.is-room) .wall-check{width:28px;height:28px}
+ :host .wall:not(.is-room,[data-wall-layout-view]){gap:10px;padding:10px max(16px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 0 max(16px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top{flex-wrap:nowrap;align-items:center;gap:12px}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top>.wall-when{display:grid;gap:0;flex:none;padding:0;background:none}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-clock:not(#x#y#z){font-size:28px;line-height:1.1}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-date{font-size:13px;line-height:1.2;white-space:nowrap}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top>.wall-season{display:none}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top>.wall-alerts{flex:1 1 0;min-width:0;max-height:60px;margin:0;font-size:14px;line-height:1.25}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top>.wall-alerts>*{padding:6px 12px;border-radius:14px}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-profile-hint{display:none}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-profile-name{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-display-choice:not(#x#y#z){min-height:44px;max-inline-size:200px;gap:8px;padding:0 12px}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-display-caption{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-exit:not(#x#y),:host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-profile-switch:not(#x#y){height:44px;min-height:44px}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-exit:not(#x#y){width:44px;flex:none}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-profile-switch .wall-avatar{width:34px;height:34px}
+ :host .wall:not(.is-room,[data-wall-layout-view]) .wall-main,:host .wall:not(.is-room,[data-wall-layout-view]) .wall-side{padding-bottom:max(10px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+ :host .wall:not(.is-room,[data-wall-layout-view]) .wall-person,:host .wall:not(.is-room,[data-wall-layout-view]) .wall-card{border-radius:18px;padding:12px 14px}
+ :host .wall:not(.is-room,[data-wall-layout-view]) .wall-person-head .wall-avatar{width:38px;height:38px}
+ :host .wall:not(.is-room,[data-wall-layout-view]) .wall-task{min-height:52px;padding:6px 12px;border-radius:14px}
+ :host .wall:not(.is-room,[data-wall-layout-view]) .wall-check{width:28px;height:28px}
  :host .wall .wall-cal-bar{flex-wrap:nowrap;gap:12px}
  :host .wall .wall-cal-bar h2:not(#x#y#z){flex:0 1 auto;font-size:16px;white-space:nowrap}
  :host .wall .wall-cal-bar .segmented:not(#x#y#z){margin-inline-start:auto}
@@ -671,7 +666,7 @@ export const WALL_ACCESS_CSS=String.raw`
 :host .wall[data-wall-background=gradient]{background:linear-gradient(145deg,var(--bg),color-mix(in srgb,var(--bg) 75%,var(--accent) 25%))}
 :host .wall[data-wall-background=plain]{background:var(--surface)}
 :host .wall[data-wall-picture=true]{background:linear-gradient(color-mix(in srgb,var(--bg) var(--wall-picture-dim,30%),transparent) 0 0),var(--wall-picture) center/cover no-repeat,var(--bg)}
-:host .wall[data-wall-picture=true]>.wall-top>.wall-when,:host .wall[data-wall-picture=true]>.wall-top>.wall-season{padding:16px 20px;border-radius:24px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
+:host .wall[data-wall-picture=true]>.wall-top>.wall-when{padding:16px 20px;border-radius:24px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
 :host .wall[data-wall-picture=true] .wall-empty{padding:16px 20px;border-radius:24px;background:color-mix(in srgb,var(--surface) 92%,transparent)}
 :host .wall .wall-card,:host .wall .wall-person{background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,100%),transparent)}
 :host .wall[data-wall-font=sans]{font-family:Arial,Verdana,sans-serif}
@@ -1545,7 +1540,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.1-beta.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.1-beta.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1766,7 +1761,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.1-beta.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.1-beta.2: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2567,7 +2562,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.1-beta.1: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.1-beta.2: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -3552,7 +3547,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.1-beta.1 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.1-beta.2 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -4253,51 +4248,353 @@ export const WALL_CARDS_CSS=String.raw`
 :host .wall .tt-wall .tt-card-head strong{font-size:calc(18px*var(--wall-text-scale,1))}
 /* Upright, time and controls share the first line. A second line under the clock is only for what is needed. */
 @media(orientation:portrait) and (max-width:900px){
- :host .wall:not(.is-room)>.wall-top{align-items:center}
- :host .wall:not(.is-room)>.wall-top>.wall-when{flex:1 1 0;min-width:min-content}
- :host .wall:not(.is-room)>.wall-top .wall-clock{font-size:calc(clamp(40px,9vw,76px)*var(--wall-clock-scale,1))}
- :host .wall:not(.is-room)>.wall-top>.wall-season{display:none}
- :host .wall:not(.is-room)>.wall-top>.wall-alerts,:host .wall:not(.is-room)>.wall-top>.wall-quick-actions{order:3;flex:1 1 100%;max-width:none;margin:0;justify-content:flex-start}
- :host .wall:not(.is-room)>.wall-top .wall-profile-hint{display:none}
- :host .wall:not(.is-room)>.wall-top>.wall-session{flex:0 1 auto;gap:8px}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top{align-items:center}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top>.wall-when{flex:1 1 0;min-width:min-content}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-clock{font-size:calc(clamp(40px,9vw,76px)*var(--wall-clock-scale,1))}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top>.wall-season{display:none}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top>.wall-alerts,:host .wall:not(.is-room,[data-wall-layout-view])>.wall-top>.wall-quick-actions{order:3;flex:1 1 100%;max-width:none;margin:0;justify-content:flex-start}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-profile-hint{display:none}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top>.wall-session{flex:0 1 auto;gap:8px}
 }
 /* On a phone the choice of display is one symbol, so everything stays in one line. */
 @media(orientation:portrait) and (max-width:480px){
- :host .wall:not(.is-room)>.wall-top .wall-display-choice:not(#x#y#z){width:52px;height:52px;padding:0;justify-content:center;flex:none}
- :host .wall:not(.is-room)>.wall-top .wall-display-choice .wall-display-field:not(#x#y){position:absolute;inset:0;opacity:0}
- :host .wall:not(.is-room)>.wall-top .wall-display-choice>.wall-display-field>.wall-display-pick:not(#x#y#z){position:absolute;inset:0;width:100%;max-width:none;height:100%;margin:0}
- :host .wall:not(.is-room)>.wall-top .wall-date{font-size:16px}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-display-choice:not(#x#y#z){width:52px;height:52px;padding:0;justify-content:center;flex:none}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-display-choice .wall-display-field:not(#x#y){position:absolute;inset:0;opacity:0}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-display-choice>.wall-display-field>.wall-display-pick:not(#x#y#z){position:absolute;inset:0;width:100%;max-width:none;height:100%;margin:0}
+ :host .wall:not(.is-room,[data-wall-layout-view])>.wall-top .wall-date{font-size:16px}
 }
 /* ---- the new design ---- */
-:host([data-look=new]) .wall:not(.is-room){--wall-tint:color-mix(in srgb,var(--ink) 6%,transparent);--wall-line:color-mix(in srgb,var(--ink) 11%,transparent)}
-:host([data-look=new]) .wall:not(.is-room) .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room) .wall-person:not(#x){border:0;border-radius:20px;box-shadow:none;padding:clamp(16px,1.6vw,22px)}
-:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=compact] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=compact] .wall-person:not(#x){padding:14px 16px}
-:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=spacious] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room) .wall-body[data-wall-density=spacious] .wall-person:not(#x){padding:28px}
-:host([data-look=new]) .wall:not(.is-room) .wall-card-title:not(#x){margin:0 0 12px;font-size:calc(clamp(18px,1.5vw,21px)*var(--wall-text-scale,1));line-height:1.25;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
-:host([data-look=new]) .wall:not(.is-room) .wall-list{gap:0}
-:host([data-look=new]) .wall:not(.is-room) .wall-row{align-items:baseline;padding:9px 0}
-:host([data-look=new]) .wall:not(.is-room) .wall-row+.wall-row{border-top:1px solid var(--wall-line)}
-:host([data-look=new]) .wall:not(.is-room) .wall-row:first-child{padding-top:0}
-:host([data-look=new]) .wall:not(.is-room) .wall-row:last-child{padding-bottom:0}
-:host([data-look=new]) .wall:not(.is-room) .wall-more:not(#x#y){margin-top:8px;border-top:1px solid var(--wall-line);border-radius:0;margin-bottom:-10px;color:var(--accent);font-weight:600}
-:host([data-look=new]) .wall:not(.is-room) .wall-tasks{gap:0}
-:host([data-look=new]) .wall:not(.is-room) .wall-task:not(#x#y){min-height:60px;padding:8px 0;border:0;border-top:1px solid var(--wall-line);border-radius:0;background:none}
-:host([data-look=new]) .wall:not(.is-room) .wall-done:not(#x#y){min-height:52px;padding:0;border-top:1px solid var(--wall-line);border-radius:0;gap:14px}
-:host([data-look=new]) .wall:not(.is-room) .wall-done .wall-check{margin-inline:5px}
-:host([data-look=new]) .wall:not(.is-room) .wall-tasks>:last-child:not(#x#y){margin-bottom:-8px}
-:host([data-look=new]) .wall:not(.is-room) .wall-check{width:32px;height:32px;border-width:2px;box-sizing:border-box}
-:host([data-look=new]) .wall:not(.is-room) .wall-done .wall-check{width:22px;height:22px}
-:host([data-look=new]) .wall:not(.is-room) .wall-countdowns{gap:0}
-:host([data-look=new]) .wall:not(.is-room) .wall-countdown{padding:10px 0}
-:host([data-look=new]) .wall:not(.is-room) .wall-countdown+.wall-countdown{border-top:1px solid var(--wall-line)}
-:host([data-look=new]) .wall:not(.is-room) .wall-countdown:first-child{padding-top:0}
-:host([data-look=new]) .wall:not(.is-room) .wall-countdown:last-child{padding-bottom:0}
-:host([data-look=new]) .wall:not(.is-room) .wall-weather-symbol{font-size:clamp(30px,3.6vw,46px)}
-:host([data-look=new]) .wall:not(.is-room) .wall-exit:not(._):not(#x#y#z),:host([data-look=new]) .wall:not(.is-room) .wall-display-choice:not(._):not(#x#y#z),:host([data-look=new]) .wall:not(.is-room) .wall-profile-switch:not(._):not(#x#y#z),:host([data-look=new]) .wall:not(.is-room) :is(.wall-top .wall-action-button):not(#x#y#z){min-height:52px;border:0;border-radius:14px;background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,100%),transparent);box-shadow:none}
-:host([data-look=new]) .wall:not(.is-room) .wall-exit:not(#x#y#z){display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;color:var(--ink)}
-:host([data-look=new]) .wall:not(.is-room) .wall-profile-switch:not(#x#y#z){padding:4px 16px 4px 6px}
-:host([data-look=new]) .wall:not(.is-room) .wall-meter{height:8px;border:0;border-radius:999px;background:var(--wall-tint);overflow:hidden}
-:host([data-look=new]) .wall:not(.is-room)[data-wall-eink=true] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room)[data-wall-eink=true] .wall-person:not(#x),:host([data-look=new]) .wall:not(.is-room)[data-wall-contrast=true] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room)[data-wall-contrast=true] .wall-person:not(#x){border:1px solid #000}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]){--wall-tint:color-mix(in srgb,var(--ink) 6%,transparent);--wall-line:color-mix(in srgb,var(--ink) 11%,transparent)}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-person:not(#x){border:0;border-radius:20px;box-shadow:none;padding:clamp(16px,1.6vw,22px)}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-body[data-wall-density=compact] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-body[data-wall-density=compact] .wall-person:not(#x){padding:14px 16px}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-body[data-wall-density=spacious] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-body[data-wall-density=spacious] .wall-person:not(#x){padding:28px}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-card-title:not(#x){margin:0 0 12px;font-size:calc(clamp(18px,1.5vw,21px)*var(--wall-text-scale,1));line-height:1.25;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-list{gap:0}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-row{align-items:baseline;padding:9px 0}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-row+.wall-row{border-top:1px solid var(--wall-line)}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-row:first-child{padding-top:0}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-row:last-child{padding-bottom:0}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-more:not(#x#y){margin-top:8px;border-top:1px solid var(--wall-line);border-radius:0;margin-bottom:-10px;color:var(--accent);font-weight:600}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-tasks{gap:0}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-task:not(#x#y){min-height:60px;padding:8px 0;border:0;border-top:1px solid var(--wall-line);border-radius:0;background:none}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-done:not(#x#y){min-height:52px;padding:0;border-top:1px solid var(--wall-line);border-radius:0;gap:14px}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-done .wall-check{margin-inline:5px}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-tasks>:last-child:not(#x#y){margin-bottom:-8px}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-check{width:32px;height:32px;border-width:2px;box-sizing:border-box}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-done .wall-check{width:22px;height:22px}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-countdowns{gap:0}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-countdown{padding:10px 0}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-countdown+.wall-countdown{border-top:1px solid var(--wall-line)}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-countdown:first-child{padding-top:0}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-countdown:last-child{padding-bottom:0}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-weather-symbol{font-size:clamp(30px,3.6vw,46px)}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-exit:not(._):not(#x#y#z),:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-display-choice:not(._):not(#x#y#z),:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-profile-switch:not(._):not(#x#y#z),:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) :is(.wall-top .wall-action-button):not(#x#y#z){min-height:52px;border:0;border-radius:14px;background:color-mix(in srgb,var(--surface) var(--wall-card-opacity,100%),transparent);box-shadow:none}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-exit:not(#x#y#z){display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;color:var(--ink)}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-profile-switch:not(#x#y#z){padding:4px 16px 4px 6px}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view]) .wall-meter{height:8px;border:0;border-radius:999px;background:var(--wall-tint);overflow:hidden}
+:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view])[data-wall-eink=true] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view])[data-wall-eink=true] .wall-person:not(#x),:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view])[data-wall-contrast=true] .wall-card:not(#x),:host([data-look=new]) .wall:not(.is-room,[data-wall-layout-view])[data-wall-contrast=true] .wall-person:not(#x){border:1px solid #000}
+`;
+
+// ---- the standard wall display (wall-household.js): one page on warm paper instead of single cards ----
+// Every size follows the width of the display itself (cqw), so the small pictures in the settings show the same page.
+export const WALL_HOUSEHOLD_CSS=String.raw`
+:host .wall[data-wall-layout-view=household]{container:wall/size;display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden auto;font-weight:500;line-height:1.35;overscroll-behavior:contain;--wall-gold:color-mix(in srgb,#efb93f 26%,var(--bg));--wall-tint:var(--accent-soft,color-mix(in srgb,var(--accent) 16%,var(--bg)));--wall-rose:color-mix(in srgb,#d98a5f 26%,var(--bg));--wall-line:color-mix(in srgb,var(--ink) 17%,var(--bg));--wall-touch:44px}
+:host([data-device-accent=linen]) .wall[data-wall-layout-view=household]:not([data-wall-contrast=true]):not([data-wall-eink=true]),:host(:not([data-device-accent])) .wall[data-wall-layout-view=household]:not([data-wall-contrast=true]):not([data-wall-eink=true]){--bg:#f8f6ef;--surface:#f8f6ef;--ink:#193831;--muted:#546761;--line:#c8cec4;--accent:#256657;--onaccent:#fff;--success:#256657;--wall-line:#c8cec4;--wall-gold:#f6e5bb;--wall-tint:#d7e5df;--wall-rose:#eedaca}
+:host([data-device-accent=linen][data-theme=dark]) .wall[data-wall-layout-view=household]:not([data-wall-contrast=true]):not([data-wall-eink=true]),:host([data-device-accent=linen]) .wall.is-night[data-wall-layout-view=household]:not([data-wall-contrast=true]):not([data-wall-eink=true]){--bg:#142926;--surface:#142926;--ink:#f7f2e4;--muted:#c0d0c8;--line:#425b53;--accent:#9ad5ba;--onaccent:#142926;--success:#9ad5ba;--wall-line:#425b53;--wall-gold:#54442a;--wall-tint:#2e534e;--wall-rose:#654a3e}
+@media(prefers-color-scheme:dark){:host([data-device-accent=linen]:not([data-theme])) .wall[data-wall-layout-view=household]:not([data-wall-contrast=true]):not([data-wall-eink=true]){--bg:#142926;--surface:#142926;--ink:#f7f2e4;--muted:#c0d0c8;--line:#425b53;--accent:#9ad5ba;--onaccent:#142926;--success:#9ad5ba;--wall-line:#425b53;--wall-gold:#54442a;--wall-tint:#2e534e;--wall-rose:#654a3e}}
+:host .wall[data-wall-layout-view=household][data-wall-contrast=true],:host .wall[data-wall-layout-view=household][data-wall-eink=true]{--wall-gold:#fff;--wall-tint:#fff;--wall-rose:#fff;--wall-line:#000}
+:host .wall[data-wall-layout-view=household][data-wall-targets=true]{--wall-touch:56px}
+:host .wall[data-wall-layout-view=household]:has(>.wall-pin,>.wall-saver,>.wall-action-overlay){overflow:hidden}
+:host .wall[data-wall-layout-view=household]>.wall-top:not(#x),:host .wall[data-wall-layout-view=household]>.wall-body:not(#x),:host .wall[data-wall-layout-view=household]>.wall-foot:not(#x){box-sizing:border-box;padding-inline:max(3.3cqw,var(--safe-area-inset-left,env(safe-area-inset-left,0px))) max(3.3cqw,var(--safe-area-inset-right,env(safe-area-inset-right,0px)));font-size:calc(clamp(17px,1.42cqw,60px)*var(--wall-text-scale,1))}
+:host .wall[data-wall-layout-view=household] .wall-hear{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:host .wall[data-wall-layout-view=household] svg{display:block;width:1em;height:1em}
+/* ---- head: time, picture, weather ---- */
+:host .wall[data-wall-layout-view=household]>.wall-top{display:flex;flex-direction:column;flex:none;flex-wrap:nowrap;align-items:stretch;gap:0}
+:host .wall[data-wall-layout-view=household] .wall-head{display:grid;align-items:center;grid-template-columns:minmax(0,1fr)}
+:host .wall[data-wall-layout-view=household] .wall-head[data-wall-head="when season weather"]{grid-template-columns:minmax(26%,max-content) minmax(0,47fr) minmax(0,27%)}
+:host .wall[data-wall-layout-view=household] .wall-head[data-wall-head="when season"]{grid-template-columns:minmax(26%,max-content) minmax(0,47%)}
+:host .wall[data-wall-layout-view=household] .wall-head[data-wall-head="when weather"]{grid-template-columns:minmax(0,1fr) minmax(0,max-content);padding-block:.9em}
+:host .wall[data-wall-layout-view=household] .wall-head[data-wall-head="season weather"]{grid-template-columns:minmax(0,60%) minmax(0,27%);justify-content:space-between}
+:host .wall[data-wall-layout-view=household] .wall-head[data-wall-head=when],:host .wall[data-wall-layout-view=household] .wall-head[data-wall-head=weather]{padding-block:.9em}
+:host .wall[data-wall-layout-view=household] .wall-head[data-wall-head=season]>.wall-season{max-width:62cqw;margin-inline:auto}
+:host .wall[data-wall-layout-view=household] .wall-when{gap:0;min-width:0}
+:host .wall[data-wall-layout-view=household] .wall-top .wall-clock{margin-inline-start:-.04em;font-size:calc(7.6cqw*var(--wall-clock-scale,1));font-weight:600;line-height:1.04;letter-spacing:-.065em;white-space:nowrap}
+:host .wall[data-wall-layout-view=household] .wall-top .wall-date{margin:.22em 0 .7em;font-size:1.26em;font-weight:500;letter-spacing:-.025em;color:var(--ink)}
+:host .wall .wall-season{display:block;min-width:0;pointer-events:none}
+:host .wall .wall-season>svg{display:block;width:100%;height:auto;aspect-ratio:760/244}
+:host .wall[data-wall-layout-view=household] .wall-season{align-self:end;justify-self:center;width:100%}
+:host .wall:not([data-wall-layout-view=household])>.wall-top>.wall-season{flex:0 1 auto;width:min(26vw,360px);margin-inline:auto}
+:host .wall[data-wall-layout-view=household] .wall-head-weather{min-width:0;margin:0;padding:0;padding-inline-start:2cqw;border:0;background:none;font-size:1em}
+:host .wall[data-wall-layout-view=household] .wall-weather-summary{gap:.65em;line-height:1.12}
+:host .wall[data-wall-layout-view=household] .wall-weather-icon{flex:none}
+:host .wall[data-wall-layout-view=household] .wall-weather-icon svg{width:2.55em;height:2.55em}
+:host .wall[data-wall-layout-view=household] .wall-weather-temp{flex:none;white-space:nowrap;font-size:2em;font-weight:600;letter-spacing:-.05em;line-height:1.12}
+:host .wall[data-wall-layout-view=household] .wall-weather-temp small{display:inline;margin:0;margin-inline-start:.12em;font-size:.46em;font-weight:500;letter-spacing:0;color:var(--muted)}
+:host .wall[data-wall-layout-view=household] .wall-weather-side{display:grid;gap:.2em;min-width:0;font-size:.85em}
+:host .wall[data-wall-layout-view=household] .wall-weather-side>*{margin:0;font-size:1em;color:var(--ink);overflow-wrap:break-word}
+:host .wall[data-wall-layout-view=household] .wall-weather-side strong{font-weight:700}
+:host .wall[data-wall-layout-view=household] .wall-weather-note{display:block;margin-top:1em;font-size:.81em;color:var(--muted)}
+:host .wall[data-wall-layout-view=household] .wall-forecast{display:flex;justify-content:space-between;gap:.6em .5em;flex-wrap:wrap;margin:1.25em 0 0;padding:0;border:0;font-size:.77em}
+:host .wall[data-wall-layout-view=household] .wall-forecast-day{position:relative;display:flex;align-items:center;gap:.34em;font-size:1em;white-space:nowrap}
+:host .wall[data-wall-layout-view=household] .wall-forecast-day strong{font-size:1em;font-weight:600;font-variant-numeric:tabular-nums}
+:host .wall[data-wall-layout-view=household] .wall-forecast-icon svg{width:1.45em;height:1.45em}
+:host .wall[data-wall-layout-view=household] .wall-forecast-low{font-size:.9em;color:var(--muted);font-variant-numeric:tabular-nums}
+/* ---- warnings, then the strip with the dog and the event of the day ---- */
+:host .wall[data-wall-layout-view=household] .wall-head{order:0}
+:host .wall[data-wall-layout-view=household]>.wall-top>.wall-alerts{order:1;display:grid;gap:1px;max-height:24cqh;margin:0;border-radius:.32em;overflow:auto;font-size:1.14em}
+:host .wall[data-wall-layout-view=household]>.wall-top>.wall-alerts>*{padding:.6em 1em;background:color-mix(in srgb,var(--danger,#c62828) 14%,var(--bg));color:var(--ink);font-weight:650;overflow-wrap:anywhere}
+:host .wall[data-wall-layout-view=household]>.wall-top>.wall-alerts>*::before{content:'!'/'';display:inline-grid;place-items:end center;box-sizing:border-box;width:1.35em;height:1.2em;margin-inline-end:.55em;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--danger,#c62828);color:var(--bg);font-size:.95em;font-weight:900;line-height:1;vertical-align:-.18em}
+:host .wall[data-wall-layout-view=household] .wall-notes{order:2;display:flex;align-items:center;flex-wrap:wrap;gap:.35em 1.3em;padding:.66em 1em;border-radius:.32em;background:var(--wall-gold);font-size:1.14em;line-height:1.3}
+:host .wall[data-wall-layout-view=household] .wall-alerts~.wall-notes:not(:empty){margin-top:.4em}
+:host .wall[data-wall-layout-view=household] .wall-notes:empty{padding:0;border-radius:0;border-top:1px solid var(--wall-line);background:none}
+:host .wall[data-wall-layout-view=household] .wall-alerts~.wall-notes:empty{display:none}
+:host .wall[data-wall-layout-view=household]:is([data-wall-contrast=true],[data-wall-eink=true]) .wall-notes:not(:empty){border:2px solid #000}
+:host .wall[data-wall-layout-view=household] .wall-notes>.wall-alerts{display:flex;flex-wrap:wrap;gap:.35em 1.3em;max-height:none;margin:0;overflow:visible}
+:host .wall[data-wall-layout-view=household] .wall-notes .wall-leash{flex-wrap:nowrap;align-items:center;gap:.1em .5em;padding:0;border:0;border-radius:0;background:none;font-size:1em;font-weight:700}
+:host .wall[data-wall-layout-view=household] .wall-leash>span{font-weight:500}
+:host .wall[data-wall-layout-view=household] .wall-leash>[data-no-i18n]{flex:0 0 auto;max-width:55%;font-weight:700}
+:host .wall[data-wall-layout-view=household] .wall-note-icon{flex:none}
+:host .wall[data-wall-layout-view=household] .wall-leash .wall-note-icon svg{width:1.6em;height:1.6em}
+:host .wall[data-wall-layout-view=household] .wall-day-event{display:flex;align-items:center;gap:.6em;min-width:0;margin-inline-start:auto}
+:host .wall[data-wall-layout-view=household] .wall-day-event:first-child{margin-inline-start:0}
+:host .wall[data-wall-layout-view=household] .wall-alerts+.wall-day-event{padding-inline-start:1.3em;border-inline-start:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+:host .wall[data-wall-layout-view=household] .wall-day-event .wall-note-icon svg{width:1.22em;height:1.22em}
+:host .wall[data-wall-layout-view=household] .wall-day-title{min-width:auto;max-width:100%;font-weight:700;overflow-wrap:break-word}
+:host .wall[data-wall-layout-view=household] .wall-day-time{flex:none;font-size:.86em;color:color-mix(in srgb,var(--ink) 78%,var(--wall-gold))}
+/* ---- the columns ---- */
+:host .wall[data-wall-layout-view=household]>.wall-body{display:grid;flex:1 1 0;grid-template-columns:minmax(0,2fr) minmax(0,.8fr);grid-template-rows:fit-content(100%);align-content:start;gap:0;min-height:0;overflow:hidden;padding-block:1.6em}
+:host .wall[data-wall-layout-view=household]>.wall-body[data-wall-persons="1"]{grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr)}
+:host .wall[data-wall-layout-view=household]>.wall-body[data-wall-persons="3"]{grid-template-columns:minmax(0,3fr) minmax(0,.9fr)}
+:host .wall[data-wall-layout-view=household]>.wall-body[data-wall-persons=many]{grid-template-columns:minmax(0,3.2fr) minmax(0,.9fr)}
+:host .wall[data-wall-layout-view=household]>.wall-body.wall-single{grid-template-columns:minmax(0,1fr)}
+:host .wall[data-wall-layout-view=household] .wall-main,:host .wall[data-wall-layout-view=household] .wall-side{min-width:0;min-height:0;gap:0;overflow:hidden auto;grid-auto-rows:auto}
+:host .wall[data-wall-layout-view=household] .wall-main{align-content:stretch}
+:host .wall[data-wall-layout-view=household] .wall-people{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;align-content:stretch;min-height:auto;overflow:visible}
+:host .wall[data-wall-layout-view=household] [data-wall-persons=many] .wall-people{grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));grid-auto-flow:row;gap:1.8em 2.4cqw;padding-inline-end:2cqw}
+:host .wall[data-wall-layout-view=household] .wall-person{align-content:start;gap:0;min-width:0;padding:0 2cqw;border:0;border-radius:0;background:none}
+:host .wall[data-wall-layout-view=household] .wall-person+.wall-person{border-inline-start:1px solid var(--wall-line)}
+:host .wall[data-wall-layout-view=household] .wall-person:first-child{padding-inline-start:0}
+:host .wall[data-wall-layout-view=household] .wall-single .wall-person:last-child{padding-inline-end:0}
+:host .wall[data-wall-layout-view=household] [data-wall-persons=many] .wall-person{padding:0;border:0}
+:host .wall[data-wall-layout-view=household] .wall-person-head{gap:.86em;min-height:3em;margin-bottom:.85em}
+:host .wall[data-wall-layout-view=household] .wall-avatar{width:2.65em;height:2.65em;background:var(--wall-tint);color:var(--ink);font:600 1.1em/1 Georgia,serif}
+:host .wall[data-wall-layout-view=household] .wall-person:nth-child(even) .wall-avatar{background:var(--wall-rose)}
+:host .wall[data-wall-layout-view=household] .wall-person-head>div{min-width:0}
+:host .wall[data-wall-layout-view=household] .wall-person-name{font-size:1.48em;font-weight:650;line-height:1.2;letter-spacing:-.035em}
+:host .wall[data-wall-layout-view=household] .wall-person-count{margin-top:.18em;font-size:.83em;font-weight:500;color:var(--muted)}
+:host .wall[data-wall-layout-view=household] .wall-tasks{grid-template-columns:minmax(0,1fr);gap:0}
+:host .wall[data-wall-layout-view=household] .wall-task:not(#x#y){gap:.8em;min-height:var(--wall-touch);margin:0;padding:.79em 0;border:0;border-top:1px solid var(--wall-line);border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:1.09em;font-weight:550;line-height:1.35;letter-spacing:-.015em}
+:host .wall[data-wall-layout-view=household] .wall-task:disabled{opacity:1}
+:host .wall[data-wall-layout-view=household] .wall-check{width:1.24em;height:1.24em;border:2px solid var(--muted);box-sizing:border-box}
+:host .wall[data-wall-layout-view=household] .wall-check svg{width:.86em;height:.86em}
+:host .wall[data-wall-layout-view=household] .wall-task.is-done .wall-check{border-color:var(--accent);background:var(--accent);color:var(--bg)}
+:host .wall[data-wall-layout-view=household] .wall-task-text{display:flex;flex:1 1 auto;min-width:0;flex-wrap:wrap;align-items:baseline;gap:0 1em}
+:host .wall[data-wall-layout-view=household] .wall-task-name{flex:1 1 0;min-width:auto;max-width:100%;overflow-wrap:break-word;font-size:1em;font-weight:550}
+:host .wall[data-wall-layout-view=household] .wall-task-minutes{flex:none;margin-inline-start:auto;font-size:.8em;font-weight:500;letter-spacing:0;white-space:nowrap}
+:host .wall[data-wall-layout-view=household] .pet-wall-duty .wall-task-name{flex-basis:100%}
+:host .wall[data-wall-layout-view=household] .pet-wall-duty .wall-task-minutes{flex:0 1 auto;margin-inline-start:0;white-space:normal}
+:host .wall[data-wall-layout-view=household] .wall-task-by{flex:1 1 100%;margin:0;white-space:normal}
+:host .wall[data-wall-layout-view=household] .wall-done:not(#x#y#z){gap:.55em;min-height:var(--wall-touch);margin:.2em 0 0;padding:0;border:0;border-radius:0;color:var(--accent);font-size:.86em;font-weight:500}
+:host .wall[data-wall-layout-view=household] .wall-tasks>.wall-done:first-child:not(#x#y#z){margin-top:0;border-top:1px solid var(--wall-line)}
+:host .wall[data-wall-layout-view=household] .wall-done[aria-expanded]:not(#x#y#z)::after{margin-inline-start:0!important}
+:host .wall[data-wall-layout-view=household] .wall-done .wall-check:not(#x){width:1.2em;height:1.2em;margin:0;border:0;color:var(--accent)}
+:host .wall[data-wall-layout-view=household] .wall-done .wall-check svg{width:1.3em;height:1.3em}
+:host .wall[data-wall-layout-view=household] .wall-free{place-items:start;justify-content:start;min-height:0;padding:0;font-size:1.09em;text-align:start;color:var(--muted)}
+/* ---- every other part is a section with a hairline ---- */
+:host .wall[data-wall-layout-view=household] .wall-side{padding-inline-start:2cqw;align-content:start}
+:host .wall[data-wall-layout-view=household] .wall-main+.wall-side{border-inline-start:1px solid var(--wall-line)}
+:host .wall[data-wall-layout-view=household] .wall-single>.wall-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1.6em 4cqw;padding:0}
+:host .wall[data-wall-layout-view=household] .wall-card:not(#x){min-width:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+:host .wall[data-wall-layout-view=household] :not(.wall-single)>.wall-side>.wall-card+.wall-card:not(#x){margin-top:1.3em;padding-top:1.2em;border-top:1px solid var(--wall-line)}
+:host .wall[data-wall-layout-view=household] .wall-main-widgets{grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:1.4em 2.4cqw;margin:1.3em 2cqw 0 0;padding-top:1.2em;border-top:1px solid var(--wall-line)}
+:host .wall[data-wall-layout-view=household] .wall-card-title:not(#x){margin:0 0 .5em;color:var(--ink);font-size:1.48em;font-weight:650;line-height:1.2;letter-spacing:-.035em;text-transform:none}
+:host .wall[data-wall-layout-view=household] .wall-side>.wall-card:first-child>.wall-card-title:not(#x){display:flex;align-items:center;min-height:2.03em;margin-bottom:.4em}
+:host .wall[data-wall-layout-view=household] .wall-list{gap:0}
+:host .wall[data-wall-layout-view=household] .wall-row{align-items:baseline;gap:.7em;padding:.5em 0;font-size:.95em}
+:host .wall[data-wall-layout-view=household] .wall-row+.wall-row{border-top:1px solid var(--wall-line)}
+:host .wall[data-wall-layout-view=household] .wall-row .wall-meta{min-width:3.4em}
+:host .wall[data-wall-layout-view=household] .wall-empty{padding:0;font-size:.95em;color:var(--muted)}
+:host .wall[data-wall-layout-view=household] .wall-more:not(#x#y#z){min-height:var(--wall-touch);margin:0;border-top:1px solid var(--wall-line);border-radius:0;color:var(--accent);font-size:.86em}
+:host .wall[data-wall-layout-view=household] .wall-goals{gap:0}
+:host .wall[data-wall-layout-view=household] .wall-meter+.wall-goals{margin-top:1em}
+:host .wall[data-wall-layout-view=household] .wall-goal{gap:0}
+:host .wall[data-wall-layout-view=household] .wall-goal-head,:host .wall[data-wall-layout-view=household] .wall-goal-total,:host .wall[data-wall-layout-view=household] .wall-goal-done{font-size:.95em}
+:host .wall[data-wall-layout-view=household] .wall-goal-head strong{font-weight:500}
+:host .wall[data-wall-layout-view=household] .wall-goal-total strong{font-size:1.8em;letter-spacing:-.03em}
+:host .wall[data-wall-layout-view=household] .wall-goal-done{margin:-.6em 0 .8em}
+:host .wall[data-wall-layout-view=household] .wall-meter{height:.34em;margin:.42em 0 1.05em;border:0;border-radius:.2em;background:var(--wall-line)}
+:host .wall[data-wall-layout-view=household]:is([data-wall-contrast=true],[data-wall-eink=true]) .wall-meter{border:1px solid #000;background:#fff}
+:host .wall[data-wall-layout-view=household]:is([data-wall-contrast=true],[data-wall-eink=true]) .wall-avatar{border:2px solid #000}
+/* ---- the bottom line: what is settled, and the buttons ---- */
+:host .wall[data-wall-layout-view=household]>.wall-foot{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:.4em 2cqw;padding-block:.98em max(.98em,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));background:var(--bg);color:var(--muted)}
+:host .wall[data-wall-layout-view=household]>.wall-foot::before{content:'';flex:1 0 100%;height:1px;margin-top:-.98em;background:var(--wall-line)}
+:host .wall[data-wall-layout-view=household] .wall-quiet{display:flex;flex:1 1 auto;flex-wrap:wrap;align-items:center;gap:.4em 2cqw;font-size:.88em}
+:host .wall[data-wall-layout-view=household] .wall-quiet-item{display:inline-flex;align-items:center;gap:.5em}
+:host .wall[data-wall-layout-view=household] .wall-quiet-icon svg{width:1.28em;height:1.28em}
+:host .wall[data-wall-layout-view=household] .wall-session,:host .wall[data-wall-layout-view=household] .wall-quick-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;max-width:100%;margin-inline-start:auto;font-size:.88em}
+:host .wall[data-wall-layout-view=household] .wall-foot .wall-exit:not(._):not(#x#y#z),:host .wall[data-wall-layout-view=household] .wall-foot .wall-display-choice:not(._):not(#x#y#z),:host .wall[data-wall-layout-view=household] .wall-foot .wall-profile-switch:not(._):not(#x#y#z),:host .wall[data-wall-layout-view=household] .wall-foot .wall-action-button:not(._):not(#x#y#z),:host .wall[data-wall-layout-view=household] .wall-foot .wall-say:not(._):not(#x#y#z){display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;gap:.5em;box-sizing:border-box;width:auto;min-width:var(--wall-touch);height:auto;min-height:var(--wall-touch);margin:0;padding:0 .7em;border:0;border-radius:.5em;background:none;box-shadow:none;color:var(--ink);font:inherit;font-weight:600}
+:host .wall[data-wall-layout-view=household] .wall-foot .wall-action-button:not(._):not(#x#y#z):not(.wall-profile-switch){background:var(--wall-tint)}
+:host .wall[data-wall-layout-view=household] .wall-foot .wall-exit svg{width:1.5em;height:1.5em}
+:host .wall[data-wall-layout-view=household] .wall-foot .wall-avatar{width:1.9em;height:1.9em;font-size:1em}
+:host .wall[data-wall-layout-view=household] .wall-foot .wall-profile-hint{font-size:.86em}
+:host .wall[data-wall-layout-view=household] .wall-display-choice .wall-display-caption{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+:host .wall[data-wall-layout-view=household] .wall-display-icon{width:1.4em;height:1.4em;color:inherit}
+:host .wall[data-wall-layout-view=household] .wall-display-icon svg{width:100%;height:100%}
+:host .wall[data-wall-layout-view=household] .wall-display-choice>.wall-display-field>.wall-display-pick:not(#x#y#z){height:var(--wall-touch);min-height:var(--wall-touch);max-inline-size:max(4em,min(14em,calc(90cqw - var(--wall-touch) - 7em)));font:inherit;font-weight:600}
+:host .wall[data-wall-layout-view=household] .wall-foot .wall-display-choice:not(._):not(#x#y#z){min-width:0;flex:0 1 auto}
+:host .wall[data-wall-layout-view=household] .wall-display-field{flex:0 1 auto;min-width:0}
+:host .wall[data-wall-layout-view=household] .wall-foot .wall-exit:not(._):not(#x#y#z){flex:none}
+:host .wall[data-wall-layout-view=household]:is([data-wall-contrast=true],[data-wall-eink=true]) .wall-foot .wall-exit:not(._):not(#x#y#z),:host .wall[data-wall-layout-view=household]:is([data-wall-contrast=true],[data-wall-eink=true]) .wall-foot .wall-display-choice:not(._):not(#x#y#z),:host .wall[data-wall-layout-view=household]:is([data-wall-contrast=true],[data-wall-eink=true]) .wall-foot .wall-profile-switch:not(._):not(#x#y#z),:host .wall[data-wall-layout-view=household]:is([data-wall-contrast=true],[data-wall-eink=true]) .wall-foot .wall-action-button:not(._):not(#x#y#z){border:1px solid #000}
+:host .wall[data-wall-layout-view=household][data-wall-patterns=true] .wall-person{padding-inline-start:1cqw;border-inline-start:6px solid currentColor}
+/* ---- other shapes of display ---- */
+@container wall (min-width:680px){
+ :host .wall[data-wall-layout-view=household] [data-wall-persons=many] .wall-task-name{flex-basis:100%}
+ :host .wall[data-wall-layout-view=household] [data-wall-persons=many] .wall-task-minutes{margin-inline-start:0}
+ :host .wall[data-wall-layout-view=household] [data-wall-persons=many] .wall-person-name{font-size:1.24em;overflow-wrap:break-word}
+ :host .wall[data-wall-layout-view=household] [data-wall-persons=many] .wall-person-head{gap:.65em}
+ :host .wall[data-wall-layout-view=household] [data-wall-persons=many] .wall-avatar{width:2.1em;height:2.1em}
+}
+@container wall (min-aspect-ratio:2/1) and (max-aspect-ratio:23/10){
+ :host .wall[data-wall-layout-view=household]>.wall-top:not(#x),:host .wall[data-wall-layout-view=household]>.wall-body:not(#x),:host .wall[data-wall-layout-view=household]>.wall-foot:not(#x){font-size:calc(clamp(17px,1.32cqw,60px)*var(--wall-text-scale,1))}
+ :host .wall[data-wall-layout-view=household]>.wall-body{padding-block:1em}
+ :host .wall[data-wall-layout-view=household] .wall-season{width:85%}
+}
+@container wall (min-aspect-ratio:23/10){
+ :host .wall[data-wall-layout-view=household]>.wall-top:not(#x),:host .wall[data-wall-layout-view=household]>.wall-body:not(#x),:host .wall[data-wall-layout-view=household]>.wall-foot:not(#x){font-size:calc(clamp(17px,1.14cqw,60px)*var(--wall-text-scale,1))}
+ :host .wall[data-wall-layout-view=household]>.wall-body{padding-block:1.25em}
+ :host .wall[data-wall-layout-view=household] .wall-season{width:66%}
+ :host .wall[data-wall-layout-view=household] .wall-top .wall-clock{font-size:calc(6.7cqw*var(--wall-clock-scale,1))}
+ :host .wall[data-wall-layout-view=household] .wall-task:not(#x#y){padding-block:.6em}
+}
+@container wall (min-aspect-ratio:3/1){
+ :host .wall[data-wall-layout-view=household]>.wall-body{padding-block:.85em}
+ :host .wall[data-wall-layout-view=household] .wall-notes:not(:empty){padding-block:.49em}
+ :host .wall[data-wall-layout-view=household] .wall-task:not(#x#y){padding-block:.5em}
+}
+@container wall (max-aspect-ratio:3/2){
+ :host .wall[data-wall-layout-view=household]>.wall-top:not(#x),:host .wall[data-wall-layout-view=household]>.wall-body:not(#x),:host .wall[data-wall-layout-view=household]>.wall-foot:not(#x){font-size:calc(clamp(17px,1.7cqw,54px)*var(--wall-text-scale,1))}
+ :host .wall[data-wall-layout-view=household] .wall-head[data-wall-head="when season weather"]{grid-template-columns:minmax(29%,max-content) minmax(0,42fr) minmax(0,29%)}
+ :host .wall[data-wall-layout-view=household] .wall-head-weather{padding-inline-start:1cqw}
+ :host .wall[data-wall-layout-view=household] .wall-weather-summary{gap:.45em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-temp{font-size:1.6em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-icon svg{width:2em;height:2em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-side{font-size:.75em}
+ :host .wall[data-wall-layout-view=household] .wall-forecast{gap:.3em .8em;font-size:.7em}
+ :host .wall[data-wall-layout-view=household] .wall-forecast-low{display:none}
+ :host .wall[data-wall-layout-view=household] .wall-top .wall-date{font-size:1em}
+ :host .wall[data-wall-layout-view=household]>.wall-body:not(#x){grid-template-columns:minmax(0,1fr);grid-template-rows:auto;overflow:hidden auto;padding-block:1.3em}
+ :host .wall[data-wall-layout-view=household] .wall-main,:host .wall[data-wall-layout-view=household] .wall-side{min-height:auto;overflow:visible}
+ :host .wall[data-wall-layout-view=household] .wall-side>.wall-card:first-child>.wall-card-title:not(#x#y){min-height:0}
+ :host .wall[data-wall-layout-view=household] .wall-person:last-child{padding-inline-end:0}
+ :host .wall[data-wall-layout-view=household] .wall-main-widgets{margin-inline-end:0}
+ :host .wall[data-wall-layout-view=household] [data-wall-persons=many] .wall-people{padding-inline-end:0}
+ :host .wall[data-wall-layout-view=household] .wall-main+.wall-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:1.4em 3cqw;margin-top:1.4em;padding:1.2em 0 0;border-inline-start:0;border-top:1px solid var(--wall-line)}
+ :host .wall[data-wall-layout-view=household] :not(.wall-single)>.wall-side>.wall-card+.wall-card:not(#x){margin:0;padding:0;border:0}
+ :host .wall[data-wall-layout-view=household] .wall-week{grid-column:1/-1}
+ :host .wall[data-wall-layout-view=household] .wall-week .wall-goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 3cqw;align-items:start}
+ :host .wall[data-wall-layout-view=household] .wall-week .wall-meter{margin-bottom:.6em}
+}
+@container wall (max-aspect-ratio:1/1) and (min-width:950px){
+ :host .wall[data-wall-layout-view=household]>.wall-top:not(#x),:host .wall[data-wall-layout-view=household]>.wall-body:not(#x),:host .wall[data-wall-layout-view=household]>.wall-foot:not(#x){font-size:calc(clamp(17px,2.1cqw,60px)*var(--wall-text-scale,1))}
+}
+@container wall (max-width:949.9px){
+ /* Upright tablets and phones scroll as one page. Only the buttons stay where they are. */
+ :host .wall[data-wall-layout-view=household]>.wall-body:not(#x){flex:1 0 auto;overflow:visible}
+ :host .wall[data-wall-layout-view=household] .wall-head:not([data-wall-head=when]):not([data-wall-head=weather]):not([data-wall-head=season]):not(#x){display:flex;flex-wrap:wrap;align-items:center;gap:0 1.2em;padding-top:1em}
+ :host .wall[data-wall-layout-view=household] .wall-head .wall-when{flex:0 0 auto;max-width:100%}
+ :host .wall[data-wall-layout-view=household] .wall-head .wall-season{order:3;flex:0 0 100%;max-width:min(100%,500px);margin-inline:auto}
+ :host .wall[data-wall-layout-view=household] .wall-top .wall-clock{font-size:calc(11cqw*min(var(--wall-clock-scale,1),1.4))}
+ :host .wall[data-wall-layout-view=household] .wall-head-weather{display:grid;flex:1 1 8em;justify-content:end;padding:0 0 .4em}
+ :host .wall[data-wall-layout-view=household] .wall-forecast{gap:.3em 1em}
+ :host .wall[data-wall-layout-view=household] .wall-day-event{margin-inline-start:0}
+ :host .wall[data-wall-layout-view=household] .wall-alerts+.wall-day-event{padding:0;border:0}
+ :host .wall[data-wall-layout-view=household] .wall-task:not(#x#y){font-size:1em}
+ :host .wall[data-wall-layout-view=household]>.wall-foot:not(#x){display:contents}
+ :host .wall[data-wall-layout-view=household]>.wall-foot:not(#x)::before{display:none}
+ :host .wall[data-wall-layout-view=household]>.wall-foot>*{box-sizing:border-box;margin:0;padding:.7em max(3.3cqw,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));font-size:calc(clamp(15px,1.5cqw,54px)*var(--wall-text-scale,1));background:var(--bg);color:var(--muted)}
+ :host .wall[data-wall-layout-view=household]>.wall-foot>.wall-quiet,:host .wall[data-wall-layout-view=household]>.wall-foot>.wall-quick-actions{flex:none;justify-content:flex-start;border-top:1px solid var(--wall-line)}
+ :host .wall[data-wall-layout-view=household]>.wall-foot>.wall-session{position:sticky;bottom:0;z-index:1;flex:none;flex-wrap:nowrap;max-width:none;padding-block:.3em max(.3em,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));border-top:1px solid var(--wall-line)}
+}
+@container wall (max-width:679.9px){
+ :host .wall[data-wall-layout-view=household]>.wall-top:not(#x),:host .wall[data-wall-layout-view=household]>.wall-body:not(#x){padding-inline:5cqw}
+ :host .wall[data-wall-layout-view=household]>.wall-foot>*{padding-inline:5cqw}
+ :host .wall[data-wall-layout-view=household] .wall-people:not(#x){grid-template-columns:minmax(0,1fr);grid-auto-flow:row;gap:1.5em}
+ :host .wall[data-wall-layout-view=household] .wall-person:not(#x){padding:0;border:0}
+ :host .wall[data-wall-layout-view=household] .wall-person-head{margin-bottom:.4em}
+ :host .wall[data-wall-layout-view=household] .wall-person-name:not(#x#y),:host .wall[data-wall-layout-view=household] .wall-card-title:not(#x#y){font-size:1.32em}
+ :host .wall[data-wall-layout-view=household] .wall-week .wall-goals{grid-template-columns:minmax(0,1fr)}
+ :host .wall[data-wall-layout-view=household] .wall-week .wall-meter{margin-bottom:1.05em}
+ :host .wall[data-wall-layout-view=household] .wall-top .wall-clock{font-size:calc(12cqw*min(var(--wall-clock-scale,1),1.3))}
+ :host .wall[data-wall-layout-view=household] .wall-top .wall-date{font-size:.8em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-temp{font-size:1.3em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-side{font-size:.72em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-icon svg{width:1.6em;height:1.6em}
+ :host .wall[data-wall-layout-view=household] .wall-forecast{justify-content:flex-start;gap:.4em .66em;font-size:.66em}
+ :host .wall[data-wall-layout-view=household] .wall-forecast-icon svg{width:1.3em;height:1.3em}
+ :host .wall[data-wall-layout-view=household] .wall-notes:not(:empty){gap:.5em;padding:.8em;font-size:1em}
+ :host .wall[data-wall-layout-view=household] .wall-day-event{flex:1 1 100%}
+ :host .wall[data-wall-layout-view=household] .wall-head-weather{justify-content:start}
+}
+@container wall (max-width:359.9px){
+ :host .wall[data-wall-layout-view=household] .wall-head:not(#x#y){gap:0 .5em}
+ :host .wall[data-wall-layout-view=household] .wall-top .wall-date{font-size:.74em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-summary{gap:.3em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-temp{font-size:1.15em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-side{font-size:.64em}
+ :host .wall[data-wall-layout-view=household] .wall-weather-icon svg{width:1.3em;height:1.3em}
+}
+/* A phone held sideways: one line for everything at the top, the rest of the height for the tasks. */
+@media(orientation:landscape) and (max-height:520px){
+ :host .wall[data-wall-layout-view=household]:not(.wall-stage .wall){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+}
+@container wall (orientation:landscape) and (max-height:520px){
+ :host .wall[data-wall-layout-view=household]>.wall-top:not(#x#y){flex-direction:row;align-items:center;gap:.8em;min-width:0;max-height:60px;padding-block:6px;font-size:15px}
+ :host .wall[data-wall-layout-view=household] .wall-head:not(#x#y){display:flex;flex:none;flex-wrap:nowrap;gap:1em;padding:0}
+ :host .wall[data-wall-layout-view=household] .wall-head .wall-season:not(#x){display:none}
+ :host .wall[data-wall-layout-view=household] .wall-top .wall-clock:not(#x){font-size:28px;line-height:1.1}
+ :host .wall[data-wall-layout-view=household] .wall-top .wall-date:not(#x){margin:0;font-size:13px;line-height:1.2;white-space:nowrap}
+ :host .wall[data-wall-layout-view=household] .wall-head-weather .wall-weather-side,:host .wall[data-wall-layout-view=household] .wall-head-weather .wall-forecast,:host .wall[data-wall-layout-view=household] .wall-head-weather .wall-weather-note{display:none}
+ :host .wall[data-wall-layout-view=household] .wall-head-weather{flex:none;padding:0}
+ :host .wall[data-wall-layout-view=household] .wall-weather-temp{font-size:20px}
+ :host .wall[data-wall-layout-view=household] .wall-weather-icon svg{width:26px;height:26px}
+ :host .wall[data-wall-layout-view=household]>.wall-top>.wall-notes:not(#x#y):not(:empty),:host .wall[data-wall-layout-view=household]>.wall-top>.wall-alerts:not(#x#y):not(:empty){display:flex;flex:0 1 auto;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:0;min-width:0;max-height:48px;margin:0;padding:3px 8px;font-size:13px;line-height:1.35}
+ :host .wall[data-wall-layout-view=household]>.wall-top>.wall-alerts:not(#x#y):not(:empty){justify-content:flex-start;overflow:hidden auto;padding:0}
+ :host .wall[data-wall-layout-view=household] .wall-notes>.wall-alerts:not(#x#y){display:block;max-height:none;padding:0;overflow:visible}
+ :host .wall[data-wall-layout-view=household]>.wall-top>.wall-alerts>*{padding:.3em .6em}
+ :host .wall[data-wall-layout-view=household] .wall-notes:empty{display:none}
+ :host .wall[data-wall-layout-view=household] .wall-notes .wall-leash:not(#x){display:block;overflow:hidden;font-size:13px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+ :host .wall[data-wall-layout-view=household] .wall-notes .wall-leash>*:not(#x){display:inline;margin-inline-end:.4em}
+ :host .wall[data-wall-layout-view=household] .wall-notes .wall-note-icon:not(#x#y),:host .wall[data-wall-layout-view=household] .wall-notes .wall-day-time:not(#x#y){display:none}
+ :host .wall[data-wall-layout-view=household] .wall-day-event:not(#x#y){display:block;margin:0;padding:0;border:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ :host .wall[data-wall-layout-view=household]>.wall-body:not(#x#y){grid-column:1/-1;flex:none;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:fit-content(100%);padding-block:.5em max(.5em,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));border-top:1px solid var(--wall-line);overflow:hidden}
+ :host .wall[data-wall-layout-view=household]>.wall-body.wall-single:not(#x#y){grid-template-columns:minmax(0,1fr)}
+ :host .wall[data-wall-layout-view=household] .wall-main:not(#x),:host .wall[data-wall-layout-view=household] .wall-side:not(#x){overflow:hidden auto}
+ :host .wall[data-wall-layout-view=household]>.wall-foot:not(#x#y){display:flex;grid-column:2;grid-row:1;flex-wrap:nowrap;gap:4px;padding:4px max(8px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 4px 0;font-size:15px}
+ :host .wall[data-wall-layout-view=household]>.wall-foot:not(#x)::before,:host .wall[data-wall-layout-view=household]>.wall-foot>.wall-quiet:not(#x){display:none}
+ :host .wall[data-wall-layout-view=household]>.wall-foot>*:not(#x){position:static;margin:0;padding:0;border:0;flex-wrap:nowrap}
+ :host .wall[data-wall-layout-view=household] .wall-foot .wall-profile-hint{display:none}
+ :host .wall[data-wall-layout-view=household] .wall-main{padding-inline-end:2cqw}
+ :host .wall[data-wall-layout-view=household] .wall-single>.wall-main{padding-inline-end:0}
+}
+@container wall (orientation:landscape) and (max-height:520px) and (max-width:760px){
+ /* Only the symbol and the arrow: the name of the display is in the list that opens. */
+ :host .wall[data-wall-layout-view=household] .wall-display-choice>.wall-display-field>.wall-display-pick:not(#x#y#z){width:32px;inline-size:32px;color:transparent}
+}
+/* ---- the short movement of the picture: once, at most four seconds ---- */
+@media(prefers-reduced-motion:no-preference){
+ :host .ah-play .ah-drift{animation:ah-drift 4s ease-in-out var(--ah-at,0ms)}
+ :host .ah-play .ah-fly{animation:ah-fly 4s ease-in-out var(--ah-at,0ms)}
+ :host .ah-play .ah-wind,:host .ah-play .ah-hop,:host .ah-play .ah-bloom{transform-box:fill-box;transform-origin:center top;animation:ah-wind 2s ease-in-out var(--ah-at,0ms) 2}
+ :host .ah-play .ah-hop{animation-name:ah-hop}
+ :host .ah-play .ah-bloom{transform-origin:center;animation:ah-bloom 2.6s ease-out var(--ah-at,0ms)}
+ :host .ah-play .ah-glimmer{animation:ah-light 2s ease-in-out var(--ah-at,0ms) 2}
+}
+@keyframes ah-drift{0%{opacity:0;transform:translate(-9px,-22px)}30%,70%{opacity:1}90%{opacity:0;transform:translate(12px,27px)}91%{opacity:0;transform:none}100%{opacity:1}}
+@keyframes ah-fly{50%{transform:translate(23px,-10px)}}
+@keyframes ah-wind{50%{transform:skewX(-11deg)}}
+@keyframes ah-hop{50%{transform:translateY(-5px)}}
+@keyframes ah-light{50%{opacity:.55}}
+@keyframes ah-bloom{0%{transform:scale(.22);opacity:.2}65%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 `;
 
 // ---- setting up the wall displays (wall-setup.js) ----

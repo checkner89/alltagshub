@@ -1,8 +1,8 @@
 // Background of the wall display: the theme, a calm surface, a drawn scene or an own picture.
 // Pictures are stored in Home Assistant and read through the same signed-in connection as
 // everything else. The settings only name the picture, so they stay small.
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.1';
-import {WALL_SCENES,sceneName,sceneUrl} from './wall-scenes.js?v=0.92.1-beta.1';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.2';
+import {WALL_SCENES,sceneName,sceneUrl} from './wall-scenes.js?v=0.92.1-beta.2';
 
 const REF=/^[0-9a-f]{64}$/,MAX_SIDE=2560,MAX_BASE64=3_300_000,RETRY=5*60*1000;
 const caches=new WeakMap();
@@ -32,7 +32,7 @@ function picture(p,id,ready){
  }
  return item;
 }
-const isDark=p=>{const theme=p.getAttribute?.('data-theme');return theme?theme==='dark':!!p.ownerDocument?.defaultView?.matchMedia?.('(prefers-color-scheme: dark)')?.matches};
+export const isDark=p=>{const theme=p.getAttribute?.('data-theme');return theme?theme==='dark':!!p.ownerDocument?.defaultView?.matchMedia?.('(prefers-color-scheme: dark)')?.matches};
 // Returns true while a picture is visible behind the cards.
 export function decorateBackground(p,root,{background,plain,hidden,refresh}){
  const own=background.mode==='image',drawn=background.mode==='scene';root.dataset.wallBackground=own||drawn?'theme':background.mode;

@@ -1,8 +1,8 @@
 // First steps after the setup assistant and the short explanation of a page.
 // Both follow the enabled modules. Progress lives in this browser; nothing here writes household data.
-import {showSettingsGroup} from './task-workspace.js?v=0.92.1-beta.1';
-import {CLUSTERS,clusterOf} from './areas.js?v=0.92.1-beta.1';
-import {navIconSvg} from './design-system.js?v=0.92.1-beta.1';
+import {showSettingsGroup} from './task-workspace.js?v=0.92.1-beta.2';
+import {CLUSTERS,clusterOf} from './areas.js?v=0.92.1-beta.2';
+import {navIconSvg} from './design-system.js?v=0.92.1-beta.2';
 const on=(p,...keys)=>keys.some(k=>p.data?.preferences?.[k]===true||p.data?.preferences?.[k]!==false&&['shopping_enabled','meals_enabled','recipes_enabled','pantry_enabled','maintenance_enabled','projects_enabled'].includes(k));
 const some=key=>d=>(d?.[key]||[]).length>0;
 // id, route, enabled, recommended, title de/en, reason de/en, done from data (null = done once opened), what to focus

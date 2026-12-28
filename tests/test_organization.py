@@ -33,7 +33,7 @@ class OrganizationTests(unittest.TestCase):
         with self.assertRaises(ValueError): clean_inventory(self.data,{**p,'entity':'invalid'})
 
     def test_pet_care_and_tag_validation(self):
-        p={'action':'inventory_add','name':'Dala','category':'pet','tag':'pet_1','care':[{'kind':'walk','date':'2026-12-01','caregiver':'Family','note':'Park'}]}
+        p={'action':'inventory_add','name':'Bella','category':'pet','tag':'pet_1','care':[{'kind':'walk','date':'2026-12-01','caregiver':'Family','note':'Park'}]}
         change_organization(self.data,p,self.today)
         row=self.data['inventory'][0]
         self.assertEqual(row['care'][0]['kind'],'walk')

@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.1-beta.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.1-beta.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -103,7 +103,7 @@ Use **+ Another dish** for a second dish at the same time. Select diners and ser
 ![A note about a full next week](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-heavy.png)
 
 ![Somebody is ill, below it Got a moment? and Help wanted](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-tasks-help.png)
-- For the wall display, toggle the clock, date and seasonal effects separately under **Content → At the Top**. Animated symbols require enough space and stay off in night, e-ink, high contrast and reduced motion modes.
+- For the wall display, toggle the clock, date and seasonal pictures separately under **Content → At the Top**. The picture needs enough space and stays off with e-ink, high contrast, a background picture and the calendar view. It moves for a few seconds at most, and not at all at night or with reduced motion.
 - Under **Settings → General → Dates & Reminders → Calendar**, select a German state or another country. OpenHolidays coverage varies by country. Country results can include multiple regions. Check the dates before using them for school planning.
 
 ## Household and Device Settings
@@ -1535,6 +1535,14 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 **Start:** On a tablet, tap **Wall Display** on the Today page, or tap **Start Here** at the display in the settings. The browser switches to fullscreen and keeps the screen on where it supports that. For a fixed wall tablet, **Open on the Tablet** shows a QR code. With that address the display starts by itself after every reload.
 
+**The whole household on one page:** An unchanged display puts everything on one calm page. Time, date and weather stand at the top, below them a strip with what matters today, such as an all-day event or a dog that has to stay on the leash. Then come the people with their open tasks and minutes, and next to them the week. What is empty today, for example the shopping list, takes just a few words at the bottom. As soon as there is something in it, its card comes back. The minutes of a person only show when every open task has a duration. The page adapts to its size, from a phone to a very wide screen, and turns dark when the display is dimmed at night.
+
+![The household on one page, with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-household.png)
+
+If you moved cards, changed their size or the split of the areas, set cards for certain times of day or chose a background picture, your display keeps its own arrangement. **Reset Layout** under **Arrange** brings the single page back, as long as no background picture is set.
+
+**A picture for every season:** Switch on **Seasonal Effects** under **Content → At the Top**. A home then stands at the top, and the date chooses one of nine pictures: winter, spring, Easter, summer, autumn, Halloween, Advent, Christmas and New Year’s Eve. With the dark theme and at night each of them has a night version. The switch is off by default.
+
 **Done makes room:** Ticked off tasks move into one line per person, for example **3 done**. A tap brings them back. If a card does not fit on the screen, its end says how much is left, and a tap opens the rest.
 
 **Set up displays**
@@ -1577,7 +1585,7 @@ The child lock, personal PINs and the bell for the call for help apply everywher
 
 **Arrange the display live**
 
-Tap **Arrange** at the display or its small picture. The editor shows the real wall display as it looks on the tablet. It never ticks off tasks or starts anything by accident.
+Tap **Arrange** at the display or its small picture. The editor shows your real contents as cards you can take hold of. If you change nothing about places and sizes, the tablet keeps the single page. The editor never ticks off tasks or starts anything by accident.
 
 - **Move:** Drag a card to its place with a finger or the mouse. This works within the side column and between the side column and the main area. Drag the tasks to the other side to swap both areas.
 - **Size and width:** Tap a card and choose **Small**, **Normal** or **Large**. Use the divider to set the width of the side column.

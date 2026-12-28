@@ -1,6 +1,6 @@
 // The home in front of its garden: one drawing for the greeting and the look back on the year.
 // Decoration only. Everything is drawn here, nothing is loaded, and the text beside it always says the same.
-import {easterSunday} from './seasonal-greetings.js?v=0.92.1-beta.1';
+import {easterSunday} from './seasonal-greetings.js?v=0.92.1-beta.2';
 
 export const SEASONS=Object.freeze(['winter','spring','easter','summer','autumn','halloween','advent','christmas','newyear']);
 const plus=(iso,days)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};

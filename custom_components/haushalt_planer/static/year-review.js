@@ -2,13 +2,13 @@
 // and with every chapter one more window lights up. The start page offers it from New Year's Eve to
 // 6 January, the statistics page for as long as something is known about a year. The server counts and
 // decides what this person may see. Guesses are only for fun, nothing is scored or stored.
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.1';
-import {rowMenu} from './menu-ui.js?v=0.92.1-beta.1';
-import {formatMoney} from './money.js?v=0.92.1-beta.1';
-import {distance,distanceUnit} from './units.js?v=0.92.1-beta.1';
-import {speech} from './flat-parts.js?v=0.92.1-beta.1';
-import {homeType} from './household-words.js?v=0.92.1-beta.1';
-import {at,building,dot,fir,line,oval,rect,shape,star} from './house-scene.js?v=0.92.1-beta.1';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.2';
+import {rowMenu} from './menu-ui.js?v=0.92.1-beta.2';
+import {formatMoney} from './money.js?v=0.92.1-beta.2';
+import {distance,distanceUnit} from './units.js?v=0.92.1-beta.2';
+import {speech} from './flat-parts.js?v=0.92.1-beta.2';
+import {homeType} from './household-words.js?v=0.92.1-beta.2';
+import {at,building,dot,fir,line,oval,rect,shape,star} from './house-scene.js?v=0.92.1-beta.2';
 
 const states=new WeakMap(),installed=new WeakSet();
 /** Which year is on, and where: `home` for the start page, `stats` for the statistics page. */

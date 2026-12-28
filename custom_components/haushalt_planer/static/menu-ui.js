@@ -21,6 +21,7 @@ const PATHS={
  play:'M8 5v14l11-7z',
  refresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
  message:'M4 5h16v11H9l-5 4z',
+ mail:'M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5',
  key:'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM11 12l8-8M16 7l3 3',
  lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
  skip:'M5 5l8 7-8 7zM18 5v14',
@@ -49,6 +50,7 @@ function iconFor(item){
  if('ahTourMenu' in d)return 'help';
  if('ahTourContext' in d)return 'info';
  if('betaFeedback' in d)return 'message';
+ if('contactMail' in d)return 'mail';
  return BY_ACTION[d.action];
 }
 const listOf=menu=>menu.querySelector(LISTS);

@@ -1,13 +1,13 @@
 // Scan one product after the other, for the pantry or the shopping list. The own products are asked first.
 // Only when somebody agreed is the number, and nothing else, looked up in the free product databases.
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.1';
-import {hint} from './page-kit.js?v=0.92.1-beta.1';
-import {label,own} from './flat-cards.js?v=0.92.1-beta.1';
-import {askWindow} from './trip-window.js?v=0.92.1-beta.1';
-import {appScanner,inApp} from './qr-scan.js?v=0.92.1-beta.1';
-import {readEanLine} from './household-tools.js?v=0.92.1-beta.1';
-import {grocerySearch} from './experience-ui.js?v=0.92.1-beta.1';
-import {serverMessage} from './server-messages.js?v=0.92.1-beta.1';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.2';
+import {hint} from './page-kit.js?v=0.92.1-beta.2';
+import {label,own} from './flat-cards.js?v=0.92.1-beta.2';
+import {askWindow} from './trip-window.js?v=0.92.1-beta.2';
+import {appScanner,inApp} from './qr-scan.js?v=0.92.1-beta.2';
+import {readEanLine} from './household-tools.js?v=0.92.1-beta.2';
+import {grocerySearch} from './experience-ui.js?v=0.92.1-beta.2';
+import {serverMessage} from './server-messages.js?v=0.92.1-beta.2';
 
 const plain=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' '),FORMATS=['ean_13','ean_8','upc_a'];
 /** Eight, twelve, thirteen or fourteen digits with the right last one. */
