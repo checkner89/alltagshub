@@ -2,6 +2,31 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.1-beta.1
+
+Scanne deine Einkäufe, sammle die Rechnungen einer Reise an einem Ort, und der Kalender bleibt leer, solange alle weg sind.
+
+### Neu
+
+- **Vorräte und Einkaufsliste:** Halte einen Strichcode vor die Kamera. Alltagshub erkennt das Produkt, trägt Name, Menge und Kategorie ein und macht gleich mit dem nächsten weiter. Ein Foto oder die Nummer geht auch. Was du einmal gescannt hast, erkennt Alltagshub beim nächsten Mal ohne Internet. Neue Produkte schlägt es erst nach, wenn du zustimmst, und nur die Nummer geht raus.
+- **Reisen & Packlisten:** Lade die Rechnung zu einer Zahlung als PDF oder Foto hoch. Alltagshub liest Betrag, Termin, IBAN und Verwendungszweck und übernimmt Anzahlung und Restzahlung zusammen. Das passiert auf deinem Gerät und in deinem Home Assistant.
+- **Reisen & Packlisten:** Sag, wie ihr zahlt: auf Rechnung, per automatischer Abbuchung, mit Karte, PayPal oder bar. Die Erinnerungen passen dazu. Für eine Überweisung gibt es alle Angaben zum Kopieren und einen QR-Code für deine Banking-App.
+- **Reisen & Packlisten:** Ist niemand zu Hause, zeigt die Reise, welche Tonnen in der Zeit geleert werden.
+- **Kontakt:** Du kannst jetzt an info@alltagshub.app schreiben. Die Adresse steht im Drei-Punkte-Menü oben und in den Einstellungen unter Kontakt & Unterstützung.
+
+### Verbessert
+
+- **Familie:** Ein Haustier trägt sein Foto von der Seite Haustiere jetzt auch auf der Seite Familie, wenn es dort genauso heißt.
+
+### Behoben
+
+- **Kalender und Aufgaben:** Hat jede Person ihren Urlaub einzeln eingetragen, blieben wiederkehrende Aufgaben ohne Person im Kalender stehen. Jetzt fallen sie weg, solange niemand da ist, auch in schon geplanten Wochen. Einmalige Aufgaben und solche, die ihr für den Urlaub markiert habt, bleiben.
+- **Vorräte:** Produkte lassen sich auch nachschlagen, wenn die Einkaufsliste ausgeschaltet ist, und der Name kommt in deiner Sprache, wenn die Datenbank ihn hat.
+
+### Technisches
+
+- **Tests:** Das Lesen von Strichcodes wird mit gezeichneten Codes vor einer Kamera geprüft, schräg, hochkant und bei ungleichem Licht. Rechnungen werden in neun Sprachen und mit einem echten Home Assistant geprüft.
+
 ## 0.92.0
 
 Alltagshub passt jetzt auch, wenn du allein, zu zweit oder in einer WG wohnst. Neu sind Reisen mit Packlisten, ein Tagebuch für Gesundheitswerte, ein Zuhause, das das Jahr mit euch erlebt, und eine Einrichtung aus ein paar kurzen Fragen. Alles Neue ist freiwillig.

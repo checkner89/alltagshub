@@ -1,8 +1,9 @@
 // Household members on the family page: one circle per person, and what the day holds for the chosen one. It only shows
 // what the household sees anyway. A private profile with the same name belongs to that person and follows below it.
-import {paintAvatar} from './person-photo.js?v=0.92.0';
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.0';
-import {schoolDay} from './timetable-card.js?v=0.92.0';
+import {paintAvatar} from './person-photo.js?v=0.92.1-beta.1';
+import {petList} from './pets-card.js?v=0.92.1-beta.1';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.1-beta.1';
+import {schoolDay} from './timetable-card.js?v=0.92.1-beta.1';
 
 const el=(p,tag,cls='',text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const plain=x=>String(x||'').trim().toLocaleLowerCase();
@@ -22,6 +23,11 @@ export function personDay(data,id){
  const today=data.today,mine=r=>r.person===id&&!r.skipped,rows=(data.rows||[]).filter(mine),late=[...(data.overdue||[]).filter(mine),...rows.filter(r=>r.date<today)].filter((r,i,all)=>!r.done&&all.findIndex(x=>x.id===r.id)===i),now=rows.filter(r=>r.date===today);
  return {late,open:now.filter(r=>!r.done),done:now.filter(r=>r.done),week:{done:rows.filter(r=>r.done).length,all:rows.length}};
 }
+
+/** The animal behind a private profile: the one with the same name on the pets page, where its photo is kept. */
+export function petOf(p,profile){return profile?.profile_type==='pet'&&petList(p).find(x=>plain(x.name)===plain(profile.name))||null}
+/** Puts the photo of the animal into the circle of its profile. Without a photo the letter stays. */
+export function petFace(p,node,profile){const photo=petOf(p,profile)?.photo;if(photo)paintAvatar(p,node,{avatar:photo})}
 
 export function familyCircles(p,t,people){
  const items=p.privateItems||[],who=chosen(p),set=member=>{p.familyPick=member?{user:p.hass?.user?.id,member}:null},faces=[];

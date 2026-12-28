@@ -1,6 +1,6 @@
-import {weightless} from './quick-rules.js?v=0.92.0';
-import {ON_PAGE} from './look-parts.js?v=0.92.0';
-import {rowMenu} from './menu-ui.js?v=0.92.0';
+import {weightless} from './quick-rules.js?v=0.92.1-beta.1';
+import {ON_PAGE} from './look-parts.js?v=0.92.1-beta.1';
+import {rowMenu} from './menu-ui.js?v=0.92.1-beta.1';
 // The calm look (0.92): what you choose is a line of words, numbers are part of a sentence, a row shows one thing to do.
 // Two surfaces to choose from on every device: 'panels' puts lists on light surfaces, 'sheet' is one continuous sheet of
 // paper with lines only. The child view and the wall display have their own designs and stay as they are.

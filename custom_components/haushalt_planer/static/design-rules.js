@@ -1545,7 +1545,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.1-beta.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1688,6 +1688,27 @@ export const SETTINGS_CSS = String.raw`
 :host main .pantry-workspace.is-list:not(#x){grid-template-columns:minmax(0,1fr)!important}
 :host main .pantry-tools:not([hidden]):not(#x){display:grid;gap:12px;margin:0}
 :host main .pantry-tools>input:not(#x){width:100%;min-width:0;margin:0}
+:host main .pantry-search-line:not(#x){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:0}
+:host main .pantry-search-line>input:not(#x){width:100%;min-width:0;margin:0}
+:host main .pantry-search-line>.pantry-scan:not(#x#y){display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;margin:0;background:var(--accent-soft);color:var(--accent);border:0;border-radius:12px}
+:host main .pantry-scan svg,:host main .pantry-scan-wide svg{width:22px;height:22px;flex:none}
+:host main .pantry-scan-wide:not(#x#y){display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;font-weight:600;font-size:15px}
+:host main .pantry-begin{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+:host main .pantry-begin>button:not(#x#y){margin:0;background:color-mix(in srgb,var(--ink) 6%,transparent);font-weight:600;font-size:15px}
+@media(max-width:599px){:host main .pantry-begin>button:not(#x#y){flex:1 1 100%}}
+@media(max-width:599px){:host main .shopping-editor>.pantry-scan-wide:not(#x#y){width:100%}}
+/* One product after the other: the picture, the number below it, then what it is. */
+:host .product-scan .scan-box:not(#x){position:relative;overflow:hidden;border-radius:14px;background:#111;aspect-ratio:4/3;max-height:min(46vh,360px);width:100%;margin:0}
+:host .product-scan .scan-box video:not(#x){width:100%;height:100%;object-fit:cover;display:block}
+:host .product-scan .scan-line:not(#x){position:absolute;inset:50% 10% auto;height:2px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.35);opacity:.9}
+:host .product-scan .scan-number:not(#x){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:0}
+:host .product-scan .scan-number>:not(#x){margin:0}
+:host .product-scan .scan-code:not(#x){font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--muted);margin:0;overflow-wrap:anywhere}
+:host .product-scan .scan-ask:not(#x){font-weight:650;margin:0}
+:host .product-scan .scan-have:not(#x){margin:0;color:var(--muted);overflow-wrap:anywhere}
+:host .product-scan .scan-size:not(#x){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+:host .product-scan .scan-size>:not(#x),:host .product-scan .scan-number>input:not(#x){margin:0;min-width:0;width:100%;font-weight:600}
+:host .product-scan .scan-source:not(#x){color:var(--muted)}
 :host main .pantry-filters:not(#x){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--row-bleed,0px));padding-inline:var(--row-bleed,0px)}
 :host main .pantry-filters::-webkit-scrollbar{display:none}
 :host main .pantry-filters>button:not(#x#y#z){flex:0 0 auto;min-width:0;min-height:44px;margin:0;padding:8px 14px;font-size:14px;white-space:nowrap}
@@ -1745,7 +1766,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.1-beta.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2546,7 +2567,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.1-beta.1: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2918,6 +2939,28 @@ export const FLAT_CSS=String.raw`
 :host main .trip-pay>.trip-bar{margin:0}
 :host main .trip-pay>.care-row>.care-copy{flex-basis:120px}
 :host main .trip-pay .is-paid :is(strong,.flat-money){color:var(--muted);font-weight:500}
+:host main .trip-pay>.care-row:has(.trip-pay-more){flex-wrap:wrap}
+:host main .trip-pay-more{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-width:0}
+:host main .trip-files{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+:host main .trip-file:not(#x#y){display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:999px;background:var(--accent-soft)!important;color:var(--accent);font-size:13px;font-weight:600;box-shadow:none}
+:host main .trip-file>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:host .trip-window .trip-invoice{display:grid;gap:8px;justify-items:start;min-width:0;padding:14px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host .trip-window .trip-invoice small{color:var(--muted);font-size:13px;line-height:1.4}
+:host .trip-window .trip-invoice small.care-late{color:var(--danger,#a3372b)}
+:host .trip-window .trip-invoice>button:not(#x#y#z){min-height:44px;margin:0}
+:host .trip-window .trip-invoice-file{display:flex;align-items:center;gap:12px;width:100%;min-width:0}
+:host .trip-window .trip-invoice-file>div{flex:1;display:grid;gap:2px;min-width:0}
+:host .trip-window .trip-invoice-file strong{font-size:15px;font-weight:650;overflow-wrap:anywhere}
+:host .trip-window .trip-invoice-file>button:not(#x#y#z){flex:none;min-height:44px;margin:0;padding:8px 14px!important;border:0!important;background:var(--surface)!important;color:var(--accent);font-size:14px;font-weight:600;box-shadow:none}
+:host .trip-transfer dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+:host .trip-transfer dt{grid-column:1;color:var(--muted);font-size:13px}
+:host .trip-transfer dd{grid-column:1;margin:0 0 12px;font-size:16px;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+:host .trip-transfer dl>button:not(#x#y#z){grid-column:2;grid-row:span 2;min-height:44px;margin:0 0 12px;padding:8px 16px}
+:host .trip-transfer .trip-code{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:12px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host .trip-transfer .trip-code[hidden]{display:none}
+:host .trip-transfer .trip-code img{width:148px;height:148px;border-radius:8px;background:#fff}
+:host .trip-transfer .trip-code small{color:var(--muted);font-size:14px;line-height:1.4}
+:host .trip-transfer .care-hint{margin-top:0!important}
 :host main .trip-purse-offer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;padding-top:10px;border-top:1px solid var(--line)}
 :host main .trip-purse-offer>small{flex:1 1 200px;color:var(--muted);font-size:13px;line-height:1.4}
 :host main .trip-purse-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -3323,7 +3366,9 @@ export const MESSAGES_CSS=String.raw`
 :host main .chat>.care-editor h2:not(#x#y){margin:0}
 .chat-viewer{position:fixed;inset:0;z-index:1000;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;place-items:center;padding:max(12px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 12px max(16px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));box-sizing:border-box;background:rgba(12,12,12,.92)}
 .chat-viewer img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:8px}
-.chat-viewer-bar{display:flex;gap:12px}
+.chat-viewer iframe{width:min(960px,100%);height:100%;border:0;border-radius:8px;background:#fff}
+.chat-viewer-name{margin:0;color:#fff;font-size:18px;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.chat-viewer-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .chat-viewer-bar button:not(#x#y){min-height:48px;margin:0;padding:0 24px}
 :host main .chat-error:not(#x#y){margin:0;padding:8px 14px;border-radius:0}
 :host main .chat-room>.care-note:not(#x#y){margin:12px}
@@ -3507,7 +3552,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.1-beta.1 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

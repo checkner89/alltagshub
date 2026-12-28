@@ -1,14 +1,14 @@
 // The small windows of the trips page: one more thing for the list, the hours of the stay, whom to call.
 // They ask what is needed and stay out of the way otherwise. The page below is drawn again when they close.
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {displayDate} from './design-system.js?v=0.92.0';
-import {fields,fold,hint} from './page-kit.js?v=0.92.0';
-import {label,own,personName,plus} from './flat-cards.js?v=0.92.0';
-import {face,speech} from './flat-parts.js?v=0.92.0';
-import {serverMessage} from './server-messages.js?v=0.92.0';
-import {contactFields,stayFields} from './trip-stay.js?v=0.92.0';
-import {micInField} from './dictation.js?v=0.92.0';
-import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.1';
+import {displayDate} from './design-system.js?v=0.92.1-beta.1';
+import {fields,fold,hint} from './page-kit.js?v=0.92.1-beta.1';
+import {label,own,personName,plus} from './flat-cards.js?v=0.92.1-beta.1';
+import {face,speech} from './flat-parts.js?v=0.92.1-beta.1';
+import {serverMessage} from './server-messages.js?v=0.92.1-beta.1';
+import {contactFields,stayFields} from './trip-stay.js?v=0.92.1-beta.1';
+import {micInField} from './dictation.js?v=0.92.1-beta.1';
+import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.1-beta.1';
 
 /** build(k,d,w) returns the rows. w.draw() draws them again, w.save(payload,then) sends and closes, unless then says what to do. */
 export function askWindow(p,t,{title,draft,build,save,saveName=t('Speichern','Save'),more=null}){
@@ -26,7 +26,7 @@ export function askWindow(p,t,{title,draft,build,save,saveName=t('Speichern','Sa
    catch(e){busy=p.busy=false;w.fail(serverMessage(p,e))}
   }};
  function draw(){
-  if(done)return;const top=dialog.scrollTop,head=el(p,'h2',title);head.id='trip-window-title';head.tabIndex=-1;const row=el(p,'div',null,'dialog-actions'),ok=el(p,'button',saveName,'active');ok.type='submit';ok.disabled=busy;
+  if(done)return;const say=typeof saveName==='function'?saveName(w):saveName,top=dialog.scrollTop,head=el(p,'h2',title);head.id='trip-window-title';head.tabIndex=-1;const row=el(p,'div',null,'dialog-actions'),ok=say?el(p,'button',say,'active'):null;if(ok){ok.type='submit';ok.disabled=busy}
   const extra=more?.(w);if(extra)extra.disabled=busy;row.append(...[extra||button(p,t('Abbrechen','Cancel'),finish),ok].filter(Boolean));
   const note=el(p,'p',null,'trip-window-note');if(r.note)note.append(el(p,'span',r.note),' ',own(el(p,'span',r.said||'')));note.setAttribute('role','status');const error=r.error?[Object.assign(el(p,'p',r.error,'error'),{role:'alert'})]:[];
   const top_=el(p,'div',null,'trip-window-head');top_.append(head);if(extra){const x=button(p,'×',finish);label(x,t('Schließen','Close'));top_.append(x)}

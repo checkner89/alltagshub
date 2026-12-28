@@ -79,7 +79,7 @@ from .insights import project_insights
 from .read_cache import ReadCache
 from .rewards import reward_summary,change_reward,child_reward_summary,change_child_reward,adult_reward_summary,adjust_points,distribute_reward
 from .child_wallet import wallet_view,change_wallet
-from . import task_swaps,reward_devices,celebrations,household_actions,care,cycle,pets,timetable,todos,moving,links,messages,kitty,living,moves,trips,places,drive,vitals_service,outbox,store_pictures
+from . import task_swaps,reward_devices,celebrations,household_actions,care,cycle,pets,timetable,todos,moving,links,messages,kitty,living,moves,trips,places,drive,vitals_service,outbox,store_pictures,trip_invoice,message_media
 from .tomorrow import tomorrow_view,apply_tomorrow
 from .year_review import year_review
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
@@ -247,7 +247,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.0')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.1-beta.1')
     hass.http.register_view(FrontendFilesView(files)); hass.data[DOMAIN+'_frontend']=files
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -1163,8 +1163,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.0',require_admin=False)
-    start_url=URL+'/start.js?v=0.92.0'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.1-beta.1',require_admin=False)
+    start_url=URL+'/start.js?v=0.92.1-beta.1'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1231,6 +1231,8 @@ async def async_setup_entry(hass,entry):
         _LOGGER.debug('Optional Alltagshub LLM API unavailable on this HA version',exc_info=True)
     from . import link_service
     link_service.attach(hass,rt,entry)
+    # Invoices nobody knows any more, for example after a backup was taken back.
+    if await hass.async_add_executor_job(Path(hass.config.path('alltagshub_media','trips')).is_dir): await hass.async_add_executor_job((await trip_files(hass,rt)).sweep,trip_invoice.ids(rt['data']))
     rt['collection_sync']=collection_sync
     hass.async_create_task(collection_sync(dt_util.now()))
     rt['calendar_sync']=calendar_sync
@@ -1539,7 +1541,15 @@ async def ws_change(hass,connection,msg):
                 if not preferences(data)['trips_enabled']: raise ValueError('Dieser Bereich ist ausgeschaltet.')
                 names=people_names(data); buy=(lambda name:change_shopping(data,{'action':'shopping_add','name':name,'quantity':''})) if preferences(data)['shopping_enabled'] else None
                 pool=partial(trips.book,data,payload,dt_util.now(),connection.user.id,names.get(person) or connection.user.name or '',person or '',names) if preferences(data)['kitty_enabled'] else None
-                await hass.async_add_executor_job(partial(trips.change_trips,data,payload,dt_util.now(),connection.user.id,names.get(person) or connection.user.name or '',person or '',names,admin=connection.user.is_admin,child=profile['role']=='child',shopping=buy,pool=pool))
+                payload={k:v for k,v in payload.items() if k not in ('stored','upload')}; upload=msg['payload'].get('upload')
+                if upload is not None:
+                    if action not in ('trip_pay_save','trip_file_add') or not isinstance(upload,dict) or profile['role'] in policy.RESTRICTED: raise ValueError('Ungültige Eingabe.')
+                    raw,payload['stored']=await hass.async_add_executor_job(trip_invoice.new_file,upload)
+                    await hass.async_add_executor_job((await trip_files(hass,rt)).save,payload['stored']['id'],raw)
+                try: await hass.async_add_executor_job(partial(trips.change_trips,data,payload,dt_util.now(),connection.user.id,names.get(person) or connection.user.name or '',person or '',names,admin=connection.user.is_admin,child=profile['role']=='child',shopping=buy,pool=pool))
+                except Exception:
+                    if payload.get('stored'): await hass.async_add_executor_job(rt['trip_files'].drop,[payload['stored']['id']])
+                    raise
             elif action in moves.ACTIONS:
                 if not preferences(data)['moves_enabled']: raise ValueError('Dieser Bereich ist ausgeschaltet.')
                 if action=='move_in' and payload.get('entity') and hass.states.get(str(payload['entity'])) is None: raise ValueError('Ungültige HA-Person.')
@@ -1761,6 +1771,7 @@ async def ws_change(hass,connection,msg):
         platform.record_receipt(data,connection.user.id,rid,payload)
         platform.record_audit(previous,data,action,connection.user.id,payload.get('id'),dt_util.now().astimezone(timezone.utc))
         await rt['store'].async_save(data); rt['data']=data; publish_metrics(hass,rt)
+        if (gone:=trip_invoice.ids(previous)-trip_invoice.ids(data)): await hass.async_add_executor_job((await trip_files(hass,rt)).drop,gone)
         if action in ('pet_log','toggle','shopping_add','shopping_add_many','meal_shop','pantry_consume','pantry_discard'): fire_changes(hass,previous,data,'app')
         # The last step of each account, only in memory. A step that cannot be taken back ends the offer.
         rt.setdefault('undo',{}).pop(connection.user.id,None)
@@ -2619,13 +2630,26 @@ async def stop_reward(hass,data,p,person):
     except Exception as err: raise ValueError('Reward device unavailable') from err
     reward_devices.stop(data,row['id'])
 
+async def trip_files(hass,rt):
+    """The folder with the invoices of the trips, made when somebody needs it."""
+    if rt.get('trip_files') is None: rt['trip_files']=await hass.async_add_executor_job(message_media.Files,hass.config.path('alltagshub_media','trips'))
+    return rt['trip_files']
+
+async def read_invoice(p,today,currency):
+    """What the form can take over. Nothing is stored and nothing leaves Home Assistant."""
+    if isinstance(p.get('text'),str): text=p['text']
+    else:
+        try: text=await extract_document('pdf',document_payload('pdf',p.get('file')),'de')
+        except (ValueError,OSError,asyncio.TimeoutError): return {'rows':[],'due':'','iban':'','ref':'','currency':''}
+    return await asyncio.to_thread(trip_invoice.read,text,today,currency)
+
 @websocket_api.websocket_command({'type':'haushalt_planer/home',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_home(hass,connection,msg):
     """Tomorrow at a glance, the look back on the year and the celebration test."""
     rt=hass.data.get(DOMAIN); p=msg['payload']; action=p.get('action')
     if not rt: connection.send_error(msg['id'],'not_ready','Integration not ready'); return
-    lookup=False; ride=None
+    lookup=False; ride=None; bill=''
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'home')
         if profile is None: return
@@ -2634,6 +2658,16 @@ async def ws_home(hass,connection,msg):
             if action=='place_find':
                 if not policy.can_change(profile,'trip_save') or not preferences(data)['trips_enabled']: raise PermissionError()
                 lookup=True
+            elif action in ('trip_file','trip_invoice','trip_transfer'):
+                if profile['role'] in policy.RESTRICTED or not policy.can_change(profile,'trip_save') or not preferences(data)['trips_enabled']: raise PermissionError()
+                if action=='trip_invoice': bill=preferences(data)['currency'] or hass.config.currency or 'EUR'
+                elif action=='trip_transfer':
+                    pay=next((y for x in data['trips']['rows'] if x['id']==p.get('id') for y in x.get('pays',[]) if y['id']==p.get('pay')),None)
+                    if pay is None: raise ValueError('Eintrag nicht gefunden.')
+                    result={'qr':await hass.async_add_executor_job(trip_invoice.transfer_code,pay,preferences(data)['currency'] or hass.config.currency or 'EUR')}
+                else:
+                    meta=trip_invoice.find(data,p.get('id'),p.get('pay'),p.get('file'))
+                    result=trip_invoice.answer(meta,await hass.async_add_executor_job((await trip_files(hass,rt)).read,meta['id']))
             elif action=='trip_drive':
                 if not policy.can_change(profile,'trip_save') or not preferences(data)['trips_enabled']: raise PermissionError()
                 ride=next((x for x in (data.get('trips') or trips.empty())['rows'] if x['id']==p.get('id')),None)
@@ -2686,6 +2720,7 @@ async def ws_home(hass,connection,msg):
             else: raise ValueError('Unknown action')
         except PermissionError: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
         except (ValueError,TypeError,KeyError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+    if bill: result=await read_invoice(p,today,bill)
     if lookup:
         # Asks another service, so nobody else has to wait for the answer.
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -3286,7 +3321,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.92.0')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.92.1-beta.1')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3307,7 +3342,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.92.0','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.92.1-beta.1','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3333,7 +3368,7 @@ async def ws_product_lookup(hass,connection,msg):
     async with rt['lock']:
         profile=await authorize(hass,rt,connection,msg,'product_lookup')
         if profile is None: return
-        if not preferences(rt['data'])['shopping_enabled'] or p.get('consent') is not True:
+        if not (preferences(rt['data'])['shopping_enabled'] or preferences(rt['data'])['pantry_enabled']) or p.get('consent') is not True:
             connection.send_error(msg['id'],'unauthorized','Explicit lookup consent required'); return
         try:
             code=barcode(p.get('barcode',''))
@@ -3342,7 +3377,8 @@ async def ws_product_lookup(hass,connection,msg):
             connection.send_error(msg['id'],'invalid_input','Invalid barcode'); return
         if not preferences(rt['data'])['facts_enabled']:
             connection.send_result(msg['id'],{'found':False});return
-        key=(code,p.get('language')=='de')
+        language=p.get('language') if p.get('language') in sources.NAME_LANGUAGES else 'en'
+        key=(code,language)
         cache=rt.setdefault('facts_cache',{})
         if key in cache and monotonic()-cache[key][0]<3600:
             connection.send_result(msg['id'],cache[key][1]);return
@@ -3353,17 +3389,19 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,p.get('language'),'Alltagshub/0.92.0 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,language,'Alltagshub/0.92.1-beta.1 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()
     except (ValueError,TypeError,AttributeError,ClientError,asyncio.TimeoutError):
-        result={'found':False}
+        # Not the same as unknown: the page says that it could not ask.
+        result={'found':False,'failed':True}
     async with rt['lock']:
         if hass.data.get(DOMAIN) is not rt:
             connection.send_error(msg['id'],'not_ready','Integration not configured'); return
         if await authorize(hass,rt,connection,msg,'product_lookup') is None: return
-        if not preferences(rt['data'])['shopping_enabled'] or not preferences(rt['data'])['facts_enabled']:
+        now_on=preferences(rt['data'])
+        if not (now_on['shopping_enabled'] or now_on['pantry_enabled']) or not now_on['facts_enabled']:
             connection.send_error(msg['id'],'unauthorized','Module disabled'); return
         connection.send_result(msg['id'],result)
 

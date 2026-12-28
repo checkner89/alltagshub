@@ -78,7 +78,26 @@ class Remote(unittest.IsolatedAsyncioTestCase):
             if target.endswith('test'):
                 with self.assertRaises(ValueError):await s.lookup(client,'12345678','de','test')
                 self.assertEqual(client.get.call_count,1)
-            else:self.assertEqual((await s.lookup(client,'12345678','de','test'))['source'],'Open Beauty Facts')
+            else:
+                found=await s.lookup(client,'12345678','de','test')
+                self.assertEqual((found['source'],found['category']),('Open Beauty Facts','household'))
+
+    async def test_name_in_the_language_of_the_person_and_shelf(self):
+        import json
+        from unittest.mock import MagicMock
+        body=json.dumps(dict(product=dict(product_name='Oat Drink',product_name_fr="Boisson à l'avoine",quantity='1 l',categories_tags=['en:plant-based-foods-and-beverages','en:beverages','en:milk-substitutes']))).encode()
+        async def chunks(n): yield body
+        client=MagicMock(); client.get.return_value.__aenter__.return_value=SimpleNamespace(status=200,headers={},content=SimpleNamespace(iter_chunked=chunks))
+        self.assertEqual((await s.lookup(client,'12345678','fr','test'))['name'],"Boisson à l'avoine")
+        found=await s.lookup(client,'12345678','../x','test')
+        self.assertEqual((found['name'],found['category']),('Oat Drink','dairy'))
+        self.assertNotIn('../x',client.get.call_args[0][0])
+
+    def test_shelves(self):
+        for tags,shelf in ((['en:frozen-foods','en:frozen-pizzas'],'frozen'),(['en:beverages','en:waters'],'drinks'),(['en:breads'],'bakery'),(['en:fresh-fruits'],'produce'),(['en:meats','en:sausages'],'meat'),
+                (['en:canned-foods','en:canned-fishes'],'pantry'),(['en:pastas'],'pantry'),([],'other'),(None,'other'),([5,'x'],'pantry')):
+            self.assertEqual(s.shelf(tags),shelf,tags)
+        self.assertEqual(s.shelf([],'world.openpetfoodfacts.org'),'pets')
 
 class Integration(unittest.TestCase):
     def test_backup_sources(self):

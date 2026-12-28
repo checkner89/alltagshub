@@ -1,21 +1,21 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device. Only looking up an address asks somebody else.
-import {pick} from './look-calm.js?v=0.92.0';
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {displayDate} from './design-system.js?v=0.92.0';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0';
-import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0';
-import {serverMessage} from './server-messages.js?v=0.92.0';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0';
-import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0';
-import {RENT,itemWindow} from './trip-window.js?v=0.92.0';
-import {stayFields} from './trip-stay.js?v=0.92.0';
-import {purseBox} from './trip-purse.js?v=0.92.0';
-import {payBox} from './trip-pay.js?v=0.92.0';
-import {courseBox} from './trip-course.js?v=0.92.0';
-import {stationsOf} from './trip-map.js?v=0.92.0';
+import {pick} from './look-calm.js?v=0.92.1-beta.1';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.1';
+import {displayDate} from './design-system.js?v=0.92.1-beta.1';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.1-beta.1';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.1-beta.1';
+import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.1-beta.1';
+import {serverMessage} from './server-messages.js?v=0.92.1-beta.1';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.1-beta.1';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.1-beta.1';
+import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.1-beta.1';
+import {RENT,itemWindow} from './trip-window.js?v=0.92.1-beta.1';
+import {stayFields} from './trip-stay.js?v=0.92.1-beta.1';
+import {purseBox} from './trip-purse.js?v=0.92.1-beta.1';
+import {payBox} from './trip-pay.js?v=0.92.1-beta.1';
+import {courseBox} from './trip-course.js?v=0.92.1-beta.1';
+import {stationsOf} from './trip-map.js?v=0.92.1-beta.1';
 
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);
@@ -138,12 +138,13 @@ async function strike(c,rows){
 }
 /** Whoever comes along is away: tasks, meals and home office follow. What is left over at home stands here. */
 function homeBox(c,x,over){
- const {p,t}=c;if(over||!x.nights||!x.people.length)return null;const s=section(p,t('Zu Hause, während ihr weg seid','At Home While You Are Away')),own_=x.missing||[],mark=mayMark(p,x),{meals=[],food=[]}=x.meanwhile||{};s.classList.add('trip-home');s.dataset.tripHome='';
+ const {p,t}=c;if(over||!x.nights||!x.people.length)return null;const s=section(p,t('Zu Hause, während ihr weg seid','At Home While You Are Away')),own_=x.missing||[],mark=mayMark(p,x),{meals=[],food=[],bins=[]}=x.meanwhile||{};s.classList.add('trip-home');s.dataset.tripHome='';
  const list=(rows)=>own(el(p,'small',rows.slice(0,4).map(y=>(y.title||y.name)+' ('+displayDate(y.date)+')').join(', ')+(rows.length>4?' …':'')));
  if(own_.length){const b=mark.length?button(p,t('Eintragen','Enter'),()=>c.send({action:'trip_save',id:x.id,away:true,mark:true,suggest:false},t('Eingetragen. Gute Reise!','Entered. Have a good trip!')),'active'):null;if(b)b.dataset.tripAway='';
   s.append(row(p,[el(p,'strong',t('Noch nicht als verreist eingetragen','Not entered as away yet')),own(el(p,'small',people(p,own_))),el(p,'small',mark.length?t('Dann gehen Aufgaben an andere, und beim Essen und im Homeoffice zählt ihr nicht mit.','Then tasks go to others, and you are left out of meals and work from home.'):t('Jede Person trägt das selbst ein, oder jemand mit Adminrechten.','Everybody enters this themselves, or an administrator does.'))],[b]));
  }else s.append(row(p,[el(p,'strong',t('Alle sind als verreist eingetragen','Everybody is entered as away')),el(p,'small',t('Aufgaben, Essen und Homeoffice richten sich danach. Ändert sich die Reise, ändert sich das mit.','Tasks, meals and work from home follow. When the trip changes, this changes with it.'))]));
  if(meals.length){const b=button(p,t('Streichen','Take Off'),()=>strike(c,meals));b.dataset.tripMeals='';s.append(row(p,[el(p,'strong',t('Essen geplant, obwohl niemand da ist','Meals are planned although nobody is there')),list(meals)],[b]))}
+ if(bins.length)s.append(row(p,[el(p,'strong',t('Tonnen werden geleert, während ihr weg seid','Bins are collected while you are away')),list(bins),el(p,'small',t('Diese Aufgaben fallen für euch weg. Vielleicht stellt jemand aus der Nachbarschaft die Tonnen raus.','These tasks are left out for you. Maybe a neighbour can put the bins out.'))]));
  const noted=x.items.map(i=>i.text).join('\n'),left=food.filter(y=>!noted.includes(y.name));
  if(left.length){const b=button(p,t('Vorher aufbrauchen','Use Up Before'),()=>speech(p,t).then(say=>c.send({action:'trip_item_add',id:x.id,group:'food',phase:'before',words:left.map(y=>say('Aufbrauchen: ','Use up: ')+y.name)},t('Steht unter „Vorher“.','It is listed under “Before”.'))));b.dataset.tripFood='';s.append(row(p,[el(p,'strong',t('Läuft ab, bevor ihr zurück seid','Goes off before you are back')),list(left)],[b]))}
  return s;

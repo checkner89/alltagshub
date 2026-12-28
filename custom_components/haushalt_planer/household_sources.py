@@ -22,8 +22,22 @@ async def limited(response,limit):
         if len(data)>limit: raise ValueError('Response limit')
     return bytes(data)
 
+# Where it stands in a shop. The first word that fits wins, so the narrow ones come first.
+SHELVES=(('frozen','frozen'),('pet','pets'),('milk-substitutes','dairy'),('plant-based-milk','dairy'),('dairies','dairy'),('cheeses','dairy'),('yogurts','dairy'),('eggs','dairy'),('butters','dairy'),
+    ('beverages','drinks'),('waters','drinks'),('juices','drinks'),('beers','drinks'),('wines','drinks'),('breads','bakery'),('pastries','bakery'),('canned','pantry'),('meats','meat'),('sausages','meat'),('hams','meat'),('fishes','meat'),('seafood','meat'),
+    ('fresh-fruits','produce'),('fresh-vegetables','produce'),('fresh-produce','produce'))
+def shelf(tags,host=''):
+    if 'petfood' in host: return 'pets'
+    if 'beauty' in host or 'products' in host: return 'household'
+    found=[x.split(':',1)[-1] for x in tags[:80] if isinstance(x,str)] if isinstance(tags,list) else []
+    for word,name in SHELVES:
+        if any(word in x.split('-') or x==word or '-' in word and word in x for x in found): return name
+    return 'pantry' if found else 'other'
+
+NAME_LANGUAGES=('de','en','fr','es','it','nl','pt','pl','ru','tr','uk','cs','da','sv','nb')
 async def lookup(client,code,lang,agent):
-    url='https://world.openfoodfacts.org/api/v3/product/'+code+'?product_type=all&fields=code,product_name,product_name_de,product_name_en,quantity'
+    if lang not in NAME_LANGUAGES: lang='en'
+    url='https://world.openfoodfacts.org/api/v3/product/'+code+'?product_type=all&fields=code,product_name,product_name_'+lang+',quantity,categories_tags'
     async with asyncio.timeout(8):
         for _ in range(4):
             parts=urlsplit(url)
@@ -38,8 +52,8 @@ async def lookup(client,code,lang,agent):
                 def field(key,n):
                     value=item.get(key)
                     return value.strip()[:n] if isinstance(value,str) else ''
-                name=field('product_name_de' if lang=='de' else 'product_name_en',120) or field('product_name',120)
-                return dict(found=bool(name),barcode=code,name=name,quantity=field('quantity',60),source=FACTS[parts.netloc])
+                name=field('product_name_'+lang,120) or field('product_name',120)
+                return dict(found=bool(name),barcode=code,name=name,quantity=field('quantity',60),category=shelf(item.get('categories_tags'),parts.netloc),source=FACTS[parts.netloc])
     raise ValueError('Redirect limit')
 
 def words(value):

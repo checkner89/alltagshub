@@ -163,5 +163,70 @@ class TimeOff(unittest.TestCase):
         planner.set_time_off(data, {"new": {"kind": "home", "start": "2026-06-08", "end": "2026-06-12"}}, MONDAY, "alex")
         self.assertEqual(ask(), [])
 
+
+class EverybodyAway(unittest.TestCase):
+    """Everybody entered the time off on their own, so nothing may wait in the calendar without a person."""
+    SPAN = {"start": "2026-06-03", "end": "2026-06-06"}
+
+    def away(self, data, *people, kind="away", today=MONDAY):
+        planner.set_time_off(data, {"people": list(people), "new": {"kind": kind, **self.SPAN}}, today, "alex", True)
+
+    def test_no_tasks_while_all_are_away_on_their_own(self):
+        data = household([person("alex"), person("kim")], [task("vacuum", count=7), task("plants", count=7, vacation_keep=True)])
+        self.away(data, "alex")
+        self.assertEqual({r["person"] for r in rows(data, "vacuum") if "2026-06-03" <= r["date"] <= "2026-06-06"}, {"kim"})
+        self.away(data, "kim")
+        self.assertEqual([r["date"] for r in rows(data, "vacuum")], ["2026-06-01", "2026-06-02", "2026-06-07"])
+        self.assertEqual(len(rows(data, "plants")), 7, "a task that goes on in the holidays stays")
+        self.assertTrue(planner.on_vacation(data, date(2026, 6, 4)))
+        self.assertFalse(planner.on_vacation(data, date(2026, 6, 7)))
+
+    def test_free_days_at_home_and_illness_change_nothing(self):
+        for kind in ("home", "sick"):
+            data = household([person("alex"), person("kim")], [task("vacuum", count=7)])
+            self.away(data, "alex", "kim", kind=kind)
+            self.assertEqual(len(rows(data, "vacuum")), 7, kind)
+
+    def test_children_without_tasks_do_not_keep_the_plan_alive(self):
+        data = household([person("alex"), person("mia", days=[])], [task("vacuum", count=7)])
+        self.away(data, "alex")
+        self.assertEqual(len(rows(data, "vacuum")), 3)
+        self.assertFalse(planner.on_vacation(data, date(2026, 6, 4)), "somebody is still at home for meals")
+
+    def test_a_plan_from_before_is_cleared_once(self):
+        data = household([person("alex"), person("kim")], [task("vacuum", count=7), task("windows", days=[2, 6], count=1)])
+        for x in data["people"]:
+            x["absences"] = [dict(self.SPAN)]
+        for r in rows(data):
+            if "2026-06-03" <= r["date"] <= "2026-06-06":
+                r.update(person="", person_name="Nicht zugeteilt")
+        self.assertTrue(planner.ensure(data, MONDAY))
+        self.assertFalse([r for r in rows(data) if "2026-06-03" <= r["date"] <= "2026-06-06"])
+        self.assertEqual([r["date"] for r in rows(data, "windows")], ["2026-06-07"], "moves to a day at home")
+        self.assertFalse(planner.ensure(data, MONDAY), "nothing left to do")
+
+    def test_a_task_given_by_hand_does_not_stay_with_somebody_away(self):
+        data = household([person("alex"), person("kim")], [task("vacuum", days=[3], count=1), task("call", days=[0, 4], count=1)])
+        for tid, extra in (("vacuum", {}), ("call", {"manual_date": True, "date": "2026-06-05"})):
+            rows(data, tid)[0].update(person="alex", person_name="Alex", manual=True, **extra)
+        self.away(data, "alex")
+        self.assertEqual(rows(data, "vacuum")[0]["person"], "kim")
+        self.assertEqual([(r["date"], r["person"]) for r in rows(data, "call")], [("2026-06-05", "")], "the chosen day stays")
+
+    def test_bins_and_tasks_with_a_date(self):
+        once = lambda tid: task(tid, mode="once", due_date="2026-06-04", days=[3])
+        data = household([person("alex"), person("kim")], [once("collection-1"), once("parcel")])
+        self.away(data, "alex")
+        self.assertEqual(len(rows(data, "collection-1")), 1)
+        self.away(data, "kim")
+        self.assertEqual(rows(data, "collection-1"), [])
+        self.assertEqual(len(rows(data, "parcel")), 1, "somebody chose this day")
+        planner.ensure(data, date(2026, 6, 7))
+        self.assertEqual(rows(data, "collection-1"), [], "and does not come back as overdue")
+        old = {"kind": "away", **self.SPAN}
+        for who in ("alex", "kim"):
+            planner.set_time_off(data, {"people": [who], "old": old}, MONDAY, "alex", True)
+        self.assertEqual(len(rows(data, "collection-1")), 1, "without the time off it is planned again")
+
 if __name__ == "__main__":
     unittest.main()

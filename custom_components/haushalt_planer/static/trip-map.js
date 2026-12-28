@@ -1,9 +1,9 @@
 // Where the trip goes: a small map, the way there in the map app of your choice, and looking up an address.
 // The pictures come through Home Assistant itself (its own map service since 2026.12), so no device asks a map service.
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {label,own} from './flat-cards.js?v=0.92.0';
-import {uiLanguage} from './i18n.js?v=0.92.0';
-import {distance,distanceUnit} from './units.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.1';
+import {label,own} from './flat-cards.js?v=0.92.1-beta.1';
+import {uiLanguage} from './i18n.js?v=0.92.1-beta.1';
+import {distance,distanceUnit} from './units.js?v=0.92.1-beta.1';
 
 const SIZE=256,MIN=3,MAX=18,START=15;
 const PIN='<svg viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1Z"/><circle cx="16" cy="15.5" r="5.6"/></svg>';

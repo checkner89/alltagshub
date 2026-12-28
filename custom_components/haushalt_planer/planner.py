@@ -434,8 +434,19 @@ def trigger_matches(trigger,entity,before,after):
     return bool(trigger) and trigger.get('kind')!='below' and trigger.get('entity')==entity and trigger.get('to')==after and trigger.get('from') in ('',before)
 
 def on_vacation(data,day):
+    """The whole household is away: entered for the family, or everybody on their own."""
     stamp=day.isoformat()
-    return any(x['start']<=stamp<=x['end'] for x in preferences(data)['vacations'])
+    return any(x['start']<=stamp<=x['end'] for x in preferences(data)['vacations']) or _all_away(data.get('people',[]),day)
+
+def _all_away(people,day): return bool(people) and all(time_off(x,day)=='away' for x in people)
+
+def tasks_rest(data,day):
+    """Nobody who takes tasks is there. Otherwise they would stay in the calendar without a person."""
+    return on_vacation(data,day) or _all_away([x for x in data.get('people',[]) if x.get('days')],day)
+
+def missed_pickup(data,task):
+    """Bins cannot be put out later: the task from the collection calendar falls away while everybody is gone."""
+    return task.get('mode')=='once' and str(task.get('id','')).startswith('collection-') and tasks_rest(data,date.fromisoformat(task['due_date']))
 
 def effective_people(data):
     cache=data.get('calendar_cache',{})
@@ -589,7 +600,7 @@ def device_create(data,entity,before,after,today,*,weather_task=None,presence=No
 
 def create_occurrence(data,t,today,presence=None):
     """At most one open occurrence per event-only template and, unless it may repeat, one creation per day."""
-    if on_vacation(data,today) or preferences(data)['vacation_mode']: return 0
+    if tasks_rest(data,today) or preferences(data)['vacation_mode']: return 0
     stamp=today.isoformat(); key=monday(today).isoformat()
     rows=data['weeks'].setdefault(key,[])
     own=[r for items in data['weeks'].values() for r in items if r.get('task')==t['id']]
@@ -1303,11 +1314,11 @@ def monthly_dates(data,year,month,start=None):
         if t.get('mode')=='monthly': continue
         for d in dates:
             allowed,count=schedule(t,monday(d))
-            if d.weekday() in allowed and (t.get('mode')=='once' or t.get('vacation_keep') or not on_vacation(data,d)):
+            if d.weekday() in allowed and (t.get('mode')=='once' or t.get('vacation_keep') or not tasks_rest(data,d)):
                 load[d]+=t['minutes']*count/max(1,len(allowed))
     for t in tasks:
         if t['id'] not in monthly or t['id'] in result: continue
-        candidates=[d for d in dates if d.weekday() in t['days'] and d.isoformat()>=t.get('start_date','') and (t.get('vacation_keep') or not on_vacation(data,d))]
+        candidates=[d for d in dates if d.weekday() in t['days'] and d.isoformat()>=t.get('start_date','') and (t.get('vacation_keep') or not tasks_rest(data,d))]
         if t.get('monthly_flexible') and start: candidates=[d for d in candidates if d>=start]
         if not candidates: continue
         target=min(t.get('monthday',1),length)
@@ -1463,7 +1474,7 @@ def ensure_after(data,today,*,settle_progress=True):
             day=next((d for d in sorted(t['days']) if d in shared and week+timedelta(days=d)>=target),day)
         if day is None or (t.get('start_date') and week+timedelta(days=day)<date.fromisoformat(t['start_date'])): continue
         when=week+timedelta(days=day)
-        if not t.get('vacation_keep') and on_vacation(data,when): continue
+        if not t.get('vacation_keep') and tasks_rest(data,when): continue
         load={i:sum(r['minutes'] for r in rows if r['person']==i and not r.get('skipped')) for i in people}
         options=[p for _,p in choose_candidates(t,people,[day],week,load)]
         rotations=rotation_counts(data,t,week,rows)
@@ -1656,13 +1667,13 @@ def generate(data,week,existing=None,start=None):
     months={(d.year,d.month) for d in (week,week+timedelta(days=6))}
     month_plans=[monthly_dates(data,y,m,start) for y,m in sorted(months)] if any(t.get('mode')=='monthly' for t in tasks.values()) else []
     def planned_days(t):
-        if t.get('event_only'): return [],0
+        if t.get('event_only') or missed_pickup(data,t): return [],0
         if t.get('mode')=='monthly':
             days=[d.weekday() for plan in month_plans if (d:=plan.get(t['id'])) and week<=d<week+timedelta(days=7)]
             return sorted(days),len(days)
         allowed,count=after_days(data,t,week,start,preview) if t.get('mode')=='after' else schedule(t,week)
         if t.get('mode')!='once' and not t.get('vacation_keep'):
-            allowed=[d for d in allowed if not on_vacation(data,week+timedelta(days=d))]
+            allowed=[d for d in allowed if not tasks_rest(data,week+timedelta(days=d))]
         if t.get('min_gap_days') and (last:=last_round(data,t)):
             free=next_after(t,last,t['min_gap_days']); allowed=[d for d in allowed if week+timedelta(days=d)>=free]
         return allowed,min(count,len(allowed))
@@ -1674,6 +1685,10 @@ def generate(data,week,existing=None,start=None):
         if closed(r) or r.get('review_pending') or r['date']<start.isoformat() or r.get('event_created') or r.get('original_due_date') or not r.get('manual'): continue
         t=tasks.get(r['task']); day=date.fromisoformat(r['date']).weekday(); who=r['person']; prev=used.setdefault(r['task'],set())
         if not t or not is_planned(t) or bool(r.get('one_time'))!=(t.get('mode')=='once') or day in prev or (not r.get('manual_date') and (day not in planned_days(t)[0] or len(prev)>=planned_days(t)[1])) or (who and who not in people): continue
+        if who and time_off(people[who],date.fromisoformat(r['date'])) in ('away','sick'):
+            # Given by hand before the time off was entered: the day stays, somebody else may take over.
+            if not r.get('manual_date'): continue
+            who=''; r={**{k:v for k,v in r.items() if k!='allocation_info'},'person':''}
         row=dict(r,name=t['name'],description=t.get('description',''),**task_room_fields(t,'room_ids' in r),minutes=t['minutes'],person_name=people[who]['name'] if who else t.get('assigned_device','Nicht zugeteilt'),**device_assignment_fields(t),**checklist_fields(t,r))
         reschedule_slot(data,row,rows,strict=False)
         preserve(row)
@@ -1691,7 +1706,7 @@ def generate(data,week,existing=None,start=None):
         first=min((d for d in used.get(t['id'],()) if week+timedelta(days=d)>=start),default=None)
         return set() if first is None else {d for d in range(first,7,max(1,t.get('after_every',1))) if d in t['days']}
     def own_days(t):
-        return [d for d in t['days'] if week+timedelta(days=d)>=start and (week+timedelta(days=d)).isoformat()>=t.get('start_date','') and (t.get('vacation_keep') or not on_vacation(data,week+timedelta(days=d)))]
+        return [d for d in t['days'] if week+timedelta(days=d)>=start and (week+timedelta(days=d)).isoformat()>=t.get('start_date','') and (t.get('vacation_keep') or not tasks_rest(data,week+timedelta(days=d)))]
     def together(t,allowed,count,prev):
         """Narrow the days to those of the partners. Moves by a few days at most and never drops a task."""
         shared=joint(t)
@@ -1958,7 +1973,7 @@ def _recover_overdue_row(data,today,row,action):
     for offset in range((week+timedelta(days=6)-today).days+1):
         day=today+timedelta(days=offset)
         stamp=day.isoformat()
-        if on_vacation(data,day) or day.weekday() not in task['days']: continue
+        if tasks_rest(data,day) or day.weekday() not in task['days']: continue
         if task.get('mode')=='monthly' and day.month!=date.fromisoformat(row['date']).month: continue
         if any(r is not row and r['task']==row['task'] and (r['date']==stamp or r['id']==f"{task['id']}:{week.isoformat()}:{day.weekday()}") for r in all_rows): continue
         load={pid:sum(r['minutes'] for r in data['weeks'].get(week.isoformat(),[]) if r is not row and r.get('person')==pid and not r.get('skipped')) for pid in people}
@@ -2083,7 +2098,7 @@ def ensure_once(data,today):
     seen={r['task'] for items in data['weeks'].values() for r in items if r.get('one_time')}
     people={p['id']:p for p in effective_people(data)}
     for t in data['tasks']:
-        if not is_planned(t) or t.get('event_only') or t.get('mode')!='once' or t['id'] in seen: continue
+        if not is_planned(t) or t.get('event_only') or t.get('mode')!='once' or t['id'] in seen or missed_pickup(data,t): continue
         due=date.fromisoformat(t['due_date'])
         if due>today: continue
         week=monday(due).isoformat()
@@ -2097,6 +2112,17 @@ def ensure_once(data,today):
         data['weeks'].setdefault(week,[]).append(row); changed=True
     return changed
 
+def clear_time_away(data,today):
+    """Plans from before everybody was away: what has no one to do it leaves those days, once."""
+    key=monday(today).isoformat(); tasks={t['id']:t for t in data['tasks']}
+    def stale(r):
+        t=tasks.get(r['task'])
+        if not t or closed(r) or r['date']<today.isoformat() or any(r.get(k) for k in ('manual','review_pending','event_created','original_due_date')): return False
+        return missed_pickup(data,t) or t.get('mode')!='once' and not t.get('vacation_keep') and tasks_rest(data,date.fromisoformat(r['date']))
+    if not any(stale(r) for r in data['weeks'].get(key,[])): return False
+    data['weeks'][key]=generate(data,monday(today),data['weeks'][key],today)
+    return True
+
 def ensure(data,today):
     week=monday(today); key=week.isoformat()
     changed=run_due(data,today) if data.get('settings',{}).get('kitty_enabled') is True and data.get('kitty') else False
@@ -2104,6 +2130,7 @@ def ensure(data,today):
         data['weeks'][key]=generate(data,week,start=today); changed=True
     for row in [r for r in data['weeks'].get((week-timedelta(days=7)).isoformat(),[]) if r.get('early_for') and not r['done'] and not r.get('review_pending')]:
         give_back(data,row,today); changed=True
+    changed=clear_time_away(data,today) or changed
     changed=ensure_once(data,today) or changed
     changed=ensure_after(data,today,settle_progress=False) or changed
     changed=drop_superseded(data,today) or changed

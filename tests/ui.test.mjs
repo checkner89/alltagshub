@@ -923,6 +923,19 @@ test('photos for reading keep small print but fit into the memory of a phone',as
  const [w,h]=readingSize(4000,12000);assert.ok(w*h<=6_010_000&&w>1400);assert.ok(Math.abs(h/w-3)<.01);
 });
 
+import {productCode,packSize,evenLine} from '../custom_components/haushalt_planer/static/product-scan.js';
+test('a product number needs the right last digit, a pack size a clear amount',()=>{
+ assert.equal(productCode('2 000000 000015'),'2000000000015');for(const wrong of ['2000000000016','123','','abc','20000000000151'])assert.equal(productCode(wrong),'');
+ for(const [text,amount,unit] of [['500 g',500,'g'],['1,5 l',1.5,'l'],['6 x 1,5 L',9,'l'],['4 × 125g e',500,'g'],['75 cl',750,'ml'],['2 dl',200,'ml'],['10 Stück',10,'piece'],['3',3,'piece'],['1 kg.',1,'kg']])assert.deepEqual(packSize(text),{amount,unit},text);
+ for(const text of ['','500 g (abgetropft 250 g)','ca. 3 Portionen','0 g','2 Liter Kanister'])assert.equal(packSize(text),null,text);
+});
+test('a barcode is read in uneven light',()=>{
+ const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],R=x=>[...x].map(b=>b==='1'?'0':'1').join(''),code='2000000000015';
+ const bits='0'.repeat(12)+'101'+[...code.slice(1,7)].map((n,i)=>'LLGGLG'[i]==='L'?L[n]:[...R(L[n])].reverse().join('')).join('')+'01010'+[...code.slice(7)].map(n=>R(L[n])).join('')+'101'+'0'.repeat(12);
+ // Paper goes from bright to dark, the darkest paper is darker than half of the brightest.
+ const line=Uint8Array.from({length:bits.length*6},(_,x)=>{const light=250-190*x/(bits.length*6);return bits[Math.floor(x/6)]==='1'?light*.35:light});
+ assert.equal(readEanLine(evenLine(line)),code);
+});
 import {readEanLine} from '../custom_components/haushalt_planer/static/household-tools.js';
 import {mendAmounts} from '../custom_components/haushalt_planer/static/photo-text.js';
 import {parseFuelReceipt} from '../custom_components/haushalt_planer/static/vehicles-ui.js';

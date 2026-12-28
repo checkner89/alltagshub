@@ -1,14 +1,14 @@
 // Reads one QR code, and only after somebody tapped the button. The Home Assistant app brings its own
 // scanner. Other browsers use the camera when they recognise codes themselves. No picture leaves the device.
-import {el,button} from './wall-widgets.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.1';
 
 const windowOf=p=>p.ownerDocument.defaultView;
-const appScanner=p=>{const bus=p.hass?.auth?.external;return bus?.config?.hasBarCodeScanner&&typeof bus.fireMessage==='function'?bus:null};
+export const appScanner=p=>{const bus=p.hass?.auth?.external;return bus?.config?.hasBarCodeScanner&&typeof bus.fireMessage==='function'?bus:null};
 const camera=w=>!!(w.isSecureContext&&w.navigator.mediaDevices?.getUserMedia&&w.BarcodeDetector);
 export const canScan=p=>!!appScanner(p)||camera(windowOf(p));
 
 // The app answers through window.externalBus. Only the answers about codes are taken, everything else passes.
-function inApp(p,t,bus,{title,text,wrong,fits}){
+export function inApp(p,t,bus,{title,text,wrong,fits,other=t('Text einfügen','Paste the Text')}){
  const w=windowOf(p),before=w.externalBus;let done,open=true;const result=new Promise(resolve=>{done=resolve});
  const end=value=>{if(!open)return;open=false;if(w.externalBus===listen)w.externalBus=before;bus.fireMessage({type:'bar_code/close'});done(value)};
  function listen(raw){
@@ -17,7 +17,7 @@ function inApp(p,t,bus,{title,text,wrong,fits}){
   bus.fireMessage({id:m.id,type:'result',success:true,result:null});if(m.command==='bar_code/aborted')return end('');
   const value=String(m.payload?.rawValue||'').trim();if(fits(value))end(value);else bus.fireMessage({type:'bar_code/notify',payload:{message:wrong}});
  }
- w.externalBus=listen;bus.fireMessage({type:'bar_code/scan',payload:{title,description:text,alternative_option_label:t('Text einfügen','Paste the Text')}});
+ w.externalBus=listen;bus.fireMessage({type:'bar_code/scan',payload:{title,description:text,alternative_option_label:other}});
  return {result,stop:()=>end('')};
 }
 function inPage(p,t,host,{wrong,fits}){

@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0-115e55" alt="Version 0.92.0">
+<img src="https://img.shields.io/badge/Version-0.92.1--beta.1-115e55" alt="Version 0.92.1-beta.1">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -76,7 +76,7 @@ Plan the week with fixed places for lunch and dinner, also with different dishes
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-shopping-en.jpg" width="100%" alt="Shopping list on a laptop and in shopping mode on a phone"></p>
 
-One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Scan barcodes, take a photo of the receipt and update the pantry in one step. From your receipts Alltagshub knows roughly what the shopping costs and which store is cheaper. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
+One list for the whole household, with a section per store and its own order of aisles. Tap the handle of an item or drag it to move it to another store. The shopping mode shows large rows, starts right from the start page and keeps working without Wi-Fi. Hold a barcode in front of the camera and the product is on the list or in the pantry with name, amount and category. Take a photo of the receipt and update the pantry in one step. From your receipts Alltagshub knows roughly what the shopping costs and which store is cheaper. The statistics show what you buy where and how prices change. A guest account can be limited to a single list.
 
 ### Receipts and Prices
 
@@ -94,7 +94,7 @@ Your Home Assistant calendars, household tasks and the meal plan in one place, a
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-en.jpg" width="100%" alt="Three phones with the packing list, the journey in order and the costs of a trip"></p>
 
-Say where you are going, who comes along and what you are up to, and everyone gets a packing list that fits the nights and the weather. The journey stands below in order: when to leave, stopovers, the accommodation on a map and the route for your map app. Open payments and a kitty to share with friends are part of it, and before you leave you see which windows are still open. While you are away, no tasks are planned for you.
+Say where you are going, who comes along and what you are up to, and everyone gets a packing list that fits the nights and the weather. The journey stands below in order: when to leave, stopovers, the accommodation on a map and the route for your map app. Upload invoices as a PDF or photo: Alltagshub reads the amount and the date and reminds you whether to transfer it or that it will be debited. A kitty to share with friends is part of it, and before you leave you see which windows are still open. While you are away, no tasks are planned for you.
 
 ### Kids Choose Their Own Design
 
@@ -334,7 +334,7 @@ German, English, French, Dutch, Polish, Danish, Spanish, Italian and Swedish, fo
 
 ## Help and Support
 
-[Illustrated guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md) · [Report a bug or suggest an idea](https://github.com/checkner89/alltagshub/issues/new/choose) · [Community thread](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
+[Illustrated guide](https://github.com/checkner89/alltagshub/blob/main/docs/USER-GUIDE.en.md) · [Report a bug or suggest an idea](https://github.com/checkner89/alltagshub/issues/new/choose) · [info@alltagshub.app](mailto:info@alltagshub.app) · [Community thread](https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085) · [Buy Me a Coffee](https://buymeacoffee.com/christophht) · [GitHub Sponsors](https://github.com/sponsors/checkner89)
 
 ## What Comes Next
 
@@ -342,7 +342,7 @@ The [milestones on GitHub](https://github.com/checkner89/alltagshub/milestones) 
 
 ## Support Alltagshub
 
-Alltagshub is free and stays free, with no subscription and no locked features. The easiest way to help: give the repository a [star on GitHub](https://github.com/checkner89/alltagshub). It helps other households discover the project. If it saves you time every day, you can support its development on [GitHub Sponsors](https://github.com/sponsors/checkner89), monthly or once, or [buy me a coffee](https://buymeacoffee.com/christophht). In Home Assistant you find all of this under Settings → General → Help & Information → Support Alltagshub.
+Alltagshub is free and stays free, with no subscription and no locked features. The easiest way to help: give the repository a [star on GitHub](https://github.com/checkner89/alltagshub). It helps other households discover the project. If it saves you time every day, you can support its development on [GitHub Sponsors](https://github.com/sponsors/checkner89), monthly or once, or [buy me a coffee](https://buymeacoffee.com/christophht). In Home Assistant you find all of this under Settings → General → Help & Information → Contact & Support.
 
 ## License
 

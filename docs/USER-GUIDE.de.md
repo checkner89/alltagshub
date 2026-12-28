@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.1-beta.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -126,7 +126,7 @@ Mit **+ Weiteres Gericht** ergänzt du ein zweites Essen zur gleichen Zeit. Wäh
 | Termine & Erinnerungen | Urlaub, Kalender, Benachrichtigungen |
 | Zugriff & Wandansicht | Benutzer & Geräte, Wanddisplay |
 | Daten & Sicherheit | Datensicherung, Daten übernehmen, Passwort, Daten löschen |
-| Hilfe & Informationen | Einrichtung & Demo, Alltagshub unterstützen |
+| Hilfe & Informationen | Einrichtung & Demo, Kontakt & Unterstützung |
 
 Weißt du nicht, wo etwas steht, hilft **Einstellung suchen**. Die Suche öffnet den richtigen Bereich.
 
@@ -384,7 +384,7 @@ Bei Bedienung mit Tastatur bleibt der Fokus in der Hauptnavigation auch nach ein
 
 **Personen anlegen:** Unter Verwaltung → Personen bzw. den Einstellungstab für Personen wechseln. Namen, verfügbare Wochentage, Zeitbudget und Abwesenheiten pflegen. Bei Bedarf mit einer vorhandenen HA-Person verknüpfen.
 
-**Urlaub & Abwesenheit:** Öffne **Einstellungen → Allgemein → Termine & Erinnerungen → Urlaub & Abwesenheit**. Für den gesamten Haushalt wählst du **+ Urlaub eintragen**. Unter Persönliche Abwesenheiten wählst du ein Haushaltsmitglied und **+ Abwesenheit eintragen**. Öffne **Zeitraum im Kalender wählen** und tippe den ersten und letzten Tag an (beide zählen mit). Mit den Monatspfeilen kannst du den Monat wechseln. Alternativ gibst du die Daten direkt ein. **Neuplanung simulieren** zeigt Änderungen für den gewählten Zeitraum auf Basis des gespeicherten Plans, ohne etwas zu speichern. Speichere die Einstellungen, um die Abwesenheit zu übernehmen, oder verwirf den Entwurf. Gemeinsame Urlaube pausieren wiederkehrende Aufgaben außer ausdrücklich markierten Ausnahmen; einmalige Aufgaben bleiben bestehen.
+**Urlaub & Abwesenheit:** Öffne **Einstellungen → Allgemein → Termine & Erinnerungen → Urlaub & Abwesenheit**. Für den gesamten Haushalt wählst du **+ Urlaub eintragen**. Unter Persönliche Abwesenheiten wählst du ein Haushaltsmitglied und **+ Abwesenheit eintragen**. Öffne **Zeitraum im Kalender wählen** und tippe den ersten und letzten Tag an (beide zählen mit). Mit den Monatspfeilen kannst du den Monat wechseln. Alternativ gibst du die Daten direkt ein. **Neuplanung simulieren** zeigt Änderungen für den gewählten Zeitraum auf Basis des gespeicherten Plans, ohne etwas zu speichern. Speichere die Einstellungen, um die Abwesenheit zu übernehmen, oder verwirf den Entwurf. Gemeinsame Urlaube pausieren wiederkehrende Aufgaben außer ausdrücklich markierten Ausnahmen; einmalige Aufgaben bleiben bestehen. Das gilt auch, wenn jede Person ihre Reise einzeln einträgt und niemand mehr da ist. Aufgaben, die für diese Tage schon geplant waren, verschwinden aus dem Kalender.
 
 ![Abwesenheitszeitraum im Kalender auswählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-absence-range-mobile.png)
 
@@ -441,7 +441,7 @@ Nach einer Änderung verteilt Alltagshub die offenen Aufgaben der betroffenen Wo
 **Urlaub:** Mit **Urlaub eintragen** wählst du, wer frei hat, den ersten und den letzten Tag. Beide zählen mit. Danach sagst du, wo ihr seid:
 
 - **Frei, zu Hause:** kein Homeoffice an diesen Tagen. Aufgaben und Essen laufen weiter wie sonst.
-- **Verreist:** kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter. Mit **Reise planen** neben dem Eintrag legst du gleich die Reise mit Packliste an.
+- **Verreist:** kein Homeoffice, keine Aufgaben und nicht beim Essen eingeplant. Serien laufen nach der Reise weiter. Mit **Reise planen** neben dem Eintrag legst du gleich die Reise mit Packliste an. Sind alle verreist, fallen die wiederkehrenden Aufgaben dieser Tage ganz weg, auch die Tonnen.
 
 **Krank melden:** Unter **Aufgaben** steht **Krank melden** im Drei-Punkte-Menü der Seite, unter **Homeoffice & Urlaub** direkt in der Karte. Sag nur, wie lange es ungefähr dauert. Bis dahin bekommst du keine Aufgaben. Was sich verteilen lässt, übernehmen die anderen. Aufgaben, die fest zu dir gehören, stehen bei ihnen unter **Hilfe gesucht**, und wer mag, tippt auf **Übernehmen**. Essen bleibt eingeplant, Medikamente erinnern weiter und Serien laufen danach weiter. Mit **Wieder gesund** ist es vorbei. Der ganze Haushalt sieht, dass jemand krank ist. Was die Person hat, fragt Alltagshub nicht.
 
@@ -519,7 +519,11 @@ Ein Geschenk abholen oder ein Arzttermin: Nicht jeder muss alles sehen.
 
 Unter **Kassenbon übernehmen** wählst du ein Foto aus oder gibst den Text ein. Fotografiere den ganzen Bon von oben, am besten auf dunklem Untergrund. Alltagshub sucht den Bon im Bild, zieht ihn gerade und gleicht Schatten aus. Er darf also schief liegen oder etwas weiter weg sein. Dein Gerät liest ihn sofort, das Bild wird nicht übertragen oder gespeichert. Auch Mengenzeilen wie „2 Stk x 1,19“ und Pfand werden erkannt. Stornierte Artikel fallen zusammen mit ihrem Storno weg, und mehrfach gescannte Artikel werden zu einer Zeile. Druckt ein Markt Artikelnummern, merkt sich Alltagshub diese: Du korrigierst einen Namen einmal, beim nächsten Mal steht er schon da. Jeder Artikel ist eine kurze Zeile mit Menge und Preis. Tippe darauf, um Name, Menge, Preis, Artikelnummer und Produkt zu ändern. Prüfe jede Zeile, besonders gewogene Ware, Pfand und Rabatte. Ergänze fehlende Artikel. Gib den gesamten Positionspreis ein. Passen Artikel und Bonbetrag nicht zusammen, zeigt Alltagshub, wie viel noch fehlt oder zu viel ist, und speichert erst, wenn die Summe stimmt. Prüfe zuerst die Preise, denn meist ist einer falsch gelesen. Passt die Summe mit einer einzigen anderen Ziffer, steht an diesem Artikel **Bitte prüfen, vielleicht 2,49 €**. Geändert wird dabei nichts von selbst. **Preise korrigieren** springt zum auffälligsten Artikel, **Nur Gesamtbetrag** übernimmt den Einkauf als eine Zeile. Weicht sehr viel ab, steht **Nur Gesamtbetrag** vorn. Diese eine Zeile kommt nicht in die Vorräte. Nur wenn alle Preise stimmen, tippst du auf **Rest als Korrektur übernehmen**. Rabatte und Pfandrückgabe, die auf dem Bon stehen, sind schon eingerechnet. Fehlt das Datum auf dem Bon, bittet dich ein Hinweis, es zu prüfen. Erst **Einkauf bestätigen** bucht den Einkauf in das gemeinsame Einkaufsbudget. Haushaltsteilnehmer sehen die Positionen. Mit **Auch als Vorräte einbuchen** legst du Chargen an. Wähle für eine zusätzliche Buchung vor der Bestätigung **Optional ins Haushaltsbuch übertragen** und ein zugängliches Buch. Bei einem Banktreffer oder einer fehlgeschlagenen Übertragung bleibt der Einkauf gespeichert. Prüfe die Zuordnung unter Finanzen.
 
-**Mehrere Produkte scannen** erkennt gespeicherte Barcodes per Kamera mit BarcodeDetector, Tastatur oder externem Scanner. Führe für ein weiteres Stück den Barcode kurz aus dem Bild. Prüfe die Anzahl und übernimm bis zu 80 unterschiedliche Produkte in die Liste oder als Vorrat. Dafür müssen die Packungsgrößen lesbar sein.
+**Barcode scannen:** Tippe über der Liste auf **Scannen → Barcode scannen** und halte den Strichcode vor die Kamera. Alltagshub erkennt ihn von selbst und trägt Name, Menge und Kategorie ein. Du änderst höchstens noch die Zahl der Packungen und tippst auf **Auf die Liste**. Danach geht es sofort mit dem nächsten Produkt weiter, bis du auf **Fertig** tippst. So geht es auch bei den [Vorräten](#vorräte-scannen).
+
+![Der Strichcode vor der Kamera](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-scan-camera.png)
+
+**Mehrere Produkte scannen** unter **Preise & mehr** erkennt gespeicherte Barcodes per Kamera, Tastatur oder externem Scanner. Führe für ein weiteres Stück den Barcode kurz aus dem Bild. Prüfe die Anzahl und übernimm bis zu 80 unterschiedliche Produkte in die Liste oder als Vorrat. Dafür müssen die Packungsgrößen lesbar sein.
 
 ![Bonpositionen vor der Bestätigung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-receipt-review-mobile.png)
 
@@ -660,6 +664,20 @@ Mela-Dateien importierst du unter **Rezepte**.
 Tippe auf **+ Vorrat** und erfasse Produkt, Menge, Einheit, Lagerort und bei Bedarf ein Ablaufdatum. Warn-, Einkaufs- und Zielbestand getrennt konfigurieren. Beim Verbrauch die Menge explizit abbuchen oder den Bestand korrigieren. Optionales automatisches Ergänzen der Einkaufsliste muss aktiviert werden; bereits offene gleichnamige Artikel werden nicht dupliziert. Wiederhergestellte Vorräte aktivieren die Automatik nicht von selbst. Wochenvorschläge reservieren jede Charge nur einmal und berücksichtigen dabei den geplanten Kochtag. Geeignete Chargen mit dem frühesten eingetragenen Datum werden zuerst verwendet. Die Verbrauchsvorschau beim Kochen schließt Chargen nach ihrem erfassten Datum aus; beim Bestätigen wird dies erneut geprüft. Manuelle Bestandsbuchungen bleiben möglich. Das Datum allein sagt nichts über die Genießbarkeit aus.
 
 **Gesamtbestand:** Erfasse unterschiedliche Packungen, Daten und Lagerorte als separate Einträge. Für Nachkaufvorschläge werden gleichnamige Artikel lagerortübergreifend zusammengefasst (g/kg und ml/l werden umgerechnet; Stück und Packungen bleiben getrennt). Einträge nach ihrem erfassten Datum zählen nicht zum Gesamtbestand; dies ist keine Aussage zur Genießbarkeit. Jede konfigurierte Warn-, Einkaufs- und Zielgrenze gilt für den Gesamtbestand in ihrer jeweiligen Einheit; Grenzen werden nicht addiert. Die Zeile zeigt ihre eigene Menge und bei Abweichung unter **Haltbar insgesamt**, was davon noch haltbar ist. Aktivierte Automatik prüft nach Anlegen, Bearbeiten oder Verbrauch den größten kompatiblen Fehlbestand; bei widersprüchlichen Einkaufslisten wird nichts automatisch hinzugefügt. Offene Einkaufsartikel werden nicht überschrieben. Ein Datumswechsel allein löst keinen automatischen Nachkaufvorschlag aus.
+
+#### Vorräte scannen
+
+Tippe neben der Suche auf den Strichcode oder unter **+ Vorrat** auf **Barcode scannen** und halte die Packung vor die Kamera. In der Home-Assistant-App auf dem Handy öffnet sich deren eigener Scanner.
+
+- **Kennt ihr das Produkt schon**, stehen Name, Menge, Kategorie und der bisherige Platz gleich da. Alltagshub zeigt dir, wie viel ihr noch habt.
+- **Ist es neu**, fragt Alltagshub, ob es online nachschlagen soll. An Open Food Facts und die Schwesterseiten für Drogerie, Tierfutter und Haushalt geht nur die Nummer. Dein Home Assistant fragt an, dabei ist seine Internetadresse zu sehen. Die Frage kommt auf jedem Gerät nur einmal. Mit **Selbst eintragen** geht nichts raus.
+- **Kennt die Datenbank es nicht**, trägst du den Namen ein. Beim nächsten Mal erkennt Alltagshub das Produkt.
+
+Stell die Zahl der Packungen ein, wenn du magst auch das Haltbarkeitsdatum und den Platz, und tippe auf **Einräumen**. Gleiches mit demselben Datum kommt auf den vorhandenen Bestand. Danach ist sofort das nächste Produkt dran. **Fertig** schaltet die Kamera aus.
+
+Ohne Kamera nimmst du ein Foto auf oder tippst die Nummer unter dem Strichcode ein. Die Kamera im Browser braucht eine Adresse mit https. Der Bildinhalt bleibt auf deinem Gerät. Das Nachschlagen schaltet ein Administrator unter **Einstellungen → Allgemein → Haushalt → Produktdaten & Warnungen** aus.
+
+![Ein erkanntes Produkt vor dem Einräumen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-scan-item.png)
 
 **Wie lange reicht das noch?** Habt ihr einen Artikel ein paar Mal über einige Zeit als verbraucht gebucht, rechnet Alltagshub aus euren eigenen Einträgen aus, wie lange der Vorrat hält, zum Beispiel „Reicht noch etwa 12 Tage“. Der Filter **Geht bald aus** zeigt, was innerhalb einer Woche aufgebraucht ist. Der Nachkaufen-Knopf schlägt dann eine Menge für etwa vier Wochen vor. Ohne genug Einträge gibt es keine Schätzung.
 
@@ -1156,6 +1174,18 @@ Für Urlaub, Wochenende oder Klassenfahrt: Wer kommt mit, was muss in den Koffer
 
 **Zahlungen:** Anzahlung, Restzahlung, Kaution oder etwas, das ihr vor Ort bezahlt: Mit **+ Zahlung** trägst du Betrag und Termin ein. Oben steht, wie viel noch offen ist. Drei Tage und am Abend vor dem Termin bekommen die Erwachsenen, die mitfahren, eine Mitteilung, und noch einmal, wenn etwas überfällig ist. **Bezahlt** hakt die Zahlung ab. Ist die Reisekasse oder die gemeinsame Kasse an, fragt Alltagshub, wer bezahlt hat, und teilt den Betrag auf.
 
+**Wie wird bezahlt?** Wähle **Auf Rechnung**, **Automatische Abbuchung**, **Karte**, **PayPal** oder **Bar**. Danach richten sich die Mitteilungen: Bei einer Abbuchung sagt dir Alltagshub am Abend vorher, dass das Geld abgebucht wird, und fragt danach, ob es geklappt hat. Bei Barzahlung denkt es ans Bargeld.
+
+**Rechnung hochladen:** Lade unter **+ Zahlung** ein PDF oder ein Foto hoch. Alltagshub liest Betrag, Termin, IBAN und Verwendungszweck heraus und trägt sie ein. Stehen Anzahlung und Restzahlung auf einer Rechnung, kannst du beide auf einmal übernehmen. Schau die Werte vor dem Speichern kurz an. Je Zahlung passen drei Dateien mit höchstens 2,5 MB. Sie liegen im Medienordner von Home Assistant und hängen an der Zahlung. Du kannst sie jederzeit öffnen, teilen oder löschen.
+
+![Eine Rechnung wird ausgelesen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-invoice.png)
+
+**Überweisen:** Steht eine IBAN dabei, öffnet **Überweisen** alle Angaben zum Kopieren und einen QR-Code, den viele Banking-Apps lesen. Alltagshub überweist nie selbst. Den QR-Code gibt es nur für Beträge in Euro.
+
+![Angaben und QR-Code für die Überweisung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-trip-transfer.png)
+
+Fotos liest dein Gerät, PDF-Dateien liest dein Home Assistant. Nichts davon geht ins Internet. Rechnungen und Bankdaten sehen nur Erwachsene, keine Kinder, Gäste oder Wanddisplays.
+
 **Reisekasse:** Mit **Reisekasse einschalten** teilt ihr die Ausgaben unterwegs durch alle, die mitfahren. Freunde und Verwandte ohne Konto trägst du unter **Wer fährt noch mit?** einfach mit Namen ein. Bei jeder **+ Ausgabe** wählst du, wer bezahlt hat und für wen es war. Alltagshub rechnet aus, wer wem noch etwas gibt, mit möglichst wenigen Zahlungen. **Erledigt** trägt eine Rückzahlung ein. **Abrechnung teilen** unter den drei Punkten schickt den Stand als Text an eure Freunde.
 
 - **Unser Haushalt rechnet zusammen ab** zeigt für euch einen gemeinsamen Betrag. Schalte es aus, wenn ihr auch untereinander abrechnen wollt.
@@ -1182,7 +1212,7 @@ Kartenbilder gibt es ab Home Assistant 2026.12. Mit einer älteren Version siehs
 
 **Urlaub und Reise gehören zusammen:** Lass beim Anlegen **Für diese Zeit als verreist eintragen** an, dann seid ihr für diese Tage auch unter **Homeoffice & Urlaub** weg. Aufgaben gehen an andere, beim Essen und im Homeoffice seid ihr nicht eingeplant. Verschiebst du die Reise oder fährt jemand doch nicht mit, ändert sich das mit. Eigene Einträge bleiben, wie sie sind. Ohne Adminrechte trägst du nur dich ein, die anderen tippen bei der Reise auf **Eintragen**.
 
-**Zu Hause, während ihr weg seid:** Die Reiseseite zeigt dir außerdem, was daheim noch offen ist. Ist Essen geplant, obwohl niemand da ist, nimmst du es mit **Streichen** aus dem Essensplan. Läuft in den Vorräten etwas ab, bevor ihr zurück seid, setzt **Vorher aufbrauchen** es auf die Liste unter **Vorher**.
+**Zu Hause, während ihr weg seid:** Die Reiseseite zeigt dir außerdem, was daheim noch offen ist. Ist Essen geplant, obwohl niemand da ist, nimmst du es mit **Streichen** aus dem Essensplan. Läuft in den Vorräten etwas ab, bevor ihr zurück seid, setzt **Vorher aufbrauchen** es auf die Liste unter **Vorher**. Ist niemand zu Hause, steht dort auch, welche Tonnen in dieser Zeit geleert werden. Vielleicht stellt sie jemand aus der Nachbarschaft raus.
 
 **Aus Urlaub wird eine Reise:** Steht schon jemand als verreist im Kalender, schlägt Alltagshub unter **Urlaub ohne Packliste** eine Reise mit diesen Tagen und Personen vor. Mit **Nicht nötig** ist der Vorschlag weg.
 
@@ -1489,9 +1519,11 @@ Ein Kilometerstand-Sensor darf in Kilometern oder Meilen zählen, Alltagshub lie
 
 Gut zu wissen: Manche Währungen kommen ohne Cent aus, zum Beispiel Yen oder Forint. Prüfe nach dem Scan eines solchen Belegs die Beträge. Spritmonitor bekommt Kilometer und Liter und die Währung der Tankungen, die dort schon stehen. Zahlst du nicht in Euro, trage die erste Tankung direkt bei Spritmonitor ein, bevor du das Auto verknüpfst.
 
-### Alltagshub unterstützen
+### Kontakt & Unterstützung
 
-Alltagshub ist kostenlos und bleibt es. Unter Einstellungen → Allgemein → Hilfe & Informationen → Alltagshub unterstützen kannst du dem Projekt einen Stern auf GitHub geben. Darunter findest du unter **Weitere Möglichkeiten** Feedback im Community-Forum, das Melden von Fehlern, Buy Me a Coffee und GitHub Sponsors. Unterstützung schaltet nichts frei, alle Funktionen stehen allen zur Verfügung.
+Du hast eine Frage, eine Idee oder etwas klappt nicht? Schreib an [info@alltagshub.app](mailto:info@alltagshub.app). Die Adresse findest du auch in der App: im Drei-Punkte-Menü oben unter **E-Mail schreiben** und unter **Einstellungen → Allgemein → Hilfe & Informationen → Kontakt & Unterstützung**. Bitte schick keine Passwörter, Tokens oder vollständigen Sicherungen mit.
+
+Alltagshub ist kostenlos und bleibt es. Unter Einstellungen → Allgemein → Hilfe & Informationen → Kontakt & Unterstützung kannst du dem Projekt einen Stern auf GitHub geben. Darunter findest du unter **Weitere Möglichkeiten** Feedback im Community-Forum, das Melden von Fehlern, Buy Me a Coffee und GitHub Sponsors. Unterstützung schaltet nichts frei, alle Funktionen stehen allen zur Verfügung.
 
 ![Alltagshub unterstützen mit Stern auf GitHub](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-support-star.png)
 
@@ -1949,7 +1981,7 @@ Einstellungen → Allgemein → Daten & Sicherheit → Datensicherung: passenden
 | Keine Erinnerung | Datum/Uhrzeit, HA-Zeitzone und optionale Tablet-Hinweise bzw. HA-Benachrichtigungen prüfen. |
 | Kein Zugriff | HA-Konto, Rolle, Gerätefreigabe und Sitzung prüfen; Administrator kontaktieren. |
 
-Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner89/alltagshub/issues) mit Version, Gerät, Browser und anonymisierten Screenshots melden. Keine Passwörter, Tokens, private Daten oder vollständigen Backups veröffentlichen.
+Fehler und Wünsche bitte im [GitHub-Issue-Bereich](https://github.com/checkner89/alltagshub/issues) mit Version, Gerät, Browser und anonymisierten Screenshots melden. Ohne GitHub-Konto geht es auch per E-Mail an [info@alltagshub.app](mailto:info@alltagshub.app). Keine Passwörter, Tokens, private Daten oder vollständigen Backups veröffentlichen.
 
 ### Einrichtungsschwerpunkte
 Der Einrichtungsassistent schaltet nur die Module ein, die sich aus deinen Antworten ergeben. Vor dem Speichern siehst du sie alle in der Übersicht. KI, private Finanzen und Benachrichtigungen werden nie automatisch freigeschaltet.

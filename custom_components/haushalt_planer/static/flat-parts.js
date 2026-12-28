@@ -1,13 +1,13 @@
 // The frame every page of living together uses: head with one plus button, chips for its parts, forms with one draft,
 // and the pieces several of them need (faces, amounts, copy buttons, who is it for).
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {serverMessage} from './server-messages.js?v=0.92.0';
-import {paintAvatar,TONES} from './person-photo.js?v=0.92.0';
-import {currencySign,withoutSign} from './money.js?v=0.92.0';
-import {loadDictionary,uiLanguage} from './i18n.js?v=0.92.0';
-import {scopeOf} from './own-page.js?v=0.92.0';
-import {fields,foot,icon,problem,section} from './page-kit.js?v=0.92.0';
-import {flatSend,label,own,people} from './flat-cards.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.1';
+import {serverMessage} from './server-messages.js?v=0.92.1-beta.1';
+import {paintAvatar,TONES} from './person-photo.js?v=0.92.1-beta.1';
+import {currencySign,withoutSign} from './money.js?v=0.92.1-beta.1';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.92.1-beta.1';
+import {scopeOf} from './own-page.js?v=0.92.1-beta.1';
+import {fields,foot,icon,problem,section} from './page-kit.js?v=0.92.1-beta.1';
+import {flatSend,label,own,people} from './flat-cards.js?v=0.92.1-beta.1';
 
 export const admin=p=>!!p.hass?.user?.is_admin||p.data?.access?.role==='admin';
 export const me=p=>p.data?.self_person||'';
@@ -23,7 +23,7 @@ export function face(p,id){
  n.setAttribute('aria-hidden','true');n.style.setProperty('--wall-soft',tone[0]);n.style.setProperty('--wall-tone',tone[1]);if(x)paintAvatar(p,n,x);return n;
 }
 export const personOptions=p=>people(p).map(x=>[x.id,x.name]);
-export function copyButton(p,t,text,name=t('Kopieren','Copy')){
+export function copyButton(p,t,text,name=t('Kopieren','Copy Text')){
  const b=button(p,name,async()=>{try{await p.ownerDocument.defaultView.navigator.clipboard.writeText(text);b.textContent=t('Kopiert','Copied')}catch{b.textContent=t('Bitte von Hand kopieren','Please copy by hand')}});return b;
 }
 export const link=(p,text,href)=>{const a=own(el(p,'a',text));a.href=href;if(!/^(tel|mailto):/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}return a};

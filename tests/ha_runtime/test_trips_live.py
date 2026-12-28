@@ -116,3 +116,50 @@ async def test_a_round_trip_with_rentals_payments_and_a_kitty(hass,freezer,hass_
     row=await change(action='trip_settle',id=trip,**{'from':'@home','to':tom,'cents':purse['transfers'][0]['cents']}); assert row['purse']['transfers']==[]
     # Everything is still there after a restart.
     assert await hass.config_entries.async_reload(entry.entry_id); await hass.async_block_till_done(); saved=hass.data['haushalt_planer']['data']['trips']['rows'][0]; assert [x['stay'] for x in saved['stops']]==['Linden Inn'] and len(saved['rentals'])==1 and saved['pays'][0]['paid'] and saved['purse']['guests'][0]['name']=='Tom'
+
+
+async def test_invoices_are_read_kept_and_only_for_adults(hass,freezer,hass_ws_client,hass_admin_user,hass_read_only_user,hass_read_only_access_token):
+    """A PDF and a photo with a payment: suggested, stored, opened, gone with the trip. Fictional invoice."""
+    import base64,io
+    from pathlib import Path
+    from PIL import Image
+    hass.config.currency='EUR'; hass.states.async_set('person.alex','home',{'user_id':hass_admin_user.id}); rt,entry=await start(hass); ws=await hass_ws_client(hass); other=await hass_ws_client(hass,hass_read_only_access_token); freezer.move_to(DAY+' 08:00:00+00:00'); n=iter(range(1,99))
+    def seed(d,t):
+        from custom_components.haushalt_planer.planner import configure
+        configure(d,[{'days':[0,1,2,3,4,5,6],'budget':0,'absences':[],'id':'p1','name':'Alex','entity':'person.alex'}],[],t); d['settings']['trips_enabled']=True
+    await rt['apply'](seed,'test'); await hass.async_block_till_done()
+    async def send(command,/,**payload): await ws.send_json({'id':next(n),'type':'haushalt_planer/'+command,'payload':payload}); return await ws.receive_json()
+    async def change(**x):
+        answer=await send('change',**x); assert answer['success'],answer; rows=answer['result']['trips']['rows']; return rows[0] if rows else None
+    def pdf(line):
+        parts=[b'<</Type/Catalog/Pages 2 0 R>>',b'<</Type/Pages/Kids[3 0 R]/Count 1>>',b'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',None,b'<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>']
+        text=b'BT /F1 12 Tf 50 780 Td 16 TL '+b' '.join(b'('+x.encode()+b") '" for x in line)+b' ET'; parts[3]=b'<</Length %d>>stream\n'%len(text)+text+b'\nendstream'
+        out=b'%PDF-1.4\n'; at=[]
+        for i,x in enumerate(parts,1): at.append(len(out)); out+=b'%d 0 obj\n'%i+x+b'\nendobj\n'
+        start=len(out); return out+b'xref\n0 6\n0000000000 65535 f \n'+b''.join(b'%010d 00000 n \n'%x for x in at)+b'trailer<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF'%start
+    raw=pdf(['Beach house','Deposit EUR 200.00 due '+day(5),'Balance due EUR 600.00 due '+day(9),'IBAN DE89 3704 0044 0532 0130 00']); bill=base64.b64encode(raw).decode()
+    found=(await send('home',action='trip_invoice',file=bill))['result']; assert [(x['kind'],x['cents'],x['due']) for x in found['rows']]==[('deposit',20000,day(5)),('rest',60000,day(9))] and found['iban']=='DE89370400440532013000',found
+    assert (await send('home',action='trip_invoice',file=base64.b64encode(b'%PDF-1.4 broken').decode()))['result']['rows']==[]
+    row=await change(action='trip_save',title='Sea',place='Beach',start=day(20),end=day(24),people=['p1']); trip=row['id']; folder=Path(hass.config.path('alltagshub_media','trips'))
+    # A wrong amount keeps nothing behind.
+    wrong=await send('change',action='trip_pay_save',id=trip,kind='deposit',cents=0,upload={'mime':'application/pdf','name':'a.pdf','data':bill}); assert not wrong['success'] and not list(folder.glob('*.bin'))
+    # The description comes from the server only.
+    forged=await change(action='trip_pay_save',id=trip,kind='site',cents=100,stored={'id':'b'*24,'mime':'application/pdf','size':9,'name':'x'}); assert forged['pays'][0]['files']==[]
+    row=await change(action='trip_pay_save',id=trip,kind='deposit',cents=20000,due=day(5),method='transfer',to='Beach house',iban=found['iban'],ref='B 7',upload={'mime':'application/pdf','name':'Bill.pdf','data':bill}); pay=next(x for x in row['pays'] if x['kind']=='deposit'); assert [x['name'] for x in pay['files']]==['Bill.pdf']
+    got=(await send('home',action='trip_file',id=trip,pay=pay['id'],file=pay['files'][0]['id']))['result']; assert base64.b64decode(got['data'])==raw
+    code=(await send('home',action='trip_transfer',id=trip,pay=pay['id']))['result']['qr']; assert Image.open(io.BytesIO(base64.b64decode(code))).width>100
+    picture=io.BytesIO(); Image.new('RGB',(80,60),'white').save(picture,'JPEG'); row=await change(action='trip_file_add',id=trip,pay=pay['id'],upload={'mime':'image/jpeg','name':'Photo.jpg','data':base64.b64encode(picture.getvalue()).decode()}); assert len(list(folder.glob('*.bin')))==2
+    # What nobody knows any more is gone after a restart, the rest stays.
+    (folder/('c'*24+'.bin')).write_bytes(b'x'); assert await hass.config_entries.async_reload(entry.entry_id); await hass.async_block_till_done(); assert len(list(folder.glob('*.bin')))==2
+    pay=next(x for x in row['pays'] if x['kind']=='deposit'); row=await change(action='trip_file_delete',id=trip,pay=pay['id'],file=pay['files'][1]['id']); assert len(list(folder.glob('*.bin')))==1
+    # Neither a child nor a display gets a file, an amount or an account number.
+    rt=hass.data['haushalt_planer']; mine=dict(id=trip,pay=pay['id'],file=pay['files'][0]['id'])
+    m=iter(range(1,99))
+    async def as_other(command,/,**payload): await other.send_json({'id':next(m),'type':'haushalt_planer/'+command,'payload':payload}); return await other.receive_json()
+    for role in ('child','display','guest','kiosk'):
+        rt['policy']={**rt['policy'],'profiles':{**rt['policy'].get('profiles',{}),hass_read_only_user.id:{'role':role,'managed':True}}}
+        for ask in (dict(action='trip_file',**mine),dict(action='trip_transfer',**mine),dict(action='trip_invoice',text='Total 5.00 EUR')):
+            answer=await as_other('home',**ask); assert not answer['success'] and answer['error']['code']=='unauthorized',(role,answer)
+        assert not (await as_other('change',action='trip_file_add',id=trip,pay=pay['id'],upload={'mime':'application/pdf','name':'a.pdf','data':bill}))['success']
+    rt['policy']={**rt['policy'],'profiles':{**rt['policy']['profiles'],hass_read_only_user.id:{'role':'member'}}}; assert (await as_other('home',action='trip_file',**mine))['success']
+    await change(action='trip_delete',id=trip); assert not list(folder.glob('*.bin'))

@@ -3,6 +3,7 @@
 export const REPO_URL='https://github.com/checkner89/alltagshub';
 export const FEEDBACK_URL='https://community.home-assistant.io/t/alltagshub-a-shared-household-planner-for-home-assistant-with-chores-meal-planning-and-shopping-lists/1038085';
 export const ISSUE_URL='https://github.com/checkner89/alltagshub/issues/new/choose';
+export const CONTACT='info@alltagshub.app';
 export const HINT_MIN_DAYS=21,HINT_MIN_ACTIVE_DAYS=10;
 const KEY='alltagshub:star:v1:';
 const LANGS=['de','en','fr','nl','pl','da','es','it','sv'];
@@ -12,6 +13,10 @@ const COPY=Object.freeze({
  star:['Stern auf GitHub geben','Star on GitHub','Mettre une étoile sur GitHub','Ster geven op GitHub','Daj gwiazdkę na GitHubie','Giv en stjerne på GitHub','Dar una estrella en GitHub','Metti una stella su GitHub','Ge en stjärna på GitHub'],
  more:['Weitere Möglichkeiten','More ways to help','Autres possibilités','Meer mogelijkheden','Inne możliwości','Flere muligheder','Más opciones','Altre possibilità','Fler möjligheter'],
  moreText:['Feedback geben, Fehler melden oder die Entwicklung unterstützen.','Give feedback, report a bug or support development.','Donner votre avis, signaler un bug ou soutenir le développement.','Feedback geven, een fout melden of de ontwikkeling steunen.','Przekaż opinię, zgłoś błąd lub wesprzyj rozwój.','Giv feedback, meld en fejl eller støt udviklingen.','Dar tu opinión, informar de un error o apoyar el desarrollo.','Lascia un feedback, segnala un errore o sostieni lo sviluppo.','Ge feedback, rapportera ett fel eller stöd utvecklingen.'],
+ write:['Fragen oder ein Problem?','Questions or a Problem?','Une question ou un problème ?','Vragen of een probleem?','Pytania lub problem?','Spørgsmål eller et problem?','¿Preguntas o un problema?','Domande o un problema?','Frågor eller ett problem?'],
+ writeText:['Schreib eine E-Mail an','Send an email to','Écrivez un e-mail à','Stuur een e-mail naar','Napisz e-mail na adres','Skriv en e-mail til','Escribe un correo a','Scrivi un’e-mail a','Skriv ett mejl till'],
+ writeCare:['Bitte schick keine Passwörter, Tokens oder vollständigen Sicherungen mit.','Please do not send passwords, tokens or full backups.','N’envoyez pas de mots de passe, de jetons ni de sauvegardes complètes.','Stuur geen wachtwoorden, tokens of volledige back-ups mee.','Nie wysyłaj haseł, tokenów ani pełnych kopii zapasowych.','Send ikke adgangskoder, tokens eller fulde sikkerhedskopier med.','No envíes contraseñas, tokens ni copias de seguridad completas.','Non inviare password, token o backup completi.','Skicka inte med lösenord, tokens eller fullständiga säkerhetskopior.'],
+ mail:['E-Mail schreiben','Write an Email','Écrire un e-mail','E-mail schrijven','Napisz e-mail','Skriv en e-mail','Escribir un correo','Scrivi un’e-mail','Skriv ett mejl'],
  feedback:['Feedback geben','Give feedback','Donner un avis','Feedback geven','Przekaż opinię','Giv feedback','Dar tu opinión','Lascia un feedback','Ge feedback'],
  bug:['Fehler melden','Report a bug','Signaler un bug','Fout melden','Zgłoś błąd','Meld en fejl','Informar de un error','Segnala un errore','Rapportera fel'],
  coffee:['Einen Kaffee spendieren','Buy Me a Coffee','Offrir un café','Trakteer op koffie','Postaw kawę','Giv en kop kaffe','Invitar a un café','Offri un caffè','Bjud på en kaffe'],
@@ -25,7 +30,7 @@ const link=(href,label,cls='support-action')=>`<a class="${cls}" href="${href}" 
 // Settings → Support Alltagshub. Rendered with its own copy for all nine languages.
 export function supportBlockMarkup(lang){
  const t=k=>starText(lang,k);
- return `<div class="support-block" data-no-i18n data-star-support><h3>${esc(t('title'))}</h3><p>${esc(t('text'))}</p><div class="support-actions">${link(REPO_URL,'★ '+t('star'),'support-action support-star')}</div><h3>${esc(t('more'))}</h3><p>${esc(t('moreText'))}</p><div class="support-actions">${link(FEEDBACK_URL,t('feedback'))}${link(ISSUE_URL,t('bug'))}${link('https://buymeacoffee.com/christophht',t('coffee'))}${link('https://github.com/sponsors/checkner89','GitHub Sponsors')}</div><small>${esc(t('free'))}</small></div>`;
+ return `<div class="support-block" data-no-i18n data-star-support><h3>${esc(t('write'))}</h3><p>${esc(t('writeText'))} <strong>${CONTACT}</strong>. ${esc(t('writeCare'))}</p><div class="support-actions"><a class="support-action" data-contact-mail href="mailto:${CONTACT}?subject=Alltagshub">${esc(t('mail'))}</a></div><h3>${esc(t('title'))}</h3><p>${esc(t('text'))}</p><div class="support-actions">${link(REPO_URL,'★ '+t('star'),'support-action support-star')}</div><h3>${esc(t('more'))}</h3><p>${esc(t('moreText'))}</p><div class="support-actions">${link(FEEDBACK_URL,t('feedback'))}${link(ISSUE_URL,t('bug'))}${link('https://buymeacoffee.com/christophht',t('coffee'))}${link('https://github.com/sponsors/checkner89','GitHub Sponsors')}</div><small>${esc(t('free'))}</small></div>`;
 }
 // Pure usage bookkeeping, exported for tests. Dates are household-local ISO days.
 const dayNumber=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d||''));return m?Date.UTC(+m[1],+m[2]-1,+m[3])/864e5:NaN};

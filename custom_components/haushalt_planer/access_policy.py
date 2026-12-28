@@ -23,7 +23,7 @@ FLAT_ACTIONS=("kitty_add","kitty_edit","kitty_delete","kitty_restore","kitty_set
     "booking_place_save","booking_place_delete","booking_add","booking_edit","booking_delete","booking_end",
     "poll_add","poll_edit","poll_vote","poll_option","poll_close","poll_reopen","poll_delete",
     "board_save","board_delete","board_pin","meter_save","meter_delete","meter_read","meter_read_delete",
-    "trip_save","trip_delete","trip_item_add","trip_item_edit","trip_item_delete","trip_item_toggle","trip_shop","trip_template_save","trip_template_delete","trip_skip","trip_stop_save","trip_stop_delete","trip_pay_save","trip_pay_delete","trip_pay_done","trip_rental_save","trip_rental_delete","trip_purse_set","trip_spend_save","trip_spend_delete","trip_settle","trip_settle_delete")
+    "trip_save","trip_delete","trip_item_add","trip_item_edit","trip_item_delete","trip_item_toggle","trip_shop","trip_template_save","trip_template_delete","trip_skip","trip_stop_save","trip_stop_delete","trip_pay_save","trip_pay_delete","trip_pay_done","trip_file_add","trip_file_delete","trip_rental_save","trip_rental_delete","trip_purse_set","trip_spend_save","trip_spend_delete","trip_settle","trip_settle_delete")
 MOVE_ACTIONS=("move_in","move_out","deposit_save","deposit_return","deposit_delete")
 SHARED_ACTIONS=frozenset((*PET_ACTIONS,*FLAT_ACTIONS,*TIMETABLE_ACTIONS,"fuel_add","vehicle_service_done","vehicle_contract_check","vehicle_odometer","toggle","task_add","undo","absence_add","homeoffice_set","time_off_set","swap_ask","swap_answer","swap_cancel","shopping_budget_set","shopping_spend_add","shopping_spend_delete","actual","checklist_toggle","self_assign",
     "shopping_add","shopping_add_many","shopping_edit","shopping_toggle","shopping_delete","shopping_clear",

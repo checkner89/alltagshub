@@ -1,16 +1,16 @@
 // The course of a trip, like a timetable: leaving home, every place with its address and hours, the way in between, coming home.
-import {el,button} from './wall-widgets.js?v=0.92.0';
-import {displayDate,formatDuration} from './design-system.js?v=0.92.0';
-import {foot,hint,more,section} from './page-kit.js?v=0.92.0';
-import {dayName,flatSend,label,own} from './flat-cards.js?v=0.92.0';
-import {admin,link,menu,removeButton} from './flat-parts.js?v=0.92.0';
-import {addIntegration} from './calendar-connect.js?v=0.92.0';
-import {uiLanguage} from './i18n.js?v=0.92.0';
-import {distance,distanceUnit} from './units.js?v=0.92.0';
-import {WHY,canDrive,load} from './trip-drive.js?v=0.92.0';
-import {RENT,contactWindow,driveWindow,hoursWindow,placeCall,rentalWindow,stayWindow,stopWindow} from './trip-window.js?v=0.92.0';
-import {hitList,lookUp,placeMap} from './trip-stay.js?v=0.92.0';
-import {awayText,legsOf,openLink,routeLink,routes,stationsOf,wholeRoute} from './trip-map.js?v=0.92.0';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.1';
+import {displayDate,formatDuration} from './design-system.js?v=0.92.1-beta.1';
+import {foot,hint,more,section} from './page-kit.js?v=0.92.1-beta.1';
+import {dayName,flatSend,label,own} from './flat-cards.js?v=0.92.1-beta.1';
+import {admin,link,menu,removeButton} from './flat-parts.js?v=0.92.1-beta.1';
+import {addIntegration} from './calendar-connect.js?v=0.92.1-beta.1';
+import {uiLanguage} from './i18n.js?v=0.92.1-beta.1';
+import {distance,distanceUnit} from './units.js?v=0.92.1-beta.1';
+import {WHY,canDrive,load} from './trip-drive.js?v=0.92.1-beta.1';
+import {RENT,contactWindow,driveWindow,hoursWindow,placeCall,rentalWindow,stayWindow,stopWindow} from './trip-window.js?v=0.92.1-beta.1';
+import {hitList,lookUp,placeMap} from './trip-stay.js?v=0.92.1-beta.1';
+import {awayText,legsOf,openLink,routeLink,routes,stationsOf,wholeRoute} from './trip-map.js?v=0.92.1-beta.1';
 
 const nameOf=(x,y)=>y.stay||y.place||y.address||x.title;
 const km=n=>distance(n)?Math.round(distance(n))+' '+distanceUnit():'';

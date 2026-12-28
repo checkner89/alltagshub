@@ -1,5 +1,5 @@
-import {describeModules} from './areas.js?v=0.92.0';
-import {wallSetupShow} from './wall-setup.js?v=0.92.0';
+import {describeModules} from './areas.js?v=0.92.1-beta.1';
+import {wallSetupShow} from './wall-setup.js?v=0.92.1-beta.1';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -20,7 +20,7 @@ const GROUPS=[
  ['import','general','Daten übernehmen','Import Data','Umzug, Einkaufslisten und Rezepte aus anderen Apps','Moving, shopping lists and recipes from other apps'],
  ['security','general','Passwort & Sicherheit','Password & Security','Einstellungen mit einem Passwort schützen','Protect the settings with a password'],
  ['help','general','Einrichtung & Demo','Setup & Demo','Assistent noch einmal starten oder mit Beispielen üben','Run the assistant again or practise with examples'],
- ['support','general','Alltagshub unterstützen','Support Alltagshub','Freiwillig, alle Funktionen bleiben kostenlos','Voluntary, all features stay free'],
+ ['support','general','Kontakt & Unterstützung','Contact & Support','Fragen stellen, Fehler melden, freiwillig unterstützen','Ask a question, report a bug, support it if you like'],
  ['danger','general','Daten löschen','Delete Data','Alles entfernen und neu beginnen','Remove everything and start again'],
  ['integration','ai','Alltagshub in Home Assistant','Alltagshub in Home Assistant','Einkaufsliste, Aufgaben und Pläne in Home Assistant nutzen','Use shopping list, tasks and plans in Home Assistant'],
  ['calendar-link','ai','Kalender aus Home Assistant','Home Assistant Calendars','Welche Termine ihr im Alltagshub seht','See your events in Alltagshub'],

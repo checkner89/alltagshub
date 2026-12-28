@@ -2,6 +2,31 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.1-beta.1
+
+Scan your groceries, keep the invoices of a trip in one place, and have an empty calendar while everybody is away.
+
+### New
+
+- **Pantry and Shopping List:** Hold a barcode in front of the camera. Alltagshub recognises the product, fills in name, amount and category, and goes straight on to the next one. A photo or the number works too. What you scanned once is recognised without the internet the next time. New products are only looked up after you agree, and only the number is sent.
+- **Trips & Packing Lists:** Upload the invoice for a payment as a PDF or photo. Alltagshub reads amount, date, IBAN and reference, and takes over down payment and remaining payment together. This happens on your device and in your Home Assistant.
+- **Trips & Packing Lists:** Say how you pay: by invoice, automatic debit, card, PayPal or cash. The reminders fit. For a transfer you get all details to copy and a QR code for your banking app.
+- **Trips & Packing Lists:** If nobody is at home, the trip shows which bins are collected in the meantime.
+- **Contact:** You can now write to info@alltagshub.app. The address is in the three-dot menu at the top and in Settings under Contact & Support.
+
+### Improved
+
+- **Family:** A pet wears its photo from the Pets page on the Family page too, as long as both have the same name.
+
+### Fixed
+
+- **Calendar and Tasks:** If everybody entered their own vacation, recurring tasks stayed in the calendar without a person. Now they are left out while nobody is there, also in weeks that were already planned. One-time tasks and tasks you marked for vacations stay.
+- **Pantry:** Products can also be looked up when the shopping list is switched off, and the name comes in your language if the database has it.
+
+### Under the hood
+
+- **Tests:** The reader for barcodes is tested with drawn codes in front of a camera, tilted, upright and in uneven light. Invoices are tested in nine languages and against a real Home Assistant.
+
 ## 0.92.0
 
 Alltagshub now fits people who live alone, couples and shared flats too. New are trips with packing lists, a diary for health readings, a home that lives through the year with you, and a setup of a few short questions. Everything new is optional.
