@@ -2,6 +2,81 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0
+
+Alltagshub passt jetzt auch, wenn du allein, zu zweit oder in einer WG wohnst. Neu sind Reisen mit Packlisten, ein Tagebuch für Gesundheitswerte, ein Zuhause, das das Jahr mit euch erlebt, und eine Einrichtung aus ein paar kurzen Fragen. Alles Neue ist freiwillig.
+
+### Neu
+
+- **Einrichtung:** Sag, wie du wohnst: allein, zu zweit, mit Familie oder in einer WG, im Haus oder in einer Wohnung. Tippe an, was zu deinem Alltag gehört, und Alltagshub schaltet ein, was passt. Fahrzeuge, Haustiere und Stundenpläne entstehen gleich mit, und eine Übersicht zeigt alles, bevor gespeichert wird.
+- **Kasse:** In einer Zeile steht, wer wem wie viel schuldet. Ausgaben trägst du mit wenigen Tippern oder direkt vom Kassenbon ein, Miete und Strom tragen sich selbst ein, und mit so wenigen Zahlungen wie möglich seid ihr quitt.
+- **Reservieren, Abstimmen und Pinnwand:** Reserviert die Waschmaschine oder den Parkplatz, stimmt zusammen ab und haltet Hausregeln, WLAN und Zählerstände an einem Ort fest. Alles drei gibt es auch auf dem Wanddisplay.
+- **Einzug & Auszug:** Aufgaben, Kasse, eigene Vorräte, Kaution und Zugang in einem Ablauf.
+- **Reisen & Packlisten:** Eine Packliste für jede Person, passend zu Reise, Nächten und Wetter. Vor der Abfahrt siehst du, was zu Hause noch offen oder an ist.
+- **Reisen & Packlisten:** Der ganze Weg in der richtigen Reihenfolge, mit Adresse, Karte, Zwischenstopps, Mietwagen und der Route für Google Maps, Apple Karten und Waze. Alltagshub schlägt vor, wann ihr losfahren solltet, mit dem Verkehr zu dieser Stunde. Dafür braucht es die kostenlose Integration Waze Travel Time.
+- **Reisen & Packlisten:** Anzahlung und Restzahlung mit Erinnerung und eine Reisekasse, bei der auch Freunde ohne Konto mitmachen.
+- **Gesundheitswerte:** Ein privates Tagebuch für Blutzucker, Blutdruck und Puls, mit Plan, Erinnerungen, Diagrammen und einem Bericht für die Praxis. Es ist ein Tagebuch, kein Medizinprodukt und keine Überwachung. Lass die Alarme deines Messgeräts eingeschaltet.
+- **Ein Jahr vor der Haustür:** Das Zuhause auf der Startseite hat neun eigene Szenen, von Frühlingsblumen bis zu Adventskerzen. Jeder geschaffte Teil des Tages macht ein Fenster hell. Das Bild lässt sich abschalten.
+- **Jahresrückblick:** Eine Geschichte zum Blättern und Mitraten, mit allen zwölf Monaten und einer Karte zum Drucken. Er steht vom 30. Dezember bis zum 6. Januar auf der Startseite und das ganze Jahr unter Statistiken.
+- **Aufgaben:** Zwei Aufgaben können zusammengehören: Eine ist vorher dran, beide fallen auf denselben Tag oder beides.
+- **Aufgaben:** Du siehst, was morgen dran ist, und kannst es heute schon abhaken.
+- **Einkaufsliste:** Gib jedem Laden ein eigenes Bild statt des Schilds mit dem Namen. Es bleibt in eurem Home Assistant. Alltagshub bringt keine Markenlogos mit, denn sie gehören den Unternehmen.
+- **Vorräte und Einkaufsliste:** Sag dazu, wem etwas gehört. Eigene Lebensmittel zählen bei Rezepten und Warnungen nicht mit.
+- **Seitenaufbau:** In den Geräteeinstellungen wählst du zwischen Listen auf hellen Flächen und einem Blatt, das nur Linien hat.
+
+### Verbessert
+
+- **Alle Seiten:** Weniger Kacheln und Kästen. Zahlen stehen im Satz, jede Seite hat einen gefüllten Knopf, und Seltenes liegt hinter den drei Punkten.
+- **Module und Menüs:** In Gruppen sortiert, mit Symbol und einem Satz, wofür das Modul gut ist. Eingeklappt zeigt die Seitenleiste nur noch Symbole.
+- **Erste Schritte:** Immer ein Schritt, und er führt genau zu dem Knopf, um den es geht. Alle anderen im Haushalt bekommen auf ihrem Gerät eine kurze Begrüßung.
+- **Aufgaben:** Erledigtes ist eingeklappt, die Checkliste gehört sichtbar zu ihrer Aufgabe, und nach dem Anlegen siehst du sofort, wer die Aufgabe hat und wann sie dran ist.
+- **Einkaufsmodus:** Es bleiben nur die offenen Artikel und euer Einkaufswagen.
+- **Kassenbon:** Passen Artikel und Summe nicht zusammen, siehst du die Differenz und entscheidest selbst. Erklärt sie sich durch eine falsch gelesene Ziffer, ist der Artikel markiert.
+- **Familie:** Alle Haushaltsmitglieder stehen oben. Ein Tipp auf eine Person zeigt ihren Tag.
+- **Zyklustagebuch:** Beginn und Ende der letzten Periode stehen in einer Zeile, und du änderst sie genau dort.
+- **Benachrichtigungen:** Eine Liste zeigt für jeden Bereich, ob ein Hinweis aufs Handy kommt oder nur in der App steht.
+- **Fahrzeuge:** Ein geleastes oder finanziertes Auto geht auch ohne Vertragsdaten. Du trägst sie später nach.
+- **Englisch:** Überschriften, Knöpfe und Menüs sind überall gleich groß geschrieben (Title Case).
+
+### Behoben
+
+- **Erinnerungen:** Bei der Zeitumstellung kommen sie einmal und zur richtigen Uhrzeit, und sie gehen nicht mehr verloren, wenn Home Assistant genau dann neu startet.
+- **Medikamente:** Eine Erinnerung gilt nur als gesendet, wenn ein Handy verbunden war. Sonst versucht Alltagshub es erneut, und die Seite sagt es dir.
+- **Fahrzeuge:** Eine Wartung, die bald ansteht, erscheint nicht mehr als heute fällig.
+- **Aufgaben:** Eine wöchentliche Aufgabe ohne festen Tag steht nicht mehr am Sonntag und gleich am Dienstag wieder an.
+- **Zyklustagebuch:** Du kannst den letzten Tag deiner Periode eintragen und später ändern.
+- **Sicherung:** Nach dem Einspielen kommen alte Erinnerungen nicht noch einmal, und Checklisten schließen ihre Aufgabe weiterhin ab.
+- **Handy:** Auf dem iPhone bleiben Datumsfelder in ihrem Fenster, und das Feld, in das du tippst, bleibt über der Tastatur sichtbar.
+- **Demo:** Abzeichen, Seitenköpfe und Knöpfe sehen wieder so aus wie in der App.
+- **Seitenleiste:** Die Kopfzeile verdeckt die obere Ecke der offenen Seitenleiste nicht mehr.
+- **Sprachen:** Der Knopf „Öffnen“ heißt jetzt in allen Sprachen richtig und nicht mehr wie eine offene Aufgabe.
+
+### Technisches
+
+- **Rückweg:** 0.91.0 kann eure Daten weiterhin lesen. Die neuen Bereiche fehlen dort einfach.
+- **Datenschutz:** Eine Adresse geht nur an OpenStreetMap, wenn du auf Suchen tippst. Kartenbilder gibt es ab Home Assistant 2026.12.
+- **Home Assistant:** Reisen und alles zum Reservieren haben einen Kalender, die nächste Reise hat eine Packliste, und es gibt die neuen Aktionen `add_packing_item` und `log_reading`.
+- Alle neuen Texte gibt es in neun Sprachen. Neue Tests decken Einrichtung, Kasse, Reservieren, Reisen, Gesundheitswerte, Erinnerungen, verknüpfte Aufgaben und beide Seitenaufbauten ab.
+- Die Bilder in README und Anleitungen zeigen das aktuelle Design.
+- Die Schritte von 0.92.0-beta.1 bis beta.12 stehen weiter unten.
+
+## 0.92.0-beta.12
+
+Eure Supermärkte können jetzt ein eigenes Bild tragen.
+
+### Neu
+
+- **Einkaufsliste:** Gib jedem Laden ein eigenes Bild statt des Schilds mit dem Namen. Tippe dafür auf die drei Punkte neben dem Laden oder geh in den Einstellungen auf Einkauf. Das klappt für bekannte Märkte genauso wie für euren Bäcker oder Hofladen. Leere Ränder schneidet Alltagshub weg, und das Bild bleibt in eurem Home Assistant. Alltagshub selbst bringt keine Markenlogos mit, denn sie gehören den Unternehmen.
+
+### Verbessert
+
+- **Einkaufsliste:** Die drei Punkte neben einem Laden führen auch direkt zur Reihenfolge seiner Kategorien.
+
+### Technisches
+
+- **Tempo:** Die Bilder werden einmal und für sich geladen. Der Start der App bleibt so schnell wie bisher.
+- **Datensicherung:** Die Bilder der Läden gehören zur vollständigen Sicherung und zur Sicherung des Einkaufs.
+
 ## 0.92.0-beta.11
 
 Euer Zuhause auf der Startseite erlebt jetzt das Jahr mit euch, und der Jahresrückblick wird eine Geschichte zum Blättern und Mitraten. Aufgaben können zusammengehören, und der Einkaufsmodus ist nur noch zum Einkaufen da.

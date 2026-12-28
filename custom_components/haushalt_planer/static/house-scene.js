@@ -1,6 +1,6 @@
 // The home in front of its garden: one drawing for the greeting and the look back on the year.
 // Decoration only. Everything is drawn here, nothing is loaded, and the text beside it always says the same.
-import {easterSunday} from './seasonal-greetings.js?v=0.92.0-beta.11';
+import {easterSunday} from './seasonal-greetings.js?v=0.92.0';
 
 export const SEASONS=Object.freeze(['winter','spring','easter','summer','autumn','halloween','advent','christmas','newyear']);
 const plus=(iso,days)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};
@@ -90,7 +90,7 @@ export function homeScene({season,light='day',lit=0,home='',mode='garden',finale
  const defs='<defs><radialGradient id="hs-shine"><stop stop-color="#ffe595"/><stop offset="1" stop-color="#ffbb39" stop-opacity="0"/></radialGradient></defs>';
  const party=finale?(season.season==='newyear'?rep(2,j=>at(j?70:-88,j?-168:-150,1,move('burst',rep(16,i=>'<g transform="rotate('+i*22.5+')">'+line('M0 -17V-30',i%2?AMBER:SNOW,3)+'</g>'),'--d:'+(j*.25)+'s'))):rep(5,i=>at((i-2)*28,-160+Math.abs(i-2)*15,1,move('spark',star(0,0,1.35),'--d:'+fix(i*.09)+'s')))):'';
  const place=compact=>{const g=full?garden(season,compact,evening):{back:'',front:''};return '<svg class="hs-place '+(compact?'hs-near':'hs-far')+'" width="1" height="1" focusable="false">'+defs+(full?shape('M-14 2Q-8 12 -51 60H19Q21 17 14 2','var(--hs-path)'):'')+'<g class="hs-garden">'+g.back+'</g>'+building(home,lit,snow,festive)+'<g class="hs-garden">'+g.front+'</g>'+party+'</svg>'};
- const fall=full&&season.season!=='newyear'&&['winter','spring','autumn'].includes(season.base)?'<svg class="hs-air" focusable="false">'+rep(snow?18:8,i=>'<svg x="'+(46+(i*13%27)*2)+'%" overflow="visible">'+move('fall',snow?dot(0,0,1.2+i%3*.65,SNOW):leaf(0,0,season.base==='autumn'?.68:.4,season.base==='autumn'?(i%2?AMBER:COPPER):'#ffb6bc'),'--t:'+(8+i%6)+'s;--d:-'+fix(i*2.7%9)+'s')+'</svg>')+'</svg>':'';
+ const fall=full&&season.season!=='newyear'&&['winter','spring','autumn'].includes(season.base)?'<svg class="hs-air" focusable="false">'+rep(snow?18:8,i=>'<svg x="'+(46+(i*13%27)*2)+'%" overflow="visible">'+move('fall',snow?dot(0,0,1.2+i%3*.65,SNOW):leaf(0,0,season.base==='autumn'?.68:.4,season.base==='autumn'?(i%2?AMBER:COPPER):'#ffb6bc'),'--t:'+(8+i%6)+'s;--d:-'+fix(i*2.7%9)+'s;--y:'+(12+i*47%130)+'px')+'</svg>')+'</svg>':'';
  const heaven=full?'<svg class="hs-sun" viewBox="-34 -34 68 68" focusable="false">'+dot(0,0,32,'#fff6c92b')+(light==='night'?shape('M7 -18A19 19 0 1 0 19 7Q-5 9 7 -18',SNOW):dot(0,0,20,'#fff4bf'))+'</svg>'+(light==='night'?'<svg class="hs-air" focusable="false">'+rep(15,i=>'<svg x="'+(48+(i*7%17)*3)+'%" y="'+(5+(i*37%53))+'%" overflow="visible">'+star(0,0,fix(.22+i%4*.09),SNOW)+'</svg>')+'</svg>':''):'';
  const ground=full?'<svg class="hs-hills" '+BAND+' focusable="false">'+oval(330,62,250,46,'var(--hs-hill)')+oval(60,66,400,34,'var(--hs-land)')+oval(340,62,220,30,'var(--hs-land)')+'</svg>':'';
  return heaven+ground+place(false)+place(true)+fall;
@@ -109,6 +109,8 @@ export const HOUSE_SCENE_CSS=`
 @container home-scene (max-width:640px){.hs-far{display:none!important}.hs-near{display:block!important;right:94px;bottom:20px;transform:scale(.8)}.hs-hills{height:46px}.hs-sun{width:46px;height:46px;right:10px;top:8px}}
 @container home-scene (max-width:350px){.hs-near{right:76px;transform:scale(.72)}.hs-near .hs-garden:first-of-type{display:none}}
 .hs .hs-m{animation-play-state:paused;animation-delay:calc(var(--d,0s) - var(--ran,0s))}.hs .hs-burst,.hs .hs-spark{animation-delay:calc(var(--d,0s) - var(--party,0s))}.hs.run .hs-m{animation-play-state:running}
+/* Without motion, snow and leaves hang in the air instead of sticking to the top edge. */
+.hs-fall{transform:translateY(var(--y,40px))}
 @media(prefers-reduced-motion:no-preference){
 .hs-fall{animation:hs-fall var(--t) linear infinite}.hs-glow{animation:hs-glow 3.2s ease-in-out infinite alternate}.hs-breeze{animation:hs-breeze 5s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}.hs-bob{animation:hs-bob 4.2s ease-in-out infinite alternate}.hs-flight{animation:hs-flight 9s ease-in-out infinite alternate}.hs-blink{animation:hs-blink 7s infinite;transform-origin:center;transform-box:fill-box}.hs-flag{animation:hs-flag 3.3s ease-in-out infinite alternate;transform-origin:50% 0;transform-box:fill-box}.hs-puff{animation:hs-puff 5s ease-out infinite}.hs-tiny{animation:hs-tiny 3s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}.hs-burst{animation:hs-burst 1.65s both;transform-origin:center;transform-box:fill-box}.hs-spark{animation:hs-spark 1.9s both;transform-origin:center;transform-box:fill-box}
 }

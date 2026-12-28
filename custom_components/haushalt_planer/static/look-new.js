@@ -1,9 +1,9 @@
-import {weightless} from './quick-rules.js?v=0.92.0-beta.11';
-import {ON_PAGE} from './look-parts.js?v=0.92.0-beta.11';
-import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0-beta.11';
-import {arrangeCalm,CALM_CSS} from './look-calm.js?v=0.92.0-beta.11';
+import {weightless} from './quick-rules.js?v=0.92.0';
+import {ON_PAGE} from './look-parts.js?v=0.92.0';
+import {arrangePages,PAGES_CSS} from './look-pages.js?v=0.92.0';
+import {arrangeCalm,CALM_CSS} from './look-calm.js?v=0.92.0';
 // The new look (beta, 0.91): content sits on the page instead of in boxes, one clear main action, calmer buttons.
-// It is a layer over the existing pages and the only look people see since 0.92.0-beta.11.
+// It is a layer over the existing pages and the only look people see since 0.92.0.
 // EMERGENCY SWITCH: the previous look stays in the code. Set CLASSIC_FALLBACK to true and every browser starts in the
 // previous look again, with the switch in the menu and in the settings to move to the new one. No data changes.
 export const CLASSIC_FALLBACK=false;
@@ -168,14 +168,16 @@ function attach(p,root){
   if(!root.adoptedStyleSheets.includes(shared))root.adoptedStyleSheets=[...root.adoptedStyleSheets,shared];
  }catch{root.append(el(p,'style','',LOOK_CSS))}
 }
+/** Attribute and style of the look, without arranging anything. An open window needs only this. */
+export function dressPanel(p){applyLook(p);if(readLook()==='new')attach(p,p.shadowRoot)}
 export function installLook(Panel,locale){
  const t=(de,en)=>locale==='de'?de:en,render=Panel.prototype.render;
  const choose=(p,value)=>{writeLook(value);p.render();p.shadowRoot.querySelector('.header-more summary,[data-look-toggle]')?.focus({preventScroll:true})};
  Panel.prototype.render=function(...args){
   const out=render.apply(this,args);if(this.activeDialog)return out;
-  applyLook(this);const root=this.shadowRoot,on=readLook()==='new',name=on?t('Bisheriges Design','Previous Look'):t('Neues Design testen','Try the New Look');
+  dressPanel(this);const root=this.shadowRoot,on=readLook()==='new',name=on?t('Bisheriges Design','Previous Look'):t('Neues Design testen','Try the New Look');
   if(on){
-   attach(this,root);const before=root.activeElement;try{arrangePages(this,t);arrangeCalm(this,t)}catch(err){console.warn('Alltagshub new look',err)}
+   const before=root.activeElement;try{arrangePages(this,t);arrangeCalm(this,t)}catch(err){console.warn('Alltagshub new look',err)}
    // Moving an element drops its focus. Inside a closed row the row itself takes it.
    if(before?.isConnected&&root.activeElement!==before){const row=before.closest('details:not([open])');(row&&!row.querySelector(':scope>summary')?.contains(before)?row.querySelector(':scope>summary'):before)?.focus({preventScroll:true})}
   }

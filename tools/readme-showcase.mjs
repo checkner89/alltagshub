@@ -63,6 +63,10 @@ const COPY={
         en:['Your Currency, Your Units','68 currencies, plus kilometres and litres or miles and gallons. Alltagshub follows what is set in Home Assistant.',['Dollars to Kronor','Mpg','l/100 km']]},
  moving:{de:['Umziehen, ohne neu anzufangen','Personen, Aufgaben, Punkte und Belohnungen kommen aus deiner bisherigen Familien-App mit. Vorher siehst du alles in der Vorschau.',['Vorschau','Aufgaben','Punkte']],
          en:['Move In Without Starting Over','People, tasks, points and rewards come along from your current family app. A preview shows everything first.',['Preview','Tasks','Points']]},
+ trips:{de:['Verreisen, ohne etwas zu vergessen','Die Packliste passt zu Reise, Wetter und Nächten. Dazu Route, Zwischenstopps, Zahlungen und eine Kasse zum Teilen.',['Packliste','Reiseverlauf','Kasse']],
+        en:['Go Away Without Forgetting a Thing','The packing list fits the trip, the weather and the nights. Plus route, stopovers, payments and a kitty to share.',['Packing List','Journey','Kitty']]},
+ year:{de:['Euer Jahr, erzählt von zu Hause','Zum Durchblättern und Mitraten: zwölf Monate, euer Lieblingsgericht und eine Karte zum Drucken. Nur aus euren eigenen Daten.',['Ab 30. Dezember','Jedes Jahr neu']],
+       en:['Your Year, Told at Home','A story to browse and guess along: twelve months, your favourite dish and a card to print. Only from your own data.',['From 30 December','Every Year Again']]},
  // For posts about the recent versions, not used in the README because it ages.
  new:{de:['Neu für euren Alltag','Medikamente, Zyklustagebuch, eigene To‑dos, Preise im Verlauf und das Auto in eurer Währung. Alles optional, direkt in Home Assistant.',['Privat & lokal','9 Sprachen','Kostenlos']],
       en:['New for Your Everyday Life','Medicines, cycle diary, personal to‑dos, price history and your car in your own currency. All optional, right in Home Assistant.',['Private & Local','9 Languages','Free']]},
@@ -140,6 +144,8 @@ async function stage(key,lang){
  if(key==='personal')return phone(await img(L+'-todos.png'),10,120,-5)+phone(await img(L+'-cycle-day.png'),450,120,5)+phone(await img(L+'-cycle.png'),230,90,0);
  if(key==='prices')return phone(await img(L+'-receipt-review-mobile.png'),10,120,-5)+phone(await img(L+'-prices-overview.png'),450,120,5)+phone(await img(L+'-prices-article.png'),230,90,0);
  if(key==='units'){const own=L==='de'?'chf':'usd',other=L==='de'?'usd':'chf';return phone(await img(L+'-vehicles-'+other+'.png'),390,120,4)+phone(await img(L+'-vehicles-'+own+'.png'),90,90,-2);}
+ if(key==='trips')return phone(await img(L+'-trips.png'),10,120,-5)+phone(await img(L+'-trip-phone-money.png'),450,120,5)+phone(await img(L+'-trip-phone-way.png'),230,90,0);
+ if(key==='year')return laptopFull(await img(L+'-year-review-card.png'),0,60,600,404)+laptopFull(await img(L+'-year-review-months.png'),110,290,600,404);
  if(key==='moving')return phone(await img(L+'-moving.png'),90,90,-2)+phone(await img(L+'-first-steps.png'),390,120,4);
  if(key==='new'){const order=[['medicine',0,-5,1,150],['cycle',136,-2.5,2,124],['todos',272,0,3,104],['prices-article',408,2.5,4,124],['vehicles-'+(L==='de'?'chf':'usd'),544,5,5,150]];let html='';
   for(const [shot,x,r,z,y] of order)html+=`<div class="phone" style="left:${x-36}px;top:${y+12}px;z-index:${z};transform:rotate(${r}deg) scale(.74);transform-origin:50% 0"><div><img src="${await img(L+'-'+shot+'.png')}"></div></div>`;

@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.11-115e55" alt="Version 0.92.0-beta.11">
+<img src="https://img.shields.io/badge/Version-0.92.0-115e55" alt="Version 0.92.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -90,6 +90,12 @@ Take a photo of the receipt, check it, done. It may lie crooked or further away.
 
 Your Home Assistant calendars, household tasks and the meal plan in one place, as week, month, list or by person. School holidays and public holidays for all 16 German states and 16 more countries are built in. Find a time that suits everyone and edit events in writable calendars. Planning a surprise? Hide an event from others in your household, and it stays off the wall display too.
 
+### Trips and Packing Lists
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-en.jpg" width="100%" alt="Three phones with the packing list, the journey in order and the costs of a trip"></p>
+
+Say where you are going, who comes along and what you are up to, and everyone gets a packing list that fits the nights and the weather. The journey stands below in order: when to leave, stopovers, the accommodation on a map and the route for your map app. Open payments and a kitty to share with friends are part of it, and before you leave you see which windows are still open. While you are away, no tasks are planned for you.
+
 ### Kids Choose Their Own Design
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kids-en.jpg" width="100%" alt="Five phones with the child designs Space, Under the sea, Dinos and jungle, Magic forest and Retro"></p>
@@ -143,6 +149,12 @@ Who owes whom, is the washing machine free, and which sofa do we buy? One switch
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-en.jpg" width="100%" alt="Progress page with Hubits and everyday level on a phone, progress widgets on a laptop"></p>
 
 Every little task counts. Collect Hubits for finished tasks and missions, grow your everyday level and reach personal or shared weekly goals. Reward points are kept separately, so redeeming them never costs you a level. 35 badges with their own pictures mark what you have done, from the first shop to 1000 tasks. Choose Minimal, Motivation or Family Game, or switch progress off completely.
+
+### Your Year in Review
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-year-en.jpg" width="100%" alt="Start page with the year in review and a page with all twelve months"></p>
+
+From 30 December, your home tells you about your year: finished tasks, your favourite dish, all twelve months and a few guesses along the way. A card to print is part of it too. It comes every year again and uses only data from your own Home Assistant.
 
 ### Home Maintenance, Projects and Inventory
 

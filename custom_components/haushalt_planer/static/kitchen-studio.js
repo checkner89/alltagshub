@@ -1,5 +1,7 @@
-import {priced} from './money.js?v=0.92.0-beta.11';
-import {storeBadgeHTML} from './store-badges.js?v=0.92.0-beta.11';
+import {priced} from './money.js?v=0.92.0';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.92.0';
+import {loadStorePictures,householdStores,picturesAllowed,storePictureDialog} from './store-pictures.js?v=0.92.0';
+import {showSettingsGroup} from './task-workspace.js?v=0.92.0';
 // Optional structured recipe editor, compatible with the legacy text representation.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -557,6 +559,12 @@ export function marketOptions(p,current,t){
  const choices=[...names.values()].sort((a,b)=>a.localeCompare(b,'de')).map(n=>[n,n]);
  return opt([['',t('Ohne Supermarkt','No supermarket')],...choices],names.get(marketKey(current))||'')
 }
+// What belongs to one store sits behind the dots of its heading.
+function marketMenu(p,name,store,t){
+ if(!name||!picturesAllowed(p))return '';
+ const id=' data-id="'+e(name)+'">';
+ return '<details class="row-more market-more" name="task-menu"><summary aria-label="'+e(t('Weitere Aktionen: ','More actions: ')+name)+'">⋯</summary><div class="row-more-list"><button type="button" data-action="shopping-store-picture" data-menu-icon="image"'+id+e(p.data.store_pictures?.[marketKey(name)]?t('Bild ändern','Change Picture'):t('Eigenes Bild','Add Your Own Picture'))+'</button>'+(store?'<button type="button" data-action="shopping-store-order" data-menu-icon="list"'+id+e(t('Kategorien ordnen','Arrange Categories'))+'</button>':'')+'</div></details>'
+}
 export function marketSections(p,items,cats,rows,t){
  const markets=new Map();
  for(const x of items){
@@ -573,7 +581,7 @@ export function marketSections(p,items,cats,rows,t){
   const custom=[...new Set(group.map(x=>x.custom_category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   for(const name of custom)categories.push([name,group.filter(x=>x.custom_category===name)]);
   const content=categories.filter(([,list])=>list.length).map(([name,list])=>'<h3 class="market-category">'+e(name)+'</h3>'+rows(list)).join('');
-  return '<section data-market="'+e(title)+'"><div class="head market-head">'+storeBadgeHTML(title)+'<h2>'+e(title||t('Ohne Supermarkt','No supermarket'))+'</h2><span class="count">'+group.length+'</span></div>'+content+'</section>'
+  return '<section data-market="'+e(title)+'"><div class="head market-head">'+storeBadgeHTML(title,p)+'<h2>'+e(title||t('Ohne Supermarkt','No supermarket'))+'</h2><span class="count">'+group.length+'</span>'+marketMenu(p,title,store,t)+'</div>'+content+'</section>'
  }).join('')
 }
 export function selectedStore(p){const scope=p.platformClient?.requestScope?.(),s=storeSelections.get(p);return s&&s.scope===scope?(p.data?.shopping_stores||[]).find(x=>x.id===s.ids[p.kitchenListId()]):null}
@@ -581,16 +589,29 @@ function storeManagementAllowed(p){return p.tab==='settings'&&p.editTab==='gener
 const managedStores=new WeakMap();
 function managedStore(p){const s=managedStores.get(p),scope=p.platformClient?.requestScope?.();const rows=p.data?.shopping_stores||[];return (s&&s.scope===scope?rows.find(x=>x.id===s.id):null)||rows[0]||null}
 export function shoppingStoreMarkup(p,t,manage=false){
+ queueMicrotask(()=>loadStorePictures(p));
  const rows=p.data?.shopping_stores||[],active=manage?managedStore(p):selectedStore(p),admin=storeManagementAllowed(p);
  if(!manage)return rows.length?'<div class="shopping-store-choice"><label>'+e(t('Einkaufsreihenfolge','Aisle Order'))+'<select data-store-select>'+opt([['',t('Reihenfolge der Liste','List Order')],...rows.map(x=>[x.id,x.name])],active?.id||'')+'</select></label></div>':'';
  if(!admin)return '';
- return '<div class="kitchen-store store-management"><p>'+e(t('Sortiere die Einkaufskategorien je Supermarkt.','Set the shopping category order for each supermarket.'))+'</p>'+(rows.length?'<label>'+e(t('Supermarkt','Supermarket'))+'<select data-store-manage-select>'+opt(rows.map(x=>[x.id,x.name]),active?.id||'')+'</select></label>':'<p>'+e(t('Noch keine Supermarktprofile.','No supermarket profiles yet.'))+'</p>')+(admin?'<button type="button" data-action="shopping-store-add">'+e(t('+ Supermarkt','+ Supermarket'))+'</button>':'')+(active&&admin?'<div class="head"><button type="button" data-action="shopping-store-rename">'+e(t('Umbenennen','Rename'))+'</button><button type="button" data-action="shopping-store-delete">'+e(t('Löschen','Delete'))+'</button></div>'+active.order.map((id,i)=>'<div class="kitchen-order"><span>'+e(p.shoppingCategories().find(x=>x[0]===id)?.[1]||id)+'</span><div class="kitchen-actions">'+(i?'<button type="button" data-action="shopping-store-up" aria-label="'+e(t('Nach oben','Move Up'))+'" data-id="'+e(id)+'">↑</button>':'')+(i<active.order.length-1?'<button type="button" data-action="shopping-store-down" aria-label="'+e(t('Nach unten','Move Down'))+'" data-id="'+e(id)+'">↓</button>':'')+'</div></div>').join('')+'<h4>'+e(t('Erinnerung bei Ankunft','Arrival Reminder'))+'</h4><p>'+e(active.enabled?t('Aktiv','Enabled')+' · '+active.zone:t('Nicht aktiv','Not enabled'))+'</p><button type="button" data-action="shopping-store-zone">'+e(t('Zone und Empfänger einstellen','Configure Zone and Recipient'))+'</button>':'')+'</div>'
+ return '<div class="kitchen-store store-management"><p>'+e(t('Sortiere die Einkaufskategorien je Supermarkt.','Set the shopping category order for each supermarket.'))+'</p>'+(rows.length?'<label>'+e(t('Supermarkt','Supermarket'))+'<select data-store-manage-select>'+opt(rows.map(x=>[x.id,x.name]),active?.id||'')+'</select></label>':'<p>'+e(t('Noch keine Supermarktprofile.','No supermarket profiles yet.'))+'</p>')+(admin?'<button type="button" data-action="shopping-store-add">'+e(t('+ Supermarkt','+ Supermarket'))+'</button>':'')+(active&&admin?'<div class="head"><button type="button" data-action="shopping-store-rename">'+e(t('Umbenennen','Rename'))+'</button><button type="button" data-action="shopping-store-delete">'+e(t('Löschen','Delete'))+'</button></div>'+active.order.map((id,i)=>'<div class="kitchen-order"><span>'+e(p.shoppingCategories().find(x=>x[0]===id)?.[1]||id)+'</span><div class="kitchen-actions">'+(i?'<button type="button" data-action="shopping-store-up" aria-label="'+e(t('Nach oben','Move Up'))+'" data-id="'+e(id)+'">↑</button>':'')+(i<active.order.length-1?'<button type="button" data-action="shopping-store-down" aria-label="'+e(t('Nach unten','Move Down'))+'" data-id="'+e(id)+'">↓</button>':'')+'</div></div>').join('')+'<h4>'+e(t('Erinnerung bei Ankunft','Arrival Reminder'))+'</h4><p>'+e(active.enabled?t('Aktiv','Enabled')+' · '+active.zone:t('Nicht aktiv','Not enabled'))+'</p><button type="button" data-action="shopping-store-zone">'+e(t('Zone und Empfänger einstellen','Configure Zone and Recipient'))+'</button>':'')+storePictures(p,t)+'</div>'
+}
+function storePictures(p,t){
+ const stores=householdStores(p,marketChoices(p));
+ return '<div class="store-pictures"><h4>'+e(t('Eigene Bilder','Your Own Pictures'))+'</h4><p>'+e(t('Alltagshub zeigt für jeden Laden ein Schild mit dem Namen. Lieber ein eigenes Bild? Tippe auf den Laden.','Alltagshub shows a badge with the name for every store. Prefer your own picture? Tap the store.'))+'</p><div class="store-sheet-grid">'+stores.map(name=>'<button type="button" class="store-choice" data-action="shopping-store-picture" data-id="'+e(name)+'">'+storeBadgeHTML(name,p)+'<span data-no-i18n>'+e(name)+'</span></button>').join('')+'</div><button type="button" data-action="shopping-store-picture-other">'+e(t('Anderer Laden','Another Store'))+'</button></div>'
 }
 export function shoppingStoreInput(p,el){if(el.dataset?.storeManageSelect!==undefined){if(storeManagementAllowed(p)){managedStores.set(p,{scope:p.platformClient?.requestScope?.(),id:el.value});p.render()}return true}if(el.dataset?.storeSelect===undefined)return false;const scope=p.platformClient?.requestScope?.(),old=storeSelections.get(p);storeSelections.set(p,{scope,ids:{...(old?.scope===scope?old.ids:{}),[p.kitchenListId()]:el.value}});p.render();return true}
 export async function shoppingStoreAction(p,a,k,t){
- if(!a.startsWith('shopping-store-'))return false;if(p.busy||!storeManagementAllowed(p))return true;if(p.settingsDirty?.()){p.error=t('Speichere oder verwirf zuerst deine Einstellungen.','Save or discard your settings first.');p.render();return true}
+ if(!a.startsWith('shopping-store-'))return false;
+ if(a==='shopping-store-picture'){await storePictureDialog(p,k,t);return true}
+ if(a==='shopping-store-order'){
+  if(p.busy||p.activeDialog||!picturesAllowed(p)||p.hasActiveEditor?.()||p.shoppingDraft?.name?.trim())return true;
+  const store=(p.data.shopping_stores||[]).find(x=>marketKey(x.name)===marketKey(k));if(store)managedStores.set(p,{scope:p.platformClient?.requestScope?.(),id:store.id});
+  showSettingsGroup(p,'shopping');p.openSettings('edit-general');p.shadowRoot.querySelector('[data-settings-group="shopping"]')?.scrollIntoView({block:'nearest'});return true
+ }
+ if(p.busy||!storeManagementAllowed(p))return true;if(p.settingsDirty?.()){p.error=t('Speichere oder verwirf zuerst deine Einstellungen.','Save or discard your settings first.');p.render();return true}
  const scope=p.platformClient?.requestScope?.(),rev=p.data.revision,active=managedStore(p),valid=()=>scope===p.platformClient?.requestScope?.()&&rev===p.data.revision&&storeManagementAllowed(p)&&!p.settingsDirty?.();
  if(a==='shopping-store-add'||a==='shopping-store-rename'){const name=await p.askDialog(t('Name des Supermarkts','Supermarket name'),{title:a.endsWith('rename')?t('Supermarkt umbenennen','Rename Supermarket'):t('Supermarkt anlegen','Add Supermarket'),input:true,inputLabel:t('Name','Name'),value:active?.name&&a.endsWith('rename')?active.name:'',label:t('Speichern','Save')});if(name&&valid())await p.kitchenWrite(a.endsWith('add')?'store_add':'store_edit',{...(a.endsWith('rename')?active:{order:p.shoppingCategories().map(x=>x[0])}),name});return true}
+ if(a==='shopping-store-picture-other'){const all=marketChoices(p),used=householdStores(p,all),name=await chooseStore(p,{title:t('Für welchen Laden?','For Which Store?'),current:null,used:[],all:all.filter(n=>!used.some(u=>marketKey(u)===marketKey(n))),none:'',labels:{close:t('Schließen','Close'),used:'',more:t('Weitere Supermärkte','More Supermarkets')}});if(name&&valid())await storePictureDialog(p,name,t);return true}
  if(!active)return true;
  if(a==='shopping-store-delete'){if(await p.confirmDialog(t('Supermarktprofil löschen?','Delete supermarket profile?'))&&valid())await p.kitchenWrite('store_delete',{id:active.id,confirmation:'DELETE'});return true}
  if(a==='shopping-store-up'||a==='shopping-store-down'){const order=[...active.order],i=order.indexOf(k),j=i+(a.endsWith('up')?-1:1);if(i>=0&&j>=0&&j<order.length){[order[i],order[j]]=[order[j],order[i]];await p.kitchenWrite('store_edit',{...active,order})}return true}

@@ -1,6 +1,6 @@
-import {weightless} from './quick-rules.js?v=0.92.0-beta.11';
-import {ON_PAGE} from './look-parts.js?v=0.92.0-beta.11';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.11';
+import {weightless} from './quick-rules.js?v=0.92.0';
+import {ON_PAGE} from './look-parts.js?v=0.92.0';
+import {rowMenu} from './menu-ui.js?v=0.92.0';
 // The calm look (0.92): what you choose is a line of words, numbers are part of a sentence, a row shows one thing to do.
 // Two surfaces to choose from on every device: 'panels' puts lists on light surfaces, 'sheet' is one continuous sheet of
 // paper with lines only. The child view and the wall display have their own designs and stay as they are.
@@ -234,6 +234,10 @@ export const CALM_CSS=sheet([
  ['main .look-list-head>.shopping-counts>*','display:flex;flex-direction:row;align-items:baseline;gap:4px;padding:0;border:0'],
  ['main .look-list-head>.shopping-counts>:nth-child(3)','display:none'],
  ['main .look-list-head>.shopping-counts','grid-template-columns:none;width:auto'],
+ // The dots of a store stand exactly above the dots of its items.
+ ['main .market-head>.market-more>summary','margin-inline-end:0'],
+ ['main .market-head>h2','hyphens:auto'],
+ ['main .store-pictures .store-choice','padding-inline:0'],
  ['main .shopping-row>.focused-row-actions>summary','margin-inline-end:-12px;width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center'],
  ['main .look-list-head>.shopping-counts :is(b,small)','font-size:14px;line-height:1.4'],
  ['main .look-list-head>.experience-shopping-source>summary','display:inline-flex;gap:6px;width:auto;min-height:44px;margin-block:-6px;padding:0;font-size:16px;font-weight:650'],
@@ -325,7 +329,7 @@ export const CALM_CSS=sheet([
 // ---- shopping mode: only shopping ----
 +sheet([
  [SHOP+'>:not(.shopping-mode-bar,.shopping-workspace,.shopping-list-content,.shopping-quick,.shopping-more,.basket-line,.notice,.error,.workspace-sidebar,[role=alert],[role=status])','display:none'],
- [SHOP+' :is(.look-list-head,.shopping-counts,.shopping-workflow-toolbar,.focused-row-actions,.market-grip,.basket-line>button,.experience-shopping-tools,.experience-shopping-batch,.shopping-empty-actions,.shopping-list-content>h2,.shopping-category-group>.head .count)','display:none'],
+ [SHOP+' :is(.market-more,.look-list-head,.shopping-counts,.shopping-workflow-toolbar,.focused-row-actions,.market-grip,.basket-line>button,.experience-shopping-tools,.experience-shopping-batch,.shopping-empty-actions,.shopping-list-content>h2,.shopping-category-group>.head .count)','display:none'],
  [SHOP+' .shopping-completed-stack h2,main:not([data-cart-open]).experience-shopping-focus .shopping-completed-stack .shopping-row,main[data-add-closed]>.shopping-quick','display:none'],
  ['main .shopping-mode-bar','grid-template-columns:minmax(0,1fr) auto;margin:0 0 4px;padding:12px 16px 14px;border-radius:14px;box-shadow:none'],
  ['main .shopping-mode-icon','display:none'],

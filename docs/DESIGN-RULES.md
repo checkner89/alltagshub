@@ -353,6 +353,8 @@ A checklist belongs to its task: no frame and no fill of its own, indented to th
 
 Stores are shown as coloured short names from `store-badges.js`, not as copied brand logos. Text and background need at least 4.5:1. Unknown stores get a neutral badge with their initials. The badge is decorative, the store name always stands beside it.
 
+A household can add a picture of its own per store (`store-pictures.js`, `store_pictures.py`). It replaces the badge at the same size, is always shown whole on its own ground and gets the same thin edge in light and dark. The name badge stays until the picture has loaded, so nothing moves. Never add a real logo to the code, the tests, the guides or the screenshots. Use invented signs drawn by the test.
+
 ### Progress badges
 
 - `badges.js` draws every badge like a small enamel pin. The shape says where it comes from (tasks, kitchen, stock, home, together, mission), the colour how rare it is, the picture what it is for. A new badge gets its own picture, a short name of up to 20 characters and one line that says what it takes.

@@ -1545,7 +1545,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0-beta.11 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1745,7 +1745,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0-beta.11: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -1783,6 +1783,10 @@ export const POLISH088_CSS=String.raw`
 :host .store-badge[data-long]{font-size:12px;letter-spacing:-.045em}
 :host .store-badge svg{width:20px;height:20px}
 :host .store-badge-none{color:var(--muted)}
+/* The household's own picture: always whole, on its own quiet ground, in light and dark alike. */
+:host .store-badge.store-badge-picture{position:relative;padding:0;background:#fff}
+:host .store-badge-picture img{display:block;width:100%;height:100%;object-fit:contain;border-radius:0}
+:host .store-badge-picture::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,#000 16%,transparent);pointer-events:none}
 @media(forced-colors:active){:host .store-badge{border:1px solid CanvasText}}
 
 /* One card per supermarket */
@@ -1815,6 +1819,29 @@ export const POLISH088_CSS=String.raw`
 :host dialog.store-sheet .store-choice:not(#x#y):hover{background:var(--tonal)!important}
 :host dialog.store-sheet .store-choice[aria-pressed=true]:not(#x#y){border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)}
 :host dialog.store-sheet .store-choice[aria-pressed=true]::after{content:'✓';margin-inline-start:auto;color:var(--accent);font-weight:800}
+
+/* One store and its picture */
+:host dialog.store-sheet.store-picture-sheet{width:min(420px,100vw)}
+@media(max-width:600px){:host dialog.store-sheet.store-picture-sheet{width:100vw}}
+:host dialog.store-sheet .store-picture-body{display:grid;gap:12px;padding:16px}
+:host dialog.store-sheet .store-picture-stage{display:grid;place-items:center;padding:20px;border-radius:14px;background:var(--tonal)}
+:host dialog.store-sheet .store-picture-stage .store-badge{width:192px;height:114px;border-radius:22px;font-size:34px}
+:host dialog.store-sheet .store-picture-stage .store-badge i{font-size:20px}
+:host dialog.store-sheet .store-picture-body p{margin:0;color:var(--muted);font-size:var(--fs-label);line-height:1.45}
+:host dialog.store-sheet .store-picture-body .store-picture-status{color:var(--ink)}
+:host dialog.store-sheet .store-picture-body .store-picture-status.error{color:var(--danger);background:none;border:0;padding:0}
+:host dialog.store-sheet .store-picture-body .store-picture-status:empty{display:none}
+:host dialog.store-sheet .store-picture-actions{display:grid;gap:8px}
+:host dialog.store-sheet .store-picture-actions button{width:100%;min-height:48px;margin:0}
+:host dialog.store-sheet .store-picture-actions [hidden]{display:none}
+
+/* Settings: the stores and their pictures */
+:host main .store-pictures{display:grid;gap:8px;min-width:0;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+:host main .store-pictures h4,:host main .store-pictures p{margin:0}
+:host main .store-pictures .store-sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:4px 24px}
+:host main .store-pictures .store-choice:not(#x#y){display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:6px 10px 6px 8px;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;color:var(--ink);font-size:var(--fs-label);font-weight:600;line-height:1.25;text-align:start}
+:host main .store-pictures .store-choice>span:last-child{min-width:0;overflow-wrap:anywhere}
+:host main .store-pictures>button{justify-self:start}
 
 /* Receipt, scanner and prices: three equal tiles */
 :host main .hp-entry.shopping-tools:not(#x#y){display:grid;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px;margin:0 0 12px;padding:0;border:0;background:none;box-shadow:none}
@@ -2519,7 +2546,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0-beta.11: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -3480,7 +3507,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0-beta.11 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -3750,6 +3777,15 @@ ${PETS_CSS}
 :host main .child-room-start{min-height:44px}
 /* The Home Assistant app keeps a strip free at the screen edges and fills it with its own colour: continue the page colour there. */
 :host{box-shadow:0 var(--safe-area-inset-bottom,0px) 0 0 var(--bg),0 calc(-1*var(--safe-area-inset-top,0px)) 0 0 var(--bg)}
+/* The demo: the three dots stay next to the title, and a single small button stays in its row on phones. */
+:host main .demo-banner~.pageintro:has(>.page-more):not(#x#y){display:flex;flex-wrap:nowrap;align-items:center;gap:8px 12px}
+:host main .demo-banner~.pageintro:has(>.page-more)>div:first-child:not(#x#y){flex:1 1 0;min-width:0}
+:host main .demo-banner~section .demo-row:has(>.demo-actions>button:only-child):not(#x#y){flex-flow:row nowrap;align-items:center;justify-content:space-between}
+:host main .demo-banner~section .demo-row:has(>.demo-actions>button:only-child)>div:first-child:not(#x#y){flex:1 1 0;min-width:0;width:auto}
+:host main .demo-banner~section .demo-row:has(>.demo-actions>button:only-child)>.demo-actions:not(#x#y){flex:none;width:auto;margin:0}
+:host main .demo-banner~section>button+label:not(#x#y){margin-block-start:12px}
+:host main .demo-banner~section>label+button:not(#x#y){margin-block:12px 4px}
+:host main .demo-banner~section>button:has(+.demo-row):not(#x#y){margin-block-end:12px}
 `;
 
 // The display beside a bed. At night the page is black with warm, dim type: readable, but no lamp.

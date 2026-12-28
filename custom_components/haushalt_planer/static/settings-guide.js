@@ -1,5 +1,5 @@
-import {describeModules} from './areas.js?v=0.92.0-beta.11';
-import {wallSetupShow} from './wall-setup.js?v=0.92.0-beta.11';
+import {describeModules} from './areas.js?v=0.92.0';
+import {wallSetupShow} from './wall-setup.js?v=0.92.0';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -7,7 +7,7 @@ const GROUPS=[
  // key, page, German, English, what is inside
  ['modules','general','Module & Zeiterfassung','Modules & Time Tracking','Bereiche ein- und ausschalten, Zeiten eintragen','Turn areas on and off, enter times'],
  ['rooms','general','Räume & HA-Bereiche','Rooms & HA Areas','Räume anlegen und mit Home Assistant verbinden','Add rooms and connect them to Home Assistant'],
- ['shopping','general','Einkauf','Shopping','Supermärkte und die Reihenfolge der Regale','Supermarkets and the order of the shelves'],
+ ['shopping','general','Einkauf','Shopping','Supermärkte, ihre Bilder und die Reihenfolge der Regale','Supermarkets, their pictures and the order of the shelves'],
  ['progress','general','Fortschritt & Hubits','Progress & Hubits','Stufen, Punkte, Missionen und Erfolgsserien','Levels, points, missions and streaks'],
  ['sources','general','Produktdaten & Warnungen','Product Data & Warnings','Barcodes, Kassenbons, Rückrufe, Wetter und Unwetter','Barcodes, receipts, recalls, weather and severe weather'],
  ['vacations','general','Urlaub & Abwesenheit','Vacation & Absence','Freie Zeiten eintragen und Erinnerungen pausieren','Enter time off and pause reminders'],
@@ -39,6 +39,7 @@ const ENTRIES=[
  ['modules','[data-pref="currency"]','Währung','Currency','euro dollar pfund franken geld betrag pound money'],
  ['modules','[data-pref="units"]','Einheiten für Fahrzeuge','Vehicle Units','meilen gallonen kilometer liter mpg miles gallons litres','vehicles_enabled'],
  ['shopping','','Supermarkt hinzufügen','Add a Supermarket','laden markt geschäft rewe edeka aldi lidl dm store shop',"shopping_enabled"],
+ ['shopping','.store-pictures','Bilder für eure Supermärkte','Pictures for Your Supermarkets','logo laden markt geschäft bild foto eigenes schild store shop image',"shopping_enabled"],
  ['progress','[data-progress-mode]','Modus der Erfolgswelt','Progress Mode','spiel gamification motivation family game','challenges_enabled'],
  ['progress','[data-pref="level_step"]','Hubits für die nächste Stufe','Hubits for the Next Level','level punkte points','challenges_enabled'],
  ['progress','[data-pref="xp_weighted"]','Wie Hubits gezählt werden','How Hubits Are Counted','punkte xp regeln points rules','challenges_enabled'],

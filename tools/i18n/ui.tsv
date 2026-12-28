@@ -4666,7 +4666,7 @@ roll	rouleau	rol
 Help for	Aide sur	Hulp bij
 Turn areas on and off, enter times	Activer ou désactiver des espaces, saisir les temps	Onderdelen aan- en uitzetten, tijden invoeren
 Add rooms and connect them to Home Assistant	Ajouter des pièces et les relier à Home Assistant	Kamers toevoegen en koppelen aan Home Assistant
-Supermarkets and the order of the shelves	Supermarchés et ordre des rayons	Supermarkten en de volgorde van de schappen
+Supermarkets, their pictures and the order of the shelves	Les supermarchés, leurs images et l’ordre des rayons	Supermarkten, hun afbeeldingen en de volgorde van de schappen
 Levels, points, missions and streaks	Niveaux, points, missions et séries	Niveaus, punten, missies en reeksen
 Product Data & Warnings	Données produits et alertes	Productgegevens en waarschuwingen
 Barcodes, receipts, recalls, weather and severe weather	Codes-barres, tickets, rappels, météo et intempéries	Barcodes, kassabonnen, terugroepacties, weer en noodweer
@@ -9190,3 +9190,18 @@ Done this week	Fait cette semaine	Deze week gedaan
 Private Appointments	Rendez-vous privés	Privéafspraken
 Open (button)	Ouvrir	Openen
 Nothing is coming up in the next seven days.	Rien de prévu dans les sept prochains jours.	De komende zeven dagen staat er niets gepland.
+Add Your Own Picture	Ajouter votre image	Eigen afbeelding toevoegen
+Change Picture	Changer l’image	Afbeelding wijzigen
+Arrange Categories	Ordonner les catégories	Categorieën ordenen
+Your Own Pictures	Vos propres images	Eigen afbeeldingen
+Alltagshub shows a badge with the name for every store. Prefer your own picture? Tap the store.	Alltagshub affiche pour chaque magasin une étiquette avec son nom. Tu préfères ta propre image ? Touche le magasin.	Alltagshub toont voor elke winkel een bordje met de naam. Liever een eigen afbeelding? Tik op de winkel.
+Another Store	Autre magasin	Andere winkel
+For Which Store?	Pour quel magasin ?	Voor welke winkel?
+The picture stays in your Home Assistant. Alltagshub trims empty edges.	L’image reste dans votre Home Assistant. Alltagshub coupe les bords vides.	De afbeelding blijft in jullie Home Assistant. Alltagshub snijdt lege randen weg.
+Remove Picture	Supprimer l’image	Afbeelding verwijderen
+Choose Another Picture	Choisir une autre image	Andere afbeelding kiezen
+Choose Picture	Choisir une image	Afbeelding kiezen
+This picture cannot be read. A PNG or JPEG works best.	Impossible de lire cette image. Le mieux est un PNG ou un JPEG.	Deze afbeelding kan niet worden gelezen. Een PNG of JPEG werkt het best.
+The picture cannot be read or is too large.	L’image est illisible ou trop grande.	De afbeelding kan niet worden gelezen of is te groot.
+No more pictures fit. Remove one first.	Il n’y a plus de place pour d’autres images. Supprimes-en une d’abord.	Er passen geen afbeeldingen meer bij. Verwijder er eerst een.
+Pictures for Your Supermarkets	Images de vos supermarchés	Afbeeldingen voor jullie supermarkten

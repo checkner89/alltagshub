@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.0-beta.11 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -41,6 +41,21 @@ The local list groups items by supermarket alphabetically, followed by unassigne
 Drag an open item by its **⠿** handle to another visible store. While you drag, all supermarkets of the household appear at the bottom as targets. Tap the handle to choose any store or **No supermarket**. Every store has its own coloured short name. The category, quantity and list stay the same.
 
 ![Supermarkets](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-markets.png)
+
+### Your Own Pictures for Your Supermarkets
+
+Alltagshub shows a badge with the name for every store. Prefer your own picture? An admin opens the three dots next to the store on the shopping list and taps **Add Your Own Picture**. All stores together are under **Settings → General → Household → Shopping → Your Own Pictures**. This works for well-known chains as well as for your bakery or farm shop. Add stores of your own with **+ Supermarket** first.
+
+- Choose a picture from your device, for example a PNG or JPEG. Alltagshub trims empty edges.
+- The picture is saved at once and appears wherever the store has a badge. Everybody in the household sees it.
+- When you rename a supermarket of your own, its picture moves along. **Remove Picture** brings the name back.
+- Up to 60 stores can have a picture. The backup contains the pictures.
+
+The picture stays in your Home Assistant. Alltagshub brings no brand logos along and loads none from the internet. They belong to the companies. What you use at home is your own choice.
+
+![Choose your own picture](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-store-picture-dialog-mobile.png)
+
+![Shopping list with your own pictures](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-store-pictures-mobile.png)
 
 - **Scan Receipt** opens local photo recognition. Review items and totals before confirming.
 - **Scan Barcode** recognises saved products with a camera, photo or handheld scanner. Hold the EAN code horizontally. Create a product from an unknown code. Open Food Facts lookup is optional.

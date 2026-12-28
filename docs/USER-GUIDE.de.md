@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.0-beta.11 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.0 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -41,6 +41,21 @@ Die lokale Liste zeigt Märkte alphabetisch und Artikel ohne Zuordnung am Ende. 
 Ziehe einen offenen Artikel am Griff **⠿** in einen anderen sichtbaren Markt. Während du ziehst, erscheinen am unteren Rand alle Märkte des Haushalts als Ziel. Tippe auf den Griff, um einen beliebigen Markt oder **Ohne Supermarkt** auszuwählen. Jeder Markt hat ein eigenes farbiges Kürzel. Die Kategorie, Menge und Liste bleiben erhalten.
 
 ![Supermärkte](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-shopping-markets.png)
+
+### Eigene Bilder für eure Supermärkte
+
+Alltagshub zeigt für jeden Laden ein Schild mit dem Namen. Lieber ein eigenes Bild? Ein Admin öffnet auf der Einkaufsliste die drei Punkte neben dem Laden und tippt auf **Eigenes Bild**. Alle Läden zusammen stehen unter **Einstellungen → Allgemein → Haushalt → Einkauf → Eigene Bilder**. Das klappt für bekannte Märkte genauso wie für euren Bäcker oder Hofladen. Eigene Läden legst du vorher mit **+ Supermarkt** an.
+
+- Wähle ein Bild vom Gerät, etwa ein PNG oder JPEG. Leere Ränder schneidet Alltagshub weg.
+- Das Bild ist sofort gespeichert und erscheint überall, wo der Laden als Schild steht. Alle im Haushalt sehen es.
+- Benennst du einen eigenen Supermarkt um, zieht sein Bild mit. Mit **Bild entfernen** steht wieder der Name da.
+- Bis zu 60 Läden können ein Bild haben. Die Datensicherung enthält die Bilder.
+
+Das Bild bleibt in eurem Home Assistant. Alltagshub bringt keine Markenlogos mit und lädt auch keine aus dem Internet. Sie gehören den Unternehmen. Was du zu Hause einsetzt, entscheidest du selbst.
+
+![Eigenes Bild wählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-store-picture-dialog-mobile.png)
+
+![Einkaufsliste mit eigenen Bildern](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-store-pictures-mobile.png)
 
 - **Bon scannen** öffnet die lokale Texterkennung für Fotos. Prüfe Positionen und Summe vor dem Übernehmen.
 - **Barcode scannen** erkennt gespeicherte Produkte per Kamera, Foto oder Handscanner. Halte den EAN-Code waagerecht. Unbekannte Codes kannst du beim Anlegen eines Produkts übernehmen. Die Abfrage bei Open Food Facts ist freiwillig.

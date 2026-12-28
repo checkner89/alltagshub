@@ -4666,7 +4666,7 @@ roll	rolka	rulle	rollo	rotolo	rulle
 Help for	Pomoc	Hjælp til	Ayuda sobre	Aiuto per	Hjälp för
 Turn areas on and off, enter times	Włączaj i wyłączaj obszary, wpisuj czas	Slå områder til og fra, indtast tider	Activar y desactivar áreas, introducir tiempos	Attiva e disattiva le aree, inserisci i tempi	Slå på och av områden, ange tider
 Add rooms and connect them to Home Assistant	Dodaj pokoje i połącz je z Home Assistant	Tilføj rum og forbind dem med Home Assistant	Añadir habitaciones y conectarlas con Home Assistant	Aggiungi stanze e collegale a Home Assistant	Lägg till rum och koppla dem till Home Assistant
-Supermarkets and the order of the shelves	Sklepy i kolejność półek	Supermarkeder og hyldernes rækkefølge	Supermercados y orden de los pasillos	Supermercati e ordine degli scaffali	Butiker och hyllornas ordning
+Supermarkets, their pictures and the order of the shelves	Sklepy, ich obrazy i kolejność półek	Supermarkeder, deres billeder og rækkefølgen af hylderne	Supermercados, sus imágenes y el orden de los estantes	Supermercati, le loro immagini e l’ordine degli scaffali	Butiker, deras bilder och ordningen på hyllorna
 Levels, points, missions and streaks	Poziomy, punkty, misje i serie	Niveauer, point, missioner og serier	Niveles, puntos, misiones y rachas	Livelli, punti, missioni e serie	Nivåer, poäng, uppdrag och sviter
 Product Data & Warnings	Dane produktów i ostrzeżenia	Produktdata og advarsler	Datos de productos y avisos	Dati prodotti e avvisi	Produktdata och varningar
 Barcodes, receipts, recalls, weather and severe weather	Kody kreskowe, paragony, wycofania, pogoda i burze	Stregkoder, kvitteringer, tilbagekaldelser, vejr og uvejr	Códigos de barras, tiques, retiradas, tiempo y temporales	Codici a barre, scontrini, richiami, meteo e maltempo	Streckkoder, kvitton, återkallelser, väder och oväder
@@ -9190,3 +9190,18 @@ Done this week	Zrobione w tym tygodniu	Klaret denne uge	Hecho esta semana	Fatto 
 Private Appointments	Prywatne terminy	Private aftaler	Citas privadas	Appuntamenti privati	Privata tider
 Open (button)	Otwórz	Åbn	Abrir	Apri	Öppna
 Nothing is coming up in the next seven days.	W najbliższych siedmiu dniach nic nie zaplanowano.	Der er ikke planlagt noget de næste syv dage.	No hay nada previsto en los próximos siete días.	Nei prossimi sette giorni non c'è nulla in programma.	Inget är planerat de närmaste sju dagarna.
+Add Your Own Picture	Dodaj własny obraz	Tilføj jeres eget billede	Añadir vuestra imagen	Aggiungi la vostra immagine	Lägg till er egen bild
+Change Picture	Zmień obraz	Skift billede	Cambiar imagen	Cambia immagine	Byt bild
+Arrange Categories	Uporządkuj kategorie	Sortér kategorier	Ordenar categorías	Ordina le categorie	Ordna kategorier
+Your Own Pictures	Własne obrazy	Jeres egne billeder	Vuestras imágenes	Le vostre immagini	Egna bilder
+Alltagshub shows a badge with the name for every store. Prefer your own picture? Tap the store.	Alltagshub pokazuje przy każdym sklepie tabliczkę z nazwą. Wolisz własny obraz? Dotknij sklepu.	Alltagshub viser et skilt med navnet for hver butik. Vil du hellere have dit eget billede? Tryk på butikken.	Alltagshub muestra un letrero con el nombre de cada tienda. ¿Prefieres tu propia imagen? Toca la tienda.	Alltagshub mostra per ogni negozio un’etichetta con il nome. Preferisci un’immagine tua? Tocca il negozio.	Alltagshub visar en skylt med namnet för varje butik. Vill du hellre ha en egen bild? Tryck på butiken.
+Another Store	Inny sklep	En anden butik	Otra tienda	Altro negozio	Annan butik
+For Which Store?	Dla którego sklepu?	Til hvilken butik?	¿Para qué tienda?	Per quale negozio?	För vilken butik?
+The picture stays in your Home Assistant. Alltagshub trims empty edges.	Obraz zostaje w waszym Home Assistant. Alltagshub przycina puste brzegi.	Billedet bliver i jeres Home Assistant. Alltagshub skærer tomme kanter væk.	La imagen se queda en vuestro Home Assistant. Alltagshub recorta los bordes vacíos.	L’immagine resta nel vostro Home Assistant. Alltagshub taglia i bordi vuoti.	Bilden stannar i ert Home Assistant. Alltagshub beskär tomma kanter.
+Remove Picture	Usuń obraz	Fjern billede	Quitar imagen	Rimuovi immagine	Ta bort bild
+Choose Another Picture	Wybierz inny obraz	Vælg et andet billede	Elegir otra imagen	Scegli un’altra immagine	Välj en annan bild
+Choose Picture	Wybierz obraz	Vælg billede	Elegir imagen	Scegli immagine	Välj bild
+This picture cannot be read. A PNG or JPEG works best.	Nie można odczytać tego obrazu. Najlepiej użyć PNG lub JPEG.	Billedet kan ikke læses. PNG eller JPEG virker bedst.	No se puede leer esta imagen. Lo mejor es un PNG o JPEG.	Impossibile leggere questa immagine. Meglio un PNG o un JPEG.	Bilden kan inte läsas. PNG eller JPEG fungerar bäst.
+The picture cannot be read or is too large.	Nie można odczytać obrazu lub jest za duży.	Billedet kan ikke læses eller er for stort.	La imagen no se puede leer o es demasiado grande.	L’immagine non è leggibile o è troppo grande.	Bilden kan inte läsas eller är för stor.
+No more pictures fit. Remove one first.	Nie zmieści się więcej obrazów. Najpierw usuń jeden.	Der er ikke plads til flere billeder. Fjern først et.	No caben más imágenes. Quita una primero.	Non c’è posto per altre immagini. Prima rimuovine una.	Det får inte plats fler bilder. Ta bort en först.
+Pictures for Your Supermarkets	Obrazy waszych sklepów	Billeder til jeres supermarkeder	Imágenes de vuestros supermercados	Immagini dei vostri supermercati	Bilder för era butiker

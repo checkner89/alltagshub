@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.11-115e55" alt="Version 0.92.0-beta.11">
+<img src="https://img.shields.io/badge/Version-0.92.0-115e55" alt="Version 0.92.0">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -90,6 +90,12 @@ Bon fotografieren, kurz prüfen, fertig. Er darf schief oder weiter weg liegen. 
 
 Deine Home-Assistant-Kalender, Haushaltsaufgaben und der Essensplan an einem Ort, als Woche, Monat, Liste oder nach Personen. Schulferien und Feiertage für alle 16 Bundesländer und 16 weitere Länder sind eingebaut. Du findest eine Zeit, die allen passt, und bearbeitest Termine in beschreibbaren Kalendern. Planst du eine Überraschung? Verbirg den Termin vor anderen im Haushalt, dann fehlt er auch am Wanddisplay.
 
+### Reisen und Packlisten
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-trips-de.jpg" width="100%" alt="Drei Handys mit Packliste, Reiseverlauf und Kosten einer Reise"></p>
+
+Sag, wohin es geht, wer mitkommt und was ihr vorhabt, und alle bekommen eine Packliste, die zu Nächten und Wetter passt. Darunter steht der Weg in der richtigen Reihenfolge: wann ihr losfahrt, Zwischenstopps, die Unterkunft auf der Karte und die Route für eure Karten-App. Offene Zahlungen und eine Kasse zum Teilen mit Freunden gehören dazu, und vor der Abfahrt siehst du, welche Fenster noch offen sind. Solange ihr weg seid, werden für euch keine Aufgaben geplant.
+
 ### Kinder suchen sich ihr Design aus
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-kids-de.jpg" width="100%" alt="Fünf Smartphones mit den Kinder-Designs Weltall, Unterwasser, Dinos und Dschungel, Zauberwald und Retro"></p>
@@ -143,6 +149,12 @@ Wer schuldet wem wie viel, ist die Waschmaschine frei, und welches Sofa kaufen w
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-progress-de.jpg" width="100%" alt="Erfolgswelt mit Hubits und Alltagslevel auf dem Handy, Fortschritts-Widgets auf dem Laptop"></p>
 
 Jeder Handgriff zählt. Sammle Hubits für erledigte Aufgaben und Missionen, entwickle dein Alltagslevel und erreicht persönliche oder gemeinsame Wochenziele. Belohnungspunkte bleiben getrennt, beim Einlösen verlierst du also keine Stufe. 35 Abzeichen mit eigenen Bildern halten fest, was ihr geschafft habt, vom ersten Einkauf bis zu 1000 Aufgaben. Du wählst Minimal, Motivation oder Familienspiel oder schaltest den Fortschritt ganz aus.
+
+### Euer Jahresrückblick
+
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-year-de.jpg" width="100%" alt="Startseite mit dem Jahresrückblick und eine Seite mit allen zwölf Monaten"></p>
+
+Ab dem 30. Dezember erzählt euer Zuhause von eurem Jahr: erledigte Aufgaben, euer Lieblingsgericht, alle zwölf Monate und ein paar Schätzfragen zwischendurch. Eine Karte zum Drucken gehört auch dazu. Er kommt jedes Jahr wieder und nutzt nur Daten aus eurem eigenen Home Assistant.
 
 ### Hauswartung, Projekte und Inventar
 

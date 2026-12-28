@@ -6,10 +6,52 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
+// The guides show what everybody sees. Many fixtures load only the part they test, so a capture adds the page head, the menus and the look,
+// and takes them away again: the test goes on with what it had.
+if(process.env.ALLTAGSHUB_CAPTURE==='1'){
+ const settled=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+ const dress=(page,file)=>page.evaluate(async([lang,settled])=>{
+  const p=window.panel;if(!p?.shadowRoot||p.hasAttribute('data-look')||localStorage.getItem('alltagshub:look:v1')==='classic')return false;
+  const [head,menu,look]=await Promise.all([import('/page-head.js'),import('/menu-ui.js'),import('/look-new.js')]),Panel=p.constructor,render=Panel.prototype.render,sheets=p.shadowRoot.adoptedStyleSheets,marks=new Map([...p.attributes].map(x=>[x.name,x.value]));
+  // On a phone the navigation at the bottom belongs to the picture too.
+  const access=p.data?.access,bare=innerWidth<600&&p.data&&!p.shadowRoot.querySelector('.mobile-dock,.child-dashboard')&&!p.activeDialog;
+  if(bare){p.data.access??={role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]};(await import('/mobile-ui.js')).installMobileUI(Panel,lang)}
+  head.installPageHead(Panel,lang);menu.installMenuUI(Panel,lang);look.installLook(Panel,lang);
+  // Areas somebody opened stay open, and what was typed stays in its field.
+  const areas=()=>[...p.shadowRoot.querySelectorAll('details')].map(d=>[d,d.querySelector(':scope>summary')?.textContent.trim()]);
+  const fields=()=>{const seen={};return [...p.shadowRoot.querySelectorAll('input:not([type=file]),select,textarea')].map(n=>{const key=[n.localName,n.type,n.id,n.name,JSON.stringify(n.dataset)].join('|');seen[key]=(seen[key]||0)+1;return [n,key+seen[key]]})};
+  const redraw=()=>{
+   const was=areas().filter(([d])=>d.open).map(([,name])=>name),typed=new Map(fields().map(([n,key])=>[key,[n.value,n.checked]]));p.render();
+   for(const [d,name] of areas())if(was.includes(name))d.open=true;
+   for(const [n,key] of fields())if(typed.has(key)){const [value,checked]=typed.get(key);if(n.value!==value)n.value=value;if(n.checked!==checked)n.checked=checked}
+  };
+  const open=()=>p.activeDialog||p.shadowRoot.querySelector('dialog[open],[role=dialog],[data-child-help]');if(open())look.dressPanel(p);else redraw();
+  window.undress=()=>{Panel.prototype.render=render;if(bare&&!access)delete p.data.access;for(const {name} of [...p.attributes])if(!marks.has(name))p.removeAttribute(name);for(const [name,value] of marks)if(p.getAttribute(name)!==value)p.setAttribute(name,value);p.shadowRoot.adoptedStyleSheets=sheets;if(!open())redraw()};
+  await eval('('+settled+')()');return true;
+ },[String(file).split('/').pop().slice(0,2)==='de'?'de':'en',String(settled)]);
+ const probe=await browser.newPage();
+ for(const kind of [Object.getPrototypeOf(probe),Object.getPrototypeOf(probe.locator('body'))]){
+  const take=kind.screenshot;kind.screenshot=async function(o){
+   if(!/assets.screenshots/.test(String(o?.path||'')))return take.call(this,o);
+   const page=this.page?.()||this,added=await dress(page,o.path);
+   // Drawing the page again can fold an area. "show" opens the one the picture is about.
+   if(o.show){
+    const rows=page.locator('details:not([open])',{has:page.locator(o.show)});
+    while(await rows.count())await rows.first().locator(':scope>summary').click();
+    await page.locator(o.show).first().evaluate(n=>{n.scrollIntoView({block:'start'});scrollBy(0,-110)});
+   }
+   // A picture of one part does not have the bars at the top and bottom running through it.
+   const part=!!this.page;
+   if(part)await this.evaluate(el=>{window.barsAway=[];for(const n of window.panel?.shadowRoot.querySelectorAll('*')||[])if(!n.contains(el)&&!el.contains(n)&&!el.closest('dialog,[role=dialog]')&&/fixed|sticky/.test(getComputedStyle(n).position)){window.barsAway.push([n,n.style.visibility]);n.style.setProperty('visibility','hidden','important')}});
+   try{return await take.call(this,o)}finally{if(part)await page.evaluate(()=>{for(const [n,was] of window.barsAway||[])n.style.visibility=was});if(added){await page.evaluate(()=>window.undress());await page.evaluate(settled)}}
+  };
+ }
+ await probe.close();
+}
 async function demoRoute(page,key){await settledNavigation(page);const dock=page.locator('.mobile-dock');if(await dock.isVisible()){const routeKey=key==='calendar'?'week':key,direct=dock.locator('[data-mobile-nav="'+routeKey+'"]');if(await direct.isVisible())await direct.click();else{await dock.locator('[data-mobile-more]').click();await page.locator('[data-mobile-area="'+routeKey+'"]').click()}assert.equal(await page.evaluate(()=>window.panel.demoPage),key);return}const sidebar=page.locator('.workspace-sidebar');if(await sidebar.isVisible()){const target=sidebar.locator('[data-workspace-route="'+key+'"]');if(await target.count()){if(!await target.isVisible())await target.locator('xpath=ancestor::details').locator('summary').click();await target.click();return}}const button=page.locator('.demo-nav [data-action="demo-page"][data-id="'+key+'"]');if(!await button.isVisible())await page.locator('.demo-nav details').filter({has:page.locator('[data-action="demo-page"][data-id="'+key+'"]')}).locator('summary').click();await button.click()}
 async function open(page,lang,dark,withMobile=false){await page.goto(url);await page.evaluate(async({fixture,lang,dark,withMobile})=>{const {HaushaltPanel}=await import('/panel_'+lang+'.js');if(withMobile){const {installMobileUI}=await import('/mobile-ui.js');installMobileUI(HaushaltPanel,lang);fixture={...fixture,access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:[]}}}customElements.define('alltagshub-test',HaushaltPanel);const p=document.createElement('alltagshub-test');window.panel=p;window.calls=[];p.data=structuredClone(fixture);p.dashboardLoaded=true;p.dashboardInitialized=true;p.hass={user:withMobile?{id:'responsive-fixture',is_admin:true}:{is_admin:true},states:{},services:{notify:{}},themes:{darkMode:dark},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);if(v.type.endsWith('/get'))return structuredClone(fixture);if(v.type.endsWith('/dashboard'))return p.dashboardDefault();if(v.type.endsWith('/recipe_read'))return {items:[],total:0,page:0};if(v.type.endsWith('/meal_read'))return {items:[]};if(v.type.endsWith('/change'))return structuredClone(fixture);throw Error('Unexpected mocked request '+v.type)}};document.getElementById('mount').append(p)}, {fixture,lang,dark,withMobile})}
 // Browser resize delivery and ResizeObserver callbacks may arrive after setViewportSize.
@@ -537,7 +579,7 @@ try{
    await page.locator('.bank-rules [data-action="private-rule-apply"]').click();
    await page.waitForFunction(()=>window.calls.some(v=>v.payload?.area==='rule'&&v.payload.action==='apply'));
    await noOverflow(page);
-   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.locator('.bank-import').scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-finance-rules.png',import.meta.url)),animations:'disabled'})}
+   if(process.env.ALLTAGSHUB_CAPTURE==='1'){await page.locator('.bank-import').scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('../assets/screenshots/'+lang+'-finance-rules.png',import.meta.url)),animations:'disabled',show:'.bank-rules form,.bank-rules [data-rule-field]'})}
   }finally{await page.close()}
  });
  for(const lang of ['de','en'])await test(lang+' household member without HA admin can add a task through the editor',async()=>{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{await open(page,lang,false);
@@ -2452,6 +2494,8 @@ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFac
   window.calls=[];const numbers=new Set(),twice=v=>{const id=v.payload.request_id;if(!/^[0-9a-f]{32}$/.test(id))throw {message:'number'};if(numbers.has(id))return true;numbers.add(id);return false};
   h.hass={user:{id:'setup-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{'person.alex':{entity_id:'person.alex',state:'home',attributes:{friendly_name:'Alex'}},'person.sam':{entity_id:'person.sam',state:'home',attributes:{friendly_name:'Sam'}},'calendar.familie':{entity_id:'calendar.familie',state:'off',attributes:{friendly_name:'Familie'}},'calendar.arbeit':{entity_id:'calendar.arbeit',state:'off',attributes:{friendly_name:'Arbeit'}}},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{window.calls.push(v);
    if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return v.payload?.action==='save'?v.payload.layout:{start:'dashboard',order:[],visible:[],person:''};
+   // The overview only asks how the week would look. Nothing is saved then.
+   if(v.type.endsWith('/change')&&v.payload.preview)return {rows:[]};
    if(v.type.endsWith('/change')&&v.payload.action==='configure'){Object.assign(data,{people:v.payload.people,tasks:v.payload.tasks,preferences:v.payload.preferences,revision:(data.revision||0)+1});return structuredClone(data)}
    if(v.type.endsWith('/change')&&v.payload.action==='vehicle_add'){if(window.failOnce){window.failOnce=false;throw {message:'Offline'}}if(twice(v))return structuredClone(data);(data.vehicles||=[]).push({id:'v'+data.vehicles.length,version:1,name:v.payload.name,fuel:v.payload.fuel,contract:v.payload.held==='owned'?{kind:'owned'}:{kind:v.payload.held,open:true}});return structuredClone(data)}
    if(v.type.endsWith('/change')&&v.payload.action==='pet_add'){(data.pets||=[]).push({id:'t'+data.pets.length,name:v.payload.name,species:v.payload.species,routines:[],log:[],today:[],plan:[],care:[],weights:[],foods:[],costs:[]});return structuredClone(data)}
@@ -2501,8 +2545,8 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
  assert.deepEqual(await page.evaluate(()=>window.host.innerPanel.data.vehicles.map(v=>[v.name,v.fuel,v.contract.kind,!!v.contract.open])),[['Kombi','petrol','owned',false],[lang==='de'?'Auto 2':'Car 2','electric','lease',true]]);
  assert.deepEqual(await page.evaluate(()=>window.host.innerPanel.data.pets.map(v=>[v.name,v.species])),[['Bello','dog']]);
  assert.deepEqual(await page.evaluate(()=>{const d=window.host.innerPanel.data,n=id=>d.people.find(x=>x.id===id).name;return {plans:d.timetables.map(x=>[n(x.person),x.type,x.grid.filter(y=>y.kind==='lesson').length]),office:d.people.map(x=>[x.name,x.homeoffice||[],x.homeoffice_mode||'']),care:d.maintenance.map(x=>[x.unit,x.interval,x.due])}}),{plans:[['Sam','study',6],['Mia','school',6]],office:[['Alex',[0,3],'fixed'],['Sam',[],'weekly'],['Mia',[],''],['Ben',[],'']],care:[['years',1,firstDay],['months',3,'2027-03-01']]});
- assert.deepEqual(await page.evaluate(()=>window.calls.find(c=>c.payload?.action==='configure').payload.people.map(x=>[x.name,x.days.length,x.budget])),[['Alex',7,0],['Sam',7,0],['Mia',7,60],['Ben',0,0]]);
- const cfg=await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='configure').map(c=>({people:c.payload.people.map(p=>p.name+'|'+p.entity),tasks:c.payload.tasks.map(t=>t.name+'|'+t.count+'/'+t.every),prefs:Object.fromEntries(Object.entries(c.payload.preferences).filter(([k])=>/enabled|holiday|guide/.test(k)))})));
+ assert.deepEqual(await page.evaluate(()=>window.calls.find(c=>c.payload?.action==='configure'&&!c.payload.preview).payload.people.map(x=>[x.name,x.days.length,x.budget])),[['Alex',7,0],['Sam',7,0],['Mia',7,60],['Ben',0,0]]);
+ const cfg=await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='configure'&&!c.payload.preview).map(c=>({people:c.payload.people.map(p=>p.name+'|'+p.entity),tasks:c.payload.tasks.map(t=>t.name+'|'+t.count+'/'+t.every),prefs:Object.fromEntries(Object.entries(c.payload.preferences).filter(([k])=>/enabled|holiday|guide/.test(k)))})));
  assert.equal(cfg.length,1);assert.deepEqual(cfg[0].people,['Alex|person.alex','Sam|person.sam','Mia|','Ben|']);assert.equal(cfg[0].tasks.length,6);assert.ok(cfg[0].tasks.includes((lang==='de'?'Küche aufräumen':'Tidy the kitchen')+'|7/1'));assert.equal(cfg[0].prefs.guide_done,true);assert.equal(cfg[0].prefs.holiday_region,'DE-NW');assert.equal(cfg[0].prefs.pantry_enabled,false);
  assert.deepEqual(await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='save').map(c=>c.payload.layout.calendars?.ids).pop()),['calendar.arbeit']);
  // The first steps follow the chosen modules: shopping and meals are on, pantry and finance are off.
@@ -2520,7 +2564,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
  await page.evaluate(()=>{const p=window.host.innerPanel;p.data.shopping=[{id:'milk',name:'Milch',quantity:1,unit:'pcs',category:'dairy',done:false}];p.tab='dashboard';p.render()});
  assert.equal(await page.locator('.first-steps-all [data-first-step="shop-item"]').getAttribute('data-ready'),'true','a real entry completes the step');
  await page.locator('[data-first-steps-hide]').click();assert.equal(await page.locator('.first-steps').count(),0);
- assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='configure').length),1,'first steps never write');
+ assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.payload?.action==='configure'&&!c.payload.preview).length),1,'first steps never write');
  assert.deepEqual(errors,[]);
   await page.close();
  });
@@ -3563,6 +3607,74 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
   await page.evaluate(()=>{window.panel=window.host.innerPanel});
  }
 
+ for(const lang of ['de','en'])for(const [device,width,height] of [['mobile',390,844],['desktop',1280,900]])await test(lang+' '+device+' 0.92 a household gives its supermarkets their own pictures',async()=>{
+  const page=await browser.newPage({viewport:{width,height}}),t=(de,en)=>lang==='de'?de:en;page.setDefaultTimeout(5000);
+  const capture=async(page,name,lang)=>{if(process.env.ALLTAGSHUB_CAPTURE==='1'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.screenshot({path:fileURLToPath(new URL(lang+'-'+name+'.png',folder)),animations:'disabled'})}};
+  try{
+   const own=t('Hofladen Lindenau','Willow Farm Shop'),bakery=t('Bäckerei Morgenrot','Morning Bakery'),order=['produce','dairy','bakery'];
+   const names=t(['Äpfel','Milch','Brot','Kartoffeln'],['Apples','Milk','Bread','Potatoes']);
+   await openHost077(page,lang,{data:{shopping:names.map((name,i)=>({id:'i'+i,name,quantity:'',category:['produce','dairy','bakery','produce'][i],custom_category:'',note:'',done:false,list_id:'',supermarket:['REWE','REWE',bakery,own][i]})),
+    shopping_stores:[{id:'s1',name:own,order,enabled:false,zone:'',person:'',list_id:''}],store_pictures:{}}});
+   // The test stands in for the server: it keeps the picture and hands it out again on its own.
+   await page.evaluate(()=>{const p=window.panel,ask=p.hass.callWS,kept={};window.pictureReads=[];
+    p.hass.callWS=async v=>{const x=v.payload||{};
+     if(v.type.endsWith('/home')&&x.action==='store_pictures'){window.pictureReads.push(x.names);return {items:Object.fromEntries(x.names.filter(n=>kept[n]).map(n=>[n,kept[n]]))}}
+     if(v.type.endsWith('/change')&&x.action==='store_picture'){window.calls.push(v);const key=x.name.toLowerCase(),tags={...p.data.store_pictures};
+      if(x.image){const img=new Image();img.src='data:image/jpeg;base64,'+x.image;await img.decode();const c=document.createElement('canvas');c.width=192;c.height=114;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,192,114);const k=Math.min(172/img.width,94/img.height);g.drawImage(img,(192-img.width*k)/2,(114-img.height*k)/2,img.width*k,img.height*k);
+       kept[key]={tag:'tag'+Math.random(),image:c.toDataURL('image/png').split(',')[1]};tags[key]=kept[key].tag}else{delete kept[key];delete tags[key]}
+      return {...structuredClone(p.data),store_pictures:tags,revision:p.data.revision+1}}
+     return ask(v)};
+    p.tab='shopping';p.render()});
+   const head=name=>page.locator('main .market-head').filter({has:page.getByRole('heading',{name,exact:true})});
+   assert.equal(await page.locator('main .store-badge-picture').count(),0,'without a picture there is only the name');
+   assert.equal(await page.evaluate(()=>window.pictureReads.length),0,'nothing is read while no store has a picture');
+   // Invented signs, drawn here. No real logo is used anywhere in Alltagshub.
+   const sign=(word,back,front)=>page.evaluate(([word,back,front])=>{const c=document.createElement('canvas');c.width=600;c.height=300;const g=c.getContext('2d');g.fillStyle=back;g.fillRect(0,0,600,300);g.fillStyle=front;g.beginPath();g.arc(130,150,70,0,7);g.fill();g.font='700 110px sans-serif';g.textBaseline='middle';g.fillText(word,230,156);return c.toDataURL('image/png').split(',')[1]},[word,back,front]);
+   const give=async(name,word,back,front)=>{
+    await head(name).locator('.row-more>summary').click();await head(name).getByRole('button',{name:t('Eigenes Bild','Add Your Own Picture')}).click();
+    const sheet=page.locator('dialog.store-picture-sheet');await sheet.waitFor();
+    assert.equal(await sheet.getByRole('button',{name:t('Bild entfernen','Remove Picture')}).count(),0);
+    await sheet.locator('input[type=file]').setInputFiles({name:'sign.png',mimeType:'image/png',buffer:Buffer.from(await sign(word,back,front),'base64')});
+    await sheet.getByText(t('Gespeichert.','Saved.')).waitFor();assert.equal(await sheet.locator('.store-badge-picture').count(),1);
+    return sheet;
+   };
+   let sheet=await give(own,t('Hof','Farm'),'#ffffff','#4c7a34');
+   const box=await sheet.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width+1);
+   if(device==='mobile')await capture(page,'store-picture-dialog-mobile',lang);
+   await sheet.getByRole('button',{name:t('Schließen','Close')}).click();await sheet.waitFor({state:'detached'});
+   sheet=await give(bakery,t('Brot','Loaf'),'#f6e2b8','#7a4a1c');await page.keyboard.press('Escape');await sheet.waitFor({state:'detached'});
+   assert.equal(await head(own).locator('.store-badge-picture img').count(),1);assert.equal(await head('REWE').locator('.store-badge-picture').count(),0);
+   assert.equal(await head(own).locator('.store-badge').getAttribute('aria-hidden'),'true','the name next to it stays the text');
+   const sent=await page.evaluate(()=>window.calls.filter(v=>v.payload?.action==='store_picture').map(v=>v.payload.image));assert.equal(sent.length,2);assert.ok(sent.every(x=>x.startsWith('/9j/')&&x.length<200000),'only a small copy leaves the device');
+   const reads=await page.evaluate(()=>{const n=window.pictureReads.length;window.panel.render();window.panel.render();return new Promise(r=>setTimeout(()=>r([n,window.pictureReads.length]),80))});assert.equal(reads[0],reads[1],'every picture is read only once');
+   await page.evaluate(()=>window.panel.shadowRoot.querySelector('main').scrollTo?.(0,0));if(device==='mobile')await capture(page,'store-pictures-mobile',lang);
+   assert.ok(await page.evaluate(()=>{const m=window.panel.shadowRoot.querySelector('main');return m.scrollWidth<=m.clientWidth+1}));
+   const dots=await page.evaluate(()=>['.market-more>summary','.shopping-row .focused-row-actions>summary'].map(x=>Math.round(window.panel.shadowRoot.querySelector('main '+x).getBoundingClientRect().right)));assert.ok(Math.abs(dots[0]-dots[1])<=1,'the dots of a store stand above those of its items: '+dots);
+   // A new start of the app fetches the pictures by itself and swaps them in without drawing the page again.
+   await page.evaluate(()=>{const p=window.panel,main=p.shadowRoot.querySelector('main');p.platformClient.requestScope=()=>'another start';p.render();window.kept=p.shadowRoot.querySelector('main .shopping-row')});
+   await page.waitForFunction(()=>window.panel.shadowRoot.querySelectorAll('main .market-head .store-badge-picture').length===2);assert.equal(await page.evaluate(()=>window.kept.isConnected),true);
+   // The dots lead to the order of the categories as well, with this store already chosen.
+   assert.equal(await head('REWE').locator('[data-action="shopping-store-order"]').count(),0);
+   await head(own).locator('.row-more>summary').click();await head(own).getByRole('button',{name:t('Kategorien ordnen','Arrange Categories')}).click();
+   const box2=page.locator('main .store-pictures');await box2.waitFor();assert.equal(await page.locator('[data-store-manage-select]').inputValue(),'s1');
+   assert.equal(await box2.locator('.store-choice').count(),3);assert.equal(await box2.locator('.store-badge-picture').count(),2);
+   await box2.scrollIntoViewIfNeeded();
+   await box2.getByRole('button',{name:t('Anderer Laden','Another Store')}).click();const choose=page.locator('dialog.store-sheet');await choose.waitFor();
+   assert.equal(await choose.locator('.store-choice',{hasText:'REWE'}).count(),0,'stores that are already listed do not come up twice');
+   await choose.locator('[data-market-choice="Penny"]').click();await page.locator('dialog.store-picture-sheet').getByRole('heading',{name:'Penny'}).waitFor();await page.keyboard.press('Escape');
+   // Something that is no picture is refused with a plain sentence, and the old one stays.
+   await box2.locator('.store-choice',{hasText:own}).click();sheet=page.locator('dialog.store-picture-sheet');
+   await sheet.locator('input[type=file]').setInputFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('not a picture')});
+   await sheet.getByText(t('Dieses Bild lässt sich nicht lesen.','This picture cannot be read.')).waitFor();assert.equal(await sheet.locator('.store-badge-picture').count(),1);
+   await sheet.getByRole('button',{name:t('Bild entfernen','Remove Picture')}).click();await sheet.getByText(t('Entfernt.','Removed.')).waitFor();assert.equal(await sheet.locator('.store-badge-picture').count(),0);
+   await sheet.getByRole('button',{name:t('Schließen','Close')}).click();await sheet.waitFor({state:'detached'});assert.equal(await box2.locator('.store-badge-picture').count(),1);
+   // Only who looks after Home Assistant sees the entry. Everybody else sees the pictures.
+   await page.evaluate(()=>{const p=window.panel;p.hass.user.is_admin=false;p.tab='shopping';p.render()});
+   assert.equal(await page.locator('main .market-more').count(),0);assert.equal(await page.locator('main .market-head .store-badge-picture').count(),1);
+   assert.deepEqual(page.pageErrors077,[]);
+  }finally{await page.close()}
+ });
+
  for(const lang of ['de','en'])for(const [device,width,height] of [['mobile',390,844],['desktop',1280,900]])await test(lang+' '+device+' tasks page 092: checklist belongs to its task, tomorrow today, latest done',async()=>{
   const page=await browser.newPage({viewport:{width,height}}),t=(de,en)=>lang==='de'?de:en,errors=[];page.setDefaultTimeout(4500);page.on('pageerror',e=>errors.push(e.message));
   const shot=async(key,part)=>{if(process.env.ALLTAGSHUB_CAPTURE!=='1'||device!=='mobile')return;await page.setViewportSize({width:430,height:1000});await page.evaluate(()=>scrollTo(0,0));
@@ -4165,7 +4277,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
     assert.equal(await page.locator('.scene-spark').first().evaluate(e=>e.getAnimations().length),0);assert.equal(await page.locator('.scene-burst').count(),2);
     await page.setViewportSize({width:360,height:760});await settledNavigation(page);await noOverflow(page);
     for(const decor of ['subtle','playful']){await route(page,'edit-general');await page.locator('[data-header-garland]').setChecked(decor==='playful');await route(page,'dashboard');assert.equal(await page.locator('header .season-strip').count(),decor==='subtle'?0:1);await noOverflow(page)}
-    if(process.env.ALLTAGSHUB_CAPTURE==='1'&&motion==='reduce'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await page.setViewportSize({width:1280,height:800});await settledNavigation(page);for(const key of ['christmas','newyear','winter','easter','summer','autumn','halloween']){await route(page,'edit-general');await page.locator('[data-color-choice="'+key+'"]').click();await route(page,'dashboard');await page.screenshot({path:new URL(lang+'-season-'+key+'-playful.png',folder).pathname,clip:{x:0,y:0,width:1280,height:380},animations:'disabled'})}
+    if(process.env.ALLTAGSHUB_CAPTURE==='1'&&motion==='reduce'){const folder=new URL('../assets/screenshots/',import.meta.url);await mkdir(folder,{recursive:true});await switchLook(page,'new');await page.setViewportSize({width:1280,height:800});await settledNavigation(page);for(const key of ['christmas','newyear','winter','easter','summer','autumn','halloween']){await route(page,'edit-general');await page.locator('[data-color-choice="'+key+'"]').click();await route(page,'dashboard');await page.screenshot({path:new URL(lang+'-season-'+key+'-playful.png',folder).pathname,clip:{x:0,y:0,width:1280,height:380},animations:'disabled'})}
      // Marketing source images for tools/readme-showcase.mjs: one desktop and one phone per theme, dark for the night themes.
      for(const key of ['christmas','newyear','winter','easter','summer','autumn','halloween']){const mode=['newyear','winter','halloween'].includes(key)?'dark':'light';await page.setViewportSize({width:1280,height:800});await settledNavigation(page);await route(page,'edit-general');await page.locator('[data-theme-choice="'+mode+'"]').click();await page.locator('[data-color-choice="'+key+'"]').click();if(key==='christmas'){await route(page,'dashboard');await page.screenshot({path:new URL(lang+'-season-christmas-desktop.png',folder).pathname,animations:'disabled'})}await page.setViewportSize({width:390,height:844});await settledNavigation(page);await route(page,'dashboard');await page.screenshot({path:new URL(lang+'-season-'+key+'-phone.png',folder).pathname,animations:'disabled'})}
      await route(page,'edit-general');await page.locator('[data-theme-choice="system"]').click()}
@@ -7569,6 +7681,24 @@ const lifeHousehold=async(page,lang,{role='admin',data={},prefs={},vitals='alex'
  // The driving times are worked out by the real rules too (drive.py), the road is made up.
  await page.evaluate(({ways})=>{const p=window.panel,was=p.request.bind(p);window.rides=[];window.ways=ways.ahead;window.dayWays=ways.day;window.tourWays=ways.tour;p.hass={...p.hass,services:{...p.hass.services,...(window.wazeless?{}:{waze_travel_time:{get_travel_times:{}}})}};p.request=async(t,v)=>{if(t!=='home'||v.action!=='trip_drive')return was(t,v);window.rides.push(v);if(window.rideFail)throw {message:window.rideFail};return {drive:structuredClone((window.tourWays[v.way]&&!['main','back'].includes(v.way)||v.id!==p.data.trips.rows[0].id?window.tourWays:window.ways)[v.way])}};p.render()},{ways:x.drive});
 };
+for(const lang of ['de','en'])await test(lang+' 0.92.0 demo pages follow the same rules as the app',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:900}});
+ try{
+  await lifeHousehold(page,lang,{prefs:{gamification_enabled:true}});await page.evaluate(()=>window.panel.startDemo());
+  const show=key=>page.evaluate(k=>window.panel.demoClick('demo-page',k),key);
+  for(const width of [390,1280]){
+   await page.setViewportSize({width,height:900});await show('challenges');
+   const badges=page.locator('.badge-shelf .hub-badge');await badges.first().waitFor();
+   for(const w of await badges.evaluateAll(all=>all.map(n=>n.getBoundingClientRect().width)))assert.ok(w>0&&w<=72,'badge '+w);
+   await noOverflow(page);
+   // The three dots stand next to the title, the small button next to its row.
+   await show('projects');const [title,dots]=await Promise.all([page.locator('.pageintro h2').boundingBox(),page.locator('.pageintro .page-more>summary').boundingBox()]);
+   assert.ok(Math.abs(title.y+title.height/2-dots.y-dots.height/2)<14&&dots.width>=36,JSON.stringify([title,dots]));
+   await show('meals');const row=page.locator('.demo-row:has(.demo-actions>button:only-child)').first(),[name,button]=await Promise.all([row.locator('strong').boundingBox(),row.locator('button').boundingBox()]);
+   assert.ok(button.x>name.x+name.width&&button.y<name.y+name.height,JSON.stringify([name,button]));await noOverflow(page);
+  }
+ }finally{await page.close()}
+});
 
 for(const lang of ['de','en'])await test(lang+' 0.92 trips: a packing list in a minute, everything to do before leaving, copy it for the next time',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,sent,button}=flatTools(page);page.on('pageerror',e=>errors.push(e.message));const view=page.locator('.trips-view');

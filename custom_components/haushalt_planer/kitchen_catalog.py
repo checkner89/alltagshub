@@ -2,8 +2,9 @@
 import re
 from uuid import uuid4
 from datetime import date, timedelta
+from . import store_pictures
 from .household_sources import FACTS
-from .shopping import CATEGORIES, clean_text, clean_item, change_shopping
+from .shopping import CATEGORIES, SUPERMARKETS, clean_text, clean_item, change_shopping
 from .meals import change_meals, week_start, meal_week
 
 def lookup(rows,rid):
@@ -103,11 +104,15 @@ def change_catalog(data,p,today):
     lists=data.setdefault("shopping_lists",[])
     products=data.setdefault("shopping_products",[])
     templates=data.setdefault("meal_templates",[])
+    if action=='store_picture':
+        store_pictures.set_picture(data,p); return
     if action in ('store_add','store_edit','store_delete'):
         stores=data.setdefault('shopping_stores',[])
         if action=='store_delete':
             if p.get('confirmation')!='DELETE': raise ValueError('Confirmation required')
-            stores.remove(lookup(stores,p.get('id'))); return
+            row=lookup(stores,p.get('id')); stores.remove(row)
+            if row['name'].casefold() not in {x.casefold() for x in SUPERMARKETS}: store_pictures.set_picture(data,{'name':row['name'],'image':''})
+            return
         row=clean_store(p)
         validate_list(data,row['list_id'])
         if row['enabled'] and not any(x['id']==row['person'] and x.get('entity','').startswith('person.') and x.get('reminder',{}).get('enabled') for x in data.get('people',[])): raise ValueError('Person requires HA entity and enabled notifications')
@@ -118,6 +123,7 @@ def change_catalog(data,p,today):
         else:
             store=lookup(stores,p.get('id'))
             if store['name']!=row['name']:
+                store_pictures.renamed(data,store['name'],row['name'])
                 for item in data.get('shopping',[]):
                     if item.get('supermarket','').casefold()==store['name'].casefold():
                         item['supermarket']=row['name']
