@@ -1,10 +1,10 @@
-import {householdType} from './household-words.js?v=0.92.1-beta.2';
-import {basketPlan} from './basket.js?v=0.92.1-beta.2';
-import {monthFirst} from './units.js?v=0.92.1-beta.2';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.1-beta.2';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.1-beta.2';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.1-beta.2';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.1-beta.2';
+import {householdType} from './household-words.js?v=0.92.1-beta.3';
+import {basketPlan} from './basket.js?v=0.92.1-beta.3';
+import {monthFirst} from './units.js?v=0.92.1-beta.3';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.1-beta.3';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.1-beta.3';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.1-beta.3';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.1-beta.3';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -229,7 +229,7 @@ export function eanImage(image,doc){
 }
 
 // The scanner is only fetched when somebody wants to scan.
-const openScan=(p,t,goal)=>import('./product-scan.js?v=0.92.1-beta.2').then(m=>p.isConnected&&m.scanWindow(p,t,goal)).catch(()=>{p.error=t('Der Scanner konnte nicht geladen werden. Bitte versuche es noch einmal.','The scanner could not be loaded. Please try again.');p.render()});
+const openScan=(p,t,goal)=>import('./product-scan.js?v=0.92.1-beta.3').then(m=>p.isConnected&&m.scanWindow(p,t,goal)).catch(()=>{p.error=t('Der Scanner konnte nicht geladen werden. Bitte versuche es noch einmal.','The scanner could not be loaded. Please try again.');p.render()});
 const CODE_ICON='<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M16.500 8v8"/>';
 /** Next to the search, in the form for something new, and on an empty page. */
 function scanButtons(p,t,main){

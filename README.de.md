@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.1--beta.2-115e55" alt="Version 0.92.1-beta.2">
+<img src="https://img.shields.io/badge/Version-0.92.1--beta.3-115e55" alt="Version 0.92.1-beta.3">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -56,9 +56,9 @@ Du wählst aus Widgets für Aufgaben, Kalender, Wetter, Abfuhr, Einkaufsbudget, 
 
 ### Familien-Wanddisplay auf dem eigenen Tablet
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Zwei Wanddisplays: Aufgaben pro Person und ein Kalender mit eigenem Hintergrundbild"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-de.jpg" width="100%" alt="Zwei Wanddisplays: der ganze Haushalt auf einer Seite mit Winterhaus und der Familienkalender"></p>
 
-Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. Du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Für jedes Tablet wählst du eine Vorlage, etwa für die Küche oder das Kinderzimmer, und öffnest sie dort per QR-Code. Morgens zeigt es auf Wunsch andere Karten als abends. Schaut niemand hin, wird es zum Fotorahmen, und mit einem Bewegungsmelder geht es an, sobald jemand davor steht. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
+Aus einem alten Tablet wird das Familien-Display im Flur oder in der Küche. **Eine Seite** zeigt Uhr, Wetter und den Tag von allen, mit einem Bild, das den Jahreszeiten folgt. Oder du ziehst die Karten direkt auf dem echten Display an ihren Platz, nimmst eine von sechs Landschaften oder ein eigenes Bild als Hintergrund oder zeigst nur den Familienkalender, nach Personen oder gemeinsam. Für jedes Tablet wählst du eine Vorlage, etwa für die Küche oder das Kinderzimmer, und öffnest sie dort per QR-Code. Morgens zeigt es auf Wunsch andere Karten als abends. Schaut niemand hin, wird es zum Fotorahmen, und mit einem Bewegungsmelder geht es an, sobald jemand davor steht. Eine Kindersperre mit PIN hält die Kinder in der Wandansicht, geprüft von Home Assistant. E-Ink-Displays bekommen ein eigenes Bild in Schwarz und Weiß.
 
 ### Eine Anzeige am Bett für Kinder und Großeltern
 
@@ -288,7 +288,7 @@ Unter **Verwaltung → Einstellungen** richtet ihr euren Haushalt ein. Das Suchf
 
 <details><summary>Weitere Screenshots</summary>
 
-<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall.png" width="900" alt="Wandmodus mit Beispieldaten">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-household-day.png" width="900" alt="Wanddisplay mit dem ganzen Haushalt auf einer Seite, Beispieldaten">
 <img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-today-overview-desktop.png" width="900" alt="Tagesübersicht mit Beispieldaten">
 <p align="center">
 <img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipe-mobile.png" width="250" alt="Portionen anpassen">

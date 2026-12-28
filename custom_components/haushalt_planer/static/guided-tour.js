@@ -1,10 +1,10 @@
-import {formatMoney} from './money.js?v=0.92.1-beta.2';
-import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.92.1-beta.2';
-import {firstStepsActive,helloKnown,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.92.1-beta.2';
-import {tourText} from './guided-tour-copy.js?v=0.92.1-beta.2';
+import {formatMoney} from './money.js?v=0.92.1-beta.3';
+import {FAQ_GROUPS,findFaq} from './faq-center.js?v=0.92.1-beta.3';
+import {firstStepsActive,helloKnown,openPageHelp,pageHelpFor,startFirstSteps} from './first-steps.js?v=0.92.1-beta.3';
+import {tourText} from './guided-tour-copy.js?v=0.92.1-beta.3';
 // Guided learning is local to the authenticated browser. No HA write or service call is made.
 const records=new WeakMap();
-const TOUR_RELEASE='0.92.1-beta.2';
+const TOUR_RELEASE='0.92.1-beta.3';
 const steps={
  dashboardDay:['dashboard','.workspace-greeting,.dashboard-hero,.experience-today-tasks,.pageintro','Dein Tag','Your Day','Hier siehst du, was heute fällig ist. Spätere Aufgaben findest du unter Aufgaben.','See what is due today. Find later tasks in Tasks.',''],
  dashboardOpen:['dashboard','.experience-today-tasks,.studio-card,.dashboard-card','Direkt öffnen','Open Directly','Über die Karte öffnest du die passende Liste.','Open the relevant list from its card.',''],

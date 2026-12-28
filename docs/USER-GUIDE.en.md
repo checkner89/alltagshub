@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.1-beta.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.1-beta.3 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -330,7 +330,7 @@ Screenshots: [Start page (desktop)](https://raw.githubusercontent.com/checkner89
 
 Areas that are switched off are not in the menu. On a computer, **Collapse Sidebar** at the very bottom leaves only the symbols. The name appears next to a symbol as soon as you point at it. Settings and your name always stay visible at the bottom, the areas above them scroll. In narrower windows the groups sit above the page, and **More** gathers work, living together and health.
 
-The page **Tasks** has a switch at the top: **My Tasks** shows the tasks of the person linked to your HA account, **All Tasks** the full task library with filters.
+The page **Tasks** has a switch at the top: **My Tasks** shows the tasks of the person linked to your HA account, **All Tasks** the full task library with filters. If no person belongs to your HA account yet, **Assign Profile** takes you there. Without admin rights the page tells you whom to ask.
 
 **Page order:** Every page shows content first, then tools and setup. On phones, **Today** runs Appointments, Tasks, Menu, Shopping list, Family. Create new entries with the **+** in the header (task, shopping item, recipe, meal, maintenance) or directly inside each card; there is no separate Quick add card. The former "Weekly progress & household status" cards no longer appear on Today; family progress with stars and goals shows as its own card, and the week summary and insights live in **Calendar** and **Statistics**. In **Calendar**, the views and filters sit above the date controls. On phones, empty dates other than today have a compact, transparent row so days with entries stand out. Find calendar settings and refresh in the page heading; holiday notices and optional task distribution remain with the week plan. In **Meal Plan**, the week comes before the collapsed **Suggest the week automatically** section. In **Pantry**, the stock list comes before **Add Stock**; while editing an item the form is on top.
 
@@ -613,7 +613,7 @@ Item details including notes are stored locally without passwords or session cre
 
 **Offline conflicts:** Pending changes retain the selected list. If an item was removed or its name or quantity changed on another device, a queued check-off is rejected rather than overwriting it. Rejected items remain available for review. Please review the refreshed list and reapply if appropriate. Other queued changes can continue.
 
-**Shopping Budget:** At the bottom of the shopping page, enter the amount after shopping, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. Change the monthly budget in the same block under **Change Monthly Budget**. The price estimate is shown separately from confirmed expenses. Children, guests and displays do not see the budget.
+**Shopping Budget:** As soon as something is in the cart, **After Shopping** stands at the bottom of the shopping page. Before that you find all of it in the menu **⋯** of the page. Enter the amount there, including refunds if needed. Alltagshub shows the month's total and, if you set a monthly budget, what is left. Change the monthly budget in the same block under **Change Monthly Budget**. The price estimate is shown separately from confirmed expenses. Children, guests and displays do not see the budget.
 
 **Shopping Statistics:** Right below the shopping budget you see where you bought what and how much a purchase cost on average. Choose **This month**, **3 months** or **12 months**. Alltagshub shows spending, number of purchases, the average per purchase, spending per month, stores and items with their average price per piece, pack, kilo or litre. Sort items by spending or frequency. Under **Purchases** you unfold every receipt with its items. It uses all confirmed receipts and logged amounts, older ones included. Items exist only for purchases with a receipt. The evaluation runs in your Home Assistant. Children, guests and displays do not see it.
 
@@ -697,11 +697,15 @@ Recipe details make better use of existing recipe images and emphasize cooking m
 
 ### Recipe Library
 
+**No recipe yet?** Then the page only shows how to begin: write down a recipe of your own, import a collection or start with a template. Search, filters and cooking statistics come with the first recipe.
+
+![Recipes at the beginning](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipes-start.png)
+
 **Structured Ingredients:** In the recipe editor choose Structure ingredients to split text into food, quantity and unit fields. Ambiguous lines stay as text in the food field for review. Expand options to assign groups, alternatives, notes, step numbers and staples. Optional ingredients and staples are excluded from automatic shopping requirements. Text mode retains a human-readable projection but discards structured links. Cookbooks, tags and rating allow manual collections, tags, tools, household rating, cooking dates and nutrition per original serving. Additional filters combine cookbook, tag, duration and rating. Cooking mode shows linked ingredients at each step; up to four timers run while cooking mode stays open. Record as cooked adds today's date to cooking history.
 
 **Units:** Structured ingredients can use g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp and US tsp. Amounts also display an approximate alternative unit, without modifying the original. Pantry matching uses explicit conversions, never inferred density or ambiguous cups/fl oz.
 
-**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or **List by Category** on a local list. Cooking days come only from recorded history of existing recipes across the whole library. List by category counts open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
+**Cooking and shopping statistics:** Open Cooking statistics in the recipe library or **Numbers for This List** on a local list. Cooking days come only from recorded history of existing recipes across the whole library. The numbers count open and checked items, categories and recipe provenance for the selected list. Removed items and actual spending are not tracked.
 
 **Month View:** Choose Month view in the meal plan. Browse months or jump to Today. Saved meals and linked external meal-calendar entries appear in a calendar grid or day list on small screens. Select a day to edit its week. Partial loading errors are shown; the monthly overview makes no changes.
 
@@ -964,7 +968,7 @@ All household members are at the top of the page. Tap a person to see their day:
 
 The private profiles follow after the members, for example for a pet or a baby. A profile with the same name as a household member belongs to that person: it gets no circle of its own, and its appointments and notes are below the day. It stays private and is visible only to you and the people you share it with. If there is none yet, choose **Create Private Profile**, the name is already filled in.
 
-For a profile without a matching member, open Home → Family & organization and choose **Another Profile**. Set a name and a suitable profile type. Birth date is optional. Use the circles to choose a space; **Private Appointments** shows loaded appointments over the next seven days. Note, packing list and handover open drafts. On a standard device, **Show Authorized Profiles** loads a bounded preview from up to eight accessible non-personal profiles (40 appointments maximum). Personal spaces, notes and health logs are not aggregated; only appointment title, profile and time are displayed, with no AI transfer. The preview is discarded when leaving or hiding the app. Existing baby profiles remain available and can later change to another non-personal profile type.
+For a profile without a matching member, open Home → Family & organization and choose **Private Profile** or **Another Private Profile**. Set a name and a suitable profile type. Birth date is optional. Use the circles to choose a space; **Private Appointments** shows loaded appointments over the next seven days. Note, packing list and handover open drafts. On a standard device, **Show Authorized Profiles** loads a bounded preview from up to eight accessible non-personal profiles (40 appointments maximum). Personal spaces, notes and health logs are not aggregated; only appointment title, profile and time are displayed, with no AI transfer. The preview is discarded when leaving or hiding the app. Existing baby profiles remain available and can later change to another non-personal profile type.
 
 | Profile type | Purpose |
 | --- | --- |
@@ -1365,6 +1369,8 @@ The setup assistant first asks **How do you live?**. The areas that fit are then
 - **Family:** plus family, school and, as soon as there is a child, challenges & rewards.
 - **Shared Flat:** kitty, booking, polls, board and moving in & out. The areas for children stay off.
 
+Alltagshub needs at least one name for the next step. If it is missing, the field says so, and **Continue** takes you there.
+
 ![Setup: how do you live?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-household.png)
 
 **Already using Alltagshub?** **Settings → Modules** starts with **How You Live**. Your choice switches the matching areas on and nothing off. It also changes the words: in a shared flat the menu group is called "Our Flat", for a couple "The Two of Us".
@@ -1535,13 +1541,24 @@ The wall display turns any tablet into a family display. It shows a large clock,
 
 **Start:** On a tablet, tap **Wall Display** on the Today page, or tap **Start Here** at the display in the settings. The browser switches to fullscreen and keeps the screen on where it supports that. For a fixed wall tablet, **Open on the Tablet** shows a QR code. With that address the display starts by itself after every reload.
 
-**The whole household on one page:** An unchanged display puts everything on one calm page. Time, date and weather stand at the top, below them a strip with what matters today, such as an all-day event or a dog that has to stay on the leash. Then come the people with their open tasks and minutes, and next to them the week. What is empty today, for example the shopping list, takes just a few words at the bottom. As soon as there is something in it, its card comes back. The minutes of a person only show when every open task has a duration. The page adapts to its size, from a phone to a very wide screen, and turns dark when the display is dimmed at night.
+**The whole household on one page:** This is how you get the view:
+
+1. Open **Settings → General → Access & Wall Display → Wall Display** and tap your display.
+2. Under **What the screen shows**, choose **One Page**.
+3. If something is missing, it is listed under **Would fit as well**. **Switch All On** adds the weather, the seasons, the shopping list and the rest.
+4. Tap **Save Changes**. The picture above shows the page with your own data before you save.
+
+![Choosing one page, with the preview](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-setup-page.png)
+
+A new display with the template **Family** has all of this from the start. With **Cards** you arrange everything yourself and choose a background, with **Calendar Only** the calendar fills the whole screen.
+
+Time, date and weather stand at the top, below them a strip with what matters today, such as an all-day event or a dog that has to stay on the leash. Then come the people with their open tasks and minutes, and next to them the week. What is empty today, for example the shopping list, takes just a few words at the bottom. As soon as there is something in it, its card comes back. The minutes of a person only show when every open task has a duration. The page adapts to its size, from a phone to a very wide screen, and turns dark when the display is dimmed at night. The weather comes from a weather entity in Home Assistant. The bar of the week needs the module **Missions & Rewards**, the line for the dog an entry under **Pets**.
 
 ![The household on one page, with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-household.png)
 
-If you moved cards, changed their size or the split of the areas, set cards for certain times of day or chose a background picture, your display keeps its own arrangement. **Reset Layout** under **Arrange** brings the single page back, as long as no background picture is set.
+If you moved cards, changed their size or the split of the areas, set cards for certain times of day or chose a background picture, your display keeps its own arrangement. **One Page** brings the fixed view back at any time and removes the arrangement and the background for it. Nothing is saved until you confirm it.
 
-**A picture for every season:** Switch on **Seasonal Effects** under **Content → At the Top**. A home then stands at the top, and the date chooses one of nine pictures: winter, spring, Easter, summer, autumn, Halloween, Advent, Christmas and New Year’s Eve. With the dark theme and at night each of them has a night version. The switch is off by default.
+**A picture for every season:** Switch on **Seasonal Effects** under **Content → At the Top**. A home then stands at the top, and the date chooses one of nine pictures: winter, spring, Easter, summer, autumn, Halloween, Advent, Christmas and New Year’s Eve. With the dark theme, at night and after sunset each of them has a night version. The switch is off by default.
 
 **Done makes room:** Ticked off tasks move into one line per person, for example **3 done**. A tap brings them back. If a card does not fit on the screen, its end says how much is left, and a tap opens the rest.
 

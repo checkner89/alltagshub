@@ -2,13 +2,13 @@
 // and with every chapter one more window lights up. The start page offers it from New Year's Eve to
 // 6 January, the statistics page for as long as something is known about a year. The server counts and
 // decides what this person may see. Guesses are only for fun, nothing is scored or stored.
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.2';
-import {rowMenu} from './menu-ui.js?v=0.92.1-beta.2';
-import {formatMoney} from './money.js?v=0.92.1-beta.2';
-import {distance,distanceUnit} from './units.js?v=0.92.1-beta.2';
-import {speech} from './flat-parts.js?v=0.92.1-beta.2';
-import {homeType} from './household-words.js?v=0.92.1-beta.2';
-import {at,building,dot,fir,line,oval,rect,shape,star} from './house-scene.js?v=0.92.1-beta.2';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.3';
+import {rowMenu} from './menu-ui.js?v=0.92.1-beta.3';
+import {formatMoney} from './money.js?v=0.92.1-beta.3';
+import {distance,distanceUnit} from './units.js?v=0.92.1-beta.3';
+import {speech} from './flat-parts.js?v=0.92.1-beta.3';
+import {homeType} from './household-words.js?v=0.92.1-beta.3';
+import {at,building,dot,fir,line,oval,rect,shape,star} from './house-scene.js?v=0.92.1-beta.3';
 
 const states=new WeakMap(),installed=new WeakSet();
 /** Which year is on, and where: `home` for the start page, `stats` for the statistics page. */
@@ -186,7 +186,10 @@ async function openReview(p,t,data){
 function card(p,t,data,home){
  const box=el(p,'aside',null,'year-card'),copy=el(p,'div',null,'year-card-copy'),us=!!data.household&&(p.data.people||[]).length>1,open=button(p,t('Ansehen','Take a Look'),()=>openReview(p,t,data),'year-open');box.dataset.yearCard='';open.dataset.yearOpen='';
  const title=el(p,'strong',us?t('Euer Jahr','Your Year Together'):t('Dein Jahr','Your Year')),year=el(p,'span',String(data.year));title.append(' ',year);
- copy.append(title,el(p,'small',data.preview?t('Ein erster Blick. Mit der Zeit wird mehr daraus.','A first look. More will come with time.'):data.final?t('Der Jahresrückblick ist da.','Your year in review is here.'):t('So sieht das Jahr bis jetzt aus.','This is the year so far.')));
+ copy.append(title,el(p,'small',data.preview?t('Bisherige Einträge ansehen','See What You Have So Far'):data.final?t('Der Jahresrückblick ist da.','Your year in review is here.'):t('So sieht das Jahr bis jetzt aus.','This is the year so far.')));
+ // Early in the year one real number says more than a promise.
+ const main=us?data.household:data.personal||data.household;
+ if(data.preview&&main?.total>1&&/^\d{4}-\d{2}-\d{2}$/.test(main.first||''))speech(p,t).then(say=>{const line=copy.querySelector('small'),whole=main.first.slice(5,7)==='01';if(!line)return;line.dataset.noI18n='';line.textContent=fill(whole?us?say('Dieses Jahr habt ihr {n} Aufgaben erledigt.','You have finished {n} tasks together this year.'):say('Dieses Jahr hast du {n} Aufgaben erledigt.','You have finished {n} tasks this year.'):us?say('Seit {month} habt ihr {n} Aufgaben erledigt.','You have finished {n} tasks together since {month}.'):say('Seit {month} hast du {n} Aufgaben erledigt.','You have finished {n} tasks since {month}.'),{n:number(p,main.total),month:dateText(p,main.first,{month:'long'})})});
  box.setAttribute('aria-label',t('Jahresrückblick','Year in Review')+' '+data.year);const art=el(p,'span',null,'hs year-card-art');art.setAttribute('aria-hidden','true');Object.assign(art.dataset,{base:'winter',light:'night',mode:'garden'});art.innerHTML=yearScene('start',homeType(p),3);box.append(art,copy);
  // Later in the year the statistics page still tells about the years that are known.
  if(!home&&data.years?.length>1){const pick=el(p,'select');pick.dataset.yearPick='';pick.setAttribute('aria-label',t('Jahr wählen','Choose a Year'));for(const y of [...new Set([data.year,...data.years])].sort((a,b)=>b-a)){const o=el(p,'option',String(y));o.value=String(y);pick.append(o)}pick.value=String(data.year);pick.addEventListener('change',e=>{e.stopPropagation();const s=states.get(p);if(s)s.asked=true;load(p,t,Number(pick.value))});year.remove();box.append(pick)}

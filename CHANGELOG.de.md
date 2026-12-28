@@ -2,6 +2,37 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.1-beta.3
+
+Die neue Wandansicht stellst du jetzt mit einem Tipp ein, und Seiten mit wenig Inhalt zeigen sofort, was als Nächstes kommt.
+
+### Neu
+
+- **Wanddisplay:** Jedes Display hat oben die Wahl zwischen Eine Seite, Karten und Nur Kalender, mit Vorschau. Fehlt auf der Seite noch etwas, holt Alles einschalten es dazu. Die Vorlage Familie zeigt die ganze Seite von Anfang an.
+- **Rezepte:** Ohne Rezepte zeigt die Seite nur noch drei Wege zum Anfangen: anlegen, importieren oder mit einer Vorlage starten.
+
+### Verbessert
+
+- **Wanddisplay:** Der Mond kommt auch nach Sonnenuntergang, nicht nur mit dunklem Design oder Nachtdimmung.
+- **Startseite:** Das Bild ist auf dem Handy niedriger. Steht nichts an, rückt eine offene Einkaufsliste nach oben. Wer allein wohnt, sieht die Karte Familie nicht mehr. Hast du die Startseite selbst angeordnet, bleibt sie so.
+- **Essensplan:** Leere Tage brauchen nur noch eine Zeile.
+- **Einkaufsliste:** Nach dem Einkauf erscheint erst, wenn etwas im Wagen liegt. Vorher steht alles davon im Menü mit den drei Punkten. Liste nach Kategorie heißt jetzt Zahlen zu dieser Liste.
+- **Vorräte:** Ist nur ein Artikel knapp, steht der Hinweis direkt bei ihm.
+- **Meine Aufgaben:** Gehört zu deinem Konto noch keine Person, fragt die Seite nach dem Profil und zeigt den Weg dorthin.
+- **Familie, Finanzen und Hauswartung:** Die Texte auf leeren Seiten sind kürzer und sagen, was du tun kannst.
+- **Jahresrückblick:** Schon vor dem Jahresende steht auf der Karte, wie viele Aufgaben ihr bisher geschafft habt.
+
+### Behoben
+
+- **Einrichtung:** Ohne einen Namen passierte beim Tippen auf „Zur Zusammenfassung“ nichts. Jetzt sagt das Feld, was fehlt, und Weiter führt dich hin.
+- **Wanddisplay:** Eine Karte im Editor an- oder auszuschalten beendet die Ansicht Eine Seite nicht mehr.
+- **Wanddisplay:** Temperatur und Einheit stehen wieder in einer Größe zusammen, und auch bei strengem Frost bleiben die drei Tage der Vorschau nebeneinander.
+
+### Technisches
+
+- **README:** Das Bild zum Wanddisplay zeigt die neue Ansicht.
+- **Tests:** Neue Prüfungen für die Einrichtung ohne Namen, die Wahl der Wandansicht und Seiten mit wenig Inhalt.
+
 ## 0.92.1-beta.2
 
 Das Wanddisplay zeigt euren ganzen Haushalt auf einer ruhigen Seite, mit einem eigenen Bild zu jeder Jahreszeit.

@@ -17,8 +17,8 @@ const COPY={
         en:['A Few Questions, and It Fits','Alone, as a couple, with family or in a shared flat: Alltagshub switches on what fits and leaves the rest off.',['Short Questions','First Steps','Your Own Pace']]},
  kids:{de:['Kinder suchen sich ihr Design aus','Sieben Welten für Jüngere, vier ruhigere für Teens. Ein Bild wächst mit jeder erledigten Aufgabe.',['11 Designs','Wächst mit','Ohne Druck']],
        en:['Kids Pick Their Own Design','Seven worlds for younger children, four calmer ones for teens. A picture grows with every finished task.',['11 Designs','Grows Along','No Pressure']]},
- wall:{de:['Das Familien-Display, das du schon hast','Ein altes Tablet an der Wand: Aufgaben pro Person oder nur der Kalender, auch mit eigenem Hintergrundbild. Ohne Abo.',['Live gestalten','Nur Kalender','Kindersperre']],
-       en:['The Family Display You Already Own','An old tablet on the wall: chores per person or just the calendar, with your own background picture. No subscription.',['Arrange Live','Calendar Only','Child Lock']]},
+ wall:{de:['Das Familien-Display, das du schon hast','Ein altes Tablet an der Wand: Uhr, Wetter und der Tag von allen auf einer Seite, dazu ein Bild zur Jahreszeit. Ohne Abo.',['Alles auf einer Seite','Nur Kalender','Kindersperre']],
+       en:['The Family Display You Already Own','An old tablet on the wall: clock, weather and everybody’s day on one page, with a picture for the season. No subscription.',['Everything on One Page','Calendar Only','Child Lock']]},
  kitchen:{de:['Vom Rezept auf die Einkaufsliste','Woche planen, Portionen umrechnen und fehlende Zutaten mit einem Tipp auf die gemeinsame Liste.',['Essensplan','Rezepte','Einkauf']],
           en:['From Recipe to Shopping List','Plan the week, scale servings and send missing ingredients to the shared list with one tap.',['Meal Plan','Recipes','Shopping']]},
  calendar:{de:['Ein Kalender für die ganze Familie','Eure HA-Kalender, Essensplan und Aufgaben, dazu Schulferien und Feiertage für alle 16 Bundesländer.',['Termine','Ferien','Feiertage']],
@@ -115,7 +115,7 @@ const tablet=(src,x,y,w,r=0)=>`<div class="tablet" style="left:${x}px;top:${y}px
 async function stage(key,lang){
  const L=lang;
  if(key==='today')return laptop(await img(L+'-tour-dashboard-desktop.png'),0,130,600,440)+phone(await img(L+'-tour-dashboard-mobile.png'),450,110,0,0,0.96);
- if(key==='wall')return tablet(await img(L+'-wall-calendar.png'),150,50,540,2)+tablet(await img(L+'-wall-background.png'),30,330,540,-2);
+ if(key==='wall')return tablet(await img(L+'-wall-calendar.png'),250,36,470,2)+tablet(await img(L+'-wall-household-day.png'),8,250,660,-2);
  if(key==='kitchen')return phone(await img(L+'-meal-plan-mobile.png'),10,120,-5)+phone(await img(L+'-shopping-mobile.png'),450,120,5)+phone(await img(L+'-tour-recipe-mobile.png'),230,90,0);
  if(key==='calendar')return laptop(await img(L+'-tour-week-desktop.png'),0,130,600,440)+phone(await img(L+'-tour-week-mobile.png'),450,110,0,0,0.96);
  if(key==='family')return phone(await img(L+'-child-teen-mobile.png'),10,120,-5)+phone(await img(L+'-child-picture-mode.png'),450,120,5,170)+phone(await img(L+'-child-routine-step.png'),230,90,0);

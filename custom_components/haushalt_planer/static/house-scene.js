@@ -1,6 +1,6 @@
 // The home in front of its garden: one drawing for the greeting and the look back on the year.
 // Decoration only. Everything is drawn here, nothing is loaded, and the text beside it always says the same.
-import {easterSunday} from './seasonal-greetings.js?v=0.92.1-beta.2';
+import {easterSunday} from './seasonal-greetings.js?v=0.92.1-beta.3';
 
 export const SEASONS=Object.freeze(['winter','spring','easter','summer','autumn','halloween','advent','christmas','newyear']);
 const plus=(iso,days)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};
@@ -106,8 +106,8 @@ export const HOUSE_SCENE_CSS=`
 .hs svg{display:block}.hs-place{position:absolute;right:196px;bottom:22px;overflow:visible!important;transform:scale(1.02);transform-origin:0 0}.hs-near{display:none!important}
 .hs-hills{position:absolute;inset:auto 0 0;width:100%;height:66px}.hs-air{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.hs-sun{position:absolute;right:62px;top:14px;width:62px;height:62px}
 .hs-light{opacity:0;transition:opacity .45s}.hs-light.lit{opacity:1}.hs-burst,.hs-spark{opacity:0}
-@container home-scene (max-width:640px){.hs-far{display:none!important}.hs-near{display:block!important;right:94px;bottom:20px;transform:scale(.8)}.hs-hills{height:46px}.hs-sun{width:46px;height:46px;right:10px;top:8px}}
-@container home-scene (max-width:350px){.hs-near{right:76px;transform:scale(.72)}.hs-near .hs-garden:first-of-type{display:none}}
+@container home-scene (max-width:640px){.hs-far{display:none!important}.hs-near{display:block!important;right:72px;bottom:15px;transform:scale(.6)}.hs-hills{height:36px}.hs-sun{width:36px;height:36px;right:8px;top:8px}}
+@container home-scene (max-width:350px){.hs-near{right:62px;transform:scale(.55)}.hs-near .hs-garden:first-of-type{display:none}}
 .hs .hs-m{animation-play-state:paused;animation-delay:calc(var(--d,0s) - var(--ran,0s))}.hs .hs-burst,.hs .hs-spark{animation-delay:calc(var(--d,0s) - var(--party,0s))}.hs.run .hs-m{animation-play-state:running}
 /* Without motion, snow and leaves hang in the air instead of sticking to the top edge. */
 .hs-fall{transform:translateY(var(--y,40px))}

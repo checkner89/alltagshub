@@ -475,6 +475,8 @@ An unchanged wall display shows the household as one page (`wall-household.js`, 
 - **Nodes are moved, not copied**, so listeners, focus and data attributes stay and nothing is loaded twice.
 - Targets are at least 44 px. With four people or more the minutes stand below the task.
 
+**Three views, one choice (from 0.92.1):** a display shows One Page, Cards or Calendar Only. The choice stands on the page of the display and in the editor, with the preview above it. One Page drops the arrangement and the background, and a parts list says which cards would still fit. The editor hides what only works with cards and says so.
+
 **Season picture** (`wall-season.js`): nine own drawings with a night version each for the dark theme and the night dimming, no image files. It follows the switch `wall_season`, moves once for up to 4 seconds and never again because of a redraw. A lock, the screensaver, a hidden tab or reduced motion stop it at once. It is hidden from screen readers, takes no taps and its ids are unique on the page.
 ## Setting up wall displays
 
@@ -557,3 +559,13 @@ The look everybody sees since 0.91.0. There is no switch in the app. The previou
 - Numbers stand in sentences. Amounts wait behind a tap, names and amounts never appear on the printed card, and nobody is compared with anyone.
 - Every page fits 320 x 568 px with the longest names. The part above the buttons scrolls, the buttons never move.
 - Swipe, arrow keys and buttons do the same. The focus goes to the heading of the new page.
+
+### Pages with little on them (from 0.92.1)
+
+- **One next step:** an empty page shows a heading, one sentence and one main button. Other ways to begin stand below as quiet buttons. Search, filters, statistics and the three dots come with the first entry.
+- **Say it once:** no second card for the same emptiness. A list without entries is one sentence, not a frame.
+- **Empty meal days** are one row: the day and one button per meal. The full card returns with the first dish.
+- **The scene on the start page** is 144 px high on phones, so the first task stands on the first screen.
+- **The order follows the content:** without tasks and appointments an open shopping list moves up. An arrangement of your own is never touched.
+- **A question instead of an empty page:** if the page cannot know whose tasks to show, it asks for the profile, and it only offers buttons the person is allowed to use.
+- **A missing entry is named at the field.** The button for the next step stays active and leads there.

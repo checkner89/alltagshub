@@ -1,6 +1,6 @@
-import {weightless} from './quick-rules.js?v=0.92.1-beta.2';
-import {ON_PAGE} from './look-parts.js?v=0.92.1-beta.2';
-import {rowMenu} from './menu-ui.js?v=0.92.1-beta.2';
+import {weightless} from './quick-rules.js?v=0.92.1-beta.3';
+import {ON_PAGE} from './look-parts.js?v=0.92.1-beta.3';
+import {rowMenu} from './menu-ui.js?v=0.92.1-beta.3';
 // The calm look (0.92): what you choose is a line of words, numbers are part of a sentence, a row shows one thing to do.
 // Two surfaces to choose from on every device: 'panels' puts lists on light surfaces, 'sheet' is one continuous sheet of
 // paper with lines only. The child view and the wall display have their own designs and stay as they are.
@@ -52,6 +52,16 @@ function filters(p,t,main){
  }
 }
 function recipes(p,t,main){
+ const start=main.querySelector('[data-recipes-none]');
+ if(start){
+  // Importing opens right below its button, and nothing asks for data that is not there yet.
+  const box=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector(':scope>.recipe-library-actions')),card=box?.querySelector('.recipe-import-card'),ways=start.querySelector('.recipe-start-ways');
+  if(card&&ways){
+   const open=el(p,'button','',t('Importieren','Import')),sync=()=>open.setAttribute('aria-expanded',String(card.open));open.type='button';open.dataset.recipeStartImport='';open.onclick=()=>{card.open=!card.open;sync()};card.addEventListener('toggle',sync);sync();ways.append(open);ways.after(card);
+   box.querySelector(':scope>.kitchen-starters')?.remove();const row=box.querySelector(':scope>.recipe-library-actions');if(!row.children.length)row.remove();if(!box.children.length)box.remove();
+  }
+  return;
+ }
  // With recipes on the page the list comes first. Importing is in the menu, everything around it at the end.
  const extra=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector(':scope>.recipe-library-actions')),list=[...main.querySelectorAll(':scope>section')].find(x=>x.querySelector('.recipe-row')),summary=extra?.querySelector('.recipe-import-card>summary'),menu=pageMenu(p,t,main);if(!extra||!list)return;
  if(summary&&menu){const open=el(p,'button','',t('Rezepte importieren','Import Recipes'));open.type='button';open.dataset.menuIcon='add';open.onclick=()=>summary.click();menu.prepend(open)}
@@ -72,6 +82,8 @@ function shopping(p,t,main){
  if(counts&&source&&head){const words=el(p,'div','look-list-head');source.before(words);words.append(source,counts);head.classList.add('look-spoken')}
  if(bar&&editor.nextElementSibling!==bar)editor.after(bar);
  const row=editor.querySelector('.experience-shopping-tools'),batch=editor.querySelector('.experience-shopping-batch');
+ // What follows a shopping trip shows once something is in the cart. Before that the ways wait in the menu.
+ const after=main.querySelector(':scope>.kitchen-followup');if(after&&menu&&!main.querySelector('.shopping-row.done')){for(const b of after.querySelectorAll('button'))menu.append(b);after.remove()}
  if(tools&&row){const scans=[...tools.querySelectorAll('[data-scan-section]')],rest=[...tools.children].filter(b=>!scans.includes(b));if(scans.length)row.append(pick(p,t('Scannen','Scan'),t('Scannen','Scan'),scans));menu?.prepend(...rest);tools.remove()}
  if(batch&&menu&&!batch.open){const open=el(p,'button','',batch.querySelector('summary')?.textContent||'');open.type='button';open.dataset.menuIcon='list';open.dataset.lookBatch='';open.onclick=()=>{batch.hidden=false;batch.open=true;batch.querySelector('textarea')?.focus()};menu.prepend(open);batch.hidden=true;batch.addEventListener('toggle',()=>{if(!batch.open)batch.hidden=true})}
 }

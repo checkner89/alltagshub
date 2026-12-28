@@ -1,11 +1,11 @@
-import {showSettingsGroup} from './task-workspace.js?v=0.92.1-beta.2';
-import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.92.1-beta.2';
-import {holidayRegions} from './holiday-regions.js?v=0.92.1-beta.2';
-import {displayDate,drawSoon} from './design-system.js?v=0.92.1-beta.2';
-import {connectHelp} from './calendar-connect.js?v=0.92.1-beta.2';
-import {addEventButton,composeEvent,openable,renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.92.1-beta.2';
-import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.92.1-beta.2';
-import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.92.1-beta.2';
+import {showSettingsGroup} from './task-workspace.js?v=0.92.1-beta.3';
+import {hiddenLabel,privacyManager} from './calendar-privacy.js?v=0.92.1-beta.3';
+import {holidayRegions} from './holiday-regions.js?v=0.92.1-beta.3';
+import {displayDate,drawSoon} from './design-system.js?v=0.92.1-beta.3';
+import {connectHelp} from './calendar-connect.js?v=0.92.1-beta.3';
+import {addEventButton,composeEvent,openable,renderCalendarPlanner,clearCalendarPlanner,calendarPlannerHasDraft} from './calendar-planner.js?v=0.92.1-beta.3';
+import {SCHOOL,isSchool,schoolDay,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.92.1-beta.3';
+import {CALENDAR_FILTER_CSS} from './design-rules.js?v=0.92.1-beta.3';
 // Read-only consolidated native calendar view. No event content persisted in the browser.
 const states=new WeakMap();
 const pattern=/^calendar\.[a-z0-9_]{1,200}$/;

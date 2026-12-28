@@ -2,6 +2,37 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.1-beta.3
+
+One tap now sets up the new wall view, and pages with little on them show right away what comes next.
+
+### New
+
+- **Wall Display:** Every display lets you choose between One Page, Cards and Calendar Only at the top, with a preview. If something is missing on the page, Switch All On adds it. The template Family shows the whole page from the start.
+- **Recipes:** Without recipes the page only shows three ways to begin: write one down, import a collection or start with a template.
+
+### Improved
+
+- **Wall Display:** The moon also comes after sunset, not only with the dark theme or the night dimming.
+- **Home:** The picture is lower on phones. If nothing is planned, an open shopping list moves up. If you live alone, the Family card is gone. A start page you arranged yourself stays as it is.
+- **Meal Plan:** Empty days take just one row.
+- **Shopping List:** After Shopping appears once something is in the cart. Before that, all of it is in the menu with the three dots. List by Category is now called Numbers for This List.
+- **Pantry:** If only one item is low, the note stands right next to it.
+- **My Tasks:** If no person belongs to your account yet, the page asks for your profile and shows the way there.
+- **Family, Finances and Home Maintenance:** The texts on empty pages are shorter and say what you can do.
+- **Year in Review:** Before the end of the year, the card already says how many tasks you have finished so far.
+
+### Fixed
+
+- **Setup:** Without a name, the shortcut to the summary did nothing. Now the field says what is missing, and Continue takes you there.
+- **Wall Display:** Switching a card on or off in the editor no longer ends the view One Page.
+- **Wall Display:** Temperature and unit stand together in one size again, and the three days of the forecast stay side by side even in a hard frost.
+
+### Under the hood
+
+- **README:** The picture of the wall display shows the new view.
+- **Tests:** New checks for the setup without a name, the choice of the wall view and pages with little on them.
+
 ## 0.92.1-beta.2
 
 The wall display shows your whole household on one calm page, with a picture of its own for every season.

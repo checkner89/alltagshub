@@ -1,7 +1,7 @@
-import {priced} from './money.js?v=0.92.1-beta.2';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.92.1-beta.2';
-import {loadStorePictures,householdStores,picturesAllowed,storePictureDialog} from './store-pictures.js?v=0.92.1-beta.2';
-import {showSettingsGroup} from './task-workspace.js?v=0.92.1-beta.2';
+import {priced} from './money.js?v=0.92.1-beta.3';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.92.1-beta.3';
+import {loadStorePictures,householdStores,picturesAllowed,storePictureDialog} from './store-pictures.js?v=0.92.1-beta.3';
+import {showSettingsGroup} from './task-workspace.js?v=0.92.1-beta.3';
 // Optional structured recipe editor, compatible with the legacy text representation.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -211,7 +211,11 @@ function cookingStatisticsContent(s,t){
 export function shoppingStatisticsMarkup(rows,categories,t){
  const groups=new Map(),labels=new Map(categories);for(const row of rows){const key=row.custom_category||labels.get(row.category)||t('Sonstiges','Other');const n=groups.get(key)||[0,0];n[row.done?1:0]++;groups.set(key,n)}
  const linked=rows.filter(x=>x.recipe_sources?.length).length;
- return '<section class="kitchen-statistics"><details><summary>'+e(t('Liste nach Kategorie','List by Category'))+'</summary><p>'+e(t('Nur Positionen der aktuell ausgewählten Liste. Entfernte Artikel und tatsächliche Ausgaben werden nicht erfasst.','Only items retained in the selected list. Removed items and actual spending are not tracked.'))+'</p><p><strong>'+linked+'</strong> '+e(t('Positionen mit Rezeptbezug','items linked to recipes'))+'</p>'+[...groups].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,[open,done]])=>'<div class="kitchen-stats-row"><span>'+e(name)+'</span><span>'+open+' '+e(t('offen','open'))+' · '+done+' '+e(t('im Wagen','in cart'))+'</span></div>').join('')+'</details></section>';
+ return '<section class="kitchen-statistics"><details><summary>'+e(t('Zahlen zu dieser Liste','Numbers for This List'))+'</summary><p>'+e(t('Nur Positionen der aktuell ausgewählten Liste. Entfernte Artikel und tatsächliche Ausgaben werden nicht erfasst.','Only items retained in the selected list. Removed items and actual spending are not tracked.'))+'</p><p><strong>'+linked+'</strong> '+e(t('Positionen mit Rezeptbezug','items linked to recipes'))+'</p>'+[...groups].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,[open,done]])=>'<div class="kitchen-stats-row"><span>'+e(name)+'</span><span>'+open+' '+e(t('offen','open'))+' · '+done+' '+e(t('im Wagen','in cart'))+'</span></div>').join('')+'</details></section>';
+}
+// The first look at an empty collection: two ways to begin and the templates. Searching and sorting come with the first recipe.
+export function recipesStart(samples,t){
+ return '<div class="recipe-start" data-recipes-none><h3>'+e(t('Noch keine Rezepte','No Recipes Yet'))+'</h3><p>'+e(t('Schreib dein erstes Rezept auf oder hol deine Sammlung herein.','Write down your first recipe or bring in your collection.'))+'</p><div class="recipe-start-ways"><button type="button" class="active" data-action="recipe-new">'+e(t('Rezept anlegen','Create Recipe'))+'</button></div>'+(samples?'<h4>'+e(t('Oder mit einer Vorlage anfangen','Or Start with a Template'))+'</h4><div class="recipe-start-samples">'+samples+'</div>':'')+'</div>';
 }
 export function cookbookToolbar(p,t){
  const s=collectionState(p),books=p.data.recipe_cookbooks||[];

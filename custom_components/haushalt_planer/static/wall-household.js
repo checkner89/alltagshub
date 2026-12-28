@@ -2,7 +2,7 @@
 // what matters today, a column per person, the week next to them and the quiet facts at the bottom.
 // Nothing is fetched or built twice here. The parts come finished from wall-ui.js, with their rights, buttons and
 // listeners, and only move to their place. A display that somebody arranged keeps its own arrangement.
-import {el,weekCard,WALL_WIDGETS} from './wall-widgets.js?v=0.92.1-beta.2';
+import {el,weekCard,WALL_WIDGETS} from './wall-widgets.js?v=0.92.1-beta.3';
 
 const svg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg>';
 const CLOUD='M6 15a4 4 0 1 1 .7-7.900A5.800 5.800 0 0 1 18 8.300a3.500 3.500 0 0 1-.6 6.700Z',SUN='M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9ZM12 2v2.200M12 19.800V22M2 12h2.200M19.800 12H22M4.900 4.900l1.600 1.600M17.500 17.500l1.600 1.600M4.900 19.100l1.600-1.600M17.500 6.500l1.600-1.600',MOON='M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',WIND='M3 9h11a3 3 0 1 0-3-3M3 13h15.500a2.500 2.500 0 1 1-2.500 2.500M3 17h7a2 2 0 1 1-2 2';
@@ -20,6 +20,12 @@ export function plainLayout(layout={}){
  return places.every((x,i)=>!i||places[i-1]<x)&&(layout.size||'balanced')==='balanced'&&(layout.density||'normal')==='normal'&&(layout.side||'right')==='right'&&
   (layout.width_percent??null)===null&&!Object.keys(layout.zones||{}).length&&sizes.every(x=>x==='normal');
 }
+/** The switches that fill the page. What a household does not use stays in one line at the bottom. */
+export const PAGE_CARDS=['clock','date','season','tasks','weather','calendar','meals','shopping','overdue','progress','missions','pets'];
+/** What a display shows: one finished page, cards somebody arranges, or only the calendar. */
+export const viewKind=(layout,background,calendar)=>calendar?'calendar':plainLayout(layout)&&background==='theme'?'page':'cards';
+/** Cards of their own differ from the page in one value only, the column width everybody sees in the settings. Older versions know it too. */
+export const OWN_WIDTH=30;
 /** Old browsers without container queries keep the cards, they could not lay this page out. */
 const able=p=>{const css=p.ownerDocument?.defaultView?.CSS;return !css?.supports||css.supports('container-type','size')};
 export const householdFits=(p,{layout,background,part,calendar,room,locked,edit})=>!room&&!locked&&!edit&&!calendar&&!part&&background==='theme'&&p.getAttribute?.('data-look')==='new'&&plainLayout(layout)&&able(p);
@@ -30,8 +36,8 @@ export function headWeather(p,t,{state,rows,name,unit,condition}){
  if(!state){card.append(el(p,'div',name?t('Wetter nicht verfügbar','Weather unavailable'):t('Wetterentität auswählen','Choose a weather entity'),'wall-empty'));return card}
  const language=p.hass?.locale?.language||'en',number=v=>{try{return new Intl.NumberFormat(language,{maximumFractionDigits:1}).format(v)}catch{return String(v)}};
  const known=typeof attrs.temperature==='number'&&Number.isFinite(attrs.temperature),temp=own(el(p,'div',null,'wall-weather-temp')),words=condition(state.state);
- // The degree sign belongs to the number, the letter behind it is only a hint.
- const scale=/^°(.+)$/.exec(unit||'');temp.append(known?number(attrs.temperature)+(scale?'°':''):'—');if(known&&unit)temp.append(el(p,'small',scale?scale[1]:' '+unit));
+ // One unit, one size: the degree sign and its letter stay together behind the number.
+ temp.append(known?number(attrs.temperature):'—');if(known&&unit)temp.append(el(p,'small','\u202f'+unit));
  const summary=el(p,'div',null,'wall-weather-summary'),side=el(p,'div',null,'wall-weather-side');
  if(attrs.friendly_name)side.append(own(el(p,'strong',attrs.friendly_name,'wall-weather-source')));side.append(el(p,'span',t(words[0],words[1]),'wall-weather-condition'));
  summary.append(icon(p,WEATHER[state.state]||CLOUD,'wall-weather-icon'),temp,side);card.append(summary);
@@ -43,6 +49,8 @@ export function headWeather(p,t,{state,rows,name,unit,condition}){
    if(about){const mark=icon(p,WEATHER[r.condition]||CLOUD,'wall-forecast-icon');day.append(mark,el(p,'span',t(about[0],about[1]),'wall-hear'));day.title=t(about[0],about[1])}
    day.append(own(el(p,'strong',high)));if(low)day.append(own(el(p,'span',low,'wall-forecast-low')));list.append(day);
   }
+  // Two digits below zero are longer than the line: weekday and symbol above, both numbers below.
+  if(rows.slice(0,3).some(r=>r.temperature<=-9.5||r.templow<=-9.5))list.dataset.wallTight='';
   card.append(list);
  }else if(Array.isArray(rows))card.append(el(p,'small',t('Keine Tagesvorhersage verfügbar','Daily forecast unavailable'),'wall-weather-note'));
  return card;

@@ -1,21 +1,21 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device. Only looking up an address asks somebody else.
-import {pick} from './look-calm.js?v=0.92.1-beta.2';
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.2';
-import {displayDate} from './design-system.js?v=0.92.1-beta.2';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.1-beta.2';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.1-beta.2';
-import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.1-beta.2';
-import {serverMessage} from './server-messages.js?v=0.92.1-beta.2';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.1-beta.2';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.1-beta.2';
-import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.1-beta.2';
-import {RENT,itemWindow} from './trip-window.js?v=0.92.1-beta.2';
-import {stayFields} from './trip-stay.js?v=0.92.1-beta.2';
-import {purseBox} from './trip-purse.js?v=0.92.1-beta.2';
-import {payBox} from './trip-pay.js?v=0.92.1-beta.2';
-import {courseBox} from './trip-course.js?v=0.92.1-beta.2';
-import {stationsOf} from './trip-map.js?v=0.92.1-beta.2';
+import {pick} from './look-calm.js?v=0.92.1-beta.3';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.3';
+import {displayDate} from './design-system.js?v=0.92.1-beta.3';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.1-beta.3';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.1-beta.3';
+import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.1-beta.3';
+import {serverMessage} from './server-messages.js?v=0.92.1-beta.3';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.1-beta.3';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.1-beta.3';
+import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.1-beta.3';
+import {RENT,itemWindow} from './trip-window.js?v=0.92.1-beta.3';
+import {stayFields} from './trip-stay.js?v=0.92.1-beta.3';
+import {purseBox} from './trip-purse.js?v=0.92.1-beta.3';
+import {payBox} from './trip-pay.js?v=0.92.1-beta.3';
+import {courseBox} from './trip-course.js?v=0.92.1-beta.3';
+import {stationsOf} from './trip-map.js?v=0.92.1-beta.3';
 
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);

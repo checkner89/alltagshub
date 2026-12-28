@@ -1,9 +1,9 @@
 // Household members on the family page: one circle per person, and what the day holds for the chosen one. It only shows
 // what the household sees anyway. A private profile with the same name belongs to that person and follows below it.
-import {paintAvatar} from './person-photo.js?v=0.92.1-beta.2';
-import {petList} from './pets-card.js?v=0.92.1-beta.2';
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.1-beta.2';
-import {schoolDay} from './timetable-card.js?v=0.92.1-beta.2';
+import {paintAvatar} from './person-photo.js?v=0.92.1-beta.3';
+import {petList} from './pets-card.js?v=0.92.1-beta.3';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.1-beta.3';
+import {schoolDay} from './timetable-card.js?v=0.92.1-beta.3';
 
 const el=(p,tag,cls='',text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const plain=x=>String(x||'').trim().toLocaleLowerCase();
@@ -56,11 +56,11 @@ export function familyDay(p,t,person){
  for(const row of all.slice(0,6))line(...row);
  if(list.children.length)box.append(list);
  if(all.length>6)box.append(el(p,'p','family-more',t('Weitere Aufgaben','More tasks')+': '+(all.length-6)));
- if(!all.length)box.append(el(p,'p','family-more',t('Heute sind keine Aufgaben geplant.','No tasks are planned for today.')));
+ if(!all.length)box.append(el(p,'p','family-more',t('Keine Aufgaben geplant.','No tasks planned.')));
  if(week.all)box.append(el(p,'p','family-more',t('Diese Woche erledigt','Done this week')+': '+week.done+' / '+week.all));
  const link=(text,action,act)=>{const b=el(p,'button','look-link',text);b.type='button';if(action)b.dataset.action=action;else b.addEventListener('click',act);box.append(b);return b};
  if(person.id===p.data.self_person)link(t('Meine Aufgaben','My Tasks'),'my-tasks');
- if(!profileOf(p.privateItems,person)&&!p.demoActive){const b=link(t('Privates Profil anlegen','Create Private Profile'),'',()=>{if(p.busy||p.privateDraft)return;p.familyPick=null;p.privateOpenDraft('record',{name:person.name,birth:'',profile_type:person.id===p.data.self_person?'personal':'adult',heading:t('Profil anlegen','Add Profile')})});b.dataset.familyProfileNew=person.id}
- if(p.hass?.user?.is_admin)link(t('Haushaltsmitglieder verwalten','Manage Household Members'),'edit-people');
+ if(!profileOf(p.privateItems,person)&&!p.demoActive){const b=link('','',()=>{if(p.busy||p.privateDraft)return;p.familyPick=null;p.privateOpenDraft('record',{name:person.name,birth:'',profile_type:person.id===p.data.self_person?'personal':'adult',heading:t('Profil anlegen','Add Profile')})});b.dataset.familyProfileNew=person.id;const words=el(p,'span');words.append(el(p,'span','',t('Privates Profil erstellen für','Create a Private Profile for')),' ',own(el(p,'span','',person.name)));b.append(words)}
+ if(p.hass?.user?.is_admin)link((p.data.people||[]).length>1?t('Haushaltsmitglieder verwalten','Manage Household Members'):t('Person zum Haushalt hinzufügen','Add a Person to the Household'),'edit-people');
  return box;
 }

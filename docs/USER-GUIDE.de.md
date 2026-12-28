@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.92.1-beta.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.92.1-beta.3 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -330,7 +330,7 @@ Screenshots: [Startseite (Desktop)](https://raw.githubusercontent.com/checkner89
 
 Bereiche, die ausgeschaltet sind, fehlen im Menü. **Seitenleiste einklappen** ganz unten zeigt am PC nur noch die Symbole. Der Name erscheint daneben, sobald du mit der Maus darauf zeigst. Einstellungen und dein Name bleiben unten immer sichtbar, die Bereiche darüber lassen sich scrollen. In schmaleren Fenstern stehen die Gruppen über der Seite, und **Mehr** fasst Arbeit, Zusammen wohnen und Gesundheit zusammen.
 
-Die Seite **Aufgaben** hat oben einen Umschalter: **Meine Aufgaben** zeigt die Aufgaben der mit deinem HA-Konto verknüpften Person, **Alle Aufgaben** die gesamte Aufgabenbibliothek mit Filtern.
+Die Seite **Aufgaben** hat oben einen Umschalter: **Meine Aufgaben** zeigt die Aufgaben der mit deinem HA-Konto verknüpften Person, **Alle Aufgaben** die gesamte Aufgabenbibliothek mit Filtern. Gehört zu deinem HA-Konto noch keine Person, führt **Profil zuordnen** dorthin. Ohne Verwaltungsrechte steht da, wen du fragen kannst.
 
 **Reihenfolge der Seiten:** Jede Seite zeigt zuerst den Inhalt, danach Werkzeuge und Einrichtung. Auf dem Smartphone steht auf **Heute** die Reihenfolge Termine, Aufgaben, Speiseplan, Einkaufsliste, Familie. Neue Einträge legst du über das **+** in der Kopfzeile an (Aufgabe, Einkaufsartikel, Rezept, Mahlzeit, Wartungstermin) oder direkt in der jeweiligen Karte; es gibt dafür keine eigene Karte „Schnell erfassen“ mehr. Die früheren Karten „Wochenfortschritt & Haushaltsstatus“ entfallen auf Heute; der Familienfortschritt mit Sternen und Zielen erscheint als eigene Karte, Wochenbilanz und Auswertungen findest du im **Kalender** und unter **Statistiken**. Im **Kalender** stehen Ansichten und Filter über der Datumsnavigation. Auf Smartphones zeigen leere Tage außer heute nur eine kompakte Zeile ohne Karte, damit Termine und Aufgaben besser auffallen. Kalenderverwaltung und Aktualisierung erreichst du im Seitenkopf; Ferienhinweise und die optionale Aufgabenverteilung bleiben direkt bei der Wochenplanung. Im **Essensplan** steht die Woche vor dem eingeklappten Bereich **Woche automatisch vorschlagen**. In den **Vorräten** steht die Bestandsliste vor dem Formular **Vorrat hinzufügen**; beim Bearbeiten eines Artikels steht das Formular oben.
 
@@ -613,7 +613,7 @@ Auf der geöffneten lokalen Einkaufsliste kannst du offline Artikel hinzufügen,
 
 Die Warteschlange enthält Artikeldaten einschließlich Notizen im lokalen Browserspeicher, keine Passwörter oder Sitzungsschlüssel. Verwende ein eigenes Browserprofil. Das Löschen der Websitedaten oder Schließen eines privaten Browserfensters kann offene Änderungen entfernen. Bei gesperrtem oder vollem Speicher erscheint eine Fehlermeldung. Prüfe abgelehnte Einträge, erfasse sie bei Bedarf erneut und schließe die Hinweise. Externe HA-Listen und andere Aktionen benötigen eine Verbindung.
 
-**Einkaufsbudget:** Unten auf der Einkaufsseite trägst du nach dem Einkauf den Betrag ein, auf Wunsch auch Rückerstattungen. Alltagshub zeigt die Summe des Monats und, wenn du ein Monatsbudget festlegst, wie viel noch übrig ist. Das Monatsbudget änderst du im selben Block unter **Monatsbudget ändern**. Die Preisschätzung wird getrennt von bestätigten Ausgaben angezeigt. Kinder, Gäste und Anzeigen sehen das Budget nicht.
+**Einkaufsbudget:** Liegt etwas im Wagen, steht unten auf der Einkaufsseite **Nach dem Einkauf**. Vorher findest du alles davon im Menü **⋯** der Seite. Dort trägst du den Betrag ein, auf Wunsch auch Rückerstattungen. Alltagshub zeigt die Summe des Monats und, wenn du ein Monatsbudget festlegst, wie viel noch übrig ist. Das Monatsbudget änderst du im selben Block unter **Monatsbudget ändern**. Die Preisschätzung wird getrennt von bestätigten Ausgaben angezeigt. Kinder, Gäste und Anzeigen sehen das Budget nicht.
 
 **Einkaufsstatistik:** Direkt unter dem Einkaufsbudget siehst du, wo ihr was gekauft habt und wie teuer ein Einkauf im Schnitt war. Wähle **Dieser Monat**, **3 Monate** oder **12 Monate**. Alltagshub zeigt Ausgaben, Zahl der Einkäufe, den Durchschnitt je Einkauf, die Ausgaben pro Monat, die Märkte und die Artikel mit Durchschnittspreis je Stück, Packung, Kilo oder Liter. Artikel sortierst du nach Ausgaben oder Häufigkeit. Unter **Einkäufe** klappst du jeden Bon mit seinen Positionen auf. Grundlage sind alle bestätigten Bons und eingetragenen Beträge, auch ältere. Artikel gibt es nur für Einkäufe mit Bon. Die Auswertung läuft in eurem Home Assistant. Kinder, Gäste und Anzeigen sehen sie nicht.
 
@@ -697,11 +697,15 @@ Die Rezeptdetailansicht nutzt vorhandene Rezeptbilder großflächiger und hebt K
 
 ### Rezeptbibliothek
 
+**Noch kein Rezept?** Dann zeigt die Seite nur, womit du anfangen kannst: ein eigenes Rezept anlegen, eine Sammlung importieren oder mit einer Vorlage beginnen. Suche, Filter und Kochstatistik kommen mit dem ersten Rezept.
+
+![Rezepte am Anfang](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-recipes-start.png)
+
 **Strukturierte Zutaten:** Im Rezepteditor über Zutaten strukturieren die Textzeilen in einzelne Lebensmittel, Mengen und Einheiten überführen. Nicht eindeutig erkannte Zeilen bleiben als Text im Lebensmittelfeld und müssen geprüft werden. Unter den Optionen Gruppen, Alternativen, Hinweise, Kochschrittnummern und Grundvorräte festlegen. Optionale Zutaten und Grundvorräte werden nicht automatisch zum Einkaufsbedarf gezählt. Über Textmodus bleiben die Angaben als Text erhalten; strukturierte Zuordnungen gehen verloren. Unter Kochbücher, Tags und Bewertung lassen sich Sammlungen, Tags, Geräte, die gemeinsame Haushaltsbewertung, Kochtage und Nährwerte je Originalportion erfassen. Weitere Filter in der Bibliothek kombinieren Kochbuch, Tag, Zeit und Bewertung. Im Kochmodus stehen verknüpfte Zutaten am Schritt; bis zu vier Timer laufen parallel, solange der Kochmodus geöffnet bleibt. Mit Als gekocht speichern wird der heutige Tag in die Kochhistorie aufgenommen.
 
 **Einheiten:** Strukturierte Zutaten können g, kg, ml, l, lb, oz, US fl oz, UK fl oz, US cup, US tbsp und US tsp verwenden. Die Mengenanzeige ergänzt eine ungefähre alternative Einheit. Die Originalangabe bleibt erhalten. Der Vorratsabgleich verwendet eindeutige Umrechnungen, keine Dichteannahmen oder unbestimmten cups/fl oz.
 
-**Koch- und Einkaufsstatistik:** Öffne Kochstatistik in der Rezeptbibliothek oder **Liste nach Kategorie** in einer lokalen Einkaufsliste. Kochtage stammen ausschließlich aus der erfassten Kochhistorie vorhandener Rezepte und berücksichtigen die gesamte Bibliothek. Die Liste nach Kategorie zählt offene und abgehakte Positionen, Kategorien und Rezeptbezug der ausgewählten Liste. Gelöschte Positionen und tatsächliche Kosten werden nicht erfasst.
+**Koch- und Einkaufsstatistik:** Öffne Kochstatistik in der Rezeptbibliothek oder **Zahlen zu dieser Liste** in einer lokalen Einkaufsliste. Kochtage stammen ausschließlich aus der erfassten Kochhistorie vorhandener Rezepte und berücksichtigen die gesamte Bibliothek. Sie zählen offene und abgehakte Positionen, Kategorien und Rezeptbezug der ausgewählten Liste. Gelöschte Positionen und tatsächliche Kosten werden nicht erfasst.
 
 **Monatsansicht:** Wähle im Essensplan Monatsansicht. Blättere durch die Monate oder springe zu Heute. Gespeicherte Mahlzeiten und Einträge des verknüpften externen Essenskalenders erscheinen in einem Monatsraster bzw. auf kleinen Geräten als Tagesliste. Wähle einen Tag, um die zugehörige Woche zu bearbeiten. Ladefehler einzelner Wochen oder Kalender werden angezeigt; in der Monatsansicht werden keine Daten geändert.
 
@@ -964,7 +968,7 @@ Oben auf der Seite stehen alle Haushaltsmitglieder. Tippe auf eine Person, dann 
 
 Hinter den Mitgliedern folgen die privaten Profile, zum Beispiel für ein Haustier oder ein Baby. Heißt ein Profil genauso wie ein Haushaltsmitglied, gehört es zu dieser Person: Es bekommt keinen eigenen Kreis, seine Termine und Notizen stehen unter dem Tag. Es bleibt privat und ist nur für dich und freigegebene Personen sichtbar. Fehlt es noch, legst du es über **Privates Profil anlegen** an, der Name ist dann schon eingetragen.
 
-Für ein Profil ohne passendes Mitglied öffne Haushalt → Familie & Organisation und wähle **Weiteres Profil**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Über die Kreise wählst du den Bereich aus; **Private Termine** zeigt die geladenen Termine der nächsten sieben Tage. Notiz, Packliste und Übergabe öffnen jeweils einen Entwurf. Auf einem Standardgerät lädt **Freigegebene Profile anzeigen** auf Wunsch eine begrenzte Übersicht über bis zu acht zugängliche nichtpersönliche Profile (maximal 40 Termine). Persönliche Bereiche, Notizen und Gesundheitsprotokolle werden nicht zusammengeführt; nur Termintitel, Profilname und Zeitpunkt erscheinen, keine KI-Übertragung. Die Vorschau wird beim Verlassen bzw. Ausblenden der App verworfen. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
+Für ein Profil ohne passendes Mitglied öffne Haushalt → Familie & Organisation und wähle **Privates Profil** oder **Weiteres privates Profil**. Lege einen Namen und den passenden Profiltyp fest. Das Geburtsdatum ist optional. Über die Kreise wählst du den Bereich aus; **Private Termine** zeigt die geladenen Termine der nächsten sieben Tage. Notiz, Packliste und Übergabe öffnen jeweils einen Entwurf. Auf einem Standardgerät lädt **Freigegebene Profile anzeigen** auf Wunsch eine begrenzte Übersicht über bis zu acht zugängliche nichtpersönliche Profile (maximal 40 Termine). Persönliche Bereiche, Notizen und Gesundheitsprotokolle werden nicht zusammengeführt; nur Termintitel, Profilname und Zeitpunkt erscheinen, keine KI-Übertragung. Die Vorschau wird beim Verlassen bzw. Ausblenden der App verworfen. Bestehende Babyprofile bleiben erhalten und können später auf einen anderen nichtpersönlichen Profiltyp umgestellt werden.
 
 | Profiltyp | Verwendung |
 | --- | --- |
@@ -1365,6 +1369,8 @@ Der Einrichtungsassistent fragt zuerst **Wie wohnst du?**. Danach sind die passe
 - **Familie:** dazu Familie, Schule und, sobald ein Kind dabei ist, Missionen & Belohnungen.
 - **WG:** Kasse, Reservieren, Abstimmen, Pinnwand sowie Einzug & Auszug. Die Bereiche für Kinder bleiben aus.
 
+Für den nächsten Schritt braucht Alltagshub mindestens einen Namen. Fehlt er, sagt das Feld es dir, und **Weiter** führt dich hin.
+
 ![Einrichtung: Wie wohnst du?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-setup-household.png)
 
 **Alltagshub läuft schon?** Unter **Einstellungen → Module** steht oben **So wohnt ihr**. Die Auswahl schaltet die passenden Bereiche dazu und nichts aus. Außerdem ändert sie die Wörter: In einer WG heißt die Gruppe im Menü „WG“, bei einem Paar „Wir zwei“.
@@ -1537,13 +1543,24 @@ Der Wandmodus macht aus jedem Tablet ein Familien-Display. Er zeigt eine große 
 
 **Starten:** Auf einem Tablet auf der Startseite **Wandmodus** antippen oder in den Einstellungen beim Display auf **Hier starten**. Der Browser wechselt in den Vollbildmodus und hält den Bildschirm an, wo er das unterstützt. Für ein festes Wandtablet zeigt **Auf dem Tablet öffnen** einen QR-Code. Mit dieser Adresse startet das Display nach jedem Neuladen von selbst.
 
-**Der ganze Haushalt auf einer Seite:** Ein unverändertes Display zeigt alles auf einer ruhigen Seite. Oben stehen Uhrzeit, Datum und Wetter, darunter eine Zeile mit dem, was heute wichtig ist, etwa ein ganztägiger Termin oder ein Hund, der an der Leine bleiben soll. Dann kommen die Personen mit ihren offenen Aufgaben und Minuten und daneben die Woche. Was heute leer ist, zum Beispiel die Einkaufsliste, braucht unten nur ein paar Worte. Sobald etwas darin steht, ist die Karte wieder da. Die Minuten einer Person erscheinen nur, wenn jede offene Aufgabe eine Dauer hat. Die Seite passt sich der Größe an, vom Handy bis zum sehr breiten Bildschirm, und wird dunkel, wenn das Display nachts gedimmt wird.
+**Der ganze Haushalt auf einer Seite:** So stellst du die Ansicht ein:
+
+1. Öffne **Einstellungen → Allgemein → Zugriff & Wandansicht → Wanddisplay** und tippe auf dein Display.
+2. Wähle unter **Das zeigt der Bildschirm** die Ansicht **Eine Seite**.
+3. Fehlt noch etwas, steht es unter **Passt noch dazu**. **Alles einschalten** holt Wetter, Jahreszeiten, Einkaufsliste und den Rest dazu.
+4. Tippe auf **Änderungen speichern**. Das Bild darüber zeigt die Seite schon vorher mit euren Daten.
+
+![Eine Seite wählen, mit Vorschau](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-setup-page.png)
+
+Ein neues Display mit der Vorlage **Familie** hat das alles von Anfang an. Mit **Karten** ordnest du alles selbst an und wählst einen Hintergrund, mit **Nur Kalender** füllt der Kalender den ganzen Bildschirm.
+
+Oben stehen Uhrzeit, Datum und Wetter, darunter eine Zeile mit dem, was heute wichtig ist, etwa ein ganztägiger Termin oder ein Hund, der an der Leine bleiben soll. Dann kommen die Personen mit ihren offenen Aufgaben und Minuten und daneben die Woche. Was heute leer ist, zum Beispiel die Einkaufsliste, braucht unten nur ein paar Worte. Sobald etwas darin steht, ist die Karte wieder da. Die Minuten einer Person erscheinen nur, wenn jede offene Aufgabe eine Dauer hat. Die Seite passt sich der Größe an, vom Handy bis zum sehr breiten Bildschirm, und wird dunkel, wenn das Display nachts gedimmt wird. Das Wetter kommt aus einer Wetter-Entität in Home Assistant. Der Balken der Woche braucht das Modul **Missionen & Belohnungen**, die Zeile für den Hund einen Eintrag unter **Haustiere**.
 
 ![Der Haushalt auf einer Seite, mit Beispieldaten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-wall-household.png)
 
-Hast du Karten verschoben, ihre Größe oder die Aufteilung geändert, Karten für bestimmte Tageszeiten eingestellt oder einen Hintergrund gewählt, behält dein Display seine eigene Anordnung. **Anordnung zurücksetzen** unter **Gestalten** holt die eine Seite zurück, solange kein Hintergrund gewählt ist.
+Hast du Karten verschoben, ihre Größe oder die Aufteilung geändert, Karten für bestimmte Tageszeiten eingestellt oder einen Hintergrund gewählt, behält dein Display seine eigene Anordnung. **Eine Seite** holt die feste Ansicht jederzeit zurück und nimmt dafür Anordnung und Hintergrund heraus. Gespeichert wird erst, wenn du es bestätigst.
 
-**Ein Bild zu jeder Jahreszeit:** Schalte unter **Inhalt → Oben am Rand** die **Jahreszeiten** ein. Dann steht oben ein Zuhause, und das Datum wählt eines von neun Bildern: Winter, Frühling, Ostern, Sommer, Herbst, Halloween, Advent, Weihnachten und Silvester. Im dunklen Design und nachts hat jedes davon eine eigene Fassung. Der Schalter ist am Anfang aus.
+**Ein Bild zu jeder Jahreszeit:** Schalte unter **Inhalt → Oben am Rand** die **Jahreszeiten** ein. Dann steht oben ein Zuhause, und das Datum wählt eines von neun Bildern: Winter, Frühling, Ostern, Sommer, Herbst, Halloween, Advent, Weihnachten und Silvester. Im dunklen Design, nachts und nach Sonnenuntergang hat jedes davon eine eigene Fassung. Der Schalter ist am Anfang aus.
 
 **Erledigtes macht Platz:** Abgehakte Aufgaben rücken bei jeder Person in eine Zeile, zum Beispiel **3 erledigt**. Ein Tipp darauf zeigt sie wieder. Passt eine Karte nicht ganz auf den Bildschirm, steht am Ende, wie viel noch kommt, und ein Tipp öffnet den Rest.
 

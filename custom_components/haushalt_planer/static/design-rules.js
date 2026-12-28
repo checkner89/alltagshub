@@ -1540,7 +1540,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.1-beta.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.1-beta.3 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1761,7 +1761,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.1-beta.2: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.1-beta.3: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2075,7 +2075,8 @@ export const POLISH088_CSS=String.raw`
  :host main .hp-entry.shopping-tools>button:not(#x#y#z#w){font-size:12px;gap:4px;padding:4px!important}
  :host main .meal-list .meal-people-part>span:not(.person-stack):not(#x#y){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  :host main :is(.meal-week,.week-controls,.calendar-header,.calendar-week-picker) h2:not(#x#y#z){font-size:17px;white-space:nowrap}
- :host main .meal-week .calendar-top h2:not(#x#y#z#w){font-size:15px;letter-spacing:-.01em}
+ :host main .meal-week .calendar-top h2:not(#x#y#z#w){font-size:15px;letter-spacing:-.01em;white-space:normal;text-wrap:balance}
+ :host main .meal-week .calendar-top>:first-child:not(#x#y#z#w){min-width:0;flex:0 1 auto}
  :host main .meal-week .calendar-top .week-controls:not(#x#y#z#w){gap:2px}
  :host main .meal-week .week-controls>[data-action=meal-today]:not(#x#y#z#w){padding-inline:8px!important}
  :host main .meal-week .meal-view-tools:not(#x#y#z){display:flex;flex-wrap:wrap;gap:6px}
@@ -2562,7 +2563,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.1-beta.2: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.1-beta.3: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -3547,7 +3548,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.1-beta.2 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.1-beta.3 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -4329,13 +4330,15 @@ export const WALL_HOUSEHOLD_CSS=String.raw`
 :host .wall[data-wall-layout-view=household] .wall-weather-icon{flex:none}
 :host .wall[data-wall-layout-view=household] .wall-weather-icon svg{width:2.55em;height:2.55em}
 :host .wall[data-wall-layout-view=household] .wall-weather-temp{flex:none;white-space:nowrap;font-size:2em;font-weight:600;letter-spacing:-.05em;line-height:1.12}
-:host .wall[data-wall-layout-view=household] .wall-weather-temp small{display:inline;margin:0;margin-inline-start:.12em;font-size:.46em;font-weight:500;letter-spacing:0;color:var(--muted)}
+:host .wall[data-wall-layout-view=household] .wall-weather-temp small{display:inline;margin:0;font:inherit;letter-spacing:inherit;color:inherit}
 :host .wall[data-wall-layout-view=household] .wall-weather-side{display:grid;gap:.2em;min-width:0;font-size:.85em}
 :host .wall[data-wall-layout-view=household] .wall-weather-side>*{margin:0;font-size:1em;color:var(--ink);overflow-wrap:break-word}
 :host .wall[data-wall-layout-view=household] .wall-weather-side strong{font-weight:700}
 :host .wall[data-wall-layout-view=household] .wall-weather-note{display:block;margin-top:1em;font-size:.81em;color:var(--muted)}
 :host .wall[data-wall-layout-view=household] .wall-forecast{display:flex;justify-content:space-between;gap:.6em .5em;flex-wrap:wrap;margin:1.25em 0 0;padding:0;border:0;font-size:.77em}
 :host .wall[data-wall-layout-view=household] .wall-forecast-day{position:relative;display:flex;align-items:center;gap:.34em;font-size:1em;white-space:nowrap}
+:host .wall[data-wall-layout-view=household] .wall-forecast[data-wall-tight]{display:grid;grid-template-columns:repeat(3,auto);margin-top:.9em}
+:host .wall[data-wall-layout-view=household] .wall-forecast[data-wall-tight] .wall-forecast-day{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.1em .4em}
 :host .wall[data-wall-layout-view=household] .wall-forecast-day strong{font-size:1em;font-weight:600;font-variant-numeric:tabular-nums}
 :host .wall[data-wall-layout-view=household] .wall-forecast-icon svg{width:1.45em;height:1.45em}
 :host .wall[data-wall-layout-view=household] .wall-forecast-low{font-size:.9em;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -4633,6 +4636,8 @@ export const WALL_SETUP_CSS=String.raw`
 :host main .wall-setup-art svg{display:block;width:100%;height:100%}
 :host main .wall-setup svg .ws-a{fill:color-mix(in srgb,#115e55 26%,var(--surface))}
 :host main .wall-setup svg .ws-b{fill:color-mix(in srgb,#c79a4b 38%,var(--surface))}
+:host main .wall-setup svg .ws-c{fill:color-mix(in srgb,#115e55 52%,var(--surface))}
+:host main .wall-setup svg .ws-ink{font:700 17px/1 inherit;font-family:inherit;fill:var(--ink)}
 :host main .wall-setup svg .ws-sky{fill:#f0c89a}
 :host main .wall-setup svg .ws-hill{fill:#7fa08f}
 :host main .wall-setup svg .ws-hill2{fill:#4f7d6c}
@@ -4665,6 +4670,8 @@ export const WALL_SETUP_CSS=String.raw`
 :host main .wall-setup-slider-head{display:flex;justify-content:space-between;gap:12px}
 :host main .wall-setup-slider-head output{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 :host main .wall-setup input[type=range]:not(#x#y#z){width:100%;min-height:32px;margin:0;padding:0;border:0;background:none;box-shadow:none;accent-color:var(--accent)}
+:host main .wall-setup-missing{display:grid;gap:10px;justify-items:start;min-width:0}
+:host main .wall-setup-missing>button:not(#x#y#z){margin:0}
 :host main .wall-setup-choice{display:grid;gap:6px;min-width:0}
 :host main .wall-setup-choice>.segmented:not(#x#y#z){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:none;margin:0}
 :host main .wall-setup-choice>.segmented>button:not(#x#y#z){min-width:0;margin:0;padding-inline:8px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
@@ -4835,4 +4842,30 @@ export const WALL_SETUP_CSS=String.raw`
 :host .nav-dropdown-label{display:block;padding:10px 14px 4px;font-size:12px;font-weight:600;color:var(--muted)}
 :host .nav-dropdown-label:not(:first-child){margin-top:4px;border-top:1px solid var(--line)}
 :host .nav-dropdown:has(>.nav-dropdown-label){max-height:min(70dvh,620px);overflow-y:auto}
+:host main .experience-today-grid[data-quiet]:has(>.today-summary-column>:nth-child(2))>.today-primary:not(#a#b#c#d#e#f#g){align-self:start!important}
+:host main .experience-today-grid[data-quiet]>.today-summary-column:not(:has(>:nth-child(2))):not(#a#b#c#d#e#f#g){align-self:stretch!important;align-content:stretch!important}
+:host main:has([data-recipes-none]) .recipe-filterbar:not(._):not(#a#b#c#d),:host main:has([data-recipes-none]) .recipe-category-filter:not(._):not(#a#b#c#d),:host main:has([data-recipes-none]) .recipe-search-more:not(._):not(#a#b#c#d),:host main:has([data-recipes-none]) .kitchen-recipe-filters:not(._):not(#a#b#c#d),:host main:has([data-recipes-none]) :is(.recipe-library-management>:not(h3,.kitchen-food-catalog)):not(#a#b#c#d){display:none!important}
+:host main:has([data-recipes-none]) .pageintro [data-action="recipe-new"]:not(#a#b#c#d){display:none!important}
+:host main .recipe-start>.recipe-import-card>summary:not(#a#b#c#d#e#f#g#h#i#j#k#l){display:none!important}
+:host main .recipe-start>.recipe-import-card:not(#a#b#c#d){margin:0 0 12px;padding:0;border:0;background:none}
+:host main .recipe-start>.recipe-import-card:not([open]):not(#a#b#c#d){display:none}
+:host main .recipe-start:not(#x#y#z)>h3,:host main .recipe-start:not(#x#y#z)>h4,:host main .recipe-start:not(#x#y#z)>p{margin:0}
+:host main .recipe-start:not(#x#y#z)>h3{font-size:var(--fs-title,18px)}
+:host main .recipe-start:not(#x#y#z)>h4{margin-top:20px;font-size:15px;font-weight:600}
+:host main .recipe-start:not(#x#y#z)>p{margin-top:4px;font-size:15px;line-height:1.45;color:var(--muted)}
+:host main .recipe-start-ways:not(#x#y#z){display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+:host main .recipe-start-ways>button:not(#x#y#z){flex:1 1 140px;max-width:260px;min-height:44px;margin:0}
+:host main .recipe-start-samples:not(#x#y#z){display:grid;margin-top:4px}
+:host main .recipe-start-samples>button:not(#a#b#c#d#e#f#g#h#i#j#k#l){display:flex;align-items:center;width:100%;min-height:48px;margin:0;padding:8px 0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font-size:15px;font-weight:500;text-align:start;justify-content:flex-start}
+:host main .recipe-start-samples>button:first-child:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-top:0!important}
+:host main .meal-day-empty:not(#a#b#c#d#e#f#g#h#i#j#k#l){display:grid!important;grid-template-columns:repeat(2,minmax(min-content,1fr));gap:8px!important}
+:host main .meal-day-empty[data-fields="3"]:not(#a#b#c#d#e#f#g#h#i#j#k#l){grid-template-columns:repeat(3,minmax(0,1fr))}
+:host main .meal-day-empty>.meal-slot-add:not(#a#b#c#d#e#f#g#h#i#j#k#l){min-width:0;min-height:44px!important;margin:0!important;padding:6px 8px!important;border:1px solid var(--line)!important;border-radius:10px!important;overflow-wrap:anywhere}
+:host main .meal-day-empty[data-fields="2"]>.meal-slot-add:not(#a#b#c#d#e#f#g#h#i#j#k#l){white-space:nowrap;overflow-wrap:normal}
+@media(max-width:600px){:host main .meal-day:has(>.meal-day-empty[data-fields="2"]):not(#a#b#c#d#e#f#g#h#i#j#k#l){display:grid!important;grid-template-columns:minmax(92px,.8fr) minmax(0,2fr)!important;gap:10px!important;align-items:center}
+:host main .meal-day:has(>.meal-day-empty[data-fields="2"])>.meal-day-date:not(#a#b#c#d#e#f#g#h#i#j#k#l){display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:0 6px!important;margin:0!important;padding:0!important}}
+@media(max-width:350px){:host main .meal-day:has(>.meal-day-empty[data-fields="2"]):not(#a#b#c#d#e#f#g#h#i#j#k#l){grid-template-columns:minmax(0,1fr)!important}:host main .meal-day-empty[data-fields="3"]:not(#a#b#c#d#e#f#g#h#i#j#k#l){grid-template-columns:minmax(0,1fr)}}
+:host main .experience-today-grid[data-quiet=shopping] .experience-today-shopping:not(#a#b#c#d#e#f#g){order:2!important}
+:host main .experience-today-calendar>.workspace-card-heading+small:not(#x#y#z):not([role=status]){display:block;margin:0 0 6px;font-size:15px;line-height:1.4;color:var(--muted)}
+:host main .experience-today-tasks>.today-nothing:not(#x#y#z){margin:0 0 6px;font-size:15px;line-height:1.4;color:var(--muted)}
 `;

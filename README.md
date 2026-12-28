@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.1--beta.2-115e55" alt="Version 0.92.1-beta.2">
+<img src="https://img.shields.io/badge/Version-0.92.1--beta.3-115e55" alt="Version 0.92.1-beta.3">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -56,9 +56,9 @@ Choose from widgets for tasks, calendar, weather, waste collection, shopping bud
 
 ### Family Wall Display on Your Own Tablet
 
-<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Two wall displays: chores per person and a calendar with an own background picture"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-wall-en.jpg" width="100%" alt="Two wall displays: the whole household on one page with a winter house, and the family calendar"></p>
 
-An old tablet becomes the family display in the hallway or kitchen. Drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. For every tablet you choose a template, such as kitchen or children's room, and open it there with a QR code. It can show other cards in the morning than in the evening. When nobody is looking, it turns into a photo frame, and with a motion sensor it wakes up as soon as somebody stands in front of it. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
+An old tablet becomes the family display in the hallway or kitchen. **One Page** shows the clock, the weather and everybody's day, with a picture that follows the seasons. Or drag the cards into place on the real display, pick one of six landscapes or your own picture as the background, or show nothing but the family calendar, by person or together. For every tablet you choose a template, such as kitchen or children's room, and open it there with a QR code. It can show other cards in the morning than in the evening. When nobody is looking, it turns into a photo frame, and with a motion sensor it wakes up as soon as somebody stands in front of it. A PIN child lock keeps the kids in the wall view, checked by Home Assistant. E-ink displays get their own black and white look.
 
 ### A Display by the Bed for Children and Grandparents
 
@@ -288,7 +288,7 @@ Use **Administration → Settings** to set up your household. The search field a
 
 <details><summary>More screenshots</summary>
 
-<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall.png" width="900" alt="Wall display with sample data">
+<img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-wall-household-day.png" width="900" alt="Wall display with the whole household on one page, sample data">
 <img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-today-overview-desktop.png" width="900" alt="Today with sample data">
 <p align="center">
 <img src="https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-recipe-mobile.png" width="250" alt="Adjust servings">
