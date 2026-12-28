@@ -1,7 +1,8 @@
 // First steps after the setup assistant and the short explanation of a page.
 // Both follow the enabled modules. Progress lives in this browser; nothing here writes household data.
-import {showSettingsGroup} from './task-workspace.js?v=0.92.0-beta.10';
-import {navIconSvg} from './design-system.js?v=0.92.0-beta.10';
+import {showSettingsGroup} from './task-workspace.js?v=0.92.0-beta.11';
+import {CLUSTERS,clusterOf} from './areas.js?v=0.92.0-beta.11';
+import {navIconSvg} from './design-system.js?v=0.92.0-beta.11';
 const on=(p,...keys)=>keys.some(k=>p.data?.preferences?.[k]===true||p.data?.preferences?.[k]!==false&&['shopping_enabled','meals_enabled','recipes_enabled','pantry_enabled','maintenance_enabled','projects_enabled'].includes(k));
 const some=key=>d=>(d?.[key]||[]).length>0;
 // id, route, enabled, recommended, title de/en, reason de/en, done from data (null = done once opened), what to focus
@@ -98,11 +99,15 @@ export const firstStepsActive=p=>read(p).on===true;
 
 function el(p,tag,text,cls){const n=p.ownerDocument.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 function button(p,text,fn,cls=''){const b=el(p,'button',text,cls);b.type='button';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn(b)});return b}
+const NEEDS_ME=['reward','mission'];
+const whyStep=(p,t,step)=>NEEDS_ME.includes(step.id)&&!p.data?.self_person?t('Verknüpfe zuerst dein Konto mit einer Person.','Link your account with a person first.'):step.dde?t(step.dde,step.den):'';
 function openStep(p,step){
  if(p.busy||p.activeDialog)return;
  // Steps the data can prove stay open until the entry really exists.
  // The view of a child counts once an account really has it, see installFirstSteps.
  if(step.id!=='child'&&(typeof step.done!=='function'||step.done(p.data||{})===null))write(p,{seen:{...(read(p).seen||{}),[step.id]:true}});
+ // Points belong to a person. Without a link to one, that comes first.
+ if(NEEDS_ME.includes(step.id)&&!p.data?.self_person)step={...step,route:'people-view',focus:'[data-action="edit-people"],.page-actions button'};
  if(step.info==='others'){p.render();openOthers(p);return}
  const nav=[...p.shadowRoot.querySelectorAll('nav [data-action],.header-more-menu [data-action]')].find(b=>b.dataset.action===step.route&&!b.disabled);
  if(step.id==='child'){showSettingsGroup(p,'access');p.settingsReturnTab='dashboard';p.openSettings?.('edit-general')}
@@ -131,7 +136,7 @@ function openOthers(p){
 function stepRow(p,t,step){
  const b=button(p,'',()=>openStep(p,step),'first-step');b.dataset.firstStep=step.id;b.dataset.ready=String(step.ready);
  const mark=el(p,'span',step.ready?'✓':'','first-step-mark');mark.setAttribute('aria-hidden','true');
- const copy=el(p,'span',null,'first-step-copy');copy.append(el(p,'strong',t(step.de,step.en)));if(step.dde)copy.append(el(p,'small',t(step.dde,step.den)));
+ const copy=el(p,'span',null,'first-step-copy');copy.append(el(p,'strong',t(step.de,step.en)));{const text=whyStep(p,t,step);if(text)copy.append(el(p,'small',text))}
  b.append(mark,copy);
  if(step.ready){const done=el(p,'span',t('Erledigt','Completed'),'visually-hidden');b.append(done)}
  return b;
@@ -145,12 +150,15 @@ function firstStepsCard(p,t){
  const card=el(p,'section',null,'first-steps');
  if(next){
   const head=el(p,'div',null,'first-steps-head'),copy=el(p,'div',null,'first-step-copy'),go=button(p,t('Öffnen','Open'),()=>openStep(p,next),'active');
-  copy.append(el(p,'small',t('Weiter mit Schritt','Continue with step')+' '+(must.filter(x=>x.ready).length+1)+' '+t('von','of')+' '+must.length),el(p,'h2',t(next.de,next.en)));if(next.dde)copy.append(el(p,'p',t(next.dde,next.den)));
+  copy.append(el(p,'small',t('Noch offen','Still open')+': '+must.filter(x=>!x.ready).length),el(p,'h2',t(next.de,next.en)));{const text=whyStep(p,t,next);if(text)copy.append(el(p,'p',text))}
   go.dataset.firstStep=next.id;go.setAttribute('aria-label',t('Öffnen','Open')+': '+t(next.de,next.en));head.append(copy,go);card.append(head);
  }
  const all=el(p,'details');all.className='first-steps-all';all.open=state.all===true;all.append(el(p,'summary',t('Weitere Möglichkeiten','More to Explore')));
  all.addEventListener('toggle',()=>{if(all.isConnected&&read(p).all!==all.open)write(p,{all:all.open})});
- const list=el(p,'div',null,'first-steps-list');for(const step of [...rest.filter(x=>!x.ready),...rest.filter(x=>x.ready)])list.append(stepRow(p,t,step));all.append(list);
+ // By area, in the order of the menu. What is done comes last, in one group of its own.
+ const part=(name,rows)=>{if(!rows.length)return;const box=el(p,'div',null,'first-steps-part'),inner=el(p,'div',null,'first-steps-list');box.append(el(p,'h3',name));for(const step of rows)inner.append(stepRow(p,t,step));box.append(inner);all.append(box)};
+ for(const cluster of CLUSTERS)part(t(cluster[1],cluster[2]),rest.filter(x=>!x.ready&&clusterOf(x.route)===cluster));
+ part(t('Schon erledigt','Already Done'),rest.filter(x=>x.ready));
  const foot=el(p,'div',null,'first-steps-foot');
  if(p.openAlltagshubTour)foot.append(button(p,t('Rundgang starten','Start the Tour'),()=>p.openAlltagshubTour(),'first-steps-quiet'));
  const hide=button(p,next?t('Ausblenden','Hide'):t('Fertig','Done'),()=>{write(p,{on:false,all:false});p.render();p.shadowRoot.querySelector('.header-more>summary')?.focus({preventScroll:true})},'first-steps-quiet');hide.dataset.firstStepsHide='';foot.append(hide);
@@ -212,7 +220,8 @@ const CSS=`
 :host main .first-step-tag:not(#x#y){font-size:12px;font-weight:600;color:var(--muted)}
 :host main .first-steps-all:not(#x#y){margin:0;padding:0;border:0;background:none}
 :host main .first-steps-all>summary:not(#x#y){min-height:44px;font-size:14px;font-weight:600}
-:host main .first-steps-all>h3:not(#x#y){margin:10px 0 8px;font-size:15px}
+:host main .first-steps-part:not(#x#y){display:grid;gap:8px;margin:0 0 16px}
+:host main .first-steps-part>h3:not(#x#y){margin:4px 0 0;font-size:15px}
 :host main .first-steps-all>.first-step:not(#x#y#z){margin-bottom:8px}
 :host main .first-steps-foot:not(#x#y){display:flex;flex-wrap:wrap;gap:8px}
 :host main .first-steps-foot button:not(#x#y){min-height:44px;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600}

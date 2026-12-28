@@ -107,7 +107,7 @@ export const ITEMS={
  unplug:['Stecker ziehen','Unplug devices'],
  heating:['Heizung herunterdrehen','Turn down the heating'],
  bins:['Müll rausbringen','Take out the rubbish'],
- lock_doors:['Haustür abschließen','Lock the front door'],
+ lock_doors:['Tür abschließen','Lock the front door'],
  keys:['Schlüssel einstecken','Take the keys'],
  unpack:['Koffer auspacken','Unpack'],
  wash_clothes:['Wäsche waschen','Do the laundry'],

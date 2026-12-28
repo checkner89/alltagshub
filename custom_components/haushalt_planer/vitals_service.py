@@ -12,7 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later,async_track_state_change_event,async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
-from . import vitals
+from . import outbox,vitals
 from .planner import preferences
 from .push_texts import tx
 
@@ -34,7 +34,7 @@ def number(state):
 
 class Vitals:
     def __init__(self,hass,rt,store,data):
-        self.hass,self.rt,self.store,self.data=hass,rt,store,data; self._stop=None; self._wait={}
+        self.hass,self.rt,self.store,self.data=hass,rt,store,data; self._stop=None; self._wait={}; self._sending=set()
 
     @property
     def on(self): return preferences(self.rt['data'])['vitals_enabled']
@@ -78,29 +78,45 @@ class Vitals:
             if back and last and all(last.get(k)==v for k,v in values.items()): return
             try: keep,jobs=vitals.sensed(row,values,dt_util.as_local(lead.last_updated),dt_util.now())
             except ValueError: return
-            if keep: await self.commit(updated)
+            rows=self.note(updated,jobs,dt_util.now())
+            if keep or rows: await self.commit(updated)
             else: self.data=updated
-        await self.tell(jobs)
+        await self.tell(rows)
 
+    def note(self,updated,jobs,now):
+        """Write down what is about to be sent, before it is saved. The result goes to tell()."""
+        rows=outbox.put(updated,jobs,now); self._sending|={x['id'] for x in rows}; return rows
     async def tick(self,now=None):
         from . import care_services
         async with self.rt['lock']:
-            if self.hass.data.get(DOMAIN) is not self.rt or not self.on or not self.data['profiles']: return
-            updated=vitals.fork(self.data); jobs=vitals.notices(updated,dt_util.now(),care_services(self.hass,self.rt['data']))
-            if jobs: await self.commit(updated)
-        await self.tell(jobs)
-    async def tell(self,jobs):
+            if self.hass.data.get(DOMAIN) is not self.rt or not self.on or not self.data['profiles'] and not self.data.get('outbox'): return
+            now=dt_util.now(); phones=care_services(self.hass,self.rt['data']); updated=vitals.fork(self.data); jobs=vitals.notices(updated,now,phones); before=updated.get('outbox')
+            rows=outbox.left(updated,now,self._sending,lambda job:vitals.wanted(updated,job,now),lambda job:job['to'] in phones)+self.note(updated,jobs,now)
+            if jobs or updated.get('outbox')!=before: await self.commit(updated)
+            self._sending|={x['id'] for x in rows}
+        await self.tell(rows)
+    async def tell(self,rows):
+        """Hand the messages over and cross out what was answered. What a phone's service refuses stays on the list and goes out again a minute later."""
+        if not rows: return
+        ids={x['id'] for x in rows}
+        try:
+            gone=await self._send(rows)
+            async with self.rt['lock']:
+                if self.hass.data.get(DOMAIN) is not self.rt: return
+                updated=vitals.fork(self.data); outbox.done(updated,gone); await self.commit(updated)
+        finally: self._sending-=ids
+    async def _send(self,rows):
         from . import care_push,care_services,people_names,person_languages
-        if not jobs: return
-        data=self.rt['data']; phones,languages,names=care_services(self.hass,data),person_languages(self.hass,data),people_names(data); rows={x['id']:x for x in self.data['profiles']}
-        for job in jobs:
-            row=rows.get(job['profile'])
-            if row is None: continue
-            if job['what']=='devices': await self._devices(job,names); continue
+        gone=set(); data=self.rt['data']; phones,languages,names=care_services(self.hass,data),person_languages(self.hass,data),people_names(data); profiles={x['id']:x for x in self.data['profiles']}
+        for item in rows:
+            job=item['job']; row=profiles.get(job['profile'])
+            if row is None: gone.add(item['id']); continue
+            if job['what']=='devices': await self._devices(job,names); gone.add(item['id']); continue
             if job['to'] not in phones: continue
             loud=job.get('urgent') or job['what'] in ('again','silent')
             extra={'tag':'alltagshub-reading-'+row['id'][:8]+'-'+job['what'],**({'priority':'high','ttl':0,'channel':'Alltagshub','push':{'interruption-level':'time-sensitive'}} if loud else {})}
-            await care_push(self.hass,phones[job['to']],*vitals.message(job,row,languages.get(job['to'],'en'),names,tx),extra)
+            if await care_push(self.hass,phones[job['to']],*vitals.message(job,row,languages.get(job['to'],'en'),names,tx),extra): gone.add(item['id'])
+        return gone
     async def _devices(self,job,names):
         if job['event']: self.hass.bus.async_fire(EVENT,{'person':names.get(job['person'],''),'kind':{'g':'glucose','bp':'blood_pressure','p':'pulse'}[job['kind']],'level':job['level']})
         for entity in job['devices']:
@@ -174,14 +190,14 @@ async def ws_vitals(hass,connection,msg):
             elif action=='sensor_load': row=open_(True); result['imported']=vitals.bring(row,await service.recorded(row,payload.get('days',10)),'mg','',now,'ha')
             elif action in ('step_done','step_undo'): vitals.step(open_(),payload.get('slot'),action=='step_done',name,now)
             if action not in ('list','history'):
-                await service.commit(updated)
+                queued=service.note(updated,jobs,now); await service.commit(updated)
                 if action in ('save','delete'): service.follow()
             if action!='history':
                 rows=service.data['profiles']
                 result.update({'profiles':[vitals.child_view(x,now) for x in rows if x['person']==person and x['self_entry']]} if child else {'profiles':[vitals.view(x,now,user.id,person,names) for x in rows if vitals.may_see(x,user.id,person)],'person':person,'people':await share_people(hass,rt),'phones':sorted(care_services(hass,data))},today=now.date().isoformat(),limits={k:list(v) for k,v in vitals.LIMITS.items()})
         except (ValueError,TypeError,KeyError) as err: connection.send_error(msg['id'],'invalid_input',str(err) if not isinstance(err,KeyError) else 'Ungültige Eingabe.'); return
     connection.send_result(msg['id'],result)
-    if jobs: await service.tell(jobs)
+    if jobs: await service.tell(queued)
 
 async def log_reading(hass,call,authorize_action):
     """The action for automations, buttons and voice assistants."""
@@ -201,8 +217,8 @@ async def log_reading(hass,call,authorize_action):
             at=call.data.get('time'); payload={'g':call.data.get('glucose'),'unit':{'mmol/L':'mmol','mg/dL':'mg'}.get(call.data.get('unit'),rows[0]['unit']),'s':call.data.get('systolic'),'d':call.data.get('diastolic'),'p':call.data.get('pulse'),'note':call.data.get('note',''),'at':vitals.stamp(dt_util.as_local(at)) if at else ''}
             _,jobs=vitals.add(rows[0],payload,'',people_names(data).get(who,'') if call.context.user_id else 'Home Assistant',now,'action')
         except ValueError as err: raise HomeAssistantError(str(err)) from err
-        await service.commit(updated)
-    await service.tell(jobs)
+        rows=service.note(updated,jobs,now); await service.commit(updated)
+    await service.tell(rows)
 def register(hass,authorize_action):
     from homeassistant.helpers import config_validation as cv
     websocket_api.async_register_command(hass,ws_vitals); value=lambda low,high:vol.All(vol.Coerce(float),vol.Range(min=low,max=high))

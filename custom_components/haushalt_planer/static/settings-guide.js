@@ -1,5 +1,5 @@
-import {describeModules} from './areas.js?v=0.92.0-beta.10';
-import {wallSetupShow} from './wall-setup.js?v=0.92.0-beta.10';
+import {describeModules} from './areas.js?v=0.92.0-beta.11';
+import {wallSetupShow} from './wall-setup.js?v=0.92.0-beta.11';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -34,7 +34,7 @@ const GROUPS=[
 const ENTRIES=[
  ['modules','[data-pref="planned_time"]','Geplante Zeit eingeben','Enter Planned Time','dauer minuten schätzung duration'],
  ['modules','[data-pref="actual_time"]','Tatsächliche Zeit erfassen','Track Actual Time','dauer stoppuhr duration'],
- ['modules','[data-pref="seasonal_greetings"]','Saisonale Begrüßungen','Seasonal Greetings','weihnachten neujahr ostern advent feiertag christmas new year easter'],
+ ['modules','[data-pref="seasonal_greetings"]','Saisonale Begrüßungen','Seasonal Greetings','weihnachten neujahr ostern advent feiertag bild startseite christmas new year easter'],
  ['@meals','','Frühstück fest einplanen','Always Plan Breakfast','essensplan mahlzeit morgens meal plan morning','meals_enabled'],
  ['modules','[data-pref="currency"]','Währung','Currency','euro dollar pfund franken geld betrag pound money'],
  ['modules','[data-pref="units"]','Einheiten für Fahrzeuge','Vehicle Units','meilen gallonen kilometer liter mpg miles gallons litres','vehicles_enabled'],
@@ -79,6 +79,9 @@ const ENTRIES=[
  ['@medicine','','Medikamente und Erinnerungen','Medicines and Reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
  ['@timetable','','Schule & Uni','School & Uni','stundenplan timetable elternabend schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],
  ['modules','[data-pref="household_type"]','Familie, Paar oder WG','Family, Couple or Shared Flat','haushalt art wohngemeinschaft mitbewohner household type flatmates roommates'],
+ ['modules','[data-pref="home_type"]','Haus oder Wohnung','House or Flat','ihr wohnt in garten your home garden apartment'],
+ ['','.local-appearance','Bild auf der Startseite','Picture on the Start Page','jahreszeiten haus garten fenster szene animation tag nacht seasons house garden window scene day night'],
+ ['','.local-appearance','Seitenaufbau','Page Style','flächen ein blatt papier linien panels one sheet paper lines'],
  ['@kitty','','Gemeinsame Kasse','Shared Kitty','geld schulden aufteilen miete ausgaben wg mitbewohner split bills debts money rent expenses flatmates','kitty_enabled'],
  ['@booking','','Waschmaschine, Bad oder Parkplatz reservieren','Book the Washing Machine, Bathroom or Parking Space','belegen buchen belegung raum reserve book room','booking_enabled'],
  ['@polls','','Abstimmungen','Polls','umfrage frage wählen stimme vote survey question','polls_enabled'],

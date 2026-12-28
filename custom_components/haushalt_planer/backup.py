@@ -23,7 +23,7 @@ from .recipe_media import REF
 LIMIT=1280*1024*1024
 JSON_LIMIT=128*1024*1024
 BLOCK=256*1024
-EXTRA={'all':('progress_preferences','year_tally','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables','kitty','bookings','polls','board','moves','trips'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
+EXTRA={'all':('progress_preferences','year_tally','year_counts','points_reset','missions','progress_activity','progress_awards','shopping_completed_lists','child_reward_requests','device_records','work_files','work_bundles','shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget','pantry_history','pantry_monthly','meal_templates','recipe_cookbooks','kitchen_foods','inventory','household_reminders','vehicles','fuelings','vehicle_services','pets','timetables','kitty','bookings','polls','board','moves','trips'),'shopping':('shopping_lists','shopping_stores','shopping_products','shopping_spend','shopping_budget'),'pantry':('pantry_history','pantry_monthly'),'kitchen':('meal_templates','recipe_cookbooks'),'maintenance':(),'avatars':()}
 SCOPES={'all':('people','tasks','rooms','weeks','shopping','pantry','recipes','meals','maintenance','settings','xp_archive','reward_shop'),
         'shopping':('shopping',),'pantry':('pantry',),'kitchen':('recipes','meals'),'maintenance':('maintenance',),'avatars':('avatars',)}
 def check(ok):
@@ -393,6 +393,9 @@ def validated(data,scope,current,today):
     if 'year_tally' in data:
         from .year_review import clean_year_tally
         out['year_tally']=clean_year_tally(data['year_tally'])
+    if 'year_counts' in data:
+        from .year_review import clean_year_counts
+        out['year_counts']=clean_year_counts(data['year_counts'])
     if 'missions' in data:
         from .challenges import clean_missions
         out['missions']=clean_missions(data['missions'])

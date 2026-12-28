@@ -48,7 +48,10 @@ def clash(rows,place,start,end,without=''):
 
 def change_bookings(data,payload,now,user,actor,person,names,admin=False,child=False):
     action=payload.get('action'); box=data.setdefault('bookings',no_bookings()); places,rows=box['places'],box['rows']; today=now.date()
-    old=(today-timedelta(days=KEEP_DAYS)).isoformat(); rows[:]=[x for x in rows if x['end']>=old]; clock=stamp(now)
+    old=(today-timedelta(days=KEEP_DAYS)).isoformat(); past=[x for x in rows if x['end']<old]; rows[:]=[x for x in rows if x['end']>=old]; clock=stamp(now)
+    if past:
+        from .year_review import keep_bookings
+        keep_bookings(data,past,today)
     def own(row):
         if not (admin or row['by']==user or person and row['person']==person): raise ValueError('Das darf nur, wer es eingetragen hat.')
         return row

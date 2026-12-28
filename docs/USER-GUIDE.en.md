@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.0-beta.10 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.0-beta.11 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -132,7 +132,7 @@ After the setup assistant, the start page shows the next step, five in a row at 
 - **Open** takes you to the right page and highlights exactly the button or field it is about.
 - What you already told the setup assistant, such as a car or a pet, is ticked off from the start.
 - Alltagshub ticks off a step by itself once the entry exists or you have opened the setting. **Give a child their own view** only counts once an account really has the role Child.
-- **More to Explore** shows what else fits your areas. After the last step the card disappears.
+- **More to Explore** shows what else fits your areas, sorted by topic. What is still open stands on top, finished steps collect at the bottom. After the last step the card disappears.
 - **Hide** removes the card. Bring it back through the ellipsis menu → Help & Tutorials → **Show First Steps**.
 
 Progress is saved per account in this browser.
@@ -165,7 +165,7 @@ The tour takes you through the most important pages in a few steps and highlight
 
 **Layout:** Every page starts with a large title on the canvas. Actions are rounded pills, primary actions use the accent color. Filters (for example in Calendar) sit side by side on phones. The bottom navigation bar floats above the content. Enabled switches in Settings → General show a colored track. Empty areas appear as a dashed tile with an icon. Palettes, light/dark and 44 px targets are unchanged.
 
-**Page style:** Under **Settings → General → Design & Colours on This Device** or in the menu **… → Device Settings** you choose between two page styles. **Panels** puts lists on light panels, this is the default. **One Sheet** is like paper, with lines only. Both work on every page, with every colour theme, in light and dark. The choice only counts for this device. The child view and the wall display keep their own design.
+**Page style:** Under **Settings → General → Design & Colours on This Device** or in the menu **… → Device Settings** you choose between two page styles. **Panels** puts lists on light panels, this is the default. **One Sheet** is like paper, with lines only. Both work on every page, with every colour theme, in light and dark. The chosen picture has a frame and a tick. The choice only counts for this device. The child view and the wall display keep their own design.
 
 ![Shopping list in the page style One Sheet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-page-style-sheet.png)
 
@@ -211,7 +211,7 @@ In **Settings → General → Design & Colours on This Device** or **Device Sett
 2. Install Alltagshub and restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration**, select Alltagshub and confirm. You can set a settings password later under Password & Security.
 4. Open the sidebar entry. On first open, the **setup assistant** starts. It asks short questions, almost everything takes a single tap, and you only see questions that fit your answers. If it finds data from another household app, you can take it with you right there, see [Import data](#import-data).
-   - **How do you live?** Alone, as a couple, with family or in a shared flat. The suggestions follow from this, see [Alone, couple, family or shared flat](#alone-couple-family-or-shared-flat).
+   - **How do you live?** In a flat or in a house, and then alone, as a couple, with family or in a shared flat. The suggestions follow from this, see [Alone, couple, family or shared flat](#alone-couple-family-or-shared-flat).
    - **Who lives with you?** People from Home Assistant are already there. Tap **Child** for children and say whether they already help. If you live alone, only you are selected. If a name appears twice, the assistant asks what to call that person.
    - **What is part of your everyday life?** Car, pet, school or uni, working from home, house and appliances, trips and more. **Health** holds medicines, blood pressure and sugar, and the cycle.
    - **How many cars do you have?** The number, the fuel and whether a car is yours, leased or financed. You add the contract later under **Vehicles → Enter**. For pets, the assistant only asks for the kind and the name.
@@ -220,7 +220,7 @@ In **Settings → General → Design & Colours on This Device** or **Device Sett
    - **Calendars & holidays:** the region for school breaks and public holidays and the HA calendars you want to see. **Whose calendar is whose?** gives every person their own.
    - **The overview** shows what will be switched on and which first tasks are already shared out. **Change Areas** and **Adjust the Tasks** open the full lists.
 
-   Nothing is saved before **Done, Start Now**. **Go to the Summary** takes you straight to the overview with the suggestions. **Pause the Setup** closes the assistant, and your answers stay until you reload the page. If the connection drops while saving, **Save Now** carries on right there, and nothing is added twice. **Try the Demo First** opens the sample household. Restart it under **Settings → Setup & Demo → Open start guide**. It then only adds areas and creates nothing twice.
+   Nothing is saved before **Done, Start Now**. **Go to the Summary** takes you straight to the overview with the suggestions. **Pause the Setup** closes the assistant. Your answers stay on this device for 60 days, only for your account. The start page then shows **Setup Paused**: **Continue Setup** takes you back to the same place, **Discard** starts again. If the connection drops while saving, **Save Now** carries on right there, and nothing is added twice. **Try the Demo First** opens the sample household. Restart it under **Settings → Setup & Demo → Open start guide**. It then only adds areas and creates nothing twice.
 
    ![Setup: how many cars do you have?](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-cars.png)
    ![Setup: a few quick details](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-setup-details.png)
@@ -353,7 +353,14 @@ Open **Tasks → ⋯ → Plan Tasks**. The **Planning Rules** are there too, und
 
 - **Review after completion** is optional under **Intelligent Task Assignment** in the task editor. Choose a linked person or an administrator. Another administrator may also decide. Submitters cannot approve their own submission. Only approved tasks count as complete. A returned task can be resubmitted.
 - **Photo as proof:** With a reviewer set, you can also turn on **Ask for a photo as proof**. Whoever completes the task then takes a photo, for example of the tidy room. The photo is shrunk in the browser, stored without camera data and shown only to the reviewer under **Plan Tasks → Reviews**. It is deleted once approved or sent back, and never goes into backups. At most 20 photos can wait for review at the same time.
-- **Time windows** use an earliest start and latest finish on the same day. The estimate must fit. Automatic scheduling considers the linked person's calendar and other timed tasks. Missing calendar data leaves the automatic assignment open. Expand **Assignment and Files** for eligible combinations and workload. **Dependencies** covers last week, this week and next week's preview. Prerequisites still apply within each week.
+- **Belongs Together With** links two tasks. Open a task and choose the other one under **Link a task**. Then say how they relate:
+  - **comes first:** first the dusting, then the vacuuming. On a shared day the first task stands on top, and the second can be ticked off once the first is done. If the first task did not come up lately or was skipped, nobody has to wait.
+  - **on the same day:** you vacuum every other day but mop only once a week? Then the mopping goes to a day somebody vacuums as well. The task that comes up more often sets the days. If you move the vacuuming, the open mopping moves along.
+  - Both together work as well. For dusting, vacuuming and mopping Alltagshub suggests the usual order and only takes it over with a tap. The app does not allow two tasks that would wait for each other.
+  - If the shared day does not fit, for example because of a holiday or because the task is not allowed on that weekday, each task keeps its own day. None is dropped.
+
+  ![Tasks that belong together](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-task-links.png)
+- **Time windows** use an earliest start and latest finish on the same day. The estimate must fit. Automatic scheduling considers the linked person's calendar and other timed tasks. Missing calendar data leaves the automatic assignment open. Expand **Assignment and Files** for eligible combinations and workload. **Dependencies** covers last week, this week and next week's preview.
 - **Bundles** save the name, description, time window, estimate, approval rule and checklist of selected tasks. Applying one creates new one-time inbox tasks for a day in the current week.
 - **Files** are visible to everyone with shared task access. Choose JPG, PNG or PDF up to 512 KiB. Limits are four per occurrence and 40 overall. Files and bundles are part of the full household backup. Submit pending reviews again after restoring.
 - **List sync** loads external HA to-do lists with stable item IDs. Import an open title into the shared inbox or pair an existing occurrence and choose the initial direction. Select **Sync** to apply changed completion status. Sending status back requires update support and write access. For read-only lists use the external status. Renames, deadlines and deletions are not propagated. Sync runs on demand. Links are account-specific and excluded from backup.
@@ -495,7 +502,7 @@ Picking up a present or a doctor's appointment: not everyone has to see everythi
 
 Open **Shopping → Receipts, scanner and prices**. Choose a local list. The estimate covers open items with matching names and compatible units. Missing prices are counted separately. The comparison uses the list assigned to each store and the latest confirmed receipts. Stores sharing a list may show the same catalogue prices. Catalogue estimates round up to whole packs. Receipt prices are proportional to purchased quantities.
 
-In **Import Receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Tap it to change its name, amount, price, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total. If the items and the receipt total do not match, Alltagshub shows how much is missing or too much, and only saves once the sum is right. Check the prices first, because usually one of them was misread. **Correct the Prices** takes you to the item that stands out most, **Total Only** records the purchase as one line. Only if all prices are right, tap **Apply the Rest as Adjustment**. Discounts and returned deposits printed on the receipt are already included. If the receipt has no date, a note asks you to check it. **Confirm Purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally Post to Ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
+In **Import Receipt**, choose a photo or enter text. Take a photo of the whole receipt from above, best on a dark surface. Alltagshub finds the receipt in the picture, pulls it straight and evens out shadows, so it may be crooked or a little further away. Your device reads it right away, the image is not sent or stored. Quantity lines such as "2 Stk x 1,19" and deposits are recognised too. Cancelled items ("Storno") are left out together with their cancellation, and the same item scanned several times becomes one line. If a shop prints article numbers, Alltagshub remembers them: correct a name once, and next time it is filled in by itself. Every item is one short line with amount and price. Tap it to change its name, amount, price, article number and product. Check each line, especially weighed items, deposits and discounts. Add missing products. Enter the full line total. If the items and the receipt total do not match, Alltagshub shows how much is missing or too much, and only saves once the sum is right. Check the prices first, because usually one of them was misread. If a single other digit makes the sum right, that item says **Please check, maybe €2.49**. Nothing is changed by itself. **Correct the Prices** takes you to the item that stands out most, **Total Only** records the purchase as one line. If the difference is very large, **Total Only** stands first. That one line does not go into the pantry. Only if all prices are right, tap **Apply the Rest as Adjustment**. Discounts and returned deposits printed on the receipt are already included. If the receipt has no date, a note asks you to check it. **Confirm Purchase** records the spend in the shared shopping budget. Household members see the lines. Select **Also add to pantry** to create lots. To post a second record to a finance book, choose **Optionally Post to Ledger** and an accessible book before confirming. The purchase stays saved if a bank match or a transfer issue requires review in Finance.
 
 **Scan Multiple Products** accepts known barcodes via a camera with BarcodeDetector, keyboard or external scanner. Move the code out of view briefly before scanning another unit. Check quantities and add up to 80 different products to the list or pantry. Pantry imports require readable pack sizes.
 
@@ -533,11 +540,9 @@ Under **Finance → Year Comparison, projects and receipts**, choose a book and 
 
 ## 5. Shopping and Pantry
 
-In shopping mode on small screens quick entry is arranged at the bottom. **…** beside an item reveals edit/delete; exiting restores the normal view. Unfinished input is retained and switching mode does not save anything.
-
 In the pantry view, **Open Shopping List** returns to the local list. This shortcut is available when no editor is open and does not update stock automatically.
 
-**Shopping Mode:** Tap **Shopping Mode** in a local shopping list, or **Start Shopping** in the shopping list widget on the start page. Items and quick entry stay visible; larger rows make checking off items easier. Counters, list management and the pantry shortcut are temporarily hidden. **Exit Shopping Mode** restores the full view. A coloured banner at the top shows that the mode is on and how many items are already in the cart. Changing list, account or area ends the mode. It never changes household data or saves an input automatically.
+**Shopping Mode:** Tap **Shopping Mode** in a local shopping list, or **Start Shopping** in the shopping list widget on the start page. Then you only see what belongs to shopping: the open items in large rows, and at the top how many are already in the cart. Ticked items move to **In Cart** and can be taken back there. If something else comes to mind, **Add an Item** opens the entry field. Budget, lists, receipts and pantry wait until you are done. Once everything is ticked it says **Everything Is in the Cart**, and **Finish Shopping** brings back the full view. Changing list, account or area ends the mode. It never changes household data or saves an input automatically.
 
 ![Shopping mode on a phone](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-shopping-focus-mobile.png)
 
@@ -794,7 +799,9 @@ The token is stored only in Home Assistant, never in backups. **Sync Now** on th
 
 ## 8. Reminders and Notifications
 
-Home → Notifications shows due and upcoming items for up to 30 days where underlying schedule data is available. Create a reminder with title, date and optional time. Reopen completed reminders if necessary. Enable optional tablet hints; exact times use HA's timezone. Hints appear only while Alltagshub is open; no built-in push service. Configure HA task notifications separately.
+Home → Notifications shows due and upcoming items for up to 30 days where underlying schedule data is available. Create a reminder with title, date and optional time. Reopen completed reminders if necessary. Enable optional tablet hints; exact times use HA's timezone. These hints appear only while Alltagshub is open.
+
+**Where Does Alltagshub Remind You?** This list on the **Notifications** page can be opened and shows for each of your areas whether a reminder goes to your phone or only stands in the app. Something only reaches the phone when a device for notifications is chosen for that person.
 
 ![Notification centre with sample data](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-notifications.png)
 
@@ -1060,9 +1067,9 @@ The cycle diary belongs to one person alone. Turn on **Cycle Diary** under **Set
 
 **Record a period:** At the top you see which day of the cycle you are on. When your period is expected, Alltagshub asks there when it started: **Today**, **Yesterday** or **Another Day**. It fills in the usual days up to today. During the period, one tap on **Yes, still bleeding** or **No, it is over** is enough.
 
-**Record the end of a period:** Tap **Record the End of the Period** and then **Today**, **Yesterday** or **Another Day**. Missing days before it are filled in, days entered after it are taken back. You can also tap the day in the calendar and choose **This was the last day of the period** there. For two weeks afterwards the top shows **Change the End**. For older periods you find it under **Evaluation**, **Your Cycles**, behind the three dots.
+**Record the end of a period:** Tap **Record the End of the Period** and then **Today**, **Yesterday** or **Another Day**. Missing days before it are filled in, days entered after it are taken back. You can also tap the day in the calendar and choose **This was the last day of the period** there. For two weeks afterwards the line **Last period** shows the start and the end, with **Change** next to it. For older periods you find **Change the End** under **Evaluation**, **Your Cycles**, behind the three dots.
 
-The rest of the time the top only shows **Record the Start of a Period**. If a day is wrong, tap it in the calendar and change it.
+The rest of the time the top shows **Record the Start of a Period**. If a day is wrong, tap it in the calendar and change it.
 
 **How you are:** Tap a day in the calendar or move with the arrows. Feeling and bleeding are always open, with a sentence on what the chosen strength means. From **Light flow** on, the day belongs to the period, spotting does not count. Open mood, symptoms, energy, sleep and note when you need them. For symptoms you first choose what you feel, and below that how strong it is. Nothing is required. In the settings of the page you choose whether intimacy, waking temperature, cervical fluid and tests appear too. Add earlier periods under **Evaluation**: first day, last day, done.
 
@@ -2154,31 +2161,40 @@ To turn it off for the whole household: **Settings → General → Household →
 
 ### Year in Review
 
-On New Year’s Eve the start page shows the card **Your Year Together**. Tap **Take a Look** and go through your year with a tap, a swipe, the arrow keys or **Next**. The review comes back every year by itself.
+From 30 December the start page shows the card **Your Year Together**. Tap **Take a Look** and go through your year with **Next**, a swipe or the arrow keys. With every chapter another light goes on in your home. The review comes back every year by itself.
 
 ![Year in review card on the start page](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-year-review-card.png)
 
 ![One page of the year in review](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-year-review-months.png)
 
-- **What you see:** finished tasks, the busiest month, what came up most often, your favourite dish, shopping trips and the distance you drove. Areas you do not use are simply left out.
-- **When:** on the start page from 31 December to 6 January. Under **Statistics** it is there from 1 December, as the year so far, until the end of January.
+- **What you see:** finished tasks, all twelve months to tap on, what came up most often, your favourite dish, shopping trips, vehicles and what you looked after and repaired. Areas you do not use are simply left out.
+- **Guess Along:** some chapters let you guess first. **Show Answer** skips a question, and the next tap goes on.
+- **Amounts** only appear once you tap **Show Amount**.
+- **As a Keepsake:** on the last page you choose up to three numbers and print them as a card. It never shows names or amounts.
+- **When:** on the start page from 30 December to 6 January. Under **Statistics** it is there all year, and you can choose older years as well. In December it is still the year so far.
 - **Hide:** with the three dots on the card. This applies to this year, this account and this browser. In the child views the card stays until 6 January.
 - **Who sees what:** nobody is compared with anyone else. You see the household together and your own share. Children and people who may only see their own tasks get only their own task numbers. Children also see neither shopping nor costs. The review does not appear for guests or on the wall display.
 - **What is never in it:** private tasks, medicine, cycle, messages and finances.
-- **When it starts to make sense:** the review appears once at least ten tasks were finished in the year.
-- **Counted Since:** Alltagshub used to keep the names of finished tasks for only about twelve weeks. That is why **Most Often** may show a later date in 2026. Since 0.90.1 a small count stays for three years, locally in Home Assistant and in your backup.
+- **When it starts to make sense:** as soon as one area has enough to tell, for example ten finished tasks, five days with a meal plan or three shopping trips. Before that the card under Statistics shows a first look.
+- **Counted Since:** Alltagshub counts the names of finished tasks since 0.90.1, and ticked items, restocked supplies and bookings since 0.92.0. If counting only started during the year, the date is shown. Everything stays for three years, locally in Home Assistant and in your backup.
+
+### A Year at Your Front Door
+
+![Choose the picture on the start page](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-start-picture.png)
+
+Your home stands at the top of the start page, as a house or as a flat. The garden and the sky follow the year:
+
+- **Seasons:** winter, spring, summer and autumn, with scenes of their own for Easter, Halloween, Advent, Christmas and New Year’s Eve. In Advent one more candle burns every Sunday. South of the equator the seasons are turned around. The holiday scenes follow the switch **Seasonal Greetings**.
+- **Light:** for every part of your day that is done, a window lights up. After the last task everything glows, and there is a small surprise.
+- **Day and Night:** the picture follows light and dark. With **Day and night in the picture follow the sun** it goes by the sun in Home Assistant, with warm light in the morning and in the evening.
+- **Rest:** the picture moves for a few seconds when you open the page and then stays still. You can switch off **The picture moves briefly when you open the page**. With "Reduce motion" in the system it is always still.
+- **Choice:** under **Settings → General → Design & Colours on This Device → Picture on the Start Page** you choose **With Garden**, **Home Only** or **Off**. This only counts for this device.
 
 ### Seasonal Themes
 
-Under Settings → General → Design & Colours you find **Seasonal Themes**: Christmas, New Year’s Eve, Winter, Easter and Summer. Every preview shows the theme's own motif in its real colours, and the chosen one is also marked "✓ Active". All themes work with Light, Dark or System.
+Under **Settings → General → Design & Colours on This Device** you find **Seasonal Themes**: Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween. They colour the whole app, and the picture on the start page then shows that season, whatever the date. Every preview shows the real colours, and the chosen one is marked "✓ Active". All of them work with Light, Dark or System.
 
-- **Christmas:** a small Santa Claus waves, a light chain frames the greeting, with snowflakes.
-- **New Year’s Eve:** fireworks and golden sparks. The fireworks play once when the page opens, not on every update.
-- **Winter:** snowy firs, a snow edge and calm flakes, without any Christmas figures.
-- **Easter (new):** a bunny, painted eggs, tulips and a meadow.
-- **Summer (new):** sun, sea, sailing boat and gulls.
-
-Under **Seasonal Decoration** choose **Subtle** (colours and a small motif), **Festive** (motif and framed greeting) or **Playful** (more motifs, motion and an accent line below the header). The motif has its own space on the right, so the greeting and buttons never run under it. When the greeting is narrow, for example on a phone or next to the sidebar, a smaller motif moves to the top right. Switch off **Animations of seasonal themes** separately. With "Reduce motion" in the system, all motifs stay still. The decoration sits behind text and buttons and never catches clicks. The choice is stored on this device.
+**Decorate the header to match the seasonal theme** hangs a small garland below the header. It stays away on the start page, because the picture is there already. Both only count for this device.
 
 ![Christmas, playful](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-season-christmas-playful.png)
 
@@ -2237,7 +2253,7 @@ The AI daily briefing is hidden by default. With AI enabled, add it through Cust
 
 In the full task editor, choose **Intelligent Task Assignment** to select fair assignment, rotation or voluntary task pool. Rotation considers up to twelve previous weeks; pool tasks remain open until an available, uniquely linked household member claims them. Enter required skills as comma-separated tags and choose substitutes for fixed assignments. In **Settings → Members → Assignment & Reminders**, configure skills, preferred skills and optional HA presence. Presence is checked only when requesting or accepting today's suggestions and is not stored as location history. In the weekly view, open **Optimize Task Assignments** to see workload and suggestions; confirm each reassignment. Recorded actual effort is distinguished from planned effort. Optionally select high-priority-only task reminders or generic push text. Existing quiet hours and daily deduplication remain in place.
 
-**Prerequisites and device triggers:** In the full task editor under Intelligent task assignment, select prerequisites. The latest occurrence due by the dependent date within the same week must be complete; if none exists the task remains blocked. Cycles are rejected. Optionally select Create only on device event, an entity and previous/new states. Each template allows at most one open occurrence and one creation per day, does not control devices and pauses during holidays. Recheck and enable device triggers after restoring a backup. In Members → Assignment & Reminders, set an additional overdue reminder after 1–30 days and a time (0 = off). It sends only a count to the existing notification device and respects quiet hours.
+**Prerequisites and device triggers:** Which task comes before another is set in the task editor under **Belongs Together With**, see [Plan Tasks](#plan-tasks). The latest occurrence up to that day counts, from this week or the one before. If there is none or it was skipped, the task is free. Optionally select Create only on device event, an entity and previous/new states. Each template allows at most one open occurrence and one creation per day, does not control devices and pauses during holidays. Recheck and enable device triggers after restoring a backup. In Members → Assignment & Reminders, set an additional overdue reminder after 1–30 days and a time (0 = off). It sends only a count to the existing notification device and respects quiet hours.
 
 ### Kitchen Pro: Allergens, Nutrition Sources and Cooking Steps
 

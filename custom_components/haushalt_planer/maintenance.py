@@ -146,6 +146,8 @@ def change_maintenance(data,payload,today,actor=''):
             if reading is not None: item['counter_last']=reading; history['counter']=reading
             else: item.pop('counter_last',None)
             item.pop('counter_triggered',None)
+        from .year_review import keep_care
+        keep_care(data,(item['history']+[history])[:-MAX_HISTORY],today)
         item['history']=(item['history']+[history])[-MAX_HISTORY:]
         item['history_count']+=1
         from .progress_evidence import record_activity
@@ -154,6 +156,8 @@ def change_maintenance(data,payload,today,actor=''):
         else: item['completed']=True
     elif action=='maintenance_delete':
         if payload.get('confirmation')!='DELETE': raise ValueError('Löschen muss ausdrücklich bestätigt werden.')
+        from .year_review import keep_care
+        keep_care(data,item['history'],today)
         items.remove(item)
         return
     elif action=='maintenance_archive':

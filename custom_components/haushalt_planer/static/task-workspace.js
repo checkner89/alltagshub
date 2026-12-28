@@ -1,7 +1,8 @@
-import {canPrefer} from './homeoffice-days.js?v=0.92.0-beta.10';
-import {displayDate,resetScroll,settingInfo} from './design-system.js?v=0.92.0-beta.10';
-import {arrangeIntegrations} from './integrations-ui.js?v=0.92.0-beta.10';
-import {followStart} from './repeat-ui.js?v=0.92.0-beta.10';
+import {canPrefer} from './homeoffice-days.js?v=0.92.0-beta.11';
+import {displayDate,resetScroll,settingInfo} from './design-system.js?v=0.92.0-beta.11';
+import {arrangeIntegrations} from './integrations-ui.js?v=0.92.0-beta.11';
+import {followStart} from './repeat-ui.js?v=0.92.0-beta.11';
+import {taskLinks} from './task-links.js?v=0.92.0-beta.11';
 // Task creation and project views share the existing editor and change endpoint.
 const installed=new WeakSet(),states=new WeakMap();
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -143,9 +144,6 @@ function planningFields(panel,t,editor,task){
  const hint=create('small',t('Rotation berücksichtigt die letzten zwölf Wochen. Vertretungen greifen nur, wenn die feste Person nicht verfügbar ist oder ihr Budget nicht reicht.','Rotation considers the last twelve weeks. Substitutes are used only when the fixed person is unavailable or over budget.'));fields.append(hint);
  const skills=create('label',t('Benötigte Fähigkeiten (kommagetrennt)','Required skills (comma separated)')),input=create('input');input.type='text';input.maxLength=800;input.value=(task.required_skills||[]).join(', ');input.addEventListener('input',e=>change(e,'required_skills',input.value.split(',').map(x=>x.trim()).filter(Boolean)));input.addEventListener('change',e=>e.stopPropagation());skills.append(input);fields.append(skills);
  if(task.fixed&&task.assignment_kind!=='device'){fields.append(create('strong',t('Vertretungen','Substitutes')));for(const person of panel.draft?.people||[]){if(person.id===task.fixed)continue;const label=create('label');label.className='checkline';const check=create('input');check.type='checkbox';check.checked=(task.substitutes||[]).includes(person.id);check.addEventListener('input',e=>e.stopPropagation());check.addEventListener('change',e=>change(e,'substitutes',check.checked?[...new Set([...(task.substitutes||[]),person.id])]:(task.substitutes||[]).filter(x=>x!==person.id)));label.append(check,doc.createTextNode(' '+person.name));fields.append(label)}}
- fields.append(create('strong',t('Aufgabenabhängigkeiten','Task Prerequisites')),create('small',t('Die letzte fällige Ausführung der Vorgängeraufgabe in derselben Woche muss erledigt sein.','The latest due occurrence of the prerequisite in the same week must be complete.')));
- const tasks=(panel.draft?.tasks||[]).filter(x=>x.id!==task.id&&x.planned!==false);
- for(const other of tasks){const l=create('label');l.className='checkline';const i=create('input');i.type='checkbox';i.checked=(task.depends_on||[]).includes(other.id);i.addEventListener('input',e=>e.stopPropagation());i.addEventListener('change',e=>change(e,'depends_on',i.checked?[...new Set([...(task.depends_on||[]),other.id])]:(task.depends_on||[]).filter(x=>x!==other.id)));l.append(i,doc.createTextNode(' '+other.name));fields.append(l)}
  const conditions=create('details');conditions.append(create('summary',t('Wetter und Sensoren','Weather and Sensors')));
  const grid=create('div');grid.className='allocation-grid';conditions.append(grid);group.before(conditions);
  const config=task.conditions||{};
@@ -235,7 +233,7 @@ export function installTaskWorkspace(Panel,locale){
   keepAreas(this);
   const result=originalRender.apply(this,args),form=this.shadowRoot?.querySelector('.quick-task-editor');
   const editor=this.shadowRoot?.querySelector('.single-task-editor');if(editor){const style=this.ownerDocument.createElement('style');style.textContent='@media(max-width:600px){.single-task-editor .task-editor-actions{position:sticky;bottom:calc(var(--mobile-bar-height,72px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 6px);z-index:5;background:var(--surface);padding:8px;display:flex;flex-wrap:wrap;gap:6px;border-radius:12px}.single-task-editor .task-editor-actions button{flex:1;min-height:44px}.quick-task-editor .task-editor-card{padding:10px;gap:6px}.quick-task-editor h3{margin:0}.single-task-editor .task-editor-notice{margin:0 0 8px;overflow-wrap:anywhere}}';this.shadowRoot.append(style);const notice=this.shadowRoot.querySelector('.notice[role=status]');if(notice&&/Entwurf|draft/i.test(notice.textContent)){notice.classList.add('task-editor-notice');notice.style.position='static';notice.style.width='auto';notice.style.maxWidth='100%';notice.style.inset='auto';const actions=editor.querySelector('.task-editor-actions');if(actions){const message=this.ownerDocument.createElement('span');message.textContent=t('Ungespeicherte Änderungen – weiterbearbeiten oder verwerfen.','Unsaved changes – continue editing or discard.');notice.replaceChildren(message);const discard=this.ownerDocument.createElement('button');discard.type='button';discard.textContent=t('Verwerfen','Discard');discard.addEventListener('click',()=>editor.querySelector('[data-action="task-cancel-single"]')?.click());const keep=this.ownerDocument.createElement('button');keep.type='button';keep.textContent=t('Weiterbearbeiten','Continue Editing');keep.addEventListener('click',()=>{this.notice='';notice.remove();editor.querySelector('[data-field="name"]')?.focus()});notice.append(keep,discard);actions.before(notice)}}}
-  if(allowed(this)){if(editor&&this.taskFocusId){const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);compactTaskDetails(this,t,editor,task);planningFields(this,t,editor,task);}personPlanningFields(this,t);
+  if(allowed(this)){if(editor&&this.taskFocusId){const task=this.draft?.tasks?.find(x=>x.id===this.taskFocusId);compactTaskDetails(this,t,editor,task);planningFields(this,t,editor,task);taskLinks(this,t,editor,task);}personPlanningFields(this,t);
    for(const input of this.shadowRoot?.querySelectorAll?.('main .task [data-toggle]')||[]){
     const a=this.data.conditions?.[input.dataset.toggle],card=input.closest('.task');if(!a||card.querySelector('[data-advice]'))continue;
     const hint=this.ownerDocument.createElement('small');hint.dataset.advice='';

@@ -139,6 +139,15 @@ test('every German and English pair in the interface is known in the other langu
  }
  assert.deepEqual([...new Set(missing)],[]);
 });
+test('whole sentences with gaps exist in every language and keep their gaps',()=>{
+ // Such a sentence is put together after the translation, so a missing one would show up in English in the middle of a story.
+ const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url),gaps=x=>[...x.matchAll(/\{\w+\}/g)].map(m=>m[0]).sort().join(),missing=[];let seen=0;
+ for(const file of readdirSync(root).filter(f=>f.endsWith('.js')))for(const [,de,raw] of readFileSync(new URL(file,root),'utf8').matchAll(/\bsay\('((?:[^'\\\n]|\\.)+)','((?:[^'\\\n]|\\.)+)'\)/g)){
+  const en=raw.replace(/\\'/g,"'");seen++;assert.equal(gaps(de),gaps(en),file+': '+en);
+  for(const [lang,d] of Object.entries({fr,nl,pl,da,es,it,sv})){const known=compile(d).translate(en);if(known===null||gaps(known)!==gaps(en))missing.push(lang+' '+file+': '+en)}
+ }
+ assert.ok(seen>80,String(seen));assert.deepEqual([...new Set(missing)],[]);
+});
 test('one English word never stands for two German meanings',()=>{
  // The other languages are translated from English, so "Light" for bright and for a light flow would come out the same.
  const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url),read=f=>readFileSync(new URL(f,root),'utf8');

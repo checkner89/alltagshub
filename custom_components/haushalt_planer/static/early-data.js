@@ -3,12 +3,14 @@
 const FIRST=[{type:'haushalt_planer/get'},{type:'haushalt_planer/dashboard',payload:{action:'get'}}];
 const FRESH=20000;
 // A child, a guest and a wall screen have no layout of their own. Asking for one would only be refused, so the device remembers that.
-const NO_LAYOUT='alltagshub:no-layout:v1';
-const first=()=>{try{return globalThis.localStorage?.getItem(NO_LAYOUT)?FIRST.slice(0,1):FIRST}catch{return FIRST}};
-export function rememberLayout(own){try{if(own)globalThis.localStorage?.removeItem(NO_LAYOUT);else globalThis.localStorage?.setItem(NO_LAYOUT,'1')}catch{}}
+// Until it knows, only an administrator is asked for early. Everybody else waits for the first answer, which says who they are.
+const NO_LAYOUT='alltagshub:no-layout:v1',OWN_LAYOUT='alltagshub:own-layout:v1';let admin=false;
+const first=()=>{try{return globalThis.localStorage?.getItem(NO_LAYOUT)||!admin&&!globalThis.localStorage?.getItem(OWN_LAYOUT)?FIRST.slice(0,1):FIRST}catch{return FIRST.slice(0,1)}};
+export function rememberLayout(own){try{const s=globalThis.localStorage;s?.removeItem(own?NO_LAYOUT:OWN_LAYOUT);s?.setItem(own?OWN_LAYOUT:NO_LAYOUT,'1')}catch{}}
 const asked=new Map();
 const usable=(entry,conn)=>!!entry&&entry.conn===conn&&conn?.connected!==false&&Date.now()-entry.at<FRESH;
-export function askEarly(conn){
+export function askEarly(conn,isAdmin=false){
+ admin=isAdmin===true;
  if(typeof conn?.sendMessagePromise!=='function'||earlyAsked(conn))return;
  for(const message of first()){
   const entry={conn,at:Date.now()};

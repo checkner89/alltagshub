@@ -456,7 +456,7 @@ export const STUDIO_CSS = String.raw`
 :host .studio-grid[data-studio-device=mobile] .studio-widget{grid-column:1/-1}
 :host .studio-grid[data-studio-device=mobile] .studio-widget[data-studio-size=s]{grid-column:span 1}
 :host .studio-grid[data-studio-device=mobile] .studio-widget[data-studio-size=s]:not([data-studio-phone-pair=true]){grid-column:1/-1}
-@container ah-workspace (max-width:300px){:host .studio-grid .studio-widget:not(#x){grid-column:1/-1}}
+@container ah-workspace (max-width:340px){:host .studio-grid .studio-widget:not(#x):not(#y){grid-column:1/-1}}
 /* Cards */
 :host .studio-widget:not(#x){position:relative;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;padding:16px;border-radius:var(--card-radius,20px);background:var(--surface);border:1px solid var(--line);overflow-wrap:anywhere;min-height:132px}
 :host .studio-widget-head{display:flex;align-items:center;gap:10px;min-width:0}
@@ -1194,6 +1194,22 @@ export const KITCHEN081_CSS = `
 :host main .task-more-rules>summary>small:not(#x){margin:0;color:var(--muted);font-weight:400}
 :host main .task-more-rules>summary::after{content:'';flex:none;margin-inline-start:auto;margin-inline-end:4px;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
 :host main .task-more-rules[open]>summary::after{transform:rotate(45deg)}
+:host main .task-links:not(#x){display:grid;gap:10px;margin:0;padding:14px 0 16px;border:0;border-top:1px solid var(--line);background:none;border-radius:0;box-shadow:none;min-width:0}
+:host main .task-links[hidden]:not(#x){display:none}
+:host main .task-links>h4:not(#x){margin:0;font-size:16px;font-weight:600}
+:host main .task-links>p:not(#x),:host main .task-links>label:not(#x){margin:0}
+:host main .task-links-hint:not(#x){color:var(--muted);font-size:14px;line-height:1.5}
+:host main .task-links-warning:not(#x){color:var(--danger,#9d2f1f);font-weight:600}
+:host main .task-link{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;align-items:center;padding:12px 6px 12px 14px;border-radius:12px;background:var(--accent-soft);min-width:0}
+:host main .task-link>strong{overflow-wrap:anywhere;font-weight:600}
+:host main .task-link>select:not(#x){grid-column:1/-1;width:calc(100% - 8px);min-width:0;height:44px;margin:0;box-sizing:border-box}
+:host main .task-link>.task-link-off:not(#x){grid-row:1;grid-column:2;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--muted);font-size:20px;box-shadow:none}
+@media(min-width:601px){:host main .task-link{grid-template-columns:minmax(0,1fr) minmax(220px,1.2fr) 44px}:host main .task-link>select:not(#x){grid-column:2;grid-row:1;width:100%}:host main .task-link>.task-link-off:not(#x){grid-column:3}}
+:host main .task-link-offer{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;padding:4px 14px;min-width:0}
+:host main .task-link-offer>span{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+:host main .task-link-offer small:not(#x){margin:0;color:var(--muted)}
+:host main .task-link-offer strong{font-weight:600}
+:host main .task-link-offer>button:not(#x){flex:none;min-height:44px;margin:0}
 :host main .task-more-content{display:grid;gap:14px;padding-block:4px 12px;min-width:0}
 :host main .task-more-content>label:not(#x),:host main .task-more-content>small:not(#x),:host main .task-more-content>p:not(#x){margin:0}
 :host main .task-plan-off>button{margin:0}
@@ -1478,6 +1494,9 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-receipt-item[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .hp-dialog .hp-receipt-name{flex:1 1 auto;line-height:1.35}
 .hp-dialog .hp-receipt-name small{line-height:1.4}
+.hp-dialog .hp-receipt-doubt:not([hidden]){display:block;margin-top:2px;font-size:13px;line-height:1.4;font-style:normal;font-weight:600;color:var(--danger)}
+.hp-dialog .hp-doubtful{box-shadow:inset 0 0 0 1px var(--danger)}
+.hp-dialog .hp-receipt-gap>p{font-size:14px;line-height:1.45}
 .hp-dialog .hp-receipt-price{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hp-dialog .hp-incomplete>details>summary>.hp-receipt-price{color:var(--danger)}
 .hp-dialog .hp-draft{display:grid;gap:12px}
@@ -1526,7 +1545,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.0-beta.10 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.0-beta.11 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1726,7 +1745,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.0-beta.10: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.0-beta.11: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2500,7 +2519,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.0-beta.10: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.0-beta.11: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -2673,6 +2692,15 @@ export const POLISH088_CSS=String.raw`
  :host main .shopping-workflow-toolbar .experience-shopping-source>summary:not(#x#y){padding:0 2px}
  :host main .shopping-workflow-toolbar>.experience-shopping-mode:not(#x#y){padding-inline:12px}
 }
+/* Which area reminds where, what the dots mean, and the way to the rest of today. */
+:host main .calendar-marks:not(#x#y){display:flex;flex-wrap:wrap;gap:2px 16px;margin:8px 0 0;font-size:13px;color:var(--muted)}
+:host main .calendar-marks>span:not(#x#y){display:inline-flex;align-items:center;gap:6px}
+:host main .org-ways:not(#x#y){display:grid;gap:0;margin:8px 0 0}
+:host main .org-ways>div:not(#x#y){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:2px 16px;padding:10px 0;border-top:1px solid var(--line)}
+:host main .org-ways dt:not(#x#y){font-weight:600;overflow-wrap:anywhere}
+:host main .org-ways dd:not(#x#y){margin:0;color:var(--muted)}
+@media(max-width:520px){:host main .org-ways>div:not(#x#y){grid-template-columns:minmax(0,1fr)}}
+:host main .experience-today-tasks>.today-all:not(#x#y){justify-self:start;margin-top:8px}
 `;
 
 // Rewards that switch a device. The view for users & devices loads it on its own.
@@ -3452,7 +3480,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.0-beta.10 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.0-beta.11 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -3820,57 +3848,77 @@ export const ROOM_CSS=String.raw`
 :host main .setting-choice>small:not(#x){margin:0;line-height:1.45;color:var(--muted)}
 /* Look back on the year: a card around New Year and a story with one big number per page. */
 :host .year-card:not(#x#y){display:flex;align-items:center;gap:12px;min-width:0;margin:0 0 16px;padding:16px;border:1px solid var(--tile-hairline,var(--line));border-radius:var(--page-card-radius,20px);background:var(--surface);color:var(--ink)}
-:host .year-card-badge{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#115e55,#5c2850);color:#fff;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+:host .year-card-art:not(#x#y){position:relative;inset:auto;flex:none;display:block;width:84px;height:64px;border-radius:12px;background:linear-gradient(172deg,#173951,#32656e 66%,#e1b581)}
+:host .year-card-art>svg{width:100%;height:100%}
+:host .year-card>select:not(#x#y){flex:none;width:auto;min-width:92px;margin:0}
+@media(max-width:480px){:host .year-card:has(>select):not(#x#y){flex-wrap:wrap}:host .year-card:has(>select)>.year-card-copy{flex:1 1 calc(100% - 100px)}:host .year-card:has(>select) .year-open:not(#x#y){margin-inline-start:auto}}
 :host .year-card-copy{display:grid;gap:2px;flex:1;min-width:0}
 :host .year-card-copy strong{font-size:var(--fs-title,17px);line-height:1.3;font-weight:650}
 :host .year-card-copy small{font-size:var(--fs-caption,13px);line-height:1.4;color:var(--muted)}
 :host .year-card .year-open:not(#x#y){flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:var(--onaccent,#fff);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-:host dialog.year-review:not(#x#y){--tone:#115e55;--glow:#2f8f7f;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;width:min(460px,100vw);max-width:none;height:min(820px,100dvh);max-height:none;margin:auto;padding:max(16px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 24px max(20px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));border:0;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--glow) 60%,transparent),transparent 55%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--glow) 40%,transparent),transparent 50%),var(--tone);color:#fff;transition:background-color .3s}
+:host dialog.year-review:not(#x#y){position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,48fr) minmax(0,52fr);box-sizing:border-box;width:min(1040px,calc(100vw - 48px));max-width:none;height:min(660px,calc(100dvh - 48px));max-height:none;margin:auto;padding:0;border:0;border-radius:24px;overflow:hidden;background:var(--surface);color:var(--ink)}
 :host dialog.year-review:not([open]):not(#x#y){display:none}
-:host dialog.year-review::backdrop{background:rgba(20,18,15,.6)}
-:host dialog.year-review[data-tone=plum]:not(#x#y){--tone:#5c2850;--glow:#8d4a7d}
-:host dialog.year-review[data-tone=blue]:not(#x#y){--tone:#1b4468;--glow:#3f739f}
-:host dialog.year-review[data-tone=clay]:not(#x#y){--tone:#7a3216;--glow:#a85a35}
-:host dialog.year-review[data-tone=green]:not(#x#y){--tone:#2c5528;--glow:#547f45}
-:host .year-top{display:flex;align-items:center;gap:12px}
-:host .year-bar{display:flex;gap:4px;flex:1;min-width:0}
-:host .year-bar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
-:host .year-bar i[data-seen=true]{background:#fff}
-:host dialog.year-review .year-close:not(#x#y){flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin-inline-end:-12px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;font-size:18px;cursor:pointer}
-:host .year-stage{display:grid;align-items:center;min-height:0;overflow:auto;touch-action:pan-y;cursor:pointer}
-:host .year-page{display:grid;gap:20px;min-width:0;padding-block:16px}
+:host dialog.year-review::backdrop{background:rgba(9,22,29,.72)}
+:host .year-scene:not(#x#y){position:relative;inset:auto;min-width:0;min-height:0;border-radius:0;background:linear-gradient(172deg,#173951,#32656e 66%,#e1b581)}
+:host .year-scene>svg{position:absolute;inset:0;width:100%;height:100%}
+:host .year-sheet{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;min-width:0;min-height:0;padding:28px 36px 24px}
+:host .year-bar{display:flex;gap:6px;padding-inline-end:44px}
+:host .year-bar i{flex:1;height:5px;border-radius:3px;background:var(--control)}
+:host .year-bar i[data-seen=true]{background:var(--accent)}
+:host dialog.year-review .year-close:not(#x#y){position:absolute;z-index:2;inset:8px 10px auto auto;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+:host .year-stage{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:0;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+:host .year-page{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;padding-block:18px;overflow-wrap:anywhere;hyphens:auto}
 :host .year-page>*:not(#x#y){margin:0;min-width:0}
-:host .year-kicker:not(#x#y){font-size:15px;font-weight:600;color:#fff;opacity:.9}
-:host dialog.year-review .year-head:not(#x#y){display:grid;gap:8px;color:#fff;font-weight:700;outline:0;box-shadow:none}
-:host .year-big{font-size:76px;line-height:1;letter-spacing:-.03em;font-weight:760;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-:host .year-big[data-long=word]{font-size:56px;line-height:1.05}
-:host .year-big[data-long=true]{font-size:44px;line-height:1.1}
-:host .year-big[data-long=very]{font-size:32px;line-height:1.15}
-:host .year-title{font-size:22px;line-height:1.3;font-weight:600;letter-spacing:0}
+:host .year-page p:not(#x#y){margin:0;font-size:16px;line-height:1.5;color:var(--ink)}
+:host .year-page .year-kicker:not(#x#y){font-size:14px;font-weight:650;color:var(--accent)}
+:host dialog.year-review .year-head:not(#x#y){display:grid;gap:2px;color:var(--ink);font-size:36px;line-height:1.12;font-weight:720;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:break-word;outline:0;box-shadow:none}
+:host .year-big{font-size:68px;line-height:1;letter-spacing:-.04em;font-weight:760;font-variant-numeric:tabular-nums;color:var(--accent)}
+:host .year-big[data-long]{font-size:52px}
+:host .year-big+.year-title{font-size:26px;letter-spacing:-.015em}
+:host .year-page .year-ask:not(#x#y){font-size:18px;font-weight:650;line-height:1.35}
+:host .year-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:host .year-choices[data-long]{grid-template-columns:minmax(0,1fr)}
+:host .year-choices>button:not(#a#b#c#d#e#f#g#h){min-height:52px!important;padding:8px 14px!important;border:2px solid transparent!important;border-radius:12px!important;background:var(--soft)!important;color:var(--ink)!important;font:inherit!important;font-size:16px!important;font-weight:650!important;overflow-wrap:break-word!important;hyphens:auto!important;text-align:center!important;cursor:pointer!important}
+:host .year-choices>button[data-told=right]:not(#a#b#c#d#e#f#g#h){background:var(--accent)!important;color:var(--onaccent,#fff)!important}
+:host .year-choices>button[data-told=other]:not(#a#b#c#d#e#f#g#h){color:var(--muted)!important;cursor:default!important}
+:host .year-choices>button[aria-pressed=true]:not(#a#b#c#d#e#f#g#h){border-color:var(--ink)!important}
+:host .year-page .year-answer:not(#x#y){font-weight:650}
 :host .year-facts{display:grid}
-:host .year-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid rgba(255,255,255,.28);font-size:15px;line-height:1.4}
-:host .year-facts dt:not(#x#y),:host .year-facts dd:not(#x#y){margin:0;color:#fff;font-size:15px;overflow-wrap:anywhere}
-:host .year-facts dd:not(#x#y){font-weight:700}
-:host .year-list{display:grid;padding:0;list-style:none;counter-reset:year}
-:host .year-list li{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.28);font-size:17px;line-height:1.35;counter-increment:year}
-:host .year-list li::before{content:counter(year);flex:none;width:16px;font-weight:700}
-:host .year-list li span{flex:1;min-width:0;overflow-wrap:anywhere}
-:host .year-list li b{flex:none;font-variant-numeric:tabular-nums}
-:host .year-note:not(#x#y){font-size:13px;line-height:1.4;color:#fff}
-:host .year-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:180px;padding:0;list-style:none}
-:host .year-months li{display:grid;grid-template-rows:20px minmax(0,1fr) 20px;justify-items:center;align-items:end;gap:4px;min-width:0}
-:host .year-months li i{width:100%;height:max(4px,calc(var(--h)*100%));border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.45)}
-:host .year-months li[data-top] i{background:#fff}
-:host .year-months li b{font-size:13px;white-space:nowrap}
-:host .year-months li small:not(#x#y){font-size:13px;color:#fff;margin:0}
-:host .year-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px}
-:host dialog.year-review .year-foot>button:not(#x#y){min-height:48px;padding:0 18px;border:0;border-radius:999px;background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-:host dialog.year-review .year-foot>button.year-next:not(#x#y){background:#fff;color:#2b2620}
+:host .year-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4}
+:host .year-facts dt:not(#x#y),:host .year-facts dd:not(#x#y){margin:0;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+:host .year-facts dd:not(#x#y){flex:0 1 auto;max-width:62%;overflow-wrap:break-word;font-weight:700;text-align:end;font-variant-numeric:tabular-nums}
+:host .year-page .year-note:not(#x#y){font-size:14px;line-height:1.45;color:var(--muted)}
+:host .year-money>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:650;color:var(--accent)}
+:host .year-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+:host .year-months>button:not(#a#b#c#d#e#f#g#h){display:grid!important;grid-template-rows:18px 46px 18px!important;justify-items:center!important;align-items:end!important;gap:3px!important;min-width:0!important;min-height:44px!important;padding:6px 2px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:var(--ink)!important;font:inherit!important;cursor:pointer!important}
+:host .year-months>button[aria-pressed=true]:not(#a#b#c#d#e#f#g#h){background:var(--accent-soft,var(--soft))!important;box-shadow:inset 0 0 0 2px var(--accent)!important}
+:host .year-months i{width:58%;height:max(4px,calc(var(--h)*100%));border-radius:4px 4px 1px 1px;background:color-mix(in srgb,var(--accent) 48%,var(--surface))}
+:host .year-months>button[data-top] i:not(#a#b#c#d#e#f#g#h){background:var(--accent)!important}
+:host .year-months b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+:host .year-months small:not(#x#y){margin:0;font-size:13px;color:var(--ink)}
+:host .year-month{display:grid;gap:2px;min-height:92px;align-content:start}
+:host .year-month strong{font-size:16px}
+:host .year-keep:not(#x#y){display:grid;gap:0;padding:0;border:0}
+:host .year-keep legend:not(#a#b#c#d#e#f#g#h){padding:0 0 6px!important;font-size:15px!important;font-weight:650!important}
+:host .year-keep label:not(#x#y){display:flex;align-items:center;gap:12px;min-height:52px;margin:0;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
+:host .year-keep label>input:not(#x#y){flex:none;width:22px;height:22px;margin:0;accent-color:var(--accent)}
+:host .year-keep label>span{display:grid;min-width:0}
+:host .year-keep small:not(#x#y){margin:0;font-size:13px;color:var(--muted)}
+:host .year-keep b{font-size:16px;overflow-wrap:anywhere}
+:host .year-page .year-print:not(#x#y){justify-self:start;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer}
+:host .year-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px}
+:host dialog.year-review .year-foot>button:not(#x#y){min-height:48px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
+:host dialog.year-review .year-foot>button.year-next:not(#x#y){min-width:132px;padding:0 24px;background:var(--accent);color:var(--onaccent,#fff)}
 :host dialog.year-review .year-foot>button[disabled]:not(#x#y){visibility:hidden}
-:host dialog.year-review button:focus-visible:not(#x#y){outline:3px solid #fff;outline-offset:2px;box-shadow:none}
+:host dialog.year-review button:focus-visible:not(#x#y),:host dialog.year-review summary:focus-visible:not(#x#y){outline:3px solid var(--accent);outline-offset:2px;box-shadow:none}
+@media(max-width:760px),(max-aspect-ratio:1/1){:host dialog.year-review:not(#x#y){grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(130px,27dvh,250px) minmax(0,1fr);width:min(560px,100vw);height:min(860px,100dvh)}:host .year-sheet{padding:18px 20px max(16px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}:host .year-bar{padding-inline-end:0}:host .year-stage{align-items:start}:host dialog.year-review .year-close:not(#x#y){top:max(8px,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));background:rgba(9,22,29,.5);color:#fff}:host dialog.year-review .year-head:not(#x#y){font-size:30px}:host .year-big{font-size:54px}:host .year-big[data-long]{font-size:44px}:host .year-big+.year-title{font-size:23px}}
+@media(max-width:760px),(max-aspect-ratio:1/1){:host .year-scene>svg{inset:auto auto 0 50%;width:auto;height:112%;aspect-ratio:500/480;overflow:visible;transform:translateX(-50%)}}
+@media(max-width:360px){:host .year-card-art:not(#x#y){width:56px;height:56px}}
 @media(max-width:600px){:host dialog.year-review:not(#x#y){width:100vw;height:100dvh;border-radius:0}}
-@media(max-height:640px){:host .year-big{font-size:56px}:host .year-page{gap:12px}:host .year-months{height:120px}}
-@media(prefers-reduced-motion:no-preference){:host .year-page>*{animation:year-in .45s cubic-bezier(.2,.7,.2,1) both}:host .year-page>:nth-child(2){animation-delay:.08s}:host .year-page>:nth-child(n+3){animation-delay:.2s}:host .year-months li i{animation:year-grow .6s .2s ease-out both;transform-origin:bottom}@keyframes year-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@keyframes year-grow{from{transform:scaleY(0)}to{transform:none}}}
+@media(max-height:600px) and (max-width:760px){:host dialog.year-review:not(#x#y){grid-template-rows:96px minmax(0,1fr)}:host .year-page{gap:10px;padding-block:10px}}
+@media(max-height:480px) and (min-width:761px){:host .year-sheet{padding:16px 24px 12px}:host .year-stage{align-items:start}:host dialog.year-review:not(#x#y){width:100vw;height:100dvh;border-radius:0}}
+@media(prefers-reduced-motion:no-preference){:host dialog.year-review .year-page{animation:year-in .35s ease-out both}}
+@keyframes year-in{from{opacity:0;transform:translateY(7px)}}
 /* Working from home: one line per person, seven days that fit a phone. The day buttons are those of the timetable. */
 :host main .ho-week{gap:0}
 :host main .ho-week>.tt-bar{margin-bottom:8px}

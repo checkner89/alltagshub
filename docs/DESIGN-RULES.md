@@ -233,6 +233,8 @@ Christmas, New Year's Eve and Winter are optional device-local palettes, selecta
 
 Replaces the "no animation" rule of 0.76.0 for seasonal themes only. Christmas, New Year's Eve, Winter, Easter and Summer may decorate the start page greeting and add a thin accent line below the header. Scenes are original inline illustrations, never external images. Three device-local levels: Subtle (colours and one small motif), Festive (motif, framed greeting, few particles), Playful (more motifs and particles plus a thin header line). The artwork owns a reserved column on the right of the greeting; text and actions sit in their own row and never run under it. Below 560 px greeting width (measured on the greeting, not the window) a smaller motif moves to the top right. Decoration is `aria-hidden`, has `pointer-events:none`, sits behind text and actions and never covers amounts or calendar numbers. Motion is a separate device switch, stays off with `prefers-reduced-motion:reduce`, uses no flashes and slow cycles (at least 2 s). Infinite motion continues across re-renders through a shared negative `animation-delay` clock; one-shot effects such as fireworks play once per theme and session. Theme previews show each theme's own motif and mark the active choice with text, not colour alone. Styles live in `seasonal-scenes.js`; `SEASONAL_CSS` stays animation free.
 
+From 0.92.0 this describes the previous look only. In the new look the picture of the home takes its place, see "The home on the start page". The levels are gone from the settings. One switch hangs the thin garland below the header, never on the start page.
+
 ### Page studio and field errors
 
 Every module page offers "Customize page" in its heading, with the same edit bar, sizes and widgets as the start page. Native sections are listed as dashed cards with move and show/hide controls; the page keeps its natural order while a form is open, and blocks holding focus are never moved. Field validation errors sit directly below the field (`.field-error`, `aria-invalid`, `aria-describedby`), focus moves to the first invalid field and the message disappears once the value is valid. Styling for both lives in `RELEASE077_CSS` in design-rules.js.
@@ -510,3 +512,30 @@ The look everybody sees since 0.91.0. There is no switch in the app. The previou
 - Lights: at most eight windows. With more tasks the windows share them. Overdue tasks count as open.
 - The wall display uses the same calm panels: no frame, no shadow, one radius, more space inside than between lines. On a phone held sideways (up to 520 px high) the head of the wall display is one line in both looks.
 - Browser tests check the edges, the gaps, the page heads, the rows for further actions, the header below the status bar, the greeting with every seasonal theme and the head of the wall display.
+
+### Choices, modes and links (from 0.92.0)
+
+- **A chosen tile** has a 2 px frame in the accent colour and a tick in the corner. The others have neither. A tint alone is never enough, because some palettes make it hard to see. A browser test checks every tile in light and dark.
+- **A mode for one job** shows only that job. The shopping mode has the open items, the cart folded away, one row to add something and, at the end, one button to finish. Everything else waits outside the mode, reachable with one tap.
+- **A correction stands beside what it corrects.** The end of the last period is changed in the line that shows it (`.cyc-last`), not with a button on its own above the page.
+- **Linked tasks** (`task-links.js`): one row per link with the name, one choice in plain words and a button that removes it. The usual order is offered once at a time and never set by itself. A circle is refused with one sentence.
+- **House or flat** (`household-words.js`): a text that names the home has a version for both and a neutral one while nothing is chosen. Suggestions that need a garden or a roof do not appear in a flat. Existing entries never change.
+- **Calendar marks:** once a day is opened, one line below the week explains the marks. Days on which a task does not run stay readable (4.5:1) and are told apart by weight and underline as well as colour.
+- **A chart keeps its element** when its width changes, so focus and the chosen value stay.
+
+### The home on the start page (from 0.92.0)
+
+`house-scene.js` draws the home, the garden and the sky from theme colours, without image files. `look-pages.js` places it in the greeting.
+
+- The date chooses the season, on the southern half of the earth turned around. Holiday scenes follow the switch for seasonal greetings. A seasonal theme overrules the date.
+- Eight windows at most, one for every part of the day. The last window only lights up with the last task. Only a tick made on this device glows, and the small celebration comes once a day.
+- It moves for 8 seconds after opening and then rests. Drawing the page again never starts it again and never changes the height of the greeting. With reduced motion or the switch turned off nothing moves.
+- It is decoration: hidden from screen readers, no pointer events, never below words. The light line beside it says the same in words. Up to 640 px a smaller home without the wide garden stands on the right.
+- Garden, home only or off, and light by the sun, are choices of the device. The child view and the wall display have scenes of their own.
+
+### Year in review (from 0.92.0)
+
+- One thought per page, one main button at the same place. A quiz page never gives the answer away before the guess, and the same button skips it.
+- Numbers stand in sentences. Amounts wait behind a tap, names and amounts never appear on the printed card, and nobody is compared with anyone.
+- Every page fits 320 x 568 px with the longest names. The part above the buttons scrolls, the buttons never move.
+- Swipe, arrow keys and buttons do the same. The focus goes to the heading of the new page.

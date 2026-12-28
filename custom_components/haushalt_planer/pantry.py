@@ -224,6 +224,8 @@ def auto_restock_group(data,item,today):
     _,_,deficit,row=max(candidates,key=lambda x:(x[0],x[1]))
     if any(not x['done'] and ingredient_key(x['name'])==ingredient_key(row['name']) and x.get('for_person','')==row.get('owner','') for x in data.get('shopping',[])): return False
     change_shopping(data,{'action':'shopping_add','name':row['name'],'quantity':format(deficit.normalize(),'f')+' '+row['unit'],'category':row['category'],'list_id':row.get('list_id',''),**({'for_person':row['owner']} if row.get('owner') else {})})
+    from .year_review import note_restock
+    note_restock(data,row,today)
     return True
 
 

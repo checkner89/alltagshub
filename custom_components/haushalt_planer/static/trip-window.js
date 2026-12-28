@@ -1,14 +1,14 @@
 // The small windows of the trips page: one more thing for the list, the hours of the stay, whom to call.
 // They ask what is needed and stay out of the way otherwise. The page below is drawn again when they close.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.10';
-import {displayDate} from './design-system.js?v=0.92.0-beta.10';
-import {fields,fold,hint} from './page-kit.js?v=0.92.0-beta.10';
-import {label,own,personName,plus} from './flat-cards.js?v=0.92.0-beta.10';
-import {face,speech} from './flat-parts.js?v=0.92.0-beta.10';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.10';
-import {contactFields,stayFields} from './trip-stay.js?v=0.92.0-beta.10';
-import {micInField} from './dictation.js?v=0.92.0-beta.10';
-import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.0-beta.10';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.11';
+import {displayDate} from './design-system.js?v=0.92.0-beta.11';
+import {fields,fold,hint} from './page-kit.js?v=0.92.0-beta.11';
+import {label,own,personName,plus} from './flat-cards.js?v=0.92.0-beta.11';
+import {face,speech} from './flat-parts.js?v=0.92.0-beta.11';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.11';
+import {contactFields,stayFields} from './trip-stay.js?v=0.92.0-beta.11';
+import {micInField} from './dictation.js?v=0.92.0-beta.11';
+import {GROUPS,HOME,ITEMS,PHASES,itemName} from './trips-words.js?v=0.92.0-beta.11';
 
 /** build(k,d,w) returns the rows. w.draw() draws them again, w.save(payload,then) sends and closes, unless then says what to do. */
 export function askWindow(p,t,{title,draft,build,save,saveName=t('Speichern','Save'),more=null}){

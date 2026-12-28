@@ -1,6 +1,6 @@
-import {weightless} from './quick-rules.js?v=0.92.0-beta.10';
-import {ON_PAGE} from './look-parts.js?v=0.92.0-beta.10';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.10';
+import {weightless} from './quick-rules.js?v=0.92.0-beta.11';
+import {ON_PAGE} from './look-parts.js?v=0.92.0-beta.11';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.11';
 // The calm look (0.92): what you choose is a line of words, numbers are part of a sentence, a row shows one thing to do.
 // Two surfaces to choose from on every device: 'panels' puts lists on light surfaces, 'sheet' is one continuous sheet of
 // paper with lines only. The child view and the wall display have their own designs and stay as they are.
@@ -89,7 +89,7 @@ const sheet=(rows,media,host=HOST)=>media?'@media('+media+'){'+rows.map(rule(hos
 const TABS='main :is(.segmented,.calendar-planner-tabs,.studio-segments,.care-chips:is(.pantry-filters,.todo-lists,.pet-switch,.trip-choice)):not(form *,fieldset *,.care-editor *,.shopping-editor *,.wall-editor *,[hidden])';
 const PARTS=ON_PAGE+',main .shopping-workflow-toolbar',BARE=ON_PAGE.replaceAll('main ',''),FIRST='main :is(.pageintro,.look-tally,.look-line,.look-choices,.segmented,.task-pages)+:is('+BARE+'),main .studio-toolbar+:is('+BARE+'),main .experience-today-grid .experience-today-tasks,main .shopping-quick,main .cyc-column:first-child>:first-child,main .look-first';
 const WINDOWS=['.hp-dialog','.experience-import-dialog','.page-help','.ah-tour-card'],WINDOW_FOLD='.hp-dialog details:not(.hp-receipt-item)';
-const FAQ='.ah-tour-card details';
+const FAQ='.ah-tour-card details',SHOP='main.experience-shopping-focus',MODE=':host([data-look=new][data-shopping-mode])';
 export const CALM_CSS=sheet([
  // Choosing what to see: words on a line, the chosen one underlined.
  [TABS,'display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:22px;width:auto;min-height:0;margin-block:0 var(--look-gap);padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:none;border:0;border-radius:0;box-shadow:inset 0 -1px 0 var(--look-line)'],
@@ -219,7 +219,7 @@ export const CALM_CSS=sheet([
  // Trips
  ['main .trip-progress','display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-width:none'],
  ['main .trip-progress>p','display:flex;flex-wrap:wrap;gap:0 5px;margin:0;font-size:15px;line-height:1.4'],
- ['main .trip-progress small','margin-inline-start:auto;font-size:14px;color:var(--muted)'],
+ ['main .trip-progress>.trip-share','justify-content:space-between;gap:0 16px;font-size:14px;color:var(--muted)'],
  ['main .trip-progress .trip-bar','margin:0;height:4px;background:var(--look-tint)'],
  ['main .trip-tools','justify-content:flex-start;gap:0 20px'],
  ['main .trip-tools>button.look-toggle','display:inline-flex;align-items:center;gap:8px;flex:none;width:auto;min-height:44px;margin:0;padding:0;background:none;border:0;border-radius:0;color:var(--accent);font-size:15px;font-weight:600'],
@@ -247,13 +247,12 @@ export const CALM_CSS=sheet([
  ['main :is(.catalog-filters,.project-toolbar)>label:has(input:not([type=checkbox]))','grid-column:1/-1'],
  // The days of a task or a person are letters.
  ['main .mini-days','display:flex;flex-wrap:wrap;gap:2px 10px'],
- ['main .mini-days>span','display:inline;width:auto;min-width:0;height:auto;padding:0;background:none;border:0;border-radius:0;color:color-mix(in srgb,var(--ink) 38%,var(--surface));font-size:13px;font-weight:500;line-height:1.5'],
- ['main .mini-days>span.selected','color:var(--ink);font-weight:700'],
+ ['main .mini-days>span','display:inline;width:auto;min-width:0;height:auto;padding:0;background:none;border:0;border-radius:0;color:var(--muted);font-size:13px;font-weight:400;line-height:1.5'],
+ ['main .mini-days>span.selected','color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--accent)'],
  ['main .catalog-row>.tile-icon:not(.avatar,:has(img))','display:none']
 ])
 +sheet([
  ['main .experience-today-grid .experience-today-tasks','order:1'],['main .experience-today-grid .experience-today-meals','order:2'],['main .experience-today-grid .experience-today-calendar','order:3'],['main .experience-today-grid .experience-today-shopping','order:4'],['main .experience-today-grid .workspace-family','order:5'],
- ['main .look-house','width:112px;padding-top:0'],
  ['main .shopping-row>.market-grip','display:none']
 ],'max-width:600px')
 +sheet([['main .r5-settings-nav>.settings-tabs','display:none']],'max-width:680px')
@@ -263,11 +262,7 @@ export const CALM_CSS=sheet([
  ['main .meal-list .meal-day .meal-entry','border-top:0'],
  // Wide screens: the greeting is a band, not a poster, and the shopping list is one sheet.
  ['main .look-home','padding-top:16px;margin-bottom:12px'],
- ['main .look-house','width:132px;grid-row:1/span 9;margin-inline-end:64px;padding:0 0 6px'],
  ['main .look-home>.page-actions','margin:2px 0 14px'],
- ['main .look-home>.season-art','height:64px;inset-inline-end:220px'],
- ['main .look-home[data-season-stage] :is(h2,p)','width:fit-content'],
- ['main .look-home[data-season-stage]','padding-top:24px'],
  ['main .shopping-group-stack>.shopping-category-group','border-radius:0;margin:0'],
  ['main .shopping-group-stack>.shopping-category-group:first-child','border-radius:16px 16px 0 0'],
  ['main .shopping-group-stack>.shopping-category-group:last-child','border-radius:0 0 16px 16px'],
@@ -327,6 +322,43 @@ export const CALM_CSS=sheet([
 +HOST+' main .look-words-line>*+*:not(#a#b#c#d#e#f#g)::before{content:" · ";color:var(--muted);font-weight:400}'
 +HOST+' main :is(.look-pick,.look-more,.experience-shopping-tools>details,.experience-shopping-source,.calendar-view-toolbar>.calendar-event-filter)>summary:not(#a#b#c#d#e#f#g)::after{content:""!important;flex:none!important;display:block!important;position:static!important;width:7px!important;height:7px!important;margin:-4px 2px 0 2px!important;padding:0!important;background:none!important;border:solid currentColor!important;border-width:0 2px 2px 0!important;border-radius:0!important;transform:rotate(45deg)!important}'
 +HOST+' main .look-pick .row-more-list>[aria-pressed=true]:not(#a#b#c#d#e#f#g)::after{content:"\\2713";content:"\\2713"/"";margin-inline-start:auto;padding-inline-start:16px;color:var(--accent);font-weight:700}'
+// ---- shopping mode: only shopping ----
++sheet([
+ [SHOP+'>:not(.shopping-mode-bar,.shopping-workspace,.shopping-list-content,.shopping-quick,.shopping-more,.basket-line,.notice,.error,.workspace-sidebar,[role=alert],[role=status])','display:none'],
+ [SHOP+' :is(.look-list-head,.shopping-counts,.shopping-workflow-toolbar,.focused-row-actions,.market-grip,.basket-line>button,.experience-shopping-tools,.experience-shopping-batch,.shopping-empty-actions,.shopping-list-content>h2,.shopping-category-group>.head .count)','display:none'],
+ [SHOP+' .shopping-completed-stack h2,main:not([data-cart-open]).experience-shopping-focus .shopping-completed-stack .shopping-row,main[data-add-closed]>.shopping-quick','display:none'],
+ ['main .shopping-mode-bar','grid-template-columns:minmax(0,1fr) auto;margin:0 0 4px;padding:12px 16px 14px;border-radius:14px;box-shadow:none'],
+ ['main .shopping-mode-icon','display:none'],
+ ['main .shopping-mode-text strong','font-size:19px;overflow-wrap:anywhere'],
+ [SHOP+' .shopping-cart-fold','display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-size:15px;font-weight:650;text-align:start'],
+ [SHOP+' .shopping-cart-fold b','color:var(--muted);font-weight:600'],
+ ['main .shopping-more','display:flex;align-items:center;justify-content:flex-start;gap:8px;width:auto;min-height:48px;margin:4px 0;padding:0 var(--look-edge);border:0;background:none;color:var(--accentink,var(--accent));font-size:15px;font-weight:650'],
+ [SHOP+' .shopping-completed-stack .head','display:none'],
+ [SHOP+' .shopping-completed-stack','margin-block:0;gap:0'],
+ [SHOP+' .shopping-completed-stack .shopping-category-group','padding-block:0;margin-block:0;border:0;gap:0'],
+ ['main .shopping-all-in','display:grid;justify-items:start;gap:6px;padding:20px 0 12px'],
+ ['main .shopping-all-in strong','font-size:21px;line-height:1.25'],
+ ['main .shopping-all-in p','margin:0 0 8px;color:var(--muted);font-size:15px'],
+ ['main :is(.shopping-cart-fold,.shopping-more,.shopping-all-in)[hidden]','display:none'],
+ [SHOP+'>.shopping-quick','position:static;padding-block:8px 12px;margin:0;box-shadow:none'],
+ [SHOP+' .shopping-row .taskcheck','flex:1 1 100%;min-height:56px'],
+ [SHOP+' .shopping-row .taskcheck strong','font-size:17px'],
+ // The page style in the settings: preview on top, words below, and a clear mark on the chosen one.
+ [':is(main,dialog) .appearance-surfaces>button','position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;align-content:start;gap:10px;padding:14px;border:2px solid transparent;border-radius:12px;background:var(--look-tint)'],
+ [':is(main,dialog) .appearance-surfaces>button[aria-pressed=true]','border-color:var(--accent);background:var(--accent-soft)'],
+ [':is(main,dialog) .appearance-surfaces .choice-tick','display:none;position:absolute;inset:8px 8px auto auto;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--onaccent);font-style:normal;font-size:13px;font-weight:700;line-height:22px;text-align:center'],
+ [':is(main,dialog) .appearance-surfaces>[aria-pressed=true] .choice-tick','display:block'],
+ // The last period: what it was on the left, changing it on the right.
+ ['main .cyc-last','display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:4px 0 0'],
+ ['main .cyc-last>div','display:grid;gap:2px;min-width:0'],
+ ['main .cyc-last span','color:var(--muted);font-size:13px'],
+ ['main .cyc-last strong','font-size:15px;font-weight:600'],
+ ['main .cyc-last .cyc-change','flex:none;min-height:44px;margin:0;padding:0 14px;border:0;background:var(--look-tint);text-decoration:none;color:var(--ink);font-size:14px;font-weight:600']
+])
++sheet([[SHOP+'>.shopping-more','margin:0 calc(var(--look-g)*-1);width:calc(100% + var(--look-g)*2);max-width:none;border-radius:0;background:var(--surface);padding-inline:var(--look-g)'],[SHOP+'>.shopping-quick','margin:0 calc(var(--look-g)*-1);width:auto;max-width:none;padding:0 var(--look-g) 14px']],'max-width:600px')
++HOST+' main .shopping-more:not(#a#b#c#d#e#f#g)::before{content:"+";content:"+"/"";font-size:20px;font-weight:500;line-height:1}'
++HOST+' main .shopping-quick:not(#a#b#c#d#e#f#g)::after{content:none!important}'
++'@media(max-width:899px){'+MODE+' :is(header:not(.access-header),.mobile-dock):not(#a#b#c#d#e#f#g){display:none!important}'+MODE+' main .shopping-mode-bar:not(#a#b#c#d#e#f#g){top:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 8px)!important}'+MODE+' main:not(#a#b#c#d#e#f#g){padding-top:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 8px)!important}}'
 // ---- one sheet of paper ----
 +SHEET+'{--bg:var(--surface);--look-gap:0px}'
 +sheet([

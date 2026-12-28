@@ -1,14 +1,14 @@
 // Cycle diary: calendar, daily entry, evaluation, sharing in parts and settings.
 // The data has its own endpoint and stays in memory only: never in localStorage, never in the
 // household snapshot. Every date in the future is an estimate and is shown as one.
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.10';
-import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.10';
-import {fuelChart,fuelTable} from './fuel-chart.js?v=0.92.0-beta.10';
-import {loadDictionary,uiLanguage} from './i18n.js?v=0.92.0-beta.10';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.10';
-import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.92.0-beta.10';
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.10';
-import {Found,readFile,readText} from './cycle-import.js?v=0.92.0-beta.10';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.11';
+import {displayDate,drawSoon} from './design-system.js?v=0.92.0-beta.11';
+import {fuelChart,fuelTable} from './fuel-chart.js?v=0.92.0-beta.11';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.92.0-beta.11';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.11';
+import {installOwnPage,scopeOf,readDue,readDone,readLost,offlineNote} from './own-page.js?v=0.92.0-beta.11';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.11';
+import {Found,readFile,readText} from './cycle-import.js?v=0.92.0-beta.11';
 
 const installed=new WeakSet(),records=new WeakMap(),TTL=120000;
 const on=p=>p.data?.preferences?.cycle_enabled===true&&!p.demoActive&&!p.data?.access?.restricted;
@@ -204,12 +204,12 @@ function periodAsk(p,t,r,d){
  if(r.ask==='end'&&s.start)return endAsk(p,t,r,d,s.start,{running:true});
  const note=(flow,text)=>async()=>{if(!await saveDay(p,t,r,true))return;await send(p,{action:'day',date:now,entry:{...copy(d.days[now]),flow}},text)};
  if(s.phase==='period'){
-  if(entry?.flow>=2){box.append(el(p,'p',s.ended?t('Heute ist als letzter Tag eingetragen.','Today is recorded as the last day.'):t('Für heute ist die Blutung eingetragen.','Bleeding is recorded for today.'),'care-hint'),end(s.ended?t('Ende ändern','Change the End'):t('Ende der Periode eintragen','Record the End of the Period')));return box}
+  if(entry?.flow>=2){box.append(el(p,'p',s.ended?t('Heute ist als letzter Tag eingetragen.','Today is recorded as the last day.'):t('Für heute ist die Blutung eingetragen.','Bleeding is recorded for today.'),'care-hint'),end(s.ended?t('Letzten Tag ändern','Change the Last Day'):t('Ende der Periode eintragen','Record the End of the Period')));return box}
   row.append(button(p,t('Ja, ich blute noch','Yes, still bleeding'),note(3,t('Eingetragen. Die Stärke kannst du unten ändern.','Recorded. You can change the strength below.')),'active'),button(p,t('Nein, sie ist vorbei','No, it is over'),()=>{r.ask='end';r.endOpen=false;r.endError='';p.render()}));
   box.append(el(p,'h3',t('Blutest du heute noch?','Are you still bleeding today?')),row);return box;
  }
  const next=d.forecast[0],due=!s.day||s.phase==='late'||next&&(now>=next.from||between(now,next.start)<=3);
- if(!due&&!r.ask){const b=button(p,t('Beginn der Periode eintragen','Record the Start of a Period'),()=>{r.ask='ask';p.render()});b.dataset.cycleAsk='open';box.append(b);if(s.last&&between(s.last,now)<=14)box.append(el(p,'p',t('Letzte Periode: ','Last period: ')+displayDate(s.start)+' '+t('bis','to')+' '+displayDate(s.last),'care-hint'),end(t('Ende ändern','Change the End'),'cyc-quiet'));return box}
+ if(!due&&!r.ask){const b=button(p,t('Beginn der Periode eintragen','Record the Start of a Period'),()=>{r.ask='ask';p.render()});b.dataset.cycleAsk='open';box.append(b);if(s.last&&between(s.last,now)<=14){const line=el(p,'div',null,'cyc-last'),text=el(p,'div'),change=end(t('Ändern','Change'),'cyc-change');change.setAttribute('aria-label',t('Ende der letzten Periode ändern','Change the end of the last period'));text.append(el(p,'span',t('Letzte Periode','Last period')),el(p,'strong',displayDate(s.start)+' '+t('bis','to')+' '+displayDate(s.last)));line.append(text,change);box.append(line)}return box}
  const begun=async day=>{
   if(!await saveDay(p,t,r,true))return;const end=[plus(day,d.usual.period-1),now].sort()[0];
   if(await send(p,{action:'period',start:day,end},end===day?t('Eingetragen. Die Stärke kannst du unten ändern.','Recorded. You can change the strength below.'):t('Eingetragen, auch die Tage danach. Stimmt einer nicht, tippe ihn im Kalender an.','Recorded, with the days after it. If one is wrong, tap it in the calendar.'))){r.ask=day<now?'end':'';r.endOpen=false;r.endError='';r.month=day.slice(0,7);r.draft=null;p.render()}

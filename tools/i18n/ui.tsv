@@ -1641,7 +1641,7 @@ Weather source (optional)	Source météo (facultatif)	Weerbron (optioneel)
 Who is eating? (optional)	Qui mange ? (facultatif)	Wie eet er mee? (optioneel)
 Your household is set up.	Ton foyer est configuré.	Jullie huishouden is ingesteld.
 09:30 · Sleep · 1 h 20 min	09:30 · Sommeil · 1 h 20 min	09:30 · Slaap · 1 u 20 min
-Add your first item above.	Ajoute ton premier article ci-dessus.	Voeg hierboven je eerste artikel toe.
+Add your first item.	Ajoute ton premier article.	Voeg je eerste artikel toe.
 All items are in the cart.	Tous les articles sont dans le panier.	Alle artikelen liggen in de winkelwagen.
 Arrange pet and plant care	Organiser la garde des animaux et des plantes	Zorg voor huisdieren en planten regelen
 Available household points	Points du foyer disponibles	Beschikbare huishoudpunten
@@ -9020,3 +9020,163 @@ Something was changed in the meantime. Please save again.	Quelque chose a chang�
 Almost There	Presque terminé	Bijna klaar
 A part is not confirmed yet. Your answers are still here, and nothing is added twice.	Une partie n’est pas encore confirmée. Tes réponses sont toujours là et rien n’est ajouté deux fois.	Een deel is nog niet bevestigd. Je antwoorden zijn er nog en niets wordt dubbel toegevoegd.
 Work Out the Departure from Traffic	Calculer le départ selon le trafic	Vertrek berekenen op basis van verkeer
+Picture on the Start Page	Image de la page d’accueil	Beeld op de startpagina
+With Garden	Avec jardin	Met tuin
+Home Only	Maison seule	Alleen het huis
+Garden and sky follow the seasons. For every part of your day a window lights up.	Le jardin et le ciel suivent les saisons. À chaque étape de ta journée, une fenêtre s’allume.	Tuin en lucht volgen de seizoenen. Voor elk deel van je dag gaat er een raam aan.
+Day and night in the picture follow the sun	Le jour et la nuit de l’image suivent le soleil	Dag en nacht in het beeld volgen de zon
+The picture moves briefly when you open the page	L’image s’anime brièvement à l’ouverture de la page	Het beeld beweegt kort als je de pagina opent
+With reduced motion in the system it stays still.	Si ton système réduit les animations, elle reste fixe.	Bij verminderde beweging in het systeem blijft het stil.
+Change the Last Day	Modifier le dernier jour	Laatste dag wijzigen
+Change the end of the last period	Modifier la fin des dernières règles	Einde van de laatste menstruatie wijzigen
+Last period	Dernières règles	Laatste menstruatie
+Room for more:	Encore de la place pour :	Nog plaats voor:
+Everything Is in the Cart	Tout est dans le chariot	Alles ligt in de kar
+Nothing is left on this list.	Il ne reste rien sur cette liste.	Er staat niets meer op deze lijst.
+Finish Shopping	Terminer les courses	Boodschappen afronden
+Link your account with a person first.	Associe d’abord ton compte à une personne.	Koppel je account eerst aan een persoon.
+Already Done	Déjà fait	Al gedaan
+Please check, maybe	À vérifier, peut-être	Controleer dit, misschien
+Please check the price	Vérifie le prix	Controleer de prijs
+Many prices were probably misread. "Total Only" is right in any case.	Beaucoup de prix ont sans doute été mal lus. « Total seulement » est juste dans tous les cas.	Veel prijzen zijn waarschijnlijk verkeerd gelezen. ‘Alleen het totaal’ klopt in elk geval.
+Apartment	Appartement	Appartement
+Not Specified	Non précisé	Niet opgegeven
+Adjusts suggestions and words, for example the stairwell or the gutters.	Adapte les suggestions et les mots, par exemple la cage d’escalier ou les gouttières.	Past suggesties en woorden aan, bijvoorbeeld het trappenhuis of de dakgoot.
+Phone notification	Notification sur le téléphone	Melding op de telefoon
+Here in the overview, and in the daily phone summary if you turn it on	Ici dans l’aperçu, et dans le résumé quotidien sur le téléphone si tu l’actives	Hier in het overzicht, en in het dagoverzicht op de telefoon als je dat aanzet
+Only here in the overview	Seulement ici dans l’aperçu	Alleen hier in het overzicht
+Here in the overview, and on the tablet or in the daily phone summary if you turn it on	Ici dans l’aperçu, et sur la tablette ou dans le résumé quotidien du téléphone si tu l’actives	Hier in het overzicht, en op de tablet of in het dagoverzicht op de telefoon als je dat aanzet
+Your own reminders	Tes propres rappels	Je eigen herinneringen
+Trips and payments	Voyages et paiements	Reizen en betalingen
+Shopping near a store	Courses près d’un magasin	Boodschappen in de buurt van een winkel
+Home maintenance and warranties	Entretien de la maison et garanties	Onderhoud in huis en garanties
+Pantry items that expire soon	Réserves bientôt périmées	Voorraad die bijna over de datum is
+Car service and end of the contract	Révision de la voiture et fin du contrat	Autobeurt en einde van het contract
+Only your own reminders with a time pop up, and only while Alltagshub is open on this device.	Seuls tes propres rappels avec une heure s’affichent, et uniquement tant qu’Alltagshub est ouvert sur cet appareil.	Alleen je eigen herinneringen met een tijd verschijnen, en alleen zolang Alltagshub op dit apparaat open is.
+Where Does Alltagshub Remind You?	Où Alltagshub te rappelle-t-il les choses ?	Waar herinnert Alltagshub je?
+Nothing reaches the phone until a device for reminders is chosen for the person.	Rien n’arrive sur le téléphone tant qu’aucun appareil n’est choisi pour les rappels de la personne.	Er komt pas iets op de telefoon als er voor de persoon een apparaat voor herinneringen is gekozen.
+Upkeep and Appliances	Entretien et appareils	Onderhoud en apparaten
+Clean the gutters	Nettoyer les gouttières	Dakgoot schoonmaken
+Bleed the radiators	Purger les radiateurs	Radiatoren ontluchten
+Clean the stairwell	Nettoyer la cage d’escalier	Trappenhuis schoonmaken
+Clean the stairs, landing and railing.	Nettoyer les marches, le palier et la rampe.	Trap, overloop en leuning schoonmaken.
+Drying room	Séchoir commun	Droogruimte
+Cellar	Cave	Kelder
+Setup Paused	Configuration en pause	Instellen gepauzeerd
+Your answers are saved on this device. You continue where you left off.	Tes réponses sont enregistrées sur cet appareil. Tu reprendras au même endroit.	Je antwoorden zijn op dit apparaat bewaard. Je gaat verder waar je was gebleven.
+Discard the answers so far?	Supprimer les réponses données jusqu’ici ?	De antwoorden tot nu toe weggooien?
+Continue Setup	Reprendre la configuration	Verder instellen
+An apartment or a house?	Appartement ou maison ?	Appartement of huis?
+Who lives there?	Qui y habite ?	Wie woont er?
+Apartment and Appliances	Appartement et appareils	Appartement en apparaten
+Continue Without a Choice	Continuer sans choisir	Doorgaan zonder keuze
+Due for the first time, you can change each day:	À faire pour la première fois, chaque date est modifiable :	Voor het eerst aan de beurt, je kunt elke dag wijzigen:
+Share Out	Répartir	Verdelen
+Next week: tasks with nobody in charge	Semaine prochaine : tâches sans responsable	Volgende week: taken zonder verantwoordelijke
+This week: tasks with nobody in charge	Cette semaine : tâches sans responsable	Deze week: taken zonder verantwoordelijke
+Belongs Together With	Va ensemble avec	Hoort samen met
+Both tasks would wait for each other this way. Choose another order.	Les deux tâches s’attendraient mutuellement. Choisis un autre ordre.	Zo zouden beide taken op elkaar wachten. Kies een andere volgorde.
+How they relate	Leur lien	Hoe ze samenhangen
+Remove the link	Supprimer le lien	Koppeling verwijderen
+For example first dusting, then vacuuming. Or mopping only on a day somebody vacuums as well.	Par exemple d’abord la poussière, puis l’aspirateur. Ou la serpillière seulement un jour où l’on passe aussi l’aspirateur.	Bijvoorbeeld eerst afstoffen, dan stofzuigen. Of alleen dweilen op een dag dat er ook gestofzuigd wordt.
+Link a task	Lier une tâche	Taak koppelen
+Choose a task	Choisir une tâche	Kies een taak
+comes first, on the same day	passe avant, le même jour	komt eerst, op dezelfde dag
+comes first	passe avant	komt eerst
+comes afterwards, on the same day	passe après, le même jour	komt daarna, op dezelfde dag
+comes afterwards	passe après	komt daarna
+on the same day, in any order	le même jour, dans n’importe quel ordre	op dezelfde dag, volgorde maakt niet uit
+by everyone together	par tous ensemble	door iedereen samen
+still to do before	encore à faire avant	nog te doen vooraf
+Counted since {day}.	Compté depuis le {day}.	Geteld sinds {day}.
+At the Kitchen Table	À la table de la cuisine	Aan de keukentafel
+How Busy Was It?	C’était chargé ?	Hoe druk was het?
+{n} Tasks Done.	{n} tâches faites.	{n} taken gedaan.
+How many tasks did you tick off?	Combien de tâches as-tu cochées ?	Hoeveel taken heb je afgevinkt?
+How many tasks did you all tick off?	Combien de tâches avez-vous cochées ?	Hoeveel taken hebben jullie afgevinkt?
+You finished {n} tasks.	Tu as terminé {n} tâches.	Je hebt {n} taken afgerond.
+Together you finished {n} tasks.	Ensemble, vous avez terminé {n} tâches.	Samen hebben jullie {n} taken afgerond.
+That is about {n} a week.	Cela fait environ {n} par semaine.	Dat zijn er ongeveer {n} per week.
+Months with tasks	Mois avec des tâches	Maanden met taken
+{n} of 12	{n} sur 12	{n} van 12
+Most in one day	Le plus en un jour	Meeste op één dag
+Done by you	Faites par toi	Door jou gedaan
+Shared goals reached	Objectifs communs atteints	Gezamenlijke doelen gehaald
+{month} Leads the Way.	En tête : {month}.	{month} loopt voorop.
+{one} and {two} in Front.	En tête : {one} et {two}.	{one} en {two} lopen voorop.
+{n} Months Level.	{n} mois à égalité.	{n} maanden gelijk.
+Tap a month to take a closer look.	Touche un mois pour le voir de plus près.	Tik op een maand om hem te bekijken.
+Nothing was recorded in this month.	Rien n’est noté ce mois-ci.	In deze maand is niets genoteerd.
+{n} tasks, {own} of them by you.	{n} tâches, dont {own} par toi.	{n} taken, waarvan {own} door jou.
+One task.	Une tâche.	Eén taak.
+{n} tasks.	{n} tâches.	{n} taken.
+There were {n} on {day}.	Le {day}, il y en a eu {n}.	Op {day} waren het er {n}.
+On {days} days there were {n} each.	Pendant {days} jours, il y en a eu {n} par jour.	Op {days} dagen waren het er telkens {n}.
+On {days} days more than one thing got done.	Pendant {days} jours, plus d’une chose a été faite.	Op {days} dagen werd er meer dan één ding gedaan.
+On the Line	Sur la corde à linge	Aan de waslijn
+Another Round?	Encore un tour ?	Nog een rondje?
+Came Up Often.	Souvent au programme.	Kwam vaak langs.
+How often was “{name}” done?	Combien de fois « {name} » a été fait ?	Hoe vaak is ‘{name}’ gedaan?
+“{name}” was done {n} times.	« {name} » a été fait {n} fois.	‘{name}’ is {n} keer gedaan.
+Together that is {n} percent of all tasks.	Ensemble, cela fait {n} pour cent de toutes les tâches.	Samen is dat {n} procent van alle taken.
+What Was Simmering?	Qu’est-ce qui mijotait ?	Wat stond er te pruttelen?
+This Was on the Table.	Voilà ce qu’il y avait à table.	Dit stond op tafel.
+Which recipe was cooked most often?	Quelle recette a été cuisinée le plus souvent ?	Welk recept is het vaakst gekookt?
+{name} was on the table {n} times.	{name} : {n} fois à table.	{name} stond {n} keer op tafel.
+Times cooked	Nombre de fois cuisiné	Aantal keren gekookt
+Days with a meal plan	Jours avec un menu prévu	Dagen met een maaltijdplan
+Marked as cooked	Notés comme cuisinés	Als gekookt gemarkeerd
+Different recipes	Recettes différentes	Verschillende recepten
+Items Ticked Off.	Articles cochés.	Artikelen afgevinkt.
+Shopping Trips Noted.	Courses notées.	Boodschappen genoteerd.
+Automatic Restocks.	Réapprovisionnements automatiques.	Keer vanzelf bijbesteld.
+“{name}” got onto the list {n} times by itself because it was running low.	« {name} » s’est ajouté {n} fois tout seul à la liste, car il n’en restait presque plus.	‘{name}’ kwam {n} keer vanzelf op de lijst, omdat het bijna op was.
+{n} times something got onto the list by itself because it was running low.	{n} fois, un article s’est ajouté tout seul à la liste, car il n’en restait presque plus.	{n} keer kwam er iets vanzelf op de lijst, omdat het bijna op was.
+Shopping trips noted	Courses notées	Boodschappen genoteerd
+Most often on the receipt	Le plus souvent sur le ticket	Het vaakst op de bon
+More on the Clock.	De plus au compteur.	Meer op de teller.
+Times Refuelled or Charged.	Pleins ou recharges.	Keer getankt of geladen.
+From the reading on {from} to the one on {to}.	Du relevé du {from} à celui du {to}.	Van de stand op {from} tot die op {to}.
+For each vehicle from the first to the last reading of the year.	Pour chaque véhicule, du premier au dernier relevé de l’année.	Per voertuig van de eerste tot de laatste stand van het jaar.
+A distance needs two readings in the same year.	Pour une distance, il faut deux relevés la même année.	Voor een afstand zijn twee standen in hetzelfde jaar nodig.
+Services done	Révisions faites	Onderhoudsbeurten gedaan
+There is only one reading for {name}, so the distance is missing.	Il n’y a qu’un seul relevé pour {name}, la distance manque donc.	Voor {name} is er maar één stand, daarom ontbreekt de afstand.
+Behind the Scenes	En coulisses	Achter de schermen
+Quietly Done.	Fait sans bruit.	Stilletjes gedaan.
+Well Arranged.	Bien organisé.	Goed afgesproken.
+This happened along the way. Maintenance is counted separately from tasks.	Cela aussi s’est fait en passant. L’entretien est compté à part des tâches.	Dit gebeurde er ook nog bij. Onderhoud telt hier apart van de taken.
+Bookings	Réservations	Reserveringen
+Busiest months	Mois les plus chargés	Drukste maanden
+Busiest month	Mois le plus chargé	Drukste maand
+Most frequent task	Tâche la plus fréquente	Vaakst gedane taak
+Cooked most often	Cuisiné le plus souvent	Het vaakst gekookt
+Items ticked off	Articles cochés	Artikelen afgevinkt
+On the road	Sur la route	Onderweg
+Shopping trips	Courses	Boodschappen gedaan
+Your Lights Are On.	Chez toi, c’est allumé.	Bij jou brandt licht.
+What stayed from this year? With every chapter your flat gets a little brighter.	Que reste-t-il de cette année ? À chaque chapitre, l’appartement s’éclaire un peu plus.	Wat is er van dit jaar gebleven? Met elk hoofdstuk wordt het in het appartement lichter.
+What stayed from this year? With every chapter the house gets a little brighter.	Que reste-t-il de cette année ? À chaque chapitre, la maison s’éclaire un peu plus.	Wat is er van dit jaar gebleven? Met elk hoofdstuk wordt het in huis lichter.
+There are {n} guesses along the way. You can skip each one.	Il y a {n} questions à deviner en chemin. Tu peux passer chacune.	Er zijn {n} gokvragen onderweg. Je kunt ze allemaal overslaan.
+There is one guess along the way. You can skip it.	Il y a une question à deviner en chemin. Tu peux la passer.	Er is één gokvraag onderweg. Je kunt hem overslaan.
+Little has been recorded so far. More will come with time.	Peu de choses sont notées pour l’instant. Avec le temps, il y en aura plus.	Er is nog weinig genoteerd. Met de tijd wordt het meer.
+With you since {day}.	Avec toi depuis le {day}.	Erbij sinds {day}.
+As of today, {day}. The year is still running.	À ce jour, {day}. L’année n’est pas finie.	Stand van vandaag, {day}. Het jaar loopt nog.
+Memory of {year}	Souvenir de {year}	Herinnering aan {year}
+Your Year at Home.	Ton année à la maison.	Jouw jaar thuis.
+Our Year at Home.	Notre année à la maison.	Ons jaar thuis.
+Every window is lit. Here’s to a good {year}!	Toutes les fenêtres sont allumées. À une belle année {year} !	Alle ramen zijn verlicht. Op een goed {year}!
+Every window is lit. The review is complete when the year is over.	Toutes les fenêtres sont allumées. Le bilan sera complet à la fin de l’année.	Alle ramen zijn verlicht. Het overzicht is compleet als het jaar voorbij is.
+Spot on!	Dans le mille !	Raak!
+Show Amount	Afficher le montant	Bedrag tonen
+Recorded in total	Noté au total	In totaal genoteerd
+What Is on Your Card	Ce qui figure sur ta carte	Dit staat op je kaart
+Print Memory	Imprimer le souvenir	Herinnering afdrukken
+Printing does not work here. Open Alltagshub in a browser for that.	L’impression ne fonctionne pas ici. Ouvre Alltagshub dans un navigateur pour cela.	Afdrukken werkt hier niet. Open Alltagshub daarvoor in een browser.
+Names of people and amounts are never on it. The card stays with you until you print it or save it as a PDF.	Les noms de personnes et les montants n’y figurent jamais. La carte reste chez toi jusqu’à ce que tu l’imprimes ou l’enregistres en PDF.	Namen van personen en bedragen staan er nooit op. De kaart blijft bij jou tot je hem afdrukt of als pdf bewaart.
+Show Answer	Voir la réponse	Antwoord tonen
+Lights On	Allumer	Licht aan
+A first look. More will come with time.	Un premier aperçu. Avec le temps, il y en aura plus.	Een eerste blik. Met de tijd wordt het meer.
+Choose a Year	Choisir une année	Jaar kiezen
+Hidden. You can still find it under “Statistics”.	Masqué. Tu le retrouves toujours sous « Statistiques ».	Verborgen. Je vindt het nog steeds onder ‘Statistieken’.
+Decorate the header to match the seasonal theme	Décorer l’en-tête selon le thème de saison	De kop versieren in de stijl van het seizoensthema
+House or Flat	Maison ou appartement	Huis of appartement

@@ -130,3 +130,30 @@ async def test_store_survives_a_restart_and_is_never_replaced(hass,hass_storage,
     assert entry.state in (ConfigEntryState.SETUP_ERROR,ConfigEntryState.SETUP_RETRY)
     assert hass_storage['haushalt_planer_care']['data']=={'schema':9}
 
+
+async def test_a_stop_during_the_handover_neither_loses_nor_doubles_a_reminder(hass,hass_ws_client,hass_admin_user,freezer):
+    rt,entry,pushes,ws=await household(hass,hass_admin_user,freezer,hass_ws_client)
+    await ws.send_json_auto_id({'type':'haushalt_planer/care','payload':{'action':'save','medicine':{'person':'erna','name':'Drops','times':['08:00','09:00'],'again':0,'missed':0}}}); assert (await ws.receive_json())['success']
+    async def restart():
+        assert await hass.config_entries.async_unload(entry.entry_id); await hass.async_block_till_done()
+        with patch('homeassistant.components.panel_custom.async_register_panel'): assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    class Stopped(Exception): pass
+    # Right before the handover: written down, never handed over.
+    freezer.move_to(DAY+' 08:00:11+00:00')
+    with patch('custom_components.haushalt_planer.care_push',side_effect=Stopped):
+        try: await hass.data['haushalt_planer']['care_tick'](dt_util.now())
+        except Stopped: pass
+    assert not pushes['erna'] and len(hass.data['haushalt_planer']['care']['outbox'])==1
+    await restart(); await tick(hass,freezer,DAY+' 08:01:11+00:00')
+    assert len(pushes['erna'])==1; tag=pushes['erna'][0].data['data']['tag']
+    await tick(hass,freezer,DAY+' 08:02:11+00:00'); assert len(pushes['erna'])==1 and 'outbox' not in hass.data['haushalt_planer']['care']
+    # Right after an answered handover: nothing is repeated.
+    await tick(hass,freezer,DAY+' 09:00:11+00:00'); assert len(pushes['erna'])==2 and pushes['erna'][1].data['data']['tag']!=tag
+    await restart(); await tick(hass,freezer,DAY+' 09:01:11+00:00'); assert len(pushes['erna'])==2
+    # Handed over, but the answer was never written down: once more under the same tag, so the phone replaces it.
+    from custom_components.haushalt_planer import care as rules
+    live=hass.data['haushalt_planer']; row=live['care']['medicines'][0]; slot=DAY+'T09:00'
+    live['care']['outbox']=[{'id':'a'*32,'at':DAY+'T09:01:11+00:00','n':1,'job':{'medicine':row['id'],'person':'erna','slot':slot,'time':'09:00','name':'','dose':'','type':'due','token':row['sent'][slot]['token'],'service':'mobile_app_erna','to':'erna'}}]
+    await tick(hass,freezer,DAY+' 09:02:11+00:00'); assert len(pushes['erna'])==3 and pushes['erna'][2].data['data']['tag']==pushes['erna'][1].data['data']['tag']
+    assert rules.valid(hass.data['haushalt_planer']['care'])

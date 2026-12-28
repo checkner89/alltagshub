@@ -1,21 +1,21 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device. Only looking up an address asks somebody else.
-import {pick} from './look-calm.js?v=0.92.0-beta.10';
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.10';
-import {displayDate} from './design-system.js?v=0.92.0-beta.10';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.10';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.10';
-import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.10';
-import {serverMessage} from './server-messages.js?v=0.92.0-beta.10';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.10';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.10';
-import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.10';
-import {RENT,itemWindow} from './trip-window.js?v=0.92.0-beta.10';
-import {stayFields} from './trip-stay.js?v=0.92.0-beta.10';
-import {purseBox} from './trip-purse.js?v=0.92.0-beta.10';
-import {payBox} from './trip-pay.js?v=0.92.0-beta.10';
-import {courseBox} from './trip-course.js?v=0.92.0-beta.10';
-import {stationsOf} from './trip-map.js?v=0.92.0-beta.10';
+import {pick} from './look-calm.js?v=0.92.0-beta.11';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.11';
+import {displayDate} from './design-system.js?v=0.92.0-beta.11';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.11';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.0-beta.11';
+import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.0-beta.11';
+import {serverMessage} from './server-messages.js?v=0.92.0-beta.11';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.0-beta.11';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.0-beta.11';
+import {bar,beforeLeaving,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.0-beta.11';
+import {RENT,itemWindow} from './trip-window.js?v=0.92.0-beta.11';
+import {stayFields} from './trip-stay.js?v=0.92.0-beta.11';
+import {purseBox} from './trip-purse.js?v=0.92.0-beta.11';
+import {payBox} from './trip-pay.js?v=0.92.0-beta.11';
+import {courseBox} from './trip-course.js?v=0.92.0-beta.11';
+import {stationsOf} from './trip-map.js?v=0.92.0-beta.11';
 
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);
@@ -179,7 +179,7 @@ function detail(c,x,view){
  actions.push(menu(p,t('Als Vorlage speichern','Save as a Template'),'list',()=>c.show('template',{id:x.id,name:x.title})),menu(p,t('Liste drucken','Print the List'),'list',()=>printList(c,x)),removeButton(p,t('Reise löschen','Delete Trip'),async()=>{if(await p.confirmDialog(t('Diese Reise mit der Packliste löschen?','Delete this trip with its packing list?')+'\n'+x.title)){r.trip='';c.send({action:'trip_delete',id:x.id},t('Gelöscht.','Deleted.'))}}));
  head.append(dayTile(p,t,x),copy);about.append(head);const tags=known(p,x).flatMap(f=>f(t)),line_=el(p,'div',null,'trip-people');
  if(x.people.length){const faces=el(p,'span',null,'trip-faces-row');for(const id of x.people)faces.append(face(p,id));label(faces,x.people.map(id=>personName(p,id)).join(', '));faces.setAttribute('role','img');line_.append(faces)}
- if(tags.length){const facts=el(p,'span',null,'trip-tags');tags.forEach((y,i)=>facts.append(i?' ':'',el(p,'span',y+(i<tags.length-1?' ·':''))));line_.append(facts)}if(line_.childElementCount)about.append(line_);if(x.note)about.append(own(el(p,'p',x.note,'flat-text')));
+ if(tags.length){const facts=el(p,'span',null,'trip-tags');tags.forEach((y,i)=>facts.append(i?' ':'',el(p,'span',y+(i<tags.length-1?' ·':''))));line_.append(facts)}if(line_.childElementCount)about.append(line_);if(x.note){const note=fold(p,t('Notiz','Note'),r.open.has('note'),[own(el(p,'p',x.note,'flat-text'))]);note.dataset.tripNote='';note.addEventListener('toggle',()=>{note.open?r.open.add('note'):r.open.delete('note')});about.append(note)}
  box.append(about);if(!over){const n=progress(c,x);if(n)box.append(n)}const acts=more(p,t,x.title,actions);acts.classList.add('trip-acts');box.append(acts);
 view.append(box);
  // Left the course and what belongs to it, right the list.
@@ -201,8 +201,10 @@ view.append(box);
 function progress(c,x){
  const {p,t}=c,count=id=>{const all=x.items.filter(i=>i.phase===id);return [all.filter(i=>i.done).length,all.length]},[done,all]=count('pack'),[early,first]=count('before');if(!all&&!first)return null;
  const box=el(p,'div',null,'trip-progress'),line=el(p,'p'),strong=el(p,'strong',all?done+' '+t('von','of')+' '+all:early+' '+t('von','of')+' '+first);line.append(strong,' ',el(p,'span',all?t('eingepackt','packed'):t('vorher erledigt','done beforehand')));
- if(all&&early<first)line.append(el(p,'small',t('vorher noch offen','still to do before')+': '+(first-early)));
- box.append(line,bar(p,t,all?done:early,all||first));return box;
+ // The bar counts everybody. With one person chosen their own share stands next to it.
+ const share=el(p,'p',null,'trip-share'),mine=x.items.filter(i=>i.phase==='pack'&&i.person&&i.person===(c.r.who||me(p)));if(all&&x.people.length>1){line.append(' ',el(p,'span',t('von allen zusammen','by everyone together')));if(mine.length)share.append(own(el(p,'span',personName(p,mine[0].person)+': '+mine.filter(i=>i.done).length+' / '+mine.length)))}
+ if(all&&early<first)share.append(el(p,'span',t('vorher noch offen','still to do before')+': '+(first-early)));
+ box.append(line,...(share.childElementCount?[share]:[]),bar(p,t,all?done:early,all||first));return box;
 }
 const templateForm=c=>{const {p,t,r}=c,k=c.kit();return c.editor(t('Als Vorlage speichern','Save as a Template'),[hint(p,t('Die Liste ohne Haken, zum Beispiel „Zeltlager“ oder „Wochenende bei Oma“. Private Einträge kommen nicht mit. Gibt es den Namen schon, wird die Vorlage ersetzt.','The list without ticks, for example "Scout camp" or "Weekend at Grandma’s". Private entries are left out. If the name exists already, the template is replaced.')),k.field(t('Name','Name'),k.input('name','text',{maxLength:60}))],()=>r.form.name.trim()?c.send({action:'trip_template_save',id:r.form.id,name:r.form.name},t('Vorlage gespeichert.','Template saved.')):c.fail(t('Bitte einen Namen eintragen.','Please enter a name.')))};
 

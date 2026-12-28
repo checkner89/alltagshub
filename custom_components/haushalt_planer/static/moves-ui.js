@@ -1,11 +1,11 @@
 // Moving in and moving out. Administrators do both in one form: who takes over which task, what is open in the kitty,
 // the deposit and the access. Everybody else sees who came and went and their own deposit.
-import {el,button} from './wall-widgets.js?v=0.92.0-beta.10';
-import {displayDate} from './design-system.js?v=0.92.0-beta.10';
-import {foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.10';
-import {flatOn,money,own,personName} from './flat-cards.js?v=0.92.0-beta.10';
-import {admin,face,flatPage,me,menu,moneyLabel,readMoney,removeButton,typedMoney} from './flat-parts.js?v=0.92.0-beta.10';
-import {openSetting} from './settings-guide.js?v=0.92.0-beta.10';
+import {el,button} from './wall-widgets.js?v=0.92.0-beta.11';
+import {displayDate} from './design-system.js?v=0.92.0-beta.11';
+import {foot,hint,more,row,section} from './page-kit.js?v=0.92.0-beta.11';
+import {flatOn,money,own,personName} from './flat-cards.js?v=0.92.0-beta.11';
+import {admin,face,flatPage,me,menu,moneyLabel,readMoney,removeButton,typedMoney} from './flat-parts.js?v=0.92.0-beta.11';
+import {openSetting} from './settings-guide.js?v=0.92.0-beta.11';
 
 const joinable=p=>flatOn(p,'kitty')?p.data.kitty.repeats.filter(x=>!x.paused&&Object.keys(x.people).length):[];
 const depositOf=(p,id)=>p.data.moves.deposits.find(x=>x.person===id);

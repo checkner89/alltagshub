@@ -1,23 +1,25 @@
-import {makeGrid} from './timetable-days.js?v=0.92.0-beta.10';
-import {speech} from './flat-parts.js?v=0.92.0-beta.10';
-import {CLUSTERS,clusterOf} from './areas.js?v=0.92.0-beta.10';
-import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.10';
-import {HOUSEHOLD_AREAS} from './household-words.js?v=0.92.0-beta.10';
-import {navIconSvg} from './design-system.js?v=0.92.0-beta.10';
-import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.10';
-import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.10';
+import {makeGrid} from './timetable-days.js?v=0.92.0-beta.11';
+import {speech} from './flat-parts.js?v=0.92.0-beta.11';
+import {CLUSTERS,clusterOf} from './areas.js?v=0.92.0-beta.11';
+import {movingBlock,movingSources} from './moving-ui.js?v=0.92.0-beta.11';
+import {HOMES,HOUSEHOLD_AREAS,homeFits} from './household-words.js?v=0.92.0-beta.11';
+import {navIconSvg} from './design-system.js?v=0.92.0-beta.11';
+import {holidayRegions} from './holiday-regions.js?v=0.92.0-beta.11';
+import {startFirstSteps} from './first-steps.js?v=0.92.0-beta.11';
 // Setup assistant: a few questions to tap, one per screen. The answers switch the areas on, a follow-up question
 // only appears when it fits, and an overview shows the result. Runs on its own tab ('setup') and never writes
 // anything before the last button.
 
 const STARTERS=[
- // key, de, en, description de, description en, every (weeks), count per week, minutes, preselected
+ // key, de, en, description de, description en, every (weeks), count per week, minutes, preselected, only for a house or an apartment
  ['vacuum','Staubsaugen','Vacuuming','Böden, Teppiche und Ecken absaugen.','Vacuum floors, carpets and corners.',1,1,30,true],
  ['bathroom','Bad putzen','Clean bathroom','Waschbecken, Dusche, Toilette und Spiegel reinigen.','Clean sink, shower, toilet and mirror.',1,1,30,true],
  ['kitchen','Küche aufräumen','Tidy the kitchen','Arbeitsflächen frei machen und abwischen.','Clear and wipe the counters.',1,7,10,true],
  ['trash','Müll rausbringen','Take out the trash','Volle Mülleimer leeren und neue Beutel einsetzen.','Empty full bins and fit new bags.',1,2,5,true],
  ['laundry','Wäsche waschen','Do the laundry','Wäsche sortieren, waschen und aufhängen.','Sort, wash and hang laundry.',1,2,20,true],
  ['beds','Betten beziehen','Change bed sheets','Bettwäsche wechseln und waschen.','Change and wash bed linen.',2,1,20,true],
+ ['stairs','Treppenhaus putzen','Clean the stairwell','Treppen, Podest und Geländer reinigen.','Clean the stairs, landing and railing.',2,1,20,false,'apartment'],
+ ['lawn','Rasen mähen','Mow lawn','Rasen bei geeigneter Witterung und zulässiger Zeit mähen.','Mow when weather and permitted hours allow.',2,1,45,false,'house'],
  ['mop','Böden wischen','Mop floors','Hartböden mit geeignetem Mittel wischen.','Mop hard floors with a suitable cleaner.',2,1,30,false],
  ['dust','Staub wischen','Dust surfaces','Möbel, Regale und Fensterbänke entstauben.','Dust furniture, shelves and sills.',2,1,15,false],
  ['plants','Pflanzen gießen','Water plants','Zimmerpflanzen gießen.','Water the house plants.',1,2,5,false],
@@ -66,7 +68,7 @@ const LIFE=[
  ['pets','pets','Haustier','A Pet','','',[]],
  ['timetable','timetable','Schule oder Uni','School or Uni','','',[]],
  ['homeoffice','homeoffice','Homeoffice','Working from Home','','',[]],
- ['maintenance','maintenance','Haus und Technik','House and Appliances','Heizung, Filter und Garantien','Heating, filters and warranties',[]],
+ ['maintenance','maintenance','Wartung und Technik','Upkeep and Appliances','Heizung, Filter und Garantien','Heating, filters and warranties',[]],
  ['trips','trips','Reisen','Travelling','Packliste aus Reiseziel und Aktivitäten','A packing list from the destination and what you plan',[]],
  ['connected','connected','Zweites Zuhause','A Second Home','Zum Beispiel beim anderen Elternteil','For example at the other parent’s',['family']]
 ];
@@ -96,9 +98,11 @@ const SPECIES=[['dog','Hund','Dog'],['cat','Katze','Cat'],['rabbit','Kaninchen',
 // What a few taps can already fill in. The first line of a list is what is stored, so it is translated like the starter tasks.
 const DAYS=[['Mo','Mon'],['Di','Tue'],['Mi','Wed'],['Do','Thu'],['Fr','Fri']];
 const CARE=[
- // key, de, en, category, unit, interval
+ // key, de, en, category, unit, interval, only for a house or an apartment
  ['smoke','Rauchmelder prüfen','Check smoke alarms','safety','years',1],
- ['heating','Heizungswartung','Heating service','heating','years',1],
+ ['heating','Heizungswartung','Heating service','heating','years',1,'house'],
+ ['gutter','Dachrinne reinigen','Clean the gutters','garden','months',6,'house'],
+ ['radiator','Heizkörper entlüften','Bleed the radiators','heating','years',1,'apartment'],
  ['hood','Dunstabzug reinigen','Clean the cooker hood','filter','months',3],
  ['washer','Waschmaschine warten','Service washing machine','appliance','months',3],
  ['descale','Kaffeemaschine entkalken','Descale the coffee machine','appliance','months',2],
@@ -106,7 +110,7 @@ const CARE=[
  ['water','Wasserfilter wechseln','Replace water filter','filter','months',6],
  ['robot','Saugroboter warten','Service robot vacuum','appliance','months',1]
 ];
-const PLACES=[['laundry','Waschmaschine','Washing machine'],['bath','Bad','Bathroom'],['car','Parkplatz','Parking space'],['sofa','Wohnzimmer','Living room'],['kitchen','Küche','Kitchen'],['garden','Garten','Garden'],['guest','Gästezimmer','Guest room']];
+const PLACES=[['laundry','Waschmaschine','Washing machine'],['bath','Bad','Bathroom'],['car','Parkplatz','Parking space'],['sofa','Wohnzimmer','Living room'],['kitchen','Küche','Kitchen'],['garden','Garten','Garden','house'],['drying','Trockenraum','Drying room','apartment'],['cellar','Keller','Cellar','apartment'],['guest','Gästezimmer','Guest room']];
 const FIRST_DAY=['kitchen','trash'];
 const MAX_PEOPLE=12,MAX_CARS=4,MAX_PETS=8,KID_MINUTES=60;
 
@@ -118,6 +122,10 @@ const norm=x=>String(x||'').trim().toLocaleLowerCase();
 
 export function setupState(p){
  if(p.setupState)return p.setupState;
+ const base=freshState(p);p.setupState=resumed(p,base)||base;return p.setupState;
+}
+/** What can be known without asking: the people in Home Assistant, the calendars and what the household already has. */
+function freshState(p){
  const d=p.data||{},prefs=d.preferences||{},states=p.hass?.states||{};
  const existing=d.people||[];
  const persons=Object.keys(states).filter(id=>id.startsWith('person.')).sort().map(id=>({key:id,name:String(states[id]?.attributes?.friendly_name||id.slice(7)),entity:id,on:true,me:!!p.hass?.user?.id&&states[id]?.attributes?.user_id===p.hass.user.id}));
@@ -131,8 +139,7 @@ export function setupState(p){
  const chosen=[...(p.dashboardLayout?.calendars?.ids||[])].filter(x=>calendars.includes(x)).slice(0,5),land=String(p.hass?.config?.country||'');
  // A calendar that carries the name of a person belongs to that person. It is only a suggestion and can be changed.
  const owners={},first=x=>norm(x.name).split(/\s+/)[0];for(const x of people){const own=people.filter(y=>first(y)===first(x)).length===1&&calendars.find(id=>norm(x.name).length>2&&norm(states[id]?.attributes?.friendly_name||id).split(/[^\p{L}\p{N}]+/u).includes(norm(x.name).split(/\s+/)[0]));if(own)owners[x.key]=own}
- p.setupState={at:'home',household:prefs.household_type||'',fresh,people,modules,tasks,region:prefs.holiday_region||(fresh&&holidayRegions([]).some(x=>x[0]===land)?land:''),calendars,selected:chosen.length||!fresh||calendars.length>4?chosen:[...calendars],owners,extra:'',cars:[],pets:[],school:{},office:{},care:[],due:{},places:[],busy:false,error:''};
- return p.setupState;
+ return {at:'home',household:prefs.household_type||'',home:prefs.home_type||'',fresh,people,modules,tasks,region:prefs.holiday_region||(fresh&&holidayRegions([]).some(x=>x[0]===land)?land:''),calendars,selected:chosen.length||!fresh||calendars.length>4?chosen:[...calendars],owners,extra:'',cars:[],pets:[],school:{},office:{},care:[],due:{},places:[],busy:false,error:''};
 }
 const alone=s=>s.household==='single';
 const kids=s=>s.people.filter(x=>x.on&&x.kid);
@@ -152,7 +159,7 @@ export function setupSteps(s){
  return ['home',...(who?['people']:[]),'life',...(s.modules.vehicles?['cars']:[]),...(s.modules.pets?['pets']:[]),'help',...(['timetable','homeoffice','maintenance','booking'].some(k=>asked(s,k))?['details']:[]),'calendar','overview'];
 }
 function goTo(p,s,at){
- s.at=at;s.error='';p.render();
+ s.at=at;s.error='';keepDraft(p,s);p.render();
  const box=p.shadowRoot.querySelector('.setup-assistant'),title=box?.querySelector('.setup-head h2');if(!box)return;
  if(box.getBoundingClientRect().top<56)box.scrollIntoView({block:'start',behavior:'instant'});
  title?.focus({preventScroll:true});
@@ -176,15 +183,38 @@ function footer(p,t,s,{next=()=>step(p,s,1),nextLabel,disabled=false,skip=false,
  if(skip)foot.append(button(p,t('Zur Zusammenfassung','Go to the Summary'),()=>{if(typeof skip!=='function'||skip()!==false)goTo(p,s,peopleFit(s)?'overview':'people')},'setup-skip'));
  return foot;
 }
+// The answers so far stay on this device, for this account only. A pause, another page or a reload loses nothing.
+const draftKey=p=>'alltagshub:setup-draft:v1:'+(p.hass?.user?.id||''),DRAFT=['at','household','home','who','single','chosen','fun','moved','fresh','people','modules','tasks','region','selected','owners','extra','cars','pets','school','office','care','due','places','ids'];
+function dropDraft(p){try{globalThis.localStorage.removeItem(draftKey(p))}catch{}}
+function keepDraft(p,s=p.setupState){
+ if(!s||s.rest||s.busy||s.moving||p.demoActive)return;
+ if(s.at==='home'&&!s.chosen&&!s.home&&!s.moved){dropDraft(p);return}
+ try{globalThis.localStorage.setItem(draftKey(p),JSON.stringify({at:Date.now(),s:Object.fromEntries(DRAFT.filter(k=>s[k]!==undefined).map(k=>[k,s[k]]))}))}catch{/* a private window keeps it as long as the page is open */}
+}
+function readDraft(p){try{const x=JSON.parse(globalThis.localStorage.getItem(draftKey(p))||'null');return x?.s&&Array.isArray(x.s.people)&&Date.now()-x.at<60*864e5?x.s:null}catch{return null}}
+/** The answers from before, laid over what Home Assistant knows today. Whoever or whatever is gone by now is left out. */
+function resumed(p,base){
+ const old=p.demoActive?null:readDraft(p);if(!old||old.fresh!==base.fresh)return null;
+ const s={...base};for(const k of DRAFT)if(old[k]!==undefined&&!['people','modules','tasks','selected','owners'].includes(k))s[k]=old[k];
+ const now=new Map(base.people.map(x=>[x.key,x])),people=old.people.filter(x=>x&&typeof x.key==='string'&&(now.has(x.key)||x.key.startsWith('n:')&&!base.people.some(y=>y.existing&&y.id===x.id))).map(x=>({...now.get(x.key),...x,...(now.get(x.key)?.existing?{name:now.get(x.key).name}:{})}));
+ s.people=[...people,...base.people.filter(x=>!people.some(y=>y.key===x.key)).map(x=>({...x,on:!!x.existing}))];
+ s.modules={...base.modules,...Object.fromEntries(Object.entries(old.modules||{}).filter(([k])=>k in base.modules))};s.tasks={...base.tasks,...Object.fromEntries(Object.entries(old.tasks||{}).filter(([k])=>k in base.tasks))};
+ s.selected=(old.selected||[]).filter(x=>base.calendars.includes(x));s.owners=Object.fromEntries(Object.entries(old.owners||{}).filter(([,id])=>!id||base.calendars.includes(id)));
+ if(!setupSteps(s).includes(s.at))s.at='home';
+ return s;
+}
 const laterKey=p=>'alltagshub:setup-later:v1:'+(p.hass?.user?.id||'');
-function leave(p){try{globalThis.localStorage.setItem(laterKey(p),'1')}catch{}p.guideOffered=true;p.tab='dashboard';p.render()}
+function leave(p){keepDraft(p);try{globalThis.localStorage.setItem(laterKey(p),'1')}catch{}p.guideOffered=true;p.tab='dashboard';p.render()}
 function deferred(p){try{return globalThis.localStorage.getItem(laterKey(p))==='1'}catch{return false}}
 function resumeCard(p,t){
  const main=p.shadowRoot.querySelector('main');if(!main||main.querySelector('.setup-resume'))return;
- const rest=readRest(p),card=el(p,'section',null,'setup-resume'),text=el(p,'div');
+ const rest=readRest(p),draft=!rest&&readDraft(p),card=el(p,'section',null,'setup-resume'),text=el(p,'div');
  if(rest)text.append(el(p,'strong',t('Einrichtung noch nicht vollständig','Setup Not Finished Yet')),el(p,'small',t('Die Verbindung war weg. Deine Angaben liegen noch auf diesem Gerät.','The connection was lost. Your answers are still on this device.')));
+ else if(draft)text.append(el(p,'strong',t('Einrichtung pausiert','Setup Paused')),el(p,'small',t('Deine Antworten sind auf diesem Gerät gespeichert. Es geht dort weiter, wo du aufgehört hast.','Your answers are saved on this device. You continue where you left off.')));
  else text.append(el(p,'strong',t('Eigenen Haushalt einrichten','Set Up Your Own Household')),el(p,'small',t('Mit der Frage „Wie wohnst du?“ geht es los.','It starts with the question "How do you live?".')));
- card.append(text,button(p,rest?t('Jetzt speichern','Save Now'):t('Einrichten','Set Up'),()=>{p.setupState=null;p.tab='setup';p.render()},'active'));
+ const acts=el(p,'div',null,'setup-resume-acts');
+ if(draft)acts.append(button(p,t('Verwerfen','Discard'),async()=>{if(!await p.confirmDialog(t('Die bisherigen Antworten verwerfen?','Discard the answers so far?')))return;dropDraft(p);p.setupState=null;if(p.data?.preferences?.guide_done)try{globalThis.localStorage.removeItem(laterKey(p))}catch{}p.render()},'setup-discard'));
+ acts.append(button(p,rest?t('Jetzt speichern','Save Now'):draft?t('Weiter einrichten','Continue Setup'):t('Einrichten','Set Up'),()=>{p.setupState=null;p.tab='setup';p.render()},'active'));card.append(text,acts);
  const intro=main.querySelector('.pageintro');if(intro)intro.after(card);else main.prepend(card);
  const style=el(p,'style');style.textContent=SETUP_CSS;main.append(style);
 }
@@ -208,7 +238,7 @@ function choice(p,label,list,value,change,cls=''){
 function stepMoving(p,t,s,box){
  box.append(header(p,t,s,t('Umzug aus einer anderen App','Moving from Another App')));
  // Afterwards the assistant starts again with the people and tasks that are here now.
- box.append(movingBlock(p,t,{heading:false,done:()=>{p.setupState=null;const next=setupState(p);next.moving=next.moved=true}}));
+ box.append(movingBlock(p,t,{heading:false,done:()=>{dropDraft(p);p.setupState=null;const next=setupState(p);next.moving=next.moved=true}}));
  const foot=el(p,'div',null,'setup-foot');foot.append(button(p,s.moved?t('Weiter','Next'):t('Zurück','Back'),()=>{s.moving=false;if(s.moved)goTo(p,s,'home');else p.render()},s.moved?'active setup-next':'setup-skip'));box.append(foot);
 }
 /** A new household gets exactly the areas that fit. One that is in use only gets more, nothing is switched off. */
@@ -226,8 +256,12 @@ export function chooseHousehold(s,id){
 }
 function stepHome(p,t,s,box){
  box.append(header(p,t,s,t('Wie wohnst du?','How do you live?')));
- const list=el(p,'div',null,'setup-homes');for(const [id,de,en,sde,sen,path] of HOUSEHOLDS){const b=button(p,'',()=>{if(s.household!==id||s.fresh&&!s.chosen)chooseHousehold(s,id);s.chosen=true;step(p,s,1)},'setup-home'),icon=el(p,'span'),copy=el(p,'span');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';copy.append(el(p,'strong',t(de,en)),el(p,'small',t(sde,sen)));b.append(icon,copy);b.dataset.household=id;b.setAttribute('aria-pressed',String(s.household===id));list.append(b)}
- box.append(list);if(s.household)box.append(footer(p,t,s));
+ // Two short answers on one page. It goes on as soon as both are there, in whichever order.
+ const where=el(p,'div',null,'setup-part setup-where'),ask=el(p,'h3',t('Wohnung oder Haus?','An apartment or a house?'));ask.setAttribute('aria-live','polite');
+ where.append(ask,choice(p,t('Wohnung oder Haus?','An apartment or a house?'),HOMES.map(x=>[x[0],t(x[1],x[2])]),s.home,v=>{s.home=v;where.classList.remove('is-open');if(s.chosen)step(p,s,1)}));
+ for(const b of where.querySelectorAll('button')){const icon=el(p,'span');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+HOMES.find(x=>x[0]===b.dataset.value)[3]+'"/></svg>';b.prepend(icon)}
+ const list=el(p,'div',null,'setup-homes');for(const [id,de,en,sde,sen,path] of HOUSEHOLDS){const b=button(p,'',()=>{if(s.household!==id||s.fresh&&!s.chosen)chooseHousehold(s,id);s.chosen=true;if(s.home){step(p,s,1);return}for(const x of list.children)x.setAttribute('aria-pressed',String(x===b));where.classList.add('is-open');where.querySelector('button').focus({preventScroll:true});if(where.getBoundingClientRect().top<64)where.scrollIntoView({block:'center'})},'setup-home'),icon=el(p,'span'),copy=el(p,'span');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';copy.append(el(p,'strong',t(de,en)),el(p,'small',t(sde,sen)));b.append(icon,copy);b.dataset.household=id;b.setAttribute('aria-pressed',String(s.household===id));list.append(b)}
+ box.append(where,el(p,'h3',t('Wer wohnt dort?','Who lives there?'),'setup-who'),list);if(s.household)box.append(footer(p,t,s));
  const ways=el(p,'div',null,'setup-ways'),others=movingSources(p,()=>{if(p.tab==='setup'&&p.setupState===s&&s.at==='home'&&!s.moving)p.render()});
  if(typeof p.startDemo==='function')ways.append(button(p,t('Erst die Demo ansehen','Try the Demo First'),()=>{p.setupState=null;p.guideOffered=true;p.startDemo()},'setup-demo-button'));
  // Only offered when another household app has left something to bring over.
@@ -252,6 +286,7 @@ function stepPeople(p,t,s,box){
   kid.setAttribute('aria-label',t('Kind','Child')+': '+person.name);
   // Two people with the same name need something to tell them apart, here and in every list later.
   const twice=el(p,'label',null,'setup-field setup-twice'),nick=el(p,'input');nick.maxLength=60;nick.value=person.name;twice.append(el(p,'span',t('Diesen Namen gibt es zweimal. Wie sollen wir die Person nennen?','This name is there twice. What should we call this person?')),nick);
+  if(person.entity){const mark=el(p,'small');const id=el(p,'span',person.entity);id.translate=false;id.dataset.noI18n='';mark.append(el(p,'span',t('In Home Assistant','In Home Assistant')),': ',id);twice.append(mark)}
   nick.addEventListener('input',()=>{person.name=nick.value;const title=row.querySelector('.setup-toggle-text strong');title.textContent=nick.value;person.edited=true;check()});
   redraw.push(()=>{const asks=family&&person.on&&!person.existing;kid.hidden=!asks;kid.setAttribute('aria-pressed',String(!!person.kid));extra.hidden=!asks||!person.kid;
    twice.hidden=!person.on||person.existing||!(person.edited||sameName(s).includes(person));
@@ -276,7 +311,7 @@ function stepTiles(p,t,s,box,{title,lead,list,none,more=[]}){
  box.append(fill(list));for(const [name,part] of more){const group=el(p,'div',null,'setup-part');group.append(el(p,'h3',name),fill(part));box.append(group)}
  label();box.append(foot);
 }
-const stepLife=(p,t,s,box)=>stepTiles(p,t,s,box,{title:alone(s)?t('Was gehört zu deinem Alltag?','What is part of your everyday life?'):t('Was gehört zu eurem Alltag?','What is part of your everyday life?'),lead:t('Mehrere Antworten möglich','Several answers possible'),list:LIFE,more:[[t('Gesundheit','Health'),HEALTH]],none:t('Nichts davon','None of these')});
+const stepLife=(p,t,s,box)=>stepTiles(p,t,s,box,{title:alone(s)?t('Was gehört zu deinem Alltag?','What is part of your everyday life?'):t('Was gehört zu eurem Alltag?','What is part of your everyday life?'),lead:t('Mehrere Antworten möglich','Several answers possible'),list:LIFE.map(x=>x[0]==='maintenance'&&s.home?[x[0],x[1],...(s.home==='house'?['Haus und Technik','House and Appliances']:['Wohnung und Technik','Apartment and Appliances']),...x.slice(4)]:x),more:[[t('Gesundheit','Health'),HEALTH]],none:t('Ohne Auswahl weiter','Continue Without a Choice')});
 const stepHelp=(p,t,s,box)=>stepTiles(p,t,s,box,{title:t('Wobei soll Alltagshub helfen?','What should Alltagshub help with?'),lead:t('Mehrere Antworten möglich · Vorschläge sind schon ausgewählt','Several answers possible · suggestions are already selected'),list:HELP,none:t('Nur Aufgaben und Kalender','Just Tasks and the Calendar')});
 const carName=(t,s,i)=>s.cars.length>1?t('Auto','Car')+' '+(i+1):alone(s)?t('Mein Auto','My car'):t('Unser Auto','Our car');
 function stepCars(p,t,s,box){
@@ -327,17 +362,19 @@ function stepDetails(p,t,s,box){
    person(b,x,several(p,x.name,[...DAYS.map(([de,en],i)=>[i,t(de,en)]),['week',t('Wechselt','Varies')]],has,v=>{const now=s.office[x.key]||={days:[],weekly:false};if(v==='week'){now.weekly=!now.weekly;if(now.weekly)now.days=[]}else{now.weekly=false;now.days=now.days.includes(v)?now.days.filter(d=>d!==v):[...now.days,v].sort()}}));}
  }
  const pick=(key,title,hint,list,own,change=()=>{})=>{const b=part(key,title,hint);b.append(several(p,title,list,v=>own.includes(v),v=>{const i=own.indexOf(v);if(i<0)own.push(v);else own.splice(i,1);change()}));return b};
- if(asked(s,'maintenance')){const dates=el(p,'div',null,'setup-dates'),show=()=>dates.replaceChildren(...picked(s,'care',CARE).map(([key,de,en])=>{const row=el(p,'label',null,'setup-date'),when=el(p,'input');when.type='date';when.value=dueOf(p,s,key);when.min=p.data.today||p.data.week;when.addEventListener('change',()=>{if(when.value)s.due[key]=when.value;else when.value=dueOf(p,s,key)});row.append(el(p,'span',t(de,en)),when);return row})),have=new Set((p.data?.maintenance||[]).map(x=>norm(x.name)));pick('maintenance',t('Welche Wartung möchtest du planen?','Which maintenance would you like to plan?'),'',CARE.filter(x=>!have.has(norm(x[1]))&&!have.has(norm(x[2]))).map(x=>[x[0],t(x[1],x[2])]),s.care,show).append(dates);show()}
- if(asked(s,'booking')){const have=new Set((p.data?.bookings?.places||[]).map(x=>norm(x.name)));pick('booking',t('Was teilt ihr euch?','What do you share?'),t('Dafür kann dann jede Person eine Zeit reservieren.','Everyone can then reserve a time for it.'),PLACES.filter(x=>!have.has(norm(x[1]))&&!have.has(norm(x[2]))).map(x=>[x[0],t(x[1],x[2])]),s.places)}
+ if(asked(s,'maintenance')){const dates=el(p,'div',null,'setup-dates'),show=()=>dates.replaceChildren(...dateRows(p,t,s)),have=new Set((p.data?.maintenance||[]).map(x=>norm(x.name)));pick('maintenance',t('Welche Wartung möchtest du planen?','Which maintenance would you like to plan?'),'',suited(s,CARE).filter(x=>!have.has(norm(x[1]))&&!have.has(norm(x[2]))).map(x=>[x[0],t(x[1],x[2])]),s.care,show).append(dates);show()}
+ if(asked(s,'booking')){const have=new Set((p.data?.bookings?.places||[]).map(x=>norm(x.name)));pick('booking',t('Was teilt ihr euch?','What do you share?'),t('Dafür kann dann jede Person eine Zeit reservieren.','Everyone can then reserve a time for it.'),suited(s,PLACES).filter(x=>!have.has(norm(x[1]))&&!have.has(norm(x[2]))).map(x=>[x[0],t(x[1],x[2])]),s.places)}
  box.append(footer(p,t,s,{skip:true}));
 }
+/** The first date of every chosen maintenance job, to be changed right there. */
+const dateRows=(p,t,s)=>picked(s,'care',CARE).map(([key,de,en])=>{const row=el(p,'label',null,'setup-date'),when=el(p,'input');when.type='date';when.value=dueOf(p,s,key);when.min=p.data.today||p.data.week;when.addEventListener('change',()=>{if(when.value)s.due[key]=when.value;else when.value=dueOf(p,s,key)});row.append(el(p,'span',t(de,en)),when);return row});
 /** What the short page answered, only for areas that are still switched on. */
 const schooled=s=>asked(s,'timetable')?pupils(s).filter(x=>s.school[x.key]):[];
 const atHome=s=>asked(s,'homeoffice')?workers(s).filter(x=>s.office[x.key]?.weekly||s.office[x.key]?.days.length):[];
 const officeOf=(s,x)=>{const o=atHome(s).includes(x)&&s.office[x.key];return o?{homeoffice:[...o.days],homeoffice_mode:o.weekly?'weekly':'fixed',...(o.weekly?{homeoffice_ask:true}:{})}:{}};
 /** The first date of a maintenance job: two weeks from now, then one more each week, unless another day was chosen. */
-const dueOf=(p,s,key)=>{if(s.due[key])return s.due[key];const d=new Date((p.data.today||p.data.week)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+14+7*Math.max(0,CARE.filter(x=>s.care.includes(x[0])).findIndex(x=>x[0]===key)));return s.due[key]=d.toISOString().slice(0,10)};
-const picked=(s,k,list)=>asked(s,k==='care'?'maintenance':'booking')?list.filter(x=>s[k].includes(x[0])):[];
+const dueOf=(p,s,key)=>{if(s.due[key])return s.due[key];const d=new Date((p.data.today||p.data.week)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+14+7*Math.max(0,suited(s,CARE).filter(x=>s.care.includes(x[0])).findIndex(x=>x[0]===key)));return s.due[key]=d.toISOString().slice(0,10)};
+const picked=(s,k,list)=>asked(s,k==='care'?'maintenance':'booking')?suited(s,list).filter(x=>s[k].includes(x[0])):[];
 function frequency(t,every,count){
  if(every===1&&count===7)return t('täglich','daily');
  if(every===1)return count===1?t('1× pro Woche','once a week'):count+t('× pro Woche','× a week');
@@ -369,7 +406,9 @@ function stepCalendar(p,t,s,box){
  if(!s.calendars.length){const help=button(p,t('Kalender verbinden','Connect a Calendar'),()=>{const box=p.shadowRoot.querySelector('.setup-connect');box.hidden=!box.hidden;help.setAttribute('aria-expanded',String(!box.hidden))},'setup-link');help.setAttribute('aria-expanded','false');const how=el(p,'p',t('Öffne in Home Assistant Einstellungen, Geräte & Dienste und füge zum Beispiel Google Kalender, CalDAV für iCloud oder den lokalen Kalender hinzu. Danach wählst du ihn in Alltagshub unter Kalender aus.','In Home Assistant open Settings, Devices & services and add Google Calendar, CalDAV for iCloud or the local calendar, for example. Then choose it in Alltagshub under Calendar.'),'setup-hint setup-connect');how.hidden=true;box.append(help,how)}
  box.append(region,footer(p,t,s,s.calendars.length?{}:{nextLabel:t('Ohne Kalender weiter','Continue without a Calendar')}));
 }
-const chosenTasks=(p,s)=>{const taken=new Set((p.data?.tasks||[]).map(x=>norm(x.name)));return STARTERS.filter(x=>s.tasks[x[0]]&&!taken.has(norm(x[1]))&&!taken.has(norm(x[2])))};
+/** What fits the house or the flat. The answer is the last entry of a line, when there is one. */
+const suited=(s,list)=>list.filter(x=>homeFits(s.home,['house','apartment'].includes(x[x.length-1])?x[x.length-1]:''));
+const chosenTasks=(p,s)=>{const taken=new Set((p.data?.tasks||[]).map(x=>norm(x.name)));return suited(s,STARTERS).filter(x=>s.tasks[x[0]]&&!taken.has(norm(x[1]))&&!taken.has(norm(x[2])))};
 function tasksLine(p,t,s){
  const chosen=chosenTasks(p,s),minutes=chosen.reduce((a,[,,,,,every,count,m])=>a+m*count/every,0),people=Math.max(1,s.people.filter(x=>x.on&&!(x.kid&&!x.helps)).length);
  if(!chosen.length)return p.data?.tasks?.length?t('Keine neuen Aufgaben','No new tasks'):t('Keine. Du legst sie später selbst an.','None. You add your own later.');
@@ -393,18 +432,26 @@ function stepOverview(p,t,s,box){
  const line=(icon,title,text,own=false)=>{const row=el(p,'div',null,'setup-result-row'),mark=el(p,'span',null,'setup-tile-icon'),copy=el(p,'span',null,'setup-tile-copy'),small=el(p,'small',text);if(own){small.translate=false;small.dataset.noI18n=''}mark.append(navIconSvg(p.ownerDocument,icon));copy.append(el(p,'strong',title),small);row.append(mark,copy);extras.append(row);return small};
  const sum=line('catalog',t('Erste Aufgaben','First tasks'),tasksLine(p,t,s)),adjust=el(p,'details',null,'setup-more setup-adjust');adjust.open=s.tasksOpen===true;adjust.addEventListener('toggle',()=>{s.tasksOpen=adjust.open});adjust.append(el(p,'summary',t('Aufgaben anpassen','Adjust the Tasks')));
  const taken=new Set((p.data?.tasks||[]).map(x=>norm(x.name))),grid=el(p,'div',null,'setup-chips');
- for(const [key,de,en,,,every,count,minutes] of STARTERS){
-  const exists=taken.has(norm(de))||taken.has(norm(en)),chip=button(p,'',()=>{if(exists)return;s.tasks[key]=!s.tasks[key];chip.setAttribute('aria-pressed',String(s.tasks[key]));sum.textContent=tasksLine(p,t,s)},'setup-chip');
+ for(const [key,de,en,,,every,count,minutes] of suited(s,STARTERS)){
+  const exists=taken.has(norm(de))||taken.has(norm(en)),chip=button(p,'',()=>{if(exists)return;s.tasks[key]=!s.tasks[key];chip.setAttribute('aria-pressed',String(s.tasks[key]));sum.textContent=tasksLine(p,t,s);first()},'setup-chip');
   chip.setAttribute('aria-pressed',String(exists||!!s.tasks[key]));chip.disabled=exists;chip.append(el(p,'strong',t(de,en)),el(p,'small',exists?t('Schon vorhanden','Already there'):frequency(t,every,count)+' · '+minutes+' '+t('Min.','min')));grid.append(chip);
  }
- adjust.append(grid);extras.append(adjust);
+ adjust.append(grid);
+ // Who gets the first tasks says more than any explanation of how they are shared out.
+ const soon=el(p,'ul',null,'setup-first');soon.hidden=true;let latest=0;
+ const first=()=>{const turn=++latest;setTimeout(async()=>{
+  if(turn!==latest||!box.isConnected||alone(s)||active(s).length<2||!peopleFit(s))return;
+  try{const plan=setupPayload(p,s,t,await speech(p,t)),got=await p.request('change',{action:'configure',preview:true,...plan});if(turn!==latest||!box.isConnected||!Array.isArray(got?.rows))return;
+   soon.replaceChildren(...got.rows.map(x=>{const row=el(p,'li');row.dataset.noI18n='';row.append(el(p,'strong',x.name),el(p,'span',[x.person_name,shortDay(p,x.date)].filter(Boolean).join(' · ')));return row}));soon.hidden=!got.rows.length}catch{soon.hidden=true}
+ },250)};first();
+ extras.append(soon,adjust);
  // Names typed by hand stand next to ready made ones, so each word is translated here and not the whole line.
  const names=(icon,title,list)=>{const small=line(icon,title,list(t).join(', '),true);speech(p,t).then(say=>{small.textContent=list(say).join(', ')})};
  if(s.modules.vehicles&&s.cars.length)names('vehicles',t('Fahrzeuge','Vehicles'),say=>s.cars.map((c,i)=>c.name?.trim()||carName(say,s,i)));
  if(s.modules.pets&&s.pets.length)names('pets',t('Haustiere','Pets'),say=>s.pets.map(x=>petName(say,x)));
  if(schooled(s).length)line('timetable',t('Stundenpläne','Timetables'),schooled(s).map(x=>x.name).join(', '),true);
  if(atHome(s).length)line('homeoffice',t('Homeoffice','Working from Home'),atHome(s).map(x=>x.name).join(', '),true);
- for(const [k,icon,title,list] of [['care','maintenance',t('Hauswartung','Home Maintenance'),CARE],['places','booking',t('Reservieren','Booking'),PLACES]]){const rows=picked(s,k,list);if(rows.length)names(icon,title,say=>rows.map(x=>say(x[1],x[2])+(k==='care'?' · '+shortDay(p,dueOf(p,s,x[0])):'')))}
+ for(const [k,icon,title,list] of [['care','maintenance',t('Hauswartung','Home Maintenance'),CARE],['places','booking',t('Reservieren','Booking'),PLACES]]){const rows=picked(s,k,list);if(!rows.length)continue;if(k==='care'){line(icon,title,t('Zum ersten Mal fällig, du kannst jeden Tag ändern:','Due for the first time, you can change each day:'));const dates=el(p,'div',null,'setup-dates');dates.append(...dateRows(p,t,s));extras.append(dates)}else names(icon,title,say=>rows.map(x=>say(x[1],x[2])))}
  box.append(extras);
  if(s.error){const err=el(p,'p',s.error,'setup-error');err.setAttribute('role','alert');box.append(err)}
  for(const x of kids(s).filter(x=>x.helps))line('family',x.name,t('höchstens 60 Min. pro Woche','60 min per week at most')).previousSibling.dataset.noI18n='';
@@ -426,11 +473,11 @@ export function setupPayload(p,s,t,say=t){
  const tasks=[...draft.tasks],taken=new Set(tasks.map(x=>norm(x.name)));
  // The first day stays small: two short tasks today, then one more each day. Set up on a Sunday, a whole week would otherwise be due at once.
  const today=p.data.today||p.data.week,later=n=>{const d=new Date(today+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};let rank=0;
- for(const [key,de,en,dde,den,every,count,minutes] of [...STARTERS].sort((a,b)=>FIRST_DAY.includes(b[0])-FIRST_DAY.includes(a[0]))){
+ for(const [key,de,en,dde,den,every,count,minutes] of suited(s,STARTERS).sort((a,b)=>FIRST_DAY.includes(b[0])-FIRST_DAY.includes(a[0]))){
   const name=say(de,en);if(!s.tasks[key]||[de,en,name].some(x=>taken.has(norm(x)))||tasks.length>=100)continue;
-  tasks.push({id:uid(),name,description:say(dde,den),priority:'normal',project:'',checklist:[],room_id:'',planned:true,days:[0,1,2,3,4,5,6],count,minutes,fixed:'',mode:'weekly',every,monthday:1,anchor:p.data.week,start_date:later(Math.max(0,rank++-1))});
+  tasks.push({id:(s.ids||={})[key]||=uid(),name,description:say(dde,den),priority:'normal',project:'',checklist:[],room_id:'',planned:true,days:[0,1,2,3,4,5,6],count,minutes,fixed:'',mode:'weekly',every,monthday:1,anchor:p.data.week,start_date:later(Math.max(0,rank++-1))});
  }
- const preferences={...draft.preferences,guide_done:true,...(s.fresh?{welcome:true}:{}),...(s.household?{household_type:s.household}:{})};
+ const preferences={...draft.preferences,guide_done:true,...(s.fresh?{welcome:true}:{}),...(s.household?{household_type:s.household}:{}),...(s.home?{home_type:s.home}:{})};
  for(const [key,prefKeys] of MODULES)for(const k of prefKeys)preferences[k]=!!s.modules[key];
  if(!preferences.challenges_enabled)preferences.rewards_enabled=false;
  preferences.holiday_region=s.region||'';preferences.holiday_school=!!s.region;preferences.holiday_public=!!s.region;
@@ -477,7 +524,7 @@ async function finish(p,t,s){
   }
   if(rest.calendars&&typeof p.setCalendarSelection==='function')p.setCalendarSelection(rest.calendars.ids,rest.calendars.ids.length>0,rest.calendars.people);
   keepRest(p,null);
-  try{globalThis.localStorage.removeItem(laterKey(p))}catch{}p.setupState=null;p.guideOffered=true;p.draft=null;p.wizard=false;p.tab='dashboard';
+  try{globalThis.localStorage.removeItem(laterKey(p))}catch{}dropDraft(p);p.setupState=null;p.guideOffered=true;p.draft=null;p.wizard=false;p.tab='dashboard';
   startFirstSteps(p,{kids:rest.kids});
   if(failed.length)p.notice=t('Nicht angelegt: ','Not added: ')+failed.join(', ');
   p.render();globalThis.scrollTo?.({top:0,behavior:'instant'});
@@ -494,7 +541,7 @@ const PAGES={home:stepHome,people:stepPeople,life:stepLife,cars:stepCars,pets:st
 function renderSetup(p,t){
  const main=p.shadowRoot.querySelector('main');if(!main)return;
  const s=setupState(p);if(!PAGES[s.at])s.at='home';if(!s.rest&&(s.rest=readRest(p)))s.stuck=true;
- const box=el(p,'section',null,'setup-assistant');box.dataset.step=s.moving?'moving':s.stuck?'rest':s.at;
+ const box=el(p,'section',null,'setup-assistant');for(const event of ['click','input','change'])box.addEventListener(event,()=>setTimeout(()=>{if(p.setupState===s&&p.tab==='setup')keepDraft(p,s)}),true);box.dataset.step=s.moving?'moving':s.stuck?'rest':s.at;
  if(s.moving)stepMoving(p,t,s,box);else if(s.stuck)stepRest(p,t,s,box);else PAGES[s.at](p,t,s,box);
  // The setup has no side bar, so it does not keep the empty column next to it either.
  main.classList.remove('workspace-main');delete main.dataset.sidebarCompact;main.replaceChildren(box);
@@ -506,6 +553,15 @@ const SETUP_CSS=`
 :host main .setup-resume>div{display:grid;gap:2px;min-width:0}
 :host main .setup-resume small{color:var(--muted)}
 :host main .setup-resume button{flex:none;min-height:44px;border-radius:999px;padding:0 18px}
+:host main .setup-resume-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+:host main .setup-resume-acts>button:not(#x#y){width:auto;flex:0 1 auto}
+:host main .setup-resume .setup-discard:not(#x#y){background:transparent;color:var(--ink);border:0;padding:0 12px}
+@media(max-width:560px){:host main .setup-resume{flex-direction:column;align-items:stretch}:host main .setup-resume-acts>button.active:not(#x#y){flex:1 1 auto}}
+:host main .setup-first{display:grid;gap:0;margin:0;padding:0;list-style:none}
+:host main .setup-first li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+:host main .setup-first li>*{min-width:0;overflow-wrap:anywhere}
+:host main .setup-first strong{font-weight:600}
+:host main .setup-first span{color:var(--muted)}
 :host main .setup-assistant:not(#x#y){max-width:600px;margin:8px auto 24px;padding:20px 24px 24px;border-radius:24px;background:var(--surface);border:1px solid var(--tile-hairline,var(--line));display:grid;grid-template-columns:minmax(0,1fr);gap:20px;scroll-margin-top:84px}
 :host main .setup-top{display:flex;align-items:center;gap:12px;min-height:44px}
 :host main .setup-step{flex:1;font-size:15px;font-weight:700;color:var(--accent)}
@@ -522,6 +578,13 @@ const SETUP_CSS=`
 :host main .setup-tile-icon,:host main .setup-home>span:first-child{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
 :host main .setup-tile-icon svg,:host main .setup-home svg{width:22px;height:22px}
 :host main .setup-homes{display:grid;gap:10px}
+:host main .setup-where>h3:not(#x#y),:host main h3.setup-who:not(#x#y){margin:0 0 10px;font-size:16px;font-weight:600}
+:host main h3.setup-who:not(#x#y){margin:6px 0 0}
+:host main .setup-where .setup-choice:not(#x){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+:host main .setup-where .setup-choice>button:not(#x#y){display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:16px;font-weight:600}
+:host main .setup-where svg{display:block;width:24px;height:24px}
+:host main .setup-where.is-open>h3:not(#x#y){color:var(--accent)}
+:host main .setup-where.is-open .setup-choice>button:not(#x#y){border-color:var(--accent)}
 :host main .setup-home:not(#x#y){display:flex;align-items:center;gap:14px;min-height:80px;padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:start;white-space:normal}
 :host main .setup-home>span:last-child,:host main .setup-tile-copy{display:grid;gap:2px;min-width:0}
 :host main .setup-home strong{font-size:17px;font-weight:700}
@@ -631,7 +694,7 @@ export function installSetupUI(Panel,locale){
   if(this.tab==='setup'){
    if(!this.hass?.user?.is_admin||!this.data||this.demoActive){if(this.tab==='setup'){this.setupState=null;this.tab='dashboard';return render.apply(this,args)}}
    else renderSetup(this,t);
-  }else if(this.tab==='dashboard'&&this.hass?.user?.is_admin&&this.data?.preferences&&!this.demoActive&&(readRest(this)||!this.data.preferences.guide_done&&deferred(this)))resumeCard(this,t);
+  }else if(this.tab==='dashboard'&&this.hass?.user?.is_admin&&this.data?.preferences&&!this.demoActive&&(readRest(this)||deferred(this)&&(!this.data.preferences.guide_done||readDraft(this))))resumeCard(this,t);
   return result;
  };
  Panel.prototype.setupDeferred=function(){return deferred(this)};

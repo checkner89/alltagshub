@@ -1,8 +1,8 @@
 // Fuel history as a chart: consumption, price and cost per month of one vehicle.
 // Used on the vehicles page and as a widget. One measure at a time, so there is one scale and one colour.
-import {formatMoney} from './money.js?v=0.92.0-beta.10';
-import {economy,economyUnit,meanEconomy,perVolume,volumeUnit} from './units.js?v=0.92.0-beta.10';
-import {displayDate} from './design-system.js?v=0.92.0-beta.10';
+import {formatMoney} from './money.js?v=0.92.0-beta.11';
+import {economy,economyUnit,meanEconomy,perVolume,volumeUnit} from './units.js?v=0.92.0-beta.11';
+import {displayDate} from './design-system.js?v=0.92.0-beta.11';
 
 export const FUEL_METRICS=Object.freeze(['consumption','price','cost']);
 const NS='http://www.w3.org/2000/svg';
@@ -60,13 +60,15 @@ export function fuelChart(p,t,vehicle,metric,{height=190,rows=fuelSeries(vehicle
  const live=doc.createElement('span');live.className='sr-only';live.setAttribute('aria-live','polite');
  const values=rows.map(x=>x.value),bars=metric==='cost',low=Math.min(...values),high=Math.max(...values),pad=(high-low)*.15;
  const ticks=scale||chartTicks(bars?0:Math.max(0,low-pad),bars?(high||1):high+pad),bottom=ticks[0],top=ticks.at(-1);
- let current=-1,show=()=>{},drawn=0;
+ let current=-1,show=()=>{},drawn=0,xs=[];
+ // The drawing stays the same element when the width changes, so the focus and the chosen value survive it.
+ const svg=make('svg',{role:'img',tabindex:'0','aria-label':summary?label+': '+summary:label+': '+t('zuletzt ','latest ')+format.value(values.at(-1))+' · '+t('niedrigster Wert ','lowest value ')+format.value(low)+' · '+t('höchster Wert ','highest value ')+format.value(high)});
  const draw=width=>{
-  if(width===drawn)return;drawn=width;box.querySelector('svg')?.remove();
+  if(width===drawn)return;drawn=width;svg.replaceChildren();
   const labels=ticks.map(v=>format.tick(v,ticks)),left=Math.max(...labels.map(x=>x.length))*7+10,right=12,up=12,down=26,w=width-left-right,h=height-up-down;
   const stamp=x=>Date.parse(x+'T12:00:00Z'),first=stamp(rows[0].at),last=stamp(rows.at(-1).at),band=w/rows.length;
-  const xs=rows.map((x,i)=>bars?left+band*(i+.5):left+(last>first?(stamp(x.at)-first)/(last-first):i/(rows.length-1))*w),y=v=>up+h-(v-bottom)/(top-bottom)*h;
-  const svg=make('svg',{viewBox:`0 0 ${width} ${height}`,width,height,role:'img',tabindex:'0','aria-label':summary?label+': '+summary:label+': '+t('zuletzt ','latest ')+format.value(values.at(-1))+' · '+t('niedrigster Wert ','lowest value ')+format.value(low)+' · '+t('höchster Wert ','highest value ')+format.value(high)});
+  xs=rows.map((x,i)=>bars?left+band*(i+.5):left+(last>first?(stamp(x.at)-first)/(last-first):i/(rows.length-1))*w);const y=v=>up+h-(v-bottom)/(top-bottom)*h;
+  for(const [k,v] of Object.entries({viewBox:`0 0 ${width} ${height}`,width,height}))svg.setAttribute(k,v);
   ticks.forEach((v,i)=>{svg.append(make('line',{x1:left,x2:width-right,y1:y(v),y2:y(v),class:'fuel-grid'}),make('text',{x:left-8,y:y(v)+4,'text-anchor':'end'},labels[i]))});
   // As many dates as fit side by side, always with the first and the last one.
   const room=bars?44:72,count=Math.max(2,Math.min(rows.length,Math.floor(w/room)));let edge=-Infinity;
@@ -85,12 +87,12 @@ export function fuelChart(p,t,vehicle,metric,{height=190,rows=fuelSeries(vehicle
    if(!on)return;tipValue.textContent=format.value(values[i]);tipDate.textContent=format.date(rows[i].at);
    const wide=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(width-wide,xs[i]-wide/2))+'px';
   };
-  const near=e=>{const x=(e.clientX-svg.getBoundingClientRect().left);let best=0;for(let i=1;i<xs.length;i++)if(Math.abs(xs[i]-x)<Math.abs(xs[best]-x))best=i;show(best)};
-  svg.addEventListener('pointermove',near);svg.addEventListener('pointerdown',near);svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')show(-1)});svg.addEventListener('blur',()=>show(-1));
-  svg.addEventListener('keydown',e=>{const next={ArrowLeft:current<0?rows.length-1:current-1,ArrowRight:current<0?0:current+1,Home:0,End:rows.length-1}[e.key];if(e.key==='Escape'){show(-1);return}if(next===undefined)return;e.preventDefault();e.stopPropagation();show(Math.max(0,Math.min(rows.length-1,next)));live.textContent=tipDate.textContent+': '+tipValue.textContent});
-  box.prepend(svg);if(current>=0)show(current);
+  if(current>=0)show(current);
  };
- box.append(tip,live);draw(320);
+ const near=e=>{const x=(e.clientX-svg.getBoundingClientRect().left);let best=0;for(let i=1;i<xs.length;i++)if(Math.abs(xs[i]-x)<Math.abs(xs[best]-x))best=i;show(best)};
+ svg.addEventListener('pointermove',near);svg.addEventListener('pointerdown',near);svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')show(-1)});svg.addEventListener('blur',()=>show(-1));
+ svg.addEventListener('keydown',e=>{const next={ArrowLeft:current<0?rows.length-1:current-1,ArrowRight:current<0?0:current+1,Home:0,End:rows.length-1}[e.key];if(e.key==='Escape'){show(-1);return}if(next===undefined)return;e.preventDefault();e.stopPropagation();show(Math.max(0,Math.min(rows.length-1,next)));live.textContent=tipDate.textContent+': '+tipValue.textContent});
+ box.append(svg,tip,live);draw(320);
  const Observer=doc.defaultView?.ResizeObserver;
  if(Observer)new Observer(([entry])=>{const width=Math.floor(entry.contentRect.width);if(width>=160)draw(width)}).observe(box);
  return box;

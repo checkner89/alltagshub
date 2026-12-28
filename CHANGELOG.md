@@ -2,6 +2,42 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.0-beta.11
+
+Your home on the start page now lives through the year with you, and the year in review becomes a story to browse and guess along. Tasks can belong together, and shopping mode is only for shopping.
+
+### New
+
+- **A year at your front door:** The home on the start page has nine scenes of its own, from spring flowers to Advent candles. Light and sky follow the time of day if you like, every part of your day lights a window, and the last task brings a small surprise. The picture moves briefly and then rests. Under Device Settings you choose with garden, home only or off.
+- **Year in Review:** A story in your own home, with all twelve months to tap on, a few guesses, vehicles, repairs and a card to print. It is on the start page from 30 December to 6 January and under Statistics all year, also for older years.
+- **Tasks:** Two tasks can belong together. Choose that one comes first, that both fall on the same day, or both. The task that comes up more often sets the days.
+- **House or Flat:** Say where you live, during setup or under Modules. Texts and suggestions then fit, and a flat no longer gets gutters and lawns.
+
+### Improved
+
+- **Page Style:** The chosen page style is clearly marked with a frame and a tick.
+- **Shopping Mode:** Only the open items and your cart remain. Adding something is one tap away, and budget, lists and receipts wait until you are done.
+- **Cycle Diary:** The last period stands in one line with start and end, and you change the end right there.
+- **Setup:** A paused setup stays saved on your device for 60 days. Before you finish, you see who gets which first task and when each maintenance job is due, and can change those dates.
+- **First Steps:** What is still open stands on top, sorted by topic.
+- **Receipts:** If one misread digit explains the difference, that item is pointed out together with the price that fits. If much was misread, Total Only comes first and no longer lands in the pantry.
+- **Notifications:** A new list shows for each area whether a reminder goes to your phone or only stands in the app.
+- **Start page:** Show All leads to every open task. Admins see tasks nobody has and can share them out from there.
+- **Trips:** Packing progress shows everybody together and your own share.
+- **Calendar:** The marks below a day are explained, and weekdays without the task are easier to read.
+
+### Fixed
+
+- **Reminders:** If Home Assistant restarts while a reminder is being sent, it is sent again and appears only once on the phone.
+- **Tasks:** A task no longer stays locked because the one before it was not planned that week or was skipped.
+- **Charts:** Turning the phone keeps the chosen value and the keyboard focus in the chart.
+- **Year in Review:** Only kilometres driven within the year count, for each vehicle on its own, and a year with little in one area no longer hides the whole review.
+
+### Under the hood
+
+- New counts for the year in review stay for three years, only in your Home Assistant.
+- All new texts are available in nine languages. New tests cover paused setup, linked tasks, charts, receipts, the scenes and the year in review with long names on small phones.
+
 ## 0.92.0-beta.10
 
 Every page looks calmer and more like Alltagshub, in two page styles to choose from. Setup and first steps are shorter, and reminders only count as sent when a phone was really there.

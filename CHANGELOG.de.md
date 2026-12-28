@@ -2,6 +2,42 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.0-beta.11
+
+Euer Zuhause auf der Startseite erlebt jetzt das Jahr mit euch, und der Jahresrückblick wird eine Geschichte zum Blättern und Mitraten. Aufgaben können zusammengehören, und der Einkaufsmodus ist nur noch zum Einkaufen da.
+
+### Neu
+
+- **Ein Jahr vor der Haustür:** Das Zuhause auf der Startseite hat neun eigene Szenen, von Frühlingsblumen bis zu Adventskerzen. Licht und Himmel folgen auf Wunsch der Tageszeit, jeder geschaffte Teil des Tages macht ein Fenster hell, und nach der letzten Aufgabe gibt es eine kleine Überraschung. Das Bild bewegt sich kurz und ruht dann. In den Geräteeinstellungen wählst du mit Garten, nur Zuhause oder aus.
+- **Jahresrückblick:** Eine Geschichte in eurem eigenen Zuhause, mit allen zwölf Monaten zum Antippen, ein paar Schätzfragen, Fahrzeugen, Reparaturen und einer Karte zum Drucken. Er steht vom 30. Dezember bis zum 6. Januar auf der Startseite und das ganze Jahr unter Statistiken, auch für ältere Jahre.
+- **Aufgaben:** Zwei Aufgaben können zusammengehören. Du legst fest, dass eine vorher dran ist, dass beide auf denselben Tag fallen oder beides. Die häufigere Aufgabe gibt die Tage vor.
+- **Haus oder Wohnung:** Sag bei der Einrichtung oder unter Module, wo ihr wohnt. Texte und Vorschläge passen dann, und in einer Wohnung geht es nicht mehr um Dachrinne und Rasen.
+
+### Verbessert
+
+- **Seitenaufbau:** Der gewählte Seitenaufbau ist mit Rahmen und Haken klar zu erkennen.
+- **Einkaufsmodus:** Es bleiben nur die offenen Artikel und euer Einkaufswagen. Etwas ergänzen geht mit einem Tipp, Budget, Listen und Bons warten, bis du fertig bist.
+- **Zyklustagebuch:** Die letzte Periode steht in einer Zeile mit Beginn und Ende, und das Ende änderst du genau dort.
+- **Einrichtung:** Eine pausierte Einrichtung bleibt 60 Tage auf deinem Gerät gespeichert. Vor dem Abschluss siehst du, wer welche erste Aufgabe bekommt und wann jede Wartung fällig ist, und kannst diese Tage ändern.
+- **Erste Schritte:** Was noch offen ist, steht oben und ist nach Themen sortiert.
+- **Kassenbon:** Erklärt eine falsch gelesene Ziffer die Differenz, ist der Artikel mit dem passenden Preis markiert. Wurde viel falsch gelesen, steht Nur Gesamtbetrag vorn und landet nicht mehr in den Vorräten.
+- **Benachrichtigungen:** Eine neue Liste zeigt für jeden Bereich, ob ein Hinweis aufs Handy kommt oder nur in der App steht.
+- **Startseite:** Alle anzeigen führt zu jeder offenen Aufgabe. Admins sehen Aufgaben ohne Zuständigkeit und können sie von dort verteilen.
+- **Reisen:** Der Fortschritt beim Packen zeigt alle zusammen und deinen eigenen Anteil.
+- **Kalender:** Die Zeichen unter einem Tag sind erklärt, und Wochentage ohne die Aufgabe sind besser lesbar.
+
+### Behoben
+
+- **Erinnerungen:** Startet Home Assistant neu, während eine Erinnerung verschickt wird, geht sie noch einmal raus und erscheint auf dem Handy nur einmal.
+- **Aufgaben:** Eine Aufgabe bleibt nicht mehr gesperrt, nur weil die Aufgabe davor in dieser Woche nicht geplant oder ausgelassen war.
+- **Diagramme:** Beim Drehen des Handys bleiben der gewählte Wert und der Tastaturfokus im Diagramm.
+- **Jahresrückblick:** Es zählen nur Kilometer aus diesem Jahr, für jedes Fahrzeug einzeln, und wenig in einem Bereich versteckt nicht mehr den ganzen Rückblick.
+
+### Technisches
+
+- Neue Zählungen für den Jahresrückblick bleiben drei Jahre, nur in eurem Home Assistant.
+- Alle neuen Texte gibt es in neun Sprachen. Neue Tests decken pausierte Einrichtung, verknüpfte Aufgaben, Diagramme, Bons, die Szenen und den Jahresrückblick mit langen Namen auf kleinen Handys ab.
+
 ## 0.92.0-beta.10
 
 Alle Seiten wirken ruhiger und eigener, und du wählst zwischen zwei Seitenaufbauten. Einrichtung und erste Schritte sind kürzer, und Erinnerungen gelten nur noch als gesendet, wenn wirklich ein Handy da war.

@@ -1,9 +1,9 @@
 // Local UI for shared inventory and notification centre, using the existing authorized change endpoint.
-import {renderServerConnections} from './home-server-ui.js?v=0.92.0-beta.10';
-import {rowMenu} from './menu-ui.js?v=0.92.0-beta.10';
-import {displayDate} from './design-system.js?v=0.92.0-beta.10';
-import {distance,distanceUnit} from './units.js?v=0.92.0-beta.10';
-import {contractView} from './vehicle-contract.js?v=0.92.0-beta.10';
+import {renderServerConnections} from './home-server-ui.js?v=0.92.0-beta.11';
+import {rowMenu} from './menu-ui.js?v=0.92.0-beta.11';
+import {displayDate} from './design-system.js?v=0.92.0-beta.11';
+import {distance,distanceUnit} from './units.js?v=0.92.0-beta.11';
+import {contractView} from './vehicle-contract.js?v=0.92.0-beta.11';
 const state=new WeakMap();
 const categories={appliance:['Haushaltsgerät','Appliance'],electronics:['Elektronik','Electronics'],furniture:['Möbel','Furniture'],tools:['Werkzeug','Tools'],vehicle:['Fahrzeug','Vehicle'],pet:['Haustier','Pet'],other:['Sonstiges','Other']};
 const templates={filter:['Filter wechseln','Replace filter'],descale:['Entkalken','Descale'],annual:['Jahreswartung','Annual maintenance'],battery:['Batterie prüfen','Check battery']};
@@ -143,13 +143,18 @@ function renderSharedTimers(p,r,t,view){
  const history=(p.data.household_timers||[]).filter(x=>['cancelled','acknowledged'].includes(x.status));if(history.length){const detail=el(p,'details');detail.append(el(p,'summary',t('Timerverlauf','Timer History')+' ('+history.length+')'));for(const x of history.slice().reverse())detail.append(el(p,'p',String(x.title)+' · '+(x.status==='cancelled'?t('Abgebrochen','Cancelled'):t('Bestätigt','Acknowledged'))));section.append(detail)}
  view.append(section);updateSharedTimers(p);
 }
+// Which way each area really reminds: checked against what the server sends, see reminder_jobs, dispatch_personal and dispatch_care.
+const WAY={push:['Hinweis aufs Handy','Phone notification'],wish:['Hier in der Übersicht, auf Wunsch in der Tagesübersicht aufs Handy','Here in the overview, and in the daily phone summary if you turn it on'],here:['Nur hier in der Übersicht','Only here in the overview'],popup:['Hier in der Übersicht, auf Wunsch am Tablet und in der Tagesübersicht aufs Handy','Here in the overview, and on the tablet or in the daily phone summary if you turn it on']};
+const WAYS=[['','Aufgaben','Tasks','wish'],['','Eigene Erinnerungen','Your own reminders','popup'],['medicine_enabled','Medikamente','Medicines','push'],['vitals_enabled','Gesundheitswerte','Health readings','push'],['cycle_enabled','Zyklustagebuch','Cycle diary','push'],['todos_enabled','Eigene To-do-Listen','Personal to-do lists','push'],['pets_enabled','Haustiere','Pets','push'],['timetable_enabled','Schule & Uni','School & uni','push'],['trips_enabled','Reisen und Zahlungen','Trips and payments','push'],['kitty_enabled','Gemeinsame Kasse','Shared kitty','push'],['booking_enabled','Reservieren','Booking','push'],['polls_enabled','Abstimmungen','Polls','push'],['shopping_enabled','Einkauf in der Nähe eines Ladens','Shopping near a store','push'],['maintenance_enabled','Hauswartung und Garantien','Home maintenance and warranties','wish'],['pantry_enabled','Vorräte, die bald ablaufen','Pantry items that expire soon','wish'],['vehicles_enabled','Autowartung und Vertragsende','Car service and end of the contract','here']];
 export function filterNotificationItems(items,kind='all'){return items.filter(x=>kind==='all'||x.kind===kind)}
 function renderNotifications(p,r,t,view){
  const items=notifications(p,r),intro=el(p,'div');intro.className='pageintro';const title=el(p,'div'),eyebrow=el(p,'div','ALLTAGSHUB');eyebrow.className='eyebrow';title.append(eyebrow,el(p,'h2',t('Benachrichtigungen','Notifications')),el(p,'p',''));intro.append(title);
  if(canWrite(p,'reminder_add'))intro.append(button(p,t('+ Erinnerung','+ Reminder'),()=>openDraft(p,r,'reminder',blankReminder(p.data.today)),'active'));view.append(intro);
  if(r.draft?.kind==='reminder'){view.append(reminderEditor(p,r,t));return}
  const settings=el(p,'section'),details=el(p,'details'),toggle=el(p,'input');details.append(el(p,'summary',t('Benachrichtigungseinstellungen','Notification Settings')));toggle.type='checkbox';toggle.checked=r.popups;toggle.dataset.reminderPopups='true';toggle.addEventListener('change',()=>{r.popups=toggle.checked;try{localStorage.setItem('alltagshub:reminder-popups:v1:'+r.user,String(r.popups))}catch{}if(!r.popups){r.popup=null;p.render()}});
- const l=el(p,'label');l.append(toggle,el(p,'span',' '+t('Tablet-Hinweise auf diesem Gerät','Tablet Hints on This Device')));details.append(l,el(p,'small',''));settings.append(details);settings.className='org-notification-settings';
+ const l=el(p,'label');l.append(toggle,el(p,'span',' '+t('Tablet-Hinweise auf diesem Gerät','Tablet Hints on This Device')));details.append(l,el(p,'small',t('Nur eigene Erinnerungen mit Uhrzeit erscheinen als Hinweis, solange Alltagshub auf diesem Gerät offen ist.','Only your own reminders with a time pop up, and only while Alltagshub is open on this device.')));settings.append(details);
+ const ways=el(p,'details');ways.dataset.reminderWays='';ways.append(el(p,'summary',t('Wo erinnert dich Alltagshub?','Where Does Alltagshub Remind You?')),el(p,'small',t('Aufs Handy kommt etwas nur, wenn bei der Person ein Gerät für Hinweise ausgewählt ist.','Nothing reaches the phone until a device for reminders is chosen for the person.')));
+ const both=el(p,'dl');both.className='org-ways';for(const [key,name,english,way] of WAYS)if(!key||(key==='maintenance_enabled'||key==='shopping_enabled'||key==='pantry_enabled'?p.data.preferences?.[key]!==false:p.data.preferences?.[key]===true)){const line=el(p,'div');line.append(el(p,'dt',t(name,english)),el(p,'dd',t(...WAY[way])));both.append(line)}ways.append(both);settings.append(ways);settings.className='org-notification-settings';
  const labels={task:[t('Aufgabe','Task'),'week'],maintenance:[t('Wartung','Maintenance'),'maintenance'],pantry:[t('Vorrat','Pantry'),'pantry'],warranty:[t('Garantie','Warranty'),'inventory'],reminder:[t('Erinnerung','Reminder'),null],vehicle:[t('Fahrzeug','Vehicle'),'vehicles'],contract:[t('Vertrag endet','Contract ends'),'vehicles']};
  const filter=el(p,'section');filter.className='org-notification-filter';const choices=el(p,'select');choices.dataset.notificationKind='true';choices.setAttribute('aria-label',t('Benachrichtigungsart','Notification type'));
  for(const [key,name] of [['all',t('Alle Bereiche','All categories')],...Object.entries(labels).map(([k,v])=>[k,v[0]])]){const opt=el(p,'option',name+' ('+filterNotificationItems(items,key).length+')');opt.value=key;choices.append(opt)}

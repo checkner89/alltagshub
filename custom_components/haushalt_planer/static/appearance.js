@@ -19,6 +19,8 @@ export const PALETTES=Object.freeze({
 // 0.77: how much seasonal decoration a device shows. Motion is a separate switch.
 // How a page is built: lists on light panels, or everything on one sheet of paper with lines only.
 export const SURFACES=Object.freeze(['panels','sheet']);
+// The home in its garden on the start page: everything, only the house, or no picture.
+export const SCENES=Object.freeze(['garden','house','off']);
 export const DECOR_LEVELS=Object.freeze(['subtle','festive','playful']);
 export const PALETTE_KEYS=Object.keys(PALETTES);
 export const SEASONAL_PALETTE_KEYS=PALETTE_KEYS.filter(key=>PALETTES[key].seasonal);
@@ -74,7 +76,7 @@ export function renderAppearance(doc,pref,locale,update,includeMode=true){
  box.append(node(doc,'div',t('Seitenaufbau','Page Style')));box.lastChild.className='appearance-title';
  const surfaces=node(doc,'div'),surfaceButtons=[];surfaces.className='appearance-surfaces';surfaces.setAttribute('role','group');surfaces.setAttribute('aria-label',t('Seitenaufbau','Page Style'));
  for(const [id,label,text] of [['panels',t('Flächen','Panels'),t('Listen liegen auf hellen Flächen','Lists lie on light panels')],['sheet',t('Ein Blatt','One Sheet'),t('Wie Papier, nur mit Linien','Like paper, with lines only')]]){
-  const b=node(doc,'button'),copy=node(doc,'span');b.type='button';b.dataset.surfaceChoice=id;b.setAttribute('aria-pressed',String((pref.surface||'panels')===id));copy.append(node(doc,'strong',label),node(doc,'small',text));b.append(surfaceSample(doc,id),copy);
+  const b=node(doc,'button'),copy=node(doc,'span');b.type='button';b.dataset.surfaceChoice=id;b.setAttribute('aria-pressed',String((pref.surface||'panels')===id));copy.append(node(doc,'strong',label),node(doc,'small',text));const tick=node(doc,'i','✓');tick.className='choice-tick';tick.setAttribute('aria-hidden','true');b.append(surfaceSample(doc,id),copy,tick);
   b.addEventListener('click',e=>{e.stopPropagation();pref=update('surface',id);for(const x of surfaceButtons)x.setAttribute('aria-pressed',String(x.dataset.surfaceChoice===pref.surface));saved.textContent=t('Auf diesem Gerät gespeichert.','Saved on this device.')});surfaceButtons.push(b);surfaces.append(b)}
  box.append(surfaces);
  box.append(node(doc,'div',t('Farbthemen','Colour Themes')));box.lastChild.className='appearance-title';const grid=node(doc,'div');grid.className='appearance-options';grid.setAttribute('role','group');grid.setAttribute('aria-label',t('Farbthemen','Colour Themes'));
@@ -82,13 +84,15 @@ export function renderAppearance(doc,pref,locale,update,includeMode=true){
  box.append(node(doc,'div',t('Saisonale Designs','Seasonal Themes')));box.lastChild.className='appearance-title';
  const seasonal=node(doc,'div');seasonal.className='appearance-options';seasonal.dataset.seasonal='true';seasonal.setAttribute('role','group');seasonal.setAttribute('aria-label',t('Saisonale Designs','Seasonal Themes'));
  for(const id of SEASONAL_PALETTE_KEYS){const p=PALETTES[id];add(seasonal,'accent',id,t(...p.label),p.swatches,t(...p.description))}box.append(seasonal);
- // AH-038: decoration intensity and motion, both only on this device.
- box.append(node(doc,'div',t('Saisonale Dekoration','Seasonal Decoration')));box.lastChild.className='appearance-title';
- const decor=node(doc,'div');decor.className='appearance-decor';decor.setAttribute('role','group');decor.setAttribute('aria-label',t('Saisonale Dekoration','Seasonal Decoration'));
- const levels=[['subtle',t('Dezent','Subtle')],['festive',t('Festlich','Festive')],['playful',t('Verspielt','Playful')]],levelButtons=[];
- for(const [id,label] of levels){const b=node(doc,'button',label);b.type='button';b.dataset.decorChoice=id;b.setAttribute('aria-pressed',String((pref.decor||'festive')===id));b.addEventListener('click',e=>{e.stopPropagation();pref=update('decor',id);for(const x of levelButtons)x.setAttribute('aria-pressed',String(x.dataset.decorChoice===pref.decor));saved.textContent=t('Auf diesem Gerät gespeichert.','Saved on this device.')});levelButtons.push(b);decor.append(b)}
- box.append(decor);
- const motion=node(doc,'label');motion.className='appearance-motion';const toggle=node(doc,'input');toggle.type='checkbox';toggle.dataset.sceneMotion='true';toggle.checked=pref.motion!==false;toggle.addEventListener('change',e=>{e.stopPropagation();pref=update('motion',toggle.checked);saved.textContent=t('Auf diesem Gerät gespeichert.','Saved on this device.')});motion.append(toggle,node(doc,'span',t('Animationen der saisonalen Designs','Animations of seasonal themes')));box.append(motion);
- const note=node(doc,'small',t('Bei reduzierter Bewegung im System bleiben alle Motive ruhig.','With reduced motion in the system, all motifs stay still.'));note.className='appearance-seasonal-note';box.append(note);
+ // The small garland along the header is a matter of taste of its own.
+ const garland=node(doc,'label');garland.className='appearance-motion';const strip=node(doc,'input');strip.type='checkbox';strip.dataset.headerGarland='true';strip.checked=pref.decor==='playful';strip.addEventListener('change',e=>{e.stopPropagation();pref=update('decor',strip.checked?'playful':'festive');saved.textContent=t('Auf diesem Gerät gespeichert.','Saved on this device.')});garland.append(strip,node(doc,'span',t('Kopfzeile passend zum saisonalen Design schmücken','Decorate the header to match the seasonal theme')));box.append(garland);
+ // The picture of the home on the start page, only on this device.
+ box.append(node(doc,'div',t('Bild auf der Startseite','Picture on the Start Page')));box.lastChild.className='appearance-title';
+ const scene=node(doc,'div');scene.className='appearance-decor';scene.setAttribute('role','group');scene.setAttribute('aria-label',t('Bild auf der Startseite','Picture on the Start Page'));
+ const sceneButtons=[];for(const [id,label] of [['garden',t('Mit Garten','With Garden')],['house',t('Nur Zuhause','Home Only')],['off',t('Aus','Off')]]){const b=node(doc,'button',label);b.type='button';b.dataset.sceneChoice=id;b.setAttribute('aria-pressed',String((pref.scene||'garden')===id));b.addEventListener('click',e=>{e.stopPropagation();pref=update('scene',id);for(const x of sceneButtons)x.setAttribute('aria-pressed',String(x.dataset.sceneChoice===pref.scene));saved.textContent=t('Auf diesem Gerät gespeichert.','Saved on this device.')});sceneButtons.push(b);scene.append(b)}
+ box.append(scene,node(doc,'small',t('Garten und Himmel gehen mit den Jahreszeiten. Für jeden Teil eures Tages geht ein Fenster an.','Garden and sky follow the seasons. For every part of your day a window lights up.')));box.lastChild.className='appearance-seasonal-note';
+ const sun=node(doc,'label');sun.className='appearance-motion';const follow=node(doc,'input');follow.type='checkbox';follow.dataset.sceneLight='true';follow.checked=pref.light==='sun';follow.addEventListener('change',e=>{e.stopPropagation();pref=update('light',follow.checked?'sun':'theme');saved.textContent=t('Auf diesem Gerät gespeichert.','Saved on this device.')});sun.append(follow,node(doc,'span',t('Tag und Nacht im Bild nach dem Sonnenstand','Day and night in the picture follow the sun')));box.append(sun);
+ const motion=node(doc,'label');motion.className='appearance-motion';const toggle=node(doc,'input');toggle.type='checkbox';toggle.dataset.sceneMotion='true';toggle.checked=pref.motion!==false;toggle.addEventListener('change',e=>{e.stopPropagation();pref=update('motion',toggle.checked);saved.textContent=t('Auf diesem Gerät gespeichert.','Saved on this device.')});motion.append(toggle,node(doc,'span',t('Das Bild bewegt sich beim Öffnen kurz','The picture moves briefly when you open the page')));box.append(motion);
+ const note=node(doc,'small',t('Bei reduzierter Bewegung im System bleibt es ruhig.','With reduced motion in the system it stays still.'));note.className='appearance-seasonal-note';box.append(note);
  const saved=node(doc,'small','');saved.className='appearance-saved';saved.setAttribute('aria-live','polite');box.append(saved);return box;
 }

@@ -267,6 +267,13 @@ def notices(store,now,phones=None):
                 if sent!=was: row['sent'][x['slot']]=sent
     return jobs
 
+def wanted(store,job,now):
+    """Whether a message without an answer still helps. Buttons and events are never repeated on a guess."""
+    row=next((x for x in store['profiles'] if x['id']==job['profile']),None)
+    if row is None or job['what']=='devices': return False
+    if job['what'] in ('step','missed'): return job['step']['slot'] not in row['done']
+    return True
+
 def untold(row,x,now):
     """An open entry of today's plan whose reminder found no phone."""
     s=next(y for y in row['steps'] if y['id']==x['step'])

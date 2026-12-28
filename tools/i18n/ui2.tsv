@@ -1641,7 +1641,7 @@ Weather source (optional)	Źródło pogody (opcjonalnie)	Vejrkilde (valgfrit)	Fu
 Who is eating? (optional)	Kto je? (opcjonalnie)	Hvem spiser med? (valgfrit)	¿Quién come? (opcional)	Chi mangia? (facoltativo)	Vem äter? (valfritt)
 Your household is set up.	Gospodarstwo jest skonfigurowane.	Jeres husstand er sat op.	Vuestro hogar está configurado.	La vostra casa è configurata.	Ert hushåll är inställt.
 09:30 · Sleep · 1 h 20 min	09:30 · Sen · 1 h 20 min	09:30 · Søvn · 1 t 20 min	09:30 · Sueño · 1 h 20 min	09:30 · Sonno · 1 h 20 min	09:30 · Sömn · 1 h 20 min
-Add your first item above.	Dodaj pierwszą pozycję powyżej.	Tilføj din første vare ovenfor.	Añade tu primer artículo arriba.	Aggiungi il primo articolo qui sopra.	Lägg till din första vara ovan.
+Add your first item.	Dodaj pierwszą pozycję.	Tilføj din første vare.	Añade tu primer artículo.	Aggiungi il primo articolo.	Lägg till din första vara.
 All items are in the cart.	Wszystkie pozycje są w koszyku.	Alle varer er i kurven.	Todos los artículos están en el carrito.	Tutti gli articoli sono nel carrello.	Alla varor ligger i korgen.
 Arrange pet and plant care	Zorganizuj opiekę nad zwierzętami i roślinami	Arrangér pasning af dyr og planter	Organizar el cuidado de mascotas y plantas	Organizza la cura di animali e piante	Ordna skötsel av djur och växter
 Available household points	Dostępne punkty domowe	Tilgængelige husstandspoint	Puntos del hogar disponibles	Punti casa disponibili	Tillgängliga hushållspoäng
@@ -9020,3 +9020,163 @@ Something was changed in the meantime. Please save again.	W międzyczasie coś s
 Almost There	Prawie gotowe	Næsten færdig	Casi listo	Quasi fatto	Nästan klart
 A part is not confirmed yet. Your answers are still here, and nothing is added twice.	Część nie jest jeszcze potwierdzona. Twoje odpowiedzi są nadal tutaj i nic nie zostanie dodane dwa razy.	En del er ikke bekræftet endnu. Dine svar er her stadig, og intet tilføjes to gange.	Una parte aún no está confirmada. Tus respuestas siguen aquí y nada se añade dos veces.	Una parte non è ancora confermata. Le tue risposte ci sono ancora e nulla viene aggiunto due volte.	En del är inte bekräftad än. Dina svar finns kvar och inget läggs till två gånger.
 Work Out the Departure from Traffic	Oblicz wyjazd według ruchu	Beregn afgang ud fra trafikken	Calcular la salida según el tráfico	Calcola la partenza in base al traffico	Beräkna avfärd efter trafiken
+Picture on the Start Page	Obraz na stronie głównej	Billede på startsiden	Imagen de la página de inicio	Immagine nella pagina iniziale	Bild på startsidan
+With Garden	Z ogrodem	Med have	Con jardín	Con giardino	Med trädgård
+Home Only	Tylko dom	Kun hjemmet	Solo la casa	Solo la casa	Bara hemmet
+Garden and sky follow the seasons. For every part of your day a window lights up.	Ogród i niebo zmieniają się z porami roku. Za każdą część dnia zapala się jedno okno.	Have og himmel følger årstiderne. For hver del af din dag tændes et vindue.	El jardín y el cielo siguen las estaciones. Por cada parte de tu día se enciende una ventana.	Giardino e cielo seguono le stagioni. Per ogni parte della tua giornata si accende una finestra.	Trädgården och himlen följer årstiderna. För varje del av din dag tänds ett fönster.
+Day and night in the picture follow the sun	Dzień i noc na obrazie zgodnie ze słońcem	Dag og nat i billedet følger solen	El día y la noche de la imagen siguen al sol	Giorno e notte nell’immagine seguono il sole	Dag och natt i bilden följer solen
+The picture moves briefly when you open the page	Obraz porusza się krótko po otwarciu strony	Billedet bevæger sig kort, når du åbner siden	La imagen se mueve un momento al abrir la página	L’immagine si muove brevemente quando apri la pagina	Bilden rör sig en kort stund när du öppnar sidan
+With reduced motion in the system it stays still.	Przy ograniczonym ruchu w systemie pozostaje nieruchomy.	Ved reduceret bevægelse i systemet står det stille.	Si el sistema reduce el movimiento, se queda quieta.	Con il movimento ridotto nel sistema resta ferma.	Med minskad rörelse i systemet står den stilla.
+Change the Last Day	Zmień ostatni dzień	Ret sidste dag	Cambiar el último día	Modifica l’ultimo giorno	Ändra sista dagen
+Change the end of the last period	Zmień koniec ostatniej miesiączki	Ret slutningen af sidste menstruation	Cambiar el final de la última regla	Modifica la fine dell’ultimo ciclo	Ändra slutet på senaste mensen
+Last period	Ostatnia miesiączka	Sidste menstruation	Última regla	Ultime mestruazioni	Senaste mensen
+Room for more:	Miejsce na kolejne:	Plads til flere:	Espacio para más:	Spazio per altre:	Plats för fler:
+Everything Is in the Cart	Wszystko w wózku	Alt er i kurven	Todo está en el carro	È tutto nel carrello	Allt ligger i vagnen
+Nothing is left on this list.	Na tej liście nic już nie zostało.	Der er ikke mere på denne liste.	No queda nada en esta lista.	In questa lista non resta nulla.	Det finns inget kvar på listan.
+Finish Shopping	Zakończ zakupy	Afslut indkøb	Terminar la compra	Termina la spesa	Avsluta inköpet
+Link your account with a person first.	Najpierw połącz swoje konto z osobą.	Knyt først din konto til en person.	Vincula primero tu cuenta con una persona.	Collega prima il tuo account a una persona.	Koppla först ditt konto till en person.
+Already Done	Już zrobione	Allerede klaret	Ya hecho	Già fatto	Redan klart
+Please check, maybe	Sprawdź, może	Tjek venligst, måske	Revísalo, quizá	Da controllare, forse	Kontrollera, kanske
+Please check the price	Sprawdź cenę	Tjek prisen	Revisa el precio	Controlla il prezzo	Kontrollera priset
+Many prices were probably misread. "Total Only" is right in any case.	Wiele cen odczytano zapewne błędnie. „Tylko suma” na pewno się zgadza.	Mange priser er nok læst forkert. "Kun totalen" passer under alle omstændigheder.	Es probable que muchos precios se hayan leído mal. «Solo el total» es correcto en cualquier caso.	Molti prezzi sono stati probabilmente letti male. "Solo il totale" è corretto in ogni caso.	Många priser har nog lästs fel. ”Bara summan” stämmer i alla fall.
+Apartment	Mieszkanie	Lejlighed	Piso	Appartamento	Lägenhet
+Not Specified	Nie podano	Ikke angivet	Sin especificar	Non specificato	Inte angivet
+Adjusts suggestions and words, for example the stairwell or the gutters.	Dopasowuje propozycje i słowa, na przykład klatka schodowa lub rynny.	Tilpasser forslag og ord, for eksempel trappeopgang eller tagrende.	Adapta las sugerencias y las palabras, por ejemplo la escalera o los canalones.	Adatta suggerimenti e parole, per esempio le scale condominiali o le grondaie.	Anpassar förslag och ord, till exempel trapphuset eller hängrännan.
+Phone notification	Powiadomienie na telefon	Besked på telefonen	Aviso en el móvil	Notifica sul telefono	Avisering i mobilen
+Here in the overview, and in the daily phone summary if you turn it on	Tutaj w przeglądzie, a po włączeniu także w codziennym podsumowaniu na telefonie	Her i overblikket, og i den daglige oversigt på telefonen, hvis du slår den til	Aquí en el resumen y, si lo activas, en el resumen diario del móvil	Qui nella panoramica e, se lo attivi, nel riepilogo giornaliero sul telefono	Här i översikten, och i den dagliga sammanfattningen i mobilen om du slår på den
+Only here in the overview	Tylko tutaj w przeglądzie	Kun her i overblikket	Solo aquí en el resumen	Solo qui nella panoramica	Bara här i översikten
+Here in the overview, and on the tablet or in the daily phone summary if you turn it on	Tutaj w przeglądzie, a po włączeniu także na tablecie lub w codziennym podsumowaniu na telefonie	Her i overblikket, og på tabletten eller i den daglige oversigt på telefonen, hvis du slår det til	Aquí en el resumen y, si lo activas, en la tableta o en el resumen diario del móvil	Qui nella panoramica e, se lo attivi, sul tablet o nel riepilogo giornaliero sul telefono	Här i översikten, och på surfplattan eller i den dagliga sammanfattningen i mobilen om du slår på det
+Your own reminders	Własne przypomnienia	Dine egne påmindelser	Tus propios recordatorios	I tuoi promemoria	Dina egna påminnelser
+Trips and payments	Podróże i płatności	Rejser og betalinger	Viajes y pagos	Viaggi e pagamenti	Resor och betalningar
+Shopping near a store	Zakupy w pobliżu sklepu	Indkøb i nærheden af en butik	Compra cerca de una tienda	Spesa vicino a un negozio	Inköp nära en butik
+Home maintenance and warranties	Konserwacja domu i gwarancje	Vedligeholdelse og garantier	Mantenimiento de la casa y garantías	Manutenzione di casa e garanzie	Underhåll hemma och garantier
+Pantry items that expire soon	Zapasy z krótkim terminem	Forråd der snart udløber	Provisiones que caducan pronto	Scorte in scadenza	Varor som snart går ut
+Car service and end of the contract	Serwis auta i koniec umowy	Bilservice og udløb af kontrakten	Revisión del coche y fin del contrato	Tagliando dell’auto e fine del contratto	Bilservice och avtalets slut
+Only your own reminders with a time pop up, and only while Alltagshub is open on this device.	Pojawiają się tylko własne przypomnienia z godziną i tylko wtedy, gdy Alltagshub jest otwarty na tym urządzeniu.	Kun dine egne påmindelser med et tidspunkt dukker op, og kun mens Alltagshub er åben på denne enhed.	Solo aparecen tus propios recordatorios con hora, y solo mientras Alltagshub esté abierto en este dispositivo.	Compaiono solo i tuoi promemoria con un orario, e solo finché Alltagshub è aperto su questo dispositivo.	Bara dina egna påminnelser med en tid dyker upp, och bara så länge Alltagshub är öppet på enheten.
+Where Does Alltagshub Remind You?	Gdzie Alltagshub ci przypomina?	Hvor minder Alltagshub dig om noget?	¿Dónde te avisa Alltagshub?	Dove ti avvisa Alltagshub?	Var påminner Alltagshub dig?
+Nothing reaches the phone until a device for reminders is chosen for the person.	Na telefon nic nie dotrze, dopóki dla osoby nie wybrano urządzenia do przypomnień.	Der kommer intet på telefonen, før der er valgt en enhed til påmindelser for personen.	No llega nada al móvil hasta que se elija un dispositivo para los recordatorios de la persona.	Sul telefono non arriva nulla finché per la persona non è scelto un dispositivo per i promemoria.	Inget når mobilen förrän en enhet för påminnelser har valts för personen.
+Upkeep and Appliances	Konserwacja i sprzęty	Vedligehold og apparater	Mantenimiento y aparatos	Manutenzione ed elettrodomestici	Underhåll och apparater
+Clean the gutters	Wyczyścić rynny	Rens tagrenden	Limpiar los canalones	Pulire le grondaie	Rensa hängrännan
+Bleed the radiators	Odpowietrzyć grzejniki	Udluft radiatorerne	Purgar los radiadores	Spurgare i termosifoni	Lufta elementen
+Clean the stairwell	Umyć klatkę schodową	Gør trappeopgangen ren	Limpiar la escalera	Pulire le scale condominiali	Städa trapphuset
+Clean the stairs, landing and railing.	Umyć schody, podest i poręcz.	Rengør trappe, repos og gelænder.	Limpiar los peldaños, el rellano y la barandilla.	Pulire scale, pianerottolo e ringhiera.	Städa trappor, trappavsats och räcke.
+Drying room	Suszarnia	Tørrerum	Cuarto de secado	Stenditoio	Torkrum
+Cellar	Piwnica	Kælder	Trastero	Cantina	Källare
+Setup Paused	Konfiguracja wstrzymana	Opsætning på pause	Configuración en pausa	Configurazione in pausa	Inställningen är pausad
+Your answers are saved on this device. You continue where you left off.	Twoje odpowiedzi są zapisane na tym urządzeniu. Zaczniesz od tego samego miejsca.	Dine svar er gemt på denne enhed. Du fortsætter, hvor du slap.	Tus respuestas están guardadas en este dispositivo. Sigues donde lo dejaste.	Le tue risposte sono salvate su questo dispositivo. Riprendi da dove avevi lasciato.	Dina svar är sparade på enheten. Du fortsätter där du slutade.
+Discard the answers so far?	Odrzucić dotychczasowe odpowiedzi?	Kassere svarene indtil nu?	¿Descartar las respuestas dadas hasta ahora?	Eliminare le risposte date finora?	Kasta svaren hittills?
+Continue Setup	Kontynuuj konfigurację	Fortsæt opsætning	Continuar la configuración	Continua la configurazione	Fortsätt inställningen
+An apartment or a house?	Mieszkanie czy dom?	Lejlighed eller hus?	¿Piso o casa?	Appartamento o casa?	Lägenhet eller hus?
+Who lives there?	Kto tam mieszka?	Hvem bor der?	¿Quién vive allí?	Chi ci abita?	Vilka bor där?
+Apartment and Appliances	Mieszkanie i sprzęty	Lejlighed og apparater	Piso y aparatos	Appartamento ed elettrodomestici	Lägenhet och apparater
+Continue Without a Choice	Dalej bez wyboru	Fortsæt uden valg	Seguir sin elegir	Continua senza scegliere	Fortsätt utan val
+Due for the first time, you can change each day:	Pierwszy termin, każdy dzień możesz zmienić:	Første gang, du kan ændre hver dag:	Toca por primera vez, puedes cambiar cada día:	Prima scadenza, puoi cambiare ogni giorno:	Första gången, du kan ändra varje dag:
+Share Out	Rozdziel	Fordel	Repartir	Distribuisci	Fördela
+Next week: tasks with nobody in charge	Następny tydzień: zadania bez osoby	Næste uge: opgaver uden ansvarlig	Semana que viene: tareas sin responsable	Settimana prossima: attività senza responsabile	Nästa vecka: uppgifter utan ansvarig
+This week: tasks with nobody in charge	Ten tydzień: zadania bez osoby	Denne uge: opgaver uden ansvarlig	Esta semana: tareas sin responsable	Questa settimana: attività senza responsabile	Den här veckan: uppgifter utan ansvarig
+Belongs Together With	Powiązane z	Hører sammen med	Va junto con	Va insieme a	Hör ihop med
+Both tasks would wait for each other this way. Choose another order.	W ten sposób oba zadania czekałyby na siebie. Wybierz inną kolejność.	Sådan ville begge opgaver vente på hinanden. Vælg en anden rækkefølge.	Así las dos tareas se esperarían una a otra. Elige otro orden.	Così le due attività si aspetterebbero a vicenda. Scegli un altro ordine.	Så skulle båda uppgifterna vänta på varandra. Välj en annan ordning.
+How they relate	Jak są powiązane	Hvordan de hænger sammen	Qué relación tienen	Come sono collegate	Hur de hör ihop
+Remove the link	Usuń powiązanie	Fjern koblingen	Quitar el vínculo	Rimuovi il collegamento	Ta bort kopplingen
+For example first dusting, then vacuuming. Or mopping only on a day somebody vacuums as well.	Na przykład najpierw kurze, potem odkurzanie. Albo mycie podłóg tylko w dniu, w którym się odkurza.	For eksempel først støvaftørring, så støvsugning. Eller kun gulvvask på en dag, hvor der også støvsuges.	Por ejemplo, primero quitar el polvo y luego aspirar. O fregar solo un día en que también se aspira.	Per esempio prima spolverare, poi passare l’aspirapolvere. O lavare i pavimenti solo in un giorno in cui si aspira.	Till exempel först damma, sedan dammsuga. Eller våttorka bara en dag då det också dammsugs.
+Link a task	Powiąż zadanie	Kobl en opgave	Vincular una tarea	Collega un’attività	Koppla en uppgift
+Choose a task	Wybierz zadanie	Vælg en opgave	Elige una tarea	Scegli un’attività	Välj en uppgift
+comes first, on the same day	jest wcześniej, tego samego dnia	kommer først, samme dag	va antes, el mismo día	viene prima, lo stesso giorno	kommer först, samma dag
+comes first	jest wcześniej	kommer først	va antes	viene prima	kommer först
+comes afterwards, on the same day	jest później, tego samego dnia	kommer bagefter, samme dag	va después, el mismo día	viene dopo, lo stesso giorno	kommer efteråt, samma dag
+comes afterwards	jest później	kommer bagefter	va después	viene dopo	kommer efteråt
+on the same day, in any order	tego samego dnia, w dowolnej kolejności	samme dag, rækkefølgen er ligegyldig	el mismo día, en cualquier orden	lo stesso giorno, in qualsiasi ordine	samma dag, i valfri ordning
+by everyone together	przez wszystkich razem	af alle tilsammen	entre todos	da tutti insieme	av alla tillsammans
+still to do before	jeszcze do zrobienia przed	mangler inden afrejse	por hacer antes	ancora da fare prima	kvar att göra innan
+Counted since {day}.	Liczone od {day}.	Talt siden {day}.	Contado desde el {day}.	Contato dal {day}.	Räknat sedan {day}.
+At the Kitchen Table	Przy kuchennym stole	Ved køkkenbordet	En la mesa de la cocina	Al tavolo della cucina	Vid köksbordet
+How Busy Was It?	Ile się działo?	Hvor travlt var det?	¿Cuánto hubo que hacer?	Quanto c’era da fare?	Hur mycket var på gång?
+{n} Tasks Done.	Zrobione zadania: {n}.	{n} opgaver klaret.	{n} tareas hechas.	{n} attività fatte.	{n} uppgifter klara.
+How many tasks did you tick off?	Ile zadań udało ci się odhaczyć?	Hvor mange opgaver har du krydset af?	¿Cuántas tareas has marcado?	Quante attività hai spuntato?	Hur många uppgifter har du bockat av?
+How many tasks did you all tick off?	Ile zadań udało wam się odhaczyć?	Hvor mange opgaver har I krydset af?	¿Cuántas tareas habéis marcado?	Quante attività avete spuntato?	Hur många uppgifter har ni bockat av?
+You finished {n} tasks.	Twoje ukończone zadania: {n}.	Du har klaret {n} opgaver.	Has completado {n} tareas.	Hai completato {n} attività.	Du har klarat {n} uppgifter.
+Together you finished {n} tasks.	Wasze wspólnie ukończone zadania: {n}.	Sammen har I klaret {n} opgaver.	Entre todos habéis completado {n} tareas.	Insieme avete completato {n} attività.	Tillsammans har ni klarat {n} uppgifter.
+That is about {n} a week.	To około {n} tygodniowo.	Det er omkring {n} om ugen.	Son unas {n} por semana.	Sono circa {n} a settimana.	Det är ungefär {n} i veckan.
+Months with tasks	Miesiące z zadaniami	Måneder med opgaver	Meses con tareas	Mesi con attività	Månader med uppgifter
+{n} of 12	{n} z 12	{n} af 12	{n} de 12	{n} su 12	{n} av 12
+Most in one day	Najwięcej w jeden dzień	Flest på én dag	Más en un día	Massimo in un giorno	Flest på en dag
+Done by you	Zrobione przez ciebie	Klaret af dig	Hechas por ti	Fatte da te	Gjorda av dig
+Shared goals reached	Osiągnięte wspólne cele	Fælles mål nået	Objetivos comunes logrados	Obiettivi comuni raggiunti	Gemensamma mål uppnådda
+{month} Leads the Way.	Na czele: {month}.	{month} fører an.	A la cabeza: {month}.	In testa: {month}.	{month} ligger först.
+{one} and {two} in Front.	Na czele: {one} i {two}.	{one} og {two} fører an.	A la cabeza: {one} y {two}.	In testa: {one} e {two}.	{one} och {two} ligger först.
+{n} Months Level.	Remis: {n} mies.	{n} måneder står lige.	{n} meses empatados.	{n} mesi alla pari.	{n} månader lika.
+Tap a month to take a closer look.	Dotknij miesiąca, aby mu się przyjrzeć.	Tryk på en måned for at se nærmere.	Toca un mes para verlo de cerca.	Tocca un mese per vederlo da vicino.	Tryck på en månad för att titta närmare.
+Nothing was recorded in this month.	W tym miesiącu nic nie zapisano.	Der er ikke noteret noget i denne måned.	En este mes no hay nada apuntado.	In questo mese non è segnato nulla.	Inget är noterat den här månaden.
+{n} tasks, {own} of them by you.	Zadania: {n}, w tym twoje: {own}.	{n} opgaver, heraf {own} af dig.	{n} tareas, {own} de ellas tuyas.	{n} attività, di cui {own} tue.	{n} uppgifter, varav {own} av dig.
+One task.	Jedno zadanie.	Én opgave.	Una tarea.	Un’attività.	En uppgift.
+{n} tasks.	Zadania: {n}.	{n} opgaver.	{n} tareas.	{n} attività.	{n} uppgifter.
+There were {n} on {day}.	{day} było ich {n}.	Den {day} var der {n}.	El {day} fueron {n}.	Il {day} sono state {n}.	Den {day} var det {n}.
+On {days} days there were {n} each.	Dni, w których było ich po {n}: {days}.	På {days} dage var der {n} hver dag.	En {days} días fueron {n} cada día.	In {days} giorni sono state {n} al giorno.	På {days} dagar var det {n} per dag.
+On {days} days more than one thing got done.	Dni z więcej niż jedną rzeczą: {days}.	På {days} dage blev der klaret mere end én ting.	En {days} días se hizo más de una cosa.	In {days} giorni è stata fatta più di una cosa.	På {days} dagar blev mer än en sak gjord.
+On the Line	Na sznurku	På tørresnoren	En el tendedero	Sul filo	På tvättlinan
+Another Round?	Jeszcze jedna runda?	En omgang til?	¿Otra vuelta?	Ancora un giro?	En omgång till?
+Came Up Often.	Często na tapecie.	Var tit på programmet.	Tocó a menudo.	È toccato spesso.	Kom ofta tillbaka.
+How often was “{name}” done?	Ile razy zrobiono „{name}”?	Hvor tit blev "{name}" klaret?	¿Cuántas veces se hizo «{name}»?	Quante volte è stato fatto "{name}"?	Hur ofta blev ”{name}” gjort?
+“{name}” was done {n} times.	„{name}” zrobiono {n} razy.	"{name}" blev klaret {n} gange.	«{name}» se hizo {n} veces.	"{name}" è stato fatto {n} volte.	”{name}” blev gjort {n} gånger.
+Together that is {n} percent of all tasks.	Razem to {n} procent wszystkich zadań.	Tilsammen er det {n} procent af alle opgaver.	En conjunto son el {n} por ciento de todas las tareas.	Insieme fanno il {n} per cento di tutte le attività.	Tillsammans är det {n} procent av alla uppgifter.
+What Was Simmering?	Co się gotowało?	Hvad simrede der?	¿Qué se cocía?	Cosa bolliva in pentola?	Vad puttrade på spisen?
+This Was on the Table.	To było na stole.	Det kom på bordet.	Esto hubo en la mesa.	Ecco cosa c’era in tavola.	Det här stod på bordet.
+Which recipe was cooked most often?	Który przepis gotowano najczęściej?	Hvilken opskrift blev lavet oftest?	¿Qué receta se cocinó más veces?	Quale ricetta è stata cucinata più spesso?	Vilket recept lagades oftast?
+{name} was on the table {n} times.	{name}: {n} razy na stole.	{name} kom på bordet {n} gange.	{name} estuvo en la mesa {n} veces.	{name} è stato in tavola {n} volte.	{name} stod på bordet {n} gånger.
+Times cooked	Ile razy gotowano	Antal gange lavet	Veces cocinado	Volte cucinato	Antal gånger lagat
+Days with a meal plan	Dni z planem posiłków	Dage med madplan	Días con menú planificado	Giorni con un menu	Dagar med matplan
+Marked as cooked	Oznaczone jako ugotowane	Markeret som lavet	Marcadas como cocinadas	Segnati come cucinati	Markerade som lagade
+Different recipes	Różne przepisy	Forskellige opskrifter	Recetas distintas	Ricette diverse	Olika recept
+Items Ticked Off.	Odhaczone artykuły.	Varer krydset af.	Artículos marcados.	Articoli spuntati.	Varor avbockade.
+Shopping Trips Noted.	Zapisane zakupy.	Indkøb noteret.	Compras apuntadas.	Spese annotate.	Inköp noterade.
+Automatic Restocks.	Automatyczne uzupełnienia.	Gange genbestilt automatisk.	Reposiciones automáticas.	Riordini automatici.	Automatiska påfyllningar.
+“{name}” got onto the list {n} times by itself because it was running low.	„{name}” trafiło na listę samo {n} razy, bo się kończyło.	"{name}" kom på listen af sig selv {n} gange, fordi der næsten ikke var mere.	«{name}» se añadió solo a la lista {n} veces porque quedaba poco.	"{name}" è finito da solo sulla lista {n} volte perché stava per finire.	”{name}” hamnade på listan av sig självt {n} gånger eftersom det höll på att ta slut.
+{n} times something got onto the list by itself because it was running low.	{n} razy coś trafiło na listę samo, bo się kończyło.	{n} gange kom noget på listen af sig selv, fordi der næsten ikke var mere.	{n} veces algo se añadió solo a la lista porque quedaba poco.	{n} volte qualcosa è finito da solo sulla lista perché stava per finire.	{n} gånger hamnade något på listan av sig självt eftersom det höll på att ta slut.
+Shopping trips noted	Zapisane zakupy	Indkøb noteret	Compras apuntadas	Spese annotate	Inköp noterade
+Most often on the receipt	Najczęściej na paragonie	Oftest på bonen	Lo más frecuente en el tique	Più spesso sullo scontrino	Oftast på kvittot
+More on the Clock.	Więcej na liczniku.	Mere på tælleren.	Más en el cuentakilómetros.	In più sul contachilometri.	Mer på mätaren.
+Times Refuelled or Charged.	Tankowania i ładowania.	Gange tanket eller ladet.	Repostajes o cargas.	Rifornimenti o ricariche.	Gånger tankat eller laddat.
+From the reading on {from} to the one on {to}.	Od stanu z {from} do stanu z {to}.	Fra aflæsningen {from} til den {to}.	Desde la lectura del {from} hasta la del {to}.	Dalla lettura del {from} a quella del {to}.	Från avläsningen {from} till den {to}.
+For each vehicle from the first to the last reading of the year.	Dla każdego pojazdu od pierwszego do ostatniego odczytu w roku.	For hvert køretøj fra årets første til sidste aflæsning.	Por vehículo, de la primera a la última lectura del año.	Per ogni veicolo dalla prima all’ultima lettura dell’anno.	För varje fordon från årets första till sista avläsning.
+A distance needs two readings in the same year.	Do obliczenia trasy potrzebne są dwa odczyty w tym samym roku.	En afstand kræver to aflæsninger samme år.	Para una distancia hacen falta dos lecturas en el mismo año.	Per una distanza servono due letture nello stesso anno.	En sträcka kräver två avläsningar samma år.
+Services done	Wykonane serwisy	Service udført	Revisiones hechas	Tagliandi fatti	Service gjord
+There is only one reading for {name}, so the distance is missing.	Dla {name} jest tylko jeden odczyt, dlatego brakuje trasy.	Der er kun én aflæsning for {name}, så afstanden mangler.	Solo hay una lectura de {name}, por eso falta la distancia.	Per {name} c’è una sola lettura, quindi manca la distanza.	Det finns bara en avläsning för {name}, därför saknas sträckan.
+Behind the Scenes	Za kulisami	Bag kulisserne	Entre bastidores	Dietro le quinte	Bakom kulisserna
+Quietly Done.	Zrobione po cichu.	Klaret i det stille.	Hecho sin ruido.	Fatto in silenzio.	Gjort i det tysta.
+Well Arranged.	Dobrze uzgodnione.	Godt aftalt.	Bien organizado.	Ben organizzato.	Bra planerat.
+This happened along the way. Maintenance is counted separately from tasks.	To też działo się przy okazji. Konserwację liczymy tu osobno od zadań.	Det skete også undervejs. Vedligeholdelse tælles adskilt fra opgaver.	Esto también se hizo de paso. El mantenimiento se cuenta aparte de las tareas.	Anche questo è successo strada facendo. La manutenzione è contata a parte dalle attività.	Det här hanns också med. Underhåll räknas skilt från uppgifter.
+Bookings	Rezerwacje	Reservationer	Reservas	Prenotazioni	Bokningar
+Busiest months	Najbardziej pracowite miesiące	Travleste måneder	Meses con más tareas	Mesi più pieni	Mest aktiva månaderna
+Busiest month	Najbardziej pracowity miesiąc	Travleste måned	Mes con más tareas	Mese più pieno	Mest aktiva månaden
+Most frequent task	Najczęstsze zadanie	Hyppigste opgave	Tarea más frecuente	Attività più frequente	Vanligaste uppgiften
+Cooked most often	Najczęściej gotowane	Lavet oftest	Lo más cocinado	Cucinato più spesso	Lagat oftast
+Items ticked off	Odhaczone artykuły	Varer krydset af	Artículos marcados	Articoli spuntati	Varor avbockade
+On the road	W drodze	På farten	En camino	In viaggio	På vägen
+Shopping trips	Zakupy	Indkøb	Compras	Spese	Inköp
+Your Lights Are On.	U ciebie pali się światło.	Der er lys hos dig.	En tu casa hay luz.	Da te la luce è accesa.	Det lyser hemma hos dig.
+What stayed from this year? With every chapter your flat gets a little brighter.	Co zostało z tego roku? Z każdym rozdziałem w mieszkaniu robi się jaśniej.	Hvad blev tilbage af året? For hvert kapitel bliver lejligheden lidt lysere.	¿Qué ha quedado de este año? Con cada capítulo el piso se ilumina un poco más.	Cosa è rimasto di quest’anno? A ogni capitolo l’appartamento si illumina un po’ di più.	Vad blev kvar av året? För varje kapitel blir lägenheten lite ljusare.
+What stayed from this year? With every chapter the house gets a little brighter.	Co zostało z tego roku? Z każdym rozdziałem w domu robi się jaśniej.	Hvad blev tilbage af året? For hvert kapitel bliver huset lidt lysere.	¿Qué ha quedado de este año? Con cada capítulo la casa se ilumina un poco más.	Cosa è rimasto di quest’anno? A ogni capitolo la casa si illumina un po’ di più.	Vad blev kvar av året? För varje kapitel blir huset lite ljusare.
+There are {n} guesses along the way. You can skip each one.	Po drodze są pytania do zgadywania: {n}. Każde możesz pominąć.	Der er {n} gættespørgsmål undervejs. Du kan springe dem alle over.	Hay {n} preguntas para adivinar. Puedes saltarte cualquiera.	Lungo il percorso ci sono {n} domande a stima. Puoi saltarle tutte.	Det finns {n} gissningsfrågor på vägen. Du kan hoppa över alla.
+There is one guess along the way. You can skip it.	Po drodze jest jedno pytanie do zgadywania. Możesz je pominąć.	Der er ét gættespørgsmål undervejs. Du kan springe det over.	Hay una pregunta para adivinar. Puedes saltártela.	Lungo il percorso c’è una domanda a stima. Puoi saltarla.	Det finns en gissningsfråga på vägen. Du kan hoppa över den.
+Little has been recorded so far. More will come with time.	Na razie zapisano niewiele. Z czasem będzie tego więcej.	Der er kun noteret lidt indtil nu. Med tiden bliver det mere.	De momento hay poco apuntado. Con el tiempo habrá más.	Per ora è segnato poco. Col tempo ci sarà di più.	Än så länge är lite noterat. Med tiden blir det mer.
+With you since {day}.	Z tobą od {day}.	Med siden {day}.	Contigo desde el {day}.	Con te dal {day}.	Med sedan {day}.
+As of today, {day}. The year is still running.	Stan na dziś, {day}. Rok jeszcze trwa.	Status i dag, {day}. Året er stadig i gang.	A día de hoy, {day}. El año aún no ha terminado.	Situazione a oggi, {day}. L’anno è ancora in corso.	Läget i dag, {day}. Året pågår fortfarande.
+Memory of {year}	Wspomnienie z {year}	Minde om {year}	Recuerdo de {year}	Ricordo del {year}	Minne från {year}
+Your Year at Home.	Twój rok w domu.	Dit år derhjemme.	Tu año en casa.	Il tuo anno a casa.	Ditt år hemma.
+Our Year at Home.	Nasz rok w domu.	Vores år derhjemme.	Nuestro año en casa.	Il nostro anno a casa.	Vårt år hemma.
+Every window is lit. Here’s to a good {year}!	Wszystkie okna świecą. Oby {year} był dobry!	Alle vinduer lyser. Skål for et godt {year}!	Todas las ventanas están encendidas. ¡Por un buen {year}!	Tutte le finestre sono accese. A un buon {year}!	Alla fönster lyser. Skål för ett gott {year}!
+Every window is lit. The review is complete when the year is over.	Wszystkie okna świecą. Podsumowanie będzie pełne po zakończeniu roku.	Alle vinduer lyser. Tilbageblikket er komplet, når året er slut.	Todas las ventanas están encendidas. El resumen estará completo cuando acabe el año.	Tutte le finestre sono accese. Il riepilogo sarà completo a fine anno.	Alla fönster lyser. Tillbakablicken är komplett när året är slut.
+Spot on!	W dziesiątkę!	Lige i plet!	¡En el clavo!	Centro!	Mitt i prick!
+Show Amount	Pokaż kwotę	Vis beløb	Mostrar importe	Mostra importo	Visa belopp
+Recorded in total	Zapisano łącznie	Noteret i alt	Apuntado en total	Annotato in totale	Noterat totalt
+What Is on Your Card	Co jest na twojej kartce	Det står på dit kort	Lo que aparece en tu tarjeta	Cosa c’è sulla tua cartolina	Det här står på ditt kort
+Print Memory	Drukuj wspomnienie	Udskriv mindet	Imprimir recuerdo	Stampa ricordo	Skriv ut minnet
+Printing does not work here. Open Alltagshub in a browser for that.	Drukowanie tutaj nie działa. Otwórz w tym celu Alltagshub w przeglądarce.	Udskrivning virker ikke her. Åbn Alltagshub i en browser til det.	Aquí no se puede imprimir. Abre Alltagshub en un navegador.	Qui la stampa non funziona. Apri Alltagshub in un browser.	Det går inte att skriva ut här. Öppna Alltagshub i en webbläsare i stället.
+Names of people and amounts are never on it. The card stays with you until you print it or save it as a PDF.	Nigdy nie ma na niej imion osób ani kwot. Kartka zostaje u ciebie, dopóki jej nie wydrukujesz lub nie zapiszesz jako PDF.	Der står aldrig navne på personer eller beløb på det. Kortet bliver hos dig, til du udskriver det eller gemmer det som PDF.	Nunca aparecen nombres de personas ni importes. La tarjeta se queda contigo hasta que la imprimas o la guardes como PDF.	Non ci sono mai nomi di persone né importi. La cartolina resta a te finché non la stampi o la salvi come PDF.	Namn på personer och belopp står aldrig på det. Kortet stannar hos dig tills du skriver ut det eller sparar det som PDF.
+Show Answer	Pokaż odpowiedź	Vis svaret	Ver la respuesta	Mostra la risposta	Visa svaret
+Lights On	Zapal światło	Tænd lyset	Encender la luz	Accendi la luce	Tänd ljuset
+A first look. More will come with time.	Pierwsze spojrzenie. Z czasem będzie tego więcej.	Et første kig. Med tiden bliver det mere.	Un primer vistazo. Con el tiempo habrá más.	Un primo sguardo. Col tempo ci sarà di più.	En första titt. Med tiden blir det mer.
+Choose a Year	Wybierz rok	Vælg år	Elegir año	Scegli un anno	Välj år
+Hidden. You can still find it under “Statistics”.	Ukryto. Nadal znajdziesz to w sekcji „Statystyki”.	Skjult. Du finder det stadig under "Statistik".	Oculto. Lo sigues encontrando en «Estadísticas».	Nascosto. Lo trovi ancora in "Statistiche".	Dold. Du hittar den fortfarande under ”Statistik”.
+Decorate the header to match the seasonal theme	Ozdób nagłówek zgodnie z motywem sezonowym	Pynt toppen, så den passer til sæsontemaet	Decorar la cabecera a juego con el tema de temporada	Decora l’intestazione in tema con la stagione	Pynta sidhuvudet efter säsongstemat
+House or Flat	Dom czy mieszkanie	Hus eller lejlighed	Casa o piso	Casa o appartamento	Hus eller lägenhet

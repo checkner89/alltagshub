@@ -68,7 +68,9 @@ test('supermarket badges stay readable and never rely on the badge alone',async(
 });
 test('every rule of the new look asks for the new look, so the sheet may stay attached',async()=>{
  const {LOOK_CSS}=await import('../custom_components/haushalt_planer/static/look-new.js');
- const flat=LOOK_CSS.replace(/\/\*[\s\S]*?\*\//g,'').replace(/@media[^{]+\{/g,'').replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,'');
- const loose=[...flat.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(x=>x[1].trim()).filter(x=>x&&!x.includes('data-look')&&!/^\.(look|kid)-/.test(x));
+ const flat=LOOK_CSS.replace(/\/\*[\s\S]*?\*\//g,'').replace(/@(?:media|container)[^{]+\{/g,'').replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,'');
+ // The picture of the home (.hs) also stands in the year in review. Its rules never leave its own box.
+ const own=x=>x.split(',').every(part=>/^\.hs(?:[-.:\[ ]|$)/.test(part.trim()));
+ const loose=[...flat.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(x=>x[1].trim()).filter(x=>x&&!x.includes('data-look')&&!/^\.(look|kid)-/.test(x)&&!own(x));
  assert.deepEqual(loose,[]);
 });

@@ -1,7 +1,7 @@
 // Blood sugar as a line with its target band, blood pressure as bars from the lower to the upper value, pulse as a line.
 // One measure per chart, so there is one scale and one colour. Values can be read with a finger, the mouse or the arrow keys.
-import {chartTicks} from './fuel-chart.js?v=0.92.0-beta.10';
-import {uiLanguage} from './i18n.js?v=0.92.0-beta.10';
+import {chartTicks} from './fuel-chart.js?v=0.92.0-beta.11';
+import {uiLanguage} from './i18n.js?v=0.92.0-beta.11';
 
 const NS='http://www.w3.org/2000/svg',GAP=3*36e5,DAY=864e5;
 export const ms=at=>Date.parse((at.length===10?at+'T12:00':at)+':00Z');
@@ -14,11 +14,13 @@ export function vitalChart(p,rows,{label,format,from,to,band=null,lines=[],heigh
  const tip=doc.createElement('div'),tipValue=doc.createElement('strong'),tipDate=doc.createElement('small'),live=doc.createElement('span');tip.className='fuel-chart-tip';tip.hidden=true;tip.append(tipValue,tipDate);live.className='sr-only';live.setAttribute('aria-live','polite');
  const start=ms(from),end=Math.max(ms(to),start+36e5),days=(end-start)/DAY,time=x=>new Date(x).toISOString().slice(11,16),date=(x,opt)=>new Intl.DateTimeFormat(lang,{...opt,timeZone:'UTC'}).format(new Date(x));
  const axis=x=>days<=1.5?time(x):date(x,{day:'numeric',month:'short'}),full=x=>date(ms(x.at),{weekday:'short',day:'numeric',month:'short'})+(x.at.length>10?' · '+x.at.slice(11):'');
- let current=-1,show=()=>{},drawn=0;
+ let current=-1,show=()=>{},drawn=0,xs=[];
+ // The drawing stays the same element when the width changes, so the focus and the chosen value survive it.
+ const svg=make('svg',{role:'img',tabindex:'0','aria-label':label+': '+format.value(rows.at(-1))+' · '+full(rows.at(-1))});
  const draw=width=>{
-  if(width===drawn)return;drawn=width;box.querySelector('svg')?.remove();
-  const names=ticks.map(v=>format.tick(v)),left=Math.max(...names.map(x=>x.length))*7+10,right=10,up=12,down=26,w=width-left-right,h=height-up-down,xs=rows.map(x=>left+Math.max(0,Math.min(1,(ms(x.at)-start)/(end-start)))*w),y=v=>up+h-(v-bottom)/(top-bottom)*h;
-  const svg=make('svg',{viewBox:`0 0 ${width} ${height}`,width,height,role:'img',tabindex:'0','aria-label':label+': '+format.value(rows.at(-1))+' · '+full(rows.at(-1))});
+  if(width===drawn)return;drawn=width;svg.replaceChildren();
+  const names=ticks.map(v=>format.tick(v)),left=Math.max(...names.map(x=>x.length))*7+10,right=10,up=12,down=26,w=width-left-right,h=height-up-down,y=v=>up+h-(v-bottom)/(top-bottom)*h;
+  xs=rows.map(x=>left+Math.max(0,Math.min(1,(ms(x.at)-start)/(end-start)))*w);for(const [k,v] of Object.entries({viewBox:`0 0 ${width} ${height}`,width,height}))svg.setAttribute(k,v);
   if(band)svg.append(make('rect',{x:left,y:y(band[1]),width:w,height:y(band[0])-y(band[1]),class:'vital-band',rx:4}));
   ticks.forEach((v,i)=>svg.append(make('line',{x1:left,x2:width-right,y1:y(v),y2:y(v),class:'fuel-grid'}),make('text',{x:left-8,y:y(v)+4,'text-anchor':'end'},names[i])));
   for(const [v] of lines)svg.append(make('line',{x1:left,x2:width-right,y1:y(v),y2:y(v),class:'vital-limit'}));
@@ -34,12 +36,12 @@ export function vitalChart(p,rows,{label,format,from,to,band=null,lines=[],heigh
    current=i;const on=i>=0;tip.hidden=!on;cross.setAttribute('visibility',on&&!ranged?'visible':'hidden');if(ranged)dots.forEach((m,k)=>m.classList.toggle('is-off',on&&k!==i));else{const k=on?i:rows.length-1;dots[0].setAttribute('cx',xs[k]);dots[0].setAttribute('cy',y(rows[k].value))}
    if(!on)return;cross.setAttribute('x1',xs[i]);cross.setAttribute('x2',xs[i]);tipValue.textContent=format.value(rows[i]);tipDate.textContent=full(rows[i]);const wide=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(width-wide,xs[i]-wide/2))+'px';
   };
-  const near=e=>{const x=e.clientX-svg.getBoundingClientRect().left;let best=0;for(let i=1;i<xs.length;i++)if(Math.abs(xs[i]-x)<Math.abs(xs[best]-x))best=i;show(best)};
-  svg.addEventListener('pointermove',near);svg.addEventListener('pointerdown',near);svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')show(-1)});svg.addEventListener('blur',()=>show(-1));
-  svg.addEventListener('keydown',e=>{const next={ArrowLeft:current<0?rows.length-1:current-1,ArrowRight:current<0?0:current+1,Home:0,End:rows.length-1}[e.key];if(e.key==='Escape'){show(-1);return}if(next===undefined)return;e.preventDefault();e.stopPropagation();show(Math.max(0,Math.min(rows.length-1,next)));live.textContent=tipDate.textContent+': '+tipValue.textContent});
-  box.prepend(svg);if(current>=0)show(current);
+  if(current>=0)show(current);
  };
- box.append(tip,live);draw(320);const Observer=doc.defaultView?.ResizeObserver;if(Observer)new Observer(([entry])=>{const width=Math.floor(entry.contentRect.width);if(width>=160)draw(width)}).observe(box);return box;
+ const near=e=>{const x=e.clientX-svg.getBoundingClientRect().left;let best=0;for(let i=1;i<xs.length;i++)if(Math.abs(xs[i]-x)<Math.abs(xs[best]-x))best=i;show(best)};
+ svg.addEventListener('pointermove',near);svg.addEventListener('pointerdown',near);svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')show(-1)});svg.addEventListener('blur',()=>show(-1));
+ svg.addEventListener('keydown',e=>{const next={ArrowLeft:current<0?rows.length-1:current-1,ArrowRight:current<0?0:current+1,Home:0,End:rows.length-1}[e.key];if(e.key==='Escape'){show(-1);return}if(next===undefined)return;e.preventDefault();e.stopPropagation();show(Math.max(0,Math.min(rows.length-1,next)));live.textContent=tipDate.textContent+': '+tipValue.textContent});
+ box.append(svg,tip,live);draw(320);const Observer=doc.defaultView?.ResizeObserver;if(Observer)new Observer(([entry])=>{const width=Math.floor(entry.contentRect.width);if(width>=160)draw(width)}).observe(box);return box;
 }
 /** Blood pressure per day: the averages of the upper and the lower value. */
 export function pressurePerDay(readings){

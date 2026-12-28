@@ -1,10 +1,10 @@
-import {householdType} from './household-words.js?v=0.92.0-beta.10';
-import {basketPlan} from './basket.js?v=0.92.0-beta.10';
-import {monthFirst} from './units.js?v=0.92.0-beta.10';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0-beta.10';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0-beta.10';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.10';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0-beta.10';
+import {householdType} from './household-words.js?v=0.92.0-beta.11';
+import {basketPlan} from './basket.js?v=0.92.0-beta.11';
+import {monthFirst} from './units.js?v=0.92.0-beta.11';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.0-beta.11';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.0-beta.11';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.0-beta.11';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.0-beta.11';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -121,6 +121,19 @@ export function receiptQuality(text){
  if(!lines.length)return total==null?0:.1;
  return total==null?.4:lines.reduce((sum,x)=>sum+x.cents,adjustment)===total?1:.6;
 }
+/** Which prices were probably misread, when the items do not add up to the printed total. Each entry says the price that would fit, or 0. */
+export function receiptSuspects(lines,adjustment,total){
+ if(total==null||!lines.length)return [];
+ const rest=total-adjustment-lines.reduce((sum,x)=>sum+x.cents,0);if(!rest)return [];
+ // One digit read wrong, lost or read twice. Only a price that then makes the sum right is named.
+ const slip=(a,b)=>{const x=String(a),y=String(b);if(x.length===y.length)return [...x].filter((d,i)=>d!==y[i]).length===1;const [short,long]=x.length<y.length?[x,y]:[y,x];return long.length-short.length===1&&[...long].some((_,i)=>long.slice(0,i)+long.slice(i+1)===short)};
+ const exact=lines.map((x,i)=>({i,fits:x.cents+rest})).filter(x=>x.fits>0&&slip(lines[x.i].cents,x.fits));
+ if(exact.length===1)return exact; // Several could be the one: then nothing is claimed.
+ // Nothing on a receipt costs more than everything together, unless something was taken off.
+ return lines.map((x,i)=>({i,fits:0,over:x.cents>total-Math.min(0,adjustment)})).filter(x=>x.over).map(({i,fits})=>({i,fits}));
+}
+/** So far off that single corrections are not worth it: more than a fifth of the total, and at least two units. */
+export const receiptFarOff=(rest,total)=>Math.abs(rest)>Math.max(200,total*.2);
 export function schemaRecipe(r){
  const parts=s=>(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const result={'@context':'https://schema.org','@type':'Recipe',name:r.title,description:r.text,
@@ -387,7 +400,9 @@ function openTools(panel,t,area,title,lang,initial=0){
      const [box,text]=!name.value.trim()?[name,t('Bitte den Namen des Artikels eintragen.','Please enter the name of the item.')]:!(Number(qty.value)>0)?[qty,t('Bitte die Menge prüfen.','Please check the quantity.')]:!(Number(cost.value)>0)?[cost,t('Bitte den Preis prüfen.','Please check the price.')]:code()&&!/^\d{4,14}$/.test(code())?[article,t('Eine Artikelnummer hat 4 bis 14 Ziffern.','An article number has 4 to 14 digits.')]:[];
      if(box){fold.open=true;setTimeout(()=>box.isConnected&&box.focus())}return text;
     };
-    lines.push({row,match,problem,show,whose,edit:()=>{fold.open=true;cost.focus();cost.select?.()},read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
+    const mark=node(label,'em',null,'hp-receipt-doubt');mark.hidden=true;
+    const doubt=x=>{label.append(mark);mark.hidden=!x;row.classList.toggle('hp-doubtful',!!x);if(x){mark.replaceChildren(node(mark,'span',x.fits?t('Bitte prüfen, vielleicht','Please check, maybe'):t('Preis bitte prüfen','Please check the price')));if(x.fits)mark.append(' '+money(x.fits))}};
+    lines.push({row,match,problem,show,whose,doubt,edit:()=>{fold.open=true;cost.focus();cost.select?.()},read:()=>({...(product.value?{product_id:product.value}:{}),...(code()?{code:code()}:{}),name:name.value,quantity:qty.value,unit:unit.value,cents:cents(cost.value)})});
     button(fold,t('Entfernen','Remove'),()=>{const next=row.nextElementSibling||row.previousElementSibling;row.remove();calculate();(next?.querySelector('summary')||extra).focus()});
     return name;
    }
@@ -396,14 +411,14 @@ function openTools(panel,t,area,title,lang,initial=0){
    const totals=bar(draft),adjust=number(totals,priced(t('Korrektur inkl. Rabatt (€)','Adjustment incl. discounts (€)')),price(parsed.adjustment||0),-100000,'.01'),
     total=number(totals,priced(t('Bonbetrag (€)','Receipt total (€)')),parsed.total?price(parsed.total):'',.01,'.01');
    // What does not add up is never balanced on its own: either a price is wrong, or somebody takes over the rest on purpose.
-   const open=node(draft,'div',null,'hp-receipt-gap'),openText=node(open,'strong'),choices=node(open,'div',null,'hp-receipt-choices');
+   const open=node(draft,'div',null,'hp-receipt-gap'),openText=node(open,'strong'),farText=node(open,'p',t('Viele Preise wurden wohl falsch gelesen. „Nur Gesamtbetrag“ stimmt auf jeden Fall.','Many prices were probably misread. "Total Only" is right in any case.')),choices=node(open,'div',null,'hp-receipt-choices');farText.hidden=true;
    // The item that most likely has a wrong price: the most expensive one when the items are too much, otherwise the cheapest.
    const correct=button(choices,t('Preise korrigieren','Correct the Prices'),()=>{
     const there=lines.filter(l=>l.row.isConnected),cost=l=>Number(l.read().cents)||0,too=missing()<0,row=there.reduce((a,b)=>!a||(too?cost(b)>cost(a):cost(b)<cost(a))?b:a,null);
     if(row)row.edit();else extra.click();
    });
-   button(choices,t('Nur Gesamtbetrag','Total Only'),()=>{
-    const amount=total.value,l=(lines.forEach(x=>x.row.remove()),lines.length=0,adjust.value=price(0),add({name:t('Einkauf','Groceries'),quantity:1,unit:'piece',cents:cents(amount)}));pool?.sync();calculate();l.closest('details')?.querySelector('summary')?.focus();
+   const only=button(choices,t('Nur Gesamtbetrag','Total Only'),()=>{
+    const amount=total.value,l=(lines.forEach(x=>x.row.remove()),lines.length=0,adjust.value=price(0),add({name:t('Einkauf','Groceries'),quantity:1,unit:'piece',cents:cents(amount)}));alone();pool?.sync();calculate();l.closest('details')?.querySelector('summary')?.focus();
    });
    button(open,t('Rest als Korrektur übernehmen','Apply the Rest as Adjustment'),()=>{adjust.value=price(cents(adjust.value)+missing());calculate();adjust.focus()});
    open.setAttribute('role','status');open.hidden=true;
@@ -411,13 +426,19 @@ function openTools(panel,t,area,title,lang,initial=0){
    const summary=node(draft,'p'),read=()=>lines.filter(l=>l.row.isConnected).map(l=>l.read());
    function calculate(){
     try{summary.textContent=t('Berechnet','Calculated')+' · '+money(read().reduce((s,x)=>s+x.cents,cents(adjust.value)))+(cents(adjust.value)?' · '+t('Korrektur enthalten','Adjustment included'):'')}catch{summary.textContent=''}
-    const rest=missing();open.hidden=!rest;if(rest){openText.replaceChildren();[[t('Artikel','Items'),cents(total.value)-rest],[t('Bon','Receipt'),cents(total.value)],[t('Differenz','Difference'),Math.abs(rest)]].forEach(([name,sum],i)=>{if(i)openText.append(' · ');const part=node(openText,'span');node(part,'span',name);part.append(' '+money(sum))})}
+    const rest=missing(),there=lines.filter(l=>l.row.isConnected),far=rest&&receiptFarOff(rest,cents(total.value));open.hidden=!rest;
+    let doubts=[];try{doubts=rest?receiptSuspects(read(),cents(adjust.value),cents(total.value)):[]}catch{}there.forEach((l,i)=>l.doubt(doubts.find(x=>x.i===i)));
+    // When much was misread, the total alone is the safe way and stands first.
+    only.classList.toggle('active',!!far);if(far)choices.prepend(only);else choices.append(only);farText.hidden=!far;
+    if(rest){openText.replaceChildren();[[t('Artikel','Items'),cents(total.value)-rest],[t('Bon','Receipt'),cents(total.value)],[t('Differenz','Difference'),Math.abs(rest)]].forEach(([name,sum],i)=>{if(i)openText.append(' · ');const part=node(openText,'span');node(part,'span',name);part.append(' '+money(sum))})}
    }
    draft.oninput=calculate;calculate();
    const stock=prefs.pantry_enabled===false?null:field(draft,t('Auch als Vorräte einbuchen','Also add to pantry'),'checkbox');
    const stockDetails=node(draft,'div');stockDetails.hidden=true;
    if(stock)stock.onchange=()=>{stockDetails.hidden=!stock.checked};
    const location=stock?destination(stockDetails):()=>({});
+   // One line called groceries is no item for the pantry.
+   function alone(){if(stock){stock.checked=false;stockDetails.hidden=true;stock.closest('label').hidden=true}}
    if(kitty){
     const on=field(draft,t('In die gemeinsame Kasse','Into the shared kitty'),'checkbox'),box=node(draft,'div',null,'hp-kitty'),payer=picker(box,t('Wer hat bezahlt?','Who paid?'),people),group=node(box,'fieldset'),info=node(box,'small',t('Tippe oben auf einen Artikel, wenn er nur für eine Person ist.','Tap an item above when it is only for one person.'));
     on.checked=householdType(panel)==='flat';on.dataset.receiptKitty='';info.className='caption';payer.value=people.some(x=>x.id===panel.data.self_person)?panel.data.self_person:people[0].id;node(group,'legend',t('Den Rest teilen sich','The rest is shared by'));

@@ -140,6 +140,9 @@ def change_shopping(data,payload,today=None):
             was_done=item.get('done')
             item['done']=payload['done']
             if item['done'] and not was_done:record_completed_list(data,item,today)
+            if item['done']!=bool(was_done):
+                from .year_review import note_ticked
+                note_ticked(data,item,item['done'],today or date.today())
         elif action=='shopping_delete':
             items.remove(item)
         else: raise ValueError('Unbekannte Aktion.')

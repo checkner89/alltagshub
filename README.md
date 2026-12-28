@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.0--beta.10-115e55" alt="Version 0.92.0-beta.10">
+<img src="https://img.shields.io/badge/Version-0.92.0--beta.11-115e55" alt="Version 0.92.0-beta.11">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -172,7 +172,7 @@ Choose from eight colour themes, light, dark or following the system, and two pa
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-seasons-en.jpg" width="100%" alt="Five phones with the Christmas, New Year’s Eve, Winter, Easter and Summer themes"></p>
 
-Christmas with a waving Santa, New Year’s Eve with fireworks, Winter with snowy firs, Easter with painted eggs, Summer with sun and sea, plus Autumn and Halloween. Choose subtle, festive or playful and switch the small animations off if you like. With reduced motion, everything stays still.
+Your home stands at the top of the start page, as a house or as a flat, and the garden follows the year: snow, spring flowers, summer, leaves, and scenes of their own for Easter, Halloween, Advent, Christmas and New Year’s Eve. For every part of your day that is done, a window lights up. Seven seasonal themes colour the whole app if you like. The picture moves briefly and then rests, and you can switch it off.
 
 ### Assist, Automations and Native Lists
 
@@ -215,10 +215,10 @@ What that means on a normal Tuesday:
 - **Your start page:** put it together from the available widgets including weather, waste collection, notes and a tile back to your Home Assistant dashboards in four sizes, with options per widget, templates, undo and a separate layout for desktop, tablet, phone and wall tablet, stored in your HA account.
 - **Today at a Glance:** your tasks, today's appointments, what's for dinner and what's missing, ticked off right there.
 - **Tomorrow at a Glance:** appointments, dinner, missing ingredients and tasks for tomorrow in the evening if you like, with a suggestion from your own recipes. One tap plans it. Without AI, on the start page, the wall display and as a reminder.
-- **Your year in review:** around New Year’s Eve, a story of your year together with finished tasks, your favourite dish and more. Every year again, and only from data in your own Home Assistant.
+- **Your year in review:** from 30 December, a story of your year together with finished tasks, your favourite dish, all twelve months and a few guesses. Every year again, and only from data in your own Home Assistant.
 - **Devices that join in:** the washing machine is done and someone at home gets the task, no YAML needed. A reward such as 30 minutes of TV turns the device on and off again, and it can unlock your guest Wi-Fi with a QR code too. Celebrate finished days with lights and an announcement if you like.
 - **Every page your way:** rearrange the start page and every other page with "Customize Page", hide sections and add widgets. Create your own pages with a name, icon and widgets.
-- **Seasonal Themes:** Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween, subtle, festive or playful with small animations.
+- **Seasonal Themes:** Christmas, New Year’s Eve, Winter, Easter, Summer, Autumn and Halloween, with a matching picture of your home on the start page.
 - **Wall Display:** fullscreen view for a wall tablet with chores per person, appointments, meals and the shopping list, plus timetable, waste collection, devices, pantry and more if you like. Six templates to start with, and you arrange everything live by dragging. Or show only the calendar, by person or together. Six drawn landscapes or your own background pictures, photo frame, dimmer at night, child lock with a PIN.
 - **Timetable:** school and university with alternating weeks, cancelled lessons, tests and exams, a study plan and grades. Parents’ evenings, school trips and closing days for several children are in the family calendar too. In the evening it reminds you what has to go into the bag.
 - **Home Office & Time Off:** usual days or new every week. Laundry and parcels then go to whoever works from home, and the other tasks even it out. For time off you say whether you are at home or away. And whoever is ill signs off with two taps, and the others see where help is wanted.

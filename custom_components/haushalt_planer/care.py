@@ -282,6 +282,16 @@ def notices(store,now,services):
     return jobs
 
 
+def wanted(store,job,now):
+    """Whether a message without an answer still has to go out: the dose is open and nothing newer was said about it."""
+    row=next((x for x in store['medicines'] if x['id']==job['medicine']),None)
+    if row is None or row['paused']: return False
+    if job['type']=='refill': return row['refill_sent']
+    sent=row['sent'].get(job['slot'])
+    if sent is None or any(x['slot']==job['slot'] for x in row['log']): return False
+    return job['type']!='due' or not sent['again']
+
+
 def refused(store,jobs):
     """Messages that no phone's service accepted. They are offered again, a few times at most."""
     for rid,slot,kind in {(x['medicine'],x['slot'],x['type']) for x in jobs}:
