@@ -1712,7 +1712,7 @@ export const SETTINGS_CSS = String.raw`
 :host main .maintenance-row>.catalog-main>small:not(#x#y#z){display:block;margin:0;line-height:20px}
 :host main .maintenance-row>.maintenance-actions:not(#x#y#z){grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 :host main .maintenance-row>.maintenance-actions.has-row-menu:not(#x#y#z){display:contents!important}
-:host main .maintenance-row>.has-row-menu>[data-action=maintenance-complete]:not(#x#y#z){grid-column:2;grid-row:1;width:auto;margin:0}
+:host main .maintenance-row>.has-row-menu>[data-action=maintenance-complete]:not(#x#y#z){grid-column:2;grid-row:1;width:auto;margin:0;padding-inline:14px!important}
 :host main .maintenance-row .row-more:not(#x#y#z){grid-column:3;grid-row:1;margin:0;justify-self:end}
 @media(max-width:359px){:host main .maintenance-row:not(#x#y#z){grid-template-columns:minmax(0,1fr) 44px}:host main .maintenance-row .row-more:not(#x#y#z){grid-column:2}:host main .maintenance-row>.has-row-menu>[data-action=maintenance-complete]:not(#x#y#z){grid-column:1/-1;grid-row:2;justify-self:start;margin-top:8px}}
 :host main .project-item>button[data-action=task-edit-single]:not(#x#y#z){flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none!important;box-shadow:none;color:var(--muted);display:grid;place-items:center}

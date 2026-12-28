@@ -6241,7 +6241,11 @@ for(const lang of ['de','en'])await test(lang+' 0.91 a full household fills ever
    await page.setViewportSize({width,height});
    for(const tab of ['dashboard','week','projects','maintenance','finance']){if(tab==='finance'){await route(page,'finance');await page.locator('.look-band').waitFor()}else await go(tab);
     // No holes in the lists: an entry is as tall as its text, and nothing asks to be set up.
-    if(tab==='maintenance')assert.ok(Math.max(...await page.locator('.maintenance-row').evaluateAll(l=>l.map(x=>x.getBoundingClientRect().height)))<140);
+    if(tab==='maintenance'){
+     // Counted in lines, because every browser breaks a long name at its own place.
+     const rows=await page.locator('.maintenance-row').evaluateAll(l=>l.map(x=>{const text=x.querySelector('.catalog-main'),h=n=>n.getBoundingClientRect().height,parts=[...text.children].map(n=>Math.round(h(n)));return {row:h(x),text:h(text),lines:parts.reduce((a,b)=>a+b,0),parts,button:Math.round(x.querySelector('[data-action=maintenance-complete]').getBoundingClientRect().width)}}));
+     assert.ok(rows.length&&rows.every(x=>x.row-x.text<32&&x.text-x.lines<10&&x.lines<=140&&x.button===rows[0].button),JSON.stringify([size,rows]));
+    }
     if(tab==='dashboard')assert.doesNotMatch(await page.locator('main:not(#mount)').innerText(),/Kalender einrichten|Set Up Calendar|Heute keine Termine|No appointments today/);
     if(tab==='week')assert.equal(await page.locator('.day-card .task>.claim-button').count(),0);
     await shot(tab+'-'+size)}
@@ -7372,7 +7376,7 @@ for(const look of ['classic','new'])await test('0.91 pantry and inventory are li
   await head.getByRole('button',{name:'+ Vorrat',exact:true}).click();assert.ok(await page.locator('[data-pantry-field="name"]').evaluate(e=>e.getRootNode().activeElement===e));assert.equal(await page.locator('[data-action="pantry-new"]').count(),0);
   await page.locator('[data-action="pantry-cancel"]').click();assert.equal(await page.locator('.shopping-editor').count(),0);
   await page.evaluate(rows=>{window.panel.data.pantry=rows;window.panel.render()},pantry);
-  assert.deepEqual((await page.locator('.pantry-filters button').allInnerTexts()).map(x=>x.replace(/\s+/g,' ')),['Alle 3','Knapp 1','Gefroren 1']);
+  assert.deepEqual((await page.locator('.pantry-filters button').allInnerTexts()).map(x=>x.replace(/\s+/g,' ').trim()),['Alle 3','Knapp 1','Gefroren 1']);
   const rows=await page.locator('.pantry-row').evaluateAll(all=>all.map(row=>{const box=q=>row.querySelector(q).getBoundingClientRect(),name=box('strong'),amount=box('.pantry-amount'),dots=box('.row-more>summary');return {left:name.left,right:dots.right,below:dots.top>name.bottom+40,order:name.left<amount.left&&amount.right<=dots.left}}));
   assert.equal(rows.length,3);assert.ok(rows.every(x=>x.order&&!x.below&&Math.abs(x.right-rows[0].right)<1),JSON.stringify(rows));
   const milk=page.locator('.pantry-row').filter({hasText:'Milch'});assert.ok((await milk.getByRole('button',{name:'Auf Einkaufsliste'}).boundingBox()).width>100);
