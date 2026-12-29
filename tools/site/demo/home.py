@@ -189,6 +189,7 @@ KNOWN={
  'homeassistant.components.panel_custom':dict(async_register_panel=later),
  'homeassistant.components.frontend':dict(add_extra_js_url=nothing(),remove_extra_js_url=nothing(),async_remove_panel=nothing()),
  'homeassistant.helpers.storage':dict(Store=Store),
+ 'homeassistant.helpers.entity_component':dict(async_update_entity=later),
  'homeassistant.helpers.dispatcher':dict(async_dispatcher_send=nothing(),async_dispatcher_connect=nothing),
  'homeassistant.helpers.event':dict(async_call_later=nothing,async_track_time_change=nothing,async_track_state_change_event=nothing,async_track_time_interval=nothing),
  'homeassistant.helpers.network':dict(NoURLAvailableError=type('NoURLAvailableError',(HomeAssistantError,),{}),get_url=lambda *a,**k:'https://demo.invalid'),

@@ -36,4 +36,4 @@ def build(de,trips,planner):
     ways={when:{way:{**asyncio.run(rule(road,sea,clock.replace(tzinfo=ZoneInfo('Europe/Berlin')),free)),'at':clock.strftime('%H:%M')} for way,rule in (('main',drive.there),('back',drive.home))} for when,clock in (('ahead',NOW),('day',datetime(2027,6,26,8,40)))}
     roads=iter(((385,512),(275,371),(210,302),(395,528))); ways['tour']={}
     for leg in trips.trip_route.legs(tour): rule,facts=drive.rule_of(tour,leg['id']); way=next(roads); far=lambda delta,live,way=way: asyncio.sleep(0,way); ways['tour'][leg['id']]={**asyncio.run(rule(far,facts,NOW.replace(tzinfo=ZoneInfo('Europe/Berlin')),free)),'at':NOW.strftime('%H:%M')}
-    return {'trips':trips.trips_view(data,today,'u-p','p'),'kim':trips.trips_view(data,today,'u-m','m'),'child':trips.small_view(data,today,'k',True),'wall':trips.small_view(data,today),'drive':ways}
+    return {'trips':trips.trips_view(data,today,'u-p','p',adults=('p','m')),'kim':trips.trips_view(data,today,'u-m','m',adults=('p','m')),'child':trips.small_view(data,today,'k',True),'wall':trips.small_view(data,today),'drive':ways}

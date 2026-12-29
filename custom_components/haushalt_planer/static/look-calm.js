@@ -1,6 +1,7 @@
-import {weightless} from './quick-rules.js?v=0.92.1-beta.4';
-import {ON_PAGE} from './look-parts.js?v=0.92.1-beta.4';
-import {rowMenu} from './menu-ui.js?v=0.92.1-beta.4';
+import {tripDues} from './trip-due.js?v=0.92.1-beta.5';
+import {weightless} from './quick-rules.js?v=0.92.1-beta.5';
+import {ON_PAGE} from './look-parts.js?v=0.92.1-beta.5';
+import {rowMenu} from './menu-ui.js?v=0.92.1-beta.5';
 // The calm look (0.92): what you choose is a line of words, numbers are part of a sentence, a row shows one thing to do.
 // Two surfaces to choose from on every device: 'panels' puts lists on light surfaces, 'sheet' is one continuous sheet of
 // paper with lines only. The child view and the wall display have their own designs and stay as they are.
@@ -20,7 +21,7 @@ const pageMenu=(p,t,main)=>{
 function tasks(p,t,main){
  const filters=main.querySelector('.my-task-filters'),brk=main.querySelector('.task-break'),tally=main.querySelector(':scope>.look-tally');
  if(tally){
-  const d=p.data,mine=(d.rows||[]).filter(r=>r.person===d.self_person&&r.date===d.today&&!r.skipped),open=mine.filter(r=>!r.done),n=open.length,min=open.reduce((a,r)=>a+(Number(r.minutes)||0),0),done=mine.length-n;
+  const d=p.data,mine=(d.rows||[]).filter(r=>r.person===d.self_person&&r.date===d.today&&!r.skipped),open=mine.filter(r=>!r.done),n=open.length+tripDues(p).filter(x=>x.date===d.today).length,min=open.reduce((a,r)=>a+(Number(r.minutes)||0),0),done=mine.length-open.length;
   const word=k=>k+' '+(k===1?t('Aufgabe','task'):t('Aufgaben','tasks'));
   tally.replaceWith(el(p,'p','look-line',n?t('Heute offen','Open today')+': '+word(n)+(min?' · '+min+' '+t('Min.','min'):''):done?t('Heute alles erledigt','All done today')+' · '+word(done):t('Heute ist nichts offen.','Nothing is open today.')));
  }

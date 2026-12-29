@@ -1,11 +1,11 @@
-import {makeGrid} from './timetable-days.js?v=0.92.1-beta.4';
-import {speech} from './flat-parts.js?v=0.92.1-beta.4';
-import {CLUSTERS,clusterOf} from './areas.js?v=0.92.1-beta.4';
-import {movingBlock,movingSources} from './moving-ui.js?v=0.92.1-beta.4';
-import {HOMES,HOUSEHOLD_AREAS,homeFits} from './household-words.js?v=0.92.1-beta.4';
-import {navIconSvg} from './design-system.js?v=0.92.1-beta.4';
-import {holidayRegions} from './holiday-regions.js?v=0.92.1-beta.4';
-import {startFirstSteps} from './first-steps.js?v=0.92.1-beta.4';
+import {makeGrid} from './timetable-days.js?v=0.92.1-beta.5';
+import {speech} from './flat-parts.js?v=0.92.1-beta.5';
+import {CLUSTERS,clusterOf} from './areas.js?v=0.92.1-beta.5';
+import {canMove,movingBlock,MOVING_APPS} from './moving-ui.js?v=0.92.1-beta.5';
+import {HOMES,HOUSEHOLD_AREAS,homeFits} from './household-words.js?v=0.92.1-beta.5';
+import {navIconSvg} from './design-system.js?v=0.92.1-beta.5';
+import {holidayRegions} from './holiday-regions.js?v=0.92.1-beta.5';
+import {startFirstSteps} from './first-steps.js?v=0.92.1-beta.5';
 // Setup assistant: a few questions to tap, one per screen. The answers switch the areas on, a follow-up question
 // only appears when it fits, and an overview shows the result. Runs on its own tab ('setup') and never writes
 // anything before the last button.
@@ -262,10 +262,9 @@ function stepHome(p,t,s,box){
  for(const b of where.querySelectorAll('button')){const icon=el(p,'span');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+HOMES.find(x=>x[0]===b.dataset.value)[3]+'"/></svg>';b.prepend(icon)}
  const list=el(p,'div',null,'setup-homes');for(const [id,de,en,sde,sen,path] of HOUSEHOLDS){const b=button(p,'',()=>{if(s.household!==id||s.fresh&&!s.chosen)chooseHousehold(s,id);s.chosen=true;if(s.home){step(p,s,1);return}for(const x of list.children)x.setAttribute('aria-pressed',String(x===b));where.classList.add('is-open');where.querySelector('button').focus({preventScroll:true});if(where.getBoundingClientRect().top<64)where.scrollIntoView({block:'center'})},'setup-home'),icon=el(p,'span'),copy=el(p,'span');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';copy.append(el(p,'strong',t(de,en)),el(p,'small',t(sde,sen)));b.append(icon,copy);b.dataset.household=id;b.setAttribute('aria-pressed',String(s.household===id));list.append(b)}
  box.append(where,el(p,'h3',t('Wer wohnt dort?','Who lives there?'),'setup-who'),list);if(s.household)box.append(footer(p,t,s));
- const ways=el(p,'div',null,'setup-ways'),others=movingSources(p,()=>{if(p.tab==='setup'&&p.setupState===s&&s.at==='home'&&!s.moving)p.render()});
+ const ways=el(p,'div',null,'setup-ways');
  if(typeof p.startDemo==='function')ways.append(button(p,t('Erst die Demo ansehen','Try the Demo First'),()=>{p.setupState=null;p.guideOffered=true;p.startDemo()},'setup-demo-button'));
- // Only offered when another household app has left something to bring over.
- if(others.length){const b=button(p,t('Aus einer anderen App umziehen','Move from Another App'),()=>{s.moving=true;p.render()},'setup-moving');b.append(Object.assign(el(p,'small',[...new Set(others.map(x=>x.app))].join(', ')),{translate:false}));b.lastChild.dataset.noI18n='';ways.append(b)}
+ if(canMove(p)){const b=button(p,t('Aus einer anderen App umziehen','Move from Another App'),()=>{s.moving=true;p.render()},'setup-moving');b.append(Object.assign(el(p,'small',MOVING_APPS),{translate:false}));b.lastChild.dataset.noI18n='';ways.append(b)}
  if(ways.children.length)box.append(ways);
 }
 function stepPeople(p,t,s,box){

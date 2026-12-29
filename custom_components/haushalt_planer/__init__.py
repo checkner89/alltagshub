@@ -1,7 +1,9 @@
 import asyncio
 import logging
+from contextlib import suppress
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import quote
 from datetime import timedelta,date,datetime,time,timezone
 from uuid import uuid4
@@ -9,6 +11,7 @@ from homeassistant.exceptions import HomeAssistantError
 import voluptuous as vol
 from homeassistant.components import frontend,panel_custom,websocket_api
 from homeassistant.components.calendar import DATA_COMPONENT as CALENDAR_COMPONENT, CalendarEntityFeature
+from homeassistant.helpers.entity_component import async_update_entity
 from homeassistant.helpers.storage import Store
 from aiohttp import ClientSession, DummyCookieJar
 from aiohttp import ClientError, ClientTimeout
@@ -22,7 +25,6 @@ from homeassistant.auth.permissions.const import POLICY_READ,POLICY_CONTROL
 from . import calendar_privacy as privacy
 from .calendar_read import clean_calendar_ids,clean_days,calendar_events,CalendarReadSlots,MAX_CALENDAR_SOURCES
 from . import calendar_planning as cp
-from . import caldav_edit
 from .bridge_entity import DATA_SIGNAL,shared_identity
 from .entity import CARE_SIGNAL
 import homeassistant.helpers.config_validation as cv
@@ -247,7 +249,7 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.1-beta.4')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.92.1-beta.5')
     hass.http.register_view(FrontendFilesView(files)); hass.data[DOMAIN+'_frontend']=files
     websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
@@ -1164,8 +1166,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.1-beta.4',require_admin=False)
-    start_url=URL+'/start.js?v=0.92.1-beta.4'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.92.1-beta.5',require_admin=False)
+    start_url=URL+'/start.js?v=0.92.1-beta.5'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -1224,7 +1226,7 @@ async def async_setup_entry(hass,entry):
     entry.async_on_unload(hass.bus.async_listen('state_changed',state_changed))
     entry.async_on_unload(async_track_time_change(hass,calendar_sync,minute=[0,30],second=15))
     entry.async_on_unload(async_track_time_change(hass,collection_sync,minute=[0,30],second=45))
-    register_voice(hass,rt,entry)
+    await register_voice(hass,rt,entry)
     try:
         from .connected_llm import register_api
         entry.async_on_unload(register_api(hass))
@@ -1266,7 +1268,7 @@ async def share_people(hass,rt):
         if policy.valid_user(user) and policy.profile_for(rt['policy'],user)['role'] not in policy.RESTRICTED:
             person=linked_person(hass,rt['data'],user)
             if person: found.add(person)
-    return [p['id'] for p in rt['data']['people'] if p['id'] in found]
+    rt['adults']=[p['id'] for p in rt['data']['people'] if p['id'] in found]; return list(rt['adults'])
 
 async def account_people(hass,rt):
     """People who can answer for themselves, children included."""
@@ -1336,11 +1338,11 @@ async def authorize(hass,rt,connection,msg,endpoint):
         connection.send_error(msg['id'],'session_required','Personal session required'); return None
     return profile
 
-def flat_views(data,now,uid,person,admin):
+def flat_views(data,now,uid,person,admin,adults=()):
     """Kitty, bookings, polls, board, moves and trips. They depend on the clock and on who asks, so they are never cached."""
     prefs=preferences(data); today=now.date()
     parts=(('kitty','kitty_enabled',lambda:kitty.kitty_view(data,today,uid,person,admin)),('bookings','booking_enabled',lambda:living.bookings_view(data,now,uid,person,admin)),
-        ('polls','polls_enabled',lambda:living.polls_view(data,now,uid,person,admin)),('board','board_enabled',lambda:living.board_view(data,today)),('moves','moves_enabled',lambda:moves.moves_view(data,person,admin)),('trips','trips_enabled',lambda:trips.trips_view(data,today,uid,person,admin)))
+        ('polls','polls_enabled',lambda:living.polls_view(data,now,uid,person,admin)),('board','board_enabled',lambda:living.board_view(data,today)),('moves','moves_enabled',lambda:moves.moves_view(data,person,admin)),('trips','trips_enabled',lambda:trips.trips_view(data,today,uid,person,admin,adults)))
     return {key:extra(key,make,fallback=None) for key,switch,make in parts if prefs[switch]}
 
 def projected(rt,data,today,profile,person,requested=None,unlocked=False,cache=None,user=None):
@@ -1349,7 +1351,7 @@ def projected(rt,data,today,profile,person,requested=None,unlocked=False,cache=N
     base=cache.view(data,today,requested,user.id,user.is_admin,unlocked,person) if cache else snapshot(data,today,requested,unlocked,person)
     # The view is shared by the cache, so amounts are taken out of a copy.
     if base.get('vehicles') and profile['role']!='admin': base={**base,'vehicles':without_costs(base['vehicles'])}
-    base={**base,**flat_views(data,clock,user.id if user else '',person or '',bool(user and user.is_admin))}
+    base={**base,**flat_views(data,clock,user.id if user else '',person or '',bool(user and user.is_admin),rt.get('adults',()))}
     return {**base,'insights':project_insights(base.get('insights',{}),profile),'access':policy.access_view(profile,person)}
 
 @websocket_api.websocket_command({'type':'haushalt_planer/get',vol.Optional('session'):str,vol.Optional('week'):str,vol.Optional('token'):str})
@@ -1366,6 +1368,8 @@ async def ws_get(hass,connection,msg):
         try:
             unlocked=rt['access'].allowed(connection.user,msg.get('token'),bool(data.get('settings',{}).get('password_hash')))
             person=linked_person(hass,data,connection.user)
+            # Who is grown up decides who sees a payment of a trip that only children go on.
+            if data.get('trips') and preferences(data)['trips_enabled']: await share_people(hass,rt)
             result=projected(rt,data,today,profile,person,msg.get('week'),unlocked,cache,connection.user)
             if person and person in rt['care']['rooms'] and (profile['role']=='child' or profile['role'] not in policy.RESTRICTED): result['room_display']=person
             if profile['role'] not in policy.RESTRICTED:
@@ -3326,7 +3330,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.92.1-beta.4')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.92.1-beta.5')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3347,7 +3351,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.92.1-beta.4','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.92.1-beta.5','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3394,7 +3398,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,language,'Alltagshub/0.92.1-beta.4 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,language,'Alltagshub/0.92.1-beta.5 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()
@@ -3568,11 +3572,9 @@ async def ws_calendar_plan(hass,connection,msg):
     def capabilities(entity,user):
         features=entity.supported_features or 0
         control=user.permissions.check_entity(entity.entity_id,POLICY_CONTROL)
-        # Apple and other CalDAV calendars: Home Assistant only creates there, single events are changed by us.
-        dav=caldav_edit.calendar_of(entity) is not None
-        return {**{key:bool(control and (features & flag or dav and key!='create')) for key,flag in (
-            ('create',CalendarEntityFeature.CREATE_EVENT),('update',CalendarEntityFeature.UPDATE_EVENT),('delete',CalendarEntityFeature.DELETE_EVENT))},
-            'series':not dav}
+        # Only what the calendar entity itself offers. Its integration, client and coordinator are none of our business.
+        return {key:bool(control and features & flag) for key,flag in (
+            ('create',CalendarEntityFeature.CREATE_EVENT),('update',CalendarEntityFeature.UPDATE_EVENT),('delete',CalendarEntityFeature.DELETE_EVENT))}
     try:
         if action=='read':
             ids=[] if p.get('include_tasks') is True and p.get('calendars')==[] else clean_calendar_ids(p.get('calendars')); start,end=cp.date_window(p)
@@ -3658,22 +3660,17 @@ async def ws_calendar_plan(hass,connection,msg):
                     if action=='create' and p.get('hide'): pending=[privacy.clean_rule({'calendar':id,'title':title,'hide':p['hide']},uid,rt['data']['people'])]
                     if pending: await keep_rules({**rt['calendar_privacy'],'rules':[*rt['calendar_privacy']['rules'],*pending]})
             if action=='create': await entity.async_create_event(**event)
-            elif caldav_edit.calendar_of(entity) is not None:
-                if identity[1]['recurrence_id'] or match['rrule']: raise caldav_edit.CannotEdit('series')
-                began=cp.wall_time(match['start'],tz)
-                if action=='update': await caldav_edit.async_update(hass,entity,identity[0],began,event,dt_util.utcnow())
-                else: await caldav_edit.async_delete(hass,entity,identity[0],began)
             elif action=='update': await entity.async_update_event(identity[0],event,**identity[1])
             else: await entity.async_delete_event(identity[0],**identity[1])
-            await caldav_edit.async_refresh(entity)
+            # Some calendars only look again after minutes. The change is saved either way.
+            with suppress(HomeAssistantError,TimeoutError):
+                async with asyncio.timeout(15): await async_update_entity(hass,id)
             result={'saved':True}
             if pending:
                 try:
                     async with asyncio.timeout(15): rows=await identified_events(hass,id,date.fromisoformat(day),date.fromisoformat(day)+timedelta(days=1),tz)
                 except (HomeAssistantError,TimeoutError,ValueError,TypeError,AttributeError,OSError): rows=[]
                 async with rt['lock']: await keep_rules(privacy.settle(rt['calendar_privacy'],pending,rows,day))
-    except caldav_edit.CannotEdit as err:
-        connection.send_error(msg['id'],{'gone':'conflict'}.get(err.reason,'calendar_'+err.reason),'Change this event in the calendar app.'); return
     except (ValueError,TypeError,OverflowError,UnicodeError,KeyError,OSError,TimeoutError,HomeAssistantError):
         connection.send_error(msg['id'],'calendar_error','Calendar request could not be completed. Refresh before retrying.'); return
     finally:
@@ -3686,16 +3683,14 @@ async def ws_calendar_plan(hass,connection,msg):
         connection.send_result(msg['id'],result)
 
 
-def register_voice(hass,rt,entry):
+async def register_voice(hass,rt,entry):
     """Assist answers: meals, tasks, shopping list and 'X ist erledigt'. Optional; never blocks setup."""
-    try:
-        from homeassistant.components.conversation.agent_manager import get_agent_manager
-    except ImportError:
+    if 'conversation' not in hass.config.components:
         _LOGGER.debug('Assist not available; voice sentences skipped'); return
+    from homeassistant.helpers.script import ScriptRunResult
+    from homeassistant.helpers.trigger import async_initialize_triggers,async_validate_trigger_config
     def german(user_input): return voice.language(getattr(user_input,'language','') or hass.config.language or 'en')
-    def slot(result,key):
-        entity=getattr(result,'entities',{}).get(key)
-        return str(getattr(entity,'value','') or getattr(entity,'text','') or '').strip()
+    def slot(slots,key): return str(slots.get(key) or '').strip()
     def ready(): return hass.data.get(DOMAIN) is rt
     async def voice_identity(user_input):
         if not ready(): return None
@@ -3761,10 +3756,19 @@ def register_voice(hass,rt,entry):
             await hass.services.async_call(DOMAIN,'connected_confirm',{'confirmation_token':record[1],'confirmed':True},blocking=True,return_response=True,context=user_input.context)
         except HomeAssistantError: return voice.connected_answer('stale',german(user_input))
         return voice.completed_answer({'name':record[2]},record[2],german(user_input))
+    def answering(handler):
+        # The same sentence trigger that automations use. It hands over plain data, so the caller is put together again.
+        async def action(variables,context=None):
+            trigger=variables['trigger']; said=trigger['user_input']; who=said.get('context') or {}
+            user_input=SimpleNamespace(language=said.get('language'),conversation_id=said.get('conversation_id'),
+                                       context=Context(id=who.get('id'),user_id=who.get('user_id'),parent_id=who.get('parent_id')))
+            return ScriptRunResult(await handler(user_input,trigger.get('slots') or {}),None,{})
+        return action
     try:
-        manager=get_agent_manager(hass)
         for key,handler in (('meals',meals),('tasks',tasks),('person',person),('shopping',shopping),('overview',overview),('confirm',confirm),('complete',complete)):
-            entry.async_on_unload(manager.register_trigger(voice.SENTENCES[key],handler))
+            config=await async_validate_trigger_config(hass,[{'platform':'conversation','command':voice.SENTENCES[key]}])
+            remove=await async_initialize_triggers(hass,config,answering(handler),DOMAIN,'Alltagshub',_LOGGER.log)
+            if remove: entry.async_on_unload(remove)
     except Exception:  # noqa: BLE001 - Assist is optional; the integration works without it
         _LOGGER.warning('Alltagshub voice sentences not registered',exc_info=True)
 
@@ -3929,15 +3933,12 @@ async def ws_import(hass,connection,msg):
         if source=='move':
             if not connection.user.is_admin: raise ValueError('Nur Administratoren dürfen Daten übernehmen.')
             if not rt['access'].allowed(connection.user,p.get('unlock'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise ValueError('Einstellungen sind gesperrt.')
-            storage=hass.config.path('.storage'); action=p.get('action')
-            if action=='sources':
-                found=await hass.async_add_executor_job(moving.find,storage)
-                connection.send_result(msg['id'],{'sources':[{'id':x[0],'app':moving.APPS[x[1]]} for x in found]}); return
-            if action not in ('preview','apply') or not isinstance(p.get('id'),str): raise ValueError('Ungültige Auswahl.')
+            action=p.get('action')
+            if action not in ('preview','apply'): raise ValueError('Ungültige Auswahl.')
             entities={s.attributes['user_id']:s.entity_id for s in hass.states.async_all('person') if s.attributes.get('user_id')}
             names={u.id:u.name for u in await hass.auth.async_get_users() if not u.system_generated and u.is_active and u.name}
             names.update({u:hass.states.get(e).name for u,e in entities.items()})
-            now=dt_util.now(); found=await hass.async_add_executor_job(moving.load,storage,p['id'],names,now.tzinfo,now.date())
+            now=dt_util.now(); found=await hass.async_add_executor_job(moving.read,p.get('files'),names,now.tzinfo,now.date())
             if action=='preview':
                 connection.send_result(msg['id'],await hass.async_add_executor_job(moving.preview,deepcopy(rt['data']),found,entities)); return
             if p.get('confirmed') is not True: raise ValueError('Bestätigung fehlt.')

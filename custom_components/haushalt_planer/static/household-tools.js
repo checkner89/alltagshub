@@ -1,10 +1,10 @@
-import {householdType} from './household-words.js?v=0.92.1-beta.4';
-import {basketPlan} from './basket.js?v=0.92.1-beta.4';
-import {monthFirst} from './units.js?v=0.92.1-beta.4';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.1-beta.4';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.1-beta.4';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.1-beta.4';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.1-beta.4';
+import {householdType} from './household-words.js?v=0.92.1-beta.5';
+import {basketPlan} from './basket.js?v=0.92.1-beta.5';
+import {monthFirst} from './units.js?v=0.92.1-beta.5';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.92.1-beta.5';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.92.1-beta.5';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.92.1-beta.5';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.92.1-beta.5';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -229,7 +229,7 @@ export function eanImage(image,doc){
 }
 
 // The scanner is only fetched when somebody wants to scan.
-const openScan=(p,t,goal)=>import('./product-scan.js?v=0.92.1-beta.4').then(m=>p.isConnected&&m.scanWindow(p,t,goal)).catch(()=>{p.error=t('Der Scanner konnte nicht geladen werden. Bitte versuche es noch einmal.','The scanner could not be loaded. Please try again.');p.render()});
+const openScan=(p,t,goal)=>import('./product-scan.js?v=0.92.1-beta.5').then(m=>p.isConnected&&m.scanWindow(p,t,goal)).catch(()=>{p.error=t('Der Scanner konnte nicht geladen werden. Bitte versuche es noch einmal.','The scanner could not be loaded. Please try again.');p.render()});
 const CODE_ICON='<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M16.500 8v8"/>';
 /** Next to the search, in the form for something new, and on an empty page. */
 function scanButtons(p,t,main){
@@ -327,6 +327,7 @@ function openTools(panel,t,area,title,lang,initial=0){
   const draft=node(receipt,'div');draft.className='hp-draft';
   const provider=prefs.ai_text_entity;
   const ai=prefs.receipt_ai&&prefs.ai_enabled&&provider&&((panel.hass.states?.[provider]?.attributes?.supported_features||0)&3)===3?field(receipt,t('Foto einmalig an KI senden','Send photo once to AI')+' · '+provider,'checkbox'):null;
+  if(ai)node(receipt,'small',t('Bis die KI fertig ist, liegt das Foto kurz im gemeinsamen Medienordner von Home Assistant. Danach wird es gelöscht.','Until the AI is done, the photo is briefly in the shared media folder of Home Assistant. It is deleted afterwards.'));
   // Separate pieces, so that every language can translate each of them.
   const outcome=({count,gap},none)=>[...(count?[count+' '+(count===1?t('Artikel erkannt. Bitte prüfen.','item found. Please check it.'):t('Artikel erkannt. Bitte prüfen.','items found. Please check them.'))]:[none]),
     ...(count&&gap?[' ',t('Differenz zum Bonbetrag:','Difference to the receipt total:'),' '+money(Math.abs(gap))]:[])];

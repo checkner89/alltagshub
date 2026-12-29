@@ -1,13 +1,13 @@
 // What still has to be paid for the trip, and until when. Children and displays never get any of this.
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.4';
-import {displayDate} from './design-system.js?v=0.92.1-beta.4';
-import {hint,more,section} from './page-kit.js?v=0.92.1-beta.4';
-import {flatOn,label,money,own} from './flat-cards.js?v=0.92.1-beta.4';
-import {me,menu,moneyLabel,readMoney,removeButton,speech,typedMoney} from './flat-parts.js?v=0.92.1-beta.4';
-import {menuIcon} from './menu-ui.js?v=0.92.1-beta.4';
-import {everybody,purseWindow,whoName} from './trip-purse.js?v=0.92.1-beta.4';
-import {RENT,askWindow} from './trip-window.js?v=0.92.1-beta.4';
-import {METHODS,invoiceField,methodName,openFile,plainIban,readInvoice,transferWindow,wellFormedIban} from './trip-invoice.js?v=0.92.1-beta.4';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.5';
+import {displayDate} from './design-system.js?v=0.92.1-beta.5';
+import {hint,more,section} from './page-kit.js?v=0.92.1-beta.5';
+import {flatOn,label,money,own} from './flat-cards.js?v=0.92.1-beta.5';
+import {me,menu,moneyLabel,readMoney,removeButton,speech,typedMoney} from './flat-parts.js?v=0.92.1-beta.5';
+import {menuIcon} from './menu-ui.js?v=0.92.1-beta.5';
+import {everybody,purseWindow,whoName} from './trip-purse.js?v=0.92.1-beta.5';
+import {RENT,askWindow} from './trip-window.js?v=0.92.1-beta.5';
+import {METHODS,invoiceField,methodName,openFile,plainIban,readInvoice,transferWindow,wellFormedIban} from './trip-invoice.js?v=0.92.1-beta.5';
 
 export const PAYS=[['deposit','Anzahlung','Down Payment'],['rest','Restzahlung','Remaining Payment'],['security','Kaution','Security Deposit'],['site','Vor Ort','On Site'],['other','Anderes','Something Else']];
 export const kindName=(t,x)=>{const y=PAYS.find(z=>z[0]===x.kind);return t(y[1],y[2])};
@@ -54,7 +54,7 @@ const kitty=(p,x)=>x.purse?.on?'trip':flatOn(p,'kitty')&&me(p)?'home':'';
 const share=(t,k,at)=>k.toggle('kitty',at==='trip'?t('In die Reisekasse übernehmen','Put it into the trip kitty'):t('In die gemeinsame Kasse übernehmen','Put it into the shared kitty'),t('Der Betrag wird auf alle verteilt, die mitfahren.','The amount is split between everybody who comes along.'));
 const sumLine=(p,t,x,y,amount)=>{const n=el(p,'p',null,'trip-ask-name');n.append(y.name?own(el(p,'span',y.name)):el(p,'span',kindName(t,y)),', ',own(el(p,'span',money(p,amount))));return n};
 /** Paid, or taken from the account: by whom and when. Nothing is paid by this window. */
-async function pay(c,x,y){
+export async function pay(c,x,y){
  const {p,t}=c,mine=me(p),debit=y.method==='debit',known=who(p,x),at=y.kind==='security'?'':kitty(p,x),today=p.data.today,say=await speech(p,t),title=(x.title+': '+(y.name||kindName(say,y))).slice(0,80),done=debit?t('Abbuchung bestätigen','Confirm Debit'):t('Als bezahlt markieren','Mark as Paid');
  askWindow(p,t,{title:debit?t('Wurde es abgebucht?','Was It Taken from the Account?'):t('Schon bezahlt?','Already Paid?'),draft:{payer:known.some(z=>z[0]===mine)?mine:known[0]?.[0]||'',when:debit&&y.due&&y.due<today?y.due:today,kitty:!!at},saveName:done,
   save:w=>{const d=w.draft;if(!d.when||d.when>today)return w.fail(t('Bitte einen Tag bis heute eintragen.','Please enter a day up to today.'));return w.send({action:'trip_pay_done',id:x.id,pay:y.id,done:true,when:d.when,...(d.payer?{payer:d.payer}:{}),...(at&&d.kitty?{kitty:true,title}:{})})},

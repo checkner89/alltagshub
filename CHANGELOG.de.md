@@ -2,6 +2,32 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.1-beta.5
+
+Diese Version setzt die Prüfung für den Marketplace um: Alltagshub nutzt für Kalender und andere Apps jetzt nur noch die offiziellen Wege von Home Assistant. Zahlungen einer Reise stehen jetzt auch bei den Aufgaben des Tages.
+
+### Handlungsbedarf
+
+- **Kalender:** Termine in Apple und anderen CalDAV-Kalendern lassen sich in Alltagshub nicht mehr ändern oder löschen, weil Home Assistant das für CalDAV noch nicht anbietet. Nimm dafür deine Kalender-App. Neue Termine eintragen geht weiter, ebenso alles mit Google und lokalen Kalendern.
+
+### Neu
+
+- **Aufgaben und Startseite:** Ist eine Zahlung für eine Reise heute fällig oder überfällig, steht sie jetzt bei deinen Aufgaben, mit Betrag, Reise und Termin. Du hakst sie direkt dort ab. Fahren nur Kinder, sehen sie alle Erwachsenen.
+
+### Verbessert
+
+- **Daten übernehmen:** Für den Umzug aus KidsChores, ChoreOps oder Family Hub wählst du jetzt selbst eine Kopie der Daten aus. Kurze Schritte zeigen für jede App, wie du an die Datei kommst. Alltagshub schaut nicht mehr in den Speicher anderer Apps, Verlauf und Statistik bleiben in der Datei.
+- **Einrichtungsassistent:** Aus einer anderen App umziehen steht Administratoren jetzt immer zur Wahl.
+- **Kalender:** Nimmt ein Kalender nur neue Termine an, steht das am Termin, und es erscheinen keine Knöpfe, die nicht funktionieren können.
+- **Kassenbon:** Bevor du ein Foto an die KI schickst, liest du jetzt, dass es kurz im gemeinsamen Medienordner von Home Assistant liegt. Der Medienbrowser zeigt es dort nicht an, und danach wird es gelöscht.
+
+### Technisches
+
+- **Sprache:** Die Sätze für Assist nutzen jetzt denselben Auslöser wie Automationen.
+- **To-do-Listen und Haustiere:** Wer getippt hat, merkt sich Alltagshub jetzt ohne private Felder von Home Assistant.
+- **Tests:** Eine neue Prüfung schlägt an, sobald Code in eine andere Integration oder deren Speicher greift. Die Regel steht in AGENTS.md.
+- **Anleitung:** Neue Schritte und ein Bild für den Umzug aus einer anderen App.
+
 ## 0.92.1-beta.4
 
 Reisen legst du jetzt in einer Minute an, und die Seite zeigt immer zuerst, was als Nächstes dran ist.

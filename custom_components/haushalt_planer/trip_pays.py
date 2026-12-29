@@ -89,6 +89,9 @@ def change(trip,payload,now,actor,places,book=None,names=None):
 
 def view(trip): return [{k:v for k,v in x.items() if k!='told'} for x in trip.get('pays',[])]
 
+def mine(trip,person,adults=()):
+    """Who has a due payment with the tasks of the day: adults who come along, or every adult when only children travel."""
+    return bool(person) and (person in trip['people'] or not any(x in adults for x in trip['people']))
 def notices(rows,now,services):
     """In the evening: three days before, the day before, and once when it was forgotten."""
     jobs=[]

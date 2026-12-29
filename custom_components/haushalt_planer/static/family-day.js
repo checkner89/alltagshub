@@ -1,9 +1,9 @@
 // Household members on the family page: one circle per person, and what the day holds for the chosen one. It only shows
 // what the household sees anyway. A private profile with the same name belongs to that person and follows below it.
-import {paintAvatar} from './person-photo.js?v=0.92.1-beta.4';
-import {petList} from './pets-card.js?v=0.92.1-beta.4';
-import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.1-beta.4';
-import {schoolDay} from './timetable-card.js?v=0.92.1-beta.4';
+import {paintAvatar} from './person-photo.js?v=0.92.1-beta.5';
+import {petList} from './pets-card.js?v=0.92.1-beta.5';
+import {homeOn,timeOff} from './homeoffice-days.js?v=0.92.1-beta.5';
+import {schoolDay} from './timetable-card.js?v=0.92.1-beta.5';
 
 const el=(p,tag,cls='',text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const plain=x=>String(x||'').trim().toLocaleLowerCase();

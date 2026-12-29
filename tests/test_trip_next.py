@@ -90,4 +90,11 @@ class Pantry(unittest.TestCase):
         self.assertEqual(self.names(data,TODAY+timedelta(days=36)),['in 40','in 45','in 50']); self.assertEqual(self.names(data,TODAY+timedelta(days=37)),['in 38','in 39','in 40','in 45','in 50'])
     def test_somebody_at_home_still_eats_it(self):
         data=home(); plan(data,start=day(10),end=day(12),people=['a']); data['pantry']=[{'id':'x','name':'Milch','quantity':1,'expiry':day(11)}]; self.assertEqual(self.names(data),[])
+class DueToday(unittest.TestCase):
+    def test_who_sees_a_payment_with_the_tasks(self):
+        yours=lambda data,who,adults=('a','m'):trips.trips_view(data,TODAY,'u',who,True,adults)['rows'][0]['yours']
+        data=home(); plan(data,people=['a','k']); self.assertEqual([yours(data,x) for x in ('a','m','')],[True,False,False])
+        # A school trip: only the child travels, so every adult gets it.
+        data=home(); plan(data,people=['k']); self.assertEqual([yours(data,x) for x in ('a','m','')],[True,True,False])
+        self.assertNotIn('yours',str(trips.small_view(data,TODAY,'k',True)))
 if __name__=='__main__': unittest.main()

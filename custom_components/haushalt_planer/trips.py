@@ -293,9 +293,9 @@ def _some(value):
     if not isinstance(value,list) or not 1<=len(value)<=MAX_ITEMS or any(not isinstance(x,str) for x in value): raise ValueError('Ungültige Eingabe.')
     return list(dict.fromkeys(value))
 
-def trips_view(data,today,user='',person='',admin=False):
+def trips_view(data,today,user='',person='',admin=False,adults=()):
     box=data.get('trips') or empty()
-    rows=[{**{k:v for k,v in x.items() if k not in ('by','gone','told','items','booked','stops','rentals','pays','purse')},'entry':trip_entry.view(data,x,trip_entry.may(x,person,admin),today),'purse':trip_purse.view(x,person),'rentals':trip_rentals.view(x),'stations':[y if y['stop'] else {k:v for k,v in y.items() if k not in trip_route.STAY} for y in trip_route.stations(x)],'legs':trip_route.legs(x),'pays':trip_pays.view(x),'nights':nights(x),'missing':trip_days.missing(data,x,today),'meanwhile':trip_days.meanwhile(data,x,today),'items':[{k:v for k,v in i.items() if k!='by'} for i in x['items'] if seen(i,user)]} for x in box['rows']]
+    rows=[{**{k:v for k,v in x.items() if k not in ('by','gone','told','items','booked','stops','rentals','pays','purse')},'entry':trip_entry.view(data,x,trip_entry.may(x,person,admin),today),'purse':trip_purse.view(x,person),'rentals':trip_rentals.view(x),'stations':[y if y['stop'] else {k:v for k,v in y.items() if k not in trip_route.STAY} for y in trip_route.stations(x)],'legs':trip_route.legs(x),'pays':trip_pays.view(x),'yours':trip_pays.mine(x,person,adults),'nights':nights(x),'missing':trip_days.missing(data,x,today),'meanwhile':trip_days.meanwhile(data,x,today),'items':[{k:v for k,v in i.items() if k!='by'} for i in x['items'] if seen(i,user)]} for x in box['rows']]
     return {'rows':rows,'offers':trip_days.offers(data,today),'templates':[{'id':x['id'],'name':x['name'],'count':len(x['items'])} for x in box['templates']]}
 def small_view(data,today,person='',child=False):
     """For children and displays. A child gets the own case and the things for everybody, a display only what is still open for all."""

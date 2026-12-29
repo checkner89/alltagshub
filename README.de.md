@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.1--beta.4-115e55" alt="Version 0.92.1-beta.4">
+<img src="https://img.shields.io/badge/Version-0.92.1--beta.5-115e55" alt="Version 0.92.1-beta.5">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -46,7 +46,7 @@ Ein paar kurze Fragen, fast alle mit einem Fingertipp beantwortet: Wohnst du all
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-moving-de.jpg" width="100%" alt="Zwei Handys mit der Vorschau beim Umzug aus einer anderen App und den ersten Schritten"></p>
 
-Ihr nutzt schon KidsChores, ChoreOps oder Family Hub in Home Assistant? Nehmt Personen, Aufgaben, Punkte und Belohnungen mit. Eine Vorschau zeigt, was dazukommt, und die andere App behält ihre Daten.
+Ihr nutzt schon KidsChores, ChoreOps oder Family Hub in Home Assistant? Nehmt Personen, Aufgaben, Punkte und Belohnungen mit einer Kopie der Daten mit. Eine Vorschau zeigt, was dazukommt, und die andere App behält ihre Daten.
 
 ### Eine Startseite, die du selbst zusammenstellst
 

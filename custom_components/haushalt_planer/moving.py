@@ -1,65 +1,67 @@
 """Bring people, tasks, rewards, points and recipes over from another household app.
 
-Pure helpers without HA imports. The other app's files are only ever read. Ids are derived from
-the source, so importing twice never creates anything twice.
+Pure helpers without HA imports. An administrator chooses the files in the browser; the storage of
+another integration is never opened. Ids are derived from the app, so importing twice never creates
+anything twice.
 """
 import hashlib
 import json
 from calendar import monthrange
 from copy import deepcopy
 from datetime import date,datetime,timedelta
-from pathlib import Path
 
 from .importers import add_recipes
 from .planner import MAX_PEOPLE,MAX_TASKS,configure,preferences
 from .recipes import clean_recipe
 from .rewards import MAX_REWARDS
 
-MAX_FILE=32*1024*1024
-MAX_SOURCES=8
+MAX_FILES=8
+HUB=('chores','rewards','settings','recipes')
 APPS={'kidschores':'KidsChores','choreops':'ChoreOps','family_hub':'Family Hub'}
 WEEKDAYS=('mon','tue','wed','thu','fri','sat','sun')
 EVERY_DAY=[0,1,2,3,4,5,6]
 PARTS=('tasks','rewards','points','recipes')
 
 
-def _files(folder,pattern):
-    try: return sorted((x for x in folder.glob(pattern) if x.is_file() and not x.is_symlink()),key=lambda x:x.name)
-    except OSError: return []
+def _app(name):
+    """What a file name, a storage key or an integration's domain says about the origin."""
+    name=str(name or '').lower()
+    if 'family_hub' in name: return 'family_hub',next((k for k in HUB if 'family_hub_'+k in name),'')
+    return next((x for x in ('kidschores','choreops') if x in name),''),''
 
 
-def find(storage):
-    """[(id, app, files)] for every supported app that has left data in Home Assistant."""
-    storage=Path(storage); out=[]
-    for path in _files(storage,'kidschores_data'): out.append(('kidschores:'+path.name,'kidschores',{'data':path}))
-    for path in _files(storage/'choreops','choreops_data*'):
-        if '_pending_' not in path.name and '.' not in path.name: out.append(('choreops:'+path.name,'choreops',{'data':path}))
-    for path in _files(storage,'family_hub_chores_*'):
-        entry=path.name.removeprefix('family_hub_chores_')
-        if '.' in entry: continue
-        files={'data':path}
-        for key in ('rewards','settings','recipes'):
-            more=storage/f'family_hub_{key}_{entry}'
-            if more.is_file() and not more.is_symlink(): files[key]=more
-        out.append(('family_hub:'+entry,'family_hub',files))
-    return out[:MAX_SOURCES]
+def _content(file):
+    """The entries of one chosen file: a copy of the app's own file or its downloaded diagnostics."""
+    if not isinstance(file,dict): raise ValueError('Ungültige Auswahl.')
+    value=file.get('data'); app,part=_app(file.get('key'))
+    if not app: app,part=_app(file.get('name'))
+    for _ in range(4):
+        if not isinstance(value,dict): break
+        if isinstance(value.get('chores'),dict) and any(isinstance(value.get(k),dict) for k in ('kids','users','parents')):
+            return ('kidschores' if app=='kidschores' or app!='choreops' and 'users' not in value else 'choreops'),'data',value
+        if isinstance(value.get('localPeople'),list): return 'family_hub','settings',value
+        if isinstance(value.get('balances'),dict) or isinstance(value.get('catalog'),list): return 'family_hub','rewards',value
+        if isinstance(value.get('recipes'),list) and 'tasks' not in value: return 'family_hub','recipes',value
+        rows=[x for x in value.values() if isinstance(x,dict)]
+        if app in ('','family_hub') and part in ('','chores') and rows and len(rows)==len(value) and all('title' in x for x in rows): return 'family_hub','chores',value
+        if not isinstance(value.get('data'),dict): break
+        value=value['data']
+    # An empty list of the right app is fine, everything else is not one of these files.
+    if app=='family_hub' and part and isinstance(value,dict): return app,part,value
+    raise ValueError('In dieser Datei stehen keine Daten aus KidsChores, ChoreOps oder Family Hub.')
 
 
-def _load(path):
-    try:
-        if path.stat().st_size>MAX_FILE: raise ValueError('Die Daten der anderen App sind zu groß.')
-        raw=json.loads(path.read_text(encoding='utf-8'))
-    except (OSError,UnicodeDecodeError,json.JSONDecodeError,RecursionError): raise ValueError('Die Daten der anderen App lassen sich nicht lesen.') from None
-    return raw.get('data') if isinstance(raw,dict) else None
-
-
-def load(storage,source,names,tz,today):
-    """Read one source again by its id. A path never comes from the client."""
-    found=next((x for x in find(storage) if x[0]==source),None)
-    if found is None: raise ValueError('Die Daten der anderen App sind nicht mehr da.')
-    raw={key:_load(path) for key,path in found[2].items()}
-    result=family_hub(raw,names,tz,today) if found[1]=='family_hub' else chores_app(raw['data'],found[1],names,tz,today)
-    result.update(id=source,app=APPS[found[1]])
+def read(files,names,tz,today):
+    """The files an administrator chose in the import dialog. Nothing is opened on the server."""
+    if not isinstance(files,list) or not files or len(files)>MAX_FILES: raise ValueError('Ungültige Auswahl.')
+    raw={}; apps=set()
+    for file in files:
+        app,part,value=_content(file); apps.add(app)
+        if len(apps)>1 or part in raw: raise ValueError('Bitte wähle nur Dateien aus einer App und einem Haushalt.')
+        raw[part]=value
+    app=apps.pop()
+    result=family_hub({**raw,'data':raw.get('chores')},names,tz,today) if app=='family_hub' else chores_app(raw['data'],app,names,tz,today)
+    result.update(id=app,app=APPS[app])
     result['stamp']=hashlib.sha256(json.dumps(result,sort_keys=True,default=str).encode()).hexdigest()
     return result
 

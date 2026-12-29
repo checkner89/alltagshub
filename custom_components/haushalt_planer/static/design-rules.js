@@ -488,6 +488,12 @@ export const STUDIO_CSS = String.raw`
 :host .studio-share .studio-progress{width:100%;margin-top:4px}
 :host .studio-row-copy strong{font-size:var(--fs-body,15px);font-weight:600;line-height:1.3}
 :host .studio-row-copy small{color:var(--muted);font-size:var(--fs-caption,13px)}
+:host .trip-due-row:not(#x){display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}
+:host .trip-due-copy:not(#x):not(#y){display:grid;gap:1px;flex:1 1 190px;min-width:0;min-height:44px;align-content:center;margin:0;padding:4px 0;border:0;background:none;box-shadow:none;color:var(--ink);text-align:start;white-space:normal;cursor:pointer}
+:host .trip-due-copy>*{overflow-wrap:anywhere}
+:host .trip-due-copy strong{font-size:var(--fs-body,15px);font-weight:600;line-height:1.3}
+:host .trip-due-copy>small:not(#x):not(#y){justify-self:start;margin:0;text-align:start;color:var(--muted);font-size:var(--fs-caption,13px);font-weight:400;white-space:normal}
+:host .trip-due-pay:not(#x):not(#y){flex:0 1 auto;width:auto;min-height:44px;margin:0;padding:4px 16px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:12px;background:none;color:var(--ink);font-size:14px;font-weight:600;white-space:normal}
 :host .studio-task.done .studio-row-copy strong{color:var(--muted);text-decoration:line-through}
 :host .studio-time{flex:none;min-width:56px;padding:4px 8px;border-radius:8px;background:var(--soft);font-size:var(--fs-caption,13px);font-weight:600;text-align:center}
 :host .studio-widget-body>.studio-progress{flex:0 0 6px;max-height:6px;min-height:6px}
@@ -1540,7 +1546,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.92.1-beta.4 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.92.1-beta.5 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1761,7 +1767,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.92.1-beta.4: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.92.1-beta.5: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2563,7 +2569,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.92.1-beta.4: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.92.1-beta.5: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -3590,7 +3596,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.92.1-beta.4 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.92.1-beta.5 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
@@ -3952,7 +3958,12 @@ export const ROOM_CSS=String.raw`
 :host main .moving-tasks:not(#x){margin:0;padding:0;border:0;background:none}
 :host main .moving-tasks>summary:not(#x){display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:var(--accent);cursor:pointer}
 :host main .moving-notes:not(#x){display:grid;gap:4px;padding-inline-start:20px;color:var(--muted);font-size:14px}
-:host main .moving-source:not(#x){align-items:center;min-height:52px}
+:host main .moving-choose{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+:host main .moving-choose>button:not(#x){min-height:48px;margin:0;padding:0 20px}
+:host main .moving-choose>small:not(#x){font-size:14px}
+:host main .moving-guide>h4:not(#x){margin:8px 0 0;font-size:16px;font-weight:600}
+:host main .moving-guide:not(#x#y#z){gap:0}
+:host main .moving-guide .connect-guide-way[open]>ol{padding-bottom:16px}
 :host main .moving-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 :host main .moving-foot button:not(#x){min-height:48px;padding:0 20px;justify-self:auto}
 :host main .moving>.moving-error:not(#x){color:var(--danger,#a3392b)}

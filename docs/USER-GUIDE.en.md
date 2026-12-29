@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.92.1-beta.4 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.92.1-beta.5 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -24,7 +24,7 @@ For an event-only task select frost (low), heat (high), storm (gusts) or heavy r
 
 **Barcodes.** After confirmation Open Food Facts receives the code. Redirects are limited to Open Food Facts, Open Beauty Facts, Open Pet Food Facts and Open Products Facts. If no match is found enter the name and save.
 
-**Receipts.** For AI enable the AI module, a text provider supporting attachments and receipt photos in data sources. Consent applies to one photo. The provider may receive the image. The temporary file in HA local media is removed afterwards. Without AI your device reads the photo itself: the picture does not leave it and Home Assistant needs no extra program. If the AI fails, your device takes over. Alternatively paste text. If the prices found do not match the receipt total, Alltagshub shows the difference. Check the store, date, items, adjustment and total. Tap Match or select a product. Confirmation remembers item labels per store and updates price history. Pantry import is optional.
+**Receipts.** For AI enable the AI module, a text provider supporting attachments and receipt photos in data sources. Consent applies to one photo. The provider may receive the image. Until the AI is done, 45 seconds at most, it is also in the shared media folder of Home Assistant. It has a random name there that the media browser does not show, and it is deleted afterwards. Without AI your device reads the photo itself: the picture does not leave it and Home Assistant needs no extra program. If the AI fails, your device takes over. Alternatively paste text. If the prices found do not match the receipt total, Alltagshub shows the difference. Check the store, date, items, adjustment and total. Tap Match or select a product. Confirmation remembers item labels per store and updates price history. Pantry import is optional.
 
 **Recalls.** Enable lebensmittelwarnung.de and optionally select a German federal state. Official RSS reads are at least six hours apart, including after filter changes. Only the filter is sent. Possible matches cannot guarantee safety. Open the notice and verify batch and expiry. Dismissal is browser specific. For push select an adult linked to an HA account with reminders enabled. Notifications use their reminder time outside quiet hours.
 
@@ -479,9 +479,9 @@ Some things are no household task, for example what is waiting at work. For that
 **Calendar Planning:** **Month** shows linked HA appointments across complete calendar weeks. On small screens the days are stacked. Open a day to see all its events, or select **+** to prepare a draft. In **People**, each household member has a column. Under **Assign Calendars to People**, assign one or more calendars and save the selection. Assignments apply to your HA account. The week view still includes tasks and meals; private family entries are not automatically copied to other calendars.
 
 - **Add an event:** Tap **+ Event** at the top, in every view. A title is enough, everything else is filled in already. You can add calendar, place, notes and a repeat. If you move the start, the end moves along. For all-day events the **last day** is included. The quick menu on the start page has **Event** as well.
-- **Open and change an event:** Tap an event. **Save** writes the change straight to the linked calendar, so it shows up in the calendar app on your phone too. Dragging an event to another day opens a draft with the new dates. **Discard** leaves everything as it was. If a calendar is read-only, it says so.
-- **Connect Apple Calendar (iCloud):** Alltagshub uses the calendars in Home Assistant. Open account.apple.com, create one under **App-Specific Passwords**, then add the integration **CalDAV** in Home Assistant: address `https://caldav.icloud.com`, user name is the email address of your Apple Account, password is the one you just created. Then choose the calendars in Alltagshub. New and changed events go back to iPhone, iPad and Mac. Google and a local calendar without a cloud work the same way. The steps are also in the calendar settings under **Connect Apple, Google or Another Calendar**.
-- **What stays in the calendar app with Apple and other CalDAV calendars:** You can view series and events with invited people in Alltagshub, but not change them. This way nobody receives a wrong invitation and no series breaks. Alerts and other details of an event are kept when you change it.
+- **Open and change an event:** Tap an event. **Save** writes the change straight to the linked calendar, so it shows up in the calendar app on your phone too. Dragging an event to another day opens a draft with the new dates. **Discard** leaves everything as it was. Changing and deleting works with every calendar for which Home Assistant offers it, for example Google and the local calendar. If a calendar only takes new events or is read-only, the event says so.
+- **Connect Apple Calendar (iCloud):** Alltagshub uses the calendars in Home Assistant. Open account.apple.com, create one under **App-Specific Passwords**, then add the integration **CalDAV** in Home Assistant: address `https://caldav.icloud.com`, user name is the email address of your Apple Account, password is the one you just created. Then choose the calendars in Alltagshub. New events then show up on iPhone, iPad and Mac as well. Google and a local calendar without a cloud work the same way. The steps are also in the calendar settings under **Connect Apple, Google or Another Calendar**.
+- **What stays in the calendar app with Apple and other CalDAV calendars:** You add new events in Alltagshub. You change and delete them in the calendar app, because the CalDAV integration of Home Assistant does not offer that yet. As soon as it does, the buttons appear in Alltagshub by themselves.
 - **Several days:** A holiday or a school trip is one continuous bar in the month. Pull the end of the bar and the event opens with the new last day. Only **Save** applies it. Without pulling, use the **Last day** field.
 - **Hide an event:** Open the event and expand **Visibility**. Choose who should not see it: single people, everyone except you or only the wall display. Read more under [Hide events](#hide-events).
 - **Recurring events:** Create daily, weekly, monthly or yearly repeats. Change or delete a single occurrence, or this and future occurrences, where your calendar provider supports it. Deleting the entire series requires explicit confirmation. Stale edits are rejected; refresh before retrying.
@@ -627,9 +627,19 @@ Under **Settings → Import Data** you can bring data over from other tools.
 
 #### Moving from Another App
 
-Have you been using **KidsChores**, **ChoreOps** or **Family Hub** in Home Assistant? Then take people, tasks, points and rewards with you. Administrators find this here and on the first page of the setup assistant. The other app still has to be set up in this Home Assistant.
+Have you been using **KidsChores**, **ChoreOps** or **Family Hub** in Home Assistant? Then take people, tasks, points and rewards with you. Administrators find this here and on the first page of the setup assistant. Alltagshub reads a file that you choose. It does not access the data of the other app by itself.
 
-1. Tap **Preview** next to the app that was found. Nothing is changed yet.
+How to get the file:
+
+- **KidsChores:** Open **Settings → Devices & services → KidsChores** in Home Assistant and choose **Download diagnostics** in the menu with the three dots. If the menu item is missing, a copy of the file `kidschores_data` from the folder `.storage` works as well.
+- **ChoreOps:** Copy the file `choreops_data` from the folder `.storage/choreops`.
+- **Family Hub:** Copy the files from the folder `.storage` that begin with `family_hub_chores`, `family_hub_rewards`, `family_hub_settings` and `family_hub_recipes`, and choose all of them together.
+
+The folder `.storage` is in the configuration of Home Assistant. You reach it for example through the network share (Samba) or in a downloaded backup. Only copy, do not move or change anything there.
+
+![Moving from another app: choose the file](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-moving-file.png)
+
+1. Tap **Choose Files**. The preview appears afterwards, nothing is changed yet. Only what the move needs goes to Home Assistant, history and statistics stay in the file.
 2. Under **Who is who?** you match every person: someone who is already here, **Add as New** or **Leave Out**. The same account and the same name are suggested already. Parents who only manage the other app are not added by themselves.
 3. Under **What should come along?** you switch tasks, rewards, points balances and recipes on or off. Recipes only come from Family Hub, with name, description and link.
 4. Under **Choose Tasks One by One** you leave out single tasks. Tasks whose name is already here are not selected.
@@ -1191,6 +1201,10 @@ Alltagshub turns your entries into a suggestion for every person: clothes to mat
 > **What leaves your home:** Only when you tap **Find on the Map** or **Show on the Map** does your Home Assistant send this one address to OpenStreetMap. The map pictures are also loaded by your Home Assistant, not by your phone. OpenStreetMap learns which part of the map is shown. Google, Apple or Waze get the destination only when you open the route there. If you switch on **Work Out When to Leave**, your Home Assistant asks Waze for the driving time. Waze only gets your home, your stops and the hour, no names and no booking. Without a search and without this calculation the address stays with you. Children and the wall display see neither the address nor the booking. The calendar `calendar.alltagshub_reisen` holds the address as the location.
 
 **Payments:** Down payment, remaining payment, security deposit or something you pay on site: **+ Payment** takes the amount and the date. At the top you see **Still Open**, **Paid** and **Total**. Three days and the evening before the date, the adults who come along get a notification, and once more if something is overdue. **Mark as Paid** asks who paid and on which day. For a debit the button is called **Confirm Debit**. If the trip kitty or the shared kitty is on, Alltagshub splits the amount if you like. If that was a mistake, **Mark as Open Again** in the menu brings the payment back.
+
+**Due today?** Then the payment also stands with the tasks: on the page **Tasks** under **Today** or **Overdue** and on the start page. You see the amount, the trip and the date, and tick it off right there. A tap on the name opens the payment on the trip. The adults who come along get it. If only children travel, for example on a school trip, all adults see it. Children and wall displays never get it.
+
+![A payment that is due with the tasks](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-trip-due.png)
 
 **Deposit back:** When the trip is over, Alltagshub asks about the deposit. Enter how much came back. If some of it is still missing, the rest stays open. If something was kept, tick the box and note what for if you like. Only that part counts as an expense.
 

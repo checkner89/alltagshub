@@ -62,13 +62,14 @@ class CalendarPlanning(unittest.TestCase):
 # Execute the actual websocket handler with a fake HA calendar entity. This
 # checks permission/feature/identity boundaries without touching a live calendar.
 import ast
+from contextlib import suppress
 import asyncio
 from copy import deepcopy
 from enum import IntFlag
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from calendar_plan_tests.calendar_read import CalendarReadSlots
-from calendar_plan_tests import calendar_privacy,caldav_edit
+from calendar_plan_tests import calendar_privacy
 
 class Feature(IntFlag):
     CREATE_EVENT=1
@@ -95,8 +96,9 @@ class CalendarEndpoint(unittest.IsolatedAsyncioTestCase):
             if self.allowed: return {'role':'member'}
             connection.send_error(msg['id'],'unauthorized','Not authorized')
         from calendar_plan_tests import access_policy
+        self.refresh=AsyncMock()
         ns={'cp':cp,'asyncio':asyncio,'DOMAIN':'haushalt_planer','CalendarEntityFeature':Feature,'CALENDAR_COMPONENT':'calendar','CalendarReadSlots':CalendarReadSlots,
-            'caldav_edit':caldav_edit,'dt_util':SimpleNamespace(get_default_time_zone=lambda:self.tz,utcnow=lambda:datetime(2027,1,1,tzinfo=timezone.utc)),'authorize':authorize,'policy':access_policy,'POLICY_READ':'read','POLICY_CONTROL':'control','date':date,'datetime':datetime,'time':__import__('datetime').time,'timedelta':__import__('datetime').timedelta,
+            'suppress':suppress,'async_update_entity':self.refresh,'dt_util':SimpleNamespace(get_default_time_zone=lambda:self.tz,utcnow=lambda:datetime(2027,1,1,tzinfo=timezone.utc)),'authorize':authorize,'policy':access_policy,'POLICY_READ':'read','POLICY_CONTROL':'control','date':date,'datetime':datetime,'time':__import__('datetime').time,'timedelta':__import__('datetime').timedelta,
             'clean_calendar_ids':clean_calendar_ids,'HomeAssistantError':RuntimeError,'privacy':calendar_privacy,'linked_person':lambda hass,data,user:self.runtime['person']}
         exec(compile(ast.Module(body=body,type_ignores=[]),'<actual calendar endpoint>','exec'),ns);self.handler=ns['ws_calendar_plan']
     async def send(self,payload):
@@ -122,23 +124,23 @@ class CalendarEndpoint(unittest.IsolatedAsyncioTestCase):
         self.entity.supported_features=Feature.CREATE_EVENT|Feature.DELETE_EVENT;await self.send(payload);self.entity.async_create_event.assert_awaited_once()
         row=cp.event_row(self.event,'calendar.test');await self.send({'action':'delete','calendar':'calendar.test','scope':'single','uid':'uid','recurrence_id':row['recurrence_id'],'expected':row})
         self.entity.async_delete_event.assert_awaited_once_with('uid',recurrence_id=row['recurrence_id'],recurrence_range=None)
-    async def test_apple_and_other_caldav_calendars_change_single_events_only(self):
-        from unittest.mock import patch
+    async def test_a_calendar_only_offers_what_its_entity_supports(self):
+        # Like Apple and other CalDAV calendars: Home Assistant creates there, nothing more.
+        class Untouchable:
+            def __getattr__(self,name): raise AssertionError('internals of another integration: '+name)
         self.entity.supported_features=Feature.CREATE_EVENT
-        self.entity.platform=SimpleNamespace(platform_name='caldav');self.entity.coordinator=SimpleNamespace(calendar=SimpleNamespace(search=Mock()),async_request_refresh=AsyncMock())
+        self.entity.platform=SimpleNamespace(platform_name='caldav');self.entity.coordinator=Untouchable()
         self.event.rrule=None;self.event.recurrence_id=None
-        read={'action':'read','calendars':['calendar.test'],'start':'2027-01-08','end':'2027-01-09'}
-        await self.send(read);caps=self.connection.send_result.call_args.args[1]['capabilities']['calendar.test']
-        self.assertEqual(caps,{'create':True,'update':True,'delete':True,'series':False})
+        await self.send({'action':'read','calendars':['calendar.test'],'start':'2027-01-08','end':'2027-01-09'})
+        self.assertEqual(self.connection.send_result.call_args.args[1]['capabilities']['calendar.test'],{'create':True,'update':False,'delete':False})
         row=cp.event_row(self.event,'calendar.test')
         change={'action':'update','calendar':'calendar.test','uid':'uid','recurrence_id':'','scope':'single','expected':row,'event':{'summary':'Moved','start':'2027-01-08T10:00','end':'2027-01-08T11:00'}}
-        with patch.object(caldav_edit,'async_update',AsyncMock()) as update,patch.object(caldav_edit,'async_delete',AsyncMock()) as delete:
-            await self.send(change);update.assert_awaited_once();self.assertEqual(update.call_args.args[2:4],('uid',self.event.start))
-            self.entity.coordinator.async_request_refresh.assert_awaited_once()
-            await self.send({**change,'action':'delete'});delete.assert_awaited_once()
-            self.permitted['control']=False;await self.send(change);update.assert_awaited_once();self.permitted['control']=True
-            update.side_effect=caldav_edit.CannotEdit('people');await self.send(change);self.assertEqual(self.connection.send_error.call_args.args[1],'calendar_people')
-            update.side_effect=caldav_edit.CannotEdit('gone');await self.send(change);self.assertEqual(self.connection.send_error.call_args.args[1],'conflict')
-            self.event.recurrence_id='20270108T090000';row=cp.event_row(self.event,'calendar.test');update.reset_mock()
-            await self.send({**change,'recurrence_id':row['recurrence_id'],'expected':row});update.assert_not_awaited();self.assertEqual(self.connection.send_error.call_args.args[1],'calendar_series')
+        for action in ('update','delete'):
+            await self.send({**change,'action':action});self.assertEqual(self.connection.send_error.call_args.args[1],'unsupported')
         self.entity.async_update_event.assert_not_called();self.entity.async_delete_event.assert_not_called()
+        self.refresh.assert_not_awaited()
+        await self.send({'action':'create','calendar':'calendar.test','event':change['event']});self.entity.async_create_event.assert_awaited_once()
+        # The new event shows up through Home Assistant's own update, and a slow calendar does not undo the success.
+        self.refresh.assert_awaited_once_with(self.hass,'calendar.test')
+        self.refresh.side_effect=RuntimeError('slow');await self.send({'action':'create','calendar':'calendar.test','event':change['event']})
+        self.assertTrue(self.connection.send_result.call_args.args[1]['saved']);self.connection.send_error.assert_not_called()

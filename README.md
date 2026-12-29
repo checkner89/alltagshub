@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.92.1--beta.4-115e55" alt="Version 0.92.1-beta.4">
+<img src="https://img.shields.io/badge/Version-0.92.1--beta.5-115e55" alt="Version 0.92.1-beta.5">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -46,7 +46,7 @@ A few short questions, almost all answered with a tap: do you live alone, as a c
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-moving-en.jpg" width="100%" alt="Two phones with the preview of a move from another app and the first steps"></p>
 
-Already use KidsChores, ChoreOps or Family Hub in Home Assistant? Bring people, tasks, points and rewards along. A preview shows what will be added, and the other app keeps its data.
+Already use KidsChores, ChoreOps or Family Hub in Home Assistant? Bring people, tasks, points and rewards along with a copy of its data. A preview shows what will be added, and the other app keeps its data.
 
 ### A Start Page You Put Together Yourself
 

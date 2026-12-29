@@ -1,24 +1,25 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device. Only looking up an address asks somebody else.
-import {pick} from './look-calm.js?v=0.92.1-beta.4';
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.4';
-import {displayDate} from './design-system.js?v=0.92.1-beta.4';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.1-beta.4';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.1-beta.4';
-import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.1-beta.4';
-import {serverMessage} from './server-messages.js?v=0.92.1-beta.4';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.1-beta.4';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.1-beta.4';
-import {bar,beforeLeaving,counted,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.1-beta.4';
-import {RENT,itemWindow,kindFields,kindWindow} from './trip-window.js?v=0.92.1-beta.4';
-import {stayFields} from './trip-stay.js?v=0.92.1-beta.4';
-import {purseBox} from './trip-purse.js?v=0.92.1-beta.4';
-import {payBox} from './trip-pay.js?v=0.92.1-beta.4';
-import {nextBox,tripsWindow} from './trip-next.js?v=0.92.1-beta.4';
-import {courseBox} from './trip-course.js?v=0.92.1-beta.4';
-import {usesHome} from './homeoffice-days.js?v=0.92.1-beta.4';
-import {stationsOf} from './trip-map.js?v=0.92.1-beta.4';
+import {pick} from './look-calm.js?v=0.92.1-beta.5';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.5';
+import {displayDate} from './design-system.js?v=0.92.1-beta.5';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.92.1-beta.5';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.92.1-beta.5';
+import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.92.1-beta.5';
+import {serverMessage} from './server-messages.js?v=0.92.1-beta.5';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.92.1-beta.5';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.92.1-beta.5';
+import {bar,beforeLeaving,counted,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.92.1-beta.5';
+import {RENT,itemWindow,kindFields,kindWindow} from './trip-window.js?v=0.92.1-beta.5';
+import {stayFields} from './trip-stay.js?v=0.92.1-beta.5';
+import {purseBox} from './trip-purse.js?v=0.92.1-beta.5';
+import {payBox} from './trip-pay.js?v=0.92.1-beta.5';
+import {nextBox,tripsWindow} from './trip-next.js?v=0.92.1-beta.5';
+import {courseBox} from './trip-course.js?v=0.92.1-beta.5';
+import {usesHome} from './homeoffice-days.js?v=0.92.1-beta.5';
+import {stationsOf} from './trip-map.js?v=0.92.1-beta.5';
 
+export {pay} from './trip-pay.js?v=0.92.1-beta.5';
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);
 const ids=(p,domain)=>Object.keys(p.hass?.states||{}).filter(x=>x.startsWith(domain+'.')).sort((a,b)=>entityName(p,a).localeCompare(entityName(p,b)));
@@ -190,7 +191,7 @@ function dayTile(p,t,x){
  if(n>1)put(t('in','in'),n,t('Tagen','days'));else if(n===1)put('',t('Morgen','Tomorrow'),'',true);else if(n===0)put('',t('Heute','Today'),'',true);else if(under(p,x))put(t('Tag','Day'),1-n,t('von','of')+' '+((x.nights||0)+1));else put('',t('Vorbei','Over'),'',true);return box;
 }
 /** Goes to a part of the trip because somebody tapped for it. */
-function goTo(c,{part='',phase='',who=''},spot=''){const {p,r}=c;if(part)r.part=part;if(phase)r.phase=phase;if(who)r.who=who;p.render();const n=p.shadowRoot.querySelector(spot||'.trips-view .trip-list');n?.scrollIntoView?.({block:'center'});const f=n?.matches('button')?n:n?.querySelector('button');f?.focus({preventScroll:true})}
+function goTo(c,{part='',phase='',who=''},spot=''){const {p,r}=c;if(part)r.part=part;if(phase)r.phase=phase;if(who)r.who=who;p.render();const n=p.shadowRoot.querySelector(spot||'.trips-view .trip-list');n?.scrollIntoView?.({block:'center'});const f=n?.matches('button')?n:[...n?.querySelectorAll('button')||[]].find(b=>b.checkVisibility?.()!==false);f?.focus({preventScroll:true})}
 function chooser(c,x,h){
  const {p,t,r}=c,v=p.data.trips,next=v.rows.filter(y=>y.end>=p.data.today),offers=(v.offers||[]).length;if(v.rows.length<2&&!offers)return null;
  const b=button(p,'',()=>tripsWindow(c,x,{pick:id=>{r.trip=id;r.phase=r.part='';p.render();p.shadowRoot.querySelector('[data-trip-open=trips]')?.focus({preventScroll:true})},offer:y=>c.show('trip',blank(p,y)),skip:y=>c.send({action:'trip_skip',start:y.start,end:y.end})}),'trip-chooser');
@@ -251,4 +252,4 @@ function trips(c,view){
 const withOffers=(c,box)=>{const soon=offerBox(c);if(!soon)return box;const n=el(c.p,'div',null,'care-view');n.append(soon,box);return n};
 export const page=flatPage({id:'trips',title:['Reisen & Packlisten','Trips & Packing Lists'],parts:[['trips',['Reisen','Trips']]],fresh:()=>({trip:'',phase:'',who:'',only:false,weather:{},map:{},place:{},drive:{},places:{}}),
  head:c=>{const {p,t}=c;return p.data.trips.rows.length?{add:[t('+ Reise','+ Trip'),()=>c.show('trip',blank(p))]}:{empty:withOffers(c,emptyBox(p,t('Wohin geht es als Nächstes?','Where do you go next?'),t('Sag kurz, wann ihr fahrt und was ihr vorhabt. Alltagshub schlägt für jede Person vor, was mit muss, und erinnert euch an alles, was vorher zu tun ist.','Say when you leave and what you are up to. Alltagshub suggests what every person has to take and reminds you of everything to do beforehand.'),button(p,t('Reise planen','Plan a Trip'),()=>c.show('trip',blank(p)),'active')))}},
- views:{trips},forms:{trip:tripForm,calendar:calendarForm,todo:todoForm,template:templateForm,start_add:c=>['trip',blank(c.p)],start_away:c=>{const x=c.p.tripSpan;delete c.p.tripSpan;return x?['trip',blank(c.p,x)]:null}}});
+ views:{trips},forms:{trip:tripForm,calendar:calendarForm,todo:todoForm,template:templateForm,start_add:c=>['trip',blank(c.p)],start_pay:c=>{const s=c.p.tripSpot;delete c.p.tripSpot;if(s){Object.assign(c.r,{trip:s.trip,part:'money',screen:''});requestAnimationFrame(()=>{if(c.p.tab==='trips')goTo(c,{part:'money'},'[data-trip-pay="'+s.pay+'"]')})}return null},start_away:c=>{const x=c.p.tripSpan;delete c.p.tripSpan;return x?['trip',blank(c.p,x)]:null}}});

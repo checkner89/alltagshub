@@ -2,6 +2,32 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.92.1-beta.5
+
+This version follows the review for the Marketplace: Alltagshub now only uses the official ways of Home Assistant to reach calendars and other apps. Payments of a trip now also stand with the tasks of the day.
+
+### Action needed
+
+- **Calendar:** Events in Apple and other CalDAV calendars can no longer be changed or deleted in Alltagshub, because Home Assistant does not offer that for CalDAV yet. Use your calendar app for it. Adding new events still works, and so does everything with Google and local calendars.
+
+### New
+
+- **Tasks and Home:** A payment of a trip that is due today or overdue now stands with your tasks, with amount, trip and date. Tick it off right there. If only children travel, all adults see it.
+
+### Improved
+
+- **Import Data:** To move from KidsChores, ChoreOps or Family Hub you now choose a copy of its data yourself. Short steps for every app show how to get the file. Alltagshub no longer looks into the storage of other apps, and history and statistics stay in the file.
+- **Setup Assistant:** Move from Another App is now always there for administrators.
+- **Calendar:** If a calendar only takes new events, the event says so and shows no buttons that cannot work.
+- **Receipts:** Before you send a photo to the AI, you now read that it is briefly in the shared media folder of Home Assistant. The media browser does not show it there, and it is deleted afterwards.
+
+### Under the hood
+
+- **Voice:** The sentences for Assist now use the same trigger as automations.
+- **To-do lists and pets:** Who tapped is now remembered without private fields of Home Assistant.
+- **Tests:** A new check fails as soon as code reaches into another integration or its storage. The rule is in AGENTS.md.
+- **Guide:** New steps and a picture for moving from another app.
+
 ## 0.92.1-beta.4
 
 Planning a trip now takes a minute, and the page always shows first what comes next.

@@ -6,7 +6,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 const root=new URL('../custom_components/haushalt_planer/static/',import.meta.url);
 const fixture={version:'0.9.3',today:'2026-11-29',week:'2026-11-23',calendar_week:'2026-11-23',calendar_mode:'current',calendar_rows:[],rows:[],overdue:[],people:[{id:'p',name:'Alex',days:[0,1,2,3,4,5,6],budget:120,absences:[],reminder:{enabled:false}}],tasks:[{id:'t',name:'Test task',description:'Sample',planned:false}],rooms:[{id:'r',name:'Kitchen'}],next_rows:[],revision:1,preferences:{planned_time:true,actual_time:true,guide_done:true,seasonal_greetings:false},protected:false,settings_unlocked:true,shopping:[{id:'s',name:'Milk',quantity:'1 l',category:'dairy',note:'',done:false}],pantry:[{id:'p1',name:'Rice',quantity:100,minimum:500,unit:'g',category:'pantry',location:'Kitchen',expiry:'',note:''}],maintenance:[],today_meals:{items:[],total:0}};
-const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-invoice|trip-access|trip-next|product-scan|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-season|wall-household|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{const path=req.url.split('?')[0];if(path==='/'||path==='/haushalt_planer'){res.setHeader('content-type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style><main id="mount"></main>');return}const ocr=path.match(/^\/ocr\/[\w.-]+\.(js|wasm|gz)$/);if(ocr){res.setHeader('content-type',{js:'text/javascript',wasm:'application/wasm',gz:'application/gzip'}[ocr[1]]);res.end(await readFile(new URL(path.slice(1),root)));return}if(!/^\/(?:panel(?:_(de|en))?|panel-parts|start-frame|holiday-regions|design-system|premium-design|platform-client|shopping-outbox|task-outbox|task-swap|wall-presence|recipe-stars|cook-plan|basket|early-data|seasonal-greetings|recipe-yield|fuel-chart|shopping-stats|money|units|start|household-tools|photo-text|household-planning|star-hint|trips-card|trip-map|trip-stay|trip-purse|trip-pay|trip-invoice|trip-access|trip-next|trip-due|product-scan|trip-course|trip-window|trip-drive|trips-ui|trips-words|vitals-card|vitals-ui|vitals-chart|vitals-import|year-review|cycle-import|photo-proof|kids-plus|menu-ui|page-head|kids-themes|first-steps|vehicles-ui|device-ui|overview-card|dashboard-cards|calendar-planner|calendar-ui|family-calendar-ui|ai-ui|experience-ui|task-workspace|dashboard-studio|grocery-catalog-off|private-backup-ui|setup-ui|areas|wall-ui|wall-widgets|wall-season|wall-household|wall-editor|wall-background|wall-scenes|person-photo|wall-calendar|calendar-privacy|settings-guide|store-badges|progress-ui|design-rules|i18n|i18n-fr|i18n-nl|i18n-pl|i18n-da|i18n-es|i18n-it|i18n-sv|collection-ui|appearance|organization-ui|finance-phase5-ui|mobile-ui|android-route|page-studio|seasonal-scenes|recipe-quantity|task-feedback|repeat-ui|integrations-ui|guided-tour|guided-tour-copy|kitchen-studio|faq-center|tomorrow-ui|render-pass|look-new|look-pages|look-parts|look-calm|look-kids|home-devices|care-ui|room-ui|module-widgets|own-page|qr-scan|server-messages|cycle-ui|pets-ui|pets-card|todos-ui|messages-ui|connected-ui|message-media|moving-ui|points-reset|page-kit|timetable-days|timetable-card|timetable-ui|homeoffice-days|homeoffice-ui|wall-cards|wall-setup|device-memory|form-place|dictation|spoken-words|shopping-tick|scroll-hint|later-pages|badges|school-calendar|vehicle-contract|home-server-ui|calendar-connect|vehicle-contract-ui|quick-rules|start-state|task-help|house-scene|family-day|store-pictures|task-links|flat-cards|flat-parts|kitty-ui|booking-ui|polls-ui|board-ui|moves-ui|household-words|owner-ui)\.js$/.test(path))throw Error('missing');res.setHeader('content-type','text/javascript');res.end(await readFile(new URL(path.slice(1),root)))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const browser=await (process.env.ALLTAGSHUB_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ALLTAGSHUB_CHROMIUM_PATH&&process.env.ALLTAGSHUB_BROWSER!=='webkit'?{executablePath:process.env.ALLTAGSHUB_CHROMIUM_PATH}:{})});
@@ -3537,7 +3537,7 @@ const at=id=>page.locator('.setup-assistant[data-step='+id+']').waitFor(),next=(
    document.getElementById('mount').append(h);window.host=h;
   },{fixture});
   await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel;window.panel.openSettings('edit-general')});await openAreas(page);
-  const group=page.locator('[data-settings-group="import"]');await group.locator('summary').click();
+  const group=page.locator('[data-settings-group="import"]');await group.locator(':scope>summary').click();
   assert.equal(await group.locator('[data-import-list] option').count(),2);
   await group.locator('[data-import-list]').selectOption('todo.bring_einkauf');await group.locator('[data-import-todo]').click();
   await page.waitForFunction(()=>window.calls.some(c=>c.type.endsWith('/import')&&c.payload.entity==='todo.bring_einkauf'));
@@ -5878,7 +5878,7 @@ for(const lang of ['de','en'])await test(lang+' 0.89 to-dos: first list, quick e
  }finally{await page.close()}
 });
 // Moving from another household app. The preview is what moving.py answers, with fictional people.
-const movingPreview=de=>({id:'kidschores:kidschores_data',app:'KidsChores',stamp:'s1',done:3,about:1,
+const movingPreview=de=>({id:'kidschores',app:'KidsChores',stamp:'s1',done:3,about:1,
  people:[{id:'k1',name:'Mila',points:42,adult:false,choice:'new',moved:false},{id:'k2',name:'Ben',points:0,adult:false,choice:'new',moved:false},{id:'p1',name:'Robin',points:0,adult:true,choice:'skip',moved:false}],
  tasks:[{id:'c1',name:de?'Tisch decken':'Set the table',who:['k1'],people:['Mila'],share:'one',points:5,task:{planned:true,mode:'daily',days:[0,1,2,3,4,5,6],every:1},state:'new'},
   {id:'c2',name:de?'Zimmer aufräumen':'Tidy the room',who:['k2'],people:['Ben'],share:'one',points:10,task:{planned:true,mode:'weekly',days:[5],count:1,every:1,start_date:'2026-12-05'},state:'new'},
@@ -5887,19 +5887,21 @@ const movingPreview=de=>({id:'kidschores:kidschores_data',app:'KidsChores',stamp
   {id:'c5',name:de?'Fahrrad putzen':'Clean the bike',who:['k2'],people:['Ben'],share:'one',points:0,task:{planned:false},state:'new'},
   {id:'c6',name:de?'Schon drüben':'Already moved',who:['k2'],people:['Ben'],share:'one',points:0,task:{planned:false},state:'moved'}],
  rewards:[{id:'r1',title:de?'Kinoabend':'Movie night',cost:80,new:true}],recipes:0,recipes_new:0,switch_on:['rewards_enabled']});
-async function movingHousehold(page,lang,{data={},sources=[{id:'kidschores:kidschores_data',app:'KidsChores'}]}={}){
+// The file as the other app stores it, with a history that has to stay on this device.
+const movingFile={name:'kidschores_data',mimeType:'application/octet-stream',buffer:Buffer.from(JSON.stringify({version:1,key:'kidschores_data',data:{kids:{k1:{name:'Mila',points:42,chore_data:{c1:{periods:'history'}}}},chores:{c1:{name:'Tisch decken'}},rewards:{},history:['old']}}))};
+async function movingHousehold(page,lang,{data={}}={}){
  await page.goto(url);
- await page.evaluate(async({fixture,lang,extra,preview,sources})=>{
+ await page.evaluate(async({fixture,lang,extra,preview})=>{
   await import('/panel.js');const h=document.createElement('haushalt-planer-panel-v049');window.moves=[];
   const data={...structuredClone(fixture),rows:[],overdue:[],next_rows:[],preferences:{...fixture.preferences,guide_done:true},access:{role:'admin',managed:false,restricted:false,others:true,person_id:'',actions:['configure','toggle']},...extra};
   h.hass={user:{id:'moving-fixture',is_admin:true},locale:{language:lang},themes:{darkMode:false},states:{},services:{notify:{}},config:{time_zone:'Europe/Berlin'},callWS:async v=>{
    if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return {start:'dashboard',order:[],visible:[],person:''};if(v.type.endsWith('/wall'))return {pin:false,wait:0};
    if(v.type.endsWith('/import')&&v.payload.source==='move'){window.moves.push(structuredClone(v.payload));
-    if(v.payload.action==='sources')return {sources};if(v.payload.action==='preview')return structuredClone(preview);
-    if(window.moveError){const m=window.moveError;window.moveError='';throw Error(m)}return {people:2,tasks:3,rewards:1,points:1,recipes:0}}
+    if(window.moveError){const m=window.moveError;window.moveError='';throw Error(m)}if(v.payload.action==='preview')return structuredClone(preview);
+    return {people:2,tasks:3,rewards:1,points:1,recipes:0}}
    return {items:[],total:0}}};
   document.getElementById('mount').append(h);window.host=h;
- },{fixture,lang,extra:data,preview:movingPreview(lang==='de'),sources});
+ },{fixture,lang,extra:data,preview:movingPreview(lang==='de')});
  await page.waitForFunction(()=>window.host.innerPanel?.data&&!window.host.innerPanel.busy);await page.evaluate(()=>{window.panel=window.host.innerPanel});
 }
 for(const lang of ['de','en'])await test(lang+' 0.89 moving from another app: preview, people, single tasks and result',async()=>{
@@ -5907,7 +5909,17 @@ for(const lang of ['de','en'])await test(lang+' 0.89 moving from another app: pr
  try{
   await movingHousehold(page,lang);await page.evaluate(()=>window.panel.openSettings('edit-general'));await openAreas(page);
   const group=page.locator('[data-settings-group="import"]');await group.locator(':scope>summary').click();const box=group.locator('[data-moving]');
-  await box.getByRole('button',{name:tr('Vorschau: KidsChores','Preview: KidsChores')}).click();await box.locator('.moving-person').first().waitFor();
+  // Nothing is looked up in Home Assistant. The way to the file is explained for every app.
+  assert.deepEqual(await page.evaluate(()=>window.moves),[]);assert.equal(await box.locator('[data-moving-way]').count(),3);
+  for(const [app,file] of [['KidsChores','kidschores_data'],['ChoreOps','choreops_data'],['Family Hub','family_hub_rewards']]){const way=box.locator('[data-moving-way="'+app+'"]');await way.locator('summary').click();assert.match(await way.innerText(),new RegExp(file));assert.ok((await way.locator('summary').boundingBox()).height>=44)}
+  for(const width of [320,820,1280,390]){await page.setViewportSize({width,height:900});await noOverflow(page)}
+  await page.setViewportSize({width:430,height:1000});await box.locator('[data-moving-way="ChoreOps"] summary').click();await box.locator('[data-moving-way="Family Hub"] summary').click();await box.evaluate(x=>{x.style.scrollMarginTop='80px';x.scrollIntoView({block:'start'})});await shoot(page,lang+'-moving-file');await page.setViewportSize({width:390,height:844});
+  // Something else than such a file is explained before anything is sent, by the server otherwise.
+  const files=box.locator('[data-moving-files]');await files.setInputFiles({name:'notes.txt',mimeType:'text/plain',buffer:Buffer.from('hello')});await box.locator('.moving-error').waitFor();
+  assert.equal(await box.locator('.moving-error').innerText(),tr('Die Daten der anderen App lassen sich nicht lesen.','The data of the other app cannot be read.'));assert.deepEqual(await page.evaluate(()=>window.moves),[]);
+  await page.evaluate(()=>{window.moveError='In dieser Datei stehen keine Daten aus KidsChores, ChoreOps oder Family Hub.'});await files.setInputFiles(movingFile);await box.locator('.moving-error').getByText(tr('keine Daten aus','has no data from')).waitFor();
+  await files.setInputFiles(movingFile);await box.locator('.moving-person').first().waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.moves.at(-1)),{source:'move',unlock:'',action:'preview',files:[{name:'kidschores_data',key:'kidschores_data',data:{kids:{k1:{name:'Mila',points:42}},chores:{c1:{name:'Tisch decken'}},rewards:{}}}]});
   // Parents are not added by themselves, known tasks are left out, moved ones are not offered again.
   assert.deepEqual(await box.locator('.moving-person select').evaluateAll(n=>n.map(x=>x.value)),['new','new','skip']);
   assert.match(await box.locator('.moving-tasks>summary').innerText(),/4 \/ 5/);await page.setViewportSize({width:360,height:844});assert.ok(await box.locator('.moving-person select').first().evaluate(n=>{const c=document.createElement('canvas').getContext('2d'),s=getComputedStyle(n);c.font=s.font;return c.measureText(n.selectedOptions[0].text).width<=n.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)+1}),'the choice is readable on a small phone');await page.setViewportSize({width:390,height:844});await box.locator('.moving-tasks>summary').click();
@@ -5922,24 +5934,23 @@ for(const lang of ['de','en'])await test(lang+' 0.89 moving from another app: pr
   await page.evaluate(()=>{window.moveError='Die andere App hat ihre Daten geändert. Bitte noch einmal prüfen.'});const go=box.locator('[data-moving-apply]');await go.click();
   assert.equal(await box.locator('.moving-error').innerText(),tr('Die andere App hat ihre Daten geändert. Bitte noch einmal prüfen.','The other app has changed its data. Please check again.'));
   await go.click();await box.locator('.moving-done').waitFor();const sent=await page.evaluate(()=>window.moves.at(-1));
-  assert.deepEqual({...sent,skip_tasks:[...sent.skip_tasks].sort()},{source:'move',unlock:'',action:'apply',id:'kidschores:kidschores_data',stamp:'s1',people:{k1:'new',k2:'skip',p1:'skip'},parts:['tasks','points'],skip_tasks:['c1','c4'],confirmed:true,language:lang});
+  assert.equal(sent.files[0].name,'kidschores_data');delete sent.files;
+  assert.deepEqual({...sent,skip_tasks:[...sent.skip_tasks].sort()},{source:'move',unlock:'',action:'apply',stamp:'s1',people:{k1:'new',k2:'skip',p1:'skip'},parts:['tasks','points'],skip_tasks:['c1','c4'],confirmed:true,language:lang});
   assert.match(await box.locator('.moving-done').innerText(),de?/Übernommen · Personen: 2 · Aufgaben: 3/:/Brought over · People: 2 · Tasks: 3/);
   await page.waitForTimeout(400);assert.equal(await box.locator('.moving-done').evaluate(n=>{const r=n.getBoundingClientRect();return r.top>=60&&r.bottom<=innerHeight-90}),true,'the result is in view');
   // Unsaved settings are never thrown away by moving.
-  await box.getByRole('button',{name:tr('Vorschau: KidsChores','Preview: KidsChores')}).click();await box.locator('[data-moving-apply]').waitFor();const before=await page.evaluate(()=>{const n=window.moves.length;window.panel.draft.preferences.planned_time=!window.panel.draft.preferences.planned_time;return n});
+  await files.setInputFiles(movingFile);await box.locator('[data-moving-apply]').waitFor();const before=await page.evaluate(()=>{const n=window.moves.length;window.panel.draft.preferences.planned_time=!window.panel.draft.preferences.planned_time;return n});
   await box.locator('[data-moving-apply]').click();assert.match(await box.locator('.moving-error').innerText(),de?/offenen Änderungen/:/open changes/);assert.equal(await page.evaluate(()=>window.moves.length),before);
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
-for(const lang of ['de','en'])await test(lang+' 0.89 moving from the setup assistant and nothing to move',async()=>{
+for(const lang of ['de','en'])await test(lang+' 0.89 moving from the setup assistant',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b;page.on('pageerror',e=>errors.push(e.message));
  try{
   await movingHousehold(page,lang,{data:{people:[],tasks:[]}});await page.evaluate(()=>{window.panel.setupState=null;window.panel.tab='setup';window.panel.render()});
-  const start=page.locator('.setup-moving');await start.waitFor();assert.match(await start.innerText(),/KidsChores/);await noOverflow(page);await start.click();
-  const box=page.locator('[data-moving]');await box.getByRole('button',{name:tr('Vorschau: KidsChores','Preview: KidsChores')}).click();await box.locator('[data-moving-apply]').click();await box.locator('.moving-done').waitFor();
+  const start=page.locator('.setup-moving');await start.waitFor();assert.match(await start.innerText(),/KidsChores, ChoreOps, Family Hub/);assert.deepEqual(await page.evaluate(()=>window.moves),[]);await noOverflow(page);await start.click();
+  const box=page.locator('[data-moving]');assert.ok(await box.getByRole('button',{name:tr('Dateien auswählen','Choose Files')}).isVisible());await noOverflow(page);await box.locator('[data-moving-files]').setInputFiles(movingFile);await box.locator('[data-moving-apply]').click();await box.locator('.moving-done').waitFor();
   await page.locator('.setup-foot button').first().click();assert.equal(await page.evaluate(()=>window.panel.setupState.at),'home');
-  await movingHousehold(page,lang,{sources:[]});await page.evaluate(()=>window.panel.openSettings('edit-general'));await openAreas(page);await page.locator('[data-settings-group="import"]>summary').click();
-  await page.locator('[data-moving]').getByText(tr('Nichts gefunden.','Nothing found.')).waitFor();
   assert.deepEqual(errors,[]);
  }finally{await page.close()}
 });
@@ -7318,8 +7329,8 @@ for(const lang of ['de','en'])await test(lang+' 0.91 an event is added from ever
    const old=p._hass.callWS;p._hass.callWS=async v=>{
     if(v.type.endsWith('/get'))return structuredClone(data);if(v.type.endsWith('/dashboard'))return v.payload?.layout||p.dashboardLayout;if(v.type.endsWith('/calendar_read'))return {events,failed:[]};
     if(v.type.endsWith('/calendar_plan')){const x=v.payload;window.plans.push(structuredClone(x));
-     // A calendar like iCloud: single events can be changed, series cannot.
-     if(x.action==='read')return {start:x.start,end:x.end,events,tasks:[],incomplete:[],capabilities:{'calendar.home':{create:true,update:true,delete:true,series:false}}};
+     // window.createOnly: a calendar like iCloud, where Home Assistant only adds events.
+     if(x.action==='read')return {start:x.start,end:x.end,events,tasks:[],incomplete:[],capabilities:{'calendar.home':{create:true,update:!window.createOnly,delete:!window.createOnly}}};
      if(x.action==='create')events=[...events,event('new',x.event.start,x.event.end,x.event.summary)];
      if(x.action==='update')events=events.map(e=>e.uid===x.uid?{...e,...x.event}:e);
      if(x.action==='delete')events=events.filter(e=>e.uid!==x.uid);return {saved:true}}
@@ -7341,9 +7352,11 @@ for(const lang of ['de','en'])await test(lang+' 0.91 an event is added from ever
   const open=text=>page.locator('[data-calendar-open]').filter({hasText:text}).first();
   await open(de?'Zahnarzt':'Dentist').click();await form.waitFor();await form.locator('input').first().fill(de?'Zahnarzt Mia':'Dentist Mia');await save.click();await page.waitForFunction(()=>window.plans.some(x=>x.action==='update'));
   assert.equal(await page.evaluate(()=>window.plans.find(x=>x.action==='update').uid),'dentist');
-  // A series is shown with the reason and without a button that cannot work.
-  await open(de?'Turnen':'Gymnastics').click();await form.waitFor();assert.equal(await save.count(),0);assert.match(await form.innerText(),de?/wiederholt sich/:/repeats/);assert.equal(await form.locator('[data-calendar-plan-delete]').count(),0);
-  assert.equal(await form.locator('input').first().isDisabled(),true);await cancel.click();
+  // A calendar that only takes new events says so and shows no button that cannot work.
+  await page.evaluate(()=>{window.createOnly=true;window.panel.setCalendarSelection([],false);window.panel.render();window.panel.setCalendarSelection(['calendar.home'],false);window.panel.render()});
+  await open(de?'Turnen':'Gymnastics').click();await form.waitFor();await form.getByText(de?'Neue Termine kannst du hier eintragen.':'You can add new events here.').waitFor();assert.equal(await save.count(),0);assert.equal(await form.locator('[data-calendar-plan-delete]').count(),0);
+  assert.equal(await form.locator('input').first().isDisabled(),true);for(const width of [320,390]){await page.setViewportSize({width,height:844});await noOverflow(page)}await cancel.click();
+  await add.click();await form.waitFor();assert.equal(await save.isVisible(),true);await cancel.click();
   // Without a calendar the button explains how to connect one.
   await page.evaluate(()=>{const p=window.panel;p.setCalendarSelection([],false);p.render()});await add.click();const way=page.locator('[data-connect-way="apple"]');await way.waitFor();await way.locator('summary').click();
   assert.match(await way.innerText(),/caldav\.icloud\.com/);assert.equal(await page.locator('[data-connect-way]').count(),3);await noOverflow(page);assert.deepEqual(page.pageErrors,[]);
@@ -8038,6 +8051,23 @@ for(const lang of ['de','en'])await test(lang+' 0.92 trips: what comes next, fro
  }finally{await page.close()}
 });
 
+for(const lang of ['de','en'])await test(lang+' 0.92 trips: a payment that is due stands with the tasks of the day',async()=>{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,button}=flatTools(page);page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));const win=page.locator('dialog.trip-window'),due=page.locator('.my-task-groups .trip-due-row'),widget=page.locator('main .trip-due-row');
+ try{
+  await lifeHousehold(page,lang);await page.evaluate(()=>{const p=window.panel;p.data.self_person='p';p.data.today='2027-06-25'});await route(page,'my-tasks');
+  // Late and today, each in its part. What is due later, belongs to somebody else or is paid does not stand here.
+  assert.equal(await page.locator('[data-my-group=overdue] .trip-due-row').count(),1);assert.equal(await page.locator('[data-my-group=today] .trip-due-row').count(),1);assert.equal(await due.count(),2);
+  assert.match(await page.locator('[data-my-group=today] .trip-due-row').innerText(),tr(/Restzahlung 840,00[\s\S]*Heute fällig[\s\S]*Als bezahlt markieren/,/Remaining Payment €840[\s\S]*Due today[\s\S]*Mark as Paid/));await flatSizes(page,async()=>assert.ok(await due.first().isVisible()));await flatPicture(page,lang,'trip-due',430,900);
+  // One tap asks who paid, right here.
+  const today=page.locator('[data-my-group=today] .trip-due-row');await today.locator('.trip-due-pay').click();await win.waitFor();assert.match(await win.innerText(),tr(/Schon bezahlt\?/,/Already Paid\?/));await button(win,tr('Als bezahlt markieren','Mark as Paid')).click();await page.waitForFunction(()=>window.careCalls.at(-1)?.action==='trip_pay_done');const x=await last();assert.deepEqual([x.done,x.when],[true,'2027-06-25']);await win.waitFor({state:'detached'});
+  // The name leads to the payment on the page of the trip.
+  await page.evaluate(()=>{const p=window.panel;p.data.self_person='p';p.data.today='2027-06-25';p.render()});await page.locator('[data-my-group=overdue] .trip-due-copy').click();await page.locator('.trips-view [data-trip-part=money][aria-pressed=true]').waitFor();const id=await page.evaluate(()=>window.panel.data.trips.rows.flatMap(y=>y.pays).find(z=>z.due==='2027-06-20').id);await page.waitForFunction(id=>{const n=window.panel.shadowRoot.querySelector('[data-trip-pay="'+id+'"]');return n?.contains(window.panel.shadowRoot.activeElement)},id);
+  // The start page shows it too. Somebody who stays at home, a wall display and a switched off module do not get it.
+  await route(page,'dashboard');await widget.first().waitFor();assert.equal(await widget.first().locator('small').evaluate(n=>getComputedStyle(n).textAlign),'start');await flatSizes(page,async()=>assert.ok(await widget.first().isVisible()));await flatPicture(page,lang,'trip-due-home',430,900);
+  await route(page,'my-tasks');for(const change of [()=>{for(const y of window.panel.data.trips.rows)y.yours=false},()=>{for(const y of window.panel.data.trips.rows)y.yours=true;window.panel.data.preferences.trips_enabled=false}]){await page.evaluate(change);await page.evaluate(()=>window.panel.render());assert.equal(await due.count(),0)}
+  assert.deepEqual(errors,[]);
+ }finally{await page.close()}
+});
 for(const lang of ['de','en'])await test(lang+' 0.92 trips: the code of the key box is asked for one tap and covered again',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],de=lang==='de',tr=(a,b)=>de?a:b,{last,sent,button}=flatTools(page);page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));const view=page.locator('.trips-view'),win=page.locator('dialog.trip-window'),box=view.locator('.trip-place-info [data-trip-code]'),code=box.locator('output'),shown=()=>page.evaluate(()=>window.panel.shadowRoot.innerHTML.includes('00815K'));
  try{

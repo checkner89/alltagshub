@@ -1,13 +1,13 @@
 // The planning surface shares the native calendar selection; content stays in memory.
-import {householdType} from './household-words.js?v=0.92.1-beta.4';
-import {micInField,fillAppointment} from './dictation.js?v=0.92.1-beta.4';
-import {uiLanguage} from './i18n.js?v=0.92.1-beta.4';
-import {photoText,photoUpload} from './photo-text.js?v=0.92.1-beta.4';
-import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.92.1-beta.4';
-import {isSchool,openSchool,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.92.1-beta.4';
-import {connectHelp} from './calendar-connect.js?v=0.92.1-beta.4';
-import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.92.1-beta.4';
-import {eventAgendaDays,eventBars,barRows,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.92.1-beta.4';
+import {householdType} from './household-words.js?v=0.92.1-beta.5';
+import {micInField,fillAppointment} from './dictation.js?v=0.92.1-beta.5';
+import {uiLanguage} from './i18n.js?v=0.92.1-beta.5';
+import {photoText,photoUpload} from './photo-text.js?v=0.92.1-beta.5';
+import {hiddenLabel,visibilityEditor} from './calendar-privacy.js?v=0.92.1-beta.5';
+import {isSchool,openSchool,schoolFacts,schoolRows,schoolTitle} from './school-calendar.js?v=0.92.1-beta.5';
+import {connectHelp} from './calendar-connect.js?v=0.92.1-beta.5';
+import {CALENDAR_PLANNER_CSS} from './design-rules.js?v=0.92.1-beta.5';
+import {eventAgendaDays,eventBars,barRows,calendarLocalDate,sortEvents,calendarProjection,CALENDAR_PAGE_SIZE} from './calendar-ui.js?v=0.92.1-beta.5';
 const records=new WeakMap(), DATE=/^\d{4}-\d{2}-\d{2}$/, TTL=5*60*1000;
 const dayAt=(d,n)=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+n);return a.toISOString().slice(0,10)};
 const monthStart=d=>d.slice(0,7)+'-01';
@@ -68,9 +68,7 @@ function record(p,s){const key=scope(p,s);let r=records.get(p);if(r?.key!==key){
 function live(p,r,s){return allowed(p)&&records.get(p)===r&&r.key===scope(p,s)}
 function range(r){return r.mode==='month'?monthGrid(r.day):{start:r.day,end:dayAt(r.day,1),days:[r.day]}}
 function planMapping(p,s){const out={};for(const person of p.data.people||[]){const ids=p.dashboardLayout?.calendars?.people?.[person.id];if(Array.isArray(ids))out[person.id]=ids.filter(id=>s.ids.includes(id));else out[person.id]=s.ids.includes(person.calendar?.entity)?[person.calendar.entity]:[]}return out}
-// Apple and other CalDAV calendars: single events can be changed here, series only in the calendar app.
-const fixedSeries=(r,row)=>r.caps[row?.calendar]?.series===false&&!!(row.rrule||row.recurrence_id);
-function permittedRow(r,row,action){return !!(!fixedSeries(r,row)&&r.loaded&&Date.now()<r.expires&&!r.busy&&!r.error&&!r.incomplete.includes(row.calendar)&&r.caps[row.calendar]?.[action]&&row.uid)}
+function permittedRow(r,row,action){return !!(r.loaded&&Date.now()<r.expires&&!r.busy&&!r.error&&!r.incomplete.includes(row.calendar)&&r.caps[row.calendar]?.[action]&&row.uid)}
 async function load(p,s,r,ids,force=false){
  if(!live(p,r,s)||r.mode==='week'&&!r.compose||r.busy||!p.platformClient.isOnline()||(!ids.length&&r.mode!=='month'))return;
  const win=range(r),key=JSON.stringify([ids,win.start,win.end]);
@@ -130,7 +128,7 @@ async function mutate(p,s,r,ids,action,t){
  const payload={action,calendar:d.calendar,...(original?{uid:original.uid,recurrence_id:original.recurrence_id||'',scope:d.scope,expected:original}:{}),...(action!=='delete'?{event:{summary:d.summary,start,end,description:d.description||'',location:d.location||'',rrule:d.rrule||''}}:{}),...(action==='create'&&d.hide?.length?{hide:d.hide}:{})};
  r.busy=true;r.status='';p.render();
  try{const response=await p.request('calendar_plan',payload);if(!live(p,r,s))return;if(response?.saved!==true)throw Error('Failed');if(Number.isInteger(d.importIndex))r.importDrafts=r.importDrafts.filter((_,i)=>i!==d.importIndex);r.lastCalendar=d.calendar;r.draft=null;r.shownDraft=null;r.compose=null;r.status=action==='delete'?t('Termin gelöscht.','Event deleted.'):t('Termin gespeichert.','Event saved.');if(r.mode==='week')p.notice=r.status;s.expires=1;}
- catch(e){if(live(p,r,s)){r.status=e?.code==='conflict'?t('Der Termin wurde zwischenzeitlich geändert. Bitte neu laden.','The event changed. Please reload.'):e?.code==='calendar_people'?t('Zu diesem Termin sind Personen eingeladen. Ändere ihn in deiner Kalender-App, damit alle Bescheid bekommen.','People are invited to this event. Change it in your calendar app so everyone is told.'):e?.code==='calendar_series'?t('Dieser Termin wiederholt sich. Serien änderst du in deiner Kalender-App.','This event repeats. Change series in your calendar app.'):t('Änderung nicht bestätigt. Bitte aktualisieren, bevor du es erneut versuchst.','Change not confirmed. Refresh before trying again.');r.draft=null;r.compose=null;if(r.mode==='week'){p.notice=r.status;s.expires=1}}}
+ catch(e){if(live(p,r,s)){r.status=e?.code==='conflict'?t('Der Termin wurde zwischenzeitlich geändert. Bitte neu laden.','The event changed. Please reload.'):t('Änderung nicht bestätigt. Bitte aktualisieren, bevor du es erneut versuchst.','Change not confirmed. Refresh before trying again.');r.draft=null;r.compose=null;if(r.mode==='week'){p.notice=r.status;s.expires=1}}}
  finally{if(live(p,r,s)){r.busy=false;r.loaded=false;r.error='';r.expires=0;if(r.mode==='week')p.render();else await load(p,s,r,ids,true)}}
 }
 const wallMinutes=v=>Date.parse((DATE.test(v||'')?v+'T00:00':v)+':00Z')/6e4,wallText=(m,day)=>new Date(m*6e4).toISOString().slice(0,day?10:16);
@@ -142,7 +140,7 @@ function renderEditor(p,s,r,ids,name,t,zone,box){
  const bind=(key)=>(v)=>{d[key]=v};
  const writable=ids.filter(id=>r.caps[id]?.create&&!r.incomplete.includes(id));
  const [source]=field(p,t('Kalender','Calendar'),'select',d.calendar,v=>{d.calendar=v;p.render()},{choices:(d.original?[d.calendar]:writable).map(id=>[id,name(id)])});
- const fixed=!!d.original&&fixedSeries(r,d.original),readOnly=!!(d.original&&(fixed||!d.original.uid||!r.caps[d.calendar]?.update||d.original.rrule&&!d.original.recurrence_id||r.incomplete.includes(d.calendar)));
+ const readOnly=!!(d.original&&(!d.original.uid||!r.caps[d.calendar]?.update||d.original.rrule&&!d.original.recurrence_id||r.incomplete.includes(d.calendar)));
  {const [label,input]=field(p,t('Titel','Title'),'input',d.summary,bind('summary'),{required:true,maxLength:250});inputs.append(label);
   // A new appointment takes day and time from what was said. An existing one only gets the title.
   if(!r.busy&&!readOnly)micInField(p,t,input,{hint:d.original?'':t('Zum Beispiel: Zahnarzt morgen um 15 Uhr.','For example: dentist tomorrow at 3 pm.'),use:text=>{if(d.original)d.summary=text.slice(0,250);else Object.assign(d,fillAppointment(text,p.data.today,uiLanguage(p.hass),d,day=>dayAt(day,1)));d.summary=d.summary.slice(0,250);p.render()}})}
@@ -162,7 +160,7 @@ function renderEditor(p,s,r,ids,name,t,zone,box){
   inputs.append(field(p,t('Kind','Child'),'select',d.child,v=>{d.child=v;assign()},{choices:opts})[0],field(p,t('Fahrdienst','Driver'),'select',d.driver,v=>{d.driver=v;assign()},{choices:opts})[0]);
  }
  inputs.append(field(p,t('Ort','Location'),'input',d.location,bind('location'),{maxLength:500})[0],field(p,t('Notizen','Notes'),'textarea',d.description,bind('description'),{maxLength:8000})[0]);
- if(!fixed&&d.original&&(d.original.recurrence_id||d.original.rrule)){
+ if(d.original&&(d.original.recurrence_id||d.original.rrule)){
   inputs.append(field(p,t('Serienänderung','Recurring event scope'),'select',d.scope,v=>{d.scope=v;p.render()},{choices:[...(d.original.recurrence_id?[['single',t('Nur diesen Termin','This occurrence only')],['future',t('Diesen und zukünftige Termine','This and future occurrences')]]:[]),['series',t('Ganze Serie löschen','Delete Entire Series')]]})[0]);
  }
  if(!d.original||d.scope==='future'){
@@ -179,13 +177,13 @@ function renderEditor(p,s,r,ids,name,t,zone,box){
   if(clash||!known)form.append(node(p,'p',clash?t('Die fahrende Person ist möglicherweise verhindert. Prüfe den Termin.','Driver may be unavailable. Review this appointment.'):t('Verfügbarkeit der fahrenden Person nicht bestätigt.','Driver availability is not confirmed.')));
  }
  if(d.warnings?.length)form.append(node(p,'p',t('Prüfe alle Angaben mit dem Original. Ausnahmen, unklare Daten und Einladungsantworten werden nicht automatisch übernommen.','Review all fields against the original. Exceptions, unclear dates and invitation responses are not imported automatically.')));
- if(readOnly)form.append(node(p,'p',fixed?t('Dieser Termin wiederholt sich. Serien änderst du in deiner Kalender-App, zum Beispiel in Apple Kalender.','This event repeats. Change series in your calendar app, for example in Apple Calendar.'):t('Diesen Kalender kannst du hier nur ansehen. Ändere den Termin dort, wo er herkommt.','You can only view this calendar here. Change the event where it comes from.'),'calendar-planner-note'));
+ if(readOnly)form.append(node(p,'p',r.caps[d.calendar]?.create&&!r.caps[d.calendar]?.update?t('Neue Termine kannst du hier eintragen. Zum Ändern nimmst du deine Kalender-App, denn Home Assistant bietet das für diesen Kalender noch nicht an.','You can add new events here. To change one, use your calendar app, because Home Assistant does not offer that for this calendar yet.'):t('Diesen Kalender kannst du hier nur ansehen. Ändere den Termin dort, wo er herkommt.','You can only view this calendar here. Change the event where it comes from.'),'calendar-planner-note'));
  const visibility=visibilityEditor(p,t,d,{busy:r.busy,saved:()=>{r.expires=0}});form.append(inputs,visibility);
  const actions=node(p,'div',undefined,'calendar-planner-actions'),save=node(p,'button',t('Speichern','Save'));save.type='submit';save.className='active';save.dataset.calendarPlanSave='';
  save.disabled=r.busy||readOnly||d.scope==='series'||!r.loaded||!r.caps[d.calendar]?.[d.original?'update':'create'];
  form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(d.kind!=='event'&&!d.original&&(!d.child||!d.driver||d.child===d.driver)){r.status=t('Wähle ein Kind und eine andere Person für den Fahrdienst.','Choose a child and a different driver.');p.render();return}if(!save.disabled)mutate(p,s,r,ids,d.original?'update':'create',t)});
  if(!readOnly)actions.append(save);
- if(d.original?.uid&&!fixed&&r.caps[d.calendar]?.delete&&!r.incomplete.includes(d.calendar)){const del=button(p,t('Löschen','Delete'),()=>mutate(p,s,r,ids,'delete',t),'data-calendar-plan-delete');del.disabled=r.busy;actions.append(del)}
+ if(d.original?.uid&&r.caps[d.calendar]?.delete&&!r.incomplete.includes(d.calendar)){const del=button(p,t('Löschen','Delete'),()=>mutate(p,s,r,ids,'delete',t),'data-calendar-plan-delete');del.disabled=r.busy;actions.append(del)}
  const cancel=button(p,readOnly?t('Schließen','Close'):t('Verwerfen','Discard'),()=>{r.draft=null;r.shownDraft=null;r.compose=null;r.status='';p.render()},'data-calendar-plan-cancel');cancel.disabled=r.busy;actions.append(cancel);form.append(actions);box.append(form);
  if(r.shownDraft!==d){r.shownDraft=d;queueMicrotask(()=>{if(form.isConnected){const top=form.getBoundingClientRect().top;if(top<0||top>innerHeight*.6)form.scrollIntoView({block:'start'});form.querySelector('input:not(:disabled),button:not(:disabled)')?.focus({preventScroll:true})}})}
 }

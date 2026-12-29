@@ -1,14 +1,14 @@
 // Pets: one profile per animal with the duties of today, the heat of a dog, health, food, costs and a card for
 // whoever looks after the animal. Everything belongs to the household and is changed through the shared endpoint.
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.4';
-import {rowMenu} from './menu-ui.js?v=0.92.1-beta.4';
-import {displayDate} from './design-system.js?v=0.92.1-beta.4';
-import {scopeOf} from './own-page.js?v=0.92.1-beta.4';
-import {fuelChart} from './fuel-chart.js?v=0.92.1-beta.4';
-import {formatMoney,currencySign,withoutSign} from './money.js?v=0.92.1-beta.4';
-import {unitSystem} from './units.js?v=0.92.1-beta.4';
-import {uiLanguage,loadDictionary} from './i18n.js?v=0.92.1-beta.4';
-import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.92.1-beta.4';
+import {el,button} from './wall-widgets.js?v=0.92.1-beta.5';
+import {rowMenu} from './menu-ui.js?v=0.92.1-beta.5';
+import {displayDate} from './design-system.js?v=0.92.1-beta.5';
+import {scopeOf} from './own-page.js?v=0.92.1-beta.5';
+import {fuelChart} from './fuel-chart.js?v=0.92.1-beta.5';
+import {formatMoney,currencySign,withoutSign} from './money.js?v=0.92.1-beta.5';
+import {unitSystem} from './units.js?v=0.92.1-beta.5';
+import {uiLanguage,loadDictionary} from './i18n.js?v=0.92.1-beta.5';
+import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.92.1-beta.5';
 
 const records=new WeakMap();
 const BLEEDING=[['none','Keine','None'],['light','Leicht','Slight'],['medium','Mittel','Medium'],['strong','Stark','Heavy'],['pale','Heller geworden','Paler now']];

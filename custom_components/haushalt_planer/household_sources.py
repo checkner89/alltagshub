@@ -261,7 +261,8 @@ async def ai_receipt(hass,entity,raw,context):
     from uuid import uuid4
     folder=hass.config.media_dirs.get('local')
     if not folder or not raw.startswith(b'\xff\xd8\xff'):raise ValueError('Local media unavailable')
-    name='receipt-'+uuid4().hex+'.jpg'
+    # A leading dot keeps the photo out of the media browser and its search while the AI reads it.
+    name='.receipt-'+uuid4().hex+'.jpg'
     path=Path(folder)/name
     def write():
         with path.open('xb') as f:f.write(raw)

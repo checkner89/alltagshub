@@ -5695,13 +5695,9 @@ Bring Over Now	Reprendre maintenant	Nu overnemen
 Brought over	Repris	Overgenomen
 Everything was already here.	Tout était déjà là.	Alles was er al.
 Switch the tasks off in the other app so nobody is reminded twice.	Désactive les tâches dans l'autre application pour que personne ne reçoive deux rappels.	Zet de taken in de andere app uit, zodat niemand dubbel wordt herinnerd.
-Looking for other apps …	Recherche d'autres applications …	Andere apps zoeken …
-Nothing found. KidsChores, ChoreOps and Family Hub are supported while they are set up in this Home Assistant.	Rien trouvé. KidsChores, ChoreOps et Family Hub sont pris en charge tant qu'ils sont configurés dans ce Home Assistant.	Niets gevonden. KidsChores, ChoreOps en Family Hub worden ondersteund zolang ze in deze Home Assistant zijn ingesteld.
-Take people, tasks, points and rewards with you. You see a preview first.	Emporte personnes, tâches, points et récompenses. Tu vois d'abord un aperçu.	Neem personen, taken, punten en beloningen mee. Je ziet eerst een voorbeeld.
 Reading …	Lecture …	Lezen …
 The other app has too much data.	L'autre application contient trop de données.	De andere app heeft te veel gegevens.
 The data of the other app cannot be read.	Les données de l'autre application sont illisibles.	De gegevens van de andere app zijn niet leesbaar.
-The data of the other app is no longer there.	Les données de l'autre application ne sont plus là.	De gegevens van de andere app zijn er niet meer.
 The other app has changed its data. Please check again.	L'autre application a modifié ses données. Vérifie encore une fois.	De andere app heeft de gegevens gewijzigd. Controleer het nog eens.
 Please assign each person only once.	N'attribue chaque personne qu'une seule fois.	Koppel elke persoon maar één keer.
 Only administrators can bring data over.	Seuls les administrateurs peuvent reprendre des données.	Alleen beheerders kunnen gegevens overnemen.
@@ -7597,7 +7593,6 @@ There is nothing there that fits here.	Il n’y a rien là-bas qui convienne ici
 Today’s appointments are over.	Les rendez-vous d’aujourd’hui sont terminés.	De afspraken van vandaag zijn voorbij.
 Sign in at account.apple.com and open “App-Specific Passwords”. Create one there, for example named Home Assistant.	Connecte-toi sur account.apple.com et ouvre « Mots de passe pour application ». Crées-en un, par exemple nommé Home Assistant.	Log in op account.apple.com en open ‘App-specifieke wachtwoorden’. Maak er daar een aan, bijvoorbeeld met de naam Home Assistant.
 Add the integration “CalDAV” in Home Assistant. Address: https://caldav.icloud.com. User name: the email address of your Apple Account. Password: the one you just created.	Ajoute l’intégration « CalDAV » dans Home Assistant. Adresse : https://caldav.icloud.com. Nom d’utilisateur : l’adresse e-mail de ton compte Apple. Mot de passe : celui que tu viens de créer.	Voeg in Home Assistant de integratie ‘CalDAV’ toe. Adres: https://caldav.icloud.com. Gebruikersnaam: het e-mailadres van je Apple Account. Wachtwoord: het wachtwoord dat je net hebt gemaakt.
-Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well.	Choisis ensuite les calendriers ici. Les nouveaux rendez-vous apparaissent alors aussi sur iPhone, iPad et Mac.	Kies daarna hier de agenda’s. Nieuwe afspraken verschijnen dan ook op iPhone, iPad en Mac.
 Add the integration “Google Calendar” in Home Assistant. Home Assistant guides you through signing in.	Ajoute l’intégration « Google Agenda » dans Home Assistant. Home Assistant te guide pour la connexion.	Voeg in Home Assistant de integratie ‘Google Agenda’ toe. Home Assistant helpt je bij het inloggen.
 To add events, the integration needs “Read and write” access. You find it in its options.	Pour ajouter des rendez-vous, l’intégration a besoin de l’accès « Lecture et écriture ». Tu le trouves dans ses options.	Om afspraken toe te voegen heeft de integratie toegang ‘Lezen en schrijven’ nodig. Je vindt dit bij de opties.
 Then choose the calendars here.	Choisis ensuite les calendriers ici.	Kies daarna hier de agenda’s.
@@ -7610,9 +7605,6 @@ Add in Home Assistant	Ajouter dans Home Assistant	Toevoegen in Home Assistant
 Apple Calendar (iCloud)	Calendrier Apple (iCloud)	Apple Agenda (iCloud)
 Google Calendar	Google Agenda	Google Agenda
 Without Apple and Google	Sans Apple ni Google	Zonder Apple en Google
-People are invited to this event. Change it in your calendar app so everyone is told.	Des personnes sont invitées à ce rendez-vous. Modifie-le dans ton app de calendrier pour que tout le monde soit prévenu.	Voor deze afspraak zijn mensen uitgenodigd. Wijzig hem in je agenda-app, zodat iedereen het weet.
-This event repeats. Change series in your calendar app.	Ce rendez-vous se répète. Modifie les séries dans ton app de calendrier.	Deze afspraak wordt herhaald. Reeksen wijzig je in je agenda-app.
-This event repeats. Change series in your calendar app, for example in Apple Calendar.	Ce rendez-vous se répète. Modifie les séries dans ton app de calendrier, par exemple Calendrier d’Apple.	Deze afspraak wordt herhaald. Reeksen wijzig je in je agenda-app, bijvoorbeeld in Apple Agenda.
 You can only view this calendar here. Change the event where it comes from.	Tu peux seulement consulter ce calendrier ici. Modifie le rendez-vous là d’où il vient.	Deze agenda kun je hier alleen bekijken. Wijzig de afspraak waar hij vandaan komt.
 Open event:	Ouvrir le rendez-vous :	Afspraak openen:
 Connect Apple, Google or Another Calendar	Connecter Apple, Google ou un autre calendrier	Apple, Google of een andere agenda verbinden
@@ -9418,3 +9410,20 @@ times away without a list	absences sans liste	vakanties zonder lijst
 trips	voyages	reizen
 without anybody taking care	sans personne qui s’en occupe	zonder iemand die ervoor zorgt
 Accommodation	Hébergement	Accommodatie
+Then choose the calendars here. New events then show up on iPhone, iPad and Mac as well. You change and delete them in the calendar app, Home Assistant does not offer that for CalDAV yet.	Choisis ensuite les calendriers ici. Les nouveaux rendez-vous apparaissent alors aussi sur iPhone, iPad et Mac. Tu les modifies et les supprimes dans l’application de calendrier, Home Assistant ne le propose pas encore pour CalDAV.	Kies daarna hier de agenda’s. Nieuwe afspraken verschijnen dan ook op iPhone, iPad en Mac. Wijzigen en verwijderen doe je in de agenda-app, Home Assistant biedt dat voor CalDAV nog niet aan.
+You can add new events here. To change one, use your calendar app, because Home Assistant does not offer that for this calendar yet.	Tu peux ajouter de nouveaux rendez-vous ici. Pour en modifier un, utilise ton application de calendrier, car Home Assistant ne le propose pas encore pour ce calendrier.	Nieuwe afspraken kun je hier toevoegen. Wijzigen doe je in je agenda-app, want Home Assistant biedt dat voor deze agenda nog niet aan.
+Until the AI is done, the photo is briefly in the shared media folder of Home Assistant. It is deleted afterwards.	Jusqu’à ce que l’IA ait terminé, la photo se trouve brièvement dans le dossier multimédia partagé de Home Assistant. Elle est ensuite supprimée.	Tot de AI klaar is, staat de foto even in de gedeelde mediamap van Home Assistant. Daarna wordt die verwijderd.
+Open the folder .storage of your Home Assistant configuration, for example through the network share (Samba) or in a downloaded backup.	Ouvre le dossier .storage de ta configuration Home Assistant, par exemple via le partage réseau (Samba) ou dans une sauvegarde téléchargée.	Open de map .storage van je Home Assistant-configuratie, bijvoorbeeld via de netwerkmap (Samba) of in een gedownloade back-up.
+Open “Settings” in Home Assistant, then “Devices & services” and KidsChores there.	Ouvre « Paramètres » dans Home Assistant, puis « Appareils et services » et là KidsChores.	Open in Home Assistant „Instellingen”, dan „Apparaten en diensten” en daar KidsChores.
+Choose “Download diagnostics” in the menu with the three dots.	Choisis « Télécharger les diagnostics » dans le menu aux trois points.	Kies in het menu met de drie puntjes „Download diagnostieken”.
+Choose the downloaded file here. If the menu item is missing, a copy of this file from the folder .storage works as well:	Choisis ici le fichier téléchargé. Si l’entrée de menu manque, une copie de ce fichier du dossier .storage convient aussi :	Kies hier het gedownloade bestand. Ontbreekt het menu-item, dan werkt ook een kopie van dit bestand uit de map .storage:
+Copy this file from the subfolder choreops to your device:	Copie ce fichier du sous-dossier choreops sur ton appareil :	Kopieer dit bestand uit de submap choreops naar je apparaat:
+Choose the copy here.	Choisis la copie ici.	Kies hier de kopie.
+Copy the files to your device that begin like this:	Copie sur ton appareil les fichiers dont le nom commence ainsi :	Kopieer de bestanden naar je apparaat die zo beginnen:
+Choose all copies together here.	Choisis ici toutes les copies ensemble.	Kies hier alle kopieën samen.
+Take people, tasks, points and rewards with you. Choose a copy of the data from your previous app for that. You see a preview first.	Emporte personnes, tâches, points et récompenses. Choisis pour cela une copie des données de ton ancienne application. Tu vois d’abord un aperçu.	Neem personen, taken, punten en beloningen mee. Kies daarvoor een kopie van de gegevens uit je vorige app. Je ziet eerst een voorbeeld.
+Choose Files	Choisir des fichiers	Bestanden kiezen
+The files are only read for the import and are not stored.	Les fichiers sont lus uniquement pour l’importation et ne sont pas enregistrés.	De bestanden worden alleen voor de import gelezen en niet opgeslagen.
+This file has no data from KidsChores, ChoreOps or Family Hub.	Ce fichier ne contient pas de données de KidsChores, ChoreOps ou Family Hub.	In dit bestand staan geen gegevens uit KidsChores, ChoreOps of Family Hub.
+Please choose only files from one app and one household.	Choisis uniquement des fichiers d’une seule application et d’un seul foyer.	Kies alleen bestanden uit één app en één huishouden.
+The window could not be loaded. Please try again.	La fenêtre n’a pas pu être chargée. Réessaie.	Het venster kon niet worden geladen. Probeer het opnieuw.

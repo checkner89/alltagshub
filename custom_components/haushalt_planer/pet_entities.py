@@ -55,10 +55,10 @@ class PetButton(PetEntity):
 
     async def async_press(self):
         from . import linked_person,people_names
-        context=getattr(self,'_context',None); who={'name':'','person':''}; check=self.caller_guard()
+        caller=self.caller_id(); who={'name':'','person':''}; check=self.caller_guard()
         async def guard():
             await check()
-            user=await self.hass.auth.async_get_user(context.user_id) if context and context.user_id else None
+            user=await self.hass.auth.async_get_user(caller) if caller else None
             if user: person=linked_person(self.hass,self._rt['data'],user) or ''; who.update(person=person,name=people_names(self._rt['data']).get(person) or user.name or '')
         def mutate(data,today):
             entry=pets.press(pets.find(data.get('pets',[]),self._pet),self.kind,dt_util.now(),who['name'])

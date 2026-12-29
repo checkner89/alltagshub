@@ -10,6 +10,15 @@ The banner and showcase images in assets/readme are marketing compositions, not 
 
 UI changes follow docs/DESIGN-RULES.md (type scale, spacing, buttons, fields, surfaces, child dashboards). Add new styling to design-rules.js instead of one-off sizes, and update that document when a rule changes.
 
+Stay inside public interfaces of Home Assistant. This is a condition for the Marketplace (HACS) and applies to every change:
+
+- Never use the internals of another integration: no coordinator, client, session, `runtime_data`, `hass.data` entry or private attribute (`_name`) of it, and no import from its submodules.
+- Never read or write files in `.storage` other than through the `Store` helper for our own keys. Data from another integration comes in through a file that the user chooses, a service or an entity.
+- Only offer what an entity itself supports. Check `supported_features` and call its public methods or services. If a feature is missing there, contribute it to that integration or connect with credentials the user enters in Alltagshub.
+- Say in the consent text where data goes and who can see it meanwhile, including shared folders of Home Assistant.
+
+`tests/test_public_interfaces.py` checks this. Extend its lists only with documented interfaces, never to get a shortcut through.
+
 Versions follow docs/VERSIONING.md (Semantic Versioning, manifest as the single source). Never edit version numbers by hand: run `python3 tools/bump-version.py patch|minor|major` and finish with `python3 tools/bump-version.py --check`.
 
 CHANGELOG.md is English and is the source of GitHub release notes; CHANGELOG.de.md is the German log. Add every release to both in the same PR, with plain wording and no thought dashes.
