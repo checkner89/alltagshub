@@ -1584,7 +1584,7 @@ export const HOUSEHOLD_PLANNING_CSS=String.raw`
 .hp-dialog .hp-body .hp-primary:not(.hp-tabs *){background:var(--accent)!important;border-color:transparent!important;color:var(--onaccent,#fff)!important}
 `;
 
-/* 0.93.0-beta.1 live audit: header rows, task menus, quick task fields, secondary buttons. */
+/* 0.93.0-beta.2 live audit: header rows, task menus, quick task fields, secondary buttons. */
 export const AUDIT083_CSS=String.raw`
 :host nav.group-nav .nav-label:not(#x):not(#y){display:inline-flex;align-items:center;gap:3px;min-width:0;text-align:center}
 :host nav.group-nav .nav-label>.nav-chevron{flex:none}
@@ -1805,7 +1805,7 @@ export const SETTINGS_CSS = String.raw`
 }
 `;
 
-// 0.93.0-beta.1: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
+// 0.93.0-beta.2: calmer controls, recognisable supermarkets, a clear shopping mode and a tidy meal plan.
 // Badges are shown on pages for adults and on the child view, which has a style sheet of its own.
 export const BADGE_CSS=String.raw`
 :host .hub-badge{display:block;flex:none;width:68px;height:68px;overflow:visible;font-family:inherit}
@@ -2643,7 +2643,7 @@ export const POLISH088_CSS=String.raw`
 @media(max-width:600px){:host main:not(#x){--page-card-radius:16px}}
 :host main:not(.child-dashboard)>section:not(.segmented):not(#x#y),:host main:not(.child-dashboard)>details:not(._):not(#x#y),:host main:not(.child-dashboard)>.ah-tour-entry:not(_):not(#x#y),:host main:not(.child-dashboard) :is(.my-task-groups>section,.week-grid>.day-card,.meal-grid>.meal-day,.meal-workspace-side>section,.today-attention>.intelligent-today,.shopping-workspace-main>.shopping-quick,.shopping-workspace-side>section,.shopping-list-content>.shopping-counts,.shopping-group-stack>.shopping-category-group[data-market],.shopping-completed-stack):not(#x#y){border-radius:var(--page-card-radius)}
 :host main.kitchen-shopping-page>.shopping-quick:not(#x#y):not([data-editing]){border-radius:var(--page-card-radius)}
-/* Results of the audit for 0.93.0-beta.1: even gaps, nothing glued together, controls of a row on one line. */
+/* Results of the audit for 0.93.0-beta.2: even gaps, nothing glued together, controls of a row on one line. */
 :host main .metrics.three:not(.shopping-counts):not(#x#y){gap:8px}
 :host main>.segmented:not(#x#y){margin-bottom:12px;border-radius:999px}
 :host main .project-grid:not(#x#y){margin-bottom:12px}
@@ -3345,6 +3345,174 @@ export const FLAT_CSS=String.raw`
 :host .wall[data-wall-eink=true] .poll-bar{background:#ddd}
 :host .wall[data-wall-eink=true] .flat-state{border:1px solid #000;background:#fff;color:#000}
 @media(max-width:620px){:host main .flat-quickly>span{flex:1 0 100%}:host main .flat-quickly>button:not(#x#y){padding-inline:12px}:host main .flat-grid{gap:8px}:host main .flat-owe>.care-actions{flex:1 0 100%;justify-content:space-between}:host main .flat-days{gap:2px;grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px}:host main .flat-days small{font-size:11px}}@media(max-width:360px){:host main .flat-days:not(#x){gap:0;grid-template-columns:28px repeat(7,minmax(0,1fr)) 28px}:host main .flat-days>.flat-day:not(#a#b#c#d#e#f#g)>:first-child:not(#h){font-size:11px;letter-spacing:-.05em;max-width:none}}
+/* Household account: calm rows, amounts lined up at the right edge, months as one table. */
+:host main .acc-back:not(#a#b#c#d#e#f#g#h#i#j){justify-self:start;display:inline-flex;align-items:center;width:auto;min-height:44px;margin:0 0 4px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--accent)!important;font-size:15px;font-weight:600}
+:host main .acc-back:not(#a#b#c#d#e#f#g#h#i#j)::after{content:none!important}
+:host main .acc-amount{font-size:var(--fs-body,15px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+:host main .acc-amount.is-minus:not(#x#y),:host main .account-view .acc-bad:not(#x#y){color:var(--danger)}
+:host main .account-view .acc-ok:not(#x#y){color:var(--success,var(--accent));font-weight:600}
+:host main .account-view .flat-sum.acc-amount:not(#x#y){font-size:clamp(22px,6vw,28px)}
+:host main .account-view .care-copy>span{font-size:var(--fs-body,15px);line-height:1.4}
+:host main .account-view .acc-due:not(#x#y){font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+:host main .account-view .care-section>h3:not(#x#y){margin:16px 0 0;color:var(--muted);font-size:var(--fs-label,13px);font-weight:600}
+:host main .account-view .care-section>h2+h3:not(#x#y){margin-top:4px}
+:host main .account-view .care-section>.care-hint:not(#x#y){margin:4px 0}
+:host main .acc-years{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0;margin:0 0 4px}
+:host main .acc-years>strong{min-width:52px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+:host main .acc-years>button:not(#a#b#c#d#e#f#g#h#i#j){width:auto;min-width:44px;min-height:44px;margin:0!important}
+:host main .acc-years>button[data-acc-last]:not(#a#b#c#d#e#f#g#h#i#j){margin-inline-start:auto!important;padding-inline:14px!important}
+:host main .acc-years [hidden]:not(#a#b#c#d#e#f#g#h#i#j){display:none!important}
+:host main .acc-cost{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 4px}
+:host main .acc-cost+.acc-cost{border-top:1px solid var(--line)}
+:host main .acc-cost>details:not(#a#b#c#d#e#f#g#h#i#j){margin:0;padding:0;border:0;min-width:0}
+:host main .acc-cost>details>summary:not(#a#b#c#d#e#f#g#h#i#j){display:flex;align-items:center;gap:8px 12px;min-height:60px;margin:0;padding:10px 0;font-weight:400;cursor:pointer;list-style:none}
+:host main .acc-cost>.row-more{margin-top:8px}
+:host main .acc-cost small:not(#x#y){font-weight:400}
+:host main .acc-price{display:grid;justify-items:end;gap:2px;flex:none;margin-inline-start:auto;font-variant-numeric:tabular-nums}
+:host main .acc-price>strong{font-size:var(--fs-body,15px);font-weight:600}
+:host main .acc-price>small{color:var(--muted);font-size:var(--fs-label,13px)}
+:host main .acc-inout{font-size:14px;font-variant-numeric:tabular-nums;text-align:end}
+:host main .acc-pot:not(#a#b#c#d#e#f#g#h#i#j){display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:60px;margin:0!important;padding:10px 0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;text-align:start;font-weight:400;white-space:normal}
+:host main .care-section>h2+.acc-pot:not(#a#b#c#d#e#f#g#h#i#j#k){border-top:0!important}
+:host main details .acc-pot:first-of-type:not(#a#b#c#d#e#f#g#h#i#j#k){border-top:0!important}
+:host main .acc-pot+.care-row{border-top:1px solid var(--line)}
+:host main .acc-pot>.acc-amount{margin-inline-start:auto}
+:host main .acc-head{display:flex;align-items:center;gap:8px;min-width:0}
+:host main .acc-head>h2:not(#x#y){flex:0 1 auto;min-width:0;margin:0;overflow-wrap:anywhere}
+:host main .acc-head>.row-more:not(#x#y){flex:none;width:auto;margin:0}
+:host main .account-view .care-footer>button:not(.active,.danger,summary):not(#a#b#c#d#e#f#g#h#i#j){display:inline-flex!important;align-items:center!important;flex:0 1 auto!important;width:auto!important;min-height:44px;margin:0!important;padding:0 18px!important;border:0!important;border-radius:var(--radius-control,12px)!important;background:var(--tonal,var(--soft))!important;justify-content:center;text-align:center}
+:host main .account-view .care-footer>button:not(#a#b#c#d#e#f#g#h#i#j)::after{content:none!important}
+:host main .account-view .care-footer>button:not(#a#b#c#d#e#f#g#h#i#j){min-height:44px!important;margin:0!important}
+:host main .account-view .care-section>.care-footer:not(:first-child){margin-top:12px}
+:host main .account-view .care-footer:not([hidden]):not(#a#b#c#d#e#f#g#h#i#j){display:flex!important;flex-wrap:wrap;align-items:center;gap:8px!important;padding:0!important;border:0!important}
+:host main :is(.acc-month .care-row .acc-amount):not(#x#y#z),:host main :is(.acc-month .acc-c):not(._):not(#x#y#z){color:var(--ink)}
+:host main .acc-which:not(#x#y){display:flex;width:100%;max-width:420px;box-sizing:border-box;margin:4px 0}
+:host main .acc-which>button:not(#x#y){flex:1 1 auto;min-width:0;margin:0}
+:host main .acc-table{display:grid;min-width:0;margin-top:4px}
+:host main :is(.acc-names,.acc-month>summary,.acc-month.is-later,.acc-carry){display:grid;grid-template-columns:minmax(84px,1.3fr) repeat(4,minmax(0,1fr)) 16px;align-items:center;gap:8px;min-height:44px;font-variant-numeric:tabular-nums}
+:host main .acc-names{min-height:32px;color:var(--muted);font-size:var(--fs-label,13px)}
+:host main .acc-names>span:not(:first-child),:host main .acc-month>summary>.acc-amount{text-align:end}
+:host main .acc-month,:host main .acc-carry{border-top:1px solid var(--line)}
+:host main .acc-month:not(#a#b#c#d#e#f#g#h#i#j){margin:0;padding:0}
+:host main .acc-month>summary:not(#a#b#c#d#e#f#g#h#i#j){display:grid!important;margin:0!important;padding:0!important;font-size:15px;font-weight:400;cursor:pointer;list-style:none}
+:host main .acc-month .acc-c{font-weight:400}
+:host main .acc-month>summary:not(#a#b#c#d#e#f#g#h#i#j){gap:8px!important}
+:host main .acc-month>summary:not(#a#b#c#d#e#f#g#h#i#j)::after{justify-self:end;margin-inline:0 2px!important}
+:host main .acc-month .acc-m{overflow-wrap:anywhere}
+:host main .acc-month[open]{padding-bottom:8px}
+:host main .acc-month .care-row{padding:8px 0 8px 16px}
+:host main .acc-month .care-row+.care-row{border-top:0}
+:host main .acc-month>.care-hint:not(#x#y){margin:4px 0 4px 16px}
+:host main .acc-small:not(#x#y){display:none}
+:host main .acc-none{grid-column:2/-1;color:var(--muted);text-align:end;padding-inline-end:24px;font-size:14px}
+:host main .acc-carry{color:var(--muted);font-size:14px}
+:host main .acc-carry>span:first-child{grid-column:1/5}
+:host main .acc-carry>.acc-amount{text-align:end;color:var(--ink)}
+@media(max-width:620px){
+ :host main :is(.acc-month>summary,.acc-month.is-later,.acc-carry):not(#a#b#c#d#e#f#g#h#i#j#k){grid-template-columns:minmax(0,1fr) auto 16px}
+ :host main .acc-names:not(#x#y),:host main .acc-month>summary>.acc-c:not(#x#y){display:none}
+ :host main .acc-carry>span:first-child{grid-column:1}
+ :host main .acc-none{grid-column:2}
+ :host main .acc-small:not(#x#y){display:block;margin:0 0 4px;color:var(--muted);font-size:14px;line-height:1.5}
+ :host main .acc-month .care-row{padding-inline-start:0}
+ :host main .acc-month>.care-hint:not(#x#y){margin-inline-start:0}
+ :host main .account-view .care-row:has(.acc-inout){row-gap:4px}
+}
+:host main .acc-status:not(#x#y){margin:0 0 4px;padding:12px 14px;border-radius:14px;background:var(--tonal,var(--soft));color:var(--ink);font-size:var(--fs-body,15px);font-weight:600;line-height:1.45}
+:host main .acc-status.is-ok:not(#x#y){background:var(--accent-soft);color:var(--ink)}
+:host main .acc-status.is-open:not(#x#y){background:var(--danger-soft,var(--soft))}
+:host main .acc-idea:not(#x#y){color:var(--ink)}
+:host main .acc-booking>.care-actions{flex-wrap:wrap;justify-content:flex-end}
+:host main .acc-own{display:grid;gap:4px;min-width:0}
+:host main .acc-own>label:first-child{display:grid;gap:6px;max-width:260px;font-size:var(--fs-label,13px);font-weight:600}
+:host main .acc-own>.checkline:not(#x#y){display:flex;align-items:center;gap:10px;min-height:44px;margin:0}
+:host main .acc-own>.checkline>.acc-amount{margin-inline-start:auto}
+/* Its forms and the first setup. */
+:host main .acc-steps:not(#x#y){display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none;counter-reset:acc}
+:host main .acc-steps>li{counter-increment:acc;color:var(--muted);font-size:14px}
+:host main .acc-steps>li::before{content:counter(acc) '. '}
+:host main .acc-steps>li[aria-current]{color:var(--ink);font-weight:600}
+:host main .acc-steps>li.is-done{color:var(--accent)}
+:host main .acc-sub:not(#x#y){margin:0;font-size:16px;font-weight:600}
+:host main .account-view .care-editor .care-section:not(#x#y){margin:0;padding:0;border:0;background:none;box-shadow:none}
+:host main .account-view .care-editor .care-part{display:grid;gap:12px;min-width:0}
+:host main .account-view .care-editor .care-hint:not(_):not(#x#y),:host main .account-view .care-editor :is(.care-part>h3):not(#x#y){margin:0}
+:host main .account-view .care-editor .care-more>:not(summary)+*:not(#x#y){margin-top:12px}
+:host main .acc-date{display:grid;gap:6px;min-width:0;margin:12px 0 0;padding:0;border:0}
+:host main .acc-date>legend{padding:0;margin:0 0 6px;font-size:15px;font-weight:600}
+:host main .acc-compare{display:grid}
+:host main .acc-new{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+:host main .acc-left:not(#x#y){position:sticky;top:calc(var(--bar-h,64px) + env(safe-area-inset-top,0px));z-index:2;margin:0;padding:10px 0;background:var(--surface);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+:host main .acc-left.is-done:not(#x#y){color:var(--success,var(--accent))}
+:host main .acc-pots-edit{display:grid;gap:8px;min-width:0}
+:host main .acc-pot-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,150px) 44px;gap:8px;align-items:center}
+:host main .acc-pot-edit>input:not(#x#y){width:100%;min-width:0;box-sizing:border-box;margin:0}
+:host main .acc-pot-edit>input:nth-child(2):not(#x#y){text-align:end;font-variant-numeric:tabular-nums}
+:host main .acc-pot-edit>input[aria-invalid=true]:not(#x#y){border-color:var(--danger)}
+:host main .acc-pot-edit>button:not(#a#b#c#d#e#f#g#h#i#j){width:44px;min-width:44px;height:44px;min-height:44px;margin:0!important;padding:0!important;font-size:20px}
+:host main .acc-known:not([hidden]){display:grid;gap:4px}
+/* The vet nearby: one calm block for the first open practice, plain rows for the others, the emergency service always below. */
+:host .vet-window h3,:host .vet-window p,:host .vet-window strong,:host .vet-window small,:host .vet-window span,:host .vet-window a{overflow-wrap:anywhere}
+:host .vet-window p:not(#x#y){margin:0;font-size:15px;line-height:1.45}
+:host .vet-window .vet-wait:not(#x#y){color:var(--muted)}
+:host .vet-window .vet-find{display:flex;gap:8px;min-width:0}
+:host .vet-window .vet-find>input:not(#x#y){flex:1}
+:host .vet-window .vet-find>button:not(#x#y){flex:none;min-height:48px;margin:0}
+:host .vet-window .vet-agree,:host .vet-window .vet-off,:host .vet-window .vet-trouble,:host .vet-window .vet-none{display:grid;gap:12px;justify-items:start;min-width:0}
+:host .vet-window .vet-trouble,:host .vet-window .vet-none{gap:4px;padding:14px 16px;border-radius:14px;background:var(--tonal,var(--soft))}
+:host .vet-window :is(.vet-trouble,.vet-none)>strong{font-size:16px;font-weight:650;line-height:1.35}
+:host .vet-window .vet-spot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;width:100%;min-width:0}
+:host .vet-window .vet-spot>p:not(#x#y){flex:1 1 200px;color:var(--muted);font-size:14px}
+:host .vet-window .vet-spot strong{color:var(--ink);font-weight:600}
+:host .vet-window .vet-link:not(#a#b#c#d#e#f#g#h){flex:none;min-height:44px;margin:0;padding:8px 0!important;border:0!important;background:none!important;color:var(--accent);font-size:14px;font-weight:600;box-shadow:none}
+:host .vet-window .vet-hit{display:grid;gap:4px;min-width:0;padding:14px 0;border-top:1px solid var(--line)}
+:host .vet-window .vet-hit.vet-first{padding:16px;border:0;border-radius:16px;background:var(--accent-soft)}
+:host .vet-window .vet-hit-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+:host .vet-window .vet-hit h3:not(#x#y){flex:1 1 180px;margin:0;font-size:17px;font-weight:650;line-height:1.3}
+:host .vet-window .vet-first h3:not(#x#y){font-size:19px}
+:host .vet-window .vet-far{flex:none;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+:host .vet-window .vet-first .vet-far{color:var(--ink)}
+:host .vet-window .vet-open{color:var(--accent);font-weight:650}
+:host .vet-window .vet-unknown{color:var(--muted)}
+:host .vet-window .vet-small:not(#x#y){color:var(--muted);font-size:13px}
+:host .vet-window .vet-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+:host .vet-window .vet-acts:empty{display:none}
+:host .vet-window .vet-act:not(#x#y#z),:host .vet-window .vet-acts .trip-route:not(#x#y#z){display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:8px 18px;box-sizing:border-box;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;box-shadow:none}
+:host .vet-window :is(.vet-hit:not(.vet-first),.vet-contact) .vet-act:not(._):not(#x#y#z),:host .vet-window :is(.vet-hit:not(.vet-first),.vet-contact) :is(.vet-acts .trip-route):not(#x#y#z){background:var(--tonal,var(--soft))}
+:host .vet-window .vet-act.is-main:not(#x#y#z#w){background:var(--accent);color:var(--onaccent,#fff)}
+:host .vet-window .vet-act:not(#x#y):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:host .vet-window .trip-routes{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+@media(max-width:360px){:host .vet-window .vet-first{padding:14px}:host .vet-window .vet-act:not(#x#y#z),:host .vet-window .vet-acts .trip-route:not(#x#y#z){padding-inline:14px}:host .vet-window .trip-routes{gap:4px}}
+:host .vet-window .vet-tools{display:flex;flex-wrap:wrap;gap:8px}
+:host .vet-window .vet-tools>button:not(#x#y){min-height:44px;margin:0}
+:host .vet-window .vet-list{display:grid;min-width:0}
+:host .vet-window .vet-arrow{flex:none;color:var(--accent);font-size:20px;line-height:1}
+:host .vet-window .trip-pick+.trip-pick:not(#a#b#c#d){border-top:1px solid var(--line)!important}
+:host .vet-window .vet-list>h3:not(#x#y){margin:0 0 6px;color:var(--muted);font-size:14px;font-weight:600}
+:host .vet-window .vet-foot{display:grid;gap:4px}
+:host .vet-window .vet-foot p:not(#x#y){color:var(--muted);font-size:13px}
+:host .vet-window .vet-foot a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+:host .vet-window .vet-google{font-size:14px;font-weight:500;letter-spacing:0}
+:host .vet-window .vet-contacts{display:grid;min-width:0;padding:4px 16px;border:1px solid var(--line);border-radius:16px}
+:host .vet-window .vet-contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding:12px 0}
+:host .vet-window .vet-contact+.vet-contact{border-top:1px solid var(--line)}
+:host .vet-window .vet-contact>div:first-child{flex:1 1 200px;display:grid;gap:2px;min-width:0}
+:host .vet-window .vet-contact strong{font-size:16px;font-weight:600}
+:host .vet-window .vet-contact small{color:var(--muted);font-size:13px;line-height:1.4}
+:host .vet-window .vet-contact .vet-acts{margin:0}
+:host main .vet-settings:not(#x#y){display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:560px}
+:host main .vet-settings>*:not(#x#y){margin:0;min-width:0}
+:host main .vet-settings fieldset:not(#x#y){display:grid;gap:12px;margin:0;padding:0;border:0;min-width:0}
+:host main .vet-settings legend:not(#x#y){padding:0 0 10px;font-size:16px;font-weight:650}
+:host main .vet-settings .vet-service:not(#x#y){gap:0}
+:host main .vet-settings .vet-service-row:not(#x#y){display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;margin:0;padding:12px 0;min-height:44px;box-sizing:border-box;cursor:pointer}
+:host main .vet-settings .vet-service-row+.vet-service-row:not(#x#y){border-top:1px solid var(--line)}
+:host main .vet-settings .vet-service-row>input:not(#x#y){width:20px;height:20px;min-height:0;margin:1px 0 0;accent-color:var(--accent)}
+:host main .vet-settings .vet-service-row>span{display:grid;gap:2px;min-width:0}
+:host main .vet-settings .vet-service-row strong{font-size:15px;font-weight:600}
+:host main .vet-settings :is(small,.vet-cost){color:var(--muted);font-size:13px;font-weight:400;line-height:1.45}
+:host main .vet-settings a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+:host main .vet-settings fieldset>button:not(#x#y){justify-self:start;min-height:44px;margin:0}
 `;
 // These two parts are also used in the child view, which does not load the rest.
 export const CARE_CSS=String.raw`
@@ -3672,7 +3840,7 @@ export const HOME089_CSS=String.raw`
 :host .device-task-kinds>button[aria-pressed=true]:not(#x#y){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 :host .device-task-dialog .dialog-error:empty{display:none}
 ${REWARD089_CSS}
-/* 0.93.0-beta.1 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
+/* 0.93.0-beta.2 shopping budget: total in the title line, field and button on one line, monthly amount folded away */
 :host main .shopping-budget:has(>.shopping-budget-body):not(#x#y){display:block}
 :host main .shopping-budget:has(>.shopping-budget-body)>summary:not(#x#y){padding-block:6px}
 :host main .shopping-budget>summary>.shopping-budget-total:not(#x#y){margin-left:auto;padding-left:8px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}

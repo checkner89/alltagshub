@@ -1,5 +1,5 @@
-import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.93.0-beta.1';
-import {PREMIUM_CSS} from './premium-design.js?v=0.93.0-beta.1';
+import {badgeArt,badgeEarned,badgeReason,badgeTitle,earnedBadges,nextBadges} from './badges.js?v=0.93.0-beta.2';
+import {PREMIUM_CSS} from './premium-design.js?v=0.93.0-beta.2';
 // Presentation-only dates. ISO values remain unchanged in state, inputs, request payloads and attributes.
 // 0.62.0: one format everywhere. This year "Fr., 18. Dez."; other years "18. Dez. 2027"; months "Dez. 2026".
 const DATE_LOCALES={de:'de-DE',en:'en-GB',fr:'fr-FR',nl:'nl-NL',pl:'pl-PL',da:'da-DK',es:'es-ES',it:'it-IT',sv:'sv-SE'};
@@ -101,6 +101,8 @@ export function displayMonth(value){
  return formats().month.format(new Date(Date.UTC(Number(m[1]),Number(m[2])-1,1,12)));
 }
 /** The name of a month, 1 to 12: "April" or "Apr". */
+/** A day of every year, for example 10. Jan. or 10 Jan. */
+export const displayDay=(month,day)=>new Intl.DateTimeFormat(DATE_LOCALES[dateLanguage],{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2028,month-1,Math.min(day,29),12)));
 export const monthName=(n,style='long')=>new Intl.DateTimeFormat(DATE_LOCALES[dateLanguage],{month:style,timeZone:'UTC'}).format(new Date(Date.UTC(2027,n-1,1,12))).replace(/\.$/,'');
 // Date and time from an ISO timestamp in the browser's time zone: "Fr., 18. Dez., 19:00".
 export function displayDateTime(value){

@@ -1,8 +1,8 @@
 // A payment of a trip that is due today or late stands with the tasks of the day, so nobody has to open the trip to find out.
 // The server says who gets it: adults who come along, or all of them when only children travel. Children and displays never do.
-import {displayDate} from './design-system.js?v=0.93.0-beta.1';
-import {formatMoney} from './money.js?v=0.93.0-beta.1';
-import {uiLanguage} from './i18n.js?v=0.93.0-beta.1';
+import {displayDate} from './design-system.js?v=0.93.0-beta.2';
+import {formatMoney} from './money.js?v=0.93.0-beta.2';
+import {uiLanguage} from './i18n.js?v=0.93.0-beta.2';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const KINDS={deposit:['Anzahlung','Down Payment'],rest:['Restzahlung','Remaining Payment'],security:['Kaution','Security Deposit'],site:['Vor Ort','On Site'],other:['Zahlung','Payment']};
@@ -23,5 +23,5 @@ export async function dueClick(p,action,id,t){
  if(action==='trip-due-open'){p.tripSpot={trip:x.id,pay:id};p.flatStart='pay';p.tab='trips';p.render();return}
  try{
   // The page of the trips is fetched later anyway and brings the window along, so the first start stays small.
-  const {pay}=await import('./trips-ui.js?v=0.93.0-beta.1');if(p.isConnected)await pay({p,t},x,y)}catch{p.error=t('Das Fenster konnte nicht geladen werden. Bitte versuche es noch einmal.','The window could not be loaded. Please try again.');p.render()}
+  const {pay}=await import('./trips-ui.js?v=0.93.0-beta.2');if(p.isConnected)await pay({p,t},x,y)}catch{p.error=t('Das Fenster konnte nicht geladen werden. Bitte versuche es noch einmal.','The window could not be loaded. Please try again.');p.render()}
 }

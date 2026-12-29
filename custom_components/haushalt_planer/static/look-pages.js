@@ -1,11 +1,11 @@
 // The new look on pages that need more than calmer surfaces: Today, Family, Finance and the child view.
 // Existing parts are moved, never rebuilt, so every button keeps its handler and its permission check.
-import {homeType} from './household-words.js?v=0.93.0-beta.1';
-import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.93.0-beta.1';
-import {devicePresentation} from './device-ui.js?v=0.93.0-beta.1';
-import {rowMenu} from './menu-ui.js?v=0.93.0-beta.1';
-import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.93.0-beta.1';
-import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.93.0-beta.1';
+import {homeType} from './household-words.js?v=0.93.0-beta.2';
+import {HOUSE_SCENE_CSS,RUN_MS,homeScene,lightOf,lights,seasonOf} from './house-scene.js?v=0.93.0-beta.2';
+import {devicePresentation} from './device-ui.js?v=0.93.0-beta.2';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.2';
+import {familyCircles,familyDay,profileOf} from './family-day.js?v=0.93.0-beta.2';
+import {arrangeKids,KIDS_LOOK_CSS} from './look-kids.js?v=0.93.0-beta.2';
 const opened=new WeakMap();
 const el=(p,tag,cls,text)=>{const n=p.ownerDocument.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 
@@ -124,7 +124,7 @@ function finance(p,t,main){
  const charts=[...main.querySelectorAll(':scope>.private-chart')],category=charts[0],r=p.privateRecord||{},budgets=part('finance-budgets');
  // Each entry keeps its amount in sight. Edit and delete wait behind the three dots.
  for(const row of main.querySelectorAll('.private-row')){const acts=row.querySelector(':scope>.private-row-actions'),buttons=[...acts?.querySelectorAll(':scope>button')||[]];if(buttons.length>1){acts.append(rowMenu(p,t('Weitere Aktionen','More Actions')+' · '+(row.querySelector('strong')?.textContent||''),buttons));row.classList.add('look-row')}}
- let last=overview;for(const x of [r.budgets?.length?budgets:null,r.categories?.length?category:null,part('finance-ledger')])if(x){last.after(x);last=x}
+ let last=overview;for(const x of [r.budgets?.length?budgets:null,r.categories?.length?category:null,part('finance-account'),part('finance-ledger')])if(x){last.after(x);last=x}
  for(const [key,count] of [['finance-budgets',r.budgets?.length],['finance-contracts',r.contracts?.length],['finance-goals',r.goals?.length],['finance-recurring',r.templates?.length],['finance-bank',0],['finance-annual',0],['finance-splits',0],['finance-pro',0],['finance-archive',0],['finance-milestones',0]]){const s=part(key);if(s&&!(key==='finance-budgets'&&count))fold(p,s,key,count?String(count):'')}
  charts.forEach((x,i)=>{if(x!==category||!r.categories?.length)fold(p,x,'chart'+i)});
  // Export, access and deleting stay together at the end.

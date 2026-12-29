@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-en.png" width="900" alt="Alltagshub. One home. One plan. Chores, meals, shopping and the family calendar in one place, built into Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.93.0--beta.1-115e55" alt="Version 0.93.0-beta.1">
+<img src="https://img.shields.io/badge/Version-0.93.0--beta.2-115e55" alt="Version 0.93.0-beta.2">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="License Apache 2.0">
@@ -130,7 +130,7 @@ Alltagshub reminds you, counts the stock and shows who gave what and when. If it
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-pets-en.jpg" width="100%" alt="Three phones with the pet tasks of today, the heat cycle and the check-ups"></p>
 
-Everybody sees whether food and walks are done and who did it. Vaccinations and worming come up on time, the food stock says how many days it lasts, and a card holds everything the sitter needs. If a female dog is in heat, the page shows the day, and everybody knows to keep her on the lead. An estimate, not veterinary advice.
+Everybody sees whether food and walks are done and who did it. Vaccinations and worming come up on time, the food stock says how many days it lasts, and a card holds everything the sitter needs. If a female dog is in heat, the page shows the day, and everybody knows to keep her on the lead. An estimate, not veterinary advice. If you need a vet right now, one tap finds an open practice nearby, on a trip too, once you have switched on the search.
 
 ### Two Homes, One Overview
 
@@ -173,6 +173,8 @@ Fuel log, consumption and maintenance in kilometres and litres or in miles and g
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-en.jpg" width="100%" alt="Finance page with budget, savings goal and statement import"></p>
 
 Budgets per category, fixed costs, contracts and savings goals, private for each person unless you share a book. Bank statements come in as CSV or CAMT files, duplicates are recognised and rules sort the bookings for you. If you want, bookings can be fetched read only through Enable Banking with your own free account. Your bank login never touches Alltagshub.
+
+If you share an account, the household account works out who pays in how much, puts money aside for bills that come rarely and shows whether it lasts until the next payment.
 
 ### Colours, Dark Mode and Nine Languages
 
@@ -296,7 +298,7 @@ Use **Administration → Settings** to set up your household. The search field a
 </p>
 </details>
 
-Household data is stored locally in Home Assistant. Optional AI services and imports you start yourself (Mealie, product lookup) contact those services. If you connect households, the data you share goes encrypted to that household. Screenshots and the animation use sample data. What changed in each version: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.md).
+Household data is stored locally in Home Assistant. Optional AI services and imports you start yourself (Mealie, product lookup, vet search) contact those services. If you connect households, the data you share goes encrypted to that household. Screenshots and the animation use sample data. What changed in each version: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.md).
 
 ## Questions
 

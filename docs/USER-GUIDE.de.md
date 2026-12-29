@@ -1,6 +1,6 @@
 # Alltagshub – Bedienungsanleitung
 
-Stand: Version 0.93.0-beta.1 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
+Stand: Version 0.93.0-beta.2 · [Übersicht](../README.de.md) · [English](USER-GUIDE.en.md)
 
 **Seitenkopf:** Neben jedem Titel sitzen auf dem Handy runde Symbole: Plus legt an, der Stift bearbeitet, das Zahnrad passt die Seite an. Seltenes wie Hauswartung im Inventar steckt im Drei-Punkte-Menü daneben. Auf großen Bildschirmen stehen die Hauptaktionen als Text da.
 
@@ -1102,6 +1102,21 @@ Danach tippst du auf **Läufigkeit ist vorbei**. Die nächste schätzt Alltagshu
 
 ![Tierarztpraxis eintragen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets-vet.png)
 
+**Tierarzt in der Nähe:** Auf der Seite deines Tieres unter **Gesundheit** und auf jeder Reise mit Tier findest du **Tierarzt in der Nähe**. Wähle, wo gesucht wird: dein Standort jetzt, die Orte eurer Reise, euer Zuhause oder ein anderer Ort. Beim ersten Mal steht dabei, was an wen geht, und du stimmst zu. Danach reicht ein Tipp.
+
+Oben steht die nächste Praxis, die laut ihren Öffnungszeiten offen ist, mit Entfernung in Luftlinie, **Anrufen** und **Route**. Weitere offene Praxen und solche mit unbekannten Zeiten stehen darunter und sind so beschriftet. Eure eigene Praxis und der Notdienst eurer Region bleiben immer sichtbar, auch wenn die Suche nicht klappt. **Bitte ruf vor der Fahrt an:** Öffnungszeiten können veraltet sein, und geöffnet heißt nicht, dass die Praxis Notfälle annimmt. Gefundene Praxen werden nicht gespeichert.
+
+![Offene Tierarztpraxis in der Nähe](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-mobile-vet-nearby.png)
+
+Eingeschaltet wird die Suche einmal von einem Admin unter **Einstellungen → Integrationen → Tierarzt in der Nähe suchen**. Vorher fragt Alltagshub nirgendwo an. Zur Wahl stehen:
+
+- **OpenStreetMap:** ohne Konto und ohne Kosten. Bei vielen Praxen fehlen die Öffnungszeiten, dann steht dort **Öffnungszeiten unbekannt**.
+- **Google Places:** meist mit Öffnungszeiten. Ihr braucht einen eigenen API-Schlüssel mit hinterlegter Abrechnung. Google kann die Suche berechnen. Jedes Suchen, Aktualisieren und Erweitern ist eine Anfrage. Setze bei Google eine Obergrenze pro Tag. Die Preise legt Google fest und kann sie ändern.
+
+![Dienst für die Tierarztsuche wählen](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-vet-settings.png)
+
+> **Was dabei das Haus verlässt:** Nur wenn du suchst, schickt dein Home Assistant den Suchpunkt, auf etwa 100 Meter gerundet, und den Umkreis an den gewählten Dienst. Bei OpenStreetMap ist das der öffentliche Dienst Overpass. Der Dienst sieht dabei auch die Internetadresse eures Home Assistant. Schreibst du einen anderen Ort hinein, sucht OpenStreetMap diese Adresse. Namen, Tiere, Gesundheit und Reisen gehen nicht mit. Der Google-Schlüssel bleibt in Home Assistant und wird nie angezeigt. **Wo ich gerade bin** klappt nur, wenn ihr Home Assistant über https öffnet und das Gerät den Standort freigibt. Kinder, Gäste und Wanddisplays haben die Suche nicht.
+
 ![Vorsorge und Gewicht](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-pets-health.png)
 
 **Kosten:** Futter, Tierarzt, Versicherung und Zubehör für das laufende Jahr, mit dem Vorjahr zum Vergleich. Regelmäßige Zahlungen trägst du einmal ein.
@@ -1397,6 +1412,43 @@ Screenshot: [Kategorieregeln](https://raw.githubusercontent.com/checkner89/allta
 Buchungsvorlagen lassen sich einmalig anwenden oder monatlich, quartalsweise oder jährlich wiederholen. Nur der Eigentümer kann automatische geplante Wiederholungen aktivieren. Die App erzeugt lokale geplante Buchungen, keine Banktransaktionen. Jahresübersichten trennen geplant und gebucht. Private JSON-/CSV-Exporte und Sicherungen geschützt aufbewahren. Beim Import eines privaten Bereichs werden Freigaben nicht übernommen und die Automatik bleibt zunächst aus.
 
 ![Finanzen – vereinfachte Demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-finance.png)
+
+### Haushaltskonto: Kosten teilen und zurücklegen
+
+Ihr habt ein gemeinsames Konto, auf das jeder etwas einzahlt? Das Haushaltskonto rechnet aus, wer wie viel dazugibt, legt Geld für seltene Rechnungen zurück und zeigt, ob es bis zur nächsten Zahlung reicht. Du findest es in deinem Finanzbuch unter **Verwaltung → Finanzen → Haushaltskonto**. Alltagshub überweist nichts und verändert nichts bei deiner Bank.
+
+**Einrichten:** Ihr braucht nur den Kontostand und eure festen Kosten. In vier Schritten trägst du ein:
+
+1. den Kontostand an einem **Stichtag** und ab welchem Monat ihr einzahlt,
+2. wer einzahlt,
+3. eure Kosten,
+4. was von dem Geld auf dem Konto wofür gedacht ist.
+
+Gespeichert wird erst mit **Fertig**. Brichst du vorher ab, bleibt alles, wie es war. Hattest du bisher eine Tabelle, kopierst du beim letzten Schritt mit **Mehrere auf einmal einfügen** zwei Spalten mit Name und Betrag hinein. Eine ganze Excel-Datei liest Alltagshub nicht.
+
+**Kosten:** Für jeden Posten wählst du, ob der Betrag für einen Monat oder ein ganzes Jahr gilt und wann das Geld abgeht: **In festen Monaten**, **Laufend, zum Beispiel Essen** oder **Nur zurücklegen**. Dann wählst du, wer einzahlt: alle gleich, eine Person, feste Beträge oder in Prozent. Ein ungerader Cent wechselt reihum. Übers Jahr stimmt die Summe auf den Cent.
+
+![Kosten mit Zahlungsmonaten, Anteilen und Topf](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-account-setup.png)
+
+**Kostenplan:** Oben steht, was jede Person in diesem Monat einzahlt. Ist das Geld da, tippe auf **Eingezahlt**. Darunter stehen alle Kosten. Wird etwas teurer, tippe auf **⋯ → Ändern ab einem Monat**. Vor dem Speichern siehst du, was sich für wen ändert. Die Monate davor bleiben, wie sie waren.
+
+![Kostenplan mit Beiträgen und Kosten](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-account-plan.png)
+
+**Rücklagen:** Ein Topf zeigt, wofür ein Teil des Geldes gedacht ist. Er wird über die Jahre weitergeführt, auch nach Silvester. Daneben steht die nächste Zahlung und ob es bis dahin reicht. Zahlst du etwas, tippe auf **Ausgabe eintragen**. Mit **Umbuchen** bekommt Geld einen anderen Zweck, auf dem Konto ändert sich dabei nichts. Ein Topf darf auch im Minus sein, dann steht es deutlich da.
+
+![Rücklagen mit nächster Zahlung](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-account-pots.png)
+
+Tippe auf einen Topf, um ihn Monat für Monat zu sehen: **Ist** zeigt, was wirklich gebucht ist, **Soll** den Plan und **Prognose** das, was noch erwartet wird. Ein Monat lässt sich aufklappen, dann siehst du jede einzelne Bewegung.
+
+![Ein Topf Monat für Monat](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-account-pot.png)
+
+**Abgleich:** Hier siehst du, ob die Töpfe zusammen so viel ergeben wie euer Konto. Trag ab und zu mit **Kontostand eintragen** ein, was deine Banking-App zeigt. Buchungen, die du importierst oder von der Bank abrufst, stehen unter **Noch nicht zugeordnet**, oft schon mit einem Vorschlag. Mit **Passt** übernimmst du ihn, mit **Zuordnen** wählst du selbst. Bleibt etwas übrig, sagt Alltagshub, dass es noch nicht geklärt ist, statt es stillschweigend auszugleichen. **Mit einer eigenen Summe vergleichen** hilft beim Umstieg: Hake an, was in deiner Tabelle steht, dann siehst du, welche Töpfe dort fehlen.
+
+![Abgleich mit dem Kontostand](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/de-account-check.png)
+
+**Wer sieht was?** Das Haushaltskonto gehört zum Finanzbuch. Es sehen nur die Mitglieder dieses Buchs, nicht der ganze Haushalt. Auf Wunsch trägst du unter **⋯ → Was dir bleibt** dein Einkommen ein. Das siehst nur du, auch im selben Finanzbuch niemand sonst. Auf Wanddisplay, Startseite, in Sensoren und in Mitteilungen erscheint nichts davon.
+
+**Aufräumen:** Unter **⋯** schließt du Monate ab, damit sich dort nichts aus Versehen ändert, und löschst das Haushaltskonto wieder. Die Buchungen im Finanzbuch bleiben. Der **Verlauf der Änderungen** unter Abgleich zeigt, wer wann was geändert hat.
 
 ## Zusammen wohnen: WG und Paar
 

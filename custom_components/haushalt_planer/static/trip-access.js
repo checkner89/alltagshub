@@ -1,12 +1,12 @@
 // How to get in: where the key is, and the code of the key box. The page only knows that there is a code.
 // Home Assistant hands it out for one tap, and after 15 seconds or when somebody leaves the page it is covered again.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
-import {hint} from './page-kit.js?v=0.93.0-beta.1';
-import {label,own} from './flat-cards.js?v=0.93.0-beta.1';
-import {admin,me} from './flat-parts.js?v=0.93.0-beta.1';
-import {menuIcon} from './menu-ui.js?v=0.93.0-beta.1';
-import {serverMessage} from './server-messages.js?v=0.93.0-beta.1';
-import {askWindow} from './trip-window.js?v=0.93.0-beta.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
+import {hint} from './page-kit.js?v=0.93.0-beta.2';
+import {label,own} from './flat-cards.js?v=0.93.0-beta.2';
+import {admin,me} from './flat-parts.js?v=0.93.0-beta.2';
+import {menuIcon} from './menu-ui.js?v=0.93.0-beta.2';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.2';
+import {askWindow} from './trip-window.js?v=0.93.0-beta.2';
 
 export const SHOWN=15000;
 /** Whoever comes along, and administrators. The server asks the same again. */

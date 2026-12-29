@@ -1,6 +1,6 @@
 // A keyboard on the screen for wall displays whose system has none. Loaded only when a display uses it.
 // It belongs to one window and only serves plain text fields there. What is typed stays in the field, nowhere else.
-import {uiLanguage} from './i18n.js?v=0.93.0-beta.1';
+import {uiLanguage} from './i18n.js?v=0.93.0-beta.2';
 
 const QWERTY=['qwertyuiop','asdfghjkl','zxcvbnm'];
 /** Letters in the order people know from their own keyboard. A fourth line at the top holds what has no key of its own. */

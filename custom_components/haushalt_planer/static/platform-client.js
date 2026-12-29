@@ -1,6 +1,6 @@
-import {sendFirst} from './early-data.js?v=0.93.0-beta.1';
-import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.93.0-beta.1';
-import {TaskOutbox,taskScope,instantTick} from './task-outbox.js?v=0.93.0-beta.1';
+import {sendFirst} from './early-data.js?v=0.93.0-beta.2';
+import {ShoppingOutbox,shoppingScope} from './shopping-outbox.js?v=0.93.0-beta.2';
+import {TaskOutbox,taskScope,instantTick} from './task-outbox.js?v=0.93.0-beta.2';
 // What this device may keep and send later. Each kind has its own queue, so one never holds up the other.
 const BOXES={shopping:[ShoppingOutbox,shoppingScope,['shopping_add','shopping_toggle']],tasks:[TaskOutbox,taskScope,['toggle']]},KINDS=Object.keys(BOXES);
 // An injected adapter is a transport seam, not an authorization boundary.

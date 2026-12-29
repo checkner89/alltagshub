@@ -1,8 +1,8 @@
-import {priced} from './money.js?v=0.93.0-beta.1';
-import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.93.0-beta.1';
-import {loadStorePictures,householdStores,picturesAllowed,storePictureDialog} from './store-pictures.js?v=0.93.0-beta.1';
-import {showSettingsGroup} from './task-workspace.js?v=0.93.0-beta.1';
-import {monthName} from './design-system.js?v=0.93.0-beta.1';
+import {priced} from './money.js?v=0.93.0-beta.2';
+import {storeBadgeHTML,chooseStore} from './store-badges.js?v=0.93.0-beta.2';
+import {loadStorePictures,householdStores,picturesAllowed,storePictureDialog} from './store-pictures.js?v=0.93.0-beta.2';
+import {showSettingsGroup} from './task-workspace.js?v=0.93.0-beta.2';
+import {monthName} from './design-system.js?v=0.93.0-beta.2';
 // Optional structured recipe editor, compatible with the legacy text representation.
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);

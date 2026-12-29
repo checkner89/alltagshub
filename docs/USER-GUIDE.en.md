@@ -1,6 +1,6 @@
 # Alltagshub – User Guide
 
-Version 0.93.0-beta.1 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
+Version 0.93.0-beta.2 · [Overview](../README.md) · [Deutsch](USER-GUIDE.de.md)
 
 **Page header:** On a phone round symbols sit next to each title: plus creates, the pencil edits, the gear customises the page. Rare actions such as home maintenance in the inventory are in the three-dot menu beside it. On large screens the main actions show their text.
 
@@ -1102,6 +1102,21 @@ Afterwards tap **The heat is over**. Alltagshub first estimates the next one rou
 
 ![Add your vet](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-vet.png)
 
+**Vet nearby:** On your pet's page under **Health** and on every trip with a pet you find **Vet Nearby**. Choose where to search: where you are now, the places of your trip, your home or another place. The first time it says what goes to whom, and you agree. After that one tap is enough.
+
+At the top is the nearest practice that is open according to its hours, with the distance as the crow flies, **Call** and **Route**. More open practices and those with unknown hours are listed below and marked as such. Your own vet and the emergency service of your region always stay visible, even when the search fails. **Please call before you drive:** opening hours can be out of date, and open does not mean that they take emergencies. Practices that were found are not saved.
+
+![Open vet nearby](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-mobile-vet-nearby.png)
+
+An administrator switches the search on once under **Settings → Integrations → Find a Vet Nearby**. Before that Alltagshub asks nobody. You can choose:
+
+- **OpenStreetMap:** no account and no costs. The opening hours of many vets are missing, and then it says **Opening Hours Unknown**.
+- **Google Places:** mostly with opening hours. You need an API key of your own with billing set up. Google may charge for the search. Every search, refresh and wider search is one request. Set a limit per day at Google. Google sets the prices and may change them.
+
+![Choose the service for the vet search](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-vet-settings.png)
+
+> **What leaves the house:** Only when you search, your Home Assistant sends the search point, rounded to about 100 metres, and the radius to the chosen service. With OpenStreetMap that is the public service Overpass. The service also sees the internet address of your Home Assistant. If you type in another place, OpenStreetMap looks up that address. Names, pets, health and trips are not sent. The Google key stays in Home Assistant and is never shown. **Where I Am Now** only works when you open Home Assistant over https and the device shares its location. Children, guests and wall displays do not have the search.
+
 ![Check-ups and weight](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-pets-health.png)
 
 **Costs:** Food, vet, insurance and accessories for this year, with last year to compare. Enter regular payments once.
@@ -1397,6 +1412,43 @@ Screenshot: [Category rules](https://raw.githubusercontent.com/checkner89/alltag
 **Automatic Fetch Through Enable Banking (Optional):** Enable Banking offers a free mode for personal use with your own accounts. An HA admin sets it up once: register at enablebanking.com, create an application, enter the redirect address shown in Alltagshub, link your own accounts in the Enable Banking portal and save the app ID and private key in Alltagshub. Then the owner of a finance book connects an account with "Connect Bank"; login and TAN happen on the bank's pages. "Fetch Now" gets booked transactions of up to the last 90 days. Alltagshub only reads, never starts payments and stores no bank login data. Access expires under the bank's rules, usually after 90 to 180 days, and is then granted again. Home Assistant needs an external HTTPS address for this.
 
 ![Finance – simplified demo](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-finance.png)
+
+### Household Account: Share Costs and Put Money Aside
+
+Do you have a shared account that everyone pays into? The household account works out who gives how much, puts money aside for bills that come rarely and shows whether it lasts until the next payment. You find it in your finance book under **Manage → Finances → Household Account**. Alltagshub transfers nothing and changes nothing at your bank.
+
+**Set it up:** All you need is the account balance and your fixed costs. In four steps you enter:
+
+1. the account balance on a **First day** and from which month on you pay in,
+2. who pays in,
+3. your costs,
+4. what the money on the account is meant for.
+
+Nothing is saved before **Done**. If you stop earlier, everything stays as it was. If you used a spreadsheet so far, copy two columns with name and amount into **Paste Several at Once** in the last step. Alltagshub does not read a whole Excel file.
+
+**Costs:** For every item you choose whether the amount is for one month or a whole year and when the money leaves: **In fixed months**, **All the time, for example food** or **Just put aside**. Then you choose who pays in: everyone the same, one person, fixed amounts or in percent. An odd cent takes turns. Over the year the sum is right to the cent.
+
+![Costs with payment months, shares and pot](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-account-setup.png)
+
+**Cost Plan:** At the top you see what everyone pays in this month. When the money has arrived, tap **Paid In**. All costs are listed below. When something gets more expensive, tap **⋯ → Change From a Month On**. Before saving you see what changes for whom. The months before stay as they were.
+
+![Cost plan with contributions and costs](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-account-plan.png)
+
+**Savings Pots:** A pot shows what part of the money is meant for. It carries on over the years, past New Year’s Eve too. Next to it are the next payment and whether there is enough by then. When you pay something, tap **Record an Expense**. With **Move Money**, money gets another purpose, and nothing changes on the account itself. A pot may be below zero, and then it says so clearly.
+
+![Savings pots with the next payment](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-account-pots.png)
+
+Tap a pot to see it month by month: **Actual** shows what is really booked, **Planned** the plan, and **Forecast** what is still expected. Open a month to see every single movement.
+
+![One pot month by month](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-account-pot.png)
+
+**Bank Check:** Here you see whether the pots add up to what is on your account. Now and then, use **Enter the Account Balance** to record what your banking app shows. Bookings you import or fetch from the bank are listed under **Not Assigned Yet**, often with a suggestion. **That Is Right** accepts it, **Assign** lets you choose. If something is left over, Alltagshub says it is not sorted out yet instead of quietly evening it out. **Compare With a Sum of Your Own** helps when you switch: tick what is in your spreadsheet, and you see which pots are missing there.
+
+![Check against the account balance](https://raw.githubusercontent.com/checkner89/alltagshub/documentation-assets/assets/screenshots/en-account-check.png)
+
+**Who sees what?** The household account belongs to the finance book. Only the members of that book see it, not the whole household. If you like, enter your income under **⋯ → What You Have Left**. Only you see it, nobody else in the same finance book does. None of it appears on the wall display, the home page, in sensors or in notifications.
+
+**Tidy up:** Under **⋯** you close months so that nothing changes there by accident, and you can delete the household account again. The bookings in the finance book stay. The **History of Changes** under Bank Check shows who changed what and when.
 
 ## Living Together: Shared Flat and Couples
 

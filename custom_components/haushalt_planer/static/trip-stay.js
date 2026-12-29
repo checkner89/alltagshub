@@ -1,9 +1,9 @@
 // Where they stay: the fields for the form and the small windows, and looking up the address.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
-import {fold,hint} from './page-kit.js?v=0.93.0-beta.1';
-import {label,own} from './flat-cards.js?v=0.93.0-beta.1';
-import {serverMessage} from './server-messages.js?v=0.93.0-beta.1';
-import {coordinates,findPlace,mapView} from './trip-map.js?v=0.93.0-beta.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
+import {fold,hint} from './page-kit.js?v=0.93.0-beta.2';
+import {label,own} from './flat-cards.js?v=0.93.0-beta.2';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.2';
+import {coordinates,findPlace,mapView} from './trip-map.js?v=0.93.0-beta.2';
 
 /** Whom to call when the key box does not open. */
 export const contactFields=(t,k)=>k.grid(k.field(t('Name','Name'),k.input('host','text',{maxLength:80,autocomplete:'off',placeholder:t('Zum Beispiel: Familie Muster','For example: the Miller family')})),k.field(t('Telefon','Phone'),k.input('phone','tel',{maxLength:40})),k.field(t('E-Mail','Email'),k.input('email','email',{maxLength:120,autocomplete:'off'})),k.field(t('Adresse des Anbieters','Address of the host'),k.input('host_address','text',{maxLength:200,autocomplete:'off',placeholder:t('Falls ihr den Schlüssel woanders abholt','If you collect the key somewhere else')})),k.field(t('Buchungsnummer','Booking number'),k.input('booking','text',{maxLength:60,autocomplete:'off'})),k.field(t('Link zur Unterkunft oder Buchung','Link to the place or the booking'),k.input('link','url',{maxLength:500,placeholder:'https://'})));

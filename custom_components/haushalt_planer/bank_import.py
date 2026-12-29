@@ -15,6 +15,7 @@ from xml.etree import ElementTree
 
 from .private_records import require, expected_revision, text
 from .finance import categorize
+from .finance_pots import attach_import, entered_by_hand
 from .currency import CURRENCIES, SIGNS
 
 MAX_BYTES = 2 * 1024 * 1024
@@ -222,17 +223,25 @@ def preview(data, user, payload):
             unique.append(r)
     for r in unique:
         r["category"] = categorize(book, r["direction"], r.get("note", "")) or r.get("category") or DEFAULT_CATEGORY
+    # A booking somebody entered and assigned in the household account is the same movement, not a second one.
+    same = entered_by_hand(book, unique)
+    unique = [r for r in unique if r["import_key"] not in same]
     income = sum(r["amount"] for r in unique if r["direction"] == "income")
     expense = sum(r["amount"] for r in unique if r["direction"] == "expense")
-    return {"total": len(rows), "new": len(unique), "duplicates": len(rows) - len(unique), "income": income, "expense": expense, "first": min((r["date"] for r in unique), default=""), "last": max((r["date"] for r in unique), default=""), "rows": unique[:20]}
+    return {"total": len(rows), "new": len(unique), "duplicates": len(rows) - len(unique) - len(same), "matched": len(same), "income": income, "expense": expense, "first": min((r["date"] for r in unique), default=""), "last": max((r["date"] for r in unique), default=""), "rows": unique[:20]}
 
 
 def add_rows(book, rows, user, source):
     """Book new rows once. Returns the number added."""
     known = {r.get("import_key") for r in book["entries"].values() if r.get("import_key")}
     added = 0
+    same = entered_by_hand(book, [r for r in {r["import_key"]: r for r in rows}.values() if r["import_key"] not in known])
     for r in rows:
         if r["import_key"] in known:
+            continue
+        if r["import_key"] in same:
+            attach_import(book, same[r["import_key"]], r, source)
+            known.add(r["import_key"])
             continue
         if len(book["entries"]) >= 10000:
             raise ValueError("Entry limit")
@@ -240,7 +249,7 @@ def add_rows(book, rows, user, source):
         book["entries"][rid] = {"id": rid, "amount": int(r["amount"]), "direction": r["direction"], "status": "booked", "date": r["date"], "category": text(categorize(book, r["direction"], r.get("note", "")) or r.get("category") or DEFAULT_CATEGORY, 80, True), "note": text(r.get("note", ""), 1000), "author": user, "import_key": r["import_key"], "source": source}
         known.add(r["import_key"])
         added += 1
-    if added:
+    if added or same:
         book["revision"] += 1
     return added
 
@@ -251,4 +260,6 @@ def commit(data, user, payload):
     book = require(data.get("books", {}), payload.get("book_id"), user)
     expected_revision(book, payload)
     rows = parse_statement(payload.get("document"))
-    return add_rows(book, rows, user, "file") > 0
+    before = book["revision"]
+    add_rows(book, rows, user, "file")
+    return book["revision"] != before

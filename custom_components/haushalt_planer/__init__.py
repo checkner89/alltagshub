@@ -86,6 +86,7 @@ from .tomorrow import tomorrow_view,apply_tomorrow
 from .year_review import year_review
 from .family_plan import family_plan_view,change_family_plan,child_help_view,child_help_admin_view,change_child_help
 from . import private_hub, ai_assistant, access_policy as policy
+from . import vet_search
 from .finance_templates import generate_due
 from .sessions import Sessions
 from . import platform_core as platform
@@ -249,9 +250,9 @@ def announce_rewards(hass,rt,before,after):
             celebrate(hass,rt,'reward',person)
 
 async def async_setup(hass,config):
-    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.93.0-beta.1')
+    files=await hass.async_add_executor_job(FrontendFiles,Path(__file__).parent/'static','0.93.0-beta.2')
     hass.http.register_view(FrontendFilesView(files)); hass.data[DOMAIN+'_frontend']=files
-    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
+    websocket_api.async_register_command(hass,ws_get); websocket_api.async_register_command(hass,ws_home); websocket_api.async_register_command(hass,ws_vet); websocket_api.async_register_command(hass,ws_care); websocket_api.async_register_command(hass,ws_cycle); websocket_api.async_register_command(hass,ws_todos); websocket_api.async_register_command(hass,ws_change); websocket_api.async_register_command(hass,ws_unlock); websocket_api.async_register_command(hass,ws_lock); websocket_api.async_register_command(hass,ws_recipe_upload); websocket_api.async_register_command(hass,ws_recipe_read); websocket_api.async_register_command(hass,ws_recipe_source); websocket_api.async_register_command(hass,ws_recipe_document); websocket_api.async_register_command(hass,ws_ai_draft); websocket_api.async_register_command(hass,ws_meal_read); websocket_api.async_register_command(hass,ws_maintenance_history); websocket_api.async_register_command(hass,ws_spritmonitor); websocket_api.async_register_command(hass,ws_backup); websocket_api.async_register_command(hass,ws_dashboard); websocket_api.async_register_command(hass,ws_room_catalog); websocket_api.async_register_command(hass,ws_search); websocket_api.async_register_command(hass,ws_reward); websocket_api.async_register_command(hass,ws_private); websocket_api.async_register_command(hass,ws_access); websocket_api.async_register_command(hass,ws_platform); websocket_api.async_register_command(hass,ws_product_lookup); websocket_api.async_register_command(hass,ws_calendar_read); websocket_api.async_register_command(hass,ws_calendar_plan); websocket_api.async_register_command(hass,ws_wall); websocket_api.async_register_command(hass,ws_import); websocket_api.async_register_command(hass,ws_bank); hass.http.register_view(BankCallbackView())
     from . import link_service
     link_service.register(hass)
     async def log_care(call):
@@ -532,6 +533,7 @@ async def async_setup_entry(hass,entry):
     if not eb.valid_store(bank_data): bank_data=eb.initial()
     mealie_store=Store(hass,1,DOMAIN+'_mealie_sync',private=True)
     spritmonitor_store=Store(hass,1,DOMAIN+'_spritmonitor',private=True)
+    vet_store=Store(hass,1,DOMAIN+'_vet_search',private=True); vet_config=vet_search.stored(await vet_store.async_load())
     spritmonitor_config=await spritmonitor_store.async_load() or {}
     mealie_config=await mealie_store.async_load() or {}
     sources_store=Store(hass,1,DOMAIN+'_connections',private=True); sources_config=await sources_store.async_load()
@@ -567,7 +569,7 @@ async def async_setup_entry(hass,entry):
         _LOGGER.warning('Alltagshub personal layout history invalid; existing history preserved')
     dashboard_store=Store(hass,1,DOMAIN+'_dashboard')
     layouts=await dashboard_store.async_load() or {}
-    rt={'calendar_privacy_store':calendar_privacy_store,'calendar_privacy':calendar_rules if isinstance(calendar_rules,dict) and isinstance(calendar_rules.get('rules'),list) else privacy.initial(),'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'spritmonitor_store':spritmonitor_store,'spritmonitor':spritmonitor_config if isinstance(spritmonitor_config,dict) else {},'spritmonitor_lock':asyncio.Lock(),'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
+    rt={'calendar_privacy_store':calendar_privacy_store,'calendar_privacy':calendar_rules if isinstance(calendar_rules,dict) and isinstance(calendar_rules.get('rules'),list) else privacy.initial(),'layout_recovery_store':layout_recovery_store,'layout_recovery_history':layout_recovery_history,'recovery_store':recovery_store,'recovery_history':recovery_history,'recovery_error':recovery_error,'mealie_store':mealie_store,'vet_store':vet_store,'vet_search':vet_config,'vet_asking':set(),'spritmonitor_store':spritmonitor_store,'spritmonitor':spritmonitor_config if isinstance(spritmonitor_config,dict) else {},'spritmonitor_lock':asyncio.Lock(),'mealie_config':mealie_config if isinstance(mealie_config,dict) else {},'mealie_lock':asyncio.Lock(),'bank_store':bank_store,'bank':bank_data,'product_lookup_at':None,'live':platform.LiveHub(),'policy_store':policy_store,'policy':access_data,'sessions':Sessions(),'private_store':private_store,'private_data':private_data,'journal_store':journal_store,'journals':journals if isinstance(journals,dict) else {},'dashboard_store':dashboard_store,'layouts':layouts if isinstance(layouts,dict) else {},'dashboard_lock':asyncio.Lock(),'media':media,'store':store,'data':data,'lock':asyncio.Lock(),'read_cache':ReadCache(),'access':Access(),'calendar_lock':asyncio.Lock(),'collection_lock':asyncio.Lock(),'calendar_reads':CalendarReadSlots(),'holiday_cache':HolidayCache(),'pin_guard':PinGuard(),'wall_sessions':WallSessions(),'upload':Upload(media.path),'backup':Backup(media.path)}
     rt['wall_background_lock']=asyncio.Lock(); rt['care']=care_data; rt['care_store']=care_store; await vitals_service.async_open(hass,rt)
     rt['cycle']=cycle_data; rt['cycle_store']=cycle_store; rt['cycle_lock']=cycle.Lock(); rt['todos']=todo_data; rt['todos_store']=todo_store
     rt['links']=links_data; rt['links_store']=links_store; rt['messages']=messages_data; rt['messages_store']=messages_store
@@ -1166,8 +1168,8 @@ async def async_setup_entry(hass,entry):
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
     if entry.title == 'Haushalt Planer':
         hass.config_entries.async_update_entry(entry,title='Alltagshub')
-    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.93.0-beta.1',require_admin=False)
-    start_url=URL+'/start.js?v=0.93.0-beta.1'; frontend.add_extra_js_url(hass,start_url)
+    await panel_custom.async_register_panel(hass,frontend_url_path=DOMAIN,webcomponent_name='haushalt-planer-panel-v049',sidebar_title='Alltagshub',sidebar_icon='mdi:home-variant-outline',module_url=URL+('/app' if hass.data[DOMAIN+'_frontend'].app else '')+'/panel.js?v=0.93.0-beta.2',require_admin=False)
+    start_url=URL+'/start.js?v=0.93.0-beta.2'; frontend.add_extra_js_url(hass,start_url)
     entry.async_on_unload(lambda:frontend.remove_extra_js_url(hass,start_url))
     async def refresh_issues(now=None):
         # HA repair issues for settings that point to entities HA no longer has. Ids only, no content.
@@ -2274,6 +2276,52 @@ async def ws_todos(hass,connection,msg):
         except (ValueError,TypeError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
     connection.send_result(msg['id'],result)
 
+@websocket_api.websocket_command({'type':'haushalt_planer/vet',vol.Optional('session'):str,'payload':dict})
+@websocket_api.async_response
+async def ws_vet(hass,connection,msg):
+    """The vet nearby that is open now. Reads only; the settings of the household are for administrators."""
+    rt=hass.data.get(DOMAIN)
+    if not rt: connection.send_error(msg['id'],'not_ready','Integration nicht eingerichtet.'); return
+    p=msg['payload']; action=p.get('action'); user=connection.user
+    async def allowed():
+        profile=await authorize(hass,rt,connection,msg,'vet')
+        if profile is None: return False
+        if profile['role'] in policy.RESTRICTED or not preferences(rt['data'])['pets_enabled']:
+            connection.send_error(msg['id'],'unauthorized','Not authorized'); return False
+        return True
+    if not await allowed(): return
+    cfg=rt['vet_search']
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+    try:
+        if action=='status': result=vet_search.public(cfg)
+        elif action=='configure':
+            if not user.is_admin or not rt['access'].allowed(user,p.get('unlock'),bool(rt['data'].get('settings',{}).get('password_hash'))): raise PermissionError()
+            async with rt['lock']:
+                next_cfg=vet_search.configure(rt['vet_search'],p); await rt['vet_store'].async_save(next_cfg); rt['vet_search']=next_cfg
+            result=vet_search.public(next_cfg)
+        elif action=='mine':
+            # Only the position of the person who asks, and only when that person belongs to this very account.
+            mine=linked_person(hass,rt['data'],user); entity=next((x.get('entity') for x in rt['data']['people'] if mine and x['id']==mine),'')
+            result={'spot':vet_search.position(hass.states.get,entity,user.id,dt_util.utcnow()) if entity and user.permissions.check_entity(entity,'read') else None}
+        elif action=='place':
+            # The words go to the address search only. The search for a practice gets nothing but the point.
+            if cfg['provider']=='off': raise ValueError(vet_search.OFF)
+            result={'places':await places.find(async_get_clientsession(hass),p.get('words'),p.get('lang'),hass.config.country)}
+        elif action=='search':
+            if p.get('consent')!=cfg['provider']: raise ValueError('Bestätigung fehlt.')
+            if user.id in rt['vet_asking']: raise ValueError(vet_search.BUSY)
+            rt['vet_asking'].add(user.id)
+            try: result=await vet_search.search(async_get_clientsession(hass),cfg,p.get('geo'),p.get('km'),dt_util.utcnow(),(hass.config.country,(hass.config.latitude,hass.config.longitude),hass.config.time_zone),dt_util.async_get_time_zone)
+            finally: rt['vet_asking'].discard(user.id)
+        else: raise ValueError('Ungültige Aktion.')
+        if action in ('mine','place','search'):
+            # The rights may have been taken away while the service was thinking.
+            if not await allowed(): return
+            if action=='search' and rt['vet_search']['provider']!=cfg['provider']: raise ValueError(vet_search.OFF)
+    except PermissionError: connection.send_error(msg['id'],'unauthorized','Not authorized'); return
+    except (ValueError,TypeError,KeyError) as err: connection.send_error(msg['id'],'invalid_input',str(err)); return
+    connection.send_result(msg['id'],result)
+
 @websocket_api.websocket_command({'type':'haushalt_planer/spritmonitor',vol.Optional('session'):str,'payload':dict})
 @websocket_api.async_response
 async def ws_spritmonitor(hass,connection,msg):
@@ -2985,6 +3033,9 @@ async def ws_private(hass,connection,msg):
             connection.send_result(msg['id'],result)
         except PermissionError:
             connection.send_error(msg['id'],'unauthorized','Record not accessible')
+        except private_hub.finance_pots.Problem as err:
+            # A code and at most a month or a name, for the person who is changing exactly this book.
+            connection.send_error(msg['id'],'account_'+err.code,str(next(iter(err.more.values()),'')))
         except (ValueError,TypeError,KeyError,AttributeError,OverflowError,StopIteration):
             connection.send_error(msg['id'],'invalid_input','Invalid input or outdated revision; refresh and check values')
 
@@ -3076,8 +3127,8 @@ async def ws_bank(hass,connection,msg):
                 synced.append(link['uid'])
             async with rt['lock']:
                 store=deepcopy(rt['private_data']); book=private_hub.require(private_hub.collection(store,'finance'),book_id,user.id,True)
-                added=bank_add_rows(book,rows,user.id,'bank')
-                if added:
+                before=book['revision']; added=bank_add_rows(book,rows,user.id,'bank')
+                if book['revision']!=before:
                     await rt['private_store'].async_save(store); rt['private_data']=store
                 for link in cfg.get('links',{}).get(book_id,[]):
                     if link['uid'] in synced: link['last_sync']=now.isoformat()
@@ -3347,7 +3398,7 @@ async def ws_platform(hass,connection,msg):
                 connection.send_error(msg['id'],'invalid_input','Invalid or outdated family plan')
             return
         if action=='status':
-            connection.send_result(msg['id'],platform.protocol_status('0.93.0-beta.1')); return
+            connection.send_result(msg['id'],platform.protocol_status('0.93.0-beta.2')); return
         if action=='capabilities':
             connection.send_result(msg['id'],{'modules':policy.capability_view(profile,preferences(rt['data']))}); return
         if not rt['access'].allowed(connection.user,p.get('token'),bool(rt['data'].get('settings',{}).get('password_hash'))):
@@ -3368,7 +3419,7 @@ async def ws_platform(hass,connection,msg):
                         return state.state if state is not None else None
                     result['devices']=device_signals(rt['data'],read_state,lambda entity:user.permissions.check_entity(entity,POLICY_READ))
             elif action=='diagnostics':
-                result={'version':'0.93.0-beta.1','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
+                result={'version':'0.93.0-beta.2','storage_schema':1,'cache_entries':len(rt['read_cache'].views),**rt['live'].diagnostics()}
             elif action=='history':
                 result={'items':platform.audit_view(rt['data'],now)}
             elif action=='undo':
@@ -3415,7 +3466,7 @@ async def ws_product_lookup(hass,connection,msg):
     result=None
     try:
         async with ClientSession(cookie_jar=DummyCookieJar(),trust_env=False) as client:
-            result=await sources.lookup(client,code,language,'Alltagshub/0.93.0-beta.1 (https://github.com/checkner89/alltagshub)')
+            result=await sources.lookup(client,code,language,'Alltagshub/0.93.0-beta.2 (https://github.com/checkner89/alltagshub)')
         if len(cache)>=256:cache.pop(next(iter(cache)))
         cache[key]=(monotonic(),result)
         rt.setdefault('source_dates',{})['facts']=dt_util.now().isoformat()

@@ -4,6 +4,10 @@ from .private_records import text, identifier, user_id, members, can_access, req
 
 from .currency import CURRENCIES
 
+def guard_entry(book,old,row=None):
+    from .finance_pots import guard_entry as guard
+    guard(book,old,row)
+
 def read_finance(data,user):
     return [deepcopy(p) for p in data.get("books",{}).values() if can_access(p,user)]
 
@@ -57,6 +61,7 @@ def change_entry(data,payload,user):
     if action=="delete":
         if not old or payload.get("confirmation")!="DELETE": raise ValueError("Confirmation required")
         if rid in book.get("splits",{}): raise ValueError("Remove split before deleting booking")
+        guard_entry(book,old)
         for key,link in list(book.get('receipts',{}).items()):
             if link['entry']==rid: del book['receipts'][key]
         del entries[rid]
@@ -75,6 +80,7 @@ def change_entry(data,payload,user):
             row["import_key"]=text(source["import_key"],64,True); row["source"]=source.get("source") if source.get("source") in ("file","bank") else "file"
         if old==row: return False
         if rid in book.get("splits",{}) and any(row[k]!=old[k] for k in ("amount","direction","status")): raise ValueError("Remove split before changing amount or booking type")
+        if old: guard_entry(book,old,row)
         entries[rid]=row
     else: raise ValueError("Unknown entry action")
     book["revision"]+=1

@@ -105,6 +105,15 @@ const EN={
  'Tagebuch nicht gefunden.':'Diary not found.',
  'Bitte wählen, für wen es war.':'Please choose who it was for.',
  'Bitte mindestens zwei Möglichkeiten eintragen.':'Please enter at least two options.',
+ 'Bitte den Schlüssel von Google vollständig einfügen.':'Please paste the complete key from Google.',
+ 'Bitte prüfe die Telefonnummer.':'Please check the phone number.',
+ 'Das Kontingent bei Google ist aufgebraucht.':'The quota at Google is used up.',
+ 'Der Link muss mit https:// beginnen.':'The link must start with https://.',
+ 'Der Suchdienst bittet um eine Pause. Bitte in einer Minute noch einmal versuchen.':'The search service asks for a break. Please try again in a minute.',
+ 'Die Suche ist ausgeschaltet.':'The search is turned off.',
+ 'Die Suche ist gerade nicht erreichbar.':'The search cannot be reached right now.',
+ 'Es läuft schon eine Suche.':'A search is already running.',
+ 'Google lehnt den Schlüssel ab. Bitte in den Einstellungen prüfen.':'Google does not accept the key. Please check it in the settings.',
 };
 export const SERVER_MESSAGES=Object.freeze(EN);
 export function serverMessage(p,error){

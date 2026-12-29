@@ -1,26 +1,29 @@
 // Trips and packing lists: where to, who comes along, what to take, what to do before leaving and after coming home.
 // Weather, calendars, to-do lists and open windows are read from Home Assistant by this device. Only looking up an address asks somebody else.
-import {pick} from './look-calm.js?v=0.93.0-beta.1';
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
-import {displayDate} from './design-system.js?v=0.93.0-beta.1';
-import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.93.0-beta.1';
-import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.93.0-beta.1';
-import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.93.0-beta.1';
-import {petPhoto} from './pets-card.js?v=0.93.0-beta.1';
-import {serverMessage} from './server-messages.js?v=0.93.0-beta.1';
-import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.93.0-beta.1';
-import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.93.0-beta.1';
-import {bar,beforeLeaving,counted,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.93.0-beta.1';
-import {RENT,itemWindow,kindFields,kindWindow} from './trip-window.js?v=0.93.0-beta.1';
-import {stayFields} from './trip-stay.js?v=0.93.0-beta.1';
-import {purseBox} from './trip-purse.js?v=0.93.0-beta.1';
-import {payBox} from './trip-pay.js?v=0.93.0-beta.1';
-import {nextBox,tripsWindow} from './trip-next.js?v=0.93.0-beta.1';
-import {courseBox} from './trip-course.js?v=0.93.0-beta.1';
-import {usesHome} from './homeoffice-days.js?v=0.93.0-beta.1';
-import {stationsOf} from './trip-map.js?v=0.93.0-beta.1';
+import {pick} from './look-calm.js?v=0.93.0-beta.2';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
+import {displayDate} from './design-system.js?v=0.93.0-beta.2';
+import {fold,foot,hint,more,row,section} from './page-kit.js?v=0.93.0-beta.2';
+import {dayName,flatSend,label,own,ownChoices,personName,plus} from './flat-cards.js?v=0.93.0-beta.2';
+import {admin,emptyBox,face,flatPage,link,me,menu,removeButton,speech} from './flat-parts.js?v=0.93.0-beta.2';
+import {petPhoto} from './pets-card.js?v=0.93.0-beta.2';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.2';
+import {forecastDays,forecastKind,weatherCondition} from './wall-ui.js?v=0.93.0-beta.2';
+import {GROUPS,KINDS,PHASES,TRANSPORT,WEATHER,itemName,itemText,word} from './trips-words.js?v=0.93.0-beta.2';
+import {bar,beforeLeaving,counted,daysTo,nameLine,tick,tripDates,tripWhen,under} from './trips-card.js?v=0.93.0-beta.2';
+import {RENT,itemWindow,kindFields,kindWindow} from './trip-window.js?v=0.93.0-beta.2';
+import {stayFields} from './trip-stay.js?v=0.93.0-beta.2';
+import {purseBox} from './trip-purse.js?v=0.93.0-beta.2';
+import {payBox} from './trip-pay.js?v=0.93.0-beta.2';
+import {nextBox,tripsWindow} from './trip-next.js?v=0.93.0-beta.2';
+import {courseBox} from './trip-course.js?v=0.93.0-beta.2';
+import {usesHome} from './homeoffice-days.js?v=0.93.0-beta.2';
+import {stationsOf} from './trip-map.js?v=0.93.0-beta.2';
 
-export {pay} from './trip-pay.js?v=0.93.0-beta.1';
+export {pay} from './trip-pay.js?v=0.93.0-beta.2';
+import {vetWindow} from './vet-search.js?v=0.93.0-beta.2';
+// The pets page fetches it here too, so the first page does not have to be cut into more files.
+export {vetWindow};
 const names=(t,list)=>list.map(x=>[x[0],t(x[1],x[2])]);
 const entity=(p,id)=>p.hass?.states?.[id],entityName=(p,id)=>String(entity(p,id)?.attributes?.friendly_name||id);
 const ids=(p,domain)=>Object.keys(p.hass?.states||{}).filter(x=>x.startsWith(domain+'.')).sort((a,b)=>entityName(p,a).localeCompare(entityName(p,b)));
@@ -211,7 +214,8 @@ function detail(c,x,view){
  // Everybody who comes along: first the people, then the pets with their picture or a paw. Pets are only shown, never counted.
  const known_=x.people.filter(id=>personName(p,id)),along=pets(p).filter(y=>x.pets.includes(y.id));
  if(known_.length||along.length){const faces=el(p,'span',null,'trip-faces-row');for(const id of known_)faces.append(face(p,id));for(const y of along)faces.append(petPhoto(p,y,{cls:'trip-pet'}));own(label(faces,[...known_.map(id=>personName(p,id)),...along.map(y=>y.name)].join(', ')));faces.setAttribute('role','img');line_.append(faces)}
- if(tags.length){const facts=el(p,'span',null,'trip-tags');tags.forEach((y,i)=>facts.append(i?' ':'',el(p,'span',y+(i<tags.length-1?' ·':''))));line_.append(facts)}if(line_.childElementCount)about.append(line_);if(!over&&!x.kinds.length&&!x.transport&&!x.weather.length){const b=button(p,t('Reiseart und Wetter ergänzen','Add Kind of Trip and Weather'),()=>kindWindow(p,t,x),'trip-quiet');b.dataset.tripOpen='kinds';about.append(b)}if(x.note){const note=fold(p,t('Notiz','Note'),r.open.has('note'),[own(el(p,'p',x.note,'flat-text'))]);note.dataset.tripNote='';note.addEventListener('toggle',()=>{note.open?r.open.add('note'):r.open.delete('note')});about.append(note)}
+ if(tags.length){const facts=el(p,'span',null,'trip-tags');tags.forEach((y,i)=>facts.append(i?' ':'',el(p,'span',y+(i<tags.length-1?' ·':''))));line_.append(facts)}if(line_.childElementCount)about.append(line_);if(!over&&!x.kinds.length&&!x.transport&&!x.weather.length){const b=button(p,t('Reiseart und Wetter ergänzen','Add Kind of Trip and Weather'),()=>kindWindow(p,t,x),'trip-quiet');b.dataset.tripOpen='kinds';about.append(b)}if(!over&&along.length&&p.data.preferences?.pets_enabled===true){const b=button(p,t('Tierarzt in der Nähe','Vet Nearby'),()=>vetWindow(p,t,{trip:x}),'trip-quiet');b.dataset.tripOpen='vet';about.append(b)}
+ if(x.note){const note=fold(p,t('Notiz','Note'),r.open.has('note'),[own(el(p,'p',x.note,'flat-text'))]);note.dataset.tripNote='';note.addEventListener('toggle',()=>{note.open?r.open.add('note'):r.open.delete('note')});about.append(note)}
  box.append(about);if(!over){const n=progress(c,x);if(n)box.append(n)}const acts=more(p,t,x.title,actions);acts.classList.add('trip-acts');box.append(acts);
  view.append(box);const steps=nextBox(c,x,{over,go:(at,spot)=>goTo(c,at,spot)});if(steps)view.append(steps);
  // Left the course and what belongs to it, right the list.

@@ -1,15 +1,15 @@
 // What comes next on a trip: the payment that is due, what still has to be packed, the next stop, the deposit that has to come back.
 // Only what this person gets anyway. It never switches the page by itself.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
-import {displayDate} from './design-system.js?v=0.93.0-beta.1';
-import {row,section} from './page-kit.js?v=0.93.0-beta.1';
-import {label,money,own,personName} from './flat-cards.js?v=0.93.0-beta.1';
-import {me} from './flat-parts.js?v=0.93.0-beta.1';
-import {askWindow} from './trip-window.js?v=0.93.0-beta.1';
-import {backWindow,dueText,held,kindName,nextDue} from './trip-pay.js?v=0.93.0-beta.1';
-import {entryOf,entryRow} from './trip-access.js?v=0.93.0-beta.1';
-import {nextLeg,routeBox,stationsOf} from './trip-map.js?v=0.93.0-beta.1';
-import {daysTo,tripDates,tripWhen,under} from './trips-card.js?v=0.93.0-beta.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
+import {displayDate} from './design-system.js?v=0.93.0-beta.2';
+import {row,section} from './page-kit.js?v=0.93.0-beta.2';
+import {label,money,own,personName} from './flat-cards.js?v=0.93.0-beta.2';
+import {me} from './flat-parts.js?v=0.93.0-beta.2';
+import {askWindow} from './trip-window.js?v=0.93.0-beta.2';
+import {backWindow,dueText,held,kindName,nextDue} from './trip-pay.js?v=0.93.0-beta.2';
+import {entryOf,entryRow} from './trip-access.js?v=0.93.0-beta.2';
+import {nextLeg,routeBox,stationsOf} from './trip-map.js?v=0.93.0-beta.2';
+import {daysTo,tripDates,tripWhen,under} from './trips-card.js?v=0.93.0-beta.2';
 
 const open=(x,phase)=>x.items.filter(i=>i.phase===phase&&!i.done);
 const DAY=864e5,apart=(a,b)=>Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/DAY);

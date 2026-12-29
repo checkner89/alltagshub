@@ -1,14 +1,14 @@
 // Pets: one profile per animal with the duties of today, the heat of a dog, health, food, costs and a card for
 // whoever looks after the animal. Everything belongs to the household and is changed through the shared endpoint.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
-import {rowMenu} from './menu-ui.js?v=0.93.0-beta.1';
-import {displayDate} from './design-system.js?v=0.93.0-beta.1';
-import {scopeOf} from './own-page.js?v=0.93.0-beta.1';
-import {fuelChart} from './fuel-chart.js?v=0.93.0-beta.1';
-import {formatMoney,currencySign,withoutSign} from './money.js?v=0.93.0-beta.1';
-import {unitSystem} from './units.js?v=0.93.0-beta.1';
-import {uiLanguage,loadDictionary} from './i18n.js?v=0.93.0-beta.1';
-import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.93.0-beta.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
+import {rowMenu} from './menu-ui.js?v=0.93.0-beta.2';
+import {displayDate} from './design-system.js?v=0.93.0-beta.2';
+import {scopeOf} from './own-page.js?v=0.93.0-beta.2';
+import {fuelChart} from './fuel-chart.js?v=0.93.0-beta.2';
+import {formatMoney,currencySign,withoutSign} from './money.js?v=0.93.0-beta.2';
+import {unitSystem} from './units.js?v=0.93.0-beta.2';
+import {uiLanguage,loadDictionary} from './i18n.js?v=0.93.0-beta.2';
+import {CARES,DUTIES,DONE,SPECIES,careName,dayCount,dueText,dutyName,dutyRow,label,nowAt,own,petPhoto,petSend,word} from './pets-card.js?v=0.93.0-beta.2';
 
 const records=new WeakMap();
 const BLEEDING=[['none','Keine','None'],['light','Leicht','Slight'],['medium','Mittel','Medium'],['strong','Stark','Heavy'],['pale','Heller geworden','Paler now']];
@@ -236,15 +236,19 @@ function careRow(p,t,r,pet,x){
 }
 // The practice: call, find the way and see the hours at a glance.
 const vetOf=pet=>({vet:pet?.card?.vet||'',vet_phone:pet?.card?.vet_phone||'',address:pet?.practice?.address||'',emergency:pet?.practice?.emergency||'',hours:pet?.practice?.hours||''}),hasVet=pet=>Object.values(vetOf(pet)).some(Boolean);
+/** The window for the search is only fetched when somebody asks for it. */
+function vetNear(p,t,pet){
+ const b=button(p,t('Tierarzt in der Nähe','Vet Nearby'),async()=>{if(b.disabled)return;b.disabled=true;try{(await import('./trips-ui.js?v=0.93.0-beta.2')).vetWindow(p,t,{pet})}catch{p.error=t('Das konnte nicht geladen werden. Prüfe die Verbindung zu Home Assistant.','This could not be loaded. Check the connection to Home Assistant.');p.render()}b.disabled=false});b.dataset.tripOpen='vet';return b;
+}
 const vetEdit=(p,r,pet)=>show(p,r,'vet',vetOf(pet));
 function vetBox(p,t,r,pet){
  const v=vetOf(pet),box=section(p,t('Tierarztpraxis','Vet'));box.dataset.petVet='';
- if(!hasVet(pet)){box.append(el(p,'p',t('Trag eure Praxis mit Telefon und Adresse ein. Im Notfall ist dann alles griffbereit.','Enter your vet with phone and address. Then everything is at hand in an emergency.'),'caption'),foot(p,button(p,t('+ Praxis eintragen','+ Add Your Vet'),()=>vetEdit(p,r,pet))));return box}
+ if(!hasVet(pet)){box.append(el(p,'p',t('Trag eure Praxis mit Telefon und Adresse ein. Im Notfall ist dann alles griffbereit.','Enter your vet with phone and address. Then everything is at hand in an emergency.'),'caption'),foot(p,button(p,t('+ Praxis eintragen','+ Add Your Vet'),()=>vetEdit(p,r,pet)),vetNear(p,t,pet)));return box}
  const line=(name,node)=>{const n=el(p,'div',null,'care-row pet-vet-line'),c=el(p,'div',null,'care-copy');c.append(el(p,'small',name),own(node));n.append(c);return n};
  if(v.vet)box.append(own(el(p,'p',v.vet,'pet-vet-name')));
  if(v.vet_phone)box.append(line(t('Telefon','Phone'),dial(p,v.vet_phone)));if(v.emergency)box.append(line(t('Notdienst','Emergency number'),dial(p,v.emergency)));
  if(v.address)box.append(line(t('Adresse','Address'),mapLink(p,v.address)));if(v.hours)box.append(line(t('Sprechzeiten','Opening hours'),el(p,'p',v.hours)));
- box.append(foot(p,button(p,t('Praxis bearbeiten','Edit Vet'),()=>vetEdit(p,r,pet))));return box;
+ box.append(foot(p,button(p,t('Praxis bearbeiten','Edit Vet'),()=>vetEdit(p,r,pet)),vetNear(p,t,pet)));return box;
 }
 function vetForm(p,t,r,pet,view){
  const d=r.form,m=maker(p,t,r,d),other=(p.data.pets||[]).find(x=>x.id!==pet.id&&hasVet(x)),e=editor(p,t,r,t('Tierarztpraxis','Vet'),()=>petSend(p,t,{action:'pet_vet',id:pet.id,...Object.fromEntries(Object.entries(d).map(([k,v])=>[k,v.trim()]))},{notice:t('Gespeichert.','Saved.'),after:done(r)}));

@@ -4,6 +4,7 @@ from datetime import date
 from uuid import uuid4
 
 from .finance import change_entry
+from .finance_pots import hand_over
 from .finance_templates import annual_report
 from .private_records import expected_revision, identifier, integer, require, text
 
@@ -121,6 +122,7 @@ def perform(store,p,user,spending):
                         raise ValueError('Resolve old entry first')
                     if old.get('project'):
                         book['entries'][rid]['project']=old['project']
+                    hand_over(book,old['id'],rid)
                     del book['entries'][old['id']]
                 links[key]=dict(entry=rid,created=False)
             else:

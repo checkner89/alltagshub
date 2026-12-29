@@ -1,10 +1,10 @@
-import {householdType} from './household-words.js?v=0.93.0-beta.1';
-import {basketPlan} from './basket.js?v=0.93.0-beta.1';
-import {monthFirst} from './units.js?v=0.93.0-beta.1';
-import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.93.0-beta.1';
-import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.93.0-beta.1';
-import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.93.0-beta.1';
-import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.93.0-beta.1';
+import {householdType} from './household-words.js?v=0.93.0-beta.2';
+import {basketPlan} from './basket.js?v=0.93.0-beta.2';
+import {monthFirst} from './units.js?v=0.93.0-beta.2';
+import {formatMoney,priced,MONEY_MARK} from './money.js?v=0.93.0-beta.2';
+import {node,field,select,section,bar,binaryFile,download} from './household-planning.js?v=0.93.0-beta.2';
+import {HOUSEHOLD_PLANNING_CSS} from './design-rules.js?v=0.93.0-beta.2';
+import {mendAmounts,photoUpload,readPhoto} from './photo-text.js?v=0.93.0-beta.2';
 
 function cents(value){
  const s=String(value).trim().replace(',','.');
@@ -237,7 +237,7 @@ export function eanImage(image,doc){
 }
 
 // The scanner is only fetched when somebody wants to scan.
-const openScan=(p,t,goal)=>import('./product-scan.js?v=0.93.0-beta.1').then(m=>p.isConnected&&m.scanWindow(p,t,goal)).catch(()=>{p.error=t('Der Scanner konnte nicht geladen werden. Bitte versuche es noch einmal.','The scanner could not be loaded. Please try again.');p.render()});
+const openScan=(p,t,goal)=>import('./product-scan.js?v=0.93.0-beta.2').then(m=>p.isConnected&&m.scanWindow(p,t,goal)).catch(()=>{p.error=t('Der Scanner konnte nicht geladen werden. Bitte versuche es noch einmal.','The scanner could not be loaded. Please try again.');p.render()});
 const CODE_ICON='<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M16.500 8v8"/>';
 /** Next to the search, in the form for something new, and on an empty page. */
 function scanButtons(p,t,main){
@@ -852,7 +852,7 @@ export function installHouseholdTools(Panel,lang){
   maintenance:t('Gerätekosten und Dokumente','Appliance Costs and Files'),finance:t('Jahresvergleich, Projekte und Belege','Year Comparison, Projects and Receipts')};
  Panel.prototype.render=function(...args){
   const result=render.apply(this,args),area=this.tab==='inventory'?'maintenance':this.tab;
-  if(!Object.hasOwn(names,area)||this.activeDialog||!this.data?.access||this.data.access.restricted||this.accessGate||this.accessAdmin||this.accessPersonal||this.demoActive||this.platformPanel||this.wizard||this.privateDraft||this.recipeEditing||this.recipeCooking||area==='recipes'&&this.recipeCurrent?.()||this.mealDraft||this.maintenanceDraft||this.inventoryDraft||this.data.preferences?.[area+'_enabled']===false||this.getAttribute('data-device-mode')==='kiosk')return result;
+  if(!Object.hasOwn(names,area)||this.activeDialog||!this.data?.access||this.data.access.restricted||this.accessGate||this.accessAdmin||this.accessPersonal||this.demoActive||this.accountBook||this.platformPanel||this.wizard||this.privateDraft||this.recipeEditing||this.recipeCooking||area==='recipes'&&this.recipeCurrent?.()||this.mealDraft||this.maintenanceDraft||this.inventoryDraft||this.data.preferences?.[area+'_enabled']===false||this.getAttribute('data-device-mode')==='kiosk')return result;
   const root=this.shadowRoot,main=root.querySelector('main');
   if(!main||main.querySelector('[data-household-tools]'))return result;
   node(root,'style',HOUSEHOLD_PLANNING_CSS);

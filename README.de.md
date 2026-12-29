@@ -3,7 +3,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/banner-de.png" width="900" alt="Alltagshub. Ein Zuhause. Ein Plan. Aufgaben, Essen, Einkauf und Familienkalender an einem Ort, direkt in Home Assistant"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.93.0--beta.1-115e55" alt="Version 0.93.0-beta.1">
+<img src="https://img.shields.io/badge/Version-0.93.0--beta.2-115e55" alt="Version 0.93.0-beta.2">
 <img src="https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5" alt="Home Assistant 2026.11+">
 <img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS Custom">
 <img src="https://img.shields.io/badge/License-Apache%202.0-6b6157" alt="Lizenz Apache 2.0">
@@ -130,7 +130,7 @@ Alltagshub erinnert, zählt den Vorrat und zeigt, wer was wann gegeben hat. Ist 
 
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-pets-de.jpg" width="100%" alt="Drei Handys mit den Aufgaben rund ums Haustier, der Läufigkeit und der Vorsorge"></p>
 
-Alle sehen, ob Futter und Gassi erledigt sind und wer es war. Impfung und Wurmkur kommen rechtzeitig dran, der Futtervorrat zeigt, wie viele Tage er reicht, und auf einer Karte steht alles für die Betreuung. Ist eine Hündin läufig, zeigt die Seite den Tag, und alle wissen, dass sie an der Leine bleiben soll. Eine Schätzung, kein tierärztlicher Rat.
+Alle sehen, ob Futter und Gassi erledigt sind und wer es war. Impfung und Wurmkur kommen rechtzeitig dran, der Futtervorrat zeigt, wie viele Tage er reicht, und auf einer Karte steht alles für die Betreuung. Ist eine Hündin läufig, zeigt die Seite den Tag, und alle wissen, dass sie an der Leine bleiben soll. Eine Schätzung, kein tierärztlicher Rat. Braucht ihr sofort einen Tierarzt, findet ein Tipp eine offene Praxis in der Nähe, auch auf Reisen, sobald ihr die Suche eingeschaltet habt.
 
 ### Zwei Zuhause, ein Überblick
 
@@ -173,6 +173,8 @@ Tankbuch, Verbrauch und Wartung in Kilometern und Litern oder in Meilen und Gall
 <p align="center"><img src="https://raw.githubusercontent.com/checkner89/alltagshub/main/assets/readme/showcase-finance-de.jpg" width="100%" alt="Finanzseite mit Budget, Sparziel und Kontoauszug-Import"></p>
 
 Budgets je Kategorie, feste Kosten, Verträge und Sparziele, privat für jede Person, solange ihr ein Buch nicht teilt. Kontoauszüge kommen als CSV- oder CAMT-Datei rein, doppelte Buchungen werden erkannt, und Regeln sortieren für dich. Wer möchte, ruft Buchungen nur lesend über Enable Banking mit eigenem kostenlosem Konto ab. Deine Bankzugangsdaten berühren Alltagshub nie.
+
+Habt ihr ein gemeinsames Konto, rechnet das Haushaltskonto aus, wer wie viel einzahlt, legt Geld für seltene Rechnungen zurück und zeigt, ob es bis zur nächsten Zahlung reicht.
 
 ### Farben, Dunkelmodus und neun Sprachen
 
@@ -296,7 +298,7 @@ Unter **Verwaltung → Einstellungen** richtet ihr euren Haushalt ein. Das Suchf
 </p>
 </details>
 
-Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest (Mealie, Produktsuche), kontaktieren diese Dienste. Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt. Screenshots und Animation zeigen Beispieldaten. Was sich in welcher Version geändert hat: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.de.md).
+Haushaltsdaten werden lokal in Home Assistant gespeichert. Optionale KI-Dienste und Importe, die du selbst startest (Mealie, Produktsuche, Tierarztsuche), kontaktieren diese Dienste. Verbindest du Haushalte, gehen die von dir freigegebenen Daten verschlüsselt an diesen Haushalt. Screenshots und Animation zeigen Beispieldaten. Was sich in welcher Version geändert hat: [CHANGELOG](https://github.com/checkner89/alltagshub/blob/main/CHANGELOG.de.md).
 
 ## Fragen
 

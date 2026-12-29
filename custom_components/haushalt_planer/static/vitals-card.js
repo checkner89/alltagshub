@@ -1,12 +1,12 @@
 // Blood sugar, blood pressure and pulse: the data of the page, the hints and what the start page and children see.
 // The diaries have an endpoint of their own and never enter the household snapshot. The page itself is in vitals-ui.js.
 // Alltagshub is a diary. It compares a value with limits and says what is generally advised. It never works out a dose.
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
-import {displayDate,drawSoon} from './design-system.js?v=0.93.0-beta.1';
-import {serverMessage} from './server-messages.js?v=0.93.0-beta.1';
-import {offlineNote,readDone,readDue,readLost,scopeOf} from './own-page.js?v=0.93.0-beta.1';
-import {uiLanguage} from './i18n.js?v=0.93.0-beta.1';
-import {label,now,own} from './flat-cards.js?v=0.93.0-beta.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
+import {displayDate,drawSoon} from './design-system.js?v=0.93.0-beta.2';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.2';
+import {offlineNote,readDone,readDue,readLost,scopeOf} from './own-page.js?v=0.93.0-beta.2';
+import {uiLanguage} from './i18n.js?v=0.93.0-beta.2';
+import {label,now,own} from './flat-cards.js?v=0.93.0-beta.2';
 
 const stores=new WeakMap(),TTL=45000,MMOL=18.016;
 const child=p=>p.data?.access?.role==='child';

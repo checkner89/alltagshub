@@ -2,6 +2,23 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.93.0-beta.2
+
+Euer gemeinsames Konto bekommt einen eigenen Plan, der über die Jahre weiterläuft, und im Notfall findest du mit einem Tipp einen offenen Tierarzt.
+
+### Neu
+
+- **Finanzen:** Das Haushaltskonto zeigt, wer wie viel einzahlt, wofür das Geld gedacht ist und ob es bis zur nächsten Zahlung reicht. Rücklagen laufen von Jahr zu Jahr weiter, und der Abgleich mit eurem Kontostand sagt, wenn etwas nicht aufgeht.
+- **Finanzen:** Ändere Kosten ab einem Monat deiner Wahl. Vor dem Speichern siehst du, was sich für wen ändert, und frühere Monate bleiben, wie sie waren.
+- **Haustiere:** Tierarzt in der Nähe zeigt Praxen, die laut ihren Öffnungszeiten offen sind, mit Anruf und Route. Suche dort, wo du gerade bist, zu Hause oder an einem anderen Ort. Vorher wählt ein Admin OpenStreetMap oder Google Places, bis dahin wird nichts abgefragt.
+- **Reisen & Packlisten:** Ist ein Tier dabei, findest du den Tierarzt auch in der Nähe eurer Stationen.
+
+### Technisches
+
+- Die Tierarztsuche schickt nur den gerundeten Suchpunkt und den Umkreis und speichert keine Treffer.
+- Öffnungszeiten und Feiertage rechnet Home Assistant selbst aus. Ist etwas unklar, steht dort unbekannt statt geöffnet.
+- Du kannst jederzeit zu 0.92.1 zurück. Das Haushaltskonto bleibt dort gespeichert, wird aber nicht angezeigt.
+
 ## 0.93.0-beta.1
 
 Abhaken geht schneller und darf ein bisschen Freude machen, Rezepte kennen ihre Jahreszeit, und in der Demo probierst du gleich drei Haushalte aus. Das Wanddisplay bringt eine eigene Tastatur mit, und euer Jahresrückblick erzählt mehr.

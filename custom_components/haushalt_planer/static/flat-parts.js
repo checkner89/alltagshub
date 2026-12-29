@@ -1,13 +1,13 @@
 // The frame every page of living together uses: head with one plus button, chips for its parts, forms with one draft,
 // and the pieces several of them need (faces, amounts, copy buttons, who is it for).
-import {el,button} from './wall-widgets.js?v=0.93.0-beta.1';
-import {serverMessage} from './server-messages.js?v=0.93.0-beta.1';
-import {paintAvatar,TONES} from './person-photo.js?v=0.93.0-beta.1';
-import {currencySign,withoutSign} from './money.js?v=0.93.0-beta.1';
-import {loadDictionary,uiLanguage} from './i18n.js?v=0.93.0-beta.1';
-import {scopeOf} from './own-page.js?v=0.93.0-beta.1';
-import {fields,foot,icon,problem,section} from './page-kit.js?v=0.93.0-beta.1';
-import {flatSend,label,own,people} from './flat-cards.js?v=0.93.0-beta.1';
+import {el,button} from './wall-widgets.js?v=0.93.0-beta.2';
+import {serverMessage} from './server-messages.js?v=0.93.0-beta.2';
+import {paintAvatar,TONES} from './person-photo.js?v=0.93.0-beta.2';
+import {currencySign,withoutSign} from './money.js?v=0.93.0-beta.2';
+import {loadDictionary,uiLanguage} from './i18n.js?v=0.93.0-beta.2';
+import {scopeOf} from './own-page.js?v=0.93.0-beta.2';
+import {fields,foot,icon,problem,section} from './page-kit.js?v=0.93.0-beta.2';
+import {flatSend,label,own,people} from './flat-cards.js?v=0.93.0-beta.2';
 
 export const admin=p=>!!p.hass?.user?.is_admin||p.data?.access?.role==='admin';
 export const me=p=>p.data?.self_person||'';
@@ -61,7 +61,7 @@ export function flatPage({id,title,parts=[],head,views,forms,fresh=()=>({})}){
   if(h.empty){box.append(h.empty);return}
   (views[r.part]||Object.values(views)[0])(c,box);
  }
- return {render,place:p=>{const r=records.get(p);return r?r.part+r.screen:''},editing:p=>!!records.get(p)?.dirty,
+ return {render,record,place:p=>{const r=records.get(p);return r?r.part+r.screen:''},editing:p=>!!records.get(p)?.dirty,
   leave:(p,allowed)=>{const r=records.get(p);if(!r)return;if(!allowed||r.scope!==scopeOf(p)){records.delete(p);return}close(r)();if('secret' in r)r.secret=null}};
 }
 export function emptyBox(p,title,text,...buttons){const n=el(p,'section',null,'care-empty');n.append(el(p,'h2',title),el(p,'p',text),foot(p,...buttons));return n}

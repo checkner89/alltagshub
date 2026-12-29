@@ -1,5 +1,5 @@
-import {settingInfo,pagePlace} from './design-system.js?v=0.93.0-beta.1';
-import {SURFACES,PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,SCENES,renderAppearance} from './appearance.js?v=0.93.0-beta.1';
+import {settingInfo,pagePlace} from './design-system.js?v=0.93.0-beta.2';
+import {SURFACES,PALETTE_KEYS,PALETTE_CSS,SEASONAL_CSS,DECOR_LEVELS,SCENES,renderAppearance} from './appearance.js?v=0.93.0-beta.2';
 // Device-local appearance and navigation only; no permission changes or persisted session secrets.
 export const SHORTCUTS=['dashboard','week','my-tasks','shopping','pantry','meals','recipes','maintenance','inventory','finance','notifications'];
 const defaults=()=>({mode:'standard',theme:'system',accent:'linen',size:100,start:'dashboard',shortcuts:['dashboard','week','my-tasks','shopping'],wallDiscreet:false,wallWeather:'',decor:'festive',motion:true,effects:'auto',surface:'panels',scene:'garden',light:'theme',tick:'off',tick_days:true});
@@ -39,7 +39,7 @@ function apply(p,r){const v=r.pref;p.setAttribute('data-device-mode',v.mode);if(
 export function devicePresentation(p){return canAppearance(p)?record(p).pref:null}
 // ---- a short moment when a task is ticked off ----
 let effects=null,ready=null;
-const loadEffects=()=>effects??=import('./tick-effects.js?v=0.93.0-beta.1').then(m=>ready=m).catch(()=>{effects=null});
+const loadEffects=()=>effects??=import('./tick-effects.js?v=0.93.0-beta.2').then(m=>ready=m).catch(()=>{effects=null});
 const wants=p=>scope(p)?record(p).pref:null;
 const stillHere=p=>!!p.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const southern=p=>Number(p.hass?.config?.latitude)<0;

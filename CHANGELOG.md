@@ -2,6 +2,23 @@
 
 Release notes on GitHub and in the Home Assistant Marketplace come from this file. German version with the full history: [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.93.0-beta.2
+
+Your shared account now has a plan of its own that carries on over the years, and in an emergency you find an open vet with one tap.
+
+### New
+
+- **Finances:** The household account shows who pays in how much, what the money is meant for and whether it lasts until the next payment. Savings pots carry on from year to year, and a check against your account balance tells you when something does not add up.
+- **Finances:** Change a cost from a chosen month on. Before saving you see what changes for whom, and earlier months stay as they were.
+- **Pets:** Vet Nearby shows practices that are open according to their hours, with call and route. Search where you are, at home or at another place. An administrator chooses OpenStreetMap or Google Places first, and nothing is asked before that.
+- **Trips & Packing Lists:** With a pet on board you find the vet near your stops as well.
+
+### Under the hood
+
+- The search for a vet sends only the rounded search point and the radius, and it never saves what it found.
+- Opening hours and public holidays are worked out in Home Assistant. If something is unclear, it says unknown instead of open.
+- You can go back to 0.92.1 at any time. The household account stays saved there but is not shown.
+
 ## 0.93.0-beta.1
 
 Ticking off is faster and can be a little treat, recipes know their season, and the demo lets you try three households right away. The wall display brings its own keyboard, and your year in review tells more.

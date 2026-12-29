@@ -1,5 +1,5 @@
-import {describeModules} from './areas.js?v=0.93.0-beta.1';
-import {wallSetupShow} from './wall-setup.js?v=0.93.0-beta.1';
+import {describeModules} from './areas.js?v=0.93.0-beta.2';
+import {wallSetupShow} from './wall-setup.js?v=0.93.0-beta.2';
 // Makes the settings easy to find and to read: a search across all pages, one sentence below each
 // group title and related switches in one place. Fields are moved, never copied, so their handlers
 // and permissions stay the same.
@@ -28,7 +28,8 @@ const GROUPS=[
  ['ai','ai','KI-Assistent','AI Assistant','Vorschläge für Rezepte, Einkauf und Essen','Suggestions for recipes, shopping and meals'],
  ['tandoor','ai','Tandoor','Tandoor','Rezepte aus Tandoor holen und aktuell halten','Bring recipes over from Tandoor and keep them up to date'],
  ['grocy','ai','Grocy','Grocy','Bestand mit Grocy abgleichen','Keep your stock in step with Grocy'],
- ['spritmonitor','ai','Spritmonitor','Spritmonitor','Tankungen mit deinem Konto abgleichen','Sync fuel-ups with your account']
+ ['spritmonitor','ai','Spritmonitor','Spritmonitor','Tankungen mit deinem Konto abgleichen','Sync fuel-ups with your account'],
+ ['vet-search','ai','Tierarztsuche','Vet Search','Geöffnete Praxis in der Nähe und euer Notdienst','An open vet nearby and your emergency service']
 ];
 // Single settings people look for. [group, field, German, English, other words, module that has to be on]
 const ENTRIES=[
@@ -78,6 +79,7 @@ const ENTRIES=[
  ['','.local-appearance','Design und Farben','Design and Colours','dunkelmodus dark mode theme schrift farbe color hell'],
  ['','.local-appearance','Beim Abhaken: Konfetti oder Jahreszeit','When Ticking Off: Confetti or Season','effekt animation feiern haken feuerwerk rakete schnee effect animation celebrate tick fireworks snow'],
  ['wall','@look','Beim Abhaken am Wanddisplay','When Ticking Off on the Wall Display','effekt konfetti jahreszeit animation effect confetti season'],
+ ['vet-search','','Tierarzt in der Nähe suchen','Find a Vet Nearby','tierarztpraxis notdienst notfall google places openstreetmap hund katze geöffnet emergency open dog cat','pets_enabled'],
  ['spritmonitor','','Spritmonitor verbinden','Connect Spritmonitor','auto fahrzeug token tanken car fuel'],
  ['@medicine','','Medikamente und Erinnerungen','Medicines and Reminders','tabletten pillen arznei einnahme dosis vorrat pills tablets dose','medicine_enabled'],
  ['@timetable','','Schule & Uni','School & Uni','stundenplan timetable elternabend schule unterricht stunden klasse fach fächer kinder lehrer raum ferien sportbeutel woche a b klausur klassenarbeit prüfung noten hausaufgaben lernplan studium uni semester vorlesung ects exam test grades homework study plan university lecture school lessons class subject teacher room term schedule','timetable_enabled'],

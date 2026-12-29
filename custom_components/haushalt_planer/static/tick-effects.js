@@ -1,6 +1,6 @@
 // A short moment when a task is ticked off: confetti or one small picture that fits the day of the household.
 // Loaded only once somebody has switched it on. Nothing is requested and nothing runs on its own.
-import {MOTIFS,motifOf} from './seasonal-greetings.js?v=0.93.0-beta.1';
+import {MOTIFS,motifOf} from './seasonal-greetings.js?v=0.93.0-beta.2';
 
 const GOLD='#e9a92b',GREEN='#5f8f4e',CORAL='#dc6746',DARK='#193f39',WOOD='#8a5742',ICE='#5f9fc6';
 const p=(d,fill,more='')=>'<path d="'+d+'" fill="'+fill+'" '+more+'/>',line=(d,colour,w=2)=>'<path d="'+d+'" fill="none" stroke="'+colour+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>',dot=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
