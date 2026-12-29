@@ -1,14 +1,14 @@
 // Invoices of a trip: photo or PDF, read on this device or by Home Assistant, opened again later,
 // and what somebody needs for the transfer. The files have no address of their own.
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.5';
-import {hint} from './page-kit.js?v=0.92.1-beta.5';
-import {label,money,own} from './flat-cards.js?v=0.92.1-beta.5';
-import {copyButton} from './flat-parts.js?v=0.92.1-beta.5';
-import {serverMessage} from './server-messages.js?v=0.92.1-beta.5';
-import {photoText} from './photo-text.js?v=0.92.1-beta.5';
-import {shrinkPhoto} from './photo-proof.js?v=0.92.1-beta.5';
-import {menuIcon} from './menu-ui.js?v=0.92.1-beta.5';
-import {fileViewer,toUrl} from './message-media.js?v=0.92.1-beta.5';
+import {el,button} from './wall-widgets.js?v=0.92.1';
+import {hint} from './page-kit.js?v=0.92.1';
+import {label,money,own} from './flat-cards.js?v=0.92.1';
+import {copyButton} from './flat-parts.js?v=0.92.1';
+import {serverMessage} from './server-messages.js?v=0.92.1';
+import {photoText} from './photo-text.js?v=0.92.1';
+import {shrinkPhoto} from './photo-proof.js?v=0.92.1';
+import {menuIcon} from './menu-ui.js?v=0.92.1';
+import {fileViewer,toUrl} from './message-media.js?v=0.92.1';
 
 export const METHODS=[['transfer','Auf Rechnung','By Invoice'],['debit','Automatische Abbuchung','Automatic Debit'],['card','Karte','Card'],['paypal','PayPal','PayPal'],['cash','Bar','Cash']];
 export const methodName=(t,id)=>{const x=METHODS.find(y=>y[0]===id);return x?t(x[1],x[2]):''};

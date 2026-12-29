@@ -1,13 +1,13 @@
 // What still has to be paid for the trip, and until when. Children and displays never get any of this.
-import {el,button} from './wall-widgets.js?v=0.92.1-beta.5';
-import {displayDate} from './design-system.js?v=0.92.1-beta.5';
-import {hint,more,section} from './page-kit.js?v=0.92.1-beta.5';
-import {flatOn,label,money,own} from './flat-cards.js?v=0.92.1-beta.5';
-import {me,menu,moneyLabel,readMoney,removeButton,speech,typedMoney} from './flat-parts.js?v=0.92.1-beta.5';
-import {menuIcon} from './menu-ui.js?v=0.92.1-beta.5';
-import {everybody,purseWindow,whoName} from './trip-purse.js?v=0.92.1-beta.5';
-import {RENT,askWindow} from './trip-window.js?v=0.92.1-beta.5';
-import {METHODS,invoiceField,methodName,openFile,plainIban,readInvoice,transferWindow,wellFormedIban} from './trip-invoice.js?v=0.92.1-beta.5';
+import {el,button} from './wall-widgets.js?v=0.92.1';
+import {displayDate} from './design-system.js?v=0.92.1';
+import {hint,more,section} from './page-kit.js?v=0.92.1';
+import {flatOn,label,money,own} from './flat-cards.js?v=0.92.1';
+import {me,menu,moneyLabel,readMoney,removeButton,speech,typedMoney} from './flat-parts.js?v=0.92.1';
+import {menuIcon} from './menu-ui.js?v=0.92.1';
+import {everybody,purseWindow,whoName} from './trip-purse.js?v=0.92.1';
+import {RENT,askWindow} from './trip-window.js?v=0.92.1';
+import {METHODS,invoiceField,methodName,openFile,plainIban,readInvoice,transferWindow,wellFormedIban} from './trip-invoice.js?v=0.92.1';
 
 export const PAYS=[['deposit','Anzahlung','Down Payment'],['rest','Restzahlung','Remaining Payment'],['security','Kaution','Security Deposit'],['site','Vor Ort','On Site'],['other','Anderes','Something Else']];
 export const kindName=(t,x)=>{const y=PAYS.find(z=>z[0]===x.kind);return t(y[1],y[2])};

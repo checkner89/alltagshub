@@ -2,6 +2,57 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.92.1
+
+Scanne deine Einkäufe, sieh euren ganzen Haushalt auf einem ruhigen Wanddisplay und plane eine Reise, die von selbst zeigt, was als Nächstes dran ist. Für Kalender und andere Apps nutzt Alltagshub jetzt nur noch die offiziellen Wege von Home Assistant.
+
+### Handlungsbedarf
+
+- **Kalender:** Termine in Apple und anderen CalDAV-Kalendern lassen sich in Alltagshub nicht mehr ändern oder löschen, weil Home Assistant das für CalDAV noch nicht anbietet. Nimm dafür deine Kalender-App. Neue Termine eintragen geht weiter, ebenso alles mit Google und lokalen Kalendern.
+
+### Neu
+
+- **Vorräte und Einkaufsliste:** Halte einen Strichcode vor die Kamera, und Name, Menge und Kategorie stehen da. Ein Foto oder die Nummer geht auch. Was du einmal gescannt hast, erkennt Alltagshub beim nächsten Mal ohne Internet. Neue Produkte schlägt es erst nach, wenn du zustimmst, und nur die Nummer geht raus.
+- **Wanddisplay:** Uhrzeit, Wetter, was heute wichtig ist, die Aufgaben aller Personen und eure Woche stehen auf einer Seite, vom Handy bis zum sehr breiten Bildschirm. Oben wählst du für jedes Display zwischen Eine Seite, Karten und Nur Kalender. Ein Display, das du selbst angeordnet hast, bleibt so.
+- **Wanddisplay:** Neun neue Bilder begleiten das Jahr, jedes auch als Nachtfassung. Schalte dafür unter Inhalt die Jahreszeiten ein.
+- **Reisen & Packlisten:** Als Nächstes zeigt ganz oben höchstens drei Dinge, vom ersten Bezahlen über das Packen und den nächsten Halt bis zur Kaution nach der Reise.
+- **Reisen & Packlisten:** Lade die Rechnung zu einer Zahlung als PDF oder Foto hoch. Alltagshub liest Betrag, Termin, IBAN und Verwendungszweck auf deinem Gerät und in deinem Home Assistant.
+- **Reisen & Packlisten:** Sag, wie ihr zahlt, und die Erinnerungen passen dazu. Für eine Überweisung gibt es alle Angaben zum Kopieren und einen QR-Code für deine Banking-App. Nach der Reise trägst du ein, wie viel von der Kaution zurückkam.
+- **Reisen & Packlisten:** Zu jeder Unterkunft passt jetzt, wo der Schlüssel ist und welchen Code die Schlüsselbox hat. Der Code ist verdeckt und zeigt sich nach einem Tipp für 15 Sekunden. Ihn sehen nur Erwachsene, die mitfahren, und Admins.
+- **Aufgaben und Startseite:** Ist eine Zahlung für eine Reise heute fällig oder überfällig, steht sie bei deinen Aufgaben. Du hakst sie direkt dort ab. Fahren nur Kinder, sehen sie alle Erwachsenen.
+- **Packliste:** Du wechselst zwischen Nur ich, Gemeinsam und Alle. Bei gemeinsamen Sachen steht mit Ich übernehme dabei, wer sich kümmert.
+- **Reisen & Packlisten:** Ist niemand zu Hause, zeigt die Reise, welche Tonnen in der Zeit geleert werden.
+- **Kontakt:** Du kannst jetzt an info@alltagshub.app schreiben. Die Adresse steht im Drei-Punkte-Menü oben und in den Einstellungen unter Kontakt & Unterstützung.
+
+### Verbessert
+
+- **Daten übernehmen:** Für den Umzug aus KidsChores, ChoreOps oder Family Hub wählst du jetzt selbst eine Kopie der Daten aus. Kurze Schritte zeigen für jede App, wie du an die Datei kommst. Alltagshub schaut nicht mehr in den Speicher anderer Apps, Verlauf und Statistik bleiben in der Datei.
+- **Kalender:** Nimmt ein Kalender nur neue Termine an, steht das am Termin, und es erscheinen keine Knöpfe, die nicht funktionieren können.
+- **Kassenbon:** Bevor du ein Foto an die KI schickst, liest du jetzt, dass es kurz im gemeinsamen Medienordner von Home Assistant liegt. Der Medienbrowser zeigt es dort nicht an, und danach wird es gelöscht.
+- **Reise anlegen:** Name oder Ort, Zeitraum und Mitreisende genügen. Alles andere ergänzt du, wann du willst.
+- **Reiseverlauf:** Beim nächsten Halt steht ein Knopf für deine Karten-App, und Alltagshub merkt sich deine Wahl auf diesem Gerät.
+- **Vorräte und Reisen:** Vorher aufbrauchen nennt nur noch, was während der Reise oder in den drei Tagen davor abläuft.
+- **Startseite:** Das Bild ist auf dem Handy niedriger. Steht nichts an, rückt eine offene Einkaufsliste nach oben. Wer allein wohnt, sieht die Karte Familie nicht mehr.
+- **Rezepte, Essensplan und Einkaufsliste:** Seiten mit wenig Inhalt sind kürzer und zeigen den nächsten Schritt.
+- **Meine Aufgaben:** Gehört zu deinem Konto noch keine Person, fragt die Seite nach dem Profil und zeigt den Weg dorthin.
+- **Familie:** Ein Haustier trägt sein Foto von der Seite Haustiere jetzt auch auf der Seite Familie, wenn es dort genauso heißt.
+
+### Behoben
+
+- **Kalender und Aufgaben:** Hat jede Person ihren Urlaub einzeln eingetragen, blieben wiederkehrende Aufgaben ohne Person im Kalender stehen. Jetzt fallen sie weg, solange niemand da ist. Einmalige Aufgaben und solche, die ihr für den Urlaub markiert habt, bleiben.
+- **Einrichtung:** Ohne einen Namen passierte beim Tippen auf „Zur Zusammenfassung“ nichts. Jetzt sagt das Feld, was fehlt.
+- **Vorräte:** Produkte lassen sich auch nachschlagen, wenn die Einkaufsliste ausgeschaltet ist.
+- **Menü:** E-Mail schreiben hat jetzt ein Symbol wie alle anderen Einträge.
+
+### Technisches
+
+- **Rückweg:** 0.92.0 kann deine Daten weiterhin lesen. Die neuen Angaben fehlen dort einfach.
+- **Öffentliche Schnittstellen:** Alltagshub nutzt keine Interna und keinen Speicher anderer Integrationen mehr. Ein neuer Test schlägt an, sobald Code das wieder tut, und die Regel steht in AGENTS.md.
+- **Sprache:** Die Sätze für Assist nutzen jetzt denselben Auslöser wie Automationen.
+- **Tests:** Neue Prüfungen gibt es für Strichcodes, Rechnungen in neun Sprachen, das Wanddisplay in sechs Größen, den Code der Schlüsselbox, die Kaution und jeden Abschnitt einer Reise.
+- Die Bilder in der README und in den Anleitungen zeigen die aktuelle Oberfläche.
+- Die Schritte von 0.92.1-beta.1 bis beta.5 stehen darunter.
+
 ## 0.92.1-beta.5
 
 Diese Version setzt die Prüfung für den Marketplace um: Alltagshub nutzt für Kalender und andere Apps jetzt nur noch die offiziellen Wege von Home Assistant. Zahlungen einer Reise stehen jetzt auch bei den Aufgaben des Tages.

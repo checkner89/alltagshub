@@ -2,7 +2,7 @@
 // what matters today, a column per person, the week next to them and the quiet facts at the bottom.
 // Nothing is fetched or built twice here. The parts come finished from wall-ui.js, with their rights, buttons and
 // listeners, and only move to their place. A display that somebody arranged keeps its own arrangement.
-import {el,weekCard,WALL_WIDGETS} from './wall-widgets.js?v=0.92.1-beta.5';
+import {el,weekCard,WALL_WIDGETS} from './wall-widgets.js?v=0.92.1';
 
 const svg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg>';
 const CLOUD='M6 15a4 4 0 1 1 .7-7.900A5.800 5.800 0 0 1 18 8.300a3.500 3.500 0 0 1-.6 6.700Z',SUN='M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9ZM12 2v2.200M12 19.800V22M2 12h2.200M19.800 12H22M4.900 4.900l1.600 1.600M17.500 17.500l1.600 1.600M4.900 19.100l1.600-1.600M17.500 6.500l1.600-1.600',MOON='M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',WIND='M3 9h11a3 3 0 1 0-3-3M3 13h15.500a2.500 2.500 0 1 1-2.500 2.500M3 17h7a2 2 0 1 1-2 2';

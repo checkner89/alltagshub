@@ -1,6 +1,6 @@
 // The house on the wall display through the year: nine drawn motifs, each for day and night.
 // Everything is generated here from fixed values. Nothing is loaded and no household data is drawn.
-import {easterSunday} from './seasonal-greetings.js?v=0.92.1-beta.5';
+import {easterSunday} from './seasonal-greetings.js?v=0.92.1';
 
 export const MOTIFS=['winter','spring','easter','summer','autumn','halloween','advent','christmas','newyear'];
 /** Which motif belongs to a household day. Null means: draw nothing. UTC only counts whole calendar days here. */
